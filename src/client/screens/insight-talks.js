@@ -7,7 +7,7 @@
 //
 // What the reader may do comes with every answer (`me`): one whose
 // subscription is over reads and writes nothing, and the author, from the same
-// screens, writes announcements, makes votes (author-insight.js) and closes a
+// screens, writes announcements, makes votes (insight-vote-form.js) and closes a
 // topic. A post goes by the chat's rules, which are accepted before the first
 // one; its reports, hidden players, silences and moderation are the chat's.
 // Neither list asks for news by itself: they are drawn as they open and after
@@ -25,7 +25,7 @@ import { sharp } from '../sharp.js';
 import { call, serverNow, state } from '../state.js';
 import { askTranslation } from '../translation.js';
 import { closeSheet, confirmAction, framedName, openDecision, openSheet, pageHeading, toast, withButton } from '../ui.js';
-import { openVoteForm, voteTools } from './author-insight.js';
+import { openVoteForm, voteTools } from './insight-vote-form.js';
 import { untilText, withWays } from './community.js';
 import { bust } from './select.js';
 
