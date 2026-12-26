@@ -12,7 +12,7 @@ import { classNameOf } from '../engine/index.js';
 import { lookOfRow } from './characters.js';
 import { content, dataIn } from './content.js';
 import { opensTo, tell } from './door.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, runInLanguage } from './i18n.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -28,7 +28,7 @@ const notFound = () => new ApiError(404, 'not_found', 'Nie znaleziono.');
 // What the page needs to know of the servers with every start: which one it is
 // on (`here`), and the one the account chose last (`last`), null before it has.
 // Nothing for an account with no other server to go to.
-export async function serversWith(env, user, userId, here = serverPace()) {
+export async function serversWith(env, user, userId, here = thisServer()) {
   if (!opensTo(env, user)) return {};
   const { id, name, at, art } = serversNow().find((server) => server.id === here);
   return { servers: { here: { id, name, at, art }, last: await env.DB.prepare('SELECT server FROM users WHERE id = ?').bind(userId).first('server') } };

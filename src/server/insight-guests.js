@@ -13,7 +13,7 @@
 // the character is gone, and its posts go too.
 
 import { tell } from './door.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { NO_PASSWORD } from './google.js';
 import { talksRemoval } from './insight-topics.js';
 import { insightOf } from './insight.js';
@@ -61,7 +61,7 @@ export async function guestOf({ DB: db }, { id, writes }, now) {
 // Told first and only then written down, so what server 0 did not hear is told
 // again.
 export async function tellGuests(env) {
-  if (serverPace() === '0' || !env.S0) return;
+  if (thisServer() === '0' || !env.S0) return;
   const db = env.DB;
   const { results } = await db
     .prepare(

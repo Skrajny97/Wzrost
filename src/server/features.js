@@ -378,3 +378,6 @@ export const epicSkinsState = () => epicSkins;
 // "0" everywhere: a server never changes its pace once characters play on it.
 // The dev server takes another with --var PACE:1.
 export const serverPace = () => pace;
+// Which of the game's servers this is (door.js): "0", the game's own, or another
+// by its number. A pace may also have a name that is no server's.
+export const thisServer = () => (/^[1-9]$/.test(pace) ? pace : '0');

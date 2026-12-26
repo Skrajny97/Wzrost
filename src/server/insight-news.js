@@ -8,7 +8,7 @@
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
 import { tell } from './door.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { talkChannel } from './insight-topics.js';
 import { insightOf } from './insight.js';
 
@@ -90,8 +90,8 @@ const NOTHING_NEW = { answers: 0, votes: 0, talks: false, toVote: false };
 // (insightDot; `row`: waitsAsked, as read here) for an account on its server.
 // On another server than 0 they come from there, for one who has or had the
 // subscription, and for the author; nothing waits while it does not answer.
-export const squaresNews = async (env, userId, now) => (serverPace() === '0' ? insightNews(env.DB, userId, now) : (await fromHome(env, userId, now)).news);
-export const shopDot = async (env, userId, now, author, row) => (serverPace() === '0' ? insightDot(row, author) : (await fromHome(env, userId, now, author)).dot);
+export const squaresNews = async (env, userId, now) => (thisServer() === '0' ? insightNews(env.DB, userId, now) : (await fromHome(env, userId, now)).news);
+export const shopDot = async (env, userId, now, author, row) => (thisServer() === '0' ? insightDot(row, author) : (await fromHome(env, userId, now, author)).dot);
 
 async function fromHome(env, userId, now, author = false) {
   const { member, active } = await insightOf(env.DB, userId, now);

@@ -134,7 +134,7 @@ import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { chooseServer, listServers } from './servers.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, serverPace, settlementOn } from './features.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -1121,7 +1121,7 @@ async function answer(request, env, url, guest = null) {
     // that other server itself, with words of its own (behind-door.js).
     if (url.hostname === DOOR) return await behindDoor(request, env, url);
     const server = serverNamed(url.pathname);
-    if (server === serverPace()) request = withoutServer(request, url);
+    if (server === thisServer()) request = withoutServer(request, url);
     else if (server) {
       const answered = await throughDoor(server, request, env, url, (own, from) => answer(own, env, url, from));
       if (answered) return answered;
@@ -1208,7 +1208,7 @@ async function health({ request, env, now }) {
   if (env.TUTORIAL_TESTS === 'on' && request.headers.has('X-Country')) checks.country = request.headers.get('X-Country') === request.cf?.country;
   // On another server of the game: whether it and the game's own hear each
   // other, to count their money as one (money-together.js).
-  if (asks > 0 && serverPace() !== '0') checks.together = await compareSums(env, now).then(() => true, () => false);
+  if (asks > 0 && thisServer() !== '0') checks.together = await compareSums(env, now).then(() => true, () => false);
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).

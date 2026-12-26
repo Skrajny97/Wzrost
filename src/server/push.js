@@ -21,7 +21,7 @@ import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
 import { tell } from './door.js';
 import { fromBase64Url } from './encoding.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
@@ -152,14 +152,14 @@ export async function testPush(context) {
 // server of the game has no phones, and leaves its stretch to noticesThere.
 export async function sendNotifications(env, now) {
   const db = env.DB;
-  const from = serverPace() === '0' ? await claimWindow(db, now) : null;
+  const from = thisServer() === '0' ? await claimWindow(db, now) : null;
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
   if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
   // The game's own first, so they never wait for the other server. While there
   // is one, each notice leads to its own server, whichever the page plays on.
   const own = await noticesDue(db, from, now);
-  const here = await deliver(env, subscriptions, env.SERVERS ? new Map([...own].map(([userId, notices]) => [userId, notices.map((one) => ({ ...one, url: placeOn(serverPace(), one.url) }))])) : own, now);
+  const here = await deliver(env, subscriptions, env.SERVERS ? new Map([...own].map(([userId, notices]) => [userId, notices.map((one) => ({ ...one, url: placeOn(thisServer(), one.url) }))])) : own, now);
   const there = await deliver(env, subscriptions, await noticesElsewhere(env, now), now);
   return { sent: here.sent + there.sent, gone: here.gone + there.gone };
 }
@@ -188,7 +188,7 @@ export async function noticesThere({ DB: db }, { now, phones }) {
   const due = await noticesDue(db, from, now);
   const { results } = await db.prepare('SELECT id, language FROM users WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify([...due.keys()])).all();
   const languages = new Map(results.map(({ id, language }) => [id, accountLanguage(language)]));
-  const server = serverPace();
+  const server = thisServer();
   return [...due].map(([userId, notices]) => {
     const { texts } = contentIn(languages.get(userId));
     return [userId, notices.map((one) => ({ ...one, title: say(texts, 'pushServer', 0, { title: one.title, server }), tag: `s${server}-${one.tag}`, url: placeOn(server, one.url) }))];

@@ -192,7 +192,7 @@ import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, serverPace, settlementOn, statsByHandOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -3153,7 +3153,7 @@ export async function createCharacter(context) {
   // Another server's characters are numbered from a million of its own
   // (server 2's from two; tools/servers.mjs), so that no number is on two of
   // them: a phone keeps its marks by it. The game's own go on as ever.
-  const first = Number(serverPace()) * 1000000;
+  const first = Number(thisServer()) * 1000000;
   try {
     // Only while the account has room, checked first (the code review of
     // 12.11.2026): of two creations at once with one place left, the second
