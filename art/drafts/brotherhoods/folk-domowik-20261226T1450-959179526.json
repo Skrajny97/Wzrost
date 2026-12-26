@@ -1,0 +1,14 @@
+{
+  "id": "folk-domowik",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure, only about 24 pixels tall, big simple readable shapes, crisp dark outline, muted natural colours, seen from the side: a slavic domovoy, a tiny friendly old house spirit no taller than a cat, short and round, shaggy grey brown fur, a long white beard down to the belly, big kind eyes, bare hairy feet, a white linen shirt with a red embroidered hem, holding a small glowing lantern, the character alone, full body, standing on nothing, no ground, no background, no shadow, no letters, no text",
+  "style": "src/client/art/brotherhoods-huts/folk-mikora.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023864766862021554
+  },
+  "images": 1
+}
