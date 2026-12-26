@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-female-slab",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right. Only the shoulder plate of the warrior woman: one rough sloping slab of grey blue rock that lies over her near upper arm like a pauldron. It is high at the neck and falls in a slant to the front, broad and rugged, with a sharp edge in front. On its upper edge a thick cover of white snow with light blue shade, on its middle bare grey rock with small cracks and light facets, on its lower part dark green moss with a few light green tufts, along the lower edge a thin uneven rim of white snow. No round ball, no cake, no stripes: a real broken piece of a mountain. A crisp dark outline, dark, middle and light clearly apart. The braid, the head, the snowy ledge, the mountain, the arm plates and the breastplate stay as they are. No trees, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-female-slab.png",
+  "mask": "art/inputs/walks/skin2-mountain-female-slab-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041322268380059
+  },
+  "images": 1
+}

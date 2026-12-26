@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-female-peak",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right. Only the mountain that stands behind the near shoulder of the warrior woman. One steep mighty peak of dark blue slate with a sharp tip and straight rugged edges, two faces that meet along a ridge: the left face in middle slate blue, the right face in the shade, very dark blue. Snow lies ONLY on the very tip and runs out below it in a ragged edge and a few thin white streaks in the gullies; everything below is bare dark slate. Long broken gullies, cracks and small ledges of rock run down along both slopes, some lighter, some nearly black, a few narrow scree streaks in grey, like his mountain in a small painting of real mountains; no regular pattern. Very dark and middle slate clearly apart, a crisp dark outline. The head, the hair, the snowy ledge with its icicles, the shoulder plate and the armour stay as they are. Only one peak, no trees, no clouds, no big white area, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-female-peak.png",
+  "mask": "art/inputs/walks/skin2-mountain-female-peak-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08030970385339525
+  },
+  "images": 1
+}
