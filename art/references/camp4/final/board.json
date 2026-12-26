@@ -1,0 +1,180 @@
+{
+  "$comment": "The camp's eleven places at three looks each, in the make of the first board (3602), waiting for the author (camp4-* in art/prompts.json). spots: the middle and the foot of a place's grown drawing on the clearing, in the clearing's own pixels; a smaller look stands `lift` pixels higher and, where `move` names it, that much aside. looks: levels 1-3, 4-7 and 8-10 (quarters: its levels 1, 2 and 3); plot: an empty place. drafts: the pictures on the art-drafts branch a drawing was made from.",
+  "board": {
+    "width": 360,
+    "height": 660,
+    "grounds": {
+      "ground-1": "a young camp, no fence",
+      "ground-2": "a low woven fence",
+      "ground-3": "the palisade"
+    }
+  },
+  "spots": {
+    "anvil": [283, 402],
+    "campfire": [193, 450],
+    "craft-table": [288, 112],
+    "house": [177, 342],
+    "loot-shed": [96, 135],
+    "midas-lake": [189, 202],
+    "mine": [90, 402],
+    "quarry": [281, 263],
+    "quarters": [88, 527],
+    "sawmill": [84, 262],
+    "scrap-bench": [266, 546]
+  },
+  "lift": {
+    "0": 14,
+    "1": 14,
+    "2": 5,
+    "3": 0
+  },
+  "move": {
+    "craft-table (plot)": [-14, 12],
+    "craft-table-2": [-7, 2],
+    "sawmill-2": [10, 0],
+    "sawmill-1": [15, 1],
+    "midas-lake (plot)": [-2, 0]
+  },
+  "sizes": {
+    "anvil-1": [64, 41],
+    "anvil-2": [84, 70],
+    "anvil-3": [100, 109],
+    "campfire-1": [53, 38],
+    "campfire-2": [87, 61],
+    "campfire-3": [95, 85],
+    "craft-table-1": [44, 38],
+    "craft-table-2": [81, 79],
+    "craft-table-3": [77, 107],
+    "house-1": [64, 60],
+    "house-2": [81, 83],
+    "house-3": [104, 115],
+    "loot-shed-1": [56, 51],
+    "loot-shed-2": [76, 86],
+    "loot-shed-3": [91, 115],
+    "midas-lake-1": [44, 43],
+    "midas-lake-2": [77, 54],
+    "midas-lake-3": [116, 79],
+    "mine-1": [58, 53],
+    "mine-2": [88, 86],
+    "mine-3": [99, 109],
+    "plot": [64, 37],
+    "quarry-1": [58, 50],
+    "quarry-2": [86, 88],
+    "quarry-3": [113, 110],
+    "quarters-1": [57, 51],
+    "quarters-2": [91, 76],
+    "quarters-3": [134, 103],
+    "sawmill-1": [54, 39],
+    "sawmill-2": [78, 70],
+    "sawmill-3": [113, 80],
+    "scrap-bench-1": [36, 41],
+    "scrap-bench-2": [87, 65],
+    "scrap-bench-3": [118, 93]
+  },
+  "drafts": {
+    "mine-1": [
+      "camp4-mine-1-c-20261226T2106-1810187267-0.png"
+    ],
+    "mine-2": [
+      "camp4-mine-2-20261226T2106-26297951-3.png"
+    ],
+    "mine-3": [
+      "camp4-mine-3-20261226T2101-1391101365-0.png"
+    ],
+    "house-1": [
+      "camp4-house-1-c-20261226T2115-906686042-0.png"
+    ],
+    "house-2": [
+      "camp4-house-2b-20261226T2128-356436237-0.png"
+    ],
+    "house-3": [
+      "the first board's own drawing"
+    ],
+    "sawmill-1": [
+      "camp4-sawmill-3b-20261226T2128-1494212776-1.png"
+    ],
+    "sawmill-2": [
+      "camp4-sawmill-3b-20261226T2128-1494212776-1.png"
+    ],
+    "sawmill-3": [
+      "camp4-sawmill-3b-20261226T2128-1494212776-1.png"
+    ],
+    "quarry-1": [
+      "camp4-quarry-1-c-20261226T2128-927375659-0.png"
+    ],
+    "quarry-2": [
+      "camp4-quarry-2-20261226T2128-1450974932-1.png"
+    ],
+    "midas-lake-1": [
+      "camp4-midas-lake-2-20261226T2128-469873712-0.png",
+      "camp4-midas-lake-2-20261226T2128-469873712-1.png"
+    ],
+    "midas-lake-2": [
+      "camp4-midas-lake-2-20261226T2128-469873712-0.png"
+    ],
+    "anvil-1": [
+      "camp4-anvil-2-20261226T2128-356899015-0.png"
+    ],
+    "anvil-2": [
+      "camp4-anvil-2-20261226T2128-356899015-0.png"
+    ],
+    "campfire-1": [
+      "camp4-campfire-1-a-20261226T2128-618620287-0.png"
+    ],
+    "campfire-2": [
+      "camp4-campfire-2-20261226T2128-1968190745-1.png"
+    ],
+    "scrap-bench-1": [
+      "camp4-craft-table-2-20261226T2128-931766082-0.png",
+      "camp4-scrap-bench-3-20261226T2115-1269245676-1.png"
+    ],
+    "scrap-bench-2": [
+      "camp4-scrap-bench-2-20261226T2128-51954506-0.png"
+    ],
+    "quarters-1": [
+      "camp4-quarters-1-c-20261226T2128-404581390-0.png"
+    ],
+    "quarters-2": [
+      "camp4-quarters-2-20261226T2128-10274476-0.png"
+    ],
+    "quarters-3": [
+      "camp4-quarters-ends-20261226T2128-2142192735-0.png"
+    ],
+    "craft-table-1": [
+      "the first board's own drawing (its workbench)"
+    ],
+    "craft-table-2": [
+      "camp4-craft-table-2-20261226T2128-931766082-0.png"
+    ],
+    "plot": [
+      "camp4-sawmill-3b-20261226T2128-1494212776-1.png"
+    ],
+    "loot-shed-1": [
+      "camp4-loot-shed-1-c-20261226T2106-1179233577-0.png"
+    ],
+    "loot-shed-2": [
+      "camp4-loot-shed-2-20261226T2106-1321840607-1.png"
+    ],
+    "quarry-3": [
+      "camp4-quarry-3-20261226T2115-616477502-0.png"
+    ],
+    "midas-lake-3": [
+      "camp4-midas-lake-3-20261226T2115-535342735-0.png"
+    ],
+    "anvil-3": [
+      "camp4-anvil-3-20261226T2115-863341831-2.png"
+    ],
+    "campfire-3": [
+      "camp4-campfire-3-20261226T2115-30632410-0.png"
+    ],
+    "scrap-bench-3": [
+      "camp4-scrap-bench-3-20261226T2115-1269245676-1.png"
+    ],
+    "craft-table-3": [
+      "camp4-craft-table-3-20261226T2115-655040771-3.png"
+    ],
+    "loot-shed-3": [
+      "camp4-loot-shed-3-20261226T2101-662695610-0.png"
+    ]
+  }
+}
