@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-female-trunk",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right. Only the armoured trunk and the near arm of a strong warrior woman in blue grey plate armour. A steel breastplate shaped for a woman, seen exactly from the side: one smooth full rounded shape that stands out to the right, with one clear cold white light at the top and deep blue shade below; a small steel gorget at the neck, her dark steel side behind; under the breast two narrow curved belly plates that follow a slim waist, each with a light upper edge; a broad brown leather belt with small steel studs and at the front a big ROUND steel buckle with a ring and a boss; below it in front a pointed steel plate with a bright white edge; a little green moss in the gaps. The near arm hangs relaxed a little behind her: a small upper arm plate, an elbow plate, a slim bracer with a bright edge above and below, and a slender steel gauntlet with small knuckle plates and clearly drawn fingers. Clearly separate plates, a dark line round each, one clear cold light on each. The mossy rock on the shoulder, the hip plate with its moss, the legs and the head stay as they are. No braid, no cloak, no weapon, no bare skin, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-female-trunk.png",
+  "mask": "art/inputs/walks/skin2-mountain-female-trunk-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804026193883684
+  },
+  "images": 1
+}

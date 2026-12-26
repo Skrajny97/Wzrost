@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right. Only the head, the hair and the braid of a strong grown-up warrior woman, the spirit of the mountains. Her face in clean strict profile, calm, proud and serious, no doll and no girl: a high brow, a straight strong nose, firm cheekbone and jaw, light tanned natural skin with a soft shade under the cheekbone, a grey brow, a wide open clear bright blue eye with a white glint and a dark upper lid, closed natural lips. Her snow-white hair is combed straight back from the brow over the ear and streams straight back in the wind as one long waving mass of smooth strands, pure white along the crests of the waves, light grey between, grey blue in the hollows; only near its end it parts into four or five locks that run out in thin curled tips at different heights. One thick white braid comes from behind her ear and hangs over her breast down to the belt: clearly plaited, broad overlapping lobes that take turns left and right, each white above and grey blue below, held at its end by a steel ring, below it a short white tuft. The mossy rock on her shoulder and the armour stay as they are. No helmet, no crown, no beard, no second eye, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-female-head.png",
+  "mask": "art/inputs/walks/skin2-mountain-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08013735352622138
+  },
+  "images": 1
+}
