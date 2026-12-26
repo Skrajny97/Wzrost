@@ -153,9 +153,10 @@ export function summonGuard(unit) {
 }
 
 // How many times harder a unit strikes for what its mana or its Percepcja
-// adds to its summons' blows (summonForceOf): by the part of its damage they
-// do without it (`calls` in data/form-power.json, measured by the tool that
-// weighs the forms), where it has a skill that calls them.
+// adds to its summons' blows (summonForceOf): by the part of its strength in
+// duels that hangs on them without it (`calls` in data/form-power.json,
+// measured by the tool that weighs the forms), where it has a skill that
+// calls them.
 /**
  * @param {{ summonForce?: number, evolution?: string | null, skills?: { kind?: string }[] }} unit
  * @param {Content} content
