@@ -1,0 +1,14 @@
+{
+  "id": "skin2-bird-male-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture. On the right, beside the walking man, stands his near arm alone, one separate part, hanging relaxed straight down, seen exactly from the side, the elbow bent a little: the upper arm in a close dark teal sleeve with one short emerald plate over it, its lower rim a thin even golden line; the elbow in dark leather; the forearm in a slim emerald bracer that narrows to the wrist, near-black at the back, a clear light along its middle, a thin even golden rim above, in front and at the wrist. At its end a small finely drawn bare hand, narrower than the forearm, light natural skin, hanging relaxed: the back of the hand towards the viewer, the thumb lying in front, the four fingers slightly curled and parted by thin dark lines, a soft shade towards the back, a dark outline; not a fist, not a mitten. Crisp clean pixels, a dark outline all round. Only this one arm; no body, no shoulder feathers, no weapon, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-bird-male-arm.png",
+  "mask": "art/inputs/walks/skin2-bird-male-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007817914750841
+  },
+  "images": 1
+}
