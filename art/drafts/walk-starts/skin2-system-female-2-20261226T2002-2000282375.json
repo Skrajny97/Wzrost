@@ -1,0 +1,23 @@
+{
+  "id": "skin2-system-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking woman from the first picture, the same strict side view, pose, size and place, painted anew by a master, cleaner and more graceful: the chosen champion of the ancient magical System, a slender young woman in living armour. Her head in strict profile: a slim visor of brushed steel lies over her brow, eye and nose, one upright line of glowing turquoise light down its front edge, one narrow glowing turquoise eye in the dark eye opening; below it her bare face in one smooth field of light natural skin: soft closed rosy lips, a fine chin, a gentle jaw. Long thick black hair with deep teal lights sweeps back from the visor over the crown and flows down her back in long soft waves, its ends parting into a few fine pointed locks that lift in the wind. Close plate armour of dark graphite steel in smooth slender plates, each with one thin even glowing turquoise line along its edge: a high collar, a small layered shoulder plate, a slim arm, a slender forearm plate, a small closed dark gauntlet; a breastplate that follows her breast and carries a round crystal of turquoise light on its front, seen from the side; a small waist, a plated belt, a curved hip plate, slim long legs in plates, round knee plates, flat armoured boots. Behind her back a folded wing of pure turquoise light: it rises in one smooth bend to the height of her brow and sweeps down to her knees, bright mint in the middle, deep turquoise at its rim, its rear edge parted into long pointed feathers; her hair falls in front of its root. Under it a long dark torn cloak trails to the calves, its ragged hem breaking into a few small glowing turquoise squares. Nothing in the hands, no sword, no black lines in the skin. Dark, middle and light clearly apart, rich clean colours, a crisp dark outline; the walk seen exactly from the side, facing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin2-system-female-2.png",
+      "usage": "the pattern: keep the strict side view, the pose, the size and place of every part, the silhouette, the slim body, the wing, the cloak and the colours; but paint every part anew, smooth, clean and finely shaded: the hair as soft waves, the plates as clear smooth shapes, the face delicate"
+    },
+    {
+      "path": "art/inputs/walks/skin2-system-female-look.png",
+      "usage": "the same woman from the front: the look of her armour, visor, line of light, crystal, black hair, wings and torn cloak in detail; not her standing pose, not her front view, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08084692970911662
+  },
+  "images": 4
+}
