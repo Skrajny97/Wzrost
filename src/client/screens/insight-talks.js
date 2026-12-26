@@ -325,14 +325,17 @@ function topicPage(page, id) {
         h(
           'div',
           { class: 'insight-post-head' },
-          post.author
-            ? h('strong', { class: 'insight-author' }, icon('quill', { size: 18 }), t('Autor gry'))
-            : h(
-                'span',
-                { class: 'insight-who' },
-                framedName(h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: post.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(post.name)), text: post.name }), post.nameColor, post.name),
-                post.role && h('span', { class: `chat-role chat-role--${post.role}`, text: `(${post.role})` }),
-              ),
+          h(
+            'span',
+            { class: 'insight-who' },
+            post.author
+              ? h('strong', { class: 'insight-author' }, icon('quill', { size: 18 }), t('Autor gry'))
+              : [
+                  framedName(h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: post.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(post.name)), text: post.name }), post.nameColor, post.name),
+                  post.role && h('span', { class: `chat-role chat-role--${post.role}`, text: `(${post.role})` }),
+                ],
+            h('span', { class: 'insight-when', text: whenOf(post.at) }),
+          ),
           (!post.author || post.own) && more(post),
         ),
         h('p', { class: 'insight-said' }, withWays({ ...post, text: held(post.text) }), post.edited && h('span', { class: 'insight-edited', text: ` (${t('poprawiony')})` })),

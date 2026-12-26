@@ -219,6 +219,7 @@ function postView(row, { env, userId, author, now }) {
     id: row.id,
     ...writerView(row, role),
     text: english ?? row.text,
+    at: row.created_at,
     ...(row.edited_at !== null && { edited: true }),
     ...(own && { own, ...(mayEdit(row, author, now) && { editable: true }) }),
     // The author's addresses show as links (src/client/links.js).

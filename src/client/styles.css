@@ -58984,6 +58984,12 @@ button.ranking-guild {
   font-size: 14px;
 }
 
+/* When a post was written, by its writer's name. */
+.insight-when {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 /* The longest name takes a second line, and a moderator's mark follows it. */
 .insight-who {
   display: flex;
