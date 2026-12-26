@@ -1152,5 +1152,5 @@ test('nothing in the game looks like an underlined link but the written addresse
   assert.deepEqual(underlined, ['.chat-link, .news-link', '.text-stress']);
   // A link with no class of its own is a legal page's, in a sentence.
   const bare = files.filter((file) => /h\('a', \{ href: ['`]/.test(readFileSync(file, 'utf8'))).map((file) => relative(CLIENT, file));
-  assert.deepEqual(bare.sort(), ['screens/shop-points-app.js', 'screens/shop-points.js']);
+  assert.deepEqual(bare.sort(), ['screens/insight-pass.js', 'screens/shop-points-app.js', 'screens/shop-points.js']);
 });

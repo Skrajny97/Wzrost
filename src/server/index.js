@@ -81,6 +81,7 @@ import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unl
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
 import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
 import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, confirmApplePurchase, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
+import { authorInsight, claimPass, confirmPass, endGift, getPass, giveInsight, insightMaintenance, orderPass, passDoor, resumePass, stopPass, testPass, wearPassThing, withdrawPass } from './insight-pass.js';
 import { changeEmail, confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
@@ -244,6 +245,11 @@ const routes = [
   // or marked done, a purchase restored, points taken back after a refund
   // in the gateway's panel, a second payment given back (payments.js).
   ['POST', '/api/author/payments/action', authorPaymentAction],
+  // „Autorski Wgląd” (insight-pass.js), where INSIGHT is on: who has it, and
+  // some days of it given by the author.
+  ['GET', '/api/author/insight', authorInsight],
+  ['POST', '/api/author/insight', giveInsight],
+  ['POST', '/api/author/insight/end', endGift],
   ['POST', '/api/author/news', publishNews],
   ['POST', '/api/author/news/edit', editNews],
   ['POST', '/api/author/news/delete', deleteNews],
@@ -365,6 +371,20 @@ const routes = [
   // Where the gateway sends the player back after paying: the shop's page of
   // the points, which waits for the gateway's news.
   ['GET', '/api/payments/return', paymentReturn],
+  // „Autorski Wgląd”, bought and once bought (insight-pass.js), only where
+  // INSIGHT is on; its payments go through the gateways above.
+  ['GET', '/api/insight/door', passDoor],
+  ['GET', '/api/insight/pass', getPass],
+  ['POST', '/api/insight/order', orderPass],
+  ['POST', '/api/insight/play', confirmPass],
+  ['POST', '/api/insight/claim', claimPass],
+  ['POST', '/api/insight/wear', wearPassThing],
+  ['POST', '/api/insight/stop', stopPass],
+  ['POST', '/api/insight/resume', resumePass],
+  ['POST', '/api/insight/withdraw', withdrawPass],
+  // The page before the purchase, once bought and after the end, on the test
+  // version, which sells nothing (insight-pass.js, testPass).
+  ['POST', '/api/test/insight', testPass],
   // The draw on the game's Discord server (discord.js): the clicks of its
   // button, sent and signed by Discord, and the link of a Discord account
   // to the account signed in, by the bot's link, and its undoing.
@@ -994,6 +1014,10 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The renewals of „Autorski Wgląd” (insight-pass.js) asked about at
+      // their gateways, the ones ended by the player ended there, and the
+      // quarter's room for the coming ones.
+      () => insightMaintenance(env, controller.scheduledTime),
       // The iPhone app's purchases given back at Apple (payments.js), where
       // the game sells there.
       () => appStoreMaintenance(env, controller.scheduledTime),

@@ -15,6 +15,7 @@ import { applicationsOf } from './guild-applications.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
+import { detachRenewals } from './insight.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
@@ -311,6 +312,9 @@ async function removeAccount(db, session, now) {
     db
       .prepare('UPDATE purchases SET user_id = -user_id, character_id = CASE WHEN character_id > 0 THEN -character_id ELSE character_id END WHERE user_id = ?')
       .bind(id),
+    // Its „Autorski Wgląd” renews no more: the cron ends it at the gateway
+    // (insight-pass.js), and what it gave goes with the account.
+    detachRenewals(db, id, now),
     // The Loteria's draws and the Discord draws its characters won, detached
     // the same way.
     ...detachedRows(db, `IN (${characters})`, [id]),

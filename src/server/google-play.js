@@ -17,8 +17,19 @@
 // secret of the same name; never in the code. Without it the gateway is not
 // ready, as off. GOOGLE_PLAY_API and GOOGLE_PLAY_TOKEN_URL replace Google's
 // addresses for the tests only.
+//
+// „Autorski Wgląd” (insight-pass.js) is a subscription there, renewed every
+// month (Google has no 30 days): its purchase's token stays the same for as
+// long as it renews, and each payment is an order of its own number. The
+// server reads it with subscriptionsv2.get, confirms the first purchase
+// (`acknowledge`; the renewals need none), ends its renewals and gives a part
+// of the money back with `cancel` and `revoke`. By Google's documentation of
+// 26.12.2026 (developer.android.com, "Subscription lifecycle"; the Android
+// Publisher API, purchases.subscriptionsv2).
 
+import insight from '../../data/insight.json' with { type: 'json' };
 import data from '../../data/payments.json' with { type: 'json' };
+import { isPassPack } from '../engine/insight.js';
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -87,12 +98,12 @@ export async function accessToken(env, fetcher = fetch) {
 }
 
 // A call of the API for the game's app, as the account.
-async function call(env, method, path, fetcher) {
+async function call(env, method, path, fetcher, body = {}) {
   const token = await accessToken(env, fetcher);
   return fetcher(`${apiBase(env)}/${encodeURIComponent(data.play.package)}/${path}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
-    body: method === 'POST' ? '{}' : undefined,
+    body: method === 'POST' ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(WAIT_MS),
   });
 }
@@ -122,9 +133,10 @@ export async function refundOrder(env, orderId, fetcher = fetch) {
 }
 
 // The purchases voided since `startTime` (purchases.voidedpurchases.list),
-// a page of them and the next page's token.
+// a page of them and the next page's token. With the subscriptions' (`type`
+// 1), whose renewals share one token, so theirs are known by the order.
 export async function voidedPurchases(env, startTime, pageToken = null, fetcher = fetch) {
-  const query = new URLSearchParams({ startTime: String(Math.floor(startTime)), maxResults: '1000' });
+  const query = new URLSearchParams({ startTime: String(Math.floor(startTime)), maxResults: '1000', type: '1' });
   if (pageToken) query.set('token', pageToken);
   const response = await call(env, 'GET', `purchases/voidedpurchases?${query}`, fetcher);
   if (!response.ok) throw new PlayError(`voided purchases not read (${response.status})`);
@@ -137,13 +149,95 @@ export async function voidedPurchases(env, startTime, pageToken = null, fetcher 
 // account's purchases, as a bank's chargeback does; the rest are refunds.
 export const voidedStatus = (reason) => (Number(reason) === 6 || Number(reason) === 7 ? 'charged_back' : 'refunded');
 
+const DAY = 24 * 60 * 60 * 1000;
+const STATES = {
+  SUBSCRIPTION_STATE_PENDING: 'pending',
+  SUBSCRIPTION_STATE_ACTIVE: 'active',
+  SUBSCRIPTION_STATE_CANCELED: 'active',
+  SUBSCRIPTION_STATE_IN_GRACE_PERIOD: 'late',
+  SUBSCRIPTION_STATE_ON_HOLD: 'held',
+  SUBSCRIPTION_STATE_PAUSED: 'held',
+  SUBSCRIPTION_STATE_EXPIRED: 'ended',
+  SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED: 'ended',
+};
+const subscriptionPath = (token) => `purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`;
+
+// A change of a subscription, and whether Google took it: also when what was
+// asked for is so already (`done`, told by a look at it).
+async function changed(env, token, verb, body, done, fetcher) {
+  try {
+    const response = await call(env, 'POST', `${subscriptionPath(token)}:${verb}`, fetcher, body);
+    if (response.ok) return true;
+    console.error(`google play: ${verb} of a subscription not taken (${response.status}${await googleWords(response)})`);
+    const now = await renewals.look({ env, ref: token }, fetcher);
+    return !now || done(now);
+  } catch (error) {
+    console.error(`google play: no answer to ${verb} of a subscription: ${error?.message ?? error}`);
+    return false;
+  }
+}
+
+// The renewed „Autorski Wgląd” as payment-providers.js describes a gateway's
+// `renewals`.
+const renewals = {
+  // The subscription as Google has it now, null for a token Google does not
+  // know or one of another product. Its one payment here is the last that
+  // passed, by its order's number, for the days up to `to`, with no price: it
+  // is the game's own, as a pack's (Google checked the money). While one does
+  // not pass, Google itself moves its end on for as long as it is to work,
+  // and about a day at first without a word ("silent grace period"). One that
+  // is paused or on hold does not work. Where Google does not name the last
+  // order that passed, the latest one counts only if it is the first of all (a
+  // renewal's number ends with "..0", "..1"), as a later one may have failed.
+  async look({ env, ref }, fetcher = fetch) {
+    const response = await call(env, 'GET', subscriptionPath(ref), fetcher);
+    if (response.status === 400 || response.status === 404 || response.status === 410) return null;
+    if (!response.ok) throw new PlayError(`subscription not read (${response.status}${await googleWords(response)})`);
+    const found = await response.json();
+    const item = (found.lineItems ?? []).find((one) => one.productId === insight.playId);
+    if (!item) return null;
+    const state = STATES[found.subscriptionState] ?? 'held';
+    const endsAt = Date.parse(item.expiryTime ?? '') || 0;
+    const renews = item.autoRenewingPlan?.autoRenewEnabled === true && state !== 'ended' && state !== 'pending';
+    const latest = String(found.latestOrderId ?? '');
+    const order = String(item.latestSuccessfulOrderId ?? (/\.\.\d+$/.test(latest) ? '' : latest));
+    return {
+      orderId: '',
+      state,
+      renews,
+      worksUntil: state === 'late' ? endsAt : state === 'active' && renews ? endsAt + DAY : 0,
+      payments: order && state !== 'pending' ? [{ ref: order, amount: null, currency: null, from: null, to: endsAt, paidAt: null }] : [],
+      payUrl: null,
+      sandbox: Boolean(found.testPurchase),
+      acknowledged: found.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+      country: typeof found.regionCode === 'string' ? found.regionCode : null,
+      replaces: typeof found.linkedPurchaseToken === 'string' ? found.linkedPurchaseToken : null,
+    };
+  },
+  // The first purchase confirmed. Whether Google took it.
+  async confirm({ env, ref }, fetcher = fetch) {
+    const response = await call(env, 'POST', `purchases/subscriptions/${encodeURIComponent(insight.playId)}/tokens/${encodeURIComponent(ref)}:acknowledge`, fetcher);
+    return response.ok;
+  },
+  // No payment after the days paid; it goes on to their end, and until then
+  // the player may take it back in Google Play.
+  stop: ({ env, ref }, fetcher = fetch) => changed(env, ref, 'cancel', { cancellationContext: { cancellationType: 'USER_REQUESTED_STOP_RENEWALS' } }, (now) => !now.renews, fetcher),
+  // The same for good, by the game: Google Play offers no way back to it.
+  end: ({ env, ref }, fetcher = fetch) => changed(env, ref, 'cancel', { cancellationContext: { cancellationType: 'DEVELOPER_REQUESTED_STOP_PAYMENTS' } }, (now) => !now.renews, fetcher),
+  // Over at once, with the money for the days left given back as Google
+  // counts them, or all of the last payment (`whole`).
+  giveBack: ({ env, ref, whole = false }, fetcher = fetch) => changed(env, ref, 'revoke', { revocationContext: whole ? { fullRefund: {} } : { proratedRefund: {} } }, (now) => now.state === 'ended', fetcher),
+};
+
 // The gateway as payments.js uses it: ready with the service account; an
 // order's payment has no page of the gateway's, only the product the app
 // buys (`sku`); a refund through orders.refund, done once Google takes it.
 export const googlePlayGateway = {
   ready: (env) => serviceAccount(env) !== null,
+  passWays: ['monthly'],
+  renewals,
   async create({ packId }) {
-    return { ref: null, url: null, sku: productOf(packId) };
+    return { ref: null, url: null, sku: isPassPack(packId) ? insight.playId : productOf(packId) };
   },
   async refund({ env, ref }, fetcher = fetch) {
     if (!ref) return { ok: false, done: false };

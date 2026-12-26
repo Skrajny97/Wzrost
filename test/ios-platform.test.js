@@ -85,6 +85,8 @@ describe('the words of other shops and phones', () => {
     'push.js': 'the app has a row of its own (nativePushRow)',
     'screens/shop.js': 'the notes on Google Play Billing; the app has no payments but Apple’s',
     'screens/shop-points.js': 'the purchase through Google Play and Stripe; the server gives the app neither',
+    'screens/insight-pass.js': '„Autorski Wgląd”, not in the app’s code (tools/ios-client.mjs)',
+    'screens/author-insight.js': 'the author’s panel',
     'screens/author.js': 'the author’s panel',
     'screens/author-changes.js': 'the author’s panel',
     'smoothness.js': 'the phone and browser named for the author’s panel',

@@ -34,6 +34,22 @@
 // test mode (sk_test_…) pays with test cards only, so its payments are for
 // the author's accounts alone and count as a tester's (payments.js).
 //
+// A gateway may also take a payment again by itself every some days: the
+// renewed „Autorski Wgląd” (insight-pass.js; `passWays`: which of its two ways
+// of paying a gateway has). Its `create` then gets `every`, the days, and its
+// `renewals` read such a subscription as the gateway has it now, or null
+// where it knows none (`look`: its order's number, its state 'pending',
+// 'active', 'late', 'held' or 'ended', whether it still renews, until when it
+// works by the gateway's own word while a payment is late, its last payments
+// and the page to pay a late one), end its renewals so that the player may
+// take that back (`stop`, `resume`) or for good (`end`). By Stripe's
+// documentation of 26.12.2026 (docs.stripe.com, "Billing": "Using webhooks
+// with subscriptions", "Cancel subscriptions"): Stripe tells of a payment of
+// it with invoice.paid, tries one that fails again by the rules set in its
+// panel, and does not promise the order of its news. So the news says only
+// which subscription to ask about, and what it is comes from Stripe's own
+// answer.
+//
 // "test" is the tests' own gateway. It takes no money: its payment has no
 // page, and its news is JSON signed with HMAC-SHA256 under
 // PAYMENTS_TEST_SECRET (the X-Test-Signature header), so a test plays the
@@ -82,6 +98,7 @@ const NOTICE_BYTES = 64 * 1024;
 
 const testGateway = {
   ready: () => true,
+  passWays: ['once'],
   async create({ orderId }) {
     return { ref: `test-${orderId}`, url: null };
   },
@@ -301,12 +318,12 @@ const STRIPE_TOLERANCE_MS = 5 * 60 * 1000;
 // A call of Stripe's API: its answer's JSON (null when it has none) and
 // whether it succeeded. Fields go as a form, the way the API takes them; an
 // idempotency key makes the same call twice do one thing.
-async function stripeCall(env, path, fields, idempotency, fetcher) {
+async function stripeCall(env, path, fields, idempotency, fetcher, method = 'POST') {
   const { key, api } = stripeSettings(env);
   const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' };
   if (idempotency) headers['Idempotency-Key'] = idempotency;
   const response = await fetcher(`${api}${path}`, {
-    method: 'POST',
+    method,
     headers,
     body: new URLSearchParams(fields).toString(),
     signal: AbortSignal.timeout(GATEWAY_WAIT_MS),
@@ -316,23 +333,28 @@ async function stripeCall(env, path, fields, idempotency, fetcher) {
 }
 
 // An object read from Stripe's API (a Checkout Session, a charge, a
-// dispute), or "the gateway does not answer" when Stripe gives none.
-async function stripeRead(env, path, fetcher) {
+// dispute), or "the gateway does not answer" when Stripe gives none; with
+// `missing` null for one Stripe says it does not have.
+async function stripeRead(env, path, fetcher, { missing = false } = {}) {
   const { key, api } = stripeSettings(env);
   let response;
   try {
     response = await fetcher(`${api}${path}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(GATEWAY_WAIT_MS) });
   } catch (error) {
-    console.error(`stripe: no answer reading ${path.split('/').slice(0, 3).join('/')}: ${error?.message ?? error}`);
+    console.error(`stripe: no answer reading ${whatOf(path)}: ${error?.message ?? error}`);
     throw gatewayDown();
   }
   const answer = await response.json().catch(() => null);
+  if (missing && response.status === 404) return null;
   if (!response.ok || !answer || typeof answer !== 'object') {
-    console.error(`stripe: ${path.split('/').slice(0, 3).join('/')} not read (${response.status}): ${stripeError(answer)}`);
+    console.error(`stripe: ${whatOf(path)} not read (${response.status}): ${stripeError(answer)}`);
     throw gatewayDown();
   }
   return answer;
 }
+
+// What an address of the API is about, for the log.
+const whatOf = (path) => path.split('?')[0].split('/').slice(0, 3).join('/');
 
 // The words of Stripe's error, for the log.
 const stripeError = (answer) => String(answer?.error?.message ?? answer?.error?.code ?? 'an answer without its page').slice(0, 200);
@@ -342,16 +364,23 @@ const stripeError = (answer) => String(answer?.error?.message ?? answer?.error?.
 // failed, or the session expired unpaid, by the order's number (its
 // metadata); a payment refunded whole, or a bank's dispute of it, by the
 // payment's number (the PaymentIntent, the purchase's provider_ref once paid).
-// A part of a payment given back is the author's own doing, in Stripe's
-// panel: the purchase keeps its points.
-const STRIPE_EVENTS = new Set([
+// A part of a payment given back ('part_refunded') is the end of a pass
+// given back within its days, paid for the days it worked (payments.js), or
+// else the author's own doing, in Stripe's panel: a pack keeps its points.
+// The news of a renewed pass names only its subscription ('renewal').
+export const STRIPE_EVENTS = new Set([
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
   'checkout.session.async_payment_failed',
   'checkout.session.expired',
   'charge.refunded',
   'charge.dispute.created',
+  'invoice.paid',
+  'invoice.payment_failed',
+  'customer.subscription.updated',
+  'customer.subscription.deleted',
 ]);
+const SUBSCRIPTION = /^sub_\w+$/;
 
 function stripeNotice(event) {
   const object = event?.data?.object;
@@ -364,16 +393,25 @@ function stripeNotice(event) {
     case 'checkout.session.async_payment_succeeded':
       // Unpaid yet: a way of paying whose money comes later.
       if (object.payment_status !== 'paid') return null;
-      return { orderId, ref: payment, status: 'paid', ...money(object.amount_total) };
+      return { orderId, ref: payment, status: 'paid', ...money(object.amount_total), ...(SUBSCRIPTION.test(object.subscription) && { subscription: object.subscription }) };
     case 'checkout.session.async_payment_failed':
       return { orderId, ref: '', status: 'failed', ...money(object.amount_total) };
     case 'checkout.session.expired':
       return { orderId, ref: '', status: 'expired', ...money(object.amount_total) };
     case 'charge.refunded':
-      if (object.refunded !== true) return null;
+      if (object.refunded !== true) return { orderId, ref: payment, status: 'part_refunded', ...money(object.amount_refunded) };
       return { orderId, ref: payment, status: 'refunded', ...money(object.amount) };
     case 'charge.dispute.created':
       return { orderId, ref: payment, status: 'charged_back', ...money(object.amount) };
+    case 'invoice.paid':
+    case 'invoice.payment_failed':
+    case 'customer.subscription.updated':
+    case 'customer.subscription.deleted': {
+      // An invoice of none is not the game's. Its subscription stood on it
+      // itself before Stripe's version of 31.03.2025.
+      const subscription = event.type.startsWith('invoice.') ? (object.parent?.subscription_details?.subscription ?? object.subscription) : object.id;
+      return SUBSCRIPTION.test(subscription) ? { orderId: '', ref: '', status: 'renewal', subscription } : null;
+    }
     default:
       return null;
   }
@@ -386,7 +424,7 @@ function stripeNotice(event) {
 // other. The object is read from Stripe at once, and the event taken as the
 // same one with the whole object, as it is now. Any other (Stripe's ping of
 // the address, v2's own events) changes nothing.
-const THIN_OBJECTS = { 'checkout.session': '/checkout/sessions', charge: '/charges', dispute: '/disputes' };
+const THIN_OBJECTS = { 'checkout.session': '/checkout/sessions', charge: '/charges', dispute: '/disputes', invoice: '/invoices' };
 
 async function thinNotice(env, event, fetcher) {
   const type = typeof event.type === 'string' && event.type.startsWith('v1.') ? event.type.slice(3) : '';
@@ -394,6 +432,8 @@ async function thinNotice(env, event, fetcher) {
   const related = event.related_object;
   const path = THIN_OBJECTS[related?.type];
   const id = String(related?.id ?? '');
+  // A subscription is asked about whole when it is settled.
+  if (SUBSCRIPTION.test(id)) return stripeNotice({ type, data: { object: { id } } });
   if (!path || !/^[A-Za-z0-9_]{1,255}$/.test(id)) throw unreadable();
   const object = await stripeRead(env, `${path}/${id}`, fetcher);
   return stripeNotice({ type, data: { object } });
@@ -404,6 +444,7 @@ export const stripeGateway = {
     const { key, secret, api } = stripeSettings(env);
     return /^(sk|rk)_(live|test)_\w+$/.test(key) && /^whsec_\w+$/.test(secret) && /^https?:\/\//.test(api);
   },
+  passWays: ['monthly', 'once'],
 
   // Stripe's test mode: test cards only, no money (payments.js keeps it for
   // the author's accounts and counts its payments as a tester's).
@@ -421,19 +462,34 @@ export const stripeGateway = {
   // itself would sell (its "merchant of record") and refuses a line without
   // a product tax code, which ended the author's first test purchase on
   // 9.12.2026 with "Bramka płatności nie przyjęła zamówienia"; the seller is
-  // the author, as the Regulamin zakupu says (/zakupy).
-  async create({ env, orderId, amount, currency, title, origin, lang }, fetcher = fetch) {
+  // the author, as the Regulamin zakupu says (/zakupy). With `every`, a
+  // number of days, the payment is taken again after each as many (a
+  // subscription, with the order's number in its own metadata), and the
+  // button still says „Zapłać”, not „Subskrybuj”: the law's words of the duty
+  // to pay. `page`: the page of the game the player comes back to, where it is
+  // not the one of the Punkty Systemu.
+  async create({ env, orderId, amount, currency, title, origin, lang, every = null, page = null }, fetcher = fetch) {
+    const back = (left) => {
+      const marks = new URLSearchParams([...(left ? [['przerwana', '1']] : []), ...(page ? [['strona', page]] : [])]).toString();
+      return `${origin}/api/payments/return${marks ? `?${marks}` : ''}`;
+    };
     const fields = [
-      ['mode', 'payment'],
+      ['mode', every ? 'subscription' : 'payment'],
       ['line_items[0][quantity]', '1'],
       ['line_items[0][price_data][currency]', String(currency).toLowerCase()],
       ['line_items[0][price_data][unit_amount]', String(amount)],
       ['line_items[0][price_data][product_data][name]', String(title)],
+      ...(every
+        ? [
+            ['line_items[0][price_data][recurring][interval]', 'day'],
+            ['line_items[0][price_data][recurring][interval_count]', String(every)],
+            ['subscription_data[metadata][order_id]', orderId],
+          ]
+        : [['payment_intent_data[metadata][order_id]', orderId]]),
       ['client_reference_id', orderId],
       ['metadata[order_id]', orderId],
-      ['payment_intent_data[metadata][order_id]', orderId],
-      ['success_url', `${origin}/api/payments/return`],
-      ['cancel_url', `${origin}/api/payments/return?przerwana=1`],
+      ['success_url', back(false)],
+      ['cancel_url', back(true)],
       ['locale', lang === 'en' ? 'en' : 'pl'],
       ['submit_type', 'pay'],
       ['managed_payments[enabled]', 'false'],
@@ -500,13 +556,15 @@ export const stripeGateway = {
     return null;
   },
 
-  // A whole payment given back, by its PaymentIntent; the same purchase's
-  // refund asked again is the same one (the key). Done when Stripe says so
-  // at once; else it waits for the event of it (charge.refunded).
-  async refund({ env, ref, orderId }, fetcher = fetch) {
+  // A whole payment given back, by its PaymentIntent, or with `part` only
+  // that much of it; the same purchase's refund asked again is the same one
+  // (the key). Done when Stripe says so at once; else it waits for the event
+  // of it (charge.refunded), or is asked about (refunded, below).
+  async refund({ env, ref, orderId, part = null }, fetcher = fetch) {
     if (!/^pi_\w+$/.test(String(ref ?? ''))) return { ok: false, done: false };
     try {
-      const { ok, answer } = await stripeCall(env, '/refunds', [['payment_intent', ref], ['metadata[order_id]', String(orderId)]], `refund-${orderId}`, fetcher);
+      const fields = [['payment_intent', ref], ...(part === null ? [] : [['amount', String(part)]]), ['metadata[order_id]', String(orderId)]];
+      const { ok, answer } = await stripeCall(env, '/refunds', fields, `refund-${orderId}`, fetcher);
       const taken = ok && ['succeeded', 'pending', 'requires_action'].includes(answer?.status);
       if (!taken) console.error(`stripe: the refund of ${orderId} was not taken: ${stripeError(answer)}`);
       return { ok: taken, done: taken && answer.status === 'succeeded' };
@@ -529,11 +587,92 @@ export const stripeGateway = {
     }
   },
 
+  // Whether a payment's refund, taken by Stripe before, has been done since:
+  // 'done' once `amount` of it went back, 'refused' when the way of paying did
+  // not take it, 'asked' while it goes (BLIK two hours, Przelewy24 three
+  // days), null when Stripe does not answer.
+  async refunded({ env, ref, amount }, fetcher = fetch) {
+    try {
+      const { data = [] } = await stripeRead(env, `/refunds?${new URLSearchParams([['payment_intent', ref], ['limit', '20']])}`, fetcher);
+      const back = data.filter((one) => one.status === 'succeeded').reduce((sum, one) => sum + one.amount, 0);
+      if (back >= amount) return 'done';
+      return data.some((one) => ['pending', 'requires_action'].includes(one.status)) ? 'asked' : 'refused';
+    } catch {
+      return null;
+    }
+  },
+
+  renewals: {
+    // A subscription as Stripe has it now, with its last paid payments, the
+    // oldest first: each the money taken and the days it is for. Stripe begins
+    // the next days first and takes the money for them about an hour later, or
+    // tries for longer ('late').
+    async look({ env, ref }, fetcher = fetch) {
+      if (!SUBSCRIPTION.test(String(ref ?? ''))) return null;
+      const found = await stripeRead(env, `/subscriptions/${ref}`, fetcher, { missing: true });
+      if (!found) return null;
+      const invoices = (status, limit, more = []) => stripeRead(env, `/invoices?${new URLSearchParams([['subscription', ref], ['status', status], ['limit', limit], ...more])}`, fetcher);
+      const paid = await invoices('paid', '5', [['expand[]', 'data.payments']]);
+      const late = ['past_due', 'unpaid'].includes(found.status) ? (await invoices('open', '1')).data?.[0]?.hosted_invoice_url : null;
+      return {
+        orderId: String(found.metadata?.order_id ?? ''),
+        state: STRIPE_STATES[found.status] ?? 'held',
+        renews: ['active', 'trialing', 'past_due', 'unpaid'].includes(found.status) && !found.cancel_at_period_end && !found.cancel_at,
+        worksUntil: null,
+        payments: (paid.data ?? []).map(stripePayment).reverse(),
+        payUrl: /^https:\/\//.test(String(late ?? '')) ? late : null,
+        sandbox: stripeGateway.sandbox(env),
+        acknowledged: true,
+      };
+    },
+    // No payment after the days paid; it goes on to their end.
+    stop: ({ env, ref }, fetcher = fetch) => stripeChanged(env, ref, 'POST', [['cancel_at_period_end', 'true']], fetcher),
+    resume: async ({ env, ref }, fetcher = fetch) => (await stripeChanged(env, ref, 'POST', [['cancel_at_period_end', 'false']], fetcher)) === true,
+    // Over at once; a payment not taken yet is not taken any more.
+    end: ({ env, ref }, fetcher = fetch) => stripeChanged(env, ref, 'DELETE', [], fetcher),
+  },
+
   // Every event it signed is taken (200): one the game has nothing to do
   // with, or of an order it does not know, is written in the log, as Stripe
   // would only send it again for three days.
   answer: () => json({ received: true }),
 };
+
+const seconds = (value) => (Number(value) || 0) * 1000;
+const STRIPE_STATES = { active: 'active', trialing: 'active', past_due: 'late', unpaid: 'late', incomplete: 'pending', canceled: 'ended', incomplete_expired: 'ended' };
+
+// A paid invoice of a subscription as the ledger takes it: the payment's
+// number (its PaymentIntent, which its refund and a dispute name; the
+// invoice's own for one that took no money), what was paid, the days it is
+// for and when it was paid.
+function stripePayment(invoice) {
+  const payment = (invoice.payments?.data ?? []).find((one) => one.status === 'paid')?.payment?.payment_intent ?? invoice.payment_intent ?? null;
+  const { start, end } = (invoice.lines?.data ?? []).reduce((best, { period }) => ((period?.end ?? 0) > (best.end ?? 0) ? period : best), {});
+  return {
+    ref: String(payment ?? invoice.id),
+    amount: Number(invoice.amount_paid),
+    currency: String(invoice.currency ?? '').toUpperCase(),
+    from: seconds(start),
+    to: seconds(end),
+    paidAt: seconds(invoice.status_transitions?.paid_at ?? invoice.created),
+  };
+}
+
+// A change of a subscription: true once Stripe took it, 'over' when it is over
+// already, so there is nothing more to end, false when it was not taken.
+async function stripeChanged(env, ref, method, fields, fetcher) {
+  if (!SUBSCRIPTION.test(String(ref ?? ''))) return false;
+  try {
+    const { ok, answer } = await stripeCall(env, `/subscriptions/${ref}`, fields, null, fetcher, method);
+    if (ok) return true;
+    console.error(`stripe: a subscription not changed: ${stripeError(answer)}`);
+    const now = await stripeRead(env, `/subscriptions/${ref}`, fetcher, { missing: true });
+    return !now || now.status === 'canceled' ? 'over' : false;
+  } catch (error) {
+    console.error(`stripe: no answer to a change of a subscription: ${error?.message ?? error}`);
+    return false;
+  }
+}
 
 // "google-play": Google Play Billing in the app from the Sklep Play (867 A;
 // google-play.js), the one the game sells through in the app.

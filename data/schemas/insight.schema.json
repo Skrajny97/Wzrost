@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Autorski Wgląd",
+  "description": "Cena i zasady Autorskiego Wglądu (src/engine/insight.js, src/server/insight-pass.js; DECISIONS.md, „Autorski Wgląd”). Kwoty w groszach, brutto.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["currency", "price", "days", "pointsPerDay", "withdrawalDays", "graceDays", "termsVersion", "playId", "months"],
+  "properties": {
+    "$comment": { "type": "string" },
+    "currency": {
+      "description": "Waluta ceny (ISO 4217), ta sama co w payments.json.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "price": {
+      "description": "Cena jednej płatności brutto w groszach.",
+      "type": "integer",
+      "minimum": 200
+    },
+    "days": {
+      "description": "Ile dni działa jedna płatność i ile daje dziennych porcji Punktów Systemu.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "pointsPerDay": {
+      "description": "Punkty Systemu na każdy dzień.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "withdrawalDays": {
+      "description": "Dni od zapłaty, w których można odstąpić od umowy.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "graceDays": {
+      "description": "Ile dni po końcu opłaconego czasu działa odnawiany Autorski Wgląd, dopóki operator płatności próbuje pobrać kolejną płatność.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 14
+    },
+    "termsVersion": {
+      "description": "Wersja regulaminu, którą przyjmuje kupujący: data na jego stronie (legal/insight).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "playId": {
+      "description": "Id subskrypcji w Play Console.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.]*$"
+    },
+    "months": {
+      "description": "Rzecz każdego miesiąca: miesiąc i id kosmetyku z data/cosmetics.json (event insight), od najwcześniejszego.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "item"],
+        "properties": {
+          "month": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+          "item": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+        }
+      }
+    }
+  }
+}

@@ -62,7 +62,9 @@ import { SHOP_VIEW, spaceOffers } from '../space-offers.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
 import { bandPrint, isBand } from '../trail-bands.js';
-import { insightDoor } from './insight.js';
+// [Autorski Wgląd]
+import { insightDoor } from './insight-pass.js';
+// [/Autorski Wgląd]
 import { mountShopPoints } from './shop-points.js';
 
 const HOME = '#/sklep';
@@ -166,6 +168,9 @@ export function mountShop(container, { params }) {
   // The Rozszerzenie the address names, marked while its card is new to the
   // eye.
   let pointed = params.card ?? null;
+  // [Autorski Wgląd]
+  const door = insightDoor();
+  // [/Autorski Wgląd]
   if (pointed) {
     setTimeout(() => {
       pointed = null;
@@ -237,7 +242,9 @@ export function mountShop(container, { params }) {
       paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
       // Google Play's rules: in the app no word of another way of paying.
       (paymentsOpen === 'play-silent' || paymentsOpen === 'play-unsure') && h('p', { class: 'shop-points-note', text: playNote(paymentsOpen) }),
-      insightDoor(),
+      // [Autorski Wgląd]
+      door,
+      // [/Autorski Wgląd]
       howItWorks(texts.lead, texts.rules),
       h(
         'div',

@@ -36,9 +36,10 @@ export const parlourAnswer = () => (iosApp() && storage.getStore().parlour ? sto
 // Without the games: off for everyone, or „Nie” to that question.
 export const parlourClosed = () => iosApp() && (!storage.getStore().parlour || storage.getStore().adult === 'no');
 
-// The words of other shops, phones and ways of paying, and of the codes, in
-// the game's texts in both languages.
-export const ELSEWHERE = /Google Play|Google Pay\b|Usług\p{L}* Google|Skle\p{L}* Play|Play Store|Play Console|Stripe|BLIK|Apple Pay|Android|Chrome|Samsung Internet|kod\p{L}* podarunkow|gift code/iu;
+// The words of other shops, phones and ways of paying, of the codes, and of
+// „Autorski Wgląd”, which the app does not sell and so has nothing of
+// (insight-pass.js; 3.1.3 b), in the game's texts in both languages.
+export const ELSEWHERE = /Google Play|Google Pay\b|Usług\p{L}* Google|Skle\p{L}* Play|Play Store|Play Console|Stripe|BLIK|Apple Pay|Android|Chrome|Samsung Internet|kod\p{L}* podarunkow|gift code|Autorsk\p{L}* Wgląd|Author['’]s Insight/iu;
 
 // The Salon Gier's games of chance and stakes, left out too while the app
 // does not have them (parlour.js).

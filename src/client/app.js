@@ -67,8 +67,11 @@ import { mountGrounds, mountWorld, worldOn } from './screens/brotherhoods.js';
 import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
+// [Autorski Wgląd]
 import { mountInsight } from './screens/insight.js';
-import { takePaymentReturn } from './screens/shop-points.js';
+import { mountInsightPass, passCame } from './screens/insight-pass.js';
+// [/Autorski Wgląd]
+import { takePaymentReturn } from './payment-wait.js';
 import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
 import { mountProfessions } from './screens/professions.js';
@@ -220,10 +223,13 @@ const ROUTES = [
   { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
-  // „Autorski Wgląd” (screens/insight.js), mock-ups: its page in the Sklep
-  // Systemu before and after the purchase, and the talks with the author.
-  { pattern: /^#\/sklep\/(?<page>wglad|wglad-aktywny)$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
+  // [Autorski Wgląd]
+  // „Autorski Wgląd”: its page in the Sklep Systemu, before the purchase and
+  // once bought (screens/insight-pass.js), and the talks with the author
+  // (screens/insight.js, mock-ups).
+  { pattern: /^#\/sklep\/wglad(?:-aktywny)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsightPass },
   { pattern: /^#\/wglad(?:\/(?<page>temat|glosowanie))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
+  // [/Autorski Wgląd]
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
   // at one Rozszerzenie from the queue it lengthens (space-offers.js).
   { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
@@ -697,11 +703,17 @@ window.addEventListener('insight-purchase', () => {
   if (state.character) checkPlayPurchases();
 });
 async function checkPlayPurchases() {
+  // [Autorski Wgląd]
+  if (location.hash.startsWith('#/sklep/wglad')) return;
+  // [/Autorski Wgląd]
   if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
   playLookedAt = Date.now();
   // In the iPhone app Apple's, the same way (apple-billing.js).
-  const { points } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
+  const { points, pass } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
   if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
+  // [Autorski Wgląd]
+  if (pass) passCame();
+  // [/Autorski Wgląd]
 }
 
 // When a camp upgrade ends, the character is fetched again (new levels,
@@ -761,9 +773,10 @@ function watchCrafting(now) {
 function route() {
   if (!state.character) return;
   // Back from the payment gateway's page at the game's own address, the page
-  // of the order, once (screens/shop-points.js).
-  if (!location.hash && takePaymentReturn()) {
-    location.replace('#/sklep/punkty');
+  // of the order, once (payment-wait.js).
+  const paid = location.hash ? null : takePaymentReturn();
+  if (paid) {
+    location.replace(paid);
     return;
   }
   const hash = location.hash || HOME;

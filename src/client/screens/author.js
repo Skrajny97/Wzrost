@@ -10,6 +10,9 @@
 import { createArena } from '../arena.js';
 import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
+// [Autorski Wgląd]
+import { createInsightPart } from './author-insight.js';
+// [/Autorski Wgląd]
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
 import { copyText } from '../native-app.js';
@@ -33,6 +36,12 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   const faq = createFaqEditor(() => {
     if (!gone) render();
   });
+  // [Autorski Wgląd]
+  // Who has „Autorski Wgląd”, and days of it given (author-insight.js).
+  const insight = createInsightPart(() => {
+    if (!gone) render();
+  });
+  // [/Autorski Wgląd]
   const ratings = createChangeRatings({ read: () => news, write: (answer) => (news = answer), render: () => render() });
   let arena = null;
   // The new players' path (1027): the period shown, in days (0: ever).
@@ -547,7 +556,17 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error
+        ? systemPanel(error)
+        : panel === null
+          ? h('p', { class: 'muted', text: 'Wczytywanie…' })
+          : [
+              [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart()],
+              // [Autorski Wgląd]
+              [insight.toggle(), insight.part()],
+              // [/Autorski Wgląd]
+              [namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+            ],
       h('button', {
         type: 'button',
         class: 'button button--world',

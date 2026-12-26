@@ -309,7 +309,12 @@ const narratorPoints = () => Boolean(document.querySelector('.guide'));
 // The Czat has the chat right there, and a change of "Co nowego?" and a topic
 // of the talks with the author their own line to write in, which the button
 // would stand over (screens/news.js, screens/insight.js).
-const chatInSight = () => location.hash === '#/czat' || /^#\/co-nowego\/\d/.test(location.hash) || location.hash === '#/wglad/temat';
+const chatInSight = () =>
+  // [Autorski Wgląd]
+  location.hash === '#/wglad/temat' ||
+  // [/Autorski Wgląd]
+  location.hash === '#/czat' ||
+  /^#\/co-nowego\/\d/.test(location.hash);
 // The narrator tells the chat's rules in his Społeczność chapter, on the
 // Czat, where he takes the player from the Społeczność's tabs (narrator.js);
 // a character made before his introduction has no list of his lines.

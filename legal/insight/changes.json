@@ -1,0 +1,19 @@
+{
+  "$comment": "What „Autorski Wgląd” changes on the other legal pages (tools/legal-pages.mjs), where INSIGHT is \"on\": each `old` once on its page, also with the iPhone's changes on it (legal/iphone/changes.json). A draft awaiting the author's word, as its terms beside this file.",
+  "prywatnosc": [
+    { "old": "gdy kupujesz Punkty Systemu: numer zamówienia", "new": "gdy kupujesz Punkty Systemu albo Autorski Wgląd: numer zamówienia" },
+    { "old": "numer zakupu u operatora płatności", "new": "numer zakupu i jego odnawiania u operatora płatności" },
+    { "old": "obsługuje płatność za Punkty Systemu na swoich zasadach", "new": "obsługuje płatność za Punkty Systemu i Autorski Wgląd na swoich zasadach" }
+  ],
+  "privacy": [
+    { "old": "when you buy System Points: the order number", "new": "when you buy System Points or Author's Insight: the order number" },
+    { "old": "the purchase's number at the payment operator", "new": "the number of the purchase and of its renewal at the payment operator" },
+    { "old": "handles the payment for System Points on its own rules", "new": "handles the payment for System Points and Author's Insight on its own rules" }
+  ],
+  "usun-konto": [
+    { "old": "subskrypcje powiadomień i wszystkie sesje logowania.", "new": "subskrypcje powiadomień i wszystkie sesje logowania. Kończy się też Autorski Wgląd i jego odnawianie." }
+  ],
+  "delete-account": [
+    { "old": "notification subscriptions and all sign-in sessions.", "new": "notification subscriptions and all sign-in sessions. Author's Insight and its renewal end too." }
+  ]
+}
