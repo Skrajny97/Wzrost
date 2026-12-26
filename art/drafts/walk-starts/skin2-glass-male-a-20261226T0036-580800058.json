@@ -1,0 +1,23 @@
+{
+  "id": "skin2-glass-male-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, the same upright bearing, size, place and long legs, but a different man in different clothes: the Living Stained Glass, a tall proud man who is himself a stained-glass window: every part of him is made of flat panes of coloured glass set in thin dark lead lines that follow the body, lit from inside. The light runs down him: white gold at the heart, then amber, orange, ruby red, and deep violet at the hem. A half-mask of ruby and amber panes covers his brow, eye and nose, one slanted eye glowing pure white; below it his closed mouth and strong clean-shaven jaw are bare, light natural skin. On his brow stands a tall crown of long pointed shards of glowing glass, amber in the middle, the middle one the tallest, ruby at the sides; no hair. The near shoulder is a pauldron of four curved ruby panes, one over the other, not a ball. A breastplate of amber panes with a white golden light behind them, a narrow waist, a golden clasp. Sleeves of ruby, amber and violet panes, a small finely drawn bare hand. A long coat of panes to the shins, open in front for the step: ruby at the hip, a flame of amber in the middle, violet at the hem, with a thin bronze edge. Behind him hangs his cloak: a fan of eight long pointed shards of blue glass running down from the shoulder blades and spreading behind him, midnight blue above, bright light blue at the sharp ends, the ends at different heights. Boots of ruby red glass. No cloth, no cloud, no gold crown band, no staff; Dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; nothing in the hands; exactly the strict side view of the first picture, facing right, the nose pointing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+      "usage": "the pattern: copy this figure's upright pose, height, size of the head, place, strict side view, long legs and step exactly, and the quality of the drawing: large clear shapes, soft shading in many steps, a crisp outline; not his crown, hair, cloud, robe, cloak and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-8/portraits/kleryk-A-gra.png",
+      "usage": "the new look: the same man: the ruby and amber half-mask with the white eye, the bare mouth and jaw, the crown of tall glass shards, the glowing amber breastplate, the sleeves and the coat of leaded panes from amber through ruby to violet, the cloak of long blue shards, the ruby boots; copy these things and their colours exactly; not his standing pose, no staff"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08070677457915412
+  },
+  "images": 4
+}
