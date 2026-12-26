@@ -144,7 +144,8 @@ const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BA
 // rule), and with the one set of the fight's rules of 0.8.88.
 const PERIODS = [
   ['0.8.80–0.8.87', '2026-12-25T17:37:30Z', '2026-12-26T17:43:20Z'],
-  ['od 0.8.88, jedne zasady walki', '2026-12-26T17:43:20Z', null],
+  ['0.8.88, jedne zasady walki', '2026-12-26T17:43:20Z', '2026-12-26T18:49:05Z'],
+  ['od 0.8.89, znowu zasady 0.8.87', '2026-12-26T18:49:05Z', null],
 ].map(([name, from, to]) => ({ name, from: Date.parse(from), to: to === null ? Number.MAX_SAFE_INTEGER : Date.parse(to) }));
 const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
 const { invasionChance } = await import('../src/engine/invasions.js');

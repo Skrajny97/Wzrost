@@ -44,11 +44,18 @@ jobs:
           SINCE: '2026-12-24T13:32:00Z'
           TO: '2026-12-26T17:43:20Z'
         run: node tools/arena-census.mjs
-      - name: Pojedynki od 0.8.88 (jedne zasady walki)
+      - name: Pojedynki w 0.8.88 (jedne zasady walki)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SINCE: '2026-12-26T17:43:20Z'
+          TO: '2026-12-26T18:49:05Z'
+        run: node tools/arena-census.mjs
+      - name: Pojedynki od 0.8.89 (znowu zasady 0.8.87)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SINCE: '2026-12-26T18:49:05Z'
         run: node tools/arena-census.mjs
       - name: Bossowie Bramy z bazy
         env:
