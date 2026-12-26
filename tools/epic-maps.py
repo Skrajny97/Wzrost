@@ -66,9 +66,12 @@ only moves and sways (from 26.12.2026 on), needs no such rules. What is what is
 numbered once, on the still drawing, and every pixel of its pictures knows from
 where on it it came (art/references/skins-epic/effects/epic_layers.py): the light
 cannot flicker from one picture to the next, and goes on where an arm hides it.
-Its source is art/epic/<picture>.map.png, those numbers as they are here, and in
-red SKIN and LINE where it is skin or a dark line round it, for the tones
-(tools/walk-tones.py). The map is the same without these.
+Its source is art/epic/<picture>.map.png: in red the part, or SKIN and LINE where
+it is skin or a dark line round it, for the tones (tools/walk-tones.py); in green
+which piece of its kind it is (which feather, pane, strand, billow), and in blue
+how far along it. When the light comes to each piece and how fast it goes on along
+it is said here (FLIGHT, …), and the map has the ticks, as above; a storm's are the
+source's own numbers, which its painter counts by itself.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -596,11 +599,53 @@ def maps_of(picture, mask, step):
     return np.concatenate([one for one, _ in made], 1)
 
 
-def bare(source):
+# A bird drawn in layers: the tick at which the light comes to the root of each
+# feather and how many pixels it goes along it in one, on foot; the plumes over the
+# mask one after another, the feathers of the cloak from the front one to the last,
+# each a little later. In the saddle it goes round in fewer ticks (TRIPS, the TRIP
+# of epic-bird.js), and all of it as much sooner.
+FLIGHT = {'plume': (1, .3, 2.2), 'shoulder': (4, 1, 2.2), 'cloak': (7, .7, 2.6), 'hair': (2, .2, 3)}
+TRIPS = {'walkers': 40, 'riders': 24}
+
+
+def feathered(made, kind):
+    part, piece, along = (made[:, :, n].astype(int) for n in range(3))
+    ticks = np.zeros(part.shape)
+    last = piece[(part == PARTS['feather']) & (piece < 20)].max()
+    for cells, name, order in (
+        ((part == PARTS['feather']) & (piece < 20), 'cloak', last - piece), ((part == PARTS['feather']) & (piece >= 20) & (piece < 30), 'plume', piece - 20),
+        ((part == PARTS['feather']) & (piece >= 30), 'shoulder', piece - 30), (part == PARTS['hair'], 'hair', piece),
+    ):
+        first, later, fast = FLIGHT[name]
+        ticks[cells] = (first + order * later + along / fast)[cells]
+    # A spot and its ring have the light all at once: when it is where they lie on
+    # their feather, in all pictures the same.
+    around = [(dy, dx) for dy in range(-2, 3) for dx in range(-2, 3)]
+    for one in np.unique(piece[part == PARTS['spot']]):
+        cells = ((part == PARTS['spot']) | (part == PARTS['ring'])) & (piece == one)
+        beside = np.zeros(part.shape, bool)
+        for dy, dx in around:
+            beside |= np.roll(np.roll(cells, dy, 0), dx, 1)
+        own = ticks[beside & (part == PARTS['feather']) & (piece == one)]
+        ticks[((part == PARTS['spot']) | (part == PARTS['ring'])) & (piece == one)] = np.median(own)
+    whole = np.round(ticks * TRIPS[kind] / TRIPS['walkers'])
+    assert whole.max() < TRIPS[kind], whole.max()
+    out = made.copy()
+    out[:, :, 1] = whole
+    out[:, :, 2] = np.where(part == PARTS['spot'], along, np.where(part == PARTS['eyes'], piece, 0))
+    out[part == 0] = 0
+    return out
+
+
+# Of each kind what makes the ticks out of the source's numbers.
+TIMED = {'bird': feathered}
+
+
+def bare(source, living, kind):
     """The map of a figure whose pixels came numbered (<picture>.map.png)."""
     made = source.copy()
     made[made[:, :, 0] >= LINE] = 0
-    return made
+    return TIMED[living](made, kind) if living in TIMED else made
 
 
 def opened(path):
@@ -644,7 +689,7 @@ def main():
                 picture = opened(drawing)
                 parts = opened(layers if os.path.exists(layers) else mask)
                 assert picture.shape == parts.shape, name
-                made = bare(parts) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
+                made = bare(parts, outfit['living'], kind) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
                 png = io.BytesIO()

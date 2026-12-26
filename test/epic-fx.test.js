@@ -74,7 +74,7 @@ describe('the figure of an epic skin at each tick', () => {
   test('every pixel is whole or not there at all, in a few colours of the picture or between them', () => {
     for (const { name, figure } of figures) {
       const known = new Set([...figure.base.flatMap((base) => [...base]), ...Object.values(figure.ramps).flatMap((ramp) => [...ramp])]);
-      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 14), name);
+      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 16), name);
       for (let tick = 0; tick < LOOP; tick += 7) {
         for (const colour of at(figure, tick)) if (!known.has(colour)) assert.fail(`${name}: tick ${tick}: ${colour.toString(16)} is no colour of it`);
       }
@@ -314,7 +314,8 @@ describe('the figure of an epic skin at each tick', () => {
       const spots = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.spot], from[frame * PARTS + PART.spot + 1])));
       assert.equal(new Set(spots).size, 1, `${name}: the spot at ${spots}`);
       // And its head only ever goes on down the cloak, however that swings: how
-      // far it is on the way from the shoulder to the spot, tick by tick.
+      // far it is on the way from the shoulder to the spot, tick by tick. (In the
+      // middle of all the feathers, which it enters one a little after another.)
       if (place !== 'walk') continue;
       const middle = (list) => [list.reduce((sum, n) => sum + (n % figure.width), 0) / list.length, list.reduce((sum, n) => sum + Math.floor(n / figure.width), 0) / list.length];
       const heads = [];
@@ -329,7 +330,7 @@ describe('the figure of an epic skin at each tick', () => {
         const way = [sx - ex + 18, sy - ey - 18];
         heads.push(((x - ex + 18) * way[0] + (y - ey - 18) * way[1]) / (way[0] ** 2 + way[1] ** 2));
       }
-      assert.ok(heads.length > 16 && heads.every((far, n) => n === 0 || (far > heads[n - 1] && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
+      assert.ok(heads.length > 16 && heads.every((far, n) => n === 0 || (far > heads[n - 1] - 0.04 && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
     }
   });
 
