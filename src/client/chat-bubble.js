@@ -30,6 +30,7 @@
 import { anyMentionNews, chatNews, onChatNews, onPrivateMessage, privateNews, wantConversation } from './chat-news.js';
 import { $, h, icon } from './dom.js';
 import { t } from './i18n.js';
+import { desktopLayout } from './layout-mode.js';
 import { isUnlocked, state } from './state.js';
 import { toast } from './ui.js';
 
@@ -111,12 +112,16 @@ function savedPlace() {
 
 // The room the button stands in: under the top bar, over the bottom bar and
 // over a bar of buttons held above it, as the points picked on the Statystyki
-// have (a player's „Zatwierdź” was half under the button, 23.12.2026).
+// have (a player's „Zatwierdź” was half under the button, 23.12.2026). The
+// computer's menu is no bar at the bottom but stands down the left side, and
+// the button beside it: in a window too narrow for the chat's column it stood
+// over the „Powrót” at the top.
 function room() {
+  const menu = desktopLayout() ? $('#menu') : null;
   const top = ($('#topbar')?.getBoundingClientRect().bottom ?? 0) + 8;
-  const bars = [...document.querySelectorAll('#menu .nav, .pending-bar')].filter((bar) => !bar.hidden).map((bar) => bar.getBoundingClientRect().top);
+  const bars = [...document.querySelectorAll(menu ? '.pending-bar' : '#menu .nav, .pending-bar')].filter((bar) => !bar.hidden).map((bar) => bar.getBoundingClientRect().top);
   const floor = bars.length ? Math.min(...bars) : window.innerHeight;
-  return { top, bottom: Math.max(top, floor - 8 - SIZE), width: document.documentElement.clientWidth };
+  return { top, bottom: Math.max(top, floor - 8 - SIZE), left: menu?.getBoundingClientRect().right ?? 0, right: document.documentElement.clientWidth };
 }
 
 let shown = null; // { button, bin, dragged } while the button is there
@@ -127,9 +132,9 @@ function stand() {
   // A finger moving the button keeps it where the finger is.
   if (!shown || shown.dragged()) return;
   place ??= savedPlace();
-  const { top, bottom, width } = room();
+  const { top, bottom, left, right } = room();
   shown.button.style.top = `${Math.round(top + (bottom - top) * place.y)}px`;
-  shown.button.style.left = `${place.side === 'left' ? EDGE : width - SIZE - EDGE}px`;
+  shown.button.style.left = `${place.side === 'left' ? left + EDGE : right - SIZE - EDGE}px`;
 }
 
 function light() {
@@ -252,8 +257,8 @@ function show() {
       return;
     }
     const rect = button.getBoundingClientRect();
-    const { top, bottom, width } = room();
-    place = { side: rect.left + SIZE / 2 < width / 2 ? 'left' : 'right', y: bottom > top ? clamp((rect.top - top) / (bottom - top), 0, 1) : 1 };
+    const { top, bottom, left, right } = room();
+    place = { side: rect.left + SIZE / 2 < (left + right) / 2 ? 'left' : 'right', y: bottom > top ? clamp((rect.top - top) / (bottom - top), 0, 1) : 1 };
     write(PLACE_KEY, JSON.stringify(place));
     stand();
   };
