@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-bird-of-vyraj-male-a-97",
+  "tool": "pixellab resize",
+  "description": "a bird prince in emerald armour with thin golden rims, sitting, seen exactly from the side, a golden bird mask with one glowing green eye, a long streaming plume of green feathers, a collar of green feathers, near-black leather trousers, a cloak of six long green peacock feathers, each ending in a blue eye with a golden ring, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-bm.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.010793104887008666
+  },
+  "images": 1
+}
