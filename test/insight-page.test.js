@@ -17,7 +17,7 @@ describe('Rozmowy z autorem na stronie', () => {
   const LOOK = { classId: 'mage', appearance: 'female', skin: 'light', evolution: null };
   const WHO = { name: 'Radomira', nameColor: null, look: LOOK };
   const TOPIC = { id: 5, title: 'Łowienie ryb w Stawie', ...WHO, answers: 2, at: Date.now(), answered: true, fresh: true };
-  const POSTS = [{ id: 11, author: true, text: 'Podoba mi się.' }, { id: 12, ...WHO, name: 'Mirogniew', role: 'moderator', text: 'Karp i szczupak.' }];
+  const POSTS = [{ id: 11, author: true, at: Date.now(), text: 'Podoba mi się.' }, { id: 12, ...WHO, name: 'Mirogniew', role: 'moderator', at: Date.now(), text: 'Karp i szczupak.' }];
   const VOTE = { id: 3, title: 'Co złowimy?', words: '', scene: 'art/places/arena', endsAt: Date.now() + 86400000, open: true, mine: null, choices: [{ name: 'Ryby', text: 'Nowe potrawy.', art: ['art/fish/golden-carp'] }, { name: 'Skrzynki', text: '', art: [] }] };
   let state;
   let kept;
@@ -61,7 +61,7 @@ describe('Rozmowy z autorem na stronie', () => {
     globalThis.location.hash = '#/wglad';
     answers = {
       '/api/insight/talks': { section: 'ideas', topics: [TOPIC, { id: 4, title: 'Muzyka', answers: 0, at: Date.now() - 86400000, closed: true }], next: null, waits: { ideas: false, news: false, votes: true }, me: { ...ME, opens: true } },
-      '/api/insight/topic': { topic: { id: 5, section: 'ideas', title: TOPIC.title }, first: { id: 10, ...WHO, text: 'Staw stoi w Obozie.' }, posts: POSTS, earlier: false, seen: 11, me: { ...ME, answers: true } },
+      '/api/insight/topic': { topic: { id: 5, section: 'ideas', title: TOPIC.title }, first: { id: 10, ...WHO, at: Date.now() - 86400000, text: 'Staw stoi w Obozie.' }, posts: POSTS, earlier: false, seen: 11, me: { ...ME, answers: true } },
       '/api/insight/votes': { votes: [VOTE, { ...VOTE, id: 2, title: 'Stare', open: false, mine: 1 }].map(({ words, choices, ...vote }) => vote), waits: {}, me: ME },
       '/api/insight/vote': { vote: VOTE, me: ME },
     };
@@ -106,13 +106,13 @@ describe('Rozmowy z autorem na stronie', () => {
 
   test('a topic: the author in gold without a name, the line over what is new, and an answer sent after the last post', async () => {
     const { screen, all, text } = await open({ page: 'temat', id: '5' });
-    assert.match(text(), /Radomira.*Staw stoi w Obozie\..*Autor gry.*Podoba mi się\..*Nowe odpowiedzi.*Mirogniew\(moderator\)Karp i szczupak\./);
+    assert.match(text(), /Radomirawczoraj, \d+:\d\d.*Staw stoi w Obozie\..*Autor grydziś, \d+:\d\d.*Podoba mi się\..*Nowe odpowiedzi.*Mirogniew\(moderator\)dziś, \d+:\d\dKarp i szczupak\./);
     assert.deepEqual([all('insight-post--author').length, all('insight-new').length], [1, 1]);
     // Nothing to report or to hide on the author's own words.
     assert.equal(all('insight-more').length, 2);
     const [field] = screen.find((node) => node.tagName === 'TEXTAREA');
     field.value = 'Dzięki!';
-    answers['/api/insight/posts'] = { posts: [{ id: 13, ...WHO, name: 'Dobrawa', own: true, editable: true, text: 'Dzięki!' }] };
+    answers['/api/insight/posts'] = { posts: [{ id: 13, ...WHO, name: 'Dobrawa', own: true, editable: true, at: Date.now(), text: 'Dzięki!' }] };
     const [form] = screen.find((node) => node.tagName === 'FORM');
     for (const listener of form.listeners.submit) listener({ preventDefault() {}, currentTarget: form });
     await settled();
