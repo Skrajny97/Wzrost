@@ -27,6 +27,11 @@
 // other language than the reader's has "A→ Przetłumacz", a machine's
 // translation (translate.js). A guild's leader and its deputies pin one
 // message of its channel over the Gildia tab (pinChat).
+//
+// The posts of the talks with the author (insight-talks.js) are messages too,
+// of a channel for each topic, "insight:<id>": read and written there alone,
+// under the same words refused, silences, reports, hidden players and
+// moderation.
 
 import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
 import { atOnce } from './at-once.js';
@@ -43,6 +48,7 @@ import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
 import { iosApp } from './platform.js';
 import { liveTrades, tradeNews } from './trades.js';
+import { ofTalk, readsTopic, topicBack, topicDown, topicIdSql } from './insight-topics.js';
 import { duelNews, duelsAsked } from './card-duel.js';
 import { duelNews as friendDuelNews } from './friend-duels.js';
 import { newsCommentsOn } from './features.js';
@@ -326,20 +332,22 @@ const linesKept = (text) =>
 // linkMaxLength signs, and the addresses keep their letters, stars only in
 // the words around them and in the labels. Only the admin's may be longer
 // (adminMaxLength), and an announcement (noticeMaxLength). Another member's link in a guild's channel (`guild`)
-// hears who adds links there.
-export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false } = {}) {
-  if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
+// hears who adds links there. A post of the talks with the author keeps its
+// lines too, and has its own most signs (`talk`, insight-talks.js).
+export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false, talk = 0 } = {}) {
+  const empty = () => new ApiError(400, 'empty', talk ? 'Najpierw coś napisz.' : 'Napisz wiadomość.');
+  if (typeof raw !== 'string') throw empty();
   const seen = unseen(raw.normalize('NFC'));
-  const text = (notice ? linesKept(seen) : seen.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim()).replace(FAQ_ADDRESS, 'FAQ #$1');
-  if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
+  const text = (notice || talk ? linesKept(seen) : seen.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim()).replace(FAQ_ADDRESS, 'FAQ #$1');
+  if (!text) throw empty();
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone
   // else since 14.11.2026). The page's counter by the line to write in
   // counts the same way (src/client/chat-length.js).
   const { maxLength, adminMaxLength, noticeMaxLength, linkMaxLength } = content().chat.rules;
-  const limit = admin ? adminMaxLength : notice ? noticeMaxLength : maxLength;
+  const limit = talk || (admin ? adminMaxLength : notice ? noticeMaxLength : maxLength);
   const shown = links ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
-  if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', `Wiadomość może mieć najwyżej ${limit} znaków.`);
+  if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', talk ? `Wpis może mieć najwyżej ${limit} znaków.` : `Wiadomość może mieć najwyżej ${limit} znaków.`);
   const words = [...content().chat.words, ...(content().chat.wordsEn ?? [])];
   // A word whose rude part sits inside one of wordsAllowed stays as written
   // ("pushujący", "rushujemy": 19.11.2026, the chat starred a player's
@@ -352,7 +360,7 @@ export function cleanText(raw, { admin = false, links = admin, guild = false, no
   };
   const masked = (part) => part.replace(WORD, (word) => (rude(word) ? '*'.repeat([...word].length) : word));
   if (!links) {
-    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', guild ? 'Linki na czacie gildii dodają tylko lider i zastępcy.' : 'Linki w czacie są niedozwolone.');
+    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', talk ? 'Linki może tu dodawać tylko autor gry.' : guild ? 'Linki na czacie gildii dodają tylko lider i zastępcy.' : 'Linki w czacie są niedozwolone.');
     return masked(text);
   }
   // With links: the words between the links and the labels masked, the
@@ -950,6 +958,9 @@ async function readable(db, character, userId, row, role = null) {
     if (!role) return false;
   } else if (ofNews(row.channel)) {
     if (!newsCommentsOn()) return false;
+  } else if (ofTalk(row.channel)) {
+    // Whom the reader hides, the talks tell by themselves: never the author.
+    return readsTopic(db, userId, row.channel, role);
   } else if (!chatChannels().some((channel) => channel.id === row.channel)) return false;
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
@@ -1052,7 +1063,9 @@ export async function chatPeople(context) {
 
 // The message a request names, still in the chat, with its writer's
 // account. A private one only its two characters see, and the moderation;
-// `character` is the one who asks, none for the moderation.
+// `character` is the one who asks, none for the moderation. A post of the
+// talks with the author is no message of the chat's to a player: the talks
+// have ways of their own to it (insight-talks.js).
 async function namedMessage(db, body, character = null) {
   const message = Number.isInteger(body.messageId)
     ? await db
@@ -1069,7 +1082,8 @@ async function namedMessage(db, body, character = null) {
   const outside =
     message &&
     character &&
-    ((ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel)) ||
+    (ofTalk(message.channel) ||
+      (ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel)) ||
       (ofParty(message.channel) && message.channel !== (await partyChannelOf(db, character.id))));
   if (!message || unseen || outside) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
   return message;
@@ -1083,18 +1097,24 @@ export async function reportChat(context) {
   const message = await namedMessage(db, await readJson(context.request), character);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie zgłosisz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Własnej wiadomości nie zgłosisz.');
-  await db.batch([
-    db.prepare('INSERT OR IGNORE INTO chat_reports (message_id, user_id, created_at) VALUES (?, ?, ?)').bind(message.id, session.userId, context.now),
+  await reported(db, message.id, session.userId, context.now);
+  return json({ text: t('Zgłoszono. Moderacja sprawdzi tę wiadomość.') });
+}
+
+// The report of a message written down, with what enough of them do; also of a
+// post of the talks with the author, whose topic goes with its opening post.
+export const reported = (db, messageId, userId, now) =>
+  db.batch([
+    db.prepare('INSERT OR IGNORE INTO chat_reports (message_id, user_id, created_at) VALUES (?, ?, ?)').bind(messageId, userId, now),
     db
       .prepare(
         `UPDATE chat_messages SET hidden_at = ? WHERE id = ? AND hidden_at IS NULL
            AND (SELECT COUNT(*) FROM chat_reports WHERE message_id = ? AND closed_at IS NULL) >= ?`,
       )
-      .bind(context.now, message.id, message.id, content().chat.rules.hideAfterReports),
-    db.prepare('DELETE FROM chat_pins WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND hidden_at IS NOT NULL)').bind(message.id, message.id),
+      .bind(now, messageId, messageId, content().chat.rules.hideAfterReports),
+    db.prepare('DELETE FROM chat_pins WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND hidden_at IS NOT NULL)').bind(messageId, messageId),
+    topicDown(db, messageId, now),
   ]);
-  return json({ text: t('Zgłoszono. Moderacja sprawdzi tę wiadomość.') });
-}
 
 // POST /api/chat/block {messageId}: the player stops seeing the messages of
 // the one who wrote it, also of their later characters.
@@ -1103,12 +1123,14 @@ export async function blockInChat(context) {
   const message = await namedMessage(db, await readJson(context.request), character);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie ukryjesz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Siebie nie ukryjesz.');
-  await db
-    .prepare('INSERT OR IGNORE INTO chat_blocks (user_id, blocked_id, name, created_at) VALUES (?, ?, ?, ?)')
-    .bind(session.userId, message.user_id, message.name, context.now)
-    .run();
+  await writerHidden(db, message, session.userId, context.now);
   return json({ blocked: (await blockedList(db, session.userId).all()).results });
 }
+
+// The one who wrote a message (its `user_id` and `name`) among those the
+// account hides, in the chat and in the talks with the author alike.
+export const writerHidden = (db, message, userId, now) =>
+  db.prepare('INSERT OR IGNORE INTO chat_blocks (user_id, blocked_id, name, created_at) VALUES (?, ?, ?, ?)').bind(userId, message.user_id, message.name, now).run();
 
 // POST /api/chat/unblock {id}: the messages of a hidden player show again.
 export async function unblockInChat(context) {
@@ -1239,8 +1261,9 @@ export async function chatReports(context) {
   const rows = await db
     .prepare(
       `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, m.deleted_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
-         COUNT(*) AS reports, MIN(r.created_at) AS reported_at
+         topic.title AS topic, topic.first_id = m.id AS opening, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
        FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id JOIN users u ON u.id = m.user_id
+         LEFT JOIN insight_topics topic ON topic.id = CASE WHEN m.channel LIKE 'insight:%' THEN ${topicIdSql('m.channel')} END
        WHERE r.closed_at IS NULL
        GROUP BY m.id
        ORDER BY reported_at
@@ -1259,6 +1282,9 @@ export async function chatReports(context) {
       comment: ofNews(row.channel),
       // Written with an application to a guild (guild-applications.js).
       application: row.channel.startsWith(`${APPLY}:`),
+      // A post of the talks with the author: its topic's title, and whether it
+      // opens it, as the title is its writer's too and goes down with it.
+      ...(ofTalk(row.channel) && { topic: row.topic, opening: row.opening === 1 }),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,
@@ -1274,7 +1300,8 @@ export async function chatReports(context) {
 // "keep" brings it back (not onto the pin, and not one its writer deleted,
 // deleteChat), and both close its reports; "muteDay" and "muteForever"
 // silence the account that wrote it. A moderator decides on no message of
-// the admin or of another moderator.
+// the admin or of another moderator. A topic of the talks with the author goes
+// down and comes back with its opening post.
 export async function moderateChat(context) {
   const { role, db } = await requireModeration(context);
   const body = await readJson(context.request);
@@ -1284,8 +1311,8 @@ export async function moderateChat(context) {
   const close = db.prepare('UPDATE chat_reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').bind(now, message.id);
   const mute = (until) => [db.prepare('UPDATE users SET chat_muted_until = MAX(COALESCE(chat_muted_until, 0), ?) WHERE id = ?').bind(until, message.user_id)];
   const actions = {
-    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id)],
-    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ? AND deleted_at IS NULL').bind(message.id), close],
+    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id), topicDown(db, message.id, now)],
+    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ? AND deleted_at IS NULL').bind(message.id), close, topicBack(db, message.id)],
     muteDay: () => mute(now + DAY),
     muteForever: () => mute(FOREVER),
   };

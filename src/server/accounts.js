@@ -12,9 +12,11 @@ import { characterView, detachedRows, loadPlayer, requirePlayer } from './charac
 import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
 import { applicationsOf } from './guild-applications.js';
+import { talksRemoval } from './insight-topics.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
+import { detachRenewals } from './insight.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
@@ -281,6 +283,11 @@ async function removeAccount(db, session, now) {
   const id = session.userId;
   const characters = 'SELECT id FROM characters WHERE user_id = ?';
   await db.batch([
+    // The topics of the talks with the author it wrote in, before its posts go
+    // with its messages; its marks there go with the account, and its votes
+    // are taken off the counts.
+    ...talksRemoval(db, 'user_id', id),
+    db.prepare('DELETE FROM insight_ballots WHERE user_id = ?').bind(id),
     db
       .prepare(`DELETE FROM chat_reports WHERE user_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE user_id = ? OR recipient_id IN (${characters}))`)
       .bind(id, id, id),
@@ -311,6 +318,9 @@ async function removeAccount(db, session, now) {
     db
       .prepare('UPDATE purchases SET user_id = -user_id, character_id = CASE WHEN character_id > 0 THEN -character_id ELSE character_id END WHERE user_id = ?')
       .bind(id),
+    // Its „Autorski Wgląd” renews no more: the cron ends it at the gateway
+    // (insight-pass.js), and what it gave goes with the account.
+    detachRenewals(db, id, now),
     // The Loteria's draws and the Discord draws its characters won, detached
     // the same way.
     ...detachedRows(db, `IN (${characters})`, [id]),

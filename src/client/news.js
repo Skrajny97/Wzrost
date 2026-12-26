@@ -9,6 +9,9 @@
 
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
+// [Autorski Wgląd]
+import { insightHeard } from './insight-news.js';
+// [/Autorski Wgląd]
 import { call, state } from './state.js';
 
 export const NEWS_HASH = '#/co-nowego';
@@ -48,10 +51,14 @@ export function watchNews(now) {
   if (!state.character || now - checkedAt < EVERY) return;
   checkedAt = now;
   call('GET', '/api/news/latest')
-    .then(({ newest, seen: before, since, ask }) => {
+    .then((answer) => {
+      const { newest, seen: before, since, ask } = answer;
       seenUpTo = Math.max(seenUpTo, before);
       unseenUpTo = newest && newest.id > before && newest.publishedAt > since ? newest.id : 0;
       question = ask ?? null;
+      // [Autorski Wgląd]
+      insightHeard(answer.insight);
+      // [/Autorski Wgląd]
       showDots();
     })
     .catch(() => {});
@@ -62,6 +69,9 @@ export function forgetNews() {
   seenUpTo = 0;
   unseenUpTo = 0;
   question = null;
+  // [Autorski Wgląd]
+  insightHeard(null);
+  // [/Autorski Wgląd]
   checkedAt = -Infinity;
 }
 

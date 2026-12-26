@@ -15,6 +15,9 @@ import { $, fill, h, icon, say, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
+// [Autorski Wgląd]
+import { insightWaits, insightWords } from './insight-news.js';
+// [/Autorski Wgląd]
 import { limitedNews, loweredNews } from './limited-goods.js';
 import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
@@ -462,6 +465,13 @@ export function updateTopbar(now = serverNow()) {
   const lowered = loweredNews();
   topbar.shop.classList.toggle('system-shop--ready', limited || lowered);
   topbar.shop.setAttribute('aria-label', limited ? t('Sklep Systemu, nowe przedmioty w Limitowanych') : lowered ? t('Sklep Systemu, nowe obniżki') : t('Sklep Systemu'));
+  // [Autorski Wgląd]
+  // And while something waits in „Autorski Wgląd” (insight-news.js).
+  if (insightWaits() !== null) {
+    topbar.shop.classList.add('system-shop--ready');
+    topbar.shop.setAttribute('aria-label', insightWords());
+  }
+  // [/Autorski Wgląd]
   // A dot when a chest of the Encyklopedia or a Bestiariusz waits.
   const chests = (character.encyclopedia?.ready ?? 0) + bestiaryReady(character, state.content);
   topbar.encyclopedia.classList.toggle('encyclopedia-button--ready', chests > 0);

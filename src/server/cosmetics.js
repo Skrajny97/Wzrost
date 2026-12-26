@@ -76,7 +76,7 @@ const noSuchThing = () => refuse({ code: 'invalid_cosmetic', message: 'Nie ma ta
 // engine, spentFrom): the bought ones never outnumber the rest. `winter`: the
 // character's calendar of Szczodre Gody with the price of a piece of the
 // winter set just bought (winterBought), or null to leave it as it is.
-async function save(context, session, row, next, spent = 0, winter = null) {
+export async function save(context, session, row, next, spent = 0, winter = null) {
   const db = context.env.DB;
   const result = await db
     .prepare(

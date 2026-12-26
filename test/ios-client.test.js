@@ -19,7 +19,7 @@ import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
 import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
-const OFF = { BROTHERHOODS: '', EPIC_SKINS: '' };
+const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: 'on' };
 // Whether the game itself has the module (wrangler.jsonc): the app gets it with the players.
 const IN_THE_GAME = varsOf().BROTHERHOODS === 'on';
 const app = iosClient('1.2.3 (abc)', OFF);
@@ -101,8 +101,21 @@ test('without the epic skins nothing of them is in the app’s code, nor their p
   assert.ok(Object.keys(clientManifest(CLIENT, '1').media).filter((path) => epic(path).length > 0).length >= 24);
 });
 
+// „Autorski Wgląd”: its card and page, the talks and the votes, the author's
+// part, what the app from the Sklep Play does with its purchase, its styles.
+const PASS = [/Autorsk\w* Wgl[ąa]d/, /\binsight(Pass|Door|Heard|Waits|Words|-pass|-talks|-news|-vote-form)|mountInsight|author-insight|\/api\/insight\b/i, /^\s*(:root\S* )?\.insight\b/, /\/wglad\b/];
+const pass = (text) => text.split('\n').flatMap((line, at) => PASS.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('nothing of „Autorski Wgląd” is in the app’s code, also where the game has it: Apple’s rules (3.1.3)', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => pass(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual(Object.keys(app.manifest.code).filter((path) => /insight/.test(path)), []);
+  // They are looked for well: the browser's files have them all.
+  const there = ['/app.js', '/screens/shop.js', '/screens/author.js', '/chat-bubble.js', '/play-billing.js', '/styles.css', '/screens/insight-pass.js', '/screens/insight-talks.js', '/layout.js', '/news.js'].map(read);
+  for (const text of there) assert.notDeepEqual(pass(text), []);
+});
+
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
@@ -111,7 +124,7 @@ test('with the modules on, the app has the browser’s code whole, but for the m
   const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
   for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki'])]);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd']);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {

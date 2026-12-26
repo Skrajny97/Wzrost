@@ -31,6 +31,9 @@ import {
   wearGearSet,
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+// The talks with the author and the votes of „Autorski Wgląd”.
+import { acceptTalkRules, answerTopic, closeTopic, deletePost, editPost, hideWriter, listTopics, openTopic, readTopic, reportPost } from './insight-talks.js';
+import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
 import { statsByHandSince } from './stat-points.js';
@@ -81,6 +84,7 @@ import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unl
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
 import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
 import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, confirmApplePurchase, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
+import { authorInsight, claimPass, confirmPass, endGift, getPass, giveInsight, insightMaintenance, orderPass, passDoor, resumePass, stopPass, testPass, wearPassThing, withdrawPass } from './insight-pass.js';
 import { changeEmail, confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
@@ -244,6 +248,11 @@ const routes = [
   // or marked done, a purchase restored, points taken back after a refund
   // in the gateway's panel, a second payment given back (payments.js).
   ['POST', '/api/author/payments/action', authorPaymentAction],
+  // „Autorski Wgląd” (insight-pass.js), where INSIGHT is on: who has it, and
+  // some days of it given by the author.
+  ['GET', '/api/author/insight', authorInsight],
+  ['POST', '/api/author/insight', giveInsight],
+  ['POST', '/api/author/insight/end', endGift],
   ['POST', '/api/author/news', publishNews],
   ['POST', '/api/author/news/edit', editNews],
   ['POST', '/api/author/news/delete', deleteNews],
@@ -365,6 +374,20 @@ const routes = [
   // Where the gateway sends the player back after paying: the shop's page of
   // the points, which waits for the gateway's news.
   ['GET', '/api/payments/return', paymentReturn],
+  // „Autorski Wgląd”, bought and once bought (insight-pass.js), only where
+  // INSIGHT is on; its payments go through the gateways above.
+  ['GET', '/api/insight/door', passDoor],
+  ['GET', '/api/insight/pass', getPass],
+  ['POST', '/api/insight/order', orderPass],
+  ['POST', '/api/insight/play', confirmPass],
+  ['POST', '/api/insight/claim', claimPass],
+  ['POST', '/api/insight/wear', wearPassThing],
+  ['POST', '/api/insight/stop', stopPass],
+  ['POST', '/api/insight/resume', resumePass],
+  ['POST', '/api/insight/withdraw', withdrawPass],
+  // The page before the purchase, once bought and after the end, on the test
+  // version, which sells nothing (insight-pass.js, testPass).
+  ['POST', '/api/test/insight', testPass],
   // The draw on the game's Discord server (discord.js): the clicks of its
   // button, sent and signed by Discord, and the link of a Discord account
   // to the account signed in, by the bot's link, and its undoing.
@@ -835,6 +858,27 @@ const routes = [
   ['POST', '/api/chat/unpin', unpinChat],
   ['GET', '/api/chat/reports', chatReports],
   ['POST', '/api/chat/moderate', moderateChat],
+  // The talks with the author (insight-talks.js) and the votes before a new
+  // module (insight-votes.js), only where INSIGHT is on and for those who have
+  // or had „Autorski Wgląd”; the moderation of the posts is the chat's.
+  ['GET', '/api/insight/talks', listTopics],
+  ['GET', '/api/insight/topic', readTopic],
+  ['POST', '/api/insight/topics', openTopic],
+  ['POST', '/api/insight/topics/close', closeTopic],
+  ['POST', '/api/insight/posts', answerTopic],
+  ['POST', '/api/insight/posts/edit', editPost],
+  ['POST', '/api/insight/posts/delete', deletePost],
+  ['POST', '/api/insight/posts/report', reportPost],
+  ['POST', '/api/insight/posts/hide', hideWriter],
+  ['POST', '/api/insight/rules', acceptTalkRules],
+  ['GET', '/api/insight/votes', listVotes],
+  ['GET', '/api/insight/vote', readVote],
+  ['POST', '/api/insight/vote', castVote],
+  // The author's own: a vote made, corrected, ended and taken away.
+  ['POST', '/api/insight/votes', makeVote],
+  ['POST', '/api/insight/votes/edit', editVote],
+  ['POST', '/api/insight/votes/end', endVote],
+  ['POST', '/api/insight/votes/delete', deleteVote],
   ['GET', '/api/reports', listReports],
   ['GET', '/api/reports/:id', getReport],
   ['POST', '/api/time/skip', skipWithTimePoints],
@@ -994,6 +1038,10 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The renewals of „Autorski Wgląd” (insight-pass.js) asked about at
+      // their gateways, the ones ended by the player ended there, and the
+      // quarter's room for the coming ones.
+      () => insightMaintenance(env, controller.scheduledTime),
       // The iPhone app's purchases given back at Apple (payments.js), where
       // the game sells there.
       () => appStoreMaintenance(env, controller.scheduledTime),

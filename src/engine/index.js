@@ -179,6 +179,7 @@ export * from './cosmetics.js';
 export * from './discounts.js';
 export * from './friday-sale.js';
 export * from './payments.js';
+export * from './insight.js';
 export * from './wanted.js';
 export * from './weeks.js';
 export * from './fame.js';

@@ -23694,4 +23694,40 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - Przyjęte: wejście w Sklepie Systemu, strona przed zakupem i po nim, Rozmowy z autorem, Głosowania. 49,99 zł na 30 dni, z odnawianiem albo bez.
 - 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
 - 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
-- Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
+- Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js`): najpierw na wersji testowej, w grze dopiero na słowo autora.
+
+## Autorski Wgląd: rozmowy z autorem i głosowania (26.12.2026, za flagą `INSIGHT`)
+
+Autor: „specjalny czat w grze, czy właściwie coś w rodzaju małego wewnętrznego forum, z którego jako pierwszego czerpałbym pomysły na nowe rzeczy” i „branie udziału w głosowaniach przed wdrożeniem danych modułów”. Przyjęte ekrany D (lista tematów), E (temat) i F (głosowanie) działają na prawdziwych danych. Kto ma Autorski Wgląd, pisze i głosuje, kto miał, tylko czyta (3601 A), reszta graczy nic z tego nie widzi. Liczby są w `data/insight-talks.json`. Poniższe zasady wybrane przy budowaniu, najprostsze zgodne z czatem:
+
+1. **Wpis to wiadomość czatu** w kanale swojego tematu (`insight:<numer>`), więc niedozwolone słowa, zakaz linków, zasady do zaakceptowania, wyciszenia, zgłoszenia, ukryte osoby, moderacja i tłumaczenie są te same co na czacie. Moderator widzi zgłoszony wpis na liście zgłoszeń czatu, z tytułem tematu. Poziom postaci nie ma znaczenia.
+2. **Lista** idzie od najnowszej odpowiedzi, po 20 tematów na raz. Temat pokazuje wpis otwierający i 30 ostatnich odpowiedzi, a wcześniejsze na przycisk.
+3. **Długości**: tytuł od 3 do 80 znaków, wpis do 2000 (autora do 5000), z zachowanymi akapitami. Wpis najwyżej co 10 sekund i 5 nowych tematów na dobę; autora to nie dotyczy.
+4. **Poprawka** własnego wpisu przez 15 minut (z tytułem, gdy otwiera temat), potem ma dopisek „(poprawiony)”. Przy imieniu stoi, kiedy wpis powstał, jak na liście tematów. Autor poprawia swoje zawsze. Zgłoszonego wpisu nie da się zmienić, dopóki nie sprawdzi go moderacja.
+5. **Usunięcie** własnego wpisu zawsze; zostaje po nim linia „Ten wpis został usunięty.”. Temat bez odpowiedzi znika cały, a z odpowiedziami zostaje z samym tytułem.
+6. **Zgłoszenia**: trzy ukrywają wpis do decyzji moderacji, a gdy to wpis otwierający, cały temat. Wpisów autora nie da się zgłosić ani ukryć. Moderatorzy czytają, piszą i głosują bez Autorskiego Wglądu, ale nie piszą zapowiedzi i nie robią głosowań.
+7. **Zapowiedzi** pisze tylko autor, bez odpowiedzi graczy. Temat zamyka i otwiera tylko autor i w zamkniętym nadal może odpisać.
+8. **Nowe** jest to, co przyszło po ostatnim otwarciu tematu; liczba na kafelku to odpowiedzi innych od ostatniego spojrzenia na listę, najwyżej 99. Kropka przy Sklepie Systemu świeci się, gdy autor odpisze w Twoim temacie, przy nowym głosowaniu i nowej zapowiedzi, a autorowi przy nowym wpisie. Gra pyta o nią co 10 minut, razem z „Co nowego?”.
+9. **Głosowanie** ma tytuł, kilka słów (można bez nich), obrazek, od 2 do 5 odpowiedzi (nazwa, zdanie, do 2 obrazków z gry albo bez) i ostatni dzień, najdalej za 60 dni; trwa do końca tego dnia polskiego czasu. Jeden głos na konto, do zmiany do końca. Wynik widać po własnym głosie, po końcu głosowania i autorowi od razu; procenty dają razem 100. Wyciszony na czacie też głosuje.
+10. **Autor poprawia głosowanie** także w trakcie, ale po pierwszym głosie nie zmienia liczby odpowiedzi. Może je zakończyć od razu, przedłużyć (także skończone) i usunąć.
+11. **Usunięte konto albo postać** zabiera swoje wpisy, jak na czacie, a temat z odpowiedziami innych zostaje bez imienia („postać usunięta”). Usunięte konto zabiera też swoje głosy. Kto przestał wspierać, tego głos zostaje.
+12. **Angielski**: zapowiedzi i głosowania tłumaczą się same przy publikacji, wpisy graczy na przycisk, jak na czacie, a tytuły tematów graczy zostają takie, jak je napisali.
+
+## Autorski Wgląd: płatności, punkty i przedmiot miesiąca (26.12.2026, za flagą `INSIGHT`)
+
+Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe przez Stripe i Sklep Play równocześnie”. Przyjęte ekrany A–C działają na prawdziwych danych (`src/server/insight-pass.js`, `src/engine/insight.js`, `data/insight.json`). Poniższe zasady wybrane przy budowaniu:
+
+1. **Jedna księga zakupów.** Zapłata za Autorski Wgląd jest zakupem jak paczka Punktów Systemu, więc liczy się do 400 zł na 30 dni i do limitu kwartału.
+2. **Limit kwartału.** Odnawianie sprzedaje się tylko wtedy, gdy wszystkie jego płatności do końca tego i w następnym kwartale mieszczą się obok reszty; inaczej zostaje „Tylko 30 dni”. Paczki zostawiają miejsce na odnowienia. Odnowienie, które by się nie zmieściło, gra kończy na 7 dni przed terminem: nic nie pobiera, opłacone dni działają do końca, a strona mówi dlaczego i od kiedy można kupić znowu.
+3. **Dwa sposoby w przeglądarce** (Stripe): co 30 dni kartą, Apple Pay albo Google Pay, i jeden raz na 30 dni, także BLIKIEM i Przelewy24. W aplikacji ze Sklepu Play tylko subskrypcja Google Play, odnawiana co miesiąc. W aplikacji na iPhone’a nie ma z tego nic, także dla kogoś, kto Autorski Wgląd ma (zasady Apple, 3.1.3 b).
+4. **Spóźniona płatność** działa jeszcze najwyżej 7 dni, bez punktów za te dni. Zapłacona liczy się od starego terminu, a nie zapłacona kończy Autorski Wgląd.
+5. **Odstąpienie** jest możliwe przez 14 dni po każdej płatności, także odnowionej. Gracz płaci 1/30 ceny za każdy rozpoczęty dzień i zachowuje punkty z tych dni; przedmiot miesiąca znika. W Google Play kwotę liczy Google.
+6. **Cały zwrot albo cofnięcie przez bank** zabiera dni, odebrane punkty (nigdy poniżej zera) i przedmiot miesiąca oraz kończy odnawianie. Cofnięcie jakiejkolwiek zapłaty przez bank kończy odnawianie na koncie.
+7. **Rezygnacja** działa od jednego stuknięcia: gra zapisuje ją najpierw u siebie i powtarza operatorowi do skutku. Płatność pobrana po niej wraca w całości. Usunięcie konta robi to samo.
+8. **Jeden Autorski Wgląd naraz**, bez kupowania na zapas.
+9. **Punkty**: porcja 80 od północy polskiego czasu, 30 porcji za każdą płatność, także gdy miesiąc Google ma 31 dni. Dostaje je postać, którą gracz akurat gra. Liczą się jak zdobyte, nie kupione.
+10. **Przedmiot miesiąca** odbiera każda postać konta. Dopóki `months` w `data/insight.json` jest puste, gra o nim nie wspomina.
+11. **Panel autora** pokazuje, kto ma Autorski Wgląd, jakie zwroty czekają, i pozwala dać komuś od 1 do 366 dni.
+12. **`INSIGHT_FOR: "authors"`**: po włączeniu w grze stronę i zakup widzą na początku tylko konta autora i ci, którym autor go dał, żeby pierwszy prawdziwy zakup zrobił autor.
+13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta to szkic. Wchodzą na strony gry razem z włączeniem `INSIGHT`, po słowie autora.
+14. **Po angielsku** nazywa się „Author’s Insight”.

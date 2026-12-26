@@ -23,9 +23,10 @@ import { questPeriod } from '../engine/index.js';
 import { isAuthor } from './author.js';
 import { newsChannel, requireChatter } from './chat.js';
 import { content, OVERLAYS } from './content.js';
-import { englishOn, newsCommentsOn } from './features.js';
+import { englishOn, insightOn, newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
+import { insightDot, waitsAsked } from './insight-news.js';
 import { forIos, iosApp, titleForIos } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
@@ -231,12 +232,13 @@ export async function newsEntry(context) {
 // it plays, and the question to ask in the game now (`ask`), or null: of a
 // bigger change that came before today (Polish time) and at most
 // tuning.askDays ago, after the account was made, not asked yet and not
-// rated, the oldest first, one a day.
+// rated, the oldest first, one a day. With it what waits in „Autorski Wgląd”
+// (`insight`, insight-news.js), for the dot of the Sklep Systemu, or null.
 export async function latestNews(context) {
   const session = await requireSession(context);
   const db = context.env.DB;
   const today = questPeriod('daily', context.now, content()).startsAt;
-  const [{ results: newest }, { results: asked }] = await db.batch([
+  const [{ results: newest }, { results: asked }, talks] = await db.batch([
     db.prepare('SELECT id, published_at FROM news ORDER BY id DESC LIMIT 1'),
     db
       .prepare(
@@ -246,6 +248,7 @@ export async function latestNews(context) {
          ORDER BY n.id LIMIT 1`,
       )
       .bind(session.userId, today, today - tuning.askDays * DAY, today),
+    ...(insightOn() && !iosApp() ? [waitsAsked(db, session.userId, context.now)] : []),
   ]);
   const [entry] = asked;
   const question = entry ? worded(entry, 'question', language()) : null;
@@ -260,6 +263,7 @@ export async function latestNews(context) {
     seen: session.newsSeen ?? 0,
     since: session.user.createdAt,
     ask: ask ? { id: entry.id, question: ask, talk: newsCommentsOn() } : null,
+    ...(talks && { insight: insightDot(talks.results[0], isAuthor(context.env, session.user)) }),
   });
 }
 

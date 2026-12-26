@@ -94,6 +94,13 @@ export const ICONS = {
   banner: [path('M6 21V3'), path('M6 4h12l-3 4 3 4H6')],
   // What the player may change here: the guild's crest (crest-window.js).
   pencil: [path('M4 20l1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z'), path('M14 7l3 3')],
+  // [Autorski Wgląd]
+  // „Autorski Wgląd” (screens/insight-pass.js): the author's quill over a written
+  // line, a ballot going into its box, and a post's three dots.
+  quill: [path('M20.5 3.5c-6.7.5-11.3 3.2-12.7 8.7-.4 1.5-.3 2.9.1 4.1 1.2.3 2.7.3 4.1-.1 1.4-.4 2.6-1 3.7-1.9l-1.9-.8 3.4-.7c1.7-2.2 2.9-5.3 3.3-9.3z'), path('M4 20.5L14.7 9.3'), path('M11 20.5h8')],
+  ballot: [path('M3.5 13h17v7.5h-17z'), path('M7 13V4h10v9'), path('M9.6 8.4l1.9 1.9 3.3-3.7')],
+  more: [solid('M3.8 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z'), solid('M10.3 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z'), solid('M16.8 12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0z')],
+  // [/Autorski Wgląd]
   // A champion's floor on the Wieże's board (tower-board.js): a crown of
   // three points over its band.
   crown: [path('M4.5 16.5L3 7.5l5 4.2 4-6.7 4 6.7 5-4.2-1.5 9z'), path('M4.5 19.5h15')],

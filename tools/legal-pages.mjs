@@ -1,6 +1,7 @@
-// The legal pages with what the iPhone app changes on them, put among the
-// site's files as the game is deployed (.github/workflows/deploy.yml), from
-// legal/iphone. Until then today's pages stay as they are in src/client.
+// The legal pages with what the iPhone app and „Autorski Wgląd” change on
+// them, put among the site's files as the game is deployed
+// (.github/workflows/deploy.yml), from legal/iphone and legal/insight. Until
+// then today's pages stay as they are in src/client.
 //
 //   node tools/legal-pages.mjs [--env test]
 //
@@ -18,6 +19,10 @@
 // - PAYMENTS_APP: with it, or with the changes announced, the purchase terms
 //   of the iPhone app are there (zakupy-iphone.html, purchases-iphone.html).
 //   Selling to everyone, not only the author, needs the changes announced.
+// - INSIGHT "on": the terms of „Autorski Wgląd” are there (autorski-wglad.html,
+//   authors-insight.html), with their numbers from data/insight.json and
+//   data/payments.json, and the Polityka and the page on deleting an account
+//   name it. What they say of a month's item comes with the first one there is.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url);
 const NOTICE_DAYS = 14;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ENGLISH = new Set(['terms', 'privacy', 'purchases', 'support', 'delete-account']);
+const ENGLISH = new Set(['terms', 'privacy', 'purchases', 'support', 'delete-account', 'authors-insight']);
 
 const time = (day) => {
   const at = DAY.test(day ?? '') ? Date.parse(`${day}T00:00:00Z`) : NaN;
@@ -46,14 +51,52 @@ export function textDays(value) {
 
 // `old` for `next` on a page that has it once; anything else stops the
 // deployment, as the page has changed since the change was written.
-function put(html, old, next, page) {
+function put(html, old, next, page, list = 'legal/iphone/changes.json') {
   const parts = html.split(old);
-  if (parts.length !== 2) throw new Error(`${page}.html: „${old.slice(0, 80)}” jest na stronie ${parts.length - 1} razy, a ma być raz. Popraw legal/iphone/changes.json.`);
+  if (parts.length !== 2) throw new Error(`${page}.html: „${old.slice(0, 80)}” jest na stronie ${parts.length - 1} razy, a ma być raz. Popraw ${list}.`);
   return parts.join(next);
 }
 
 // Map of page → HTML of those that differ from src/client on the day `today`.
-export function legalPages({ vars, today, changes, page, own }) {
+export function legalPages({ insight, ...asked }) {
+  const pages = iphonePages(asked);
+  return asked.vars.INSIGHT === 'on' ? withInsight(pages, asked.page, insight) : pages;
+}
+
+// The terms of „Autorski Wgląd” with the numbers it is sold by, and the other
+// pages, as they are by now, with its name on them.
+function withInsight(pages, page, { rules, limits, changes, own }) {
+  for (const name of ['autorski-wglad', 'authors-insight']) {
+    const english = ENGLISH.has(name);
+    const price = (rules.price / 100).toFixed(2);
+    const values = {
+      date: written(rules.termsVersion, english),
+      price: english ? price : price.replace('.', ','),
+      days: rules.days,
+      points: rules.pointsPerDay,
+      total: rules.days * rules.pointsPerDay,
+      withdrawal: rules.withdrawalDays,
+      grace: rules.graceDays,
+      limit: limits.monthlyLimit / 100,
+      limitDays: limits.limitDays,
+    };
+    const html = own(name).replace(/\{thing:([^{}]*)\}/g, (_, text) => (rules.months.length > 0 ? text : ''));
+    pages.set(name, html.replace(/\{(\w+)\}/g, (whole, key) => {
+      if (!Object.hasOwn(values, key)) throw new Error(`legal/insight/${name}.html: nieznane ${whole}.`);
+      return values[key];
+    }));
+  }
+  for (const [name, list] of Object.entries(changes)) {
+    if (name === '$comment') continue;
+    pages.set(
+      name,
+      list.reduce((html, one) => put(html, one.old, one.new, name, 'legal/insight/changes.json'), pages.get(name) ?? page(name)),
+    );
+  }
+  return pages;
+}
+
+function iphonePages({ vars, today, changes, page, own }) {
   const days = textDays(vars.IPHONE_TEXTS);
   const shown = days && time(today) >= time(days.announced) ? days : null;
   const selling = Boolean(vars.PAYMENTS_APP);
@@ -97,6 +140,12 @@ export const files = {
   changes: JSON.parse(readFileSync(new URL('legal/iphone/changes.json', ROOT), 'utf8')),
   page: (name) => readFileSync(new URL(`src/client/${name}.html`, ROOT), 'utf8'),
   own: (name) => readFileSync(new URL(`legal/iphone/${name}.html`, ROOT), 'utf8'),
+  insight: {
+    rules: JSON.parse(readFileSync(new URL('data/insight.json', ROOT), 'utf8')),
+    limits: JSON.parse(readFileSync(new URL('data/payments.json', ROOT), 'utf8')),
+    changes: JSON.parse(readFileSync(new URL('legal/insight/changes.json', ROOT), 'utf8')),
+    own: (name) => readFileSync(new URL(`legal/insight/${name}.html`, ROOT), 'utf8'),
+  },
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -107,7 +156,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const pages = legalPages({ vars: (env ? config.env[env] : config).vars, today, ...files });
     for (const [name, html] of pages) writeFileSync(new URL(`src/client/${name}.html`, ROOT), html);
-    console.log(pages.size > 0 ? `Strony prawne zmienione dla iPhone’a: ${[...pages.keys()].join(', ')}.` : 'Strony prawne bez zmian.');
+    console.log(pages.size > 0 ? `Strony prawne nowe albo zmienione: ${[...pages.keys()].join(', ')}.` : 'Strony prawne bez zmian.');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
