@@ -441,7 +441,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const other of units) if (other.side !== unit.side && other.hp > 0 && (other.wound ?? 0) > most) most = other.wound;
     return 1 - most;
   };
-  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * faded() * healCut(unit));
+  // `whole`: a potion's, which heals what it says however long the fight.
+  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount, whole = false) => restore(unit, amount * sunless * (whole ? 1 : faded()) * healCut(unit));
   // Life drained by a skill on many foes (Lament dusz, Mgła Nawii, Pomór):
   // one use gives back at most `drainMost` of the maximum HP in all, the
   // rest of it is lost (23.12.2026: up to 98% in one use on a Tower's floor).
@@ -644,7 +645,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
 
   // Borowina (the place's trait `healBonus`): the allies' healing, by
   // skills and potions, gives back a share more HP. No random numbers.
-  const mend = (/** @type {Unit} */ unit, /** @type {number} */ amount) => heal(unit, unit.side === 'ally' ? amount * (1 + (trait?.healBonus ?? 0)) : amount);
+  const mend = (/** @type {Unit} */ unit, /** @type {number} */ amount, whole = false) => heal(unit, unit.side === 'ally' ? amount * (1 + (trait?.healBonus ?? 0)) : amount, whole);
 
   // A potion of a kind (`heal`, `mana`, `cure` or `revive`) the unit carries
   // and has not drunk yet in this fight; of the cures the one for the effect
@@ -663,7 +664,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const potionTexts = content.potionUse.texts;
     const power = 1 + (unit.potionBonus ?? 0);
     if (kind === 'heal') {
-      const amount = mend(unit, potion.amount * power * unit.maxHp);
+      const amount = mend(unit, potion.amount * power * unit.maxHp, true);
       log(() => ({ t, kind: 'potion', effect: 'heal', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkHeal', actions, { ...vars, amount }) }));
     } else if (kind === 'cure') {
       // The effect goes and stays off to the end of the fight.
@@ -1600,14 +1601,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const weapon = actor.weapon;
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
-    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * through(actor, owner) * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
+    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
     const amount = Math.max(1, Math.round(struck));
     // What a skill's blow has left once the summon falls (below).
     const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
     decoy.hp = Math.max(0, decoy.hp - amount);
-    dealt[actor.id] += Math.max(1, Math.round(struck * (1 - rest)));
+    dealt[actor.id] += Math.max(1, Math.round(struck * through(actor, owner) * (1 - rest)));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,

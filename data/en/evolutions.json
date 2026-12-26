@@ -477,7 +477,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 70% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to the HP restored.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to the HP restored.",
         "brief": "Raises a fallen ally once a fight, and healing smites an enemy."
       }
     },
@@ -662,7 +662,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 80% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to one and a half times the HP restored.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 45% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to one and a half times the HP restored.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -845,7 +845,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 90% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to twice the HP restored.",
+        "text": "Once a fight raises every fallen member of the party: each rises with 50% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to twice the HP restored.",
         "brief": "Raises every fallen ally once a fight, and healing smites an enemy."
       }
     },
