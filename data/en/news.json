@@ -2869,6 +2869,10 @@
     "0.8.88": {
       "title": "Version 0.8.88",
       "body": "- The Oak: with the Fourth try privilege you can now hit four times in a mini-game. Four hits give +30% of what the work brings, and in Crafting and Jewelcrafting +6 pp chance of a higher rarity.\n- You can claim a training from the Training Yard while your character is on an exploration too, with one tap on the Camp's board. While it waits, a dot lights up at the Camp.\n- A wanted poster now says which material the wanted creature leaves.\n- “View” in the Settings (75 to 125%) now also works on tablets where only the number used to change. If yours is set to something other than 100%, the game will open at that size right away."
+    },
+    "0.8.90": {
+      "title": "Version 0.8.90",
+      "body": "- More of the game moves: gold and acorns fly to where they go, an order handed in on the Order Board is stamped and falls off its nail, and the chests of the Encyclopedia and the Bestiary burst into gold. If you like it calm, turn the animations off in the Settings.\n- The Tavern has a new tab, Food: Zbylut buys fish, crops and dishes there for more than from the bag, the better your relationship, the more. It was a player's idea!\n- When you buy at the Marketplace, it now shows how many pieces there are at each price and how many of them you take. Much higher prices are marked in red, and at first the window only suggests pieces at the lowest price.\n- A guild can have a description: its leader and deputies write the rules under the crest, for every member and anyone who opens the guild's card. A player's idea too.\n- Your character can have a description too. Add it on your own card, under the title.\n- The Brotherhood Oak: privileges that need setting up have a “Set” button that leads straight to the right place. When a privilege waits for a building in your Camp, the Oak now says so after you take it too.\n- Herbs at Jagna's and Gościwit's now rise in price with your character level the way Wszebor's materials do. With a better relationship you pay less."
     }
   }
 }

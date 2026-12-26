@@ -9,13 +9,13 @@ const costOf = (offer, pieces) => (pieces >= offer.count ? wholeCost(offer) : pi
 
 // `offers` ({ id, count, listed, buyNow, piecePrice, endsAt }), at most
 // `sellers` of them. Returns how many of `wanted` there are (`count`), the
-// gold for them and how many sell them (`sellers`).
+// gold for them and what of it comes from which offer (`parts`).
 export function planPieces(offers, wanted, sellers) {
   const rest = [...offers];
   let left = wanted;
   let gold = 0;
-  let used = 0;
-  while (left > 0 && rest.length > 0 && used < sellers) {
+  const parts = [];
+  while (left > 0 && rest.length > 0 && parts.length < sellers) {
     const asks = rest.map((offer) => {
       const pieces = Math.min(left, offer.count);
       const cost = costOf(offer, pieces);
@@ -25,10 +25,21 @@ export function planPieces(offers, wanted, sellers) {
     const [{ offer, pieces, cost }] = asks;
     left -= pieces;
     gold += cost;
-    used += 1;
+    parts.push({ id: offer.id, piecePrice: offer.piecePrice, count: pieces, cost });
     rest.splice(rest.indexOf(offer), 1);
   }
-  return { count: wanted - left, gold, sellers: used };
+  return { count: wanted - left, gold, parts };
+}
+
+// How many pieces stand at each price, the cheapest first, and how many of them
+// the `parts` of a purchase take (a player, 26.12.2026, asked for ten and got
+// two of them at four times the price: „Powinien pokazać że kupuje n sztuk po
+// 500 z tej oferty, a m sztuk po 2k”).
+export function pricesOf(offers, parts = []) {
+  const prices = new Map();
+  for (const { piecePrice: price, count } of offers) prices.set(price, { price, count: (prices.get(price)?.count ?? 0) + count, taken: 0 });
+  for (const { piecePrice, count } of parts) prices.get(piecePrice).taken += count;
+  return [...prices.values()].sort((a, b) => a.price - b.price);
 }
 
 // The most pieces that so many sellers and so much gold allow: found by

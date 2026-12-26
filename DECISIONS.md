@@ -23696,7 +23696,7 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 5. **Skrzynie** Encyklopedii i Bestiariusza otwierają się jak skrzynia narratora: trzęsą się i pękają w złocie, a złoto wylatuje z nich dopiero wtedy.
 6. **Podstawowy interfejs:** wybrana zakładka podskakuje, ekran rozjaśnia się bez mrugnięcia (nigdy od zera), okna wysuwają się z dołu, komunikat zjeżdża spod górnego paska, a przyciski uginają się pod palcem.
 7. **Nic nie czeka na animację:** strona jest narysowana, zanim cokolwiek się poruszy, i niczego nie blokuje. Okna i ekrany potrzebują do 0,2 s, efekty do 1,5 s. Przy „Animacje: wyłączone” nic się nie rusza.
-8. Włącznik `UI_FX`: na wersji testowej włączony, w grze wyłączony, dopóki autor nie przyjmie nagrań.
+8. Włącznik `UI_FX`: włączony w grze i na wersji testowej. Autor przyjął wszystkie siedem nagrań (3635–3641, 26.12.2026).
 
 ## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
 
@@ -23716,3 +23716,12 @@ Gracz: „żeby w głównym widoku gildii, pod herbem, można było wstawić opi
 6. **Zgłoszenie** opisu postaci jest wśród przycisków karty („Zgłoś opis”), razem z ukryciem gracza. Moderator widzi na liście „opis gildii …” albo „opis postaci”.
 7. **Lider i zastępcy** widzą opis swojej gildii także wtedy, gdy ukryli gracza, który go napisał, żeby nie zastąpili słów, których nie widzą.
 8. **Bez nowych powiadomień, kropek i linijek w Kronice**: zmiana herbu też o sobie nie mówi, a opis i tak widać przy każdym wejściu do gildii.
+
+## Targowisko: ile sztuk po jakiej cenie (zgłoszenie gracza, 26.12.2026)
+
+Gracz: „kupowałem żurek po 500, a kupiłem po 2k (…) Powinien pokazać że kupuje n sztuk po 500 z tej oferty, a m sztuk po 2k”. Gra bierze od najtańszych sprzedawców, a gdy ich sztuk zabraknie, dobiera droższe. Okno mówiło o tym tylko średnią ceną.
+
+1. **Lista cen** w oknie towaru: ile sztuk stoi po jakiej cenie, od najtańszej, i ile z nich bierzesz. Sztuki co najmniej półtora raza droższe od najtańszych są na czerwono. Oferty w tej samej cenie są jedną linijką, a gdy cena jest tylko jedna, listy nie ma.
+2. **Stuknięcie w cenę** wybiera wszystkie sztuki do tej ceny włącznie, a gdy złota jest za mało, tyle, na ile Cię stać. Droższej oferty przy tańszej wolnej wybrać się nie da, bo towar jest ten sam.
+3. **Na początku** okno proponuje 10 sztuk, ale nigdy droższych niż najtańsza cena.
+4. Widać cztery ceny i każdą, z której bierzesz, a resztę po „Pokaż droższe”.
