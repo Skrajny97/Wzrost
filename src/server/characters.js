@@ -3619,9 +3619,8 @@ const fighterOf = (player) => playerCombatant({ character: engineCharacter(playe
 const damageMark = (combatant) => createRng(realDamageKey(combatant)).int(0, 2 ** 30).toString(36);
 
 // GET /api/character/real-damage: „Średnio w walce” of the Statystyki, what the
-// character takes on average from a usual creature between two moves of it, and
-// `alone` for a form that strikes harder with nobody at its side (realDamage in
-// the engine). Counted here and not with every answer, as its fights take some
+// character takes on average from a usual creature between two moves of it
+// (realDamage in the engine). Counted here and not with every answer, as its fights take some
 // milliseconds: the page asks once for each mark of the character.
 export async function getRealDamage(context) {
   const { player } = await requirePlayer(context);

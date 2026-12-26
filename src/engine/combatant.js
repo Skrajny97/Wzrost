@@ -813,9 +813,9 @@ export function combatantView(unit, opponent, content) {
   const opponentLevel = other.level;
   // How hard its plain blow strikes in this fight: a magic weapon's spells
   // (weaponSpell), what a side Siła adds to it (`plainPower`) and a
-  // creature's level (`pressing`), of which the character's Zahartowanie
-  // takes its share off again.
-  const strikes = unit.damageScale * (1 + (unit.damageBonus ?? 0)) * weaponSpell(unit, balance) * (unit.plainPower ?? 1) * (unit.pressing ?? 1);
+  // creature's level (`pressing`), up to the other's Zahartowanie, which
+  // takes its share off again (combat.js, through).
+  const strikes = unit.damageScale * (1 + (unit.damageBonus ?? 0)) * weaponSpell(unit, balance) * (unit.plainPower ?? 1) * Math.min(unit.pressing ?? 1, hardening(opponentLevel, balance));
   const skips = unit.weapon.category === 'magical' ? (unit.coreMagicPierce ?? 0) : pierced(unit, opponentLevel, balance);
   /** @param {number} value */
   const percent = (value) => Math.round(value * 100);

@@ -390,14 +390,14 @@ const blankFighter = () => ({
 // character's level takes the rest off it (`hardened`, balance.combat
 // hardening, formulas.js), whoever strikes and wherever; its companions' and
 // its summons' alike. A creature strikes at one so hardened as many times
-// harder by its own level (`pressing`), so against a creature of one's own
-// level nothing changes, a lower one is safer and a higher one more
-// dangerous. It took the place of the duels' own pace, their blows weaker
+// harder by its own level (`pressing`), at most as many as takes it all back:
+// against a creature of one's own level or above nothing changes, and a lower
+// one is safer. It took the place of the duels' own pace, their blows weaker
 // than anywhere else (1495 A, #469): the forms' blows grow faster than their
 // HP, and without it two characters of level 300 would fell each other in
 // two blows. What a shield, a summon or a reflection took is what got
 // through.
-const through = (/** @type {any} */ actor, /** @type {any} */ target) => (target.hardened ? target.hardened * (actor.pressing ?? 1) : 1);
+const through = (/** @type {any} */ actor, /** @type {any} */ target) => (target.hardened ? Math.min(1, target.hardened * (actor.pressing ?? 1)) : 1);
 
 // What a skill that only heals or shields has (fadedAway in simulateFight).
 const FADING_KEYS = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'most', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
@@ -1485,7 +1485,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // (#414), not the party as the Tytan's shelter does.
       if (stance.shelter) factor *= 1 - stance.shelter;
     }
-    // Samotność: a Kleryk form alone against creatures (at the fight's start).
     // Żniwo: every soul the unit gathered strengthens its blows.
     if (feat?.soul && actor.souls) factor *= 1 + Math.min(feat.soulMax, feat.soul * actor.souls);
     // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
@@ -2361,14 +2360,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         words: { hit: 'summonStrike', crit: 'summonStrike', dodge: 'summonMiss' },
         vars: { summon: summon.name },
       });
-      // Wataha: a wolf that leads a pack has it worry the other foes in the
-      // same move (`splash`), as Ognisty wybuch's flames do.
-      if (summon.splash) {
-        for (const other of foes) {
-          if (other === foe || other.hp <= 0 || actor.hp <= 0) continue;
-          strike(actor, other, t, { skill: summon.skill, power: summon.splash, category: 'physical', summoned: true, sweep: true, words: { hit: 'summonStrike', crit: 'summonStrike', dodge: 'summonMiss' }, vars: { summon: summon.name } });
-        }
-      }
       return;
     }
     if (summon.dot) {
@@ -2654,7 +2645,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             burst: Boolean(m.burst),
             physical: Boolean(m.physical),
             ...(m.howl && { howl: m.howl }),
-            ...(m.splash && { splash: m.splash * stronger }),
             ...(m.root && { root: m.root }),
             // The fourth forms' summons: the bear strikes the foe in front and
             // may stun it, the Dąb wieków heals the party every move.

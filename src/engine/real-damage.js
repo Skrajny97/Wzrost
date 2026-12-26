@@ -13,7 +13,6 @@
 //   - The character as its fights take it (playerCombatant), at full HP and
 //     mana, and somebody at its side who only stands there and takes a part of
 //     the blows, as nearly every fight of the game is fought in company.
-//     `alone`: the same with nobody, for the Kleryk's forms with Samotność.
 //   - One usual creature of its level: the average armour, resistance, dodge,
 //     Will and speed of the creatures of the explorations, of the families as
 //     often as they are met, striking with a plain blow. Its blows take the
@@ -55,17 +54,16 @@ const ratingOf = (share, level, content) => (share / (1 - share)) * kValue(level
 // armour and its dodge and with a part of the blows on the one beside it.
 /**
  * @param {Combatant} unit
- * @param {boolean} alone
  * @param {Content} content
  * @returns {Combatant}
  */
-function usualCreature(unit, alone, content) {
+function usualCreature(unit, content) {
   const { balance } = content;
   const { combat, realDamage: rule } = balance;
   const { level } = unit;
   const { creature } = rule;
   const drawn = combat.targetWeights[unit.position] * (unit.feat?.aggro ?? 1);
-  const aimed = alone ? 1 : drawn / (drawn + combat.targetWeights[MATE.position]);
+  const aimed = drawn / (drawn + combat.targetWeights[MATE.position]);
   const landing = 1 - cappedChance(unit.dodgeRating, level, combat.dodgeCap, balance);
   const blows = ((rule.moves[0] + rule.moves[1]) / 2) * aimed * landing;
   const blow = (rule.loses * unit.maxHp) / blows / (1 - reduction(unit.armor, level, balance));
@@ -79,6 +77,9 @@ function usualCreature(unit, alone, content) {
     champion: false,
     position: 'front',
     level,
+    // Its level strikes through the character's Zahartowanie, as any
+    // creature's of the same level.
+    ...(unit.hardened && { pressing: 1 / unit.hardened }),
     weapon: { attackName: '', category: 'physical', min: blow, max: blow },
     damageScale: 1,
     armor: ratingOf(creature.armor, level, content),
@@ -150,16 +151,15 @@ function evenDice(turn, fights) {
 // HP taken from the creature for each of its moves, over all the fights.
 /**
  * @param {Combatant} unit
- * @param {boolean} alone
  * @param {Content} content
  */
-function takenPerMove(unit, alone, content) {
+function takenPerMove(unit, content) {
   const { combat, realDamage: rule } = content.balance;
   const { fights, moves: [shortest, longest] } = rule;
   const { families, speed } = rule.creature;
-  const creature = usualCreature(unit, alone, content);
+  const creature = usualCreature(unit, content);
   const { level, maxHp, armor, magicResist } = unit;
-  const allies = [{ ...unit, hp: maxHp }, ...(alone ? [] : [{ ...MATE, level, armor, magicResist, maxHp, hp: maxHp }])];
+  const allies = [{ ...unit, hp: maxHp }, { ...MATE, level, armor, magicResist, maxHp, hp: maxHp }];
   // The time between two moves of the creature.
   const step = combat.moveTime / speed;
   let taken = 0;
@@ -189,16 +189,9 @@ export const realDamageKey = ({ id, side, name, appearance, skin, outfit, form, 
 
 /**
  * What the character takes on average from a usual creature of its level
- * between two moves of it (`average`), and, for a form that strikes harder
- * with nobody at its side (a trait's `alone`, Samotność), what it takes then
- * (`alone`, else null).
+ * between two moves of it.
  * @param {Combatant} unit the character as it goes into a fight (playerCombatant)
  * @param {Content} content
- * @returns {{ average: number, alone: number | null }}
+ * @returns {{ average: number }}
  */
-export function realDamage(unit, content) {
-  return {
-    average: Math.round(takenPerMove(unit, false, content)),
-    alone: unit.feat?.alone ? Math.round(takenPerMove(unit, true, content)) : null,
-  };
-}
+export const realDamage = (unit, content) => ({ average: Math.round(takenPerMove(unit, content)) });
