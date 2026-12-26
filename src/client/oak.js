@@ -30,6 +30,8 @@ import { sharp } from './sharp.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
 import { openSheet, withButton } from './ui.js';
+import { fxLeafTaken } from './board-fx.js';
+import { flyInto, slide, slideFill, swell, uiMoving } from './ui-fx.js';
 
 // The boughs' colours.
 const COLOURS = { hunters: '#e8a64c', herbalists: '#a9c46c', smiths: '#e07f5e', merchants: '#93b9e6', joints: '#e6d3a0' };
@@ -84,7 +86,16 @@ export function oakLine({ oak }, open, { short = false } = {}) {
   const { left, share } = oak;
   const props = { type: 'button', class: `oak-line${short ? ' oak-line--short' : ''}${left > 0 ? ' is-waiting' : ''}`, 'aria-label': `${t('Dąb Bractw')}. ${acornsSay(oak)}`, onClick: open };
   const acorn = ripening(left > 0 || share === null ? 100 : share);
-  const bar = share !== null && h('span', { class: 'oak-bar' }, h('i', { style: { width: `${share}%` } }));
+  const grown = h('i', { style: { width: `${share}%` } });
+  const bar = share !== null && h('span', { class: 'oak-bar' }, grown);
+  // An action that ripened it (ui-fx.js): an acorn flies in from its button, and
+  // the bar goes on from where it stood, or from its start once one is ripe.
+  slide('oak', left * 100 + (share ?? 0), (before) => {
+    if (left * 100 + (share ?? 0) <= before) return;
+    const lands = acorn.isConnected ? flyInto(acorn, () => acornArt(24)) : 0;
+    slideFill(grown, before >= left * 100 ? (before - left * 100) / 100 : 0, (share ?? 0) / 100, lands);
+    setTimeout(() => acorn.isConnected && swell(acorn), lands);
+  });
   if (short) {
     const count = [left > 0 && countOf(left, 'żołądź', 'żołędzie', 'żołędzi'), `${share}%`].filter(Boolean).join(' · ');
     return h('button', props, acorn, h('b', { text: t('Dąb Bractw') }), bar, h('span', { class: 'oak-line-share', text: share === null ? t('Masz wszystkie przywileje') : count }));
@@ -149,7 +160,7 @@ export function openOak({ data, apply, reload, orderArt, go }) {
         'button',
         {
           type: 'button',
-          class: `oak-medal is-${status}${on ? ' is-on' : ''}${fresh === one ? ' is-fresh' : ''}`,
+          class: `oak-medal is-${status}${on ? ' is-on' : ''}${fresh === one && !uiMoving() ? ' is-fresh' : ''}`,
           'data-leaf': one.leaf.id,
           'aria-label': status === 'taken' ? t('{name}, już Twój', { name: one.leaf.name }) : one.leaf.name,
           'aria-pressed': on,
@@ -162,7 +173,10 @@ export function openOak({ data, apply, reload, orderArt, go }) {
       );
     });
     fill(tree, oakSprite('oak-dusk', null, 'oak-tree-art'), flies(12), heart, medals);
+    // The acorn spent flies from the heart to the leaf, which opens then (board-fx.js).
+    const taken = fresh && medals[all.indexOf(fresh)];
     fresh = null;
+    if (taken && uiMoving()) fxLeafTaken(tree, heart, taken, () => acornArt(28));
   }
 
   // Asleep, till the character is at `level`: the same picture in the dark, its

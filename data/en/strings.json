@@ -1039,6 +1039,7 @@
   "Oddaj": "Deliver",
   "Zlecenie oddane: +{gold} złota, +{points} PS.": "Order delivered: +{gold} gold, +{points} System Points.",
   "Zlecenie oddane: +{gold} złota.": "Order delivered: +{gold} gold.",
+  "Oddane": "Delivered",
   "Zlecenie tygodnia": "Order of the week",
   "Zlecenie specjalne": "Special order",
   "Masz {have} z {count}": "You have {have} of {count}",

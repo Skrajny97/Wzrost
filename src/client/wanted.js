@@ -10,6 +10,7 @@ import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { acornChip } from './oak.js';
+import { fxPoster, fxPosterTurned, posterTurning } from './board-fx.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
@@ -26,6 +27,8 @@ function posterCard(poster, view, apply, label = null) {
       const answer = await call('POST', path, body ?? undefined);
       if (answer.claimed) toast(filled(texts.claimed, { gold: formatNumber(answer.claimed.gold), time: answer.claimed.timePoints, reputation: answer.claimed.reputation }));
       apply(answer);
+      if (path.endsWith('/claim')) fxPoster('done');
+      else if (path === '/api/settlement/wanted') fxPoster('taken');
     });
   const button = (text, path, body, extra = {}) => h('button', { type: 'button', class: 'button wanted-poster-button', text, onClick: act(path, body), ...extra });
   // The die (24.11.2026): the poster drawn anew at once, for free, while
@@ -39,7 +42,9 @@ function posterCard(poster, view, apply, label = null) {
         const answer = await call('POST', '/api/settlement/wanted/reroll', { posterId: poster.id });
         playSound('system');
         toast(t('Nowy list gończy na tablicy.'));
+        const old = posterTurning(poster.id);
         apply(answer);
+        fxPosterTurned(old);
       },
     });
   const action = {
@@ -51,7 +56,7 @@ function posterCard(poster, view, apply, label = null) {
   const outlaw = poster.kind === 'outlaw';
   return h(
     'article',
-    { class: `wanted-poster wanted-poster--${poster.state}${outlaw ? ' wanted-poster--outlaw' : ''}` },
+    { class: `wanted-poster wanted-poster--${poster.state}${outlaw ? ' wanted-poster--outlaw' : ''}`, 'data-poster': poster.id },
     label && h('p', { class: 'wanted-poster-earlier', text: label }),
     h('p', { class: 'wanted-poster-label', text: gendered(outlaw ? texts.outlaw : texts.wanted, poster.female) }),
     h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId)),

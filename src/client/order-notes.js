@@ -16,6 +16,7 @@
 // Konta, by the order's id.
 
 import { cropSprite, dishSprite, fishSprite, goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, orderSprite, potionSprite, resourceArt } from './art.js';
+import { fxOrderDelivered, noteHanging, noteTurning, pinNotes } from './board-fx.js';
 import { h, icon, setTimer } from './dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, plural } from './format.js';
 import { askGuildButton } from './guild-requests.js';
@@ -161,9 +162,12 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
       parts && t('Części: {list}.', { list: parts.map((one) => `${one.name} ×${one.count}`).join(', ') }),
       gem && t('Kamień tygodnia: {gem}.', { gem }),
     ].filter(Boolean);
+    // The note as it hangs, stamped and falling once the board is drawn without it.
+    const hanging = noteHanging(order.id);
     closeSheet();
     toast([paid, ...more].join(' '));
     apply(answer);
+    fxOrderDelivered(hanging);
   }
   const deliverButton = (order, stock) => {
     const short = !wayOf(stock);
@@ -184,6 +188,7 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
         const answer = await call('POST', '/api/settlement/reroll', { orderId: order.id });
         playSound('system');
         toast(t('Nowe zlecenie na tablicy.'));
+        noteTurning(order.id);
         apply(answer);
       },
     });
@@ -290,7 +295,8 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
   const note = (order, look, stock, className, ...face) =>
     h(
       'article',
-      { class: `order-note${className}` },
+      // What it is and what it asks for, for the board's motion (board-fx.js).
+      { class: `order-note${className}`, 'data-order': order.id, 'data-key': [order.id, ...goodsOf(order).map((good) => `${good.kind}:${good.key}:${good.count}`)].join('|') },
       openButton(order, look, stock),
       h('span', { class: 'order-nail', 'aria-hidden': 'true' }),
       h('div', { class: 'order-face', 'aria-hidden': 'true' }, face),
@@ -392,10 +398,12 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
   const fourth =
     slots.length === 3 &&
     emptyPlace(oakFrom ? t('Czwarte zlecenie odblokujesz na Dębie Bractw, od {level}. poziomu', { level: oakFrom }) : t('Czwarte zlecenie odblokujesz na Dębie Bractw'), { art: orderSprite('acorn') });
+  const planks = h('div', { class: 'orders-board' }, wide, slots, fourth);
+  pinNotes(planks);
   return h(
     'section',
     { class: 'orders-part', 'aria-label': t('Zlecenia') },
-    h('div', { class: 'orders-board' }, wide, slots, fourth),
+    planks,
     // The dice's rerolls left today, while an order has its die (24.11.2026).
     board.reroll && board.slots.some((slot) => slot.order) && h('p', { class: 'board-rerolls orders-rerolls', text: rerollsText(board.reroll) }),
   );

@@ -45,6 +45,7 @@ import { playSound } from '../sound.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
+import { comeIn, sayWords, swell, uiMoving } from '../ui-fx.js';
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
@@ -699,6 +700,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ),
         ),
       );
+      comeIn(body.querySelectorAll('.settlement-pick'));
     }
 
     // What the affix became; the same affix can be reforged again at once.
@@ -721,6 +723,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('button', { type: 'button', class: 'button button--system', text: t('Gotowe'), onClick: closeSheet }),
         ),
       );
+      const now = body.querySelector('.settlement-change-new');
+      if (now && uiMoving()) swell(now);
     }
   }
 
@@ -754,6 +758,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           onClick: (event) =>
             withButton(event.currentTarget, async () => {
               apply(await call('POST', '/api/settlement/tavern'));
+              sayWords(document.querySelector('[data-guide="tavern-mug"] .settlement-greeting'));
             }),
         }),
       );
