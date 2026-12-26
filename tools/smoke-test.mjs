@@ -121,19 +121,52 @@ async function checkPhone() {
   console.log('Aplikacja na iPhone’a: serwer mówi to, co przełączniki.');
 }
 
+// What Cloudflare says of whoever asks: the address and the country (ip, loc).
+async function traced() {
+  const lines = await fetch(`${url}/cdn-cgi/trace`).then((response) => response.text(), () => '');
+  return Object.fromEntries(lines.split('\n').map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1).trim()]));
+}
+
 // The server beside its database (placement in wrangler.jsonc): ten questions
 // one after another come back in a moment, and the players' own network is
 // still known, by which the limits go. Told, not a reason to stop: the game
 // works without either, only slower, or with its limits shared.
 async function checkPlace() {
-  const trace = await fetch(`${url}/cdn-cgi/trace`).then((response) => response.text(), () => '');
-  const mine = trace.match(/^ip=(.+)$/m)?.[1]?.trim();
+  const { ip: mine } = await traced();
   const response = await fetch(`${url}/api/health`, { headers: { 'X-Ask': '10', ...(mine && { 'X-Address': mine }) } });
   const { wait, address } = await response.json();
   const place = response.headers.get('cf-placement') ?? 'bez wskazania';
   console.log(`Serwer: ${place}, dziesięć pytań do bazy po kolei: ${wait} ms, sieć pytającego ${address === true ? 'znana' : address === false ? 'NIE ta' : 'nie sprawdzona'}.`);
   if (wait > 150) console.log(`::warning::Baza odpowiada wolno (${wait} ms na dziesięć pytań). Czy „placement” w wrangler.jsonc wskazuje miejsce bazy? Pokaże je tools/latency-census.mjs.`);
   if (address === false) console.log('::error::Serwer nie widzi sieci graczy, tylko cudzą: limity kont i haseł z jednej sieci liczą wszystkich razem (src/server/throttle.js).');
+}
+
+// Server 1 behind its door (src/server/door.js), only where anybody gets to it
+// (SERVERS "on"): its version, how far its own database is, and what of a
+// request still comes to it: the address, by which the limits go, and on the
+// test version the country, which the payments need. Last, and told, never a
+// reason to stop: the game itself is up.
+async function checkServer() {
+  if (varsOf(environment).SERVERS !== 'on') return;
+  const { ip, loc } = await traced();
+  const headers = { 'Cache-Control': 'no-cache', 'X-Ask': '10', ...(ip && { 'X-Address': ip }), ...(loc && { 'X-Country': loc }) };
+  const known = (same) => (same === undefined ? 'nie sprawdzone' : same ? 'tak' : 'NIE');
+  let problem = '';
+  for (let attempt = 1; attempt <= DOMAIN_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(`${url}/api/s1/health`, { headers });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.version === expectedVersion) {
+        console.log(`Serwer 1 działa: wersja ${data.version}, dziesięć pytań do jego bazy po kolei: ${data.wait} ms. Zna sieć pytającego: ${known(data.address)}, kraj: ${known(data.country)}.`);
+        return;
+      }
+      problem = `HTTP ${response.status}, wersja ${data?.version ?? 'nieznana'}`;
+    } catch (error) {
+      problem = error.cause?.code ?? error.message;
+    }
+    if (attempt < DOMAIN_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, DOMAIN_DELAY_MS));
+  }
+  console.log(`::warning title=Serwer 1::Serwer 1 nie odpowiada nową wersją (${problem}). Gra działa bez zmian; co się stało, mówi krok „Serwer 1”.`);
 }
 
 let gotResponse = false;
@@ -155,6 +188,7 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       await checkPlace();
       await checkPhone();
       await checkDomains();
+      await checkServer();
       process.exit(0);
     }
     lastProblem = `HTTP ${response.status}, wersja ${data?.version ?? 'nieznana'}`;

@@ -12,6 +12,7 @@ import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
 import { varsOf } from './legal-pages.mjs';
+import { SERVER, SERVERS_WORDS } from './servers.mjs';
 
 const DATA_DIR = new URL('../data/', import.meta.url);
 const CLIENT_DIR = new URL('../src/client/', import.meta.url);
@@ -62,7 +63,7 @@ export function validateData(data = loadData()) {
     errors.push(...checkSoonLands(data));
     errors.push(...checkReferences({ ...data, regions: data.regions.filter((region) => !region.soon) }));
   }
-  if (errors.length === 0) errors.push(...checkPace(data));
+  if (errors.length === 0) errors.push(...checkPace(data), ...checkServers(data));
   return errors;
 }
 
@@ -130,6 +131,18 @@ function checkInsightTalks(errors, { 'insight-talks': { talks, votes } }) {
   for (const [name, range] of Object.entries({ 'talks.title': talks.title, 'votes.title': votes.title, 'votes.choices': votes.choices })) if (range.min > range.max) errors.push(`${file}: ${name}: min jest większe niż max`);
   if (talks.authorPost < talks.post) errors.push(`${file}: talks.authorPost: autor nie może pisać krócej niż gracze`);
   for (const art of [...votes.scenes, ...votes.pictures]) if (!existsSync(new URL(`${art}.png`, CLIENT_DIR))) errors.push(`${file}: brak obrazka "${art}.png"`);
+}
+
+// The other servers (SERVERS; tools/servers.mjs, src/server/door.js): a word
+// the door knows, as any other would close it without a word to anybody, and
+// where there is a server 1, a pace for it.
+export function checkServers(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
+  const errors = [];
+  for (const [where, { SERVERS }] of Object.entries(vars)) {
+    if (!SERVERS_WORDS.includes(SERVERS)) errors.push(`wrangler.jsonc: SERVERS (${where}) to „${SERVERS}”, a może być tylko „”, „authors” albo „on”`);
+    else if (SERVERS && !Object.hasOwn(data.pace.servers, SERVER)) errors.push(`wrangler.jsonc: SERVERS (${where}) włącza serwer ${SERVER}, a pace.json nie ma jego tempa`);
+  }
+  return errors;
 }
 
 // The brotherhoods' place (brotherhood-place.json): every hut of a known

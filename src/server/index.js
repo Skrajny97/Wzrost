@@ -114,7 +114,8 @@ import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { serverNamed, throughDoor, withoutServer } from './door.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, serverPace, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -1077,6 +1078,13 @@ export default {
 // A request to the API, in its language: the route's answer, or its error.
 async function answer(request, env, url) {
   try {
+    // Another server of the game, or this one by its number (door.js).
+    const server = serverNamed(url.pathname);
+    if (server === serverPace()) request = withoutServer(request, url);
+    else if (server) {
+      const answered = await throughDoor(server, request, env, url);
+      if (answered) return answered;
+    }
     const matching = routes
       .map((route) => ({ route, params: match(route.parts, url.pathname) }))
       .filter(({ params }) => params);
@@ -1153,6 +1161,10 @@ async function health({ request, env, now }) {
   const from = Date.now();
   for (let asked = 0; asked < Math.max(1, asks); asked += 1) await env.DB.prepare('SELECT 1').first();
   const checks = { ...(asks > 0 && { wait: Date.now() - from }), ...(said && { address: said === request.headers.get('CF-Connecting-IP') }) };
+  // On the test version only (TUTORIAL_TESTS), the same of the country
+  // Cloudflare gives a request (`request.cf`), which the payments need: it
+  // shows whether both come along through the door to server 1 (door.js).
+  if (env.TUTORIAL_TESTS === 'on' && request.headers.has('X-Country')) checks.country = request.headers.get('X-Country') === request.cf?.country;
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).

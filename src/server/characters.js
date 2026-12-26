@@ -189,7 +189,7 @@ import { content, contentIn } from './content.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, serverPace, settlementOn, statsByHandOn, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -3129,6 +3129,10 @@ export async function createCharacter(context) {
   const hp = playerCombatant({ character, equipped: [], name }, content()).maxHp;
   const now = context.now;
   const supply = content().balance.startingSupply;
+  // Another server's characters are numbered from a million of its own
+  // (server 2's from two; tools/servers.mjs), so that no number is on two of
+  // them: a phone keeps its marks by it. The game's own go on as ever.
+  const first = Number(serverPace()) * 1000000;
   try {
     // Only while the account has room, checked first (the code review of
     // 12.11.2026): of two creations at once with one place left, the second
@@ -3145,8 +3149,8 @@ export async function createCharacter(context) {
       // character over the limit.
       db
         .prepare(
-          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, points, tutorial, system_points)
-           SELECT ?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
+          `INSERT INTO characters (${first ? 'id, ' : ''}user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, points, tutorial, system_points)
+           SELECT ${first ? `(SELECT MAX(COALESCE(MAX(id), 0) + 1, ${first}) FROM characters), ` : ''}?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
            WHERE (SELECT COUNT(*) FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS}) < ?`,
         )
         .bind(
