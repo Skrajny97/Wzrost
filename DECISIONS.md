@@ -23689,6 +23689,18 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - 3594-A: prawdziwe trofea (#343, dotąd część modułu Bractw) wchodzą razem z Chatą. „No niech tylko coś dają.”
 - Zapasy, pod które liczymy koszty (26.12.2026, połowa grających przez ostatnie 3 dni): poz. 30–59 po około 6 tys. drewna i kamienia, 60–99 po 28 tys., 100–149 po 70 tys., 150–199 po 190 tys., od 200 po ponad 400 tys. (`tools/evening-census.mjs`, „Zapasy drewna i kamienia”).
 
+## Chata: plan izb (3602–3610, ocenione 26.12.2026)
+
+- 3602 odrzucone, nowy wygląd Obozu: „zbyt podobne do siebie wszystkie budynki i trzeba na rozne poziomy rozwoju te budynki wygenerować przecież”. Każde miejsce Obozu ma mieć własną sylwetkę, materiał i kolor oraz trzy wyglądy, zależnie od poziomu. Chata dalej stoi pośrodku.
+- 3603 przyjęte: do izby głównej raz dziennie zagląda ktoś z traktu i prosi o drewno albo kamień, a w zamian coś zostawia.
+- 3604 odrzucone, jedna darmowa potrawa dziennie: „Kuchnia sama gotuje?”
+- 3605 odrzucone, łaźnia lecząca HP: „To bez sensu, wiekszosc prawie tej funkcji nie potrzebuje”.
+- 3606 przyjęte: w piwnicy najeźdźca zabiera od 2 do 10 procent mniej.
+- 3607 przyjęte: izba myśliwska z trofeami, które coś dają (3594-A).
+- 3608 odrzucone, sypialnia, stajnia i pracownia bez korzyści: „trzeba by wtedy było kazdego skina ukladac w lozku i kazdego wierzchowca tak samo w stajni”. W Chacie nie pokazujemy więc śpiącej postaci ani wierzchowca.
+- 3609 przyjęte: Wystrój, odwiedziny, „Podoba mi się” i ranking.
+- 3610 odrzucone, koszty: „Powinno być droższe pod względem kamieni i drewna i funkcja odblokowywana od jakiegoś poziomu, np. 50ego albo 100ego”.
+
 ## Autorski Wgląd: przyjęte ekrany abonamentu (3595–3601, 26.12.2026)
 
 - Przyjęte: wejście w Sklepie Systemu, strona przed zakupem i po nim, Rozmowy z autorem, Głosowania. 49,99 zł na 30 dni, z odnawianiem albo bez.
@@ -23731,3 +23743,16 @@ Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe prz
 12. **`INSIGHT_FOR: "authors"`**: po włączeniu w grze stronę i zakup widzą na początku tylko konta autora i ci, którym autor go dał, żeby pierwszy prawdziwy zakup zrobił autor.
 13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta to szkic. Wchodzą na strony gry razem z włączeniem `INSIGHT`, po słowie autora.
 14. **Po angielsku** nazywa się „Author’s Insight”.
+
+## Autorski Wgląd: skórki wspierającego (3611, 26.12.2026)
+
+Autor przyjął dwie z trzech: „dwie zaznaczylem bo obydwie super, więc miesiąc po miesiącu mogą dostać każdą z nich”. Pierwsza jest Płaszcz Narratora (3611-A), druga Zbroja Systemu (3611-C). Szata Kronikarza (3611-B) odrzucona. Obie nosi każda klasa, tak jak Strój Nocy Sylwestrowej.
+
+## Podział na serwery: pierwsze odpowiedzi (3612–3614, 26.12.2026)
+
+Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry, drugi Worker i druga baza dla serwera 1, do których dzisiejsza gra przekazuje zapytania. Aplikacje na telefony nie potrzebują nowej wersji.
+
+- 3612-A: jedno konto na oba serwery, do pięciu postaci na każdym.
+- 3613-A: kupione Punkty Systemu i stroje zostają na serwerze, na którym gracz je kupił. Limit 400 zł na 30 dni i limit kwartału liczą się razem z obu serwerów.
+- 3614-B: nowy gracz sam wybiera serwer na początku gry, „z poleceniem wybrania serwera”. Ekran startu ma o to wprost poprosić i zaznaczyć, który serwer jest polecany nowym.
+- 3615 (kiedy otworzyć) i 3616 (imiona z serwera 0) czekają na odpowiedź.
