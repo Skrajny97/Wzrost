@@ -57,6 +57,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { insightOf, requireInsight } from './insight.js';
 import { insightNews } from './insight-news.js';
+import { UNTAKEN, compareSums, mayTake } from './money-together.js';
 import { nameKey } from './names.js';
 import {
   accountPurchases,
@@ -64,15 +65,17 @@ import {
   expireOrders,
   gatewayOf,
   markPaid,
+  moneyOf,
   newToken,
+  notHere,
+  notNow,
   playDown,
   quarterSums,
   renewalsComing,
-  roomComing,
   settleRefund,
   settleWaiting,
-  spentBy,
   startPayment,
+  takenElsewhere,
   waysFor,
   writeOrder,
 } from './payments.js';
@@ -237,16 +240,17 @@ const purchaseOf = (db, provider, ref) => db.prepare('SELECT * FROM purchases WH
 
 // The row of a renewed pass the gateway has under the number `ref`, bought
 // with `order`, before the gateway has said anything of it ('pending').
-// Whoever comes first makes it.
+// Whoever comes first makes it. Null for one the game's other server has taken
+// (money-together.js).
 async function openRenewal(db, order, ref, now) {
   const gone = order.user_id < 0;
   await db.batch([
     db
       .prepare(
         `INSERT OR IGNORE INTO insight_renewals (user_id, purchase_id, provider, provider_ref, status, price, next_at, acknowledged, stop, stop_at, look_at, created_at)
-         VALUES (?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?, ?, ?)`,
+         SELECT ?, ?, ?, ?, 'pending', ?, ?, 0, ?, ?, ?, ? WHERE ${UNTAKEN}`,
       )
-      .bind(order.user_id, order.id, order.provider, ref, order.price, now + LENGTH, gone ? 'account' : null, gone ? now : null, now, now),
+      .bind(order.user_id, order.id, order.provider, ref, order.price, now + LENGTH, gone ? 'account' : null, gone ? now : null, now, now, ref),
     db
       .prepare('UPDATE purchases SET renewal_id = r.id FROM insight_renewals r WHERE r.purchase_id = purchases.id AND purchases.id = ? AND purchases.renewal_id IS NULL')
       .bind(order.id),
@@ -432,17 +436,20 @@ const stillPays = (row) => row.status !== 'ended' && !row.stop;
 // fit in this quarter and the next, but the quarters after that come too. A
 // renewal the quarter would have no room for is ended a week ahead: nothing is
 // charged, the pass works to the end of the days paid, and its page says why
-// and from when it can be bought again.
+// and from when it can be bought again. What the game's other server took and
+// its renewals are to take comes first, on each of the two.
 async function guardQuarter(env, now) {
   if (limits.quarterLimit === null) return;
   const db = env.DB;
+  await compareSums(env, now);
   const quarter = quarterAt(now, limits);
-  const { paid, waiting } = await quarterSums(db, quarter, now);
+  const { paid, waiting, elsewhere } = await quarterSums(db, quarter, now);
+  const { elsewhere: elsewhereNext } = await quarterSums(db, quarterAt(quarter.endsAt, limits), now);
   const { results } = await db
     .prepare("SELECT * FROM insight_renewals WHERE sandbox = 0 AND status IN ('active', 'late', 'held') AND stop IS NULL AND next_at < ? ORDER BY next_at, id")
     .bind(now + GUARD_DAYS * DAY)
     .all();
-  const taken = { now: paid + waiting, next: 0 };
+  const taken = { now: paid + waiting + elsewhere, next: elsewhereNext };
   for (const row of results) {
     const when = row.next_at < quarter.endsAt ? 'now' : 'next';
     if (quarterFits(limits, taken[when], row)) taken[when] += row.price;
@@ -529,13 +536,8 @@ async function saleOf(context, session, busy) {
   const db = context.env.DB;
   const { now } = context;
   const quarter = quarterAt(now, limits);
-  const [rows, user, { taken }, next] = await Promise.all([
-    accountPurchases(db, session.userId),
-    db.prepare('SELECT purchases_blocked FROM users WHERE id = ?').bind(session.userId).first(),
-    quarterSums(db, quarter, now),
-    nextQuarter(db, quarter, now),
-  ]);
-  const asked = { rules: insight, limits, consents: { terms: true, adult: true, now: true }, busy, spent: spentBy(rows, now), blocked: Boolean(user?.purchases_blocked), taken, charges: chargesBetween(now, null, quarter.endsAt, LENGTH), next, quarter };
+  const [{ spent, blocked, taken }, next] = await Promise.all([moneyOf(db, session.userId, quarter, now), nextQuarter(db, quarter, now)]);
+  const asked = { rules: insight, limits, consents: { terms: true, adult: true, now: true }, busy, spent, blocked, taken, charges: chargesBetween(now, null, quarter.endsAt, LENGTH), next, quarter };
   return { blockOf: (way, more) => insightBlock({ ...asked, ...more, way }), quarter, next, charges: asked.charges };
 }
 
@@ -674,7 +676,6 @@ export async function orderPass(context) {
       AND NOT EXISTS (SELECT 1 FROM purchases WHERE user_id = ? AND status = 'pending' AND ${PASS_ROWS})`,
     values: [session.userId, now, session.userId, session.userId],
   };
-  const room = monthly ? roomComing(next.quarter, now, insight.price * next.charges) : { sql: '1', values: [] };
   const orderId = newToken();
   const order = {
     orderId,
@@ -685,7 +686,7 @@ export async function orderPass(context) {
     consents: { terms: insight.termsVersion, adult: body.adult === true, start: body.now === true },
     sandbox: gateway.sandbox?.(env) ? 1 : 0,
   };
-  if (!(await writeOrder(context, order, quarter, { charges: monthly ? charges : 1, also: { sql: `${alone.sql} AND ${room.sql}`, values: [...alone.values, ...room.values] } }))) {
+  if (!(await writeOrder(context, order, quarter, { charges: monthly ? charges : 1, next: monthly ? next : null, also: alone }))) {
     // Another purchase took the room meanwhile, or this account's own order.
     const after = await saleOf(context, session, true);
     throw refuse(after.blockOf(body.way, { busy: await busy() }) ?? { code: 'busy', message: 'Zamówienie już czeka na płatność. Odśwież stronę.' });
@@ -712,7 +713,8 @@ export async function orderPass(context) {
 // lists for the phone, also one the server has: then it is only settled.
 // `state`: 'paid', 'pending' or 'canceled'; `credited`: whether this ask
 // brought days. While Google does not answer, the token waits on its order and
-// the cron asks again.
+// the cron asks again. One that is the game's other server's is settled there,
+// and here it changes nothing (`elsewhere`).
 const PLAY_TOKEN = /^[\w.:-]{8,1024}$/;
 export async function confirmPass(context) {
   const { session, player } = await requirePassPage(context);
@@ -738,24 +740,42 @@ export async function confirmPass(context) {
     found = await way.gateway.renewals.look({ env, ref: token });
   } catch (error) {
     console.error(`google play: ${error?.message ?? error}`);
-    const order = known ? null : await open();
-    if (order) await openRenewal(db, order, token, now);
+    const order = known || (await notHere(db, body.orderId)) ? null : await open();
+    if (order && (await mayTake(env, token).catch(() => false))) await openRenewal(db, order, token, now);
     throw playDown(isAuthor(env, session.user) ? String(error?.message ?? error).slice(0, 200) : null);
   }
   if (!found) throw new ApiError(400, 'invalid_purchase', 'Google Play nie zna tego zakupu.');
   if (!known) {
+    const onOther = async () => json(await answer(context, session, { state: 'paid', credited: false, elsewhere: true }));
+    let elsewhere;
+    try {
+      elsewhere = (await takenElsewhere(env, GOOGLE_PLAY, token, body.orderId)) || !(await mayTake(env, token));
+    } catch (error) {
+      console.error(error);
+      throw notNow();
+    }
+    if (elsewhere) return onOther();
     const order = (await open()) ?? (found.state === 'ended' ? null : await orderAfter(db, session, player, now));
     if (!order) throw new ApiError(409, 'canceled', 'Ten zakup anulowano w Google Play.');
     const row = await openRenewal(db, order, token, now);
     // The same token given twice at once: the other ask was first, so an order
     // made here is for nothing.
-    if (row.purchase_id !== order.id && order.consents.includes('"recovered":true')) await db.prepare(`DELETE FROM purchases WHERE id = ? AND ${GOOGLE_ORDERS}`).bind(order.id).run();
+    if (row?.purchase_id !== order.id && order.consents.includes('"recovered":true')) await db.prepare(`DELETE FROM purchases WHERE id = ? AND ${GOOGLE_ORDERS}`).bind(order.id).run();
+    if (!row) return onOther();
     own(row);
   }
   await settleRenewal(env, GOOGLE_PLAY, token, now, found);
   const { status } = await renewalOf(db, GOOGLE_PLAY, token);
   const credited = (await days()) > had;
   return json(await answer(context, session, { state: status === 'pending' ? 'pending' : status === 'ended' && !credited ? 'canceled' : 'paid', credited }));
+}
+
+// The subscription of `order`, given to the game's other server (purchaseGiven
+// in payments.js), taken as if the app had given it here. Whether it was.
+export async function passGivenOver(env, order, token, now) {
+  if (!(await mayTake(env, token))) return false;
+  const row = await openRenewal(env.DB, order, token, now);
+  return row?.purchase_id === order.id && settleRenewal(env, GOOGLE_PLAY, token, now);
 }
 
 // An order for a purchase Google Play has already taken the money for.
@@ -838,6 +858,10 @@ export async function resumePass(context) {
   const row = (await livingRenewals(db, session.userId)).find((one) => renewalView(one, env, now).resumable);
   const late = () => new ApiError(409, 'not_resumable', 'Tego odnawiania nie da się już włączyć. Kupisz Autorski Wgląd znowu, gdy skończą się opłacone dni.');
   if (!row) throw late();
+  await compareSums(env, now).catch((error) => {
+    console.error(error);
+    throw notNow();
+  });
   const quarter = quarterAt(now, limits);
   const room = {
     rules: insight,

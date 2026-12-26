@@ -23760,12 +23760,12 @@ Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry,
 
 ## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
 
-Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, jest w następnym rozdziale. Pieniądze, powiadomienia i wybór serwera przyjdą później.
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, i czwarty, pieniądze, są w następnych rozdziałach. Powiadomienia i wybór serwera przyjdą później.
 
 1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
 2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
 3. **Zamknięte drzwi nie mówią, że są zamknięte:** każdy adres `/api/s1/…` dostaje wtedy zwykłe „Nie znaleziono”. Najpierw przechodziło przez nie jedno pytanie, `/api/s1/health` (czy serwer 1 działa), a razem z jednym kontem przechodzi cała gra.
-4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0), brak klucza Discorda, bo losowania prowadzi serwer 0, i wyłączona sprzedaż. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
+4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0) i brak klucza Discorda, bo losowania prowadzi serwer 0. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
 5. **Kolejność wdrożenia:** baza serwera 1 (zakładana, gdy jej nie ma), jej migracje, jego Worker, a dopiero potem gra, bo powiązanie z Workerem, którego nie ma, zatrzymałoby jej wdrożenie. Błąd serwera 1 albo pięć minut czekania kończy się ostrzeżeniem, a gra wychodzi. Gdy Worker serwera 1 już jest, gra zostaje z nim połączona, tylko w starszej wersji.
 6. **Pilne wdrożenie bez serwera 1:** zmienna repozytorium `SERVER_1` = `off` (GitHub: Settings, Secrets and variables, Actions, Variables). Drzwi do działającego serwera 1 zostają.
 7. **Logi są publiczne**, więc identyfikator bazy zakładanej albo odczytanej przy wdrożeniu GitHub zasłania gwiazdkami, także bazy gry.
@@ -23785,9 +23785,25 @@ Trzeci krok podziału. Działa za tym samym przełącznikiem `SERVERS`, więc w 
 5. **„Usuń konto” usuwa je wszędzie, najpierw na serwerze 1.** Gdy ten nie odpowie, nic nie znika, a gracz czyta „Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.” Gdzie konto było, pamięta kolumna `users.servers` na serwerze 0 (migracja 0340), więc usunięcie konta, które nigdy nie było na serwerze 1, wcale o niego nie pyta.
 6. **Numery usuniętych kont dostają nowe osoby.** Dlatego kopia pamięta, kiedy konto powstało. Inna data pod tym samym numerem albo ten sam login pod innym oznacza poprzedniego właściciela, którego serwer 0 już usunął, i wtedy wszystko, co miał na serwerze 1, znika przed wejściem nowego.
 7. **Konto, które jeszcze nie może grać** (niepotwierdzony e-mail, pytanie o wiek), nie wchodzi na serwer 1. O tym, na co czeka, mówi serwer 0.
-8. **Na serwerze 1 niczego się nie sprzedaje**, dopóki limity obu serwerów nie liczą się razem (3613-A): `PAYMENTS`, `PAYMENTS_WEB`, `PAYMENTS_APP` i `INSIGHT` są tam puste. Dni Autorskiego Wglądu zostają na serwerze, na którym je kupiono.
+8. **Sprzedaż na serwerze 1** włączył dopiero następny krok (następny rozdział).
 9. **Nowa kolumna w `users`** zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 ją kopiuje (`COPIED` w `door.js`), czy ma własną.
 10. **Po przywróceniu bazy serwera 0 z kopii zapasowej** trzeba od razu zamknąć drzwi (`SERVERS` puste). Konta młodsze od tej kopii znikają z serwera 0, a ich numery dostają nowi gracze, więc serwer 1 usunąłby postacie poprzednich. Te konta da się najpierw odtworzyć z ich kopii na serwerze 1.
+
+## Pieniądze obu serwerów liczone razem (3613-A, 26.12.2026)
+
+Czwarty krok podziału, za tym samym przełącznikiem `SERVERS`, więc w grze nic się nie zmienia. Każdy serwer ma własną księgę zakupów, bo zamówienie, jego opłacenie i punkty postaci zapisują się razem w jednej bazie. Kod: `src/server/money-together.js`.
+
+1. **Wspólne są trzy rzeczy:** limit kwartału (10 813,50 zł), 400 zł konta na 30 dni i to, że jeden zakup daje punkty raz. Kupione punkty, stroje i dni Autorskiego Wglądu zostają na serwerze, na którym gracz je kupił.
+2. **Rozstrzyga baza serwera 0.** Każda baza trzyma w jednym wierszu ostatnie słowo drugiego serwera: ile wziął w tym kwartale, ile wezmą w następnym odnowienia i ile zapłaciło każde konto w ostatnich 30 dniach. Każde liczenie dodaje ten wiersz do własnej księgi w tym samym zapytaniu.
+3. **Zamówienie na serwerze 1 najpierw się zapisuje, a potem oba serwery porównują sumy.** W odwrotnej kolejności dwa zamówienia z tej samej chwili, po jednym na każdym serwerze, przeszłyby oba. Zanim sumy się zgodzą, bramka płatności nic o zamówieniu nie wie, więc nie da się go opłacić. Gdy się nie mieści albo serwer 0 nie odpowie, zamówienie znika, a gracz czyta o limicie albo „Nie udało się teraz przyjąć zamówienia. Spróbuj ponownie za chwilę.”
+4. **Zamówienie na serwerze 0 nikogo o nic nie pyta.** Wszystko, co da się opłacić na serwerze 1, stoi już w bazie serwera 0. Awaria serwera 1 nie wstrzymuje więc sprzedaży w grze i nie pozwala przekroczyć żadnego limitu.
+5. **Zakup w Google Play i u Apple ma swój numer.** Serwer 1 bierze go dopiero za zgodą serwera 0, a serwer 0 nie bierze żadnego, na który się zgodził (tabela `tokens_elsewhere`, migracja 0341). Zakup do zamówienia z drugiego serwera trafia tam, nawet gdy telefon odda go temu, na którym gracz akurat jest.
+6. **Wiadomości Stripe i Apple** przychodzą na jeden adres gry. Tych, których serwer 0 nie zna, słucha serwer 1. Gdy nie odpowiada, bramka dostaje błąd i wysyła wiadomość jeszcze raz, Stripe przez trzy dni. Zapłacone zamówienia serwer 1 sprawdza też sam, co dziesięć minut.
+7. **Cofnięcie płatności przez bank** na jednym serwerze wstrzymuje zakupy i odnowienia konta na obu.
+8. **Serwer 1 mówi, ile wziął**, także co dziesięć minut i przy otwarciu sklepu, więc zwrot i porzucone zamówienie szybko zwalniają miejsce.
+9. **Serwer 1 sprzedaje to samo co gra**, a jego Worker dostaje przy wdrożeniu te same klucze płatności. Dopóki drzwi są zamknięte, nikt tam nie kupi. Serwery rozmawiają w obie strony: `S1` prowadzi od gry do serwera 1, a `S0` z powrotem (`tools/servers.mjs`).
+10. **Po pierwszej sprzedaży na serwerze 1 drzwi zamyka słowo „authors”, a nie puste `SERVERS`.** Puste odcina grę od serwera 1, więc wiadomość o zwrocie za zakup stamtąd by przepadła. Sumy liczą się dalej w obu przypadkach.
+11. **Sprawdzenie po wdrożeniu** pyta serwer 1, czy słyszy grę („Liczy pieniądze razem z grą: tak”). Bez tego niczego by nie sprzedał, a na wersji testowej, gdzie nic się nie sprzedaje, nikt by tego nie zauważył.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 

@@ -191,11 +191,20 @@ jobs:
       # out, with the server 1 of the release before, and the next release
       # goes on from the migration this one got to. The repository variable
       # SERVER_1 = "off" lets an urgent release go out without waiting for it.
+      # Its Worker sells as the game's does, so it gets the same keys of the
+      # ways of paying (the steps below say what each of them is).
       - name: Serwer 1
         if: vars.SERVER_1 != 'off'
         continue-on-error: true
         timeout-minutes: 5
         shell: bash
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
         run: |
           node tools/prepare-cloudflare.mjs server-1
           [ -f wrangler.s1.json ] || exit 0
@@ -204,8 +213,15 @@ jobs:
           npx wrangler d1 migrations apply DB --remote --config wrangler.s1.json | tail -n 4
           # Which server's database it is, for a migration meant for one only.
           npx wrangler d1 execute DB --remote --config wrangler.s1.json --command "INSERT INTO server_settings (key, value) VALUES ('server', '1') ON CONFLICT (key) DO NOTHING" > /dev/null
+          keys="$RUNNER_TEMP/server-1-secrets.json"
+          node tools/worker-secrets.mjs "$keys" GOOGLE_PLAY_SERVICE_ACCOUNT
+          node tools/worker-secrets.mjs "$keys" STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET
+          node tools/worker-secrets.mjs "$keys" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
+          secrets=()
+          if [ -f "$keys" ]; then secrets=(--secrets-file "$keys"); fi
           # Without the names of accounts among the variables it lists.
-          npx wrangler deploy --config wrangler.s1.json --var "APP_VERSION:$(node -p "require('./package.json').version") (${GITHUB_SHA::7})" | grep -vE 'LOGINS|Version ID'
+          npx wrangler deploy --config wrangler.s1.json --var "APP_VERSION:$(node -p "require('./package.json').version") (${GITHUB_SHA::7})" "${secrets[@]}" | grep -vE 'LOGINS|Version ID'
+          rm -f "$keys"
       - name: Drzwi do serwera 1
         continue-on-error: true
         run: node tools/prepare-cloudflare.mjs door

@@ -25,9 +25,12 @@ import { referralCode } from './referrals.js';
 import { accountWaits, getSession, refreshSession } from './sessions.js';
 
 const SERVER = /^\/api\/s([1-9])(?=\/)/;
-// The name the door calls server 1 by, when it speaks to it itself. No
-// address of the internet can be this one, so nobody else can.
+// The name the servers call each other by, when they speak themselves and pass
+// no player's request on (behind-door.js). No address of the internet can be
+// this one, so nobody else can.
 export const DOOR = 'door';
+// How long one waits for the other's answer, so that no tap of a player hangs.
+const WAIT_MS = 15000;
 
 // What of the account server 1 copies at each start there. Never the
 // password: a word that no password matches says only that there is one.
@@ -139,9 +142,12 @@ export async function deleteEverywhere(env, userId, remove) {
   for (const server of servers) await forget(server).catch((error) => console.error(error));
 }
 
-async function tell(there, what, words) {
-  const answer = await there.fetch(`https://${DOOR}/api/${what}`, { method: 'POST', body: JSON.stringify(words) });
+// Words from one server to another (`there`, its binding), and its answer;
+// fails where it does not answer.
+export async function tell(there, what, words) {
+  const answer = await there.fetch(`https://${DOOR}/api/${what}`, { method: 'POST', body: JSON.stringify(words), signal: AbortSignal.timeout(WAIT_MS) });
   if (!answer.ok) throw new Error(`Behind the door, ${what}: ${answer.status}`);
+  return answer.json();
 }
 
 function signedOut(request) {

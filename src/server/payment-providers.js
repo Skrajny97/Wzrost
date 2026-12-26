@@ -453,9 +453,10 @@ export const stripeGateway = {
   // The Checkout Session of an order: the pack as its one line (`title`, in
   // the player's language), in the order's currency and amount; the order's number in its metadata and
   // its payment's, so every event of it names the order; the way back to
-  // the game's address (`origin`), paid or not (`przerwana`: the player
-  // left Stripe's page without paying). The address for the receipt the
-  // player gives on Stripe's page: the game sends Stripe none of its own.
+  // the game's address (`origin`, and `server` for another server of the
+  // game), paid or not (`przerwana`: the player left Stripe's page without
+  // paying). The address for the receipt the player gives on Stripe's page:
+  // the game sends Stripe none of its own.
   // Valid as long as Stripe keeps a session open (a day), as an order waits.
   // The same order asked twice (the key) makes one session. Managed Payments
   // off: Stripe turns it on by default for new accounts, and with it Stripe
@@ -469,10 +470,10 @@ export const stripeGateway = {
   // 26.12.2026, tools/stripe-check.mjs), so the duty to pay stands in words
   // over it (`said`). `page`: the page of the game the player comes back to,
   // where it is not the one of the Punkty Systemu.
-  async create({ env, orderId, amount, currency, title, origin, lang, every = null, said = null, page = null }, fetcher = fetch) {
+  async create({ env, orderId, amount, currency, title, origin, server = '', lang, every = null, said = null, page = null }, fetcher = fetch) {
     const back = (left) => {
       const marks = new URLSearchParams([...(left ? [['przerwana', '1']] : []), ...(page ? [['strona', page]] : [])]).toString();
-      return `${origin}/api/payments/return${marks ? `?${marks}` : ''}`;
+      return `${origin}/api${server}/payments/return${marks ? `?${marks}` : ''}`;
     };
     const fields = [
       ['mode', every ? 'subscription' : 'payment'],

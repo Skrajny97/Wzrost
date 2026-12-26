@@ -1,25 +1,34 @@
-// Server 1's side of the door (door.js): what the game's Worker says to it by
-// itself, of an account that comes in or that is deleted. The account is
-// server 0's; here is its copy, under the same number, for everything the
-// account has on this server to belong to.
+// What the game's servers say to each other by themselves, and not for a
+// player's request passed on (door.js). To another server the game's own says
+// that an account comes in or is deleted: the account is server 0's, and there
+// is its copy, under the same number, for everything the account has on that
+// server to belong to. And what both need to count their money as one
+// (money-together.js).
 
 import { removeAccount } from './accounts.js';
 import { COPIED, COPIED_ONCE } from './door.js';
 import { serverPace } from './features.js';
 import { ApiError, json } from './http.js';
+import { sumsSaid, tokenAsked } from './money-together.js';
+import { newsGiven, purchaseGiven, stopHere } from './payments.js';
 
 // Of the copied columns, those no two accounts may have alike.
 const ONE_ACCOUNTS = ['email', 'google_sub', 'apple_sub', 'referral_code'];
 
+// By the address: what the game's own server hears of another, and what another
+// hears of it. Never one in place of the other, whoever asks.
+const HEARD = {
+  own: { '/api/taken': sumsSaid, '/api/token': tokenAsked, '/api/purchase': purchaseGiven, '/api/stop': stopHere },
+  other: { '/api/account': keepAccount, '/api/forget': forgetAccount, '/api/payment-news': newsGiven, '/api/purchase': purchaseGiven, '/api/stop': stopHere },
+};
+
 export async function behindDoor(request, env, url) {
-  const work = { '/api/account': keepAccount, '/api/forget': forgetAccount }[url.pathname];
-  // Never on the game's own server, whoever asks it by the door's name.
-  if (!work || request.method !== 'POST' || serverPace() === '0') throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  await work(env.DB, await request.json(), Date.now());
-  return json({ ok: true });
+  const work = HEARD[serverPace() === '0' ? 'own' : 'other'][url.pathname];
+  if (!work || request.method !== 'POST') throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  return json((await work(env, await request.json(), Date.now())) ?? { ok: true });
 }
 
-async function keepAccount(db, { account, session }, now) {
+async function keepAccount({ DB: db }, { account, session }, now) {
   // The numbers of deleted accounts are given again, and so may their logins
   // be. Whoever had this one's here before is gone on server 0, though this
   // server was not told then: all it had here goes first.
@@ -48,7 +57,7 @@ async function keepAccount(db, { account, session }, now) {
 }
 
 // "Usuń konto": as on server 0, and only then there.
-async function forgetAccount(db, { id }, now) {
+async function forgetAccount({ DB: db }, { id }, now) {
   const row = await db.prepare('SELECT id, login, email FROM users WHERE id = ?').bind(id).first();
   if (row) await removeAccount(db, { userId: row.id, user: row }, now);
 }
