@@ -395,6 +395,7 @@
       },
       "wantedTexts": {
         "footer": "For defeating the wanted one you collect gold, Time Points and reputation with the Brotherhood of Hunters from the headman. The creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. You can have one poster at a time, and new ones appear every day.",
+        "trophyReward": "{gold} gold, a trophy, {material}",
         "trophy": [
           "For the wanted poster: {material}."
         ]
@@ -1765,11 +1766,11 @@
       "title": "Wanted",
       "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and you may meet the wanted one on a regular exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "strength": "The wanted are as strong as the elites of their places. On a longer exploration you will usually meet the one from your poster, even when you avoid elites.",
-      "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
+      "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. The creature also leaves a material of the same rarity as itself, and an outlaw rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",
       "place": "{area}, {levels}",
-      "trophyReward": "{gold} gold, a trophy",
+      "trophyReward": "{gold} gold, {material}",
       "lootReward": "{gold} gold, rare loot",
       "take": "Take poster",
       "drop": "Drop poster",
@@ -1797,7 +1798,7 @@
         "The wanted one is defeated. The reward waits with the headman."
       ],
       "trophy": [
-        "Trophy: {material}."
+        "From the wanted one: {material}."
       ],
       "loot": [
         "In the outlaw's saddlebags: {item}."
