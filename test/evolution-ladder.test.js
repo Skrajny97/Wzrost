@@ -34,9 +34,8 @@ const INSTEAD = {
   'perun-storm stunChance': "the author's cut",
   'thunderer slow': "the author's cut",
   // 1489 B: the author chose how much „Ciosy leczą” gives each form.
-  'heaven-avenger aloneSteal': "the author's choice (1489 B)",
-  'seer aloneSteal': "the author's choice (1489 B)",
-  'heaven-sword aloneSteal': "the author's choice (1489 B)",
+  'seer steal': "the author's choice (1489 B)",
+  'heaven-sword steal': "the author's choice (1489 B)",
   'unstoppable lifestealBelow': 'its blows heal at any HP',
   'demiurge summonMana': 'it calls no summons',
 };
