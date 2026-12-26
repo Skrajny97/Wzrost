@@ -69,11 +69,14 @@ export function paintBird({ place, cells, ramps }, frame, tick, px) {
   const of = (part) => [from[parts + part], from[parts + part + 1]];
 
   const top = feather.length - 1;
+  // (On the way, where the feathers are drawn finer, less, or the light would hide
+  // how they lie.)
+  const spared = place === 'portrait' ? 0 : 3;
   // (The gold's last step is the white of lightning.)
   const bright = gold.length - 2;
   for (let [n, end] = of(PART.feather); n < end; n += 1) {
     const after = AFTER[mod(tick - a[n], trip)];
-    if (after) px[at[n]] = ramps[after[0]][upTo(Math.max(tone[n] + after[1], after[2]), top)];
+    if (after) px[at[n]] = ramps[after[0]][upTo(Math.max(tone[n] + after[1], after[2] - spared), top)];
   }
 
   for (let [n, end] = of(PART.spot); n < end; n += 1) {
