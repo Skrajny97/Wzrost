@@ -1,0 +1,23 @@
+{
+  "id": "camp5-greenhouse-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great glasshouse of the stronghold, its outline one long round-backed vault like half a barrel lying on the ground: a long low glasshouse on a knee-high wall of grey field stones, its round vaulted roof made of bent dark wooden ribs with panes of pale grey-green glass between them, through the glass rows of green herbs and a few small pale flowers, in its round front facing the lower right a low open plank door, beside it a wooden rain barrel and a few clay pots with herbs, a small warm lantern; muted colours; no shingles, no gable, no dome, no chimney, no log walls",
+  "style": "art/references/camp4/style/midas-lake.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/midas-lake-3.png",
+      "usage": "another place of the very same camp, already accepted: draw in exactly its make, the same dark brown of the wood, the same grey of the field stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail, the same size of logs, stones, doors and tools and the same outlines; do not copy its shape"
+    },
+    {
+      "path": "art/references/camp4/anvil-3.png",
+      "usage": "another place of the very same camp, already accepted: draw in exactly its make, the same dark brown of the wood, the same grey of the field stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail, the same size of logs, stones, doors and tools and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08022144304381476
+  },
+  "images": 4
+}
