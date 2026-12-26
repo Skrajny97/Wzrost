@@ -25,6 +25,7 @@ import { paintBird, plumes } from './epic-bird.js';
 import { paintGlass, panes } from './epic-glass.js';
 import { EMBER, isWing, paintMoth, paintWings } from './epic-moth.js';
 import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
+import { isHeap, leapOf, paintFall, paintRim, spray, stripesOf } from './epic-water.js';
 import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
 
 export { LOOP, TICKS };
@@ -54,7 +55,7 @@ const ROAD = 94 / TICKS;
  * and last row; tail: the last billow of a cloud drawn anew, from the left.
  * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face' | 'tail', Int16Array>} Spots
  */
-/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
+/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`. @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf> }} Figure */
 
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
@@ -85,7 +86,7 @@ const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
   portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE },
-  walk: { mountain: NONE, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: NONE },
+  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: NONE },
   ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE },
 };
 
@@ -116,7 +117,9 @@ export function roomOf(living, place, width, height) {
 export function figureOf(living, place, picture, map, { width: wide, height: high, frames }) {
   /** @param {number} one a pixel of the map */
   const partOf = (one) => (one >>> 24 ? one & 255 : 0);
-  const anew = map.some((one) => partOf(one) === PART.billow || (partOf(one) === PART.amber && isWing((one >>> 8) & 255)));
+  /** @param {number} one */
+  const newly = (one) => partOf(one) === PART.billow || (partOf(one) === PART.amber && isWing((one >>> 8) & 255)) || (partOf(one) === PART.snow && isHeap((one >>> 8) & 255));
+  const anew = map.some(newly);
   const room = roomOf(living, place, wide, high);
   const width = room.left + wide + room.right;
   const height = room.top + high + room.bottom;
@@ -178,6 +181,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   }
   /** @type {Figure} */
   const figure = { living, place, anew, width, height, room, frames, base, cells, ramps, spots: [], top };
+  if (anew && living === 'mountain' && place === 'ride') figure.stripes = stripesOf(cells);
   for (let frame = 0; frame < frames; frame += 1) figure.spots.push(spotsOf(figure, frame));
   return figure;
 }
@@ -220,7 +224,7 @@ function nearest(ramp, one) {
 }
 
 /** @param {Figure} figure @param {number} frame @returns {Spots} */
-function spotsOf({ base, cells, width, height, place }, frame) {
+function spotsOf({ living, anew, base, cells, width, height, place }, frame) {
   const picture = base[frame];
   const solid = (/** @type {number} */ x, /** @type {number} */ y) => x >= 0 && y >= 0 && x < width && y < height && picture[y * width + x] !== 0;
   /** The pixels of a part that pass, from the top. @param {number} part @param {(x: number, y: number) => boolean} wanted @returns {number[][]} x, y and the first of the map's numbers */
@@ -242,7 +246,8 @@ function spotsOf({ base, cells, width, height, place }, frame) {
   // (The water's dark outline, where it has one, is the last row of it.)
   const low = Math.max(lowest(PART.water), lowest(PART.foam));
   const last = (/** @type {number} */ x, /** @type {number} */ y) => y > low - 16 && (!solid(x, y + 1) || !solid(x, y + 2));
-  const hem = [...of(PART.water, last), ...of(PART.foam, last)]
+  // (Of a waterfall no loose drops in the air.)
+  const hem = [...of(PART.water, last), ...of(PART.foam, last).filter(([, , piece]) => !(anew && living === 'mountain' && piece))]
     .map(([x, y]) => [x, solid(x, y + 1) ? y + 1 : y])
     .filter(([x, y], n, all) => all.findIndex((one) => one[0] === x && one[1] === y) === n)
     .sort(fromLeft);
@@ -264,12 +269,14 @@ function spotsOf({ base, cells, width, height, place }, frame) {
   /** @type {number[]} the foot in front stands on the last run of pixels over the lowest rows */
   let sole = [];
   if (place === 'walk') {
+    // (The foam of a waterfall lies behind him, a little lower than he stands.)
+    const wet = anew && living === 'mountain' ? 3 + Math.max(0, ...of(PART.foam).flatMap(([x, , piece]) => (piece ? [] : [x]))) : 0;
     let ground = height - 1;
-    while (ground > 0 && !picture.subarray(ground * width, (ground + 1) * width).some((one) => one !== 0)) ground -= 1;
+    while (ground > 0 && !picture.subarray(ground * width + wet, (ground + 1) * width).some((one) => one !== 0)) ground -= 1;
     let to = width - 1;
-    while (to > 0 && !solid(to, ground) && !solid(to, ground - 1)) to -= 1;
+    while (to > wet && !solid(to, ground) && !solid(to, ground - 1)) to -= 1;
     let start = to;
-    while (start > 0 && (solid(start - 1, ground) || solid(start - 1, ground - 1) || solid(start - 1, ground - 2))) start -= 1;
+    while (start > wet && (solid(start - 1, ground) || solid(start - 1, ground - 1) || solid(start - 1, ground - 2))) start -= 1;
     sole = [start, to, ground];
   }
   return {
@@ -303,8 +310,13 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
   const { px } = board;
   px.set(figure.base[frame]);
   if (figure.living === 'mountain') {
-    water(figure, frame, tick, px);
-    foam(figure, frame, tick, seed, board);
+    if (figure.anew) {
+      paintFall(figure, frame, tick, seed, board);
+      paintRim(figure, frame, tick, seed, board);
+    } else {
+      water(figure, frame, tick, px);
+      foam(figure, frame, tick, seed, board);
+    }
     snow(figure, frame, tick, seed, board);
     eyes(figure, frame, tick, px);
     if (figure.place === 'portrait') flakes(figure, tick, seed, board);
@@ -506,6 +518,10 @@ function drip(figure, tick, step, board) {
   const lands = landsAfter(step);
   const left = mod(step * (STRIDE / 2) + lands - tick, STEPS * (STRIDE / 2));
   if (lands < 0 || left < 1 || left > FALL.length) return;
+  if (figure.anew) {
+    spray(figure, left, step, mod(step * (STRIDE / 2) + lands, frames), board);
+    return;
+  }
   const { lip } = spots[lipFrame(step, frames)];
   if (lip.length === 0) return;
   const from = lipOf(figure, step);
@@ -549,7 +565,8 @@ export function marksOf(figure, back = ROAD, seed = 0) {
     const long = Math.max(...flat.map(([from, to]) => to - from + 1));
     // An eye, a feather or a rose comes under the middle of it.
     if (living !== 'mountain') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
-    return { tick, x: sole[0], y: sole[2] + 1, long, drop: lands < 0 || lip.length === 0 ? null : { x: Math.round(lip[lipOf(figure, step)] + back * lands) - sole[0], lands } };
+    const falls = lands < 0 || lip.length === 0 ? 0 : figure.anew ? leapOf(spots[mod(tick + lands, frames)].hem, step).down : lip[lipOf(figure, step)];
+    return { tick, x: sole[0], y: sole[2] + 1, long, drop: falls ? { x: Math.round(falls + back * lands) - sole[0], lands } : null };
   });
 }
 

@@ -136,7 +136,8 @@ describe('the figure of an epic skin at each tick', () => {
       let highest = Infinity;
       for (let tick = 0; tick < LOOP; tick += 1) {
         const base = figure.base[tick % figure.frames];
-        const hem = Math.min(...figure.spots[tick % figure.frames].hem.filter((_, n) => n % 2));
+        // (A waterfall's hem is all the foam it breaks into, out of which the spray leaps.)
+        const hem = figure.anew && figure.place === 'walk' ? Math.min(...placesOf(figure, tick % figure.frames, PART.foam).filter((_, n) => !figure.cells.a[figure.cells.from[(tick % figure.frames) * PARTS + PART.foam] + n]).map((n) => Math.floor(n / figure.width))) : Math.min(...figure.spots[tick % figure.frames].hem.filter((_, n) => n % 2));
         const n = at(figure, tick, { seed }).findIndex((colour, one) => colour && !base[one]);
         if (n >= 0) highest = Math.min(highest, Math.floor(n / figure.width) - hem);
       }
