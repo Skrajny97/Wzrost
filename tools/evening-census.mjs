@@ -287,3 +287,25 @@ for (const [name, table] of [['pierwszy Awatar', 'avatar_activities'], ['drugi A
 const broken = await one("SELECT COUNT(*) AS n FROM chest_items WHERE json_extract(data, '$.goods') IS NOT NULL", []);
 const held = await one("SELECT COUNT(*) AS n, COALESCE(SUM(json_extract(data, '$.goods') IS NOT NULL), 0) AS goods, COUNT(DISTINCT guild_id) AS guilds FROM guild_chest", []);
 console.log(`== Skrzynie Gildii: ${few(held.guilds)} gildii, ${few(held.n)} wierszy, z tego paczek towarów ${few(held.goods)}; towarów zapisanych w Skrzyni Konta jako przedmioty: ${broken.n === 0 ? 'żadnego' : broken.n < 3 ? 'kilka' : broken.n}`);
+
+// What the characters keep of the camp's resources and what their camp makes
+// of them, by bands of levels (for the costs of a module built of wood and
+// stone; the author, 26.12.2026): medians and upper quarters rounded to two
+// figures, bands of at least STOCKED characters seen these three days.
+const STOCKED = 8;
+const rounded = (n) => (n > 0 ? Number(n.toPrecision(2)) : 0);
+const stocks = await select(
+  `SELECT c.level AS level, COALESCE(json_extract(c.resources, '$.wood'), 0) AS wood, COALESCE(json_extract(c.resources, '$.stone'), 0) AS stone, c.gold AS gold,
+     (SELECT MAX(b.level) FROM buildings b WHERE b.character_id = c.id AND b.building_id = 'sawmill') AS sawmill,
+     (SELECT MAX(b.level) FROM buildings b WHERE b.character_id = c.id AND b.building_id = 'quarry') AS quarry,
+     (SELECT COUNT(*) FROM buildings b WHERE b.character_id = c.id AND b.level >= 10) AS tens
+   FROM characters c WHERE c.role IN ('player', 'aside') AND c.seen_at > ?`,
+  [now - 3 * DAY],
+);
+console.log('== Zapasy drewna i kamienia (grający przez ostatnie 3 dni)');
+for (const [from, to] of [[1, 29], [30, 59], [60, 99], [100, 149], [150, 199], [200, 999]]) {
+  const rows = stocks.filter(({ level }) => level >= from && level <= to);
+  if (rows.length < STOCKED) continue;
+  const at = (key, share) => rounded([...rows].map((row) => Number(row[key] ?? 0)).sort((a, b) => a - b)[Math.floor(share * (rows.length - 1))]);
+  console.log(`  poz. ${from}–${to}: ${rows.length} postaci; drewno ${at('wood', 0.5)} / ${at('wood', 0.75)} / ${at('wood', 0.9)}, kamień ${at('stone', 0.5)} / ${at('stone', 0.75)} / ${at('stone', 0.9)}, złoto ${at('gold', 0.5)} / ${at('gold', 0.75)} (połowa, trzy czwarte, dziewięć dziesiątych), Tartak ${at('sawmill', 0.5)}, Kamieniołom ${at('quarry', 0.5)}, budynków na 10. poziomie ${at('tens', 0.5)}`);
+}
