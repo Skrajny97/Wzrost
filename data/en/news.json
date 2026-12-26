@@ -2864,7 +2864,11 @@
     },
     "0.8.87": {
       "title": "Version 0.8.87",
-      "body": "- The forms that stood lowest in the Arena are stronger: the Priest, the Poisoner, the Arena Champion, the Elemental Archmage, the Winter Lord, the Necromancer, the Saint, the Prophet, the Lich, the Colossus and the Avatar of the Elements. Nobody has been made weaker for it."
+      "body": "- The Brotherhoods’ Oak: the “Sixth hunt” privilege is fixed. Whoever took it after using up yesterday’s five had 1 of 6 hunts instead of 6 of 6, though all of them had already come back. Now the privilege only adds the sixth.\n- Every character with this privilege gets all 6 Quick Hunts and 6 Lightning Hunts at once."
+    },
+    "0.8.88": {
+      "title": "Version 0.8.88",
+      "body": "- The same rules of the fight everywhere. The Arena, the Invasions, the Guild wars and the Sieges no longer have rules of their own: summons, shields, healing and traits work there exactly as on explorations and in the Towers.\n- New: Hardening. From level 76 on every level guards your character, so every blow, spell and poison takes less from it, a player's and a creature's alike. High-level creatures strike harder in return, so explorations are as hard as before. You will find your number in the Stats, under “Advanced stats”.\n- When a fight drags on, healing and new shields slowly fade from move 20 on, now everywhere and not only in the Arena.\n- All forms evened out anew: in the Arena, on explorations, in the Towers and in the Beast's Lair at once. The forms of the first three evolutions now win in the Arena almost equally often.\n- Cleric: the healing of the Miracle Worker, the Saint, the Archangel and the Seraph always strikes an enemy too, and the blows of the Demon Slayer, the Prophet and the Heaven’s Avenger always heal them. It no longer matters whether you fight alone, in a party, against a boss or a player. The bonus for fighting alone became a lasting strength of their blows.\n- Summons strike with full force in duels and stand longer there, so those of the Arcanist, the Druid, the Hunter, the King of Nav and their later forms have a little less strength or HP.\n- Winter Lord: the Ice Star hits the other enemies with its shards and slows everyone it hits.\n- Elemental Archmage, Avatar of the Elements, Creator of Elements and Demiurge: their spells on all enemies now slow them too.\n- The Arcanist's elemental draws the blows aimed at the whole party onto itself.\n- A wanted poster now says which material the wanted creature leaves."
     }
   }
 }

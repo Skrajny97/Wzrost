@@ -12,7 +12,7 @@ import { t } from './i18n.js';
 import { call } from './state.js';
 import { openSheet } from './ui.js';
 
-// The last answer: { mark, average, alone }, and the mark asked for now.
+// The last answer: { mark, average }, and the mark asked for now.
 let known = null;
 let asked = null;
 // The card on the screen now: the page draws the Statystyki anew with every
@@ -20,20 +20,18 @@ let asked = null;
 let line = null;
 
 const said = (text) => h('p', { class: 'sheet-text', text });
-const explain = ({ alone }) =>
+const explain = () =>
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Średnio w walce') }),
     said(t('Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy. Liczą się trafienia krytyczne, umiejętności i Twoja szybkość, a pancerz stwora jest już odjęty.')),
     said(t('„Obrażenia” to tylko jeden zwykły cios, więc różne klasy porównuj po średniej. Leczenia ani wytrzymałości w niej nie ma.')),
-    // A form with Samotność (a trait's `alone` in evolutions.json).
-    alone !== null && said(t('Tak bijesz z towarzyszem u boku. W pojedynkę bijesz mocniej: średnio {damage}.', { damage: formatNumber(alone) })),
   );
 
 function draw() {
   const answer = known?.mark === line.mark ? known : null;
   fill(
     line.element,
-    h('span', { class: 'value-label value-average-label' }, t('Średnio w walce'), answer && h('button', { type: 'button', class: 'value-help', 'aria-label': t('Jak to działa?'), onClick: () => explain(answer) }, icon('help', { size: 18 }))),
+    h('span', { class: 'value-label value-average-label' }, t('Średnio w walce'), answer && h('button', { type: 'button', class: 'value-help', 'aria-label': t('Jak to działa?'), onClick: explain }, icon('help', { size: 18 }))),
     h('span', { class: 'value-number', text: answer ? formatNumber(answer.average) : '…' }),
     h('span', { class: 'value-note', text: t('z krytykami, umiejętnościami i szybkością') }),
   );

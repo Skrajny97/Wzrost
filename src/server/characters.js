@@ -2229,16 +2229,21 @@ const withOrbs = (view, orbs) => (view && orbs ? { ...view, orbs } : view);
 // and when they come back once all are used: `refillHours` after the last
 // one (the author: "resetowane co 12h po zużyciu"; 7.11.2026: "Zmieniamy
 // Błyskawiczne wyprawy na reset co 6 godzin, a Szybkie wyprawy na reset co
-// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at },
-// flash: { used, at } }; the Szybkie Polowania counted by the day before
-// (day, used) start anew.
+// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at,
+// of }, flash: { used, at, of } }, `of` how many there were in all when the
+// last one was used (before 0.8.87 not kept: the game's own five); the
+// Szybkie Polowania counted by the day before (day, used) start anew. Once
+// all there were are used they come back at their time, however many there
+// are now: Szóste polowanie taken after the fifth of yesterday's counted
+// them as five of six, and left one (a player, 26.12.2026).
 export function huntsLeft(row, kind, now) {
-  const { refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { count: own, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
   const count = huntsCount(row, kind);
   const done = JSON.parse(row.quick_hunts ?? 'null')?.[kind];
-  if (!done || done.used < count) return { left: count - (done?.used ?? 0), backAt: null };
+  if (!done) return { left: count, backAt: null };
   const backAt = done.at + refillHours * 3600000;
-  return now >= backAt ? { left: count, backAt: null } : { left: 0, backAt };
+  if (done.used >= Math.min(done.of ?? own, count) && now >= backAt) return { left: count, backAt: null };
+  return done.used < count ? { left: count - done.used, backAt: null } : { left: 0, backAt };
 }
 
 // How many of them there are in all: one more with Szóste polowanie (oak.js).
@@ -3632,9 +3637,8 @@ const fighterOf = (player) => playerCombatant({ character: engineCharacter(playe
 const damageMark = (combatant) => createRng(realDamageKey(combatant)).int(0, 2 ** 30).toString(36);
 
 // GET /api/character/real-damage: „Średnio w walce” of the Statystyki, what the
-// character takes on average from a usual creature between two moves of it, and
-// `alone` for a form that strikes harder with nobody at its side (realDamage in
-// the engine). Counted here and not with every answer, as its fights take some
+// character takes on average from a usual creature between two moves of it
+// (realDamage in the engine). Counted here and not with every answer, as its fights take some
 // milliseconds: the page asks once for each mark of the character.
 export async function getRealDamage(context) {
   const { player } = await requirePlayer(context);

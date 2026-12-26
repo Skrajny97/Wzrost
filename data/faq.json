@@ -222,7 +222,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Jak policzyć, ile HP zabierze cios?",
-      "answer": "Od Obrażeń tego, kto bije, odejmij to, co zatrzymuje cel: Redukcję obrażeń przy ciosach fizycznych albo Odporność na magię przy czarach. Cios za 1000 w kogoś, kto ma 69% Odporności na magię, zabierze 310 HP.\nObie liczby zobaczysz pod walką, w Statystykach uczestników, a u stworów w Bestiariuszu.\n- Umiejętność mówi, ile procent Obrażeń zadaje.\n- Więcej zadasz trafieniem krytycznym, cechą ewolucji, zaklętą bronią i ciosem w słaby punkt.\n- „Średnio w walce” w Statystykach mówi, ile HP zabierasz zwykłemu stworowi razem z umiejętnościami, trafieniami krytycznymi i szybkością. Zobaczysz to od pierwszej ewolucji. Po tej liczbie porównuj różne klasy.\n- Statystyki uczestników uwzględniają już Przebicie, które omija część pancerza albo odporności celu.\n- W walkach graczy na wyższych poziomach ciosy są słabsze, żeby walka trwała kilka rund. To też jest już w tych statystykach."
+      "answer": "Od Obrażeń tego, kto bije, odejmij to, co zatrzymuje cel: Redukcję obrażeń przy ciosach fizycznych albo Odporność na magię przy czarach. Cios za 1000 w kogoś, kto ma 69% Odporności na magię, zabierze 310 HP. Od 76. poziomu postać chroni też Zahartowanie: im wyższy poziom, tym mniej zabiera każdy cios, od gracza i od stwora tak samo.\nObie liczby zobaczysz pod walką, w Statystykach uczestników, a u stworów w Bestiariuszu.\n- Umiejętność mówi, ile procent Obrażeń zadaje.\n- Więcej zadasz trafieniem krytycznym, cechą ewolucji, zaklętą bronią i ciosem w słaby punkt.\n- „Średnio w walce” w Statystykach mówi, ile HP zabierasz zwykłemu stworowi razem z umiejętnościami, trafieniami krytycznymi i szybkością. Zobaczysz to od pierwszej ewolucji. Po tej liczbie porównuj różne klasy.\n- Statystyki uczestników uwzględniają już Przebicie, które omija część pancerza albo odporności celu.\n- W walkach graczy na wyższych poziomach ciosy są słabsze, żeby walka trwała kilka rund. To też jest już w tych statystykach."
     },
     {
       "id": "stat-reset",
@@ -300,7 +300,7 @@
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
+      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nZasady walki są takie same jak na wyprawach: walczysz swoim ekwipunkiem i umiejętnościami, tylko bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
     },
     {
       "id": "guild",
