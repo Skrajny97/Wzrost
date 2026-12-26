@@ -428,6 +428,8 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - PixelLab wycina czystą biel oka razem z tłem i zostaje dziura. `glass_w_fin.py` wypełnia ją z powrotem.
 - Piana na boku konia nie może kończyć się prostą linią, bo wygląda jak na podłodze. Dolna krawędź jest poszarpana i zwisa.
 - Rąbek sukni układa się w kilka czystych fałd z jedną ciągłą linią, a czerwień nogi jest taka jak w chodzie, nie jaśniejsza (`glass_w_hem.py`).
+- Drobny splot po zmniejszeniu jest szumem. Warkocz (Duch Gór, ona) `plait` w `mount_w_head.py` układa od nowa już w wielkości jeźdźca: pasma na zmianę z lewej i z prawej, w odcieniach z chodu. Tak samo stalowe przedramię wróciło z pikseli chodu, bo po `/resize` rozpadło się na plamki.
+- Wodospad jej to gotowa woda z jego obrazka (`his_water.py`), przesunięta o 1 px. Ona jest szczuplejsza, więc ciemna tafla sięga szerzej, aż do pleców. Bez tego między wodą a plecami była dziura.
 - Kolejka rysowania: `wrath2/run3.sh` (numer przebiegu z odpowiedzi GitHuba). `run.sh` nie używać, bo bierze cudzy przebieg za swój.
 
 ## Ptak z Wyraju i Żywy Witraż: cztery nowe chody (26.12, noc)
