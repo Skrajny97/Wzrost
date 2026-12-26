@@ -1,0 +1,23 @@
+{
+  "id": "skin2-system-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, exactly the same strict side view, pose, size and place, drawn again by a master, richer and cleaner: the champion of the ancient magical System, a knight in living armour. His dark graphite helmet in strict profile: a round smooth dome, two small plates over the back of the neck, a steel grey visor over brow and nose with a cheek plate, one thin line of turquoise light down the ridge of the brow, one narrow slanted eye glowing turquoise; in front of the cheek plate his bare closed mouth and strong clean-shaven chin, light natural skin. Close plate armour of dark graphite steel in large clear plates, each with one thin even glowing turquoise line along its edge: a layered shoulder plate, narrow bands on the upper arm, a slim forearm plate, a closed dark gauntlet hanging relaxed; a deep breastplate that curves out to the right and carries a round crystal of turquoise light on its front, seen from the side; a narrow waist, a plated belt, a curved hip plate, a round knee plate, a slim greave with one turquoise line, an armoured boot. Behind his back two wings of pure turquoise light folded at rest: the near one rises in one smooth bend to the height of his ear and sweeps down to his knees, bright mint in the middle, deep turquoise at its rim, its rear edge parted into long pointed feathers; the far one is a darker strip beside it. Under the wings a long dark torn cloak hangs to the calves, its ragged hem breaking into a few small glowing turquoise squares. Dark, middle and light clearly apart, rich clean colours, a crisp dark outline; nothing in the hands, no sword; facing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin2-system-male-2.png",
+      "usage": "the pattern: copy this figure exactly: the strict side view, the pose, size and place, the helmet in profile, the breast turned fully to the right with the crystal on its front, the arm, the wings behind his back, the torn cloak, the legs and all the colours; only the drawing becomes finer: soft shading in many steps, clean plates, a crisp outline"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the same man from the front: the look of his armour, helmet, lines of light, crystal, wings and torn cloak in detail; not his standing pose, not his front view, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08064203267627293
+  },
+  "images": 4
+}
