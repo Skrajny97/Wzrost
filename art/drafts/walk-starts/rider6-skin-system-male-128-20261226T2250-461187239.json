@@ -1,0 +1,31 @@
+{
+  "id": "rider6-skin-system-male-128",
+  "tool": "pixellab generate-image-v2",
+  "description": "The chosen champion of the ancient magical System, a tall broad knight in living armour with a small head on strong shoulders, riding. Short black hair, close to the skull, the ear bare; a slim visor of brushed steel lies tight on his face like a half mask over brow, eye and nose, with one upright line of glowing turquoise light down the brow and one narrow glowing turquoise eye; under it his bare jaw, closed lips, a strong chin, natural light skin. Heavy plate armour of dark graphite steel, each plate with one thin even glowing turquoise line along its edge: a high collar, a big layered shoulder plate, bands on the upper arm, a strong forearm plate, a closed dark gauntlet; a breastplate with a round crystal of turquoise light on its front; a plated belt, a curved hip plate over the thigh, a round knee plate, a greave, an armoured boot. Behind his back one folded wing of pure turquoise light rises in one smooth bend to the height of his ear and hangs down to the saddle, bright mint in the middle, deep turquoise at its rim, long pointed feathers. Under it a dark torn cloak hangs behind the saddle, a few small glowing turquoise squares at its ragged hem. The figure rides: it sits upright, with a straight back, on a saddle that is not drawn, seen exactly from the side in strict profile, facing right. One arm only: the near forearm reaches level forward, the closed hand holds short thin brown reins that end just in front of it; the far arm is hidden. One leg only: the thigh, of ordinary thickness, lies level forward to the bent knee, from it the lower leg hangs straight down to one whole foot, toes to the right; the far leg is hidden, no second foot. Everything hangs calm, nothing blows in the wind. The whole figure inside the image with room around it, nothing cut off; no horse, no saddle, no weapon, no background. One whole figure painted in one go: soft shading in many steps, clear light, deep shade, a crisp dark outline.",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/insight3-sm.png",
+      "usage": "this same rider almost finished, drawn on these very pixels: keep the head, the visor, the armour, the arm, the hand, the thigh, the wing, the cloak, the size and the place exactly; paint him once more, clean and whole, with the lower leg straight down in its greave and one whole armoured boot under it"
+    },
+    {
+      "path": "art/inputs/riders/mannequin-rider-128.png",
+      "usage": "only the pose: a rider sitting upright, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg and the near arm, the forearm level forward; not its grey colour"
+    },
+    {
+      "path": "art/inputs/riders/insight2-walk-sm.png",
+      "usage": "the same person walking, accepted, at the same size: exactly this head, this face, this hair, these clothes and colours; not the walking legs, not the hanging arm"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the same person from the front: the look in detail; not the standing pose, not the front view, nothing held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08071319296624925
+  },
+  "images": 4
+}

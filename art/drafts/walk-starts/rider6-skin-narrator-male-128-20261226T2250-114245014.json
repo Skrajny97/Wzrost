@@ -1,0 +1,31 @@
+{
+  "id": "rider6-skin-narrator-male-128",
+  "tool": "pixellab generate-image-v2",
+  "description": "The Narrator, who knows every story, a man, riding. A deep but narrow hood of dark indigo cloth lies close round his small head and is drawn far forward over his face; its thin even golden brim curves from high in front back down to the throat. Under its edge his brow is dark, with one tiny faint turquoise glint where the eye is; the tip of a straight nose, closed firm lips and a strong clean-shaven jaw and chin come out of the dark, natural light skin. A round golden clasp at the throat. The hood goes over into a long indigo cloak over his near shoulder that hangs calm behind the saddle to the height of the boots, with one thin golden border, open inside as a night sky on deep midnight blue with small silver stars and one thin golden constellation. A close charcoal coat with silver embroidery on the breast, a dark belt, the skirt of the coat with a thin silver edge lying over the thigh, a slim sleeve with a silver cuff, a bare closed hand; a small old brown leather book with golden corners hangs at his hip. Dark slate trousers, a high charcoal boot with a folded cuff. The figure rides: it sits upright, with a straight back, on a saddle that is not drawn, seen exactly from the side in strict profile, facing right. One arm only: the near forearm reaches level forward, the closed hand holds short thin brown reins that end just in front of it; the far arm is hidden. One leg only: the thigh, of ordinary thickness, lies level forward to the bent knee, from it the lower leg hangs straight down to one whole foot, toes to the right; the far leg is hidden, no second foot. Everything hangs calm, nothing blows in the wind. The whole figure inside the image with room around it, nothing cut off; no horse, no saddle, no weapon, no background. One whole figure painted in one go: soft shading in many steps, clear light, deep shade, a crisp dark outline.",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/insight3-nm.png",
+      "usage": "this same rider as a soft unfinished sketch: the pose, the place and the size of every part, above all the size of the head, the wing or the cloak at rest, the colours; paint the whole rider anew over it, exactly as big, crisp, in fine detail"
+    },
+    {
+      "path": "art/inputs/riders/mannequin-rider-128.png",
+      "usage": "only the pose: a rider sitting upright, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg and the near arm, the forearm level forward; not its grey colour"
+    },
+    {
+      "path": "art/inputs/riders/insight2-walk-nm.png",
+      "usage": "the same person walking, accepted, at the same size: exactly this head, this face, this hair, these clothes and colours; not the walking legs, not the hanging arm"
+    },
+    {
+      "path": "art/references/skins-insight/narrator-male.png",
+      "usage": "the same person from the front: the look in detail; not the standing pose, not the front view, nothing held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0813981953461965
+  },
+  "images": 4
+}
