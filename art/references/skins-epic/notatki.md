@@ -468,7 +468,15 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Skrypty `birdwalk.py`, `glasswalk.py`, `birdwwalk.py`, `glasswwalk.py` dają osiem klatek, `film.py` film, `measure.py` pomiar, `export.py` warstwy. Kopia na gałęzi (`scripts/`) działa sama, sprawdzone: wychodzą te same klatki co do piksela. Wybrane szkice leżą obok skryptów (`scripts/bf-h1.png` i podobne, nogi w `scripts/drafts/`), wszystkie pozostałe są na gałęzi `art-drafts`.
 - Warstwy w `reszta-bw/warstwy/`: `<część>-8.png` to osiem klatek z samymi widocznymi pikselami części, razem dają dokładnie całą postać. `part-<część>.png` to cała część, także to, co leży pod innymi. Dla efektów Witrażu osobno: `breast`, `pauldron`, `crown`, `coat` albo `gown`, `cloak-blade-…`.
 - Kolejka zleceń: `run2.sh` pyta co 3 s o wolne miejsce, ma własną blokadę, żeby dwa zlecenia jednej osoby nie wypchnęły się nawzajem, i ponawia zlecenie, które wypchnął ktoś inny.
-- Nie ma jeszcze: jeźdźców (robi je osobny agent), odcieni skóry, masek i efektów.
+- Jeźdźcy leżą w `riders-3/`. Efekty robi osobny agent.
+
+### Mapy dla światła i odcienie skóry: Ptak i Witraż
+
+- Gałąź `ccr-maps-ptak`, po jednym commicie na postać. Ptak: chody 9dd5b63f3 (on) i 6693f7eae (ona), jazda 846a6c4bd i 4dd07b86d. Witraż: chody 8d669870a (on) i 1ed2f8283 (ona), jazda 2d704f726 i eff14ddbf. Pliki: `effects/bird*.py` i `effects/glass*.py`, narzędzia w `riders-3/scripts/maps/`.
+- Szyba Witrażu to stykające się piksele jednego szkła (`panes`). Ile szyb dzieli ją od serca, liczy `ways`. Szeroki brązowy rąbek nie kończy tej drogi, światło idzie dalej po dolnych szybach płaszcza i sukni.
+- W siodle szyby zlewają się w jedną, bo ołów między nimi jest tam cieńszy niż piksel. Numery z chodu przechodzą więc przez ten sam program, który posadził jeźdźca (`carry.py`, numer w kanale alfa), a wynik leży w małym obrazku obok pliku jazdy. Szyba ma wtedy ten sam numer i tę samą odległość od serca w chodzie i w siodle.
+- Pukle włosów to linie odczytane z nieruchomego rysunku. Do jazdy przenosi je fala z pierwszej klatki chodu i skala jeźdźca (`locks.py`).
+- Skórę, która została w starym kolorze, trzeba szukać programem, a nie okiem. `leftover.py` wypisuje piksele w kolorze skóry, których szary odcień nie zmienia. Tak znalazł się pasek skóry pod jej naszyjnikiem i dwa piksele pod jego nadgarstkiem. O tym, czy coś jest skórą, rozstrzyga portret.
 
 ## Duch Gór i Zmierzchnica: trzy nowe chody (26.12, noc)
 
