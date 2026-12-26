@@ -23511,3 +23511,13 @@ Gracz, 25.12.2026, na wersji 0.8.83: „"[…] nie nosi już tego przedmiotu. Ka
 6. **Co gracz tracił:** czas pracy, przy Rubinie 4 godziny. Kamień wracał cały, oprawianie nie kosztuje złota, a XP za pracę przychodziło, więc nie ma czego zwracać.
 7. **Inne prace sprawdzone,** ten błąd w nich nie występuje. Oprawianie przedmiotu postaci i praca Kowadła, Zaklinaczki oraz Kuźni znajdują przedmiot po jego numerze, a trzy ostatnie działają od razu. Rdzeń jest jeden, więc nie trzeba go szukać. Warsztat i Szlifiernia robią nowe przedmioty, a Stół rozbiórki od razu zabiera przedmiot do kolejki. Żadna inna praca nie zapisuje niczego pod nazwą, której używa kolejka.
 8. **Testy:** `test/companion-setting.test.js` (cała droga przez serwer: kolejka postaci i Awatara, każda usługa w każdej chwili pracy, ewolucja, zdjęcie i założenie, przedmiot zamieniony i oddany, zlecenia sprzed poprawki), `test/companion-enchant.test.js`.
+
+## Szerokie rzędy tylko w układzie komputera (25.12.2026, od 0.8.85)
+
+Gracz na tablecie 11" zgłosił, że w Kartach Areny przyciski zasłaniają opis rywala. Rząd z przyciskami obok opisu włączał się od 600 px szerokości ekranu, a kolumna gry na tablecie ma tyle co na telefonie, najwyżej 408 px.
+
+1. **Zasada:** szeroki rząd włącza układ komputera (`:root[data-layout='desktop']`) albo szerokość samej karty (`@container`), nigdy szerokość ekranu. Wyjątkiem jest to, co zajmuje cały ekran, jak plansza Labiryntu i otwieranie pakietu kart.
+2. **Poprawione rzędy:** kolejność kart w „Ułóż talię”, wyglądy Obozu, trzy błogosławieństwa Labiryntu, Bohaterowie tygodnia gildii i krainy tygodnia, sześć wyborów w kroku rzemiosła. Na tablecie wyglądają teraz jak na telefonie.
+3. **Bez zmian,** bo na tablecie się mieszczą: towarzysz do zawołania z powrotem, wybór rzeczy na wymianę w gildii, przyciski Przechowalni i Rdzenia.
+4. **Na telefonie 320 px** nazwa gildii obok herbu i „Powrót” nie łamie się już w środku słowa.
+5. **`tools/layout-check.cjs` widzi teraz dwa nowe rodzaje błędów.** „squeeze”: słowa w kolumnie bez szerokości, w wielu krótkich linijkach albo złamane w środku. „cover”: słowa, które leżą na słowach sąsiada albo na przycisku. Podpisy na obrazkach, odznaki, zwinięte części i postacie w ruchu nie są błędem. Doszły tablety 800 i 834 px w pionie i 1024 px w poziomie, razem dwanaście rozmiarów. Kartki na Tablicy zleceń też są teraz sprawdzane, choć dla czytnika ekranu mówi za nie przycisk.

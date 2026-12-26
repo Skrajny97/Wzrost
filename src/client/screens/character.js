@@ -229,7 +229,7 @@ function companionGains(item, { busy }) {
                 { class: 'compare-worn' },
                 `${t('Nosi')}: `,
                 h('span', { class: 'item-name', vars: { '--rarity': worn.color }, text: itemTitle(worn) }),
-                ` · ${worn.rarityName} · ${t('poz. {level}', { level: worn.level })}`,
+                wornMeta(worn),
               )
             : !power && h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
           // In the simplified mode the item's Moc for the companion, its
@@ -2107,6 +2107,11 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   };
 }
 
+// After the name of the item worn now, wherever another is held against it:
+// its rarity, its level and its Tier (a player's wish, 26.12.2026: a
+// companion dressed from the bag, without a look into its Kwatera first).
+const wornMeta = (worn) => ` · ${[worn.rarityName, t('poz. {level}', { level: worn.level }), worn.tier].filter(Boolean).join(' · ')}`;
+
 // The item beside the one worn in its slot, number by number: the damage of
 // a weapon, the armor and each stat, and by how much the item has more or
 // less of it (for damage, of its average). Also for an item of the
@@ -2126,7 +2131,7 @@ export function compareTable(item, worn, { title = t('Porównanie z założonym'
       { class: 'compare-worn' },
       `${wornLabel}: `,
       h('span', { class: 'item-name', vars: { '--rarity': worn.color }, text: itemTitle(worn) }),
-      ` · ${worn.rarityName} · ${t('poz. {level}', { level: worn.level })}`,
+      wornMeta(worn),
     ),
     h(
       'table',

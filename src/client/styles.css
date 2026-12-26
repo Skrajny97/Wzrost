@@ -673,18 +673,16 @@ a.combat-door:active .combat-door-scene {
   border-left: 0;
 }
 
-@media (min-width: 640px) {
-  .cards-sort .bag-sort-options--6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+:root[data-layout='desktop'] .cards-sort .bag-sort-options--6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 
-  .cards-sort .bag-sort-options--6 .segmented-option:nth-child(n + 4) {
-    border-top: 0;
-  }
+:root[data-layout='desktop'] .cards-sort .bag-sort-options--6 .segmented-option:nth-child(n + 4) {
+  border-top: 0;
+}
 
-  .cards-sort .bag-sort-options--6 .segmented-option:nth-child(4) {
-    border-left: 1px solid var(--system-line);
-  }
+:root[data-layout='desktop'] .cards-sort .bag-sort-options--6 .segmented-option:nth-child(4) {
+  border-left: 1px solid var(--system-line);
 }
 
 /* The Kowadło's seven orders (camp.js) by its card's width, not the screen's:
@@ -8287,30 +8285,27 @@ a.camp-level-button {
   margin-top: 6px;
 }
 
-@media (min-width: 900px) {
-  .camp-style-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+:root[data-layout='desktop'] .camp-style-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
-  .camp-style {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-  }
+:root[data-layout='desktop'] .camp-style {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
 
-  .camp-style-text {
-    justify-items: center;
-  }
+:root[data-layout='desktop'] .camp-style-text {
+  justify-items: center;
+}
 
-  .camp-style-name {
-    justify-content: center;
-  }
+:root[data-layout='desktop'] .camp-style-name {
+  justify-content: center;
+}
 
-  .camp-style-art {
-    width: 128px;
-    height: 192px;
-  }
-
+:root[data-layout='desktop'] .camp-style-art {
+  width: 128px;
+  height: 192px;
 }
 
 /* What a production building's store holds: a tap collects it. */
@@ -37414,10 +37409,8 @@ a.social-button {
   gap: 8px;
 }
 
-@media (min-width: 900px) {
-  .labyrinth-blessings-choice {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+:root[data-layout='desktop'] .labyrinth-blessings-choice {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .labyrinth-blessing-option {
@@ -45650,62 +45643,60 @@ button.core-socket:focus-visible {
 /* On a wider screen last week's heroes and this week's leaders stand side
    by side, and the lands of the week in two columns, so the cards ask
    for less scrolling (1198 A, 1200 A). */
-@media (min-width: 700px) {
-  .guild-heroes-list,
-  .guild-heroes-now {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+:root[data-layout='desktop'] .guild-heroes-list,
+:root[data-layout='desktop'] .guild-heroes-now {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
-  .guild-heroes-now {
-    gap: 8px 16px;
-  }
+:root[data-layout='desktop'] .guild-heroes-now {
+  gap: 8px 16px;
+}
 
-  /* Each hero a small card of its own: the badge over the words, so a
-     long name keeps its line. */
-  .guild-hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
+/* Each hero a small card of its own: the badge over the words, so a
+   long name keeps its line. */
+:root[data-layout='desktop'] .guild-hero {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
 
-  .guild-hero-text {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    align-self: stretch;
-  }
+:root[data-layout='desktop'] .guild-hero-text {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  align-self: stretch;
+}
 
-  .guild-hero-title {
-    flex: none;
-  }
+:root[data-layout='desktop'] .guild-hero-title {
+  flex: none;
+}
 
-  /* Each leader: the badge and the honour over the name and the count. */
-  .guild-hero-now {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'badge kind'
-      'who who';
-    align-items: center;
-    border-top: 0;
-  }
+/* Each leader: the badge and the honour over the name and the count. */
+:root[data-layout='desktop'] .guild-hero-now {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'badge kind'
+    'who who';
+  align-items: center;
+  border-top: 0;
+}
 
-  .guild-hero-now > :first-child {
-    grid-area: badge;
-  }
+:root[data-layout='desktop'] .guild-hero-now > :first-child {
+  grid-area: badge;
+}
 
-  .guild-hero-now-kind {
-    grid-area: kind;
-  }
+:root[data-layout='desktop'] .guild-hero-now-kind {
+  grid-area: kind;
+}
 
-  .guild-hero-now-who {
-    grid-area: who;
-    align-items: flex-start;
-    text-align: left;
-  }
+:root[data-layout='desktop'] .guild-hero-now-who {
+  grid-area: who;
+  align-items: flex-start;
+  text-align: left;
+}
 
-  .lands-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+:root[data-layout='desktop'] .lands-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* The World Boss (world-boss.js; 1222–1226 A): its card on its tab of the
@@ -46546,6 +46537,18 @@ button.core-socket:focus-visible {
   align-items: center;
   gap: 12px;
   min-width: 0;
+}
+
+/* On the narrowest phones the words of a guild's name stay whole beside the
+   crest and „Powrót”. */
+@media (max-width: 342px) {
+  .crest-heading {
+    gap: 8px;
+  }
+
+  .guild-board-heading .crest-heading > .page-title {
+    font-size: 20px;
+  }
 }
 
 .crest--court {
@@ -52227,10 +52230,8 @@ button.siege-tag {
   --cols: 3;
 }
 
-@media (min-width: 560px) {
-  .craft-step-tiles[data-count='6'] {
-    --cols: 6;
-  }
+:root[data-layout='desktop'] .craft-step-tiles[data-count='6'] {
+  --cols: 6;
 }
 
 .craft-step-tile {
