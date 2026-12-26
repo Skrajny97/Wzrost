@@ -1,34 +1,15 @@
 // The game with its server 1 behind the door (src/server/door.js), for the
-// tests: two Workers and two fresh databases in the local runtime, by the very
-// configurations a release of the test version leaves (tools/servers.mjs).
+// tests (tools/two-servers.mjs).
 
-import { readFileSync } from 'node:fs';
 import { after, before } from 'node:test';
 import { createTestHarness } from 'wrangler';
 
-import { settings } from '../../tools/legal-pages.mjs';
-import { serverConfig, withDoor } from '../../tools/servers.mjs';
+import { twoServers } from '../../tools/two-servers.mjs';
 
 // `vars`: the game's switches, and so its server 1's, but for those it has of
-// its own. The versions say who answered: "zero" is the game, "jeden" server 1.
+// its own.
 export function useTwoServers(vars = {}) {
-  const text = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
-  const workersWith = (more) => {
-    const config = settings(withDoor(text, 'test'));
-    // Accounts are made here as in the game, and nothing at random comes in.
-    Object.assign(config.env.test.vars, { TEST_LOGINS: '', REGISTRATION: '', EVENTS: '' }, vars, more);
-    const { env, ...top } = config;
-    const own = { ...top, ...env.test };
-    // It has no local stand-in.
-    delete own.ai;
-    const one = serverConfig(config, 'test');
-    return {
-      workers: [
-        { config: { ...own, vars: { ...own.vars, APP_VERSION: 'zero' } } },
-        { config: { ...one, vars: { ...one.vars, APP_VERSION: 'jeden' } } },
-      ],
-    };
-  };
+  const workersWith = (more) => ({ workers: twoServers({ ...vars, ...more }) });
   const options = workersWith({});
   const server = createTestHarness(options);
   const zero = () => server.getWorker();

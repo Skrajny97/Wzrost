@@ -23827,7 +23827,8 @@ Autor: 3614-B (nowy gracz sam wybiera serwer, „z poleceniem wybrania serwera�
 6. **Wieści przy otwartej grze.** Gra sama pokazuje tylko wieści swojego serwera, więc o drugim mówi komunikat na górze: „Koniec wyprawy · Serwer 1. …”. Stuknięte powiadomienie przenosi na swój serwer. W aplikacji na iPhone’a komunikat przy otwartej grze pojawi się dopiero z nową wersją aplikacji, a reszta działa w obecnej.
 7. **Gdy serwer 1 milczy,** strona mówi to po imieniu i daje przycisk „Przejdź na Serwer 0”. Gdy drzwi się zamkną, odsyła tam sama.
 8. **Aplikacja na iPhone’a** dostaje kod wyboru dopiero wtedy, gdy `SERVERS` będzie „on” (znacznik `[Serwery]`), żeby w paczce dla Apple nie leżało nic uśpionego.
-9. **Zostało na później:** zamknięcie serwera dla nowych graczy („Pełny”), trzymanie imion przez miesiąc (3616-A), jedno „Co nowego?” na oba serwery i „Lejek nowych graczy”, który liczy dziś tylko postacie serwera 0.
+9. **Sprawdzanie:** `node tools/server-choice.cjs` uruchamia oba serwery na komputerze i przechodzi w przeglądarce od założenia konta przez wybór, pierwszą postać, przejście na drugi serwer i powrót, na telefonie i na komputerze, po polsku i po angielsku. Z `--stay` zostawia oba włączone do obejrzenia.
+10. **Zostało na później:** zamknięcie serwera dla nowych graczy („Pełny”), trzymanie imion przez miesiąc (3616-A), jedno „Co nowego?” na oba serwery i „Lejek nowych graczy”, który liczy dziś tylko postacie serwera 0.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 
