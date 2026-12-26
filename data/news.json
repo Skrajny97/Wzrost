@@ -3623,6 +3623,11 @@
       "id": "0.8.86",
       "title": "Wersja 0.8.86",
       "body": "- Rozdajesz punkty? Procenty rosną teraz równo z każdym punktem i widać je dokładniej. Dotąd jeden punkt potrafił nie dać nic, a następny kilka razy więcej, bo gra zaokrąglała obrażenia broni i pancerz do całych liczb. Teraz każdy punkt naprawdę się liczy, także w walce.\n- Napis „Wzrośnie: …” nie znika już, gdy stukasz „+” kilka razy z rzędu.\n- Dąb Bractw: „Wybrana kraina” to teraz „Wybrany region”. Wszystkie cztery listy gończe mogą być z Twojego najwyższego regionu, z regionu ze Znakiem dnia albo z innego, który wskażesz w dwóch najwyższych krainach.\n- Przywołańcy biją teraz mocniej także dzięki drugiej statystyce klasy. U Arkanisty, Druida i jego kolejnych form, Stwórcy Żywiołów i Miecza Niebios wzmacnia ich mana, więc Mądrość i Artefakty z maną naprawdę się opłacają. U Mistrza Łowów, Nekromanty i ich kolejnych form wzmacnia ich Percepcja. Same ciosy przywołańców są za to trochę słabsze, więc zwykła postać jest tak samo silna jak dotąd, a zyska ta, która postawi na manę albo Percepcję."
+    },
+    {
+      "id": "0.8.87",
+      "title": "Wersja 0.8.87",
+      "body": "- Wzmocnione formy, które na Arenie stały najsłabiej: Kapłan, Truciciel, Czempion Areny, Arcymag Żywiołów, Pan Zimy, Nekromanta, Święty, Prorok, Licz, Kolos i Awatar Żywiołów. Nikogo przy tym nie osłabiliśmy."
     }
   ]
 }

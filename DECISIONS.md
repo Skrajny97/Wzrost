@@ -23617,3 +23617,16 @@ Autor o Druidzie, któremu Artefakt z maną nic nie dawał, wybrał wariant A: �
 10. **Towarzysze** mają mniej drugiej statystyki niż gracz i nie mają Rdzenia, więc ich przywołańce wyszłyby słabsze nawet o jedną czwartą. Dlatego forma podaje, ile razy mocniej biją u towarzysza (`companionSummons`), i towarzysze zostają tak samo silni.
 11. **Testy:** oprócz powyższych `test/stat-sense.test.js`, `test/form-power.test.js`, `test/numbers-add-up.test.js`, `test/summon-force.test.js`. Pojedynki prawdziwych postaci z Areny na nowych zasadach: `tools/arena-draft.mjs` (`form-balance.yml`, `tool: arena`).
 12. **Przy okazji: formy stoją blisko siebie.** Ten sam pomiar stawia każdą prawdziwą postać w każdej formie jej ewolucji przeciw tym samym rywalom. Pierwsze ewolucje wygrywają wtedy od 43% (Truciciel) do 50% (Arkanista), drugie od 42% (Arcymag Żywiołów) do 53% (Cudotwórca), trzecie od 45% (Święty) do 53% (Władca Cieni). Duże różnice w zwykłym liczniku Areny (Bogobójca 71%, Mistrz Łuku 16%) biorą się więc z ekwipunku i punktów tych kilku graczy, a nie z form. Całościowy balans zaczyna się od tej tabeli.
+
+## Najsłabsze formy podniesione do reszty (26.12.2026, od 0.8.87)
+
+Autor zostawił całościowy balans „na po 0.8.85”. Zamiast czekać na nowe pojedynki z Areny, każda prawdziwa postać z Areny stanęła w każdej formie swojej ewolucji, w tym samym ekwipunku i przeciw tym samym rywalom (`tools/arena-draft.mjs`, `SW`; `form-balance.yml`, `tool: arena`). To pokazuje samą formę, a nie to, kto nią gra: Bogobójca wygrywa w zwykłym liczniku 7 walk na 10, a w tym pomiarze stoi w środku stawki.
+
+1. **Kto odstawał.** Pierwsze ewolucje wygrywały od 43 do 50 walk na 100, drugie od 42 do 53, trzecie od 45 do 53. Najniżej stali Arcymag Żywiołów, Truciciel, Pan Zimy, Święty i Prorok, najwyżej Cudotwórca i Władca Cieni.
+2. **Zasada: podnosimy słabych, nikogo nie osłabiamy.** Silniejsi zostają trochę z przodu, bo pewne przewagi mają być (autor, 23.12.2026: „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi”).
+3. **Co się zmieniło.** Truciciel: trucizna z Czarnego jadu i Trującego Szlamu o 25% mocniejsza. Kapłan: Błogosławieństwo i Psalm o 10%. Arcymag Żywiołów: ciosy o 15% mocniejsze, a za nim Awatar Żywiołów o 9%. Pan Zimy: ciosy o 3%, Lodowa gwiazda o 5%, Lodowa zbroja o 12%. Czempion Areny: ciosy o 4%, Pojedynek o 12%. Nekromanta i Licz: ich szkielety biją o 25% mocniej, a trucizny są mocniejsze o 8–12%. Święty: Święte światło o 25% mocniejsze i leczy o 20% więcej. Prorok: Hymn i Wizja o 20–25%. Kolos: Trzęsienie ziemi o 15%.
+4. **Wynik.** Pierwsze ewolucje stoją teraz między 45 a 49 na 100, drugie między 47 a 51, trzecie między 47 a 52. Na wyprawach te formy są o 3–11% silniejsze.
+5. **Ewolucje.** Każda następna forma nadal bije co najmniej o 5% mocniej i niczego nie traci (`test/evolution-ladder.test.js`), dlatego Święty i Prorok dostali więcej w umiejętnościach, a nie w sile broni.
+6. **Moc** tych jedenastu form jest zmierzona od nowa (`data/form-power.json`). Moc pozostałych się nie zmienia.
+7. **Czwarta i piąta ewolucja** zostają, jak są: gra ma tam cztery postacie, za mało na taki pomiar.
+
