@@ -65,7 +65,7 @@ describe('the Pojedynki towarzyskie', () => {
 
     const waiting = await duels(bolek);
     assert.deepEqual(waiting.incoming.map((one) => [one.characterId, one.name, one.level]), [[ala.id, 'Ala', 30]]);
-    assert.deepEqual([waiting.unlockLevel, waiting.hours, waiting.keepDays], [unlock, rules.hours, rules.keepDays]);
+    assert.deepEqual([waiting.hours, waiting.keepDays], [rules.hours, rules.keepDays]);
     // The challenge lights the Społeczność for the friend only.
     assert.equal(await news(bolek), 1);
     assert.equal(await news(ala), 0);
@@ -153,7 +153,11 @@ describe('the Pojedynki towarzyskie', () => {
     assert.equal(stranger.data.error.message, rules.texts.notFriend);
     assert.equal((await challenge(ala, ala)).status, 404);
 
+    // Whether a friend has the Arena is said with the friend, for the button.
+    const seen = async () => (await call('GET', '/api/friends', { cookie: ala.cookie, now: start })).data.friends.map((one) => [one.name, one.duels]);
+    assert.deepEqual(await seen(), [['Bolek', true]]);
     await run('UPDATE characters SET level = ? WHERE id = ?', unlock - 1, bolek.id);
+    assert.deepEqual(await seen(), [['Bolek', false]]);
     const young = await challenge(ala, bolek);
     assert.equal(young.status, 409);
     assert.equal(young.data.error.message, said(rules.texts.friendLocked, { name: 'Bolek', level: unlock }));

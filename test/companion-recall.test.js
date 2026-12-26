@@ -156,7 +156,7 @@ describe('a companion called back, through the API', () => {
   });
 
   test('two taps at once give one companion back', async () => {
-    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' });
     const companion = await hire((await view()).candidates[0]);
     await post('dismiss', { companionId: companion.id });
     const body = { companionId: companion.id };

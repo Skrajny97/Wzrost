@@ -65,6 +65,7 @@ import {
   powerJudge,
   powerVerdict,
   challengeMode,
+  challengeOpen,
   evolutionPanel,
   fireTrade,
   fireUnitsMade,
@@ -205,6 +206,7 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
+import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
@@ -1090,13 +1092,12 @@ export const settlementOpen = (row) =>
   settlementOn() && Boolean(content().settlement) && (row.level >= content().unlocksById.settlement.level || settlementTest(row));
 
 // Whether one place of its board is open for the character (its id in
-// data/settlement.json): with the Osada on server 0, and on a server that
-// opens the places one module after another from the module's own level
-// (placeUnlocked in the engine); "Testuj Osadę" opens them all. Whatever
-// means one place (the market, the board, the Karczma's Kwatery) asks this,
-// and settlementOpen only what means the Osada itself.
-export const placeOpen = (row, placeId) =>
-  settlementOpen(row) && (settlementTest(row) || placeUnlocked(placeId, { level: row.level, classLevel: row.class_level }, content()));
+// data/settlement.json): from the level of the place's module, or as long as
+// it has been open to it (placeUnlocked in the engine, kept.js); "Testuj
+// Osadę" opens them all. Whatever means one place (the market, the board, the
+// Karczma's Kwatery) asks this, and settlementOpen only what means the Osada
+// itself.
+export const placeOpen = (row, placeId) => settlementOpen(row) && (settlementTest(row) || placeUnlocked(placeId, rowLevels(row), content()));
 
 // The Ołtarz Systemu's blessing an exploration sets out with: the one of the
 // day with fights left (fortress.js), where the Warownia is on.
@@ -1270,8 +1271,7 @@ function standingWaiting(row) {
   return content().settlement.brotherhoods.some((one) => !away.includes(one.resident) && standingRewardsDue(one.id, points[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
 }
 
-// The residents of the Osada whose places are still closed to the character:
-// none on server 0, where they all open with it.
+// The residents of the Osada whose places are still closed to the character.
 export const strangersTo = (row) =>
   content().settlement.places.filter((place) => place.opens && place.resident && !placeOpen(row, place.id)).map((place) => place.resident);
 
@@ -1365,7 +1365,7 @@ function activitiesLeft(player, now) {
     activities.push('cards');
     const { perDay } = content().cards.stakes;
     const staked = Math.max(0, perDay - cardGameOf(row, casinoDay(now, content()).key).staked);
-    const onArena = cardArenaHere() && placeOpen(row, 'arena') && row.level >= content().unlocksById.arena.level;
+    const onArena = cardArenaHere() && placeOpen(row, 'arena') && rowUnlocked('arena', row);
     const arenaPerDay = onArena ? cardArenaRules(content()).matchesPerDay : 0;
     left.cards = byPeriod(staked + (onArena ? cardMatchesLeft(player.cardArenaDay, now, content()) : 0), perDay + arenaPerDay);
   }
@@ -1595,6 +1595,7 @@ export function engineCharacter(row) {
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
   const core = labyrinthOn() ? coreOf(row) : null;
+  const kept = keptLevel(row);
   const character = {
     classId: row.class_id,
     level: row.level,
@@ -1614,6 +1615,8 @@ export function engineCharacter(row) {
     evolution: row.evolution ?? null,
     // The professions' levels and XP (professions.js).
     professions: JSON.parse(row.professions ?? '{}'),
+    // The level it had when some of the openings went up (kept.js).
+    ...(kept !== null && { kept }),
     // The Sklep Systemu's skórka worn (cosmetics.js), for the fights' busts,
     // or the look of evolution worn there (its class's or an earlier form's).
     ...(outfit && { outfit }),
@@ -1884,7 +1887,7 @@ function campView(player, levels, now) {
         crafts: building.effect.kind === 'craftSpeed',
         // The Kowadło: its screen lists the items to upgrade.
         upgrades: building.effect.kind === 'upgradeCap',
-        effect: level > 0 ? effectText(building, level, content()) : null,
+        effect: level > 0 ? effectText(building, level, content(), player.row.class_level) : null,
         production: store && {
           resource: store.resource,
           perHour: store.perHour,
@@ -1895,7 +1898,7 @@ function campView(player, levels, now) {
         },
         next: next && {
           level: next,
-          effect: effectText(building, next, content()),
+          effect: effectText(building, next, content(), player.row.class_level),
           minutes: buildMinutes(building, next, campThen, content()),
           cost: upgradeCost(building, next),
         },
@@ -2588,7 +2591,7 @@ export function characterView(player, now) {
     // The Rdzeń opens with the first guardian of the Labirynt beaten (855 A).
     features: [
       ...new Set([
-        ...unlockedFeatures(row.level, content(), row.class_level),
+        ...unlockedFeatures(row.level, content(), row.class_level, keptLevel(row)),
         ...(row.evolution ? ['evolution'] : []),
         ...(settlementTest(row) ? content().unlocks.filter((unlock) => unlock.feature === 'settlement').map((unlock) => unlock.id) : []),
         ...(labyrinthOn() && coreOf(row).open ? ['core'] : []),
@@ -2624,8 +2627,8 @@ export function characterView(player, now) {
     cultivation: cultivationView(player),
     // The Trudna wyprawa's creatures and rewards (629 A), and the Piekielna's
     // (the author, 19.11.2026), from the level each opens at; null before it.
-    hardHunt: challengeMode(true, row.level, content()),
-    hellHunt: challengeMode('hell', row.level, content()),
+    hardHunt: challengeOpen(true, rowLevels(row), content()) ? challengeMode(true, row.level, content()) : null,
+    hellHunt: challengeOpen('hell', rowLevels(row), content()) ? challengeMode('hell', row.level, content()) : null,
     // Szybkie Polowania left today (hunts.js), or null below their level.
     quickHunts: quickHuntsView(row, now),
     // The next longer exploration and its level, for the hint under the slider.

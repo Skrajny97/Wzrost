@@ -930,7 +930,7 @@ describe('companions through the API', () => {
   // and gave its item back to the bag a second time, as the guard of its
   // insert asked only for the Osada as both taps saved it.
   test('a second tap on "Zdejmij", "Załóż" or "Odpraw" at the same moment gives no item back twice', async () => {
-    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' });
     const candidate = await hireFirst();
     const database = await db();
     const bagCount = async () => (await database.prepare('SELECT COUNT(*) AS n FROM items WHERE slot IS NULL').first()).n;

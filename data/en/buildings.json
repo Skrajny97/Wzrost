@@ -62,6 +62,7 @@
         "title": "Sell the marked items?",
         "text": "The scrap dealer will buy: {names}. He will pay {gold} gold.",
         "upgraded": "Upgraded among them: {count}. The price includes part of the gold spent on upgrades.",
+        "refunded": "Upgraded among them: {count}. The price includes all the gold spent on upgrades.",
         "gems": "Their gems will fall out and go back to your minerals: {gems}.",
         "yes": "Sell"
       },

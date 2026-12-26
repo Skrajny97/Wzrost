@@ -16,6 +16,7 @@ import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { duelsOf, duelsOn } from './friend-duels.js';
+import { rowUnlocked } from './kept.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
 import { worldBossTitleSql, worldBossTitleText } from './world-boss.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -191,7 +192,7 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
     db
       .prepare(
         `SELECT f.id, f.character_id, f.friend_id, f.accepted_at, o.id AS other, o.name, o.class_id, o.level, o.class_level,
-                o.role, o.cosmetics, u.seen_at, u.trade_off, ${tagAndCrestSql('o.id')} AS tag_and_crest,
+                o.role, o.cosmetics, o.prefs, u.seen_at, u.trade_off, ${tagAndCrestSql('o.id')} AS tag_and_crest,
                 EXISTS (SELECT 1 FROM activities a WHERE a.character_id = o.id) AS away,
                 EXISTS (SELECT 1 FROM trades t WHERE o.id IN (t.from_id, t.to_id)
                           AND ((t.state = 'proposed' AND t.created_at > ?) OR (t.state IN ('open', 'locked') AND t.updated_at > ?))) AS trading,
@@ -218,10 +219,11 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
     // name, each with when its player last had the game open (the author,
     // 10.11.2026: „Sortowanie listy znajomych po poziomach oraz wskazywanie
     // u każdego kiedy ostatnio był online.”): the account's seen_at, which
-    // its dot follows too, null for one never seen since it was kept.
+    // its dot follows too, null for one never seen since it was kept. And
+    // whether it has the Arena, for a Pojedynek towarzyski (`duels`).
     friends: rows.results
       .filter((row) => row.accepted_at !== null)
-      .map((row) => ({ ...person(row), status: friendStatus(row, now), lastSeen: row.seen_at ?? null, sentToday: sentTo.has(row.other), waiting: from.get(row.other) ?? 0 })),
+      .map((row) => ({ ...person(row), status: friendStatus(row, now), lastSeen: row.seen_at ?? null, sentToday: sentTo.has(row.other), waiting: from.get(row.other) ?? 0, ...(duelsOn() && { duels: rowUnlocked('arena', row) }) })),
     incoming: pending.filter((row) => row.friend_id === id).map(person),
     outgoing: pending.filter((row) => row.character_id === id).map(person),
     gifts: {

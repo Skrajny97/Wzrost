@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Tempo serwera",
-  "description": "Co serwer ma inaczej niż dzisiejsza gra (serwer 0, który nie ma tu wpisu): potrzebne doświadczenie, poziomy otwarć i liczby, które przy wolniejszych poziomach trzeba zmienić razem z nimi. Kładzie je na dane src/engine/pace.js, a serwer wybiera PACE w wrangler.jsonc.",
+  "description": "Tempo każdego serwera: potrzebne doświadczenie, poziomy otwarć i liczby, które przy wolniejszych poziomach trzeba zmienić razem z nimi. Kładzie je na dane src/engine/pace.js, a serwer wybiera PACE w wrangler.jsonc.",
   "type": "object",
   "additionalProperties": false,
   "required": ["servers"],
@@ -9,9 +9,10 @@
     "$comment": { "type": "string" },
     "servers": {
       "type": "object",
-      "description": "Serwery z własnym tempem, po numerze. Serwera 0 tu nie ma: to gra z samymi liczbami z danych.",
+      "description": "Serwery po numerze. Serwer 0 to dzisiejsza gra. Serwer z like bierze od innego wszystko, czego sam nie ma.",
       "additionalProperties": false,
-      "patternProperties": { "^[1-9][0-9]*$": { "$ref": "#/definitions/server" } }
+      "required": ["0"],
+      "patternProperties": { "^(0|[1-9][0-9]*)$": { "$ref": "#/definitions/server" } }
     }
   },
   "definitions": {
@@ -20,20 +21,26 @@
     "server": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["levels", "unlocks", "settlement", "freeResetUntil", "harder", "mounts", "professionMinutes", "youngChests", "rewardsOnlyOpen"],
+      "required": ["levels"],
+      "if": { "not": { "required": ["like"] } },
+      "then": { "required": ["levels", "unlocks", "settlement", "freeResetUntil", "harder", "mounts", "professionMinutes", "youngChests", "rewardsOnlyOpen"] },
       "properties": {
         "$comment": { "type": "string" },
+        "like": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$", "description": "Serwer, od którego ten bierze wszystko, czego sam nie ma: otwarcia, wierzchowce i resztę." },
         "levels": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["asToday", "hours", "classAsToday", "classJoins"],
+          "required": ["growth"],
+          "oneOf": [{ "required": ["times"] }, { "required": ["hours"] }],
+          "dependencies": { "classAsToday": ["classJoins"], "classJoins": ["classAsToday"] },
           "properties": {
             "$comment": { "type": "string" },
-            "asToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu postać potrzebuje tyle doświadczenia co na serwerze 0." },
+            "asToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu postać potrzebuje tyle doświadczenia co dawniej (progression.levelHours z balance.json)." },
+            "times": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy więcej godzin niż dawniej trwa poziom, dopóki nie zacznie się growth." },
             "hours": {
               "type": "array",
               "minItems": 2,
-              "description": "Punkty krzywej: ile godzin eksploracji trwa poziom. Pomiędzy nimi idzie gładka krzywa.",
+              "description": "Punkty krzywej do poziomu, od którego zaczyna się growth: ile godzin eksploracji trwa poziom. Pomiędzy nimi idzie gładka krzywa.",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -41,7 +48,13 @@
                 "properties": { "level": { "type": "integer", "minimum": 1 }, "hours": { "type": "number", "exclusiveMinimum": 0 } }
               }
             },
-            "classAsToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu klasa potrzebuje tyle doświadczenia co na serwerze 0." },
+            "growth": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Od pierwszego z tych punktów poziom trwa o tyle procent dłużej niż poprzedni: [poziom, procent], pomiędzy punktami po linii prostej.",
+              "items": { "type": "array", "items": [{ "type": "integer", "minimum": 2 }, { "type": "number", "minimum": 0 }], "minItems": 2, "maxItems": 2 }
+            },
+            "classAsToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu klasa potrzebuje tyle doświadczenia co dawniej." },
             "classJoins": { "type": "integer", "minimum": 2, "description": "Od tego poziomu klasa trwa tyle godzin co postać (razy classXpFactor)." }
           }
         },
@@ -83,12 +96,12 @@
             }
           }
         },
-        "freeResetUntil": { "type": "string", "description": "Miejsce Osady, do którego otwarcia punkty statystyk zeruje się za darmo (na serwerze 0 mówi o tym freeResetMaxLevel). Otwiera je poziom klasy." },
+        "freeResetUntil": { "type": "string", "description": "Miejsce Osady, do którego otwarcia punkty statystyk zeruje się za darmo. Otwiera je poziom klasy." },
         "harder": {
           "type": "object",
           "additionalProperties": false,
           "required": ["hard", "hell"],
-          "description": "Od którego poziomu postaci jest Trudna, a od którego Piekielna wyprawa. Zwykłe wyprawy robią się trudniejsze tam, gdzie na serwerze 0 (challenge.fromLevel).",
+          "description": "Od którego poziomu postaci jest Trudna, a od którego Piekielna wyprawa. Zwykłe wyprawy robią się trudniejsze od challenge.fromLevel z balance.json.",
           "properties": { "hard": { "$ref": "#/definitions/level" }, "hell": { "$ref": "#/definitions/level" } }
         },
         "mounts": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/definitions/level" }, "description": "Od którego poziomu postaci Stajnia sprzedaje wierzchowca." },

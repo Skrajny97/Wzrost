@@ -1,9 +1,10 @@
-// Every gate of the game that asks a level, walked over the API on both paces
-// (data/pace.json; DECISIONS.md, „Tempo serwera w jednym miejscu”): one level
-// below its opening the server refuses, at its level it does not, whatever
-// else it may still want. Server 0 is the game as it is, server 1 opens the
-// Osada in modules. The levels themselves are in test/pace.test.js. The names
-// are synthetic.
+// Every gate of the game that asks a level, walked over the API on the game's
+// pace and on the other server's (data/pace.json; DECISIONS.md, „Tempo
+// serwera w jednym miejscu” and „Dwa razy wolniejsze poziomy i ograniczenia
+// poziomów na serwerze 0”): one level below its opening the server refuses,
+// at its level it does not, whatever else it may still want. The levels
+// themselves are in test/pace.test.js, and what stays open to the characters
+// of before in test/pace-old.test.js. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -157,7 +158,7 @@ for (const pace of ['0', '1']) {
     });
 
     test('the points go back free until the level that ends it, and from there for a scroll the Pustelnik sells', async () => {
-      const [free, over] = pace === '0' ? [[20, 60], [21, 1]] : [[60, 49], [21, 50]];
+      const [free, over] = [[60, 49], [21, 50]];
       const reset = () => call('POST', '/api/character/points/reset', { cookie, body: {} });
       const scroll = () => call('POST', '/api/settlement/hermit', { cookie, body: { service: 'scroll' } });
       await run('UPDATE characters SET gold = 1000000');
@@ -168,12 +169,7 @@ for (const pace of ['0', '1']) {
       await set(...over);
       const refused = await reset();
       assert.deepEqual([refused.status, refused.data.error.code], [403, 'reset_locked']);
-      assert.equal(
-        refused.data.error.message,
-        pace === '0'
-          ? 'Darmowe zerowanie punktów jest dostępne do poziomu 20. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.'
-          : 'Darmowe zerowanie punktów kończy się na 50. poziomie klasy. Od tego poziomu potrzebny jest Zwój Niepamięci.',
-      );
+      assert.equal(refused.data.error.message, 'Darmowe zerowanie punktów kończy się na 50. poziomie klasy. Od tego poziomu potrzebny jest Zwój Niepamięci.');
       assert.equal((await scroll()).status, 200);
       const { oblivionScrolls, resetWithScroll } = (await call('GET', '/api/character', { cookie })).data.character;
       assert.deepEqual([oblivionScrolls, resetWithScroll], [1, true]);
@@ -188,13 +184,9 @@ for (const pace of ['0', '1']) {
       };
       // Below the Osada its own level, whatever the place.
       assert.deepEqual([await said('pl', 19, { itemId: 0 }), await said('en', 19, { itemId: 0 })], ['Osadę odblokujesz na poziomie postaci 20.', 'The Settlement unlocks at character level 20.']);
-      const [pl, en] = [await said('pl', 20, { itemId: 0 }), await said('en', 20, { itemId: 0 })];
-      if (pace === '1') assert.deepEqual([pl, en], ['Kuźnia otworzy się na 25. poziomie postaci.', 'Forge opens at character level 25.']);
-      else assert.ok(!/otworzy się|opens/.test(`${pl} ${en}`), `${pl} ${en}`);
-      if (pace === '1') {
-        await set(30, 49);
-        assert.equal((await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'path' } })).data.error.message, 'Chata Pustelnika otworzy się na 50. poziomie klasy.');
-      }
+      assert.deepEqual([await said('pl', 20, { itemId: 0 }), await said('en', 20, { itemId: 0 })], ['Kuźnia otworzy się na 25. poziomie postaci.', 'Forge opens at character level 25.']);
+      await set(30, 49);
+      assert.equal((await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'path' } })).data.error.message, 'Chata Pustelnika otworzy się na 50. poziomie klasy.');
     });
 
     test('the page learns what is open: the places, the Targowisko, the harder explorations and the next longer one', async () => {
@@ -206,14 +198,12 @@ for (const pace of ['0', '1']) {
         return { open, market: Boolean(now.market), hard: Boolean(now.hardHunt), hell: Boolean(now.hellHunt), longest: now.huntDurations.at(-1), next: now.huntNext?.level ?? null, quarters: now.camp.buildings.some((one) => one.id === 'quarters') };
       };
       const all = raw.settlement.places.map((one) => one.id).sort();
-      if (pace === '0') {
-        assert.deepEqual(await seen(20, 20), { open: all, market: true, hard: true, hell: true, longest: 30, next: 25, quarters: true });
-        return;
-      }
+      // The longer explorations open on server 0 as they did, on server 1 earlier.
+      const trips = (at20, next) => (pace === '0' ? { longest: at20, next } : { longest: 480, next: null });
       const opened = (...places) => [...places].sort();
-      assert.deepEqual(await seen(20, 22), { open: ['board'], market: false, hard: false, hell: false, longest: 480, next: null, quarters: false });
+      assert.deepEqual(await seen(20, 22), { open: ['board'], market: false, hard: false, hell: false, ...trips(30, 25), quarters: false });
       assert.deepEqual((await seen(25, 27)).open, opened('board', 'herbalist', 'tannery', 'forge'));
-      assert.deepEqual(await seen(35, 40), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter'), market: true, hard: true, hell: false, longest: 480, next: null, quarters: true });
+      assert.deepEqual(await seen(35, 40), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter'), market: true, hard: true, hell: false, ...trips(120, 50), quarters: true });
       assert.deepEqual((await seen(43, 50)).open, opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter', 'arena', 'hermitage'));
       assert.deepEqual((await seen(100, 110)).open, all);
     });
@@ -225,7 +215,7 @@ for (const pace of ['0', '1']) {
         return (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
       };
       // A reward for a new standing with Żelisław, of the Kuźnia.
-      assert.deepEqual([await waits({ relations: { smith: 60 } }, 24), await waits({ relations: { smith: 60 } }, 25)], [pace === '0', true]);
+      assert.deepEqual([await waits({ relations: { smith: 60 } }, 24), await waits({ relations: { smith: 60 } }, 25)], [false, true]);
     });
   });
 }

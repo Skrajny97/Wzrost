@@ -2187,7 +2187,13 @@ export function mountCombat(container, { params, navigate }) {
             ? h('button', { type: 'button', class: 'threat-gauge-both', onClick: toAvoid }, h('span', {}, ...sentence, ' ', ...boldIn('Z „Unikaj elit i czempionów”: {chance}.', { chance: calm.chance }, 'chance')), icon('chevron', { size: 18 }))
             : h('span', {}, ...sentence),
           simpleMode() ? null : ' ',
-          simpleMode() ? null : h('span', { text: t('Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.') }),
+          simpleMode()
+            ? null
+            : h('span', {
+                text: state.character.oak?.kept
+                  ? t('Po porażce zostaje Ci ćwierć łupów z tej wyprawy, ale tracisz część doświadczenia.')
+                  : t('Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.'),
+              }),
         );
       }
       showWanted(threat ? known : null, faints?.[minutes]);

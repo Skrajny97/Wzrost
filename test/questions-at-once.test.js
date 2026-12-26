@@ -27,7 +27,7 @@ import { rounds } from './helpers/rounds.js';
 import { useServer } from './helpers/server.js';
 
 const ON = ['GUILD_BOARD', 'GUILD_GATE', 'GUILD_DEN', 'GUILD_MAP', 'CONQUEST', 'CONQUEST_BARS', 'SETTLEMENT', 'CARDS', 'FRIEND_DUELS', 'PROFESSIONS', 'CRAFTING', 'EVOLUTIONS', 'THIRD_EVOLUTION', 'SIEGE_TUTORIAL'];
-const FLAGS = Object.fromEntries(ON.map((flag) => [flag, 'on']));
+const FLAGS = { ...Object.fromEntries(ON.map((flag) => [flag, 'on'])), PACE: 'data' };
 const HOUR = 3600000;
 
 describe('asked at once', () => {

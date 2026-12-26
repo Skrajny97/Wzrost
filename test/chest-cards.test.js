@@ -413,7 +413,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     // A copy more comes in just before the chest's write, as an
     // exploration's drop would.
     const racing = meanwhile(database, /INSERT INTO chest_goods/, () => give(mira, FIND, 3));
-    readFeatures({ CARDS: 'on', SETTLEMENT: 'on' });
+    readFeatures({ CARDS: 'on', SETTLEMENT: 'on', PACE: 'data' });
     await assert.rejects(
       putGoodsInChest({ request: posted('/api/chest/goods/put', cookie, { kind: 'card', id: FIND, count: 2 }), env: { DB: racing }, now: Date.now() }),
       (error) => error.status === 409 && error.code === 'character_changed' && error.message === CHANGED,
@@ -430,7 +430,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     // Another tap of the character (another card into the chest) is done
     // just before this one's write: the character is not as it was read.
     const racing = meanwhile(database, /INSERT INTO chest_goods/, async () => assert.equal((await put('card', 'wisp', 1)).status, 200));
-    readFeatures({ CARDS: 'on', SETTLEMENT: 'on' });
+    readFeatures({ CARDS: 'on', SETTLEMENT: 'on', PACE: 'data' });
     await assert.rejects(
       putGoodsInChest({ request: posted('/api/chest/goods/put', cookie, { kind: 'card', id: FIND, count: 1 }), env: { DB: racing }, now: Date.now() }),
       (error) => error.status === 409 && error.code === 'character_changed' && error.message === CHANGED,

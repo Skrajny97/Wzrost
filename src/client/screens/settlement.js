@@ -1842,9 +1842,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(back, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
     );
 
-  // A place still closed, on a server that opens them one module after
-  // another: from which level it opens, as every other locked part of the
-  // game says (screens/locked.js).
+  // A place still closed, as they open one module after another: from which
+  // level it opens, as every other locked part of the game says
+  // (screens/locked.js).
   function closedView(place) {
     const { level, classLevel } = unlockInfo(place.opens);
     const { level: own, classLevel: ownClass } = state.character;

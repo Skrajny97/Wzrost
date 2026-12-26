@@ -178,12 +178,12 @@ const craftingTrip = (hash, read) => (hash === '#/profesje' && craftingTour(hash
 // The Osada chapter: once the Osada opens (character level 20, where the
 // game has it), after the report that brought it there and only when no
 // other chapter waits. Not on the character's screens either. It leads to
-// the Osada tab and points there at the Tablica zleceń, then at the
-// Zaklinaczka's and the Pustelnik's places. On a server that opens the
-// Osada's places one module after another (placeOpen) it begins with the
-// Tablica alone: the chapter is told once its line is, holds nothing up till
-// the first of the RESIDENTS after the sołtys opens a door, and then leads
-// back there with the line that sends the player to them all.
+// the Osada tab and points there at the Tablica zleceń, and to the other
+// residents once one of them has a door open: the Osada's places open one
+// module after another (placeOpen), so at first the Tablica is alone. The
+// chapter is told once its line is, holds nothing up till the first of the
+// RESIDENTS after the sołtys opens a door, and then leads back there with the
+// line that sends the player to them all.
 const onSettlement = (hash) => hash === '#/osada';
 const RESIDENTS = ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'];
 const settlementTold = (read) => read.has('settlement-ending') || (read.has('settlement-board') && !RESIDENTS.some(placeOpen));

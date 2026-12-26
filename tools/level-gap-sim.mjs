@@ -261,7 +261,8 @@ function parseArgs(argv) {
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const content = engine.buildContent(loadData());
+  // With the game's pace (data/pace.json, server 0): a level needs what it does in the game.
+  const content = engine.buildContent(engine.withPace(loadData(), '0'));
   const [level, classLevel] = typeof options.from === 'string' ? options.from.split('/').map(Number) : [];
   const from = level ? { level, classLevel } : null;
   const weeks = typeof options.weeks === 'string' ? options.weeks.split(',').map(Number) : [1, 2, 4, 8, 12];

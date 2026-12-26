@@ -6,10 +6,11 @@
 
 import { arenaRules } from '../engine/index.js';
 import { content } from './content.js';
+import { unlockedBinds, unlockedSql } from './kept.js';
 import { OWN_CHARACTERS } from './roles.js';
 
 // For the character `row` with `rating` in one Arena: the characters of
-// other accounts, played or set aside, at the Arena's level at least, whose
+// other accounts, played or set aside, who have the Arena (kept.js), whose
 // level is near its own (at most rivals.levelShare of the higher of the two
 // levels apart, and at low levels rivals.levelMin levels: data/settlement.json,
 // arena.rivals), the nearest to its rating first, at most `pool` of them.
@@ -25,11 +26,11 @@ export async function rivalCandidates(db, { ratings, start, pool, who = 'TRUE', 
   const { results } = await db
     .prepare(
       `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN ${ratings} r ON r.character_id = c.id
-       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ? AND (${who})
+       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND ${unlockedSql('c')} AND (${who})
        ORDER BY CASE WHEN ABS(c.level - ?) <= MAX(?, ? * MAX(c.level, ?)) THEN 0 ELSE ABS(c.level - ?) END,
          ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
     )
-    .bind(start, row.user_id, content().unlocksById.arena.level, ...binds, row.level, levelMin, levelShare, row.level, row.level, start, rating, mix, pool)
+    .bind(start, row.user_id, ...unlockedBinds('arena'), ...binds, row.level, levelMin, levelShare, row.level, row.level, start, rating, mix, pool)
     .all();
   return results;
 }

@@ -35,7 +35,7 @@ import {
   companionStays,
   campLevels,
   challengeFrom,
-  challengeMode,
+  challengeOpen,
   countList,
   createRng,
   faintShare,
@@ -149,6 +149,7 @@ import { finishMining } from './mining.js';
 import { finishFishing } from './fishing.js';
 import { finishFarming } from './farming.js';
 import { cultivationShare, finishCultivation } from './cultivation.js';
+import { rowLevels } from './kept.js';
 import { applyPartyEvent, checkedChoice, leaderView, resolveAuto, resolvePartyRow, tripEvent, tripLine } from './party-events.js';
 import { quickTrip, threatCrew } from './parties.js';
 import { wantedAfterHunt, wantedGoing, wantedOnTrip } from './wanted.js';
@@ -385,11 +386,11 @@ const chancesOf = (chances) => Object.fromEntries(Object.entries(chances).map(([
 const eachLength = (chances, other, pick) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, pick(chance, other[minutes] ?? chance)]));
 
 // The challenge a request about an exploration asks for: a Piekielna, which
-// wins when both come, a Trudna or none, and none that a character of `level`
-// has not got yet (challengeMode).
-function askedChallenge(params, level) {
+// wins when both come, a Trudna or none, and none that the character has not
+// got yet (challengeOpen).
+function askedChallenge(params, character) {
   const hard = params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
-  return challengeMode(hard, level, content()) ? hard : false;
+  return challengeOpen(hard, character, content()) ? hard : false;
 }
 
 // ?area=… asks for one inner region, which keeps each request within the CPU
@@ -451,16 +452,18 @@ export async function huntOptions(context) {
   // ?hard=1: the threats of a Trudna wyprawa, ?hell=1 of a Piekielna (which
   // wins when both come), from the level each opens at (629 A; the author,
   // 19.11.2026).
-  const hard = askedChallenge(params, character.level);
+  const hard = askedChallenge(params, character);
   // The Warownia's Strażnica: the chances of an elite, a champion and an
   // event for each length, plain and with the rare sought, and from its 2nd
   // level the place's creatures to track (fortress.js).
   const watch = fortressOn() ? scouting(campLevels(player.buildings, context.now, content()), content()) : null;
   const rounded = (chances) => Object.fromEntries(Object.entries(chances).map(([key, value]) => [key, Math.round(value * 1000) / 1000]));
-  const scoutView = (place, threat, catchUp) => ({
-    chances: Object.fromEntries(Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp }, eventsOn()))])),
+  // With all that makes them more frequent on the exploration itself: a rumor
+  // about the place and Gruba zwierzyna (rareOddsOf).
+  const scoutView = (place, threat, { catchUp, rumor }) => ({
+    chances: Object.fromEntries(Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, rumor, more: rareMore }, eventsOn()))])),
     chancesSeeking: Object.fromEntries(
-      Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, seekRare: true }, eventsOn()))]),
+      Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, seekRare: true, rumor, more: rareMore }, eventsOn()))]),
     ),
     ...(watch.track > 0 && {
       scout: {
@@ -515,7 +518,7 @@ export async function huntOptions(context) {
         faintSeeking: chancesOf(seeking),
         ...(foe && { foe }),
         ...(without && { wanted: { name: poster.name, female: poster.female === true, faint: chancesOf(without.plain), faintAvoiding: chancesOf(without.avoiding), faintSeeking: chancesOf(without.seeking) } }),
-        ...(watch && scoutView(place, threat, rareCatchUp(character.level, place, met, content()))),
+        ...(watch && scoutView(place, threat, { catchUp: rareCatchUp(character.level, place, met, content()), rumor })),
       };
     })),
   });
@@ -601,7 +604,7 @@ export async function huntYieldView(context) {
   if (!huntDurations(row.level, content()).includes(minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas wyprawy.');
   const avoidRare = params.get('avoid') === '1';
   const seekRare = !avoidRare && params.get('seek') === '1';
-  const hard = askedChallenge(params, character.level);
+  const hard = askedChallenge(params, character);
   const healing = healingFor(player, params);
   const stored = JSON.parse(row.settlement ?? '{}');
   const seat = player.guildHunt ?? null;
@@ -776,9 +779,9 @@ export async function beginHunt(
   if (typeof hard !== 'boolean') throw new ApiError(400, 'invalid_hard', 'Zaznacz albo odznacz Trudną wyprawę.');
   if (typeof hell !== 'boolean') throw new ApiError(400, 'invalid_hell', 'Zaznacz albo odznacz Piekielną wyprawę.');
   if (hell && quick) throw new ApiError(400, 'hell_plain_only', 'Piekielna wyprawa nie działa na Szybkim i Błyskawicznym polowaniu.');
-  if (hell && !challengeMode('hell', player.row.level, content())) throw new ApiError(403, 'hell_locked', `Piekielna wyprawa otwiera się na ${challengeFrom('hell', content())}. poziomie postaci.`);
+  if (hell && !challengeOpen('hell', rowLevels(player.row), content())) throw new ApiError(403, 'hell_locked', `Piekielna wyprawa otwiera się na ${challengeFrom('hell', content())}. poziomie postaci.`);
   if (hard && quick) throw new ApiError(400, 'hard_plain_only', 'Trudna wyprawa nie działa na Szybkim i Błyskawicznym polowaniu.');
-  if (hard && !challengeMode(true, player.row.level, content())) throw new ApiError(403, 'hard_locked', `Trudna wyprawa otwiera się na ${challengeFrom(true, content())}. poziomie postaci.`);
+  if (hard && !challengeOpen(true, rowLevels(player.row), content())) throw new ApiError(403, 'hard_locked', `Trudna wyprawa otwiera się na ${challengeFrom(true, content())}. poziomie postaci.`);
   // The Łowisko's hunt lasts an hour for everyone.
   if (!quarry && !huntDurations(player.row.level, content()).includes(minutes)) {
     const longest = longestHunt(player.row.level, content());
@@ -1877,7 +1880,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     minutes: report.minutes,
     result: report.result,
     resultText: report.resultText,
-    ...(hunt.forfeit && { forfeit: true }),
+    ...(hunt.forfeit && { forfeit: true, ...(hunt.kept && { kept: true }) }),
     xp: report.summary.xp,
     classXp: report.summary.classXp,
     penalty: report.summary.penalty,
