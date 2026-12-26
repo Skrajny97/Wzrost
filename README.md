@@ -76,10 +76,11 @@ Każdy push do `main` uruchamia workflow „Testy i wdrożenie” (`.github/work
 
 1. Testy.
 2. Sprawdzenie sekretów Cloudflare. Bez nich wdrożenie jest pomijane z ostrzeżeniem.
-3. Założenie subdomeny workers.dev i bazy D1 `wzrost`, jeśli ich jeszcze nie ma (`tools/prepare-cloudflare.mjs`).
-4. Migracje bazy z katalogu `migrations/`.
-5. Wdrożenie Workera razem z plikami strony i kluczami logowania Google, jeśli są w sekretach repozytorium.
-6. Sprawdzenie, czy nowa wersja odpowiada (`tools/smoke-test.mjs`).
+3. Serwer 1, jeśli `SERVERS` w `wrangler.jsonc` nie jest puste: jego baza, migracje i Worker (`tools/servers.mjs`). Błąd tego kroku nie zatrzymuje gry, a zmienna repozytorium `SERVER_1` = `off` go pomija.
+4. Założenie subdomeny workers.dev i bazy D1 `wzrost`, jeśli ich jeszcze nie ma (`tools/prepare-cloudflare.mjs`).
+5. Migracje bazy z katalogu `migrations/`.
+6. Wdrożenie Workera razem z plikami strony i kluczami logowania Google, jeśli są w sekretach repozytorium.
+7. Sprawdzenie, czy nowa wersja odpowiada (`tools/smoke-test.mjs`).
 
 Push na inną gałąź (poza `art-drafts`) uruchamia testy i wdraża **wersję testową**.
 
@@ -124,6 +125,7 @@ Symulacja przyjmuje też opcje, np. `npm run simulate -- --levels 6,7 --minutes 
 | Metoda | Ścieżka | Opis |
 |---|---|---|
 | GET | `/api/health` | stan serwera i bazy, czas serwera, wersja; `google` mówi, czy działa logowanie przez Google |
+| GET | `/api/s1/health` | to samo z serwera 1 (`src/server/door.js`), tam gdzie `SERVERS` go otwiera |
 | POST | `/api/auth/register` | rejestracja: `login`, `email`, `password`; wysyła link potwierdzający (`emailSent`), a gra czeka, aż konto go otworzy |
 | POST | `/api/auth/login` | logowanie: `identifier` (login lub e-mail), `password` |
 | POST | `/api/auth/logout` | wylogowanie |

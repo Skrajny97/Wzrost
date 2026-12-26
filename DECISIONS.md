@@ -23695,3 +23695,19 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
 - 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
 - Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
+
+## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
+
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Konta, pieniądze i wybór serwera przyjdą w następnych krokach.
+
+1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
+2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
+3. **Przez drzwi przechodzi na razie jedno pytanie:** `/api/s1/health`, czyli czy serwer 1 działa. Każdy inny adres `/api/s1/…` dostaje zwykłe „Nie znaleziono”.
+4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0) i brak klucza Discorda, bo losowania prowadzi serwer 0. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
+5. **Kolejność wdrożenia:** baza serwera 1 (zakładana, gdy jej nie ma), jej migracje, jego Worker, a dopiero potem gra, bo powiązanie z Workerem, którego nie ma, zatrzymałoby jej wdrożenie. Błąd serwera 1 albo pięć minut czekania kończy się ostrzeżeniem, a gra wychodzi. Gdy Worker serwera 1 już jest, gra zostaje z nim połączona, tylko w starszej wersji.
+6. **Pilne wdrożenie bez serwera 1:** zmienna repozytorium `SERVER_1` = `off` (GitHub: Settings, Secrets and variables, Actions, Variables). Drzwi do działającego serwera 1 zostają.
+7. **Logi są publiczne**, więc identyfikator bazy zakładanej albo odczytanej przy wdrożeniu GitHub zasłania gwiazdkami, także bazy gry.
+8. **Baza wie, czyja jest:** wdrożenie zapisuje w bazie serwera 1 wiersz `server` = „1” w `server_settings`. Baza obecnego serwera go nie ma. Migracja, która ma coś poprawić tylko na jednym serwerze, pyta o ten wiersz, bo każda migracja przechodzi na obu.
+9. **Postacie serwera 1 mają numery od miliona**, bo telefon zapamiętuje niektóre rzeczy pod numerem postaci i dwie takie same liczby by mu się pomieszały.
+10. **Śpiący serwer 1 też ma swój cron**, co minutę. Na pustej bazie przechodzi bez błędu i przez dwa tygodnie zapisuje kilkanaście wierszy (piątkowe towary, tygodnie oblężeń, ziemie Podboju), więc przed otwarciem nie trzeba po nim sprzątać.
+11. **Wycofanie:** `SERVERS` puste i wdrożenie, a potem w panelu Cloudflare usunąć Workera `wzrost-s1` (na wersji testowej `wzrost-test-s1`) i bazę o tej samej nazwie. W tej kolejności, żeby gra nie została podpięta do Workera, którego nie ma.
