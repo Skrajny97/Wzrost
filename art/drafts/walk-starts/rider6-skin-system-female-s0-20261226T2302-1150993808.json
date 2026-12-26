@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-system-female-s0",
+  "tool": "pixellab resize",
+  "description": "a knight in living armour of an ancient magical system, sitting, seen exactly from the side: black hair, a steel visor over brow, eye and nose with one glowing turquoise eye and a line of turquoise light, a bare chin, dark graphite plate armour with thin glowing turquoise lines, a round crystal of light on the breast, a folded wing of turquoise light, a dark cloak, one leg hanging straight down",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight5-sw0.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.01136672583553526
+  },
+  "images": 1
+}

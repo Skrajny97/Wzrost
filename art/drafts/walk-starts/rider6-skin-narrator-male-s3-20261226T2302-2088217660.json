@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-narrator-male-s3",
+  "tool": "pixellab resize",
+  "description": "the Narrator in a deep indigo hood with a thin golden edge, sitting, seen exactly from the side: the tip of the nose, lips and chin under the hood, one turquoise glint of the eye, a golden clasp, a charcoal coat with silver embroidery, a brown book at the belt, an indigo cloak with a golden edge, one leg in a high boot hanging straight down",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight5-nm3.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.01162272607617908
+  },
+  "images": 1
+}
