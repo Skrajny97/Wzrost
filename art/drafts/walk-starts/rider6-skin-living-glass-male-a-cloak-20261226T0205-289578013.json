@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-male-a-cloak",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size and the same light as the rest of the picture, seen exactly from the side: the cloak of a glass king: seven broad flat blades of blue glass that spread like a fan from the shoulder backwards and down. Every blade is one smooth piece with two flat facets side by side, a light one along its rear edge and a darker one along its front edge, and ends in one clean sharp point. Between two blades runs one single clear dark line. The colour goes evenly along each blade from midnight blue at the shoulder through deep blue to bright light blue at the point. Large calm facets, hard straight edges. No feathers, no hair, no thin strands, no texture, no loose pixels, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-gm2-cloak.png",
+  "mask": "art/inputs/riders/epic-gm2-cloak-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08013694167137146
+  },
+  "images": 1
+}

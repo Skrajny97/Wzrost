@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-male-a-97",
+  "tool": "pixellab resize",
+  "description": "an old mountain spirit, sitting, seen exactly from the side, long white hair and a long white beard, a stern tanned face with one blue eye, a snowy mountain ridge with three dark green fir trees and icicles on his shoulder, a mossy boulder as shoulder armour, polished steel arm armour and glove, a brown belt, a steel hip plate with a white rim, moss green trousers, a steel knee, a cream fur cuff, a brown boot with a steel shin guard, a waterfall as a cloak, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-dm2.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.011750975006156497
+  },
+  "images": 1
+}

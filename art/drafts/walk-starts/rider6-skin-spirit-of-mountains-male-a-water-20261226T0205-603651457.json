@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-male-a-water",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size and the same light as the rest of the picture, seen exactly from the side: a narrow waterfall that falls from the snowy ledge backwards and down: a few long smooth streams side by side, light blue, pale blue and white with thin dark blue gaps between them, the brightest white stream at the right edge, a calm deep blue sheet of water behind it on the right. At its lower left end the water breaks into a little torn white foam with a few pale blue flecks and a thin dark blue lower edge, dense where the streams strike, thin and ragged towards the left. Clear long lines, few shades, no noise, no round clouds, no loose drops, no ground, no rocks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-dm-water.png",
+  "mask": "art/inputs/riders/epic-dm-water-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029466536309984
+  },
+  "images": 1
+}
