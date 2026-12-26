@@ -1,0 +1,14 @@
+{
+  "id": "skin2-system-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a man in strict profile. Short thick black hair with a few soft cool lights covers the crown and falls to the nape; his ear and the side of his neck are bare, light natural skin. A visor of brushed graphite steel lies over his brow, eye and nose: smooth and gently curved, lighter towards the front, with a firm brow ridge; it is held by a narrow steel band that runs above the ear round the head. One upright line of glowing turquoise light runs down the front edge of the brow to the bridge of the nose, white in its middle. In the dark almond eye opening one narrow eye glows turquoise. A plain steel cheek guard with a lit front edge runs down along the jaw. In front of it his own bare lower face in one smooth field of skin: closed firm lips, a strong clean-shaven chin, a soft shade under the nose. No beard, no black lines in the skin, no horns, no pointed ears, no full helmet. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-system-male-head.png",
+  "mask": "art/inputs/walks/skin2-system-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801496614880032
+  },
+  "images": 1
+}
