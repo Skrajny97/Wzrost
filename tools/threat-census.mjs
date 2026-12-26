@@ -1,0 +1,196 @@
+// Whether the chance of a defeat shown before an exploration (threat.js) is
+// true, on the live game's own explorations: a player lost twice at „ok. 1%”
+// (26.12.2026). For every exploration under way it takes what it set out with
+// (the character, its gear, its companions, potions and options), counts the
+// chance as the server does, and plays the same exploration many times
+// (simulateHunt) for the true one. Then it puts the two side by side, by
+// what the player saw, with how the real ones ended. Takes nothing but
+// SELECT. The repository and its logs are public: only sums over at least
+// LEAST explorations, no name, no id, nothing of one player. An error is told
+// by its place in the code alone.
+// Run by .github/workflows/evening-census.yml (what: threat); `--file
+// <sqlite>` on a local database.
+import { availableParallelism } from 'node:os';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+
+import * as engine from '../src/engine/index.js';
+import { content } from '../src/server/content.js';
+import { readFeatures } from '../src/server/features.js';
+import { engineCharacter } from '../src/server/characters.js';
+import { keptWeek } from '../src/server/weeks.js';
+import { varsOf } from './legal-pages.mjs';
+
+const LEAST = 8;
+const DAY = 24 * 3600000;
+const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+readFeatures(varsOf());
+const plain = content();
+
+// One exploration: what the player saw, and how often it is lost.
+function weigh({ row, items, activity }) {
+  const options = JSON.parse(activity.options ?? '{}');
+  if (options.party || options.quarry || options.quick) return null;
+  const own = { ...engineCharacter(row), ...(options.professions && { professions: options.professions }) };
+  const character = options.levels ? { ...own, level: options.levels.level, classLevel: options.levels.classLevel } : own;
+  const area = plain.areasById[activity.region_id];
+  if (!area) return null;
+  const week = keptWeek(options);
+  const { potions = {}, healBelow, companions = [], trophies = {}, wanted = null, rumor = 1, rareMore = 0 } = options;
+  const hard = options.hell === true ? 'hell' : options.hard === true;
+  const build = { character, equipped: items, areaId: area.id, companions, hard, healing: Object.keys(potions).length > 0 ? { count: 0, amount: 0, below: healBelow, potions } : null, wanted, week, trophies };
+  const full = engine.threatParty({ ...build, hpShare: 1 }, plain).player.maxHp;
+  const hpShare = Math.min(1, Math.max(0.05, Math.floor((activity.hp_at_start / full) * 10) / 10));
+  const longest = engine.durationsUpTo(plain.balance.hunt.maxMinutes, plain).filter((minutes) => minutes >= activity.minutes)[0] ?? activity.minutes;
+  const chances = (poster) => {
+    const samples = engine.threatSamples({ ...build, wanted: poster, hpShare, longest }, plain);
+    const input = { character, equipped: items, areaId: area.id, longest };
+    const at = (more) => engine.faintChances({ ...input, ...more }, plain, samples)[activity.minutes] ?? null;
+    const whole = at({ rumor, rareMore });
+    if (whole === null) return null;
+    return { foe: samples.foe, shown: activity.avoid_rare === 1 ? Math.min(whole, at({ avoidRare: true })) : activity.seek_rare === 1 ? Math.max(whole, at({ seekRare: true, rumor, rareMore })) : whole };
+  };
+  const found = chances(wanted && !area.safe ? wanted : null);
+  if (!found) return null;
+  if (wanted && !area.safe) found.shown = Math.max(found.shown, chances(null).shown);
+  const runs = found.shown < 0.06 ? 400 : 60;
+  const input = {
+    character, equipped: items, hp: activity.hp_at_start, name: 'x', areaId: area.id, minutes: activity.minutes, avoidRare: activity.avoid_rare === 1, seekRare: activity.seek_rare === 1, rumor, rareMore,
+    companions, tracked: JSON.parse(activity.tracked ?? '[]'), unknown: options.unknown ?? [], met: JSON.parse(row.met ?? '[]'), potions, healBelow, buffs: options.buffs ?? {}, trophies, blessing: options.blessing ?? null,
+    scouted: options.scouted ?? null, wanted, hard, week, meal: options.meal ?? null, sign: options.sign ?? 0, banner: options.banner ?? 0, seat: options.seat ?? null, brief: true,
+  };
+  let lost = 0;
+  let met = 0;
+  let metLost = 0;
+  let early = 0;
+  for (let run = 0; run < runs; run++) {
+    const hunt = engine.simulateHunt({ ...input, seed: `threat-census:${run}:${activity.seed}` }, plain);
+    const fell = hunt.result === 'fainted';
+    const rare = hunt.fights.some((fight) => fight.elite || fight.champion);
+    lost += fell ? 1 : 0;
+    met += rare ? 1 : 0;
+    metLost += rare && fell ? 1 : 0;
+    early += fell && !rare ? 1 : 0;
+  }
+  // The kind of the sentence the page says: of an exploration that meets the
+  // elite or the champion, or of any.
+  const sure = Boolean(found.foe) && activity.avoid_rare !== 1;
+  return {
+    shown: found.shown, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
+    any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
+    metReal: activity.metReal, version: activity.after ? 'now' : 'before',
+  };
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (one) => {
+    try {
+      parentPort.postMessage({ found: weigh(one) });
+    } catch (error) {
+      const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+      parentPort.postMessage({ wrong: `${error?.name}:${places[0] ?? ''}` });
+    }
+  });
+} else {
+  process.on('uncaughtException', stop);
+  process.on('unhandledRejection', stop);
+  await main();
+}
+
+async function main() {
+  const query = await openDatabase();
+  const select = async (sql, params = []) => {
+    if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
+    return query(sql, params);
+  };
+  const since = Number(option('since', Date.parse('2026-12-26T18:49:05Z')));
+  const under = await select(
+    `SELECT a.character_id, a.region_id, a.minutes, a.started_at, a.seed, a.hp_at_start, a.avoid_rare, a.seek_rare, a.tracked, a.options, r.faint_at, (r.hunt LIKE '%"elite":true%' OR r.hunt LIKE '%"champion":true%') AS rare
+     FROM activities a JOIN hunt_runs r ON r.character_id = a.character_id AND r.seed = a.seed WHERE a.kind = 'hunt' AND a.started_at > ?`,
+    [Date.now() - DAY],
+  );
+  console.log(`== Szansa porażki: ${under.length} wypraw w drodze albo czekających na raport, z ostatniej doby`);
+  const jobs = [];
+  for (let start = 0; start < under.length; start += 40) {
+    const batch = under.slice(start, start + 40);
+    const ids = batch.map((one) => one.character_id);
+    const marks = ids.map(() => '?').join(', ');
+    const rows = new Map((await select(`SELECT id, class_id, level, xp, class_level, class_xp, points, bonus_points, position, appearance, skin, skills, evolution, professions, core, prefs, met FROM characters WHERE id IN (${marks})`, ids)).map((row) => [row.id, row]));
+    const worn = await select(`SELECT character_id AS c, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${marks})`, ids);
+    for (const one of batch) {
+      const row = rows.get(one.character_id);
+      if (!row) continue;
+      const { rare, character_id: id, ...activity } = one;
+      const items = worn.filter((item) => item.c === id).map((item, index) => ({ id: `${index}`, equippedSlot: item.slot, ...JSON.parse(item.data) }));
+      jobs.push({ row: { ...row, id: 0 }, items, activity: { ...activity, metReal: rare === 1, after: one.started_at >= since } });
+    }
+  }
+  const results = [];
+  const wrong = new Map();
+  const wait = [...jobs];
+  const crew = Array.from({ length: Math.min(4, availableParallelism()) }, () => new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) }));
+  await Promise.all(crew.map((worker) => new Promise((done, fail) => {
+    const next = () => (wait.length > 0 ? worker.postMessage(wait.pop()) : worker.terminate().then(done));
+    worker.on('message', ({ found, wrong: place }) => {
+      if (place) wrong.set(place, (wrong.get(place) ?? 0) + 1);
+      else if (found) results.push(found);
+      next();
+    });
+    worker.on('error', fail);
+    next();
+  })));
+  for (const [place, count] of wrong) console.log(`  nie policzone: ${count >= 3 ? count : '<3'} (${place})`);
+  console.log(`  policzone, bez Drużyn i Łowiska: ${results.length}`);
+  const percent = (value) => `${(100 * value).toFixed(1)}%`;
+  const mean = (list, of) => list.reduce((sum, one) => sum + of(one), 0) / list.length;
+  const STEPS = [['poniżej 1%', 0, 0.01], ['ok. 1%', 0.01, 0.015], ['ok. 2–4%', 0.015, 0.05], ['5–20%', 0.05, 0.2], ['20–50%', 0.2, 0.5], ['50% i więcej', 0.5, 1.01]];
+  const table = (title, list) => {
+    if (list.length < LEAST) return console.log(`  ${title}: za mało (${list.length < 3 ? '<3' : list.length})`);
+    console.log(`  ${title}: ${list.length}`);
+    for (const [name, from, to] of STEPS) {
+      const part = list.filter((one) => one.shown >= from && one.shown < to);
+      if (part.length < LEAST) { if (part.length > 0) console.log(`    ${name}: za mało`); continue; }
+      const known = part.filter((one) => one.true !== null);
+      const worst = known.map((one) => one.true).sort((a, b) => b - a);
+      const fell = part.filter((one) => one.fell).length;
+      console.log(`    ${name}: ${part.length} wypraw, pokazane ${percent(mean(part, (one) => one.shown))}, naprawdę ${known.length >= LEAST ? percent(mean(known, (one) => one.true)) : '-'} (dziewięć dziesiątych do ${known.length >= 20 ? percent(worst[Math.floor(known.length / 10)]) : '-'}), wszystkie wyprawy ${percent(mean(part, (one) => one.any))}, bez elity ${percent(mean(part, (one) => one.early))}; w grze przegrane ${fell > 0 && fell < 3 ? '<3' : fell}, spodziewane ${mean(part, (one) => one.any).toFixed(3) * part.length < 0.5 ? '<1' : Math.round(mean(part, (one) => one.any) * part.length)}`);
+    }
+  };
+  table('wszystkie', results);
+  table('od 0.8.89', results.filter((one) => one.version === 'now'));
+  table('z elitą albo czempionem', results.filter((one) => one.sure));
+  table('bez nich', results.filter((one) => !one.sure));
+  table('Trudne i Piekielne', results.filter((one) => one.hard));
+  table('z listem gończym', results.filter((one) => one.wanted));
+  table('z towarzyszami', results.filter((one) => one.companions > 0));
+  table('do godziny', results.filter((one) => one.minutes <= 60));
+  table('od czterech godzin', results.filter((one) => one.minutes >= 240));
+}
+
+async function openDatabase() {
+  const file = option('file', null);
+  if (file) {
+    const { DatabaseSync } = await import('node:sqlite');
+    const local = new DatabaseSync(file, { readOnly: true });
+    return async (sql, params) => local.prepare(sql).all(...params);
+  }
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  return async (sql, params) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) }))?.result?.[0]?.results ?? [];
+}
