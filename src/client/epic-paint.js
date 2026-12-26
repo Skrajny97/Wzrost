@@ -23,7 +23,7 @@
 
 import { paintBird, plumes } from './epic-bird.js';
 import { paintGlass, panes } from './epic-glass.js';
-import { EMBER, isWing, paintMoth, paintWings } from './epic-moth.js';
+import { EMBER, SHEEN, isWing, paintMoth, paintWings } from './epic-moth.js';
 import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
 import { isHeap, leapOf, paintFall, paintRim, spray, stripesOf } from './epic-water.js';
 import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
@@ -152,6 +152,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }
   if (anew && living === 'storm') ramps.glow = GLOW;
+  if (anew && living === 'moth') ramps.sheen = SHEEN;
   if (living === 'bird') Object.assign(ramps, plumes(ramps.feather));
   if (living === 'glass') Object.assign(ramps, panes(ramps.glass));
 

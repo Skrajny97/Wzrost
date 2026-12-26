@@ -20,7 +20,7 @@ def wings(all_, fur=49):
     wing = joined({place for place in light if place[0] < 33 and fur < place[1] < 92}, (22, 77))
     wing |= {(x, y) for (x, y), c in light.items() if x < 28 and 78 < y < 92 and warm(c)}      # and the dots of its hem beyond that line
     ring = {(x, y) for x, y in wing if (x - 15.5) ** 2 + (y - 78.5) ** 2 < 7.3 ** 2 and not (x > 19 and y > 82)}
-    above, stiff = upper({place: all_[place] for place in wing - ring}, {place: all_[place] for place in ring}, SKULL, 3.9, VEINS)
+    above, stiff = upper({place: all_[place] for place in wing - ring}, {place: all_[place] for place in ring}, SKULL, 3.9, VEINS, size=.62)
     # The lower one shows as a thin strip behind the back and, wide, behind the thigh.
     strip = {(x, y): c for (x, y), c in light.items() if 55 <= y < 73 and 31 <= x <= (35 if y < 62 else 33) and warm(c)}
     wide = {(x, y): c for (x, y), c in light.items() if 73 <= y < 88 and 28 <= x < 40 and (warm(c) or y > 80)}

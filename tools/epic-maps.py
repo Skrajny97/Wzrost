@@ -645,10 +645,7 @@ def winged(made, kind, picture):
     aglow; and the dark hollow of the mask round its eye, which burns with it (2).
     The rest its painter counts by itself."""
     out = made.copy()
-    part, piece, along = made[:, :, 0], made[:, :, 1], made[:, :, 2]
-    # The ends of the veins under the fur are no edge of the wing.
-    upper = (part == PARTS['amber']) & (piece == 3)
-    out[upper & (along > .7 * along[part == PARTS['velvet']].max()), 1] = 2
+    part = made[:, :, 0]
     eyes = part == PARTS['eyes']
     beside = np.zeros(eyes.shape, bool)
     for dx, dy in AROUND:
@@ -666,8 +663,40 @@ def winged(made, kind, picture):
     return out
 
 
+# A window drawn in layers: the light takes so many ticks from pane to pane, and in a
+# long one, from 128 on, it sets off at a tick from its root and goes so many pixels
+# in one: the shards of the shoulder, those behind the ear, the spikes of the crown,
+# the blades of the cloak from the front one to the last, and the folds of a gown.
+SHONE = 1.4
+SHARDS = {'shoulder': (2, 4), 'ear': (4.5, 4), 'crown': (5, 3.5), 'blade': (4, 5), 'fold': (6, 4.5)}
+LATER = .35
+
+
+def paned(made, kind, picture):
+    part, piece, along = (made[:, :, n].astype(int) for n in range(3))
+    glass = (part >= PARTS['topaz']) & (part <= PARTS['violet'])
+    ticks = np.where(glass, along * SHONE, 0)
+    wide = {'walkers': 128, 'riders': made.shape[1]}[kind]
+    row = np.arange(made.shape[0])[:, None] * np.ones(made.shape[1])
+    eyes = np.concatenate([np.full((made.shape[0], wide), np.nonzero(part[:, at:at + wide] == PARTS['eyes'])[0].mean()) for at in range(0, made.shape[1], wide)], 1)
+    blades = piece[(part == PARTS['sapphire']) & (along >= 128)]
+    for one in np.unique(piece[glass & (along >= 128)]):
+        cells = glass & (along >= 128) & (piece == one)
+        which = np.bincount(part[cells]).argmax()
+        # (Whether it stands over the eyes is told by where most of it is.)
+        name = 'blade' if which == PARTS['sapphire'] else 'fold' if which == PARTS['violet'] else 'crown' if which == PARTS['topaz'] else 'ear' if (row - eyes)[cells].mean() < 4 else 'shoulder'
+        first, fast = SHARDS[name]
+        ticks[cells] = first + (LATER * (blades.max() - one) if name == 'blade' else 0) + (along[cells] - 128) / fast
+    ticks[part == PARTS['eyes']] = 3 * SHONE
+    out = made.copy()
+    out[:, :, 1] = np.round(ticks)
+    out[:, :, 2] = piece
+    out[part == 0] = 0
+    return out
+
+
 # Of each kind what makes the numbers of the map out of the source's.
-TIMED = {'bird': feathered, 'moth': winged}
+TIMED = {'bird': feathered, 'moth': winged, 'glass': paned}
 
 
 def bare(source, living, kind, picture):

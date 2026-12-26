@@ -133,25 +133,44 @@ const RING_OF = 1;
 const EDGE_OF = 3;
 const UNDER = 4;
 const LOWER = 32;
+// A pixel of the velvet where a twig hides, which only the light shows.
+const TWIG = 16;
 /** Whether amber of a map is a vein, an edge or an underside, which only the new drawing tells. @param {number} piece */
-export const isWing = (piece) => (piece & 15) > RING_OF && (piece & 15) <= 4 && (piece & 16) === 0;
+export const isWing = (piece) => (piece & 15) > RING_OF && (piece & 15) <= UNDER && (piece & 16) === 0;
 
 // How far the veins go from the skull to the shoulder.
 /** @type {Record<'walk' | 'ride', number>} */
 const VEINS = { walk: 57, ride: 31 };
-// The gold at each heat: white where the light is, and orange as it cools.
-const BLAZE = [0, 4, 5, 6, 8, 9];
+// How hot a place of the wing is at each tick after the light has come to it: for a
+// moment the whole of it burns.
+const BURNS = [5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1];
+/** @param {number} past how many pixels the light is past the place */
+const burn = (past) => (past < 0 ? 0 : (BURNS[Math.floor(past / FAST)] ?? 0));
+// The gold at each heat, that of the twigs, and that of the feelers, which are thin
+// and take the brighter tone.
+const BLAZE = [0, 5, 6, 7, 8, 9];
+const NET = [0, 3, 4, 5, 7, 9];
+const SHINE = [0, 6, 7, 8, 9, 9];
+// With the light a band of the velvet turns to a clear violet: how many steps lighter
+// the cloth is at each tick after it, the last of them lighter than any of its own.
+const BAND = [7, 6, 4, 3, 2, 2, 1, 1, 1];
+export const SHEEN = colours('ad98e6 c3b0f7 d8ccff');
+// The lamps on the hem light up one after another as the light sets out: so many
+// pixels of it in a tick, and the heat of each from then on.
+const STRUNG = 7;
+const LAMP = [5, 5, 4, 3, 2, 1];
 // The feelers take the light from the brow to their tips, which are always aglow.
 const TIP = 3;
 
 /** @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
 export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
   const { from, at, tone, a, b } = cells;
-  const { velvet, amber } = ramps;
+  const { velvet, amber, sheen } = ramps;
   const root = VEINS[place === 'ride' ? 'ride' : 'walk'];
   // One time from the skull to the eyes, and the next from the eyes to the skull.
   const back = Math.floor(tick / JOURNEY[place]) % 2 === 1;
-  const front = (mod(tick, JOURNEY[place]) - LEAD) * FAST;
+  const now = mod(tick, JOURNEY[place]);
+  const front = (now - LEAD) * FAST;
   /** How far past a place of the wing the light is. @param {number} far from the skull */
   const past = (far) => front - (back ? root + NECK - far : far);
   const eyes = front - NECK / 2 - (back ? 0 : root);
@@ -160,30 +179,43 @@ export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
   /** The first and the last pixel of a part. @param {number} part */
   const of = (part) => [from[parts + part], from[parts + part + 1]];
 
-  // The cloth round the veins.
+  // The cloth, and the twigs in it.
+  const own = velvet.length;
   for (let [n, end] = of(PART.velvet); n < end; n += 1) {
-    const near = a[n] % LOWER;
-    const hot = near < 7 ? heat(past(b[n])) : 0;
-    if (near === 1 && hot === 5) px[at[n]] = EMBER[2];
-    else if (hot - near + 1 > 0) px[at[n]] = velvet[upTo(tone[n] + hot - near + 1, velvet.length - 1)];
+    const by = past(b[n]);
+    if (by < 0) continue;
+    if (a[n] & TWIG) {
+      const hot = burn(by);
+      if (hot) px[at[n]] = EMBER[NET[hot]];
+      continue;
+    }
+    const more = BAND[Math.floor(by / FAST)];
+    if (!more) continue;
+    const step = tone[n] + more;
+    px[at[n]] = step < own ? velvet[step] : sheen[upTo(step - own, sheen.length - 1)];
   }
 
   // The gold: the ring burns with the skull in it, as does the eye of the lower
-  // wing, the light goes through the veins, and with every stride a gleam runs down
-  // the edge.
+  // wing, whose underside blazes up whole; the light goes through the veins and
+  // along the lamps of the hem, and with every stride a gleam runs down that.
   const [gold, last] = of(PART.amber);
   const top = Math.floor(at[gold] / width);
   const gleam = mod(tick, STRIDE) * FALLS - 2;
   const burning = flare(past(0));
+  const lamps = (back ? past(0) / FAST : now) - 1;
   for (let n = gold; n < last; n += 1) {
     const piece = a[n] % LOWER;
-    const hot = piece === RING_OF ? burning : Math.max(heat(past(b[n])), piece === EDGE_OF ? (GLEAM[gleam - Math.floor(at[n] / width) + top] ?? 0) : 0);
-    if (!hot) continue;
-    // Dim gold glows orange as it cools; what is lighter by itself only shines, and
-    // so does the broad underside, whose folds are to be seen.
-    const own = amber[upTo(tone[n] + hot, amber.length - 1)];
+    if (piece === UNDER) {
+      const hot = burn(past(b[n] >> 1));
+      if (hot) px[at[n]] = EMBER[upTo(hot + Math.min(tone[n], 7) - 1, WHITE)];
+      continue;
+    }
+    const hot = piece === RING_OF ? burning : piece === EDGE_OF ? Math.max(LAMP[Math.floor(lamps - b[n] / STRUNG)] ?? 0, (GLEAM[gleam - Math.floor(at[n] / width) + top] ?? 0) - 1) : burn(past(b[n]));
+    if (hot < 1) continue;
+    // Dim gold glows orange as it cools; what is lighter by itself only shines.
+    const shines = amber[upTo(tone[n] + hot, amber.length - 1)];
     const lit = EMBER[BLAZE[hot]];
-    px[at[n]] = piece === UNDER || light(own) > light(lit) ? own : lit;
+    px[at[n]] = light(shines) > light(lit) ? shines : lit;
   }
 
   // The skull: white with fire in its hollows, else it smoulders, a little paler
@@ -191,7 +223,7 @@ export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
   for (let [n, end] = of(PART.skull); n < end; n += 1) {
     if (a[n]) {
       if (burning) px[at[n]] = EMBER[burning === 5 ? 5 : burning - 1];
-    } else if (burning > 2) px[at[n]] = EMBER[upTo(4 + burning, WHITE)];
+    } else if (burning > 1) px[at[n]] = EMBER[upTo(5 + burning, WHITE)];
     else if (Math.abs(slow) > 0.5) px[at[n]] = amber[upTo(tone[n] + (slow > 0 ? 1 : -1), amber.length - 1)];
   }
 
@@ -200,8 +232,7 @@ export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
   for (let [n, end] = of(PART.eyes); n < end && seen > 1; n += 1) px[at[n]] = a[n] === 2 ? EMBER[seen - 1] : EMBER[upTo((a[n] ? 3 : 4) + seen, WHITE)];
   for (let [n, end] = of(PART.feeler); n < end; n += 1) {
     const hot = flare(eyes - 1.5 * b[n]);
-    const tip = a[n] < TIP;
-    if (hot > 1) px[at[n]] = EMBER[upTo(3 + hot + (tip ? 1 : 0), WHITE)];
-    else if (tip) px[at[n]] = EMBER[5 - a[n] + (slow > 0 ? 1 : 0)];
+    if (hot > 1) px[at[n]] = EMBER[SHINE[hot]];
+    else if (a[n] < TIP) px[at[n]] = EMBER[5 - a[n] + (slow > 0 ? 1 : 0)];
   }
 }
