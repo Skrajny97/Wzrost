@@ -1,0 +1,14 @@
+{
+  "id": "skin2-glass-male-bare",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the side of this stained-glass man without his near arm, and his long coat. The side of the trunk: flat dark ruby and violet panes in thin dark lead that go on from the amber panes of the breast round the ribs to the straight back; a ruby belt running level round the narrow waist. On the hip a curved plate of ruby panes with a small amber flame and a thin bronze edge. Under it the long coat hangs to the shins, open in front, a stained-glass picture of a flame: long pointed panes that widen towards the hem and follow its folds, a tall flame of white gold, amber and orange in the front half, ruby panes round it, deep violet panes along the hem, a thin bronze edge in front and at the hem; thin dark lead lines between the panes, a lighter and a darker facet in each. Lit from inside, clear light and dark, crisp clean pixels. No arm, no hand, no sleeve, no cloth texture, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-glass-male-bare.png",
+  "mask": "art/inputs/walks/skin2-glass-male-bare-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08038909260431926
+  },
+  "images": 1
+}
