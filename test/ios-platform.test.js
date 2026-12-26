@@ -86,6 +86,8 @@ describe('the words of other shops and phones', () => {
     'screens/shop.js': 'the notes on Google Play Billing; the app has no payments but Apple’s',
     'screens/shop-points.js': 'the purchase through Google Play and Stripe; the server gives the app neither',
     'screens/insight-pass.js': '„Autorski Wgląd”, not in the app’s code (tools/ios-client.mjs)',
+    'screens/insight-talks.js': 'its talks with the author and its votes, not in the app’s code either',
+    'insight-news.js': 'what is new in them, not in the app’s code either',
     'screens/author-insight.js': 'the author’s panel',
     'screens/author.js': 'the author’s panel',
     'screens/author-changes.js': 'the author’s panel',
