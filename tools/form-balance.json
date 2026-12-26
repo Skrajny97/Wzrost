@@ -128,7 +128,7 @@
    "set": {}
   },
   {
-   "name": "v1",
+   "name": "m1",
    "on": "base",
    "own": {
     "class:cleric": {
@@ -138,7 +138,7 @@
     },
     "class:shadow": {
      "times": {
-      "skill:backstab.power": 1.15
+      "skill:backstab.power": 1.1
      }
     },
     "class:archer": {
@@ -148,261 +148,224 @@
       "skill:pinning-shot.power": 1.1
      }
     },
-    "healer": {
+    "class:warrior": {
      "times": {
-      "skill:renewal.heal": 0.85,
-      "skill:renewal.hot": 0.85
+      "skill:power-strike.power": 0.9
+     }
+    },
+    "class:mage": {
+     "times": {
+      "skill:fireball.power": 1.1
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 80
      }
     },
     "arcanist": {
      "times": {
-      "skill:elemental-summon.power": 0.7
-     }
-    },
-    "poisoner": {
-     "times": {
-      "skill:toxic-slime.dotPower": 1.2
+      "skill:elemental-summon.power": 0.6
      }
     },
     "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 140,
+      "skill:life-aura.mana": 140
+     }
+    },
+    "high-priest": {
      "times": {
-      "skill:great-renewal.heal": 0.85,
-      "skill:great-renewal.hot": 0.85,
-      "skill:life-aura.heal": 0.85
+      "skill:choir.heal": 0.8
      }
     },
     "master-hunter": {
      "times": {
-      "skill:wolf-call.hp": 0.7
+      "skill:wolf-call.hp": 0.8
      }
     },
     "druid": {
      "times": {
-      "skill:ent-summon.hp": 0.8,
-      "skill:bear-summon.hp": 0.8
+      "skill:ent-summon.power": 0.9,
+      "skill:bear-summon.power": 0.9
      }
     },
     "necromancer": {
      "times": {
-      "skill:raise-dead.hp": 0.7
+      "skill:raise-dead.hp": 0.85
      }
     },
     "winter-lord": {
-     "times": {
-      "skill:ice-armor.ratio": 1.2,
-      "skill:ice-armor.most": 1.2
+     "blow": {
+      "winter-lord": 1.15
+     }
+    },
+    "thunder-lord": {
+     "blow": {
+      "thunder-lord": 1.05
      }
     },
     "arena-champion": {
      "times": {
-      "skill:duel.guard": 1.2
+      "skill:duel.guard": 1.1
+     }
+    },
+    "archmage": {
+     "blow": {
+      "archmage": 1.07
+     }
+    },
+    "grand-inquisitor": {
+     "blow": {
+      "grand-inquisitor": 1.07
      }
     },
     "wild-lord": {
      "times": {
-      "skill:pack-leader.hp": 0.7
+      "skill:pack-leader.hp": 0.4
      }
     },
     "lich": {
      "times": {
-      "skill:army-of-dead.hp": 0.7
+      "skill:army-of-dead.hp": 0.4
      }
     },
     "archdruid": {
      "times": {
-      "skill:oak-awakening.hp": 0.8,
-      "skill:bison-call.pack.0.hp": 0.8,
-      "skill:bison-call.pack.1.hp": 0.8
+      "skill:oak-awakening.power": 0.87,
+      "skill:bison-call.pack.0.power": 0.87,
+      "skill:bison-call.pack.0.charge": 0.87,
+      "skill:bison-call.pack.1.power": 0.87
      }
     },
     "saint": {
-     "times": {
-      "skill:miraculous-healing.heal": 0.85,
-      "skill:miraculous-healing.hot": 0.85
+     "set": {
+      "skill:miraculous-healing.mana": 300
+     }
+    },
+    "frost-monarch": {
+     "blow": {
+      "frost-monarch": 1.1
+     }
+    },
+    "perun-chosen": {
+     "blow": {
+      "perun-chosen": 1.07
      }
     },
     "demon-slayer": {
      "set": {
       "trait:demon-slayer.steal": 0.1
      }
-    }
-   }
-  },
-  {
-   "name": "v2",
-   "on": "base",
-   "own": {
-    "class:cleric": {
-     "times": {
-      "skill:prayer-of-health.heal": 0.7
-     }
     },
-    "class:shadow": {
-     "times": {
-      "skill:poisoned-blade.dotPower": 1.3
-     }
-    },
-    "class:archer": {
-     "times": {
-      "skill:aimed-shot.power": 1.2,
-      "skill:arrow-rain.single": 1.2,
-      "skill:pinning-shot.power": 1.2
-     }
-    },
-    "healer": {
-     "times": {
-      "skill:renewal.heal": 0.75,
-      "skill:renewal.hot": 0.75
-     }
-    },
-    "arcanist": {
-     "times": {
-      "skill:elemental-summon.power": 0.85
-     }
-    },
-    "poisoner": {
-     "times": {
-      "skill:black-venom.dotPower": 1.2
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.75,
-      "skill:great-renewal.hot": 0.75,
-      "skill:life-aura.heal": 0.75
-     }
-    },
-    "master-hunter": {
-     "times": {
-      "skill:wolf-call.hp": 0.5
-     }
-    },
-    "druid": {
-     "times": {
-      "skill:ent-summon.power": 0.8,
-      "skill:bear-summon.power": 0.8
-     }
-    },
-    "necromancer": {
-     "times": {
-      "skill:raise-dead.power": 0.8
-     }
-    },
-    "winter-lord": {
-     "times": {
-      "skill:ice-star.power": 1.1
-     }
-    },
-    "arena-champion": {
-     "times": {
-      "trait:arena-champion.heal": 1.3
-     }
-    },
-    "wild-lord": {
-     "times": {
-      "skill:pack-leader.hp": 0.5
-     }
-    },
-    "lich": {
-     "times": {
-      "skill:army-of-dead.hp": 0.5
-     }
-    },
-    "archdruid": {
-     "times": {
-      "skill:oak-awakening.power": 0.8,
-      "skill:bison-call.pack.0.power": 0.8,
-      "skill:bison-call.pack.0.charge": 0.8,
-      "skill:bison-call.pack.1.power": 0.8
-     }
-    },
-    "saint": {
-     "times": {
-      "skill:miraculous-healing.heal": 0.75,
-      "skill:miraculous-healing.hot": 0.75
-     }
-    },
-    "demon-slayer": {
-     "set": {
-      "trait:demon-slayer.steal": 0.15
+    "elemental-avatar": {
+     "blow": {
+      "elemental-avatar": 1.07
      }
     }
    }
   },
   {
-   "name": "v3",
+   "name": "m2",
    "on": "base",
    "own": {
     "class:cleric": {
      "times": {
-      "skill:prayer-of-health.heal": 0.55
+      "skill:exorcism.single": 1.1
      }
     },
     "class:shadow": {
      "times": {
-      "skill:shadow-dance.counter": 1.3
+      "skill:poisoned-blade.dotPower": 1.2,
+      "skill:shadow-dance.counter": 1.2
+     }
+    },
+    "class:warrior": {
+     "times": {
+      "skill:unyielding.heal": 0.8
      }
     },
     "healer": {
-     "times": {
-      "skill:renewal.heal": 0.65,
-      "skill:renewal.hot": 0.65
+     "set": {
+      "skill:renewal.mana": 140
      }
     },
     "arcanist": {
      "times": {
-      "skill:elemental-summon.hp": 0.7
+      "skill:elemental-summon.power": 0.7
+     },
+     "blow": {
+      "arcanist": 1.05
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.65,
-      "skill:great-renewal.hot": 0.65,
-      "skill:life-aura.heal": 0.65
+     "set": {
+      "skill:great-renewal.mana": 300,
+      "skill:life-aura.mana": 300
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:choir.mana": 300
      }
     },
     "master-hunter": {
      "times": {
-      "skill:wolf-call.power": 0.7
+      "skill:wolf-call.power": 0.8
      }
     },
     "druid": {
      "times": {
-      "skill:ent-summon.power": 0.7,
-      "skill:bear-summon.power": 0.7
+      "skill:ent-summon.power": 0.85,
+      "skill:bear-summon.power": 0.85
      }
     },
     "winter-lord": {
-     "blow": {
-      "winter-lord": 1.1
+     "set": {
+      "trait:winter-lord.weaken": 0.45
      }
     },
-    "arena-champion": {
+    "thunder-lord": {
      "blow": {
-      "arena-champion": 1.05
+      "thunder-lord": 1.1
      }
     },
     "wild-lord": {
      "times": {
-      "skill:pack-leader.power": 0.7
+      "skill:pack-leader.hp": 0.4,
+      "skill:pack-leader.power": 0.8
      }
     },
     "lich": {
      "times": {
-      "skill:army-of-dead.power": 0.7
+      "skill:death-touch.drain": 0.6
      }
     },
     "archdruid": {
      "times": {
-      "skill:oak-awakening.root": 0.7
+      "skill:oak-awakening.power": 0.75,
+      "skill:bison-call.pack.0.power": 0.75,
+      "skill:bison-call.pack.0.charge": 0.75,
+      "skill:bison-call.pack.1.power": 0.75
+     },
+     "blow": {
+      "archdruid": 1.1
      }
     },
     "saint": {
      "set": {
-      "trait:saint.smite": 0.25
+      "skill:miraculous-healing.mana": 800
+     }
+    },
+    "frost-monarch": {
+     "set": {
+      "trait:frost-monarch.weaken": 0.45
      }
     },
     "demon-slayer": {
+     "set": {
+      "trait:demon-slayer.steal": 0.1
+     },
      "blow": {
       "demon-slayer": 1.05
      }
@@ -410,73 +373,122 @@
    }
   },
   {
-   "name": "v4",
+   "name": "m3",
    "on": "base",
    "own": {
+    "class:cleric": {
+     "blow": {
+      "class:cleric": 1.05
+     }
+    },
     "healer": {
-     "times": {
-      "skill:renewal.hot": 0.5
+     "set": {
+      "skill:renewal.mana": 220
      }
     },
     "arcanist": {
-     "times": {
-      "skill:mana-mirror.ratio": 0.8
+     "set": {
+      "trait:arcanist.regen": 0.02
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:life-aura.heal": 0.5
+     "set": {
+      "skill:great-renewal.mana": 500,
+      "skill:life-aura.mana": 500
      }
     },
-    "master-hunter": {
+    "high-priest": {
      "times": {
-      "skill:wolf-call.hp": 0.7,
-      "skill:wolf-call.power": 0.85
-     }
-    },
-    "druid": {
-     "times": {
-      "skill:ent-summon.hp": 0.8,
-      "skill:bear-summon.hp": 0.8,
-      "skill:ent-summon.power": 0.8,
-      "skill:bear-summon.power": 0.8
+      "skill:divine-shield.guard": 0.8
      }
     },
     "wild-lord": {
      "times": {
-      "skill:pack-leader.hp": 0.7,
-      "skill:pack-leader.power": 0.85
+      "skill:pack-leader.hp": 0.4,
+      "skill:pack-leader.power": 0.7
+     },
+     "blow": {
+      "wild-lord": 1.07
      }
     },
     "lich": {
      "times": {
-      "skill:army-of-dead.hp": 0.7,
-      "skill:army-of-dead.power": 0.85
+      "skill:army-of-dead.power": 0.8
+     }
+    },
+    "saint": {
+     "set": {
+      "skill:miraculous-healing.mana": 1500
      }
     }
    }
   },
   {
-   "name": "v5",
+   "name": "m4",
    "on": "base",
    "own": {
     "healer": {
-     "times": {
-      "skill:renewal.heal": 0.7,
-      "skill:renewal.hot": 0.7
-     },
-     "blow": {
-      "healer": 1.15
+     "set": {
+      "skill:renewal.mana": 300
      }
     },
     "arcanist": {
      "times": {
-      "skill:elemental-summon.power": 0.7,
-      "skill:elemental-summon.hp": 0.8
+      "skill:elemental-summon.power": 0.8,
+      "skill:mana-mirror.ratio": 0.8,
+      "skill:mana-mirror.most": 0.8
      }
     },
     "miracle-worker": {
      "set": {
+      "skill:great-renewal.mana": 300
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "trait:wild-lord.damage": 1.2
+     }
+    },
+    "saint": {
+     "set": {
+      "trait:saint.smite": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "m5",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.cooldown": 6
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.mana": 300
+     }
+    }
+   }
+  },
+  {
+   "name": "m6",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 140
+     },
+     "times": {
+      "skill:renewal.heal": 0.85,
+      "skill:renewal.hot": 0.85
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 300,
+      "skill:life-aura.mana": 300,
       "trait:miracle-worker.smite": 0
      }
     }
