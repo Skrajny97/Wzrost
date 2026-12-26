@@ -1,0 +1,58 @@
+diff --git a/data/evolutions.json b/data/evolutions.json
+index da7c759ae..ba8294074 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -355,7 +355,7 @@
+       "weak": "Nie ma czym się osłonić.",
+       "growth": { "intellect": 4, "wisdom": 2 },
+       "hp": 1.1,
+-      "weaponDamage": 1.53,
++      "weaponDamage": 1.7,
+       "trait": { "name": "Władanie żywiołami", "text": "Zaklęcia ognia, mrozu i elektryczności są o 25% silniejsze, a ich efekty trwają 2 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają jeszcze mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.25, "elements": ["fire", "frost", "lightning"], "ticks": 2 } },
+       "skills": ["meteor-shower", "elemental-harmony"]
+     },
+@@ -370,7 +370,7 @@
+       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+       "growth": { "intellect": 4, "wisdom": 2 },
+       "hp": 1.28,
+-      "weaponDamage": 1.17,
++      "weaponDamage": 1.27,
+       "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true } },
+       "skills": ["ice-star", "ice-armor"]
+     },
+@@ -638,7 +638,7 @@
+       "weak": "Z kimś u boku zadaje mniej obrażeń.",
+       "growth": { "wisdom": 4, "intellect": 3 },
+       "hp": 1.01,
+-      "weaponDamage": 1.66,
++      "weaponDamage": 1.74,
+       "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
+       "skills": ["miraculous-healing", "holy-light"]
+     },
+@@ -668,7 +668,7 @@
+       "weak": "Słabiej ratuje drużynę, gdy robi się groźnie.",
+       "growth": { "wisdom": 4, "intellect": 3 },
+       "hp": 1.12,
+-      "weaponDamage": 1.92,
++      "weaponDamage": 2,
+       "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
+       "skills": ["hymn", "vision"]
+     },
+@@ -1547,7 +1547,7 @@
+       "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
+       "kind": "coat",
+       "mana": 14,
+-      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.59, 0.61], "dotTicks": 3, "weaken": [0.07, 0.1] }
++      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.6431, 0.6649], "dotTicks": 3, "weaken": [0.07, 0.1] }
+     },
+     {
+       "id": "toxic-slime",
+@@ -1560,7 +1560,7 @@
+       "kind": "summon",
+       "mana": 18,
+       "cooldown": 8,
+-      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.185, 0.225], "dotTicks": 3, "burst": true }
++      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.2017, 0.2453], "dotTicks": 3, "burst": true }
+     },
+     {
+       "id": "blade-dance",
