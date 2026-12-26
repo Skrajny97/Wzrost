@@ -1,0 +1,14 @@
+{
+  "id": "camp4-fence-none",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees as in the rest of the picture, seamless: there is no fence and no wall here: the grass of the clearing goes on softly down to the edge of the forest, with a few ferns, low dark green bushes, tufts of grass, small stones and tiny white flowers, the lower branches of the dark firs above it and the crowns of the trees below it whole, the light brown path goes on through the middle; no fence, no stakes, no palisade, no wood, no buildings, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp4/clearing-fence.png",
+  "mask": "art/inputs/camp4/clearing-fence-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

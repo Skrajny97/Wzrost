@@ -1,0 +1,14 @@
+{
+  "id": "camp4-fence-woven",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees as in the rest of the picture, seamless: along the lower edge of the clearing runs a low woven wattle fence, only knee-high: thin brown willow rods woven between short thin stakes, dark warm brown with dark outlines, in one even curved line from the left edge to the path and from the path to the right edge, open where the light brown path goes through; above the fence grass, ferns and the lower branches of the dark firs, below it grass and the crowns of the trees; no high palisade, no pointed logs, no buildings, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp4/clearing-fence.png",
+  "mask": "art/inputs/camp4/clearing-fence-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
