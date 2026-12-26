@@ -512,3 +512,33 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 
 - `walk_dm.py`, `walk_mm.py`, `walk_mf.py` dają osiem klatek i warstwy, `check_gm.py` pomiar, `film_gm.py` film (potrzebuje `film10.py` z `round-11/scripts/walks/`), `eight.py` arkusz do gry i podgląd ośmiu klatek. Kopia na gałęzi (`scripts/`) działa sama, sprawdzone: wychodzą te same klatki co do piksela. Wszystkie szkice są na gałęzi `art-drafts`.
 - Warstwy: `<część>-8.png` to cała część w ośmiu klatkach, także to, co zasłaniają inne, `part-<część>.png` to rysunek nieruchomy, 128 × 128.
+
+## Duch Gór, ona: nowy chód (26.12, noc)
+
+- Para do niego, ale nie jego kopia: z niego półka o rozmiar mniejsza (jeden szczyt, dwie jodły, sople), węższy wodospad, mech, futro i jego naramiennik. Własne ma: twarz z niebieskim okiem, gruby warkocz do pasa, rozpuszczone włosy, napierśnik z boku, okrągłą klamrę, smukłe nogi i dłoń. Pliki w `reszta-bw/`, na gałęzi roboczej w `art/references/skins-epic/mountain-her-2/`.
+
+### Czego się nauczyłem
+
+- **Najpierw obejrzyj wszystkie cztery twarze obok portretu i w wielkości z gry.** Wybrałem najpierw najostrzejszą (kwadratowa szczęka, płaski czubek) i w chodzie wyglądała jak młody mężczyzna. Lepsza, z miękką szczęką i różowymi ustami, leżała już zapłacona w tym samym zamówieniu.
+- **Kolejność warstw robi postać.** Białe włosy schowane za białą górą znikały i zostawały z nich pojedyncze kosmyki. Teraz od tyłu do przodu idą: góra, całe włosy w jednym kawałku, półka z soplami, jodły. Białe włosy na ciemnym łupku i ciemne jodły na białych włosach czyta się od razu.
+- **Śnieg tylko na samym czubku.** Nad włosami widać najwyżej 15 rzędów szczytu, więc „śnieg na górnej jednej trzeciej góry” to wszystko, co widać, i góra wygląda jak kaptur. Czapa ma 8 rzędów, dalej łupek i kilka białych żlebów, a szczyt stoi 13 px nad czubkiem głowy (u niego około 15).
+- **Nic z góry nie wystaje poza półkę.** Zbocze pod włosami, na lewo od pierwszej jodły, wisiało w powietrzu jak ciemny klocek. Łupek kończy się teraz za jodłą.
+- **Naramiennik:** wzór zwężony z jego płyty PixelLab dwa razy zamienił w spiczasty kopczyk. Wzięta jest więc jego płyta co do piksela, a jej przedni koniec leży pod warkoczem. Widać około 16 z 20 px.
+- **Dłoń w stali musi być zamknięta.** Rękawica z osobnymi palcami rozpadała się przy każdym obrocie ręki na czarne kropki. Jest tu smukła dłoń Ptaka, jej, w odcieniach stali.
+- **Stal na stali** (klatki 4–6): dookoła przedramienia i dłoni ciemna linia 1 px, płyty pod biustem o stopień ciemniejsze, między białą kitką a klamrą ciemna kreska. Dopiero wtedy ręka, klamra i napierśnik są osobno.
+- Włosy, śnieg, woda i jodły mają obrys z PixelLab i nie dostają drugiego, czarnego.
+- Woda (`mwwater.py`) to jego wodospad czytany jego własną metodą, tylko węższy (szerokość 0,8) i jaśniejszy. Piana od razu w nowym kształcie: gęsta pod strugą, do tyłu rzednie do kropel, z przodu nisko. Na czubku buta z tyłu nie leżą krople, bo na ciemnej skórze wyglądały jak dziura.
+
+### Wybrane szkice (ziarna)
+
+- Postać 2002010167 (2), głowa i włosy 897706966 (4), warkocz 1046721511, tułów i ręka 1145998163, półka z jodłami 393792441, szczyt 654895578, nogi 505305254 (klatki 2–4 i 8) i 354500883 (klatki 1, 5, 6, 7; w klatce 7 udo, na którym leżała dłoń, domyka `limb`).
+
+### Pomiar i koszt
+
+- Najniższy rząd 122 we wszystkich ośmiu klatkach, głowa identyczna, 0, 1, 2, 1 px w górę, na boki 0. Od klatki do klatki rysuje się na nowo 55–64 % postaci. Jeden spójny kształt w każdej klatce, bez półprzezroczystych pikseli.
+- Koszt w PixelLab: 1,64 USD (dwie całe postacie, 12 masek, nogi, a potem jeszcze cztery szczyty i dwa naramienniki).
+
+### Pliki
+
+- `mwwalk.py` daje osiem klatek (`w-wf-1.png` do `w-wf-8.png`), `mwlayers.py` części, `mwlegs.py` nogi, `mwwater.py` wodę, `mkwf1.py` do `mkwf4.py` wzory i maski dla PixelLab. Film, pomiar i warstwy robią te same programy co u Ptaka i Witrażu.
+- Warstwy: nazwy jak u niego, a półka jest rozłożona na `peak`, `shelf` i `icicles` (razem `part-ledge-without-boulder.png`), dochodzi `braid`.
