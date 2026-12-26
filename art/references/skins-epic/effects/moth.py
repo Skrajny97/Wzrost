@@ -1,0 +1,108 @@
+"""„Zmierzchnica” as he and she were drawn anew: what lives in the layers they share,
+the upper wing with its ring and skull and the lower one with its eye, for the
+light of src/client/epic-moth.js. (epic_layers.py says how.) Both were made of one
+drawing, so that every place here is the same for him and for her; only his gold
+is darker."""
+import math
+
+from epic_layers import PART, lum, steps
+
+# The middle of the skull on the upper wing and of the eye on the lower one: the
+# light goes out from there.
+SKULL, SPOT = (31, 99.5), (54.5, 95)
+RING, VEIN, EDGE, AMBER, LOWER = 1, 2, 3, 4, 32
+# The veins, each by a few places it goes through: the three up to the shoulder and
+# the short ones between the ring and the hem.
+VEINS = [
+    [(28.5, 89.5), (33, 81), (38, 72), (42, 65), (45, 58)], [(38.5, 90.5), (42, 79), (44, 72), (47, 63), (48.4, 58)],
+    [(41.4, 110), (43, 101), (45, 91), (47, 80), (49, 68), (50.6, 60)], [(20, 106), (21.4, 102)], [(37.4, 108), (37.4, 112)],
+]
+
+
+def warm(c):
+    """Gold, and its dim upper ends in the shadow of the fur."""
+    return c[0] > c[2] + 4 and c[0] >= c[1] and lum(c) > 26
+
+
+def far(place, middle):
+    return math.hypot(place[0] + .5 - middle[0] - .5, place[1] + .5 - middle[1] - .5)
+
+
+def beside(place, way):
+    """How far a place is from a line through some others."""
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(way, way[1:]):
+        t = max(0, min(1, ((place[0] - ax) * (bx - ax) + (place[1] - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+        best = min(best, math.hypot(place[0] - ax - (bx - ax) * t, place[1] - ay - (by - ay) * t))
+    return best
+
+
+def cloth(cells, golden, lower=0):
+    """The velvet: how far each place of it is from the nearest gold, and how far
+    along that is. Its black outline is none."""
+    out = {}
+    for place, c in cells.items():
+        if lum(c) > 14:
+            way, along = min((math.hypot(place[0] - x, place[1] - y), along) for (x, y), (_, _, along) in golden.items())
+            out[place] = (PART['velvet'], lower + max(1, min(15, round(way))), along)
+    return out
+
+
+def upper(wing, ring, middle=SKULL, bone=5.6, veins=VEINS, wide=1.8):
+    """The upper wing and the stiff piece on it, the ring with the skull: `middle`
+    of it, how far the `bone` reaches, and the ways of the veins."""
+    gold, told = {place for place, c in wing.items() if warm(c)}, {}
+    for way in veins:
+        vein = {place for place in gold if beside(place, way) < wide and place not in told}
+        if vein:
+            start = min(vein, key=lambda place: far(place, middle))
+            for place, on in steps(vein, start, 2).items():
+                told[place] = (PART['amber'], VEIN, min(255, round(far(start, middle) + on)))
+    told.update({place: (PART['amber'], EDGE, round(far(place, middle))) for place in gold if place not in told})
+    round_it, skull = {}, {}
+    for place, c in ring.items():
+        if far(place, middle) < bone:
+            if lum(c) > 120 and c[0] > c[2] + 8:
+                skull[place] = (PART['skull'], 0, 0)
+            elif c[0] > c[2] + 40:
+                skull[place] = (PART['skull'], 1, 0)
+        elif warm(c):
+            round_it[place] = (PART['amber'], RING, round(far(place, middle)))
+    # (The cloth beside single dots of the hem takes no light from them.)
+    golden = {**{place: one for place, one in told.items() if one[1] == VEIN or any((place[0] + a, place[1] + b) in told for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b)}, **round_it}
+    return {**cloth({place: c for place, c in wing.items() if place not in told}, golden), **told}, {**cloth({place: c for place, c in ring.items() if place not in round_it and place not in skull}, golden), **round_it, **skull}
+
+
+def lower(wing, middle=SPOT, eye=3.6, hem=101):
+    """The lower wing: amber beneath, with an eye that shines as the skull does; dots
+    of its edge from the row `hem` on."""
+    told = {}
+    for place, c in wing.items():
+        if c[0] > c[2] + 30 and lum(c) > 40 or lum(c) > 200:
+            way = far(place, middle)
+            single = place[1] > hem and lum(c) > 140 and sum((place[0] + a, place[1] + b) in wing and wing[place[0] + a, place[1] + b][0] > wing[place[0] + a, place[1] + b][2] + 30 for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b) < 4
+            told[place] = (PART['amber'], LOWER + (RING if way < eye else EDGE if single else AMBER), round(way))
+    return {**cloth({place: c for place, c in wing.items() if place not in told}, told, LOWER), **told}
+
+
+def feelers(walk, k, untraced):
+    """The two feelers are drawn anew in each picture, a thin line that bends: which
+    it is and how many pixels from its foot, the program itself knows (FEEL)."""
+    return {place: (PART['feeler'], *walk.FEEL[k][place]) for place, name in untraced.items() if name == 'antennae' and place in walk.FEEL[k]}
+
+
+def joined(cells, start):
+    """What is one with a place, side by side."""
+    todo, out = [start], {start}
+    while todo:
+        x, y = todo.pop()
+        for place in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if place in cells and place not in out:
+                out.add(place)
+                todo.append(place)
+    return out
+
+
+def feeler(cells, foot, which):
+    """A feeler of a still picture: how many pixels from its foot."""
+    return {place: (PART['feeler'], which, round(way)) for place, way in steps(cells, foot, 1).items()}

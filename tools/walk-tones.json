@@ -157,7 +157,7 @@
   "skin-mountain-spirit-female": { "only": [[63, 19, 77, 37]], "drop": ["c83a46", "a81e2a", "c85a5e", "d8505a", "b02c3a", "a04c48", "b86a58"], "rims_below": 0.6, "span": [-0.2, 0.5] },
   "skin-wrath-of-heavens-male": { "span": [-0.35, 0.6] },
   "skin-wrath-of-heavens-female": { "span": [-0.35, 0.6] },
-  "skin-moth-male": { "only": [[64, 29, 74, 41]], "drop": ["c83a46", "a81e2a", "c85a5e", "d8505a", "b02c3a", "a04c48", "b86a58", "aa9066", "d4ba94", "c2ad80", "e9d8ad", "9d8665", "8e7454", "c9a785", "ab9875", "b08a48", "7c5a29", "e08414", "9a540c", "ffae1e", "70624b", "7a6040", "4a3527", "6e5040"], "rims_below": 0.6, "span": [0.0, 0.6] },
+  "skin-moth-male": { "span": [-0.35, 0.6] },
   "skin-moth-female": { "only": [[62, 28, 79, 43]], "drop": ["c83a46", "a81e2a", "c85a5e", "d8505a", "b02c3a", "a04c48", "b86a58", "aa9066", "d4ba94", "c2ad80", "e9d8ad", "9d8665", "8e7454", "c9a785", "ab9875", "b08a48", "7c5a29", "e08414", "9a540c", "ffae1e", "70624b", "7a6040", "4a3527", "6e5040", "b23c40", "cc5a5c", "e08a7a", "c9b38e", "ddc6a1", "baa276", "ebddc0", "5f4729", "6e5d4e", "b28f5b", "d8b382", "9a7434", "826b54", "8a4a10", "ffc83c", "ffb02e", "fffbe0", "1d0f07", "3f2e1b", "332012", "150803", "0d0200"], "rims_below": 0.6, "span": [-0.2, 0.6] },
   "skin-bird-of-vyraj-female": { "span": [-0.35, 0.6] },
   "skin-bird-of-vyraj-male": { "span": [-0.35, 0.6] },
