@@ -1,0 +1,14 @@
+{
+  "id": "camp2-training-yard",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural warm colours, crisp dark outlines, a single isolated object on a plain background, part of an old slavic stronghold at the edge of a forest where every building is of the same make: lower walls and footings of grey field stone, upper walls of dark brown round logs, roofs of wooden shingles with a little moss, small warm lantern light, compact and drawn large so that it fills the picture, standing directly on bare ground with no ground tile, base or platform under it, no people, no animals, no text: a training yard: a small square of trodden sand inside a low log fence with an open side, two straw training dummies, a round archery target, a rack with wooden swords and shields, a small open shed with a shingle roof at its back",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801535557905833
+  },
+  "images": 4
+}

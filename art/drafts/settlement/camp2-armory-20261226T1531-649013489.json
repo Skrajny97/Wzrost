@@ -1,0 +1,14 @@
+{
+  "id": "camp2-armory",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural warm colours, crisp dark outlines, a single isolated object on a plain background, part of an old slavic stronghold at the edge of a forest where every building is of the same make: lower walls and footings of grey field stone, upper walls of dark brown round logs, roofs of wooden shingles with a little moss, small warm lantern light, compact and drawn large so that it fills the picture, standing directly on bare ground with no ground tile, base or platform under it, no people, no animals, no text: an armoury: a square building with a wide iron banded double door, a rack of spears and three round shields beside the door, a suit of armour on a wooden stand in front under a small shingle canopy",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029625633027819
+  },
+  "images": 4
+}

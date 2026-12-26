@@ -1,0 +1,14 @@
+{
+  "id": "camp2-shrine",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural warm colours, crisp dark outlines, a single isolated object on a plain background, part of an old slavic stronghold at the edge of a forest where every building is of the same make: lower walls and footings of grey field stone, upper walls of dark brown round logs, roofs of wooden shingles with a little moss, small warm lantern light, compact and drawn large so that it fills the picture, standing directly on bare ground with no ground tile, base or platform under it, no people, no animals, no text: a small old wooden shrine in a grove: a tiny log chapel with a very steep shingle roof and carved gable boards, an open door with warm candle light inside, three burning candles and a wreath of flowers on a flat stone in front, one young birch tree beside it, no signs and no symbols on it",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08080568591753642
+  },
+  "images": 4
+}
