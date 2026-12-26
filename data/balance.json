@@ -318,5 +318,12 @@
     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
   },
   "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 },
-  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
+  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 },
+  "realDamage": {
+    "$comment": "„Średnio w walce” w Statystykach (src/engine/real-damage.js; DECISIONS.md, „Średnio w walce: druga liczba przy „Obrażeniach””). fights: tyle walk ze zwykłym stworem na poziomie postaci. moves: walka trwa od pierwszej do drugiej liczby ruchów stwora, każda inną. loses: taką część HP traci postać w walce średniej długości, każda tyle samo, więc lepszy pancerz nic tu nie zmienia. creature: średnia stworów z eksploracji (ważona tym, jak często się je spotyka; pilnuje tego test/real-damage.test.js): jaką część ciosów zabiera jego pancerz i odporność na magię, jak często unika ciosu i odpiera efekt, jego szybkość i rodziny, z których jest po kolei, tak często, jak się je spotyka.",
+    "fights": 32,
+    "moves": [5, 15],
+    "loses": 0.2,
+    "creature": { "armor": 0.225, "magicResist": 0.345, "dodge": 0.04, "will": 0.06, "speed": 1.25, "families": ["spirit", "beast", "stone", "spirit", "bird", "insect", "spirit", "snake"] }
+  }
 }

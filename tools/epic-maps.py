@@ -11,7 +11,9 @@ the drawing, clear where nothing moves, else
   green  and
   blue   two numbers of that part:
 
-  water, foam   the strand of the current, a pixel wide, from the left, and in
+  water, foam   (of a waterfall drawn in layers the stripe, from the left, 10 and
+                more on the dark sheet behind; how many rows under the ledge)
+                the strand of the current, a pixel wide, from the left, and in
                 the two highest bits how fast it runs (0 at the edge of the
                 cloak, 3 in its middle); how far down the current it lies
   snow          0; 0
@@ -28,7 +30,10 @@ the drawing, clear where nothing moves, else
                 fades by round one, or, within the ring, WITHIN and those round
                 the skull; 16 more on the wing's edge, 32 more on the second
                 wing; how far the skull on it is, which is the way the light goes
-  amber         what is gold and brown on the wing: 1 for the ring round the
+  amber         (of one drawn in layers: 1 its ring, 2 a vein, 3 its edge and the
+                dots there, 4 the amber underside, 32 more on the lower wing; how far
+                it is from the skull)
+                what is gold and brown on the wing: 1 for the ring round the
                 skull, else 0, and the same two marks; how far the skull is
   skull         0 for bone, 1 for its hollows, 32 more for the second; 0
   feeler        how far from its tip; 0
@@ -46,6 +51,12 @@ the drawing, clear where nothing moves, else
                 slides over it; 0
   eyes          of these two: the tick at which the light comes to them; 0 for
                 the white in their middle, else 1
+  billow        of a storm drawn in layers: which ball of the cloud it is, in
+                the order the light goes, from 16 on those round the neck; how
+                deep in it, 0 in its middle, 7 in the crease to the next
+  stitch        gold sewn on its cloth: how far along it from its middle; 0
+  crown, eyes   of such a one: 8 more on the rim of a spike; 0 for the white of
+                the eye and 1 for its iris
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
 and is drawn with the picture. What is in the mask alone (ALONE) helps to work
@@ -54,6 +65,18 @@ through them, where a bird's feathers grow and the quills of its cloak, and
 which panes are one, for two that touch have not the same colour. The current
 follows the folds as they are drawn: their direction comes from the light and
 the dark of the water itself.
+
+A figure that was put together out of layers, each of them one drawing which
+only moves and sways (from 26.12.2026 on), needs no such rules. What is what is
+numbered once, on the still drawing, and every pixel of its pictures knows from
+where on it it came (art/references/skins-epic/effects/epic_layers.py): the light
+cannot flicker from one picture to the next, and goes on where an arm hides it.
+Its source is art/epic/<picture>.map.png: in red the part, or SKIN and LINE where
+it is skin or a dark line round it, for the tones (tools/walk-tones.py); in green
+which piece of its kind it is (which feather, pane, strand, billow), and in blue
+how far along it. When the light comes to each piece and how fast it goes on along
+it is said here (FLIGHT, …), and the map has the ticks, as above; a storm's are the
+source's own numbers, which its painter counts by itself.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -84,8 +107,11 @@ MASKS = os.path.join(ROOT, 'art/epic')
 
 PARTS = {
     'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
-    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26,
+    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26, 'billow': 27, 'stitch': 28,
 }
+# In the source of one put together out of layers alone: a dark line round the
+# skin, and the skin.
+LINE, SKIN = 254, 255
 # Of the mask alone, with the part it is in the map: a rib of a moth's wing; and
 # where a bird's feathers grow, with the quills of its cloak. The panes of a
 # window have a few colours, so that no two that touch have the same; which glass
@@ -578,6 +604,137 @@ def maps_of(picture, mask, step):
     return np.concatenate([one for one, _ in made], 1)
 
 
+# A bird drawn in layers: the tick at which the light comes to the root of each
+# feather and how many pixels it goes along it in one, on foot; the plumes over the
+# mask one after another, the feathers of the cloak from the front one to the last,
+# each a little later. In the saddle it goes round in fewer ticks (TRIPS, the TRIP
+# of epic-bird.js), and all of it as much sooner.
+FLIGHT = {'plume': (1, .3, 2.2), 'shoulder': (4, 1, 2.2), 'cloak': (7, .7, 2.6), 'hair': (2, .2, 3)}
+TRIPS = {'walkers': 40, 'riders': 24}
+
+
+def feathered(made, kind, picture):
+    part, piece, along = (made[:, :, n].astype(int) for n in range(3))
+    ticks = np.zeros(part.shape)
+    last = piece[(part == PARTS['feather']) & (piece < 20)].max()
+    for cells, name, order in (
+        ((part == PARTS['feather']) & (piece < 20), 'cloak', last - piece), ((part == PARTS['feather']) & (piece >= 20) & (piece < 30), 'plume', piece - 20),
+        ((part == PARTS['feather']) & (piece >= 30), 'shoulder', piece - 30), (part == PARTS['hair'], 'hair', piece),
+    ):
+        first, later, fast = FLIGHT[name]
+        ticks[cells] = (first + order * later + along / fast)[cells]
+    # A spot and its ring have the light all at once: when it is where they lie on
+    # their feather, in all pictures the same.
+    around = [(dy, dx) for dy in range(-2, 3) for dx in range(-2, 3)]
+    for one in np.unique(piece[part == PARTS['spot']]):
+        cells = ((part == PARTS['spot']) | (part == PARTS['ring'])) & (piece == one)
+        beside = np.zeros(part.shape, bool)
+        for dy, dx in around:
+            beside |= np.roll(np.roll(cells, dy, 0), dx, 1)
+        own = ticks[beside & (part == PARTS['feather']) & (piece == one)]
+        ticks[((part == PARTS['spot']) | (part == PARTS['ring'])) & (piece == one)] = np.median(own)
+    whole = np.round(ticks * TRIPS[kind] / TRIPS['walkers'])
+    assert whole.max() < TRIPS[kind], whole.max()
+    out = made.copy()
+    out[:, :, 1] = whole
+    out[:, :, 2] = np.where(part == PARTS['spot'], along, np.where(part == PARTS['eyes'], piece, 0))
+    out[part == 0] = 0
+    return out
+
+
+def winged(made, kind, picture):
+    """Of a moth's feelers also how far each pixel is from the tip, which is always
+    aglow; and the dark hollow of the mask round its eye, which burns with it (2).
+    The rest its painter counts by itself."""
+    out = made.copy()
+    part = made[:, :, 0]
+    eyes = part == PARTS['eyes']
+    beside = np.zeros(eyes.shape, bool)
+    for dx, dy in AROUND:
+        beside |= np.roll(np.roll(eyes, dy, 0), dx, 1)
+    dark = beside & (part == 0) & (picture[:, :, 3] > 0) & (lightness(picture) < 90)
+    out[dark] = (PARTS['eyes'], 2, 0, 255)
+    feeler = part == PARTS['feeler']
+    wide = {'walkers': 128, 'riders': made.shape[1]}[kind]
+    for at in range(0, made.shape[1], wide):
+        for one in (1, 2):
+            cells = np.zeros(feeler.shape, bool)
+            cells[:, at:at + wide] = feeler[:, at:at + wide] & (made[:, at:at + wide, 1] == one)
+            if cells.any():
+                out[cells, 1] = made[cells, 2].max() - made[cells, 2]
+    return out
+
+
+# A window drawn in layers: the light takes so many ticks from pane to pane, and in a
+# long one, from 128 on, it sets off at a tick from its root and goes so many pixels
+# in one: the shards of the shoulder, those behind the ear, the spikes of the crown,
+# the blades of the cloak from the front one to the last, and the folds of a gown.
+SHONE = 1.4
+SHARDS = {'shoulder': (2, 4), 'ear': (4.5, 4), 'crown': (5, 3.5), 'blade': (4, 5), 'fold': (6, 4.5)}
+LATER = .35
+# The blades of the cloak side by side, from the body to the tail (their numbers go
+# from the hindmost to the one in front): the light comes to them as a fan opens.
+FAN = [1, 5, 7, 9, 3, 8, 6, 2, 4]
+# (64 more where the light runs along a pane: it has a white front there.)
+RUNS = 64
+
+
+def paned(made, kind, picture):
+    part, piece, along = (made[:, :, n].astype(int) for n in range(3))
+    glass = (part >= PARTS['topaz']) & (part <= PARTS['violet'])
+    ticks = np.where(glass, along * SHONE, 0)
+    wide = {'walkers': 128, 'riders': made.shape[1]}[kind]
+    row = np.arange(made.shape[0])[:, None] * np.ones(made.shape[1])
+    eyes = np.concatenate([np.full((made.shape[0], wide), np.nonzero(part[:, at:at + wide] == PARTS['eyes'])[0].mean()) for at in range(0, made.shape[1], wide)], 1)
+    blades = piece[(part == PARTS['sapphire']) & (along >= 128)]
+    for one in np.unique(piece[glass & (along >= 128)]):
+        cells = glass & (along >= 128) & (piece == one)
+        which = np.bincount(part[cells]).argmax()
+        # (Whether it stands over the eyes is told by where most of it is.)
+        name = 'blade' if which == PARTS['sapphire'] else 'fold' if which == PARTS['violet'] else 'crown' if which == PARTS['topaz'] else 'ear' if (row - eyes)[cells].mean() < 4 else 'shoulder'
+        first, fast = SHARDS[name]
+        # (The blades take it one after another, a fold a little later than the one beside it.)
+        first += LATER * FAN.index(one) if name == 'blade' else one * 2 % 3 if name == 'fold' else 0
+        ticks[cells] = RUNS + first + (along[cells] - 128) / fast
+    ticks[part == PARTS['eyes']] = 3 * SHONE
+    out = made.copy()
+    out[:, :, 1] = np.round(ticks)
+    out[:, :, 2] = piece
+    # (Of her hair the lock and how far along it.)
+    hair = part == PARTS['hair']
+    out[hair] = made[hair]
+    out[part == 0] = 0
+    return out
+
+
+# The stripe from which on a waterfall's dark sheet is counted, behind its bright one
+# (BEHIND of src/client/epic-water.js).
+SHEET = 10
+
+
+def watered(made, kind, picture):
+    """Of a waterfall drawn in stripes the dark sheet behind the bright one from SHEET
+    on: his bright one has nine stripes, hers seven."""
+    water, shine = made[:, :, 0] == PARTS['water'], lightness(picture)
+    stripes = [np.median(shine[water & (made[:, :, 1] == one)]) for one in range(int(made[water, 1].max()) + 1)]
+    bright = np.median(stripes[1:6])
+    first = next(one for one in range(6, len(stripes)) if stripes[one] < .62 * bright)
+    out = made.copy()
+    out[water & (made[:, :, 1] >= first), 1] += SHEET - first
+    return out
+
+
+# Of each kind what makes the numbers of the map out of the source's.
+TIMED = {'bird': feathered, 'moth': winged, 'glass': paned, 'mountain': watered}
+
+
+def bare(source, living, kind, picture):
+    """The map of a figure whose pixels came numbered (<picture>.map.png)."""
+    made = source.copy()
+    made[made[:, :, 0] >= LINE] = 0
+    return TIMED[living](made, kind, picture) if living in TIMED else made
+
+
 def opened(path):
     return np.array(Image.open(path).convert('RGBA'))
 
@@ -613,13 +770,13 @@ def main():
         for kind, (end, wide) in KINDS.items():
             for appearance in ('female', 'male'):
                 name = f"{outfit['look']}-{appearance}"
-                drawing, mask = os.path.join(ART, kind, f'{name}.png'), os.path.join(MASKS, f'{name}{end}.png')
-                if not os.path.exists(mask):
+                drawing, mask, layers = os.path.join(ART, kind, f'{name}.png'), os.path.join(MASKS, f'{name}{end}.png'), os.path.join(MASKS, f'{name}{end}.map.png')
+                if not os.path.exists(mask) and not os.path.exists(layers):
                     continue
-                picture, parts = opened(drawing), opened(mask)
+                picture = opened(drawing)
+                parts = opened(layers if os.path.exists(layers) else mask)
                 assert picture.shape == parts.shape, name
-                step = wide or picture.shape[1]
-                made = maps_of(picture, parts, step)
+                made = bare(parts, outfit['living'], kind, picture) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
                 png = io.BytesIO()

@@ -16,6 +16,7 @@ Silnik gry to deterministyczne, czyste funkcje: ten sam stan, czas i ziarno loso
 | `progression.js` | doświadczenie, poziomy, poziom noszonego ekwipunku, kara za omdlenie, regeneracja HP |
 | `threat.js` | poziom zagrożenia przed wyprawą |
 | `preview.js` | wartości bojowe i skutek jednego punktu statystyki |
+| `real-damage.js` | „Średnio w walce” w Statystykach: ile HP postać średnio zabiera zwykłemu stworowi na swoim poziomie między jednym jego ruchem a drugim, z prawdziwych walk `simulateFight` bez udziału szczęścia |
 | `unlocks.js` | kolejność odblokowań samouczka, długości wypraw i regiony wewnętrzne otwierane poziomem klasy |
 | `cultivation.js` | Kultywacja (1230 A): najnowsze miejsce otwarte przez klasę, XP postaci godziny medytacji (`xpFactor` razy wyprawa w tym miejscu), XP do poziomu klasy, poziomy Kultywacji (0–100) i ich premia do XP postaci z wypraw (dolicza ją `applyHunt`), jej długości (od 10 minut do 8 godzin co 10, jak praca w profesji), plan długości dla karty i odbiór najwyżej do poziomu klasy |
 | `camp.js` | obóz: poziomy budynków w czasie, koszty i czasy budowy, premie (odpoczynek, plecak, ceny złomiarza), magazyny budynków produkcyjnych, zbieranie i całe zapełnienia magazynów, które zbiera Zbieracz Systemu |

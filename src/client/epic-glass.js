@@ -12,7 +12,7 @@
 // one pane, and when the light comes to it, its map says (tools/epic-maps.py
 // window).
 
-import { PART, PARTS, chance, colours, like, mod, upTo } from './epic-pixels.js';
+import { PART, PARTS, chance, colours, like, mod, slid, upTo } from './epic-pixels.js';
 
 /** @typedef {import('./epic-paint.js').Figure} Figure */
 /** @typedef {Record<import('./epic-paint.js').Place, number>} Each */
@@ -38,7 +38,15 @@ export const panes = (own) => Object.fromEntries(KINDS.map((glass) => [glass, li
 // How many steps lighter a pane is so many ticks after the light has come to it,
 // and how many darker in the last ones before.
 const AFTER = [3, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1];
+// Along a long pane it runs from the root to the tip, with a white front: so its map
+// says, with 64 more than the tick. (The spikes of the crown are so light that the
+// front would leave nothing of their drawing.)
+export const RUNS = 64;
+const FRONT = [7, 6];
+const SPIKES = [4, 5, 4];
 const BEFORE = [-3, -2, -2, -1];
+// When the light has come to the mask, a gleam slides through her long hair.
+const MASK = 5;
 // The gold round the white of the eyes, as steps of it.
 const GLOW = [8, 11, 12, 12, 11, 10, 9, 8, 7];
 
@@ -46,10 +54,28 @@ const GLOW = [8, 11, 12, 12, 11, 10, 9, 8, 7];
 // little lighter, now that one, and in the chest, where the light comes in the
 // first ticks, many of them.
 const CHEST = 4;
-/** @param {number} pane @param {number} tick @param {boolean} chest */
-function play(pane, tick, chest) {
-  const own = chance(pane, mod(tick + pane * 5, 240) >> 2);
-  return own < 0.05 ? 2 : own < (chest ? 0.35 : 0.07) ? 1 : 0;
+
+// What a tick has for all panes is counted once: how many steps lighter one is for
+// each number of the map (when the light comes, and 64 more if it runs along it),
+// where it rests REST; and for each pane how it plays then, and for each in the chest.
+const REST = 99;
+const NUMBERS = 256;
+const lit = new Int8Array(2 * RUNS);
+const spikes = new Int8Array(2 * RUNS);
+const played = new Uint8Array(2 * NUMBERS);
+/** @param {number} tick @param {number} beat */
+function counted(tick, beat) {
+  for (let comes = 0; comes < RUNS; comes += 1) {
+    const age = mod(tick - comes, beat);
+    lit[comes] = spikes[comes] = AFTER[age] ?? BEFORE[beat - 1 - age] ?? REST;
+    lit[RUNS + comes] = FRONT[age] ?? lit[comes];
+    spikes[RUNS + comes] = SPIKES[age] ?? lit[comes];
+  }
+  for (let pane = 0; pane < NUMBERS; pane += 1) {
+    const own = chance(pane, mod(tick + pane * 5, 240) >> 2);
+    played[pane] = own < 0.05 ? 2 : own < 0.07 ? 1 : 0;
+    played[NUMBERS + pane] = own < 0.05 ? 2 : own < 0.35 ? 1 : 0;
+  }
 }
 
 /** @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
@@ -57,14 +83,22 @@ export function paintGlass({ place, cells, ramps }, frame, tick, px) {
   const { from, at, tone, a, b } = cells;
   const beat = BEAT[place];
   const parts = frame * PARTS;
+  counted(tick, beat);
   for (const glass of KINDS) {
     const ramp = ramps[glass];
     const top = ramp.length - 1;
+    const topaz = glass === 'topaz';
+    const steps = topaz ? spikes : lit;
     for (let n = from[parts + PART[glass]]; n < from[parts + PART[glass] + 1]; n += 1) {
-      const age = mod(tick - a[n], beat);
-      const more = AFTER[age] ?? BEFORE[beat - 1 - age] ?? play(b[n], tick, glass === 'topaz' && a[n] < CHEST);
+      let more = steps[a[n]];
+      if (more === REST) more = played[topaz && a[n] < CHEST ? NUMBERS + b[n] : b[n]];
       if (more) px[at[n]] = ramp[upTo(tone[n] + more, top)];
     }
+  }
+  const { hair } = ramps;
+  for (let n = from[parts + PART.hair]; n < from[parts + PART.hair + 1]; n += 1) {
+    const more = slid(mod(tick - MASK, beat), a[n], b[n]);
+    if (more) px[at[n]] = hair[upTo(tone[n] + more, hair.length - 1)];
   }
   for (let n = from[parts + PART.eyes]; n < from[parts + PART.eyes + 1]; n += 1) {
     const glow = b[n] ? GLOW[mod(tick - a[n], beat)] : 0;

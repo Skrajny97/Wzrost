@@ -882,6 +882,7 @@
       "name": "Duch Gór",
       "description": "Granitowa zbroja z ośnieżonymi szczytami na ramionach i płaszcz, który jest wodospadem: woda naprawdę po nim płynie. Twój Wojownik nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2026-12-26",
       "classId": "warrior",
       "look": "skin-mountain-spirit",
       "living": "mountain"
@@ -893,6 +894,7 @@
       "name": "Gniew Niebios",
       "description": "Korona z piorunów i płaszcz z burzowej chmury, przez który przebiegają błyskawice. Twój Mag nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2026-12-26",
       "classId": "mage",
       "look": "skin-wrath-of-heavens",
       "living": "storm"
@@ -904,6 +906,7 @@
       "name": "Zmierzchnica",
       "description": "Fioletowa zbroja, kościana maska z czułkami i złożone skrzydła ćmy. Wędruje po nich światło: od złotej czaszki do oczu maski i z powrotem. Twój Cień nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2026-12-26",
       "classId": "shadow",
       "look": "skin-moth",
       "living": "moth"
@@ -915,6 +918,7 @@
       "name": "Ptak z Wyraju",
       "description": "Złota maska sokoła, płaszcz jak pawi ogon i łuk z promieniem światła zamiast cięciwy. Co chwilę po piórach przebiega światło i barwi je na niebiesko, a oczka na płaszczu zaczynają świecić. Twój Łucznik nosi ten strój na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2026-12-26",
       "classId": "archer",
       "look": "skin-bird-of-vyraj",
       "living": "bird"
@@ -926,6 +930,7 @@
       "name": "Żywy Witraż",
       "description": "Zbroja i szata z kolorowych szybek, korona z odłamków szkła i płaszcz z niebieskich szyb. W piersi bije światło, jak serce, i z każdym uderzeniem zapala szybkę po szybce. Twój Kleryk nosi ten strój na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2026-12-26",
       "classId": "cleric",
       "look": "skin-living-glass",
       "living": "glass"

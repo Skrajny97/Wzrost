@@ -131,6 +131,8 @@ import {
   propertiesAs,
   statShares,
   pointGains,
+  realDamage,
+  realDamageKey,
   unlockedFeatures,
   upgradeCost,
   buildMinutes,
@@ -2664,6 +2666,10 @@ export function characterView(player, now) {
       maxMana: values.mana,
       // The Moc of the simplified mode's Statystyki (1692 B), only then.
       ...(judge && { power: judge.now }),
+      // From the first evolution, where the forms part, a short mark of the
+      // character as it stands in a fight: „Średnio w walce” is counted only
+      // when the Statystyki ask for it (getRealDamage), once for each mark.
+      ...(character.evolution && { mark: damageMark(combatant) }),
       // What the next class level adds to both, without any points: the
       // current form's (classLevelRate in the engine).
       perClassLevel: classLevelRate(character, content()),
@@ -3069,6 +3075,7 @@ export async function characterProfile(context) {
           maxMana: view.maxMana,
           damage: view.combat.damage,
           damageKind: view.combat.damageKind,
+          realDamage: realDamage(fighterOf(player), content()),
           reduction: view.combat.reduction,
           stats: view.stats.map((stat) => ({ name: stat.name, total: stat.total })),
           freePoints: view.freePoints,
@@ -3613,6 +3620,23 @@ export async function previewPoints(context) {
   const wise = ownStatsOf(character, content()).includes('wisdom');
   const to = pointValues({ ...base, points }, equipped, content()).filter((one) => one.id !== 'mana' || wise);
   return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains: pointGains(base, equipped, added, content()) }) });
+}
+
+// The character as its fights take it, at full HP.
+const fighterOf = (player) => playerCombatant({ character: engineCharacter(player.row), equipped: equippedItems(player), name: player.row.name }, content());
+
+// A short mark of what „Średnio w walce” hangs on (realDamageKey): the same
+// mark, the same number.
+const damageMark = (combatant) => createRng(realDamageKey(combatant)).int(0, 2 ** 30).toString(36);
+
+// GET /api/character/real-damage: „Średnio w walce” of the Statystyki, what the
+// character takes on average from a usual creature between two moves of it, and
+// `alone` for a form that strikes harder with nobody at its side (realDamage in
+// the engine). Counted here and not with every answer, as its fights take some
+// milliseconds: the page asks once for each mark of the character.
+export async function getRealDamage(context) {
+  const { player } = await requirePlayer(context);
+  return json({ realDamage: realDamage(fighterOf(player), content()) });
 }
 
 export async function autoPoints(context) {

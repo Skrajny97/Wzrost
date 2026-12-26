@@ -37,6 +37,11 @@
 # outline next to the skin takes the ramp's shadow darkened as much as it is
 # darker, so no brown rim is left around a grey hand.
 #
+# An epic skin put together out of layers says itself which of its pixels are
+# skin and which the dark lines round it (art/epic/<id>-walk.map.png,
+# tools/epic-maps.py SKIN and LINE): there nothing is looked for by its colour,
+# and of its entry in tools/walk-tones.json only "span" counts.
+#
 # Usage: python3 tools/walk-tones.py [--ids a,b] [--check OUT_DIR]
 import colorsys, json, os, sys
 from collections import Counter
@@ -352,6 +357,23 @@ def check_sheet(im, toned, skin, rims, path):
     sheet.save(path)
 
 
+def lightest(lums):
+    """The skin's own light: not that of the few pixels that shine more, which
+    would make all the rest of it darker than on the portrait."""
+    return sorted(lums)[int(len(lums) * 0.97)]
+
+
+def told(name, end):
+    """The skin of an epic skin and the lines round it, where its layers tell."""
+    source = os.path.join(ROOT, 'art', 'epic', f'{name}{end}.map.png')
+    if not os.path.exists(source):
+        return None
+    im = Image.open(source).convert('RGBA')
+    px = im.load()
+    every = [(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3]]
+    return [{p for p in every if px[p][0] == number} for number in (255, 254)]
+
+
 def main():
     walks = json.load(open(os.path.join(ROOT, 'art', 'walks.json'), encoding='utf8'))['characters']
     fixes = json.load(open(os.path.join(ROOT, 'tools', 'walk-tones.json'), encoding='utf8'))
@@ -363,19 +385,20 @@ def main():
         im = Image.open(os.path.join(WALKERS, f'{name}.png')).convert('RGBA')
         save_indexed(im, os.path.join(WALKERS, f'{name}.png'))
         fix = fixes.get(name, {})
-        colours = skin_colours(im, name, fix)
-        skin = skin_pixels(im, colours, fix)
+        known = told(name, '-walk')
+        colours = set() if known else skin_colours(im, name, fix)
+        skin = known[0] if known else skin_pixels(im, colours, fix)
         # Pixels listed by hand (pixels) are skin, but they do not set its
         # darkest and lightest colour, so a fist in deep shadow does not pale
         # the face; those darker than the rest of the skin are shaded as its
         # rims are.
         listed = {(int(frame) * FRAME + x, y) for frame, points in fix.get('pixels', {}).items() for x, y in points} & skin
         lums = [luminance(im.getpixel(p)[:3]) for p in (skin - listed or skin)]
-        low, high = (min(lums), max(lums)) if lums else (1, 1)
+        low, high = (min(lums), lightest(lums) if known else max(lums)) if lums else (1, 1)
         span = fix.get('span', [0, 1])
         shaded = {p for p in listed if luminance(im.getpixel(p)[:3]) < low}
         skin -= shaded
-        rims = rim_pixels(im, skin, low, fix.get('rims_below', 1)) | shaded
+        rims = known[1] if known else rim_pixels(im, skin, low, fix.get('rims_below', 1)) | shaded
         toned = {}
         for tone in tones:
             out = recolour(im, skin, rims, low, high, [rgb(code) for code in tone['ramp']], span)
