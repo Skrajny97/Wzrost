@@ -16,8 +16,11 @@ export const SERVER = '1';
 // Where a release writes that configuration, in its own checkout only: it
 // has the base's id in it.
 export const SERVER_FILE = `wrangler.s${SERVER}.json`;
-// The game's Worker knows server 1's by this name (`env.S1`).
+// The game's Worker knows server 1's by this name (`env.S1`), and server 1's
+// the game's by the other, to count their money together (`env.S0`;
+// src/server/money-together.js).
 export const DOOR = `S${SERVER}`;
+const GAME = 'S0';
 // Until a release puts the real id in: not the game's own placeholder, which
 // would give both of them one base in the tests.
 export const NO_BASE = '00000000-0000-0000-0000-000000000001';
@@ -33,14 +36,6 @@ export const OWN_VARS = {
   REGISTRATION: 'closed',
   // The draws on Discord are server 0's, or the channel would have two.
   DISCORD_PUBLIC_KEY: '',
-  // Nothing is sold here until the money of both servers is counted together
-  // (step 4 of the plan): the quarter's limit and the 400 zł are one for the
-  // game and for a player. „Autorski Wgląd” is sold too, and its days stay on
-  // the server where they were bought.
-  PAYMENTS: '',
-  PAYMENTS_WEB: '',
-  PAYMENTS_APP: '',
-  INSIGHT: '',
 };
 
 // Every part of wrangler.jsonc is on one of these two lists, so that a new
@@ -71,6 +66,9 @@ export function serverConfig(config, env = null) {
     workers_dev: false,
     preview_urls: false,
     d1_databases: deployment.d1_databases.map((base) => ({ ...base, database_name: name, database_id: NO_BASE })),
+    // The game's Worker is there before this one: a release makes server 1
+    // for a game that runs.
+    services: [{ binding: GAME, service: deployment.name }],
     vars: { ...deployment.vars, ...OWN_VARS },
   };
 }

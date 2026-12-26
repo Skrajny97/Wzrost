@@ -34,7 +34,7 @@ describe('the configuration of server 1', () => {
       const one = serverConfig(config, env);
       // Workers AI comes with the release, as the game's own does (below).
       const apart = different(game, one).filter((key) => !['$schema', 'env', 'ai'].includes(key));
-      assert.deepEqual(apart, ['assets', 'd1_databases', 'name', 'routes', 'send_email', 'vars', 'workers_dev']);
+      assert.deepEqual(apart, ['assets', 'd1_databases', 'name', 'routes', 'send_email', 'services', 'vars', 'workers_dev']);
       // No address: only the door leads there.
       assert.deepEqual([one.name, one.workers_dev, one.preview_urls, 'routes' in one, 'assets' in one], [name, false, false, false, false]);
       // A database of its own, by the same migrations.
@@ -42,9 +42,23 @@ describe('the configuration of server 1', () => {
       assert.equal(more.length, 0);
       assert.deepEqual(different(game.d1_databases[0], base), ['database_id', 'database_name']);
       assert.deepEqual([base.binding, base.database_name, base.database_id], ['DB', name, NO_BASE]);
-      // Every switch of the game, but for these: nothing is sold there yet.
-      const others = { PACE: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '', PAYMENTS: '', PAYMENTS_WEB: '', PAYMENTS_APP: '', INSIGHT: '' };
+      // Every switch of the game, but for these.
+      const others = { PACE: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '' };
       assert.deepEqual(one.vars, { ...game.vars, ...others });
+      // It asks the game's own Worker, to count their money together.
+      assert.deepEqual(one.services, [{ binding: 'S0', service: game.name }]);
+    });
+
+    test(`a release gives ${title}'s the keys of every way of paying it has`, () => {
+      const KEYS = { 'google-play': ['GOOGLE_PLAY_SERVICE_ACCOUNT'], stripe: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'], 'app-store': ['ASC_ISSUER_ID', 'APPLE_IAP_KEY_ID', 'APPLE_IAP_KEY_P8'] };
+      const { vars } = serverConfig(config, env);
+      const needed = [vars.PAYMENTS, vars.PAYMENTS_WEB, vars.PAYMENTS_APP].filter(Boolean).flatMap((way) => KEYS[way] ?? [`the keys of ${way}`]);
+      const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+      const [, game, trial] = workflow.split(/^      - name: Serwer 1$/m).map((after) => after.split(/^      - name:/m)[0]);
+      const step = env ? trial : game;
+      const given = [...step.matchAll(/^ +(\w+): \$\{\{ secrets\.(\w+) \}\}$/gm)].map(([, name, secret]) => (name === secret ? name : `${name} from ${secret}`));
+      assert.deepEqual(given.sort(), needed.sort());
+      for (const name of needed) assert.match(step, new RegExp(`worker-secrets\\.mjs "\\$keys".* ${name}\\b`));
     });
   }
 
