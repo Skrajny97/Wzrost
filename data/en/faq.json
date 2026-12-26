@@ -1,5 +1,9 @@
 {
   "$comment": "English texts of data/faq.json (src/engine/overlay.js), by the id of each topic, screen and question. A question the author wrote or rewrote in the Panel autora is translated by machine (src/server/faq.js).",
+  "levelOf": {
+    "character": "character",
+    "class": "class"
+  },
   "topics": {
     "start": {
       "name": "Explorations and time"
@@ -129,7 +133,7 @@
     },
     "stat-reset": {
       "question": "Can I change the points I spent?",
-      "answer": "Yes, with “Reset points” on the Stats screen. Up to character level 20 it is free, and later it uses up a Scroll of Oblivion. The System gives you a scroll for every evolution, and the Hermit in the Settlement sells the next one."
+      "answer": "Yes, with “Reset points” on the Stats screen. Up to {freeResetOf} level {freeResetLevel} it is free, and later it uses up a Scroll of Oblivion. The System gives you a scroll for every evolution, and the Hermit in the Settlement sells the next one."
     },
     "stat-anew": {
       "question": "Why does the game ask me to spend my points anew?",
@@ -149,11 +153,11 @@
     },
     "market": {
       "question": "How do I sell things to other players?",
-      "answer": "At the Marketplace in the Settlement, from character level 20. Tap “Sell” and choose an item, herbs, potions, materials or a card from your bag. You will see what other players usually sell it for.\nYou set a fixed price or an auction. More pieces at once, 500 herbs for example, you can also sell by the piece: everyone then buys as many as they need.\nAn offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price, and you collect the gold in “My offers”. What nobody buys comes back there too."
+      "answer": "At the Marketplace in the Settlement, from character level {marketLevel}. Tap “Sell” and choose an item, herbs, potions, materials or a card from your bag. You will see what other players usually sell it for.\nYou set a fixed price or an auction. More pieces at once, 500 herbs for example, you can also sell by the piece: everyone then buys as many as they need.\nAn offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price, and you collect the gold in “My offers”. What nobody buys comes back there too."
     },
     "chest-at-hand": {
       "question": "Do I have to take materials out of the Account Chest to use them?",
-      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+      "answer": "No. From level {chestLevel} a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
     },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
@@ -169,11 +173,11 @@
     },
     "arena": {
       "question": "How does the Arena work?",
-      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day, and each win brings you gold. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nThe duels, the teams and the cards each have their own weekly table, split into leagues by character level. On Monday at midnight the tables close and you can claim the reward for your place in your league."
+      "answer": "The Arena is in the Settlement, from character level {arenaLevel}. You have 5 fights a day, and each win brings you gold. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nThe duels, the teams and the cards each have their own weekly table, split into leagues by character level. On Monday at midnight the tables close and you can claim the reward for your place in your league."
     },
     "guild": {
       "question": "How do I join a guild or found my own?",
-      "answer": "Look into the Community, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The leader or a deputy will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA leader or a deputy can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level 30, for 1000 gold."
+      "answer": "Look into the Community, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The leader or a deputy will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA leader or a deputy can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level {guildLevel}, for 1000 gold."
     },
     "guild-den": {
       "question": "Where are the bosses of the Expedition Gate and the Guild Beast now?",
@@ -193,11 +197,11 @@
     },
     "party": {
       "question": "How do I play together with friends?",
-      "answer": "Make a Pact in the Community, from character level 10. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
+      "answer": "Make a Pact in the Community, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
     },
     "invasions": {
       "question": "How do Invasions work?",
-      "answer": "Invasions are in Combat, from character level 25. Once you open the Rift, you can disrupt other players' explorations, and they can disrupt yours. The first choice is free, and changing it later costs 100 System Points.\nThe Invader is the last fight of a disrupted exploration. It plays by itself, so nobody has to wait for it. The winner gets Rift Shards and Honour.\n- You have 3 Invasions a day, and your explorations can be disrupted at most 3 times a day.\n- Rift Shards get you things found nowhere else: titles, a portrait frame, an aura and a mount."
+      "answer": "Invasions are in Combat, from character level {invasionsLevel}. Once you open the Rift, you can disrupt other players' explorations, and they can disrupt yours. The first choice is free, and changing it later costs 100 System Points.\nThe Invader is the last fight of a disrupted exploration. It plays by itself, so nobody has to wait for it. The winner gets Rift Shards and Honour.\n- You have 3 Invasions a day, and your explorations can be disrupted at most 3 times a day.\n- Rift Shards get you things found nowhere else: titles, a portrait frame, an aura and a mount."
     },
     "invaded": {
       "question": "What do I lose when someone disrupts my exploration?",
@@ -213,15 +217,15 @@
     },
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",
-      "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
+      "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level {communityLevel}.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
     },
     "oak": {
       "question": "What does the Brotherhood Oak give?",
-      "answer": "The Oak stands in the Settlement and wakes at character level 100. From then on acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- Acorns ripen when you hand in orders from the Board, complete wanted posters, give gifts to the residents of the Settlement and trade with them. Beside each of these you see what part of an acorn it brings.\n- Only what you do from level 100 on counts.\n- If your character had at least the Acquaintance standing with any Brotherhood before version 0.8.85, it starts with 1 to 4 acorns: the higher that standing was, the more."
+      "answer": "The Oak stands in the Settlement and wakes at character level {oakLevel}. From then on acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- Acorns ripen when you hand in orders from the Board, complete wanted posters, give gifts to the residents of the Settlement and trade with them. Beside each of these you see what part of an acorn it brings.\n- Only what you do from level {oakLevel} on counts.\n- If your character had at least the Acquaintance standing with any Brotherhood before version 0.8.85, it starts with 1 to 4 acorns: the higher that standing was, the more."
     },
     "brotherhoods": {
       "question": "What do I do on the Brotherhood Grounds?",
-      "answer": "It is a glade beyond the Crossroads where the four Brotherhoods of the Settlement have moved. You enter it from the World tab, from character level 20.\n- “What now” over the glade says what is waiting for you and does it with one tap.\n- Tap a room and choose whether it works for the house, for you or for the wagon. The house needs food, tools and medicine. The people work also while you are not playing.\n- Every Monday the wagon goes to market with what the rooms have made for it. It comes back with what you choose: gold, parts, materials, a gem, and every four weeks an item for your class.\n- Talk to the people, do what they ask, and give somebody a gift once a day. That makes the acorns ripen on the oak, and for each you choose a privilege that works in the whole game.\n- With the Brotherhoods you start anew. For the standings you had you get gold and gifts once, and the old discounts go on for 30 days from the day the glade opened.\n- Tap the roof of a hut to see your standing with that Brotherhood and to collect the rewards for a new one."
+      "answer": "It is a glade beyond the Crossroads where the four Brotherhoods of the Settlement have moved. You enter it from the World tab, from character level {settlementLevel}.\n- “What now” over the glade says what is waiting for you and does it with one tap.\n- Tap a room and choose whether it works for the house, for you or for the wagon. The house needs food, tools and medicine. The people work also while you are not playing.\n- Every Monday the wagon goes to market with what the rooms have made for it. It comes back with what you choose: gold, parts, materials, a gem, and every four weeks an item for your class.\n- Talk to the people, do what they ask, and give somebody a gift once a day. That makes the acorns ripen on the oak, and for each you choose a privilege that works in the whole game.\n- With the Brotherhoods you start anew. For the standings you had you get gold and gifts once, and the old discounts go on for 30 days from the day the glade opened.\n- Tap the roof of a hut to see your standing with that Brotherhood and to collect the rewards for a new one."
     }
   }
 }

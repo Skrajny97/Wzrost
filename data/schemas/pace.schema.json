@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tempo serwera",
+  "description": "Co serwer ma inaczej niż dzisiejsza gra (serwer 0, który nie ma tu wpisu): potrzebne doświadczenie, poziomy otwarć i liczby, które przy wolniejszych poziomach trzeba zmienić razem z nimi. Kładzie je na dane src/engine/pace.js, a serwer wybiera PACE w wrangler.jsonc.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["servers"],
+  "properties": {
+    "$comment": { "type": "string" },
+    "servers": {
+      "type": "object",
+      "description": "Serwery z własnym tempem, po numerze. Serwera 0 tu nie ma: to gra z samymi liczbami z danych.",
+      "additionalProperties": false,
+      "patternProperties": { "^[1-9][0-9]*$": { "$ref": "#/definitions/server" } }
+    }
+  },
+  "definitions": {
+    "level": { "type": "integer", "minimum": 2 },
+    "text": { "type": "string", "minLength": 1 },
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["levels", "unlocks", "settlement", "freeResetUntil", "harder", "mounts", "professionMinutes", "youngChests", "rewardsOnlyOpen"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asToday", "hours", "classAsToday", "classJoins"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "asToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu postać potrzebuje tyle doświadczenia co na serwerze 0." },
+            "hours": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Punkty krzywej: ile godzin eksploracji trwa poziom. Pomiędzy nimi idzie gładka krzywa.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["level", "hours"],
+                "properties": { "level": { "type": "integer", "minimum": 1 }, "hours": { "type": "number", "exclusiveMinimum": 0 } }
+              }
+            },
+            "classAsToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu klasa potrzebuje tyle doświadczenia co na serwerze 0." },
+            "classJoins": { "type": "integer", "minimum": 2, "description": "Od tego poziomu klasa trwa tyle godzin co postać (razy classXpFactor)." }
+          }
+        },
+        "unlocks": {
+          "type": "object",
+          "description": "Poziomy wpisów z unlocks.json na tym serwerze.",
+          "properties": { "$comment": { "type": "string" } },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level"],
+            "properties": { "level": { "$ref": "#/definitions/level" }, "message": { "$ref": "#/definitions/text" } }
+          }
+        },
+        "settlement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modules"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "modules": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "places"],
+                "dependencies": { "level": ["name", "message"], "classLevel": ["name", "message"], "name": ["message"], "message": ["name"] },
+                "not": { "required": ["level", "classLevel"] },
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+                  "places": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" }, "description": "Miejsca z settlement.json, które otwierają się razem." },
+                  "level": { "$ref": "#/definitions/level" },
+                  "classLevel": { "$ref": "#/definitions/level" },
+                  "name": { "$ref": "#/definitions/text" },
+                  "message": { "$ref": "#/definitions/text" }
+                }
+              }
+            }
+          }
+        },
+        "freeResetUntil": { "type": "string", "description": "Miejsce Osady, do którego otwarcia punkty statystyk zeruje się za darmo (na serwerze 0 mówi o tym freeResetMaxLevel). Otwiera je poziom klasy." },
+        "harder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hard", "hell"],
+          "description": "Od którego poziomu postaci jest Trudna, a od którego Piekielna wyprawa. Zwykłe wyprawy robią się trudniejsze tam, gdzie na serwerze 0 (challenge.fromLevel).",
+          "properties": { "hard": { "$ref": "#/definitions/level" }, "hell": { "$ref": "#/definitions/level" } }
+        },
+        "mounts": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/definitions/level" }, "description": "Od którego poziomu postaci Stajnia sprzedaje wierzchowca." },
+        "professionMinutes": { "type": "integer", "minimum": 1, "description": "levelMinutes każdej Profesji: awans z poziomu L kosztuje L razy tyle minut pracy." },
+        "youngChests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["factor", "fullTo", "until"],
+          "description": "Dodatkowe skrzynie młodych postaci (rewards.youngChests w balance.json).",
+          "properties": { "factor": { "type": "number", "minimum": 1 }, "fullTo": { "type": "integer", "minimum": 1 }, "until": { "type": "integer", "minimum": 2 } }
+        },
+        "rewardsOnlyOpen": { "type": "boolean", "description": "Zapasy w nagrodach i nagrody zadań tylko z Profesji, które postać ma już otwarte." }
+      }
+    }
+  }
+}

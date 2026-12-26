@@ -29,6 +29,7 @@
 
 export { buildContent } from './content.js';
 export { overlayKey, overlayTexts } from './overlay.js';
+export { namedLevels, withLevels, withPace } from './pace.js';
 export { countEvents, createRng } from './rng.js';
 export * from './formulas.js';
 export * from './stats.js';

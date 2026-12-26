@@ -64,11 +64,12 @@ import {
   equipVerdict,
   powerJudge,
   powerVerdict,
-  challengeAt,
+  challengeMode,
   evolutionPanel,
   fireTrade,
   fireUnitsMade,
   freePoints,
+  freeReset,
   earnedPoints,
   mainStatsOf,
   ownStatsOf,
@@ -94,6 +95,7 @@ import {
   materialView,
   mergeDiscoveries,
   nextHuntUnlock,
+  placeUnlocked,
   plannedLevel,
   playerCombatant,
   production,
@@ -1080,6 +1082,15 @@ const settlementTest = (row) => settlementOn() && JSON.parse(row.settlement ?? '
 export const settlementOpen = (row) =>
   settlementOn() && Boolean(content().settlement) && (row.level >= content().unlocksById.settlement.level || settlementTest(row));
 
+// Whether one place of its board is open for the character (its id in
+// data/settlement.json): with the Osada on server 0, and on a server that
+// opens the places one module after another from the module's own level
+// (placeUnlocked in the engine); "Testuj Osadę" opens them all. Whatever
+// means one place (the market, the board, the Karczma's Kwatery) asks this,
+// and settlementOpen only what means the Osada itself.
+export const placeOpen = (row, placeId) =>
+  settlementOpen(row) && (settlementTest(row) || placeUnlocked(placeId, { level: row.level, classLevel: row.class_level }, content()));
+
 // The Ołtarz Systemu's blessing an exploration sets out with: the one of the
 // day with fights left (fortress.js), where the Warownia is on.
 export function blessingOf(row) {
@@ -1132,13 +1143,13 @@ export function trophiesWon(row, beaten, seed) {
 }
 
 // A camp building of the Osada's (the Kwatery, `settlement` in
-// buildings.json) stands once the character has the Osada, and one of the
-// Warownia's (`fortress`) once the camp has turned into one, where the
-// Warownia is on (fortress.js); without `stored` and `now`, never. The
-// others always. (The Obóz's own `fortress` is its transformation, not this
-// mark.)
+// buildings.json) stands once the character has the Karczma, whose people it
+// houses, and one of the Warownia's (`fortress`) once the camp has turned
+// into one, where the Warownia is on (fortress.js); without `stored` and
+// `now`, never. The others always. (The Obóz's own `fortress` is its
+// transformation, not this mark.)
 export const buildingOpen = (building, row, stored = null, now = 0) =>
-  (!building.settlement || settlementOpen(row)) && (building.fortress !== true || (fortressOn() && Boolean(stored) && fortressStands(stored, now, content())));
+  (!building.settlement || placeOpen(row, 'tavern')) && (building.fortress !== true || (fortressOn() && Boolean(stored) && fortressStands(stored, now, content())));
 
 // What the character holds of the goods the Osada's orders ask for, by the
 // column each kind is kept in, the parts of the Stół rozbiórki's orders
@@ -1195,13 +1206,14 @@ export function settlementReroll(row, stored, board, orderId, now) {
 // where the standings are then (gladeWaiting).
 function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
-  if (parcels > 0) return true;
+  if (parcels > 0 && placeOpen(row, 'market')) return true;
   const stored = osadaOf(row);
+  // An item of the Pustelnik's Komora Czasu with its time up (#548).
+  if (chamberReady(stored.chamber, now) && placeOpen(row, 'hermitage')) return true;
+  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored))) return true;
+  if (!placeOpen(row, 'board')) return false;
   // A wanted poster's bounty waits at the sołtys's (wanted.js).
   if (stored.wanted?.taken?.beaten) return true;
-  // An item of the Pustelnik's Komora Czasu with its time up (#548).
-  if (chamberReady(stored.chamber, now)) return true;
-  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored))) return true;
   const board = settlementBoard(row, stored, now);
   const goods = settlementGoods(row, items, now);
   const apart = [board.daily, board.weekly, board.weeklyMore].map((period) => (period && !period.done ? period.order : null));
@@ -1230,14 +1242,20 @@ function eliteMark(row, now) {
 }
 
 // Whether a brotherhood's reward for a new standing (593 A and B) waits with
-// the resident who speaks for it: part of the Osada tab's dot, or of the Teren
-// Bractw's with the Bractwa module.
+// the resident who speaks for it, once that resident's place is open: part of
+// the Osada tab's dot, or of the Teren Bractw's with the Bractwa module.
 function standingWaiting(row) {
   const stored = osadaOf(row);
   const rewarded = stored.rewarded ?? {};
   const points = pointsWith(stored);
-  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, points[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
+  const away = strangersTo(row);
+  return content().settlement.brotherhoods.some((one) => !away.includes(one.resident) && standingRewardsDue(one.id, points[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
 }
+
+// The residents of the Osada whose places are still closed to the character:
+// none on server 0, where they all open with it.
+export const strangersTo = (row) =>
+  content().settlement.places.filter((place) => place.opens && place.resident && !placeOpen(row, place.id)).map((place) => place.resident);
 
 // Whether something waits on the brotherhoods' glade (the Bractwa module,
 // brotherhood-place.js), for the Teren Bractw's square on the Świat: the
@@ -1270,11 +1288,11 @@ export function questContext(player, now) {
     hasProfessions,
     hasCrafting: hasProfessions && craftingOn() && professionOpen(crafting, player.row.level, content()),
     openProfessions: hasProfessions ? content().professions.filter((profession) => professionOpen(profession, player.row.level, content())).map((profession) => profession.id) : [],
-    hasSettlement: settlementOpen(player.row),
+    hasSettlement: placeOpen(player.row, 'board'),
     // How many orders the Osada's board can still give before each period
     // ends: no quest asks for more (quests.js, questOptions); and how many
     // wait on it now: a day's quest is drawn only for those.
-    ...(settlementOpen(player.row) && { ordersLeft: ordersLeft(player.row, now), ordersReady: ordersReady(JSON.parse(player.row.settlement ?? '{}').board, now, content(), boardOak(player.row)) }),
+    ...(placeOpen(player.row, 'board') && { ordersLeft: ordersLeft(player.row, now), ordersReady: ordersReady(JSON.parse(player.row.settlement ?? '{}').board, now, content(), boardOak(player.row)) }),
     ...activitiesLeft(player, now),
     seed: player.row.id,
     createdAt: player.row.created_at,
@@ -1315,25 +1333,25 @@ function activitiesLeft(player, now) {
     'quick-hunts': Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, huntsBefore(row, 'quick', now, ends[periodId]) + huntsBefore(row, 'flash', now, ends[periodId])])),
   };
   if (!settlementOpen(row)) return { activities, left };
-  const wanted = wantedLeft(row, now);
+  const wanted = placeOpen(row, 'board') ? wantedLeft(row, now) : null;
   if (wanted) {
     activities.push('wanted');
     left.wanted = byPeriod(wanted.left, wanted.perDay);
   }
-  const arena = arenaOn() ? arenaRules(content()) : null;
+  const arena = arenaOn() && placeOpen(row, 'arena') ? arenaRules(content()) : null;
   if (arena) {
     activities.push('arena');
     left.arena = byPeriod(fightsLeft(player.arenaDay, now, content()), arena.fightsPerDay);
   }
-  if (cardsHere()) {
+  if (cardsHere() && placeOpen(row, 'casino')) {
     activities.push('cards');
     const { perDay } = content().cards.stakes;
     const staked = Math.max(0, perDay - cardGameOf(row, casinoDay(now, content()).key).staked);
-    const onArena = cardArenaHere() && row.level >= content().unlocksById.arena.level;
+    const onArena = cardArenaHere() && placeOpen(row, 'arena') && row.level >= content().unlocksById.arena.level;
     const arenaPerDay = onArena ? cardArenaRules(content()).matchesPerDay : 0;
     left.cards = byPeriod(staked + (onArena ? cardMatchesLeft(player.cardArenaDay, now, content()) : 0), perDay + arenaPerDay);
   }
-  if (labyrinthOn() && content().labyrinth) {
+  if (labyrinthOn() && content().labyrinth && placeOpen(row, 'trial-hall')) {
     activities.push('labyrinth');
     const today = labyrinthLeft(labyrinthToday(row, now), content());
     const day = labyrinthLeft(null, content());
@@ -2549,7 +2567,7 @@ export function characterView(player, now) {
       ...new Set([
         ...unlockedFeatures(row.level, content(), row.class_level),
         ...(row.evolution ? ['evolution'] : []),
-        ...(settlementTest(row) ? ['settlement'] : []),
+        ...(settlementTest(row) ? content().unlocks.filter((unlock) => unlock.feature === 'settlement').map((unlock) => unlock.id) : []),
         ...(labyrinthOn() && coreOf(row).open ? ['core'] : []),
       ]),
     ],
@@ -2560,8 +2578,8 @@ export function characterView(player, now) {
     settlementOpen: settlementOpen(row),
     // The Targowisko for "Wystaw na Targowisku" on the bag's cards: its
     // numbers and the offers open now (bagMarket in market.js), or null
-    // without the Osada.
-    market: settlementOpen(row) ? bagMarket(row, player.marketEnds ?? [], now) : null,
+    // before it opens.
+    market: placeOpen(row, 'market') ? bagMarket(row, player.marketEnds ?? [], now) : null,
     // The names the game does not allow or the author ordered changed, of
     // the character, its account and the guild it leads (refused-names.js):
     // the page asks for new ones, and nothing else goes on until they are
@@ -2582,9 +2600,9 @@ export function characterView(player, now) {
     // character at home, an Awatar free), or the meditation going on.
     cultivation: cultivationView(player),
     // The Trudna wyprawa's creatures and rewards (629 A), and the Piekielna's
-    // (the author, 19.11.2026), from the challenge's level; null before it.
-    hardHunt: challengeAt(row.level, content())?.hard ?? null,
-    hellHunt: challengeAt(row.level, content())?.hell ?? null,
+    // (the author, 19.11.2026), from the level each opens at; null before it.
+    hardHunt: challengeMode(true, row.level, content()),
+    hellHunt: challengeMode('hell', row.level, content()),
     // Szybkie Polowania left today (hunts.js), or null below their level.
     quickHunts: quickHuntsView(row, now),
     // The next longer exploration and its level, for the hint under the slider.
@@ -2617,12 +2635,12 @@ export function characterView(player, now) {
     // has not decided: all the points there will be to give out again, from
     // the character's levels, the class's levels and events.
     evolutionReset: row.evolution_reset && spent > 0 && givenAnew(row) ? pointSources(character, content()) : null,
-    canResetPoints: givenAnew(row) && (row.level <= content().balance.progression.freeResetMaxLevel || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
+    canResetPoints: givenAnew(row) && (freeReset(character, content()) || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
     // The Zwoje Niepamięci it holds (989): each resets the points once, free,
     // past the level of the free reset; `resetWithScroll`, whether "Wyzeruj
     // punkty" takes one now.
     oblivionScrolls: row.oblivion_scrolls ?? 0,
-    resetWithScroll: row.level > content().balance.progression.freeResetMaxLevel && (row.oblivion_scrolls ?? 0) > 0,
+    resetWithScroll: !freeReset(character, content()) && (row.oblivion_scrolls ?? 0) > 0,
     stats: content().stats.map((stat) => ({
       id: stat.id,
       name: stat.name,
@@ -3607,15 +3625,19 @@ export async function autoPoints(context) {
 }
 
 // POST /api/character/points/reset: every point given out back in the pool,
-// free up to freeResetMaxLevel, and past it for a Zwój Niepamięci (989).
+// free as long as freeReset in the engine says, and then for a Zwój
+// Niepamięci (989).
 export async function resetPoints(context) {
   const { player } = await requireBuildPlayer(context);
-  const free = player.row.level <= content().balance.progression.freeResetMaxLevel;
+  const free = freeReset({ level: player.row.level, classLevel: player.row.class_level }, content());
   if (!free && (player.row.oblivion_scrolls ?? 0) <= 0) {
+    const { freeResetMaxLevel, freeResetBelowClass } = content().balance.progression;
     throw new ApiError(
       403,
       'reset_locked',
-      `Darmowe zerowanie punktów jest dostępne do poziomu ${content().balance.progression.freeResetMaxLevel}. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.`,
+      freeResetBelowClass === undefined
+        ? `Darmowe zerowanie punktów jest dostępne do poziomu ${freeResetMaxLevel}. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.`
+        : t('Darmowe zerowanie punktów kończy się na {level}. poziomie klasy. Od tego poziomu potrzebny jest Zwój Niepamięci.', { level: freeResetBelowClass }),
     );
   }
   // With „Rozdawaj punkty automatycznie” on they would go out again at once:

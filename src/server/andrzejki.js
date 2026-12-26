@@ -14,10 +14,11 @@
 
 import { andrzejkiEvening, bothEvenings, drawFortune, fortuneWords, omenReward, questPeriod, weekEffectText, withFortune } from '../engine/index.js';
 import { featGains } from './achievements.js';
-import { characterView, loadPlayer, requirePlayer, settlementOpen } from './characters.js';
+import { characterView, loadPlayer, placeOpen, requirePlayer, settlementOpen } from './characters.js';
 import { content } from './content.js';
 import { andrzejkiTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { placeLock } from './settlement.js';
 import { omensOf } from './weeks.js';
 
 const rules = () => content().winter.andrzejki;
@@ -84,8 +85,10 @@ export async function tellFortune(context) {
   // 24.11.2026: „Niech będzie dla graczy od 20 poziomu, bo 20 poziom to i w
   // jedną dobę można wbić”): only for a character that has the Osada, by the
   // Osada's own rule (settlementOpen), and otherwise the evening's own words
-  // say where it is and from what level.
+  // say where it is and from what level; on a server that opens the places one
+  // after another, once hers is open.
   if (!settlementOpen(row)) throw new ApiError(403, 'andrzejki_locked', words().locked.replace('{level}', String(content().unlocksById.settlement.level)));
+  if (!placeOpen(row, 'enchanter')) throw new ApiError(403, 'andrzejki_locked', placeLock('enchanter'));
   const body = await readJson(context.request);
   const evening = eveningNow(context.now);
   if (!evening) throw new ApiError(409, 'andrzejki_closed', words().closed);

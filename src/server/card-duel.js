@@ -77,7 +77,7 @@ async function requireDuelist(context) {
   const db = context.env.DB;
   const row = await db.prepare("SELECT * FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId).first();
   if (!row) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
-  requireOpen(row);
+  requireOpen(row, 'casino');
   return { session, row, db };
 }
 

@@ -167,7 +167,7 @@ async function answer(context, session, next, result) {
 export async function sellToTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tannery');
   const body = await readJson(context.request);
   if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor kupuje tylko materiały.');
   const held = JSON.parse(row.materials ?? '{}')[body.key] ?? 0;
@@ -203,7 +203,7 @@ export async function sellToTanner(context) {
 export async function buyFromTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tannery');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const points = stored.relations[tuning().resident] ?? 0;
@@ -245,7 +245,7 @@ export async function buyFromTanner(context) {
 export async function stitchAtTanner(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tannery');
   const body = await readJson(context.request);
   if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor przeszywa tylko materiały.');
   // The Skrzynia Konta's pieces too (at-hand.js).

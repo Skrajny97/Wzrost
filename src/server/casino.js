@@ -275,7 +275,7 @@ async function respond(context, session, asked, extra = {}, player = null) {
 // Wheel at the stake N (the lowest when N is not one of the day's).
 export async function getCasino(context) {
   const { session, player } = await requirePlayer(context);
-  requireOpen(player.row);
+  requireOpen(player.row, 'casino');
   // The iPhone app without the Salon's games (parlour.js): the cards only.
   if (parlourClosed()) {
     const casino = { texts: {}, show: null, cards: cardsOn() && Boolean(content().cards), lottery: null, wheel: null, bandit: null, ...askedHere() };
@@ -295,7 +295,7 @@ export async function buyTicket(context) {
   const { session, player } = await requirePlayer(context);
   requireParlour();
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'casino');
   const body = await readJson(context.request).catch(() => null);
   const asked = body?.stake;
   const multiplier = body?.multiplier ?? 1;
@@ -337,7 +337,7 @@ export async function spinCasinoWheel(context) {
   const { session, player } = await requirePlayer(context);
   requireParlour();
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'casino');
   const body = await readJson(context.request);
   const now = context.now;
   const stored = settlementOf(row);
@@ -397,7 +397,7 @@ export async function spinCasinoBandit(context) {
   const { session, player } = await requirePlayer(context);
   requireParlour();
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'casino');
   const body = await readJson(context.request).catch(() => null);
   const stake = body?.stake;
   const lines = body?.lines;

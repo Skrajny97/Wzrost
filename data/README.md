@@ -4,6 +4,8 @@ Tu leży treść gry w plikach JSON: statystyki, żywioły, efekty, rzadkości, 
 
 Każdy plik ma schemat w `schemas/`. Polecenie `npm run validate` sprawdza schematy i odwołania między plikami, np. czy region wskazuje istniejące potwory. Workflow robi to przy każdym pushu, więc błędne dane nie trafią do gry.
 
+`pace.json` to tempo serwera: wszystko, co kolejny serwer ma inaczej niż dzisiejsza gra, czyli poziomy, otwarcia i liczby, które od nich zależą. Dzisiejsza gra (serwer 0) nie ma tam wpisu i czyta same pozostałe pliki. Który to serwer, mówi `PACE` w `wrangler.jsonc`, a jego liczby kładzie na dane `src/engine/pace.js`. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
+
 Teksty w `texts.json` mają po kilka wariantów, bo raporty czyta się setki razy. Wariant wybiera silnik, a w nawiasach klamrowych są wstawiane wartości, np. `{target}` albo `{damage}`.
 
 Teksty zadań w `quests.json` mają `{count}` (ile) i `{noun}` (rzeczownik w formie do tej liczby: 1, 2–4, 5 i więcej). Stwór w zadaniu bierze formy ze swojego `counted` w `monsters.json`, np. „wilka”, „wilki”, „wilków”.

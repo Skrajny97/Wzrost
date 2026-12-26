@@ -1,6 +1,10 @@
 // @ts-check
 // Turns the raw data files into lookups used by the engine. Pure: the caller
-// loads the JSON (the Worker bundles it, tools read it from disk).
+// loads the JSON (the Worker bundles it, tools read it from disk), with the
+// pace of its server laid over it where it is not server 0 (withPace in
+// pace.js).
+
+import { namedLevels, withLevels } from './pace.js';
 
 /** @typedef {Record<string, any>} Raw The data files by name, as loaded. */
 /** @typedef {Record<string, any>} Entry An entry of a data file's list. */
@@ -138,6 +142,9 @@ const creaturesOf = (area) =>
  */
 export function buildContent(raw) {
   const { prefixes, suffixes, names } = raw.affixes;
+  // The levels the texts name ({labyrinthLevel}) are this data's own.
+  const levels = namedLevels(raw);
+  const unlocks = withLevels(raw.unlocks, levels);
   const evolutions = stagedEvolutions(raw);
   const stages = stageRules(raw);
   const evolved = evolutionSkills(raw, evolutions, stages);
@@ -194,8 +201,9 @@ export function buildContent(raw) {
     areasById: byId(areas),
     balance: raw.balance,
     texts: raw.texts,
-    unlocks: raw.unlocks,
-    unlocksById: byId(raw.unlocks),
+    unlocks,
+    unlocksById: byId(unlocks),
+    namedLevels: levels,
     resources: raw.resources,
     resourcesById: byId(raw.resources),
     buildings: raw.buildings,
@@ -338,7 +346,7 @@ export function buildContent(raw) {
     // (core.js).
     labyrinth: raw.labyrinth ?? null,
     // Talia Systemu, the Salon Gier's card game (cards.js).
-    cards: raw.cards ?? null,
+    cards: withLevels(raw.cards, levels) ?? null,
     // The players' Gildie (src/server/guilds.js).
     guilds: raw.guilds ?? null,
     // The characters' Punkty Sławy (fame.js).
@@ -346,7 +354,7 @@ export function buildContent(raw) {
     // The Sklep Systemu's cosmetics (cosmetics.js) and the words of its page.
     cosmetics: raw.cosmetics?.items ?? [],
     cosmeticsById: byId(raw.cosmetics?.items ?? []),
-    cosmeticTexts: raw.cosmetics?.texts ?? null,
+    cosmeticTexts: withLevels(raw.cosmetics?.texts, levels) ?? null,
     // Its Rozszerzenia (1633 A, 1634 A): the Większy Plecak and the Większa
     // Skrzynia Konta, their prices, places and words (spaceBlock).
     cosmeticSpace: raw.cosmetics?.space ?? null,

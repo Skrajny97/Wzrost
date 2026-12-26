@@ -57,7 +57,7 @@ export function stableView(stored) {
 export async function buyMount(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'stable');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const block = mountBlock(body.stage, mountStage(stored, content()), { level: row.level, gold: row.gold }, content());

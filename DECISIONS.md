@@ -23396,6 +23396,33 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 7. **Reszta jak na obecnym serwerze**, poza dwiema rzeczami: gildię zakłada się od 15. poziomu, bo na nowym serwerze nie ma żadnej, a Trudne wyprawy są od 35. i Piekielne od 65.
 8. **Do budowy po 0.8.85:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego.
 
+## Tempo serwera w jednym miejscu (26.12.2026)
+
+Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu”. To podwaliny pod serwer 1 według planu z poprzedniego rozdziału. Na obecnym serwerze nic się od nich nie zmienia, a serwera 1 jeszcze nie ma: brakuje osobnej bazy i wyboru serwera. Kod: `src/engine/pace.js`, liczby: `data/pace.json`.
+
+1. **Jedno miejsce na wszystko, co serwer ma inaczej.** `data/pace.json` ma wpis dla każdego serwera poza zerowym. Serwer 0 wpisu nie ma, więc gra na samych danych, tak jak dotąd. Liczby serwera 1 kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze.
+2. **Który to serwer, mówi `PACE` w `wrangler.jsonc`:** „0” w grze, na wersji testowej i lokalnie. Zmienna idzie tą samą drogą co inne przełączniki (`src/server/features.js`), a strona i aplikacja na iPhone’a dostają gotowe dane z serwera, więc niczego nie trzeba w nich wycinać. Walidator nie przepuści innej wartości w grze ani na wersji testowej, bo zmiana tempa pod postaciami, które już grają, zmieniłaby im poziomy.
+3. **Wolniejsze są tylko poziomy.** Godziny na poziom czyta samo doświadczenie potrzebne na poziom (`xpToNext`). Stwory, ich pancerz, przedmioty, złoto i miejsca czytają dalej `levelHours`, więc ta sama wyprawa daje na obu serwerach dokładnie to samo. Setny poziom wypada po 121 dniach, gdy ktoś zagląda cztery razy dziennie, i po 67, gdy gra cały dzień, a pięćdziesiąty po 48 i 25 dniach. To krzywa, przy której autor przyjął plan.
+4. **Początek zostaje dzisiejszy.** Pierwsze cztery poziomy postaci i pierwsze dziesięć poziomów klasy kosztują tyle co na obecnym serwerze, więc pierwsza godzina gry się nie zmienia, a pierwszą umiejętność wybiera się pierwszego dnia. Od 11. do 18. poziomu klasy koszt rośnie równymi krokami, aż dojdzie do tempa postaci (brakujący szczegół).
+5. **Omdlenie i Plac treningowy** liczą się z tego, ile poziom kosztuje na serwerze 0. Inaczej porażka na 20. poziomie zabierałaby 8 godzin wypraw zamiast 24 minut, a trening na 50. poziomie dawałby ponad cztery razy więcej niż dziś.
+6. **Otwarcia** są takie jak w planie. Osada otwiera się modułami, a każdy moduł ma na tym serwerze własny wpis wśród odblokowań i własny komunikat Systemu, po polsku i po angielsku. Na serwerze 0 każde miejsce Osady dalej otwiera się razem z nią.
+7. **Każda brama na serwerze mówi, czego pilnuje** (`requireOpen(postać, miejsce)`, `placeOpen`), a nie tylko „czy jest Osada”. Test przechodzi po kolei ponad sto bram na obu serwerach: poziom niżej serwer odmawia, a na swoim poziomie wpuszcza (`test/pace-gates.test.js`).
+8. **Liczby, które muszą iść za wolniejszymi poziomami** (z badania z 25.12.2026):
+   - **Profesje cztery razy wolniej:** awans z poziomu L kosztuje 40 × L minut pracy zamiast 10 × L. Ich poziomy liczą godziny, a nie poziom postaci, i dokładają statystyki. Bez tego trzy Profesje prowadzone przez Awatara dałyby na 50. poziomie prawie trzy razy tyle punktów, ile dają poziomy postaci. Dziś dają trochę ponad połowę, a cztery razy wolniejsze 1,4 raza tyle.
+   - **Dodatkowe skrzynie młodych postaci** są cztery razy częstsze do 4. poziomu i kończą się na 8., a nie na 15. i 25. Bez tego aktywny gracz znalazłby do 20. poziomu około 250 przedmiotów zamiast 75 (na obecnym serwerze 20).
+   - **Nagrody dają tylko to, co jest już otwarte:** zapasy w skrzyniach gildii, u Postrachu Krainy i w Wieżach oraz zioła i minerały w zadaniach narratora. W miejsce zamkniętych rodzajów wypadają pozostałe. Na obecnym serwerze zostaje po staremu.
+9. **Rozstrzygnięte szczegóły planu (brakujące):**
+   - Najazdy otwierają się razem z Areną, od 40. poziomu, bo toczą się według jej zasad i dziś też mają jej poziom.
+   - Kwatery w Obozie stawia się od 30. poziomu, z Karczmą, bo mieszkają w nich jej ludzie.
+   - Karty wypadają ze stworów od 30. poziomu, z Salonem Gier. Od tego samego poziomu gra się na żywo o złoto. Z innym mieszkańcem zagra się w karty, gdy otwarte są i Salon Gier, i jego miejsce.
+   - Wieczór wróżb w Andrzejki jest od otwarcia Zaklinaczki.
+   - Zdarzenie na wyprawie, które zbliża do mieszkańca, przychodzi dopiero wtedy, gdy jego miejsce jest otwarte: Jagna na bagnach i czeladnik Żelisława od 25., kupiec z wozem od 35. poziomu.
+   - Pakiet kart za siódmy dzień z rzędu przychodzi jak dotąd i czeka na otwarcie Salonu Gier. Łup z terytorium Podboju też zostaje taki, jakie jest terytorium, i czeka w Spiżarni.
+   - Zwykłe wyprawy robią się trudniejsze od 10. poziomu, jak dziś. Od 35. i 65. są tylko Trudne i Piekielne.
+10. **Teksty, które podają poziom otwarcia,** biorą go z danych: `{arenaLevel}` i podobne (`namedLevels` w `src/engine/pace.js`). Tak jest w FAQ, w zamkniętym Rdzeniu, w zasadach kart i Sklepu Systemu.
+11. **Do obserwowania na serwerze 1:** Staw Midasa. Na swoim 20. poziomie, czyli po około trzech tygodniach budowy, daje 50 400 złota dziennie bez względu na poziom postaci. Na 75. poziomie to około połowy tego, co zarabia aktywny gracz, i więcej, niż zarabia ktoś z małą ilością czasu. Na razie bez zmian.
+12. **Testy:** `test/pace.test.js` (na serwerze 0 doświadczenie wszystkich 500 poziomów i każde otwarcie takie jak w 0.8.85, a na serwerze 1 liczby planu), `test/pace-gates.test.js`. W `test/faq.test.js` zmieniło się tylko to, że czyta odpowiedzi tak, jak widzi je gracz, z wstawionym poziomem.
+
 ## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.85)
 
 Autor, po wycofaniu Terenu Bractw: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może? Znaleźć gdzieś na nie miejsce, wtedy zniknie ta rozwijania lista akceptacji bractw a do tego czesc tych pomyslow zostanie”, a potem: „Tylko jakoś te zbieranie żołędzi bedzie musialo zostac usprawnione w ramach tego nowego starego dębu” i „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”.

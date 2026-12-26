@@ -70,6 +70,7 @@ let guildMap = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
+let pace = '0';
 /** @type {string | undefined} */
 let epicSkins;
 
@@ -119,6 +120,7 @@ export function readFeatures(env) {
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
   epicSkins = env.EPIC_SKINS;
+  pace = env.PACE || '0';
 }
 
 export const professionsOn = () => professions;
@@ -347,3 +349,12 @@ export const statsByHandOn = () => statsByHand;
 /** @param {{ since?: string, unfinished?: string[] }} item */
 export const epicSkinOn = (item) => epicSkinShown(item, epicSkins);
 export const epicSkinsState = () => epicSkins;
+// The server's pace (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
+// „Tempo serwera w jednym miejscu”): "0", the game with the data's own
+// numbers, or the number of a server with an entry there, whose levels take
+// longer and whose Osada opens in modules. It travels as the switches above
+// do: content.js lays its numbers over the data once, the page gets them with
+// the content, and so does the iPhone app, whose code needs no mark for it.
+// "0" everywhere: a server never changes its pace once characters play on it.
+// The dev server takes another with --var PACE:1.
+export const serverPace = () => pace;

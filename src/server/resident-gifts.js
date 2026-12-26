@@ -30,7 +30,7 @@ import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { relationAcorn } from './oak.js';
 import { afterGift, relationNow } from './relations.js';
-import { requireOpen, settlementOf, settlementView } from './settlement.js';
+import { placeOf, requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // A JSON path for a key with a hyphen or a colon ("wolf-pelt:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -139,10 +139,11 @@ async function answer(context, session, next, result) {
 export async function giveToResident(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'settlement');
   const body = await readJson(context.request);
   const { texts } = rules();
   const { resident, entry } = residentOf(body);
+  requireOpen(row, placeOf(resident.id));
   const stored = settlementOf(row);
   if (givenToday(stored.gifts, resident.id, context.now, content())) throw new ApiError(409, 'given_today', texts.given);
   const gold = entry.kind === 'gold';
@@ -192,10 +193,11 @@ export async function giveToResident(context) {
 export async function claimResidentPresent(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'settlement');
   const body = await readJson(context.request);
   const { texts } = rules();
   const { resident } = residentOf(body);
+  requireOpen(row, placeOf(resident.id));
   const stored = settlementOf(row);
   const present = presentOf(row, stored, resident.id, context.now);
   if (!present) throw new ApiError(409, 'no_present', texts.noPresent);

@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
+import { withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
+import { classXpToNext, xpToNext } from '../src/engine/progression.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
 import { varsOf } from './legal-pages.mjs';
 
@@ -19,7 +21,7 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power', 'invasions',
+  'form-power', 'invasions', 'pace',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
@@ -59,6 +61,64 @@ export function validateData(data = loadData()) {
   if (errors.length === 0) {
     errors.push(...checkSoonLands(data));
     errors.push(...checkReferences({ ...data, regions: data.regions.filter((region) => !region.soon) }));
+  }
+  if (errors.length === 0) errors.push(...checkPace(data));
+  return errors;
+}
+
+// The pace of each server but the first (pace.json; src/engine/pace.js):
+// entries of the unlocks there are; every place of the Osada but the board,
+// which opens with it, in one module, whose level is its own or that of an
+// unlock of its name; a place whose class level ends the free reset; every
+// mount and only those; points of the hours that rise with the level to the
+// last one there is, a class that joins them later than it leaves the plain
+// need, and no level that needs less than the one before it. The data with
+// the numbers laid over it keeps the rules the data itself does. And the game
+// and its test version stay server 0 (PACE): another server gets a deployment
+// of its own, as a character's XP would mean other levels there.
+export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
+  const errors = [];
+  for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
+  const unlocks = new Map(data.unlocks.map((unlock) => [unlock.id, unlock]));
+  const places = data.settlement.places.map((place) => place.id);
+  const { maxLevel } = data.balance.progression;
+  for (const [id, pace] of Object.entries(data.pace.servers)) {
+    const said = (text) => errors.push(`pace.json (serwer ${id}): ${text}`);
+    const before = errors.length;
+    for (const [unlock, { level }] of Object.entries(pace.unlocks).filter(([key]) => key !== '$comment')) {
+      if (!unlocks.has(unlock)) said(`nie ma odblokowania "${unlock}"`);
+      else if (unlocks.get(unlock).level === undefined) said(`${unlock} nie otwiera się na poziomie postaci`);
+      if (level > maxLevel) said(`${unlock} ma poziom ponad ${maxLevel}`);
+    }
+    const { modules } = pace.settlement;
+    for (const { id: module, places: own, level, classLevel } of modules) {
+      const has = level !== undefined || classLevel !== undefined;
+      if (has && unlocks.has(module)) said(`moduł ${module} ma id odblokowania z unlocks.json, a własny poziom`);
+      if (!has && unlocks.get(module)?.level === undefined) said(`moduł ${module} nie ma poziomu ani wpisu w unlocks.json`);
+      for (const place of own) if (!places.includes(place)) said(`moduł ${module} ma nieznane miejsce "${place}"`);
+    }
+    const opened = modules.flatMap((module) => module.places);
+    for (const place of places) {
+      const times = opened.filter((one) => one === place).length;
+      if (times !== (place === 'board' ? 0 : 1)) said(`miejsce ${place} jest w ${times} modułach${place === 'board' ? ', a tablica otwiera się razem z Osadą' : ''}`);
+    }
+    if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
+    const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
+    if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
+    const { hours, asToday, classAsToday, classJoins } = pace.levels;
+    if (hours.some((point, i) => i > 0 && point.level <= hours[i - 1].level)) said('levels.hours muszą iść po poziomach');
+    if (hours[0].level > asToday || hours.at(-1).level < maxLevel) said(`levels.hours muszą sięgać od poziomu ${asToday} do ${maxLevel}`);
+    if (classAsToday < asToday || classJoins <= classAsToday) said('levels: asToday ≤ classAsToday < classJoins');
+    if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
+    if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');
+    if (errors.length > before) continue;
+    const laid = withPace({ ...data, regions: data.regions.filter((region) => !region.soon) }, id);
+    for (const [name, need] of [['postaci', xpToNext], ['klasy', classXpToNext]]) {
+      for (let level = 2; level <= maxLevel; level += 1) if (need(level, laid) < need(level - 1, laid)) said(`${level}. poziom ${name} kosztuje mniej niż poprzedni`);
+    }
+    const ids = (list) => new Set(list.map((one) => one.id));
+    const known = { stats: ids(data.stats), resources: ids(data.resources), rarities: ids(data.rarities) };
+    for (const error of [...checkHuntSteps(laid), ...checkQuests(laid, known), ...checkProfessions(laid, known), ...checkSettlement(laid, known), ...checkStable(laid), ...checkTowers(laid), ...checkCards(laid, known)]) said(error);
   }
   return errors;
 }
@@ -875,17 +935,7 @@ function checkReferences(data) {
   for (const [name, minutes] of [['shortHuntMaxMinutes', shortHuntMaxMinutes], ['maxMinutes', maxMinutes]]) {
     if (minutes !== minMinutes && minutes % stepMinutes !== 0) errors.push(`balance.json: ${name} nie wypada na kroku suwaka (stepMinutes)`);
   }
-  // Longer hunts open in steps: each longer than the one before, on the
-  // slider, and the last one reaching maxMinutes.
-  const steps = data.unlocks.filter((unlock) => unlock.huntMinutes !== undefined).sort((a, b) => a.level - b.level);
-  let previous = shortHuntMaxMinutes;
-  for (const step of steps) {
-    if (step.level === undefined) errors.push(`unlocks.json: ${step.id} z huntMinutes musi mieć poziom`);
-    if (step.huntMinutes <= previous) errors.push(`unlocks.json: ${step.id} musi wydłużać eksploracje względem poprzedniego progu`);
-    if (step.huntMinutes > maxMinutes || step.huntMinutes % stepMinutes !== 0) errors.push(`unlocks.json: ${step.id} ma czas spoza suwaka`);
-    previous = step.huntMinutes;
-  }
-  if (previous !== maxMinutes) errors.push('unlocks.json: ostatni próg huntMinutes musi odblokować maxMinutes z balance.json');
+  errors.push(...checkHuntSteps(data));
   // The Kultywacja's lengths, a slider as a profession's work has.
   const meditation = data.balance.cultivation.minutes;
   if (meditation.max < meditation.min || (meditation.max - meditation.min) % meditation.step !== 0) {
@@ -1166,6 +1216,23 @@ function checkReferences(data) {
   errors.push(...checkOrbs(data));
   errors.push(...checkWorldBosses(data, { monsters }));
   errors.push(...checkInvasions(data, { rarities }));
+  return errors;
+}
+
+// Longer explorations open in steps: each longer than the one before, on the
+// slider, and the last one reaching maxMinutes.
+function checkHuntSteps(data) {
+  const errors = [];
+  const { stepMinutes, maxMinutes, shortHuntMaxMinutes } = data.balance.hunt;
+  const steps = data.unlocks.filter((unlock) => unlock.huntMinutes !== undefined).sort((a, b) => a.level - b.level);
+  let previous = shortHuntMaxMinutes;
+  for (const step of steps) {
+    if (step.level === undefined) errors.push(`unlocks.json: ${step.id} z huntMinutes musi mieć poziom`);
+    if (step.huntMinutes <= previous) errors.push(`unlocks.json: ${step.id} musi wydłużać eksploracje względem poprzedniego progu`);
+    if (step.huntMinutes > maxMinutes || step.huntMinutes % stepMinutes !== 0) errors.push(`unlocks.json: ${step.id} ma czas spoza suwaka`);
+    previous = step.huntMinutes;
+  }
+  if (previous !== maxMinutes) errors.push('unlocks.json: ostatni próg huntMinutes musi odblokować maxMinutes z balance.json');
   return errors;
 }
 

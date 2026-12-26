@@ -7,13 +7,15 @@
 // button under an answer may lead to and the starting questions are in
 // data/faq.json; the questions themselves are in the table `faq`
 // (0208_faq.sql). A starting question shows the data's own words, in both
-// languages, until the author rewrites it. What the author wrote is
-// translated by the machine, as the entries of "Co nowego?" are (news.js).
+// languages, with the levels of this server in them (starters), until the
+// author rewrites it. What the author wrote is translated by the machine, as
+// the entries of "Co nowego?" are (news.js).
 
 import faq from '../../data/faq.json' with { type: 'json' };
 import { overlayTexts } from '../engine/overlay.js';
+import { withLevels } from '../engine/pace.js';
 import { isAuthor } from './author.js';
-import { OVERLAYS } from './content.js';
+import { OVERLAYS, content } from './content.js';
 import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, invasionsOn, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
@@ -27,7 +29,16 @@ const { limits } = faq;
 const MAX_BODY = (limits.question + limits.answer) * 6 + 1024;
 const dataIn = { pl: faq, en: overlayTexts(faq, OVERLAYS.en.faq) };
 const byId = (list) => Object.fromEntries(list.map((one) => [one.id, one]));
-const starters = { pl: byId(dataIn.pl.entries), en: byId(dataIn.en.entries) };
+// The starting questions by their ids, with the levels their answers name put
+// in: this server's own (namedLevels of its content), once for a content.
+const kept = new WeakMap();
+function starters(lang) {
+  const game = content();
+  if (!kept.has(game)) kept.set(game, {});
+  const { entries, levelOf } = dataIn[lang];
+  const of = levelOf[game.balance.progression.freeResetBelowClass === undefined ? 'character' : 'class'];
+  return (kept.get(game)[lang] ??= byId(withLevels(entries, game.namedLevels).map((entry) => ({ ...entry, answer: entry.answer.replaceAll('{freeResetOf}', of) }))));
+}
 const screens = { pl: byId(dataIn.pl.screens), en: byId(dataIn.en.screens) };
 const topicIds = faq.topics.map((topic) => topic.id);
 // A question whose topic is no more in the data goes among the last ones.
@@ -60,13 +71,14 @@ async function readRows(db, now) {
     );
     rows = await read();
   }
-  return rows.filter((row) => row.deleted_at === null && !waits(starters.pl[row.origin]) && (row.question !== null || starters.pl[row.origin]));
+  const starting = starters('pl');
+  return rows.filter((row) => row.deleted_at === null && !waits(starting[row.origin]) && (row.question !== null || starting[row.origin]));
 }
 
 // The question and the answer in a language: the data's while the author has
 // not rewritten a starting one, else the author's, in English once made.
 function wordsOf(row, lang) {
-  if (row.question === null) return { question: starters[lang][row.origin].question, answer: starters[lang][row.origin].answer };
+  if (row.question === null) return { question: starters(lang)[row.origin].question, answer: starters(lang)[row.origin].answer };
   return lang === 'en' && row.question_en ? { question: row.question_en, answer: row.answer_en } : { question: row.question, answer: row.answer };
 }
 
@@ -221,7 +233,7 @@ export async function editFaq(context) {
   const body = await readJson(context.request, MAX_BODY);
   const row = await requireRow(context, body.id);
   const { question, answer, topic, screen } = written(body);
-  const starter = starters.pl[row.origin];
+  const starter = starters('pl')[row.origin];
   const own = !(starter && question === starter.question && answer === starter.answer);
   const same = row.question === question && row.answer === answer;
   await context.env.DB.prepare(

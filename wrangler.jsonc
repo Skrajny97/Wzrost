@@ -162,6 +162,13 @@
     // „Epickie skórki”), those whose day the author has named (`since` in
     // data/cosmetics.json); one without it waits. Off until he says so.
     "EPIC_SKINS": "off",
+    // Which server this is (data/pace.json, src/engine/pace.js; DECISIONS.md,
+    // „Tempo serwera w jednym miejscu”): "0", the game as it is, with nothing
+    // laid over its data; "1", the slower server to come, with an entry of its
+    // own there. The game and the test version are server 0 and keep its pace;
+    // another server gets a deployment and a database of its own. Locally:
+    // --var PACE:1, on a database of its own too.
+    "PACE": "0",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -368,6 +375,8 @@
         // The epic skins: "test" has every one that is whole, for the author to
         // wear before he names its day in the game; only this version may have it.
         "EPIC_SKINS": "test",
+        // Server 0, as the game (data/pace.json).
+        "PACE": "0",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game
