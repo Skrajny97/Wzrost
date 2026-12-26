@@ -2,9 +2,9 @@
 // How the road answers an epic skin's steps (epic-paint.js), as numbers: under
 // the heel of „Duch Gór” stone dust rolls out, two pebbles jump, a wet and
 // frosty print stays and dries, and the drops from his cloak splash; under the
-// hooves of his mount powder snow flies up. Where the bolts of „Gniew Niebios”
-// strike there is a flash, crumbs of light and a scorch that cools; the hooves
-// under him strike sparks. An eye opens under the steps of „Zmierzchnica”, a
+// hooves of his mount powder snow flies up. Where the lightning of „Gniew Niebios”
+// goes into the road there is a flash, crumbs of light and a scorch that cools, and
+// behind his cloud embers; the hooves under him strike sparks. An eye opens under the steps of „Zmierzchnica”, a
 // feather of light lies where „Ptak z Wyraju” has trodden, and „Żywy Witraż”
 // lets the light of his panes fall on the road.
 //
@@ -56,11 +56,11 @@ export function lookOf(living, place, age, far, back) {
  * @param {Board} board
  * @param {Living} living
  * @param {'walk' | 'ride'} place
- * @param {{ x: number, y: number, long: number, drop?: { x: number, lands: number } | null }} mark where the back of the sole or the middle of the hoof comes down (epic-paint.js marksOf), the row it stands on, how long the sole is, and the drop that splashes there
+ * @param {{ x: number, y: number, long: number, drop?: { x: number, lands: number } | null, faint?: boolean }} mark where the back of the sole or the middle of the hoof comes down (epic-paint.js marksOf), the row it stands on, how long the sole is, and the drop that splashes there
  * @param {number} number the mark's own
  * @param {number} age
  */
-export function paintMark(board, living, place, { x, y, long, drop = null }, number, age) {
+export function paintMark(board, living, place, { x, y, long, drop = null, faint = false }, number, age) {
   if (age < 0 || age >= LIFE[living][place]) return;
   if (living === 'mountain') {
     if (place === 'ride') powder(board, x, y, number, age);
@@ -73,7 +73,7 @@ export function paintMark(board, living, place, { x, y, long, drop = null }, num
   else if (living === 'bird') plume(board, x, y, age, place);
   else if (living === 'glass') rose(board, x, y, age, place);
   else if (place === 'ride') spark(board, x, y, number, age);
-  else scorch(board, x, y, number, age);
+  else scorch(board, x, y, number, age, faint);
 }
 
 /** How high something thrown up is after `age` ticks; below nothing once it lies. @param {number} age @param {number} speed @param {number} weight */
@@ -209,18 +209,25 @@ function powder(board, x, y, number, age) {
 // Where a bolt strikes: white in its middle, by the steps of the gold.
 const HIT = shaped(['.....5.....', '....576....', '...57765...', '..5777776..', '56777777765', '.567777765.']);
 
-/** @param {Board} board @param {number} x @param {number} y @param {number} number @param {number} age */
-function scorch(board, x, y, number, age) {
+// How far a scorch reaches to each side, in its middle row and beside it, how hot
+// it is and how old it looks from the first; the second one where the cloud has
+// only touched the road, a thin and broken line.
+const SCORCH = [{ halves: [10, 7], heat: 7.6, old: 0 }, { halves: [8, 4], heat: 6.4, old: 5 }];
+
+/** @param {Board} board @param {number} x @param {number} y @param {number} number @param {number} age @param {boolean} faint */
+function scorch(board, x, y, number, age, faint) {
+  const { halves, heat, old } = SCORCH[faint ? 1 : 0];
   const life = LIFE.storm.walk;
   for (let row = -1; row < 2; row += 1) {
-    const half = row === 0 ? 10 : 7;
+    const half = halves[Math.abs(row)];
     for (let k = -half; k <= half; k += 1) {
       const rim = Math.abs(k) / (half + 1);
-      if (chance(number, k, row + 51) < (age / life) * (0.3 + rim * 0.8)) continue;
-      const hot = Math.floor(7.6 - rim * 3 - (row ? 1.5 : 0) - age * 0.36 + (chance(number, k, (age >> 1) + 60) - 0.5) * 1.6);
+      if (chance(number, k, row + 51) < ((age + (row ? 2 * old : old)) / life) * (0.3 + rim * 0.8)) continue;
+      const hot = Math.floor(heat - rim * 3 - (row ? 1.5 : 0) - age * 0.36 + (chance(number, k, (age >> 1) + 60) - 0.5) * 1.6);
       if (hot >= 0) put(board, x + k, y + row, GOLD[Math.min(7, hot)]);
     }
   }
+  if (faint) return;
   if (age === 0) lay(board, HIT, x - 5, y - 5, GOLD);
   crawl(board, x, y, number, age, 19);
   crumbs(board, x, y, number, age, 10, 0);

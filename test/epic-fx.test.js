@@ -1,6 +1,6 @@
 // The epic skins alive (DECISIONS.md, „Epickie skórki”; src/client/epic-paint.js,
-// epic-moth.js, epic-bird.js, epic-glass.js, epic-ground.js and epic-fx.js): what
-// their water, storm and light look like at each tick, out of the pictures and
+// epic-storm.js, epic-moth.js, epic-bird.js, epic-glass.js, epic-ground.js and
+// epic-fx.js): what their water, storm and light look like at each tick, out of the pictures and
 // the maps the game has, and what the scene of a trip and the page get of them.
 // The rules are the author's: only the art's own pixels, nothing see-through,
 // the face left alone, in step with the walk.
@@ -15,6 +15,7 @@ import { LIFE, REACH, lookOf, paintMark } from '../src/client/epic-ground.js';
 import { JOURNEY } from '../src/client/epic-moth.js';
 import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from '../src/client/epic-paint.js';
 import { PART, PARTS, light, mod } from '../src/client/epic-pixels.js';
+import { COLLAR, OUT, STORM } from '../src/client/epic-storm.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 import { alphaOf, coloursOf } from './helpers/png.js';
 
@@ -151,8 +152,8 @@ describe('the figure of an epic skin at each tick', () => {
 
   // The light of the later ones is all on the figure: whatever flew off the
   // first two or round them the author took away.
-  test('nothing at all leaves the moth, the bird or the window, not a pixel', () => {
-    for (const { name, figure } of figures.filter(({ skin }) => ['moth', 'bird', 'glass'].includes(skin.living))) {
+  test('nothing at all leaves the moth, the bird, the window or the storm drawn anew, not a pixel', () => {
+    for (const { name, figure } of figures.filter(({ skin, figure }) => figure.anew || ['moth', 'bird', 'glass'].includes(skin.living))) {
       for (let tick = 0; tick < LOOP; tick += 1) {
         const base = figure.base[tick % figure.frames];
         assert.ok(at(figure, tick).every((colour, n) => Boolean(colour) === Boolean(base[n])), `${name}: tick ${tick}`);
@@ -202,6 +203,55 @@ describe('the figure of an epic skin at each tick', () => {
     });
     return glow.indexOf(Math.max(...glow));
   };
+
+  test('a storm drawn anew goes from the crown down the bolt and through the cloud, billow by billow, and out into the road; then the collar has its own', () => {
+    for (const { name, place, figure } of figures.filter(({ figure }) => figure.anew)) {
+      assert.equal(LOOP % STORM, 0, name);
+      const { from, at: places, a, b } = figure.cells;
+      const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n], b[from[frame * PARTS + which] + n]));
+      /** How much lighter than drawn these pixels are at a tick, each on an average. */
+      const glow = (pixels, tick, seed) => {
+        const frame = mod(tick, figure.frames);
+        const [px, list] = [at(figure, tick, { seed }), pixels(frame)];
+        return list.reduce((sum, n) => sum + light(px[n]) - light(figure.base[frame][n]), 0) / Math.max(1, list.length);
+      };
+      /** The first tick of a storm at which they flare up. */
+      const first = (pixels, most = 20, seed = 0) => Array.from({ length: STORM }, (_, tick) => glow(pixels, tick, seed)).findIndex((more, tick, all) => more > most && all.at(tick - 1) <= most);
+      // The bolt: darker first, white from its top to its end at once, then its
+      // head runs down it.
+      const bolt = first(part(PART.lightning), 30);
+      const longest = Math.max(...a.subarray(from[PART.lightning], from[PART.lightning + 1]));
+      assert.ok(glow(part(PART.lightning), bolt - 1) < -8, `${name}: the bolt at ${bolt} has no breath before it`);
+      const end = part(PART.lightning, (far) => far > longest - 8);
+      assert.ok(glow(end, bolt) > 30 && glow(end, bolt + 3) < 0, `${name}: the bolt at ${bolt} is not alight whole`);
+      const again = Array.from({ length: 12 }, (_, later) => glow(end, bolt + 2 + later)).findIndex((more) => more > 30) + 2;
+      assert.ok(again >= Math.floor((longest - 8) / 6) && again <= Math.ceil(longest / 6) + 1, `${name}: the light is at the bolt's end after ${again} ticks`);
+      // The crown before it, the breast after it.
+      assert.ok(first(part(PART.crown, (spike) => spike % 8 && spike < 8), 8) < bolt, name);
+      const sewn = first(part(PART.stitch), 40);
+      assert.ok(sewn > bolt && sewn < bolt + 7, `${name}: the breast at ${sewn}`);
+      // The cloud from where the bolt goes into it to its tail, and none of it
+      // darker than it is drawn.
+      const billows = [...new Set(a.subarray(from[PART.billow], from[PART.billow + 1]))].sort((one, other) => one - other);
+      const lit = billows.map((which) => first(part(PART.billow, (one, deep) => one === which && deep < 3), 14));
+      const [hem, collar] = [lit.filter((_, n) => billows[n] < COLLAR), lit.filter((_, n) => billows[n] >= COLLAR)];
+      const rising = (ticks) => ticks.every((tick, n) => tick >= 0 && (n === 0 || (tick >= ticks[n - 1] && tick < ticks[n - 1] + 5)));
+      assert.ok(hem.length > 4 && rising(hem) && hem[0] > bolt && hem[hem.length - 1] <= OUT, `${name}: the cloud ${hem}`);
+      assert.ok(collar.length > 3 && rising(collar.map((tick) => mod(tick - OUT, STORM))), `${name}: the collar ${collar}`);
+      for (let tick = 0; tick < STORM; tick += 1) {
+        const [frame, px] = [tick % figure.frames, at(figure, tick)];
+        assert.ok(placesOf(figure, frame, PART.billow).every((n) => light(px[n]) >= light(figure.base[frame][n])), `${name}: tick ${tick} darkens the cloud`);
+      }
+      // Two side by side are never in the same storm, but in step.
+      const [one, other] = [0, 1].map((seed) => first(part(PART.lightning), 30, seed));
+      assert.ok(one !== other && mod(one - other, 8) === 0, `${name}: ${one} and ${other}`);
+      if (place !== 'walk') continue;
+      // In each picture of a walk the same pixel of the bolt is as far along it:
+      // where the arm hides its top it begins later, not anew.
+      const lengths = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.lightning], from[frame * PARTS + PART.lightning + 1])));
+      assert.equal(new Set(lengths).size, 1, `${name}: ${lengths}`);
+    }
+  });
 
   test('the bird’s light goes from the eyes along the feathers to the spots and up the string, and the feathers are blue behind it', () => {
     for (const { name, place, figure } of figures.filter(({ skin }) => skin.living === 'bird')) {
@@ -301,7 +351,27 @@ describe('what the steps leave on the road', () => {
   test('a print or an eye comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
     for (const { name, skin, figure } of walks) {
       const marks = marksOf(figure);
-      assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4)), name);
+      assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4) + (figure.anew ? OUT % 8 : 0)), name);
+      // Drawn anew the cloud leaves them itself: under its tail, and of them one is
+      // no faint one, where the light has just come to its end.
+      if (figure.anew) {
+        for (const { tick, x, y } of marks) {
+          const row = (up) => figure.base[tick % figure.frames].subarray((y - up) * figure.width + x - 1, (y - up) * figure.width + x + 2);
+          assert.ok(row(0).every((colour) => colour === 0) && row(6).every(Boolean), `${name}: no cloud over the mark at tick ${tick}`);
+        }
+        for (const seed of [0, 1, 2]) {
+          const struck = marksOf(figure, undefined, seed).filter((mark) => !mark.faint).map((mark) => mark.tick);
+          assert.equal(struck.length, 1, `${name}: ${struck}`);
+          const { from, at: places, a } = figure.cells;
+          const frame = struck[0] % figure.frames;
+          const last = Math.max(...a.subarray(from[frame * PARTS + PART.billow], from[frame * PARTS + PART.billow + 1]).filter((one) => one < COLLAR));
+          const px = at(figure, struck[0], { seed });
+          let more = 0;
+          for (let n = from[frame * PARTS + PART.billow]; n < from[frame * PARTS + PART.billow + 1]; n += 1) if (a[n] === last) more = Math.max(more, light(px[places[n]]) - light(figure.base[frame][places[n]]));
+          assert.ok(more > 40, `${name}: the tail of the cloud is dark at tick ${struck[0]}`);
+        }
+        continue;
+      }
       for (const { tick, x, y, long } of marks) {
         const base = figure.base[tick % figure.frames];
         const row = (up) => [...base.subarray((y - up) * figure.width + x, (y - up) * figure.width + x + Math.max(1, long))];
@@ -330,11 +400,11 @@ describe('what the steps leave on the road', () => {
 
   test('a mark is over in its time and stays within its reach', () => {
     for (const living of Object.keys(LIFE)) {
-      for (const place of ['walk', 'ride']) {
+      for (const [place, faint] of [['walk', false], ['ride', false], ...(living === 'storm' ? [['walk', true]] : [])]) {
         const long = place === 'walk' && living === 'mountain' ? 18 : 0;
         const spare = 12;
         const board = boardOf({ width: REACH.back + long + REACH.on + 2 * spare, height: REACH.up + REACH.down + 2 * spare });
-        const mark = { x: REACH.back + spare, y: REACH.up + spare, long, drop: long ? { x: -7, lands: 1 } : null };
+        const mark = { x: REACH.back + spare, y: REACH.up + spare, long, drop: long ? { x: -7, lands: 1 } : null, faint };
         for (let number = 0; number < 24; number += 1) {
           for (let age = 0; age <= LIFE[living][place]; age += 1) {
             board.px.fill(0);

@@ -46,12 +46,13 @@ def main():
         im = Image.open(os.path.join(RIDERS, f'{name}.png')).convert('RGBA')
         walk.save_indexed(im, os.path.join(RIDERS, f'{name}.png'))
         fix = fixes.get(name, {})
-        colours = walk.skin_colours(im, fix.get('portrait', name), fix)
-        skin = walk.skin_pixels(im, colours, fix)
+        known = walk.told(name, '-rider')
+        colours = set() if known else walk.skin_colours(im, fix.get('portrait', name), fix)
+        skin = known[0] if known else walk.skin_pixels(im, colours, fix)
         lums = [walk.luminance(im.getpixel(p)[:3]) for p in skin]
         low, high = (min(lums), max(lums)) if lums else (1, 1)
         span = fix.get('span', [0, 1])
-        rims = walk.rim_pixels(im, skin, low, fix.get('rims_below', 1))
+        rims = known[1] if known else walk.rim_pixels(im, skin, low, fix.get('rims_below', 1))
         toned = {}
         for tone in tones:
             out = walk.recolour(im, skin, rims, low, high, [walk.rgb(code) for code in tone['ramp']], span)

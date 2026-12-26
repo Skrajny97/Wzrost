@@ -46,6 +46,12 @@ the drawing, clear where nothing moves, else
                 slides over it; 0
   eyes          of these two: the tick at which the light comes to them; 0 for
                 the white in their middle, else 1
+  billow        of a storm drawn in layers: which ball of the cloud it is, in
+                the order the light goes, from 16 on those round the neck; how
+                deep in it, 0 in its middle, 7 in the crease to the next
+  stitch        gold sewn on its cloth: how far along it from its middle; 0
+  crown, eyes   of such a one: 8 more on the rim of a spike; 0 for the white of
+                the eye and 1 for its iris
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
 and is drawn with the picture. What is in the mask alone (ALONE) helps to work
@@ -54,6 +60,15 @@ through them, where a bird's feathers grow and the quills of its cloak, and
 which panes are one, for two that touch have not the same colour. The current
 follows the folds as they are drawn: their direction comes from the light and
 the dark of the water itself.
+
+A figure that was put together out of layers, each of them one drawing which
+only moves and sways (from 26.12.2026 on), needs no such rules. What is what is
+numbered once, on the still drawing, and every pixel of its pictures knows from
+where on it it came (art/references/skins-epic/effects/epic_layers.py): the light
+cannot flicker from one picture to the next, and goes on where an arm hides it.
+Its source is art/epic/<picture>.map.png, those numbers as they are here, and in
+red SKIN and LINE where it is skin or a dark line round it, for the tones
+(tools/walk-tones.py). The map is the same without these.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -84,8 +99,11 @@ MASKS = os.path.join(ROOT, 'art/epic')
 
 PARTS = {
     'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
-    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26,
+    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26, 'billow': 27, 'stitch': 28,
 }
+# In the source of one put together out of layers alone: a dark line round the
+# skin, and the skin.
+LINE, SKIN = 254, 255
 # Of the mask alone, with the part it is in the map: a rib of a moth's wing; and
 # where a bird's feathers grow, with the quills of its cloak. The panes of a
 # window have a few colours, so that no two that touch have the same; which glass
@@ -578,6 +596,13 @@ def maps_of(picture, mask, step):
     return np.concatenate([one for one, _ in made], 1)
 
 
+def bare(source):
+    """The map of a figure whose pixels came numbered (<picture>.map.png)."""
+    made = source.copy()
+    made[made[:, :, 0] >= LINE] = 0
+    return made
+
+
 def opened(path):
     return np.array(Image.open(path).convert('RGBA'))
 
@@ -613,13 +638,13 @@ def main():
         for kind, (end, wide) in KINDS.items():
             for appearance in ('female', 'male'):
                 name = f"{outfit['look']}-{appearance}"
-                drawing, mask = os.path.join(ART, kind, f'{name}.png'), os.path.join(MASKS, f'{name}{end}.png')
-                if not os.path.exists(mask):
+                drawing, mask, layers = os.path.join(ART, kind, f'{name}.png'), os.path.join(MASKS, f'{name}{end}.png'), os.path.join(MASKS, f'{name}{end}.map.png')
+                if not os.path.exists(mask) and not os.path.exists(layers):
                     continue
-                picture, parts = opened(drawing), opened(mask)
+                picture = opened(drawing)
+                parts = opened(layers if os.path.exists(layers) else mask)
                 assert picture.shape == parts.shape, name
-                step = wide or picture.shape[1]
-                made = maps_of(picture, parts, step)
+                made = bare(parts) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
                 png = io.BytesIO()
