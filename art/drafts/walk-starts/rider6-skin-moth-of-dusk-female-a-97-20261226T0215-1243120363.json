@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-moth-of-dusk-female-a-97",
+  "tool": "pixellab resize",
+  "description": "a dark moth princess, sitting, seen exactly from the side, long streaming dark violet hair, two thin feelers, a golden diadem and a white skull mask with an amber eye, red lips, cream fur on both shoulders, slender dark violet plate armour with golden rims, black boots, a long dark violet moth wing as a cloak with golden veins, a golden ring and a small white skull in it, an amber wing beneath, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-mw.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.011846017698446908
+  },
+  "images": 1
+}

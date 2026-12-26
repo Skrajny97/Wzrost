@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-moth-of-dusk-female-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a beautiful dark moth princess: a narrow golden diadem over the brow, below it a smooth white skull mask that covers eye, cheekbone and nose, bright bone along its brow, soft beige shade below; in it one large dark almond-shaped eye socket with a glowing amber eye, a small dark nose hole in front; below the mask a soft smooth cheek of light skin, small full dark red lips and a small soft chin, a slender bare neck. Dark violet hair falls behind the cheek. A clean clear shape with few large pixels, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-mw-head.png",
+  "mask": "art/inputs/riders/epic-mw-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08012361886766221
+  },
+  "images": 1
+}
