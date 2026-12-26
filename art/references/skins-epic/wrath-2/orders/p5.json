@@ -1,0 +1,38 @@
+{
+ "skin-epic-wrath-male-a-cloud3": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-cloud3.png",
+   "mask": "art/inputs/walks/epic-wrath-a-cloud3-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the lower end of the long violet cloak hanging behind him. Its long folds run down and turn into storm cloud, the same cloud as his collar: here and there the cloud climbs up a fold in small billows, so that the cloth melts into it; two big soft billows of different size, around them a few small ones of clearly different sizes, and backwards to the left the cloud thins out low over the ground into smaller and smaller billows. Lilac silver light on the tops, slate violet below, almost black beneath, crisp clean pixels, a dark outline all round, all of one piece. Solid, not transparent; not a row of equal balls, no loose dots, no smoke, no background"
+  }
+ },
+ "skin-epic-wrath-male-legs": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-legs.png",
+   "mask": "art/inputs/walks/epic-wrath-legs-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the legs of the walking man: close navy blue cloth trousers from the belt down into the tops of his tall brown boots; the near leg stands straight, the far leg passes close behind it with a bent knee in front and is darker; two or three soft folds at hip and knee, a calm blue light on the near thigh, nearly black in the depths, a crisp dark outline. No skirt, no coat, no robe, no background"
+  }
+ },
+ "skin-epic-wrath-male-a-bare": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-bare.png",
+   "mask": "art/inputs/walks/epic-wrath-a-bare-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the side of his robe as it looks without the near arm: the close bodice of indigo violet silk with a few soft folds, the dark sash running round the narrow waist to the back, below it the skirt of the robe in long curved folds towards its silver front edge, nearly black in the depths, a cool light on the ridges, crisp clean pixels. No arm, no hand, no sleeve, no background"
+  }
+ },
+ "skin-epic-wrath-male-b-bare": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-b-bare.png",
+   "mask": "art/inputs/walks/epic-wrath-b-bare-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the side of his robe as it looks without the near arm: the close bodice of indigo violet silk with a few soft folds, the dark sash running round the narrow waist to the back, a dark outline along the bare back, below it the skirt of the robe in long curved folds that sweep back towards the train, nearly black in the depths, a cool light on the ridges, crisp clean pixels. No arm, no hand, no sleeve, no cloak, no background"
+  }
+ }
+}

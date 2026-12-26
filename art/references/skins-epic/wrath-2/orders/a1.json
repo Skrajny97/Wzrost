@@ -1,0 +1,16 @@
+{
+ "skin-epic-wrath-male-a": {
+  "entry": "the walking figure from the first picture, the same pose, the same size and the same place, the same shoulders, legs and folded cloak, but a different man in different clothes: a tall majestic man, the lord of storms; a stern strong clean-shaven face in profile, a strong jaw, light natural skin, a golden eye, one thin golden vein on the cheek, a bare neck; long silver-white hair, three or four clear long strands blowing straight back behind the head; on his brow a narrow golden band with six slim sharp slightly broken bolts of lightning, white core and golden edge, the middle ones the tallest, no thick prongs; on the shoulders a small collar of storm cloud, three big soft billows, silver light on top and dark beneath, leaving the neck and jaw free; a royal robe of midnight blue silk turning violet, almost black in the shade, with thin bright silver edges, fine golden lightning embroidered on the breast, a dark sash; WIDE bell sleeves open at the wrist with a silver hem, the bare hand coming out of the near one; the open skirt of the robe to the knees over dark trousers; tall dark boots; a long heavy cloak of smooth deep violet cloth hanging close behind him from the shoulders to the calves in long straight folds, calm, in one simple shape, only its last quarter dissolving into soft wisps of dark cloud, one thin crisp golden bolt running down along a fold. Very dark, middle and silver light clearly apart, rich colours, nothing dusty or grey; gold only in the crown, the eye, the embroidery and the bolt; no staff, nothing in the hands; the same strict side view as in the first picture, facing right, the nose pointing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure from the crown to the feet inside the image, isolated figure on a plain background",
+  "references": [
+   {
+    "path": "art/references/walks/start/skin-epic-shadow-male.png",
+    "usage": "the pattern: copy this figure's pose, size, place, strict side view, shoulders, arm, legs and the calm folded cloak exactly; not its hood, mask, fur, clothes and colours"
+   },
+   {
+    "path": "art/references/skins-epic/round-2/portraits/mag-A-gra.png",
+    "usage": "the new look: the same man, his strong face, golden eye and vein, the crown of thin lightning bolts, the long streaming silver hair, the storm cloud on the shoulders, the dark robe with silver edges, wide bell sleeves and golden lightning on the breast, the dark trousers and tall boots; not his standing pose, no staff, no lightning in the hand"
+   }
+  ],
+  "style": "art/references/walks/start/skin-epic-shadow-male.png"
+ }
+}

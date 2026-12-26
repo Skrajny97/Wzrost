@@ -1,0 +1,38 @@
+{
+ "skin-epic-wrath-male-a-head": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-head.png",
+   "mask": "art/inputs/walks/epic-wrath-a-head-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the head, the crown and the collar of a tall majestic man, the lord of storms, seen exactly from the side in strict profile, facing right. A noble stern clean-shaven face: a high clear brow, a strong straight nose, a closed mouth, a strong jaw, light natural skin, one clear open eye with a bright golden iris and a white glint under a dark straight brow; one thin golden vein of lightning down the cheek; the rest of the skin clean, no gold on the forehead; the bare neck. On his brow a narrow golden band with five sharp bolts of lightning standing up from it: each has a white-hot core and golden edges, is wider at its foot, breaks twice a little and tapers to a sharp tip, the middle one the tallest, clear dark gaps between them; not sticks, not a comb, no antlers. Silver-white hair combed back under the band. On the shoulders a small collar of storm cloud: three big soft billows of vapour, silver light only on their tops, slate violet below, almost black violet beneath; it is cloud, not fur, not wool, no row of equal balls. Crisp dark outline, clear clusters of light, middle and dark. No sparks, no halo, no background"
+  }
+ },
+ "skin-epic-wrath-male-a-cloak": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-cloak.png",
+   "mask": "art/inputs/walks/epic-wrath-a-cloak-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the long heavy cloak that hangs close behind the walking man: smooth heavy cloth of deep violet in long straight folds from the shoulders down, light violet on the ridges, rich violet between, almost black in the depths; along one fold runs one thin crisp bolt of golden lightning with a white core, broken in sharp small angles, with two short side branches, fading out before the hem; the lowest quarter of the cloth dissolves into soft curling billows and wisps of dark storm cloud, slate violet with a little silver light on their tops, all of one piece with the cloak. One calm simple shape with a crisp dark outline, no loose specks, no rope, no straight cord, no background"
+  }
+ },
+ "skin-epic-wrath-male-b-head": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-b-head.png",
+   "mask": "art/inputs/walks/epic-wrath-b-head-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the head, the crown and the collar of a tall majestic man, the lord of storms, seen exactly from the side in strict profile, facing right. A noble stern clean-shaven face: a high clear brow, a strong straight nose, a closed mouth, a strong jaw, light natural skin, one clear open eye with a bright golden iris and a white glint under a dark straight brow; one thin golden vein of lightning down the cheek; the rest of the skin clean, no gold on the forehead; the bare neck. On his brow a narrow golden band with five sharp bolts of lightning standing up from it: each has a white-hot core and golden edges, is wider at its foot, breaks twice a little and tapers to a sharp tip, the middle one the tallest, clear dark gaps between them; not sticks, not a comb, no antlers. Silver-white hair combed back under the band. On the shoulders a small collar of storm cloud: three big soft billows of vapour, silver light only on their tops, slate violet below, almost black violet beneath; it is cloud, not fur, not wool, no row of equal balls. Crisp dark outline, clear clusters of light, middle and dark. No sparks, no halo, no background"
+  }
+ },
+ "skin-epic-wrath-male-b-train": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-b-train.png",
+   "mask": "art/inputs/walks/epic-wrath-b-train-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the end of the train of his long midnight violet robe, trailing low over the ground: the smooth folds of the cloth dissolve into soft curling wisps and a few flat billows of dark storm cloud, slate violet, dark beneath, a little silver light on their tops, growing thinner to the left and ending in one curled wisp, all of one piece with the robe. Not a row of balls, no loose specks, crisp dark outline, no background"
+  }
+ }
+}

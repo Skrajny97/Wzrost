@@ -1,0 +1,3 @@
+#!/bin/bash
+# cp.sh <id> <short name>: the drafts of one order as <short>-1.png …
+cd /tmp/claude-0/s/948221237035/scratchpad/skins/wrath2; i=1; for f in $(ls drafts/$1-2026*.png | sort -t- -k99); do cp $f $2-$i.png; i=$((i+1)); done; ls $2-*.png

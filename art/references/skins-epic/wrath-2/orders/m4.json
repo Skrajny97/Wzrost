@@ -1,0 +1,38 @@
+{
+ "skin-epic-wrath-male-a-top2": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-top.png",
+   "mask": "art/inputs/walks/epic-wrath-a-top-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: His hair: a full streaming mass of long silver-white hair coming from under the crown and blown straight back, thick and solid, parting into three or four tapering strands only in its last third; white light on the locks, slate blue shade between them, a dark outline; no thin threads, no wires. His collar: a storm cloud lying broad and mighty over the shoulder and the upper arm: a few big soft billows, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels, a dark outline; the neck and the jaw stay free; it is cloud, not fur. On the breast a branching bolt of lightning embroidered in fine gold, spreading from both sides of a small round violet clasp over the indigo violet silk. The near sleeve: a plain long sleeve of indigo violet silk with a few long soft folds, nearly black in the depths, a cool light on the ridges; its wide end has a silver hem and is really open, the dark inside is seen and the bare relaxed hand comes out of it. The face, the crown, the belt and the legs stay as they are. No sparks, no halo, no background"
+  }
+ },
+ "skin-epic-wrath-male-b-top2": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-b-top.png",
+   "mask": "art/inputs/walks/epic-wrath-b-top-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: His hair: a full streaming mass of long silver-white hair coming from under the crown and blown straight back, thick and solid, parting into three or four tapering strands only in its last third; white light on the locks, slate blue shade between them, a dark outline; no thin threads, no wires. His collar: a storm cloud lying broad and mighty over the shoulder and the upper arm: a few big soft billows, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels, a dark outline; the neck and the jaw stay free; it is cloud, not fur. On the breast a branching bolt of lightning embroidered in fine gold, spreading from both sides of a small round violet clasp over the indigo violet silk. The near arm: the upper arm in a close sleeve of indigo violet silk with one thin silver band, the elbow clearly seen; only from the elbow down the sleeve opens into a wide bell that falls to a long point, a few curved folds, nearly black in the depths, a cool light on the ridges, a silver hem, a dark inside, the bare relaxed hand coming out of it; not a cape. The face, the crown, the belt and the legs stay as they are. No sparks, no halo, no background"
+  }
+ },
+ "skin-epic-wrath-male-a-end2": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-a-end.png",
+   "mask": "art/inputs/walks/epic-wrath-a-end-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the lower end of the long violet cloak hanging behind him: its long folds run straight down, deep violet, nearly black in the depths, a calm light on the ridges, and at the hem the cloth passes into a small storm cloud, the same as the cloud of his collar: a few big soft billows, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels and a dark outline all round. Solid, not transparent; no smoke, no curls, no brown, no loose specks, no background"
+  }
+ },
+ "skin-epic-wrath-male-b-end2": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-b-end.png",
+   "mask": "art/inputs/walks/epic-wrath-b-end-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the end of the short train of his indigo violet robe, low over the ground: the cloth with its curved folds and silver hem passes into a small low storm cloud, the same as the cloud of his collar: a few big soft billows growing smaller to the left, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels and a dark outline all round. Solid, not transparent; no smoke, no curls, no brown, no loose specks, no background"
+  }
+ }
+}
