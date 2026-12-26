@@ -130,6 +130,7 @@ import {
   pointSources,
   propertiesAs,
   statShares,
+  nextPointGains,
   pointGains,
   realDamage,
   realDamageKey,
@@ -3609,7 +3610,8 @@ export async function previewPoints(context) {
   if (!(total <= freePoints(base, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
   }
-  if (!statsByHandOn()) return json({ gains: pointGains(base, equipped, added, content()) });
+  const gains = pointGains(base, equipped, added, content());
+  if (!statsByHandOn()) return json({ gains, each: nextPointGains(base, equipped, added, content(), gains) });
   // The sliders' numbers with the points chosen, beside those of now
   // (pointValues in the engine): of a character that gives them anew, those
   // of the spread by its class, by which it counts until then.
@@ -3619,7 +3621,7 @@ export async function previewPoints(context) {
   // The mana where Mądrość is one of the class's own.
   const wise = ownStatsOf(character, content()).includes('wisdom');
   const to = pointValues({ ...base, points }, equipped, content()).filter((one) => one.id !== 'mana' || wise);
-  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains: pointGains(base, equipped, added, content()) }) });
+  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains, each: nextPointGains(base, equipped, added, content(), gains) }) });
 }
 
 // The character as its fights take it, at full HP.

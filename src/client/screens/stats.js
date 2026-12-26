@@ -7,7 +7,7 @@ import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
 import { fightStyleSection } from '../fight-style.js';
-import { formatDecimal, formatHours, formatNotZero, formatNumber, formatPrecise, plural } from '../format.js';
+import { formatDecimal, formatFixed, formatHours, formatNotZero, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
 import { realDamageLine } from '../real-damage.js';
@@ -31,34 +31,48 @@ const SOURCES = [
 // written as zero (formatNotZero): one point at level 25 read „Wzrośnie:
 // unik +0% · przebicie pancerza +0% · szybkość +0” (the audit of 23.12.2026).
 const EFFECTS = [
-  { key: 'damage', label: 'obrażenia', format: percentPoints },
+  { key: 'damage', label: 'obrażenia', format: percentPoints, gain: gainPercent },
   // What a side Siła and a side Intelekt give (stat-gives.js), and what
   // Mądrość gives the heals and the shields.
-  { key: 'plain', label: 'zwykłe ciosy', format: percentPoints },
-  { key: 'skillPower', label: 'umiejętności', format: percentPoints },
-  { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints },
-  { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNotZero(v, formatNumber)}` },
-  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatNotZero(v, formatPrecise)} HP/min` },
-  { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },
-  { key: 'dodge', label: 'unik', format: percentPoints },
+  { key: 'plain', label: 'zwykłe ciosy', format: percentPoints, gain: gainPercent },
+  { key: 'skillPower', label: 'umiejętności', format: percentPoints, gain: gainPercent },
+  { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints, gain: gainPercent },
+  { key: 'maxHp', label: 'maks. HP', format: whole },
+  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatNotZero(v, formatPrecise)} HP/min`, gain: (v, points) => `+${gainNumber(v, points)} HP/min` },
+  { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints, gain: gainPercent },
+  { key: 'dodge', label: 'unik', format: percentPoints, gain: gainPercent },
   // Zręczność's armour pierce (1588 B).
-  { key: 'armorPierce', label: 'przebicie pancerza', format: percentPoints },
-  { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
-  { key: 'critPower', label: 'siła krytyka', format: percentPoints },
-  { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
-  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNotZero(v, formatNumber)}` },
-  { key: 'speed', label: 'szybkość', format: (v) => `+${formatNotZero(v, formatPrecise)}` },
-  { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints },
-  { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNotZero(v, formatNumber)}` },
+  { key: 'armorPierce', label: 'przebicie pancerza', format: percentPoints, gain: gainPercent },
+  { key: 'crit', label: 'trafienie krytyczne', format: percentPoints, gain: gainPercent },
+  { key: 'critPower', label: 'siła krytyka', format: percentPoints, gain: gainPercent },
+  { key: 'effectResist', label: 'odporność na efekty', format: percentPoints, gain: gainPercent },
+  { key: 'resist', label: 'odporność na magię', format: whole },
+  { key: 'speed', label: 'szybkość', format: (v) => `+${formatNotZero(v, formatPrecise)}`, gain: (v, points) => `+${gainNumber(v, points)}` },
+  { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints, gain: gainPercent },
+  { key: 'mana', label: 'maks. mana', format: whole },
   // Mądrość's share more of what the healing and mana potions restore.
-  { key: 'potions', label: 'mikstury leczenia i many', format: percentPoints },
+  { key: 'potions', label: 'mikstury leczenia i many', format: percentPoints, gain: gainPercent },
   // Siła and Intelekt the weapon does not use, outside the fights (1218).
-  { key: 'resources', label: 'zasoby z wypraw', format: percentPoints },
-  { key: 'professionXp', label: 'doświadczenie profesji', format: percentPoints },
+  { key: 'resources', label: 'zasoby z wypraw', format: percentPoints, gain: gainPercent },
+  { key: 'professionXp', label: 'doświadczenie profesji', format: percentPoints, gain: gainPercent },
 ];
 
 function percentPoints(value) {
   return `+${formatNotZero(value * 100, formatDecimal)}%`;
+}
+
+// A gain with as many decimals as show what each point adds, two or more (a
+// player, 26.12.2026: with one, two or three points in a row read the same
+// „+0,1%”).
+function gainNumber(value, points) {
+  return formatFixed(value, Math.min(6, Math.max(2, Math.ceil(-Math.log10(value / points)))));
+}
+function gainPercent(value, points) {
+  return `+${gainNumber(value * 100, points)}%`;
+}
+// The HP, the mana and the Odporność na magię: whole.
+function whole(value) {
+  return `+${formatNotZero(value, (one) => formatNumber(Math.round(one)))}`;
 }
 
 const percent = (value) => `${formatDecimal(value * 100)}%`;
@@ -76,33 +90,65 @@ const pointsKey = (points) =>
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 
+// The first tap asks at once, the next ones not more often than every 600 ms.
+// `of(stat, points)` is what so many points of a stat add, or null before
+// its first answer.
 function gainsAsker(onGains) {
   let timer = null;
   let asked = '';
-  return (points) => {
+  let last = 0;
+  let sent = 0;
+  let answered = 0;
+  // The last answer for each stat: of how many points, what they add and
+  // what each of the next ones does.
+  let answers = {};
+  const ask = (points) => {
     clearTimeout(timer);
     const key = pointsKey(points);
     asked = key;
     if (key === '[]') return;
     timer = setTimeout(async () => {
+      last = Date.now();
+      sent += 1;
+      const turn = sent;
+      const chosen = Object.fromEntries(JSON.parse(key));
       try {
-        const answer = await call('POST', '/api/character/points/preview', { points: Object.fromEntries(JSON.parse(key)) });
-        if (asked === key) onGains(key, answer.gains ?? {});
+        const { gains, each } = await call('POST', '/api/character/points/preview', { points: chosen });
+        if (turn < answered) return;
+        answered = turn;
+        for (const [stat, count] of Object.entries(chosen)) answers[stat] = { points: count, gains: gains?.[stat] ?? {}, each: each?.[stat] ?? {} };
+        if (asked === key) onGains();
       } catch {
         // Without the line, as before.
       }
-    }, 250);
+    }, Math.max(0, 600 - (Date.now() - last)));
   };
+  return { ask, of: (stat, points) => gainsOf(answers[stat], points), forget: () => (answers = {}) };
 }
 
-// "Wzrośnie: maks. HP +620 · regeneracja +0,8 HP/min", the values a stat's
-// points chosen raise, or null when none.
-export function gainWords(gains) {
-  const values = EFFECTS.filter((effect) => (gains?.[effect.key] ?? 0) > 0).map((effect) => `${t(effect.label)} ${effect.format(gains[effect.key])}`);
+// What `points` of a stat add by the last answer for it: as it says for as
+// many points, and until the next answer comes with what each point more or
+// fewer is worth. A player's film (26.12.2026): the line went away at every
+// second tap and came back, and the page moved with it.
+export function gainsOf(answer, points) {
+  if (!answer) return null;
+  const more = points - answer.points;
+  if (more === 0) return answer.gains;
+  return Object.fromEntries(Object.keys({ ...answer.gains, ...answer.each }).map((key) => [key, (answer.gains[key] ?? 0) + (answer.each[key] ?? 0) * more]));
+}
+
+// "Wzrośnie: maks. HP +620 · regeneracja +0,80 HP/min", the values a stat's
+// points chosen raise, or null when none. `points`: how many are chosen, for
+// the decimals (gainNumber).
+export function gainWords(gains, points = 1) {
+  const values = EFFECTS.filter((effect) => (gains?.[effect.key] ?? 0) > 0).map((effect) => `${t(effect.label)} ${effect.gain ? effect.gain(gains[effect.key], points) : effect.format(gains[effect.key])}`);
   return values.length > 0 ? t('Wzrośnie: {values}', { values: values.join(' · ') }) : null;
 }
-function gainLine(gains, className) {
-  const text = gainWords(gains);
+
+// The line of `points` chosen for a stat. Before the first answer an empty
+// one, so what is under it moves once, with the tap.
+function gainLine(gains, points, className) {
+  const text = gains ? gainWords(gains, points) : '\u00a0';
   return text ? h('span', { class: className, text }) : null;
 }
 
@@ -242,13 +288,8 @@ export function mountStats(container) {
   // Points chosen with "+" but not sent yet, and which stat rows are open.
   let pending = {};
   const open = new Set();
-  // The gains of the points chosen (gainsAsker), for the key of `pending`
-  // they were counted for.
-  let gains = { key: '', stats: {} };
-  const askGains = gainsAsker((key, stats) => {
-    gains = { key, stats };
-    if (key === pointsKey(pending)) render();
-  });
+  // What the points chosen add, by stat (gainsAsker).
+  const gains = gainsAsker(() => render());
 
   function render() {
     const character = state.character;
@@ -261,6 +302,8 @@ export function mountStats(container) {
     }
 
     const pendingTotal = Object.values(pending).reduce((sum, value) => sum + value, 0);
+    // Given, taken back or none yet: the next ones count from the points of now.
+    if (pendingTotal === 0) gains.forget();
     const free = character.freePoints - pendingTotal;
     // Only an exploration counts its fights with the points (hunts.js).
     const busy = buildLocked(character);
@@ -536,11 +579,7 @@ export function mountStats(container) {
     const left = () => character.freePoints - total();
     const leftText = h('p', { class: 'manual-left' });
     const send = h('button', { type: 'button', class: 'button button--system' });
-    let shown = {};
-    const askSheet = gainsAsker((key, stats) => {
-      shown = stats;
-      if (key === pointsKey(chosen)) showGains();
-    });
+    const sheetGains = gainsAsker(() => showGains());
     const rows = character.stats.map((stat) => {
       const value = h('output', { class: 'manual-value' });
       const gain = h('div', { class: 'manual-gain' });
@@ -585,7 +624,10 @@ export function mountStats(container) {
     });
     // Each stat's line from the last answer, while its points are chosen.
     function showGains() {
-      for (const { stat, gain } of rows) fill(gain, (chosen[stat.id] ?? 0) > 0 && gainLine(shown[stat.id], 'stat-gain'));
+      for (const { stat, gain } of rows) {
+        const own = chosen[stat.id] ?? 0;
+        fill(gain, own > 0 && gainLine(sheetGains.of(stat.id, own), own, 'stat-gain'));
+      }
     }
     function refresh() {
       for (const { stat, value, slider, less, more, typed } of rows) {
@@ -604,7 +646,7 @@ export function mountStats(container) {
         more.disabled = left() <= 0;
       }
       showGains();
-      askSheet(chosen);
+      sheetGains.ask(chosen);
       leftText.textContent = t('Wolne punkty: {count}', { count: formatNumber(left()) });
       send.textContent = t('Rozdaj {count} {points}', { count: formatNumber(total()), points: plural(total(), 'punkt', 'punkty', 'punktów') });
       send.disabled = total() === 0;
@@ -665,7 +707,7 @@ export function mountStats(container) {
       // A stat the character's form counts as another (988, `countsAs`)
       // says so instead of what the stat does elsewhere.
       h('span', { class: 'stat-effect', text: given ? given.text : stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
-      extra > 0 && gains.key === pointsKey(pending) && gainLine(gains.stats[stat.id], 'stat-gain'),
+      extra > 0 && gainLine(gains.of(stat.id, extra), extra, 'stat-gain'),
       h('span', { class: 'source-bar', 'aria-hidden': 'true' }, segments),
     );
     const add = canAdd
@@ -678,7 +720,7 @@ export function mountStats(container) {
             onClick: () => {
               pending = { ...pending, [stat.id]: extra + 1 };
               render();
-              askGains(pending);
+              gains.ask(pending);
             },
           },
           icon('plus', { size: 18 }),

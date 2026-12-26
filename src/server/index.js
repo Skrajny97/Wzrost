@@ -178,7 +178,7 @@ import { ascendAtEnchantress } from './ascension.js';
 import { aimPlace, answerAsk, arriveAtPlace, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, skipAtPlace, supperAtPlace, takeAtOak, takeStart, talkAtPlace, teachAtPlace, tryAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingGifts, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
-import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } from './wanted.js';
+import { claimWanted, dropWanted, chooseWantedPlace, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
@@ -524,7 +524,7 @@ const routes = [
   ['POST', '/api/settlement/wanted/drop', dropWanted],
   ['POST', '/api/settlement/wanted/claim', claimWanted],
   ['POST', '/api/settlement/wanted/reroll', rerollWanted],
-  ['POST', '/api/settlement/wanted/land', chooseWantedLand],
+  ['POST', '/api/settlement/wanted/place', chooseWantedPlace],
   ['POST', '/api/settlement/hire', hireCompanion],
   ['POST', '/api/settlement/redraw', redrawCandidates],
   ['POST', '/api/settlement/stable', buyMount],

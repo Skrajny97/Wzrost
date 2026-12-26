@@ -191,22 +191,56 @@ describe('the oak’s privileges in the engine', () => {
     assert.deepEqual([...gems].sort(), ['emerald', 'ruby', 'sapphire']);
   });
 
-  test('Twoje listy gończe: every poster from the land chosen, its bounty its own place’s', () => {
-    const lands = e.wantedLands(120, content);
-    assert.ok(lands.length >= 2);
-    for (const land of lands) {
-      const posters = e.wantedPosters(120, '2026-12-23', 7, content, null, land);
-      assert.equal(posters.length, e.wantedPosters(120, '2026-12-23', 7, content).length);
-      for (const poster of posters) {
-        const area = content.areasById[poster.areaId];
-        assert.deepEqual([area.regionId, poster.gold], [land, e.wantedGold(area, content, 120)]);
-      }
-      const fresh = e.rerollPoster({ classLevel: 120, day: '2026-12-23', seed: 7, land }, posters[0], posters, 1, content);
-      if (fresh) assert.equal(content.areasById[fresh.areaId].regionId, land);
+  test('Wybrany region: every poster from the place chosen, its bounty the place’s own', () => {
+    const places = e.wantedChoices(120, content, 2);
+    const usual = e.wantedPosters(120, '2026-12-23', 7, content);
+    // Of the two highest lands open, the highest first.
+    assert.deepEqual(places, [...places].sort((a, b) => content.areasById[b].minLevel - content.areasById[a].minLevel));
+    const open = content.areas.filter((area) => e.areaOpenFor(area, 120, null, content));
+    const lands = [...new Set(open.map((area) => area.regionId))].slice(-2);
+    assert.deepEqual([...places].reverse(), open.filter((area) => lands.includes(area.regionId)).map((area) => area.id));
+    for (const place of places) {
+      const posters = e.wantedPosters(120, '2026-12-23', 7, content, null, place);
+      // Its one creature with a poster, and outlaws, all different.
+      assert.deepEqual(posters.map(({ kind }) => kind), ['creature', 'outlaw', 'outlaw', 'outlaw']);
+      assert.equal(posters.length, usual.length);
+      assert.equal(new Set(posters.map(({ monsterId }) => monsterId)).size, posters.length);
+      for (const poster of posters) assert.deepEqual([poster.areaId, poster.gold], [place, e.wantedGold(content.areasById[place], content, 120)]);
+      // Each one's die brings another outlaw of the same place.
+      const fresh = e.rerollPoster({ classLevel: 120, day: '2026-12-23', seed: 7, place }, posters[0], posters, 1, content);
+      assert.deepEqual([fresh.areaId, fresh.kind, posters.some(({ monsterId }) => monsterId === fresh.monsterId)], [place, 'outlaw', false]);
     }
-    // The best land never pays more than the posters the game chooses.
-    const best = (land) => Math.max(...e.wantedPosters(120, '2026-12-23', 7, content, null, land).map((poster) => poster.gold));
-    assert.ok(best(lands.at(-1)) <= best(null));
+    // The highest place never pays more than the posters the game chooses.
+    const best = (posters) => Math.max(...posters.map((poster) => poster.gold));
+    assert.ok(best(e.wantedPosters(120, '2026-12-23', 7, content, null, places[0])) <= best(usual));
+  });
+
+  test('Wybrany region: the highest place and the Znak dnia go along with the levels and the days', () => {
+    const noon = (day) => Date.parse(`2026-12-${day}T11:00:00Z`);
+    for (const level of [100, 101, 120, 128, 240, 376]) {
+      const places = e.wantedChoices(level, content, 2);
+      assert.equal(e.wantedPlace('highest', places, noon(26), content), places[0]);
+      assert.equal(e.wantedPlace(places[4], places, noon(26), content), places[4]);
+      const signs = [26, 27, 28, 29, 30, 31].map((day) => {
+        const place = e.wantedPlace('sign', places, noon(day), content);
+        assert.ok(e.signBonus(place, noon(day), content) > 0, `${level}: ${place}`);
+        assert.ok(places.slice(0, places.indexOf(place)).every((higher) => e.signBonus(higher, noon(day), content) === 0), 'the highest one under a sign');
+        return place;
+      });
+      assert.ok(new Set(signs).size > 1, 'another place on another day');
+    }
+    const places = e.wantedChoices(120, content, 2);
+    assert.equal(e.wantedPlace(null, places, noon(26), content), null);
+    // Not open yet, left far behind, and none such.
+    assert.equal(e.wantedPlace(e.wantedChoices(240, content, 2)[0], places, noon(26), content), null);
+    assert.equal(e.wantedPlace(content.areas[0].id, places, noon(26), content), null);
+    assert.equal(e.wantedPlace('no-such', places, noon(26), content), null);
+    // A land chosen in 0.8.85: its highest open place; its day's posters stay as they were drawn.
+    const land = content.areasById[places.at(-1)].regionId;
+    assert.equal(e.wantedPlace(land, places, noon(26), content), places.find((place) => content.areasById[place].regionId === land));
+    const drawn = e.wantedPosters(120, '2026-12-26', 7, content, null, land);
+    assert.deepEqual(drawn.map(({ kind }) => kind), ['creature', 'creature', 'creature', 'outlaw']);
+    assert.ok(drawn.every((poster) => content.areasById[poster.areaId].regionId === land));
   });
 
   test('Drugi trop: each of the two creatures weighs as much more as the one tracked alone', () => {
@@ -553,27 +587,37 @@ for (const on of [true, false]) {
       assert.deepEqual([later.weekly, later.weeklyMore, later.slots.every((slot) => slot.readyAt)], [null, null, true]);
     });
 
-    test('Twoje listy gończe: today’s posters change only while they are untouched', async () => {
+    test('Wybrany region: today’s posters change only while they are untouched', async () => {
       await set('level = 120, class_level = 120');
       await take('own-posters');
       const wanted = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement.wanted;
       const usual = await wanted();
-      const choose = (land) => call('POST', '/api/settlement/wanted/land', { cookie, body: { land } });
+      const choose = (place) => call('POST', '/api/settlement/wanted/place', { cookie, body: { place } });
       if (!on) {
-        assert.equal(usual.land, null);
-        return assert.equal((await choose('no-such')).status, 404);
+        assert.equal(usual.choice, null);
+        return assert.equal((await choose('highest')).status, 404);
       }
-      const [first, second] = usual.land.lands;
+      const { places } = usual.choice;
+      assert.deepEqual([usual.choice.chosen, usual.choice.place, usual.choice.now], [null, null, true]);
       assert.equal((await choose('no-such')).status, 400);
-      assert.equal((await choose(first.id)).status, 200);
+      // The highest place, the one under the Znak dnia, any other and back to the sołtys's.
+      for (const [choice, place] of [['highest', places[0]], ['sign', null], [places[4], places[4]]]) {
+        assert.equal((await choose(choice)).status, 200);
+        const mine = await wanted();
+        assert.deepEqual([mine.choice.chosen, mine.choice.now], [choice, true]);
+        if (place) assert.equal(mine.choice.place, place);
+        else assert.ok(places.includes(mine.choice.place));
+        assert.ok(mine.posters.every((poster) => poster.areaId === mine.choice.place), choice);
+      }
+      assert.equal((await choose(null)).status, 200);
+      assert.deepEqual((await wanted()).posters, usual.posters);
+      assert.equal((await choose('highest')).status, 200);
       const mine = await wanted();
-      assert.deepEqual([mine.land.chosen, mine.land.now], [first.id, true]);
-      assert.ok(mine.posters.every((poster) => content.areasById[poster.areaId].regionId === first.id));
       assert.equal((await call('POST', '/api/settlement/wanted', { cookie, body: { posterId: mine.posters[0].id } })).status, 200);
-      // One in hand: another land from tomorrow on.
-      assert.equal((await choose(second.id)).status, 200);
+      // One in hand: another place from tomorrow on.
+      assert.equal((await choose(places[4])).status, 200);
       const kept = await wanted();
-      assert.deepEqual([kept.land.chosen, kept.land.now, kept.posters.map((poster) => poster.id)], [second.id, false, mine.posters.map((poster) => poster.id)]);
+      assert.deepEqual([kept.choice.chosen, kept.choice.now, kept.posters.map((poster) => poster.id)], [places[4], false, mine.posters.map((poster) => poster.id)]);
     });
 
     test('Ślad elity: the day’s place is marked and works without the mug, once', async () => {

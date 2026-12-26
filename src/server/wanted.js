@@ -9,7 +9,7 @@
 // fell) and the posters drawn anew by their dice that day (`rerolled`, by
 // the id of each one drawn away, 24.11.2026).
 
-import { laterPeriod, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedLands, wantedName, wantedOf, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
+import { laterPeriod, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedChoices, wantedName, wantedOf, wantedPlace, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
@@ -24,13 +24,14 @@ import { weekFactorFor } from './weeks.js';
 
 const today = (now) => questPeriod('daily', now, content()).key;
 
-// The land the player chose for the posters (the oak's Wybrana kraina,
-// oak.js), or null for those the game chooses.
-function landOf(row, early) {
-  if (leafOf(row, 'own-posters') === 0) return null;
-  const land = oakNotes(row).posters ?? null;
-  return wantedLands(row.class_level, content(), early).includes(land) ? land : null;
-}
+// What the player chose for the posters (the oak's Wybrany region, oak.js):
+// `highest`, `sign` or a place's id (wantedPlace in the engine), or null for
+// the places the game chooses.
+const choiceOf = (row) => (leafOf(row, 'own-posters') > 0 ? (oakNotes(row).posters ?? null) : null);
+
+// The places it may be: of as many of its highest lands as the privilege's
+// number says.
+const placesOf = (row) => wantedChoices(row.class_level, content(), leafOf(row, 'own-posters'), hallRecord(row).early);
 
 // The record for `day`: what its posters are drawn from, those done that
 // day and the one in hand. The day's posters are those of its first look
@@ -53,15 +54,14 @@ function landOf(row, early) {
 // look kept, goes by it, so it neither opens again the posters done that
 // day, whose bounties were claimed, nor writes its own day over it (the
 // code review, 12.11.2026).
-function recordOf(row, stored, day) {
+function recordOf(row, stored, now) {
   const record = stored.wanted ?? {};
+  const day = today(now);
   const at = laterPeriod(record.day, day) ? record.day : day;
   const same = record.day === at;
-  const { early } = hallRecord(row);
-  const land = landOf(row, early);
   return {
     day: at,
-    basis: same && record.basis ? { classLevel: record.basis.classLevel, early: record.basis.early, ...(record.basis.land && { land: record.basis.land }) } : { classLevel: row.class_level, early, ...(land && { land }) },
+    basis: same && record.basis ? basisOf(record.basis.classLevel, record.basis.early, record.basis.place ?? record.basis.land) : freshBasis(row, choiceOf(row), now),
     done: same ? (record.done ?? []) : [],
     taken: record.taken ?? null,
     // The day's dice: a new day has its rerolls anew (wantedRerolls).
@@ -69,8 +69,14 @@ function recordOf(row, stored, day) {
   };
 }
 
+const basisOf = (classLevel, early, place) => ({ classLevel, early, ...(place && { place }) });
+
+// What a day's posters are drawn from as the character is now, with the
+// place its `choice` stands for today.
+const freshBasis = (row, choice, now) => basisOf(row.class_level, hallRecord(row).early, wantedPlace(choice, placesOf(row), now, content()));
+
 // The day's posters as drawn first, from the record's basis.
-const firstPosters = (row, record) => wantedPosters(record.basis.classLevel, record.day, row.id, content(), record.basis.early, record.basis.land ?? null);
+const firstPosters = (row, record) => wantedPosters(record.basis.classLevel, record.day, row.id, content(), record.basis.early, record.basis.place ?? null);
 
 // The day's posters, those drawn anew by their dice in their places.
 const postersOf = (row, record) => swappedPosters(firstPosters(row, record), record.rerolled);
@@ -82,7 +88,7 @@ export function wantedToKeep(row, stored, now) {
   if (!wantedOf(content())) return null;
   const day = today(now);
   if (samePeriod(stored.wanted?.day, day) && stored.wanted.basis) return null;
-  return recordOf(row, stored, day);
+  return recordOf(row, stored, now);
 }
 
 // How many of the day's posters still have their target standing (neither
@@ -91,7 +97,7 @@ export function wantedToKeep(row, stored, now) {
 // the game has no posters.
 export function wantedLeft(row, now) {
   if (!wantedOf(content())) return null;
-  const record = recordOf(row, settlementOf(row), today(now));
+  const record = recordOf(row, settlementOf(row), now);
   const posters = postersOf(row, record);
   const standing = posters.filter((poster) => !record.done.includes(poster.id) && !(record.taken?.beaten && record.taken.id === poster.id));
   return { left: standing.length, perDay: posters.length };
@@ -128,7 +134,7 @@ const stateOf = (poster, done, taken) => (done.includes(poster.id) ? 'done' : ta
 export function wantedView(row, stored, now) {
   const rules = wantedOf(content());
   if (!rules) return null;
-  const record = recordOf(row, stored, today(now));
+  const record = recordOf(row, stored, now);
   const { done, taken } = record;
   const posters = postersOf(row, record).map((poster) => posterView(taken?.id === poster.id ? taken : poster, stateOf(poster, done, taken)));
   const apart = taken && !posters.some((poster) => poster.id === taken.id) ? posterView(taken, taken.beaten ? 'beaten' : 'taken') : null;
@@ -144,29 +150,36 @@ export function wantedView(row, stored, now) {
     holding: Boolean(taken),
     // The dice's rerolls left today (24.11.2026): an open poster has its die.
     reroll: wantedRerolls(record.rerolled, content()),
-    // The land of the posters, the player's to choose with the oak's Twoje
-    // listy gończe, `now` while today's still can change; null without it.
-    land: leafOf(row, 'own-posters') > 0 ? { chosen: landOf(row, hallRecord(row).early), now: untouched(record), lands: wantedLands(row.class_level, content(), hallRecord(row).early).map((id) => ({ id, name: content().regionsById[id].name })) } : null,
+    choice: leafOf(row, 'own-posters') > 0 ? choiceView(row, record, now) : null,
   };
 }
 
+// The choice of the posters' place with the oak's Wybrany region, for the
+// page: what is chosen and the place it stands for now (`place`), both null
+// where the sołtys chooses, whether today's posters can still change
+// (`now`), and the places it may be, the highest first.
+function choiceView(row, record, now) {
+  const places = placesOf(row);
+  const place = wantedPlace(choiceOf(row), places, now, content());
+  return { chosen: place && choiceOf(row), place, now: untouched(record), places };
+}
+
 // Whether the day's posters are all as they were drawn: none taken, done or
-// drawn anew, so another land's may take their place.
+// drawn anew, so another place's may take theirs.
 const untouched = (record) => record.done.length === 0 && !record.taken && !record.rerolled;
 
-// POST /api/settlement/wanted/land { land }: the land of the day's posters
-// (null: those the game chooses), with the oak's Wybrana kraina: today's
-// at once while they are untouched, otherwise from the next day on, so a
-// day never has two sets of them.
-export async function chooseWantedLand(context) {
+// POST /api/settlement/wanted/place { place }: where the day's posters are
+// from (null: the places the game chooses; `highest`, `sign` or a place's
+// id), with the oak's Wybrany region: today's at once while they are
+// untouched, otherwise from the next day on, so a day never has two sets of
+// them.
+export async function chooseWantedPlace(context) {
   const { session, row, stored, record } = await start(context);
   if (leafOf(row, 'own-posters') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const { land = null } = await readJson(context.request);
-  const { early } = hallRecord(row);
-  if (land !== null && !wantedLands(row.class_level, content(), early).includes(land)) throw new ApiError(400, 'invalid_land', 'Wybierz krainę, którą już znasz.');
-  const { land: _, ...basis } = record.basis;
-  const next = withOakNotes(stored, { posters: land });
-  return json(await save(context, session, row, { ...next, wanted: untouched(record) ? { ...record, basis: { ...basis, ...(land && { land }) } } : record }));
+  const { place = null } = await readJson(context.request);
+  if (![null, 'highest', 'sign', ...placesOf(row)].includes(place)) throw new ApiError(400, 'invalid_place', 'Wybierz region z listy.');
+  const wanted = untouched(record) ? { ...record, basis: freshBasis(row, place, context.now) } : record;
+  return json(await save(context, session, row, { ...withOakNotes(stored, { posters: place }), wanted }));
 }
 
 // The poster an exploration of `area` sets out with (beginHunt): the one in
@@ -243,7 +256,7 @@ async function start(context) {
   if (!rules) throw new ApiError(404, 'not_found', 'Listów gończych jeszcze nie ma.');
   const stored = settlementOf(row);
   const carried = player.activity?.kind === 'hunt' ? (JSON.parse(player.activity.options ?? '{}').wanted?.id ?? null) : null;
-  return { session, row, rules, stored, record: recordOf(row, stored, today(context.now)), carried };
+  return { session, row, rules, stored, record: recordOf(row, stored, context.now), carried };
 }
 
 // POST /api/settlement/wanted { posterId }: takes one of the day's posters,
@@ -292,7 +305,7 @@ export async function rerollWanted(context) {
   const rerolled = record.rerolled ?? {};
   if (wantedRerolls(rerolled, content()).left === 0) throw new ApiError(409, 'reroll_limit', rules.texts.rerollLimit);
   const seen = [...firstPosters(row, record), ...Object.values(rerolled), ...(record.taken ? [record.taken] : [])];
-  const basis = { classLevel: record.basis.classLevel, day: record.day, seed: row.id, early: record.basis.early, land: record.basis.land ?? null };
+  const basis = { classLevel: record.basis.classLevel, day: record.day, seed: row.id, early: record.basis.early, place: record.basis.place ?? null };
   const fresh = rerollPoster(basis, poster, seen, Object.keys(rerolled).length + 1, content());
   if (!fresh) throw new ApiError(409, 'no_other', rules.texts.rerollNone);
   return json(await save(context, session, row, { ...stored, wanted: { ...record, rerolled: { ...rerolled, [poster.id]: fresh } } }));

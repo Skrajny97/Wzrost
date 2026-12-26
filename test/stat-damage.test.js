@@ -94,7 +94,7 @@ describe('the blow base from the weapon and the main stat', () => {
           // The Nekromanta's kostury and the Wielki Inkwizytor's swords by their
           // share, and since 2.12.2026 every form with summons (weaponDamage).
           const share = weaponShareOf(character.evolution, before);
-          const expected = share === 1 ? [item.damage.min, item.damage.max] : [Math.max(1, Math.round(item.damage.min * share)), Math.max(1, Math.round(item.damage.max * share))];
+          const expected = [Math.max(1, item.damage.min * share), Math.max(1, item.damage.max * share)];
           assert.deepEqual([unit.weapon.min, unit.weapon.max], expected, `${character.evolution ?? cls.id} at ${level}`);
         }
       }

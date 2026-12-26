@@ -5,13 +5,14 @@
 // open poster has its die, which draws it anew (24.11.2026).
 
 import { monsterSprite, placeArt } from './art.js';
+import { signChip, signedArea } from './day-signs.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { acornChip } from './oak.js';
 import { playSound } from './sound.js';
-import { call } from './state.js';
-import { howItWorks, rerollDie, rerollsText, toast, withButton } from './ui.js';
+import { call, state } from './state.js';
+import { closeSheet, howItWorks, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // "[female|male]" in the texts, by the target's gender.
@@ -62,26 +63,68 @@ function posterCard(poster, view, apply, label = null) {
   );
 }
 
-// Wybrana kraina, a privilege of the brotherhoods' oak:
-// the land of the day's posters, each a tap; null without it.
-function landChoice(land, apply) {
-  if (!land || land.lands.length === 0) return null;
-  const pick = (id) => (event) =>
+// Wybrany region, a privilege of the brotherhoods' oak: where the day's
+// posters are from (the author, 26.12.2026: „chodzi by móc sobie ustawić pod
+// znak dnia albo najwyższy dostępny region itp.”): the highest region open
+// and the one under the Znak dnia, both followed from day to day, or one from
+// a list of the two highest lands. Null without the privilege.
+function placeChoice(choice, apply) {
+  if (!choice) return null;
+  const places = new Map(state.content.regions.flatMap((land) => land.areas.map((area) => [area.id, { ...area, land }])));
+  const levels = ({ minLevel, maxLevel }) => `${minLevel}–${maxLevel}`;
+  const later = t('Dzisiejsze listy już się nie zmienią. Nowy region będzie od jutra.');
+  const pick = (place) => (event) =>
     withButton(event.currentTarget, async () => {
-      apply(await call('POST', '/api/settlement/wanted/land', { land: id }));
-      if (!land.now) toast(t('Dzisiejsze listy już się nie zmienią. Nowa kraina będzie od jutra.'));
+      const answer = await call('POST', '/api/settlement/wanted/place', { place });
+      closeSheet();
+      apply(answer);
+      if (!choice.now) toast(later);
     });
+  const option = (on, text, onClick) => h('button', { type: 'button', class: `oak-choice-kind${on ? ' is-on' : ''}`, 'aria-pressed': String(on), text, onClick });
+  const followed = [
+    [null, t('Wybiera sołtys')],
+    ['highest', t('Najwyższy dostępny')],
+    ['sign', t('Znak dnia')],
+  ];
+  const at = places.get(choice.place);
+  const own = Boolean(at) && !followed.some(([id]) => id === choice.chosen);
+  const openList = () => {
+    const open = choice.places.map((id) => places.get(id)).filter(Boolean);
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Region listów gończych') }),
+      [...new Set(open.map(({ land }) => land))].map((land) =>
+        h(
+          'section',
+          { class: 'poster-places' },
+          h('h3', { class: 'section-title', text: land.name }),
+          open
+            .filter((one) => one.land === land)
+            .map((one) =>
+              h(
+                'button',
+                { type: 'button', class: `oak-choice-kind poster-place${own && one === at ? ' is-on' : ''}`, onClick: pick(one.id) },
+                h('span', { class: 'poster-place-name', text: one.name }),
+                signedArea(land.id, one.id) && signChip(),
+                h('span', { class: 'poster-place-levels', text: levels(one) }),
+              ),
+            ),
+        ),
+      ),
+    );
+  };
   return h(
     'section',
-    { class: 'oak-choice', 'aria-label': t('Kraina listów gończych') },
-    h('h3', { class: 'section-title', text: t('Kraina listów gończych') }),
-    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy już się nie zmienią. Nowa kraina będzie od jutra.') }),
+    { class: 'oak-choice', 'aria-label': t('Region listów gończych') },
+    h('h3', { class: 'section-title', text: t('Region listów gończych') }),
+    h('p', {
+      class: 'muted small',
+      text: !choice.now ? later : at ? t('Dzisiejsze listy: {place}, poziomy {levels}.', { place: at.name, levels: levels(at) }) : t('Sołtys wybiera regiony trochę poniżej Twojego najwyższego.'),
+    }),
     h(
       'div',
-      { class: 'oak-choice-kinds' },
-      [{ id: null, name: t('Wybiera sołtys') }, ...land.lands].map((one) =>
-        h('button', { type: 'button', class: `oak-choice-kind${one.id === land.chosen ? ' is-on' : ''}`, 'aria-pressed': String(one.id === land.chosen), text: one.name, onClick: one.id === land.chosen ? null : pick(one.id) }),
-      ),
+      { class: 'oak-choice-kinds oak-choice-kinds--places' },
+      followed.map(([id, text]) => option(id === choice.chosen, text, id === choice.chosen ? null : pick(id))),
+      option(own, own ? at.name : t('Inny region'), openList),
     ),
   );
 }
@@ -105,7 +148,7 @@ export function wantedCard(view, apply) {
     view.texts.strength && h('p', { class: 'wanted-strength', text: view.texts.strength }),
     // The dice's rerolls left today, while a poster has its die.
     view.reroll && view.posters.some((poster) => poster.state === 'open') && h('p', { class: 'board-rerolls wanted-rerolls', text: rerollsText(view.reroll) }),
-    landChoice(view.land, apply),
+    placeChoice(view.choice, apply),
     h(
       'div',
       { class: 'wanted-posters' },

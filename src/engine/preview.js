@@ -507,7 +507,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   return {
     level,
     armor: {
-      total: unit.armor,
+      total: Math.round(unit.armor),
       equipment: Math.round(bonuses.armor),
       // The stats that give it (Wytrzymałość), as the resistance's below.
       stats: rounded(givenParts('armor', totals, gives)),
@@ -670,6 +670,34 @@ export function pointGains(character, equipped, added, content) {
       }
       return [stat, gains];
     }),
+  );
+}
+
+// What each of the next points of the same stats adds on top of `gains`,
+// what the `added` ones do (pointGains): the page counts on it while the
+// player taps on. Read off twenty of them, as the HP and the mana are
+// whole numbers; without what goes up by steps of several points.
+/**
+ * @param {Character} character
+ * @param {Item[]} equipped
+ * @param {Record<string, number>} added
+ * @param {Content} content
+ * @param {Record<string, Record<string, number>>} [gains]
+ * @returns {Record<string, Record<string, number>>}
+ */
+export function nextPointGains(character, equipped, added, content, gains = pointGains(character, equipped, added, content)) {
+  const AHEAD = 20;
+  const steps = ['potions', 'resources', 'professionXp'];
+  const further = pointGains(character, equipped, Object.fromEntries(Object.keys(gains).map((stat) => [stat, added[stat] + AHEAD])), content);
+  return Object.fromEntries(
+    Object.entries(further).map(([stat, after]) => [
+      stat,
+      Object.fromEntries(
+        Object.entries(after)
+          .filter(([key]) => !steps.includes(key))
+          .map(([key, value]) => [key, (/** @type {number} */ (value) - (gains[stat][key] ?? 0)) / AHEAD]),
+      ),
+    ]),
   );
 }
 
