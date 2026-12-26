@@ -135,10 +135,11 @@ export const games = () => ({ content: engine.buildContent(loadData()), bare: ba
 // player's.
 function evenAt(player, rival, seed, content, other = content, [from, to] = [0.25, 4], changed = (/** @type {any} */ unit) => unit) {
   const { level } = player.character;
-  const { drawMargin } = engine.arenaRules(content).duel;
-  const full = (id, side) => changed(engine.duelist(player, id, side, content));
+  const tempo = engine.duelTempo(level, level, content);
+  const { maxMoves, drawMargin } = engine.arenaRules(content).duel;
+  const full = (id, side) => changed(engine.duelist(player, id, side, tempo, content));
   const against = (id, side, times) => {
-    const unit = engine.duelist(rival, id, side, other);
+    const unit = engine.duelist(rival, id, side, tempo, other);
     return { ...unit, damageScale: unit.damageScale * times, maxHp: Math.round(unit.maxHp * times), hp: Math.round(unit.maxHp * times) };
   };
   const wins = (times) => {
@@ -147,7 +148,7 @@ function evenAt(player, rival, seed, content, other = content, [from, to] = [0.2
       for (const first of [true, false]) {
         const ally = first ? full('a0', 'ally') : against('a0', 'ally', times);
         const enemy = first ? against('e0', 'enemy', times) : full('e0', 'enemy');
-        const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`${seed}:${i}`), content, record: false });
+        const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`${seed}:${i}`), content, record: false, maxActions: maxMoves, duel: engine.duelRules(content) });
         const ahead = fight.won === null ? engine.judgeShare(fight, [ally]) - engine.judgeShare(fight, [enemy]) : fight.won ? 1 : -1;
         const won = Math.abs(ahead) <= drawMargin ? 0.5 : ahead > 0 ? 1 : 0;
         sum += first ? won : 1 - won;

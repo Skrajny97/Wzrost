@@ -57,7 +57,8 @@ const withPoints = (player, parts, sum, content) => ({
 // that part in each side statistic; `fromMain`, a tenth of all the points
 // taken from the main one, to each side statistic.
 export function statDuels(line, content, { levels = LEVELS[line.stage], seeds = 8, fromMain = true, salt = '' } = {}) {
-  const { drawMargin } = engine.arenaRules(content).duel;
+  const { maxMoves, drawMargin } = engine.arenaRules(content).duel;
+  const rules = engine.duelRules(content);
   const lines = linesOf(content).filter(({ stage, id }) => stage === line.stage && id !== line.id);
   const won = {};
   let [steep, asked] = [0, 0];
@@ -69,7 +70,8 @@ export function statDuels(line, content, { levels = LEVELS[line.stage], seeds = 
     parts = partsOf(player, content);
     const { advice, main, second, sides } = parts;
     const sum = engine.earnedPoints(player.character, content);
-    const units = (one) => ({ ally: engine.duelist(one, 'a0', 'ally', content), enemy: engine.duelist(one, 'e0', 'enemy', content) });
+    const tempo = engine.duelTempo(level, level, content);
+    const units = (one) => ({ ally: engine.duelist(one, 'a0', 'ally', tempo, content), enemy: engine.duelist(one, 'e0', 'enemy', tempo, content) });
     const spreads = { advice, none: { ...advice, [second]: 0 } };
     for (const stat of sides) {
       spreads[`instead ${stat}`] = { ...advice, [second]: 0, [stat]: advice[second] };
@@ -90,7 +92,7 @@ export function statDuels(line, content, { levels = LEVELS[line.stage], seeds = 
             const [ally, enemy] = first
               ? [paced(mine[name].ally, `${seed}:mine`), paced(times(foe.enemy, by), `${seed}:foe`)]
               : [paced(times(foe.ally, by), `${seed}:foe`), paced(mine[name].enemy, `${seed}:mine`)];
-            const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(seed), content, record: false });
+            const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(seed), content, record: false, maxActions: maxMoves, duel: rules });
             const ahead = fight.won === null ? engine.judgeShare(fight, [ally]) - engine.judgeShare(fight, [enemy]) : fight.won ? 1 : -1;
             const result = Math.abs(ahead) <= drawMargin ? 0.5 : ahead > 0 ? 1 : 0;
             all += first ? result : 1 - result;

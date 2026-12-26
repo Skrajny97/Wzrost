@@ -23594,7 +23594,9 @@ Gracz: „Wziąłem z dębu ten perk, co dodaje po wyprawie dodatkowej szybkiej 
 3. **Zwrot.** Każda postać z tym przywilejem ma po wdrożeniu od razu 6 i 6 (`migrations/0334_sixth_hunt.sql`), bo z zapisu nie da się odróżnić, kto stracił polowania, a kto zużył swoje sześć.
 4. **Test:** `test/oak-privileges.test.js` („Szóste polowanie taken later”).
 
-## Te same zasady wszędzie i formy wyrównane całą postacią (26.12.2026, od 0.8.88)
+## Te same zasady wszędzie i formy wyrównane całą postacią (26.12.2026, w grze od 17:43 UTC, cofnięte w 0.8.89)
+
+**Cofnięte na słowo autora tego samego dnia.** Autor: „kurwa co Ty nawymyslales w tym 0.8.88 jakieś zahartowanie i rozne inne mechanizmy mowilem Ci ze ma nie byc nic takiego”. Miał zniknąć osobny zestaw zasad Areny, a balans miał iść umiejętnościami i przelicznikiem obrażeń. Zamiast tego zasady Areny stały się nowymi mechanizmami dla wszystkich (Zahartowanie, słabnące leczenie i osłony). Zasady walki, siła form, stwory i Moc wróciły do 0.8.87. Zostały tylko: materiał na listach gończych, czwarta próba, trening w czasie wyprawy i „Widok” na tablecie. Następne podejście: jedne zasady wszędzie bez żadnego nowego mechanizmu, samymi liczbami (HP, obrażenia, umiejętności), a do gry dopiero po krótkim opisie i zgodzie autora. Poniżej to, co było w 0.8.88:
 
 Autor o szkicu, w którym część spowolnień działała tylko na stwory: „Pamiętaj, że nie możesz rozdzielać modułów i że ktoś jest jakimiś mechanizmami słabszy na Arenie a silniejszy na Wyprawach, masz działać na całej postaci” i „Nie może być tak, że Arena ma jakieś specjalne zasady, wszystko musi być takie samo wszędzie i trzeba balansować umiejętnościami, przelicznikiem obrażeń itp. itd.”. Szkic z osobnymi spowolnieniami odpadł, a razem z nim wszystkie starsze zasady samej Areny.
 

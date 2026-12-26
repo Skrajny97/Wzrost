@@ -21,7 +21,7 @@
 
 import { classLevelFactor, combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
-import { companionCombatant, companionPower, trackerMaterials } from './companions.js';
+import { companionAt, companionCombatant, companionForm, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
 import { areaDangers, encounterCombatants, expectedExploration, expectedFightXp, explorationPace, fightingPlayer, placeMaterialWeights } from './hunt.js';
@@ -749,15 +749,32 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
   const fighter = weekFighter(character, week);
   const base = playerCombatant(/** @type {any} */ ({ character: fighter, equipped, name, area: null }), content);
   const player = Object.keys(on).length > 0 ? fightingPlayer(/** @type {any} */ ({ unit: base, character: fighter, equipped, name, area: null, hp: base.hp, on }), content) : base;
+  // In the Wieże a form's summons may root their foes by a share of what
+  // they do elsewhere (evolutions.json towerSummonRoot; combat.js), so that
+  // the form climbs about as high as the best other form of its evolution
+  // (1249 B, the author 24.11.2026): the Pradruid's two oaks' roots held
+  // every foe back so that it hardly ever struck, and alone it climbed some
+  // 150 floors above the other fourth forms; since 1271 B, which took
+  // Wisdom out of its summons' blows and halved its oaks' roots everywhere,
+  // its share is above 1, the Ojciec Puszczy's below. Its own form's,
+  // whoever fights: the character, a partner or a companion.
+  /**
+   * @param {Record<string, any>} unit
+   * @param {string | null | undefined} formId
+   */
+  const inTower = (unit, formId) => {
+    const share = formId ? content.evolutionsById?.[formId]?.towerSummonRoot : undefined;
+    return share === undefined ? unit : { ...unit, summonRootScale: share };
+  };
   const allies = [
-    { ...player, ...(Object.keys(trophies).length > 0 && { trophies }) },
+    inTower({ ...player, ...(Object.keys(trophies).length > 0 && { trophies }) }, character.evolution),
     ...partners.map((partner, index) =>
-      playerCombatant(/** @type {any} */ ({ character: weekFighter(partner.character, week), equipped: partner.equipped, name: partner.name, area: null, id: `p${index + 1}` }), content),
+      inTower(playerCombatant(/** @type {any} */ ({ character: weekFighter(partner.character, week), equipped: partner.equipped, name: partner.name, area: null, id: `p${index + 1}` }), content), partner.character.evolution),
     ),
     // The character's companions, stronger by its own class level
     // (companionBoost in companions.js).
     ...companions.map((companion, index) =>
-      companionCombatant(companion, /** @type {any} */ ({ area: null, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content),
+      inTower(companionCombatant(companion, /** @type {any} */ ({ area: null, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content), companionForm(companionAt(companion, character, content), content)?.id),
     ),
   ];
   // Alone on a floor (the Wieża Solo), the monsters have only a share of the
