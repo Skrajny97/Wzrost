@@ -39,7 +39,7 @@ import { fishPerHour } from './fishing.js';
 import { cropsPerHour } from './farming.js';
 import { knownMinerals, mineralsPerHour, veinGoldPerHour } from './mining.js';
 import { areaOfLevel, landPiece } from './land.js';
-import { arenaRules, duelist, duelRules, duelTempo } from './pvp-arena.js';
+import { duelist } from './pvp-arena.js';
 import { countEvents, createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -145,7 +145,7 @@ export function conquestGuardianArea(monsterId, content) {
  */
 export function conquestGuardianFight({ character, equipped, name, guardian, seed, trophies = {}, power = 1 }, content) {
   const beast = { monsterId: guardian.monsterId, areaId: conquestGuardianArea(guardian.monsterId, content), level: guardian.level, hp: guardian.hp, maxHp: guardian.maxHp };
-  return guildBeastFight({ character, equipped, name, beast, seed: `${seed}:conquest`, trophies, power, soloBonus: true }, content);
+  return guildBeastFight({ character, equipped, name, beast, seed: `${seed}:conquest`, trophies, power, boss: false }, content);
 }
 
 // The defenders of a territory taken (1426 A): those who dealt its
@@ -201,14 +201,13 @@ export const conquestCardHp = ({ character, equipped, name }, content) => player
  * @param {{ record?: boolean }} [options]
  */
 export function conquestDefenderFight({ attacker, defender, bar, seed, power = 1 }, content, { record = true } = {}) {
-  const tempo = duelTempo(attacker.character.level, defender.character.level, content);
-  const own = duelist(attacker, 'a0', 'ally', tempo, content);
+  const own = duelist(attacker, 'a0', 'ally', content);
   /** @type {Record<string, any>} */
   const ally = power === 1 ? own : { ...own, damageScale: own.damageScale * power };
   /** @type {Record<string, any>} */
-  const foe = { ...duelist(defender, 'e0', 'enemy', tempo, content), maxHp: bar.maxHp, hp: bar.hp };
+  const foe = { ...duelist(defender, 'e0', 'enemy', content), maxHp: bar.maxHp, hp: bar.hp };
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [foe], rng: createRng(`arena:${seed}`), content, record, maxActions: arenaRules(content).duel.maxMoves, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [foe], rng: createRng(`arena:${seed}`), content, record, lows: true }));
   /** @type {number} */
   const left = fight.lowest[foe.id];
   return {

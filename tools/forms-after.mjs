@@ -98,13 +98,13 @@ function asForm({ character: own, equipped }, formId, classLevel, game) {
     }),
   };
 }
-// The game without what a trait does only with nobody at one's side.
+// The game without what a Kleryk's healing strikes for and its blows heal.
 function withoutAlone(game) {
   const content = { ...game.content, evolutionsById: { ...game.content.evolutionsById } };
   for (const form of game.content.evolutions) {
     const params = form.trait?.params;
-    if (!params || !(params.alone || params.aloneSmite || params.aloneSteal)) continue;
-    const { alone, aloneSmite, aloneSteal, ...rest } = params;
+    if (!params || !(params.smite || params.steal)) continue;
+    const { smite, steal, ...rest } = params;
     content.evolutionsById[form.id] = { ...form, trait: { ...form.trait, params: rest } };
   }
   content.evolutions = game.content.evolutions.map((form) => content.evolutionsById[form.id]);
@@ -163,11 +163,10 @@ const SCORE = { win: 1, draw: 0.5, loss: 0 };
 function duel(one, two, seed, change, { engine, content }) {
   if (!change) return SCORE[engine.arenaDuel({ attacker: one, defender: two, seed }, content, { record: false }).result];
   // The same fight with `change` made to the second one's unit (arenaDuel).
-  const tempo = engine.duelTempo(one.character.level, two.character.level, content);
-  const units = [engine.duelist(one, 'a0', 'ally', tempo, content), engine.duelist(two, 'e0', 'enemy', tempo, content)];
+  const units = [engine.duelist(one, 'a0', 'ally', content), engine.duelist(two, 'e0', 'enemy', content)];
   Object.assign(units[1], change);
   const rules = engine.arenaRules(content).duel;
-  const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false, maxActions: rules.maxMoves, duel: engine.duelRules(content) });
+  const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false });
   if (fight.won !== null) return fight.won ? 1 : 0;
   const gap = engine.judgeShare(fight, [units[0]]) - engine.judgeShare(fight, [units[1]]);
   return Math.abs(gap) <= rules.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
@@ -637,7 +636,7 @@ async function main() {
           const job = { fighter, index, form, classLevel, rules: which };
           jobs.push({ ...job, kind: 'climb', what: 'solo' }, { ...job, kind: 'climb', party: true, what: 'party' }, { ...job, kind: 'strike', what: 'strike' });
           const params = content.evolutionsById[form].trait?.params ?? {};
-          if (params.alone || params.aloneSmite || params.aloneSteal) jobs.push({ ...job, kind: 'climb', bare: true, what: 'bare' });
+          if (params.smite || params.steal) jobs.push({ ...job, kind: 'climb', bare: true, what: 'bare' });
         }
     const out = await run(jobs);
     const cell = (form, which, what) => jobs.flatMap((job, at) => (job.form === form && job.rules === which && job.what === what && out[at] !== undefined ? [out[at]] : []));

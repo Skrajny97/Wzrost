@@ -49,7 +49,7 @@ import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
 import { kindsLine } from './damage-kinds.js';
 import { h, icon } from './dom.js';
-import { countOf, dateTimeFormat, formatDecimal, formatHours, formatNumber, formatPrecise } from './format.js';
+import { countOf, dateTimeFormat, formatHours, formatNumber, formatPrecise } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
@@ -71,11 +71,6 @@ const pagesOf = (view) => ['fights', view.teams && 'teams', view.cards && 'cards
 // writes them, words as they are.
 export const say = (text, values = {}) =>
   text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? (typeof values[key] === 'number' ? formatNumber(values[key]) : values[key]) : whole));
-
-// How much weaker blows are in the Arena's fights than on explorations at the
-// character's level (the duel's tempo), as the rules tell it; nothing where
-// they are as strong.
-export const weakerThere = ({ texts, numbers }) => (numbers.tempo > 1 ? say(texts.weaker, { tempo: formatDecimal(numbers.tempo) }) : '');
 
 // Over the rivals of each of the three Arenas: the gold a win brings the
 // character (since 0.8.78), the same against any of them.
@@ -759,7 +754,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, weaker: weakerThere(view), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves, summonLess: numbers.summonLess }),
+        say(texts.rules, { perDay: numbers.perDay, moves: numbers.moves }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.goldRule, { minutes: numbers.winMinutes }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),

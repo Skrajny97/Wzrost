@@ -24,6 +24,32 @@ export function reduction(value, opponentLevel, balance) {
   return value > 0 ? value / (value + kValue(opponentLevel, balance)) : 0;
 }
 
+// A curve's value at a level: its points [level, value], straight between
+// two points, as the first point below it and as the last past it.
+/**
+ * @param {number[][]} curve
+ * @param {number} level
+ * @returns {number}
+ */
+export function curveAt(curve, level) {
+  const next = curve.findIndex(([at]) => at > level);
+  if (next === 0) return curve[0][1];
+  if (next === -1) return curve[curve.length - 1][1];
+  const [fromLevel, from] = curve[next - 1];
+  const [toLevel, to] = curve[next];
+  return from + ((to - from) * (level - fromLevel)) / (toLevel - fromLevel);
+}
+
+// Zahartowanie (26.12.2026, balance.combat.hardening): how many times less
+// of every blow, spell and effect gets through to a character of `level`,
+// and how many times harder a creature of that level strikes at one so
+// hardened (combat.js, `through`).
+/**
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export const hardening = (level, balance) => curveAt(balance.combat.hardening.curve, level);
+
 /**
  * @param {number} rating
  * @param {number} opponentLevel

@@ -647,12 +647,6 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
     // Its form's look for the playback (#371): the art of the form it has,
     // where drawn, in place of its own.
     ...(form && { companionForm: form }),
-    // Its form's stage without the form's look: the duels' rules weaken the
-    // summons of the forms up to a stage (combat.js summonShare), a
-    // companion's as a character's (#416: a companion of the fourth stage
-    // fought the Arena Drużyn with its summons 30% weaker, as a first
-    // form's).
-    ...(form && { formStage: content.evolutionsById[form]?.stage ?? 1 }),
     weapon,
     maxHp,
     hp: Math.min(hp ?? maxHp, maxHp),

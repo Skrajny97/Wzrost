@@ -31,10 +31,11 @@ import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 
 const LEVELS = [50, 100, 200, 300, 400, 500];
 
-// The content with the duel's numbers changed for the run.
-function contentWith(duel) {
+// The content with every fight's Zahartowanie and most moves changed for the
+// run (balance.json combat).
+function contentWith({ tempo, maxMoves }) {
   const raw = loadData();
-  raw.settlement.arena = { ...raw.settlement.arena, duel: { ...raw.settlement.arena.duel, ...duel } };
+  raw.balance.combat = { ...raw.balance.combat, hardening: { curve: tempo }, maxActions: maxMoves };
   return engine.buildContent(raw);
 }
 
@@ -193,7 +194,8 @@ export function measureEdge({ level, seeds, weak = 'low', paths = false }, conte
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const base = loadData().settlement.arena.duel;
+  const { balance, settlement } = loadData();
+  const base = { tempo: balance.combat.hardening.curve, maxMoves: balance.combat.maxActions, drawMargin: settlement.arena.duel.drawMargin };
   // The tempos tried: one factor each (--tempo 2,3), a curve (--tempo
   // 25:1.6,100:2.7) or the data's.
   const tempos =
