@@ -28,7 +28,6 @@ import {
   companionClassName,
   defenderFight,
   drawRivals,
-  duelTempo,
   fightOdds,
   fightsLeft,
   ratingChanges,
@@ -300,18 +299,15 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
     },
     season: { endsAt: season.endsAt },
     // The numbers the rules name: how many fight beside the character at
-    // most, how many times slower a fight goes for two characters of its
-    // own level (duelTempo) and the judge's moves for each fighter.
+    // most and the moves after which the judge ends a fight, as any fight
+    // (balance.combat maxActions).
     numbers: {
       perDay: teams.fightsPerDay,
       rerolls: teams.rivals.rerollsPerDay,
       most: content().balance.parties.size - 1,
-      tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
-      moves: teams.battle.movesPerFighter,
-      summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
+      moves: content().balance.combat.maxActions,
       start: teams.rating.start,
       share: Math.round(teams.season.share * 100),
-      fadeFrom: arena.duel.healFade.from,
       ...winNumbers(row),
     },
     texts: { ...teams.texts, ...leagueWords() },

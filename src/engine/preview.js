@@ -7,7 +7,7 @@ import { challengeAt, isPowered, isWise, playerCombatant } from './combatant.js'
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, hardening, reduction, weaponSpell } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -530,6 +530,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
       core: core?.armor ?? 0,
       reduction: reduction(unit.armor, level, balance),
     },
+    // Zahartowanie (26.12.2026, combat.js): what its level takes off every
+    // blow, spell and effect, a player's and a creature's alike.
+    hardening: 1 - 1 / hardening(level, balance),
     dodge: { ...dodgeOf(chance(unit.dodgeRating, tuning.dodgeCap)), core: core?.dodge ?? 0 },
     // Przebicie pancerza (1588 B, formulas.js): the share of the dodge
     // chance without Widmowy krok, as the blows count it; the Łucznik's whole

@@ -48,7 +48,6 @@ import {
   defenderFight,
   drawRivals,
   duelSeason,
-  duelTempo,
   fightOdds,
   fightsLeft,
   playerCombatant,
@@ -320,22 +319,11 @@ async function arenaView(db, player, record, rivals, now, defences = null, tabs 
       due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(arenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
     },
     season: { endsAt: season.endsAt },
-    // The numbers the rules name: how many times slower a duel goes for two
-    // characters of the character's own level (duelTempo, 1495 A), the move
-    // healing and new shields start to fade on and the one they are gone
-    // from (1498 A, #414), and the share of a blow reflection gives back at
-    // most (every fight's since #414, balance.json combat.reflectCap).
+    // The numbers the rules name; the moves are any fight's.
     numbers: {
       perDay: arena.fightsPerDay,
       rerolls: arena.rivals.rerollsPerDay,
-      tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
-      fadeFrom: arena.duel.healFade.from,
-      fadeEnd: Math.ceil(arena.duel.healFade.from + 1 / arena.duel.healFade.perMove),
-      reflect: Math.round((arena.duel.reflectCap ?? content().balance.combat.reflectCap) * 100),
-      moves: arena.duel.maxMoves,
-      // How much weaker a summon strikes in a duel up to the stage the rules
-      // name (1711 A); the rules' text tells it since the audit of 23.12.2026.
-      summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
+      moves: content().balance.combat.maxActions,
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),
       ...winNumbers(row),

@@ -13,7 +13,7 @@ import { classArt } from './class-art.js';
 import { kindChip, kindColor, takenBar, takenByKind } from './damage-kinds.js';
 import { h, icon } from './dom.js';
 import { manaChanges, manaStart } from './fight-mana.js';
-import { formatDecimal, formatNumber } from './format.js';
+import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { motionOn } from './motion.js';
@@ -1142,6 +1142,9 @@ function participantsTable(units, events = []) {
     // from before 0.8.76 have the armour alone).
     [t('Pancerz'), (unit) => (unit.guard === undefined ? `${unit.armor}` : `${unit.armor} (−${unit.guard}%)`)],
     ...(units.some((unit) => unit.resist !== undefined) ? [[t('Odporność na magię'), (unit) => (unit.resist === undefined ? '–' : `−${unit.resist}%`)]] : []),
+    // Zahartowanie: what its level takes off every blow it takes, where
+    // somebody's does.
+    ...(units.some((unit) => unit.hardened) ? [[t('Zahartowanie'), (unit) => (unit.hardened ? `−${unit.hardened}%` : '–')]] : []),
     // What its own blows skip of them, where somebody's do.
     ...(units.some((unit) => unit.pierce) ? [[t('Przebicie'), (unit) => (unit.pierce ? `${unit.pierce}%` : '–')]] : []),
     [t('Unik'), (unit) => `${unit.dodge}%`],
@@ -1149,10 +1152,7 @@ function participantsTable(units, events = []) {
     // A decimal as the page's language writes it: "1,2", "1.2".
     [t('Szybkość'), (unit) => (language() === 'pl' ? `${String(unit.speed).replace('.', ',')}` : String(unit.speed))],
   ];
-  // From about the 80th level the blows of a players' duel are weaker, so
-  // that it lasts (duelTempo): the damage in the table has it in already.
-  const weaker = Math.max(0, ...units.map((unit) => unit.weaker ?? 0));
-  const table = h(
+  return h(
     'div',
     { class: 'participants-scroll' },
     h(
@@ -1174,5 +1174,4 @@ function participantsTable(units, events = []) {
       ),
     ),
   );
-  return weaker > 1 ? h('div', {}, table, h('p', { class: 'muted participants-note', text: t('W walkach graczy na tym poziomie każdy cios jest {count} razy słabszy niż na wyprawie, żeby walka trwała kilka rund. Liczby w tabeli już to uwzględniają.', { count: formatDecimal(weaker) }) })) : table;
 }

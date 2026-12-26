@@ -37,6 +37,11 @@
 // DECISIONS.md has the measurements: the Arena, the biggest blows, the
 // summons against elites and champions, explorations, the Wieża Solo and
 // the guild wars' 3v3.
+//
+// Since 26.12.2026 no fight has rules of its own (the author: „wszystko musi
+// być takie samo wszędzie”): a duel has no pace, a blow at a summon strikes
+// whole in every fight, and the oaks root alike in the Wieże and anywhere
+// else.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,11 +50,13 @@ import { describe, test } from 'node:test';
 import {
   arenaDuel,
   buildContent,
+  combatValues,
   combatantView,
+  companionCombatant,
   companionForm,
   createRng,
-  duelTempo,
   duelist,
+  guildBeastFight,
   monsterCombatant,
   playerCombatant,
   simulateFight,
@@ -58,7 +65,6 @@ import {
   skillView,
   towerFight,
   towerFloor,
-  warBattle,
 } from '../src/engine/index.js';
 import { measureClass } from '../tools/class-balance-sim.mjs';
 import { GEAR_SETS, companionsOf, newestArea, playerOf, withArea } from '../tools/difficulty-sim.mjs';
@@ -116,7 +122,7 @@ describe('the Druid line\'s summons: a quarter of the maximum mana a creature on
     for (const id of ['ent-summon', 'bear-summon']) {
       assert.equal(cost(unit, id), Math.round(unit.maxMana * 0.25), id);
       assert.equal(cost(playerCombatant({ character, equipped, name: 'Druid' }, before), id), Math.round(unit.maxMana * 0.5), id);
-      const duel = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', duelTempo(100, 100, content), content);
+      const duel = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', content);
       assert.equal(cost(duel, id), Math.round(unit.maxMana * 0.25), id);
     }
   });
@@ -192,13 +198,12 @@ describe('the Druid line\'s summons draw the foes\' blows and stand longer', () 
     // and a Wojownik against a Nekromanta who outlasts them.
     const level = 100;
     const trio = (data) => {
-      const tempo = duelTempo(level, level, data);
       const fighter = (one, name) => ({ character: one.character, equipped: one.equipped, name });
       const nekromanta = playerOf('realistic', 'shadow', level, data, 0, 'poisoned-blade');
       assert.equal(nekromanta.character.evolution, 'necromancer');
-      const druid = duelist(fighter(druidAt(level, data), 'Druid'), 'a0', 'ally', tempo, data);
-      const warrior = duelist(fighter(playerOf('realistic', 'warrior', level, data, 0), 'Wojownik'), 'a1', 'ally', tempo, data);
-      const necro = { ...duelist(fighter(nekromanta, 'Nekromanta'), 'e0', 'enemy', tempo, data), hp: 1e6, maxHp: 1e6 };
+      const druid = duelist(fighter(druidAt(level, data), 'Druid'), 'a0', 'ally', data);
+      const warrior = duelist(fighter(playerOf('realistic', 'warrior', level, data, 0), 'Wojownik'), 'a1', 'ally', data);
+      const necro = { ...duelist(fighter(nekromanta, 'Nekromanta'), 'e0', 'enemy', data), hp: 1e6, maxHp: 1e6 };
       return simulateFight({ allies: [druid, warrior], enemies: [necro], rng: createRng('druid-trio'), content: data, record: true, maxActions: 80, even: true });
     };
     // The Nekromanta's own blows and its skeleton's (Wskrzeszenie) at the
@@ -346,46 +351,48 @@ describe('the Druid line in duels', () => {
     // Arena's table showed a Druid's plain attack nearly twice an Arcymag's
     // with the same staff and Intelekt; until 1271 B its summons' blows
     // 1.35, 0.8 and 0.42 times as strong in duels (duelSummonPower).
-    for (const key of ['duelPower', 'duelHp', 'duelSummonPower']) assert.deepEqual(FORMS.map((id) => content.evolutionsById[id][key]), [undefined, undefined, undefined], key);
+    for (const key of ['duelPower', 'duelHp', 'duelSummonPower', 'towerSummonRoot']) assert.deepEqual(FORMS.map((id) => content.evolutionsById[id][key]), [undefined, undefined, undefined], key);
     for (const level of [100, 200, 300]) {
       const { character, equipped } = druidAt(level);
       const plain = playerCombatant({ character, equipped, name: 'Druid' }, content);
-      const duel = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', duelTempo(level, level, content), content);
-      assert.equal(duel.damageScale, plain.damageScale, character.evolution);
-      // The table tells them as they strike there, the duel's tempo in them
-      // (25.12.2026).
-      assert.equal(combatantView(duel, level, content).damage, combatantView({ ...plain, blow: 1 / duelTempo(level, level, content) }, level, content).damage);
-      assert.equal(duel.summonScale, undefined);
-      // The HP on its card, every blow weaker by the duel's tempo (#469).
-      assert.equal(duel.maxHp, plain.maxHp);
-      assert.equal(duel.blow, 1 / duelTempo(level, level, content));
+      const duel = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', content);
+      // The same fighter as anywhere: its blows, its HP and its skills'
+      // numbers, its summons' among them (until 26.12.2026 a duel had every
+      // blow weaker by its own pace, #469).
+      assert.deepEqual(duel, plain, character.evolution);
+      // The table tells its attack as the card does, with what its Siła adds
+      // to the blows without a skill.
+      const card = combatValues(character, equipped, content);
+      const told = combatantView(duel, level, content).damage.split('–').map(Number);
+      for (const [index, shown] of [card.damageMin, card.damageMax].entries()) assert.ok(Math.abs(told[index] - shown * card.plain) <= 1.1, `${character.evolution}: ${told[index]} against ${shown} on the card`);
       // Its summons strike in a duel.
       const result = arenaDuel({ attacker: { character, equipped, name: 'Druid' }, defender: { ...playerOf('realistic', 'warrior', level, content, 1), name: 'Rywal' }, seed: `druid-power:${level}` }, content);
       assert.ok(result.fight.events.some((event) => event.actor === 'a0' && ['hit', 'crit'].includes(event.kind) && content.skillsById[event.skill]?.kind === 'summon'));
     }
   });
 
-  test('in a duel its summons take 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, whole (1495 A, #469, #491)', () => {
-    const { character, equipped } = druidAt(100);
-    // In the duel (its tempo, every blow weaker, #469) and without a tempo.
-    // (The tempo of level 300: at level 100 it is hardly over 1.)
-    const tempo = duelTempo(300, 300, content);
-    const [duel, even] = [tempo, 1].map((one) => duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', one, content));
-    const summonHp = (unit) => {
-      const rival = { ...monsterCombatant({ monsterId: 'boar', level: 98, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
-      const result = simulateFight({ allies: [unit], enemies: [rival], rng: createRng('druid-duel-summon'), content, record: true, maxActions: 20 });
-      return result.events.find((event) => event.kind === 'summon' && event.state === 'up' && event.skill === 'ent-summon').summonHp;
+  test('in a duel its summons have 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, and every blow at them strikes whole (1495 A, #469, #491)', () => {
+    const { character, equipped } = druidAt(300);
+    const unit = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', content);
+    const rival = duelist({ ...playerOf('realistic', 'warrior', 300, content, 1), name: 'Rywal' }, 'e0', 'enemy', content);
+    const boar = { ...monsterCombatant({ monsterId: 'boar', level: 300, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
+    // The HP of the first oaks and the first blow a summon takes, from the
+    // Druid as it is or without its Zahartowanie (the same draws).
+    const first = (foe, change = {}) => {
+      const { events } = simulateFight({ allies: [{ ...unit, ...change }], enemies: [foe], rng: createRng('druid-duel-summon'), content, record: true, maxActions: 40 });
+      const summons = events.filter((event) => event.kind === 'summon' && event.target === 'a0');
+      return { hp: summons.find((event) => event.state === 'up' && event.skill === 'oak-of-ages').summonHp, blow: summons.find((event) => event.state === 'hit').damage };
     };
-    const share = duel.skills.find((one) => one.id === 'ent-summon').params.hp;
-    // The HP on the card on both sides of a duel (#469).
-    assert.equal(duel.maxHp, even.maxHp);
-    assert.equal(summonHp(even), Math.max(1, Math.round(even.maxMana * share * 1.3 + even.maxHp * 0.75)));
-    // In the duel the same (#491): the blows at a summon strike whole, so
-    // that it takes as many blows as anywhere (until 0.8.22 its HP was less
-    // by as much as every blow).
-    assert.equal(duel.blow, 1 / tempo);
-    assert.equal(summonHp(duel), summonHp(even));
-    assert.ok(tempo > 2);
+    const { trait } = content.evolutionsById[character.evolution];
+    const [duel, hunt] = [first(rival), first(boar)];
+    const { hp } = unit.skills.find((one) => one.id === 'oak-of-ages').params;
+    assert.equal(duel.hp, Math.round(unit.maxMana * hp * (1 + trait.params.summonHp) + unit.maxHp * 0.75));
+    assert.equal(hunt.hp, duel.hp);
+    // The Druid's Zahartowanie weakens the blows at the Druid, not those at
+    // its summons, a rival's and a creature's alike, so that they take as
+    // many blows as anywhere (#491).
+    assert.ok(unit.hardened < 0.3);
+    for (const [foe, { blow }] of [[rival, duel], [boar, hunt]]) assert.equal(blow, first(foe, { hardened: undefined }).blow, foe.name);
   });
 
   test('no one-sided burst: at levels 90 and 130 a Druid\'s biggest blow takes under a third of a rival\'s duel HP and it never kills in fewer than four of its moves, with its points in Intelekt or in Mądrość too', () => {
@@ -452,106 +459,86 @@ describe('the Druid line in duels', () => {
   });
 });
 
-describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
-  // The author's choice 1249 B: the Pradruid weaker in the Wieże only, so
-  // that it climbs about as high as the best other fourth form at every
-  // level. The two oaks' roots pushed every move of its foe back, so the foe
-  // hardly ever struck and the Pradruid climbed some 200 floors above the
-  // other fourth forms (less HP for its summons hardly changed that), so
-  // its roots slowed at a fifth of their strength there (evolutions.json
-  // towerSummonRoot; a half until the gear of Tiers XI and XII, 0.5.13).
-  // 1271 B took Wisdom out of its summons' blows and halved its oaks'
-  // roots everywhere: with the roots' full strength it climbed 15% below
-  // the best other fourth form, so in the Wieże they slowed 15% more
-  // (1.15), and the Ojciec Puszczy's at 37% of their strength (0.37; with
-  // more it climbed without end at level 400). Since #414 (17.12.2026),
-  // whose Gaj wieków heals the party less for the Arena, where healing
-  // counts from the duel's larger HP, they slow twice as much (2): with
-  // 1.15 it climbed to the 254th floor against the best other form's 286th.
-  // `whole`: the game without the Pradruid's share.
-  const whole = (() => {
-    const raw = loadData();
-    delete raw.evolutions.evolutions.find((form) => form.id === 'elder-druid').towerSummonRoot;
-    return buildContent(raw);
-  })();
-  const share = content.evolutionsById['elder-druid'].towerSummonRoot;
-  const pradruid = { ...druidAt(300), name: 'Pradruid' };
+describe('the oaks root alike in every fight (26.12.2026)', () => {
+  // The author's choice 1249 B had the Pradruid weaker in the Wieże only, so
+  // that it climbed about as high as the best other fourth form: its two
+  // oaks' roots pushed every move of its foe back, and it climbed some 200
+  // floors above the others. So the oaks rooted there by a share of what
+  // they did elsewhere (evolutions.json towerSummonRoot), at last twice as
+  // much for the Pradruid's (#414) and 0.37 for the Ojciec Puszczy's. Since
+  // 26.12.2026 nothing works otherwise in one place, and they root in the
+  // Wieże as anywhere, by their skill's number.
+  const ROOTING = [[300, 'elder-druid'], [420, 'wilds-father']];
 
-  test('only the Pradruid and the Ojciec Puszczy have a share of their roots\' strength in the Wieże, 2 and 0.37, and their traits say so in Polish and in English', () => {
-    assert.equal(share, 2);
-    // The fifth form of the line has its own (test/fifth-evolution.test.js).
-    assert.deepEqual(content.evolutions.filter((form) => form.towerSummonRoot !== undefined).map((form) => [form.id, form.towerSummonRoot]), [['elder-druid', 2], ['wilds-father', 0.37]]);
-    assert.equal(pradruid.character.evolution, 'elder-druid');
-    assert.ok(content.evolutionsById['elder-druid'].trait.text.endsWith('W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów dwa razy mocniej.'));
+  test('no form has roots of its own for the Wieże, and no trait speaks of them, in Polish and in English', () => {
+    assert.deepEqual(content.evolutions.filter((form) => 'towerSummonRoot' in form).map((form) => form.id), []);
     const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8'));
-    assert.ok(english.evolutions['elder-druid'].trait.text.endsWith("In the System Towers the Oaks of Ages' roots slow enemies twice as much."));
-  });
-
-  test('a rooted foe moves again later with the Pradruid\'s share (above 1) and sooner with the Ojciec Puszczy\'s (below 1) than at the roots\' full strength', () => {
-    // The Pradruid alone against a sturdy creature, with a share
-    // (summonRootScale, as towerFight gives it) and without.
-    const fight = (scale) => {
-      const unit = { ...playerCombatant({ character: pradruid.character, equipped: pradruid.equipped, name: 'Pradruid' }, content), ...(scale && { summonRootScale: scale }) };
-      const foe = { ...monsterCombatant({ monsterId: 'boar', level: 300, id: 'e0' }, content), hp: 1e7, maxHp: 1e7 };
-      return simulateFight({ allies: [unit], enemies: [foe], rng: createRng('tower-roots'), content, record: true, maxActions: 40 }).events;
-    };
-    // The foe's first move after its first rooting.
-    const nextMove = (events) => {
-      const rooted = events.findIndex((event) => event.kind === 'slow' && event.targets?.includes('e0') && /korzeniach/.test(event.text));
-      assert.ok(rooted > 0);
-      return { at: events[rooted].t, next: events.slice(rooted + 1).find((event) => event.actor === 'e0').t };
-    };
-    const full = nextMove(fight(null));
-    const stronger = nextMove(fight(share));
-    const weaker = nextMove(fight(content.evolutionsById['wilds-father'].towerSummonRoot));
-    assert.deepEqual([stronger.at, weaker.at], [full.at, full.at]);
-    assert.ok(stronger.next > full.next, `${stronger.next} vs ${full.next}`);
-    assert.ok(weaker.next < full.next, `${weaker.next} vs ${full.next}`);
-  });
-
-  test('in a Wieża the share is the Pradruid\'s, whoever it fights as: the climber, a partner or a companion; nobody else\'s', () => {
-    const warrior = { ...playerOf('realistic', 'warrior', 300, content, 0), name: 'Wojownik' };
-    // A Mag of the Arkanista's path at level 300 as a companion: a Pradruid.
-    const [mate] = companionsOf(warrior.plan, 301, 2, content);
-    const companion = { ...mate, classId: 'mage', skills: ['mana-shield', 'fireball'] };
-    assert.equal(companionForm(companion, content)?.id, 'elder-druid');
-    // Floor 212, of ordinary creatures, where every one of the three fights
-    // goes otherwise with the share (on the 250th, a champion's, the
-    // companion's would not; on the 211th, since the Druid line's summons
-    // grew in #530, the partner's ends the same either way).
-    const climb = (options, data) => towerFight({ floor: 212, seed: 'tower-share', ...options }, data);
-    for (const options of [
-      { character: pradruid.character, equipped: pradruid.equipped, name: 'Pradruid' },
-      { character: warrior.character, equipped: warrior.equipped, name: 'Wojownik', partners: [pradruid] },
-      { character: warrior.character, equipped: warrior.equipped, name: 'Wojownik', companions: [companion] },
-    ]) {
-      assert.notDeepEqual(climb(options, content), climb(options, whole));
+    for (const [, id] of ROOTING) {
+      assert.doesNotMatch(content.evolutionsById[id].trait.text, /Wież/, id);
+      assert.doesNotMatch(english.evolutions[id].trait.text, /Tower/, id);
     }
-    // An Arcydruid partner and a Wojownik companion: as in 0.5.11.
-    const [other] = companionsOf(warrior.plan, 301, 0, content);
-    assert.notEqual(companionForm(other, content)?.id, 'elder-druid');
-    const mates = { character: warrior.character, equipped: warrior.equipped, name: 'Wojownik', partners: [{ ...druidAt(250), name: 'Arcydruid' }], companions: [other] };
-    assert.deepEqual(climb(mates, content), climb(mates, whole));
   });
 
-  test('outside the Wieże nothing changes: an exploration\'s fight, a duel and a guild war\'s battle go as in 0.5.11', () => {
-    const rival = { ...playerOf('realistic', 'warrior', 300, content, 1), name: 'Rywal' };
-    const duel = (data) => arenaDuel({ attacker: pradruid, defender: rival, seed: 'tower-duel' }, data);
-    assert.deepEqual(duel(content), duel(whole));
-    const battle = (data) => warBattle({ sideA: [pradruid, rival, rival], sideB: [rival, pradruid, rival], seed: 'tower-war' }, data);
-    assert.deepEqual(battle(content), battle(whole));
-    const area = newestArea(300, content);
-    const hunt = (data) => {
-      const local = withArea(area, data);
-      const hp = playerCombatant({ character: pradruid.character, equipped: pradruid.equipped, name: 'Pradruid', area }, local).maxHp;
-      return simulateHunt({ character: pradruid.character, equipped: pradruid.equipped, hp, name: 'Pradruid', areaId: area.id, minutes: 60, seed: 'tower-hunt', rumor: 1e9 }, local);
-    };
-    const [now, then] = [hunt(content), hunt(whole)];
-    assert.ok(now.fights.some((fight) => fight.events.some((event) => event.kind === 'summon' && event.state === 'up')));
-    assert.deepEqual(now, then);
+  // How much longer each root makes a foe wait for its next move, in that
+  // foe's own moves (`speed` of balance.combat.moveTime): from a fight's log,
+  // of every wait with roots in it and no other slow or stun.
+  const delays = (events, foes) =>
+    foes.flatMap(({ id, speed }) => {
+      const out = [];
+      let last = null;
+      let roots = 0;
+      let other = false;
+      for (const event of events) {
+        if (event.kind === 'slow' && event.targets.includes(id)) {
+          if (/korzeniach/.test(event.text)) roots += 1;
+          else other = true;
+        }
+        if (event.kind === 'stun' && event.target === id) other = true;
+        const moves = event.actor === id && !event.counter && (['hit', 'crit', 'dodge'].includes(event.kind) || (event.kind === 'summon' && event.state === 'hit'));
+        if (!moves || event.t === last) continue;
+        if (last !== null && roots > 0 && !other) out.push((((event.t - last) * speed) / content.balance.combat.moveTime - 1) / roots);
+        last = event.t;
+        roots = 0;
+        other = false;
+      }
+      return out;
+    });
+
+  test('a root puts the foe\'s next move off by as much in a Wieża, in a duel, on an exploration and on a boss, whoever calls the oaks: the character, a partner or a companion', () => {
+    for (const [level, form] of ROOTING) {
+      const druid = { ...druidAt(level), name: 'Druid' };
+      assert.equal(druid.character.evolution, form);
+      const warrior = { ...playerOf('realistic', 'warrior', level, content, 0), name: 'Wojownik' };
+      // A Mag of the Arkanista's path as a companion: the same form.
+      const [mate] = companionsOf(warrior.plan, level + 1, 2, content);
+      const companion = { ...mate, classId: 'mage', skills: ['mana-shield', 'fireball'] };
+      assert.equal(companionForm(companion, content)?.id, form);
+      const rooting = (unit) => unit.skills.find((skill) => skill.params.root).params.root;
+      const own = rooting(playerCombatant({ ...druid }, content));
+      const its = rooting(companionCombatant(companion, { id: 'a1', level, classLevel: warrior.character.classLevel }, content));
+      const area = newestArea(level, content);
+      const tower = (options) =>
+        Array.from({ length: 8 }, (_, seed) => towerFight({ floor: level, seed: `roots:${seed}`, ...options }, content).fights[0]).flatMap((fight) => delays(fight.events, fight.enemiesView));
+      const duel = arenaDuel({ attacker: druid, defender: { ...playerOf('realistic', 'warrior', level, content, 1), name: 'Rywal' }, seed: 'roots' }, content).fight;
+      const boss = guildBeastFight({ ...druid, beast: { monsterId: 'boar', areaId: area.id, level, hp: 1e9, maxHp: 1e9 }, seed: 'roots' }, content).replay;
+      const hp = playerCombatant({ ...druid, area }, content).maxHp;
+      const hunt = simulateHunt({ ...druid, hp, areaId: area.id, minutes: 60, seed: 'roots', rumor: 1e9 }, content);
+      for (const [where, root, found] of [
+        ['the Wieża Solo', own, tower(druid)],
+        ['the Wieża Przymierzy, as a partner', own, tower({ ...warrior, partners: [druid] })],
+        ['a Wieża, as a companion', its, tower({ ...warrior, companions: [companion] })],
+        ['a duel', own, delays(duel.events, duel.enemies)],
+        ['a boss', own, delays(boss.events, boss.enemies)],
+        ['an exploration', own, hunt.fights.flatMap((fight) => delays(fight.events, fight.enemiesView))],
+      ]) {
+        assert.ok(found.length > 0, `${form}, ${where}: no roots`);
+        // (The log's times are in whole ticks, the views' speeds in hundredths.)
+        for (const delay of found) assert.ok(Math.abs(delay - root / (1 - root)) < 0.03, `${form}, ${where}: ${delay} against ${root / (1 - root)}`);
+      }
+    }
   });
 
-  test('alone at level 300 it climbs the Wieża Solo near the best other fourth form but the Archanioł (15% lower since 22.12.2026, at most 9% higher), with the share and on the endless floors without it too (1271 B, 1647 A; far higher until then)', () => {
+  test('alone at level 300 the Pradruid climbs the Wieża Solo near the best other fourth form but the Archanioł (17% lower since 26.12.2026, at most 9% higher; 1271 B, 1647 A; far higher until then)', () => {
     // Each path's realistic player, each draw of its gear, climbs as in the
     // measurement (DECISIONS.md, „Druid: przywołańce na wyprawach i na
     // Arenie”, point 17): from a floor some 40 levels below it, every floor
@@ -611,24 +598,11 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     // Pradruid to 260.5, 8.9% below them.
     // Since the statistics of 22.12.2026 the Pradruid climbs to about 318 and
     // the best other to 373: the forms are even in the real duels, and the
-    // towers of this model tell them further apart.
-    assert.ok(now / best >= 0.85 && now / best <= 1.09, `the Pradruid ${now}, the best other fourth form ${best}`);
-    // With its roots' full strength (1271 B: Wisdom no longer in its
-    // summons' blows, its oaks' roots halved) it was more than 7% lower in
-    // the Wieże of the lands, and until 1271 B more than 20% higher. On the
-    // endless Wieże's floors (2.12.2026), of two to five creatures of
-    // different lands, its roots hardly change the climb: without the
-    // share it climbs about as high as with it, never above the best other
-    // form. (Since 1485 B, which drew the 240th floor again, the Król Nawii
-    // climbs to the 248th, not the 239th: the Pradruid 233 with the share,
-    // 6% below it, and 229 without. Since 1497 A, 8.12.2026, whose
-    // resistances ×8 took the 240th off the walls of tools/tower-walls.mjs,
-    // its plain group, Morowa Dziewica and Ul, ends 5 of the Pradruid's 8
-    // climbs at the 239th, with the share and without: 239 against the
-    // Żniwiarz Dusz's 258, 7.4% below it, where with the 240th drawn again
-    // it was 251.5 against 262.5; so within 8%, not 7%.)
-    const without = climbs('mage', 'mana-shield', whole);
-    // Since 24.12.2026 13% lower without it.
-    assert.ok(Math.abs(without / now - 1) <= 0.16 && without <= best, `the Pradruid without the share ${without}, with it ${now}, the best other fourth form ${best}`);
+    // towers of this model tell them further apart. Since 26.12.2026, when
+    // its oaks came to root by one number everywhere (by 0.27 to 0.41; until
+    // then by 0.21 to 0.32, and twice that in the Wieże), it climbs to 324
+    // (348 the day before) and the best other, the Król Nawii, to 389 as
+    // before: within a fifth below it.
+    assert.ok(now / best >= 0.8 && now / best <= 1.09, `the Pradruid ${now}, the best other fourth form ${best}`);
   });
 });

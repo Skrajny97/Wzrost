@@ -1881,6 +1881,18 @@ describe('Parametry dodatkowe', () => {
     assert.ok(extraValues(character, worn, content, { rest: 0.5 }).regen > extra.regen);
   });
 
+  test('tell what the level takes off every blow, as the fights take it: nothing up to the 75th level, then more with each (Zahartowanie, 26.12.2026)', () => {
+    const worn = kit('warrior');
+    const at = (level) => extraValues(newCharacter('warrior', { level }), worn, content).hardening;
+    assert.deepEqual([at(1), at(75)], [0, 0]);
+    for (const level of [76, 100, 160, 300, 450]) {
+      const unit = playerCombatant({ character: newCharacter('warrior', { level }), equipped: worn, name: 'x' }, content);
+      assert.ok(Math.abs(at(level) - (1 - unit.hardened)) < 1e-12, `${level}`);
+      assert.ok(at(level) > at(level - 1), `${level}`);
+    }
+    assert.equal(playerCombatant({ character: newCharacter('warrior', { level: 75 }), equipped: worn, name: 'x' }, content).hardened, undefined);
+  });
+
   test('name the trait that raises the armour, and the one that makes crits hit harder', () => {
     const guardian = { ...newCharacter('warrior'), evolution: 'guardian' };
     const worn = kit('warrior');

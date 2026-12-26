@@ -208,9 +208,12 @@ describe('on an exploration', () => {
     // (DECISIONS.md, „Balans wszystkich form”). Since the classes and forms
     // fitted anew (0.8.69, 24.12.2026) hardly any of those either on a plain
     // exploration (under 1%), so it is measured on a Trudna wyprawa, whose
-    // creatures are as much stronger in every place.
+    // creatures are as much stronger in every place. Since the forms evened
+    // out anew under the one set of rules (26.12.2026), with the newest
+    // places' creatures 10% stronger for it, about 8–10% of those, as before
+    // (half as many without it), on 200 explorations each.
     const model = 'low-nocompgear';
-    const hunts = 60;
+    const hunts = 200;
     const rate = (offset, party = 1) =>
       ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts, offset, party, hard: true }, content).faintRate, 0) / 2;
     const newestRate = rate(0);

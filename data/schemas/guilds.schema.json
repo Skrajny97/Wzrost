@@ -4929,18 +4929,13 @@
           }
         },
         "battle": {
-          "description": "Bitwa drużyn (798 A): sędzia kończy ją po movesPerFighter ruchach na każdego walczącego; wygrywa strona, której zostało razem więcej własnego HP (1496 A; obrażenia przyjęte przez przywołańce liczą się, jakby trafiły w postacie), a przy różnicy najwyżej drawMargin jest remis.",
+          "description": "Bitwa drużyn (798 A): sędzia kończy ją po tylu ruchach co każdą walkę (balance.json combat.maxActions); wygrywa strona, której zostało razem więcej własnego HP (1496 A; obrażenia przyjęte przez przywołańce liczą się, jakby trafiły w postacie), a przy różnicy najwyżej drawMargin jest remis.",
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "movesPerFighter",
             "drawMargin"
           ],
           "properties": {
-            "movesPerFighter": {
-              "type": "integer",
-              "minimum": 1
-            },
             "drawMargin": {
               "type": "number",
               "minimum": 0,

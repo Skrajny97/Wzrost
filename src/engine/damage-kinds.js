@@ -76,9 +76,9 @@ export function dealtKinds(unit) {
   }
   // Naelektryzowane groty and the like: a spark of lightning on top of a blow.
   if (feat?.kind === 'charged') add(feat.element ?? 'lightning');
-  // Leczenie razi (`aloneSmite`, combat.js smite): its healing strikes a foe
-  // with sacred damage, in a duel at the share of the duels' rules.
-  if (feat?.aloneSmite) add('sacred');
+  // Leczenie razi (`smite`, combat.js): its healing strikes a foe with sacred
+  // damage.
+  if (feat?.smite) add('sacred');
   const extra = weapon.imbue?.element ? { [weapon.imbue.element]: weapon.imbue.share } : {};
   return { kinds: [...kinds], extra };
 }

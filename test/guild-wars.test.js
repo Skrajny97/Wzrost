@@ -26,7 +26,9 @@ import {
   leagueTable,
   matchFights,
   nextTeamAt,
+  playerCombatant,
   questPeriod,
+  simulateFight,
   warBattle,
   warChest,
   warDaysDue,
@@ -298,13 +300,16 @@ describe("the guild wars' rules", () => {
     // The judge ends a battle that goes on: the side with the bigger share of
     // its own HP left wins (1496 A; 1271 B counted the share dealt), as much
     // is a draw.
-    const judgedBy = (movesPerFighter) => warBattle({ sideA: ours, sideB: theirs, seed: 'war-1' }, { ...content, guilds: { ...content.guilds, war: { ...war, battle: { movesPerFighter, drawMargin: 0.02 } } } });
+    // After as many moves as any fight (balance.json combat.maxActions;
+    // 40 for each fighter until 26.12.2026).
+    assert.deepEqual(war.battle, { drawMargin: 0.02 });
+    const judgedBy = (maxActions) => warBattle({ sideA: ours, sideB: theirs, seed: 'war-1' }, { ...content, balance: { ...content.balance, combat: { ...content.balance.combat, maxActions } } });
     const judged = judgedBy(0);
     assert.equal(judged.limit, true);
     assert.equal(judged.result, 'draw');
     assert.deepEqual(judged.dealt, { a: 0, b: 0 });
     assert.equal(judged.fight.events.at(-1).kind, 'limit');
-    const short = judgedBy(1);
+    const short = judgedBy(10);
     assert.equal(short.limit, true);
     const lead = short.shares.a - short.shares.b;
     assert.equal(short.result, Math.abs(lead) <= 0.02 ? 'draw' : lead > 0 ? 'a' : 'b');
@@ -316,6 +321,20 @@ describe("the guild wars' rules", () => {
     assert.ok(turned.allies.every((unit) => unit.side === 'ally'));
     assert.equal(turned.won, battle.fight.won === null ? null : !battle.fight.won);
     assert.equal(warFightFor(battle.fight, 'a'), battle.fight);
+  });
+
+  test('a battle has no rules of its own: the same fight, blow for blow, as its fighters would have anywhere (26.12.2026)', () => {
+    // Until 26.12.2026 it went by the duels' own: their tempo, their fading
+    // heals, the summons of the first forms and the Klerycy's traits weaker.
+    const sideA = ['warrior', 'cleric', 'shadow'].map((classId, index) => fighter(classId, 246, `Nasz${index}`, index));
+    const sideB = ['cleric', 'mage', 'archer'].map((classId, index) => fighter(classId, 240, `Ich${index}`, index + 3));
+    const units = (side, prefix, at) => side.map((one, index) => playerCombatant({ ...one, id: `${prefix}${index}`, side: at }, content));
+    for (const seed of ['zasady-1', 'zasady-2']) {
+      const battle = warBattle({ sideA, sideB, seed }, content);
+      // Both sides pick their targets as players do (`even`).
+      const anywhere = simulateFight({ allies: units(sideA, 'a', 'ally'), enemies: units(sideB, 'e', 'enemy'), rng: createRng(`guild-war:${seed}`), content, record: true, even: true });
+      assert.deepEqual(battle.fight.events.filter((event) => event.kind !== 'limit'), anywhere.events);
+    }
   });
 
   test('two equal teams win about as often on either side: both pick their targets alike', () => {

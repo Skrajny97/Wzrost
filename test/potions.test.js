@@ -78,6 +78,20 @@ describe('potions in fights', () => {
     assert.equal(drinks(fight('lecz', ally), 'heal').length, 0);
   });
 
+  // The heals of the skills and traits fade in every fight that drags on
+  // (balance.combat.healFade, since 26.12.2026); a potion's do not.
+  test('potions give back what they say however long the fight: the one on fainting and the healing one as much where every other heal is gone', () => {
+    const { from } = content.balance.combat.healFade;
+    const gone = { ...content, balance: { ...content.balance, combat: { ...content.balance.combat, healFade: { from: 0, perMove: 1 } } } };
+    const ally = { ...fighter('warrior', null, 0.6), potions: { heal, revive } };
+    const long = (game, maxActions = 200) => simulateFight({ allies: [ally], enemies: [sturdy('boar', 12)], rng: createRng('lecz'), content: game, record: true, maxActions });
+    const amounts = (result) => ['heal', 'revive'].map((effect) => drinks(result, effect)[0]?.amount);
+    assert.deepEqual(amounts(long(content)), [Math.round(0.2 * (1 + (ally.potionBonus ?? 0)) * ally.maxHp), Math.round(0.3 * ally.maxHp)]);
+    assert.deepEqual(amounts(long(gone)), amounts(long(content)));
+    // Both past the move the fade starts from.
+    assert.deepEqual(amounts(long(content, from)), [undefined, undefined]);
+  });
+
   test('Borowina, the trait of Czarne Bagno, makes healing give back 5% more HP', () => {
     const ally = fighter('warrior', null, 0.6);
     const trait = content.regionsById['black-bog'].trait;

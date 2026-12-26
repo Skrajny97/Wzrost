@@ -40,7 +40,7 @@ const unitOf = ({ character, equipped }, hpShare = 1) => {
   return { ...unit, hp: Math.round(unit.maxHp * hpShare) };
 };
 const sturdy = () => ({ ...monsterCombatant({ monsterId: 'boar', level: 12, id: 'e0', name: 'Wróg' }, content), hp: 5000, maxHp: 5000 });
-const fight = (seed, ally) => simulateFight({ allies: [ally], enemies: [sturdy()], rng: createRng(seed), content, record: true });
+const fight = (seed, ally, foe = sturdy()) => simulateFight({ allies: [ally], enemies: [foe], rng: createRng(seed), content, record: true });
 const drunk = (result, effect) => result.events.find((event) => event.kind === 'potion' && event.effect === effect);
 
 describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
@@ -68,6 +68,17 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     assert.ok(sage.potionBonus > (plain.potionBonus ?? 0) + 0.1);
     assert.equal(drunk(fight('lecz', { ...plain, potions: { heal } }), 'heal').amount, Math.round(0.2 * (1 + (plain.potionBonus ?? 0)) * plain.maxHp));
     assert.equal(drunk(fight('lecz', { ...sage, potions: { heal } }), 'heal').amount, Math.round(0.2 * (1 + sage.potionBonus) * sage.maxHp));
+    // However late it is drunk: since 26.12.2026 the heals of the skills fade
+    // in a fight that drags on and give nothing from its 70th move on
+    // (balance.combat.healFade), but a potion is used up, so it gives all it
+    // says. Against a foe striking a third as hard it is drunk after that.
+    const weak = { ...sturdy(), damageScale: sturdy().damageScale * 0.3 };
+    const long = fight('lecz', { ...plain, potions: { heal } }, weak);
+    const late = drunk(long, 'heal');
+    const { from, perMove } = content.balance.combat.healFade;
+    const moves = new Set(long.events.slice(0, long.events.indexOf(late)).filter(({ kind }) => ['hit', 'crit', 'dodge'].includes(kind)).map(({ actor, t }) => `${actor} ${t}`));
+    assert.ok(moves.size > from + 1 / perMove, `drunk after ${moves.size} moves`);
+    assert.equal(late.amount, Math.round(0.2 * (1 + (plain.potionBonus ?? 0)) * plain.maxHp));
     // A mana potion when Potężny cios lacks mana, as much more.
     const mana = { id: 'lesser-mana', accusative: 'Mniejszą miksturę many', amount: 0.3 };
     const striker = unitOf(wise(400, { 'power-strike': 1 }));
@@ -108,7 +119,7 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const fireball = content.skillsById.fireball.mana;
     assert.equal(cost(fighter, 'fireball'), fireball + Math.round(fighter.maxMana * 0.06));
     assert.equal(cost(fighter, 'elemental-summon'), Math.round(fighter.maxMana * 0.5));
-    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', 3, content);
+    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', content);
     assert.equal(inDuel.maxMana, fighter.maxMana);
     assert.equal(cost(inDuel, 'fireball'), cost(fighter, 'fireball'));
     assert.equal(cost(inDuel, 'elemental-summon'), cost(fighter, 'elemental-summon'));

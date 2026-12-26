@@ -21,8 +21,6 @@ const {
   computeStats,
   createRng,
   duelist,
-  duelRules,
-  duelTempo,
   encounterCombatants,
   extraValues,
   fightingPlayer,
@@ -221,9 +219,8 @@ describe('findings', () => {
     const level = 120;
     const attacker = fighter('guardian', { indomitable: 45 }, level, 99, 'Strażnik');
     const defender = fighter('necromancer', { 'curse-of-decay': 95 }, level, 150, 'Nekromanta');
-    const tempo = duelTempo(level, level, content);
-    const guard = duelist(attacker, 'a0', 'ally', tempo, content);
-    const necromancer = duelist(defender, 'e0', 'enemy', tempo, content);
+    const guard = duelist(attacker, 'a0', 'ally', content);
+    const necromancer = duelist(defender, 'e0', 'enemy', content);
     const wrong = [];
     for (let seed = 0; seed < 30; seed++) {
       const { events } = arenaDuel({ attacker, defender, seed: `guard-decay:${seed}` }, content).fight;
@@ -238,9 +235,9 @@ describe('findings', () => {
         if (worn) armour *= 1 - Number(worn[1]) / 100 - 0.005;
       }
       // A plain blow that is not critical takes at most its biggest roll
-      // less that armour's share (the Nekromanta has no stance, trait or
-      // bonus on its blows).
-      const most = Math.round(necromancer.weapon.max * necromancer.damageScale * (1 - reduction(armour, necromancer.level, content.balance))) + 1;
+      // less the share of the Strażnik's level (Zahartowanie) and of that
+      // armour (the Nekromanta has no stance, trait or bonus on its blows).
+      const most = Math.round(necromancer.weapon.max * necromancer.damageScale * guard.hardened * (1 - reduction(armour, necromancer.level, content.balance))) + 1;
       if (events[at].damage > most) wrong.push(`duel guard-decay:${seed}: armour at least ${Math.round(armour)}, a plain hit at most ${most}, but "${events[at].text}"`);
     }
     assert.deepEqual(wrong.slice(0, 3), [], `${wrong.length} of 30 duels: the first plain hit after Niezłomny ends takes more than the armour left by the curse allows`);
@@ -512,11 +509,10 @@ describe('sound', () => {
       const rng = createRng(`pvp:${index}`);
       const size = rng.chance(0.5) ? 1 : rng.int(2, 5);
       const level = rng.pick([20, 60, 100, 150, 200, 300]);
-      const tempo = duelTempo(level, level, content);
-      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, tempo, content));
+      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, content));
       const allies = team('ally', 'a');
       const enemies = team('enemy', 'e');
-      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1, duel: duelRules(content) });
+      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, even: size > 1 });
       for (const problem of logProblems(allies, enemies, fight)) problems.push(`pvp:${index} ${problem}`);
     }
     assert.deepEqual(problems.slice(0, 5), []);

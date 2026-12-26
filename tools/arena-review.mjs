@@ -674,7 +674,7 @@ for (const [key, one] of [...recorded.made].filter(([key, one]) => one.duels >= 
 // to see which forms each one moves. Those of balance.combat change every
 // fight of the game, not only duels.
 const scaleTempo = (factor) => (data) => {
-  data.settlement.arena.duel.tempo = data.settlement.arena.duel.tempo.map(([level, value]) => [level, value * factor]);
+  data.balance.combat.hardening.curve = data.balance.combat.hardening.curve.map(([level, value]) => [level, value * factor]);
 };
 // The levers of the duels' own rules and of two caps of the fights (120
 // moves, healing fading from the 10th move, tempo ×0.8 and ×1.25, reflection

@@ -3,15 +3,16 @@
 // counted a spell on the Arena: 951 at most, 69% of Odporność na magię, and
 // it took 486 and not 292). The card's Obrażenia, a skill's percent of them as
 // its card tells it, less the share the other's Pancerz or Odporność na magię
-// takes off, is the blow in the fight: for every class before its evolution
-// and for all of the forms, each skill by itself, without the trait, a
-// critical hit or anything else that makes a blow stronger. The fights of the
-// players tell their numbers as they are there, their pace too (duelTempo).
+// takes off and, off a character, its Zahartowanie (26.12.2026, in place of
+// the duels' own pace), is the blow in the fight: for every class before its
+// evolution and for all of the forms, each skill by itself, without the
+// trait, a critical hit or anything else that makes a blow stronger. So is a
+// blow by the table under a fight, of a player and of a creature alike.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { arenaDuel, combatValues, createRng, duelTempo, playerCombatant, reduction, simulateFight, skillView } from '../src/engine/index.js';
+import { arenaDuel, combatValues, combatantView, createRng, hardening, monsterCombatant, playerCombatant, reduction, simulateFight, skillView } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -24,8 +25,9 @@ const middle = (values) => values.reduce((sum, value) => sum + value, 0) / value
 const lines = content.skills.filter((skill) => !skill.evolution && content.evolutions.some((form) => form.path === skill.id)).map((skill) => ({ classId: skill.classId, path: skill.id }));
 const LEVELS = [60, 120, 200, 310, 400];
 
-// A foe that only stands there: no armour, a known Odporność na magię, more HP
-// than any fight takes, no blow of its own worth the name.
+// A foe that only stands there: no armour, a known Odporność na magię, the
+// Zahartowanie of a character of the level, more HP than any fight takes, no
+// blow of its own worth the name.
 const RESIST = 3000;
 function post(level) {
   const { character, equipped } = playerOf('realistic', 'warrior', level, content);
@@ -66,7 +68,8 @@ function blows(unit, skill, level) {
   return found;
 }
 
-const shares = (level) => ({ physical: 1, magical: 1 - reduction(RESIST, level, balance) });
+// The shares of a blow that get through to the post.
+const shares = (level) => ({ physical: 1 / hardening(level, balance), magical: (1 - reduction(RESIST, level, balance)) / hardening(level, balance) });
 
 // The percents of a skill's card, by the names of its numbers.
 const told = (skill, rank, values, names) =>
@@ -137,32 +140,66 @@ describe('the numbers add up', () => {
   }
 });
 
-describe('under a duel on the Arena', () => {
-  // „Statystyki uczestników”: each plain blow of the duel lies between the
-  // damage of the table less what the table says the other takes off.
-  test('the table under the fight says what the plain blows do, at every level', () => {
-    const classes = content.classes.map((one) => one.id);
-    let blowsSeen = 0;
+describe('the table under a fight', () => {
+  // „Statystyki uczestników”: each plain blow lies between the damage of the
+  // table less what the table says the other takes off: its Pancerz or its
+  // Odporność na magię, and its Zahartowanie. How many of the blows of a
+  // fight between `mine` and `theirs` were looked at.
+  const adds = (events, mine, theirs, label) => {
+    let seen = 0;
+    for (const event of events) {
+      if (event.kind !== 'hit' || event.skill || event.absorbed) continue;
+      const [from, to] = event.actor === mine.id ? [mine, theirs] : [theirs, mine];
+      const [least, most] = from.damage.split('–').map(Number);
+      const off = event.of === 'physical' ? to.guard : to.resist;
+      const hard = to.hardened ?? 0;
+      // (The table tells both shares in whole percents. What a creature's
+      // element adds to its blow the log tells apart: „w tym N od ognia”.)
+      const kept = (by) => (1 - (off + by) / 100) * (1 - (hard === 0 ? 0 : hard + by) / 100);
+      const damage = event.damage - (event.imbued?.damage ?? 0);
+      assert.ok(damage >= least * kept(0.5) - 1.5 && damage <= most * kept(-0.5) + 1.5, `${label}, ${from.name}: ${damage}, the table says ${from.damage} less ${off}% and ${hard}%`);
+      seen += 1;
+    }
+    return seen;
+  };
+  const classes = content.classes.map((one) => one.id);
+  const fighter = (id, level) => {
+    const { character, equipped } = playerOf('realistic', id, level, content);
+    return { character: { ...character, evolution: null, skills: {}, evolutionUndo: undefined }, equipped: equipped.map((item) => ({ ...item, imbue: undefined })), name: id };
+  };
+  const hardenedAt = (level) => Math.round((1 - 1 / hardening(level, balance)) * 100);
+
+  test('of a duel on the Arena says what the plain blows do, at every level', () => {
+    let seen = 0;
     for (const level of [40, 75, 160, 260]) {
       for (const [index, classId] of classes.entries()) {
-        const fighter = (id, at) => {
-          const { character, equipped } = playerOf('realistic', id, at, content);
-          return { character: { ...character, evolution: null, skills: {}, evolutionUndo: undefined }, equipped: equipped.map((item) => ({ ...item, imbue: undefined })), name: id };
-        };
         const { fight } = arenaDuel({ attacker: fighter(classId, level), defender: fighter(classes[(index + 2) % classes.length], level + 3), seed: `table:${level}:${classId}` }, content);
         const [mine, theirs] = [fight.allies[0], fight.enemies[0]];
-        const tempo = duelTempo(level, level + 3, content);
-        assert.equal(mine.weaker ?? 1, tempo > 1 ? Math.round(tempo * 10) / 10 : 1);
-        for (const event of fight.events) {
-          if (event.kind !== 'hit' || event.skill || event.absorbed) continue;
-          const [from, to] = event.actor === mine.id ? [mine, theirs] : [theirs, mine];
-          const [least, most] = from.damage.split('–').map(Number);
-          const off = event.of === 'physical' ? to.guard : to.resist;
-          assert.ok(event.damage >= least * (1 - (off + 0.5) / 100) - 1.5 && event.damage <= most * (1 - (off - 0.5) / 100) + 1.5, `${level}, ${from.name}: ${event.damage}, the table says ${from.damage} less ${off}%`);
-          blowsSeen += 1;
+        assert.deepEqual([mine.hardened ?? 0, theirs.hardened ?? 0], [hardenedAt(level), hardenedAt(level + 3)]);
+        seen += adds(fight.events, mine, theirs, String(level));
+      }
+    }
+    assert.ok(seen > 100, `${seen}`);
+  });
+
+  // A creature strikes as many times harder as its level is hardened, up to
+  // the Zahartowanie of the one it fights (combat.js, `pressing`), so its own
+  // level's or a higher one's blow comes whole, a lower one's weaker.
+  test('of a fight with a creature says what the plain blows do, of one below the character\'s level, of its own and of one above', () => {
+    for (const level of [40, 76, 160, 260]) {
+      for (const away of [-30, 0, 40]) {
+        for (const [index, monsterId] of ['boar', 'wisp'].entries()) {
+          const one = fighter(classes[(index + level) % classes.length], level);
+          const unit = playerCombatant(one, content);
+          const foe = { ...monsterCombatant({ monsterId, level: level + away, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+          const [mine, theirs] = [combatantView(unit, foe, content), combatantView(foe, unit, content)];
+          assert.deepEqual([mine.hardened ?? 0, theirs.hardened], [hardenedAt(level), undefined]);
+          const { events } = simulateFight({ allies: [{ ...unit, hp: 1e9, maxHp: 1e9 }], enemies: [foe], rng: createRng(`table:${monsterId}:${level}:${away}`), content, record: true, maxActions: 60 });
+          const label = `${level}, a creature of level ${level + away}`;
+          assert.ok(adds(events, mine, theirs, label) > 20, label);
+          assert.ok(events.some((event) => event.kind === 'hit' && event.actor === 'e0' && event.of === (monsterId === 'boar' ? 'physical' : 'fire')), label);
         }
       }
     }
-    assert.ok(blowsSeen > 100, `${blowsSeen}`);
   });
 });

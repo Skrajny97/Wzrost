@@ -46,7 +46,7 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import * as engine from '../src/engine/index.js';
 import { companionsOf, playerOf } from './difficulty-sim.mjs';
 import { simulateFight } from '../src/engine/combat.js';
-import { duelist, duelRules, duelTempo } from '../src/engine/pvp-arena.js';
+import { duelist } from '../src/engine/pvp-arena.js';
 import { createRng } from '../src/engine/rng.js';
 import { evolvedSkills } from './evolution-sim.mjs';
 import { put } from './proposal-variants.mjs';
@@ -244,9 +244,8 @@ const SCORE = { win: 1, draw: 0.5, loss: 0 };
 // one, and whether it ended with no mana for any of its skills.
 function followed(attacker, defender, seed) {
   const { duel } = content.settlement.arena;
-  const tempo = duelTempo(attacker.character.level, defender.character.level, content);
-  const sides = [duelist(attacker, 'a0', 'ally', tempo, content), duelist(defender, 'e0', 'enemy', tempo, content)];
-  const fight = simulateFight({ allies: [sides[0]], enemies: [sides[1]], rng: createRng(`arena:${seed}`), content, record: true, maxActions: duel.maxMoves, duel: duelRules(content) });
+  const sides = [duelist(attacker, 'a0', 'ally', content), duelist(defender, 'e0', 'enemy', content)];
+  const fight = simulateFight({ allies: [sides[0]], enemies: [sides[1]], rng: createRng(`arena:${seed}`), content, record: true });
   const shares = sides.map((side) => Math.max(0, fight.units.find((one) => one.id === side.id).hp) / side.maxHp);
   const won = fight.won ?? (Math.abs(shares[0] - shares[1]) <= duel.drawMargin ? null : shares[0] > shares[1]);
   const first = fight.events.find((event) => event.t > 0 && (event.actor === 'a0' || event.actor === 'e0'))?.actor;

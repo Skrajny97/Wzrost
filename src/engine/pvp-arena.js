@@ -39,103 +39,28 @@ const SCORES = { win: 1, loss: 0, draw: 0.5 };
 /** @param {number} value */
 const rounded = (value) => Math.sign(value) * Math.round(Math.abs(value));
 
-// How many times slower a duel goes than a fight on an exploration
-// (1495 A): duel.tempo's points [level, factor] at the two characters'
-// average level, straight between two points, as the first point below it
-// and as the last past it. The author, 7.12.2026: „gracze muszą korzystać z
-// dokładnie takiego ekwipunku jaki jest w ich posiadaniu oraz mają mieć
-// nieprzeskalowane statystyki tylko takie jakie w rzeczywistości”. Every
-// stat counts as it is on the character's card, so a character's skills,
-// measured against creatures of several times its HP, take a rival's HP in
-// one or two blows from level 100 on and half the duels ended in three
-// moves, won by whoever struck first: the duel goes that many times
-// slower instead, for both sides alike (duelist), so that it lasts about
-// thirty moves at every level (tools/pvp-arena-sim.mjs) and 10% more of a
-// stat gives 10% more in it. Since #469 (the author, 18.12.2026: „Ja nie
-// rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie
-// statystyki były rzeczywiste … tak żeby wszystkie ciosy biły troche
-// słabiej”) every blow of the duel hits that many times weaker, with the
-// HP of the card on the bar; from 1495 A to #469 the HP grew that many
-// times instead, which went the same way but showed a bar of several times
-// the card's HP.
-/**
- * @param {number} levelA
- * @param {number} levelB
- * @param {Content} content
- * @returns {number}
- */
-export function duelTempo(levelA, levelB, content) {
-  return curveAt(arenaRules(content).duel.tempo, (levelA + levelB) / 2);
-}
-
-// A curve's value at a level: its points [level, value], straight between
-// two points, as the first point below it and as the last past it.
-/**
- * @param {Curve} curve
- * @param {number} level
- * @returns {number}
- */
-function curveAt(curve, level) {
-  const next = curve.findIndex(([at]) => at > level);
-  if (next === 0) return curve[0][1];
-  if (next === -1) return curve[curve.length - 1][1];
-  const [fromLevel, from] = curve[next - 1];
-  const [toLevel, to] = curve[next];
-  return from + ((to - from) * (level - fromLevel)) / (toLevel - fromLevel);
-}
-
 // One side of a duel: the character as it is saved, with its stats, gear,
 // skills and evolution as they are on its card, its HP too (#469), and
 // nothing else: no companions or potions (none are given), in no place (no
-// place's trait). The duel goes `tempo` times slower (duelTempo, 1495 A):
-// its blows hit that many times weaker (`blow`, combat.js: with them its
-// summons' HP and its mana shield's points, which count in blows), while
-// all it heals, every shield and rise count from its HP, as everywhere
-// (#414). Every form fights by the same rules: since 1271 B no form has a
-// strength of its own in duels (the author: „trzeba rozwiązać balans
-// postaci inaczej niż przez te modyfikatory na arenie”), the forms are
-// evened out by their skills and traits, which work alike everywhere. The
-// guild wars' battles (guild-wars.js) make their fighters so too.
+// place's trait). It fights by the rules of every other fight: since
+// 26.12.2026 the duels have none of their own (the author: „Nie może być tak,
+// że Arena ma jakieś specjalne zasady, wszystko musi być takie samo wszędzie
+// i trzeba balansować umiejętnościami, przelicznikiem obrażeń itp.”). Their
+// pace became every character's Zahartowanie (combat.js), their fading heals
+// every fight's, and the summons of the first forms and the Klerycy's traits
+// work in them as anywhere. The guild wars' battles (guild-wars.js) make
+// their fighters so too.
 /**
  * @param {Fighter} fighter
  * @param {string} id
  * @param {'ally' | 'enemy'} side
- * @param {number} tempo
  * @param {Content} content
  * @returns {Record<string, any>}
  */
-export function duelist({ character, equipped, name }, id, side, tempo, content) {
+export function duelist({ character, equipped, name }, id, side, content) {
   // combatant.js is not checked yet: its options are typed by their
   // defaults alone (hp, area).
-  const unit = playerCombatant(/** @type {any} */ ({ character, equipped, name, id, side }), content);
-  return tempo === 1 ? unit : { ...unit, blow: 1 / tempo };
-}
-
-// The players' duels' own rules for the fight (simulateFight's `duel`,
-// 1498 A): the heals and, since #414, the new shields fading from
-// duel.healFade.from on; a reflection's cap is every fight's since #414
-// (balance.json combat.reflectCap), duel.reflectCap only if a duel ever
-// needs its own. The Arena's, its sieges' fights and the guild wars'
-// battles. duel.solo: the share of a Kleryk form's Samotność,
-// Leczenie razi and Ciosy leczą that works against players too (a quarter,
-// 1709 A); duel.summonHp and duel.summonPower: the share of a summon's HP
-// or blows and poison in a duel, duel.summonStages: for the summoners of
-// the forms up to that stage (blows and poison at 70% for stages 1–3,
-// 1711 A; combat.js).
-/**
- * @param {Content} content
- * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap?: number, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number }}
- */
-export function duelRules(content) {
-  const { duel } = arenaRules(content);
-  return {
-    healFade: duel.healFade ?? null,
-    ...(duel.reflectCap ? { reflectCap: duel.reflectCap } : {}),
-    ...(duel.solo ? { solo: duel.solo } : {}),
-    ...(duel.summonHp ? { summonHp: duel.summonHp } : {}),
-    ...(duel.summonPower ? { summonPower: duel.summonPower } : {}),
-    ...(duel.summonStages ? { summonStages: duel.summonStages } : {}),
-  };
+  return playerCombatant(/** @type {any} */ ({ character, equipped, name, id, side }), content);
 }
 
 // The judge's measure of a side (1632 C, the author, 10.12.2026: „Sędzia
@@ -156,9 +81,9 @@ export function judgeShare(fight, side) {
 
 // A duel of the attacker's character (`attacker`: { character, equipped,
 // name }) with the rival's (`defender`), from the server's `seed`: the same
-// characters and seed give the same fight, by the duels' own rules
-// (duelRules, 1498 A). A fight may end one-sided or go on and on: after
-// duel.maxMoves moves of both sides together the judge ends it, and the
+// characters and seed give the same fight. A fight may end one-sided or go
+// on and on: after as many moves as end any fight (balance.combat
+// maxActions) the judge ends it, and the
 // one with the bigger share of its HP bar left wins (judgeShare, 1632 C;
 // 1271 B counted what each dealt instead, so that a healer who held out
 // lost nearly every such duel), or it is a draw when the shares differ by
@@ -174,13 +99,10 @@ export function judgeShare(fight, side) {
  */
 export function arenaDuel({ attacker, defender, seed }, content, { record = true } = {}) {
   const { duel, texts } = arenaRules(content);
-  /** @type {[number, number]} */
-  const levels = [attacker.character.level, defender.character.level];
-  const tempo = duelTempo(...levels, content);
-  const ally = duelist(attacker, 'a0', 'ally', tempo, content);
-  const enemy = duelist(defender, 'e0', 'enemy', tempo, content);
+  const ally = duelist(attacker, 'a0', 'ally', content);
+  const enemy = duelist(defender, 'e0', 'enemy', content);
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [enemy], rng: createRng(`arena:${seed}`), content, record, maxActions: duel.maxMoves, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [enemy], rng: createRng(`arena:${seed}`), content, record }));
   const shares = { attacker: judgeShare(fight, [ally]), defender: judgeShare(fight, [enemy]) };
   const dealt = { attacker: (fight.dealt[ally.id] ?? 0) / enemy.maxHp, defender: (fight.dealt[enemy.id] ?? 0) / ally.maxHp };
   const limit = fight.won === null;
@@ -198,7 +120,7 @@ export function arenaDuel({ attacker, defender, seed }, content, { record = true
     events.push({
       t: (events.at(-1)?.t ?? 0) + 1,
       kind: 'limit',
-      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: duel.maxMoves, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }),
+      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: fight.actions, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }),
     });
   }
   return {
@@ -207,7 +129,6 @@ export function arenaDuel({ attacker, defender, seed }, content, { record = true
     moves: fight.actions,
     shares,
     dealt,
-    tempo,
     fight: {
       allies: [combatantView(ally, enemy, content)],
       enemies: [combatantView(enemy, ally, content)],

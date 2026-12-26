@@ -1,10 +1,9 @@
 // „Średnio w walce” under „Obrażenia” in the Statystyki (src/client/
 // real-damage.js), on just enough of a page (helpers/narrator-page.js): its card
 // waits with an ellipsis, asks the server once for each mark of the character
-// and keeps the answer; its „?” tells what the number is, and what it is alone
-// for a form with Samotność; in the simplified mode it is asked for only once
-// the fold with the numbers opens; a character before its first evolution has
-// no such card. The numbers are made up.
+// and keeps the answer; its „?” tells what the number is; in the simplified
+// mode it is asked for only once the fold with the numbers opens; a character
+// before its first evolution has no such card. The numbers are made up.
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -33,7 +32,7 @@ before(async () => {
 });
 beforeEach(() => {
   asked.length = 0;
-  answer = { average: 28791, alone: null };
+  answer = { average: 28791 };
 });
 
 const character = (mark, more = {}) => ({
@@ -91,7 +90,7 @@ describe('„Średnio w walce” on the page', () => {
     assert.equal(asked.length, 1);
 
     // A better blade in its hand: another mark.
-    answer = { average: 30012, alone: null };
+    answer = { average: 30012 };
     state.character = character('second');
     update();
     assert.equal(words(screen), 'Średnio w walce: …');
@@ -100,24 +99,19 @@ describe('„Średnio w walce” on the page', () => {
     assert.equal(asked.length, 2);
   });
 
-  test('its „?” says what the number is, and for a form with Samotność the number alone', async () => {
-    const explained = async (mark) => {
-      const { screen } = statistics(character(mark));
-      await settled();
-      const help = withClass(screen, 'value-help')[0];
-      assert.equal(help.getAttribute('aria-label'), 'Jak to działa?');
-      help.click();
-      assert.equal(dialog.open, true);
-      return dialog.find((node) => node.tagName === 'P').map((node) => plain(node.textContent));
-    };
-    const usual = await explained('third');
-    assert.equal(usual.length, 2);
-    assert.match(usual[0], /^Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy\./);
-    assert.match(usual[1], /„Obrażenia” to tylko jeden zwykły cios/);
-    answer = { average: 7697, alone: 16598 };
-    const alone = await explained('fourth');
-    assert.equal(alone.length, 3);
-    assert.equal(alone[2], 'Tak bijesz z towarzyszem u boku. W pojedynkę bijesz mocniej: średnio 16 598.');
+  test('its „?” says what the number is', async () => {
+    const { screen } = statistics(character('third'));
+    await settled();
+    const help = withClass(screen, 'value-help')[0];
+    assert.equal(help.getAttribute('aria-label'), 'Jak to działa?');
+    help.click();
+    assert.equal(dialog.open, true);
+    // Two sentences: a third, for a form with Samotność, told what it is
+    // with nobody at one's side (till 26.12.2026).
+    const said = dialog.find((node) => node.tagName === 'P').map((node) => plain(node.textContent));
+    assert.equal(said.length, 2);
+    assert.match(said[0], /^Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy\./);
+    assert.match(said[1], /„Obrażenia” to tylko jeden zwykły cios/);
   });
 
   test('in the simplified mode it stands with the other numbers, and is asked for only once they are looked at', async () => {
@@ -138,7 +132,7 @@ describe('„Średnio w walce” on the page', () => {
     const { screen } = statistics(character('sixth'));
     await settled();
     assert.equal(line(screen), null);
-    answer = { average: 512, alone: null };
+    answer = { average: 512 };
     const { screen: again } = statistics(character('sixth'));
     await settled();
     assert.equal(words(again), 'Średnio w walce: 512');
