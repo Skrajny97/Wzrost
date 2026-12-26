@@ -18,7 +18,6 @@ import {
   computeStats,
   createRng,
   duelist,
-  duelTempo,
   evolutionArt,
   evolutionBlock,
   evolutionChanges,
@@ -286,26 +285,27 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
   // Bastion throws back less and the Widmo's Burza ostrzy is stronger.
   // Since the skills redesign (#414, 0.7.90) the Nekromanta wins 3.2% of
   // them here (14.4% before), while on the live characters of the Arena
-  // census he wins about half of his real duels: the summoners of stages
-  // 1–3 take their floor of 1% here too, as in test/pvp-arena.test.js
-  // (1711 A).
-  test('at level 100 each second form wins 5–95% of its duels against the other paths, the summoners from 1%: only a broken form fails (0.7.28, 1711 A)', () => {
+  // census he wins about half of his real duels. Till 26.12.2026 the
+  // summoners of stages 1–3 had a floor of 1% here, as their summons struck
+  // at 70% in the duels alone (1711 A); with one set of rules everywhere it
+  // is 5% for them too, as in test/pvp-arena.test.js: the Druid wins 32%,
+  // the Nekromanta 41% and the Arcykapłan, the least of all, 17%.
+  test('at level 100 each second form wins 5–95% of its duels against the other paths: only a broken form fails (0.7.28)', () => {
     const result = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     const second = content.evolutions.filter((form) => content.evolutionsById[form.from] && !content.evolutionsById[form.from].from).map((form) => form.id);
     assert.deepEqual(Object.keys(result.paths).sort(), [...second].sort());
-    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer']);
-    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (summoners.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `${id} wins ${share}`);
   });
 
-  test('no form has a strength of its own in duels: a duelist strikes as on an exploration, with the HP on its card, every blow weaker by the duel\'s tempo alone', () => {
+  test('no form has a strength of its own in duels or in the Wieże: a duelist is the character of its card, as on an exploration', () => {
     for (const form of content.evolutions) {
-      for (const key of ['duelPower', 'duelHp', 'duelSummonPower']) assert.equal(form[key], undefined, `${form.id} ${key}`);
+      for (const key of ['duelPower', 'duelHp', 'duelSummonPower', 'towerSummonRoot']) assert.equal(form[key], undefined, `${form.id} ${key}`);
     }
     // The Wielki Inkwizytor struck twice as hard in duels until 1271 B, the
     // Pogromca Demonów 1.2 times, and the Bastion had 80% of the HP. From
-    // 1495 A (8.12.2026) the duel's tempo grew both sides' HP alike; since
-    // #469 it makes both sides' blows weaker alike.
-    const tempo = duelTempo(100, 100, content);
+    // 1495 A (8.12.2026) the duel's tempo grew both sides' HP alike, and
+    // from #469 it made both sides' blows weaker alike; since 26.12.2026 the
+    // duels have no rule of their own at all.
     const { character, equipped } = typicalCharacter('cleric', 100, content);
     const warrior = typicalCharacter('warrior', 100, content);
     for (const fighter of [
@@ -313,12 +313,7 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
       { character: { ...character, classLevel: 200, evolution: 'demon-slayer' }, equipped, name: 'Pogromca' },
       { character: { ...warrior.character, classLevel: 120, evolution: 'bastion' }, equipped: warrior.equipped, name: 'Bastion' },
     ]) {
-      const plain = playerCombatant(fighter, content);
-      const duel = duelist(fighter, 'a0', 'ally', tempo, content);
-      assert.equal(duel.damageScale, plain.damageScale, fighter.name);
-      assert.deepEqual([duel.armor, duel.magicResist], [plain.armor, plain.magicResist], fighter.name);
-      assert.equal(duel.maxHp, plain.maxHp, fighter.name);
-      assert.equal(duel.blow, 1 / tempo, fighter.name);
+      assert.deepEqual(duelist(fighter, 'a0', 'ally', content), playerCombatant({ ...fighter, id: 'a0', side: 'ally' }, content), fighter.name);
     }
   });
 });
@@ -525,22 +520,25 @@ describe('the second forms in fights', () => {
     assert.equal(cast.guarded[0].shield, Math.round(friend.maxHp * skillParams(content.skillsById['divine-shield'], 50, content).guard * 1.4));
   });
 
-  test('in a duel a new shield fades like the heals, and a skill that would only shield or heal is not used once nothing comes of it (1498 A, #414)', () => {
-    // The duel's fade moved back so that it is halfway (from -25) or over
-    // (from -100) at the first move.
-    const halfway = { healFade: { from: -25, perMove: 0.02 } };
-    const over = { healFade: { from: -100, perMove: 0.02 } };
+  test('in a fight that drags on a new shield fades like the heals, and a skill that would only shield or heal is not used once nothing comes of it (1498 A, #414; in every fight since 26.12.2026)', () => {
+    // The fade of the fights (balance.combat.healFade) moved back so that it
+    // is halfway (from -25) or over (from -100) at the first move; none
+    // (null) for the whole shield and heals.
+    const fading = (healFade) => ({ ...content, balance: { ...content.balance, combat: { ...content.balance.combat, healFade } } });
+    const none = fading(null);
+    const halfway = fading({ from: -25, perMove: 0.02 });
+    const over = fading({ from: -100, perMove: 0.02 });
     const priest = form('high-priest', { only: ['divine-shield'], hpShare: 0.55 });
-    const cast = (duel) => simulateFight({ allies: [priest], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('boska-ochrona-fade'), content, record: true, duel }).events.find((event) => event.skill === 'divine-shield');
-    const whole = cast(null).shield;
+    const cast = (game) => simulateFight({ allies: [priest], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('boska-ochrona-fade'), content: game, record: true }).events.find((event) => event.skill === 'divine-shield');
+    const whole = cast(none).shield;
     assert.equal(whole, Math.round(priest.maxHp * skillParams(content.skillsById['divine-shield'], 50, content).guard * 1.4));
     const half = cast(halfway).shield;
     assert.ok(half > 0.4 * whole && half < 0.55 * whole, `${half} of ${whole}`);
     assert.equal(cast(over), undefined);
     // Odnowa, the Uzdrowiciel's heal, waits as well.
     const healer = form('healer', { only: ['renewal'], hpShare: 0.3 });
-    const heals = (duel) => simulateFight({ allies: [healer], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('odnowa-fade'), content, record: true, maxActions: 30, duel }).events.filter((event) => event.skill === 'renewal');
-    assert.ok(heals(null).length > 0);
+    const heals = (game) => simulateFight({ allies: [healer], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('odnowa-fade'), content: game, record: true, maxActions: 30 }).events.filter((event) => event.skill === 'renewal');
+    assert.ok(heals(none).length > 0);
     assert.ok(heals(halfway).length > 0);
     assert.equal(heals(over).length, 0);
   });
