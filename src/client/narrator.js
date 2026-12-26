@@ -44,7 +44,7 @@ import { motionOn } from './motion.js';
 import { duckMusic } from './music.js';
 import { rod, roll, stopRoll } from './parchment.js';
 import { narrationWaits, narratorVoiceOn, playNarration, playSound, preloadNarration, stopNarration } from './sound.js';
-import { activityFinished, call, isUnlocked, placeOpen, reportCache, state } from './state.js';
+import { activityFinished, call, isUnlocked, placeClosed, placeNamed, placeOpen, reportCache, state, unlockInfo } from './state.js';
 import { desktopLayout } from './layout-mode.js';
 import { language, t } from './i18n.js';
 import { toast } from './ui.js';
@@ -187,6 +187,8 @@ const craftingTrip = (hash, read) => (hash === '#/profesje' && craftingTour(hash
 const onSettlement = (hash) => hash === '#/osada';
 const RESIDENTS = ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'];
 const settlementTold = (read) => read.has('settlement-ending') || (read.has('settlement-board') && !RESIDENTS.some(placeOpen));
+// Of a line about a place: whether the place is still to come there (lineHere).
+const toCome = (placeId) => placeClosed(placeNamed(placeId));
 // A Rzemiosło not begun yet waits only while it could begin: with a
 // free worker and no later chapter told halfway. Meanwhile it holds up none
 // of the chapters after it (664: a character always away never let them
@@ -241,9 +243,9 @@ const gladeArrives = () => Boolean(state.glade?.arrives);
 const onGladeSeen = (hash) => onGlade(hash) && !gladeArrives();
 const onHuntingGround = (hash) => gladeOn() && hash === '#/bractwa/hunting-ground' && Boolean(state.character.settlementOpen);
 // [/Bractwa]
-const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placeOpen(placeId) && placesDue(read);
+const onPlace = (placeId) => Object.assign((hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placeOpen(placeId) && placesDue(read), { later: () => toCome(placeId) });
 // The Targowisko's lines point at its four squares, so they wait for its start.
-const onMarketStart = (hash, read) => hash === '#/osada/market' && placeOpen('market') && placesDue(read);
+const onMarketStart = Object.assign((hash, read) => hash === '#/osada/market' && placeOpen('market') && placesDue(read), { later: () => toCome('market') });
 const onQuarters = (hash, read) =>
   hash === '#/oboz/quarters' && placesDue(read) && (state.character.camp.buildings.find((building) => building.id === 'quarters')?.level ?? 0) > 0;
 
@@ -420,8 +422,10 @@ const HERE = {
   'brotherhoods-hunting-ground': (content) => Boolean(content.brotherhoodsGlade),
   // [/Bractwa]
 };
-// A line the page has no moment for is of a module left out of it.
-export const lineHere = (id) => Boolean(BEATS[id]) && (HERE[id]?.(state.content) ?? true);
+// A line the page has no moment for is of a module left out of it, and one
+// whose moment comes with a part this server opens later (`later`: of the beat,
+// or of a place's `when`) is not there before that part.
+export const lineHere = (id) => Boolean(BEATS[id]) && (HERE[id]?.(state.content) ?? true) && !(BEATS[id].later ?? BEATS[id].when.later)?.();
 
 // The Gildia (646, and the author's lines of 6.11.2026), for a member: its
 // page's tabs on the first look at any of them, then each tab's own line on
@@ -474,8 +478,9 @@ const miningDue = (hash, read) =>
 const miningTour = (hash, read) => miningDue(hash, read) && read.has('mining-welcome');
 const atLapidary = (hash, read) => onLapidary(hash) && miningTour(hash, read) && read.has('mining-dig');
 // The professions the chapter's "mining-more" says are there from today: on a
-// server where one of them opens later than the Górnictwo the line goes untold.
-const worksToCome = () => (state.content.unlocks ?? []).some(({ id }) => ['fishing', 'farming', 'cooking'].includes(id) && !isUnlocked(id));
+// server that opens one of them later than the Górnictwo (data/pace.json) the
+// line goes untold till then.
+const worksToCome = () => (state.content.unlocks ?? []).some(({ id, level }) => ['fishing', 'farming', 'cooking'].includes(id) && level > unlockInfo('mining').level && !isUnlocked(id));
 // From the Profesje tab, which the lead opens, on to the Kopalnia, and from
 // there, after its digging, on to the Szlifiernia.
 const mineTrip = (hash, read) => (hash === '#/profesje' && miningTour(hash, read) && !read.has('mining-dig') ? '#/profesje/gornictwo' : null);
@@ -673,6 +678,7 @@ const BEATS = {
     place: RESIDENTS.map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,
     when: settlementHere,
+    later: () => RESIDENTS.every(toCome),
   },
   // The places, each on its first visit after the board's tour.
   // The Karczma's lines each open the tab of their place (the author: "zrób
@@ -720,7 +726,7 @@ const BEATS = {
   'settlement-casino-wheel': { place: mark('casino-door-wheel'), when: onPlace('casino') },
   // The Sala prób (645), its trials' tab opened where it has the Labirynt.
   'settlement-trial-hall': { place: mark('trial-hall'), tab: mark('trial-hall-tab-trials'), when: onPlace('trial-hall') },
-  'settlement-quarters': { place: mark('quarters-companions'), when: onQuarters },
+  'settlement-quarters': { place: mark('quarters-companions'), when: onQuarters, later: () => toCome('tavern') },
   // The Ewolucja chapter, after all the others.
   'evolution-welcome': { when: evolutionDue },
   'evolution-lead': { place: '.nav-item[href="#/postac"]', when: (hash, read) => evolutionTour(hash, read) && !hash.startsWith('#/postac') },
@@ -747,7 +753,7 @@ const BEATS = {
   'mining-dig': { place: mark('mining-form'), go: mineTrip, when: (hash, read) => onMine(hash) && miningTour(hash, read) },
   'mining-jewels': { place: mark('jewel-patterns'), go: lapidaryTrip, when: atLapidary },
   'mining-setting': { place: mark('jewel-tab-set'), go: lapidaryTrip, when: atLapidary },
-  'mining-more': { go: lapidaryTrip, when: (hash, read) => atLapidary(hash, read) && !worksToCome() },
+  'mining-more': { go: lapidaryTrip, when: (hash, read) => atLapidary(hash, read) && !worksToCome(), later: worksToCome },
   'mining-ending': { go: lapidaryTrip, when: atLapidary },
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },

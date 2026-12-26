@@ -328,10 +328,12 @@ export const unlockInfo = (id) => state.content.unlocks.find((unlock) => unlock.
 // module (`opens`).
 export const placeClosed = (place) => Boolean(place?.opens) && !isUnlocked(place.opens);
 
+export const placeNamed = (placeId) => state.content?.settlementPlaces?.find((place) => place.id === placeId);
+
 // Whether the place `placeId` is open: what means one of them (the
 // Zaklinaczka's, the Kuźnia) asks this, and settlementOpen only what means the
 // Osada itself, as on the server (placeOpen in characters.js).
-export const placeOpen = (placeId) => Boolean(state.character?.settlementOpen) && !placeClosed(state.content?.settlementPlaces?.find((place) => place.id === placeId));
+export const placeOpen = (placeId) => Boolean(state.character?.settlementOpen) && !placeClosed(placeNamed(placeId));
 
 // The places the Osada's board and the computer's menu show: the open ones
 // and those of the one module that opens next, with its unlock as `lock`

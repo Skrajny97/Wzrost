@@ -46,6 +46,8 @@ before(async () => {
   globalThis.HTMLElement ??= globalThis.Node;
   globalThis.window.removeEventListener = () => {};
   globalThis.location = { hash: '#/osada', replace: (hash) => (sheet.replaced = hash) };
+  // Opened from no view of the game: „Powrót” goes by its address.
+  globalThis.history = { state: null };
   sheet.node = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [sheet.node]);
   const others = globalThis.fetch;
@@ -198,6 +200,12 @@ describe('the board and a closed place', () => {
       assert.equal(title, 'Salon Gier');
       assert.ok(words.includes('Dostęp zablokowany. Salon Gier: od poziomu postaci 30. Twój poziom: 22.'), words);
     }
+    // „Powrót” leads to the board, from a closed Targowisko too.
+    for (const place of ['forge', 'market']) {
+      const screen = await screenAt({ place });
+      byClass(screen, 'back-button')[0].click();
+      assert.equal(sheet.replaced, '#/osada', place);
+    }
     const [, words] = await said({ place: 'hermitage' });
     assert.ok(words.includes('Dostęp zablokowany. Chata Pustelnika: od poziomu klasy 50. Twój poziom klasy: 24.'), words);
   });
@@ -321,6 +329,27 @@ describe('the narrator', () => {
       narrator.narrate();
     }
   });
+});
+
+test('the Samouczki tell of the places that are open, and on server 0 of them all, as before', async () => {
+  const { mountTutorials } = await import('../src/client/screens/tutorials.js');
+  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze licytują', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
+  const told = (pace, level, classLevel = level) => {
+    on(pace, level, classLevel, { tutorial: ['settlement-welcome', 'mining-welcome'] });
+    const screen = globalThis.document.createElement('main');
+    mountTutorials(screen).unmount();
+    return Object.keys(words).filter((id) => screen.textContent.includes(words[id]));
+  };
+  // Below the Osada too, whoever played before the narrator came.
+  for (const level of [19, 20, 100]) assert.deepEqual(told('0', level), Object.keys(words));
+  assert.deepEqual([told('1', 15), told('1', 20, 22), told('1', 25, 27), told('1', 30, 33), told('1', 35, 41), told('1', 43, 50)], [
+    ['board'],
+    ['board', 'works'],
+    ['board', 'others', 'forge', 'works'],
+    ['board', 'others', 'forge', 'tavern', 'quarters', 'works'],
+    ['board', 'others', 'forge', 'tavern', 'quarters', 'market', 'works'],
+    Object.keys(words),
+  ]);
 });
 
 describe('what leads to a place waits for it', () => {

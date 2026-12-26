@@ -1745,13 +1745,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
     if (art) {
-      const size = () => {
-        link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`;
-        // A picture that comes late moves the name under it: with a padlock's
-        // two lines on the board the names are set out again.
-        const map = link.closest('.settlement-map');
-        if (map?.querySelector('.settlement-place--locked')) keepNamesOnBoard(map);
-      };
+      const size = () => (link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`);
       if (art.complete && art.naturalWidth) size();
       else art.addEventListener('load', size, { once: true });
     }
@@ -1856,14 +1850,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // The page's letters, loaded after the first look, may move the board.
   document.fonts?.ready.then(() => !gone && fitMap());
 
-  // A place's heading, with the way back to where it was opened from.
-  const placeHeading = (place, subtitle) =>
+  // A place's heading, with the way back to the board, or to where else it was
+  // opened from (`back`).
+  const placeHeading = (place, subtitle, back = SETTLEMENT) =>
     h(
       'div',
       { class: 'page-heading page-heading--back' },
       h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: place.name }), h('p', { class: 'page-subtitle', text: subtitle })),
-      // From Gościwit's card table back to where it was opened.
-      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(back, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
     );
 
   // A place still closed, on a server that opens them one module after
@@ -1933,7 +1927,8 @@ export function mountSettlement(container, { params = {} } = {}) {
     const residentsTable = () => plays && cardsOpen && residentCardsPanel(resident);
     fill(
       container,
-      placeHeading(place, resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name })),
+      // From Gościwit's card table back to where it was opened.
+      placeHeading(place, resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }), place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
       // screen, while an evening is on (andrzejki.js; the author, 24.11.2026:

@@ -15,7 +15,7 @@ import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narratorIdle } from './narrator.js';
-import { call, placeClosed, state, unlockInfo } from './state.js';
+import { call, placeClosed, placeNamed, state, unlockInfo } from './state.js';
 import { closeSheet, openSheet, withButton } from './ui.js';
 
 const ART = 20;
@@ -34,7 +34,7 @@ function rewardLines(day) {
 // Osada is still closed (a server that opens the places one module after
 // another): the pack waits for it, and the window says till when.
 function packWaits() {
-  const salon = state.content?.settlementPlaces?.find((place) => place.id === 'casino');
+  const salon = placeNamed('casino');
   if (!placeClosed(salon)) return null;
   return h('p', { class: 'sheet-text', text: t('Pakiet kart poczeka w Salonie Gier, który otworzy się na {level}. poziomie postaci.', { level: unlockInfo(salon.opens).level }) });
 }
