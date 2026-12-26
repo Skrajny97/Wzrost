@@ -1,0 +1,14 @@
+{
+  "id": "insight-system-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a chosen champion of the ancient magical System in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, elegant dark graphite plate armour with thin glowing turquoise lines running along its edges and a glowing turquoise hexagon on the chest, a dark metal half visor with one narrow line of turquoise light over his eyes with the nose, mouth and chin bare, dark swept hair, two tall translucent panes of turquoise light floating behind his shoulders like wings, a long dark cloak that breaks at its hem into small glowing turquoise squares of light, a slender sword of turquoise light held low in one hand, epic, majestic and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021429006258647
+  },
+  "images": 4
+}

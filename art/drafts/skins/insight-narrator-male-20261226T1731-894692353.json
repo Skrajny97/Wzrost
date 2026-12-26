@@ -1,0 +1,14 @@
+{
+  "id": "insight-narrator-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a hero of an old Slavic fantasy world in the mysterious cloak of the Narrator who tells the whole story, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a deep indigo hood up over his head, his nose, mouth and chin showing from its shadow and two small calm turquoise lights for the eyes, a long heavy indigo cloak whose inner lining is a living night sky full of silver stars and thin golden constellations, broad golden embroidery along its edges, a round golden clasp shaped like an open eye, a dark fitted doublet with silver thread, one bare hand raised with a small star of turquoise light floating above the palm, an old thick book with a golden lock held at his side in the other hand, dark boots, epic, magical and mysterious, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020657422807481
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "insight-scribe-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the legendary Chronicler who writes down the fate of heroes in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a long coat of black ink, solid black velvet at the shoulders and its wide hem dissolving into flowing black ink and ribbons of glowing golden handwriting curling around his legs, a high collar of layered old parchment pages, a half mask of white parchment with golden letters over his eyes with the nose, mouth and chin bare, dark swept hair, a golden belt with small ink bottles and sealed scrolls, one bare hand on a tall staff shaped like a giant white feather quill with a glowing golden nib, dark boots, epic, majestic and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026029160287645
+  },
+  "images": 4
+}
