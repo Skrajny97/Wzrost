@@ -164,13 +164,13 @@ describe('the oak’s privileges in the engine', () => {
 
   test('Mniejsze zlecenia: half the herbs, crops and potions for the same gold, also of an order hung before', () => {
     const smaller = power['smaller-orders'];
-    const plain = board({ kinds: ['herb', 'crop', 'potion', 'fish'] });
-    const less = board({ kinds: ['herb', 'crop', 'potion', 'fish'], smaller }, plain, 2000);
+    const plain = board({});
+    const less = board({ smaller }, plain, 2000);
     let seen = 0;
     for (const [index, { order }] of [...plain.slots, plain.weekly].entries()) {
       const light = [...less.slots, less.weekly][index].order;
       for (const [place, good] of e.goodsOf(order).entries()) {
-        const halved = good.kind !== 'fish';
+        const halved = ['herb', 'crop', 'potion'].includes(good.kind);
         seen += halved ? 1 : 0;
         assert.equal(e.goodsOf(light)[place].count, halved ? Math.ceil(good.count / 2) : good.count);
       }
@@ -178,7 +178,7 @@ describe('the oak’s privileges in the engine', () => {
     }
     assert.ok(seen > 0);
     // Settled again it stays as it is.
-    assert.deepEqual(board({ kinds: ['herb', 'crop', 'potion', 'fish'], smaller }, less, 3000), less);
+    assert.deepEqual(board({ smaller }, less, 3000), less);
   });
 
   test('Kamień tygodnia is an Szmaragd at least', () => {
