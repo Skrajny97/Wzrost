@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-bird-of-vyraj-female-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a bird princess sits on a horse. Her near leg: the slender thigh of ordinary thickness in smooth emerald green armour, one long light green shine along its top, dark green below it, almost black leather underneath, lies level forward from under the hip plate with the thin golden rim to the bent knee; the knee is bent under a round emerald knee piece with a thin golden rim, from it the tall narrow emerald boot with one golden line goes straight down. Her near forearm in a green armoured sleeve with a thin golden ring at the wrist reaches level forward and ends in a small bare woman's hand of light natural skin closed in a round fist, a few finger lines, narrower than the forearm. Crisp dark outline, clear clusters of light, middle and dark, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-bw.png",
+  "mask": "art/inputs/riders/epic-sit-bw-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007676696777344
+  },
+  "images": 1
+}
