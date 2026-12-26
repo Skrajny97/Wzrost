@@ -1,0 +1,27 @@
+{
+  "id": "skin8-narrator-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a full-body walking young woman, seen exactly from the side, facing right: the Narrator, the same woman as on the portrait at first sight. Her face is open and light, in full soft daylight, nothing covers it and no shadow lies on it: a smooth fair forehead, a fine brown brow, one large clear green-turquoise eye with a little white in it and dark lashes, a light smooth cheek, a small straight nose, red lips, a soft round chin, light natural skin. A soft hood of dark indigo cloth sits far back on her head; under its thin even golden brim her golden hair shows, parted over the brow. Two long thick wavy golden locks fall out of the hood: the near one from the temple past the cheek, in front of the shoulder and down over her breast to the belt in calm waves; of the far one a part shows behind the chin. Between them at the throat sits a round golden clasp. No hair behind her, nothing blows in the wind. The hood goes over into a long indigo cloak over her near shoulder, falling back in long folds to the calves, with one thin golden border, open inside as a night sky on deep midnight blue with small silver stars and one thin golden constellation. A close charcoal coat with silver embroidery down the breast, a small waist with a dark belt, a knee-long skirt of the coat with thin silver edges, a slim sleeve with a silver cuff, a relaxed bare hand; a small old brown leather book with golden corners at her hip. Slim dark slate trousers, high slim charcoal boots, flat soles. Nothing in the hands. One whole figure painted in one go, everything of one hand: soft shading in many steps, clear light and deep shade, rich clean colours, a crisp dark outline. The walk seen exactly from the side, facing right, chest and hips turned fully to the right, upright; a small well proportioned head; the whole figure inside the image, isolated on a plain background.",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin8-narrator-female.png",
+      "usage": "her walk, the right pose, step, place and size: keep the body below the neck exactly as it is, the cloak with its stars, the coat, belt, book, hands, legs and boots; the head, the hair and the clasp are only a soft unfinished sketch of where they are and how big: paint them anew, crisp, in fine detail"
+    },
+    {
+      "path": "art/inputs/walks/skin8-narrator-female-face.png",
+      "usage": "the same woman from the front, only her head, enlarged: exactly this face, open and light, these green-turquoise eyes, brows and red lips, this golden wavy hair under the brim of the hood and the clasp; turn her to the side"
+    },
+    {
+      "path": "art/inputs/walks/skin2-narrator-female-look.png",
+      "usage": "the same woman, accepted: her look in every detail and colour; not the standing pose, not the front view, no star in the hand"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08091591586007013
+  },
+  "images": 4
+}
