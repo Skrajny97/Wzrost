@@ -1,0 +1,14 @@
+{
+  "id": "camp3-anvil-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the great forge of a smith in an old slavic world: a big round domed furnace built of black and dark grey field stones, like a huge beehive taller than a man, with a wide arched mouth full of white-hot and orange fire that lights the stones around it, red heat glowing in the cracks between the stones, one very tall thick stone chimney rising from it with dark smoke and a few sparks, big leather bellows at its side, a big black anvil on a stump in front of it with a red-hot blade on it; all of dark stone, iron and red fire: it is no house, it has no walls of logs and no roof",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08062267483605279
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "camp3-scrap-bench-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the great pavilion of a scrap metal buyer: a large round market tent of canvas with broad red and white stripes, a high pointed striped roof with a scalloped edge and a small brass ball on its top, its front wide open; before it stands a big iron balance scale with two hanging pans, and around it lie three neat sorted heaps of rusty metal: old swords and axe heads, dented helmets and round shields, brown gears and chains; all of striped red and white canvas and rusty metal: it is no house, it has no walls of logs and no shingles",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029273631837633
+  },
+  "images": 4
+}
