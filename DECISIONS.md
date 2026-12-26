@@ -23748,14 +23748,15 @@ Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe prz
 
 Autor przyjął dwie z trzech: „dwie zaznaczylem bo obydwie super, więc miesiąc po miesiącu mogą dostać każdą z nich”. Pierwsza jest Płaszcz Narratora (3611-A), druga Zbroja Systemu (3611-C). Szata Kronikarza (3611-B) odrzucona. Obie nosi każda klasa, tak jak Strój Nocy Sylwestrowej.
 
-## Podział na serwery: pierwsze odpowiedzi (3612–3614, 26.12.2026)
+## Podział na serwery: odpowiedzi autora (3612–3616, 26.12.2026)
 
 Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry, drugi Worker i druga baza dla serwera 1, do których dzisiejsza gra przekazuje zapytania. Aplikacje na telefony nie potrzebują nowej wersji.
 
 - 3612-A: jedno konto na oba serwery, do pięciu postaci na każdym.
 - 3613-A: kupione Punkty Systemu i stroje zostają na serwerze, na którym gracz je kupił. Limit 400 zł na 30 dni i limit kwartału liczą się razem z obu serwerów.
 - 3614-B: nowy gracz sam wybiera serwer na początku gry, „z poleceniem wybrania serwera”. Ekran startu ma o to wprost poprosić i zaznaczyć, który serwer jest polecany nowym.
-- 3615 (kiedy otworzyć) i 3616 (imiona z serwera 0) czekają na odpowiedź.
+- 3615-B: serwer 1 rusza, gdy będzie gotowy, a dzień wyznacza autor: „Gdy będzie gotowy dasz mi znać i ja powiem po prostu kiedy ruszamy.”
+- 3616-A: przez pierwszy miesiąc imię postaci z serwera 0 może na serwerze 1 wziąć tylko jej właściciel. Potem jest wolne.
 
 ## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
 

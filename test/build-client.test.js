@@ -127,9 +127,14 @@ test('a page whose files did not come loads again by itself, a few times, and th
 
 test('the introduction is walked on the joined files, and both deploys take those very files', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const [, walked, deployed] = workflow.split(/^ {2}(?=first-steps:|configuration:)/m);
+  const jobs = workflow.split(/^ {2}(?=[a-z-]+:$)/m);
+  const job = (name) => jobs.find((one) => one.startsWith(`${name}:`));
+  const walked = job('first-steps');
   assert.ok(walked.indexOf('node tools/build-client.mjs') > 0);
   assert.ok(walked.indexOf('node tools/build-client.mjs') < walked.indexOf('node tools/first-steps.cjs'));
-  const deploys = deployed.split('npx wrangler deploy').slice(0, 2);
-  for (const steps of deploys) assert.ok(steps.includes('node tools/build-client.mjs') && steps.includes('= "$WALKED"'));
+  for (const name of ['deploy', 'test-version']) {
+    // Server 1's own Worker, deployed before the game's, has no page to serve (tools/servers.mjs).
+    const [before, after] = job(name).split(/npx wrangler deploy(?! --config wrangler\.s1\.json)/);
+    assert.ok(after !== undefined && before.includes('node tools/build-client.mjs') && before.includes('= "$WALKED"'), name);
+  }
 });
