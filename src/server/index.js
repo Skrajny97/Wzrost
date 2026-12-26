@@ -92,6 +92,7 @@ import {
   createCharacter,
   deleteCharacter,
   getCharacter,
+  getRealDamage,
   listCharacters,
   nameNoticeSeen,
   weekNoticeSeen,
@@ -271,6 +272,8 @@ const routes = [
   ['POST', '/api/author/chat/moderator', setModerator],
   ['GET', '/api/content', ({ request, env }) => json(publicContent(), 200, contentKept(request, env))],
   ['GET', '/api/character', getCharacter],
+  // „Średnio w walce” of the Statystyki (real-damage.js in the engine).
+  ['GET', '/api/character/real-damage', getRealDamage],
   ['GET', '/api/profile/:name', characterProfile],
   ['POST', '/api/character', createCharacter],
   ['POST', '/api/character/name', renameCharacter],

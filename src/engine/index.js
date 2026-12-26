@@ -55,6 +55,7 @@ export * from './builder-spirit.js';
 export * from './events.js';
 export * from './crafting.js';
 export * from './preview.js';
+export { realDamage, realDamageKey } from './real-damage.js';
 export * from './quests.js';
 export * from './skills.js';
 export * from './skill-demo.js';
