@@ -23,7 +23,7 @@
 
 import { paintBird, plumes } from './epic-bird.js';
 import { paintGlass, panes } from './epic-glass.js';
-import { EMBER, paintMoth } from './epic-moth.js';
+import { EMBER, isWing, paintMoth, paintWings } from './epic-moth.js';
 import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
 import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
 
@@ -54,7 +54,7 @@ const ROAD = 94 / TICKS;
  * and last row; tail: the last billow of a cloud drawn anew, from the left.
  * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face' | 'tail', Int16Array>} Spots
  */
-/** `anew`: a storm as it was drawn anew, with billows in its cloud (epic-storm.js). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
+/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
 
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
@@ -116,7 +116,7 @@ export function roomOf(living, place, width, height) {
 export function figureOf(living, place, picture, map, { width: wide, height: high, frames }) {
   /** @param {number} one a pixel of the map */
   const partOf = (one) => (one >>> 24 ? one & 255 : 0);
-  const anew = map.some((one) => partOf(one) === PART.billow);
+  const anew = map.some((one) => partOf(one) === PART.billow || (partOf(one) === PART.amber && isWing((one >>> 8) & 255)));
   const room = roomOf(living, place, wide, high);
   const width = room.left + wide + room.right;
   const height = room.top + high + room.bottom;
@@ -148,7 +148,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
     ramps[family] = ramp;
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }
-  if (anew) ramps.glow = GLOW;
+  if (anew && living === 'storm') ramps.glow = GLOW;
   if (living === 'bird') Object.assign(ramps, plumes(ramps.feather));
   if (living === 'glass') Object.assign(ramps, panes(ramps.glass));
 
@@ -309,7 +309,7 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
     eyes(figure, frame, tick, px);
     if (figure.place === 'portrait') flakes(figure, tick, seed, board);
     if (marks && figure.place === 'walk') for (let step = 0; step < STEPS; step += 1) drip(figure, tick, step, board);
-  } else if (figure.living === 'moth') paintMoth(figure, frame, tick, px);
+  } else if (figure.living === 'moth') (figure.anew ? paintWings : paintMoth)(figure, frame, tick, px);
   else if (figure.living === 'bird') paintBird(figure, frame, tick, px);
   else if (figure.living === 'glass') paintGlass(figure, frame, tick, px);
   else if (figure.anew) paintStorm(figure, frame, tick, { seed, marks, back }, board);
@@ -532,11 +532,11 @@ export function marksOf(figure, back = ROAD, seed = 0) {
   const { living, spots, frames, room } = figure;
   const every = living === 'storm' ? STRIDE : STRIDE / 2;
   return Array.from({ length: (STEPS * (STRIDE / 2)) / every }, (_, step) => {
-    const tick = step * every + (figure.anew ? mod(OUT, STRIDE) : 0);
+    const tick = step * every + (figure.anew && living === 'storm' ? mod(OUT, STRIDE) : 0);
     const { sole } = spots[mod(tick, frames)];
     // The cloud leaves embers where its tail touches the road, and once in a storm
     // the lightning strikes out of it, behind them.
-    if (figure.anew) {
+    if (figure.anew && living === 'storm') {
       const { tail } = spots[mod(tick, frames)];
       const faint = mod(tick + ahead(seed), STORM) !== OUT;
       return { tick, x: faint ? tail[0] + 3 : footOf(tail, seed), y: sole[2] + 1, long: 0, drop: null, faint };

@@ -28,7 +28,10 @@ the drawing, clear where nothing moves, else
                 fades by round one, or, within the ring, WITHIN and those round
                 the skull; 16 more on the wing's edge, 32 more on the second
                 wing; how far the skull on it is, which is the way the light goes
-  amber         what is gold and brown on the wing: 1 for the ring round the
+  amber         (of one drawn in layers: 1 its ring, 2 a vein, 3 its edge and the
+                dots there, 4 the amber underside, 32 more on the lower wing; how far
+                it is from the skull)
+                what is gold and brown on the wing: 1 for the ring round the
                 skull, else 0, and the same two marks; how far the skull is
   skull         0 for bone, 1 for its hollows, 32 more for the second; 0
   feeler        how far from its tip; 0
@@ -608,7 +611,7 @@ FLIGHT = {'plume': (1, .3, 2.2), 'shoulder': (4, 1, 2.2), 'cloak': (7, .7, 2.6),
 TRIPS = {'walkers': 40, 'riders': 24}
 
 
-def feathered(made, kind):
+def feathered(made, kind, picture):
     part, piece, along = (made[:, :, n].astype(int) for n in range(3))
     ticks = np.zeros(part.shape)
     last = piece[(part == PARTS['feather']) & (piece < 20)].max()
@@ -637,15 +640,41 @@ def feathered(made, kind):
     return out
 
 
-# Of each kind what makes the ticks out of the source's numbers.
-TIMED = {'bird': feathered}
+def winged(made, kind, picture):
+    """Of a moth's feelers also how far each pixel is from the tip, which is always
+    aglow; and the dark hollow of the mask round its eye, which burns with it (2).
+    The rest its painter counts by itself."""
+    out = made.copy()
+    part, piece, along = made[:, :, 0], made[:, :, 1], made[:, :, 2]
+    # The ends of the veins under the fur are no edge of the wing.
+    upper = (part == PARTS['amber']) & (piece == 3)
+    out[upper & (along > .7 * along[part == PARTS['velvet']].max()), 1] = 2
+    eyes = part == PARTS['eyes']
+    beside = np.zeros(eyes.shape, bool)
+    for dx, dy in AROUND:
+        beside |= np.roll(np.roll(eyes, dy, 0), dx, 1)
+    dark = beside & (part == 0) & (picture[:, :, 3] > 0) & (lightness(picture) < 90)
+    out[dark] = (PARTS['eyes'], 2, 0, 255)
+    feeler = part == PARTS['feeler']
+    wide = {'walkers': 128, 'riders': made.shape[1]}[kind]
+    for at in range(0, made.shape[1], wide):
+        for one in (1, 2):
+            cells = np.zeros(feeler.shape, bool)
+            cells[:, at:at + wide] = feeler[:, at:at + wide] & (made[:, at:at + wide, 1] == one)
+            if cells.any():
+                out[cells, 1] = made[cells, 2].max() - made[cells, 2]
+    return out
 
 
-def bare(source, living, kind):
+# Of each kind what makes the numbers of the map out of the source's.
+TIMED = {'bird': feathered, 'moth': winged}
+
+
+def bare(source, living, kind, picture):
     """The map of a figure whose pixels came numbered (<picture>.map.png)."""
     made = source.copy()
     made[made[:, :, 0] >= LINE] = 0
-    return TIMED[living](made, kind) if living in TIMED else made
+    return TIMED[living](made, kind, picture) if living in TIMED else made
 
 
 def opened(path):
@@ -689,7 +718,7 @@ def main():
                 picture = opened(drawing)
                 parts = opened(layers if os.path.exists(layers) else mask)
                 assert picture.shape == parts.shape, name
-                made = bare(parts, outfit['living'], kind) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
+                made = bare(parts, outfit['living'], kind, picture) if os.path.exists(layers) else maps_of(picture, parts, wide or picture.shape[1])
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
                 png = io.BytesIO()

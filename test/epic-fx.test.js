@@ -180,8 +180,17 @@ describe('the figure of an epic skin at each tick', () => {
         const { from, a } = figure.cells;
         return placesOf(figure, frame, PART.skull).filter((_, n) => a[from[frame * PARTS + PART.skull] + n] >> 5 === side);
       };
-      const [there, back] = [0, 1].map((turn) => [brightest(turn, skull(0)), brightest(turn, eyes), ...(place === 'portrait' ? [brightest(turn, skull(1))] : [])]);
-      const rising = (ticks) => ticks.every((tick, n) => n === 0 || tick - ticks[n - 1] > 3);
+      // Drawn anew it is seen all the way, in the veins that go from the one to the
+      // other, near the skull and near the shoulder.
+      const vein = (from1, to) => (frame) => {
+        const { from, a, b } = figure.cells;
+        const first = from[frame * PARTS + PART.amber];
+        return placesOf(figure, frame, PART.amber).filter((_, n) => a[first + n] === 2 && b[first + n] >= from1 && b[first + n] < to);
+      };
+      const far = Math.max(...figure.cells.b.subarray(figure.cells.from[PART.amber], figure.cells.from[PART.amber + 1]));
+      const veins = (turn) => (figure.anew ? [brightest(turn, vein(far * 0.3, far * 0.45)), brightest(turn, vein(far * 0.7, far * 0.85))] : []);
+      const [there, back] = [0, 1].map((turn) => [brightest(turn, skull(0)), ...veins(turn), brightest(turn, eyes), ...(place === 'portrait' ? [brightest(turn, skull(1))] : [])]);
+      const rising = (ticks) => ticks.every((tick, n) => n === 0 || tick - ticks[n - 1] > (figure.anew ? 0 : 3));
       assert.ok(rising(there), `${name}: ${there}`);
       assert.ok(rising(back.toReversed()), `${name}, on its way back: ${back}`);
       // Between two journeys the wing is as it is drawn: of its ribs, which are
@@ -206,7 +215,7 @@ describe('the figure of an epic skin at each tick', () => {
 
   // The author, 24.12.2026: „trzeba zrobić dużo efektów wokół nich podczas chodu i jazdy”.
   test('what leaves a storm drawn anew keeps to the crown’s tips and to the air and the road behind it', () => {
-    for (const { name, place, figure } of figures.filter(({ figure }) => figure.anew)) {
+    for (const { name, place, figure } of figures.filter(({ skin, figure }) => skin.living === 'storm' && figure.anew)) {
       const { width } = figure;
       const seen = { crown: 0, behind: 0 };
       for (let tick = 0; tick < LOOP; tick += 1) {
@@ -228,7 +237,7 @@ describe('the figure of an epic skin at each tick', () => {
   });
 
   test('a storm drawn anew goes from the crown down the bolt and through the cloud, billow by billow, and out into the road; then the collar has its own', () => {
-    for (const { name, place, figure } of figures.filter(({ figure }) => figure.anew)) {
+    for (const { name, place, figure } of figures.filter(({ skin, figure }) => skin.living === 'storm' && figure.anew)) {
       assert.equal(LOOP % STORM, 0, name);
       const { from, at: places, a, b } = figure.cells;
       const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n], b[from[frame * PARTS + which] + n]));
@@ -379,11 +388,11 @@ describe('what the steps leave on the road', () => {
   test('a print or an eye comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
     for (const { name, skin, figure } of walks) {
       const marks = marksOf(figure);
-      assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4) + (figure.anew ? OUT % 8 : 0)), name);
+      assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4) + (skin.living === 'storm' && figure.anew ? OUT % 8 : 0)), name);
       // Drawn anew the cloud leaves them itself, faint ones under its tail; and
       // once in a storm, as the light is at its last billow, a bolt comes down
       // behind it, on the scorch as it is in the middle of its tick.
-      if (figure.anew) {
+      if (skin.living === 'storm' && figure.anew) {
         for (const seed of [0, 1, 2]) {
           const own = marksOf(figure, undefined, seed);
           for (const { x, y } of own.filter((mark) => mark.faint)) {

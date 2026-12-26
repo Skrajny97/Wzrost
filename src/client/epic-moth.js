@@ -10,8 +10,12 @@
 //
 // All of it is on the figure: nothing flies off it or round it. The eyes that
 // open on the road under its steps are epic-ground.js's.
+//
+// On the way he and she are drawn anew (26.12.2026), with two wings one over the
+// other and golden veins that are always seen: there the same light is
+// paintWings's.
 
-import { PART, PARTS, SWELL, colours, upTo } from './epic-pixels.js';
+import { PART, PARTS, SWELL, colours, light, mod, upTo } from './epic-pixels.js';
 
 /** @typedef {import('./epic-paint.js').Figure} Figure */
 
@@ -119,5 +123,85 @@ export function paintMoth({ place, cells, ramps, width }, frame, tick, px) {
   for (let n = from[parts + PART.blade]; n < from[parts + PART.blade + 1]; n += 1) {
     const hot = heat(front - along(a[n] >> 5, b[n]));
     if (hot > 1) px[at[n]] = EMBER[upTo((tone[n] >> 1) + hot, WHITE)];
+  }
+}
+
+// ---- As it is drawn anew ----
+
+// What of a wing's gold a piece is (tools/epic-maps.py): 32 more on the lower one.
+const RING_OF = 1;
+const EDGE_OF = 3;
+const UNDER = 4;
+const LOWER = 32;
+/** Whether amber of a map is a vein, an edge or an underside, which only the new drawing tells. @param {number} piece */
+export const isWing = (piece) => (piece & 15) > RING_OF && (piece & 15) <= 4 && (piece & 16) === 0;
+
+// How far the veins go from the skull to the shoulder.
+/** @type {Record<'walk' | 'ride', number>} */
+const VEINS = { walk: 57, ride: 31 };
+// The gold at each heat: white where the light is, and orange as it cools.
+const BLAZE = [0, 4, 5, 6, 8, 9];
+// The feelers take the light from the brow to their tips, which are always aglow.
+const TIP = 3;
+
+/** @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
+export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
+  const { from, at, tone, a, b } = cells;
+  const { velvet, amber } = ramps;
+  const root = VEINS[place === 'ride' ? 'ride' : 'walk'];
+  // One time from the skull to the eyes, and the next from the eyes to the skull.
+  const back = Math.floor(tick / JOURNEY[place]) % 2 === 1;
+  const front = (mod(tick, JOURNEY[place]) - LEAD) * FAST;
+  /** How far past a place of the wing the light is. @param {number} far from the skull */
+  const past = (far) => front - (back ? root + NECK - far : far);
+  const eyes = front - NECK / 2 - (back ? 0 : root);
+  const slow = SWELL[(tick * 4) & 63];
+  const parts = frame * PARTS;
+  /** The first and the last pixel of a part. @param {number} part */
+  const of = (part) => [from[parts + part], from[parts + part + 1]];
+
+  // The cloth round the veins.
+  for (let [n, end] = of(PART.velvet); n < end; n += 1) {
+    const near = a[n] % LOWER;
+    const hot = near < 7 ? heat(past(b[n])) : 0;
+    if (near === 1 && hot === 5) px[at[n]] = EMBER[2];
+    else if (hot - near + 1 > 0) px[at[n]] = velvet[upTo(tone[n] + hot - near + 1, velvet.length - 1)];
+  }
+
+  // The gold: the ring burns with the skull in it, as does the eye of the lower
+  // wing, the light goes through the veins, and with every stride a gleam runs down
+  // the edge.
+  const [gold, last] = of(PART.amber);
+  const top = Math.floor(at[gold] / width);
+  const gleam = mod(tick, STRIDE) * FALLS - 2;
+  const burning = flare(past(0));
+  for (let n = gold; n < last; n += 1) {
+    const piece = a[n] % LOWER;
+    const hot = piece === RING_OF ? burning : Math.max(heat(past(b[n])), piece === EDGE_OF ? (GLEAM[gleam - Math.floor(at[n] / width) + top] ?? 0) : 0);
+    if (!hot) continue;
+    // Dim gold glows orange as it cools; what is lighter by itself only shines, and
+    // so does the broad underside, whose folds are to be seen.
+    const own = amber[upTo(tone[n] + hot, amber.length - 1)];
+    const lit = EMBER[BLAZE[hot]];
+    px[at[n]] = piece === UNDER || light(own) > light(lit) ? own : lit;
+  }
+
+  // The skull: white with fire in its hollows, else it smoulders, a little paler
+  // and darker by turns.
+  for (let [n, end] = of(PART.skull); n < end; n += 1) {
+    if (a[n]) {
+      if (burning) px[at[n]] = EMBER[burning === 5 ? 5 : burning - 1];
+    } else if (burning > 2) px[at[n]] = EMBER[upTo(4 + burning, WHITE)];
+    else if (Math.abs(slow) > 0.5) px[at[n]] = amber[upTo(tone[n] + (slow > 0 ? 1 : -1), amber.length - 1)];
+  }
+
+  const seen = flare(eyes);
+  // (In the dark hollow round it only an ember.)
+  for (let [n, end] = of(PART.eyes); n < end && seen > 1; n += 1) px[at[n]] = a[n] === 2 ? EMBER[seen - 1] : EMBER[upTo((a[n] ? 3 : 4) + seen, WHITE)];
+  for (let [n, end] = of(PART.feeler); n < end; n += 1) {
+    const hot = flare(eyes - 1.5 * b[n]);
+    const tip = a[n] < TIP;
+    if (hot > 1) px[at[n]] = EMBER[upTo(3 + hot + (tip ? 1 : 0), WHITE)];
+    else if (tip) px[at[n]] = EMBER[5 - a[n] + (slow > 0 ? 1 : 0)];
   }
 }
