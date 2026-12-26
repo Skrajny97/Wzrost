@@ -404,3 +404,11 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Skrypty w `wrath2/`: `wdye.py` (kolory sukni), `wprep.py`, `wlayers.py` (wzory i maski), `wfin.py`, `wgown.py` (składanie części), `wparts.py` (warstwy głowy), `gown.py` (ruch sukni), `walkw.py` (chód), `checkw.py` (pomiar), `film13.py`.
 - Suknia w ruchu to jeden rysunek: przednia krawędź z brokatem przesuwa się w całości za kolanem i goleniem, tylna zostaje przy płaszczu, a fałdy między nimi trochę się rozszerzają albo zwężają. Rąbek unosi się z przodu o 1–6 px, więc widać tylko czubek buta.
 - Pomiar: stopa 76, 64, 53, 41 u obu nóg, ślizg najwyżej 0,5 px, głowa 0, 1, 2, 1 px, koniec brokatu wychyla się o 3 px, ręka około 15 px w każdą stronę.
+
+## Jeździec Gniewu Niebios, on, z przyjętego chodu A (26.12, noc)
+
+- Sposób jak u Ducha Gór, w `ride4/`: `compose.py` sadza figurę z warstw chodu (nogi, ręka i krótszy płaszcz jako wzór), `masks.py` i PixelLab rysują udo, kolano, przedramię i pięść, `/resize` ze 128 na 97 px, `heads.py` i jeszcze raz PixelLab: głowa z koroną w wielkości 0,84 głowy z chodu oraz błyskawica na płaszczu, `fin.py`: krawędzie, okruchy, końce włosów z chodu, wodze. Twarzy nikt nie malował ręcznie.
+- Płaszcz jest o 11 rzędów krótszy niż w chodzie, a chmura kończy się bez ostatniego małego kłębka, żeby zmieścić się w 96 px. Spada za siodłem na zad konia, siodło widać.
+- Wybrane szkice: siedząca figura 3, głowa 2, błyskawica 3. Jedna wersja, bo reszta różniła się tylko drobiazgami.
+- Wielkość: oko–siodło 35, oko–podeszwa 60 (reguła 34,8 i 60,7).
+- Gdy inni zlecają rysowanie w tym samym czasie, `wrath2/run.sh` czeka tylko na wolne miejsce za trwającym zleceniem. Drugie czekające zlecenie GitHub by odwołał.

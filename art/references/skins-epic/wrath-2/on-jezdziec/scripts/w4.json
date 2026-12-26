@@ -1,0 +1,20 @@
+{
+ "rider6-skin-wrath-of-heavens-male-a-face": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/riders/epic-wm-head.png",
+   "mask": "art/inputs/riders/epic-wm-head-mask.png",
+   "transparent": true,
+   "prompt": "pixel art, only the head of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a noble stern clean-shaven man, the lord of storms: a high clear brow, a strong straight nose, a closed mouth, a strong jaw, light natural skin, one clear open eye with a bright golden iris and a white glint under a dark straight brow, an ear, one thin golden vein of lightning down the cheek, the rest of the skin clean, the bare neck. On his brow a narrow golden band with five sharp bolts of lightning standing up from it: each has a white-hot core and golden edges, is wider at its foot, breaks a little and tapers to a sharp tip, the middle one the tallest, clear dark gaps between them; not sticks, not a comb. Silver-white hair combed back under the band into the streaming mass behind him. A clean clear face with few large shapes, a crisp dark outline before the face. Nothing else: no halo, no sparks, no glow, no background, no second face"
+  }
+ },
+ "rider6-skin-wrath-of-heavens-male-a-bolt": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/riders/epic-wm-bolt.png",
+   "mask": "art/inputs/riders/epic-wm-bolt-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture: only a part of a heavy violet cloak hanging in long straight folds, light violet on the ridges, almost black in the depths; along one fold runs one thin crisp bolt of golden lightning with a white core, broken in sharp small angles, with two short side branches, all of one piece, thinning out at its lower end. No second bolt, no loose dots, no glow, no sparks, no background"
+  }
+ }
+}
