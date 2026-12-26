@@ -1,0 +1,23 @@
+{
+  "id": "skin2-moth-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, a rough sketch, drawn anew in fine clean detail in the same pose, size, place and outline: a tall slender silent man, the lord of the dusk moths, standing very upright, light and elegant, a long neck, straight back, narrow waist. TWO GREAT OVERLAPPING MOTH WINGS hang from his shoulders behind him like a cloak: the upper wing in front, long and broad, deep dusk violet with a soft velvet sheen, thin golden veins fanning out from the shoulder, near its end a large golden ring with a pale golden skull inside, below it a dark band with golden dots along a scalloped edge; the lower wing beneath it showing towards the legs, its amber and ochre underside with golden veins, a small golden eye spot and the same dark scalloped dotted edge; both wings one calm clear shape each with a crisp dark outline, ending above the ground. Under a deep violet hood with a thin golden hem a pale bone half mask shaped like a skull, seen exactly from the side, one glowing amber eye in a dark socket, below it the bare mouth and chin with light natural skin; two long thin elegant moth antennae rising in slender curves from the brow, pale at the root and brown at the tip. Around the shoulders a full collar of cream fur in separate pointed tufts, light on top, ochre brown in the shade. Close slender armour of dark violet steel plates, almost black in the gaps, one clear light violet gleam on every plate: breast, belly, upper arm, bracer, thigh, knee; a few thin golden lines along the edges, a closed violet gauntlet, tall black leather boots. Very dark, middle and light clearly apart, rich violet and gold, nothing dusty, nothing drowned in black; no weapon, nothing in the hands; seen exactly from the side, facing right, only one eye showing, the chest and hips turned fully to the right; the whole figure from the antennae to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin2-moth-male-guide.png",
+      "usage": "the pattern, a rough sketch: copy its pose, size, place, strict side view and outline exactly, the two overlapping wings with veins, ring, skull, dots and scallops, the long antennae, the hood, mask and fur collar, but draw everything anew in fine clean detail"
+    },
+    {
+      "path": "art/references/skins-epic/round-2/portraits/cien-B-gra.png",
+      "usage": "the look: the same man, his skull mask with amber eyes under the violet hood, the antennae, the cream fur collar, the slender violet plates with light violet gleams, the moth wings with golden ring, skull and dots and amber underside, the black boots; not his standing pose, no daggers"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08086919988526238
+  },
+  "images": 4
+}
