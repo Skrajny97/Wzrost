@@ -924,7 +924,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   // The offers of goods of one kind, a tile each: the same good stands there as
   // many times as it is offered, each with its own price and count (the author,
   // 26.12.2026: „to ma się wyświetlać jako osobne kafelki tego samego”).
-  const offerTile = ({ id, goods, from, bid, whole }) => {
+  const offerTile = ({ id, goods, from, bid, whole, seller }) => {
     const count = formatNumber(goods.count);
     return h(
       'button',
@@ -932,7 +932,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         type: 'button',
         class: 'mk-good-tile',
         'data-offer': id,
-        'aria-label': bid ? t('{name}: licytacja od {gold} zł za sztukę, {count} szt.', { name: goods.name, gold: tenth(from), count }) : t('{name}: {gold} zł za sztukę, {count} szt.', { name: goods.name, gold: tenth(from), count }),
+        'aria-label': bid ? t('{name}: licytacja od {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }) : t('{name}: {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }),
         onClick: openOffer(id),
       },
       slotArt(goods),
@@ -940,6 +940,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       coin(bid ? t('od {gold}', { gold: tenth(from) }) : from >= 1e5 ? shortGold(Math.round(from)) : tenth(from)),
       h('span', { class: 'mk-note', text: whole ? t('całe {count} szt.', { count }) : t('{count} szt.', { count }) }),
       bid && h('span', { class: 'mk-note', text: t('licytacja') }),
+      h('span', { class: 'mk-note mk-tile-seller', text: seller }),
     );
   };
   function goodsOfKind() {

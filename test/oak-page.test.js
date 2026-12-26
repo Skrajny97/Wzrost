@@ -106,7 +106,7 @@ describe('the oak on the page', () => {
     assert.deepEqual(rows(), groups.at(-1).leaves.map((id) => ALL.find((leaf) => leaf.id === id).name));
     // Those taken: what is to be set first.
     await tap(tab('Moje'));
-    assert.deepEqual(rows(), ['Okolica do wyboru', 'Gruba zwierzyna', 'Aż się sprzeda']);
+    assert.deepEqual(rows(), ['Wybrany region', 'Gruba zwierzyna', 'Do skutku']);
     // No acorn to spend: at first what one has; without any, what there is to choose.
     open(osada({ leaves: ['relist'], left: 0 }));
     assert.equal(tab('Moje').getAttribute('aria-selected'), 'true');

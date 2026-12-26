@@ -600,8 +600,8 @@ describe('every auction in one list', () => {
 
 describe('the goods', () => {
   // The offers as the server gives them: a tile each, and one whole for its sheet.
-  const tile = (id, goods, from, more = {}) => ({ id, goods, from, bid: false, whole: false, ...more });
-  const TILES = [tile(1, herb('yarrow', 'Krwawnik', 20), 11), tile(2, herb('yarrow', 'Krwawnik', 100), 12), tile(9, herb('yarrow', 'Krwawnik', 50), 14, { whole: true }), tile(10, herb('yarrow', 'Krwawnik', 10), 4, { bid: true }), tile(3, herb('nettle', 'Pokrzywa', 3), 21)];
+  const tile = (id, goods, from, more = {}) => ({ id, goods, from, bid: false, whole: false, seller: 'Zielarka', ...more });
+  const TILES = [tile(1, herb('yarrow', 'Krwawnik', 20), 11), tile(2, herb('yarrow', 'Krwawnik', 100), 12), tile(9, herb('yarrow', 'Krwawnik', 50), 14, { whole: true }), tile(10, herb('yarrow', 'Krwawnik', 10), 4, { bid: true }), tile(3, herb('nettle', 'Pokrzywa', 3), 21, { seller: 'Łucznik' })];
   const byPiece = (id, count, price, all = count * price) => offer(id, herb('yarrow', 'Krwawnik', count), { buyNow: all, pieces: { price, listed: count } });
   const OFFERS = { 1: byPiece(1, 20, 11), 2: byPiece(2, 100, 12, 1100), 9: offer(9, herb('yarrow', 'Krwawnik', 50), { buyNow: 700 }), 10: offer(10, herb('yarrow', 'Krwawnik', 10), { fixed: false, buyNow: null, minBid: 40 }) };
   const GOODS = { at: 'goods', kind: 'herb', goods: TILES, found: 60, page: 48, counts: { rarities: {} }, view: { sort: 'name', rarity: null } };
@@ -637,9 +637,9 @@ describe('the goods', () => {
   test('a tile an offer: the same good as many times as it is offered, each with its own price and count; the orders; more of them', async () => {
     await mount('goods', 'herb');
     const tiles = all(container, (one) => one.classList.contains('mk-good-tile')).map((one) => plain(one.textContent));
-    assert.deepEqual(tiles, ['Krwawnik1120 szt.', 'Krwawnik12100 szt.', 'Krwawnik14całe 50 szt.', 'Krwawnikod 410 szt.licytacja', 'Pokrzywa213 szt.']);
+    assert.deepEqual(tiles, ['Krwawnik1120 szt.Zielarka', 'Krwawnik12100 szt.Zielarka', 'Krwawnik14całe 50 szt.Zielarka', 'Krwawnikod 410 szt.licytacjaZielarka', 'Pokrzywa213 szt.Łucznik']);
     assert.ok(says(container, 'Zioła') && says(container, 'Cena za sztukę'));
-    assert.equal(by(container, 'data-offer', '2').getAttribute('aria-label'), 'Krwawnik: 12 zł za sztukę, 100 szt.');
+    assert.equal(by(container, 'data-offer', '2').getAttribute('aria-label'), 'Krwawnik: 12 zł za sztukę, 100 szt., wystawia Zielarka');
     button(container, 'Najtańsze').click();
     await settled();
     button(container, 'Pokaż kolejne (55)').click();
@@ -922,7 +922,7 @@ describe('one\'s own trade', () => {
 // tiles a tap on it lists (the server counts them: market-counts.test.js), and
 // the page asks for them each time it comes on show.
 describe('the numbers on the squares of "Kupuję"', () => {
-  const CARD = (id, key, name, count) => ({ id, goods: { kind: 'card', key, name, count }, from: 50, bid: false, whole: false });
+  const CARD = (id, key, name, count) => ({ id, goods: { kind: 'card', key, name, count }, from: 50, bid: false, whole: false, seller: 'Zielarka' });
   const BUY = (more = {}) => ({
     at: 'buy',
     offers: 20,

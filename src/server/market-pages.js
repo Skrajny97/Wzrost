@@ -81,7 +81,8 @@ const lightRows = (db, row, now, where = '1', binds = []) =>
     .prepare(
       // `IS NOT`: the test version's own offers have no seller.
       `SELECT market_offers.id, kind, good, count, start_price, buy_now, piece_price, listed, bid, ends_at, json_extract(item, '$.base') AS base, json_extract(item, '$.slot') AS slot,
-         json_extract(item, '$.rarity') AS rarity, json_extract(item, '$.level') AS item_level, market_bids.amount AS my_bid
+         json_extract(item, '$.rarity') AS rarity, json_extract(item, '$.level') AS item_level, market_bids.amount AS my_bid,
+         seller_id, seller_name
        FROM market_offers LEFT JOIN market_bids ON market_bids.offer_id = market_offers.id AND market_bids.character_id = ?
        WHERE state = 'open' AND ends_at > ? AND seller_id IS NOT ? AND seller_user_id IS NOT ? AND ${where}`,
     )
@@ -100,6 +101,8 @@ const lightOffer = (offer) => ({
   bid: offer.bid,
   endsAt: offer.ends_at,
   myBid: offer.my_bid,
+  // The test version's own offers have no seller.
+  seller: offer.seller_id === null ? tuning().testSeller : offer.seller_name,
 });
 
 const lightOf = async (db, row, now, where, binds) => (await lightRows(db, row, now, where, binds).all()).results.map(lightOffer);
@@ -317,8 +320,9 @@ async function auctions(db, player, now, asked) {
 // wyświetlać jako osobne kafelki tego samego”, after a player who took the
 // cheapest one's price for that of all): `from` the price of its piece
 // (pieceAsk), `bid` where it is only auctioned, `whole` where all of it goes at
-// once. By name and then by that price, by the price alone or by how many there
-// are.
+// once, `seller` whose it is („powinno pokazywac sie od kogo pochodzi dany
+// towar”). By name and then by that price, by the price alone or by how many
+// there are.
 const ORDERS = ['name', 'cheap', 'many'];
 function tilesOf(light, order = 'name') {
   // What is said of a good, once however many offer it.
@@ -331,7 +335,7 @@ function tilesOf(light, order = 'name') {
   const tiles = light.map((offer) => {
     const good = goodOf(offer);
     const { each, bid } = pieceAsk(offer, content());
-    return { good, tile: { id: offer.id, goods: { ...good.view, count: offer.count }, from: each, bid, whole: !bid && !offer.piecePrice && offer.count > 1 } };
+    return { good, tile: { id: offer.id, goods: { ...good.view, count: offer.count }, from: each, bid, whole: !bid && !offer.piecePrice && offer.count > 1, seller: offer.seller } };
   });
   const names = [...goods.values()].sort((a, b) => a.view.name.localeCompare(b.view.name, 'pl') || (a.key < b.key ? -1 : 1));
   for (const [place, good] of names.entries()) good.place = place;

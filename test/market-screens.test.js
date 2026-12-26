@@ -258,6 +258,7 @@ describe("the Targowisko's screens through the API", () => {
       [other, OTHER, 3, 10, false, true],
     ]);
     assert.deepEqual([byCount.found, byCount.view.sort], [5, 'many']);
+    assert.deepEqual(byCount.goods.map((one) => one.seller), ['Zielarka', 'Handlarz', 'Handlarz', 'Zielarka', 'Zielarka']);
     // By name the same goods stand together, the cheapest first and the auctions last; by the price whatever is cheaper.
     const ids = async (sort) => (await herbs(sort)).goods.map((one) => one.id);
     const own = [many, few, pack, auction];

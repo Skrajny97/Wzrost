@@ -5770,8 +5770,8 @@
   "W tej ofercie jest {count} szt.": "There are {count} in this offer.",
   "Cena za szt.": "Price each",
   "z {count}": "of {count}",
-  "{name}: licytacja od {gold} zł za sztukę, {count} szt.": "{name}: auction from {gold} gold per piece, {count} pcs",
-  "{name}: {gold} zł za sztukę, {count} szt.": "{name}: {gold} gold per piece, {count} pcs",
+  "{name}: licytacja od {gold} zł za sztukę, {count} szt., wystawia {seller}": "{name}: auction from {gold} gold per piece, {count} pcs, put up by {seller}",
+  "{name}: {gold} zł za sztukę, {count} szt., wystawia {seller}": "{name}: {gold} gold per piece, {count} pcs, put up by {seller}",
   "całe {count} szt.": "all {count} pcs",
   "Cena za sztukę": "Price per piece",
   "Ile sztuk?": "How many?"

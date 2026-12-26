@@ -22844,13 +22844,15 @@ button.tale-seal-face {
 /* The privileges as a list, by where they work. */
 .oak-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
 
+/* The five names stand in one row on every phone, smaller on a narrow one. */
 .oak-tabs {
   display: flex;
-  gap: 6px;
+  gap: clamp(3px, 1.5vw, 6px);
 }
 
 .oak-tab {
@@ -22859,7 +22861,7 @@ button.tale-seal-face {
   justify-items: center;
   min-width: 0;
   min-height: 48px;
-  padding: 4px 6px;
+  padding: 4px clamp(2px, 1.5vw, 6px);
   border: 1px solid var(--border-world);
   border-radius: 8px;
   background: rgba(13, 17, 11, 0.6);
@@ -22868,7 +22870,7 @@ button.tale-seal-face {
 }
 
 .oak-tab b {
-  font-size: 16px;
+  font-size: clamp(12.5px, 4.1vw, 16px);
 }
 
 .oak-tab small {
@@ -22993,7 +22995,7 @@ button.tale-seal-face {
 
 /* On a computer the list stands beside the tree and scrolls there. */
 :root[data-layout='desktop'] .oak-rows {
-  max-height: calc(100dvh - 330px);
+  max-height: calc(88dvh - 250px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -56416,6 +56418,15 @@ button.rift-row:active {
 .mk-good-tile .slot {
   width: 56px;
   height: 56px;
+}
+
+/* Whose offer it is, on one line however long the name; whole in its window. */
+.mk-tile-seller {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mk-good-tile strong {
