@@ -23702,6 +23702,8 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 
 Gracz miał „Zlecenia po Twojemu” i nie znalazł, gdzie się wybiera, co oddawać: wybór jest pod wszystkimi kartkami Tablicy. Przywileje, które zostawiają graczowi wybór (Zlecenia po Twojemu, Wybrany region, Automatyczna rozbiórka), mówią teraz w opisie, gdzie się go robi, i mają w oknie Dębu przycisk „Ustaw”, który prowadzi prosto do tego miejsca. „Do skutku” zaznacza się przy każdej ofercie, więc przycisku nie ma.
 
+Przegląd wszystkich trzydziestu przywilejów (26.12.2026) znalazł przy tym dwie usterki, naprawione od razu: „Ustaw” przy Automatycznej rozbiórce otwiera zakładkę „Przedmioty”, bo tylko tam jest to ustawienie, a zdanie o brakującym budynku Obozu zostaje także przy przywileju już wziętym. Drugi trop czeka na Strażnicę 2. poziomu, bo dopiero od niego Strażnica tropi stwora.
+
 ## Opis gildii i opis postaci (pomysły dwóch graczy, 26.12.2026, od 0.8.90)
 
 Gracz: „żeby w głównym widoku gildii, pod herbem, można było wstawić opis gildii: chodzi głównie o wpisanie zasad, bo (…) wielu członków nie czyta czatu”. Drugi gracz: „opis postaci który moglibyśmy dodać i byłby widziany pod postacią gdy się w nią wejdziesz (pod tytułem jaki nosimy)”. Autor: „propozycje do zrealizowania”.

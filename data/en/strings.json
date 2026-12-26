@@ -5687,6 +5687,7 @@
   "następny: {percent}%": "next: {percent}%",
   "{name}, już Twój": "{name}, already yours",
   "Zadziała, gdy w Obozie stanie {building}.": "It works once the {building} stands in your Camp.",
+  "{building} {level}. poziomu": "{building} of level {level}",
   "Zlecenie tygodnia: {name}": "Order of the week: {name}",
   "List gończy: {name}": "Wanted poster: {name}",
   "Zlecenie: {name}": "Order: {name}",

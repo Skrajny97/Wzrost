@@ -8,6 +8,7 @@ import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
+import { t } from './i18n.js';
 import { acornsOf, bonusOf, oakAwake, osadaLeaves, osadaOakOn, withOakNotes } from './oak.js';
 import { goodLabel, orderChest, requireOpen, settlementOf, settlementView } from './settlement.js';
 
@@ -55,12 +56,20 @@ function nearest({ board, stocks, posters, folk, gold }) {
   return deeds.sort(byDrops).map(({ drops, ...one }) => ({ ...one, acorn: acornShare(drops, content()) }));
 }
 
-// The privileges that would do nothing yet, each with the camp's building it
-// waits for (data/settlement.json, `oak.needs`).
-function lacking(player, leaves, now) {
+// The privileges that do nothing yet, taken or not, each with the camp's
+// building it waits for (data/settlement.json, `oak.needs`), and its level where
+// what the privilege adds to starts later than at the first (the Strażnica
+// tracks a creature from its 2nd).
+function lacking(player, now) {
   const levels = campLevels(player.buildings, now, content());
   const { needs = {} } = content().settlement.oak;
-  return Object.fromEntries(Object.entries(needs).flatMap(([id, building]) => (leaves.includes(id) || levels[building] > 0 ? [] : [[id, content().buildingsById[building].name]])));
+  return Object.fromEntries(
+    Object.entries(needs).flatMap(([id, building]) => {
+      const { name, effect } = content().buildingsById[building];
+      const from = effect?.fromLevel ?? 1;
+      return levels[building] >= from ? [] : [[id, from > 1 ? t('{building} {level}. poziomu', { building: name, level: from }) : name]];
+    }),
+  );
 }
 
 // The level the oak wakes at (data/unlocks.json).
@@ -82,7 +91,7 @@ export function osadaOakView(player, { stored, board, stocks, posters, folk, now
     leaves,
     ...acorns,
     bonus: leaves.length === 0 ? bonus : 0,
-    lacks: lacking(player, leaves, now),
+    lacks: lacking(player, now),
     soon: acorns.share === null ? [] : nearest({ board, stocks, posters, folk, gold: row.gold }),
   };
 }
