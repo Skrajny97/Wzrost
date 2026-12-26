@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-female-a-breast",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the bodice of a tall slim royal woman, the queen of storms: her breast in profile at the right edge, below it a narrow waist, a straight belly; a close bodice of dark indigo silk with fine golden lightning embroidery running down its front edge, at the waist a belt with a thin silver edge that dips to a point at the front, below it the beginning of the long skirt with its silver and golden chequered front panel hanging from the belt. Clear dark, middle and silver light, rich colours, nothing dusty, a crisp dark outline along the breast and the belly. The long silver lock that falls over her breast stays. No arm in front, no hand, no front view, no second breast, no bare skin below the neck, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-w-breast.png",
+  "mask": "art/inputs/walks/epic-wrath-w-breast-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08039946140183343
+  },
+  "images": 1
+}

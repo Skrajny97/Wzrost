@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-female-a-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the head, the crown, the hair round the face and the collar of a tall royal woman, the queen of storms, in strict profile. A beautiful proud young face: a high clear brow, a fine straight nose, full closed red lips, a soft firm chin, light natural skin; one clear open eye with a bright golden iris, a white glint and dark lashes under a fine dark brow; one thin golden vein of lightning down the cheek, the rest of the skin clean; a long slender bare neck. On her brow a narrow golden band with five slim sharp bolts of lightning standing up from it, a white-hot core and golden edges, each a little wider at its foot, broken a little and tapering to a needle tip, the middle one the tallest, clear dark gaps between them; fine and light, not sticks, not a comb, no thorns. Long silver-white hair: one long smooth lock falls from the temple over the collar down to her breast, a second one hangs on the far side of the neck; all the rest streams back from under the crown over the collar, white light on the locks, slate blue shade between them. On her shoulders a narrow collar of storm cloud close to the neck: a few soft billows, lilac silver light on their tops, slate violet below, almost black beneath; it is cloud, not fur. Crisp dark outline, clear light, middle and dark. Only one eye, no front view, no sparks, no halo, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-w-head.png",
+  "mask": "art/inputs/walks/epic-wrath-w-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08042582408587139
+  },
+  "images": 1
+}

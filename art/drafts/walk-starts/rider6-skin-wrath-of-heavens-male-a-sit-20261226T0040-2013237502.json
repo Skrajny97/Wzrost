@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a stern king of the storm sits on a horse. His near leg in dark navy blue cloth trousers: the thigh of ordinary thickness lies level forward from under the silver edge of his indigo robe to the bent knee, lighter above, nearly black below, with two or three soft folds; below the knee the shin goes straight down into the tall brown boot with its turned cuff. His near arm is bent at the elbow: the sleeve of indigo violet silk reaches level forward, its wide end has a silver hem and hangs open a little under the wrist, dark inside; out of it comes a bare hand of light natural skin closed in a round fist with a few finger lines. Crisp dark outline, clear flat clusters of shade, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-wm.png",
+  "mask": "art/inputs/riders/epic-sit-wm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08030490183830262
+  },
+  "images": 1
+}
