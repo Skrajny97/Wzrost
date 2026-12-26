@@ -1,0 +1,14 @@
+{
+  "id": "insight-head-sw",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a slender young woman in strict profile. A visor of brushed graphite steel over brow, eye and nose, lighter towards the front; one upright line of glowing turquoise light down its front edge; one narrow eye glows turquoise in the dark eye opening; a slim cheek guard with one thin turquoise line on its front edge along the jaw. In front of it her delicate bare lower face in one smooth field of light natural skin: soft closed rosy lips, a small fine chin. Long thick black hair with deep teal lights sweeps back from the visor over the crown in soft bows. No beard, no black lines in the skin, no horns, no ears. The same head at this small size, nothing added, every shape clear. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight-head-sw.png",
+  "mask": "art/inputs/riders/insight-head-sw-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08010332653257582
+  },
+  "images": 1
+}

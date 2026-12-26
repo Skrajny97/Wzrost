@@ -1,0 +1,14 @@
+{
+  "id": "insight-head-sm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a man in strict profile. Short thick black hair with a few soft cool lights covers the crown and falls to the nape; his ear and the side of his neck are bare, light natural skin. A visor of brushed graphite steel over brow, eye and nose, lighter towards the front, held by a narrow steel band above the ear; one upright line of glowing turquoise light down its front edge; one narrow eye glows turquoise in the dark eye opening; a steel cheek guard with one thin turquoise line on its front edge along the jaw. In front of it his bare lower face in one smooth field of skin: closed lips, a strong clean-shaven chin. No beard, no black lines in the skin, no horns, no pointed ears. The same head at this small size, nothing added, every shape clear. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight-head-sm.png",
+  "mask": "art/inputs/riders/insight-head-sm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0800934010081821
+  },
+  "images": 1
+}

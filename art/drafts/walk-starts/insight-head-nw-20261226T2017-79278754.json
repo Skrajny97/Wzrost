@@ -1,0 +1,14 @@
+{
+  "id": "insight-head-nw",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a young woman in a hood, in strict profile. The hood of heavy indigo cloth is up, smooth, with one thin even golden edge round its opening; in it honey blond hair along her cheek and her delicate bare face, light natural skin: a smooth brow, a fine dark eyebrow, one calm eye with a white point and a turquoise iris, dark lashes, a small straight nose, soft closed rosy lips, a fine chin. No mask. The same head at this small size, nothing added, every shape clear. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight-head-nw.png",
+  "mask": "art/inputs/riders/insight-head-nw-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007940748002794
+  },
+  "images": 1
+}

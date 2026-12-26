@@ -1,0 +1,14 @@
+{
+  "id": "insight-head-nm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a man in a deep hood, in strict profile. The hood of heavy indigo cloth is up, smooth and round, with one thin even golden edge round its opening; in front of the golden edge his bare face, light natural skin: the forehead in warm brown shade, one calm eye with a white point and a turquoise iris, a straight nose, closed firm lips, a strong clean-shaven chin. No hair, no beard, no mask. The same head at this small size, nothing added, every shape clear. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight-head-nm.png",
+  "mask": "art/inputs/riders/insight-head-nm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007890031072828
+  },
+  "images": 1
+}
