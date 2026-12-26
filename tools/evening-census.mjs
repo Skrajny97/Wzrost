@@ -146,15 +146,15 @@ const PERIODS = [
   ['0.8.80–0.8.87', '2026-12-25T17:37:30Z', '2026-12-26T17:43:20Z'],
   ['od 0.8.88, jedne zasady walki', '2026-12-26T17:43:20Z', null],
 ].map(([name, from, to]) => ({ name, from: Date.parse(from), to: to === null ? Number.MAX_SAFE_INTEGER : Date.parse(to) }));
+const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
+const { invasionChance } = await import('../src/engine/invasions.js');
+const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
+const EDGE = rules.invasions.penalty.edge;
 for (const period of PERIODS) {
   const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}created_at >= ${period.from} AND ${of}created_at < ${period.to}`;
   const { fought } = await one(`SELECT COUNT(*) AS fought FROM invasions WHERE ${settled()}`);
   console.log(`== Najazdy ${period.name} (od ${new Date(period.from + HOUR).toISOString().slice(0, 16).replace('T', ' ')})${fought < 8 ? ': jeszcze za mało walk' : ''}`);
   if (fought < 8) continue;
-  const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
-  const { invasionChance } = await import('../src/engine/invasions.js');
-  const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
-  const EDGE = rules.invasions.penalty.edge;
   const every = await select(`SELECT ratio, winner = 'target' AS kept FROM invasions WHERE ${settled()}`);
   line(
     'ile razy silniejszy Najeźdźca',
