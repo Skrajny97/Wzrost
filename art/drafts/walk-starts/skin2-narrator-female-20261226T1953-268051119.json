@@ -1,0 +1,23 @@
+{
+  "id": "skin2-narrator-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking woman from the first picture, exactly the same strict side view, pose, size and place, drawn again by a master, richer and cleaner: the Narrator, a wise calm young woman who knows every story. Her head in strict profile in a deep smooth hood of heavy indigo cloth with one thin even golden edge round its opening; in it her own delicate face, light natural skin: a smooth brow, a fine dark eyebrow, one calm turquoise eye with a white point and dark lashes, a small straight nose, soft closed rosy lips, a fine chin; long wavy honey blond hair falls out of the hood along her cheek and down over her breast in one full lock, a second lock behind it. A round golden clasp at the throat. The hood goes over into a long indigo cloak that lies over her narrow near shoulder and streams back behind her in soft folds, trimmed with one thin even golden border; its open inside is a living night sky on deep midnight blue: small silver stars, a few of them bright, and one thin golden constellation. A close charcoal coat with fine silver embroidery on the front of her breast, a small waist with a dark belt, a knee-long skirt of the coat with thin silver edges, a slim sleeve with a silver cuff, a small relaxed bare hand; a small brown leather book with golden corners and a golden lock hangs from the belt at her hip. Slim dark slate trousers, high slim charcoal boots with a folded cuff, flat soles. Nothing in the hands, no staff, no star, no moon. Dark, middle and light clearly apart, rich clean colours, a crisp dark outline; the walk seen exactly from the side, facing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin2-narrator-female.png",
+      "usage": "the pattern: copy this figure exactly: the strict side view, the pose, size and place, the silhouette, the hood and the face in profile, the locks of hair, the clasp, the cloak with its golden edge and starry inside, the coat, the arm, the book, the legs and all the colours; only the drawing becomes finer: soft shading in many steps, clean edges, a crisp outline"
+    },
+    {
+      "path": "art/inputs/walks/skin2-narrator-female-look.png",
+      "usage": "the same woman from the front: the look of her face, hair, hood, clasp, coat, book and cloak in detail; not her standing pose, not her front view, no star over the hand"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08069424030515883
+  },
+  "images": 4
+}
