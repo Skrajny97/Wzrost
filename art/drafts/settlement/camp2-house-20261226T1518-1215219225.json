@@ -1,0 +1,14 @@
+{
+  "id": "camp2-house",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural warm colours, crisp dark outlines, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a forest where every building is of the same make: dark brown round logs, footings of grey field stone, roofs of wooden shingles with a little moss, small warm lantern light, tall and drawn large so that it fills the picture, standing directly on bare ground with no ground tile, base or platform under it, no people, no animals, no text: the finest house of the camp: a proud log house of two storeys with a steep shingle roof and crossed carved gable boards, white window frames with blue shutters and warm yellow light in every window, a small carved balcony, a porch with three stone steps, a stone chimney with a little smoke",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11528127386834887
+  },
+  "images": 4
+}

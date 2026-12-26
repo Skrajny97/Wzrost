@@ -1,0 +1,14 @@
+{
+  "id": "camp2-anvil",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural warm colours, crisp dark outlines, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a forest where every building is of the same make: dark brown round logs, footings of grey field stone, roofs of wooden shingles with a little moss, small warm lantern light, compact and drawn large so that it fills the picture, standing directly on bare ground with no ground tile, base or platform under it, no people, no animals, no text: a smithy: an open log shed with a tall stone chimney and a little smoke, a glowing orange forge inside, a big black anvil on a stump in front with a hammer on it, a barrel of water",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08016467642784118
+  },
+  "images": 4
+}
