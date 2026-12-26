@@ -45,15 +45,16 @@ def tiles():
     return A,B
 A,B=tiles()
 HEM=(0,2.4,.6,3.0,.4,2.6,1.0,2.8,1.4,2.2,.8,2)
-def fall(k,sway,y0=50,y1=116,dy=0,edge=66,phase=0,hem=False):
+def fall(k,sway,y0=50,y1=116,dy=0,edge=66,phase=0,hem=False,tell=None):
     """(front sheet, deep sheet) in frame k; sway(y): the sideways shift of a row"""
-    F={}; D={}
+    F={}; D={}; T={} if tell is None else tell        # tell: takes {(x, y): the stripe}, for the maps of the light
     for y in range(y0+dy,y1+1):
         t=(y-y0-dy)/(y1-y0-dy); Y=y0+t*(y1-y0); s=sway(y); L,R=ip(LEFT,Y)+s,ip(RIGHT,Y)+s
         e=min(edge,round(58.4+(Y-50)*.075+.8*math.sin(Y*.33-k*math.pi/4)+s))
         for x in range(math.floor(R),e):
             j=int((x+.5-R)/1.7); 
             if j<0: j=0
+            T[x,y]=10+j
             if hem:                               # the deep sheet ends in torn tips, the further from the fall the higher
                 q=121-2.0*j-HEM[min(11,j)]+1.1*math.sin(math.pi*k/4-j*1.9)
                 if y>q: continue
@@ -62,9 +63,9 @@ def fall(k,sway,y0=50,y1=116,dy=0,edge=66,phase=0,hem=False):
         for x in range(math.floor(L),math.ceil(R)):
             u=(x+.5-L)/(R-L)
             if u<0 or u>=1: continue
-            i=A[min(M-1,int(u*M))][(y-60-RUN*k)%LOOP]; i=min(15,i+(1 if t>.45 and i>6 else 0)+(1 if t>.75 and i>7 else 0)+(1 if t>.75 and i>10 else 0)); F[x,y]=PAL[i]          # the lower, the whiter
+            i=A[min(M-1,int(u*M))][(y-60-RUN*k)%LOOP]; i=min(15,i+(1 if t>.45 and i>6 else 0)+(1 if t>.75 and i>7 else 0)+(1 if t>.75 and i>10 else 0)); F[x,y]=PAL[i]; T[x,y]=1+min(M-1,int(u*M))          # the lower, the whiter
         xs=[x for x in range(math.floor(L),math.ceil(R)) if (x,y) in F]
-        if xs: F[min(xs)-1,y]=PAL[1]
+        if xs: F[min(xs)-1,y]=PAL[1]; T[min(xs)-1,y]=0
     return F,D
 def foam_src():
     out={}

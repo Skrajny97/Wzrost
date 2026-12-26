@@ -508,6 +508,16 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Stopa 76, 64, 53, 41 u obu nóg, ślizg najwyżej 0,5 px. Głowa i tułów 0, 1, 2, 1 px w górę, na boki 0. Bez półprzezroczystych i samotnych pikseli.
 - Koszt w PixelLab: Duch Gór, on 1,64 USD, Zmierzchnica, on 1,39, Zmierzchnica, ona 0,27. Razem 3,30 USD.
 
+### Mapy dla światła i odcienie skóry
+
+- Gałąź `ccr-skins2-gm-maps`, po jednym commicie na postać: Zmierzchnica, on 528b9e9ef, Duch Gór, on 4a5db4cd2, Zmierzchnica, ona 9288e5f9f. Każdy ma chód i jazdę. Światło i wdrożenie robi agent efektów (`epic_layers.py`, przepis w `mapy-przepis.md`).
+- Co ma być czym, mówi się raz, na nieruchomych warstwach: `moth.py` (oba skrzydła, wspólne dla niego i dla niej), `moth_him_walk.py`, `moth_her_walk.py`, `mountain_him_walk.py`. Jeździec to jeden obrazek, więc mówi się miejscami (`…_ride.py`).
+- Woda, piana, krople i czułki powstają w każdej klatce od nowa, więc żadna warstwa o nich nie wie. Programy chodów same podają, która to struga i ile rzędów pod półką (`STRAND`), ile pikseli od nasady czułka (`FEEL`) i czyj jest piksel (`TAG`).
+- Skórę lepiej wskazać listą odcieni albo miejsc niż samą zasadą „ciepły kolor”. Kość maski, skóra kaptura i złoto są równie ciepłe.
+- Brązowy cień pod brwią Ducha Gór musi zmieniać się razem ze skórą. Zostawiony, na ciemnej twarzy był jej najjaśniejszym miejscem.
+- Zakres odcienia (`span`) dobiera się pomiarem: `faces.py` porównuje jasność skóry z portretem w każdym z dziewięciu odcieni. Duch Gór ma −0,35 do 1,3, bo przy 0,6 twarz była wyraźnie ciemniejsza niż na portrecie. Zmierzchnica, on 0,6, ona 0,55.
+- W przyjętych jeźdźcach Zmierzchnicy zostały pojedyncze piksele w kolorze skóry, których nie zmienia żaden odcień: u niej (47, 46) na sukni, u niego (40, 49) i (41, 49) pod futrem.
+
 ### Pliki
 
 - `walk_dm.py`, `walk_mm.py`, `walk_mf.py` dają osiem klatek i warstwy, `check_gm.py` pomiar, `film_gm.py` film (potrzebuje `film10.py` z `round-11/scripts/walks/`), `eight.py` arkusz do gry i podgląd ośmiu klatek. Kopia na gałęzi (`scripts/`) działa sama, sprawdzone: wychodzą te same klatki co do piksela. Wszystkie szkice są na gałęzi `art-drafts`.

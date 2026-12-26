@@ -76,6 +76,8 @@ def hairwave(S,k):
         for v in [v for v in out if sum((v[0]+a,v[1]+b) in out for a,b in N8)<=1]: out.pop(v)
     return out
 def beardsway(S,k): return lean(S,lambda y:round(1.5*max(0,(y-43)/19)**1.3*math.sin(2*math.pi*k/8-.9-max(0,(y-43)/19)*.9)))
+STRAND={}                                         # {picture: {(x, y): (the stripe of the water, rows down from the ledge)}}, for the same maps
+TAG={}                                            # {picture: {(x, y): the layer its pixel is of}}, for the maps of the light (skins-epic/effects/epic_layers.py)
 def frame(k,Q,out=None):
     dy=OY+RISE[k]; C={}; L=legs(k); S=(64.4+OX,47+OY); OWN={}
     def lay(D,name=None):
@@ -87,9 +89,9 @@ def frame(k,Q,out=None):
     ld=LAG(k)
     # the water falls from the ledge: its sway runs down the fall with the water, and the whole fall leans a little with the step
     sway=lambda y:-1.3*math.cos(math.pi*(k-1)/4-(y-50)/11)*(1-.25*(y-50)/66)-1.2*max(0,(y-60)/56)*COS(k,.6)
-    F,D=wa.fall(k,sway,dy=RISE[k],edge=68,hem=True); lay(move(D,OX,0),'fall-deep')
+    T={}; F,D=wa.fall(k,sway,dy=RISE[k],edge=68,hem=True,tell=T); STRAND[k]={(x+OX,y):(n,y-50-RISE[k]) for (x,y),n in T.items()}; lay(move(D,OX,0),'fall-deep')
     if 'far' in L: lay(L['far'],'far-leg')
-    lay(move(F,OX,0),'fall-front'); fo=fm.foam(k); lay(fo,'foam'); lay({v:c for v,c in wa.rim(C,fo).items() if v[1]<124},'foam'); lay(fm.drops(k),'drops')
+    lay(move(F,OX,0),'fall-front'); fo={v:tuple(c) for v,c in fm.foam(k).items()}; lay(fo,'foam'); lay({v:c for v,c in wa.rim(C,fo).items() if v[1]<124},'foam'); lay(fm.drops(k),'drops')
     for g in comps([v for v in L.get('far',{}) if OWN[v]=='far-leg'],N4):       # crumbs of the far leg between two sheets of water are only noise
         if len(g)<22 or not any(v in L['far'] and v[1]<101 for v in g):
             u=move(D,OX,0)
@@ -109,7 +111,7 @@ def frame(k,Q,out=None):
     lay(move(Q['boulder'],OX+ld,dy),'boulder')
     soft=set(hw)|{v for v in C if OWN.get(v) in ('foam','drops','fall-front','fall-deep')}
     soft|={(x+OX+ld,y+dy) for (x,y) in Q['ridge'] if y>=52 and x<48}; C=finish(C,bare=soft,hole=6,line=46)
-    return pic(C)
+    TAG[k]=dict(OWN); return pic(C)
 if __name__=='__main__':
     from give import give
     Q=layers(); O=[{} for _ in range(8)]

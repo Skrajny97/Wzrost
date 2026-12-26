@@ -64,6 +64,8 @@ def draw(Q,cols):
     for i in range(2,len(V)-2):
         if V[i-2][1]==V[i-1][1]==V[i+1][1]==V[i+2][1]!=V[i][1]: V[i]=(V[i][0],V[i-1][1])
     n=max(1,len(V)-1); return {v:H(cols[min(len(cols)-1,int(i/n*len(cols)))]) for i,v in enumerate(V)}
+FEEL={}                                           # {picture: {(x, y): (1 the near feeler or 2 the far one, pixels from its foot)}}, for the same maps
+TAG={}                                            # {picture: {(x, y): the layer its pixel is of}}, for the maps of the light (skins-epic/effects/epic_layers.py)
 def frame(k,Q,out=None):
     """out: a dictionary that receives every layer of this frame whole, as it lies before the others hide it"""
     dy=OY+RISE[k]; C={}; L=legs(k); S=(60.6+OX,45.4+OY)
@@ -85,7 +87,9 @@ def frame(k,Q,out=None):
     under={v:H('241729') for v in poly([(52,40),(58,33),(66,40),(74,47),(73,51),(54,51)])}; lay(move(under,OX,dy))
     lay(move(Q['ff'],OX+f,dy),'far-fur'); lay(move(Q['head'],OX,dy),'head'); lay(move(Q['fn'],OX+c,dy),'near-fur')
     AN={}
-    for P,a,lag in ((l.FAR,2.6,.9),(l.NEAR,3.0,.2)): AN.update({(x+OX,y+dy):q for (x,y),q in draw(curve(P,k,a,lag),('6a553e','6a553e','8b7352','ab9875','c4a982','d4ba94','e9d8ad','f0e2bd')).items()})
+    FEEL[k]={}
+    for n,P,a,lag in ((2,l.FAR,2.6,.9),(1,l.NEAR,3.0,.2)):
+        one={(x+OX,y+dy):q for (x,y),q in draw(curve(P,k,a,lag),('6a553e','6a553e','8b7352','ab9875','c4a982','d4ba94','e9d8ad','f0e2bd')).items()}; AN.update(one); FEEL[k].update({v:(n,len(one)-1-i) for i,v in enumerate(one)})
     lay(AN,'antennae')
     see=[v for v in LOW if OWN[v]=='lower-wing']     # a sliver of the lower wing between two other layers is only noise
     for g in comps(see,N4):
@@ -94,7 +98,7 @@ def frame(k,Q,out=None):
     for g in comps([v for v in see if lum(C[v])>20 and v[1]<104],N4):
         if len(g)<9:
             for v in g: C[v]=K
-    C=finish(C,bare=set(AN)|{v for v in move(Q['fn'],OX+c,dy)}|set(move(Q['ff'],OX+f,dy)))
+    TAG[k]=dict(OWN); C=finish(C,bare=set(AN)|{v for v in move(Q['fn'],OX+c,dy)}|set(move(Q['ff'],OX+f,dy)))
     return pic(C)
 if __name__=='__main__':
     from give import give

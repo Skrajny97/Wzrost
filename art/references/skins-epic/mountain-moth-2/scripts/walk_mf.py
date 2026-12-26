@@ -64,6 +64,8 @@ def layers():
     A.pop((57,60),None); F[65,69]=H('3e2c69')                                   # the tip of the bracelet's spike and one point on the forearm
     return dict(upper={v:(c if v not in R else H('3d335e')) for v,c in U.items()},ring=R,lower=L,body=body,nh=near,mh=mid,fh=far,arm=Arm(A,F,(60.6,45.4),(58.8,63.6),(62.6,77.4),back=(-17,-4),mid=(-3,11),front=(15,30),sway=1.2),fn=fn,ff=ff,face=face,hair=hair)
 AN=('6a553e','8b7352','ab9875','c4a982','d4ba94','e9d8ad','f0e2bd')
+FEEL={}                                           # {picture: {(x, y): (1 the near feeler or 2 the far one, pixels from its foot)}}, for the same maps
+TAG={}                                            # {picture: {(x, y): the layer its pixel is of}}, for the maps of the light (skins-epic/effects/epic_layers.py)
 def frame(k,Q,out=None):
     dy=OY+RISE[k]; C={}; L=legs(k); S=(60.6+OX,45.4+OY); OWN={}
     def lay(D,name=None):
@@ -83,7 +85,9 @@ def frame(k,Q,out=None):
     hw=move(wave(Q['hair'],k),OX,dy); lay(hw,'hair')
     lay(move(Q['ff'],OX+f,dy),'far-fur'); lay(move(Q['face'],OX,dy),'head'); lay(move(Q['fn'],OX+c,dy),'near-fur')
     A={}
-    for P,a,lag in ((m.FAR,2.4,.9),(m.NEAR,2.8,.2)): A.update({(x+OX,y+dy):q for (x,y),q in draw(curve(P,k,a,lag),AN).items()})
+    FEEL[k]={}
+    for n,P,a,lag in ((2,m.FAR,2.4,.9),(1,m.NEAR,2.8,.2)):
+        one={(x+OX,y+dy):q for (x,y),q in draw(curve(P,k,a,lag),AN).items()}; A.update(one); FEEL[k].update({v:(n,len(one)-1-i) for i,v in enumerate(one)})
     lay(A,'antennae')
     see=[v for v in LOW if OWN[v]=='lower-wing']     # a sliver of the lower wing between two other layers is only noise
     for g in comps(see,N4):
@@ -95,7 +99,7 @@ def frame(k,Q,out=None):
     for g in comps([v for v in see if lum(C[v])>9],N4):                         # high up between wing and back only a thin bar of it would show
         if max(y for _,y in g)<74+dy:
             for v in g: C[v]=K
-    return pic(finish(C,bare=set(A)|set(hw)))
+    TAG[k]=dict(OWN); return pic(finish(C,bare=set(A)|set(hw)))
 if __name__=='__main__':
     from give import give
     Q=layers(); O=[{} for _ in range(8)]
