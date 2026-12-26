@@ -684,7 +684,7 @@ export async function quickHunt(context) {
     throw new ApiError(409, 'no_quick_hunts', `Szybkie Polowania się skończyły. Wrócą po ${rules.refillHours} godzinach od ostatniego.`);
   }
   const minutes = rules.minutes;
-  const next = { ...stored, [kind]: { used: count - left + 1, at: now } };
+  const next = { ...stored, [kind]: { used: count - left + 1, at: now, of: count } };
   // Potions chosen for a longer "Wyrusz" are cut to what this length takes.
   const most = potionsPerKind(minutes, content());
   const asked = body.potions && typeof body.potions === 'object' && !Array.isArray(body.potions) ? body.potions : null;

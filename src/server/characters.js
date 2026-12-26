@@ -2211,16 +2211,21 @@ const withOrbs = (view, orbs) => (view && orbs ? { ...view, orbs } : view);
 // and when they come back once all are used: `refillHours` after the last
 // one (the author: "resetowane co 12h po zużyciu"; 7.11.2026: "Zmieniamy
 // Błyskawiczne wyprawy na reset co 6 godzin, a Szybkie wyprawy na reset co
-// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at },
-// flash: { used, at } }; the Szybkie Polowania counted by the day before
-// (day, used) start anew.
+// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at,
+// of }, flash: { used, at, of } }, `of` how many there were in all when the
+// last one was used (before 0.8.87 not kept: the game's own five); the
+// Szybkie Polowania counted by the day before (day, used) start anew. Once
+// all there were are used they come back at their time, however many there
+// are now: Szóste polowanie taken after the fifth of yesterday's counted
+// them as five of six, and left one (a player, 26.12.2026).
 export function huntsLeft(row, kind, now) {
-  const { refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { count: own, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
   const count = huntsCount(row, kind);
   const done = JSON.parse(row.quick_hunts ?? 'null')?.[kind];
-  if (!done || done.used < count) return { left: count - (done?.used ?? 0), backAt: null };
+  if (!done) return { left: count, backAt: null };
   const backAt = done.at + refillHours * 3600000;
-  return now >= backAt ? { left: count, backAt: null } : { left: 0, backAt };
+  if (done.used >= Math.min(done.of ?? own, count) && now >= backAt) return { left: count, backAt: null };
+  return done.used < count ? { left: count - done.used, backAt: null } : { left: 0, backAt };
 }
 
 // How many of them there are in all: one more with Szóste polowanie (oak.js).

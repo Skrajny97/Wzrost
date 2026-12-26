@@ -23583,3 +23583,12 @@ Autor o Druidzie, któremu Artefakt z maną nic nie dawał, wybrał wariant A: �
 10. **Towarzysze** mają mniej drugiej statystyki niż gracz i nie mają Rdzenia, więc ich przywołańce wyszłyby słabsze nawet o jedną czwartą. Dlatego forma podaje, ile razy mocniej biją u towarzysza (`companionSummons`), i towarzysze zostają tak samo silni.
 11. **Testy:** oprócz powyższych `test/stat-sense.test.js`, `test/form-power.test.js`, `test/numbers-add-up.test.js`, `test/summon-force.test.js`. Pojedynki prawdziwych postaci z Areny na nowych zasadach: `tools/arena-draft.mjs` (`form-balance.yml`, `tool: arena`).
 12. **Przy okazji: formy stoją blisko siebie.** Ten sam pomiar stawia każdą prawdziwą postać w każdej formie jej ewolucji przeciw tym samym rywalom. Pierwsze ewolucje wygrywają wtedy od 43% (Truciciel) do 50% (Arkanista), drugie od 42% (Arcymag Żywiołów) do 53% (Cudotwórca), trzecie od 45% (Święty) do 53% (Władca Cieni). Duże różnice w zwykłym liczniku Areny (Bogobójca 71%, Mistrz Łuku 16%) biorą się więc z ekwipunku i punktów tych kilku graczy, a nie z form. Całościowy balans zaczyna się od tej tabeli.
+
+## Szóste polowanie nie zabiera tych, które wróciły (zgłoszenie gracza, 26.12.2026, od 0.8.87)
+
+Gracz: „Wziąłem z dębu ten perk, co dodaje po wyprawie dodatkowej szybkiej i błyskawicznej, i mi usunęło te poprzednie, zamiast 6/6 miałem 1/6”. Autor: „do poprawy szybko w ramach hotfixu”.
+
+1. **Przyczyna.** Gra pamięta, ile polowań zużyto i kiedy, a wszystkie wracają 12 (Szybkie) albo 6 godzin (Błyskawiczne) po ostatnim, gdy zużyte są wszystkie. Wczorajsze pięć z pięciu po wzięciu przywileju liczyło się jako pięć z sześciu, więc nie wracało, a zostawało jedno.
+2. **Teraz** przy zużytych zapisuje się też, ile ich wtedy było (`of` w `quick_hunts`, `huntsLeft` w `src/server/characters.js`). Zużyte wszystkie, które były, wracają o swojej porze, także gdy limit w tym czasie wzrósł albo zmalał. Przywilej wzięty przed ich powrotem daje szóste od razu, a pozostałe wracają, kiedy miały. W zapisie sprzed 0.8.87 nie ma tej liczby, więc pięć zużytych liczy się jako wszystkie.
+3. **Zwrot.** Każda postać z tym przywilejem ma po wdrożeniu od razu 6 i 6 (`migrations/0334_sixth_hunt.sql`), bo z zapisu nie da się odróżnić, kto stracił polowania, a kto zużył swoje sześć.
+4. **Test:** `test/oak-privileges.test.js` („Szóste polowanie taken later”).

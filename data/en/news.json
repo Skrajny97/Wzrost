@@ -2861,6 +2861,10 @@
     "0.8.86": {
       "title": "Version 0.8.86",
       "body": "- Giving out points? The percentages now grow evenly with every point, and you see them more precisely. Until now one point could give nothing and the next one several times as much, because the game rounded weapon damage and armour to whole numbers. Now every point really counts, in fights too.\n- The “Will grow: …” line no longer disappears when you tap “+” several times in a row.\n- The Brotherhoods’ Oak: “A land of your choice” is now “A region of your choice”. All four wanted posters can come from your highest region, from the region under the Sign of the day, or from another one you pick in your two highest lands.\n- Summons now also strike harder thanks to the second statistic of the class. For the Arcanist, the Druid and its later forms, the Creator of Elements and the Sword of Heaven it is mana, so Wisdom and Artifacts with mana are really worth having. For the Huntmaster, the Necromancer and their later forms it is Perception. In return the blows of the summons themselves are a little weaker, so a usual character is as strong as before, and one that goes for mana or Perception gains."
+    },
+    "0.8.87": {
+      "title": "Version 0.8.87",
+      "body": "- The Brotherhoods’ Oak: the “Sixth hunt” privilege is fixed. Whoever took it after using up yesterday’s five had 1 of 6 hunts instead of 6 of 6, though all of them had already come back. Now the privilege only adds the sixth.\n- Every character with this privilege gets all 6 Quick Hunts and 6 Lightning Hunts at once."
     }
   }
 }

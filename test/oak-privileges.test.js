@@ -1,6 +1,7 @@
 // What the privileges of the brotherhoods' oak (3369) do in the rest of the game (src/server/oak.js), each only for whoever has taken it: under
 // the oak in the Osada (settlement-oak.test.js), as the game has it, or on the glade. The names are synthetic.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import * as e from '../src/engine/index.js';
@@ -308,6 +309,29 @@ for (const on of [true, false]) {
       while ((await call('POST', '/api/hunts/quick', { cookie, body: { areaId: 'windfalls-edge', kind: 'flash' } })).status === 200) { done += 1; await set('hp = 99999, hp_at = 0'); }
       assert.equal(done, on ? 6 : 5);
       assert.equal((await character()).quickHunts.flash.left, 0);
+    });
+
+    // Yesterday's five, all back by now, were counted as five of the six (a
+    // player, 26.12.2026: „zamiast 6/6 miałem 1/6”).
+    test('Szóste polowanie taken later: those that have come back stay', async () => {
+      const hours = (count) => Date.now() - count * 3600000;
+      const left = async () => { const { quickHunts } = await character(); return [quickHunts.left, quickHunts.flash.left]; };
+      const all = on ? 6 : 5;
+      await set('quick_hunts = ?', JSON.stringify({ quick: { used: 5, at: hours(13) }, flash: { used: 5, at: hours(7) } }));
+      await take('sixth-hunt');
+      assert.deepEqual(await left(), [all, all]);
+      // All of today's five gone: the sixth at once, the rest at their time.
+      await set('quick_hunts = ?', JSON.stringify({ quick: { used: 5, at: hours(11) }, flash: { used: 5, at: hours(5) } }));
+      assert.deepEqual(await left(), on ? [1, 1] : [0, 0]);
+      // Five of the six leave the sixth, however long it waits, and five of the five nothing once the privilege is gone.
+      await set('quick_hunts = ?', JSON.stringify({ quick: { used: 5, at: hours(13), of: 6 }, flash: { used: 5, at: hours(1), of: 6 } }));
+      assert.deepEqual(await left(), on ? [1, 1] : [5, 0]);
+      await set('quick_hunts = ?', JSON.stringify({ quick: { used: 6, at: hours(11), of: 6 }, flash: { used: 6, at: hours(7), of: 6 } }));
+      assert.deepEqual(await left(), [0, all]);
+      // Whoever lost them that way got them back with the fix (migrations/0334_sixth_hunt.sql).
+      const { version } = await row();
+      await (await db()).prepare(readFileSync(new URL('../migrations/0334_sixth_hunt.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '')).run();
+      assert.deepEqual([await left(), (await row()).version - version], on ? [[6, 6], 1] : [[0, 5], 0]);
     });
 
     test('Krótsza droga and Pełne juki: the day’s first exploration, given back when it is called back', async () => {
