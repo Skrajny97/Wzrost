@@ -33,7 +33,6 @@ import {
   beastLairs,
   createRng,
   guildBeastFight,
-  hardening,
   monsterCombatant,
   playerCombatant,
   simulateFight,
@@ -102,14 +101,10 @@ const FOES = {
   'a boss': () => [{ ...creature('boar', 'e0'), boss: true }],
   "a player's character": () => [{ ...lasting(form('colossus', 'e0', 'enemy')), skills: [] }],
 };
-// What gets through of a blow at a player's character: its Zahartowanie takes
-// the rest, as off any other player's blow.
-const throughOf = (foe) => foe.hardened ?? 1;
 
 // The first twenty moves of the form's fight in every company against every
 // foe, the form at a fifth of its HP, so that its heals and blows have HP to
 // give back (since #508 the big heals wait for someone below a quarter).
-// (After them every heal of every fight fades: balance.combat.healFade.)
 function* everywhere(evolutionId, unit = form(evolutionId)) {
   for (const [company, allies] of Object.entries(SIDES)) {
     for (const [against, enemies] of Object.entries(FOES)) {
@@ -123,13 +118,12 @@ const isBlow = (event) => event.actor === 'a0' && (event.kind === 'hit' || event
 
 describe("a Kleryk's healing strikes and its blows heal by one share, everywhere", () => {
   test('the data: one share by form, told at the end of its trait in Polish and in English, and nothing left of the shares by the company and the place', () => {
-    assert.deepEqual(SMITES, { 'miracle-worker': 0.35, saint: 1, archangel: 1.5, seraph: 2 });
+    assert.deepEqual(SMITES, { 'miracle-worker': 1, saint: 1.6, archangel: 2, seraph: 2 });
     assert.deepEqual(STEALS, { 'demon-slayer': 0.1, prophet: 0.08, 'heaven-avenger': 0.1 });
     const english = englishOf('evolutions').evolutions;
     const told = {
-      0.35: ['35% przywróconego HP', '35% of the HP restored'],
       1: ['tyle HP, ile przywróciło', 'the HP restored'],
-      1.5: ['półtora raza tyle HP, ile przywróciło', 'one and a half times the HP restored'],
+      1.6: ['160% przywróconego HP', '160% of the HP restored'],
       2: ['dwa razy tyle HP, ile przywróciło', 'twice the HP restored'],
     };
     for (const [id, share] of Object.entries(SMITES)) {
@@ -165,7 +159,7 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
           // Right after the heal of its own that gave the HP back.
           const heal = events[events.indexOf(smite) - 1];
           assert.deepEqual([heal.kind, heal.actor, smite.actor, smite.target], ['heal', 'a0', 'a0', weakest.id], where);
-          assert.equal(smite.damage, Math.max(1, Math.round(heal.amount * share * POWER * throughOf(weakest))), where);
+          assert.equal(smite.damage, Math.max(1, Math.round(heal.amount * share * POWER)), where);
           assert.match(smite.text, new RegExp(`leczenie razi\\. .+ traci ${smite.damage} HP\\.$`), where);
         }
         assert.equal(smites.length, events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0).length, where);
@@ -199,21 +193,17 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
     for (const { events, where } of everywhere('seer')) assert.ok(!events.some((event) => event.kind === 'drain'), where);
   });
 
-  test('no more Samotność: a support form strikes as hard alone as beside anybody, a creature and a boss alike, and a player by what gets through', () => {
+  test('no more Samotność: a support form strikes as hard alone as beside anybody, a creature, a boss and a player alike', () => {
     for (const id of SUPPORT) {
       // Its plain blows without luck: every one the middle one.
       const unit = form(id);
       const middle = (unit.weapon.min + unit.weapon.max) / 2;
       const plain = { ...unit, skills: [], weapon: { ...unit.weapon, min: middle, max: middle } };
       const whole = new Set();
-      for (const { events, foes, where } of everywhere(id, plain)) {
-        const [foe] = Object.values(foes);
+      for (const { events, where } of everywhere(id, plain)) {
         const hits = events.filter((event) => event.kind === 'hit' && event.actor === 'a0' && !event.skill);
         assert.ok(hits.length > 0, where);
-        for (const { damage } of hits) {
-          if (!foe.hardened) whole.add(damage);
-          else assert.ok(Math.abs(damage - [...whole][0] * foe.hardened) <= 1, `${where}: ${damage} of ${[...whole][0]}`);
-        }
+        for (const { damage } of hits) whole.add(damage);
       }
       assert.equal(whole.size, 1, `${id}: ${[...whole]}`);
     }
@@ -265,7 +255,7 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
               const heal = last((each) => each.kind === 'heal' && each.actor === 'a0');
               const foe = foes.find((each) => each.id === event.target);
               const { weaknesses } = content.monstersById[foe.monsterId] ?? content.worldBossesById[foe.monsterId] ?? {};
-              const whole = heal.amount * SMITES[id] * POWER * (1 + (weaknesses?.sacred ?? 0)) * (foe.monsterId ? 1 : 1 / hardening(foe.level, content.balance));
+              const whole = heal.amount * SMITES[id] * POWER * (1 + (weaknesses?.sacred ?? 0));
               // (Its Odporność na magię as the fight's table tells it, in
               // whole percents.)
               const slack = 1 + 0.01 * whole;
@@ -274,8 +264,8 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
             } else if (event.kind === 'drain') {
               const { damage } = last(isBlow);
               assert.ok(event.amount <= Math.max(1, Math.round(damage * STEALS[id])), `${id}, ${place}: ${event.amount} of ${damage}`);
-              // The whole share while no heal fades; on the two bosses, where
-              // a blow deals the most, all the HP it misses instead.
+              // The whole share; on the two bosses, where a blow deals the
+              // most, all the HP it misses instead.
               if (event.amount >= damage * STEALS[id] - 0.5 || (/Bestia|Postrach/.test(place) && event.hp === own.maxHp)) seen += 1;
             }
           }
@@ -295,17 +285,17 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
     }
   });
 
-  // How high a Kleryk climbs the Wieża Solo: every tenth floor from the 100th
-  // to the 480th, 8 fights each, counted as floors won.
+  // How high a Kleryk climbs the Wieża Solo: every fourth floor round the one
+  // of its own level, 8 fights each, counted as floors won.
   const climbs = (path, level, data) => {
     let won = 0;
-    for (let floor = 100; floor <= 480; floor += 10) {
+    for (let floor = level - 60; floor < level + 90; floor += 4) {
       for (let i = 0; i < 8; i++) {
         const { character, equipped } = playerOf('realistic', 'cleric', level, data, i, path);
         if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
       }
     }
-    return 100 + (10 * won) / 8;
+    return level - 60 + (4 * won) / 8;
   };
 
   test('each form climbs the Wieża Solo higher for its trait, by some twenty floors on average (18 on 26.12.2026)', () => {

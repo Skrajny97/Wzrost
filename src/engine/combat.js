@@ -349,7 +349,6 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 /** @returns {Record<string, any>} */
 const blankFighter = () => ({
   id: undefined, side: undefined, name: undefined, isPlayer: undefined, family: undefined, elite: undefined, champion: undefined, boss: undefined, position: undefined,
-  hardened: undefined, pressing: undefined,
   level: undefined, maxHp: undefined, hp: undefined, weapon: undefined, scalingValue: undefined, damageScale: undefined, armor: undefined,
   magicResist: undefined, dodgeRating: undefined, dodgeChance: undefined, critRating: undefined, critChance: undefined, critCurve: undefined,
   critPower: undefined, willRating: undefined, speed: undefined, skills: undefined, recovery: undefined, regen: undefined, mana: undefined,
@@ -375,33 +374,9 @@ const blankFighter = () => ({
 // allies do (the guild wars' battles of five on five, guild-wars.js); else
 // the foes, creatures, pick theirs at random by position, and two equal
 // teams of characters were not equal: the allies won four battles in five.
-// Healing and shields fade in a fight that drags on (balance.combat
-// healFade; 1498 A for the players' duels, every fight's since 26.12.2026):
-// from move `from` on, every heal and every new shield gives back `perMove`
-// less a move, so none from the move it reaches nothing (the moves of a
-// fight of two: one of more counts its moves for every two fighters). The
-// author, 8.12.2026: the forms that heal most could heal till the last move.
 // A reflection never gives back more than balance.combat.reflectCap of a
 // blow (#414), a shield's retort included.
-//
-// Zahartowanie (26.12.2026; the author: „Nie może być tak, że Arena ma jakieś
-// specjalne zasady, wszystko musi być takie samo wszędzie”): the share of a
-// blow, a spell or an effect of `actor` that gets through to `target`. A
-// character's level takes the rest off it (`hardened`, balance.combat
-// hardening, formulas.js), whoever strikes and wherever, and as much off one
-// at its companions. A summon has none: the blows at it strike whole
-// (summonTakes), so it takes as many of them in a duel as on an exploration.
-// A creature strikes at one so hardened as many times harder by its own
-// level (`pressing`), at most as many as takes it all back: against a
-// creature of one's own level or above nothing changes, and a lower one is
-// safer. It took the place of the duels' own pace, their blows weaker than
-// anywhere else (1495 A, #469): the forms' blows grow faster than their HP,
-// and without it two characters of level 300 would fell each other in two
-// blows. What a shield or a reflection took is what got through.
-const through = (/** @type {any} */ actor, /** @type {any} */ target) => (target.hardened ? Math.min(1, target.hardened * (actor.pressing ?? 1)) : 1);
 
-// What a skill that only heals or shields has (fadedAway in simulateFight).
-const FADING_KEYS = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'most', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
 // What a blow's words would name, in a fight nobody will read.
 const NO_WORDS = Object.freeze({});
 
@@ -421,19 +396,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // both sides (skills, potions, drained life, a spring's water), gives back
   // a share less. Elsewhere the amount stays exactly as it was.
   const sunless = 1 - (trait?.healMalus ?? 0);
-  // Every heal and every shield (a skill's, a party's veil, a mana shield)
-  // fades from healFade.from on (balance.combat), so that no form holds out
-  // behind them for ever.
-  const fade = tuning.healFade ?? null;
-  const pace = 2 / Math.max(2, allies.length + enemies.length);
-  const faded = () => (fade ? Math.max(0, 1 - fade.perMove * Math.max(0, actions * pace - fade.from)) : 1);
-  // A skill that only heals or shields, or works only through its shield
-  // (a veil's retort and slow, a mana shield's reflection and elements),
-  // gives nothing once the fade has reached nothing, so it is not used
-  // then (#414: no skill used where it does nothing); its other numbers
-  // only say how it works.
-  const fadedAway = (/** @type {Record<string, any>} */ skill) =>
-    faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => FADING_KEYS.has(key));
   // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
   // kind, gives back the biggest share less any living foe of it brings.
   const healCut = (/** @type {Unit} */ unit) => {
@@ -442,8 +404,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const other of units) if (other.side !== unit.side && other.hp > 0 && (other.wound ?? 0) > most) most = other.wound;
     return 1 - most;
   };
-  // `whole`: a potion's, which heals what it says however long the fight.
-  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount, whole = false) => restore(unit, amount * sunless * (whole ? 1 : faded()) * healCut(unit));
+  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * healCut(unit));
   // Life drained by a skill on many foes (Lament dusz, Mgła Nawii, Pomór):
   // one use gives back at most `drainMost` of the maximum HP in all, the
   // rest of it is lost (23.12.2026: up to 98% in one use on a Tower's floor).
@@ -456,8 +417,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   };
   // A rise from fainting with a share of the HP (Cud, Cudowne ocalenie,
   // Wieczna chwała) is a heal like any other (#414): Bez słońca takes its
-  // share and a long fight's fade too, down to the 1 HP every such rise leaves.
-  const riseHp = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(share * unit.maxHp * sunless * faded() * healCut(unit)));
+  // share, down to the 1 HP every such rise leaves.
+  const riseHp = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(share * unit.maxHp * sunless * healCut(unit)));
   // An evolved character's trait and skills get their code and state only in
   // a fight with one.
   const evolving = allies.some((/** @type {Unit} */ unit) => unit.feat) || enemies.some((/** @type {Unit} */ unit) => unit.feat);
@@ -646,7 +607,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
 
   // Borowina (the place's trait `healBonus`): the allies' healing, by
   // skills and potions, gives back a share more HP. No random numbers.
-  const mend = (/** @type {Unit} */ unit, /** @type {number} */ amount, whole = false) => heal(unit, unit.side === 'ally' ? amount * (1 + (trait?.healBonus ?? 0)) : amount, whole);
+  const mend = (/** @type {Unit} */ unit, /** @type {number} */ amount) => heal(unit, unit.side === 'ally' ? amount * (1 + (trait?.healBonus ?? 0)) : amount);
 
   // A potion of a kind (`heal`, `mana`, `cure` or `revive`) the unit carries
   // and has not drunk yet in this fight; of the cures the one for the effect
@@ -665,7 +626,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const potionTexts = content.potionUse.texts;
     const power = 1 + (unit.potionBonus ?? 0);
     if (kind === 'heal') {
-      const amount = mend(unit, potion.amount * power * unit.maxHp, true);
+      const amount = mend(unit, potion.amount * power * unit.maxHp);
       log(() => ({ t, kind: 'potion', effect: 'heal', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkHeal', actions, { ...vars, amount }) }));
     } else if (kind === 'cure') {
       // The effect goes and stays off to the end of the fight.
@@ -906,7 +867,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // Taniec cieni and Taniec ostrzy do nothing against casters alone (the
       // audit of 23.12.2026: they woke, took their mana and dodged nothing).
       if (skill.kind === 'evade' && !units.some((foe) => foe.side !== unit.side && foe.hp > 0 && strikesPhysically(foe))) continue;
-      if (!WOUND_KINDS.has(skill.kind) || skill.used || unit.hp >= skill.params.below * unit.maxHp || fadedAway(skill) || !manaFor(unit, skill.mana, t)) continue;
+      if (!WOUND_KINDS.has(skill.kind) || skill.used || unit.hp >= skill.params.below * unit.maxHp || !manaFor(unit, skill.mana, t)) continue;
       skill.used = true;
       unit.mana -= skill.mana;
       const vars = { actor: unit.name, skill: skill.name };
@@ -955,10 +916,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             if (member.side !== unit.side || member.hp <= 0) continue;
             // A shield held already keeps what it does (Lustro many throws
             // back, Lodowa zbroja slows): the points only grow.
-            member.shield = { ...member.shield, points: Math.max(member.shield?.points ?? 0, Math.round(member.maxHp * p.guard * anointed * faded())) };
+            member.shield = { ...member.shield, points: Math.max(member.shield?.points ?? 0, Math.round(member.maxHp * p.guard * anointed)) };
             if (member !== unit) guarded.push({ id: member.id, shield: member.shield.points });
           }
-          text = say(texts, 'skillShieldParty', actions, { ...vars, percent: Math.round(p.guard * anointed * faded() * 100) });
+          text = say(texts, 'skillShieldParty', actions, { ...vars, percent: Math.round(p.guard * anointed * 100) });
         } else if (skill.kind === 'shield') {
           // A share of the unit's mana at once makes the shield, each point
           // of mana `ratio` points of damage, more with the skill's level
@@ -973,7 +934,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil(most / p.ratio));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(Math.min(taken * p.ratio, most) * faded()),
+            points: Math.round(Math.min(taken * p.ratio, most)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
@@ -1008,7 +969,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const frostbite = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     const winter = units.find((one) => one.side !== unit.side && one.hp > 0 && one.feat?.frostbite);
     if (!winter) return;
-    const raw = ((winter.weapon.min + winter.weapon.max) / 2) * winter.damageScale * winter.feat.frostbite * through(winter, unit);
+    const raw = ((winter.weapon.min + winter.weapon.max) / 2) * winter.damageScale * winter.feat.frostbite;
     const shelter = unit.shelter ? 1 - (unit.shelter.frost ?? 0) : 1;
     const full = Math.max(1, Math.round(raw * spellPower(winter, balance) * (1 - reduction(unit.magicResist, winter.level, balance)) * (1 + (unit.weak?.frost ?? 0)) * shelter));
     const absorbed = absorb(unit, full);
@@ -1132,7 +1093,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const blowCost = (/** @type {Unit} */ unit, /** @type {Unit} */ actor) => {
     const weapon = unit.weapon;
     const defense = weapon.category === 'physical' ? actor.armor : actor.magicResist;
-    return Math.max(1e-9, ((weapon.min + weapon.max) / 2) * unit.damageScale * through(unit, actor) * (1 - reduction(defense, unit.level, balance)) * (unit.speed ?? 1));
+    return Math.max(1e-9, ((weapon.min + weapon.max) / 2) * unit.damageScale * (1 - reduction(defense, unit.level, balance)) * (unit.speed ?? 1));
   };
   const quickestKill = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents) => {
     const weapon = actor.weapon;
@@ -1142,7 +1103,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     let fewest = Infinity;
     for (const unit of opponents) {
       const defense = weapon.category === 'physical' ? unit.armor : unit.magicResist;
-      const needed = unit.hp / Math.max(1, average * through(actor, unit) * (1 - reduction(defense, actor.level, balance)));
+      const needed = unit.hp / Math.max(1, average * (1 - reduction(defense, actor.level, balance)));
       const hits = focus ? needed / blowCost(unit, actor) : needed / tuning.targetWeights[unit.position];
       if (hits < fewest) {
         best = unit;
@@ -1160,7 +1121,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (standing.length !== 1 || !weapon) return false;
     const [foe] = standing;
     const physical = weapon.category === 'physical';
-    const blow = ((weapon.min + weapon.max) / 2) * actor.damageScale * through(actor, foe) * (physical ? 1 : spellPower(actor, balance)) * (1 - reduction(physical ? foe.armor : foe.magicResist, actor.level, balance));
+    const blow = ((weapon.min + weapon.max) / 2) * actor.damageScale * (physical ? 1 : spellPower(actor, balance)) * (1 - reduction(physical ? foe.armor : foe.magicResist, actor.level, balance));
     return foe.hp <= blow;
   };
 
@@ -1248,7 +1209,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const feat = evolving ? actor.feat : null;
     const toxic = feat?.kind === 'toxins' && effect.id === 'poisoned';
     const longer = (toxic || (feat?.kind === 'elements' && feat.elements.includes(effect.element)) ? feat.ticks : 0) + (trait?.effectTicks?.[effect.id] ?? 0);
-    const perTick = Math.max(1, Math.round(raw * through(actor, target) * (toxic ? dot.power * (1 + feat.damage) : dot.power)));
+    const perTick = Math.max(1, Math.round(raw * (toxic ? dot.power * (1 + feat.damage) : dot.power)));
     const ticks = longer < 0 ? Math.max(1, dot.ticks + longer) : dot.ticks + longer;
     const active = target.dots.find((/** @type {Dot} */ each) => each.effect === effect.id);
     if (active) {
@@ -1285,19 +1246,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const effect = content.effectsById[slow.effect];
     target.next += (slow.slow / (1 - slow.slow)) * target.interval * (1 + (trait?.slowLonger?.[effect.id] ?? 0));
     log(() => ({ t, kind: 'slow', actor: actor.id, targets: [target.id], effect: effect.name, element: effect.element, text: say(texts, 'mired', actions, { ...vars, effect: effect.name }) }));
-  };
-
-  // A skill that slows those it hit (`hit`): a slow of 50% halves an enemy's
-  // speed until its next move: it waits twice as long for it, 1 / (1 -
-  // slow) times. Not one whose Will kept the slow off (stops).
-  const slowHit = (/** @type {Unit} */ actor, /** @type {Unit[]} */ hit, /** @type {number} */ slow, /** @type {Record<string, any>} */ base) => {
-    const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
-    const delay = slow / (1 - slow);
-    for (const unit of slowed) unit.next += delay * unit.interval;
-    if (slowed.length > 0) {
-      const one = slowed.length === 1;
-      log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
-    }
   };
 
   // Ogłuszenie (a creature's `stun`, Nawia; the place's Grzmot): the
@@ -1366,10 +1314,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // the healed one's HP.
   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
     const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * member.maxHp) : 0;
-    // What the heal gave past full HP: of what it would give now (a long fight's
-    // fade and the trait's bonus or malus counted), not of what it meant, so
-    // that a fading heal does not turn into a shield.
-    const over = Math.round((member.side === 'ally' ? meant * (1 + (trait?.healBonus ?? 0)) : meant) * sunless * faded() * healCut(member) - healed);
+    // What the heal gave past full HP: of what it would give here (the
+    // place's bonus or malus counted), not of what it meant.
+    const over = Math.round((member.side === 'ally' ? meant * (1 + (trait?.healBonus ?? 0)) : meant) * sunless * healCut(member) - healed);
     if (cap <= 0 || over <= 0 || member.hp <= 0) return;
     member.shield = { ...member.shield, points: Math.min(cap, (member.shield?.points ?? 0) + over) };
   };
@@ -1609,7 +1556,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // What a skill's blow has left once the summon falls (below).
     const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
     decoy.hp = Math.max(0, decoy.hp - amount);
-    dealt[actor.id] += Math.max(1, Math.round(struck * through(actor, owner) * (1 - rest)));
+    dealt[actor.id] += Math.max(1, Math.round(struck * (1 - rest)));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,
@@ -1674,7 +1621,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (foes.length === 0) return;
     const target = foes.reduce((low, unit) => (unit.hp < low.hp ? unit : low));
     const bite = spellPower(actor, balance) * (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.sacred ?? 0));
-    const amount = bearable(target, Math.max(1, Math.round(healed * share * bite * through(actor, target))));
+    const amount = bearable(target, Math.max(1, Math.round(healed * share * bite)));
     if (amount <= 0) return;
     damage(target, amount, actor.id);
     const vars = { actor: actor.name, target: target.name, damage: amount };
@@ -1851,7 +1798,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const vanished = evolving && actor.nextCrit && ownBlow(move) ? actor.nextCrit : null;
     if (vanished) actor.nextCrit = null;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1) * (vanished ? 1 + vanished.power : 1);
-    const press = through(actor, target);
     const feat = evolving ? actor.feat : null;
     // Zimna krew: the first blow that lands is critical (Sokole oko: the
     // first two).
@@ -1894,9 +1840,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (spread) {
       const resisted = reduction(resistOf(actor, target, move), actor.level, balance);
       const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
-      amount = Math.max(1, Math.round(raw * press * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
+      amount = Math.max(1, Math.round(raw * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
-      const plain = raw * press * (category === 'physical' ? 1 : power) * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
+      const plain = raw * (category === 'physical' ? 1 : power) * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
       // A creature's blow of an element against a character's resistance to
       // it, from the armour's zaklęcia żywiołu (#342, `creatureAttacks` in
       // settlement.json's imbue: off, the resistances guard against the
@@ -1952,12 +1898,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
-    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * through(actor, unit) * power * share * (1 - reduction(resistOf(actor, unit, move), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
+    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(resistOf(actor, unit, move), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
     let spark = 0;
     let jump = null;
     if (feat?.kind === 'charged' && !move.cloud && !move.counter && rng.chance(feat.chance)) {
       const resisted = reduction(resistOf(actor, target, move), actor.level, balance);
-      spark = Math.max(1, Math.round(raw * press * power * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
+      spark = Math.max(1, Math.round(raw * power * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
       amount += spark;
       const others = feat.chain ? foesOf(actor).filter((unit) => unit !== target) : NO_SKILLS;
       if (others.length > 0) jump = feat.chainAll ? others : rng.pick(others);
@@ -2467,7 +2413,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const useSkill = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents, /** @type {number} */ t) => {
     if (!skilled || actor.skills.length === 0) return false;
     for (const skill of actor.skills) {
-      if (!ACTIVE_KINDS.has(skill.kind) || skill.used || actor.moves < skill.ready || fadedAway(skill)) continue;
+      if (!ACTIVE_KINDS.has(skill.kind) || skill.used || actor.moves < skill.ready) continue;
       const p = skill.params;
       if (skill.kind === 'heal') {
         // A heal waits until it is needed (#414, the author, 16.12.2026:
@@ -2566,17 +2512,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             from = next;
           }
         }
-        /** @type {Unit[]} */
-        const hit = taken[target.id] > before ? [target] : [];
         if (p.splash) {
           for (const other of opponents) {
             if (other === target || other.hp <= 0 || actor.hp <= 0) continue;
-            if (strike(actor, other, t, { skill, power: p.splash, category: p.category, element: p.element, sweep: true })) hit.push(other);
+            strike(actor, other, t, { skill, power: p.splash, category: p.category, element: p.element, sweep: true });
           }
         }
-        // Lodowa gwiazda slows those it and its shards hit, as Zamieć does
-        // before the evolution (26.12.2026).
-        if (p.slow && actor.hp > 0) slowHit(actor, hit, p.slow, base);
       } else if (skill.kind === 'whirl') {
         // Wir cieni: blows at random foes.
         log(() => ({ ...base, kind: 'skill', targets: opponents.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, 'skillUse', actions, vars) }));
@@ -2766,9 +2707,20 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             }
           }
         }
-        // Only those the sweep hit ("Każdy trafiony"): not one that vanished,
-        // blocked or dodged it, or whose summon took the blow.
-        if (p.slow && actor.hp > 0) slowHit(actor, hit, p.slow, base);
+        // A slow of 50% halves a hit enemy's speed until its next move: it
+        // waits twice as long for it, 1 / (1 - slow) times. Only those the
+        // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
+        // dodged it, or whose summon took the blow, nor one whose Will kept
+        // the slow off (stops).
+        if (skill.params.slow && actor.hp > 0) {
+          const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
+          const delay = skill.params.slow / (1 - skill.params.slow);
+          for (const unit of slowed) unit.next += delay * unit.interval;
+          if (slowed.length > 0) {
+            const one = slowed.length === 1;
+            log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
+          }
+        }
         // Święte światło heals the whole party a little.
         if (p.partyHeal && actor.hp > 0) {
           for (const member of units) {
@@ -2887,7 +2839,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Wielkie namaszczenie makes a choir's bonus bigger.
     const anointed = actor.feat?.kind === 'anointing' ? 1 + actor.feat.bonus : 1;
     for (const skill of actor.skills) {
-      if (!STANCE_KINDS.has(skill.kind) || actor.moves < skill.ready || fadedAway(skill) || actor.stances.some((/** @type {Stance} */ stance) => stance.skill === skill)) continue;
+      if (!STANCE_KINDS.has(skill.kind) || actor.moves < skill.ready || actor.stances.some((/** @type {Stance} */ stance) => stance.skill === skill)) continue;
       const p = skill.params;
       // Psalm waits for someone of the party below its mark; Szał bestii
       // for its user's own HP below it. A regeneration with nothing else
@@ -2969,7 +2921,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (p.partyShield) {
         for (const member of units) {
           if (member.side !== actor.side || member.hp <= 0) continue;
-          const points = Math.round(member.maxHp * p.partyShield * faded());
+          const points = Math.round(member.maxHp * p.partyShield);
           if ((member.veil?.points ?? 0) >= points) continue;
           // Płaszcz zimy: whoever strikes the veil slows down.
           member.veil = { points, reflect: p.retort ?? 0, slow: p.slow ?? 0, stance, took: 0 };

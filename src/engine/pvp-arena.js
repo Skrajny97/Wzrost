@@ -45,10 +45,10 @@ const rounded = (value) => Math.sign(value) * Math.round(Math.abs(value));
 // place's trait). It fights by the rules of every other fight: since
 // 26.12.2026 the duels have none of their own (the author: „Nie może być tak,
 // że Arena ma jakieś specjalne zasady, wszystko musi być takie samo wszędzie
-// i trzeba balansować umiejętnościami, przelicznikiem obrażeń itp.”). Their
-// pace became every character's Zahartowanie (combat.js), their fading heals
-// every fight's, and the summons of the first forms and the Klerycy's traits
-// work in them as anywhere. The guild wars' battles (guild-wars.js) make
+// i trzeba balansować umiejętnościami, przelicznikiem obrażeń itp.”): what a
+// character has on its card is all there is. Its HP grows with the levels as
+// the blows do (balance.statRule.hpGrowth), and the forms are evened out by the
+// numbers of their skills and traits. The guild wars' battles (guild-wars.js) make
 // their fighters so too.
 /**
  * @param {Fighter} fighter

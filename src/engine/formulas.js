@@ -40,15 +40,16 @@ export function curveAt(curve, level) {
   return from + ((to - from) * (level - fromLevel)) / (toLevel - fromLevel);
 }
 
-// Zahartowanie (26.12.2026, balance.combat.hardening): how many times less
-// of every blow, spell and effect gets through to a character of `level`,
-// and how many times harder a creature of that level strikes at one so
-// hardened (combat.js, `through`).
+// How many times more HP a character of `level` has than its level, its points
+// and its class levels add up to (balance.statRule.hpGrowth), and how many
+// times harder a creature of that level strikes: so an exploration stays as it
+// is, and two characters last a few rounds against each other, as the blows
+// grow faster with the levels than the HP would.
 /**
  * @param {number} level
  * @param {Balance} balance
  */
-export const hardening = (level, balance) => curveAt(balance.combat.hardening.curve, level);
+export const hpGrowth = (level, balance) => curveAt(balance.statRule.hpGrowth, level);
 
 /**
  * @param {number} rating

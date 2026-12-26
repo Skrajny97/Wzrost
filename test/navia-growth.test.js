@@ -16,8 +16,10 @@ import { content } from './helpers/content.js';
 const FRESH = 146; // the 290 points back and the first class level's two
 const BEFORE = {
   // The wraiths' blows without what the Percepcja of the Król Nawii gives them
-  // since 26.12.2026 (summonForceOf): 2.8246 with a usual one's.
-  'navia-legion': { hp: 0.5616, power: 2.1693, dotPower: 0.518 },
+  // since 26.12.2026 (summonForceOf): 2.8246 with a usual one's. Their share
+  // of his HP was 0.5616 until then, when his HP began to grow with the level
+  // (balance.statRule.hpGrowth, 3.4–4.3 times at the levels of the form).
+  'navia-legion': { hp: 0.2298, power: 2.1693, dotPower: 0.518 },
   // Mgła Nawii's since the balance of all the forms (22.12.2026; 2.7445,
   // 0.4831 and 0.2078 before): twice as strong, with the Legion as it was.
   'navia-mist': { power: 5.8485, dotPower: 1.4621, drain: 0.2674 },

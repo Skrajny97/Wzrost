@@ -1142,9 +1142,6 @@ function participantsTable(units, events = []) {
     // from before 0.8.76 have the armour alone).
     [t('Pancerz'), (unit) => (unit.guard === undefined ? `${unit.armor}` : `${unit.armor} (−${unit.guard}%)`)],
     ...(units.some((unit) => unit.resist !== undefined) ? [[t('Odporność na magię'), (unit) => (unit.resist === undefined ? '–' : `−${unit.resist}%`)]] : []),
-    // Zahartowanie: what its level takes off every blow it takes, where
-    // somebody's does.
-    ...(units.some((unit) => unit.hardened) ? [[t('Zahartowanie'), (unit) => (unit.hardened ? `−${unit.hardened}%` : '–')]] : []),
     // What its own blows skip of them, where somebody's do.
     ...(units.some((unit) => unit.pierce) ? [[t('Przebicie'), (unit) => (unit.pierce ? `${unit.pierce}%` : '–')]] : []),
     [t('Unik'), (unit) => `${unit.dodge}%`],

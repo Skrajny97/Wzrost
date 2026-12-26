@@ -24,7 +24,6 @@ import {
   companionCombatant,
   createRng,
   fightsLeft,
-  hardening,
   playerCombatant,
   ratingChanges,
   simulateFight,
@@ -121,10 +120,6 @@ describe("the Arena drużynowa's rules", () => {
         // The blows too: until 26.12.2026 they were weaker by the tempo of
         // the two characters.
         assert.deepEqual(view, combatantView(units[index], rival.character.level, content));
-        // A companion is as hard to hurt as its character: Zahartowanie goes
-        // by the level they share.
-        assert.equal(view.hardened, Math.round((1 - 1 / hardening(units[0].level, content.balance)) * 100));
-        assert.ok(view.hardened > 0);
       }
     }
     assert.ok(battle.fight.events.every((event) => event.kind !== 'potion'));

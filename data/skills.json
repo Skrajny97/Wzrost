@@ -123,7 +123,7 @@
     "mana": 12,
     "cooldown": 3,
     "params": {
-      "power": [1.25, 1.8],
+      "power": [1.38, 1.98],
       "category": "magical",
       "element": "fire",
       "dotEffect": "burning",
@@ -148,7 +148,7 @@
     "kind": "sweep",
     "mana": 14,
     "cooldown": 3,
-    "params": { "power": [0.4, 0.6], "category": "magical", "element": "frost", "slow": [0.5, 0.69] }
+    "params": { "power": [0.48, 0.71], "category": "magical", "element": "frost", "slow": [0.5, 0.69] }
   },
   {
     "id": "mana-shield",
@@ -165,7 +165,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "shield",
     "mana": 0,
-    "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": [0.3, 0.45] }
+    "params": { "below": 0.5, "pool": 0.3, "ratio": [1.15, 1.95], "most": [0.3, 0.45] }
   },
   {
     "id": "prayer-of-health",
@@ -201,7 +201,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.55, 0.825], "single": [0.99, 1.375], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
+    "params": { "power": [0.62, 0.93], "single": [1.12, 1.55], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
   },
   {
     "id": "blessing",
@@ -218,7 +218,7 @@
     "weak": "Sama nie leczy ani nie zadaje ciosów.",
     "kind": "buff",
     "mana": 15,
-    "params": { "armor": [0.2, 0.4], "resist": [0.2, 0.4], "damage": [0.08, 0.2], "crowd": 0.5 }
+    "params": { "armor": [0.2, 0.4], "resist": [0.2, 0.4], "damage": [0.1, 0.23], "crowd": 0.5 }
   },
   {
     "id": "backstab",
@@ -236,7 +236,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 4,
-    "params": { "power": [1.43, 1.98], "alwaysCrit": true, "target": "back" }
+    "params": { "power": [1.48, 2.05], "alwaysCrit": true, "target": "back" }
   },
   {
     "id": "poisoned-blade",

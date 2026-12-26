@@ -1,9 +1,8 @@
 // The Arena in the Osada (src/engine/pvp-arena.js, src/server/pvp-arena.js;
 // the author's 762 A): its rules in the engine (the unlock, the duel's
 // determinism, both sides with exactly what is on their cards (1495 A), by
-// the rules of every other fight and none of its own (26.12.2026): the
-// level's Zahartowanie, the heals and shields that fade, the reflection's
-// cap and the summons; its move limit and judge (the share of its own HP
+// the rules of every other fight and none of its own (26.12.2026): the heals,
+// the reflection's cap and the summons; its move limit and judge (the share of its own HP
 // each side has left, 1632 C) and draw, the forms evened out and the better
 // gear winning, the ratings, the season, the rivals and their draws anew, a
 // defence's log from the defender's side and the rewards) and through the
@@ -38,7 +37,6 @@ import {
   expectedScore,
   exploringHourGold,
   fightOdds,
-  hardening,
   judgeShare,
   leagueShare,
   monsterCombatant,
@@ -108,10 +106,6 @@ describe("the Arena's rules", () => {
       // weaker by the tempo, which is gone).
       assert.equal(view.armor, Math.round(card.armor));
       assert.deepEqual(view, combatantView(card, playerCombatant({ ...rival }, content), content));
-      // What its level takes off every blow at it (Zahartowanie), told in
-      // the participants' table.
-      assert.equal(view.hardened, Math.round((1 - 1 / hardening(view.level, content.balance)) * 100));
-      assert.ok(view.hardened > 0);
       // The side is the character as any other fight takes it, whole.
       const unit = duelist(one, id, side, content);
       assert.deepEqual(unit, card);
@@ -150,43 +144,6 @@ describe("the Arena's rules", () => {
         assert.deepEqual(duel.fight.events.filter((event) => event.kind !== 'limit'), anywhere.events);
       }
     }
-  });
-
-  test("Zahartowanie: a character's level takes the same share off every blow of another player's, a creature of that level or above strikes through the whole of it and no harder, a lower one is weaker (26.12.2026)", () => {
-    // It took the place of the duels' own tempo (1495 A, #469), with the
-    // same numbers.
-    const { balance } = content;
-    const { curve } = balance.combat.hardening;
-    // The curve: as its first point below it, as its last past it, straight
-    // between, and never less for a higher level.
-    assert.equal(curve[0][1], 1);
-    assert.equal(hardening(1, balance), 1);
-    assert.equal(hardening(1000, balance), curve.at(-1)[1]);
-    for (let i = 1; i < curve.length; i++) {
-      const [[fromLevel, from], [toLevel, to]] = [curve[i - 1], curve[i]];
-      assert.ok(toLevel > fromLevel && to >= from, 'the curve goes up by level');
-      assert.ok(Math.abs(hardening((fromLevel + toLevel) / 2, balance) - (from + to) / 2) < 1e-9);
-    }
-    // The blows of the same foe at a character of level 160 and at the same
-    // one without it, by the same dice.
-    const level = 160;
-    const target = plainUnit(playerCombatant(fighter('warrior', level, 'Ala'), content));
-    const blows = (foe, one) =>
-      simulateFight({ allies: [one], enemies: [foe], rng: createRng('zahartowanie'), content, record: true, maxActions: 40 })
-        .events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'e0')
-        .map((event) => event.damage);
-    const times = (foe, factor) => {
-      const [hard, soft] = [blows(foe, target), blows(foe, { ...target, hardened: undefined })];
-      assert.ok(hard.length >= 5 && hard.length === soft.length, `${hard.length} blows and ${soft.length}`);
-      hard.forEach((damage, i) => assert.ok(Math.abs(damage - soft[i] * factor) <= (1 + factor) / 2, `${damage} against ${soft[i]} × ${factor}`));
-    };
-    const own = hardening(level, balance);
-    assert.ok(own > 1);
-    // Another player's, by arrow or by spell: so many times weaker.
-    for (const classId of ['archer', 'mage']) times(plainUnit(duelist(fighter(classId, level, 'Bolek'), 'e0', 'enemy', content)), 1 / own);
-    // A creature's of the character's own level or above: whole, as before it.
-    // A lower one's is weaker, by what its own level lacks.
-    for (const beast of [60, 100, level, 250]) times(plainUnit(monsterCombatant({ monsterId: 'boar', level: beast, id: 'e0' }, content)), Math.min(1, hardening(beast, balance) / own));
   });
 
   test("after the move limit the judge ends the duel: the bigger share of its own HP left wins, about as much is a draw (1496 A, 1632 C)", () => {
@@ -264,41 +221,29 @@ describe("the Arena's rules", () => {
     assert.ok(judged > 0);
   });
 
-  test('in every fight the heals fade from the 20th move on and are gone from the 70th, a duel or not (1498 A; everywhere since 26.12.2026)', () => {
+  test('a heal gives back as much late in a long fight as at its start, a duel or not (26.12.2026)', () => {
+    // From 1498 A to 26.12.2026 every heal of a duel, and later its shields,
+    // gave less with each move from the 20th on and nothing from the 70th.
+    // The forms that heal most heal less at once and strike harder instead.
     // A side that heals a share of its HP at each of its moves (a spring's
     // `regen`), far from full, against a foe that cannot fall. Since #414
     // the share is of the HP the side has in the fight.
     const card = playerCombatant(fighter('warrior', 40, 'Ala'), content);
     const unit = { ...card, skills: [], maxHp: 1e6, hp: 5e5, regen: 0.0001 };
-    const heals = (foe, healFade) => {
-      const { events } = simulateFight({ allies: [{ ...unit }], enemies: [foe], rng: createRng('heal-fade'), content: withCombat({ healFade }), record: true, maxActions: 100 });
-      return events.filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
-    };
-    const { healFade } = content.balance.combat;
-    assert.deepEqual(healFade, { from: 20, perMove: 0.02 });
     // A creature, as on an exploration, and another player's character.
     const boar = plainUnit(monsterCombatant({ monsterId: 'boar', level: 40, id: 'e0' }, content));
     const rival = plainUnit(duelist(fighter('warrior', 40, 'Bolek'), 'e0', 'enemy', content));
     for (const foe of [boar, rival]) {
-      // Without the fade every heal is whole.
-      const whole = heals(foe, null);
-      assert.ok(whole.length >= 45);
-      assert.ok(whole.every((amount) => amount === 100));
-      const faded = heals(foe, healFade);
-      // Whole up to the 20th move of the two sides, then less with each move,
-      // and none from the 70th, while the side still moves to the 100th.
-      assert.ok(faded.slice(0, 8).every((amount) => amount === 100), faded.join(' '));
-      for (let i = 1; i < faded.length; i++) assert.ok(faded[i] <= faded[i - 1], faded.join(' '));
-      assert.ok(faded.some((amount) => amount > 0 && amount < 100));
-      assert.ok(faded.length < whole.length - 10, `${faded.length} heals of ${whole.length}`);
-      assert.ok(faded.length >= 30);
+      const { events } = simulateFight({ allies: [{ ...unit }], enemies: [foe], rng: createRng('late-heal'), content, record: true, maxActions: 100 });
+      const heals = events.filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
+      assert.ok(heals.length >= 45, `${heals.length} heals`);
+      assert.ok(heals.every((amount) => amount === 100), heals.join(' '));
     }
   });
 
-  test('a mana shield is not cast once the fight has faded it to nothing, and holds back damage before that (#414)', () => {
+  test('a mana shield holds back as much against another player as against a creature (#414, 26.12.2026)', () => {
     // Osłona many and the three that grow out of it, each with the most it
     // may hold (`most`), at the first level its owner has it from.
-    const gone = withCombat({ healFade: { from: 0, perMove: 1 } });
     const shields = [[45, null, 'mana-shield'], [66, 'arcanist', 'mana-mirror'], [120, 'winter-lord', 'ice-armor'], [215, 'elemental-avatar', 'elemental-shield']];
     for (const [level, form, id] of shields) {
       const path = form ? (() => { let root = content.evolutionsById[form]; while (root.from) root = content.evolutionsById[root.from]; return root.path; })() : null;
@@ -307,14 +252,13 @@ describe("the Arena's rules", () => {
       const card = playerCombatant({ ...one, character }, content);
       const shield = card.skills.find((skill) => skill.id === id);
       assert.ok(shield?.params.most > 0, id);
-      const unit = { ...card, skills: [shield], maxHp: 1e6, hp: 1e5 };
-      const cast = (game) => {
-        const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
-        const { events } = simulateFight({ allies: [{ ...unit }], enemies: [boar], rng: createRng(`mana-shield:${id}`), content: game, record: true, maxActions: 30 });
-        return events.filter((event) => event.skill === id).length;
+      const cast = (foe) => {
+        const { events } = simulateFight({ allies: [{ ...card, skills: [shield], maxHp: 1e6, hp: 1e5 }], enemies: [foe], rng: createRng(`mana-shield:${id}`), content, record: true, maxActions: 30 });
+        return events.find((event) => event.skill === id)?.shield;
       };
-      assert.ok(cast(content) > 0, id);
-      assert.equal(cast(gone), 0, id);
+      const points = cast(plainUnit(monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content)));
+      assert.ok(points > 0, id);
+      assert.equal(cast(plainUnit(duelist(fighter('warrior', level, 'Bolek'), 'e0', 'enemy', content))), points, id);
     }
   });
 
@@ -330,8 +274,7 @@ describe("the Arena's rules", () => {
     const thorny = { ...card, skills: [], maxHp: 1e9, hp: 1e9, feat: { thorns: 2 } };
     assert.equal(content.balance.combat.reflectCap, 0.75);
     // A creature's blows and another player's alike: three quarters of what
-    // got through to the one with the thorns, of which the rival's own
-    // Zahartowanie takes nothing off.
+    // got through to the one with the thorns.
     const boar = plainUnit(monsterCombatant({ monsterId: 'boar', level: 100, id: 'e0' }, content));
     const rival = plainUnit(duelist(fighter('warrior', 100, 'Bolek'), 'e0', 'enemy', content));
     for (const foe of [boar, rival]) {
@@ -345,11 +288,9 @@ describe("the Arena's rules", () => {
     // Until 1271 B a wolf's, a skeleton's or a knight's share of the duel's
     // grown HP stood several times as long as anywhere else, and from #469
     // to 0.8.22 it had less HP by as much as every blow (8 278 of the 48 424
-    // a Król Nawii's wraith has at level 275). A summon is no character, so
-    // its summoner's Zahartowanie guards the summoner alone: each path's
-    // realistic player at levels 100 and 300, its first summon against a
-    // creature of its level and against the same foe as another player's
-    // character (no `pressing`).
+    // a Król Nawii's wraith has at level 275). Each path's realistic player
+    // at levels 100 and 300, its first summon against a creature of its level
+    // and against the same foe as another player's character.
     const summoners = new Set();
     let struck = 0;
     for (const level of [100, 300]) {
@@ -357,7 +298,6 @@ describe("the Arena's rules", () => {
         for (const [index, skill] of content.skills.filter((one) => one.classId === cls.id).entries()) {
           const one = playerOf('realistic', cls.id, level, content, 0, index === 0 ? null : skill.id);
           const unit = duelist({ character: one.character, equipped: one.equipped, name: 'Przywoływacz' }, 'a0', 'ally', content);
-          assert.ok(unit.hardened < 1);
           const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e7, maxHp: 1e7 };
           const first = (foe) => {
             const result = simulateFight({ allies: [unit], enemies: [foe], rng: createRng(`summon-hp:${level}:${skill.id}`), content, record: true, maxActions: 30 });
@@ -367,7 +307,8 @@ describe("the Arena's rules", () => {
           };
           const creature = first(boar);
           if (creature.hp === undefined) continue;
-          assert.deepEqual(first({ ...boar, pressing: undefined }), creature, `${level} ${one.character.evolution}`);
+          // (Without the armour a player's Zręczność pierces.)
+          assert.deepEqual(first({ ...boar, dodgeRating: 0, isPlayer: true }), first({ ...boar, dodgeRating: 0 }), `${level} ${one.character.evolution}`);
           if (creature.damage !== undefined) struck += 1;
           summoners.add(one.character.evolution);
         }
@@ -386,10 +327,11 @@ describe("the Arena's rules", () => {
     // Since 24.12.2026 the tempo is set by the players' own characters
     // (tools/equal-gear.mjs), whose middle duel takes 30 to 40 moves at every
     // stage; these players, with less HP to their blows, took 21 to 34.
-    // Since 26.12.2026 the same numbers are every character's Zahartowanie
-    // and a duel may take 300 moves, as any fight: the middle one takes 20 to
-    // 36, and the judge ends at most one of 200 (up to 12 of 100 while he
-    // came after 100 moves).
+    // Since 26.12.2026 the duels have no tempo: the HP grows with the level
+    // instead, everywhere (balance.statRule.hpGrowth), and a duel may take
+    // 300 moves, as any fight. The middle one takes 20 moves at level 25, 25
+    // at 200 and 34 at 500, and the judge ends 4 of 100 at level 500 and
+    // hardly any below (up to 12 of 100 while he came after 100 moves).
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
@@ -446,9 +388,9 @@ describe("the Arena's rules", () => {
     // little as 2.6% here (the Licz at 200), so those eight had a floor of 1%,
     // and the Prorok at 200 one of 2.5% (2.7% on 22.12.2026). With one set of
     // rules everywhere the forms are evened out by their numbers instead, and
-    // the floor is 5% for all of them: the least here are the Arcykapłan at
-    // 100 (17%), the Arkanista at 50 and the Prorok at 200 (23% each), the
-    // most the Skrytobójca at 50 (79%).
+    // the floor is 5% for all of them: the least here is the Tarcza Świata at
+    // 500 (29%), the most the Skrytobójca at 50 (70%), and at 100–400 every
+    // form wins from 34% to 66%.
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${form} wins ${share}`);
@@ -470,8 +412,8 @@ describe("the Arena's rules", () => {
     // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
     // level itself, so a rarity of the whole gear tells less at 50 and 100
     // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
-    // (76–80%). Since 26.12.2026, with one set of rules everywhere, 82.5% at
-    // 50, 81.5% at 100 and 76–77% from 300.
+    // (76–80%). Since 26.12.2026, with one set of rules everywhere, 85–88% up
+    // to 200 and 74–80% from 300.
     for (const [level, least] of [
       [50, 0.8],
       [100, 0.8],

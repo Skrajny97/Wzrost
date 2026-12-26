@@ -4,10 +4,9 @@
 // przez mechanikę (1271 B, 26.11.2026)”). No form has a strength of its own
 // in the players' duels any more (duelPower, duelHp and duelSummonPower are
 // gone), and since 26.12.2026 the duels have no rules of their own either
-// (the author: „wszystko musi być takie samo wszędzie”): a character's
-// Zahartowanie, the heals fading in a fight that drags on and the
-// reflection's cap are every fight's (balance.json combat), and the judge by
-// the HP left is the end of any fight of players (test/pvp-arena.test.js).
+// (the author: „wszystko musi być takie samo wszędzie”): the reflection's cap
+// is every fight's (balance.json combat), and the judge by the HP left is the
+// end of any fight of players (test/pvp-arena.test.js).
 // Instead 28 numbers of 18 forms' skills and traits changed, the same in
 // every fight: a verdict strikes a lone foe at any HP, Stos burns a lone foe
 // harder, the Tytan's shockwave passes all armour, the Archanioł heals
@@ -106,21 +105,24 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // (test/evolution-ladder.test.js), and the Archanioł's heal comes every
     // 5th move and gives less back. In 0.8.71 a Wojownik's skills are 4%
     // stronger of themselves, for a side Intelekt gives them less.
+    // Since 26.12.2026 every fight goes by one set of rules and the HP grows
+    // with the level (balance.statRule.hpGrowth), so every form is evened out
+    // once more, by its numbers alone, and these are that balance's.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
-      ['sky-thunder', 'single', [2.74, 4.05]],
+      ['sky-thunder', 'single', [2.78, 4.12]],
       ['perun-storm', 'stunChance', [0.15, 0.288]],
       ['ball-lightning', 'power', [3.1, 4.85]],
-      ['unbending', 'reflect', [0.2016, 0.3528]],
-      ['pyre', 'single', [1.36, 2.74]],
+      ['unbending', 'reflect', [0.242, 0.423]],
+      ['pyre', 'single', [1.5, 3.01]],
       ['pillar-of-light', 'single', [12.8, 19.7]],
-      ['mountain-wrath', 'single', [7.64, 11.8]],
+      ['mountain-wrath', 'single', [9.64, 14.9]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.5, 12.38]],
+      ['earth-wrath', 'single', [13.6, 16.1]],
       ['earth-wrath', 'armorIgnore', 1],
       ['glory-hurricane', 'dotPower', [0.4, 0.437]],
       ['gods-hurricane', 'dotPower', [0.437, 0.53]],
-      ['last-harvest', 'power', [15.5, 24.2]],
+      ['last-harvest', 'power', [18.5, 28.9]],
       ['blade-storm', 'power', [1.42, 1.75]],
       ['blade-storm', 'undodgeable', true],
     ];
@@ -194,7 +196,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   test('Stos burns a lone foe with its own number (single) and every foe of a crowd with its power', () => {
     const inquisitor = form('grand-inquisitor', { only: ['pyre'] });
     const { power, single } = inquisitor.skills.find((one) => one.id === 'pyre').params;
-    // (2.3 times its power since 26.12.2026, when its burn of a crowd grew;
+    // (2.5 times its power since 26.12.2026, when its burn of a crowd grew;
     // four times until then.)
     assert.ok(single > 2 * power);
     // The first burn of a lone foe, with the skill's `single` and without.
@@ -230,10 +232,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   });
 
   // Since #414 (0.7.90) its heal goes from the HP of the fight, at most every
-  // 12th move (every 5th since 24.12.2026). Since 26.12.2026 the heals of
-  // every fight fade from its 20th move and are not used from the 70th, when
-  // they would give nothing, so the boar strikes here in full: a quarter as
-  // hard it lets the Archanioł heal once before that.
+  // 12th move (every 5th since 24.12.2026).
   test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 5th move, not once a fight', () => {
     const archangel = form('archangel', { only: ['divine-healing'] });
     const { events } = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { soft: false, hp: 1e7, maxHp: 1e7 })], 120);
