@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-male-bare",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the trunk of the mighty old warrior in heavy blue grey plate armour, WITHOUT any arm: a very broad deep rounded breastplate behind the white beard, its front edge standing out to the right, below it two overlapping belly plates and a clearly narrower waist, a wide brown leather belt with steel studs and a round steel buckle at the front, a big curved steel hip plate with a bright white lower edge, a pointed steel plate in front, olive green cloth trousers under them. Clearly separate plates, a dark line round each, deep blue shade and one clear cold light on each, a little green moss in the gaps. No arm, no hand, no shoulder plate, no cloth cape, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-male-bare.png",
+  "mask": "art/inputs/walks/skin2-mountain-male-bare-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08069142211808099
+  },
+  "images": 1
+}
