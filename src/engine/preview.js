@@ -21,7 +21,7 @@ import { computeStats } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, ownRecovery: number, plain: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number, critPower: number, wisdomForce: number, healing: number, shield: number, form: number }} CombatValues
+ *   spell: number, critPower: number, wisdomForce: number, healing: number, shield: number, guard: number, coreAttack: number, coreToughness: number, form: number }} CombatValues
  */
 /** @typedef {'damage' | 'plain' | 'skillPower' | 'wisdomForce' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -81,9 +81,14 @@ export function combatValues(character, equipped, content) {
     wisdomForce: unit.wisdomForce ?? 0,
     // What the Moc counts beside them (exactPower): that share where the
     // unit has a heal or a shield to strengthen, the damage its mana shield
-    // holds, and how much its form's skills and trait add.
+    // holds and its summons out of mana take, what the Rdzeń gives that none
+    // of the numbers above shows, and how much its form's skills and trait
+    // add.
     healing: healingForce(unit),
     shield: manaShield(unit),
+    guard: summonGuard(unit),
+    coreAttack: coreAttack(unit, content),
+    coreToughness: coreToughness(unit),
     form: formPower(character.evolution, character.classId, content),
   };
 }
@@ -111,6 +116,92 @@ export const healingForce = (unit) => ((unit.skills ?? []).some(({ params }) => 
 /** @param {{ maxMana: number, maxHp: number, skills?: { params?: Record<string, any> }[] }} unit */
 export const manaShield = (unit) =>
   (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? Math.min(params.pool * params.ratio * unit.maxMana, params.most ? params.most * unit.maxHp : Infinity) : 0), 0);
+
+// The HP of a unit's summons called out of its mana (`hpFrom`: the Arkanista's
+// line and the Stwórca Żywiołów), as much of it as a fight takes (the author,
+// 26.12.2026, of a Druid whose Artefakt of Mana „nie zmieni Mocy”: „artefakt
+// zwiekszajacy mane (od ktorej zalezy chocby HP przywolancow) nie zwiekszy
+// jego Mocy co brzmi jak błąd”). A summon stands for a few moves only, so the
+// foes take off about 0.7 of its summoner's HP at the most: an Arkanista's
+// Żywiołak falls and each point of its HP counts, while a Druid's ent, which
+// has 75% of the Druid's HP besides (`summonLife`), mostly goes away whole.
+// So the more HP it has, the less every further point is worth, and none is
+// worth nothing. Measured on duels, elites, groups and parties of four with
+// half as much mana again: the Moc rises as the strength does, by 4% for the
+// Arkanista and by 1 to 2% for the forms after it. The other summons have a
+// share of their summoner's HP, which the Moc counts already.
+const SUMMON_TAKES = 0.7;
+/** @param {{ maxMana?: number, maxHp: number, feat?: Record<string, any> | null, skills?: { params?: Record<string, any> }[] }} unit */
+export function summonGuard(unit) {
+  const most = SUMMON_TAKES * unit.maxHp;
+  if (!(most > 0)) return 0;
+  // Their trait's share more HP and their summoner's life, as combat.js
+  // gives them.
+  const grove = unit.feat?.kind === 'arcana' || unit.feat?.summonPower ? unit.feat : null;
+  const life = (grove?.summonLife ?? 0) * unit.maxHp;
+  const each = (unit.skills ?? [])
+    .flatMap(({ params }) => (params?.hpFrom === 'mana' ? (params.pack ?? [params]).map((/** @type {Record<string, any>} */ one) => one.hp ?? params.hp ?? 0) : []))
+    .filter((share) => share > 0)
+    .map((share) => (unit.maxMana ?? 0) * share * (1 + (grove?.summonHp ?? 0)) + life)
+    // As many as may stand at once.
+    .sort((a, b) => b - a)
+    .slice(0, unit.feat?.summons ?? 1);
+  return each.reduce((sum, hp) => sum + most * (1 - Math.exp(-hp / most)), 0);
+}
+
+// What the Rdzeń gives in a fight that no other number shows: how many times
+// more its Przebicia, its Głębokie rany and the abilities of its large
+// Artefakty make of the attack, and Wysysanie, Osłona Rdzenia and Drugi
+// oddech of the toughness; 1 without them. Until 26.12.2026 the Moc knew none
+// of them, so the simplified mode said of each that it „nie zmieni Mocy”.
+// Each by its share of the strength in duels of all the forms of the first
+// three evolutions (tools/form-power.mjs' yardstick): 15% of Przebicie adds
+// 3 to 4% of Moc to those who strike so, 5% of Wysysanie 1.4%, a shield or
+// a second breath of 10% about 4 and 3%, the first move or a sure critical
+// blow 1%. Wola alone changed none of them, so the Moc does not count it.
+const CORE_ATTACK = { armorPierce: 0.42, magicPierce: 0.56, wound: 0.02, firstStrike: 0.023, openingCrit: 0.024, firstSure: 0.005 };
+const CORE_TOUGHNESS = { lifesteal: 0.55, shield: 0.8, rally: 0.55 };
+/**
+ * @param {Record<string, any>} unit
+ * @param {Content} content
+ * @returns {number}
+ */
+export function coreAttack(unit, content) {
+  let more = CORE_ATTACK.wound * (unit.wound ?? 0);
+  if (unit.firstStrike) more += CORE_ATTACK.firstStrike;
+  if (unit.openingCrit) more += CORE_ATTACK.openingCrit;
+  if (unit.firstSure) more += CORE_ATTACK.firstSure;
+  if (unit.coreArmorPierce || unit.coreMagicPierce) {
+    const { physical, magical } = blowKinds(unit, content);
+    more += CORE_ATTACK.armorPierce * (unit.coreArmorPierce ?? 0) * physical + CORE_ATTACK.magicPierce * (unit.coreMagicPierce ?? 0) * magical;
+  }
+  return 1 + more;
+}
+/** @param {Record<string, any>} unit */
+export const coreToughness = (unit) => 1 + CORE_TOUGHNESS.lifesteal * (unit.lifesteal ?? 0) + CORE_TOUGHNESS.shield * (unit.openingShield ?? 0) + CORE_TOUGHNESS.rally * (unit.rally ?? 0);
+
+// What part of a unit's own blows are physical and what part magical: the
+// plain ones by its weapon (`plainShare`), the rest by its skills that
+// strike, each as often. A summon's blows are neither, as no Przebicie of
+// its summoner works in them.
+/**
+ * @param {Record<string, any>} unit
+ * @param {Content} content
+ */
+function blowKinds(unit, content) {
+  const own = unit.weapon.category === 'physical' ? 1 : 0;
+  const skills = (unit.skills ?? []).filter((/** @type {{ kind?: string, params?: Record<string, any> }} */ one) => one.kind === 'summon' || isPowered(one.params));
+  if (skills.length === 0) return { physical: own, magical: 1 - own };
+  const plain = content.plainShare ?? 0.5;
+  const each = (1 - plain) / skills.length;
+  let [physical, magical] = [plain * own, plain * (1 - own)];
+  for (const { kind, params } of skills) {
+    if (kind === 'summon') continue;
+    if ((params.category ?? unit.weapon.category) === 'physical') physical += each;
+    else magical += each;
+  }
+  return { physical, magical };
+}
 
 // How many times stronger a character's skills and trait make it than its
 // numbers alone say (data/form-power.json, measured by tools/form-power.mjs):
@@ -169,9 +260,11 @@ export function pointValues(character, equipped, content) {
 // blows and the skills by the rest (`plain` in data/form-power.json, measured
 // with the forms' numbers), the heals, the HP that comes back after a won
 // fight and the potions a little, as they work outside a duel or in a part
-// of the fights alone.
+// of the fights alone. Since 26.12.2026 also the HP of the summons called out
+// of mana (`guard`: summonGuard) and what the Rdzeń gives beside the numbers
+// (`coreAttack`, `coreToughness`).
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, form?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, guard?: number, coreAttack?: number, coreToughness?: number, form?: number }} values
  * @param {Content} content
  * @returns {number}
  */
@@ -199,7 +292,8 @@ export function exactPower(values, content) {
   const attack = values.damage * (1 + values.crit * (values.critPower ?? content.balance.combat.critMultiplier - 1)) * values.speed * (share * (values.plain ?? 1) + (1 - share) * values.skillPower) * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
   const mended = 1 + MENDS.healing * (values.healing ?? 0) + MENDS.recovery * (values.ownRecovery ?? 0) + MENDS.potions * (values.potions ?? 0);
-  return (values.form ?? 1) * Math.sqrt((attack * (values.maxHp + (values.shield ?? 0)) * mended) / taken);
+  const hp = values.maxHp * (values.coreToughness ?? 1) + (values.shield ?? 0) + (values.guard ?? 0);
+  return (values.form ?? 1) * Math.sqrt((attack * (values.coreAttack ?? 1) * hp * mended) / taken);
 }
 
 // The gear as Moc counts it: every item's numbers final (its upgrade,
@@ -230,7 +324,7 @@ export function powerGear(equipped, content) {
  */
 export const gearPower = (character, equipped, content, { bare = false } = {}) => {
   const values = combatValues(character, powerGear(equipped, content), content);
-  return powerOf(bare ? { ...values, shield: 0, form: 1 } : values, content);
+  return powerOf(bare ? { ...values, shield: 0, guard: 0, coreAttack: 1, coreToughness: 1, form: 1 } : values, content);
 };
 
 // What a point of each attribute gives the wearer's Moc, as it stands now:

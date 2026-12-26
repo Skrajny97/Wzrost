@@ -8,10 +8,14 @@
 // raise the Moc most, into the free sockets) and „Ulepsz najlepiej” (the
 // Odłamki spent level by level where each brings the most Moc). The Moc is
 // gearPower's (preview.js), the character's in its gear with the Artefakty
-// counted in: what decides a fight. Wysysanie, Mana, Wola and the abilities
-// of the large Artefakty do not change it, so the plans never pick an
-// Artefakt for them alone; Leczenie po walce changes it a little. Pure: the server gives the
-// character, its gear, its Rdzeń and its Skrytka.
+// counted in: what decides a fight. Since 26.12.2026 it counts the Przebicia,
+// Głębokie rany, Wysysanie and the abilities of the large Artefakty too, each
+// by what it gives in fights, and Mana for those whose shield or summons come
+// from it (preview.js: coreAttack, coreToughness, summonGuard). Wola changes
+// no fight that was measured, so the plans never pick an Artefakt for it
+// alone, nor for Mana where no HP comes from it; Leczenie po walce changes
+// the Moc a little. Pure: the server gives the character, its gear, its
+// Rdzeń and its Skrytka.
 
 import { artifactRoll, artifactSize, artifactUpgradeCost, freeSockets, upgradedArtifact } from './core.js';
 import { combatValues, exactPower, powerGear } from './preview.js';

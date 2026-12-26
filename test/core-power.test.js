@@ -7,11 +7,13 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { artifactRoll, artifactUpgradeCost, bestAbsorb, bestUpgrades, corePowers, createRng, gearPower, generateItem, upgradedArtifact } from '../src/engine/index.js';
+import { linesOf, playerAs } from '../tools/form-power.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 // Artefakty of each kind: a fire one raises the damage and the main stat, an
-// earth one the armour, a sacred one with Mana alone changes no Moc.
+// earth one the armour, a sacred one with Mana alone changes no Moc of a
+// Wojownik, who has no HP out of mana.
 const fire = (id, rarity = 'epic', upgrade = 0) => ({ id, element: 'fire', size: 'medium', rarity, traits: ['damage', 'main-stat'], ability: null, upgrade, spent: 0 });
 const earth = (id, rarity = 'rare') => ({ id, element: 'earth', size: 'small', rarity, traits: ['armor'], ability: null, upgrade: 0, spent: 0 });
 const large = (id) => ({ id, element: 'nature', size: 'large', rarity: 'epic', traits: ['hp', 'vitality'], ability: 'shield', upgrade: 0, spent: 0 });
@@ -49,6 +51,31 @@ describe('the Rdzeń by the Moc (engine)', () => {
     assert.ok(full.stored.every((one) => one.fits === false));
     // Without Artefakty the Rdzeń adds nothing.
     assert.equal(corePowers(character, worn, { open: true, shards: 0, absorbed: [] }, stored, 60, content).core, 0);
+  });
+
+  // The author, 26.12.2026: an Artefakt of Mana „nie zwiększy Mocy” of a
+  // Druid. And beside it every other trait and ability the Moc had not seen.
+  test('every trait that helps in a fight adds Moc to someone, Mana to whom it gives HP, Wola to nobody', () => {
+    const one = (traits, more = {}) => ({ id: 1, element: 'none', size: 'small', rarity: 'epic', roll: 0, traits, ability: null, upgrade: 0, spent: 0, ...more });
+    const empty = { open: true, shards: 0, gem: null, absorbed: [] };
+    // The usual characters of the second evolution.
+    const as = (id) => playerAs(linesOf(content).find((line) => line.id === id), 128, 0, content);
+    const adds = ({ character: who, equipped }, artifact) => corePowers(who, equipped, empty, [artifact], 128, content).stored[0].power;
+    const [warrior, mage, druid] = ['berserker', 'archmage', 'druid'].map(as);
+    for (const { id } of content.labyrinth.core.traits) {
+      const most = Math.max(...[warrior, mage, druid].map((who) => adds(who, one([id]))));
+      if (id === 'will') assert.equal(most, 0, id);
+      else assert.ok(most > 0, `${id}: ${most}`);
+    }
+    assert.ok(adds(druid, one(['mana'])) > 0);
+    assert.equal(adds(warrior, one(['mana'])), 0);
+    // A Przebicie only to whose blows it works in.
+    assert.ok(adds(warrior, one(['armor-pierce'])) > 0 && adds(warrior, one(['magic-pierce'])) === 0);
+    assert.ok(adds(mage, one(['magic-pierce'])) > 0 && adds(mage, one(['armor-pierce'])) === 0);
+    for (const { id } of content.labyrinth.core.abilities) assert.ok(adds(warrior, one([], { size: 'large', ability: id })) > 0, id);
+    // And the plan takes it for the Druid when there is nothing better.
+    const plan = bestAbsorb(druid.character, druid.equipped, empty, [one(['mana']), one(['will'], { id: 2 })], 128, content);
+    assert.deepEqual(plan.picks.map((pick) => pick.artifact.id), [1]);
   });
 
   test('„Wchłoń najlepsze” fills the free sockets with what raises the Moc, never with what Moc does not count', () => {
