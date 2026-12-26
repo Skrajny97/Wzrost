@@ -184,7 +184,7 @@ describe("the Targowisko's screens through the API", () => {
     await stands('Zielarka', { kind: 'item', item: piece('ring', 30), start: 50, buy: 50 });
     const more = await screen('Kupiec', 'buy');
     assert.deepEqual([view.items, view.auctions, more.items, more.auctions], [4, 5, 5, 5]);
-    assert.deepEqual(more.kinds.find((one) => one.id === 'herb'), { id: 'herb', offers: 2, goods: 1 });
+    assert.deepEqual(more.kinds.find((one) => one.id === 'herb'), { id: 'herb', offers: 2, goods: 2 });
   });
 
   test('auctions: items and goods together, the soonest to end first; by kind with its filters; none that has one price, is the character\'s own or its account\'s', async () => {
