@@ -1,4 +1,4 @@
-# narr.py: the walks of the Narrator, him and her, each out of ONE whole drawing by PixelLab (nm.png, nw.png): its parts only shift, lean and swing; what lay hidden goes on in the colours beside it; the legs are the accepted ones in the drawing's own colours
+# narr.py: the walks of the Narrator, him and her, each out of ONE whole drawing by PixelLab (nm.png, nw.png; her head, hair, clasp and embroidered front out of nw-head.png, painted over the same figure): its parts only shift, lean and swing; what lay hidden goes on in the colours beside it; the legs are the accepted ones in the drawing's own colours
 import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(os.path.join(HERE,'..','scripts')); sys.path[:0]=[os.getcwd(),HERE]
 from fin import *
@@ -24,6 +24,10 @@ CFG={
   lock=[(67,38),(76,38),(78.4,41),(79.4,46),(79.4,53),(78,59.6),(75.4,59.6),(74.6,55),(73,59.6),(69.4,59.6),(69.9,53),(68.4,48),(66.9,43)],
   arm=[(50.4,62),(53,57.6),(55,56),(58,56),(57.9,72),(59.4,74),(59.4,79),(58.4,82.9),(52.4,82.9),(51,80),(50.9,73)],
   S=(57,42.4),E=(54.6,59),Wr=(54.4,72.6),hand=73,SH=(58.8,43.2),up=16.6,fo=14.2,swing=dict(back=(-22,-8),mid=(-3,11),front=(19,38)),
+  himg='nw-head.png',hhead=[(54,15),(82,15),(82,34),(78,38),(76,38.9),(74,39),(74,42),(76,42.9),(68,43),(65,43.9),(63,42),(63,40.9),(60,39.9),(55,39)],
+  near=[(66.9,35),(69,36),(72,39.9),(73,41),(73,45.9),(72,46.5),(73,50),(73,54.9),(72,56),(71,59),(71.4,63),(68.4,63),(66.9,59),(66.9,55),(67.9,53),(66,51),(65.9,46.5),(67.9,45),(67.9,42),(66.9,41)],
+  farl=[(73.9,39),(76,37),(77.9,37),(79,39),(81,41),(81,56),(80,59),(78.9,59),(77.9,56),(77.9,52),(76.9,50),(76.9,43),(76,43),(75.9,42),(73.9,42)],
+  clasp=[(73,43),(76,43),(77,44.9),(77,47),(76,48),(73,48),(72,47),(72,44)],
   book=(58,67,69,81),bookleft=55,hem=110,right=71,border=[(71,86),(71,98),(70,104),(69,109)],bordc=('6d5138','7c6244'),skirt=lambda x:min(91.4,86.9+(x-52)*.36),
   wave=[(20,103.4),(31,104.4),(40,105),(43,107),(48,108),(54,109),(60,109.6),(74,109.6)],
   sky=[[(56,50),(50,61),(50,80),(51.9,81),(51.9,86.9),(54,88),(56,89),(58,90),(58,91.9),(57,92.9),(56,93.9),(55,94.9),(54,95.9),(53,96.9),(52,97.9),(52,102.9),(51,103.9),(50,105.9),(49,106.9),(48,108),(42,107.9),(40,105.9),(31,105.4),(28,103),(28,92),(40,60)],[(69,94),(66.6,97),(65.6,99.4),(63,101.4),(61,104),(59,106.4),(57,108.4),(57,110),(70,110),(71,104),(71,98),(70.4,94)]],nostar=[(47,74)],stars={(56,99):'9693b0',(60,95):'d8d8e6',(53,105):'9693b0',(66,87):'9693b0',(57,84):'d8d8e6'},
@@ -61,8 +65,14 @@ class Narrator:
         G=[x for x in range(16,74) if s.a[x,y][3] and gold(s.a[x,y]) and abs(x-s.edge(y))<s.c['tol']]; return max(G) if G else round(s.edge(y))
     def parts(s):
         a,C=s.a,s.c; P={}; her=s.k=='nw'; P['head']={v:a[v] for v in s.HEAD if a[v][3]}
-        # the hair before her breast
-        P['lock']={v:a[v] for v in poly(C['lock']) if a[v][3] and (hairy(a[v]) or a[v][0]>a[v][2]+10) and v not in P['head']} if her else {}
+        P['lock']={}; P['far-lock']={}; P['clasp']={}; old=set(); front={}
+        if her:
+            h=load(os.path.join(HERE,C['himg'])).load(); old={v for v in poly(C['lock']) if a[v][3] and (hairy(a[v]) or a[v][0]>a[v][2]+10) and v not in P['head']}; warm=lambda c:c[3] and c[0]>c[2]+16 and c[0]>c[1]+8 and lum(c)>18
+            # the hood in the cloak's own blue, its brim in the cloak's gold
+            CLOTH={'3b3a57':'3a3b61','3b3b4c':'38354d','323251':'313356','2a2c4f':'2a2c4d','24223d':'232143','c0a276':'c8ab72','ad926b':'b89c68','85735d':'9f8558'}; q=lambda v:H(CLOTH[HX(h[v])]) if HX(h[v]) in CLOTH and not (v[0]>=72 and v[1]>=27) else h[v]
+            P['lock']={v:h[v] for v in poly(C['near']) if warm(h[v])}; P['far-lock']={v:h[v] for v in poly(C['farl']) if warm(h[v]) and v not in P['lock'] and HX(h[v]) not in ('dca581','b58163')}; GOLD={'c0a276':'d9b56c','6a5747':'8f6c3b','5c5a60':'6d512d'}; P['clasp']={v:H(GOLD.get(HX(h[v]),HX(h[v]))) for v in poly(C['clasp']) if h[v][3] and v not in P['lock']}; P['clasp'][74,45]=H('f0d28c')
+            P['head']={v:q(v) for v in set(s.HEAD)|poly(C['hhead']) if h[v][3] and v not in P['lock'] and v not in P['far-lock']}
+            hair=set(P['lock'])|set(P['far-lock']); front={(x,y):(h[x,y] if (x,y) not in hair and (x,y) not in P['clasp'] and h[x,y][3] and not warm(h[x,y]) else H('28252c' if x<74 else '14131a')) for y in range(43,63) for x in range(70,77)}
         # the cloak over the shoulder, its outer side
         o={}
         for y in range(36,111):
@@ -112,9 +122,12 @@ class Narrator:
         t={}; x0=C['x0']
         for y in range(44,C['waist']+1):
             for x in range(x0,C['tright'](y)+1):
-                c=a[x,y]; vis=c[3] and x>=C['vis'] and x>s.edge(y)+1.4 and (x,y) not in s.HEAD and not (her and (hairy(c) and lum(c)>30 and x>68) and (x,y) in P['lock']) and not gold(c)
+                c=a[x,y]; vis=c[3] and x>=C['vis'] and x>s.edge(y)+1.4 and (x,y) not in s.HEAD and (x,y) not in old and not gold(c)
                 if vis: t[x,y]=c
                 elif (x,y) not in s.HEAD: u=(x-x0)/10; t[x,y]=H('0d0d12' if u<.14 else '161519' if u<.4 else '1f1d21' if u<.8 else '28252c')
+        if her:
+            for v in [v for v in t if 64<=v[0]<70 and 48<=v[1]<=62 and lum(t[v])>70]: t[v]=H('28252c')
+            t.update(front)
         for x in range(x0+1,C['vis']+1):
             for y,c in C['belt']: t[x,y]=H(c)
         for y in range(44,C['waist']+1): t[x0,y]=K
@@ -197,17 +210,24 @@ class Narrator:
             def f(x,y): w=max(0,min(1,(70-x)/12))*max(0,min(1,(74-y)/22)); return q*w-4*max(0,(y-52)/62)**1.25*swing(k)
             lay(even(flowx(move(stretch(P['outer'],RISE[k],52,100),ox,oy),f),58),'cloak')
         lay(move(P['head'],ox,dy),'head')
-        if P['lock']: lay(lean(move(P['lock'],ox,dy),lambda y:-round(1.3*max(0,(y-dy-46)/13)**1.2*swing(k,.7))),'lock')
-        pinholes(C,T); s.TAG[k]=T; im=finish(C,{v for v in C if T[v] in ('lock','head')}); p=im.load()
+        if P['lock']:                         # the two locks: calm, the ends follow the step by a pixel or two, the far one a moment later
+            lay(lean(move(P['far-lock'],ox,dy),lambda y:-round(1.2*max(0,(y-dy-44)/14)**1.2*swing(k,1.1))),'far-lock'); lay(move(P['clasp'],ox,dy),'clasp')
+            lay(lean(move(P['lock'],ox,dy),lambda y:-round(1.8*max(0,(y-dy-45)/17)**1.15*swing(k,.7))),'lock')
+        pinholes(C,T,('hair','lock','far-lock','clasp','head','wing')) if P['lock'] else pinholes(C,T); s.TAG[k]=T; im=finish(C,{v for v in C if T[v] in ('lock','far-lock','clasp','head')}); p=im.load()
         for x in range(128):
             for y in range(123,128): p[x,y]=CL
         for y in (120,121,122):                   # the sole does not stick out behind the heel
             for x in range(2,126):
                 if p[x,y][3] and not p[x-1,y][3] and not p[x,y-1][3] and not p[x-1,y-1][3] and p[x+1,y][3]: p[x,y]=CL
+        if P['lock']:                         # no lone point at the end of a lock, no see-through pixel in the cloth
+            for v in [v for v in C if 0<v[0]<127 and 0<v[1]<127 and p[v][3] and not any(p[v[0]+i,v[1]+j][3] for i,j in N4)]: p[v]=CL
+            for g in groups(p,128,128,lambda q:not q[3]):
+                if len(g)<=2:
+                    for x,y in g: p[x,y]=min((p[x+i,y+j] for i,j in N4 if p[x+i,y+j][3]),key=lum)
         return im
 if __name__=='__main__':
     from row import row
     for k in sys.argv[1:] or CFG:
         n=Narrator(k); F=[n.frame(i) for i in range(8)]
-        for i,f in enumerate(F): f.save(f'w-out-w-{k}-{i+1}.png')
+        for i,f in enumerate(F): f.save(f'w-out-{k}-{i+1}.png')
         print(k,row(F,(10,12,100,126),f'w-out-row-{k}.png',4,5),[f.getbbox() for f in F]); print(row([draw(S) for S in n.P.values()],(12,14,84,114),f'w-out-parts-{k}.png',5,4),list(n.P))

@@ -14,7 +14,7 @@ M={
 # the knights in plate that were accepted before
 KN={'bastion-male':(19,37,60,75,29),'heaven-sword-male':(20,37,59,74,28),'heaven-avenger-male':(20,37,58,73,29),'seraph-male':(19,37,57,73,28),'gods-champion-male':(19,39,57,74,29),'colossus-male':(19,39,60,75,29),'world-shield-female':(18,37,59,76,30)}
 # the four of Autorski Wgląd
-NEW={'skin-narrator-male':(17,37,60,78,28),'skin-narrator-female':(17,38,55,76,29),'skin-system-male':(18,37,59,76,28),'skin-system-female':(19,37,59,76,29)}
+NEW={'skin-narrator-male':(17,37,60,78,28),'skin-narrator-female':(17,38,54,75,30),'skin-system-male':(18,37,59,76,28),'skin-system-female':(19,37,59,76,29)}
 def fr(n): return Image.open(f'{D}{n}-light.png').convert('RGBA').crop((0,0,128,128))
 def row(n,m): t,c,b,f,e=m; H=c-t+1; W=f-b+1; L=fr(n).getbbox()[3]-t; return H,W,L,100*H/L,100*W/L
 def sheet(M,out,z=7,box=(46,2,90,62),cols=6,get=fr):

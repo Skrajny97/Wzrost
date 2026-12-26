@@ -8,10 +8,10 @@ R='../../../../'; ART=R+'src/client/art/walkers/'; NAME=dict(nm='skin-narrator-m
 red=lambda c:c[0]-c[1]; blue=lambda c:c[0]-c[2]; hand=lambda c:red(c)>=16 and blue(c)>=22 and lum(c)>30
 # in the drawing's own places: the face (his ear and neck), and its colours
 FACE=dict(nm=([[(70,30),(78,30),(78,37),(71,37),(70,34)]],'dda587 c68c71 a77256 a16d59 8d5b44 5e3427'),
-          nw=([[(70,30),(77,30),(77,38),(71,38),(70,36)]],'dca581 c89377 a77256 7c4932 956146 a58c78 674931'),
+          nw=([[(69,31),(70,27.9),(71,23.9),(74,23.9),(76,25),(76,31),(78,32),(77.9,34),(77,37),(76,39),(71,39),(69,35)]],'dca581 b58163 9f7252 c0a276'),
           sm=([[(73,31),(79,31),(79,33),(78,33),(78,37),(73,37)],[(65,25),(68,25),(68,35),(64,35)]],'e9ad92 d19b83 c7907a a97965 c79d8b e0b7a3 6d4a38 71635b 4d3932 542c1e'),
           sw=([[(71,30),(78,30),(78,37),(72,37)]],'d4a18e af8a78 965d4a 8e6356 774e3e'))
-LIPS=dict(nw={(74,35),(75,35)},sw={(75,34),(76,34)})      # lips keep their colour in every tone
+LIPS=dict(sw={(75,34),(76,34)})      # lips keep their colour in every tone
 def walk(k):
     n=(narr.Narrator if k in ('nm','nw') else syst.System)(k); strip=Image.new('RGBA',(1024,128),CL); out={}; P,cols=FACE[k]; cols=set(cols.split()); ox,oy=n.OFF; face=set().union(*map(poly,P))-LIPS.get(k,set())
     for f in range(8):
