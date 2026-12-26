@@ -1,0 +1,14 @@
+{
+  "id": "skin2-narrator-male-book",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture: a small old thick book that hangs flat from a belt by two short leather straps, seen on its cover: brown worn leather with a lighter rim, golden corners, one golden clasp at its right edge, in the middle a small golden oval with an open eye; along the bottom the pale edge of its pages; a dark outline round it. Clear and tidy at this small size, no letters, no hand, nothing else",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-narrator-male-book.png",
+  "mask": "art/inputs/walks/skin2-narrator-male-book-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803601111570994
+  },
+  "images": 1
+}
