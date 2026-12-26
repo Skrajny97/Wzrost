@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { COPIED, COPIED_ONCE } from '../src/server/door.js';
+import { COPIED, COPIED_ONCE, deleteEverywhere } from '../src/server/door.js';
 import { useTwoServers } from './helpers/two-servers.js';
 
 const DAY = 24 * 3600000;
@@ -190,6 +190,19 @@ describe('one account on two servers', () => {
     assert.equal((await ask('DELETE', '/api/me', { cookie, body: { login: 'znikajacy' } })).status, 200);
     for (const database of [zero, one]) assert.deepEqual([await rowOf(database, id), await names(database, id), await sessions(database, id)], [null, [], 0]);
     assert.deepEqual(await lets(cookie), [401, 401]);
+  });
+
+  test('a phone that comes in there while the account is being deleted leaves nothing behind', async () => {
+    const done = [];
+    const DB = { prepare: () => ({ bind: () => ({ first: async () => '1' }) }) };
+    const S1 = { fetch: async (address, { body }) => done.push([address, body]) && new Response('{}') };
+    const there = ['https://door/api/forget', '{"id":7}'];
+    await deleteEverywhere({ SERVERS: 'on', DB, S1 }, 7, async () => done.push('here'));
+    assert.deepEqual(done, [there, 'here', there]);
+    // Nobody is asked where there is no other server.
+    done.length = 0;
+    await deleteEverywhere({ SERVERS: '', DB, S1 }, 7, async () => done.push('here'));
+    assert.deepEqual(done, ['here']);
   });
 
   test('a number, a login or an address given again never brings another person\'s things', async () => {

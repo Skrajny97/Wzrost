@@ -121,19 +121,22 @@ async function comeAgain(server, there, env, request, now) {
 
 const beenTo = (servers) => (servers ? servers.split(',') : []);
 
-// "Usuń konto" on every other server the account has been to, before it goes
-// here: should one not answer, nothing is deleted anywhere, and the player
-// tries again.
-export async function forgetElsewhere(env, userId) {
-  if (!env.SERVERS) return;
-  for (const server of beenTo(await env.DB.prepare('SELECT servers FROM users WHERE id = ?').bind(userId).first('servers'))) {
-    try {
-      await tell(env[`S${server}`], 'forget', { id: userId });
-    } catch (error) {
-      console.error(error);
-      throw new ApiError(503, 'server_away', 'Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.');
-    }
+// "Usuń konto": on every other server the account has been to, and then here
+// (`remove`). Should one not answer, nothing is deleted here either, and the
+// player tries again.
+export async function deleteEverywhere(env, userId, remove) {
+  const servers = env.SERVERS ? beenTo(await env.DB.prepare('SELECT servers FROM users WHERE id = ?').bind(userId).first('servers')) : [];
+  const forget = async (server) => tell(env[`S${server}`], 'forget', { id: userId });
+  try {
+    for (const server of servers) await forget(server);
+  } catch (error) {
+    console.error(error);
+    throw new ApiError(503, 'server_away', 'Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.');
   }
+  await remove();
+  // Another of the account's phones may have come in there in between; now
+  // none can.
+  for (const server of servers) await forget(server).catch((error) => console.error(error));
 }
 
 async function tell(there, what, words) {
