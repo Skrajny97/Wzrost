@@ -55843,9 +55843,13 @@ button.rift-row:active {
 .mk-row-words {
   display: grid;
   flex: 1;
+  /* A seller's name longer than the column breaks in it, and does not push
+     the words under the price beside them (a phone of 320 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
   min-width: 0;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .mk-row-words strong {

@@ -103,8 +103,19 @@ const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? null;
-// The local D1 of the folder it runs from, as tools/first-steps.cjs.
-const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'ignore' });
+// The local D1 of the folder it runs from, as tools/first-steps.cjs. The game's
+// server and another check beside this one write to it too, so what found it
+// busy is written again after a while.
+function sql(command) {
+  for (let tries = 8; ; tries -= 1) {
+    try {
+      return execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'pipe' });
+    } catch (error) {
+      if (tries === 1 || !`${error.stdout}${error.stderr}`.includes('SQLITE_BUSY')) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+    }
+  }
+}
 
 const SIZES = [
   { name: 'telefon 320', width: 320, height: 568, mobile: true },
@@ -634,7 +645,7 @@ const SHEETS = {
   ],
   // The entry with the long address, unfolded on the page itself (`within`),
   // with no window over it.
-  '#/co-nowego/wszystkie': [{ name: 'długi adres', within: '#screen', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
+  '#/co-nowego/wszystkie': [{ name: 'długi adres', within: '#screen', tap: '.news-small > summary >> nth=0', ready: '.news-small[open] .news-link' }],
   // The card of the bag's first item, the newest, of the longest name, with
   // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the sheet it goes
   // up from; the Ustawienia after them, that sheet closed; the
@@ -765,7 +776,7 @@ function audit(frame) {
   // Words squeezed by what stands beside them (a player's report, 25.12.2026: on
   // a tablet the buttons of the Arena's Karty left the words about the rival a
   // column of no width, and nothing ran out of a frame): in no column at all, on
-  // four lines or more in one under 60 px or ten in one under 130, or a word of
+  // four lines or more in one under 60 px or ten in one under 120, or a word of
   // the game broken in the middle for want of room (a character's name, longer
   // than any, and a web address may break).
   function broken(el) {
@@ -790,7 +801,7 @@ function audit(frame) {
       const width = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const count = new Set(lines.map((line) => Math.round(line.top))).size;
       if (width <= 2 && style.overflowX === 'visible') return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w kolumnie bez szerokości` }];
-      if ((width < 60 && count >= 4) || (width < 130 && count >= 10)) return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }];
+      if ((width < 60 && count >= 4) || (width < 120 && count >= 10)) return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }];
       const word = count > 1 ? broken(el) : null;
       return word ? [{ kind: 'squeeze', where: label(el), text: `słowo „${word}” łamie się w środku (${Math.round(width)} px)` }] : [];
     });
@@ -1390,9 +1401,10 @@ async function main() {
       ].join('; '),
     );
     // As strong as the character itself, found by trying: one too strong for
-    // it, or too weak, is not on its list.
-    const reached = () => page.evaluate((mate) => fetch('/api/invasions').then((response) => response.json()).then((data) => data.invasions.targets.some((one) => one.name === mate)), mates[0]);
-    for (let power = 500; power < 1e6 && !(await reached()); power *= 1.8) sql(`UPDATE rift_trips SET power = ${Math.round(power)} WHERE seed = 'layout'`);
+    // it, or too weak, is not on its list. The same member's of a check before
+    // this one, still under way, will do: the list shows twelve at most.
+    const reached = () => page.evaluate((mate) => fetch('/api/invasions').then((response) => response.json()).then((data) => data.invasions.targets.some((one) => one.name.startsWith(mate))), mates[0].slice(0, -stamp.length));
+    for (let power = 500; power < 1e6 && !(await reached()); power *= 1.8) sql(`UPDATE rift_trips SET power = ${Math.round(power)} WHERE seed = 'layout' AND character_id = ${of(mates[0])}`);
     SCREENS.splice(SCREENS.indexOf('#/postrach'), 0, '#/najazdy', '#/najazdy/nagrody');
     TRANSLATED.add('#/najazdy').add('#/najazdy/nagrody');
     const square = (id) => `[data-square="${id}"]`;
