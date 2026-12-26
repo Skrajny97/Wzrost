@@ -21,7 +21,7 @@
 
 import { classLevelFactor, combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
-import { companionAt, companionCombatant, companionForm, companionPower, trackerMaterials } from './companions.js';
+import { companionCombatant, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
 import { areaDangers, encounterCombatants, expectedExploration, expectedFightXp, explorationPace, fightingPlayer, placeMaterialWeights } from './hunt.js';

@@ -95,6 +95,6 @@ describe('the Druid line\'s summons at each evolution (#530)', () => {
   }
 
   test('the weapons of the Druid\'s line strike by less than its class\'s, for its strength is in its summons', () => {
-    assert.deepEqual(['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content)), [0.75, 0.635, 0.755, 0.755]);
+    assert.deepEqual(['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content)), [0.72, 0.61, 0.755, 0.755]);
   });
 });

@@ -1,42 +1,27 @@
-// Samotność (2.12.2026): the Kleryk's support forms alone against creatures.
-// The author: „Trzeba bedzie przyjrzec sie Klerykowi zeby sobie radzil
-// solo”, after a player of level 254 wrote that the Kleryk is not as good
-// alone as the other damage dealers and that the Wieża Solo's boss at level
-// 250 looks impossible. Measured (the realistic player of
-// tools/difficulty-sim.mjs): the Uzdrowiciel's and the Kapłan's lines spend
-// their skills on the party, so alone, from their third form on, they kill
-// two to ten times slower than the other forms of their tier, faint on
-// explorations without companions more often than any of them and stop in
-// the Wieża Solo at Weles (floor 150) while the others reach the class
-// level's top floor. A form of these lines now deals creatures more damage
-// when nobody stands on its side (the trait's `alone`), and nowhere else:
-// not beside companions or a Drużyna, and not on the Postrach Krainy and
-// the Bestia Gildii (1407 B: „bez Bestii Gildii. Samotność działa na
-// wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”). In the players'
-// duels (the Arena, the guild wars) it did nothing until 1709 A
-// (12.12.2026): since then all three traits work there at a quarter.
+// Leczenie razi and Ciosy leczą, the traits by which the healing of a
+// Kleryk's form strikes and its blows heal it (4.12.2026).
 //
-// Leczenie razi (1487 B, 4.12.2026): a player of level 261 wrote that the
-// Uzdrowiciel alone is still weaker in the Wieże than a mage, „bo kogo jak
-// lecze to nje bije”. While Samotność is on, the HP an Uzdrowiciel's form
-// gives back by its own healing strikes the foe with the least HP as sacred
-// damage (`aloneSmite`), and the Święty and the Serafin, the two weaker
-// forms of the line, deal more damage alone than before.
+// Leczenie razi (1487 B): a player of level 261 wrote that the Uzdrowiciel
+// is weaker in the Wieże than a mage, „bo kogo jak lecze to nje bije”. The
+// HP a form of the Uzdrowiciel's line gives back by its own healing strikes
+// the foe with the least HP as sacred damage of that share (the trait's
+// `smite`).
 //
-// Ciosy leczą (1489 B, 4.12.2026): in the Wieże the Pogromca Demonów, the
-// Prorok and the Mściciel Niebios fell earlier than the other forms of
-// their levels (1488 A), the Pogromca and the Mściciel because they bear
-// too little: a Piorun Kulisty takes a third of a Pogromca's HP with one
-// spell. They now heal by a share of what their blows and skills deal
-// (`aloneSteal`).
+// Ciosy leczą (1489 B): in the Wieże the Pogromca Demonów, the Prorok and the
+// Mściciel Niebios fell earlier than the other forms of their levels (1488
+// A), for they bear too little. They heal by a share of what their blows and
+// skills deal (`steal`).
 //
-// Both work beside others too, at a part (balance.combat.soloShare): beside
-// the character's companions half, beside another player's echo a quarter.
-// The author, 4.12.2026: „Leczenie razi musi działać z towarzyszami, bo
-// solo oznacza też z towarzyszami”, then „Albo niech razi w mniejszym
-// stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.
-// Samotność's damage stays for a form with nobody at all on its side
-// (1406 A).
+// Until 26.12.2026 both worked whole only for a form with nobody at its side,
+// by half beside its companions, by a quarter beside other players' echoes
+// and in the players' duels, and not at all on the Postrach Krainy and the
+// Bestia Gildii. Beside them was Samotność (2.12.2026): a support form with
+// nobody at its side dealt creatures up to five times the damage. The author,
+// 26.12.2026: „Nie może być tak, że Arena ma jakieś specjalne zasady,
+// wszystko musi być takie samo wszędzie”. So each of the two has one number
+// now, whoever stands beside the form and whoever it fights, and Samotność is
+// a part of the forms' own blows (weaponDamage). This file held all of those
+// rules until then, hence its name.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,10 +33,12 @@ import {
   beastLairs,
   createRng,
   guildBeastFight,
+  hardening,
   monsterCombatant,
   playerCombatant,
   simulateFight,
   simulateHunt,
+  skillDemo,
   towerFight,
   worldBossBands,
   worldBossFight,
@@ -60,42 +47,21 @@ import { companionsOf, newestArea, playerOf, withArea } from '../tools/difficult
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
-const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8'));
-const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', import.meta.url), 'utf8'));
-
+const englishOf = (file) => JSON.parse(readFileSync(new URL(`../data/en/${file}.json`, import.meta.url), 'utf8'));
 const paramOf = (key) => Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.[key] !== undefined).map((one) => [one.id, one.trait.params[key]]));
-// The share of more damage alone, by form: none on the Inkwizytor's line and
-// none on the first forms. (On 23.12.2026 a draft had at most as much again;
-// it is up to four times again, as in the game: with less these forms would
-// climb the Wieża Solo lower than before the statistics changed.)
-const SHARES = paramOf('alone');
-// Leczenie razi (1487 B): the share of the HP given back by the form's own
-// healing that strikes a foe, by form: the Uzdrowiciel's line alone. Since
-// #414 never less than in the form before.
-const SMITES = paramOf('aloneSmite');
-// How the trait's text says it.
-const SMITE_PL = { 0.5: 'połowę tego, co przywróciło', 1: 'tyle HP, ile przywróciło', 1.5: 'półtora raza tyle, ile przywróciło', 2: 'dwa razy tyle, ile przywróciło', 2.5: 'dwa i pół raza tyle, ile przywróciło', 3: 'trzy razy tyle, ile przywróciło', 3.5: 'trzy i pół raza tyle, ile przywróciło', 4: 'cztery razy tyle, ile przywróciło', 4.5: 'cztery i pół raza tyle, ile przywróciło', 5: 'pięć razy tyle, ile przywróciło', 5.5: 'pięć i pół raza tyle, ile przywróciło', 6: 'sześć razy tyle, ile przywróciło' };
-const SMITE_EN = { 0.5: 'half the HP restored', 1: 'the HP restored', 1.5: 'one and a half times the HP restored', 2: 'twice the HP restored', 2.5: 'two and a half times the HP restored', 3: 'three times the HP restored', 3.5: 'three and a half times the HP restored', 4: 'four times the HP restored', 4.5: 'four and a half times the HP restored', 5: 'five times the HP restored', 5.5: 'five and a half times the HP restored', 6: 'six times the HP restored' };
-// Ciosy leczą (1489 B): the share of what the form deals that heals it.
-const STEALS = paramOf('aloneSteal');
-// The part of both beside companions and beside other players' echoes.
-const PARTS = { companions: 0.5, players: 0.25 };
-// 1709 A (12.12.2026): against players, in the duels, all three traits work
-// at a quarter (data/settlement.json, arena.duel.solo).
-const SOLO = 0.25;
-const DUEL_PL = ' Przeciw graczom działa to czterokrotnie słabiej.';
-const DUEL_EN = ' Against players this works at a quarter of its strength.';
-// Since 0.7.26 (1689 A) a character's spells strike this many times harder,
-// its smites among them (balance.combat.spellPower).
-const POWER = content.balance.combat.spellPower ?? 1;
+const SMITES = paramOf('smite');
+const STEALS = paramOf('steal');
+// The support forms, which Samotność made stronger alone.
+const SUPPORT = ['miracle-worker', 'high-priest', 'saint', 'prophet', 'archangel', 'seer', 'seraph', 'all-seeing'];
+// How many times harder a character's spells strike, its smites among them
+// (1689 A).
+const POWER = content.balance.combat.spellPower;
 
-// The game's data with no form's `alone`, `aloneSmite` and `aloneSteal`:
-// as before 2.12.2026.
+// The game's data with neither of the two.
 const without = (() => {
   const evolutionsById = Object.fromEntries(
     Object.entries(content.evolutionsById).map(([id, form]) => {
-      if (form.trait?.params?.alone === undefined && form.trait?.params?.aloneSteal === undefined) return [id, form];
-      const { alone, aloneSmite, aloneSteal, ...params } = form.trait.params;
+      const { smite, steal, ...params } = form.trait.params;
       return [id, { ...form, trait: { ...form.trait, params } }];
     }),
   );
@@ -105,462 +71,251 @@ const without = (() => {
 // A character of a form at its stage's usual levels, with its skills at
 // their stage's level, as test/arena-mechanics.test.js makes them.
 const STAGES = { 2: [90, 120, 50], 3: [160, 230, 100], 4: [270, 330, 150], 5: [350, 420, 200] };
-function form(evolutionId, data = content, id = 'a0') {
-  const evolution = data.evolutionsById[evolutionId];
+function form(evolutionId, id = 'a0', side = 'ally') {
+  const evolution = content.evolutionsById[evolutionId];
   const [level, classLevel, skillLevel] = STAGES[evolution.stage];
-  const { character, equipped } = typicalCharacter(evolution.classId, level, data);
+  const { character, equipped } = typicalCharacter(evolution.classId, level, content);
   const skills = Object.fromEntries(evolution.skills.map((one) => [one, skillLevel]));
-  return playerCombatant({ character: { ...character, classLevel, skills, evolution: evolutionId }, equipped, name: evolution.name, id }, data);
+  return playerCombatant({ character: { ...character, classLevel, skills, evolution: evolutionId }, equipped, name: evolution.name, id, side }, content);
 }
-// A creature with plenty of HP that strikes softly, so the fight goes on.
-const sturdy = (monsterId, level, id) => {
-  const unit = monsterCombatant({ monsterId, level, id }, content);
-  return { ...unit, hp: 500000, maxHp: 500000, damageScale: unit.damageScale * 0.1 };
+
+// Everybody who may stand beside the form, each a Mistrz Łuku who does
+// nothing of his own but strike: the character's companion (marked as
+// companionCombatant marks one), another player's echo, and the character
+// whose companion the form itself is (#416).
+const archer = (id) => ({ ...form('bow-master', id), skills: [] });
+const asCompanion = (unit) => ({ ...unit, isPlayer: false, companion: true });
+const SIDES = {
+  alone: (one) => [one],
+  'beside a companion': (one) => [one, asCompanion(archer('a1'))],
+  "beside another player's echo": (one) => [one, archer('a1')],
+  "as another character's companion": (one) => [archer('a1'), asCompanion(one)],
 };
-// The same creature without the Odporność na magię the creatures carry since
-// 0.7.26 (1689 A), so a smite is plainly its share of the HP given back.
-const bare = (unit) => ({ ...unit, magicResist: 0 });
-const fight = (seed, allies, enemies, data = content) => simulateFight({ allies, enemies, rng: createRng(seed), content: data, record: true });
-// A Mistrz Łuku beside the form: the character's companion (marked as
-// companionCombatant marks one) or another player's echo.
-const companion = (data = content) => ({ ...form('bow-master', data, 'a1'), id: 'a1', isPlayer: false, companion: true });
-const otherPlayer = (data = content) => ({ ...form('bow-master', data, 'a1'), id: 'a1' });
-const ownBlows = (result, id = 'a0') => result.events.filter((event) => event.actor === id && (event.kind === 'hit' || event.kind === 'crit') && String(event.target).startsWith('e'));
+// Everybody it may fight, with HP for the whole fight, striking softly and
+// without Odporność na magię, so that a smite is plainly its share of the HP
+// given back: two creatures, the second with less HP, a boss, and another
+// player's character.
+const lasting = (unit) => ({ ...unit, hp: 9e6, maxHp: 9e6, magicResist: 0, damageScale: unit.damageScale * 0.1 });
+const creature = (monsterId, id) => lasting(monsterCombatant({ monsterId, level: 160, id }, content));
+const FOES = {
+  creatures: () => [creature('wolf', 'e0'), { ...creature('boar', 'e1'), hp: 3e6 }],
+  'a boss': () => [{ ...creature('boar', 'e0'), boss: true }],
+  "a player's character": () => [{ ...lasting(form('colossus', 'e0', 'enemy')), skills: [] }],
+};
+// What gets through of a blow at a player's character: its Zahartowanie takes
+// the rest, as off any other player's blow.
+const throughOf = (foe) => foe.hardened ?? 1;
 
-describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12.2026)', () => {
-  test('the data: the share by form, and the sentence at the end of each trait, in Polish and in English', () => {
-    assert.deepEqual(Object.keys(SHARES).sort(), ['all-seeing', 'archangel', 'high-priest', 'miracle-worker', 'prophet', 'saint', 'seer', 'seraph']);
-    assert.deepEqual(Object.keys(SMITES).sort(), ['archangel', 'miracle-worker', 'saint', 'seraph']);
-    assert.deepEqual(Object.keys(STEALS).sort(), ['demon-slayer', 'heaven-avenger', 'prophet']);
-    for (const [id, share] of Object.entries(SHARES)) {
-      const { classId, from } = content.evolutionsById[id];
-      assert.equal(classId, 'cleric', id);
-      assert.ok(share > 0 && share <= 4, `${id}: ${share}`);
-      assert.ok(share >= (SHARES[from] ?? 0) && (SMITES[id] ?? 0) >= (SMITES[from] ?? 0), `${id} has no less than ${from}`);
+// The first twenty moves of the form's fight in every company against every
+// foe, the form at a fifth of its HP, so that its heals and blows have HP to
+// give back (since #508 the big heals wait for someone below a quarter).
+// (After them every heal of every fight fades: balance.combat.healFade.)
+function* everywhere(evolutionId, unit = form(evolutionId)) {
+  for (const [company, allies] of Object.entries(SIDES)) {
+    for (const [against, enemies] of Object.entries(FOES)) {
+      const foes = enemies();
+      const result = simulateFight({ allies: allies({ ...unit, hp: Math.round(unit.maxHp * 0.2) }), enemies: foes, rng: createRng(`kleryk:${evolutionId}:${company}:${against}`), content, record: true, maxActions: 20 });
+      yield { events: result.events, foes: Object.fromEntries(foes.map((foe) => [foe.id, foe])), unit, where: `${evolutionId}, ${company}, ${against}` };
     }
-    for (const [id, share] of Object.entries(SHARES)) {
-      const percent = Math.round(share * 100);
-      const smite = SMITES[id];
-      const steal = STEALS[id] && Math.round(STEALS[id] * 100);
-      const [pl, en] = steal
-        ? [
-            ` i leczy się o ${steal}% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii.`,
-            ` and heals by ${steal}% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss or the bosses of the Beast's Lair.`,
-          ]
-        : !smite
-        ? [`, poza Postrachem Krainy i bossami Leża Bestii.`, `, except the World Boss and the bosses of the Beast's Lair.`]
-        : [
-            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${SMITE_PL[smite]}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii.`,
-            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${SMITE_EN[smite]}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss or the bosses of the Beast's Lair.`,
-          ];
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}${DUEL_PL}`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}${DUEL_EN}`), id);
-    }
-    // The Inkwizytor's line fights well alone already, and the first forms
-    // too; the Pogromca Demonów and the Mściciel Niebios only heal (1489 B).
-    for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
-    for (const id of ['demon-slayer', 'heaven-avenger']) {
-      const steal = Math.round(STEALS[id] * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku leczy się o ${steal}% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy i bossami Leża Bestii.${DUEL_PL}`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it heals by ${steal}% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair.${DUEL_EN}`), id);
-    }
-    // The parts beside others, as the traits say them.
-    {
-      const { $comment, ...parts } = content.balance.combat.soloShare;
-      assert.deepEqual(parts, PARTS);
-    }
-    // Along each line the share never falls.
-    for (const line of [['miracle-worker', 'saint', 'archangel', 'seraph'], ['high-priest', 'prophet', 'seer', 'all-seeing']]) {
-      for (let i = 1; i < line.length; i++) assert.ok(SHARES[line[i]] >= SHARES[line[i - 1]], line[i]);
-    }
-    assert.match(content.texts.aloneStart[0], /Bez nikogo u boku zadaje stworom o \{damage\}% więcej obrażeń\./);
-    assert.match(englishTexts.aloneStart[0], /they deal \{damage\}% more damage to creatures\./);
-    assert.deepEqual([content.texts.smite, englishTexts.smite], [['{actor}: leczenie razi. {target} traci {damage} HP.'], ["{actor}'s healing smites. {target} loses {damage} HP."]]);
-    assert.deepEqual([content.texts.aloneStealStart, content.texts.aloneBothStart], [['{actor}: {trait}. Leczy się o {steal}% obrażeń zadanych stworom.'], ['{actor}: {trait}. Bez nikogo u boku zadaje stworom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń.']]);
-    assert.match(englishTexts.aloneStealStart[0], /They heal by \{steal\}% of the damage dealt to creatures\./);
-    assert.match(englishTexts.aloneBothStart[0], /they deal \{damage\}% more damage to creatures and heal by \{steal\}% of the damage dealt\./);
-    // In a duel the opening line names the foes, not creatures (1709 A).
-    assert.deepEqual([content.texts.aloneDuelStart, content.texts.aloneDuelStealStart, content.texts.aloneDuelBothStart], [['{actor}: {trait}. Bez nikogo u boku zadaje przeciwnikom o {damage}% więcej obrażeń.'], ['{actor}: {trait}. Leczy się o {steal}% zadanych obrażeń.'], ['{actor}: {trait}. Bez nikogo u boku zadaje przeciwnikom o {damage}% więcej obrażeń i leczy się o {steal}% zadanych obrażeń.']]);
-    assert.deepEqual([englishTexts.aloneDuelStart, englishTexts.aloneDuelStealStart, englishTexts.aloneDuelBothStart], [['{actor}: {trait}. With no one at their side, they deal {damage}% more damage to their foes.'], ['{actor}: {trait}. They heal by {steal}% of the damage dealt.'], ['{actor}: {trait}. With no one at their side, they deal {damage}% more damage to their foes and heal by {steal}% of the damage dealt.']]);
-    assert.equal(content.settlement.arena.duel.solo, SOLO);
-  });
+  }
+}
+const isBlow = (event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit');
 
-  test('Ciosy leczą (1489 B): every blow and skill of the Pogromca Demonów, the Prorok and the Mściciel Niebios heals it by its share of what it dealt, alone in full, beside a companion half, beside an echo a quarter', () => {
-    for (const [id, share] of Object.entries(STEALS)) {
-      // Wounded at the start, so the heals have HP to give back.
-      const unit = form(id);
-      const wounded = (data) => [{ ...form(id, data), hp: Math.round(unit.maxHp * 0.3) }];
-      const result = fight(`steal:${id}`, wounded(content), [sturdy('wolf', 60, 'e0')]);
-      const drains = result.events.filter((event) => event.kind === 'drain' && event.actor === 'a0');
-      assert.ok(drains.length > 0, id);
-      for (const drain of drains) {
-        // Right after a blow of its own at the same moment, by its share of
-        // the damage, or less where its HP is full.
-        const index = result.events.indexOf(drain);
-        const blow = result.events.slice(0, index).findLast((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit'));
-        assert.ok(blow && blow.t === drain.t, id);
-        assert.ok(drain.amount === Math.max(1, Math.round(blow.damage * share)) || drain.hp === unit.maxHp, `${id}: ${drain.amount} of ${blow.damage}`);
-        assert.match(drain.text, new RegExp(`leczy się z zadanej rany: \\+${drain.amount} HP\\.$`), id);
-      }
-      // The fight says it at the start.
-      const says = (events) => events.find((event) => event.t === 0 && event.actor === 'a0' && new RegExp(`[Ll]eczy się o ${Math.round(share * 100)}%`).test(event.text ?? ''));
-      assert.ok(says(result.events), id);
-      // As before 4.12.2026: no heal from a blow.
-      const then = fight(`steal:${id}`, wounded(without), [sturdy('wolf', 60, 'e0')], without);
-      assert.ok(!then.events.some((event) => event.kind === 'drain'), id);
-      // Beside a companion half of it, beside another player's echo a
-      // quarter, with no word of Samotność: the start says the heal alone.
-      const enemies = () => [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')];
-      for (const [kind, mate] of [['companions', companion()], ['players', otherPlayer()]]) {
-        const part = share * PARTS[kind];
-        const result = fight(`steal:${id}:${kind}`, [...wounded(content), mate], enemies());
-        const drains = result.events.filter((event) => event.kind === 'drain' && event.actor === 'a0');
-        assert.ok(drains.length > 0, `${id} ${kind}`);
-        for (const drain of drains) {
-          const index = result.events.indexOf(drain);
-          const blow = result.events.slice(0, index).findLast((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit'));
-          assert.ok(blow && blow.t === drain.t, `${id} ${kind}`);
-          assert.ok(drain.amount === Math.max(1, Math.round(blow.damage * part)) || drain.hp === unit.maxHp, `${id} ${kind}: ${drain.amount} of ${blow.damage}`);
-        }
-        // The Prorok's Proroctwo blesses the party first, at the same moment.
-        const start = result.events.find((event) => event.t === 0 && event.actor === 'a0' && event.kind === 'skill' && /Leczy się o/.test(event.text ?? ''));
-        assert.match(start?.text ?? '', new RegExp(`: .+\\. Leczy się o ${Math.round(part * 100)}% obrażeń zadanych stworom\\.$`), `${id} ${kind}`);
-        assert.ok(!result.events.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), `${id} ${kind}`);
-      }
-    }
-  });
-
-  test('Leczenie razi (1487 B): alone, each heal of an Uzdrowiciel\'s form strikes the foe with the least HP by its share of the HP given back', () => {
-    for (const [id, share] of Object.entries(SMITES)) {
-      // Wounded at the start, so the healing has HP to give back (below a
-      // fifth: since #508 the big heals wait for someone below a quarter);
-      // the second foe has the least HP, and neither resists magic (#193,
-      // `bare`) nor is weak to sacred.
-      const healer = form(id);
-      // (Both with more HP than the healer takes off them.)
-      const enemies = [{ ...bare(sturdy('wolf', 60, 'e0')), hp: 9e6, maxHp: 9e6 }, { ...bare(sturdy('wolf', 60, 'e1')), hp: 3e6, maxHp: 9e6 }];
-      for (const foe of enemies) assert.ok(!foe.magicResist && !foe.weak?.sacred, foe.id);
-      const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.2) }], enemies);
-      const smites = result.events.filter((event) => event.kind === 'smite');
-      assert.ok(smites.length > 0, id);
-      result.events.forEach((event, index) => {
-        if (event.kind !== 'smite') return;
-        // Right after the heal that gave the HP back, on the foe with the least HP.
-        const heal = result.events[index - 1];
-        assert.equal(heal.kind, 'heal', id);
-        assert.equal(heal.actor, 'a0', id);
-        assert.equal(event.actor, 'a0', id);
-        assert.equal(event.target, 'e1', id);
-        assert.equal(event.damage, Math.max(1, Math.round(heal.amount * share * POWER)), id);
-        assert.match(event.text, new RegExp(`leczenie razi\\. .+ traci ${event.damage} HP\\.$`), id);
-      });
-      // Every heal of its own that gave HP back strikes.
-      const heals = result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0);
-      assert.equal(smites.length, heals.length, id);
-      // As before 4.12.2026 none.
-      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.2) }], [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }], without);
-      assert.ok(!then.events.some((event) => event.kind === 'smite'), id);
-    }
-    // The Kapłan's line has Samotność, but its healing does not strike.
-    const prophet = form('prophet');
-    const quiet = fight('smite:prophet', [{ ...prophet, hp: Math.round(prophet.maxHp * 0.3) }], [sturdy('wolf', 60, 'e0')]);
-    assert.ok(!quiet.events.some((event) => event.kind === 'smite'));
-  });
-
-  test('Leczenie razi: beside a companion its heals strike half as hard, beside another player\'s echo a quarter as hard', () => {
-    const enemies = () => [bare(sturdy('wolf', 160, 'e0')), bare(sturdy('boar', 160, 'e1'))];
-    for (const [id, share] of Object.entries(SMITES)) {
-      const healer = form(id);
-      const wounded = { ...healer, hp: Math.round(healer.maxHp * 0.3) };
-      for (const [kind, mate] of [['companions', companion()], ['players', otherPlayer()]]) {
-        const result = fight(`smite:${id}:${kind}`, [wounded, mate], enemies());
-        const smites = result.events.filter((event) => event.kind === 'smite');
-        assert.ok(smites.length > 0, `${id} ${kind}`);
-        result.events.forEach((event, index) => {
-          if (event.kind !== 'smite') return;
-          const heal = result.events[index - 1];
-          assert.equal(heal.kind, 'heal', `${id} ${kind}`);
-          assert.equal(heal.actor, 'a0', `${id} ${kind}`);
-          assert.equal(event.damage, Math.max(1, Math.round(heal.amount * (share * PARTS[kind]) * POWER)), `${id} ${kind}`);
-        });
-        // Every heal of its own that gave HP back strikes.
-        assert.equal(smites.length, result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0).length, `${id} ${kind}`);
-        // Samotność stays for a form with nobody at all on its side (1406 A).
-        assert.ok(!result.events.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), `${id} ${kind}`);
-      }
-    }
-  });
-
-  test("a companion of such a form beside its own character heals by its blows and strikes by its heals at the companions' part, beside another player's echo at the players' (#416)", () => {
-    // The companion (marked as companionCombatant marks one, the form's
-    // trait with it) of a Mistrz Łuku, wounded at the start. Before #416 its
-    // own character counted as another player's echo: a quarter, not half.
-    const owner = form('bow-master');
-    const echo = { ...form('bow-master', content, 'a2'), id: 'a2' };
-    const mate = (id) => {
-      const unit = form(id, content, 'a1');
-      // Below a fifth: since #508 the big heals wait for someone below a
-      // quarter, and Sześć skrzydeł (#536) keeps it from losing much more.
-      return { ...unit, id: 'a1', isPlayer: false, companion: true, hp: Math.round(unit.maxHp * 0.2) };
+describe("a Kleryk's healing strikes and its blows heal by one share, everywhere", () => {
+  test('the data: one share by form, told at the end of its trait in Polish and in English, and nothing left of the shares by the company and the place', () => {
+    assert.deepEqual(SMITES, { 'miracle-worker': 0.35, saint: 1, archangel: 1.5, seraph: 2 });
+    assert.deepEqual(STEALS, { 'demon-slayer': 0.1, prophet: 0.08, 'heaven-avenger': 0.1 });
+    const english = englishOf('evolutions').evolutions;
+    const told = {
+      0.35: ['35% przywróconego HP', '35% of the HP restored'],
+      1: ['tyle HP, ile przywróciło', 'the HP restored'],
+      1.5: ['półtora raza tyle HP, ile przywróciło', 'one and a half times the HP restored'],
+      2: ['dwa razy tyle HP, ile przywróciło', 'twice the HP restored'],
     };
-    const sides = (id) => [
-      ['companions', [owner, mate(id)]],
-      ['players', [owner, mate(id), echo]],
-    ];
-    for (const [id, share] of Object.entries(STEALS)) {
-      const maxHp = mate(id).maxHp;
-      for (const [kind, allies] of sides(id)) {
-        const part = share * PARTS[kind];
-        const result = fight(`companion-steal:${id}:${kind}`, allies, [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')]);
-        const drains = result.events.filter((event) => event.kind === 'drain' && event.actor === 'a1');
-        assert.ok(drains.length > 0, `${id} ${kind}`);
-        for (const drain of drains) {
-          const index = result.events.indexOf(drain);
-          const blow = result.events.slice(0, index).findLast((event) => event.actor === 'a1' && (event.kind === 'hit' || event.kind === 'crit'));
-          assert.ok(blow && blow.t === drain.t, `${id} ${kind}`);
-          assert.ok(drain.amount === Math.max(1, Math.round(blow.damage * part)) || drain.hp === maxHp, `${id} ${kind}: ${drain.amount} of ${blow.damage}`);
-        }
-        const start = result.events.find((event) => event.t === 0 && event.actor === 'a1' && event.kind === 'skill' && /Leczy się o/.test(event.text ?? ''));
-        assert.match(start?.text ?? '', new RegExp(`: .+\\. Leczy się o ${Math.round(part * 100)}% obrażeń zadanych stworom\\.$`), `${id} ${kind}`);
-      }
-    }
     for (const [id, share] of Object.entries(SMITES)) {
-      for (const [kind, allies] of sides(id)) {
-        const result = fight(`companion-smite:${id}:${kind}`, allies, [bare(sturdy('wolf', 160, 'e0')), bare(sturdy('boar', 160, 'e1'))]);
-        const smites = result.events.filter((event) => event.kind === 'smite' && event.actor === 'a1');
-        assert.ok(smites.length > 0, `${id} ${kind}`);
-        result.events.forEach((event, index) => {
-          if (event.kind !== 'smite' || event.actor !== 'a1') return;
-          const heal = result.events[index - 1];
-          assert.equal(heal.kind, 'heal', `${id} ${kind}`);
-          assert.equal(heal.actor, 'a1', `${id} ${kind}`);
-          assert.equal(event.damage, Math.max(1, Math.round(heal.amount * (share * PARTS[kind]) * POWER)), `${id} ${kind}`);
-        });
-      }
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum ${told[share][0]}.`), id);
+      assert.ok(english[id].trait.text.endsWith(` Healing also strikes the enemy with the least HP for sacred damage equal to ${told[share][1]}.`), id);
     }
+    for (const [id, share] of Object.entries(STEALS)) {
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Leczy się o ${Math.round(share * 100)}% zadanych obrażeń.`), id);
+      assert.ok(english[id].trait.text.endsWith(` Heals by ${Math.round(share * 100)}% of the damage dealt.`), id);
+    }
+    // Along the Uzdrowiciel's line the share never falls (#414).
+    for (const id of Object.keys(SMITES)) assert.ok(SMITES[id] >= (SMITES[content.evolutionsById[id].from] ?? 0), id);
+    for (const key of ['alone', 'aloneSmite', 'aloneSteal']) assert.deepEqual(paramOf(key), {}, key);
+    assert.equal(content.balance.combat.soloShare, undefined);
+    assert.equal(content.settlement.arena.duel.solo, undefined);
+    for (const { id, trait } of content.evolutions) {
+      assert.doesNotMatch(trait.text, /nikogo u boku|Przeciw graczom|z echami/, id);
+      assert.doesNotMatch(english[id].trait.text, /no one at (its|their) side|Against players|allies' echoes/, id);
+    }
+    const englishTexts = englishOf('texts');
+    assert.deepEqual([content.texts.smite, englishTexts.smite], [['{actor}: leczenie razi. {target} traci {damage} HP.'], ["{actor}'s healing smites. {target} loses {damage} HP."]]);
+    for (const texts of [content.texts, englishTexts]) assert.deepEqual(Object.keys(texts).filter((key) => key.startsWith('alone')), []);
   });
 
-  test('alone against creatures every blow of the form is that share stronger, from the first one, and the fight says so', () => {
-    for (const [id, share] of Object.entries(SHARES)) {
-      const enemies = () => [sturdy('wolf', 60, 'e0')];
-      const now = fight(`alone:${id}`, [form(id)], enemies());
-      const then = fight(`alone:${id}`, [form(id, without)], enemies(), without);
-      const [blow] = ownBlows(now);
-      const [before] = ownBlows(then);
-      assert.ok(blow && before, id);
-      // The same draws: the same blow, that share stronger (rounded).
-      assert.equal(blow.t, before.t, id);
-      assert.ok(Math.abs(blow.damage - before.damage * (1 + share)) <= 1 + share, `${id}: ${blow.damage} vs ${before.damage}`);
-      const start = now.events.find((event) => event.t === 0 && event.actor === 'a0' && /Bez nikogo u boku/.test(event.text ?? ''));
-      assert.ok(start, id);
-      assert.ok(start.text.includes(`o ${Math.round(share * 100)}% więcej obrażeń`), start.text);
-      assert.ok(!then.events.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), id);
-    }
-  });
-
-  test('beside a companion or another player\'s echo Samotność adds nothing (1406 A)', () => {
-    // The forms with Samotność alone fight beside others as before it.
-    const enemies = () => [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')];
-    for (const id of Object.keys(SHARES).filter((one) => !SMITES[one] && !STEALS[one])) {
-      for (const mate of [companion, otherPlayer]) {
-        const beside = fight(`mates:${id}`, [form(id), mate()], enemies());
-        const before = fight(`mates:${id}`, [form(id, without), mate(without)], enemies(), without);
-        assert.deepEqual(beside.events, before.events, id);
-        assert.deepEqual(beside.units, before.units, id);
-      }
-    }
-  });
-
-  test('in a duel of the Arena Samotność works at a quarter (1709 A): from the first blow a quarter of the share stronger, and the opening line names the foes', () => {
-    // Before 12.12.2026 a duel went exactly as without the trait. The first
-    // blow: on the rival, or on a summon of the rival's that takes it.
-    const firstBlow = (events) => events.find((event) => event.actor === 'a0' && event.target === 'e0' && (event.kind === 'hit' || event.kind === 'crit' || (event.kind === 'summon' && event.state === 'hit')));
-    for (const [classId, path, level] of [['cleric', null, 254], ['cleric', 'blessing', 254], ['cleric', null, 300], ['cleric', 'blessing', 400]]) {
-      for (const rival of ['warrior', 'mage']) {
-        const duel = (data) => {
-          const attacker = playerOf('realistic', classId, level, data, 0, path);
-          const defender = playerOf('realistic', rival, level, data, 1);
-          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `alone-duel:${path}:${level}:${rival}` }, data).fight.events;
-        };
-        const id = playerOf('realistic', classId, level, content, 0, path).character.evolution;
-        assert.ok(SHARES[id], `${path} ${level}`);
-        const share = SHARES[id] * SOLO;
-        const [now, then] = [duel(content), duel(without)];
-        const start = now.find((event) => event.t === 0 && event.actor === 'a0' && /Bez nikogo u boku/.test(event.text ?? ''));
-        assert.match(start?.text ?? '', new RegExp(`\\. Bez nikogo u boku zadaje przeciwnikom o ${Math.round(share * 100)}% więcej obrażeń`), `${id} ${rival}`);
-        assert.ok(!now.some((event) => /stworom/.test(event.text ?? '')), `${id} ${rival}`);
-        assert.ok(!then.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), `${id} ${rival}`);
-        // The same draws up to it: the first blow a quarter of the share stronger.
-        assert.equal(firstBlow(now).t, firstBlow(then).t, `${id} ${rival}`);
-        assert.ok(Math.abs(firstBlow(now).damage - firstBlow(then).damage * (1 + share)) <= 1 + share, `${id} ${rival}: ${firstBlow(now).damage} vs ${firstBlow(then).damage}`);
-      }
-    }
-  });
-
-  test('alone on the Postrach Krainy and the Bestia Gildii nothing changes; in the Wieża Solo and on an exploration it does (1407 B)', () => {
-    // The Święty and the Prorok of level 254 and the Archanioł of level 300,
-    // the realistic player alone, each fight with and without `alone`.
-    const said = (lines) => lines.some((line) => /Bez nikogo u boku/.test(line ?? ''));
-    const firstBlow = (events) => events.find((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit') && String(event.target).startsWith('e'));
-    for (const [path, level] of [[null, 254], ['blessing', 254], [null, 300]]) {
-      const one = (data) => {
-        const { character, equipped } = playerOf('realistic', 'cleric', level, data, 0, path);
-        return { character, equipped, name: 'Kleryk' };
-      };
-      const form = one(content).character.evolution;
-      const share = SHARES[form];
-      assert.ok(share, form);
-      // The Bestia Gildii: a lair's champion with HP to spare.
-      const lair = beastLairs(content)[3];
-      const beast = { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 };
-      const onBeast = (data, extra = {}) => guildBeastFight({ ...one(data), beast, seed: `alone-beast:${form}`, ...extra }, data);
-      assert.deepEqual(onBeast(content), onBeast(without), `the Bestia Gildii: ${form}`);
-      assert.ok(!said(onBeast(content).log), form);
-      // A guardian of the Wyprawa Gildii is fought the same way and, as the
-      // server calls it, without the bonus too (1407 B); the engine's switch
-      // still gives it where a caller asks for it.
-      const guardian = onBeast(content, { soloBonus: true });
-      assert.ok(said(guardian.log), form);
-      assert.ok(guardian.damage > onBeast(without, { soloBonus: true }).damage, `the switch: ${form}`);
-      // The Postrach Krainy of the level's band, attacked alone.
-      const bands = worldBossBands(content);
-      const band = bands.find((each) => level <= each.maxLevel) ?? bands.at(-1);
-      const boss = { id: band.boss.id, region: band.region, level: bandLevel(band, level), hp: 1e12, maxHp: 1e12 };
-      const onBoss = (data) => worldBossFight({ ...one(data), boss, seed: `alone-boss:${form}` }, data);
-      assert.deepEqual(onBoss(content), onBoss(without), `the Postrach Krainy: ${form}`);
-      assert.ok(!said(onBoss(content).log), form);
-      // The Wieża Solo: the same floor and draws, the share more from the first blow.
-      const climb = (data) => towerFight({ ...one(data), floor: 150, seed: `alone-floor:${form}` }, data).fights[0].events;
-      const [now, then] = [climb(content), climb(without)];
-      assert.ok(said(now.map((event) => event.text)) && !said(then.map((event) => event.text)), `the Wieża Solo: ${form}`);
-      assert.equal(firstBlow(now).t, firstBlow(then).t, form);
-      assert.ok(Math.abs(firstBlow(now).damage - firstBlow(then).damage * (1 + share)) <= 1 + share, `the Wieża Solo: ${form}`);
-      // An exploration without companions of the newest place: its first
-      // fight says it and strikes the share harder.
-      const area = newestArea(level, content);
-      const explore = (data) => {
-        const { character, equipped, name } = one(data);
-        const local = withArea(area, data);
-        const hp = playerCombatant({ character, equipped, name, area }, local).maxHp;
-        return simulateHunt({ character, equipped, hp, name, areaId: area.id, minutes: 60, seed: `alone-hunt:${form}` }, local).fights[0].events;
-      };
-      const [walk, before] = [explore(content), explore(without)];
-      assert.ok(said(walk.map((event) => event.text)) && !said(before.map((event) => event.text)), `the exploration: ${form}`);
-      assert.equal(firstBlow(walk).t, firstBlow(before).t, form);
-      assert.ok(Math.abs(firstBlow(walk).damage - firstBlow(before).damage * (1 + share)) <= 1 + share, `the exploration: ${form}`);
-    }
-  });
-
-  test('on an exploration with companions the Święty\'s heals strike and the Pogromca Demonów\'s blows heal, half as much, with no Samotność (4.12.2026)', () => {
-    // The realistic player of level 254 with its two companions, an hour on
-    // the newest place, with and without the traits, setting out with a
-    // third of its HP, so its heals and blows have HP to give back. Four
-    // trips each: one trip shows a heal or a blow that heals only a few
-    // times, or not at all when its companions kill first (the Łucznik's
-    // stronger since 0.6.95).
-    for (const [path, kind] of [[null, 'smite'], ['exorcism', 'drain']]) {
-      const area = newestArea(254, content);
-      const trip = (data) => {
-        const local = withArea(area, data);
-        const one = playerOf('realistic', 'cleric', 254, local, 0, path);
-        const companions = companionsOf(one.plan, 254, 0, local);
-        assert.equal(companions.length, 2, String(path));
-        const hp = Math.round(playerCombatant({ character: one.character, equipped: one.equipped, name: 'Kleryk', area }, local).maxHp / 3);
-        return ['', ':2', ':3', ':4'].flatMap((tail) =>
-          simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'Kleryk', areaId: area.id, minutes: 60, seed: `solo-mates:${path}${tail}`, companions }, local).fights.flatMap((one) => one.events),
-        );
-      };
-      const [now, then] = [trip(content), trip(without)];
-      assert.ok(now.some((event) => event.kind === kind && event.actor === 'a0'), String(path));
-      assert.ok(!then.some((event) => event.kind === kind && event.actor === 'a0'), String(path));
-      assert.ok(!now.some((event) => /Bez nikogo u boku/.test(event.text ?? '')), String(path));
-      // The Pogromca's fights say the heal at the start.
-      if (kind === 'drain') assert.ok(now.some((event) => event.t === 0 && event.actor === 'a0' && /Leczy się o 10% obrażeń zadanych stworom\.$/.test(event.text ?? '')), String(path));
-    }
-  });
-
-  test('Ciosy leczą (1489 B): in a duel of the Arena at a quarter (1709 A), on the Postrach Krainy and on the Bestia Gildii not at all; in the Wieża Solo the Pogromca Demonów and the Mściciel Niebios heal by their blows', () => {
-    const said = (lines) => lines.some((line) => /Leczy się o \d+% obrażeń zadanych stworom/.test(line ?? ''));
-    for (const level of [254, 300]) {
-      const one = (data) => {
-        const { character, equipped } = playerOf('realistic', 'cleric', level, data, 0, 'exorcism');
-        return { character, equipped, name: 'Kleryk' };
-      };
-      const id = one(content).character.evolution;
-      assert.ok(STEALS[id] && !SHARES[id], id);
-      for (const rival of ['warrior', 'mage']) {
-        const duel = (data) => {
-          const attacker = playerOf('realistic', 'cleric', level, data, 0, 'exorcism');
-          const defender = playerOf('realistic', rival, level, data, 1);
-          return arenaDuel({ attacker: { ...attacker, name: 'Kleryk' }, defender: { ...defender, name: 'Rywal' }, seed: `steal-duel:${level}:${rival}` }, data).fight.events;
-        };
-        // Its blows heal it by a quarter of its share, never more (the
-        // duels' fading heals may give less), and the start says so; before
-        // 12.12.2026 a duel went exactly as without the trait.
-        const part = STEALS[id] * SOLO;
-        const [now, then] = [duel(content), duel(without)];
-        const drains = now.filter((event) => event.kind === 'drain' && event.actor === 'a0');
-        assert.ok(drains.length > 0, `${id} ${rival}`);
-        for (const drain of drains) {
-          const blow = now.slice(0, now.indexOf(drain)).findLast((event) => event.actor === 'a0' && (event.kind === 'hit' || event.kind === 'crit'));
-          assert.ok(blow && blow.t === drain.t, `${id} ${rival}`);
-          assert.ok(drain.amount > 0 && drain.amount <= Math.max(1, Math.round(blow.damage * part)), `${id} ${rival}: ${drain.amount} of ${blow.damage}`);
+  test("Leczenie razi: every heal of an Uzdrowiciel's form strikes the foe with the least HP by its share of the HP given back, in any company and on any foe", () => {
+    for (const [id, share] of Object.entries(SMITES)) {
+      for (const { events, foes, where } of everywhere(id)) {
+        const weakest = Object.values(foes).reduce((low, foe) => (foe.hp < low.hp ? foe : low));
+        assert.ok(!weakest.weak?.sacred, where);
+        const smites = events.filter((event) => event.kind === 'smite');
+        assert.ok(smites.length > 0, where);
+        for (const smite of smites) {
+          // Right after the heal of its own that gave the HP back.
+          const heal = events[events.indexOf(smite) - 1];
+          assert.deepEqual([heal.kind, heal.actor, smite.actor, smite.target], ['heal', 'a0', 'a0', weakest.id], where);
+          assert.equal(smite.damage, Math.max(1, Math.round(heal.amount * share * POWER * throughOf(weakest))), where);
+          assert.match(smite.text, new RegExp(`leczenie razi\\. .+ traci ${smite.damage} HP\\.$`), where);
         }
-        assert.ok(!then.some((event) => event.kind === 'drain' && event.actor === 'a0'), `${id} ${rival}`);
-        assert.ok(now.some((event) => event.t === 0 && event.actor === 'a0' && new RegExp(`\\. Leczy się o ${Math.round(part * 100)}% zadanych obrażeń\\.$`).test(event.text ?? '')), `${id} ${rival}`);
-        assert.ok(!said(now.map((event) => event.text)), `${id} ${rival}`);
+        assert.equal(smites.length, events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0).length, where);
       }
-      const lair = beastLairs(content)[3];
-      const beast = { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 };
-      const onBeast = (data) => guildBeastFight({ ...one(data), beast, seed: `steal-beast:${id}` }, data);
-      assert.deepEqual(onBeast(content), onBeast(without), `the Bestia Gildii: ${id}`);
-      assert.ok(!said(onBeast(content).log), id);
-      const bands = worldBossBands(content);
-      const band = bands.find((each) => level <= each.maxLevel) ?? bands.at(-1);
-      const boss = { id: band.boss.id, region: band.region, level: bandLevel(band, level), hp: 1e12, maxHp: 1e12 };
-      const onBoss = (data) => worldBossFight({ ...one(data), boss, seed: `steal-boss:${id}` }, data);
-      assert.deepEqual(onBoss(content), onBoss(without), `the Postrach Krainy: ${id}`);
-      assert.ok(!said(onBoss(content).log), id);
-      // The Wieża Solo: it says so at the start, and its blows heal it. On
-      // floor 200: on floor 150 the Mściciel of level 300 kills its
-      // creatures before they wound it since 0.7.2 (1640 D), so its blows
-      // have nothing to heal.
-      const climb = (data) => towerFight({ ...one(data), floor: 200, seed: `steal-floor:${id}` }, data).fights[0].events;
-      const [now, then] = [climb(content), climb(without)];
-      assert.ok(said(now.map((event) => event.text)) && !said(then.map((event) => event.text)), `the Wieża Solo: ${id}`);
-      assert.ok(now.some((event) => event.kind === 'drain' && event.actor === 'a0'), id);
-      assert.ok(!then.some((event) => event.kind === 'drain' && event.actor === 'a0'), id);
+    }
+    // The healing of the other forms does not strike.
+    for (const { events, where } of everywhere('prophet')) assert.ok(!events.some((event) => event.kind === 'smite'), where);
+  });
+
+  test('Ciosy leczą: every blow and skill of the Pogromca Demonów, the Prorok and the Mściciel Niebios heals it by its share of what it dealt, in any company and on any foe', () => {
+    for (const [id, share] of Object.entries(STEALS)) {
+      for (const { events, unit, where } of everywhere(id)) {
+        let healed = 0;
+        let hp = Math.round(unit.maxHp * 0.2);
+        for (const [index, event] of events.entries()) {
+          if (event.kind === 'drain' && event.actor === 'a0') {
+            // Right after a blow of its own, by its share of the damage, or
+            // by all the HP it misses where that is less.
+            const blow = events.slice(0, index).findLast(isBlow);
+            assert.equal(blow?.t, event.t, where);
+            assert.equal(event.amount, Math.min(unit.maxHp - hp, Math.max(1, Math.round(blow.damage * share))), where);
+            assert.match(event.text, new RegExp(`leczy się z zadanej rany: \\+${event.amount} HP\\.$`), where);
+            healed += 1;
+          }
+          if (event.target === 'a0' && event.hp !== undefined) hp = event.hp;
+        }
+        assert.ok(healed > 0, where);
+      }
+    }
+    // Nor do the blows of the other forms heal.
+    for (const { events, where } of everywhere('seer')) assert.ok(!events.some((event) => event.kind === 'drain'), where);
+  });
+
+  test('no more Samotność: a support form strikes as hard alone as beside anybody, a creature and a boss alike, and a player by what gets through', () => {
+    for (const id of SUPPORT) {
+      // Its plain blows without luck: every one the middle one.
+      const unit = form(id);
+      const middle = (unit.weapon.min + unit.weapon.max) / 2;
+      const plain = { ...unit, skills: [], weapon: { ...unit.weapon, min: middle, max: middle } };
+      const whole = new Set();
+      for (const { events, foes, where } of everywhere(id, plain)) {
+        const [foe] = Object.values(foes);
+        const hits = events.filter((event) => event.kind === 'hit' && event.actor === 'a0' && !event.skill);
+        assert.ok(hits.length > 0, where);
+        for (const { damage } of hits) {
+          if (!foe.hardened) whole.add(damage);
+          else assert.ok(Math.abs(damage - [...whole][0] * foe.hardened) <= 1, `${where}: ${damage} of ${[...whole][0]}`);
+        }
+      }
+      assert.equal(whole.size, 1, `${id}: ${[...whole]}`);
     }
   });
 
-  // How high a Kleryk climbs the Wieża Solo: every tenth floor from the 170th
-  // to the 400th, 8 fights each, counted as floors won. (Until 24.12.2026 one
-  // floor for each form, lost without the trait and won with it, which had to
-  // be found again after every change of the balance or of the creatures.)
+  // The game's own ways into a fight, with the realistic player of
+  // tools/difficulty-sim.mjs: each gives its fights, the form's side and its
+  // foes as the fight's table has them.
+  const explore = (one, level, companions) => {
+    const area = newestArea(level, content);
+    const local = withArea(area, content);
+    // (It sets out with a third of its HP, so that its heals and blows have
+    // HP to give back.)
+    const hp = Math.round(playerCombatant({ ...one, area }, local).maxHp / 3);
+    return simulateHunt({ character: one.character, equipped: one.equipped, name: one.name, hp, areaId: area.id, minutes: 60, seed: 'kleryk', companions }, local).fights.map(({ events, allies, enemiesView }) => ({ events, own: allies[0], foes: enemiesView }));
+  };
+  const PLACES = {
+    'a duel of the Arena': (one, level) => {
+      const { fight } = arenaDuel({ attacker: one, defender: { ...playerOf('realistic', 'warrior', level, content, 1), name: 'Rywal' }, seed: 'kleryk' }, content);
+      return [{ events: fight.events, own: fight.allies[0], foes: fight.enemies }];
+    },
+    'an exploration alone': (one, level) => explore(one, level, []),
+    'an exploration with companions': (one, level) => explore(one, level, companionsOf(one.plan, level, 0, content)),
+    'the Wieża Solo': (one, level) =>
+      [60, 30].flatMap((below) => towerFight({ character: one.character, equipped: one.equipped, name: one.name, floor: level - below, seed: 'kleryk' }, content).fights).map(({ events, allies, enemiesView }) => ({ events, own: allies[0], foes: enemiesView })),
+    'the Bestia Gildii': (one, level) => {
+      const lair = beastLairs(content)[3];
+      const { replay } = guildBeastFight({ ...one, beast: { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 }, seed: 'kleryk' }, content);
+      return [{ events: replay.events, own: replay.allies[0], foes: replay.enemies }];
+    },
+    'the Postrach Krainy': (one, level) => {
+      const band = worldBossBands(content).find((each) => level <= each.maxLevel);
+      const { replay } = worldBossFight({ ...one, boss: { id: band.boss.id, region: band.region, level: bandLevel(band, level), hp: 1e12, maxHp: 1e12 }, seed: 'kleryk' }, content);
+      return [{ events: replay.events, own: replay.allies[0], foes: replay.enemies }];
+    },
+  };
+
+  test('in every place of the game, a duel, an exploration, the Wieża Solo, the Bestia Gildii and the Postrach Krainy, a heal strikes and a blow heals by the same share', () => {
+    for (const [path, level, id] of [[null, 130, 'miracle-worker'], [null, 254, 'saint'], ['exorcism', 254, 'demon-slayer'], ['blessing', 254, 'prophet']]) {
+      const one = { ...playerOf('realistic', 'cleric', level, content, 0, path), name: 'Kleryk' };
+      assert.equal(one.character.evolution, id);
+      for (const [place, go] of Object.entries(PLACES)) {
+        let seen = 0;
+        for (const { events, own, foes } of go(one, level)) {
+          for (const [index, event] of events.entries()) {
+            if (event.actor !== 'a0') continue;
+            const last = (is) => events.slice(0, index).findLast(is);
+            if (event.kind === 'smite') {
+              const heal = last((each) => each.kind === 'heal' && each.actor === 'a0');
+              const foe = foes.find((each) => each.id === event.target);
+              const { weaknesses } = content.monstersById[foe.monsterId] ?? content.worldBossesById[foe.monsterId] ?? {};
+              const whole = heal.amount * SMITES[id] * POWER * (1 + (weaknesses?.sacred ?? 0)) * (foe.monsterId ? 1 : 1 / hardening(foe.level, content.balance));
+              // (Its Odporność na magię as the fight's table tells it, in
+              // whole percents.)
+              const slack = 1 + 0.01 * whole;
+              assert.ok(Math.abs(event.damage - whole * (1 - foe.resist / 100)) <= slack, `${id}, ${place}: ${event.damage} for ${heal.amount} HP`);
+              seen += 1;
+            } else if (event.kind === 'drain') {
+              const { damage } = last(isBlow);
+              assert.ok(event.amount <= Math.max(1, Math.round(damage * STEALS[id])), `${id}, ${place}: ${event.amount} of ${damage}`);
+              // The whole share while no heal fades; on the two bosses, where
+              // a blow deals the most, all the HP it misses instead.
+              if (event.amount >= damage * STEALS[id] - 0.5 || (/Bestia|Postrach/.test(place) && event.hp === own.maxHp)) seen += 1;
+            }
+          }
+        }
+        assert.ok(seen > 0, `${id}, ${place}`);
+      }
+    }
+  });
+
+  test("the preview of a Kleryk's skill shows the skill alone, without its form's smites and its heals from blows", () => {
+    for (const id of [...Object.keys(SMITES), ...Object.keys(STEALS)]) {
+      for (const skillId of content.evolutionsById[id].skills) {
+        const { events } = skillDemo(skillId, content);
+        assert.ok(events.some((event) => event.skill === skillId), skillId);
+        assert.ok(!events.some((event) => event.kind === 'smite' || event.kind === 'drain'), skillId);
+      }
+    }
+  });
+
+  // How high a Kleryk climbs the Wieża Solo: every tenth floor from the 100th
+  // to the 480th, 8 fights each, counted as floors won.
   const climbs = (path, level, data) => {
     let won = 0;
-    for (let floor = 170; floor <= 400; floor += 10) {
+    for (let floor = 100; floor <= 480; floor += 10) {
       for (let i = 0; i < 8; i++) {
         const { character, equipped } = playerOf('realistic', 'cleric', level, data, i, path);
         if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
       }
     }
-    return (10 * won) / 8;
+    return 100 + (10 * won) / 8;
   };
 
-  test('the Pogromca Demonów and the Prorok of level 265 and the Mściciel Niebios of level 300 win floors of the Wieża Solo they lost before (1489 B)', () => {
-    for (const [path, level, form] of [['exorcism', 265, 'demon-slayer'], ['blessing', 265, 'prophet'], ['exorcism', 300, 'heaven-avenger']]) {
-      assert.equal(playerOf('realistic', 'cleric', level, content, 0, path).character.evolution, form);
+  test('each form climbs the Wieża Solo higher for its trait, by some twenty floors on average (18 on 26.12.2026)', () => {
+    const more = [[null, 130, 'miracle-worker'], [null, 254, 'saint'], [null, 300, 'archangel'], [null, 400, 'seraph'], ['blessing', 254, 'prophet'], ['exorcism', 254, 'demon-slayer'], ['exorcism', 300, 'heaven-avenger']].map(([path, level, id]) => {
+      assert.equal(playerOf('realistic', 'cleric', level, content, 0, path).character.evolution, id);
       const [now, then] = [climbs(path, level, content), climbs(path, level, without)];
-      assert.ok(now >= then + 15, `${form}: ${now} floors, before ${then}`);
-    }
-  });
-
-  test('at level 254 the Święty and the Prorok climb the Wieża Solo far higher than before', () => {
-    for (const [path, form] of [[null, 'saint'], ['blessing', 'prophet']]) {
-      assert.equal(playerOf('realistic', 'cleric', 254, content, 0, path).character.evolution, form);
-      const [now, then] = [climbs(path, 254, content), climbs(path, 254, without)];
-      assert.ok(now >= then + 15, `${form}: ${now} floors, before ${then}`);
-    }
+      assert.ok(now > then, `${id}: ${now} floors, without its trait ${then}`);
+      return now - then;
+    });
+    const average = more.reduce((sum, one) => sum + one, 0) / more.length;
+    assert.ok(average >= 12, `${average} floors more on average`);
   });
 });
