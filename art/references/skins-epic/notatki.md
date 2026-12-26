@@ -413,6 +413,23 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Wielkość: oko–siodło 35, oko–podeszwa 60 (reguła 34,8 i 60,7).
 - Gdy inni zlecają rysowanie w tym samym czasie, `wrath2/run.sh` czeka tylko na wolne miejsce za trwającym zleceniem. Drugie czekające zlecenie GitHub by odwołał.
 
+## Jeźdźcy z nowych chodów (26.12, noc)
+
+- Wspólne narzędzia w `ride6/`: `sitlib.py` (warstwy chodu w siadzie, ręka pod dowolnym kątem, zmniejszanie przez głosowanie pikseli), `headlib.py` (głowa i wykończenie), `deliver.py` (arkusz, film, obrazek do gry w `jezdzcy3/`).
+- Kolejność: `<postać>.py` sadza figurę z warstw chodu, `<postać>_mask.py` i PixelLab rysują udo, kolano i pięść, `/resize` do 97 px, `<postać>_head.py` i PixelLab: głowa w wielkości 0,81–0,84 głowy z chodu, `<postać>_fin.py`: krawędzie i okruchy.
+- `scaled()` zmniejsza warstwę tak, że każdy nowy piksel bierze kolor, który zajmuje najwięcej jego miejsca. Ostre kształty (korona, odłamki, pióra) są po tym czystsze niż po `/resize`.
+- Dolna noga to klatka 2 chodu (noga podporowa stoi pionowo), przesunięta o 14 px w przód i 11 px w górę.
+- Maski Ptaka i Witrażu stoją wyżej niż głowy innych, więc tułów Ptaka siedzi o 3 px głębiej, Witrażu o 1 px. Oko–siodło wychodzi wtedy 35 jak u wszystkich.
+- Ona (Gniew Niebios), w `ride5/`: suknia leży na udzie, a poniżej opada na bok konia. Wzór musi pokazać kształt uda (jasna góra, ciemny spód), inaczej wygląda, jakby stała. Płaszcz, błyskawica i chmura są wzięte z jego jeźdźca.
+- `max_cost` w zleceniu liczy każde wywołanie po pełnej stawce, także tanie `/resize`, więc limit trzeba podać z zapasem.
+- Duże ozdoby z wieloma liniami (szklane klingi, panele sukni, strugi wody) po zmniejszeniu strzępią się i przypominają włosy albo pióra. Trzeba je zbudować od razu w wielkości jeźdźca: mniej części, każda szersza, jedna ciemna linia między nimi. Potem PixelLab rysuje je w masce. Skrypty: `blades96.py` (klingi), `glass_w_low.py` (suknia z paneli chodu), `mount_m_water.py` (wodospad).
+- Twarz nie musi czekać na zmniejszone ciało. Wzór głowy powstaje z pikseli chodu, więc `/resize` i twarz idą w jednym zleceniu.
+- Ta sama zbroja w tej samej pozie nie potrzebuje nowego rysunku: Zmierzchnica (ona) ma nogę, rękawicę i skrzydło po nim, a Witraż (ona) kolano po nim i dłoń po Ptaku (ona).
+- PixelLab wycina czystą biel oka razem z tłem i zostaje dziura. `glass_w_fin.py` wypełnia ją z powrotem.
+- Piana na boku konia nie może kończyć się prostą linią, bo wygląda jak na podłodze. Dolna krawędź jest poszarpana i zwisa.
+- Rąbek sukni układa się w kilka czystych fałd z jedną ciągłą linią, a czerwień nogi jest taka jak w chodzie, nie jaśniejsza (`glass_w_hem.py`).
+- Kolejka rysowania: `wrath2/run3.sh` (numer przebiegu z odpowiedzi GitHuba). `run.sh` nie używać, bo bierze cudzy przebieg za swój.
+
 ## Ptak z Wyraju i Żywy Witraż: cztery nowe chody (26.12, noc)
 
 - Autor: „Tylko ten Gniew Niebios odstaje teraz od reszty, którą jakoś zrobiłeś chyba gorzej”. Chody obu skórek powstały więc od nowa, on i ona, na poziomie Gniewu A. Na stronie ocen: Ptak, on 3571, Witraż, on 3574, Ptak, ona 3578, Witraż, ona czeka na dopisanie. Pliki w `reszta-bw/`, na gałęzi roboczej w `art/references/skins-epic/bird-glass-2/`.
@@ -450,3 +467,48 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Warstwy w `reszta-bw/warstwy/`: `<część>-8.png` to osiem klatek z samymi widocznymi pikselami części, razem dają dokładnie całą postać. `part-<część>.png` to cała część, także to, co leży pod innymi. Dla efektów Witrażu osobno: `breast`, `pauldron`, `crown`, `coat` albo `gown`, `cloak-blade-…`.
 - Kolejka zleceń: `run2.sh` pyta co 3 s o wolne miejsce, ma własną blokadę, żeby dwa zlecenia jednej osoby nie wypchnęły się nawzajem, i ponawia zlecenie, które wypchnął ktoś inny.
 - Nie ma jeszcze: jeźdźców (robi je osobny agent), odcieni skóry, masek i efektów.
+
+## Duch Gór i Zmierzchnica: trzy nowe chody (26.12, noc)
+
+- Trzy chody na poziomie Gniewu A: Zmierzchnica, on (na stronie ocen 3576), Duch Gór, on (3580), Zmierzchnica, ona (3583). Ducha Gór, ją, robi agent Ptaka i Witrażu z części Ducha Gór, jego. Pliki w `reszta-gm/`, na gałęzi roboczej w `art/references/skins-epic/mountain-moth-2/`.
+
+### Czego się nauczyłem
+
+- **Obrazek stylu nie może pokazywać tej samej postaci.** Gdy stylem był wcześniejszy Duch Gór, PixelLab obrócił go do trzech czwartych, choć wzór stał bokiem. Stylem zostaje więc zawsze Gniew A (`wrath-2/layers/fin-A2.png`), a postać idzie jako wzór z opisem.
+- **Swobodne zamówienie wymyśla, ścisłe dopracowuje.** Zamówienie z samym portretem i Gniewem jako wzorem dało najpiękniejsze pomysły (półka z jodłami, wodospad), ale figurę obróciło. Z jego kawałków składa się wtedy wzór ściśle z boku i dopiero ten wzór idzie do PixelLab. Wzoru trzyma się on prawie co do piksela.
+- **Tułów najpierw bez ręki**, w osobnej masce, a ręka w drugiej. Inaczej za machającą ręką zostaje dziura.
+- **Zanim zamówisz poprawkę, obejrzyj odrzucone wersje tego samego zamówienia.** Nowa piana Ducha Gór powstała w całości z wersji 1 i 3, które już były zapłacone.
+- **Warstwa pamięta, czyj jest piksel** (`OWN` w `walk_mm.py`, `walk_dm.py`, `walk_mf.py`). Dzięki temu można usunąć skrawek jednej warstwy, który wystaje między dwiema innymi, a nie ruszyć punktów, które były narysowane. Zasada „usuń samotne piksele” na gotowym obrazku gasiła złote żyłki skrzydła.
+- Pięta stojącej nogi musi stać na 76, 64, 53, 41, a każda podeszwa na tym samym rzędzie. Nogi z PixelLab różnią się o 1–4 px, więc przesuwa się je od kolana w dół (`legs(k)`).
+
+### Woda Ducha Gór (`water.py`, `foam3.py`)
+
+- Wodospad to dziewięć strug. Każda jest odczytana wzdłuż własnej linii z rysunku PixelLab, wygładzona (żaden odcinek krótszy niż 5 px) i zamknięta w pętlę 40 px. W każdej klatce zjeżdża o 5 px, więc po ośmiu klatkach obraz się zamyka. Ciemna tafla za nią zjeżdża o 3 px przy pętli 24 px. Piksel należy zawsze do tej samej strugi, dlatego oko widzi spadanie, a nie migotanie.
+- Pierwsza piana była symetryczna i miała prostą dolną krawędź. Wyglądała jak kupa śniegu, którą ciągnie za sobą. Woda za idącym człowiekiem wygląda tak: najwyżej i najgęściej tam, gdzie uderza, do tyłu coraz mniejsze kłęby aż do pojedynczych kropel, z przodu nisko przy pięcie, dół nierówny.
+- Ogon piany jest do siebie podobny: każdy kłąb to poprzedni zmniejszony do 0,7. W jednej pętli kłąb przechodzi dwa miejsca, a dwa rodzaje kłębów idą na zmianę, więc obraz się zamyka i nie wygląda na wyliczony.
+- Kłęby narysowane wzorem (koła ze światłem) wyglądały jak jajka. Kształt musi pochodzić z rysunku, a z programu tylko ruch.
+- Gdy but odbija się od ziemi, lecą z nim dwie krople. Ciemna tafla kończy się postrzępionymi końcami.
+- Półka z górami, śniegiem i soplami to jeden rysunek. Idzie za barkiem o 1 px, klatkę później niż ręka, a czubki jodeł kłaniają się o 1 px jeszcze dwie klatki później.
+
+### Skrzydła, czułki i włosy Zmierzchnicy
+
+- Skrzydło wychyla się rzędami, najbardziej u dołu. Dolne robi to samo dwie klatki po górnym, dlatego bursztyn błyska spod niego i znika. Pierścień z czaszką to osobny, sztywny kawałek: cały przesuwa się tyle, ile jeden rząd skrzydła.
+- Czułki rysuje się w każdej klatce od nowa jako krzywą zgiętą od nasady (`curve`, `draw`), linią o grubości jednego piksela i bez rogów. Przesuwanie rysunku dawało schodki.
+- Włosy jej: fala jak u Gniewu (`wave`, 2,5 px przy końcach). PixelLab narysował je tak ciemno, że ginęły na drodze. Pomogły odblaski wzdłuż grzbietów loków, o dwa–trzy stopnie jaśniejsze, na fiolecie z jej portretu (`hair_mf.py`). Kształt loków jest z PixelLab.
+- Jej ręka macha o około 12 px w każdą stronę, jego o 19.
+
+### Wybrane szkice (ziarna)
+
+- Duch Gór, on: postać 1134166006 (1, a piana także z 0 i 2), góry 131214313, tułów 657394100, głowa 557759838, ręka 1003799021, nogi 217178008 (w klatce 6 od kolan w dół 423110255).
+- Zmierzchnica, on: postać 1420785715 (2), skrzydła 715806842, tułów 1192900047, głowa 324857262, ręka 1700453055, nogi 1502269633.
+- Zmierzchnica, ona: skrzydła 2501292, tułów 1302927782, twarz 557437178, włosy 1923482637, nogi 1928921388.
+
+### Pomiar i koszt
+
+- Stopa 76, 64, 53, 41 u obu nóg, ślizg najwyżej 0,5 px. Głowa i tułów 0, 1, 2, 1 px w górę, na boki 0. Bez półprzezroczystych i samotnych pikseli.
+- Koszt w PixelLab: Duch Gór, on 1,64 USD, Zmierzchnica, on 1,39, Zmierzchnica, ona 0,27. Razem 3,30 USD.
+
+### Pliki
+
+- `walk_dm.py`, `walk_mm.py`, `walk_mf.py` dają osiem klatek i warstwy, `check_gm.py` pomiar, `film_gm.py` film (potrzebuje `film10.py` z `round-11/scripts/walks/`), `eight.py` arkusz do gry i podgląd ośmiu klatek. Kopia na gałęzi (`scripts/`) działa sama, sprawdzone: wychodzą te same klatki co do piksela. Wszystkie szkice są na gałęzi `art-drafts`.
+- Warstwy: `<część>-8.png` to cała część w ośmiu klatkach, także to, co zasłaniają inne, `part-<część>.png` to rysunek nieruchomy, 128 × 128.
