@@ -13,6 +13,7 @@
 
 import { appendFileSync, readFileSync } from 'node:fs';
 
+import { counted } from '../src/engine/text.js';
 import { varsOf } from './legal-pages.mjs';
 import { phoneProblems } from './smoke-phone.mjs';
 
@@ -142,9 +143,10 @@ async function checkPlace() {
 }
 
 // Server 1 behind its door (src/server/door.js), only where anybody gets to it
-// (SERVERS "on"): its version, how far its own database is, and what of a
-// request still comes to it: the address, by which the limits go, and on the
-// test version the country, which the payments need. Last, and told, never a
+// (SERVERS "on"): its version, how far its own database is, what of a request
+// still comes to it (the address, by which the limits go, and on the test
+// version the country, which the payments need), and whether it and the game
+// hear each other, without which it sells nothing. Last, and told, never a
 // reason to stop: the game itself is up.
 async function checkServer() {
   if (varsOf(environment).SERVERS !== 'on') return;
@@ -159,7 +161,8 @@ async function checkServer() {
       if (response.ok && data?.version === expectedVersion) {
         // The whole of the game goes through the door, not only this question.
         const { classes, regions } = await (await fetch(`${url}/api/s1/content`)).json();
-        console.log(`Serwer 1 działa: wersja ${data.version}, ${classes.length} klas, ${regions.length} regiony, dziesięć pytań do jego bazy po kolei: ${data.wait} ms. Zna sieć pytającego: ${known(data.address)}, kraj: ${known(data.country)}.`);
+        const seen = counted('{classes|klasa|klasy|klas}, {regions|region|regiony|regionów}', { classes: classes.length, regions: regions.length });
+        console.log(`Serwer 1 działa: wersja ${data.version}, ${seen}, dziesięć pytań do jego bazy po kolei: ${data.wait} ms. Zna sieć pytającego: ${known(data.address)}, kraj: ${known(data.country)}. Liczy pieniądze razem z grą: ${known(data.together)}.`);
         return;
       }
       problem = `HTTP ${response.status}, wersja ${data?.version ?? 'nieznana'}`;

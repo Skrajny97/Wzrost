@@ -46686,6 +46686,134 @@ button.core-socket:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* What a guild and a character say of themselves (descriptions.js): their words
+   with their lines, so many of them as the place has room for, and under them
+   the small buttons of what can be done with them. */
+.description {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.description-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.description-text--short {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--description-lines, 6);
+}
+
+.description-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.description-actions[hidden],
+.description-actions > [hidden],
+.guild-description:empty {
+  display: none;
+}
+
+.description-actions > .chat-translate {
+  min-height: 36px;
+  margin-top: 0;
+}
+
+/* On the guild's card, over its numbers; and on a laptop's screen beside the
+   board, where the places' list stands under it. */
+.sheet .description {
+  --description-lines: 4;
+}
+
+@media (max-height: 899px) {
+  :root[data-layout='desktop'] .guild-description {
+    --description-lines: 3;
+  }
+}
+
+/* A character's, small and quiet under its title and whole, as it is short; the
+   figure over it gives it the room, so that what can be done with the character
+   stays on a phone's screen. */
+.profile-title .description-text {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.profile-title .description-text--short {
+  display: block;
+  overflow: visible;
+}
+
+.profile-title .description-actions,
+.profile-describe {
+  justify-content: center;
+  justify-self: center;
+}
+
+.profile-describe {
+  margin: 4px 0;
+}
+
+:root:not([data-layout='desktop']) .profile-head--described > .profile-portrait {
+  width: 120px;
+}
+
+/* On the narrowest phones as much smaller as the longest words are high. */
+@media (max-width: 342px) {
+  :root:not([data-layout='desktop']) .profile-head--described > .profile-portrait {
+    width: 96px;
+  }
+}
+
+/* The window they are written in. */
+.description-field {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+
+.description-field--guild {
+  height: min(260px, 34vh);
+}
+
+.description-field--character {
+  height: 124px;
+}
+
+.description-count--full {
+  color: var(--danger);
+}
+
+.description-remove {
+  justify-self: center;
+  align-self: center;
+}
+
+.description-rules p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 /* The window „Herb Gildii”: the banner as it will be, large and as small as
    beside a name, the signs on the chosen cloth and the cloths. */
 .crest-window {
@@ -56096,6 +56224,56 @@ button.rift-row:active {
 .mk-total strong {
   color: var(--gold);
   font-family: var(--font-system);
+}
+
+/* How many pieces of a good stand at each price, and how many of them one
+   takes. */
+.mk-asks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+}
+
+.mk-ask > span > strong {
+  color: var(--gold);
+}
+
+.mk-ask > strong {
+  color: var(--leaf);
+}
+
+.mk-ask.is-taken {
+  background: color-mix(in srgb, var(--leaf) 10%, transparent);
+  border-color: color-mix(in srgb, var(--leaf) 55%, transparent);
+  color: var(--text);
+}
+
+.mk-ask.is-dear {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+}
+
+.mk-ask.is-dear > strong {
+  color: var(--danger);
 }
 
 /* A tile a good, and a tile for each thing of the bag. */

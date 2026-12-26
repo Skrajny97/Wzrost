@@ -23760,12 +23760,12 @@ Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry,
 
 ## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
 
-Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, jest w następnym rozdziale. Pieniądze, powiadomienia i wybór serwera przyjdą później.
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, i czwarty, pieniądze, są w następnych rozdziałach. Powiadomienia i wybór serwera przyjdą później.
 
 1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
 2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
 3. **Zamknięte drzwi nie mówią, że są zamknięte:** każdy adres `/api/s1/…` dostaje wtedy zwykłe „Nie znaleziono”. Najpierw przechodziło przez nie jedno pytanie, `/api/s1/health` (czy serwer 1 działa), a razem z jednym kontem przechodzi cała gra.
-4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0), brak klucza Discorda, bo losowania prowadzi serwer 0, i wyłączona sprzedaż. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
+4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0) i brak klucza Discorda, bo losowania prowadzi serwer 0. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
 5. **Kolejność wdrożenia:** baza serwera 1 (zakładana, gdy jej nie ma), jej migracje, jego Worker, a dopiero potem gra, bo powiązanie z Workerem, którego nie ma, zatrzymałoby jej wdrożenie. Błąd serwera 1 albo pięć minut czekania kończy się ostrzeżeniem, a gra wychodzi. Gdy Worker serwera 1 już jest, gra zostaje z nim połączona, tylko w starszej wersji.
 6. **Pilne wdrożenie bez serwera 1:** zmienna repozytorium `SERVER_1` = `off` (GitHub: Settings, Secrets and variables, Actions, Variables). Drzwi do działającego serwera 1 zostają.
 7. **Logi są publiczne**, więc identyfikator bazy zakładanej albo odczytanej przy wdrożeniu GitHub zasłania gwiazdkami, także bazy gry.
@@ -23785,9 +23785,25 @@ Trzeci krok podziału. Działa za tym samym przełącznikiem `SERVERS`, więc w 
 5. **„Usuń konto” usuwa je wszędzie, najpierw na serwerze 1.** Gdy ten nie odpowie, nic nie znika, a gracz czyta „Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.” Gdzie konto było, pamięta kolumna `users.servers` na serwerze 0 (migracja 0340), więc usunięcie konta, które nigdy nie było na serwerze 1, wcale o niego nie pyta.
 6. **Numery usuniętych kont dostają nowe osoby.** Dlatego kopia pamięta, kiedy konto powstało. Inna data pod tym samym numerem albo ten sam login pod innym oznacza poprzedniego właściciela, którego serwer 0 już usunął, i wtedy wszystko, co miał na serwerze 1, znika przed wejściem nowego.
 7. **Konto, które jeszcze nie może grać** (niepotwierdzony e-mail, pytanie o wiek), nie wchodzi na serwer 1. O tym, na co czeka, mówi serwer 0.
-8. **Na serwerze 1 niczego się nie sprzedaje**, dopóki limity obu serwerów nie liczą się razem (3613-A): `PAYMENTS`, `PAYMENTS_WEB`, `PAYMENTS_APP` i `INSIGHT` są tam puste. Dni Autorskiego Wglądu zostają na serwerze, na którym je kupiono.
+8. **Sprzedaż na serwerze 1** włączył dopiero następny krok (następny rozdział).
 9. **Nowa kolumna w `users`** zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 ją kopiuje (`COPIED` w `door.js`), czy ma własną.
 10. **Po przywróceniu bazy serwera 0 z kopii zapasowej** trzeba od razu zamknąć drzwi (`SERVERS` puste). Konta młodsze od tej kopii znikają z serwera 0, a ich numery dostają nowi gracze, więc serwer 1 usunąłby postacie poprzednich. Te konta da się najpierw odtworzyć z ich kopii na serwerze 1.
+
+## Pieniądze obu serwerów liczone razem (3613-A, 26.12.2026)
+
+Czwarty krok podziału, za tym samym przełącznikiem `SERVERS`, więc w grze nic się nie zmienia. Każdy serwer ma własną księgę zakupów, bo zamówienie, jego opłacenie i punkty postaci zapisują się razem w jednej bazie. Kod: `src/server/money-together.js`.
+
+1. **Wspólne są trzy rzeczy:** limit kwartału (10 813,50 zł), 400 zł konta na 30 dni i to, że jeden zakup daje punkty raz. Kupione punkty, stroje i dni Autorskiego Wglądu zostają na serwerze, na którym gracz je kupił.
+2. **Rozstrzyga baza serwera 0.** Każda baza trzyma w jednym wierszu ostatnie słowo drugiego serwera: ile wziął w tym kwartale, ile wezmą w następnym odnowienia i ile zapłaciło każde konto w ostatnich 30 dniach. Każde liczenie dodaje ten wiersz do własnej księgi w tym samym zapytaniu.
+3. **Zamówienie na serwerze 1 najpierw się zapisuje, a potem oba serwery porównują sumy.** W odwrotnej kolejności dwa zamówienia z tej samej chwili, po jednym na każdym serwerze, przeszłyby oba. Zanim sumy się zgodzą, bramka płatności nic o zamówieniu nie wie, więc nie da się go opłacić. Gdy się nie mieści albo serwer 0 nie odpowie, zamówienie znika, a gracz czyta o limicie albo „Nie udało się teraz przyjąć zamówienia. Spróbuj ponownie za chwilę.”
+4. **Zamówienie na serwerze 0 nikogo o nic nie pyta.** Wszystko, co da się opłacić na serwerze 1, stoi już w bazie serwera 0. Awaria serwera 1 nie wstrzymuje więc sprzedaży w grze i nie pozwala przekroczyć żadnego limitu.
+5. **Zakup w Google Play i u Apple ma swój numer.** Serwer 1 bierze go dopiero za zgodą serwera 0, a serwer 0 nie bierze żadnego, na który się zgodził (tabela `tokens_elsewhere`, migracja 0341). Zakup do zamówienia z drugiego serwera trafia tam, nawet gdy telefon odda go temu, na którym gracz akurat jest.
+6. **Wiadomości Stripe i Apple** przychodzą na jeden adres gry. Tych, których serwer 0 nie zna, słucha serwer 1. Gdy nie odpowiada, bramka dostaje błąd i wysyła wiadomość jeszcze raz, Stripe przez trzy dni. Zapłacone zamówienia serwer 1 sprawdza też sam, co dziesięć minut.
+7. **Cofnięcie płatności przez bank** na jednym serwerze wstrzymuje zakupy i odnowienia konta na obu.
+8. **Serwer 1 mówi, ile wziął**, także co dziesięć minut i przy otwarciu sklepu, więc zwrot i porzucone zamówienie szybko zwalniają miejsce.
+9. **Serwer 1 sprzedaje to samo co gra**, a jego Worker dostaje przy wdrożeniu te same klucze płatności. Dopóki drzwi są zamknięte, nikt tam nie kupi. Serwery rozmawiają w obie strony: `S1` prowadzi od gry do serwera 1, a `S0` z powrotem (`tools/servers.mjs`).
+10. **Po pierwszej sprzedaży na serwerze 1 drzwi zamyka słowo „authors”, a nie puste `SERVERS`.** Puste odcina grę od serwera 1, więc wiadomość o zwrocie za zakup stamtąd by przepadła. Sumy liczą się dalej w obu przypadkach.
+11. **Sprawdzenie po wdrożeniu** pyta serwer 1, czy słyszy grę („Liczy pieniądze razem z grą: tak”). Bez tego niczego by nie sprzedał, a na wersji testowej, gdzie nic się nie sprzedaje, nikt by tego nie zauważył.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 
@@ -23823,11 +23839,35 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 5. **Skrzynie** Encyklopedii i Bestiariusza otwierają się jak skrzynia narratora: trzęsą się i pękają w złocie, a złoto wylatuje z nich dopiero wtedy.
 6. **Podstawowy interfejs:** wybrana zakładka podskakuje, ekran rozjaśnia się bez mrugnięcia (nigdy od zera), okna wysuwają się z dołu, komunikat zjeżdża spod górnego paska, a przyciski uginają się pod palcem.
 7. **Nic nie czeka na animację:** strona jest narysowana, zanim cokolwiek się poruszy, i niczego nie blokuje. Okna i ekrany potrzebują do 0,2 s, efekty do 1,5 s. Przy „Animacje: wyłączone” nic się nie rusza.
-8. Włącznik `UI_FX`: na wersji testowej włączony, w grze wyłączony, dopóki autor nie przyjmie nagrań.
+8. Włącznik `UI_FX`: włączony w grze i na wersji testowej. Autor przyjął wszystkie siedem nagrań (3635–3641, 26.12.2026).
 
 ## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
 
 Gracz miał „Zlecenia po Twojemu” i nie znalazł, gdzie się wybiera, co oddawać: wybór jest pod wszystkimi kartkami Tablicy. Przywileje, które zostawiają graczowi wybór (Zlecenia po Twojemu, Wybrany region, Automatyczna rozbiórka), mówią teraz w opisie, gdzie się go robi, i mają w oknie Dębu przycisk „Ustaw”, który prowadzi prosto do tego miejsca. „Do skutku” zaznacza się przy każdej ofercie, więc przycisku nie ma.
+
+Przegląd wszystkich trzydziestu przywilejów (26.12.2026) znalazł przy tym dwie usterki, naprawione od razu: „Ustaw” przy Automatycznej rozbiórce otwiera zakładkę „Przedmioty”, bo tylko tam jest to ustawienie, a zdanie o brakującym budynku Obozu zostaje także przy przywileju już wziętym. Drugi trop czeka na Strażnicę 2. poziomu, bo dopiero od niego Strażnica tropi stwora.
+
+## Opis gildii i opis postaci (pomysły dwóch graczy, 26.12.2026, od 0.8.90)
+
+Gracz: „żeby w głównym widoku gildii, pod herbem, można było wstawić opis gildii: chodzi głównie o wpisanie zasad, bo (…) wielu członków nie czyta czatu”. Drugi gracz: „opis postaci który moglibyśmy dodać i byłby widziany pod postacią gdy się w nią wejdziesz (pod tytułem jaki nosimy)”. Autor: „propozycje do zrealizowania”.
+
+1. **Opis to wiadomość czatu** we własnym kanale, którego nie pokazuje żadna zakładka (`guild-about:<gildia>`, `about:<postać>`, `src/server/descriptions.js`). Dlatego niedozwolone słowa, zasady do zaakceptowania, wyciszenia, ukryte osoby, zgłoszenia, lista moderatorów, tłumaczenie i usuwanie razem z postacią, kontem albo gildią są te same co na czacie. Kanał trzyma jedną, ostatnią wiadomość; poprzednia znika, a zgłoszona czeka na decyzję moderacji jako usunięta przez nadawcę, więc podmianą opisu nikt przed moderacją nic nie ukryje. Nowej tabeli nie ma.
+2. **Opis gildii**: do 1000 znaków z akapitami (`data/chat.json`, `rules.descriptions`). Pisze, zmienia i usuwa go lider albo zastępca, jak herb. Stoi pod herbem i nazwą w widoku grodu, w miejscu zdania „Gród Twojej gildii…”, które wraca, gdy opisu nie ma. Widać 6 linijek (na laptopie, gdzie obok stoi plansza, 3), bez pustych, a resztę po „Pokaż całość”. Członek gildii bez opisu nie widzi nic nowego.
+3. **Karta gildii**, którą otwierają inni, pokazuje opis nad liczbami (4 linijki i „Pokaż całość”) i tam każdy może go zgłosić. Okno pisania mówi, kto opis zobaczy.
+4. **Linki** w opisie gildii mogą dodać lider i zastępcy, jak w ogłoszeniach, ale otwierają się tylko członkom. Dla reszty graczy na karcie są zwykłym tekstem, a sam adres bez podpisu znika, bo na czacie też nikt nie wyśle linku do wszystkich. W opisie postaci linków nie ma.
+5. **Opis postaci**: do 200 znaków w jednym akapicie, na karcie postaci pod tytułem. Pisze się go na własnej karcie („Dodaj opis”, „Zmień opis”), a prowadzi do niej też przycisk „Opis postaci” w oknie Osiągnięć, przy noszonym tytule. Na telefonie portret na karcie z opisem jest mniejszy, żeby przyciski zostały na ekranie.
+6. **Zgłoszenie** opisu postaci jest wśród przycisków karty („Zgłoś opis”), razem z ukryciem gracza. Moderator widzi na liście „opis gildii …” albo „opis postaci”.
+7. **Lider i zastępcy** widzą opis swojej gildii także wtedy, gdy ukryli gracza, który go napisał, żeby nie zastąpili słów, których nie widzą.
+8. **Bez nowych powiadomień, kropek i linijek w Kronice**: zmiana herbu też o sobie nie mówi, a opis i tak widać przy każdym wejściu do gildii.
+
+## Targowisko: ile sztuk po jakiej cenie (zgłoszenie gracza, 26.12.2026)
+
+Gracz: „kupowałem żurek po 500, a kupiłem po 2k (…) Powinien pokazać że kupuje n sztuk po 500 z tej oferty, a m sztuk po 2k”. Gra bierze od najtańszych sprzedawców, a gdy ich sztuk zabraknie, dobiera droższe. Okno mówiło o tym tylko średnią ceną.
+
+1. **Lista cen** w oknie towaru: ile sztuk stoi po jakiej cenie, od najtańszej, i ile z nich bierzesz. Sztuki co najmniej półtora raza droższe od najtańszych są na czerwono. Oferty w tej samej cenie są jedną linijką, a gdy cena jest tylko jedna, listy nie ma.
+2. **Stuknięcie w cenę** wybiera wszystkie sztuki do tej ceny włącznie, a gdy złota jest za mało, tyle, na ile Cię stać. Droższej oferty przy tańszej wolnej wybrać się nie da, bo towar jest ten sam.
+3. **Na początku** okno proponuje 10 sztuk, ale nigdy droższych niż najtańsza cena.
+4. Widać cztery ceny i każdą, z której bierzesz, a resztę po „Pokaż droższe”.
 
 ## Obóz i skórki „Autorskiego Wglądu”: druga ocena (3617–3634, 26.12.2026)
 

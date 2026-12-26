@@ -54,6 +54,7 @@ import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, 
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { setGuildCrest } from './guild-crest.js';
+import { describeCharacter, describeGuild } from './descriptions.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
@@ -115,6 +116,7 @@ import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { behindDoor } from './behind-door.js';
+import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, serverPace, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
@@ -724,6 +726,9 @@ const routes = [
   ['POST', '/api/guild/promote', promoteGuildNovice],
   ['POST', '/api/guild/lead', handGuildLead],
   ['POST', '/api/guild/crest', setGuildCrest],
+  // Its description under it, and a character's on its card (descriptions.js).
+  ['POST', '/api/guild/description', describeGuild],
+  ['POST', '/api/character/description', describeCharacter],
   // The Ranking członków of the Gildia tab (guild-members.js, 897 A).
   ['GET', '/api/guild/ranking', getGuildRanking],
   // The Siedziba Gildii (guild-seat.js, 616 A).
@@ -1036,6 +1041,9 @@ export default {
       // their `auto` option, the results not given to every member yet
       // given, and the old ones dropped (party-events.js).
       () => settlePartyEvents(env.DB, controller.scheduledTime),
+      // On another server of the game: what was paid there said to the game's
+      // own, whose sums come back (money-together.js), every ten minutes.
+      () => Math.floor(controller.scheduledTime / 60000) % 10 === 3 && compareSums(env, controller.scheduledTime),
       // The Google Play purchases not yet settled, and the ones Google voided
       // (payments.js), where the game sells through Google Play.
       () => playMaintenance(env, controller.scheduledTime),
@@ -1081,8 +1089,8 @@ export default {
 // A request to the API, in its language: the route's answer, or its error.
 async function answer(request, env, url) {
   try {
-    // Another server of the game, or this one by its number (door.js); or the
-    // door itself, with word of an account (behind-door.js).
+    // Another server of the game, or this one by its number (door.js); or
+    // that other server itself, with words of its own (behind-door.js).
     if (url.hostname === DOOR) return await behindDoor(request, env, url);
     const server = serverNamed(url.pathname);
     if (server === serverPace()) request = withoutServer(request, url);
@@ -1170,6 +1178,9 @@ async function health({ request, env, now }) {
   // Cloudflare gives a request (`request.cf`), which the payments need: it
   // shows whether both come along through the door to server 1 (door.js).
   if (env.TUTORIAL_TESTS === 'on' && request.headers.has('X-Country')) checks.country = request.headers.get('X-Country') === request.cf?.country;
+  // On another server of the game: whether it and the game's own hear each
+  // other, to count their money as one (money-together.js).
+  if (asks > 0 && serverPace() !== '0') checks.together = await compareSums(env, now).then(() => true, () => false);
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).

@@ -56,12 +56,12 @@ describe('the door', () => {
 
   test('what the door says to server 1 by itself, nobody else can say to anyone', async () => {
     const account = { account: { id: 1, login: 'obcy', created_at: 1 }, session: { id: 'x', expiresAt: 1e15 } };
-    for (const path of ['/api/account', '/api/forget']) {
+    for (const path of ['/api/account', '/api/forget', '/api/payment-news', '/api/taken', '/api/token', '/api/purchase', '/api/stop']) {
       const init = { method: 'POST', body: JSON.stringify(account) };
       const nowhere = await whole(await ask({}, '/api/nowhere', init));
-      // The game itself, asked by the door's name, and through the door, where
-      // the address is only server 1's own, which has none such.
-      assert.deepEqual(await whole(await game.fetch(new Request(`https://door${path}`, init), {})), nowhere);
+      // By the game's own address, and through the door, where the address is
+      // only server 1's own, which has none such.
+      assert.deepEqual(await whole(await ask({}, path, init)), nowhere);
       assert.deepEqual(await whole(await game.fetch(new Request(ADDRESS + path.replace('/api', '/api/s1'), init), { PACE: '1' })), nowhere);
     }
   });
@@ -75,7 +75,8 @@ describe('two servers', () => {
     const mine = await health('/api/health');
     const its = await health('/api/s1/health', { 'X-Ask': '3' });
     assert.deepEqual([mine.version, mine.registration], ['zero', true]);
-    assert.deepEqual([its.ok, its.version, its.registration, Number.isInteger(its.wait)], [true, 'jeden', false, true]);
+    assert.deepEqual([its.ok, its.version, its.registration, Number.isInteger(its.wait), its.together], [true, 'jeden', false, true, true]);
+    assert.equal('together' in mine, false);
     // The whole of the game is there for whoever asks, but its accounts.
     assert.equal((await ask('GET', '/api/s1/content')).status, 200);
     assert.deepEqual((await ask('GET', '/api/s1/character')).data.error.code, 'unauthorized');

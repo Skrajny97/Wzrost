@@ -26,7 +26,9 @@
 // tag it in a message (mentions.js). Where English is on, a message in the
 // other language than the reader's has "A→ Przetłumacz", a machine's
 // translation (translate.js). A guild's leader and its deputies pin one
-// message of its channel over the Gildia tab (pinChat).
+// message of its channel over the Gildia tab (pinChat). A guild's description
+// and a character's are messages of no tab, under the same rules
+// (descriptions.js).
 //
 // The posts of the talks with the author (insight-talks.js) are messages too,
 // of a channel for each topic, "insight:<id>": read and written there alone,
@@ -39,6 +41,7 @@ import { isAuthor } from './author.js';
 import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
+import { describedGuildSql, describes } from './descriptions.js';
 import { chronicleShown } from './guild-chronicle.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { guildAsked, guildChannel, guildFrom, guildNews, guildOf } from './guilds.js';
@@ -944,7 +947,8 @@ export async function sendChat(context) {
 
 // Whether the character reads the message: in a channel of this server, in
 // its guild's or its party's, in the moderation's for the admin and the
-// moderators (`role`), or a private one it wrote or got; never one taken
+// moderators (`role`), a description on a card, which anyone opens
+// (descriptions.js), or a private one it wrote or got; never one taken
 // down, the System's, or one of a player it hides.
 async function readable(db, character, userId, row, role = null) {
   if (!row || row.hidden_at !== null || row.system) return false;
@@ -961,7 +965,7 @@ async function readable(db, character, userId, row, role = null) {
   } else if (ofTalk(row.channel)) {
     // Whom the reader hides, the talks tell by themselves: never the author.
     return readsTopic(db, userId, row.channel, role);
-  } else if (!chatChannels().some((channel) => channel.id === row.channel)) return false;
+  } else if (!describes(row.channel) && !chatChannels().some((channel) => channel.id === row.channel)) return false;
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
 
@@ -1261,9 +1265,10 @@ export async function chatReports(context) {
   const rows = await db
     .prepare(
       `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, m.deleted_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
-         topic.title AS topic, topic.first_id = m.id AS opening, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
+         topic.title AS topic, topic.first_id = m.id AS opening, g.name AS guild_name, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
        FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id JOIN users u ON u.id = m.user_id
          LEFT JOIN insight_topics topic ON topic.id = CASE WHEN m.channel LIKE 'insight:%' THEN ${topicIdSql('m.channel')} END
+         LEFT JOIN guilds g ON g.id = ${describedGuildSql('m.channel')}
        WHERE r.closed_at IS NULL
        GROUP BY m.id
        ORDER BY reported_at
@@ -1285,6 +1290,8 @@ export async function chatReports(context) {
       // A post of the talks with the author: its topic's title, and whether it
       // opens it, as the title is its writer's too and goes down with it.
       ...(ofTalk(row.channel) && { topic: row.topic, opening: row.opening === 1 }),
+      // A guild's description, with its name, or a character's.
+      ...(describes(row.channel) && { describes: describes(row.channel), guildName: row.guild_name ?? undefined }),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,

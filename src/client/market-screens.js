@@ -26,7 +26,7 @@
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, residentBust, scrollArt } from './art.js';
 import { ALL, categoriesOf, inCategory, shownCategory } from './categories.js';
 import { sureToBind } from './binding.js';
-import { mostPieces, planPieces } from './market-plan.js';
+import { mostPieces, planPieces, pricesOf } from './market-plan.js';
 import { counter, GOLD, goodsHead, itemMeta, prices, sellSheet, tenth, untilText, withGold } from './market-sell.js';
 import { fill, h, icon } from './dom.js';
 import { line, square } from './explore-compact.js';
@@ -133,6 +133,10 @@ const artOf = (goods, size = 32) => (goods.kind === 'gold' ? goldArt(24) : goods
 const tint = (color) => (color ? { '--rarity': color } : {});
 const slotArt = (goods, ...more) => h('span', { class: 'slot', vars: tint(colorOf(goods)) }, artOf(goods), more);
 
+// Of a good's prices, how many stand in its window at first, and how many times
+// the cheapest a price has to be to stand out as dear.
+const PRICES = 4;
+const DEAR = 1.5;
 const chip = (text, pressed, onClick, id = null) => h('button', { type: 'button', class: 'market-filter', 'data-chip': id, 'aria-pressed': String(pressed), text, onClick });
 const label = (text, more = null) => h('p', { class: 'mk-label' }, h('span', { text }), more);
 const card = (...parts) => h('section', { class: 'card ex-card mk-card' }, h('div', { class: 'ex-body' }, parts));
@@ -524,8 +528,10 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     });
   const came = (name, count, price) => t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(count), gold: formatNumber(price) });
 
-  // A good: how many pieces, from the cheapest sellers together, for how much;
-  // the offers of all of it at once and the auctions a tap away.
+  // A good: how many pieces, from the cheapest sellers together, for how much,
+  // and how many of them at which price, as the dearer ones come in once the
+  // cheapest are all taken; the offers of all of it at once and the auctions a
+  // tap away.
   function goodSheet(screen) {
     const { good, have, pieces, sellers, packs, packsFound, usual } = screen;
     const { goods } = good;
@@ -534,6 +540,36 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const most = mostPieces(pieces, sellers, money);
     const total = h('p', { class: 'mk-total', 'aria-live': 'polite' });
     let plan = null;
+    // The prices, once there is more than one: how many pieces stand at each
+    // and how many of them one takes. A tap takes all up to that price.
+    const asks = h('ul', { class: 'mk-asks', 'aria-label': t('Ceny za sztukę') });
+    let everyPrice = false;
+    function drawPrices() {
+      const all = pricesOf(pieces, plan?.parts);
+      const last = all.reduce((at, ask, n) => (ask.taken > 0 ? n : at), 0);
+      const shown = everyPrice ? all : all.slice(0, Math.max(PRICES, last + 1));
+      let reach = 0;
+      asks.hidden = all.length < 2;
+      fill(
+        asks,
+        shown.map(({ price, count, taken }) => {
+          reach += count;
+          const upTo = Math.min(reach, Math.max(1, most));
+          const dear = taken > 0 && price >= all[0].price * DEAR;
+          return h(
+            'li',
+            {},
+            h(
+              'button',
+              { type: 'button', class: `mk-ask${taken > 0 ? ' is-taken' : ''}${dear ? ' is-dear' : ''}`, 'aria-label': t('{count} szt. po {gold} zł. Wybierz {taken} szt.', { count: formatNumber(count), gold: formatNumber(price), taken: formatNumber(upTo) }), onClick: () => amount.set(upTo) },
+              h('span', {}, withGold(t('{count} szt. po {gold}', { count: formatNumber(count), gold: GOLD }), gold(price))),
+              h('strong', { text: taken > 0 ? t('bierzesz {count}', { count: formatNumber(taken) }) : '' }),
+            ),
+          );
+        }),
+        shown.length < all.length && h('li', {}, h('button', { type: 'button', class: 'quiet-button', text: t('Pokaż droższe ({count})', { count: all.length - shown.length }), onClick: () => ((everyPrice = true), drawPrices()) })),
+      );
+    }
     const buy = h('button', {
       type: 'button',
       class: 'button button--system',
@@ -545,7 +581,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     });
     const amount =
       stands > 0 &&
-      counter('market-pieces', t('Ile sztuk'), Math.min(10, Math.max(1, most)), Math.max(1, stands), (count) => {
+      // Ten at first, but none dearer than the cheapest.
+      counter('market-pieces', t('Ile sztuk'), Math.min(10, Math.max(1, most), pricesOf(pieces)[0].count), Math.max(1, stands), (count) => {
         plan = count > 0 ? planPieces(pieces, count, sellers) : null;
         const whole = plan && plan.count === count;
         const short = whole && plan.gold > money;
@@ -562,8 +599,9 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
                 ? t('Brakuje Ci {gold} zł.', { gold: formatNumber(plan.gold - money) })
                 : better
                   ? t('Za {gold} zł kupisz nawet {count} szt.', { gold: formatNumber(planPieces(pieces, better, sellers).gold), count: formatNumber(better) })
-                  : withGold(t('Od {sellers}, średnio {gold} za sztukę.', { gold: GOLD, sellers: countOf(plan.sellers, 'sprzedawcy', 'sprzedawców', 'sprzedawców') }), t('{gold} zł', { gold: tenth(plan.gold / count) })),
+                  : withGold(t('Średnio {gold} za sztukę.', { gold: GOLD }), t('{gold} zł', { gold: tenth(plan.gold / count) })),
         );
+        drawPrices();
         buy.disabled = !whole || short;
         buy.textContent = whole ? t('Kup {count} szt. za {gold} zł', { count: formatNumber(count), gold: formatNumber(plan.gold) }) : t('Kup');
       });
@@ -581,6 +619,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         h('p', { class: 'mk-label', text: t('Ile sztuk?') }),
         amount.element,
         h('div', { class: 'market-filters mk-chips mk-chips--center', role: 'group', 'aria-label': t('Ile sztuk') }, quick.map((count) => chip(formatNumber(count), false, () => amount.set(count), `count-${count}`)), most > 0 && chip(most === stands ? t('Wszystkie ({count})', { count: formatNumber(most) }) : t('Na ile Cię stać ({count})', { count: formatNumber(most) }), false, () => amount.set(most), 'count-most')),
+        asks,
         total,
         h('div', { class: 'mk-buttons' }, buy),
       ],

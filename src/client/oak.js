@@ -19,7 +19,7 @@
 // żołędzia dają”.
 
 import { goldArt, monsterSprite, oakSprite, residentBust } from './art.js';
-import { materialIcon } from './craft-table.js';
+import { materialIcon, showTableItems } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatDecimal } from './format.js';
 import { rewardGoodArt } from './goods.js';
@@ -219,6 +219,7 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     const at = SET_AT[id];
     if (at.startsWith('#')) {
       closeSheet();
+      showTableItems();
       location.hash = at;
     } else go(at);
     showChoice(id);
