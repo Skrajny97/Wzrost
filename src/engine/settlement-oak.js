@@ -73,8 +73,8 @@ export function bonusAcorns(reputation, content) {
 export const oakPrivileges = (content) =>
   content.oak.leaves.map((/** @type {Record<string, any>} */ { id, brotherhood, power }) => {
     const other = content.settlement.oak.instead?.[id];
-    const { name, text } = other ?? content.brotherhoodWords.leaves[id];
-    return { id: other?.id ?? id, brotherhood, power: other?.power ?? power, name, text };
+    const { name, text, today, with: after, where } = other ?? content.brotherhoodWords.leaves[id];
+    return { id: other?.id ?? id, brotherhood, power: other?.power ?? power, name, text, today, with: after, where };
   });
 
 /**

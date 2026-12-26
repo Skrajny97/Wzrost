@@ -141,7 +141,6 @@ import {
   isWeekly,
   oakGem,
   oakParts,
-  orderGoods,
   achievementOf,
   titleOf,
 } from '../engine/index.js';
@@ -172,6 +171,8 @@ import {
   settlementBoard,
   settlementGoods,
   settlementReroll,
+  settlementSwap,
+  settlementSwaps,
   simpleOn,
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
@@ -202,7 +203,7 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
-import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes, worthAcorn } from './oak.js';
+import { leafOf, osadaOakOn, tradeAcorns, worthAcorn } from './oak.js';
 import { afterOrder, afterTrade, tradeGain, withRelation } from './relations.js';
 import { sellBonusAt } from './perks.js';
 
@@ -477,33 +478,6 @@ function orderView(order, stocks, sellBonus, row) {
   };
 }
 
-// The kinds of goods the board may ask this character for, in the order of
-// the brotherhoods.
-const orderKinds = (row) => {
-  const known = new Set(orderGoods(knowingCharacter(row), content()).map((good) => good.kind));
-  return content().settlement.brotherhoods.flatMap((one) => one.goods).filter((kind) => known.has(kind));
-};
-
-// POST /api/settlement/wishes { kinds }: what the board's next orders ask for
-// (the oak's Zlecenia po Twojemu); none for any goods. The orders hung
-// already stay.
-export async function chooseOrderKinds(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireOpen(row, 'board');
-  if (leafOf(row, 'chosen-order') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const body = await readJson(context.request);
-  const known = orderKinds(row);
-  if (!Array.isArray(body.kinds) || body.kinds.some((kind) => !known.includes(kind))) throw new ApiError(400, 'invalid_kind', 'Wybierz, co chcesz oddawać w zleceniach.');
-  const chosen = known.filter((kind) => body.kinds.includes(kind));
-  const db = context.env.DB;
-  const next = withOakNotes(settlementOf(row), { orders: chosen.length > 0 ? chosen : null });
-  await atomically(db, [sameVersion(db, row), db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(next), row.id)]);
-  const after = await loadPlayer(db, session.userId);
-  const board = settlementBoard(after.row, settlementOf(after.row), context.now);
-  return json({ settlement: settlementView(after, settlementOf(after.row), board, context.now), character: characterView(after, context.now), orderChest: await orderChest(db, session.userId, after, board) });
-}
-
 // The sentence of the one who posts an order, kept in the Osada as it was
 // drawn, in Polish (settlementBoard in characters.js), in the request's
 // language: the one at its place among the sentences its goods may carry.
@@ -553,6 +527,7 @@ export function settlementView(player, stored, board, now) {
   const gifts = residentGiftsView(player, stored, now);
   const hintsOf = hintsFor(player);
   const wanted = wantedView(player.row, stored, now);
+  const swaps = settlementSwaps(player.row, stored, board);
   const folk = residents.map(residentHere).map((resident) => {
     const points = stored.relations[resident.id] ?? 0;
     const standing = standingOf(points, content());
@@ -588,7 +563,8 @@ export function settlementView(player, stored, board, now) {
     // The same gifts here, for whoever had not taken them there (giftsLeft).
     ...giftsLeftView(player.row),
     board: {
-      slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus, player.row) } : { readyAt: slot.readyAt })),
+      // With the oak's Zlecenia po Twojemu each with what it may be exchanged for.
+      slots: board.slots.map(({ order, readyAt }) => (order ? { order: { ...orderView(order, stocks, sellBonus, player.row), ...(swaps[order.id]?.length > 0 && { swaps: swaps[order.id].map((one) => orderView(one, stocks, sellBonus, player.row)) }) } } : { readyAt })),
       weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus, player.row) : null,
       weeklyDone: board.weekly?.done ?? false,
       // When the week's order goes and the next one comes.
@@ -597,13 +573,10 @@ export function settlementView(player, stored, board, now) {
       daily: board.daily?.order && !board.daily.done ? orderView({ ...board.daily.order, id: DAILY }, stocks, sellBonus, player.row) : null,
       dailyDone: board.daily?.done ?? false,
       dailyEndsAt: questPeriod('daily', now, content()).endsAt,
-      // The second of the week, with the oak's Drugie zlecenie tygodnia, and
-      // the kinds of goods the orders may ask for, with Zlecenia po Twojemu
-      // (oak.js): those chosen, none for any.
+      // The second of the week, with the oak's Drugie zlecenie tygodnia.
       ...(board.weeklyMore && {
         weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus, player.row) : null,
       }),
-      ...(leafOf(player.row, 'chosen-order') > 0 && { wishes: { kinds: orderKinds(player.row), chosen: oakNotes(player.row).orders ?? [] } }),
       // The wait for a new order in a slot emptied (data/settlement.json).
       refillMinutes: content().settlement.orders.refillMinutes,
       // The dice's rerolls left today (orderRerolls, 24.11.2026).
@@ -1579,7 +1552,8 @@ const heldInChest = (good, chest) => chestShares(good, chest).reduce((sum, [, , 
 export async function orderChest(db, userId, player, board) {
   const chest = await chestStocks(db, userId, player.row);
   const apart = [[DAILY, board.daily], ...Object.entries(WEEKLY).map(([id, field]) => [id, board[field]])];
-  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...apart.flatMap(([id, period]) => (period?.order && !period.done ? [{ ...period.order, id }] : []))];
+  const swaps = settlementSwaps(player.row, settlementOf(player.row), board);
+  const orders = [...board.slots.flatMap(({ order }) => (order ? [order, ...(swaps[order.id] ?? [])] : [])), ...apart.flatMap(([id, period]) => (period?.order && !period.done ? [{ ...period.order, id }] : []))];
   return Object.fromEntries(orders.map((order) => [order.id, goodsOf(order).map((good) => heldInChest(good, chest))]));
 }
 
@@ -2389,6 +2363,26 @@ export async function rerollSettlementOrder(context) {
     character: characterView(after, context.now),
     orderChest: await orderChest(context.env.DB, session.userId, after, board),
   });
+}
+
+// { orderId, choice }: the oak's Zlecenia po Twojemu: an order exchanged for one
+// of those it may be (settlementSwaps), once, in its place and until its term;
+// `choice` names what it asks for, so one gone meanwhile is never taken for
+// another. Saved only if the character is as read.
+export async function swapSettlementOrder(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row, 'board');
+  const body = await readJson(context.request);
+  const stored = settlementOf(row);
+  const board = settlementSwap(row, stored, settlementBoard(row, stored, context.now), body.orderId, body.choice);
+  if (!board) throw new ApiError(409, 'no_swap', 'Na to nie da się już zmienić. Zobacz propozycje jeszcze raz.');
+  const next = { ...stored, board };
+  const db = context.env.DB;
+  const result = await db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version).run();
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(db, session.userId);
+  return json({ settlement: settlementView(after, next, board, context.now), character: characterView(after, context.now), orderChest: await orderChest(db, session.userId, after, board) });
 }
 
 // { orderId }: takes an order off the board for free; a new one comes later.

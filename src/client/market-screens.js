@@ -26,10 +26,10 @@
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, residentBust, scrollArt } from './art.js';
 import { ALL, categoriesOf, inCategory, shownCategory } from './categories.js';
 import { sureToBind } from './binding.js';
-import { mostPieces, planPieces } from './market-plan.js';
+import { costOf, mostOf } from './market-plan.js';
 import { counter, GOLD, goodsHead, itemMeta, prices, sellSheet, tenth, untilText, withGold } from './market-sell.js';
 import { fill, h, icon } from './dom.js';
-import { line, square } from './explore-compact.js';
+import { square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
 import { t } from './i18n.js';
 import { tradeAcorn } from './oak.js';
@@ -509,108 +509,78 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     );
   }
 
-  // --- One good -------------------------------------------------------------
+  // --- One offer of goods ---------------------------------------------------
 
-  const openGood = (goods) => async (event) =>
+  const openOffer = (id) => async (event) =>
     withButton(event.currentTarget, async () => {
-      const { screen } = await call('GET', `/api/market/screen?${new URLSearchParams({ at: 'good', kind: goods.kind, key: goods.key })}`);
+      const { screen } = await call('GET', `/api/market/screen?${new URLSearchParams({ at: 'offer', id })}`);
       if (screen.cards !== undefined) setCards(screen.cards);
-      if (!screen.good) {
-        toast(t('Tego towaru nikt już nie wystawia.'));
+      if (!screen.offer) {
+        toast(t('Tej oferty już nie ma.'));
         load();
-        return;
-      }
-      goodSheet(screen);
+      } else if (screen.offer.pieces) piecesSheet(screen);
+      else stackBidSheet(screen.offer);
     });
   const came = (name, count, price) => t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(count), gold: formatNumber(price) });
 
-  // A good: how many pieces, from the cheapest sellers together, for how much;
-  // the offers of all of it at once and the auctions a tap away.
-  function goodSheet(screen) {
-    const { good, have, pieces, sellers, packs, packsFound, usual } = screen;
-    const { goods } = good;
+  // One sold by the piece: how many of them, for how much.
+  function piecesSheet({ offer, have, usual }) {
+    const { goods, pieces } = offer;
     const money = state.character.gold;
-    const stands = pieces.reduce((sum, offer) => sum + offer.count, 0);
-    const most = mostPieces(pieces, sellers, money);
+    const most = mostOf(offer, money);
     const total = h('p', { class: 'mk-total', 'aria-live': 'polite' });
-    let plan = null;
+    let wanted = 0;
     const buy = h('button', {
       type: 'button',
       class: 'button button--system',
       'data-market': 'buy-goods',
-      onClick: (event) => {
-        const { count, gold: price } = plan;
-        act(event.currentTarget, '/api/market/buy-goods', { kind: goods.kind, key: goods.key, count, price }, ({ bought }) => came(goods.name, bought.count, bought.price));
-      },
+      onClick: (event) => act(event.currentTarget, '/api/market/buy', { offerId: offer.id, count: wanted, price: costOf(offer, wanted) }, ({ bought }) => came(goods.name, bought.count, bought.price)),
     });
-    const amount =
-      stands > 0 &&
-      counter('market-pieces', t('Ile sztuk'), Math.min(10, Math.max(1, most)), Math.max(1, stands), (count) => {
-        plan = count > 0 ? planPieces(pieces, count, sellers) : null;
-        const whole = plan && plan.count === count;
-        const short = whole && plan.gold > money;
-        // More pieces for no more gold: an offer's whole is cheaper than so
-        // many of its pieces.
-        const better = whole && !short && pieces.map((offer) => offer.count).filter((size) => size > count && planPieces(pieces, size, sellers).count === size && planPieces(pieces, size, sellers).gold <= plan.gold).sort((a, b) => b - a)[0];
-        fill(
-          total,
-          !plan
-            ? t('Wpisz, ile sztuk kupujesz.')
-            : !whole
-              ? t('Naraz kupisz najwyżej {count} szt.', { count: formatNumber(plan.count) })
-              : short
-                ? t('Brakuje Ci {gold} zł.', { gold: formatNumber(plan.gold - money) })
-                : better
-                  ? t('Za {gold} zł kupisz nawet {count} szt.', { gold: formatNumber(planPieces(pieces, better, sellers).gold), count: formatNumber(better) })
-                  : withGold(t('Od {sellers}, średnio {gold} za sztukę.', { gold: GOLD, sellers: countOf(plan.sellers, 'sprzedawcy', 'sprzedawców', 'sprzedawców') }), t('{gold} zł', { gold: tenth(plan.gold / count) })),
-        );
-        buy.disabled = !whole || short;
-        buy.textContent = whole ? t('Kup {count} szt. za {gold} zł', { count: formatNumber(count), gold: formatNumber(plan.gold) }) : t('Kup');
-      });
+    const amount = counter('market-pieces', t('Ile sztuk'), Math.min(10, Math.max(1, most)), goods.count, (count) => {
+      wanted = count;
+      const cost = count > 0 && count <= goods.count ? costOf(offer, count) : null;
+      const short = cost !== null && cost > money;
+      const says =
+        count === 0
+          ? t('Wpisz, ile sztuk kupujesz.')
+          : cost === null
+            ? t('W tej ofercie jest {count} szt.', { count: formatNumber(goods.count) })
+            : short
+              ? t('Brakuje Ci {gold} zł.', { gold: formatNumber(cost - money) })
+              : // More pieces for no more gold: all of an offer may be cheaper
+                // than so many of its pieces.
+                count < goods.count && offer.buyNow <= cost
+                ? t('Za {gold} zł kupisz nawet {count} szt.', { gold: formatNumber(offer.buyNow), count: formatNumber(goods.count) })
+                : null;
+      total.hidden = says === null;
+      total.textContent = says ?? '';
+      buy.disabled = cost === null || short;
+      buy.textContent = cost === null ? t('Kup') : t('Kup {count} szt. za {gold} zł', { count: formatNumber(count), gold: formatNumber(cost) });
+    });
     const quick = [1, 10, 100, 1000].filter((count) => count < most);
-    const packLine = packs.length > 0 && line({ onClick: () => packSheet(screen) });
-    packLine?.set?.(t('Całe paczki i licytacje'), countOf(packsFound, 'oferta', 'oferty', 'ofert'));
     openSheet(
       goodsHead(goods, [goodsMeta(goods), t('masz {count}', { count: formatNumber(have) })].filter(Boolean).join(' · ')),
       prices([
-        [good.bid ? t('Licytacja od') : t('Najtaniej za szt.'), good.from],
+        [t('Cena za szt.'), pieces.price],
         [t('Zwykle za szt.'), usual?.gold ?? null],
       ]),
       detailsFold(t('Co to jest?'), goodsFacts(goods)),
-      amount && [
-        h('p', { class: 'mk-label', text: t('Ile sztuk?') }),
-        amount.element,
-        h('div', { class: 'market-filters mk-chips mk-chips--center', role: 'group', 'aria-label': t('Ile sztuk') }, quick.map((count) => chip(formatNumber(count), false, () => amount.set(count), `count-${count}`)), most > 0 && chip(most === stands ? t('Wszystkie ({count})', { count: formatNumber(most) }) : t('Na ile Cię stać ({count})', { count: formatNumber(most) }), false, () => amount.set(most), 'count-most')),
-        total,
-        h('div', { class: 'mk-buttons' }, buy),
-      ],
-      packLine && packLine.element,
-    );
-    amount && amount.tell();
-  }
-
-  // The offers of a good sold only as a whole, and its auctions.
-  function packSheet(screen) {
-    const { goods } = screen.good;
-    openSheet(
-      h('h2', { class: 'sheet-title', text: goods.name }),
-      h('p', { class: 'sheet-text', text: t('Oferty sprzedawane tylko w całości i licytacje.') }),
-      rows(
-        screen.packs.map((offer) =>
-          row({
-            goods,
-            id: `offer:${offer.id}`,
-            name: t('{count} szt. po {gold} zł', { count: formatNumber(offer.goods.count), gold: tenth(priceOf(offer) / offer.goods.count) }),
-            words: [offer.leading ? h('span', { class: 'mk-good', text: t('prowadzisz') }) : offer.fixed ? t('jeszcze') : `${t('licytacja')},`, ' ', soon(offer.endsAt), ' · ', offer.seller],
-            end: offer.buyNow
-              ? h('button', { type: 'button', class: 'button button--system button--small', disabled: state.character.gold < offer.buyNow, text: gold(offer.buyNow), 'aria-label': t('Kup za {gold} zł', { gold: formatNumber(offer.buyNow) }), onClick: (event) => act(event.currentTarget, '/api/market/buy', { offerId: offer.id, price: offer.buyNow }, came(goods.name, offer.goods.count, offer.buyNow)) })
-              : h('button', { type: 'button', class: 'button button--world button--small', disabled: offer.leading, text: t('od {gold}', { gold: shortGold(offer.minBid) }), 'aria-label': t('Licytuj od {gold} zł', { gold: formatNumber(offer.minBid) }), onClick: () => stackBidSheet(offer) }),
-          }),
+      ends(offer),
+      label(t('Ile sztuk?'), h('span', { text: t('z {count}', { count: formatNumber(goods.count) }) })),
+      amount.element,
+      most > 1 &&
+        h(
+          'div',
+          { class: 'market-filters mk-chips mk-chips--center', role: 'group', 'aria-label': t('Ile sztuk') },
+          quick.map((count) => chip(formatNumber(count), false, () => amount.set(count), `count-${count}`)),
+          chip(most === goods.count ? t('Wszystkie ({count})', { count: formatNumber(most) }) : t('Na ile Cię stać ({count})', { count: formatNumber(most) }), false, () => amount.set(most), 'count-most'),
         ),
-      ),
-      screen.packsFound > screen.packs.length && h('p', { class: 'mk-note', text: t('Widać {shown} z {found} ofert.', { shown: formatNumber(screen.packs.length), found: formatNumber(screen.packsFound) }) }),
+      total,
+      h('div', { class: 'mk-buttons' }, buy),
     );
+    amount.tell();
   }
+  // One sold only as a whole, or an auction.
   const stackBidSheet = (offer) => openSheet(goodsHead(offer.goods, `${goodsMeta(offer.goods)} · ${t('{count} szt.', { count: formatNumber(offer.goods.count) })}`), detailsFold(t('Co to jest?'), goodsFacts(offer.goods)), ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, () => toast(came(offer.goods.name, offer.goods.count, offer.buyNow))), bidParts(offer)));
 
   // --- The screens ----------------------------------------------------------
@@ -724,7 +694,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         h(
           'div',
           { class: 'mk-grid mk-grid--four' },
-          screen.kinds.map((kind) => tile({ id: kind.id, art: kindArt(kind.id), name: kindName(kind.id), value: t('ofert: {count}', { count: kind.goods }), off: kind.goods === 0, hash: `${MARKET}/goods/${kind.id}` })),
+          screen.kinds.map((kind) => tile({ id: kind.id, art: kindArt(kind.id), name: kindName(kind.id), value: t('ofert: {count}', { count: formatNumber(kind.offers) }), off: kind.offers === 0, hash: `${MARKET}/goods/${kind.id}` })),
         ),
       ),
     ];
@@ -951,26 +921,36 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     );
   }
 
-  // The goods of one kind, a tile a good.
-  const goodTile = (good) => {
-    const { goods } = good;
+  // The offers of goods of one kind, a tile each: the same good stands there as
+  // many times as it is offered, each with its own price and count (the author,
+  // 26.12.2026: „to ma się wyświetlać jako osobne kafelki tego samego”).
+  const offerTile = ({ id, goods, from, bid, whole, seller }) => {
+    const count = formatNumber(goods.count);
     return h(
       'button',
-      { type: 'button', class: 'mk-good-tile', 'data-good': goods.key, 'aria-label': t('{name}: od {gold} zł za sztukę, {count} szt.', { name: goods.name, gold: tenth(good.from), count: formatNumber(goods.count) }), onClick: openGood(goods) },
+      {
+        type: 'button',
+        class: 'mk-good-tile',
+        'data-offer': id,
+        'aria-label': bid ? t('{name}: licytacja od {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }) : t('{name}: {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }),
+        onClick: openOffer(id),
+      },
       slotArt(goods),
       h('strong', { text: goods.name }),
-      coin(good.bid ? t('od {gold}', { gold: tenth(good.from) }) : good.from >= 1e5 ? shortGold(Math.round(good.from)) : tenth(good.from)),
-      h('span', { class: 'mk-note', text: good.bid ? t('licytacja') : t('{count} szt.', { count: formatNumber(goods.count) }) }),
+      coin(bid ? t('od {gold}', { gold: tenth(from) }) : from >= 1e5 ? shortGold(Math.round(from)) : tenth(from)),
+      h('span', { class: 'mk-note', text: whole ? t('całe {count} szt.', { count }) : t('{count} szt.', { count }) }),
+      bid && h('span', { class: 'mk-note', text: t('licytacja') }),
+      h('span', { class: 'mk-note mk-tile-seller', text: seller }),
     );
   };
   function goodsOfKind() {
     const screen = page();
     const title = kindName(at.sub);
-    if (!screen) return [heading(title, t('Najniższa cena za sztukę')), waitWords()];
+    if (!screen) return [heading(title, t('Cena za sztukę')), waitWords()];
     const { goods, found, counts, view, page: size } = screen;
     const rarities = state.content.rarities.filter((rarity) => counts.rarities[rarity.id] > 0);
     return [
-      heading(title, t('Najniższa cena za sztukę')),
+      heading(title, t('Cena za sztukę')),
       card(
         found > 0 &&
           h(
@@ -984,7 +964,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           ),
         rarities.length > 1 &&
           h('div', { class: 'market-filters mk-chips', role: 'group', 'aria-label': t('Rzadkość') }, chip(t('Każda'), !view.rarity, () => search({ rarity: null }), 'rarity-any'), rarities.map((rarity) => chip(capital(rarity.name), view.rarity === rarity.id, () => search({ rarity: rarity.id }), `rarity-${rarity.id}`))),
-        results(found === 0 ? h('p', { class: 'mk-empty', text: t('Nikt nie wystawia teraz takich towarów.') }) : h('div', { class: 'mk-goods' }, goods.map(goodTile)), moreOffers(found, goods.length, size, Infinity, () => search({ limit: goods.length + size }))),
+        results(found === 0 ? h('p', { class: 'mk-empty', text: t('Nikt nie wystawia teraz takich towarów.') }) : h('div', { class: 'mk-goods' }, goods.map(offerTile)), moreOffers(found, goods.length, size, Infinity, () => search({ limit: goods.length + size }))),
       ),
     ];
   }
@@ -1016,7 +996,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const { found } = finder;
     if (!screen || wanted.length < 2) fill(found);
     else if (screen.goods.length === 0 && screen.offers.length === 0) fill(found, h('p', { class: 'mk-empty', text: searching ? t('Szukam…') : t('Nikt nie wystawia teraz nic o takiej nazwie.') }));
-    else fill(found, screen.goods.length > 0 && h('div', { class: 'mk-goods' }, screen.goods.map(goodTile)), screen.offers.length > 0 && rows(screen.offers.map(itemRow)));
+    else fill(found, screen.goods.length > 0 && h('div', { class: 'mk-goods' }, screen.goods.map(offerTile)), screen.offers.length > 0 && rows(screen.offers.map(itemRow)));
     return finder.parts;
   }
 

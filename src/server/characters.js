@@ -116,6 +116,8 @@ import {
   salvageOdds,
   salvageWork,
   settleBoard,
+  swapOrder,
+  orderSwaps,
   rerollOrder,
   settleCrafting,
   orderCancellable,
@@ -1195,12 +1197,23 @@ export function settlementBoard(row, stored, now) {
   return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row), stocks: plentyOf(row) }, now, contentIn('pl'));
 }
 
+// Whose board it is, as the engine draws its orders: for the character as it
+// is, from its seed. Drawn in Polish, as the board is settled (settlementBoard).
+const boardOwner = (row, stored) => ({ character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) });
+
 // The board with one order drawn anew by its die (rerollOrder in the
-// engine), drawn as the board's orders are: for the character as it is,
-// from its seed, in Polish. Null when that order cannot be drawn anew.
-export function settlementReroll(row, stored, board, orderId, now) {
-  return rerollOrder(board, orderId, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
+// engine). Null when that order cannot be drawn anew.
+export const settlementReroll = (row, stored, board, orderId, now) => rerollOrder(board, orderId, boardOwner(row, stored), now, contentIn('pl'));
+
+// The orders each order of the board's slots may be exchanged for, with the
+// oak's Zlecenia po Twojemu, by its id (orderSwaps in the engine), and the board
+// with one exchanged (swapOrder), null when it cannot be.
+export function settlementSwaps(row, stored, board) {
+  const owner = boardOwner(row, stored);
+  if (!owner.oak.swaps) return {};
+  return Object.fromEntries(board.slots.flatMap(({ order }) => (order ? [[order.id, orderSwaps(order, owner, contentIn('pl'))]] : [])));
 }
+export const settlementSwap = (row, stored, board, orderId, choice) => swapOrder(board, orderId, choice, boardOwner(row, stored), contentIn('pl'));
 
 // Whether an order on the board, the week's included, can be delivered
 // now, something waits at the Targowisko, a brotherhood's reward for a

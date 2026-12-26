@@ -199,8 +199,9 @@ export const guildFxOn = () => guildBoard && guildFx;
 // tests, unless one asks for it), the pages play as before.
 export const gameFxOn = () => gameFx;
 // The interface in motion (src/client/ui-fx.js, board-fx.js; DECISIONS.md,
-// „Animacje interfejsu i Osady”), where UI_FX is "on": the test version, until
-// the author accepts its clips.
+// „Animacje interfejsu i Osady”), where UI_FX is "on": everywhere from version
+// 0.8.90 (the author accepted 3635–3641). Off (the tests, unless one asks for
+// it), nothing moves.
 export const uiFxOn = () => uiFx;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have

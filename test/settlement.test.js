@@ -20,6 +20,7 @@ import {
   deliverOrder,
   drawDaily,
   drawOrder,
+  orderSwaps,
   fineGold,
   exploringHourGold,
   goodsOf,
@@ -62,6 +63,7 @@ import {
   reforgeOptions,
   rejectOrder,
   settleBoard,
+  swapOrder,
   shopBuilding,
   standingOf,
   stackKey,
@@ -611,6 +613,49 @@ describe('the Osada in the engine', () => {
     const tomorrow = settleBoard(done.board, owner, questPeriod('daily', NOW, content).endsAt, content).daily;
     assert.equal(tomorrow.done, false);
     assert.notEqual(tomorrow.period, board.daily.period);
+  });
+
+  // The oak's Zlecenia po Twojemu (a player, 26.12.2026: „opcja kliknięcia w
+  // materiał do oddania i wyboru innego, np z 2 czy 3 propozycji”; 3644).
+  test('an order exchanged for one of three others, of goods neither it nor another of them asks for, once', () => {
+    const owner = { character: wide, reputation: {}, seed: 'zamiana', oak: { swaps: 3 } };
+    const kindsOf = (order) => goodsOf(order).map(({ kind }) => kind);
+    const asks = (order) => goodsOf(order).map(({ kind, key, count }) => `${kind}:${key} ${count}`);
+    for (let i = 0; i < 120; i += 1) {
+      const order = { ...drawOrder({ character: wide, seed: `zamiana:${i}` }, content), id: i };
+      const swaps = orderSwaps(order, owner, content);
+      assert.equal(swaps.length, 3, JSON.stringify(order));
+      assert.equal(new Set(swaps.map(({ id }) => id)).size, 3);
+      const kinds = [order, ...swaps].map((one) => new Set(kindsOf(one)));
+      for (const [n, one] of kinds.entries()) for (const other of kinds.slice(n + 1)) assert.ok([...one].every((kind) => !other.has(kind)), JSON.stringify([...kinds].map((set) => [...set])));
+      for (const one of swaps) assert.deepEqual([goodsOf(one).length, one.hours, Boolean(one.special)], [goodsOf(order).length, order.hours, false]);
+    }
+    const board = settleBoard(emptyBoard(), owner, NOW, content);
+    const [{ order }, ...others] = board.slots;
+    const swaps = orderSwaps(order, owner, content);
+    assert.deepEqual(orderSwaps(order, owner, content), swaps, 'the same ones at every look');
+    const next = swapOrder(board, order.id, swaps[1].id, owner, content);
+    const now = next.slots[0].order;
+    assert.deepEqual([now.id, now.expiresAt, now.swapped, now.gold, asks(now)], [order.id, order.expiresAt, true, swaps[1].gold, asks(swaps[1])]);
+    assert.deepEqual([next.slots.slice(1), next.weekly, next.turn], [others, board.weekly, board.turn]);
+    // It stays as chosen, and is not exchanged again.
+    assert.deepEqual(settleBoard(next, owner, NOW + HOUR, content), next);
+    assert.deepEqual([orderSwaps(now, owner, content), swapOrder(next, order.id, swaps[0].id, owner, content)], [[], null]);
+    // Never for what was not offered, the week's or the day's, nor without the privilege.
+    for (const choice of [undefined, 0, order.id, orderSwaps(others[0].order, owner, content)[0].id]) assert.equal(swapOrder(board, order.id, choice, owner, content), null);
+    assert.deepEqual([orderSwaps(board.weekly.order, owner, content), swapOrder(board, 'weekly', swaps[0].id, owner, content), swapOrder(board, 99, swaps[0].id, owner, content)], [[], null, null]);
+    assert.deepEqual(orderSwaps(order, { ...owner, oak: {} }, content), []);
+    // With Mniejsze zlecenia what is offered asks for half as much too, for the same gold.
+    const smaller = orderSwaps(order, { ...owner, oak: { swaps: 3, smaller: 0.5 } }, content);
+    assert.deepEqual(smaller.map(({ gold }) => gold), swaps.map(({ gold }) => gold));
+    const halved = ['herb', 'crop', 'potion'];
+    for (const [n, one] of smaller.entries()) for (const [at, { kind, count }] of goodsOf(one).entries()) assert.ok(halved.includes(kind) ? count <= Math.ceil(goodsOf(swaps[n])[at].count / 2) : count === goodsOf(swaps[n])[at].count, `${kind} ${count}`);
+  });
+
+  test('a special order is exchanged for special ones', () => {
+    const owner = { character: wide, reputation: {}, seed: 's', oak: { swaps: 3 } };
+    const order = { ...drawOrder({ character: wide, seed: 'zwykłe' }, content), id: 4, special: true };
+    assert.ok(orderSwaps(order, owner, content).every((one) => one.special === true));
   });
 
   test('an order left on the board for a week goes, and a new one comes in its place', () => {
