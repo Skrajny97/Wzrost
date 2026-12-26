@@ -23696,7 +23696,7 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 5. **Skrzynie** Encyklopedii i Bestiariusza otwierają się jak skrzynia narratora: trzęsą się i pękają w złocie, a złoto wylatuje z nich dopiero wtedy.
 6. **Podstawowy interfejs:** wybrana zakładka podskakuje, ekran rozjaśnia się bez mrugnięcia (nigdy od zera), okna wysuwają się z dołu, komunikat zjeżdża spod górnego paska, a przyciski uginają się pod palcem.
 7. **Nic nie czeka na animację:** strona jest narysowana, zanim cokolwiek się poruszy, i niczego nie blokuje. Okna i ekrany potrzebują do 0,2 s, efekty do 1,5 s. Przy „Animacje: wyłączone” nic się nie rusza.
-8. Włącznik `UI_FX`: na wersji testowej włączony, w grze wyłączony, dopóki autor nie przyjmie nagrań.
+8. Włącznik `UI_FX`: włączony w grze i na wersji testowej. Autor przyjął wszystkie siedem nagrań (3635–3641, 26.12.2026).
 
 ## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
 
