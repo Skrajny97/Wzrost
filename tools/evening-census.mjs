@@ -236,6 +236,22 @@ for (const period of PERIODS) {
   console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
 }
 
+// How fast the levels come now (the author, 26.12.2026: „wolniejszy lvl curve bo
+// duzo boostów doszło”, after a player's „wybił 80 level w dwa dni a 180 w 10”):
+// the levels of the characters played in the last two days, by how many days ago
+// each was made. Quartiles and the ninth tenth only, of eight and more.
+console.log('== Tempo: poziom postaci i klasy według wieku postaci (grający przez ostatnie 2 dni)');
+const ages = await select(`SELECT (? - created_at) / 86400000.0 AS days, level, class_level FROM characters WHERE role IN ('player', 'aside') AND seen_at > ? AND created_at > ?`, [Date.now(), Date.now() - 2 * 24 * HOUR, Date.now() - 60 * 24 * HOUR]);
+for (const [from, to] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 6], [6, 8], [8, 10], [10, 13], [13, 17], [17, 22], [22, 28], [28, 36], [36, 46], [46, 60]]) {
+  const some = ages.filter((row) => row.days >= from && row.days < to);
+  if (some.length < 8) {
+    console.log(`  ${from}–${to} dni: za mało postaci`);
+    continue;
+  }
+  const part = (key, share) => some.map((row) => row[key]).sort((a, b) => a - b)[Math.min(some.length - 1, Math.floor(share * some.length))];
+  console.log(`  ${from}–${to} dni: ${some.length} postaci, poziom ${part('level', 0.25)} / ${part('level', 0.5)} / ${part('level', 0.75)} / ${part('level', 0.9)} (ćwierć, połowa, trzy czwarte, dziewięć dziesiątych), klasa ${part('class_level', 0.5)} / ${part('class_level', 0.9)}`);
+}
+
 // The Teren Bractw (brotherhood-place.js), in the game since 0.8.80: how many
 // of the characters in the game in the last day from level 20 have come to
 // the glade, and how many have done something there since.
