@@ -1,0 +1,29 @@
+{
+ "skin-epic-wrath-female-a-head": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-w-head.png",
+   "mask": "art/inputs/walks/epic-wrath-w-head-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the head, the crown, the hair round the face and the collar of a tall royal woman, the queen of storms, in strict profile. A beautiful proud young face: a high clear brow, a fine straight nose, full closed red lips, a soft firm chin, light natural skin; one clear open eye with a bright golden iris, a white glint and dark lashes under a fine dark brow; one thin golden vein of lightning down the cheek, the rest of the skin clean; a long slender bare neck. On her brow a narrow golden band with five slim sharp bolts of lightning standing up from it, a white-hot core and golden edges, each a little wider at its foot, broken a little and tapering to a needle tip, the middle one the tallest, clear dark gaps between them; fine and light, not sticks, not a comb, no thorns. Long silver-white hair: one long smooth lock falls from the temple over the collar down to her breast, a second one hangs on the far side of the neck; all the rest streams back from under the crown over the collar, white light on the locks, slate blue shade between them. On her shoulders a narrow collar of storm cloud close to the neck: a few soft billows, lilac silver light on their tops, slate violet below, almost black beneath; it is cloud, not fur. Crisp dark outline, clear light, middle and dark. Only one eye, no front view, no sparks, no halo, no background"
+  }
+ },
+ "skin-epic-wrath-female-a-breast": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-w-breast.png",
+   "mask": "art/inputs/walks/epic-wrath-w-breast-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the bodice of a tall slim royal woman, the queen of storms: her breast in profile at the right edge, below it a narrow waist, a straight belly; a close bodice of dark indigo silk with fine golden lightning embroidery running down its front edge, at the waist a belt with a thin silver edge that dips to a point at the front, below it the beginning of the long skirt with its silver and golden chequered front panel hanging from the belt. Clear dark, middle and silver light, rich colours, nothing dusty, a crisp dark outline along the breast and the belly. The long silver lock that falls over her breast stays. No arm in front, no hand, no front view, no second breast, no bare skin below the neck, no background"
+  }
+ },
+ "rider6-skin-wrath-of-heavens-male-a-sit": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/riders/epic-sit-wm.png",
+   "mask": "art/inputs/riders/epic-sit-wm-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a stern king of the storm sits on a horse. His near leg in dark navy blue cloth trousers: the thigh of ordinary thickness lies level forward from under the silver edge of his indigo robe to the bent knee, lighter above, nearly black below, with two or three soft folds; below the knee the shin goes straight down into the tall brown boot with its turned cuff. His near arm is bent at the elbow: the sleeve of indigo violet silk reaches level forward, its wide end has a silver hem and hangs open a little under the wrist, dark inside; out of it comes a bare hand of light natural skin closed in a round fist with a few finger lines. Crisp dark outline, clear flat clusters of shade, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background"
+  }
+ }
+}

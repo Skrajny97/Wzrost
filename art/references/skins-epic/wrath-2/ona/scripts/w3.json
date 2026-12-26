@@ -1,0 +1,30 @@
+{
+ "skin-epic-wrath-female-a-gown": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-w-gown.png",
+   "mask": "art/inputs/walks/epic-wrath-w-gown-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the long gown of a slim royal woman as it looks without her near arm. The close bodice of dark indigo silk goes into a narrow waist, a dark outline along her straight back, behind it the dark inside of her cloak; the thin silver edge of the belt runs round the waist to the back. Below the belt a slim long skirt falls down to the ground in long clean folds, drawn together at the waist and widening calmly to the hem, nearly black in the depths, indigo between, a cool light on the ridges; the near side ends in one thin silver edge with a golden ornament in its lower corner and quiet cloth around it; in front of it a few dark pleats. On the very front edge of the gown hangs a panel of silver and golden brocade, seen from the side and therefore very narrow, no wider than her hand: its near border is one clean silver line that follows the front of the gown, the golden pattern beside it is squeezed together, its point hangs in front below the knee. Crisp clean pixels, a dark outline in front. No arm, no hand, no front view, no wide panel, no legs, no background"
+  }
+ },
+ "skin-epic-wrath-female-a-arm": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/epic-wrath-w-arm.png",
+   "mask": "art/inputs/walks/epic-wrath-w-arm-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the near arm of a slim royal woman hanging relaxed at her side: a plain long sleeve of indigo silk, slim at the shoulder and the upper arm, a little wider towards the wrist, with a few long soft folds, nearly black in the depths, a cool light on the ridges, a dark outline on both sides; its wide end has a silver hem and is really open, the dark inside is seen; out of it comes one small slender bare hand of light natural skin with long fine fingers held together. No fist, no big hand, no second arm, no background"
+  }
+ },
+ "rider6-skin-wrath-of-heavens-male-a-97": {
+  "entry": {
+   "tool": "resize",
+   "input": "art/inputs/riders/epic-full-wm.png",
+   "palette": "art/inputs/riders/epic-full-wm.png",
+   "width": 97,
+   "height": 97,
+   "prompt": "a stern king of the storm, sitting, seen exactly from the side, long streaming silver-white hair, a golden crown of slim lightning bolts, a broad collar of lilac grey storm cloud, an indigo violet robe with silver edges, dark blue trousers, a tall brown boot, a long violet cloak with one golden bolt that ends in a storm cloud, crisp clean pixel art"
+  }
+ }
+}

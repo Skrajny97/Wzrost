@@ -1,0 +1,16 @@
+{
+ "skin-epic-wrath-female-a": {
+  "entry": "the walking figure from the first picture, the same pose, the same size and the same place, the same strict side view, the same long violet cloak with its one golden bolt and the same storm cloud at its hem, but now a woman: the queen of storms, tall, upright and royal, slim, with narrow shoulders and a narrow waist. Her face in profile: a high clear brow, a fine straight nose, full closed red lips, a soft firm chin, light natural skin, one golden eye with dark lashes under a fine dark brow, one thin golden vein down the cheek, a long slender bare neck. Long silver-white hair: a full streaming mass blown straight back from under the crown, as long as the man's, and two long locks falling in front over the breast. On her brow a finer and lower crown than his: a narrow golden band with five slim sharp slightly broken bolts of lightning, white core and golden edge, the middle one the tallest. A smaller collar of the same storm cloud, close to the neck, no wider than her shoulders. A gown of midnight blue silk, almost black in the depths, cool light on the ridges, clear and rich, not dusty: a close bodice with fine golden embroidery, at the waist a belt with a silver edge that runs to a point in front, then a slim long skirt falling straight down to the ground in long folds, all closed, no slit; down its front edge a long narrow panel of silver and golden chequered brocade ending in a point, thin bright silver edges, a golden ornament in the lower front corner. Wide sleeves with silver hems, slender bare hands hanging relaxed. Only the tip of one dark boot looks out under the hem. The violet cloak is fastened behind her shoulder and hangs behind her back, open at the side, so that the whole gown is seen. Very dark, middle and silver light clearly apart; gold only in the crown, the eye, the embroidery, the panel and the bolt; no staff, nothing in the hands, no trousers; facing right, the nose pointing right, only one eye showing, the chest and hips turned fully to the right; the whole figure from the crown to the ground inside the image, isolated figure on a plain background",
+  "references": [
+   {
+    "path": "art/inputs/walks/epic-wrath-w-pattern.png",
+    "usage": "the pattern: copy this figure's pose, size, place and strict side view, the violet cloak with its golden bolt and the storm cloud at its hem, the storm cloud of the collar, the streaming hair, the colours and the light exactly; not his man's face, not his broad shoulders, not his open robe, trousers and boots"
+   },
+   {
+    "path": "src/client/art/portraits/skin-wrath-of-heavens-female.png",
+    "usage": "the new figure: this woman, her face with the golden eye and the golden vein, the two locks falling on her breast, her bodice with golden embroidery, the pointed belt with the silver edge, the long skirt to the ground with the silver and golden chequered panel in front and the golden corners, the wide sleeves with silver hems; not her standing pose, no staff, no lightning in the hand, no storm behind her"
+   }
+  ],
+  "style": "art/inputs/walks/epic-wrath-w-pattern.png"
+ }
+}

@@ -394,3 +394,13 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Gdy wygra A: płaszcz z jednym piorunem i chmurą u dołu, zaczepiony z tyłu ramienia i otwarty z boku, żeby suknia była widoczna. Suknia prosta, bez trenu i bez własnej chmury.
 - Gdy wygra B: tren sukni przechodzi w płaską, rzednącą chmurę, długie rękawy ze srebrnym brzegiem, dłuższe włosy. Srebrno-złoty pas z przodu wychyla się z kolanem, a spod sukni co drugi krok wychodzi czubek buta.
 - Nogi pod suknią rysować tak samo, na równym szkielecie, żeby rąbek szedł z krokiem.
+
+## Gniew Niebios: on przyjęty (wersja A), ona w tym samym projekcie (26.12, noc)
+
+- Autor o chodzie A: „Ten A jest idealny”. B odpada.
+- Ona (3570, czeka na ocenę): klatkę startową narysował PixelLab z dwoma wzorami naraz: klatka startowa A (poza, wielkość, płaszcz, chmura, włosy) i jej portret (twarz, suknia). Wersja 1 z czterech. Potem maski: głowa z koroną, kołnierzem i pasmami (twarz 3, korona 4), gorset z boku (1), cała suknia bez ręki (fałdy 1, brokat 3), ręka (1).
+- Wzór pod maską musi być już dobrze ustawiony: PixelLab trzyma się go bardzo wiernie. Strój z portretu stoi przodem, więc oś gorsetu i pas z brokatu trzeba przesunąć na przednią krawędź i ścisnąć, zanim obraz trafi do maski.
+- Płaszcz z chmurą i fala włosów są wspólne z nim, piksel w piksel.
+- Skrypty w `wrath2/`: `wdye.py` (kolory sukni), `wprep.py`, `wlayers.py` (wzory i maski), `wfin.py`, `wgown.py` (składanie części), `wparts.py` (warstwy głowy), `gown.py` (ruch sukni), `walkw.py` (chód), `checkw.py` (pomiar), `film13.py`.
+- Suknia w ruchu to jeden rysunek: przednia krawędź z brokatem przesuwa się w całości za kolanem i goleniem, tylna zostaje przy płaszczu, a fałdy między nimi trochę się rozszerzają albo zwężają. Rąbek unosi się z przodu o 1–6 px, więc widać tylko czubek buta.
+- Pomiar: stopa 76, 64, 53, 41 u obu nóg, ślizg najwyżej 0,5 px, głowa 0, 1, 2, 1 px, koniec brokatu wychyla się o 3 px, ręka około 15 px w każdą stronę.
