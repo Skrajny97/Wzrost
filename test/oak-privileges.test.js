@@ -377,6 +377,8 @@ for (const on of [true, false]) {
       await take('gold-back');
       const all = await priceNow();
       assert.equal(all > half, on);
+      // What the page says of the price.
+      assert.equal((await character()).oak?.refund ?? null, on ? true : null);
       const { gold } = await row();
       const sold = await call('POST', `/api/items/${id}/sell`, { cookie });
       assert.equal(sold.status, 200, JSON.stringify(sold.data).slice(0, 200));
@@ -698,6 +700,17 @@ for (const on of [true, false]) {
       assert.equal((await character()).oak.mark, null);
     });
 
+    test('Gruba zwierzyna: the Strażnica counts it in the chance of an elite', async () => {
+      await fortress();
+      await build('watchtower', 1);
+      // All met, or an easy place's first elite would come as often either way (rareCatchUp).
+      await set('met = ?', JSON.stringify(Object.keys(content.monstersById)));
+      const chance = async () => (await call('GET', '/api/hunts/options?area=windfalls-edge', { cookie })).data.areas[0].chances[60].elite;
+      const before = await chance();
+      await take('big-game');
+      assert.equal((await chance()) > before, on);
+    });
+
     test('Drugi trop: the exploration keeps both creatures, and "Wyrusz ponownie" with them', async () => {
       await fortress();
       await build('watchtower', 3);
@@ -767,6 +780,8 @@ for (const on of [true, false]) {
 
     test('Ocalone łupy: a quarter of what a lost exploration brought stays', async () => {
       await take('saved-loot');
+      // What the page says of a defeat before setting out.
+      assert.equal((await character()).oak?.kept ?? null, on ? true : null);
       const { classLevel, id: areaId } = content.areas.map((area) => ({ id: area.id, classLevel: e.areaUnlockLevel(area, content) })).filter((area) => area.classLevel <= 60).sort((a, b) => b.classLevel - a.classLevel)[0];
       assert.ok(classLevel > 40);
       // One lost with something brought, one in three (of 20 none was, once on

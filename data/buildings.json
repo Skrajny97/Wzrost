@@ -127,6 +127,7 @@
         "title": "Sprzedać zaznaczone?",
         "text": "Złomiarz kupi: {names}. Zapłaci {gold} złota.",
         "upgraded": "Ulepszone wśród nich: {count}. W cenie jest też część złota wydanego na ulepszenia.",
+        "refunded": "Ulepszone wśród nich: {count}. W cenie jest też całe złoto wydane na ulepszenia.",
         "gems": "Kamienie z nich wypadną i wrócą do Twoich minerałów: {gems}.",
         "yes": "Sprzedaj"
       },

@@ -23828,3 +23828,12 @@ Autor: „musimy powoli szykować podział na serwery i wprowadzac też na serwe
 12. **Trzy kwestie narratora bez poziomu.** `mining-welcome` mówiła „Dwudziesty piąty poziom postaci…”, `labyrinth-welcome` „Trzydziesty poziom postaci…”, a `hard-hunt` „Od dziesiątego poziomu…”. Zostały słowa bez liczby, po polsku i po angielsku. Dawne nagrania mówiły stary poziom, więc pięć z nich ma ucięty początek: `mining-welcome` i `labyrinth-welcome` w obu językach oraz angielski `hard-hunt` (przyjęte 26.12.2026: 3665-1, 2, 4, 5 i 6). Polski `hard-hunt` tracił przy cięciu początek słowa „Możesz” (3665-3, odrzucony), więc jest nagrany od nowa (3667).
 13. **Wdrożenie.** Migracja idzie tuż przed nowym kodem. Przez tę chwilę dawna gra czyta już przeliczone paski, więc kto akurat wtedy odbierze wyprawę, może zyskać jeden poziom. Gdyby wdrożenie stanęło między migracją a nowym kodem, trzeba je od razu powtórzyć, bo doświadczenia zebranego w tym czasie nic już nie przeliczy.
 14. **Testy** czytają dalej dane bez tempa (`PACE: 'data'` w `test/helpers/server.js`), chyba że same wskażą serwer, bo tak były pisane testy pozostałych modułów. Nowe zasady trzymają `test/pace.test.js` (krzywa na każdym z 500 poziomów), `test/pace-gates.test.js`, `test/pace-page.test.js` i `test/pace-old.test.js` (postać sprzed zmiany, przez API i na prawdziwej migracji).
+
+## Opisy zgodne z przywilejami Dębu (26.12.2026, od 0.8.91)
+
+Audyt znalazł miejsca, które mówiły nieprawdę graczowi z ustawionym przywilejem. Strona dostaje w `oak` dwa znaki więcej (`kept`, `refund`; `oakView` w `src/server/oak.js`).
+
+1. **Ocalone łupy:** opis szansy porażki przed wyruszeniem, wiadomość o omdleniu i lista raportów mówią, że zostaje ćwierć łupów. Lista podaje ocalone złoto.
+2. **Zwrot za ulepszenia:** okna sprzedaży w Skupie złomu mówią o całym złocie wydanym na ulepszenia, a nie o jego części.
+3. **Drugie zioło:** opis Szklarni mówi o dwóch ziołach.
+4. **Gruba zwierzyna i plotka z Karczmy:** Strażnica liczy je w szansie na elitę i czempiona, tak jak liczy je sama wyprawa. Dotąd pokazywała za mało.

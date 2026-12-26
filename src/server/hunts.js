@@ -458,10 +458,12 @@ export async function huntOptions(context) {
   // level the place's creatures to track (fortress.js).
   const watch = fortressOn() ? scouting(campLevels(player.buildings, context.now, content()), content()) : null;
   const rounded = (chances) => Object.fromEntries(Object.entries(chances).map(([key, value]) => [key, Math.round(value * 1000) / 1000]));
-  const scoutView = (place, threat, catchUp) => ({
-    chances: Object.fromEntries(Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp }, eventsOn()))])),
+  // With all that makes them more frequent on the exploration itself: a rumor
+  // about the place and Gruba zwierzyna (rareOddsOf).
+  const scoutView = (place, threat, { catchUp, rumor }) => ({
+    chances: Object.fromEntries(Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, rumor, more: rareMore }, eventsOn()))])),
     chancesSeeking: Object.fromEntries(
-      Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, seekRare: true }, eventsOn()))]),
+      Object.keys(threat).map((minutes) => [minutes, rounded(scoutChances(place, Number(minutes), content(), { catchUp, seekRare: true, rumor, more: rareMore }, eventsOn()))]),
     ),
     ...(watch.track > 0 && {
       scout: {
@@ -516,7 +518,7 @@ export async function huntOptions(context) {
         faintSeeking: chancesOf(seeking),
         ...(foe && { foe }),
         ...(without && { wanted: { name: poster.name, female: poster.female === true, faint: chancesOf(without.plain), faintAvoiding: chancesOf(without.avoiding), faintSeeking: chancesOf(without.seeking) } }),
-        ...(watch && scoutView(place, threat, rareCatchUp(character.level, place, met, content()))),
+        ...(watch && scoutView(place, threat, { catchUp: rareCatchUp(character.level, place, met, content()), rumor })),
       };
     })),
   });
@@ -1878,7 +1880,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     minutes: report.minutes,
     result: report.result,
     resultText: report.resultText,
-    ...(hunt.forfeit && { forfeit: true }),
+    ...(hunt.forfeit && { forfeit: true, ...(hunt.kept && { kept: true }) }),
     xp: report.summary.xp,
     classXp: report.summary.classXp,
     penalty: report.summary.penalty,

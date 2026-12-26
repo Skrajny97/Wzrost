@@ -114,6 +114,10 @@ export function oakView(row, now) {
     bags: notes.bags !== today && leafOf(row, 'full-bags') > 0,
     // Podwójna rozbiórka, while it waits for the day's item.
     twice: notes.twice !== today && leafOf(row, 'double-scrap') > 0,
+    // Ocalone łupy and Zwrot za ulepszenia: what the page says of a defeat
+    // and of the price of an upgraded item.
+    kept: leafOf(row, 'saved-loot') > 0,
+    refund: leafOf(row, 'gold-back') > 0,
     // Druga potrawa: the second dish at work, or the dishes that may be one.
     side: sideView(row),
   };

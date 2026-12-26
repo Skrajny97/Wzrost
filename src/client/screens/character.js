@@ -1048,7 +1048,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       title: pick.confirm.title,
       text: [
         filled(pick.confirm.text, { names: items.map(itemTitle).join(', '), gold: formatNumber(gold) }),
-        upgraded > 0 && filled(pick.confirm.upgraded, { count: formatNumber(upgraded) }),
+        upgraded > 0 && filled(state.character.oak?.refund ? pick.confirm.refunded : pick.confirm.upgraded, { count: formatNumber(upgraded) }),
         gems.length > 0 && filled(pick.confirm.gems, { gems: gems.join(', ') }),
       ]
         .filter(Boolean)
@@ -1931,7 +1931,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       title: t('Sprzedać przedmiot?'),
       text: [
         t('Złomiarz kupi: {item} za {gold} złota.', { item: itemTitle(item), gold: formatNumber(item.price) }),
-        item.upgrade > 0 && t('W tej cenie jest też część złota wydanego na ulepszenia.'),
+        item.upgrade > 0 && (state.character.oak?.refund ? t('W tej cenie jest też całe złoto wydane na ulepszenia.') : t('W tej cenie jest też część złota wydanego na ulepszenia.')),
         gemFallsText(item),
       ]
         .filter(Boolean)
