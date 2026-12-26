@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-male-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a king of stained glass sits on a horse. His near leg: the thigh of ordinary thickness in deep ruby glass, a few long smooth panes between thin dark lead lines, a clear red light along its top, almost black red beneath, lies level forward from under the bronze rim of his open coat to the bent knee; the knee is bent under a round ruby knee piece, from it the tall dark red boot goes straight down. Along the upper edge of the thigh lies the narrow front strip of the coat, orange and golden panes with a thin bronze rim, ending in a violet point at the knee. His near forearm in its glowing glass bracer reaches level forward and ends in a bare hand of light natural skin closed in a round fist, a few finger lines, narrower than the bracer. Crisp dark outline, clear clusters of light, middle and dark, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-gm2.png",
+  "mask": "art/inputs/riders/epic-sit-gm2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08006973099708557
+  },
+  "images": 1
+}

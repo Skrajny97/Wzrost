@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-bird-of-vyraj-male-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a bird prince in a golden bird mask: the mask covers brow, eye and nose, clean polished gold with a bright light along its brow and brown gold shade below, a short curved golden beak in front; in it one whole almond-shaped eye glowing emerald green with a white glint and a dark rim; below the mask a firm bare chin and jaw of light natural skin with a closed mouth. Behind the mask begins the green feather plume. A clean clear shape with few large pixels, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-bm-head.png",
+  "mask": "art/inputs/riders/epic-bm-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801306909720103
+  },
+  "images": 1
+}
