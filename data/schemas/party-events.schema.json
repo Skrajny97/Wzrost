@@ -43,7 +43,7 @@
           "description": "Tyle kamieni: najlepszego do poziomu postaci, a ze step o tyle kamieni niższego ({minerals}).",
           "properties": { "count": { "type": "integer", "minimum": 1 }, "step": { "type": "integer", "minimum": 1 } }
         },
-        "reputation": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Reputacja bractw Osady, po id bractwa." },
+        "reputation": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Reputacja bractw Osady, po id bractwa; bez BROTHERHOODS tyle samo punktów relacji z mieszkańcem, który mówi za bractwo." },
         "relation": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Relacja z mieszkańcami Osady, po id mieszkańca." },
         "boon": {
           "type": "object",

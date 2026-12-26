@@ -452,7 +452,7 @@ describe('the Osada in the engine', () => {
     const common = goodPrice({ kind: 'material', key: 'any:common' }, content) * pay.material;
     assert.ok(common >= 30 * unit, `${common} against ${unit}`);
     // Three times as many pieces as up to 0.1.32, for the same gold; a quarter
-    // more, for as much more gold, from 0.8.84.
+    // more, for as much more gold, from 0.8.85.
     assert.deepEqual([counts.resource.min, counts.resource.max, counts.resource.perTenLevels], [40, 110, 19]);
     assert.ok(Math.abs(unit * 3 - 3.2) < 0.01, `${unit}`);
   });
