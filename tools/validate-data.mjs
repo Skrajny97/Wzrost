@@ -2527,6 +2527,10 @@ function checkSettlement(data, { rarities }) {
   const gatherer = data.professions.professions.find((profession) => profession.id === data.professions.gathering.profession);
   const traded = data.professions.herbs.filter((herb) => herb.level < (gatherer?.masteryLevel ?? Infinity)).length;
   if (Math.max(...stock) > traded) errors.push(`settlement.json: herbalist.sell.stock podaje więcej ziół, niż jest ich przed poziomem opanowania Zielarstwa (${traded})`);
+  // Zbylut pays more for food with each standing, never less.
+  const { premium: food } = data.settlement.tavern;
+  if (food.length > standings.length) errors.push('settlement.json: tavern.premium ma więcej liczb niż stopni');
+  if (food.some((premium, index) => index > 0 && premium < food[index - 1])) errors.push('settlement.json: tavern.premium nie może maleć ze stopniem');
   reforge.choices.forEach((step, index) => {
     if (!standingIds.has(step.from)) errors.push(`settlement.json: reforge.choices ma nieznany stopień ${step.from}`);
     const before = reforge.choices[index - 1];

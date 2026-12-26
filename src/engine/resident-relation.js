@@ -24,6 +24,7 @@ import { herbalistLevelGrowth, herbalistStock, merchantLevelGrowth, offerLimit }
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
 import { relationShare } from './stable.js';
 import { tanneryLegendaryPieces, tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
+import { foodPremium } from './tavern-food.js';
 import { counted, decimalText } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -106,6 +107,8 @@ function perksOf(residentId, content, { cards = true, reputation }) {
   if (prices && settlement.tavern?.resident === residentId) {
     perks.hire = (points) => 1 - (prices[standings[index(points)].id] ?? 1) / (prices[standings[0].id] ?? 1);
   }
+  // What he pays more for food at the Karczma than out of the bag (tavern-food.js).
+  if (settlement.tavern?.premium && settlement.tavern.resident === residentId) perks.foodPremium = (points) => foodPremium(points, content);
   // Mirosław's relation strengthens the mount (#394, stable.relationShorter):
   // the share it adds to the mount's at the standing.
   if (settlement.stable?.relationShorter && settlement.stable.resident === residentId) perks.mount = (points) => relationShare(points, content);
