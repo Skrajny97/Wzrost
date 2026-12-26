@@ -35,7 +35,7 @@ export function foodView(player, stored, now) {
 export async function sellFood(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const good = typeof body.id === 'string' ? content().pantryById[body.id] : undefined;
   if (!good) throw new ApiError(400, 'invalid_goods', 'Zbylut kupuje tylko ryby, plony i potrawy.');

@@ -178,6 +178,10 @@ export function materialSheet(material, start = 1) {
 // materiału, a nie maksymalna ilość") and Przedmioty, kept while the screen
 // draws again.
 let tableTab = 'materials';
+/** Its Przedmioty are shown next, where the automatic taking apart is set (oak.js). */
+export const showTableItems = () => {
+  tableTab = 'items';
+};
 const markedMaterials = new Map();
 const markedItems = new Set();
 

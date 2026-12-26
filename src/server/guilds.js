@@ -35,6 +35,7 @@ import { acceptApplicant, applicantOf, applicationsClosed, applicationsOfGoneGui
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { GUILD_DESCRIPTIONS } from './descriptions.js';
 import { guildBoardOn } from './features.js';
 import { chestReleased, chestsGone, lastLeavesEmpty, lastLeavesEmptyError } from './guild-chest.js';
 import { offersReturned, settleOffers } from './guild-exchange.js';
@@ -495,7 +496,7 @@ export async function foundGuild(context) {
 // review, 0.2.72: two hand-overs of the lead at once made two leaders, a
 // removal read before a deputy lost its role still went through, and a
 // removal with a leave at once ended a guild with items in its chest).
-function stillAsRead(db, guildId, members) {
+export function stillAsRead(db, guildId, members) {
   return assertion(
     db,
     members.map(([, roles]) => `EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role IN (${roles.map(() => '?').join(', ')}))`).join(' AND '),
@@ -503,7 +504,7 @@ function stillAsRead(db, guildId, members) {
   );
 }
 
-const guildChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
+export const guildChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 
 // The guild of the one who asks, with its role in it, or an error.
 export async function ownGuild(db, characterId, roles = ['leader', 'deputy', 'member']) {
@@ -706,9 +707,10 @@ export async function cancelGuildInvite(context) {
 // (guild-seat.js) and its chest. Also for a deleted character or account
 // (characters.js, accounts.js).
 export function guildRemoval(db, characters, binds, now) {
-  // The channels of a guild gone: its own, its board, its leaders' (998) and the
-  // words of those who applied to it (guild-applications.js).
-  const gone = "(channel LIKE 'guild:%' OR channel LIKE 'notice:%' OR channel LIKE 'lead:%' OR channel LIKE 'apply:%') AND substr(channel, instr(channel, ':') + 1) NOT IN (SELECT CAST(guild_id AS TEXT) FROM guild_members)";
+  // The channels of a guild gone: its own, its board, its leaders' (998), the
+  // words of those who applied to it (guild-applications.js) and its description
+  // (descriptions.js).
+  const gone = `(channel LIKE 'guild:%' OR channel LIKE 'notice:%' OR channel LIKE 'lead:%' OR channel LIKE 'apply:%' OR channel LIKE '${GUILD_DESCRIPTIONS}') AND substr(channel, instr(channel, ':') + 1) NOT IN (SELECT CAST(guild_id AS TEXT) FROM guild_members)`;
   return [
     ...offersReturned(db, characters, binds, now),
     ...chestReleased(db, characters, binds),

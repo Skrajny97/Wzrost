@@ -184,6 +184,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
+import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
@@ -2899,9 +2900,11 @@ export async function characterProfile(context) {
   const { session, read } = await requirePlayableWith(context, (id) => [
     db.prepare(`SELECT ${OF_SESSION.id} AS id`).bind(id),
     db.prepare(`SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ${BY_NAME.account}`).bind(key),
+    // What it says of itself (descriptions.js), to the session bound as ?2.
+    characterDescriptionAsked(db, BY_NAME.id, OF_SESSION.account.replace('?1', '?2'), key, id),
     ...playerStatements(db, BY_NAME, key),
   ]);
-  const [looks, accounts, ...rows] = read;
+  const [looks, accounts, described, ...rows] = read;
   const own = looks.results[0]?.id ? looks.results[0] : null;
   const account = accounts.results[0];
   const player = await playerOf(db, rows, account);
@@ -2979,6 +2982,11 @@ export async function characterProfile(context) {
       name: view.name,
       // The title of an achievement it wears (achievements.js, 1036.3 B).
       title: titleText(found),
+      // What it says of itself (descriptions.js), or null, and whether the
+      // one who looks may say it: the character's player while it plays it,
+      // once the character has the Społeczność.
+      description: descriptionView(described.results[0], { env: context.env, userId: session.userId }),
+      canDescribe: own?.id === found.id && isUnlocked('community', found.level, content()),
       classId: view.classId,
       className: view.className,
       appearance: view.appearance,

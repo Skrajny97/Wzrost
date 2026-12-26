@@ -21,12 +21,15 @@
 // none; a place opens one view below the board, so "Powrót" and the phone's
 // back button lead back to it. On a computer the board fits the screen's
 // height, with the guild's name, the Sława and the list of the places
-// beside it, as the Osada's board has its title beside it.
+// beside it, as the Osada's board has its title beside it. Under the crest and
+// the name stands what the guild says of itself (descriptions.js), where every
+// member comes by it.
 
 import { guildBoardArt } from './art.js';
 import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
 import { crestMark } from './crest.js';
 import { courtCrest } from './crest-window.js';
+import { described, openDescription } from './descriptions.js';
 import { fill, h, icon } from './dom.js';
 import { guildFameStrip } from './guild-fame-chest.js';
 import { lookAtWarLeague, warLeagueRunning } from './guild-war.js';
@@ -76,8 +79,12 @@ export function mountGuildBoard(container, { board, mounts, asked }) {
   return mountCourt(container, board);
 }
 
-// The board: the guild's name and the Sława tygodnia over the court with
-// its places, and on a computer the places' list beside it.
+// The guild as the last look at the board told of it, so that the next one has
+// its name and its description at once and the court under them stays in place.
+let told = null;
+
+// The board: the guild's name, its description and the Sława tygodnia over the
+// court with its places, and on a computer the places' list beside it.
 function mountCourt(container, board) {
   const { texts } = board;
   const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
@@ -85,16 +92,37 @@ function mountCourt(container, board) {
   // screen has room (styles.css); its leader and deputies change it there.
   const { guildTag: tag, guildCrest } = state.character;
   const named = h('div', { class: 'crest-heading' }, tag && crestMark(guildCrest, { look: 'court', guild: tag }), title);
-  const words = h('div', { class: 'page-heading-text' }, named, h('p', { class: 'page-subtitle', text: texts.lead }));
+  const lead = h('p', { class: 'page-subtitle', text: texts.lead });
+  const words = h('div', { class: 'page-heading-text' }, named, lead);
   const heading = h(
     'div',
     { class: 'page-heading page-heading--back guild-board-heading' },
     words,
     h('a', { class: 'button button--system back-button', href: '#/spolecznosc' }, icon('back', { size: 20 }), t('Powrót')),
   );
-  const strip = guildFameStrip((guild) => {
+  // The guild's own words take the place of the board's lead; its leader and
+  // deputies, who change the crest, write them here.
+  const about = h('div', { class: 'guild-description' });
+  const drawAbout = (guild) => {
+    const { description } = guild;
+    const write = () =>
+      openDescription('guild', description, (next) => {
+        guild.description = next;
+        drawAbout(guild);
+      });
+    const change = guild.canCrest && h('button', { type: 'button', class: 'quiet-button', text: description ? t('Zmień opis') : t('Dodaj opis gildii'), onClick: write });
+    lead.hidden = Boolean(description);
+    fill(about, description ? described(description, change) : change);
+  };
+  const drawGuild = (guild) => {
     fill(title, `${guild.name} `, guildTag(guild.tag));
     fill(named, courtCrest(guild), title);
+    drawAbout(guild);
+  };
+  if (told && told.tag === tag) drawGuild(told);
+  const strip = guildFameStrip((guild) => {
+    told = guild;
+    drawGuild(guild);
     // Its leader has its name to change (rename.js).
     if (guild.renaming) words.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
   });
@@ -108,7 +136,7 @@ function mountCourt(container, board) {
     board.places.map((place) => placeLink(board, place)),
   );
   const list = h('nav', { class: 'guild-board-list', 'aria-label': texts.places }, h('h2', { class: 'guild-board-list-title', text: texts.places }), h('ul', {}, board.places.map((place) => placeRow(board, place))));
-  fill(container, h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, strip, list), map));
+  fill(container, h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, about, strip, list), map));
 
   // The dots follow what waits in the guild, asked for at once here.
   const redraw = () => {

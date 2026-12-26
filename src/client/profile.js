@@ -1,7 +1,8 @@
 // Another player's character, from a tap on its name in the chat, the
 // Ranking or the Znajomi: its portrait, large, in the frame and on the
 // background it wears, with its aura and its pet (the Sklep Systemu,
-// cosmetics.js), its name in the frame's colour when so chosen, levels,
+// cosmetics.js), its name in the frame's colour when so chosen, what it says of
+// itself (descriptions.js; on one's own card one writes it there), levels,
 // its player's other characters (#388), what it wears and the skills it has
 // learned (characterProfile in src/server/characters.js); its numbers only
 // in a fight on the Arena since #479 (pvp-arena.js, rivalStats), with a
@@ -19,6 +20,7 @@ import { coreSlotArt, formShown } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
 import { crestMark } from './crest.js';
+import { described, openDescription } from './descriptions.js';
 import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -38,10 +40,12 @@ const PATHS = { main: 'ścieżka główna', second: 'ścieżka poboczna' };
 
 export async function openProfile(name, { onChange, mention } = {}) {
   const { profile } = await call('GET', `/api/profile/${encodeURIComponent(name)}`);
+  const { description } = profile;
+  const again = () => openProfile(name, { onChange, mention });
   openSheet(
     h(
       'div',
-      { class: 'profile-head' },
+      { class: `profile-head${description ? ' profile-head--described' : ''}` },
       // In the outfit or the look of evolution it wears (art.js formShown).
       portraitBox({ ...profile, evolution: formShown(profile), crest: profile.guild?.crest }, { frame: profile.frame, background: profile.background, aura: profile.aura, pet: profile.pet }, 'profile-portrait'),
       h(
@@ -56,6 +60,11 @@ export async function openProfile(name, { onChange, mention } = {}) {
         ),
         // The title of an achievement it wears (achievements.js, 1036.3 B).
         profile.title && h('p', { class: 'profile-worn-title', text: `„${profile.title}”` }),
+        // What it says of itself, and on the card of the character in play the
+        // way to write it.
+        description && described(description),
+        profile.canDescribe &&
+          h('button', { type: 'button', class: 'quiet-button profile-describe', text: description ? t('Zmień opis') : t('Dodaj opis'), onClick: () => openDescription('character', description, again) }),
         // Its badges of last week's heroes of its guild (1198 A), named.
         profile.heroes?.length > 0 && h('p', { class: 'profile-heroes' }, heroBadges(profile.heroes, { size: 20, named: true })),
         // The title of a fallen World Boss it wears for a week (1224 A).
@@ -295,7 +304,35 @@ function friendship(profile, onChange, mention) {
       : profile.guildInvite === 'sent'
         ? note(t('Zaproszenie do gildii wysłane.'))
         : null;
-  return h('div', { class: 'profile-friend' }, whisper(profile), tagButton(profile, mention), tradeButton(profile), duelButton(profile), parts, guildInvite, tradeBlock(profile, again));
+  return h('div', { class: 'profile-friend' }, whisper(profile), tagButton(profile, mention), tradeButton(profile), duelButton(profile), parts, guildInvite, tradeBlock(profile, again), reportButton(profile, again));
+}
+
+// "Zgłoś opis": the character's description, a message of the chat, to the
+// moderation, or no more words of its player to the one who looks (chat.js).
+function reportButton({ name, description }, again) {
+  if (!description) return null;
+  const button = (label, kind, run) => h('button', { type: 'button', class: `button button--${kind}`, text: label, onClick: (event) => withButton(event.currentTarget, run) });
+  const ask = () =>
+    openSheet(
+      h('h2', { class: 'sheet-title', text: name }),
+      h('p', { class: 'sheet-text description-text', text: description.text }),
+      h(
+        'div',
+        { class: 'chat-sheet-actions' },
+        button(t('Zgłoś moderacji'), 'danger', async () => {
+          await call('POST', '/api/chat/report', { messageId: description.id });
+          toast(t('Zgłoszone. Dziękujemy.'));
+          await again();
+        }),
+        button(t('Ukryj wiadomości tej postaci'), 'world', async () => {
+          await call('POST', '/api/chat/block', { messageId: description.id });
+          toast(t('Wiadomości postaci {name} są ukryte. Pokażesz je znowu w ustawieniach czatu, pod zębatką przy tytule.', { name }));
+          await again();
+        }),
+        button(t('Wróć'), 'world', again),
+      ),
+    );
+  return h('button', { type: 'button', class: 'button button--world button--small', text: t('Zgłoś opis'), onClick: ask });
 }
 
 // "Oznacz": "@" and the character's name in the line of the chat the sheet
