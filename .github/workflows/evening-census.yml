@@ -9,12 +9,17 @@ on:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: [tools/evening-census.mjs, .github/workflows/evening-census.yml]
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs)'
+        default: evening
 
 permissions:
   contents: read
 
 jobs:
   census:
+    if: inputs.what != 'threat'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,3 +34,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/evening-census.mjs
+
+  threat:
+    if: inputs.what == 'threat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Szansa porażki a prawdziwe wyprawy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/threat-census.mjs
