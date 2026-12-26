@@ -1,0 +1,23 @@
+{
+  "id": "skin4-system-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a full-body walking man, seen exactly from the side, facing right: the chosen champion of the ancient magical System, a tall broad knight in living armour with a small head on strong shoulders. His head: short black hair, close to the skull, his ear bare; a slim visor of brushed steel lies tight on his face like a half mask, over brow, eye and nose only, with one upright line of glowing turquoise light down the brow and one narrow glowing turquoise eye; under it his bare jaw, closed lips and strong chin, natural light skin. Heavy plate armour of dark graphite steel in large clear plates, each with one thin even glowing turquoise line along its edge: a high collar, a big layered shoulder plate, bands on the upper arm, a strong forearm plate, a closed dark gauntlet hanging relaxed; a deep breastplate with a round crystal of turquoise light on its front, seen from the side; a plated belt, a curved hip plate, a round knee plate, a greave, an armoured boot. Behind his back a folded wing of pure turquoise light rises in one smooth bend to the height of his ear and sweeps down to his knees, bright mint in the middle, deep turquoise at its rim, its rear edge parted into long pointed feathers. Under it a long dark torn cloak trails to the calves, its ragged hem breaking into a few small glowing turquoise squares. Nothing in the hands, no sword, no horns, no full helmet. One whole figure painted in one go, everything of one hand: soft shading in many steps, clear light and deep shade, rich clean colours, a crisp dark outline. The walk seen exactly from the side, facing right, chest and hips turned fully to the right, upright; the head small and well proportioned, a fifth of the figure's height; the whole figure inside the image, isolated on a plain background.",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin4-system-male.png",
+      "usage": "a soft unfinished sketch: only the pose, the step, the place, the size of every part and above all the small head; paint the whole person anew over it, crisp, in fine detail"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the same person from the front, accepted: the look of the hair, the visor with its line of light, the jaw, the armour, the crystal, the wings and the torn cloak in every detail and colour; not the standing pose, not the front view, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0807600478861067
+  },
+  "images": 4
+}

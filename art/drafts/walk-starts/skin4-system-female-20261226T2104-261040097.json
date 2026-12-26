@@ -1,0 +1,23 @@
+{
+  "id": "skin4-system-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a full-body walking young woman, seen exactly from the side, facing right: the chosen champion of the ancient magical System, a tall slender knight in living armour with a small head. Her head: a slim visor of brushed steel lies tight on her face like a half mask, over brow, eye and nose only, with one upright line of glowing turquoise light down the brow and one narrow glowing turquoise eye; under it her bare face, soft closed rosy lips, a fine chin, natural light skin. Long smooth black hair with deep teal lights is combed back close to the skull and falls calmly down her back to the waist, behind the shoulder, in front of the wing; no strands fly. Close plate armour of dark graphite steel in clear smooth plates that follow her figure, each with one thin even glowing turquoise line along its edge: a high collar, a layered shoulder plate, a slim arm, a slender forearm plate, a small closed dark gauntlet hanging relaxed; a breastplate over her breast with a round crystal of turquoise light on its front, seen from the side; a small waist, a plated belt, a curved hip plate, slim long legs in plates, round knee plates, flat armoured boots. Behind her back a folded wing of pure turquoise light rises in one smooth bend to the height of her ear and sweeps down to her knees, bright mint in the middle, deep turquoise at its rim, its rear edge parted into long pointed feathers. Under it a long dark torn cloak trails to the calves, its ragged hem breaking into a few small glowing turquoise squares. Nothing in the hands, no sword. One whole figure painted in one go, everything of one hand: soft shading in many steps, clear light and deep shade, rich clean colours, a crisp dark outline. The walk seen exactly from the side, facing right, chest and hips turned fully to the right, upright; the head small and well proportioned, a fifth of the figure's height; the whole figure inside the image, isolated on a plain background.",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin4-system-female.png",
+      "usage": "a soft unfinished sketch: only the pose, the step, the place, the size of every part and above all the small head; paint the whole person anew over it, crisp, in fine detail"
+    },
+    {
+      "path": "art/inputs/walks/skin4-system-female-look.png",
+      "usage": "the same person from the front, accepted: the look of the visor with its line of light, the face, the black hair, the armour, the crystal, the wings and the torn cloak in every detail and colour; not the standing pose, not the front view, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08087824887699552
+  },
+  "images": 4
+}
