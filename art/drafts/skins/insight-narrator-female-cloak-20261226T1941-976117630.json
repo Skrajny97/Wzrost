@@ -1,0 +1,14 @@
+{
+  "id": "insight-narrator-female-cloak",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture: the long cloak of a standing young woman. Outside it is heavy deep indigo cloth in a few long soft folds, its two front edges trimmed with one thin even golden border that runs from the shoulders down to the points; inside, behind her legs, it is a living night sky on deep midnight blue cloth: many small silver stars of different sizes, three or four of them bright and four-pointed, and on the left one thin golden constellation of five stars joined by fine lines; darker close to her body, a little lighter towards the hem; the hem falls in a soft wave with a dark outline. Her coat, her legs, the book, her hand and her sleeve stay as they are. Crisp clean pixels, no embroidery on the outside, no sparks, no background",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/insight-narrator-female-cloak.png",
+  "mask": "art/inputs/skins/insight-narrator-female-cloak-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029158888922798
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "insight-narrator-female-bodice",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen from the front: the close charcoal doublet of a slender young woman; it follows her breast and narrows to a small waist; fine silver thread embroidery climbs on both sides of its middle seam like slender twigs; a soft light on the breast, a soft shade under it; at the narrow waist a dark belt with a small silver clasp; the locks of her honey blond hair fall in front of the doublet on both sides. Crisp clean pixels, a dark outline, no bare skin, no armour, no background",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/insight-narrator-female-bodice.png",
+  "mask": "art/inputs/skins/insight-narrator-female-bodice-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031314571698507
+  },
+  "images": 1
+}
