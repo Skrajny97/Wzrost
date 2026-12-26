@@ -1,0 +1,16 @@
+{
+ "skin2-mountain-male-4": {
+  "entry": "the walking man from the first picture, a collage, drawn anew in fine clean detail in the same pose, size, place and outline: a tall mighty old warrior, the spirit of the mountains, seen EXACTLY FROM THE SIDE like a figure on a coin, facing right: one eye, one shoulder, one arm; the edge of the breastplate, the belt buckle and the pointed thigh plate stand in profile at the front line of his body; a very broad deep chest, a clearly narrower waist, upright. HIS HEAD IS FREE, a proud stern old face in clean profile against the empty background: a high brow, a strong straight nose, light natural skin, one clear bright blue eye with a white glint under a thick white brow; long snow-white hair sweeping straight back from the brow in a full mass of wavy locks blown by the wind, a very long full white beard flowing down over the breast, white light and grey blue shade between the locks. BEHIND AND ABOVE HIS NEAR SHOULDER stands a whole mountain ridge: a steep great peak with a thick cap of white snow, a second lower snowy peak behind it, dark slate rock with gullies, small dark green firs at their feet. They grow out of a massive shoulder armour of grey rock with green moss, its thick rim of snow with small hanging icicles lies over the upper arm. Heavy blue grey plate armour of clearly separate plates, a dark line round each and one clear cold light on each: round upper arm plate, elbow plate, long heavy bracer, a big closed steel gauntlet with clear fingers on the hanging near arm, belly plates, a brown belt with a round steel buckle, a steel hip plate, olive green trousers, a round knee plate, a thick cream fur cuff, a steel greave, brown leather boots; a little moss in the gaps. The near leg stands straight under him, the far leg passes close behind it, darker. Behind him a wide wild WATERFALL falls from under the shoulder to the ground in four or five streams, deep blue in the gaps, sky blue and white on the ridges, and breaks into a splash of white foam with curls and drops of clearly different sizes. Very dark, middle and light clearly apart, rich clean colours, crisp dark outline; no second shoulder, no second arm, no peak around the head, no hammer, nothing in the hands; the whole figure from the mountain top to the feet inside the image, isolated figure on a plain background",
+  "references": [
+   {
+    "path": "art/inputs/walks/skin2-mountain-male-guide-3.png",
+    "usage": "the pattern, a collage: copy its pose, strict side view, size, place and outline exactly, the free head in profile, the ridge and firs behind and above the near shoulder, the hair and beard, the hanging arm, the two legs close together and the waterfall; join the parts and draw everything anew in fine clean detail"
+   },
+   {
+    "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+    "usage": "the look: the same man, his face, blue eyes, white hair and beard, the snowy ridge with firs, the steel plates with moss, belt, knee plates, fur cuffs, boots and the blue and white waterfall; not his standing pose seen from the front, no hammer"
+   }
+  ],
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png"
+ }
+}

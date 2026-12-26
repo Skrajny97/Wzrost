@@ -1,0 +1,20 @@
+{
+ "skin2-mountain-male-ridge": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/skin2-mountain-male-ridge.png",
+   "mask": "art/inputs/walks/skin2-mountain-male-ridge-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the mountain ridge that stands behind and above the near shoulder of the old warrior, seen from the side, his head stays free in front of its right slope. A steep mighty peak with sharp edges and a thick cap of pure white snow, below it slate grey and dark blue rock with gullies and thin streaks of snow; to the left of it a second lower snowy peak; at their feet, on the snowy edge of his shoulder armour, three small fir trees standing apart, each with its own clear pointed outline, stepped dark green branches and a little lighter green on the lit side. White snow on the lit side, ice blue snow and dark slate on the shaded side, exactly as in a small painting of real mountains; a thick rim of snow with a few small hanging icicles of different length. Very dark, middle and light clearly apart, a crisp dark outline. No fir above the head, no bush, no clouds, no background"
+  }
+ },
+ "skin2-mountain-male-bare": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/skin2-mountain-male-bare.png",
+   "mask": "art/inputs/walks/skin2-mountain-male-bare-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the trunk of the mighty old warrior in heavy blue grey plate armour, WITHOUT any arm: a very broad deep rounded breastplate behind the white beard, its front edge standing out to the right, below it two overlapping belly plates and a clearly narrower waist, a wide brown leather belt with steel studs and a round steel buckle at the front, a big curved steel hip plate with a bright white lower edge, a pointed steel plate in front, olive green cloth trousers under them. Clearly separate plates, a dark line round each, deep blue shade and one clear cold light on each, a little green moss in the gaps. No arm, no hand, no shoulder plate, no cloth cape, no background"
+  }
+ }
+}

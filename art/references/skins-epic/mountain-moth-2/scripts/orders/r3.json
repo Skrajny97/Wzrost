@@ -1,0 +1,25 @@
+{
+ "skin2-mountain-male-3": {
+  "entry": "the walking man from the first picture, drawn anew in fine clean detail in exactly the same pose, size, place and outline: a tall mighty old warrior, the spirit of the mountains, seen EXACTLY FROM THE SIDE like a figure on a coin, facing right: only his near half is seen, one shoulder, one arm, the edge of the breastplate as the front line of the body, the belt buckle and the pointed thigh plate in profile at his front; a broad deep chest and a clearly narrower waist, upright. His near shoulder is a mountain: a massive shoulder armour of grey rock with green moss and a thick rim of snow lying over the upper arm, small dark green firs on it, and behind his head a ridge with a steep great snowy peak and a second lower snowy peak behind it, white snow on the lit side, ice blue snow and dark slate rock in the shade. A proud stern old face in clean profile, a strong straight nose, light natural skin, one clear bright blue eye with a white glint under a thick white brow. Long snow-white hair blown straight back by the wind in a full mass of locks across the ridge, a long full white beard flowing down over the breast and blown a little back, white light and grey blue shade between the locks. Heavy blue grey plate armour of clearly separate plates, a dark line round each and one clear cold light on each: round upper arm plate, elbow plate, long bracer, closed steel gauntlet on the hanging arm, belly plates, brown belt, a steel hip plate, olive green trousers, a round knee plate, a thick cream fur cuff, steel greave, brown leather boots; a little moss in the gaps. The near leg stands straight under him, the far leg passes close behind it, darker. Behind him a wide wild WATERFALL falls from under the shoulder to the ground in four or five streams, deep blue in the gaps, sky blue and white on the ridges, ending in a splash of white foam with a torn uneven edge and a few drops. Very dark, middle and light clearly apart, rich clean colours; no second shoulder, no second arm, no hammer, nothing in the hands; the whole figure from the mountain top to the feet inside the image, isolated figure on a plain background",
+  "references": [
+   {
+    "path": "art/inputs/walks/skin2-mountain-male-guide-2.png",
+    "usage": "the pattern: copy its pose, strict side view, size, place and outline exactly, the ridge and firs on the near shoulder, the hair and beard in the wind, the profile of head and trunk, the hanging arm, the two legs close together and the waterfall; only clean up and draw everything anew in fine detail"
+   },
+   {
+    "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+    "usage": "the look: the same man, his face, blue eyes, white hair and beard, the snowy ridge with firs, the steel plates with moss, belt, knee plates, fur cuffs, boots and the blue and white waterfall; not his standing pose seen from the front, no hammer"
+   }
+  ],
+  "style": "art/inputs/walks/skin2-mountain-male-style.png"
+ },
+ "skin2-moth-male-arm": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/skin2-moth-male-arm.png",
+   "mask": "art/inputs/walks/skin2-moth-male-arm-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the near arm of the slender man, hanging relaxed at his side in close dark violet steel armour like the shell of a beetle: a smooth upper arm plate coming out from under the fur, a small pointed elbow cup with a thin golden edge, a long slender bracer with a thin golden edge at the elbow and at the wrist, a closed violet steel gauntlet with clearly drawn fingers. Along the arm one long clear light violet gleam on each plate, deep violet beside it, almost black at the edges, a crisp dark line round every plate, so that the arm stands out clearly from the trunk and the wing behind it. No bare skin, no weapon, no background"
+  }
+ }
+}
