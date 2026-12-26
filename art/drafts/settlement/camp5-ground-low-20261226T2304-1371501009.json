@@ -1,0 +1,14 @@
+{
+  "id": "camp5-ground-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees, the same grey rock and the same light brown trodden earth as in the rest of the picture, seamless: along the lower edge of the clearing the wooden palisade of pointed dark stakes goes on without a gap from the left to the gate in the middle and from the gate to the right; before it a few small dark firs, ferns and grey stones, below it the crowns of round green trees, one or two birches and dark firs, every tree whole; between the brown trodden clearings and paths, which stay exactly as they are, there is only soft olive green grass, darker towards the forest, with a few ferns, small grey stones, low bushes, tufts of grass and tiny white flowers, wide and calm; no more paths, no more clearings, no water, no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp5/ground-low.png",
+  "mask": "art/inputs/camp5/ground-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

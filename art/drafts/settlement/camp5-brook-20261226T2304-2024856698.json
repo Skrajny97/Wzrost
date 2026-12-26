@@ -1,0 +1,14 @@
+{
+  "id": "camp5-brook",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees, the same grey rock and the same light brown trodden earth as in the rest of the picture, seamless: one narrow brook of the same blue water with thin light edges and low dark earthen banks comes out of the forest at the right edge, runs to the left in a soft bend, turns down and ends in a small pool with a few round grey stones round it, a little white foam where the water falls into the pool; along its banks tufts of grass and one fern; no bridge, no buildings, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp5/brook.png",
+  "mask": "art/inputs/camp5/brook-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
