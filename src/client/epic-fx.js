@@ -145,7 +145,7 @@ export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, 
   enliven(clock, element, { ...how, place: 'walk', marks, back, hide: (drawn) => (element.style.backgroundImage = drawn ? 'none' : '') });
   if (!marks) return;
   const lay = road(clock, holder, life.living, 'walk', { loop: APART, fps: TICKS, lag: 0, speed, apart });
-  withFigure(src, life, 'walk', size, (figure) => lay({ marks: marksOf(figure, back), left: -size.width / 2 - figure.room.left, bottom, ground: figure.room.top + size.height - 1 }));
+  withFigure(src, life, 'walk', size, (figure) => lay({ marks: marksOf(figure, back, how.seed), left: -size.width / 2 - figure.room.left, bottom, ground: figure.room.top + size.height - 1 }));
 }
 
 /**

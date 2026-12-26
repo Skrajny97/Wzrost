@@ -160,8 +160,8 @@
     // "on": the epic skins, the outfits of the Sklep Systemu whose water,
     // storm and light live by themselves (src/client/epic-fx.js; DECISIONS.md,
     // „Epickie skórki”), those whose day the author has named (`since` in
-    // data/cosmetics.json); one without it waits. Off until he says so.
-    "EPIC_SKINS": "off",
+    // data/cosmetics.json); one without it waits.
+    "EPIC_SKINS": "on",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.

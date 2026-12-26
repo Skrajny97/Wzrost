@@ -21,15 +21,14 @@
 // face is left alone, and nothing goes round the figure: that place belongs to
 // the auras of the Sklep Systemu.
 
-import { paintBird, plumes } from './epic-bird.js';
+import { paintBird, plumes, turnedOf } from './epic-bird.js';
 import { paintGlass, panes } from './epic-glass.js';
-import { EMBER, paintMoth } from './epic-moth.js';
-import { PART, PARTS, ROUND, SWELL, between, chance, colour, colours, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
+import { EMBER, SHEEN, isWing, paintMoth, paintWings } from './epic-moth.js';
+import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
+import { isHeap, leapOf, paintFall, paintRim, spray, stripesOf } from './epic-water.js';
+import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
 
-// How many ticks a second has, and after how many all of it comes back:
-// whatever here comes again and again does so a whole number of times in them.
-export const TICKS = 8;
-export const LOOP = 240;
+export { LOOP, TICKS };
 // How far the road goes back in a tick (pathSpeed of data/animations.json),
 // for one drawn in its own size.
 const ROAD = 94 / TICKS;
@@ -53,22 +52,23 @@ const ROAD = 94 / TICKS;
  * the top; skirt: its lowest rim, from the left; rim: of the bolt on the palm,
  * x as -x - 1 on its left side; sole: of the foot in front, its first and last
  * column and its row; face: about the eyes, its first and last column, first
- * and last row.
- * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face', Int16Array>} Spots
+ * and last row; tail: the last billow of a cloud drawn anew, from the left.
+ * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face' | 'tail', Int16Array>} Spots
  */
-/** @typedef {{ living: Living, place: Place, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
+/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`; a bird has what its feathers turn to (`turned`). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf>, turned?: Uint32Array }} Figure */
 
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
 // colour needs to count (the cloud's dark outline does not), and its light (of
 // the ice, of the lightning), which a picture may have only in a few.
-/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber' | 'feather' | 'glass' | 'hair'} Family */
+/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'billow' | 'velvet' | 'amber' | 'feather' | 'glass' | 'hair'} Family */
 /** @type {Record<Family, { step: number, share: number, light: number }>} */
 const FAMILIES = {
   water: { step: 18, share: 0.01, light: colour('f2fbfc') },
   snow: { step: 14, share: 0.01, light: colour('f2fbfc') },
   gold: { step: 16, share: 0.01, light: colour('ffffff') },
   cloud: { step: 14, share: 0.03, light: colour('a4a2bb') },
+  billow: { step: 14, share: 0.004, light: colour('d7d4f3') },
   velvet: { step: 12, share: 0.01, light: colour('9a86cf') },
   amber: { step: 18, share: 0.01, light: colour('fffbe6') },
   feather: { step: 16, share: 0.01, light: colour('edf6b0') },
@@ -76,7 +76,10 @@ const FAMILIES = {
   hair: { step: 14, share: 0.02, light: colour('f0b27a') },
 };
 /** The family of each part. @type {('' | Family)[]} */
-const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair'];
+const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair', 'billow', 'gold'];
+// The light of the hair where it is not red: violet with the moth, blue with the window.
+/** @type {Partial<Record<Living, number>>} */
+const HAIR = { moth: SHEEN[SHEEN.length - 1], glass: colour('c0d4ec') };
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 
@@ -86,7 +89,7 @@ const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
   portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE },
-  walk: { mountain: NONE, storm: { left: 22, top: 4, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: NONE },
+  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: { left: 0, top: 4, right: 0, bottom: 0 } },
   ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE },
 };
 
@@ -115,11 +118,14 @@ export function roomOf(living, place, width, height) {
  * @returns {Figure}
  */
 export function figureOf(living, place, picture, map, { width: wide, height: high, frames }) {
+  /** @param {number} one a pixel of the map */
+  const partOf = (one) => (one >>> 24 ? one & 255 : 0);
+  /** @param {number} one */
+  const newly = (one) => partOf(one) === PART.billow || (partOf(one) === PART.amber && isWing((one >>> 8) & 255)) || (partOf(one) === PART.snow && isHeap((one >>> 8) & 255));
+  const anew = map.some(newly);
   const room = roomOf(living, place, wide, high);
   const width = room.left + wide + room.right;
   const height = room.top + high + room.bottom;
-  /** @param {number} one a pixel of the map */
-  const partOf = (one) => (one >>> 24 ? one & 255 : 0);
 
   // Counted first, so that every part has its place in the lists at once.
   // (Colours without their last byte, which is the same in all: smaller keys.)
@@ -144,10 +150,13 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   /** @type {Record<string, Map<number, number>>} the step of each colour */
   const steps = {};
   for (const [family, counts] of Object.entries(seen)) {
-    const ramp = rampOf(counts, FAMILIES[/** @type {Family} */ (family)]);
+    const known = FAMILIES[/** @type {Family} */ (family)];
+    const ramp = rampOf(counts, family === 'hair' ? { ...known, light: HAIR[living] ?? known.light } : known);
     ramps[family] = ramp;
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }
+  if (anew && living === 'storm') ramps.glow = GLOW;
+  if (anew && living === 'moth') ramps.sheen = SHEEN;
   if (living === 'bird') Object.assign(ramps, plumes(ramps.feather));
   if (living === 'glass') Object.assign(ramps, panes(ramps.glass));
 
@@ -176,7 +185,9 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
     }
   }
   /** @type {Figure} */
-  const figure = { living, place, width, height, room, frames, base, cells, ramps, spots: [], top };
+  const figure = { living, place, anew, width, height, room, frames, base, cells, ramps, spots: [], top };
+  if (anew && living === 'mountain' && place === 'ride') figure.stripes = stripesOf(cells);
+  if (living === 'bird') figure.turned = turnedOf(ramps, place);
   for (let frame = 0; frame < frames; frame += 1) figure.spots.push(spotsOf(figure, frame));
   return figure;
 }
@@ -219,7 +230,7 @@ function nearest(ramp, one) {
 }
 
 /** @param {Figure} figure @param {number} frame @returns {Spots} */
-function spotsOf({ base, cells, width, height, place }, frame) {
+function spotsOf({ living, anew, base, cells, width, height, place }, frame) {
   const picture = base[frame];
   const solid = (/** @type {number} */ x, /** @type {number} */ y) => x >= 0 && y >= 0 && x < width && y < height && picture[y * width + x] !== 0;
   /** The pixels of a part that pass, from the top. @param {number} part @param {(x: number, y: number) => boolean} wanted @returns {number[][]} x, y and the first of the map's numbers */
@@ -241,7 +252,8 @@ function spotsOf({ base, cells, width, height, place }, frame) {
   // (The water's dark outline, where it has one, is the last row of it.)
   const low = Math.max(lowest(PART.water), lowest(PART.foam));
   const last = (/** @type {number} */ x, /** @type {number} */ y) => y > low - 16 && (!solid(x, y + 1) || !solid(x, y + 2));
-  const hem = [...of(PART.water, last), ...of(PART.foam, last)]
+  // (Of a waterfall no loose drops in the air.)
+  const hem = [...of(PART.water, last), ...of(PART.foam, last).filter(([, , piece]) => !(anew && living === 'mountain' && piece))]
     .map(([x, y]) => [x, solid(x, y + 1) ? y + 1 : y])
     .filter(([x, y], n, all) => all.findIndex((one) => one[0] === x && one[1] === y) === n)
     .sort(fromLeft);
@@ -250,19 +262,27 @@ function spotsOf({ base, cells, width, height, place }, frame) {
   const ridge = place === 'portrait' ? of(PART.snow, (x, y) => !solid(x, y - 1) || !solid(x, y - 2) || !solid(x, y - 3)) : [];
   /** @type {number[][]} the highest pixel of each spike */
   const tips = [];
-  for (const one of of(PART.crown)) if (one[2]) tips[one[2]] ??= one;
+  // (Drawn anew a crown's spikes have 8 more on their rim, and its cloud is of billows.)
+  const billows = of(PART.billow).filter(([, , which]) => which < COLLAR);
+  for (const one of of(PART.crown)) {
+    const spike = billows.length > 0 ? one[2] % 8 : one[2];
+    if (spike) tips[spike] ??= one;
+  }
+  const tail = Math.max(0, ...billows.map(([, , which]) => which));
   const eyed = of(PART.eyes);
   const [across, down] = [0, 1].map((side) => eyed.map((one) => one[side]));
   const under = lowest(PART.cloud);
   /** @type {number[]} the foot in front stands on the last run of pixels over the lowest rows */
   let sole = [];
   if (place === 'walk') {
+    // (The foam of a waterfall lies behind him, a little lower than he stands.)
+    const wet = anew && living === 'mountain' ? 3 + Math.max(0, ...of(PART.foam).flatMap(([x, , piece]) => (piece ? [] : [x]))) : 0;
     let ground = height - 1;
-    while (ground > 0 && !picture.subarray(ground * width, (ground + 1) * width).some((one) => one !== 0)) ground -= 1;
+    while (ground > 0 && !picture.subarray(ground * width + wet, (ground + 1) * width).some((one) => one !== 0)) ground -= 1;
     let to = width - 1;
-    while (to > 0 && !solid(to, ground) && !solid(to, ground - 1)) to -= 1;
+    while (to > wet && !solid(to, ground) && !solid(to, ground - 1)) to -= 1;
     let start = to;
-    while (start > 0 && (solid(start - 1, ground) || solid(start - 1, ground - 1) || solid(start - 1, ground - 2))) start -= 1;
+    while (start > wet && (solid(start - 1, ground) || solid(start - 1, ground - 1) || solid(start - 1, ground - 2))) start -= 1;
     sole = [start, to, ground];
   }
   return {
@@ -270,7 +290,8 @@ function spotsOf({ base, cells, width, height, place }, frame) {
     lip: kept(hem.filter(([, y]) => y > low - 5)),
     peak: kept(ridge),
     tips: kept(tips.filter(Boolean).sort(fromLeft)),
-    edge: kept(of(PART.cloud, (x, y) => !solid(x - 1, y) || !solid(x - 2, y))),
+    edge: kept([...of(PART.cloud), ...billows].filter(([x, y]) => !solid(x - 1, y) || !solid(x - 2, y))),
+    tail: kept(billows.filter(([, , which]) => which === tail).sort(fromLeft)),
     skirt: kept(of(PART.cloud, (x, y) => y > under - 12 && (!solid(x, y + 1) || !solid(x, y + 2))).sort(fromLeft)),
     rim: Int16Array.from(of(PART.bolt).flatMap(([x, y]) => (!solid(x + 1, y) ? [x, y] : !solid(x - 1, y) ? [-x - 1, y] : []))),
     sole: Int16Array.from(sole),
@@ -295,15 +316,21 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
   const { px } = board;
   px.set(figure.base[frame]);
   if (figure.living === 'mountain') {
-    water(figure, frame, tick, px);
-    foam(figure, frame, tick, seed, board);
+    if (figure.anew) {
+      paintFall(figure, frame, tick, seed, board);
+      paintRim(figure, frame, tick, seed, board);
+    } else {
+      water(figure, frame, tick, px);
+      foam(figure, frame, tick, seed, board);
+    }
     snow(figure, frame, tick, seed, board);
     eyes(figure, frame, tick, px);
     if (figure.place === 'portrait') flakes(figure, tick, seed, board);
     if (marks && figure.place === 'walk') for (let step = 0; step < STEPS; step += 1) drip(figure, tick, step, board);
-  } else if (figure.living === 'moth') paintMoth(figure, frame, tick, px);
+  } else if (figure.living === 'moth') (figure.anew ? paintWings : paintMoth)(figure, frame, tick, px);
   else if (figure.living === 'bird') paintBird(figure, frame, tick, px);
   else if (figure.living === 'glass') paintGlass(figure, frame, tick, px);
+  else if (figure.anew) paintStorm(figure, frame, tick, { seed, marks, back }, board);
   else {
     cloud(figure, frame, tick, px);
     veins(figure, frame, tick, px);
@@ -464,11 +491,12 @@ function flakes({ ramps, spots }, tick, seed, board) {
 }
 
 /** The eyes glint every few seconds; the storm's when it flashes. @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
-function eyes({ living, cells, ramps }, frame, tick, px) {
+function eyes({ living, anew, cells, ramps }, frame, tick, px) {
   const age = living === 'storm' ? flashed(tick) : mod(tick - 11, 40);
   if (age < 0 || age > 3) return;
   const ramp = living === 'storm' ? ramps.gold : ramps.water;
-  for (let n = cells.from[frame * PARTS + PART.eyes]; n < cells.from[frame * PARTS + PART.eyes + 1]; n += 1) px[cells.at[n]] = ramp[upTo(ramp.length - (age === 1 || age === 2 ? 1 : 3), ramp.length - 1)];
+  // (Drawn anew only the iris, or the eye would be all white.)
+  for (let n = cells.from[frame * PARTS + PART.eyes]; n < cells.from[frame * PARTS + PART.eyes + 1]; n += 1) if (!anew || cells.a[n]) px[cells.at[n]] = ramp[upTo(ramp.length - (age === 1 || age === 2 ? 1 : 3) - (anew ? 2 : 0), ramp.length - 1)];
 }
 
 // ---- What the walk leaves on the road ----
@@ -497,6 +525,10 @@ function drip(figure, tick, step, board) {
   const lands = landsAfter(step);
   const left = mod(step * (STRIDE / 2) + lands - tick, STEPS * (STRIDE / 2));
   if (lands < 0 || left < 1 || left > FALL.length) return;
+  if (figure.anew) {
+    spray(figure, left, step, mod(step * (STRIDE / 2) + lands, frames), board);
+    return;
+  }
   const { lip } = spots[lipFrame(step, frames)];
   if (lip.length === 0) return;
   const from = lipOf(figure, step);
@@ -511,18 +543,27 @@ function drip(figure, tick, step, board) {
  * The marks a walk leaves, in the order of their steps: the tick of the walk
  * each comes at, where (`x`, the back of the sole or the bolt's foot, and the
  * row `y`, on the figure's board at that tick), how long the sole is and, of
- * the mountain's, where from `x` a drop splashes and how many ticks later.
- * @typedef {{ tick: number, x: number, y: number, long: number, drop: { x: number, lands: number } | null }} Mark
+ * the mountain's, where from `x` a drop splashes and how many ticks later; of a
+ * storm's whether only embers stay there (`faint`).
+ * @typedef {{ tick: number, x: number, y: number, long: number, drop: { x: number, lands: number } | null, faint?: boolean }} Mark
  * @param {Figure} figure
  * @param {number} [back] how far the road goes back in a tick
+ * @param {number} [seed] which of those on the way
  * @returns {Mark[]}
  */
-export function marksOf(figure, back = ROAD) {
+export function marksOf(figure, back = ROAD, seed = 0) {
   const { living, spots, frames, room } = figure;
   const every = living === 'storm' ? STRIDE : STRIDE / 2;
   return Array.from({ length: (STEPS * (STRIDE / 2)) / every }, (_, step) => {
-    const tick = step * every;
+    const tick = step * every + (figure.anew && living === 'storm' ? mod(OUT, STRIDE) : 0);
     const { sole } = spots[mod(tick, frames)];
+    // The cloud leaves embers where its tail touches the road, and once in a storm
+    // the lightning strikes out of it, behind them.
+    if (figure.anew && living === 'storm') {
+      const { tail } = spots[mod(tick, frames)];
+      const faint = mod(tick + ahead(seed), STORM) !== OUT;
+      return { tick, x: faint ? tail[0] + 3 : footOf(tail, seed), y: sole[2] + 1, long: 0, drop: null, faint };
+    }
     if (living === 'storm') return { tick, x: room.left + strikesAt(step), y: sole[2] + 1, long: 0, drop: null };
     const lands = landsAfter(step);
     const { lip } = spots[lipFrame(step, frames)];
@@ -531,7 +572,8 @@ export function marksOf(figure, back = ROAD) {
     const long = Math.max(...flat.map(([from, to]) => to - from + 1));
     // An eye, a feather or a rose comes under the middle of it.
     if (living !== 'mountain') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
-    return { tick, x: sole[0], y: sole[2] + 1, long, drop: lands < 0 || lip.length === 0 ? null : { x: Math.round(lip[lipOf(figure, step)] + back * lands) - sole[0], lands } };
+    const falls = lands < 0 || lip.length === 0 ? 0 : figure.anew ? leapOf(spots[mod(tick + lands, frames)].hem, step).down : lip[lipOf(figure, step)];
+    return { tick, x: sole[0], y: sole[2] + 1, long, drop: falls ? { x: Math.round(falls + back * lands) - sole[0], lands } : null };
   });
 }
 
@@ -635,39 +677,6 @@ function arc({ spots, ramps }, frame, tick, seed, board) {
   const one = Math.floor(chance(turn, 7, seed) * (tips.length / 2 - 1)) * 2;
   const { gold } = ramps;
   jag(board, tips[one], tips[one + 1], tips[one + 2], tips[one + 3], turn * 3 + age, gold[upTo(gold.length - (age === 2 ? 5 : 1), gold.length - 1)], 0, 2);
-}
-
-/**
- * A broken line, as lightning goes, the same as long as its number is.
- * @param {Board} board
- * @param {number} x0
- * @param {number} y0
- * @param {number} x1
- * @param {number} y1
- * @param {number} number
- * @param {number} bright
- * @param {number} rim its second colour, on its right or under it; 0 for none
- * @param {number} bend how far it leaves the straight way
- */
-function jag(board, x0, y0, x1, y1, number, bright, rim, bend) {
-  const tall = Math.abs(y1 - y0) > Math.abs(x1 - x0);
-  const steps = Math.max(2, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / 4));
-  let x = x0;
-  let y = y0;
-  for (let step = 1; step <= steps; step += 1) {
-    const off = step === steps ? 0 : Math.round((chance(number, step, 11) - 0.5) * 2 * bend);
-    const toX = Math.round(x0 + ((x1 - x0) * step) / steps) + (tall ? off : 0);
-    const toY = Math.round(y0 + ((y1 - y0) * step) / steps) + (tall ? 0 : off);
-    const parts = Math.max(Math.abs(toX - x), Math.abs(toY - y), 1);
-    for (let part = 0; part <= parts; part += 1) {
-      const nx = Math.round(x + ((toX - x) * part) / parts);
-      const ny = Math.round(y + ((toY - y) * part) / parts);
-      if (rim) under(board, nx + (tall ? 1 : 0), ny + (tall ? 0 : 1), rim);
-      put(board, nx, ny, bright);
-    }
-    x = toX;
-    y = toY;
-  }
 }
 
 // A shred of cloud as it thins out: its shades, the lightest first.
