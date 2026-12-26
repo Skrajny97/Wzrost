@@ -50,6 +50,8 @@ export async function fakeStripe() {
       };
 
       if (request.method === 'POST' && path === '/checkout/sessions') {
+        // As the real one, asked by tools/stripe-check.mjs on 26.12.2026.
+        if (form.mode === 'subscription' && form.submit_type === 'pay') return send(400, { error: { type: 'invalid_request_error', message: "You can not pass `submit_type: 'pay'` in `subscription` mode." } });
         return send(
           200,
           once(() => {

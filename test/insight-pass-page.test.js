@@ -90,7 +90,7 @@ beforeEach(() => {
 const words = (node) => node.textContent.replace(/\s/g, ' ');
 const posts = () => sent.filter((one) => one.method === 'POST');
 const ACCEPTED = {
-  ways: ['Co 30 dni49,99 złOdnawia się samo, a zrezygnujesz, kiedy zechcesz.Karta, Apple Pay, Google Pay', 'Tylko 30 dni49,99 złBez odnawiania, potem możesz kupić znowu.BLIK, Przelewy24, karta'],
+  ways: ['Co 30 dni49,99 złOdnawia się samo, a zrezygnujesz, kiedy zechcesz.Karta, Apple Pay, Google Pay', 'Tylko 30 dni49,99 złBez odnawiania, potem możesz kupić znowu.BLIK, karta'],
   ticks: ['Akceptuję Regulamin Autorskiego Wglądu.', 'Mam ukończone 18 lat.', 'Chcę, żeby Autorski Wgląd zaczął działać od razu.'],
   note: 'Masz 14 dni na odstąpienie od umowy. Zapłacisz wtedy tylko za dni, w których Autorski Wgląd już działał.',
 };

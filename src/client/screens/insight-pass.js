@@ -249,7 +249,7 @@ export function mountInsightPass(container) {
     if (inApp) return [{ id: 'monthly', name: t('Co miesiąc'), text: t('Odnawia się samo, a zrezygnujesz, kiedy zechcesz.'), means: 'Google Play' }];
     const all = [
       { id: 'monthly', name: t('Co {days} dni', { days: pass.days }), text: t('Odnawia się samo, a zrezygnujesz, kiedy zechcesz.'), means: t('Karta, Apple Pay, Google Pay') },
-      { id: 'once', name: t('Tylko {days} dni', { days: pass.days }), text: t('Bez odnawiania, potem możesz kupić znowu.'), means: t('BLIK, Przelewy24, karta') },
+      { id: 'once', name: t('Tylko {days} dni', { days: pass.days }), text: t('Bez odnawiania, potem możesz kupić znowu.'), means: t('BLIK, karta') },
     ];
     const given = here === 'web' ? pass.pay.web.ways : here === 'page' ? pass.pay.app.ways : all.map(({ id }) => id);
     return all.filter(({ id }) => given.includes(id));

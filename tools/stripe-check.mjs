@@ -9,10 +9,10 @@
 // „Autorski Wgląd”, renewed and once (stripeGateway.create in
 // src/server/payment-providers.js, the same fields through the same code),
 // closing each Checkout Session at once if Stripe takes it, so nobody can pay
-// it, and prints the ways of paying its page offers (BLIK and Przelewy24 are
-// to be there for the one paid once). Then it asks for what a renewed pass
-// needs of Stripe later, on a subscription that does not exist, and which of
-// the news the game waits for Stripe sends. Stripe's error is printed as its
+// it, and prints the ways of paying its page offers (BLIK is to be there for
+// the one paid once). Then it asks for what a renewed pass needs of Stripe
+// later, on a subscription that does not exist, and which of the news the
+// game waits for Stripe sends. Stripe's error is printed as its
 // type, code, parameter and words.
 // The repository is public, so it prints neither the key nor anything of
 // the account's owner (name, address, e-mail, telephone, bank): keys and
@@ -69,7 +69,7 @@ const pack = payments.packs[0];
 const pass = { amount: insight.price, currency: insight.currency, page: 'wglad' };
 const orders = [
   { of: `the pack ${pack.id}`, amount: pack.price, currency: payments.currency, title: `Insight – Punkty Systemu: ${pack.points}` },
-  { of: '„Autorski Wgląd” renewed', ...pass, every: insight.days, title: `Insight – Autorski Wgląd, co ${insight.days} dni` },
+  { of: '„Autorski Wgląd” renewed', ...pass, every: insight.days, said: `Zamawiasz z obowiązkiem zapłaty. Płacisz teraz i co ${insight.days} dni, dopóki nie zrezygnujesz w grze.`, title: `Insight – Autorski Wgląd, co ${insight.days} dni` },
   { of: '„Autorski Wgląd” once', ...pass, title: `Insight – Autorski Wgląd, ${insight.days} dni` },
 ];
 let request = null;

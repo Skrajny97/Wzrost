@@ -105,7 +105,8 @@ describe('„Autorski Wgląd” renewed every 30 days', () => {
     assert.equal(form['line_items[0][price_data][product_data][name]'], 'Insight – Autorski Wgląd, co 30 dni');
     assert.equal(form['subscription_data[metadata][order_id]'], data.orderId);
     assert.equal(form['payment_intent_data[metadata][order_id]'], undefined, 'not for a subscription');
-    assert.equal(form.submit_type, 'pay');
+    assert.equal(form.submit_type, undefined, 'Stripe takes none on a subscription');
+    assert.equal(form['custom_text[submit][message]'], 'Zamawiasz z obowiązkiem zapłaty. Płacisz teraz i co 30 dni, dopóki nie zrezygnujesz w grze.');
     assert.equal(form['managed_payments[enabled]'], 'false');
     assert.match(form.success_url, /\/api\/payments\/return\?strona=wglad$/);
     assert.match(form.cancel_url, /\/api\/payments\/return\?przerwana=1&strona=wglad$/);

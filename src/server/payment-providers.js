@@ -464,11 +464,12 @@ export const stripeGateway = {
   // 9.12.2026 with "Bramka płatności nie przyjęła zamówienia"; the seller is
   // the author, as the Regulamin zakupu says (/zakupy). With `every`, a
   // number of days, the payment is taken again after each as many (a
-  // subscription, with the order's number in its own metadata), and the
-  // button still says „Zapłać”, not „Subskrybuj”: the law's words of the duty
-  // to pay. `page`: the page of the game the player comes back to, where it is
-  // not the one of the Punkty Systemu.
-  async create({ env, orderId, amount, currency, title, origin, lang, every = null, page = null }, fetcher = fetch) {
+  // subscription, with the order's number in its own metadata). Stripe takes
+  // no „Zapłać” on a subscription's button (`submit_type`; its own check on
+  // 26.12.2026, tools/stripe-check.mjs), so the duty to pay stands in words
+  // over it (`said`). `page`: the page of the game the player comes back to,
+  // where it is not the one of the Punkty Systemu.
+  async create({ env, orderId, amount, currency, title, origin, lang, every = null, said = null, page = null }, fetcher = fetch) {
     const back = (left) => {
       const marks = new URLSearchParams([...(left ? [['przerwana', '1']] : []), ...(page ? [['strona', page]] : [])]).toString();
       return `${origin}/api/payments/return${marks ? `?${marks}` : ''}`;
@@ -491,7 +492,7 @@ export const stripeGateway = {
       ['success_url', back(false)],
       ['cancel_url', back(true)],
       ['locale', lang === 'en' ? 'en' : 'pl'],
-      ['submit_type', 'pay'],
+      ...(every ? (said ? [['custom_text[submit][message]', String(said)]] : []) : [['submit_type', 'pay']]),
       ['managed_payments[enabled]', 'false'],
     ];
     let reply;

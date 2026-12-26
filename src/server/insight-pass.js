@@ -698,6 +698,7 @@ export async function orderPass(context) {
     points: 0,
     title: monthly ? t('Insight – Autorski Wgląd, co {days} dni', { days: insight.days }) : t('Insight – Autorski Wgląd, {days} dni', { days: insight.days }),
     every: monthly ? insight.days : null,
+    said: monthly ? t('Zamawiasz z obowiązkiem zapłaty. Płacisz teraz i co {days} dni, dopóki nie zrezygnujesz w grze.', { days: insight.days }) : null,
     page: 'wglad',
   });
   return json({ orderId, url: payment.url ?? null, sku: payment.sku ?? null }, 201);
