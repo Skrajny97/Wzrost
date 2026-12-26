@@ -1146,10 +1146,10 @@
       "where": "Walka, Eksploracja"
     },
     "own-posters": {
-      "name": "Wybrana kraina",
-      "text": "Wybierasz krainę dzisiejszych listów gończych.",
-      "today": "3 listy z miejsc, które wybrała gra",
-      "with": "3 listy z wybranej krainy",
+      "name": "Wybrany region",
+      "text": "Wybierasz region dzisiejszych listów gończych.",
+      "today": "Listy z miejsc, które wybrała gra",
+      "with": "Wszystkie listy z wybranego regionu",
       "where": "Osada"
     },
     "sure-trophy": {

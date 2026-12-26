@@ -22251,6 +22251,46 @@ button.tale-seal-face {
   background: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
+/* The regions the posters may come from, by their land (wanted.js). On a
+   phone the four choices stand two by two. */
+@media (max-width: 599px) {
+  .oak-choice-kinds--places {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oak-choice-kinds--places .oak-choice-kind {
+    padding: 6px 8px;
+  }
+}
+
+.poster-places {
+  display: grid;
+  gap: 6px;
+}
+
+.poster-places + .poster-places {
+  margin-top: 14px;
+}
+
+.poster-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  text-align: left;
+}
+
+.poster-place-name {
+  flex: 1 1 auto;
+}
+
+.poster-place-levels {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
 .oak-choice-kind:disabled,
 .oak-choice-kinds .rarity-option:disabled {
   opacity: 0.45;

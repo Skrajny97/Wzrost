@@ -1157,10 +1157,10 @@
       "where": "Combat, Exploration"
     },
     "own-posters": {
-      "name": "A land of your choice",
-      "text": "You choose the land of today's wanted posters.",
-      "today": "3 posters from places the game chose",
-      "with": "3 posters from the land you chose",
+      "name": "A region of your choice",
+      "text": "You choose the region of today's wanted posters.",
+      "today": "Posters from places the game chose",
+      "with": "All posters from the region you chose",
       "where": "Settlement"
     },
     "sure-trophy": {

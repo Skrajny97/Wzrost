@@ -635,7 +635,7 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
   const boost = companionBoost(companionClassLevel(at), content);
   const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
-  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, Math.round(unit.weapon.min * boost)), max: Math.max(1, Math.round(unit.weapon.max * boost)) };
+  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * boost), max: Math.max(1, unit.weapon.max * boost) };
   return {
     ...unit,
     isPlayer: false,
@@ -652,7 +652,7 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
     weapon,
     maxHp,
     hp: Math.min(hp ?? maxHp, maxHp),
-    armor: Math.round(unit.armor * (1 + (bonus.armor ?? 0))),
+    armor: unit.armor * (1 + (bonus.armor ?? 0)),
     ...((bonus.damage || bond) && { damageBonus: (bonus.damage ?? 0) + bond }),
     dodgeRating: unit.dodgeRating * (1 + (bonus.dodge ?? 0)),
     critRating: unit.critRating * (1 + (bonus.crit ?? 0)),

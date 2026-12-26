@@ -109,7 +109,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
         ...held,
         ...(scalingOf && { scaling: scalingOf }),
         ...(element && !held.element && { element }),
-        ...(factor !== 1 && { min: Math.max(1, Math.round(held.min * factor)), max: Math.max(1, Math.round(held.max * factor)) }),
+        // Exact, and rounded only where a screen shows it: in whole numbers
+        // some points of the main stat gave nothing and the next as much as
+        // six (a player's film, 26.12.2026: the 4th, the 5th and the 6th
+        // point made „+0,1%”, „+0,3%” and „+0,5%”). The armour below too.
+        ...(factor !== 1 && { min: Math.max(1, held.min * factor), max: Math.max(1, held.max * factor) }),
       }
     : unarmed(character.level, content, scalingOf ?? weaponStatsOf(key, content)[0]);
   let armor = bonuses.armor + gives('armor');
@@ -211,7 +215,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')),
     // As many times stronger its blows without a skill (a side Siła).
     ...(force('plain') > 0 && { plainPower: 1 + force('plain') }),
-    armor: Math.round(armor),
+    armor,
     magicResist,
     // The resistances to the elements from the armour's zaklęcia żywiołu
     // (#342): against the extra damage of the elements of a character's
@@ -830,7 +834,7 @@ export function combatantView(unit, opponent, content) {
     // With the damage bonus of potions, companions and events, as its blows
     // have it (combat.js; the code review, 12.11.2026).
     damage: `${Math.round(unit.weapon.min * strikes)}–${Math.round(unit.weapon.max * strikes)}`,
-    armor: unit.armor,
+    armor: Math.round(unit.armor),
     // What its armour takes off the opponent's blows and its Odporność na
     // magię off the spells: the blow is the damage above less that (a player,
     // 24.12.2026: „Jak działa redukcja obrażeń?”).
