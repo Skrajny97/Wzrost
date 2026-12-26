@@ -1,5 +1,5 @@
 diff --git a/data/evolutions.json b/data/evolutions.json
-index da7c759ae..5c7159794 100644
+index c042a3456..50fab6dde 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -355,7 +355,7 @@
@@ -29,15 +29,6 @@ index da7c759ae..5c7159794 100644
        "trait": { "name": "Jedność żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 35% silniejsze, a ich efekty trwają o 3 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają dużo mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.35, "elements": ["fire", "frost", "lightning"], "ticks": 3 } },
        "skills": ["cataclysm", "elemental-shield"]
      },
-@@ -622,7 +622,7 @@
-       "hp": 1.16,
-       "perClassLevel": { "hp": 7, "mana": 6 },
-       "weaponDamage": 0.635,
--      "statGives": { "intellect": { "speed": 0.11 }, "wisdom": { "speed": 0.08 } },
-+      "statGives": { "intellect": { "speed": 0.105 }, "wisdom": { "speed": 0.08 } },
-       "companionSummons": 1.04,
-       "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "summonMana": 0.25, "mana": 0.4, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
-       "skills": ["oak-awakening", "bison-call"]
 @@ -638,7 +638,7 @@
        "weak": "Z kimś u boku zadaje mniej obrażeń.",
        "growth": { "wisdom": 4, "intellect": 3 },
@@ -79,7 +70,7 @@ index da7c759ae..5c7159794 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [1.58, 2.2], "single": [1.68, 2.52], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.11, 0.219], "dotTicks": 3 }
-+      "params": { "power": [1.691, 2.354], "single": [1.798, 2.696], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.11, 0.219], "dotTicks": 3 }
++      "params": { "power": [1.738, 2.42], "single": [1.848, 2.772], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.11, 0.219], "dotTicks": 3 }
      },
      {
        "id": "duel",
@@ -92,21 +83,21 @@ index da7c759ae..5c7159794 100644
      },
      {
        "id": "curse-of-decay",
-@@ -2233,7 +2233,7 @@
-       "mana": 22,
-       "manaShare": 0.25,
-       "cooldown": 10,
--      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [1.003, 1.16], "charge": [3.295, 3.82], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
-+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
+@@ -2069,7 +2069,7 @@
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "power": [4.06, 4.58], "single": [5.04, 5.36], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
++      "params": { "power": [4.304, 4.855], "single": [5.342, 5.682], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
      },
      {
-       "id": "miraculous-healing",
+       "id": "master-shot",
 @@ -2260,7 +2260,7 @@
        "kind": "sweep",
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
-+      "params": { "power": [2.808, 3.24], "single": [3.132, 3.672], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
++      "params": { "power": [2.912, 3.36], "single": [3.248, 3.808], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
      },
      {
        "id": "last-judgment",
@@ -115,7 +106,7 @@ index da7c759ae..5c7159794 100644
        "mana": 20,
        "cooldown": 7,
 -      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
-+      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.3136, 0.4256], "words": "stanceChoir" }
++      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.336, 0.456], "words": "stanceChoir" }
      },
      {
        "id": "vision",
