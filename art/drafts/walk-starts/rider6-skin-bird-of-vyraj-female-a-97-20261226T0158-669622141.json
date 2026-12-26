@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-bird-of-vyraj-female-a-97",
+  "tool": "pixellab resize",
+  "description": "a bird princess, sitting, seen exactly from the side, a golden bird mask with one glowing green eye, red lips, a tall plume of green feathers, long streaming red hair with curled tips, slender emerald armour with thin golden rims, a green knee piece and tall green boots, a cloak of five long green peacock feathers, each ending in a blue eye with a golden ring, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-bw.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.011817633973227607
+  },
+  "images": 1
+}
