@@ -2361,6 +2361,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         words: { hit: 'summonStrike', crit: 'summonStrike', dodge: 'summonMiss' },
         vars: { summon: summon.name },
       });
+      // Wataha: a wolf that leads a pack has it worry the other foes in the
+      // same move (`splash`), as Ognisty wybuch's flames do.
+      if (summon.splash) {
+        for (const other of foes) {
+          if (other === foe || other.hp <= 0 || actor.hp <= 0) continue;
+          strike(actor, other, t, { skill: summon.skill, power: summon.splash, category: 'physical', summoned: true, sweep: true, words: { hit: 'summonStrike', crit: 'summonStrike', dodge: 'summonMiss' }, vars: { summon: summon.name } });
+        }
+      }
       return;
     }
     if (summon.dot) {
@@ -2646,6 +2654,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             burst: Boolean(m.burst),
             physical: Boolean(m.physical),
             ...(m.howl && { howl: m.howl }),
+            ...(m.splash && { splash: m.splash * stronger }),
             ...(m.root && { root: m.root }),
             // The fourth forms' summons: the bear strikes the foe in front and
             // may stun it, the Dąb wieków heals the party every move.
