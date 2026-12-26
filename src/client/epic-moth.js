@@ -161,6 +161,12 @@ const STRUNG = 7;
 const LAMP = [5, 5, 4, 3, 2, 1];
 // The feelers take the light from the brow to their tips, which are always aglow.
 const TIP = 3;
+// From the eyes a gleam slides on through her long hair, from the temple to the
+// tips: how many pixels in a tick, how much later in each lock than in the one over
+// it, and how many steps lighter the hair is so many pixels behind its head.
+const SLIDES = 5.5;
+const LOCK = 0.7;
+const SLID = [3, 4, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1];
 
 /** @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
 export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
@@ -234,5 +240,10 @@ export function paintWings({ place, cells, ramps, width }, frame, tick, px) {
     const hot = flare(eyes - 1.5 * b[n]);
     if (hot > 1) px[at[n]] = EMBER[SHINE[hot]];
     else if (a[n] < TIP) px[at[n]] = EMBER[5 - a[n] + (slow > 0 ? 1 : 0)];
+  }
+  const { hair } = ramps;
+  for (let [n, end] = of(PART.hair); n < end; n += 1) {
+    const more = SLID[Math.floor((eyes / FAST - LOCK * a[n]) * SLIDES - b[n])];
+    if (more) px[at[n]] = hair[upTo(tone[n] + more, hair.length - 1)];
   }
 }

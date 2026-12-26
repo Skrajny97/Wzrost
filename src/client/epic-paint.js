@@ -147,7 +147,9 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   /** @type {Record<string, Map<number, number>>} the step of each colour */
   const steps = {};
   for (const [family, counts] of Object.entries(seen)) {
-    const ramp = rampOf(counts, FAMILIES[/** @type {Family} */ (family)]);
+    const known = FAMILIES[/** @type {Family} */ (family)];
+    // (The hair of the bird is red, that of the moth violet.)
+    const ramp = rampOf(counts, family === 'hair' && living === 'moth' ? { ...known, light: SHEEN[SHEEN.length - 1] } : known);
     ramps[family] = ramp;
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }
