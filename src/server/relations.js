@@ -58,11 +58,15 @@ export const afterOrder = (row, stored, worth, reputation) => (brotherhoodsOn() 
  * `brotherhood` of their trade in data/settlement.json), by what the day's
  * trade gives (tradePoints): `points`, and `reputation` with the week's share.
  * With the glade the merchant's own only grows by what is bought at his stall
- * (`stall`).
+ * (`stall`), and who speaks for no Bractwo (Zbylut) has only the relation.
  */
 export function afterTrade(row, stored, { resident, brotherhood }, { points, reputation }, { stall = true } = {}) {
   if (!brotherhoodsOn()) return dear(row, stored, { [resident]: reputation });
-  return { ...stored, ...(stall && { relations: plus(stored.relations, { [resident]: points }) }), reputation: plus(stored.reputation, { [brotherhood]: reputation }) };
+  return {
+    ...stored,
+    ...(stall && { relations: plus(stored.relations, { [resident]: points }) }),
+    ...(brotherhood && { reputation: plus(stored.reputation, { [brotherhood]: reputation }) }),
+  };
 }
 
 /** The points that relation grew by in such a trade, for the answer to it. */

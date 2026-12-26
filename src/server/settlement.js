@@ -193,6 +193,7 @@ import { counted, foreign, takenOff, testMarket } from './market.js';
 import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
 import { tanneryView } from './tannery.js';
+import { foodView } from './tavern-food.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
 import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
@@ -265,6 +266,8 @@ export function settlementOf(row) {
     ...(stored.trade && { trade: stored.trade }),
     // The reputation the Garbarnia's trade gave today (tannery.js).
     ...(stored.tanneryTrade && { tanneryTrade: stored.tanneryTrade }),
+    // The relation the Karczma's trade in food gave today (tavern-food.js).
+    ...(stored.tavernTrade && { tavernTrade: stored.tavernTrade }),
     // The legendary materials bought from Wszebor on the day of the last
     // buy (#289, tanneryLegendaryOffer).
     ...(stored.tanneryLegendary && { tanneryLegendary: stored.tanneryLegendary }),
@@ -600,7 +603,7 @@ export function settlementView(player, stored, board, now) {
       ...(freeReforgeUntil(now) && { freeUntil: freeReforgeUntil(now) }),
       pending: pendingView(pendingOf(stored, player.items), player),
     },
-    tavern: tavernView(player.row, stored, now),
+    tavern: { ...tavernView(player.row, stored, now), food: foodView(player, stored, now) },
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
     wanted,
     // The Stajnia's mounts and the character's (stable.js).

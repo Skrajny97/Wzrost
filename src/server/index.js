@@ -180,6 +180,7 @@ import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingGifts, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, chooseWantedPlace, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
+import { sellFood } from './tavern-food.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
 import { takeAtOsadaOak } from './settlement-oak.js';
@@ -520,6 +521,7 @@ const routes = [
   ['POST', '/api/settlement/reforge/choose', chooseReforged],
   ['POST', '/api/settlement/hermit', hermitService],
   ['POST', '/api/settlement/tavern', buyMug],
+  ['POST', '/api/settlement/tavern/sell', sellFood],
   ['POST', '/api/settlement/wanted', takeWanted],
   ['POST', '/api/settlement/wanted/drop', dropWanted],
   ['POST', '/api/settlement/wanted/claim', claimWanted],
