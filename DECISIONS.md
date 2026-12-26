@@ -23394,7 +23394,7 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 5. **Profesje szybko:** Zielarstwo i Alchemia od 10. poziomu, Rzemiosło, Górnictwo i Jubilerstwo od 15., Rybołówstwo, Rolnictwo i Gotowanie od 20.
 6. **Długie wyprawy** od 5., 10., 15. i 20. poziomu (godzina, dwie, cztery, osiem), żeby ktoś z małą ilością czasu nie zostawał w tyle. W próbach nikt przy nich nie mdlał.
 7. **Reszta jak na obecnym serwerze**, poza dwiema rzeczami: gildię zakłada się od 15. poziomu, bo na nowym serwerze nie ma żadnej, a Trudne wyprawy są od 35. i Piekielne od 65.
-8. **Do budowy po 0.8.85:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego.
+8. **Do budowy po 0.8.85:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego. Zrobione 26.12.2026, zob. następny rozdział. Do zrobienia zostaje sam podział: osobna baza i wybór serwera.
 
 ## Tempo serwera w jednym miejscu (26.12.2026)
 
@@ -23412,7 +23412,7 @@ Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem w
    - **Dodatkowe skrzynie młodych postaci** są cztery razy częstsze do 4. poziomu i kończą się na 8., a nie na 15. i 25. Bez tego aktywny gracz znalazłby do 20. poziomu około 250 przedmiotów zamiast 75 (na obecnym serwerze 20).
    - **Nagrody dają tylko to, co jest już otwarte:** zapasy w skrzyniach gildii, u Postrachu Krainy i w Wieżach oraz zioła i minerały w zadaniach narratora. W miejsce zamkniętych rodzajów wypadają pozostałe. Na obecnym serwerze zostaje po staremu.
 9. **Rozstrzygnięte szczegóły planu (brakujące):**
-   - Najazdy otwierają się razem z Areną, od 40. poziomu, bo toczą się według jej zasad i dziś też mają jej poziom.
+   - Najazdy i Pojedynki towarzyskie otwierają się razem z Areną, od 40. poziomu, bo toczą się według jej zasad i dziś też mają jej poziom.
    - Kwatery w Obozie stawia się od 30. poziomu, z Karczmą, bo mieszkają w nich jej ludzie.
    - Karty wypadają ze stworów od 30. poziomu, z Salonem Gier. Od tego samego poziomu gra się na żywo o złoto. Z innym mieszkańcem zagra się w karty, gdy otwarte są i Salon Gier, i jego miejsce.
    - Wieczór wróżb w Andrzejki jest od otwarcia Zaklinaczki.
@@ -23428,7 +23428,7 @@ Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem w
 12. **Narrator na serwerze 1.** Objaśnienie Osady kończy się na Tablicy zleceń i niczego nie wstrzymuje. Gdy otwiera się pierwsze z pozostałych miejsc, narrator prowadzi do Osady jeszcze raz i dopiero wtedy mówi, żeby zajrzeć do pozostałych mieszkańców. O miejscu opowiada, gdy jest otwarte. Zdania „Od dziś możesz też łowić ryby, uprawiać pole i gotować” nie mówi przed 20. poziomem, bo te trzy Profesje otwierają się później niż Górnictwo. Samouczki też pokazują tylko kwestie o tym, co jest już otwarte.
 13. **Nagrania z poziomem.** Siedemnaście nagranych kwestii mówi poziom na głos, po polsku i po angielsku. Czternaście zgadza się też na serwerze 1. Trzy trzeba nagrać na nowo, zanim ten serwer ruszy, a na razie nic w nich nie zmieniono: `mining-welcome` („Dwudziesty piąty poziom postaci…”, a tam 15.), `labyrinth-welcome` („Trzydziesty poziom postaci…”, a tam 45.) i `hard-hunt` („Od dziesiątego poziomu…”, a tam od 35.).
 14. **Do obserwowania na serwerze 1:** Staw Midasa. Na swoim 20. poziomie, czyli po około trzech tygodniach budowy, daje 50 400 złota dziennie bez względu na poziom postaci. Na 75. poziomie to około połowy tego, co zarabia aktywny gracz, i więcej, niż zarabia ktoś z małą ilością czasu. Na razie bez zmian.
-15. **Testy:** `test/pace.test.js` (na serwerze 0 doświadczenie wszystkich 500 poziomów i każde otwarcie takie jak w 0.8.85, a na serwerze 1 liczby planu), `test/pace-gates.test.js` i `test/pace-page.test.js` (strona na obu serwerach). W `test/faq.test.js` zmieniło się tylko to, że czyta odpowiedzi tak, jak widzi je gracz, z wstawionym poziomem.
+15. **Testy:** `test/pace.test.js` (na serwerze 0 doświadczenie wszystkich 500 poziomów i każde otwarcie takie jak w 0.8.85, a na serwerze 1 liczby planu), `test/pace-gates.test.js` i `test/pace-page.test.js` (strona na obu serwerach). Serwer 0 porównany też na żywej grze z wydaniem 0.8.85, element po elemencie: 377 ekranów na telefonie, tablecie i komputerze, po polsku i po angielsku, bez żadnej różnicy. W `test/faq.test.js` zmieniło się tylko to, że czyta odpowiedzi tak, jak widzi je gracz, z wstawionym poziomem.
 
 ## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.85)
 
