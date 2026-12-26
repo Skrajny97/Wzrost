@@ -21,7 +21,7 @@ test('the module lays only words over the Osada: those of the reputation the Bra
   const texts = (value, path = '') => (typeof value === 'string' ? [[path, value]] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, one]) => texts(one, `${path}.${key}`)) : []);
   const plain = new Map(texts(built.settlement));
   const changed = texts(withBrotherhoodsModule(built.settlement)).filter(([path, text]) => plain.get(path) !== text);
-  assert.deepEqual(changed.map(([path]) => path).sort(), ['.brotherhoodsPanel.perks.quality', '.brotherhoodsPanel.perks.special', '.residents.8.story', '.wanted.texts.claimed', '.wanted.texts.footer', '.wanted.texts.trophy.0']);
+  assert.deepEqual(changed.map(([path]) => path).sort(), ['.brotherhoodsPanel.perks.quality', '.brotherhoodsPanel.perks.special', '.residents.8.story', '.wanted.texts.claimed', '.wanted.texts.footer', '.wanted.texts.trophy.0', '.wanted.texts.trophyReward']);
   assert.ok(changed.filter(([path]) => !path.includes('trophy')).every(([, text]) => /reputacj/i.test(text)));
   // As the server gives them, in both languages.
   for (const [language, reputation] of [['pl', /reputacj/i], ['en', /reputation/i]]) {
