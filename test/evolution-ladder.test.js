@@ -25,7 +25,6 @@ const INSTEAD = {
   'great-renewal heal': 'the first part of a heal that goes on',
   'steel-whirl armorShred': 'the struck bleed instead, more with every form',
   'meteor-shower splash': 'the meteors strike every foe in full',
-  'ice-storm splash': 'the storm strikes every foe in full',
   'raise-dead turns': 'a skeleton that strikes stands in place of a slime that only poisons',
   'master-shot pierces': 'the shot goes through every foe behind (pierceAll)',
   'heaven-arrow critBonus': 'the arrow always strikes critically',
@@ -34,8 +33,9 @@ const INSTEAD = {
   'perun-storm stunChance': "the author's cut",
   'thunderer slow': "the author's cut",
   // 1489 B: the author chose how much „Ciosy leczą” gives each form.
-  'seer steal': "the author's choice (1489 B)",
-  'heaven-sword steal': "the author's choice (1489 B)",
+  'heaven-avenger aloneSteal': "the author's choice (1489 B)",
+  'seer aloneSteal': "the author's choice (1489 B)",
+  'heaven-sword aloneSteal': "the author's choice (1489 B)",
   'unstoppable lifestealBelow': 'its blows heal at any HP',
   'demiurge summonMana': 'it calls no summons',
 };
