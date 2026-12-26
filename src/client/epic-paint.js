@@ -486,11 +486,12 @@ function flakes({ ramps, spots }, tick, seed, board) {
 }
 
 /** The eyes glint every few seconds; the storm's when it flashes. @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
-function eyes({ living, cells, ramps }, frame, tick, px) {
+function eyes({ living, anew, cells, ramps }, frame, tick, px) {
   const age = living === 'storm' ? flashed(tick) : mod(tick - 11, 40);
   if (age < 0 || age > 3) return;
   const ramp = living === 'storm' ? ramps.gold : ramps.water;
-  for (let n = cells.from[frame * PARTS + PART.eyes]; n < cells.from[frame * PARTS + PART.eyes + 1]; n += 1) px[cells.at[n]] = ramp[upTo(ramp.length - (age === 1 || age === 2 ? 1 : 3), ramp.length - 1)];
+  // (Drawn anew only the iris, or the eye would be all white.)
+  for (let n = cells.from[frame * PARTS + PART.eyes]; n < cells.from[frame * PARTS + PART.eyes + 1]; n += 1) if (!anew || cells.a[n]) px[cells.at[n]] = ramp[upTo(ramp.length - (age === 1 || age === 2 ? 1 : 3) - (anew ? 2 : 0), ramp.length - 1)];
 }
 
 // ---- What the walk leaves on the road ----

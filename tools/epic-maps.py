@@ -11,7 +11,9 @@ the drawing, clear where nothing moves, else
   green  and
   blue   two numbers of that part:
 
-  water, foam   the strand of the current, a pixel wide, from the left, and in
+  water, foam   (of a waterfall drawn in layers the stripe, from the left, 10 and
+                more on the dark sheet behind; how many rows under the ledge)
+                the strand of the current, a pixel wide, from the left, and in
                 the two highest bits how fast it runs (0 at the edge of the
                 cloak, 3 in its middle); how far down the current it lies
   snow          0; 0
@@ -695,8 +697,25 @@ def paned(made, kind, picture):
     return out
 
 
+# The stripe from which on a waterfall's dark sheet is counted, behind its bright one
+# (BEHIND of src/client/epic-water.js).
+SHEET = 10
+
+
+def watered(made, kind, picture):
+    """Of a waterfall drawn in stripes the dark sheet behind the bright one from SHEET
+    on: his bright one has nine stripes, hers seven."""
+    water, shine = made[:, :, 0] == PARTS['water'], lightness(picture)
+    stripes = [np.median(shine[water & (made[:, :, 1] == one)]) for one in range(int(made[water, 1].max()) + 1)]
+    bright = np.median(stripes[1:6])
+    first = next(one for one in range(6, len(stripes)) if stripes[one] < .62 * bright)
+    out = made.copy()
+    out[water & (made[:, :, 1] >= first), 1] += SHEET - first
+    return out
+
+
 # Of each kind what makes the numbers of the map out of the source's.
-TIMED = {'bird': feathered, 'moth': winged, 'glass': paned}
+TIMED = {'bird': feathered, 'moth': winged, 'glass': paned, 'mountain': watered}
 
 
 def bare(source, living, kind, picture):
