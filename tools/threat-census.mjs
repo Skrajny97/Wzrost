@@ -67,11 +67,19 @@ function weigh({ row, items: worn, activity, self }) {
     const at = (more) => engine.faintChances({ ...input, ...more }, plain, samples)[activity.minutes] ?? null;
     const whole = at({ rumor, rareMore });
     if (whole === null) return null;
-    return { foe: samples.foe, shown: avoids ? Math.min(whole, at({ avoidRare: true })) : seeks ? Math.max(whole, at({ seekRare: true, rumor, rareMore })) : whole };
+    // Whether the first of the trials left no doubt (QUICK_TRIPS): all came
+    // home with more than half of their HP after every fight.
+    const went = samples.trips.find((one) => one.fights >= engine.explorationPace(activity.minutes, plain, character.level).fights) ?? samples.trips.at(-1);
+    const easy = (avoids || !went.meeting ? went.avoiding : went.meeting).length === engine.QUICK_TRIPS;
+    return { easy, foe: samples.foe, shown: avoids ? Math.min(whole, at({ avoidRare: true })) : seeks ? Math.max(whole, at({ seekRare: true, rumor, rareMore })) : whole };
   };
   const found = chances(wanted && !area.safe ? wanted : null);
   if (!found) return null;
-  if (wanted && !area.safe) found.shown = Math.max(found.shown, chances(null).shown);
+  if (wanted && !area.safe) {
+    const without = chances(null);
+    found.shown = Math.max(found.shown, without.shown);
+    found.easy = found.easy && without.easy;
+  }
   // What the same page says at full HP, as a player who sets out again from
   // the report („Wyrusz ponownie”, which says no chance) last saw it.
   const rested = hpShare > 0.95 ? found.shown : Math.max(chances(wanted && !area.safe ? wanted : null, 1).shown, wanted && !area.safe ? chances(null, 1).shown : 0);
@@ -99,7 +107,7 @@ function weigh({ row, items: worn, activity, self }) {
   // elite or the champion, or of any.
   const sure = Boolean(found.foe) && !avoids;
   return {
-    shown: found.shown, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
+    shown: found.shown, easy: found.easy && found.shown === 0, runs, lost, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
     any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
     metReal: activity.metReal, version: activity.after ? 'now' : 'before',
   };
@@ -184,6 +192,12 @@ async function main() {
     }
   };
   table('wszystkie', results);
+  const easy = results.filter((one) => one.easy);
+  const rest = results.filter((one) => !one.easy && one.shown < 0.01);
+  for (const [name, list] of [['bez wątpliwości (40 prób, po każdej walce ponad połowa HP)', easy], ['reszta „poniżej 1%”', rest]]) {
+    const [lost, runs] = [list.reduce((sum, one) => sum + one.lost, 0), list.reduce((sum, one) => sum + one.runs, 0)];
+    console.log(`  ${name}: ${list.length < LEAST ? 'za mało' : `${list.length} wypraw, przegranych ${lost} z ${runs} rozegranych`}`);
+  }
   table('od 0.8.89', results.filter((one) => one.version === 'now'));
   table('z elitą albo czempionem', results.filter((one) => one.sure));
   table('bez nich', results.filter((one) => !one.sure));
