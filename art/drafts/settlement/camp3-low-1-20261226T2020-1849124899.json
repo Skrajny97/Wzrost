@@ -1,0 +1,14 @@
+{
+  "id": "camp3-low-1",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, flat shading, colours and dark outlines as the rest of the picture, seamless: between the last trodden places and the brook lies only open green grass with three old tree stumps, a few small stones, ferns and tiny flowers, no fence, no wall, no palisade; along both side edges of the glade stands the edge of an old dark forest: tall dark green firs and round old oaks close together, every crown whole and clearly outlined, brown trunks, deep dark green shadow between them, their crowns reaching a little over the grass of the glade; no buildings, no tents, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp3/ground-low-1.png",
+  "mask": "art/inputs/camp3/ground-low-mask-2.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
