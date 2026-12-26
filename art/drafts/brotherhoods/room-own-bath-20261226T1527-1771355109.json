@@ -1,0 +1,14 @@
+{
+  "id": "room-own-bath",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, one room of a dwelling cut open from the side like a doll's house, seen straight from the front, side view with no perspective on the floor: a flat plank floor along the whole bottom edge, a thick timber post at the left and at the right edge and a timber beam along the top edge, a back wall of rammed earth and old logs, all furniture standing low against the back wall and at most half as tall as the room, the front of the floor empty so that small figures can walk there, warm lamp light, bright clear readable shapes, crisp dark outlines, muted natural colours, slavic forest village fantasy, no people, no animals, no text: a slavic steam bathhouse: at the left a low stove of round grey stones glowing red with clouds of white steam rising, a wide wooden tub with hoops full of clear water in the middle, two step benches along the wall at the right with folded linen towels, bundles of green birch twigs and a wooden ladle hanging on the wall, walls of pale planks, one small lantern",
+  "style": "src/client/art/brotherhoods-huts/room-kitchen-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
