@@ -6,8 +6,9 @@
 // is not as it should be, or when the page throws. It starts the game itself
 // and needs only Playwright with its Chromium:
 //   node tools/server-choice.cjs
-//   node tools/server-choice.cjs --stay    leaves both servers running, with an
-//                                          account to sign in to and look around
+//   node tools/server-choice.cjs --stay    walks nowhere and keeps both servers
+//                                          running, with a new account to sign
+//                                          in to and look around
 
 const { chromium } = require('playwright');
 const english = require('../data/en/strings.json');
@@ -121,6 +122,13 @@ async function walk(page, words, { login, name, base, confirm, charactersOf, kno
   const knows = (login) => databases[1].prepare('UPDATE characters SET tutorial = NULL WHERE user_id = (SELECT id FROM users WHERE login = ?)').bind(login).run();
   const charactersOf = (login) => Promise.all(databases.map((database) => database.prepare('SELECT COUNT(*) AS count FROM characters WHERE user_id = (SELECT id FROM users WHERE login = ?)').bind(login).first('count')));
 
+  if (process.argv.includes('--stay')) {
+    await fetch(`${base}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'obejrzyj', email: 'obejrzyj@example.com', password: PASSWORD, adult: true }) });
+    await confirm('obejrzyj');
+    console.log(`Oba serwery działają pod ${base}. Konto: obejrzyj, hasło: ${PASSWORD}. Koniec: Ctrl+C.`);
+    return;
+  }
+
   const browser = await chromium.launch();
   let failed = false;
   let turn = 0;
@@ -143,13 +151,6 @@ async function walk(page, words, { login, name, base, confirm, charactersOf, kno
     }
   }
   await browser.close();
-
-  if (process.argv.includes('--stay')) {
-    await fetch(`${base}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'obejrzyj', email: 'obejrzyj@example.com', password: PASSWORD, adult: true }) });
-    await confirm('obejrzyj');
-    console.log(`Oba serwery działają pod ${base}. Konto: obejrzyj, hasło: ${PASSWORD}. Koniec: Ctrl+C.`);
-    return;
-  }
   await server.close();
   process.exit(failed ? 1 : 0);
 })();
