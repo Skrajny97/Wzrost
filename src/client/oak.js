@@ -18,6 +18,7 @@
 // the author, the same day: „niech te zlecenia mają napisane ile procent
 // żołędzia dają”.
 
+import { oakLeaf } from './oak-mark.js';
 import { goldArt, monsterSprite, oakSprite, residentBust } from './art.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
@@ -121,6 +122,14 @@ const flies = (count) =>
     Array.from({ length: count }, (_, n) => h('i', { style: { left: `${(n * 47 + 9) % 97}%`, top: `${8 + ((n * 31) % 80)}%`, animationDelay: `${-n * 1.7}s`, animationDuration: `${7 + (n % 5)}s` } })),
   );
 
+// The privileges by the part of the game they work in.
+const GROUPS = {
+  fight: ['sixth-hunt', 'shortcut', 'full-bags', 'second-trail', 'elite-mark', 'big-game', 'elite-parts', 'saved-loot', 'two-meals', 'hearty-meal'],
+  town: ['fourth-order', 'chosen-order', 'smaller-orders', 'generous-client', 'order-parts', 'second-weekly', 'weekly-gem', 'own-posters', 'relist', 'legendary-goods'],
+  work: ['fourth-try', 'thrifty-smith', 'second-copy', 'favourite-herb', 'more-beds'],
+  camp: ['gold-back', 'quick-scrap', 'double-scrap', 'second-herb', 'two-blessings'],
+};
+
 // The privileges that leave the player something to choose, by the page it is
 // chosen on: of the Osada (`go`), or a whole address. A player, 26.12.2026, had
 // taken Zlecenia po Twojemu and did not find it under the Tablica's notes.
@@ -153,6 +162,97 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     const open = all.filter((one) => statusOf(one) !== 'taken');
     return open.find(({ leaf }) => leaf.id === FIRST) ?? open.find(({ leaf }) => !data().oak.lacks[leaf.id]) ?? open[0] ?? all[0];
   };
+
+  // The privileges as a list, by where they work: what each changes, before and
+  // after, and the one thing to do about it (the author, 26.12.2026:
+  // „nieintuicyjne te bonusy z dębu w większości widzę, dziadowsko się je
+  // ogarnia”). `tab`: the part of the game shown, `opened`: the row unfolded.
+  const look = localStorage.getItem('mock.window');
+  const list = h('div', { class: 'oak-list' });
+  let tab = null;
+  let opened = null;
+  const inTab = (id) => (id === 'mine' ? all.filter((one) => statusOf(one) === 'taken') : GROUPS[id].map((leaf) => all.find((one) => one.leaf.id === leaf)).filter(Boolean));
+  function row(one) {
+    const { bough, leaf } = one;
+    const status = statusOf(one);
+    const lacks = data().oak.lacks[leaf.id];
+    const open = opened === leaf.id;
+    const setting = status === 'taken' && SET_AT[leaf.id] && !lacks;
+    return h(
+      'li',
+      { class: `oak-row is-${status}${open ? ' is-open' : ''}`, vars: { '--bough': COLOURS[bough] } },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'oak-row-open',
+          'aria-expanded': String(open),
+          onClick: () => {
+            opened = open ? null : leaf.id;
+            shown = one;
+            lightMedal();
+            drawList();
+            list.querySelector('.is-open')?.scrollIntoView({ block: 'nearest' });
+          },
+        },
+        h('span', { class: `oak-medal oak-medal--row is-${status}` }, oakSprite(`perk-${leaf.id}`), status === 'taken' && h('span', { class: 'oak-tick' }, icon('check', { size: 11 }))),
+        h('span', { class: 'oak-row-words' }, h('b', { text: leaf.name }), h('span', { class: 'oak-row-change' }, h('span', { text: leaf.today }), ' → ', h('strong', { text: leaf.with }))),
+        !setting && h('span', { class: 'oak-row-fold', 'aria-hidden': 'true' }, icon('chevron', { size: 18 })),
+      ),
+      setting && h('button', { type: 'button', class: 'button button--world oak-row-set', text: t('Ustaw'), onClick: set(leaf.id) }),
+      open &&
+        h(
+          'div',
+          { class: 'oak-row-more' },
+          h('p', { text: leaf.text }),
+          h('p', { class: 'muted', text: t('Gdzie: {where}', { where: leaf.where }) }),
+          lacks && h('p', { class: 'oak-card-lacks', text: t('Zadziała, gdy w Obozie stanie {building}.', { building: lacks }) }),
+          status === 'ready' && h('button', { type: 'button', class: 'oak-golden', onClick: (event) => act(event.currentTarget, take(one)) }, acornArt(28), h('span', { text: t('Wybierz') })),
+          status === 'far' && h('p', { class: 'oak-row-wait' }, ripening(data().oak.share), h('span', { text: t('Potrzebny żołądź') })),
+        ),
+    );
+  }
+  // What a setting waits for stands first among the player's own.
+  const waitsFirst = (list) => (tab === 'mine' ? [...list].sort((a, b) => Number(Boolean(SET_AT[b.leaf.id])) - Number(Boolean(SET_AT[a.leaf.id]))) : list);
+  function drawList() {
+    const { left, share } = data().oak;
+    const taken = inTab('mine').length;
+    tab ??= left === 0 && taken > 0 ? 'mine' : Object.keys(GROUPS).find((id) => inTab(id).some((one) => statusOf(one) !== 'taken')) ?? 'mine';
+    const chip = (id, label) => {
+      const every = inTab(id);
+      const mine = every.filter((one) => statusOf(one) === 'taken').length;
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: 'oak-tab',
+          role: 'tab',
+          'aria-selected': String(tab === id),
+          onClick: () => {
+            tab = id;
+            opened = null;
+            drawList();
+          },
+        },
+        h('b', { text: label }),
+        h('small', { text: id === 'mine' ? String(mine) : `${mine}/${every.length}` }),
+      );
+    };
+    fill(
+      list,
+      h(
+          'div',
+          { class: 'oak-banner' },
+          oakSprite('oak-dusk', null, 'oak-banner-art'),
+          flies(8),
+          ripening(left > 0 || share === null ? 100 : share),
+          h('div', { class: 'oak-banner-words' }, h('b', { text: left > 0 ? countOf(left, 'żołądź do wydania', 'żołędzie do wydania', 'żołędzi do wydania') : share === null ? t('Masz wszystkie przywileje') : t('Dojrzewa żołądź') }), share !== null && h('span', { class: 'oak-bar' }, h('i', { style: { width: `${share}%` } })), share !== null && h('small', { text: t('następny: {percent}%', { percent: share }) })),
+        ),
+      h('div', { class: 'oak-tabs', role: 'tablist' }, taken > 0 && chip('mine', t('Moje')), chip('fight', t('Walka')), chip('town', t('Osada')), chip('work', t('Profesje')), chip('camp', t('Obóz'))),
+      tab === 'mine' && h('p', { class: 'oak-sign-says' }, oakLeaf(), h('span', { text: t('Ten listek w grze znaczy: to daje Ci Dąb.') })),
+      h('ul', { class: 'oak-rows' }, waitsFirst(inTab(tab)).map(row)),
+    );
+  }
 
   const statusOf = ({ leaf }) => (data().oak.leaves.includes(leaf.id) ? 'taken' : data().oak.left > 0 ? 'ready' : 'far');
 
@@ -252,15 +352,22 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     );
   }
 
-  function show(one, medal = null) {
-    shown = one;
+  function lightMedal() {
     for (const other of tree.querySelectorAll('.oak-medal')) {
-      const on = other.getAttribute('data-leaf') === one.leaf.id;
+      const on = other.getAttribute('data-leaf') === shown.leaf.id;
       other.classList.toggle('is-on', on);
       other.setAttribute('aria-pressed', String(on));
     }
+  }
+  function show(one, medal = null) {
+    shown = one;
+    lightMedal();
     medal?.classList.remove('is-fresh');
-    drawCard();
+    if (look) {
+      tab = Object.keys(GROUPS).find((id) => GROUPS[id].includes(one.leaf.id));
+      opened = one.leaf.id;
+      drawList();
+    } else drawCard();
   }
 
   // What a button asks the server for: the window as the Osada is after it,
@@ -314,10 +421,11 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     if (oak.opensAt) return drawAsleep(oak);
     shown ??= first();
     drawTree();
-    drawCard();
+    if (look) drawList();
+    else drawCard();
     drawSoon();
   }
 
   draw();
-  openSheet(h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }), h('div', { class: 'oak-window' }, tree, h('div', { class: 'oak-words' }, card, soon)));
+  openSheet(h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }), h('div', { class: `oak-window${look ? ` oak-window--list oak-window--${look}` : ''}` }, tree, h('div', { class: 'oak-words' }, look ? list : card, soon)));
 }

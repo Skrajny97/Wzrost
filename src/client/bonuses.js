@@ -7,6 +7,7 @@
 // obecne"; "2 mikstury -> 4 walki i tak będziemy to wyświetlać i opisywać,
 // wszędzie").
 
+import { oakLeaf } from './oak-mark.js';
 import { dishSprite, oakSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes } from './format.js';
@@ -66,9 +67,16 @@ export function bonusList(character) {
           h(
             'span',
             { class: 'bonus-text' },
-            h('span', { class: 'bonus-name' }, h('strong', { text: t('Pełne juki') }), `: ${t('o połowę więcej materiałów ze stworów')}`),
+            h('span', { class: 'bonus-name' }, h('strong', { text: t('Pełne juki') }), `: ${t('o połowę więcej materiałów ze stworów')}`, localStorage.getItem('mock.marks') && oakLeaf()),
             h('span', { class: 'bonus-left', text: t('na pierwszą eksplorację dnia') }),
           ),
+        ),
+      localStorage.getItem('mock.marks') &&
+        [
+          ['shortcut', 'Krótsza droga', 'wracasz pół godziny wcześniej', 'na pierwszą eksplorację dnia'],
+          ['big-game', 'Gruba zwierzyna', 'elity i czempioni o jedną czwartą częściej', 'na każdej eksploracji'],
+        ].map(([id, name, effect, left]) =>
+          h('li', { class: 'bonus-row' }, h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, oakSprite(`perk-${id}`, 32)), h('span', { class: 'bonus-text' }, h('span', { class: 'bonus-name' }, h('strong', { text: name }), `: ${effect}`, oakLeaf()), h('span', { class: 'bonus-left', text: left }))),
         ),
       side &&
         h(

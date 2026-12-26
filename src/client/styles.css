@@ -17816,6 +17816,97 @@ button.farm-plot {
   color: #3a2c18;
 }
 
+/* „Zmień towar” (Zlecenia po Twojemu): over the note's own button. */
+.order-swap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px dashed #8a6a2c;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.34);
+  color: #4c3510;
+  font-family: var(--font-world);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.order-offers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-offer {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #c0a56a;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.order-offer--now {
+  border-style: dashed;
+  background: none;
+  opacity: 0.8;
+}
+
+.order-offer-goods {
+  display: grid;
+  gap: 8px;
+}
+
+.order-offer .order-good {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-offer .order-line {
+  flex: 1;
+}
+
+.order-offer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.order-offer-foot .order-pay {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 14px;
+  justify-content: flex-start;
+  width: auto;
+}
+
+.order-offer-foot .order-button {
+  flex: none;
+  width: 112px;
+}
+
+/* On a computer each proposal is one row. */
+@media (min-width: 700px) {
+  .order-offer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .order-offer > .order-label {
+    grid-column: 1 / -1;
+    margin-bottom: -6px;
+  }
+}
+
 /* The day's note: the two pictures, then the words beside them. */
 .order-note--day .order-face {
   flex-direction: row;
@@ -18060,6 +18151,12 @@ button.farm-plot {
 .sheet-body:has(> .order-window) .sheet-close {
   z-index: 1;
   color: #f3e6c4;
+}
+
+/* No planks behind the cross here, only the paper. */
+.sheet-body:has(> .order-swaps) .sheet-close {
+  border-color: #8a6a2c;
+  color: #3a2408;
 }
 
 .order-window {
@@ -22790,6 +22887,224 @@ button.tale-seal-face {
 
 .oak-note--has {
   color: var(--bough);
+}
+
+/* The privileges as a list, by where they work. */
+.oak-list {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.oak-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 100px;
+  padding: 12px 16px;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7);
+}
+
+.oak-banner::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(10, 13, 18, 0.72), rgba(10, 13, 18, 0.3));
+  content: '';
+}
+
+.oak-banner-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+
+.oak-banner .oak-acorn {
+  flex: none;
+  width: 54px;
+}
+
+.oak-banner-words {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  color: #ffe9ae;
+  text-shadow: 0 1px 3px #000;
+}
+
+.oak-banner-words b {
+  font-family: var(--font-world);
+  font-size: 22px;
+}
+
+.oak-banner-words small {
+  font-size: 15px;
+}
+
+.oak-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.oak-tab {
+  display: grid;
+  flex: 1 1 auto;
+  justify-items: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 1px solid var(--border-world);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.6);
+  color: var(--text-muted);
+  font-family: var(--font-world);
+}
+
+.oak-tab b {
+  font-size: 16px;
+}
+
+.oak-tab small {
+  font-size: 13px;
+}
+
+.oak-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: rgba(217, 180, 90, 0.16);
+  color: #ffe9ae;
+}
+
+.oak-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oak-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--border-world);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.oak-row.is-taken {
+  border-color: color-mix(in srgb, var(--bough) 60%, #20241d);
+  background: color-mix(in srgb, var(--bough) 12%, #10140d);
+}
+
+.oak-row-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.oak-medal--row {
+  position: relative;
+  flex: none;
+  width: 46px;
+  translate: none;
+}
+
+.oak-row-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oak-row-words b {
+  font-family: var(--font-world);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.oak-row-set {
+  width: auto;
+  min-height: 44px;
+  margin: 0 10px 0 0;
+  padding: 6px 14px;
+}
+
+.oak-row-change {
+  color: var(--text-muted);
+  text-wrap: pretty;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.oak-row-change strong {
+  color: #ffd978;
+  font-weight: 600;
+}
+
+.oak-row.is-taken .oak-row-change strong {
+  color: var(--bough);
+}
+
+.oak-row-fold {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  rotate: 90deg;
+}
+
+.oak-row.is-open .oak-row-fold {
+  rotate: -90deg;
+}
+
+.oak-row-more {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.oak-row-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.oak-row-wait .oak-acorn {
+  width: 28px;
+}
+
+.oak-row-more p {
+  margin: 0;
+}
+
+/* On a phone the tree gives way to the list, only its crown stays on top; on a
+   computer they stand side by side. */
+:root:not([data-layout='desktop']) .oak-window--A .oak-tree,
+:root:not([data-layout='desktop']) .oak-window--B .oak-banner,
+:root[data-layout='desktop'] .oak-window--list .oak-banner {
+  display: none;
+}
+
+:root[data-layout='desktop'] .oak-window--list .oak-rows {
+  max-height: calc(100dvh - 330px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 /* The way to where a privilege taken is set. */
@@ -58583,4 +58898,83 @@ button.ranking-guild {
 
 .ui-fx:not(.calm) :is(.button, .order-button, .quiet-button, .chat-tab, .slot, .icon-button) {
   transition: scale 90ms ease-out;
+}
+
+/* Zlecenia po Twojemu as a line over the board. */
+.wishes-line {
+  margin-top: 8px;
+}
+
+.wishes-line-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.wishes-line-words small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wishes-line.oak-line {
+  display: flex;
+}
+
+.wishes-line-words {
+  flex: 1;
+}
+
+.wishes-line-do {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 6px 14px;
+}
+
+.sheet .stack > .oak-choice > .section-title {
+  display: none;
+}
+
+/* The oak's sign beside what a privilege changes (oak-mark.js). */
+.oak-sign {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-inline: 6px 2px;
+  vertical-align: -4px;
+}
+
+.oak-sign > img.sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.oak-sign--corner {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.order-half {
+  color: #7a4f12;
+  font-size: 14px;
+}
+
+.oak-sign-says {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
 }

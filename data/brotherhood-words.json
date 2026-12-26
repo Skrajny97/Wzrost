@@ -1,12 +1,36 @@
 {
   "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). rules: „Jak to działa?” na polanie, sześć rzeczy w jednym, dwóch zdaniach. cargo: ile czego przywozi wóz, w trzech formach liczby (część, materiał:rzadkość), a dla przedmiotu jego nazwa, dopóki nikt go nie zobaczył. people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, toward dokąd ktoś idzie („jest w drodze nad jezioro”), gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi (3363), dwie drogi chat (ways, 3366) i zdania o nauce i opiece (starts, ends, care, 3367) czekają na jego ocenę.",
   "rules": [
-    { "id": "rooms", "title": "Izby", "text": "Każda izba pracuje dla domu, dla Ciebie albo na wóz. Stuknij ją i wybierz." },
-    { "id": "people", "title": "Ludzie", "text": "Każdy najlepiej radzi sobie w swoim fachu. Dymek nad głową znaczy, że ktoś ma do Ciebie sprawę." },
-    { "id": "stores", "title": "Zapasy domu", "text": "Ludzie jedzą, a w pracy zużywają narzędzia. Gdy czegoś zabraknie, wszyscy pracują wolniej." },
-    { "id": "wagon", "title": "Wóz", "text": "W poniedziałek rano jedzie z towarem na targ. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem." },
-    { "id": "oak", "title": "Dąb i żołędzie", "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Wybranego nie zamienisz na inny. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią." },
-    { "id": "standing", "title": "Akceptacja Bractw", "text": "U każdego Bractwa zaczynasz od Obcego. Kolejne stopnie zdobywasz zleceniami z Tablicy w Osadzie, a za każdy nowy dostajesz nagrodę." }
+    {
+      "id": "rooms",
+      "title": "Izby",
+      "text": "Każda izba pracuje dla domu, dla Ciebie albo na wóz. Stuknij ją i wybierz."
+    },
+    {
+      "id": "people",
+      "title": "Ludzie",
+      "text": "Każdy najlepiej radzi sobie w swoim fachu. Dymek nad głową znaczy, że ktoś ma do Ciebie sprawę."
+    },
+    {
+      "id": "stores",
+      "title": "Zapasy domu",
+      "text": "Ludzie jedzą, a w pracy zużywają narzędzia. Gdy czegoś zabraknie, wszyscy pracują wolniej."
+    },
+    {
+      "id": "wagon",
+      "title": "Wóz",
+      "text": "W poniedziałek rano jedzie z towarem na targ. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem."
+    },
+    {
+      "id": "oak",
+      "title": "Dąb i żołędzie",
+      "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Wybranego nie zamienisz na inny. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią."
+    },
+    {
+      "id": "standing",
+      "title": "Akceptacja Bractw",
+      "text": "U każdego Bractwa zaczynasz od Obcego. Kolejne stopnie zdobywasz zleceniami z Tablicy w Osadzie, a za każdy nowy dostajesz nagrodę."
+    }
   ],
   "cargo": {
     "straps": "{count} Rzemień|{count} Rzemienie|{count} Rzemieni",
@@ -1141,15 +1165,15 @@
     "elite-mark": {
       "name": "Ślad elity",
       "text": "Na mapie widzisz, gdzie dziś łatwiej trafić na elitę albo czempiona.",
-      "today": "Zgadujesz z plotki karczmarza",
-      "with": "Znak przy miejscu na mapie",
+      "today": "Szukasz elity na ślepo",
+      "with": "Mapa pokazuje, gdzie dziś jej szukać",
       "where": "Walka, Eksploracja"
     },
     "own-posters": {
       "name": "Wybrany region",
       "text": "W zakładce „Poszukiwani” na Tablicy wybierasz region dzisiejszych listów gończych.",
-      "today": "Listy z miejsc, które wybrała gra",
-      "with": "Wszystkie listy z wybranego regionu",
+      "today": "Listy gończe z różnych miejsc",
+      "with": "Wszystkie z regionu, który wybierzesz",
       "where": "Osada"
     },
     "sure-trophy": {
@@ -1162,21 +1186,21 @@
     "saved-loot": {
       "name": "Ocalone łupy",
       "text": "Po porażce zostaje Ci ćwierć łupów z eksploracji.",
-      "today": "4000 złota przepada",
-      "with": "1000 złota zostaje",
+      "today": "Po porażce wracasz z niczym",
+      "with": "Zostaje Ci ćwierć łupów",
       "where": "Raport z eksploracji"
     },
     "sixth-hunt": {
       "name": "Szóste polowanie",
       "text": "Masz po 6 Szybkich i Błyskawicznych Polowań.",
-      "today": "5 i 5",
-      "with": "6 i 6",
+      "today": "Po 5 Szybkich i Błyskawicznych Polowań",
+      "with": "Po 6",
       "where": "Walka"
     },
     "gold-back": {
       "name": "Zwrot za ulepszenia",
       "text": "Za sprzedany przedmiot dostajesz całe złoto wydane na jego ulepszenia.",
-      "today": "Miecz +5 ze 120. poziomu: wraca 3000 złota",
+      "today": "Za miecz +5 ze 120. poziomu wraca 3000 złota",
       "with": "Wraca całe 6000 złota",
       "where": "Obóz, Skup złomu"
     },
@@ -1190,15 +1214,15 @@
     "second-copy": {
       "name": "Drugi egzemplarz",
       "text": "Średnio co dziesiąty przedmiot z Warsztatu dostajesz w dwóch sztukach.",
-      "today": "1 miecz",
-      "with": "Co jakiś czas 2 miecze",
+      "today": "1 miecz z Warsztatu",
+      "with": "Co dziesiąty raz 2 miecze",
       "where": "Rzemiosło"
     },
     "double-scrap": {
       "name": "Podwójna rozbiórka",
       "text": "Raz dziennie jeden rozebrany przedmiot daje dwa razy więcej części.",
       "today": "Epicki łuk ze 120. poziomu: 14 części",
-      "with": "28 części",
+      "with": "28 części, raz dziennie",
       "where": "Obóz, Stół rozbiórki"
     },
     "quick-scrap": {
@@ -1211,8 +1235,8 @@
     "weekly-gem": {
       "name": "Kamień tygodnia",
       "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny, co najmniej Szmaragd.",
-      "today": "Złoto i reputacja",
-      "with": "Do tego kamień, co najmniej Szmaragd",
+      "today": "Za zlecenie tygodnia samo złoto",
+      "with": "Złoto i kamień, co najmniej Szmaragd",
       "where": "Osada, Tablica"
     },
     "more-beds": {
@@ -1225,36 +1249,36 @@
     "second-herb": {
       "name": "Drugie zioło",
       "text": "W Szklarni rośnie też drugie zioło, cztery razy wolniej.",
-      "today": "Bylica",
-      "with": "Bylica i Arnika",
+      "today": "W Szklarni rośnie jedno zioło",
+      "with": "Rosną dwa",
       "where": "Obóz, Szklarnia"
     },
     "favourite-herb": {
       "name": "Szczęśliwy zbiór",
       "text": "Średnio co piąty zbiór ziół jest podwójny.",
-      "today": "45 Bylic",
-      "with": "90 Bylic",
+      "today": "Ze zbioru 45 Bylic",
+      "with": "Co piąty raz 90 Bylic",
       "where": "Zielarstwo"
     },
     "two-blessings": {
       "name": "Trzy błogosławieństwa",
       "text": "Raz w tygodniu Ołtarz daje Ci wszystkie trzy błogosławieństwa naraz.",
-      "today": "XP, złoto albo rzadsze przedmioty",
-      "with": "XP, złoto i rzadsze przedmioty",
+      "today": "Jedno błogosławieństwo dziennie",
+      "with": "Raz w tygodniu wszystkie trzy naraz",
       "where": "Obóz, Ołtarz Systemu"
     },
     "two-meals": {
       "name": "Druga potrawa",
       "text": "Na eksplorację zabierasz też drugą potrawę, ale nie taką, która daje złoto albo XP.",
-      "today": "1 potrawa",
-      "with": "I druga: na karty, materiały, surowce, skrzynie albo rzadsze przedmioty",
+      "today": "1 potrawa na eksplorację",
+      "with": "2 potrawy naraz",
       "where": "Walka, Eksploracja"
     },
     "hearty-meal": {
       "name": "Syta potrawa",
       "text": "Potrawa działa dwa razy dłużej.",
-      "today": "4 godziny eksploracji",
-      "with": "8 godzin, czyli cała noc",
+      "today": "Potrawa działa 4 godziny",
+      "with": "Działa 8 godzin, czyli całą noc",
       "where": "Walka, Eksploracja"
     },
     "fourth-order": {
@@ -1267,15 +1291,15 @@
     "chosen-order": {
       "name": "Zlecenia po Twojemu",
       "text": "Pod kartkami na Tablicy zaznaczasz, co chcesz oddawać w nowych zleceniach.",
-      "today": "Raz zioła, raz ruda",
-      "with": "Same ryby, jeśli chcesz",
+      "today": "Oddajesz, o co proszą",
+      "with": "Sam wybierasz, co oddasz",
       "where": "Osada, Tablica"
     },
     "generous-client": {
       "name": "Hojny klient",
       "text": "Średnio za co piąte zlecenie dostajesz dwa razy więcej złota.",
-      "today": "900 złota",
-      "with": "1800 złota",
+      "today": "Za zlecenie 900 złota",
+      "with": "Co piąty raz 1800 złota",
       "where": "Osada, Tablica"
     },
     "relist": {
@@ -1288,50 +1312,50 @@
     "second-weekly": {
       "name": "Drugie zlecenie tygodnia",
       "text": "Masz dwa zlecenia tygodnia zamiast jednego. Drugie nie daje Punktów Systemu.",
-      "today": "1 za około 2400 złota",
-      "with": "2, czyli około 4800 złota",
+      "today": "1 zlecenie tygodnia",
+      "with": "2 zlecenia tygodnia",
       "where": "Osada, Tablica"
     },
     "legendary-goods": {
       "name": "Rzadki towar",
       "text": "Wędrowny handlarz sprzedaje Ci co tydzień też legendarny albo mityczny przedmiot.",
-      "today": "Rzadkie i epickie",
-      "with": "I jeden legendarny, czasem mityczny",
+      "today": "Wędrowny handlarz ma rzadkie i epickie przedmioty",
+      "with": "Ma też legendarny, czasem mityczny",
       "where": "Targowisko"
     },
     "elite-parts": {
       "name": "Części z elit",
       "text": "Pokonana elita zostawia też 3 części do Rzemiosła.",
-      "today": "Materiały",
-      "with": "Materiały i 3 części",
+      "today": "Elita zostawia materiały",
+      "with": "Zostawia też 3 części do Rzemiosła",
       "where": "Raport z eksploracji"
     },
     "shortcut": {
       "name": "Krótsza droga",
       "text": "Raz dziennie eksploracja na 4 godziny albo dłużej trwa o pół godziny krócej.",
-      "today": "8 godzin",
-      "with": "7 i pół godziny, a łupy jak za 8",
+      "today": "Eksploracja na 8 godzin",
+      "with": "Raz dziennie trwa 7 i pół godziny, a łupy są te same",
       "where": "Walka, eksploracje od 4 godzin"
     },
     "full-bags": {
       "name": "Pełne juki",
       "text": "Z pierwszej eksploracji każdego dnia przynosisz o połowę więcej materiałów.",
-      "today": "14 materiałów w 8 godzin",
-      "with": "21 materiałów",
+      "today": "W 8 godzin 14 materiałów",
+      "with": "Raz dziennie 21 materiałów",
       "where": "Raport z eksploracji"
     },
     "fourth-try": {
       "name": "Czwarta próba",
       "text": "W minigrach Profesji masz czwartą próbę. Cztery trafienia dają +30% zdobyczy, a w Rzemiośle i Jubilerstwie +6 pkt proc. szansy na wyższą rzadkość.",
-      "today": "3 próby, do +20%",
+      "today": "3 próby w minigrze, do +20%",
       "with": "4 próby, do +30%",
       "where": "Profesje"
     },
     "order-parts": {
       "name": "Części za zlecenie",
       "text": "Za każde oddane zlecenie dostajesz też 3 losowe części.",
-      "today": "Złoto",
-      "with": "Złoto i 3 części, od Ścinków do Krwawnika",
+      "today": "Za zlecenie samo złoto",
+      "with": "Złoto i 3 części do Rzemiosła",
       "where": "Osada, Tablica"
     },
     "smaller-orders": {

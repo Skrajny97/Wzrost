@@ -277,12 +277,15 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "power", "name", "text"],
+            "required": ["id", "power", "name", "text", "today", "with", "where"],
             "properties": {
               "id": { "$ref": "#/definitions/id" },
               "power": { "type": "number", "exclusiveMinimum": 0 },
               "name": { "type": "string", "minLength": 1 },
-              "text": { "type": "string", "minLength": 1 }
+              "text": { "type": "string", "minLength": 1 },
+              "today": { "type": "string", "minLength": 1 },
+              "with": { "type": "string", "minLength": 1 },
+              "where": { "type": "string", "minLength": 1 }
             }
           }
         },

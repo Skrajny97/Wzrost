@@ -9,7 +9,7 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { oakSprite, placeArt, residentBust, resourceArt, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { oakLine, oakWaits, openOak, tradeAcorn } from '../oak.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
@@ -317,12 +317,26 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
   }
 
+  // The same choice as a line over the board: what the next orders ask for, and
+  // a window to change it (variant B of 3642).
+  function wishesLine(wishes) {
+    const names = wishes.chosen.map((kind) => t(ORDER_KINDS[kind]));
+    return h(
+      'button',
+      { type: 'button', class: 'oak-line oak-line--short wishes-line', 'aria-haspopup': 'dialog', onClick: () => openSheet(h('div', { class: 'stack' }, h('h2', { class: 'sheet-title', text: t('Zlecenia po Twojemu') }), wishesCard(wishes))) },
+      oakSprite('perk-chosen-order', 26),
+      h('span', { class: 'wishes-line-words' }, h('b', { text: t('Nowe zlecenia') }), h('small', { text: names.length > 0 ? names.join(', ') : t('wszystkie towary') })),
+      h('span', { class: 'button button--world wishes-line-do', text: t('Zmień') }),
+    );
+  }
+
   // The orders as notes on the board's planks (order-notes.js), and under them
   // the choice of what they ask for, with the oak's privilege. `oak.opensAt`:
   // the level the oak wakes at, for a character still below it.
   function boardCard() {
     const { board, brotherhoods } = data;
-    return [ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: data.oak?.opensAt ?? null }), board.wishes && wishesCard(board.wishes)];
+    const look = localStorage.getItem('mock.oak');
+    return [look === 'B' && board.wishes && wishesLine(board.wishes), ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: data.oak?.opensAt ?? null }), !look && board.wishes && wishesCard(board.wishes)];
   }
 
   // The gifts from the Bractwa for the standings of 25.12.2026, for whoever

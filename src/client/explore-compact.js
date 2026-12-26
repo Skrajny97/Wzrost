@@ -13,6 +13,7 @@
 // go on counting (the threat asks for the potions taken, the Przymierze's
 // box asks who goes), and come back once the window closes.
 
+import { oakLeaf } from './oak-mark.js';
 import { areaArtUrl, landArt, materialSprite, navArt, potionSprite, scrollArt, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { t } from './i18n.js';
@@ -77,6 +78,7 @@ export function square({ id, art = null, name, short = null, value = '', dot = f
     href ? 'a' : 'button',
     { ...(href ? { href } : { type: 'button' }), class: `ex-square ${className}`.trim(), 'data-square': id, 'data-guide': guide, ...(label && { 'aria-label': label }), ...(onClick && { onClick }) },
     h('span', { class: 'ex-square-art', 'aria-hidden': 'true' }, art ?? ART[id]?.() ?? icon('beast', { size: 28 }), mark),
+    localStorage.getItem('mock.marks') && id === 'quick' && oakLeaf('oak-sign--corner'),
     h('span', { class: `ex-square-name${short ? ' ex-square-name--long' : ''}`, text: name }),
     short && h('span', { class: 'ex-square-name ex-square-name--short', text: short }),
     words,

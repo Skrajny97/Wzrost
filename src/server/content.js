@@ -559,7 +559,7 @@ const gladeContent = ({ glade, huntingGround: { name, description } }, { rules }
 // (oakPrivileges in the engine): what they do is the server's own.
 const oakContent = (game) => {
   const all = oakPrivileges(game);
-  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map((one) => ({ id: one.id, name: one.name, text: one.text })) })) };
+  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map(({ id: leaf, name, text, today, with: after, where }) => ({ id: leaf, name, text, today, with: after, where })) })) };
 };
 
 // A place of the Gildia's board as the page has it: its parts without the
