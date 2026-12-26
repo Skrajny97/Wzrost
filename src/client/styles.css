@@ -3609,6 +3609,28 @@ a.segmented-option {
   font-weight: 600;
 }
 
+/* „Średnio w walce” under „Obrażenia” (real-damage.js), its „?” wide enough
+   for a finger without making the card higher. */
+.value-average-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.value-help {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -14px 0 -14px -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .pending-bar {
   position: fixed;
   right: 0;

@@ -10,6 +10,7 @@ import { fightStyleSection } from '../fight-style.js';
 import { formatDecimal, formatHours, formatNotZero, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
+import { realDamageLine } from '../real-damage.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
 import { pointsSheet, statArt, statsGiven } from '../stat-points.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, withButton } from '../ui.js';
@@ -265,6 +266,9 @@ export function mountStats(container) {
     const busy = buildLocked(character);
     const sources = SOURCES.filter((source) => !source.unlock || isUnlocked(source.unlock));
     const widest = Math.max(1, ...character.stats.map((stat) => stat.total + (pending[stat.id] ?? 0)));
+    // „Średnio w walce” under „Obrażenia” (real-damage.js), asked of the server
+    // once it is in sight: in the simplified mode, as its fold opens.
+    const average = realDamageLine(character);
 
     // The simplified mode (1692 B, accepted by the author on 12.12.2026;
     // switched in Ustawienia, power.js): the character's Moc over the
@@ -285,8 +289,8 @@ export function mountStats(container) {
         fightStyleSection(character),
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
           h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
-          combatValues(character),
-        ], { keep: 'stats' }),
+          combatValues(character, average),
+        ], { keep: 'stats', onOpen: () => average?.ask() }),
       );
       return;
     }
@@ -313,10 +317,11 @@ export function mountStats(container) {
         { class: 'stat-list', 'aria-label': t('Atrybuty') },
         statRows(character, sources, widest, free > 0 && !busy),
       ),
-      combatValues(character),
+      combatValues(character, average),
       fightStyleSection(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
+    average?.ask();
     // The round chat button goes up over the bar with „Zatwierdź”.
     updateChatBubble();
   }
@@ -724,7 +729,7 @@ export function mountStats(container) {
     );
   }
 
-  function combatValues(character) {
+  function combatValues(character, average) {
     // The weapon's zaklęcie żywiołu under the damage (#342, preview.js).
     const elemental = character.combat.extra?.elements?.damage;
     const values = [
@@ -754,7 +759,7 @@ export function mountStats(container) {
             note && h('span', { class: 'value-note', text: note }),
             more && h('span', { class: 'value-note value-note--element', text: more }),
           ),
-        ),
+        ).flatMap((card, index) => (index === 0 ? [card, average?.element] : [card])),
       ),
       character.combat.extra &&
         h('button', {

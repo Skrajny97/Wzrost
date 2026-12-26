@@ -217,6 +217,8 @@ function inspectPart(inspect) {
     [t('HP'), `${formatNumber(inspect.hp)} / ${formatNumber(inspect.maxHp)}`],
     [t('Mana'), `${formatNumber(inspect.mana)} / ${formatNumber(inspect.maxMana)}`],
     [t('Obrażenia'), `${inspect.damage} (${inspect.damageKind})`],
+    // As under „Obrażenia” in its Statystyki (real-damage.js), and alone.
+    [t('Średnio w walce'), [inspect.realDamage.average, inspect.realDamage.alone].filter((one) => one !== null).map(formatNumber).join(' / ')],
     [t('Redukcja obrażeń'), `${inspect.reduction}%`],
     ...inspect.stats.map((stat) => [stat.name, formatNumber(stat.total)]),
     [t('Wolne punkty'), formatNumber(inspect.freePoints)],

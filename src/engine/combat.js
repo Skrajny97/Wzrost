@@ -369,6 +369,8 @@ const blankFighter = () => ({
 
 // `maxActions`: the moves after which a fight ends undecided (won: null),
 // balance.combat's unless a fight has its own (an Arena duel, pvp-arena.js).
+// `until`: the time after which it does, for a fight of a set length: nobody
+// moves later (real-damage.js); no end by time without one.
 // `even`: both sides are players' characters and pick their targets as the
 // allies do (the guild wars' battles of five on five, guild-wars.js); else
 // the foes, creatures, pick theirs at random by position, and two equal
@@ -412,9 +414,9 @@ const FADING_KEYS = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'clean
 const NO_WORDS = Object.freeze({});
 
 /**
- * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number } | null }} fight
+ * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, until?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number } | null }} fight
  */
-export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
+export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, until = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
   // The share of a summoner's summons' blows and poison in a players' duel
   // (`duel.summonPower`, 1711 A): its form's stage up to
@@ -583,6 +585,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // counted in other fights: the threat estimate runs many of them.
   const lowest = duel ? Object.fromEntries(units.map((unit) => [unit.id, unit.hp])) : null;
   let actions = 0;
+  // The time of the last move.
+  let clock = 0;
   let lastActor = null;
   let streak = 0;
 
@@ -3212,11 +3216,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const alive = units.filter((unit) => unit.hp > 0);
     const enemiesLeft = alive.some((unit) => unit.side === 'enemy');
     const alliesLeft = alive.some((unit) => unit.side === 'ally');
-    if (!enemiesLeft || !alliesLeft || actions >= actionLimit) {
+    if (!enemiesLeft || !alliesLeft || actions >= actionLimit || (until !== null && alive.every((unit) => unit.next > until))) {
       return {
         // null: the fight dragged on for too long and the allies withdrew.
         won: !enemiesLeft ? true : !alliesLeft ? false : null,
         actions,
+        clock,
         events,
         // Each unit's HP, and its mana where the fight counted it (skilled).
         units: units.map((unit) => ({ id: unit.id, hp: unit.hp, ...(skilled && { mana: unit.mana }) })),
@@ -3242,6 +3247,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     lastActor = actor;
     actions += 1;
     const t = Math.round(actor.next);
+    clock = t;
     actor.next += actor.interval;
 
     tickEffects(actor, t);
