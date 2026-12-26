@@ -1,0 +1,14 @@
+{
+  "id": "camp3-sawmill-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the great water-powered sawmill of an old slavic village in its third, grandest stage: a tall narrow mill house built of clean, smooth, freshly sawn boards of very pale cream-yellow pine, its steep roof laid of the same wide pale boards in clear straight rows, on its left side a very big round wooden water wheel almost as tall as the mill with bright blue water running over it from a wooden flume, a wide open front facing the lower right with a big saw blade cutting a thick log, beside it on the right a mountain of piled round logs showing their pale yellow cut ends, in front one neat stack of fresh sawn planks; pale fresh sawn timber everywhere, big calm surfaces and few small details: no straw, no thatch, no dark walls, no shingles, no stone, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08044180120362177
+  },
+  "images": 4
+}

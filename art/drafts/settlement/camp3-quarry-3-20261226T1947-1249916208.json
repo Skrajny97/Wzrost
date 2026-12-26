@@ -1,0 +1,14 @@
+{
+  "id": "camp3-quarry-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: a great quarry of pale warm grey limestone in its third, grandest stage, with no house, no hut and no roof at all: a rough half-round cliff of natural light grey rock with cracks and chisel marks, cut into four broad deep terraces like giant steps, open to the front, on its top a great wooden treadwheel crane, a big round wooden wheel with a long beam, lifting one large square grey block on a rope, neat stacks of squared light grey stone blocks at its foot, stone dust and rubble, and a two-wheeled cart loaded with blocks; dry rough stone, light grey with warm grey and brown shadows: not white, not blue, no ice, no snow, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08043303325441149
+  },
+  "images": 4
+}
