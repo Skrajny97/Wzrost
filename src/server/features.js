@@ -57,6 +57,7 @@ let winterTest = false;
 let andrzejkiTest = false;
 let wigiliaTest = false;
 let newYear = false;
+let insight = false;
 let newYearTest = false;
 let conquest = false;
 let conquestBars = false;
@@ -105,6 +106,7 @@ export function readFeatures(env) {
   andrzejkiTest = env.ANDRZEJKI === 'test';
   wigiliaTest = env.WIGILIA === 'test';
   newYear = env.NEWYEAR === 'on' || env.NEWYEAR === 'test';
+  insight = env.INSIGHT === 'on';
   newYearTest = env.NEWYEAR === 'test';
   conquest = env.CONQUEST === 'on';
   conquestBars = env.CONQUEST_BARS === 'on';
@@ -246,6 +248,11 @@ export const wigiliaTestOn = () => wigiliaTest;
 // Year's Day; without the setting nothing of it is in the game.
 export const newYearOn = () => newYear;
 export const newYearTestOn = () => newYearTest;
+// „Autorski Wgląd”, the subscription with the talks with the author
+// (insight.js; the author, 26.12.2026; mock-ups accepted as 3595–3601), where
+// INSIGHT is "on": on the test version first, off in the game until the
+// author says so. Off, nothing of it shows and its routes answer "not found".
+export const insightOn = () => insight;
 // Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
 // where CONQUEST is "on": the game and the test version from 0.6.16 (the
 // author's 1442) and local work (npm run dev). Off (the tests, unless one

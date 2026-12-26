@@ -58460,3 +58460,966 @@ button.ranking-guild {
     color: CanvasText;
   }
 }
+
+/* „Autorski Wgląd” (screens/insight.js), mock-ups: the subscription's card in
+   the Sklep Systemu, its page before the purchase and once bought, the talks
+   with the author and a vote. Gold is the module's own colour, the System's
+   ice-blue what can be tapped and what is chosen; the frames, the tabs, the
+   packs, the ticks and the line to write in are the game's. */
+.insight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.insight p,
+.insight-door p {
+  margin: 0;
+}
+
+/* The gold frame of the module's cards, with the corners of .ornate over
+   the picture in it. */
+.insight-gold {
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(217, 180, 90, 0.6);
+  border-radius: 6px;
+}
+
+.insight-gold.ornate::before {
+  z-index: 2;
+}
+
+/* The author's desk (art/squares/market-mine.png) at the right end of a
+   card's top, a few words on its left. The picture is turned the other way
+   round, so that the book lies on the right, and fades out before the words:
+   two pixels of the screen for one of its own, three where there is room. On
+   a narrow phone it goes a little over the edge (--shift), for the words. */
+.insight-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 132px;
+  margin: -14px -14px 0;
+  padding: 16px 16px 14px;
+}
+
+.insight-desk {
+  --side: 252px;
+  --shift: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--desk) calc(-1 * var(--shift)) 100% / var(--side) auto no-repeat;
+  image-rendering: pixelated;
+  transform: scaleX(-1);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.57 - var(--shift)), transparent calc(var(--side) * 0.67 - var(--shift)));
+  mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.57 - var(--shift)), transparent calc(var(--side) * 0.67 - var(--shift)));
+  pointer-events: none;
+}
+
+.insight-hero-words {
+  display: grid;
+  gap: 6px;
+  width: 53%;
+}
+
+.insight-lead,
+.insight-next {
+  line-height: 1.26;
+  text-wrap: balance;
+}
+
+.insight-lead {
+  font-size: 19px;
+}
+
+/* The card in the Sklep Systemu: the desk, then the price and the way in,
+   whose button reaches up under the picture, beside the last words. */
+.insight-door {
+  gap: 0;
+}
+
+.insight-door > .insight-hero {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.insight-door .insight-desk {
+  background-position-y: calc(100% - 8px);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.57 - var(--shift)), transparent calc(var(--side) * 0.67 - var(--shift))), linear-gradient(to top, transparent 8px, #000 30px);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.57 - var(--shift)), transparent calc(var(--side) * 0.67 - var(--shift))), linear-gradient(to top, transparent 8px, #000 30px);
+  mask-composite: intersect;
+}
+
+.insight-door .insight-hero-words > p {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.insight-door-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -12px;
+  padding-left: 2px;
+}
+
+.insight-price {
+  color: var(--gold);
+  line-height: 1.3;
+  font-family: var(--font-system);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.insight-door-foot > .button {
+  min-width: 112px;
+}
+
+/* The page, in two columns on a computer. */
+.insight-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.insight-about {
+  gap: 14px;
+}
+
+.insight-about > .insight-hero {
+  border-bottom: 1px solid rgba(217, 180, 90, 0.25);
+}
+
+.insight-rows {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.insight-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(217, 180, 90, 0.5);
+  border-radius: 6px;
+  background: rgba(217, 180, 90, 0.08);
+  color: var(--gold);
+}
+
+.insight-mark--system {
+  border-color: var(--system-line);
+  background: var(--system-fill);
+  color: var(--system);
+}
+
+.insight-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.insight-row-text > strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.insight-row-text > .muted {
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+/* How to pay: the two ways in the look of the packs of the Punkty Systemu. */
+.insight-buy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.insight-way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  border-radius: 6px;
+}
+
+.insight-way-name {
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.insight-way-price {
+  color: var(--gold);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.insight-way-text {
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 15px;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.insight-way-means {
+  margin-top: auto;
+  padding-top: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.insight-note {
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* Once bought: that it works and until when, then the day's points and the
+   month's skin with their buttons. */
+.insight-works {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 22px;
+}
+
+.insight-next {
+  font-size: 16px;
+}
+
+.insight-row--act {
+  grid-template-columns: auto minmax(0, 1fr) 114px;
+  align-items: center;
+}
+
+.insight-row--act > .button {
+  width: 100%;
+}
+
+.insight-row--act > .insight-row-text > * {
+  text-wrap: balance;
+}
+
+/* As a skórka in the Sklep Systemu: its preview, in the picture's own size,
+   and beside it its words and the button. */
+.insight-row--skin {
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.insight-row--skin > .insight-row-text {
+  gap: 12px;
+  justify-items: start;
+}
+
+.insight-row--skin .button {
+  min-width: 114px;
+}
+
+.insight-skin {
+  width: 98px;
+  border-color: rgba(217, 180, 90, 0.5);
+}
+
+.insight-skin .sprite--portrait {
+  filter: brightness(0) drop-shadow(0 0 1px var(--champion-gold)) drop-shadow(0 0 7px rgba(217, 180, 90, 0.85));
+}
+
+.insight-ways {
+  display: grid;
+  gap: 16px;
+}
+
+.insight .combat-doors {
+  padding: 0;
+}
+
+.insight .combat-door {
+  width: calc(50% - 7px);
+}
+
+.insight .combat-door-name {
+  padding: 0;
+}
+
+.insight-last {
+  white-space: nowrap;
+}
+
+.insight .combat-door .community-dot {
+  position: static;
+  display: inline-block;
+  margin: 0 0 2px 6px;
+  vertical-align: middle;
+}
+
+.insight-door-art--votes {
+  object-position: 12% 50%;
+}
+
+.insight-resign {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.insight-resign > .insight-note {
+  text-wrap: balance;
+}
+
+/* The talks: the tabs, „Nowy temat” and the topics. */
+.insight-talks,
+.insight-corner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.insight-corner-art {
+  display: none;
+}
+
+.insight-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.insight-topics,
+.insight-post-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-topic {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.insight-topic--answered {
+  border-color: rgba(217, 180, 90, 0.55);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.insight-topic-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.insight-topic-text > strong {
+  font-size: 17px;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.insight-answered {
+  gap: 5px;
+  padding: 2px 8px;
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+}
+
+/* The author's quill, cut out of a scene of the game as the busts of the
+   others are cut out of their portraits. */
+.insight-face--author {
+  position: relative;
+  border-color: var(--gold);
+}
+
+.insight-face--author > .sprite {
+  position: absolute;
+  top: -76px;
+  left: -125px;
+  width: 189px;
+  max-width: none;
+  height: 189px;
+}
+
+/* A topic: its posts, the author's in gold, and the line to write in, which
+   lies on the bottom bar as the chat's does. */
+.insight-post {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+.insight-post--author {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+  box-shadow: inset 3px 0 0 var(--gold), 0 0 16px rgba(217, 180, 90, 0.14);
+}
+
+.insight-post-body {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.insight-post-body > p {
+  font-size: 16px;
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+
+.insight-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.insight-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--champion-gold);
+  font-size: 18px;
+}
+
+.insight-more {
+  flex: none;
+  width: 44px;
+  min-height: 34px;
+  padding: 0;
+}
+
+.insight-others {
+  display: none;
+}
+
+.insight-posts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.screen--game:has(.insight-write) {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+/* A vote: the place it is about, the choices and, once voted, their shares. */
+.insight-pond {
+  justify-content: flex-end;
+  min-height: 134px;
+  padding: 14px 16px;
+  background:
+    linear-gradient(to top, rgba(13, 17, 11, 0.94), rgba(13, 17, 11, 0.6) 34%, rgba(13, 17, 11, 0) 70%),
+    url('/art/places/system-pond.png') 50% 30% / 384px auto;
+  image-rendering: pixelated;
+}
+
+.insight-pond > .insight-lead {
+  font-size: 17px;
+  text-shadow: 0 1px 3px rgba(13, 17, 11, 0.95);
+}
+
+.insight-vote,
+.insight-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.insight-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px 10px 10px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+  color: var(--text);
+  text-align: left;
+}
+
+.insight-choice[aria-checked='true'] {
+  border-color: var(--system);
+  background: linear-gradient(var(--system-fill), var(--system-fill)), var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--system),
+    0 0 14px rgba(143, 227, 239, 0.25);
+}
+
+.insight-choice--mine[aria-checked='true'] {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.insight-choice-art {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 40%, #26331f, #10150d);
+}
+
+.insight-choice-art img {
+  position: absolute;
+  top: 12px;
+  left: 11px;
+  width: 48px;
+  height: 48px;
+}
+
+.insight-choice-art--two img {
+  top: 4px;
+  left: 28px;
+  width: 32px;
+  height: 32px;
+}
+
+.insight-choice-art--two img + img {
+  top: 28px;
+  left: 6px;
+}
+
+.insight-choice-art > b {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px 0;
+  background: var(--bg-deep);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.insight-choice-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.insight-choice-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.insight-choice-name > strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.insight-choice-text > .muted {
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.insight-mine {
+  padding: 1px 7px;
+  border-color: rgba(217, 180, 90, 0.7);
+  color: var(--gold);
+}
+
+.insight-share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+}
+
+.insight-share-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(143, 227, 239, 0.22);
+}
+
+.insight-share-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--system);
+}
+
+.insight-choice--mine .insight-share-bar > i {
+  background: var(--gold);
+}
+
+.insight-share > b {
+  min-width: 38px;
+  font-family: var(--font-system);
+  font-size: 16px;
+  text-align: right;
+}
+
+.insight-votes {
+  text-align: center;
+}
+
+/* Narrow phones. */
+@media (max-width: 374px) {
+  .insight-desk {
+    --shift: 22px;
+  }
+}
+
+@media (max-width: 345px) {
+  .insight-desk {
+    --shift: 46px;
+  }
+
+  .insight-row--act {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .insight-row--act > .button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* On a computer: two columns; the shop's card with the desk along its whole
+   height; a topic beside the list of the others, there in short. */
+:root[data-layout='desktop'] .insight-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+:root[data-layout='desktop'] .insight-door {
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+:root[data-layout='desktop'] .insight-door > .insight-hero {
+  position: static;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+:root[data-layout='desktop'] .insight-door .insight-hero-words {
+  width: 60%;
+}
+
+:root[data-layout='desktop'] .insight-door .insight-hero-words > p {
+  font-size: 17px;
+}
+
+:root[data-layout='desktop'] .insight-door .insight-desk {
+  background-position-y: 100%;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.72), transparent calc(var(--side) * 0.99));
+  mask-image: linear-gradient(90deg, #000 calc(var(--side) * 0.72), transparent calc(var(--side) * 0.99));
+}
+
+:root[data-layout='desktop'] .insight-door-foot {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+}
+
+:root[data-layout='desktop'] .insight-talks {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+:root[data-layout='desktop'] .insight-talks > .insight-topics {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .insight-talks .insight-topic-text {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+:root[data-layout='desktop'] .insight-talks .insight-topic-text > * {
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .insight-talks .insight-topic-text > .insight-answered {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  margin-right: 6px;
+}
+
+:root[data-layout='desktop'] .insight-thread {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .insight-others {
+  display: grid;
+}
+
+.insight-topic--here {
+  border-color: var(--system-line);
+  background: linear-gradient(rgba(143, 227, 239, 0.1), rgba(143, 227, 239, 0.1)), var(--surface);
+}
+
+.insight-topic--here:not(.insight-topic--answered) {
+  box-shadow: inset 3px 0 0 var(--system);
+}
+
+:root[data-layout='desktop'] .insight-write {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.insight-write) {
+  padding-bottom: 48px;
+}
+
+:root[data-layout='desktop'] .insight-pond {
+  min-height: 288px;
+  padding: 18px 20px;
+  background:
+    linear-gradient(to top, rgba(13, 17, 11, 0.94), rgba(13, 17, 11, 0.55) 28%, rgba(13, 17, 11, 0) 55%),
+    url('/art/places/system-pond.png') 40% 50% / 576px auto;
+}
+
+:root[data-layout='desktop'] .insight-pond > .insight-lead {
+  font-size: 20px;
+}
+
+@media (max-width: 1499px) {
+  :root[data-layout='desktop'] .insight-others .insight-face,
+  :root[data-layout='desktop'] .insight-others .insight-answered {
+    display: none;
+  }
+
+  :root[data-layout='desktop'] .insight-others .insight-topic {
+    padding: 10px 12px;
+  }
+
+  :root[data-layout='desktop'] .insight-others .insight-topic-text > strong {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1500px) {
+  :root[data-layout='desktop'] .screen--game:has(.insight) {
+    max-width: 1120px;
+  }
+
+  :root[data-layout='desktop'] .insight {
+    gap: 18px;
+  }
+
+  :root[data-layout='desktop'] .insight-columns {
+    gap: 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-about {
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+
+  :root[data-layout='desktop'] .insight-about .insight-hero {
+    min-height: 198px;
+    padding: 20px 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-about .insight-desk,
+  :root[data-layout='desktop'] .insight-corner .insight-desk {
+    --side: 378px;
+  }
+
+  :root[data-layout='desktop'] .insight-about .insight-lead {
+    font-size: 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-about .insight-hero-words {
+    width: 50%;
+  }
+
+  :root[data-layout='desktop'] .insight-about .insight-next {
+    font-size: 18px;
+  }
+
+  :root[data-layout='desktop'] .insight-rows {
+    gap: 18px;
+    padding: 0 10px;
+  }
+
+  :root[data-layout='desktop'] .insight-row-text > strong {
+    font-size: 18px;
+  }
+
+  :root[data-layout='desktop'] .insight-row-text > .muted {
+    font-size: 16px;
+  }
+
+  :root[data-layout='desktop'] .insight-buy {
+    gap: 18px;
+  }
+
+  :root[data-layout='desktop'] .insight-way {
+    gap: 8px;
+    padding: 18px 12px;
+  }
+
+  :root[data-layout='desktop'] .insight-way-price {
+    font-size: 26px;
+  }
+
+  :root[data-layout='desktop'] .insight-way-text {
+    font-size: 16px;
+  }
+
+  /* „Nowy temat” on the right, under the desk, the topics beside it. */
+  :root[data-layout='desktop'] .insight-talks {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px 24px;
+    align-items: start;
+  }
+
+  :root[data-layout='desktop'] .insight-talks > .insight-topics {
+    grid-column: 1;
+  }
+
+  :root[data-layout='desktop'] .insight-corner {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    gap: 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-corner-art {
+    display: block;
+    height: 210px;
+    overflow: hidden;
+    border: 1px solid rgba(217, 180, 90, 0.6);
+    border-radius: 6px;
+    isolation: isolate;
+  }
+
+  :root[data-layout='desktop'] .insight-corner .insight-desk {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  :root[data-layout='desktop'] .insight-thread {
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-post {
+    padding: 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-post-body > p {
+    font-size: 17px;
+  }
+
+  /* The whole height of the pond's picture, four pixels for one, and the
+     choices as high beside it. */
+  :root[data-layout='desktop'] .insight-pond {
+    min-height: 384px;
+    padding: 22px 26px;
+    background-size: auto, 768px auto;
+  }
+
+  :root[data-layout='desktop'] .insight-pond > .insight-lead {
+    font-size: 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-vote,
+  :root[data-layout='desktop'] .insight-choices {
+    gap: 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice {
+    gap: 18px;
+    padding: 14px 18px 14px 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-art {
+    width: 80px;
+    height: 80px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-art > img:only-of-type {
+    top: 10px;
+    left: 11px;
+    width: 64px;
+    height: 64px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-art--two img {
+    top: 1px;
+    left: 27px;
+    width: 48px;
+    height: 48px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-art--two img + img {
+    top: 31px;
+    left: 5px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-name > strong {
+    font-size: 19px;
+  }
+
+  :root[data-layout='desktop'] .insight-choice-text > .muted {
+    font-size: 16px;
+  }
+}

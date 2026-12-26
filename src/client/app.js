@@ -67,6 +67,7 @@ import { mountGrounds, mountWorld, worldOn } from './screens/brotherhoods.js';
 import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
+import { mountInsight } from './screens/insight.js';
 import { takePaymentReturn } from './screens/shop-points.js';
 import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
@@ -219,6 +220,10 @@ const ROUTES = [
   { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
+  // „Autorski Wgląd” (screens/insight.js), mock-ups: its page in the Sklep
+  // Systemu before and after the purchase, and the talks with the author.
+  { pattern: /^#\/sklep\/(?<page>wglad|wglad-aktywny)$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
+  { pattern: /^#\/wglad(?:\/(?<page>temat|glosowanie))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
   // at one Rozszerzenie from the queue it lengthens (space-offers.js).
   { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
