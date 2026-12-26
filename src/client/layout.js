@@ -484,7 +484,10 @@ export function updateTopbar(now = serverNow()) {
   // The two XP bars in one form (the author, 16.12.2026: „jeśli jedno xp
   // pokazuje sie w procentach to czemu drugie w liczbach”): both as a
   // percentage once either's numbers are too long to show whole.
-  const percent = meterTooLong(character.xp, character.xpToNext) || meterTooLong(character.classXp, character.classXpToNext);
+  // On a phone under 375 px fewer characters fit beside „XP POSTACI”: ten on
+  // one of 320 px.
+  const room = Math.min(15, Math.floor(((window.innerWidth || 375) - 178) / 13));
+  const percent = meterTooLong(character.xp, character.xpToNext, room) || meterTooLong(character.classXp, character.classXpToNext, room);
   topbar.xp.set(character.xp, character.xpToNext, { percent });
   topbar.classXp.set(character.classXp, character.classXpToNext, { percent });
 
