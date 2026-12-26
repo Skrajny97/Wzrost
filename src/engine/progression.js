@@ -163,15 +163,15 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The XP a level needs on server 0: XP an hour of exploring at that level
-// gives (xpPerHour) times the hours the level takes (huntingHours). The first
-// levels need less (earlyXpFactors): in the first inner region the monsters
-// are mostly of levels 1–2, so a level 2–5 character earns less than the
-// curve assumes, and from the 6th level the need climbs smoothly to the
-// curve's by the 13th (#461: before, it jumped from 400 to 1555 XP at the
-// 6th level). A class's level needs classXpFactor of it, by the class level
-// (classXpToNext). What a level costs a character is xpToNext; this one is
-// for what must not grow with a server's slower levels: what a faint takes
+// The XP a level needed before the servers had paces of their own: XP an hour
+// of exploring at that level gives (xpPerHour) times the hours the level takes
+// (huntingHours). The first levels need less (earlyXpFactors): in the first
+// inner region the monsters are mostly of levels 1–2, so a level 2–5 character
+// earns less than the curve assumes, and from the 6th level the need climbs
+// smoothly to the curve's by the 13th (#461: before, it jumped from 400 to
+// 1555 XP at the 6th level). A class's level needs classXpFactor of it, by the
+// class level (classXpToNext). What a level costs a character is xpToNext;
+// this one is for what must not grow with slower levels: what a faint takes
 // (faintPenalty) and what the Plac treningowy gives (trainingXp).
 /**
  * @param {number} level
@@ -183,11 +183,12 @@ export function plainXpToNext(level, content) {
   return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early));
 }
 
-// The XP a level needs: on server 0 as above. A server with a pace of its own
-// (`need`, laid over the data by pace.js) has the hours of its levels in the
-// need alone, past the first ones, which cost the same on every server
-// (`asToday`). The creatures, their gear (gearLevel), the places, the gold and
-// every fight go on reading levelHours, so none of their numbers change.
+// The XP a level needs, by the pace of the server (`need`, laid over the data
+// by pace.js), past the first levels, which cost what they did (`asToday`):
+// so many times the plain need (`factor`), climbing to it by equal steps till
+// the level `joins`; or the hours of the server's own levels (`hours`). The
+// creatures, their gear (gearLevel), the places, the gold and every fight go
+// on reading levelHours, so none of their numbers change.
 /**
  * @param {number} level
  * @param {Content} content
@@ -195,9 +196,20 @@ export function plainXpToNext(level, content) {
  */
 export function xpToNext(level, content) {
   const { need } = content.balance.progression;
-  if (!need || level <= need.asToday) return plainXpToNext(level, content);
+  const plain = plainXpToNext(level, content);
+  if (!need || level <= need.asToday) return plain;
+  if (need.factor) return Math.round(plain * need.factor ** climbed(level, need.asToday, need.joins));
   return Math.max(1, Math.round(xpPerHour(level, content) * Math.exp(needCurve(need.hours)(Math.log(level)))));
 }
+
+// How far a level is on the way from the last one that costs what it did to
+// the first one at the server's full pace: 0 to 1.
+/**
+ * @param {number} level
+ * @param {number} from
+ * @param {number} joins
+ */
+const climbed = (level, from, joins) => Math.min(1, Math.max(0, level - from) / (joins - from));
 
 /** @type {WeakMap<LevelHours, (x: number) => number>} */
 const needCurves = new WeakMap();
@@ -247,11 +259,10 @@ export function hoursToNext(level, xp, content) {
  */
 export const plainClassXpToNext = (level, content) => Math.round(plainXpToNext(level, content) * content.balance.progression.classXpFactor);
 
-// A class's level: classXpFactor of a character's of the same number. On a
-// server with a pace of its own the first ones cost what they do on server 0
-// (`classAsToday`), so that the first skill is chosen on the first day, and
-// from there the cost climbs by equal steps to the character's pace, which it
-// meets at `classJoins`.
+// A class's level: classXpFactor of a character's of the same number. The
+// first ones cost what they did (`classAsToday`), so that the first skill is
+// chosen on the first day, and from there the cost climbs by equal steps to
+// the character's pace, which it meets at `classJoins`.
 /**
  * @param {number} level
  * @param {Content} content
@@ -260,14 +271,13 @@ export function classXpToNext(level, content) {
   const { need, classXpFactor } = content.balance.progression;
   if (!need || level <= need.classAsToday) return plainClassXpToNext(level, content);
   const plain = plainXpToNext(level, content);
-  const share = Math.min(1, (level - need.classAsToday) / (need.classJoins - need.classAsToday));
-  return Math.round(plain * (xpToNext(level, content) / plain) ** share * classXpFactor);
+  return Math.round(plain * (xpToNext(level, content) / plain) ** climbed(level, need.classAsToday, need.classJoins) * classXpFactor);
 }
 
-// Whether a character still takes its stat points back free: up to
-// freeResetMaxLevel, or where the server says so (`freeResetBelowClass`,
-// pace.js) until its class opens the Chata Pustelnika, as nobody sells a Zwój
-// Niepamięci before.
+// Whether a character still takes its stat points back free: until its class
+// opens the Chata Pustelnika (`freeResetBelowClass`, pace.js), as nobody sells
+// a Zwój Niepamięci before, or up to freeResetMaxLevel where the data has no
+// pace laid over it.
 /**
  * @param {{ level: number, classLevel: number }} character
  * @param {Content} content
@@ -300,11 +310,12 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 
 // Half of the XP of the current level, but never below the start of it;
 // `share` of it with the Warownia's Kapliczka (faintShare). Of what the level
-// costs on server 0 (plainXpToNext), whatever it costs here: half of a slow
-// server's level would be a day's exploring for one lost fight. From the 250th
-// level a quarter (balance.hunt.lateFaint, #471): from 0.5.52 to the smooth
-// curve (#461, 0.8.10) the half was of the level's XP without its doubling
-// there, and since #471 the levels from the 250th need what they did then.
+// cost before the servers' paces (plainXpToNext), whatever it costs now: half
+// of a slower level would be twice the exploring, or on server 1 a day of it,
+// for one lost fight. From the 250th level a quarter (balance.hunt.lateFaint,
+// #471): from 0.5.52 to the smooth curve (#461, 0.8.10) the half was of the
+// level's XP without its doubling there, and since #471 the levels from the
+// 250th need what they did then.
 // Below the 250th never more than at the 250th: the curve of #471 made the
 // levels before it dearer (the 249th twice what it was before 0.8.10), and
 // half of them took up to twice the 250th's quarter, a drop at the 250th

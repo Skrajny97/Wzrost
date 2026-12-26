@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
-import { withPace } from '../src/engine/pace.js';
+import { paceOf, withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
@@ -66,25 +66,32 @@ export function validateData(data = loadData()) {
   return errors;
 }
 
-// The pace of each server but the first (pace.json; src/engine/pace.js):
-// entries of the unlocks there are; every place of the Osada but the board,
-// which opens with it, in one module, whose level is its own or that of an
-// unlock of its name; a place whose class level ends the free reset; every
-// mount and only those; points of the hours that rise with the level to the
-// last one there is, a class that joins them later than it leaves the plain
-// need, and no level that needs less than the one before it. The data with
-// the numbers laid over it keeps the rules the data itself does. And the game
-// and its test version stay server 0 (PACE): another server gets a deployment
-// of its own, as a character's XP would mean other levels there.
+// The pace of each server (pace.json; src/engine/pace.js), its own entry with
+// what it takes from another (`like`): entries of the unlocks there are; every
+// place of the Osada but the board, which opens with it, in one module, whose
+// level is its own or that of an unlock of its name; a place whose class level
+// ends the free reset; every mount and only those; a factor of the need that
+// is reached above the levels that keep the old one, or points of the hours
+// that rise with the level to the last one there is; a class that joins later
+// than it leaves the old need, and no level that needs less than the one
+// before it. The data with the numbers laid over it keeps the rules the data
+// itself does. And the game and its test version stay server 0 (PACE): another
+// server gets a deployment of its own, as a character's XP would mean other
+// levels there.
 export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
   for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
   const unlocks = new Map(data.unlocks.map((unlock) => [unlock.id, unlock]));
   const places = data.settlement.places.map((place) => place.id);
   const { maxLevel } = data.balance.progression;
-  for (const [id, pace] of Object.entries(data.pace.servers)) {
+  for (const [id, { like }] of Object.entries(data.pace.servers)) {
     const said = (text) => errors.push(`pace.json (serwer ${id}): ${text}`);
     const before = errors.length;
+    if (like !== undefined && (like === id || !data.pace.servers[like] || data.pace.servers[like].like !== undefined)) {
+      said(`like: nie ma serwera „${like}” z pełnym wpisem`);
+      continue;
+    }
+    const pace = paceOf(data.pace.servers, id);
     for (const [unlock, { level }] of Object.entries(pace.unlocks).filter(([key]) => key !== '$comment')) {
       if (!unlocks.has(unlock)) said(`nie ma odblokowania "${unlock}"`);
       else if (unlocks.get(unlock).level === undefined) said(`${unlock} nie otwiera się na poziomie postaci`);
@@ -105,9 +112,10 @@ export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf
     if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
     const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
     if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
-    const { hours, asToday, classAsToday, classJoins } = pace.levels;
-    if (hours.some((point, i) => i > 0 && point.level <= hours[i - 1].level)) said('levels.hours muszą iść po poziomach');
-    if (hours[0].level > asToday || hours.at(-1).level < maxLevel) said(`levels.hours muszą sięgać od poziomu ${asToday} do ${maxLevel}`);
+    const { factor, joins, hours, asToday, classAsToday, classJoins } = pace.levels;
+    if (factor !== undefined && joins <= asToday) said('levels: asToday < joins');
+    if (hours?.some((point, i) => i > 0 && point.level <= hours[i - 1].level)) said('levels.hours muszą iść po poziomach');
+    if (hours && (hours[0].level > asToday || hours.at(-1).level < maxLevel)) said(`levels.hours muszą sięgać od poziomu ${asToday} do ${maxLevel}`);
     if (classAsToday < asToday || classJoins <= classAsToday) said('levels: asToday ≤ classAsToday < classJoins');
     if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
     if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');

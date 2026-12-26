@@ -367,9 +367,8 @@ const affixLabel = (item, index) => {
 
 // Every way into the Osada asks here first and names what it guards: a place of
 // its board (data/settlement.json), or 'settlement' for what belongs to none of
-// them. On server 0 they all open with the Osada; a server that opens them one
-// module after another (data/pace.json) answers for each by itself, as
-// placeOpen in characters.js. "Testuj Osadę" opens them all.
+// them. The places open one module after another (data/pace.json), each for
+// itself, as placeOpen in characters.js says. "Testuj Osadę" opens them all.
 export function requireOpen(row, place) {
   const unlock = content().unlocksById.settlement;
   if (!settlementOn() || !content().settlement) throw new ApiError(404, 'not_found', 'Osady jeszcze nie ma.');
@@ -623,7 +622,7 @@ export function settlementView(player, stored, board, now) {
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
     wanted,
     // The Stajnia's mounts and the character's (stable.js).
-    stable: stableView(stored),
+    stable: stableView(player.row, stored),
     // The parcels waiting at the Targowisko (market.js), for its dot.
     market: { waiting: player.marketWaiting ?? 0 },
     companions: companionsView(player, stored, now),

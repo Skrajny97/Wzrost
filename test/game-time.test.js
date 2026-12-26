@@ -508,13 +508,15 @@ describe('Time Points and the narrator', () => {
         ['mining-ending', 'card'],
       ],
     );
-    // The author's words, as approved (557, with 557.3 as the author wrote it).
-    assert.equal(lines[0].text[0], 'Dwudziesty piąty poziom postaci… System otworzył przed Tobą Górnictwo i Jubilerstwo.');
+    // The author's words, as approved (557, with 557.3 as the author wrote it), the first without the level it
+    // named, which is another now (data/pace.json).
+    assert.equal(lines[0].text[0], 'System otworzył przed Tobą Górnictwo i Jubilerstwo.');
     assert.equal(lines[2].text[0], 'W Kopalni wydobędziesz kamienie szlachetne i kruszce. Po drodze Twój kilof trafi też na żyły złota.');
     // Fishing, the field and the kitchen open at the same level (3054 A).
     assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
     assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne.');
-    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
+    // The recording says the old level: the line stays silent until the author has heard a cut one.
+    assert.deepEqual(lines.map((line) => line.voice), [undefined, ...lines.slice(1).map((line) => `audio/narration/${line.id}.mp3`)]);
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('mining-welcome') > at('towers-ending'));
     assert.deepEqual(skipWords(tutorial.chapters.mining), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Górnictwo i Jubilerstwo czekają w zakładce Profesje.' });
@@ -580,11 +582,13 @@ describe('Time Points and the narrator', () => {
         ['labyrinth-guardians', 'point'],
       ],
     );
-    // 878.1-878.6 as the author accepted them.
-    assert.equal(lines[0].text[0], 'Trzydziesty poziom postaci… System otworzył przed Tobą Labirynt.');
+    // 878.1-878.6 as the author accepted them, the first without the level it named, which is another now
+    // (data/pace.json).
+    assert.equal(lines[0].text[0], 'System otworzył przed Tobą Labirynt.');
     assert.equal(lines.at(-1).text[0], 'Strażnicy strzegą Artefaktów. Pierwszy pokonany strażnik otworzy Ci Rdzeń.');
-    // The takes the author accepted on the review page (880).
-    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
+    // The takes the author accepted on the review page (880), but the first, which says the old level: the line
+    // stays silent until he has heard a cut one.
+    assert.deepEqual(lines.map((line) => line.voice), [undefined, ...lines.slice(1).map((line) => `audio/narration/${line.id}.mp3`)]);
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('labyrinth-welcome') > at('portals-sweep'));
     assert.deepEqual(skipWords(tutorial.chapters.labyrinth), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Labirynt czeka w Osadzie, w Sali prób.' });
@@ -683,7 +687,8 @@ describe('Time Points and the narrator', () => {
     // The Przymierze's line (1296), recorded anew on 22.12.2026 (3104, 3112).
     for (const id of fresh) {
       assert.equal(line(id).kind, 'point', id);
-      assert.equal(line(id).voice, `audio/narration/${id}.mp3`, id);
+      // The Trudna's says the level it opened at before (data/pace.json) and waits for a cut one.
+      assert.equal(line(id).voice, id === 'hard-hunt' ? undefined : `audio/narration/${id}.mp3`, id);
     }
     // The introduction one line longer: the Sklep Systemu after the Encyklopedia.
     assert.equal(line('shop-system').chapter, undefined);

@@ -90,11 +90,12 @@ export const cardRules = (content) => content.cards;
 /**
  * @param {number} level
  * @param {Content} content
+ * @param {number | null} [kept] the character's (unlocks.js)
  * @returns {boolean}
  */
-export function cardsDrop(level, content) {
+export function cardsDrop(level, content, kept = null) {
   const unlock = cardRules(content)?.drops?.requires;
-  return !unlock || isUnlocked(unlock, level, content);
+  return !unlock || isUnlocked(unlock, level, content, 0, kept);
 }
 
 const LINES = [0, 1, 2];

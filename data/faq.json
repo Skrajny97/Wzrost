@@ -177,7 +177,7 @@
       "id": "defeat",
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",
-      "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: najwyżej połowę tego, ile trzeba na następny poziom, a od 250. poziomu najwyżej ćwierć.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+      "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: na początku gry najwyżej połowę tego, ile trzeba na następny poziom, od 10. poziomu najwyżej ćwierć, a od 250. najwyżej jedną ósmą.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
     },
     {
       "id": "work-queue",

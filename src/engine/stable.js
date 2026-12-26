@@ -25,8 +25,9 @@
 // koniuszy is kept with the others (`relations`, settlement.js).
 
 import { standingOf } from './settlement.js';
+import { reached } from './unlocks.js';
 
-/** @typedef {{ id: string, name: string, level: number, gold: number, shorter: number }} Mount */
+/** @typedef {{ id: string, name: string, level: number, before?: number, gold: number, shorter: number }} Mount */
 /** @typedef {{ settlement?: { stable?: { mounts?: readonly Mount[], resident?: string, relationShorter?: number }, standings?: readonly { points: number }[] } }} StableContent */
 
 // The stages of the mounts in the data, the first at index 0.
@@ -142,21 +143,22 @@ export function mountPrice(stage, owned, content) {
 
 // Why the character, with the mount of `owned` (0 for none), its `level`
 // and `gold`, cannot buy the mount of `stage` now, as { code, message }, or
-// null when it can: any stage above the one it has, from its level, for its
-// price (mountPrice).
+// null when it can: any stage above the one it has, from its level or as long
+// as it has been open to the character (reached in unlocks.js), for its price
+// (mountPrice).
 /**
  * @param {number} stage
  * @param {number} owned
- * @param {{ level: number, gold: number }} character
+ * @param {import('./unlocks.js').CharacterLevels & { gold: number }} character
  * @param {StableContent} content
  * @returns {{ code: string, message: string } | null}
  */
-export function mountBlock(stage, owned, { level, gold }, content) {
+export function mountBlock(stage, owned, { gold, ...who }, content) {
   const mount = mountOf(stage, content);
   if (!mount) return { code: 'invalid_mount', message: 'Nie ma takiego wierzchowca.' };
   if (stage === owned) return { code: 'owned', message: 'Masz już tego wierzchowca.' };
   if (stage < owned) return { code: 'owned', message: 'Masz już lepszego wierzchowca.' };
-  if (level < mount.level) return { code: 'locked', message: `${mount.name}: od ${mount.level}. poziomu postaci.` };
+  if (!reached(mount, who)) return { code: 'locked', message: `${mount.name}: od ${mount.level}. poziomu postaci.` };
   if (gold < (mountPrice(stage, owned, content) ?? Infinity)) return { code: 'not_enough_gold', message: 'Brakuje złota.' };
   return null;
 }

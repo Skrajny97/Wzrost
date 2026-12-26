@@ -96,6 +96,7 @@ import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { keptLevel } from './kept.js';
 import { cardTextsHere, requireParlour } from './parlour.js';
 import { parlourClosed } from './platform.js';
 import { withRelation } from './relations.js';
@@ -285,7 +286,7 @@ export const cardsHere = () => cardsOn() && Boolean(rules());
 // the level the Osada opens at, the author 12.12.2026), where the game has
 // them: what every source that drops one asks (sourceCards, the
 // explorations' cards of effects in hunts.js, the Labyrinth's).
-export const cardsDropFor = (row) => cardsHere() && cardsDrop(row.level, content());
+export const cardsDropFor = (row) => cardsHere() && cardsDrop(row.level, content(), keptLevel(row));
 
 // The level whose lands the professions' and the Gildia's cards come from
 // (903): the higher of the character's level and its class level.

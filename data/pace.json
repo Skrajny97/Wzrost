@@ -1,10 +1,24 @@
 {
-  "$comment": "Tempo serwera (src/engine/pace.js; DECISIONS.md, „Tempo serwera w jednym miejscu”): jedno miejsce na wszystko, co serwer ma inaczej niż dzisiejsza gra. Dzisiejsza gra to serwer 0. Nie ma tu wpisu, więc żadna jej liczba nie może się stąd zmienić. Liczby serwera, który ma wpis, kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie wie, na którym jest serwerze. Który serwer prowadzi wdrożenie, mówi PACE w wrangler.jsonc. Angielskie teksty są w data/en/pace.json.",
+  "$comment": "Tempo serwera (src/engine/pace.js; DECISIONS.md, „Tempo serwera w jednym miejscu” i „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”): ile kosztują poziomy, od którego poziomu otwiera się każda część gry i co musi iść razem z nimi. Te liczby kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze. Który serwer prowadzi wdrożenie, mówi PACE w wrangler.jsonc. Poziom otwarcia, który tu jest wyższy niż w pozostałych plikach, zostawia tamten jako dawny (before): co postać miała otwarte w dniu zmiany, zostaje jej otwarte. Angielskie teksty są w data/en/pace.json.",
   "servers": {
+    "0": {
+      "$comment": "Serwer 0, czyli dzisiejsza gra (decyzja autora z 26.12.2026: „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey”). Otwarcia ma te same co serwer 1 (like), a własne są tylko liczby poniżej.",
+      "like": "1",
+      "levels": {
+        "$comment": "Ile razy więcej doświadczenia potrzebuje poziom postaci i klasy (factor; jedna liczba do zmiany). Do poziomu asToday postać, a do classAsToday klasa potrzebuje tyle co dawniej, potem koszt rośnie równymi krokami i od poziomu joins, a u klasy od classJoins, jest pełny. Gdy zmienia się factor, razem z nim zmienia się mnożnik w migracji, która przelicza zebrane już doświadczenie.",
+        "factor": 2,
+        "asToday": 4,
+        "joins": 10,
+        "classAsToday": 10,
+        "classJoins": 18
+      },
+      "professionMinutes": 20,
+      "youngChests": { "factor": 4, "fullTo": 8, "until": 14 }
+    },
     "1": {
       "$comment": "Serwer 1: wolniejsze poziomy i Osada otwierana modułami (plan 3563, przyjęty 25.12.2026).",
       "levels": {
-        "$comment": "Godziny eksploracji na poziom, czytane tylko przez doświadczenie potrzebne na poziom (xpToNext). Stwory, przedmioty, złoto, miejsca i walki czytają dalej progression.levelHours z balance.json, a omdlenie i Plac treningowy liczą się z tego, ile poziom kosztuje na serwerze 0. Do poziomu asToday postać potrzebuje tyle co na serwerze 0, a wyżej przez punkty hours idzie gładka krzywa, tak jak przez levelHours. Poziom klasy do classAsToday kosztuje tyle co na serwerze 0 (pierwszą umiejętność wybiera się pierwszego dnia), od classJoins tyle godzin co poziom postaci, a pomiędzy nimi rośnie krok po kroku.",
+        "$comment": "Godziny eksploracji na poziom, czytane tylko przez doświadczenie potrzebne na poziom (xpToNext). Stwory, przedmioty, złoto, miejsca i walki czytają dalej progression.levelHours z balance.json, a omdlenie i Plac treningowy liczą się z tego, ile poziom kosztował dawniej. Do poziomu asToday postać potrzebuje tyle co dawniej, a wyżej przez punkty hours idzie gładka krzywa, tak jak przez levelHours. Poziom klasy do classAsToday kosztuje tyle co dawniej (pierwszą umiejętność wybiera się pierwszego dnia), od classJoins tyle godzin co poziom postaci, a pomiędzy nimi rośnie krok po kroku.",
         "asToday": 4,
         "hours": [
           { "level": 4, "hours": 0.134 },
@@ -34,7 +48,7 @@
         "classJoins": 18
       },
       "unlocks": {
-        "$comment": "Poziomy wpisów z unlocks.json na tym serwerze, a przy message także ich komunikat Systemu. Profesja bierze stąd swój unlockLevel, a guild to też poziom założyciela gildii (found.level w guilds.json). Czego tu nie ma, otwiera się jak na serwerze 0.",
+        "$comment": "Poziomy wpisów z unlocks.json na tym serwerze, a przy message także ich komunikat Systemu. Profesja bierze stąd swój unlockLevel, a guild to też poziom założyciela gildii (found.level w guilds.json). Czego tu nie ma, otwiera się na poziomie z unlocks.json.",
         "hunts-1h": { "level": 5 },
         "hunts-2h": { "level": 10 },
         "hunts-4h": { "level": 15 },

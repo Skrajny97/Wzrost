@@ -401,10 +401,10 @@ function prepare(built, lang) {
 }
 
 // The content by the server's pace (PACE, features.js), one of them for a
-// deployment, and by the language: another server's numbers are laid over the
-// data before anything reads it (withPace in the engine).
+// deployment, and by the language: the server's numbers are laid over the data
+// before anything reads it (withPace in the engine).
 /** @type {Record<string, Record<string, any>>} */
-const contentByPace = { 0: { pl: prepare(buildContent(polishData), 'pl') } };
+const contentByPace = { 0: { pl: prepare(buildContent(withPace(polishData, '0')), 'pl') } };
 export function contentIn(lang) {
   const contents = (contentByPace[serverPace()] ??= {});
   contents[lang] ??= prepare(buildContent(withPace(dataIn(lang), serverPace())), lang);

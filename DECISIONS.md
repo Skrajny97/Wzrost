@@ -23421,6 +23421,8 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 
 Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu”. To podwaliny pod serwer 1 według planu z poprzedniego rozdziału. Na obecnym serwerze nic się od nich nie zmienia, a serwera 1 jeszcze nie ma: brakuje osobnej bazy i wyboru serwera. Kod: `src/engine/pace.js`, liczby: `data/pace.json`.
 
+Tego samego dnia autor zdecydował, że serwer 0 też dostaje wolniejsze poziomy i ograniczenia: rozdział „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”. Niżej „serwer 0”, „dziś” i „jak dotąd” znaczą grę sprzed tamtej zmiany.
+
 1. **Jedno miejsce na wszystko, co serwer ma inaczej.** `data/pace.json` ma wpis dla każdego serwera poza zerowym. Serwer 0 wpisu nie ma, więc gra na samych danych, tak jak dotąd. Liczby serwera 1 kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze.
 2. **Który to serwer, mówi `PACE` w `wrangler.jsonc`:** „0” w grze, na wersji testowej i lokalnie. Zmienna idzie tą samą drogą co inne przełączniki (`src/server/features.js`), a strona i aplikacja na iPhone’a dostają gotowe dane z serwera, więc niczego nie trzeba w nich wycinać. Walidator nie przepuści innej wartości w grze ani na wersji testowej, bo zmiana tempa pod postaciami, które już grają, zmieniłaby im poziomy.
 3. **Wolniejsze są tylko poziomy.** Godziny na poziom czyta samo doświadczenie potrzebne na poziom (`xpToNext`). Stwory, ich pancerz, przedmioty, złoto i miejsca czytają dalej `levelHours`, więc ta sama wyprawa daje na obu serwerach dokładnie to samo. Setny poziom wypada po 121 dniach, gdy ktoś zagląda cztery razy dziennie, i po 67, gdy gra cały dzień, a pięćdziesiąty po 48 i 25 dniach. To krzywa, przy której autor przyjął plan.
@@ -23695,3 +23697,45 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
 - 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
 - Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
+
+## Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0 (26.12.2026)
+
+Autor: „musimy powoli szykować podział na serwery i wprowadzac też na serwer 0 czyli aktualną wersję ograniczenia lvlowe i wolniejszy lvl curve bo duzo boostów doszło”, „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey” i „wystarczyłoby chyba 2-3 razy zwiekszyc wymagana ilość xp klasy i postaci”. Kod: `src/engine/pace.js`, `src/engine/progression.js` i `src/server/kept.js`. Liczby: wpis „0” w `data/pace.json`. Migracja: `0335_twice_as_slow.sql`.
+
+1. **Poziom postaci i poziom klasy potrzebują dwa razy więcej doświadczenia.** Początek zostaje: pierwsze cztery poziomy postaci i pierwsze dziesięć poziomów klasy kosztują tyle co dotąd. Potem koszt rośnie równymi krokami i jest pełny od 10. poziomu postaci, a u klasy od 18. Ile razy, mówi jedna liczba (`factor`). Gdyby miała być inna niż 2, przed wdrożeniem trzeba zmienić też mnożnik w migracji. Pilnuje tego test.
+2. **Wolniejsze są tylko poziomy.** Stwory, walki, przedmioty, złoto i miejsca czytają dalej `levelHours`, więc ta sama wyprawa daje dokładnie to samo co dotąd.
+3. **Otwarcia są takie jak w przyjętym planie serwera 1** (3563). Serwer 0 bierze je od niego (`like`), więc liczby stoją w jednym miejscu.
+   - Osada otwiera się modułami: Tablica zleceń od 20. poziomu, Garbarnia, Chata zielarki i Kuźnia od 25., Karczma i Salon Gier od 30., Targowisko i Pracownia Zaklinaczki od 35., Arena od 40., Sala prób z Labiryntem od 45., Stajnia od 50., a Chata Pustelnika od 50. poziomu klasy.
+   - Trudna wyprawa jest od 35. poziomu, Piekielna od 65., a wierzchowce od 50., 100. i 150.
+   - Wcześniej niż dotąd otwierają się: wyprawy na 1, 2, 4 i 8 godzin (od 5., 10., 15. i 20. poziomu), Górnictwo i Jubilerstwo (od 15.), Rybołówstwo, Rolnictwo i Gotowanie (od 20.) i zakładanie gildii (od 15.).
+   - Darmowe zerowanie punktów jest do 50. poziomu klasy, a nie do 20. poziomu postaci.
+4. **Kto już gra, niczego nie traci.** Migracja mnoży zebrane doświadczenie postaci, klasy i Profesji tak samo, jak urósł koszt poziomu, więc każdy pasek stoi w tym samym miejscu. Poziomy się nie zmieniają.
+5. **Co postać miała otwarte w dniu zmiany, zostaje jej otwarte na stałe,** a do reszty dochodzi na nowych poziomach.
+   - Migracja zapisuje poziom z tego dnia (`kept` w kolumnie `prefs`). Otwarcie, które się przesunęło w górę, ma obok dawny poziom (`before`) i jest otwarte dla każdego, kto tego dnia już go miał. Kolumna przychodzi razem z postacią, więc zapytań do bazy nie przybyło, a w tabeli postaci nie doszła nowa.
+   - Wystarcza sam poziom postaci, bo wszystko, co otwiera się teraz później, otwierało się dotąd według niego. Poniżej 10. poziomu nic takiego nie było, więc młodsze postacie nie mają tego wpisu. Nie mają go też postacie założone po zmianie.
+   - Stajnia pokazuje takiej postaci dawny poziom przy wierzchowcu, którego mogła już kupić. System nie ogłasza jej drugi raz tego, co ma.
+   - Na Arenie rywale to nadal ci, którzy ją mają: od 40. poziomu albo z dawnym otwarciem. Dzięki temu postacie między 25. a 39. poziomem dalej mają rywali ze swojego poziomu. O Pojedynku towarzyskim decyduje Arena obu osób.
+6. **Co liczy się jako część poziomu, zostaje takie jak dotąd.** Omdlenie zabiera, a Plac treningowy daje tyle doświadczenia co przed zmianą. Reszta źródeł nie zależy od kosztu poziomu: wyprawy, Wieże, Labirynt, Kultywacja i Profesje liczą godziny, a zadania, kalendarz i seria dni nie dają doświadczenia. Towarzysze nie mają własnego (1287 B).
+7. **Co idzie razem z wolniejszymi poziomami:**
+   - **Profesje dwa razy wolniej:** awans z poziomu L kosztuje 20 × L minut pracy zamiast 10 × L. Ich poziomy dokładają statystyki i liczą godziny, więc bez tego na tym samym poziomie postaci dawałyby o jedną trzecią więcej niż dotąd.
+   - **Dodatkowe skrzynie młodych postaci** są cztery razy częstsze do 8. poziomu i kończą się na 14., a nie na 15. i 25. Do 20. poziomu postać znajdzie wtedy tyle samo przedmiotów co dotąd: 20 zamiast 19, gdy gra cały dzień, i 29 tak jak dotąd, gdy zagląda cztery razy dziennie. Bez tego byłoby ich 34 i 53. Między 9. a 24. poziomem godzina wypraw daje za to mniej przedmiotów niż dotąd.
+   - **Nagrody dają tylko to, co jest już otwarte,** jak na serwerze 1.
+8. **Ile to daje naprawdę** (model dwóch graczy na dzisiejszym silniku, zwykłe wyprawy, dni do poziomu postaci):
+
+   | | 20. | 50. | 100. | 200. |
+   |---|---|---|---|---|
+   | zagląda 4 razy dziennie, dotąd | 1,2 | 8,4 | 34 | 114 |
+   | koszt ×2 | 1,2 | 13 | 61 | 202 |
+   | koszt ×2,5 | 1,4 | 16 | 74 | 250 |
+   | koszt ×3 | 1,6 | 19 | 86 | 298 |
+   | gra cały dzień, dotąd | 0,2 | 3,4 | 18 | 65 |
+   | koszt ×2 | 0,4 | 7 | 34 | 119 |
+   | koszt ×2,5 | 0,5 | 9 | 42 | 145 |
+   | koszt ×3 | 0,5 | 10 | 50 | 174 |
+
+   - Od 50. poziomu koszt ×2 wydłuża drogę 1,6–2,1 raza, a graczom, którzy chodzą na Trudne i Piekielne wyprawy, 1,9–2,9 raza, bo te tryby otwierają się później. To najbliżej „2 razy wolniej”. Koszt ×2,5 daje 1,9–2,7 (na Trudnych i Piekielnych 2,3–3,5), a ×3 daje 2,3–3,0 (2,6–4,0).
+   - Mniej niż dwa razy wychodzi przez Kultywację. Ma teraz dwa razy więcej czasu, więc na 100. poziomie postaci stoi na 11. poziomie zamiast na 6. i dokłada więcej doświadczenia. W modelu bez niej koszt ×2 daje równo dwa razy dłuższą drogę.
+   - Między 10. a 30. poziomem ktoś, kto zagląda cztery razy dziennie, idzie tak szybko jak dotąd, bo dłuższe wyprawy otwierają mu się teraz dużo wcześniej. Gdyby zostały od 25., 35., 50. i 75. poziomu, koszt ×2 wydłużałby mu każdy etap 1,8–1,9 raza. Wystarczy do tego własne `unlocks` we wpisie „0”, bez zmian w kodzie.
+9. **Trzy kwestie narratora bez poziomu.** `mining-welcome` mówiła „Dwudziesty piąty poziom postaci…”, `labyrinth-welcome` „Trzydziesty poziom postaci…”, a `hard-hunt` „Od dziesiątego poziomu…”. Zostały słowa bez liczby, po polsku i po angielsku. Dawne nagrania mówią stary poziom, więc te trzy kwestie są na razie bez głosu. Wystarczy przyciąć początek nagrań, a potem ocenia je autor.
+10. **Wdrożenie.** Migracja idzie tuż przed nowym kodem. Przez tę chwilę dawna gra czyta już przeliczone paski, więc kto akurat wtedy odbierze wyprawę, może zyskać jeden poziom. Nikt nic nie straci.
+11. **Testy** czytają dalej dane bez tempa (`PACE: 'data'` w `test/helpers/server.js`), chyba że same wskażą serwer, bo tak były pisane testy pozostałych modułów. Nowe zasady trzymają `test/pace.test.js`, `test/pace-gates.test.js`, `test/pace-page.test.js` i `test/pace-old.test.js` (postać sprzed zmiany, przez API i na prawdziwej migracji).

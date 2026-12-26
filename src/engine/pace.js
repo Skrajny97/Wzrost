@@ -1,14 +1,17 @@
 // @ts-check
 // The pace of a server (data/pace.json; DECISIONS.md, „Tempo serwera w jednym
-// miejscu”): how long its levels take, from which level each part of the game
-// opens, and what has to change with them. Server 0 is the game as it is: it
-// has no entry there, so its data goes on untouched. Another server's numbers
-// are laid over the raw data before buildContent reads it, and from there on
-// nothing asks which server it is. Only what server 0 has no need of has a
-// name of its own, which the schemas refuse in the data files themselves:
-// `need` and `freeResetBelowClass` in balance.progression, `fromLevel` of the
-// Trudna and of the Piekielna wyprawa, `opens` of a place of the Osada and
-// `onlyOpen` of the rewards.
+// miejscu” and „Dwa razy wolniejsze poziomy i ograniczenia poziomów na
+// serwerze 0”): what its levels cost, from which level each part of the game
+// opens, and what has to change with them. The server's numbers are laid over
+// the raw data before buildContent reads it, and from there on nothing asks
+// which server it is. What only a pace has goes by a name of its own, which
+// the schemas refuse in the data files themselves: `need` and
+// `freeResetBelowClass` in balance.progression, `fromLevel` of the Trudna and
+// of the Piekielna wyprawa, `opens` of a place of the Osada, `onlyOpen` of
+// the rewards, and `before`, the level a thing opened at until the pace
+// raised it: whoever had that level by then keeps it open (unlocks.js). The
+// data without a pace is the game as it was until 26.12.2026, which the
+// modules' own tests still read.
 //
 // And the levels the game's texts name ({arenaLevel}), which come from the
 // same data, so that no text says the level of another server.
@@ -18,8 +21,8 @@
 /** @typedef {Record<string, any>} Entry An entry of a data file's list. */
 
 /**
- * The raw data as the server `id` plays it: itself where the server has no
- * pace of its own.
+ * The raw data as the server `id` plays it: itself where there is no pace of
+ * that name.
  * @param {Raw} raw
  * @param {string} id
  * @returns {Raw}
@@ -27,39 +30,41 @@
 export function withPace(raw, id) {
   const servers = raw.pace?.servers ?? {};
   if (!Object.hasOwn(servers, id)) return raw;
-  /** @type {Raw} */
-  const pace = servers[id];
+  const pace = paceOf(servers, id);
   /** @type {Entry[]} */
   const modules = pace.settlement.modules;
+  // An opening raised above the level the data has for it, or given to the
+  // class's level, keeps that level as `before`.
+  const raised = (/** @type {number | undefined} */ now, /** @type {number | undefined} */ was) => (was !== undefined && (now === undefined || now > was) ? { before: was } : {});
+  const osada = raw.unlocks.find((/** @type {Entry} */ unlock) => unlock.id === 'settlement').level;
   // A module with a level of its own is one more entry of the unlocks, after
-  // the Osada's, so the System tells of it as of every other.
-  const added = modules.filter((module) => module.message).map(({ places: _, ...entry }) => ({ ...entry, feature: 'settlement' }));
+  // the Osada's, so the System tells of it as of every other. Its places
+  // opened with the Osada before.
+  const added = modules.filter((module) => module.message).map(({ places: _, ...entry }) => ({ ...entry, ...raised(entry.level, osada), feature: 'settlement' }));
   /** @type {Entry[]} */
   const unlocks = raw.unlocks.flatMap((/** @type {Entry} */ unlock) => {
-    const here = { ...unlock, ...pace.unlocks[unlock.id] };
+    const here = { ...unlock, ...pace.unlocks[unlock.id], ...raised(pace.unlocks[unlock.id]?.level ?? unlock.level, unlock.level) };
     return unlock.id === 'settlement' ? [here, ...added] : [here];
   });
   /** @type {Record<string, string>} */
   const opens = Object.fromEntries(modules.flatMap((module) => module.places.map((/** @type {string} */ place) => [place, module.id])));
   const opening = (/** @type {string} */ place) => /** @type {Entry} */ (unlocks.find((unlock) => unlock.id === opens[place]));
   const { balance, settlement, professions, quests, cards, guilds } = raw;
+  const harder = (/** @type {'hard' | 'hell'} */ mode) => ({ ...balance.challenge[mode], fromLevel: pace.harder[mode], ...raised(pace.harder[mode], balance.challenge.fromLevel) });
+  const stakesFrom = Math.max(cards.live.minLevel, opening('casino').level);
   return {
     ...raw,
     unlocks,
     balance: {
       ...balance,
       progression: { ...balance.progression, need: pace.levels, freeResetBelowClass: opening(pace.freeResetUntil).classLevel },
-      challenge: {
-        ...balance.challenge,
-        hard: { ...balance.challenge.hard, fromLevel: pace.harder.hard },
-        hell: { ...balance.challenge.hell, fromLevel: pace.harder.hell },
-      },
+      challenge: { ...balance.challenge, hard: harder('hard'), hell: harder('hell') },
       rewards: { ...balance.rewards, youngChests: pace.youngChests },
     },
     settlement: {
       ...settlement,
       places: settlement.places.map((/** @type {Entry} */ place) => (opens[place.id] ? { ...place, opens: opens[place.id] } : place)),
-      stable: { ...settlement.stable, mounts: settlement.stable.mounts.map((/** @type {Entry} */ mount) => ({ ...mount, level: pace.mounts[mount.id] })) },
+      stable: { ...settlement.stable, mounts: settlement.stable.mounts.map((/** @type {Entry} */ mount) => ({ ...mount, level: pace.mounts[mount.id], ...raised(pace.mounts[mount.id], mount.level) })) },
     },
     professions: {
       ...professions,
@@ -72,12 +77,21 @@ export function withPace(raw, id) {
       rewardGoods: { ...professions.rewardGoods, onlyOpen: pace.rewardsOnlyOpen },
     },
     quests: { ...quests, rewards: { ...quests.rewards, onlyOpen: pace.rewardsOnlyOpen } },
-    // The cards drop once the Salon Gier is there to play them in, as on
-    // server 0 once the Osada is, and the live matches for gold come with it.
-    cards: { ...cards, drops: { ...cards.drops, requires: opens.casino }, live: { ...cards.live, minLevel: Math.max(cards.live.minLevel, opening('casino').level) } },
+    // The cards drop once the Salon Gier is there to play them in, as they
+    // did once the Osada was, and the live matches for gold come with it.
+    cards: { ...cards, drops: { ...cards.drops, requires: opens.casino }, live: { ...cards.live, minLevel: stakesFrom, ...raised(stakesFrom, cards.live.minLevel) } },
     guilds: { ...guilds, found: { ...guilds.found, level: pace.unlocks.guild?.level ?? guilds.found.level } },
   };
 }
+
+/**
+ * A server's whole entry: its own numbers and, where it says so (`like`), the
+ * other server's in place of those it does not have.
+ * @param {Record<string, Raw>} servers
+ * @param {string} id
+ * @returns {Raw}
+ */
+export const paceOf = (servers, id) => ({ ...(servers[id].like && servers[servers[id].like]), ...servers[id] });
 
 /**
  * The levels the texts name, by the word that stands for each in them. `data`:

@@ -8,6 +8,7 @@
 // its store started filling. The server passes the time. The Zbieracz
 // Systemu, once bought, collects every store as it goes (collectorTakes).
 
+import { classXpToNext, plainClassXpToNext } from './progression.js';
 import { countedForm, decimalText, word } from './text.js';
 import { weekCount } from './weeks.js';
 
@@ -319,26 +320,31 @@ export function effectAt(effect, level) {
 }
 
 // The effect of a building at a level, as the page shows it: "o 20%", or
-// for a production building "6 drewna na godzinę… na 1 h".
+// for a production building "6 drewna na godzinę… na 1 h". `classLevel`: the
+// class's level of the character it is shown to.
 /**
  * @param {Building} building
  * @param {number} level
  * @param {Content} content
+ * @param {number} [classLevel]
  * @returns {string}
  */
-export function effectText(building, level, content) {
+export function effectText(building, level, content, classLevel = 1) {
   const { effect } = building;
   // The Strażnica gives only its first effect below `fromLevel`.
   if (effect.fromLevel && level < effect.fromLevel) return effect.startText;
   // The Szklarnia's hours are told as those of the Zagajnik, where an hour
   // brings `gathering.yield` times the herbs it counts with (#535).
   const value = effectAt(effect, level) / (effect.kind === 'greenhouse' ? (content.gathering.yield ?? 1) : 1);
+  // The Plac treningowy's least share of a class level a training gives
+  // (1493), at the level: so much less where the class's level needs more than
+  // a training is counted by (trainingXp in fortress.js).
+  const levelShare = effect.levelShare ? (effect.levelShare * level * plainClassXpToNext(classLevel, content)) / classXpToNext(classLevel, content) : 0;
   const text = effect.text
     .replace('{value}', shownValue(value, effect.unit, content))
     .replace('{hours}', `${effect.storageHours * level}\u00a0h`)
-    // The Plac treningowy's least share of a class level a training gives
-    // and its share more class XP from explorations (1493), at the level.
-    .replace('{levelShare}', shownValue((effect.levelShare ?? 0) * level, 'percent', content))
+    .replace('{levelShare}', shownValue(levelShare, 'percent', content))
+    // And its share more class XP from explorations.
     .replace('{huntClassXp}', shownValue((effect.huntClassXp ?? 0) * level, 'percent', content));
   if (effect.startText) return `${effect.startText}, ${text}`;
   // A building that exchanges resources (the Stół rozbiórki) adds its rate
