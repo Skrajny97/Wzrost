@@ -14,6 +14,7 @@ import { useServer } from './helpers/server.js';
 
 // By file and what is listed: why it never gets long.
 const SHORT = {
+  'behind-door.js all': 'the columns of one row',
   'card-arena.js ids': 'the rivals offered at once',
   'chat.js ids': 'the items linked in one message',
   'chest.js kinds': 'the kinds of goods in the data',
