@@ -1,0 +1,23 @@
+{
+  "id": "insight-system-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the woman of the first picture, this same design drawn again richer, cleaner and more majestic: the chosen champion of the ancient magical System in an old Slavic fantasy world, clearly a woman: tall, slender and athletic, narrow shoulders, a breast, a small waist, round hips, slim arms and long slim legs; the same dark graphite plate armour with thin glowing turquoise lines along the edges of its plates, shaped for a woman: a fitted breastplate with the same round crystal of turquoise light in its middle, slim shoulder plates, a narrow plated belt, slim arms and legs; the same dark helmet with a steel grey half visor over brow, eyes and nose, one line of turquoise light down the middle of the brow and two slanted eyes of equal size glowing turquoise; below the visor her own bare face, light natural skin, soft rose red lips and a slender chin; very long smooth raven black hair with cool teal lights flows out from under the helmet over one shoulder down to the waist; the same two wings of pure turquoise light behind her shoulders, the same size and shape, their lower edges like long feathers; the same long dark torn cloak whose hem breaks into small glowing turquoise squares; the same slender sword of turquoise light in one hand, held low, its point down and to the side; her other hand resting on her hip; calm, proud and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole cloak inside the image with clear empty space on every side, about ten pixels above the head and below the feet, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/skins/insight-system-female-2.png",
+      "usage": "the pattern: this same design, the same stance, size, place, silhouette, wings, cloak, sword, streaming hair and colours, drawn richer, cleaner and more majestic"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the man of this design: only the look of the armour, the helmet with its line of light, the crystal, the wings of light and the torn cloak, in every detail and colour; not his broad body, not his jaw"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08028481443723043
+  },
+  "images": 4
+}
