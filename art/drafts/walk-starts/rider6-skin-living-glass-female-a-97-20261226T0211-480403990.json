@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-female-a-97",
+  "tool": "pixellab resize",
+  "description": "a queen of stained glass, sitting, seen exactly from the side, a crown of tall sharp golden glass shards, a ruby glass mask with one white glowing eye, red lips, long streaming black hair with blue shine, small ruby glass shards on the shoulder, a golden glass breastplate, a gown of red, orange and golden glass panes with violet folds, a ruby knee and tall ruby boots, a cloak of blue glass blades, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-gw.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.015621299783388772
+  },
+  "images": 1
+}

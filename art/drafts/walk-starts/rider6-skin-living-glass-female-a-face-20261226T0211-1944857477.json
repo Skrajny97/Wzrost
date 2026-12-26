@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-female-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a beautiful proud queen of stained glass: a smooth ruby red glass mask covers brow, eye and the bridge of the nose, a bright red light along its brow, dark ruby below; in it one narrow almond-shaped eye glowing white with a dark line above it; below the mask a fine nose tip, a soft smooth cheek, small full red lips and a small soft chin of light natural skin, a long slender bare neck. On the mask stands the crown of tall golden glass shards, black hair falls behind the cheek. A clean clear shape with few large pixels, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-gw-head.png",
+  "mask": "art/inputs/riders/epic-gw-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802499811384413
+  },
+  "images": 1
+}

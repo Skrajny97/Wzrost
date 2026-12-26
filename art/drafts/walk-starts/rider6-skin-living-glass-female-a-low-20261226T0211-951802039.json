@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-female-a-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size and the same light as the rest of the picture, seen exactly from the side, facing right: cloak and gown of a sitting queen of stained glass. On the left her cloak: six broad flat blades of blue glass that spread like a fan from the shoulder backwards and down, every blade one smooth piece with a light facet along its rear edge and a darker facet along its front edge, one clean sharp point, one single dark line between two blades, midnight blue at the shoulder, bright light blue at the point. In front of it her long gown of glass panes: its upper tier lies over the level thigh, large calm panes in crimson, orange and golden yellow with thin dark lead lines, light from above, closed below by a thin bronze rim that runs along the underside of the thigh; below the rim large slanting panes in red and orange with one golden yellow light fall backwards down the horse's flank along a bronze front edge; at the bottom and behind them the skirt spreads in a few round violet folds with dark valleys and a wavy hem. Few large clear shapes, crisp dark outline. No feathers, no hair, no noise, no loose pixels, no second leg, no horse, no saddle, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-gw-low.png",
+  "mask": "art/inputs/riders/epic-gw-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025690823131137
+  },
+  "images": 1
+}
