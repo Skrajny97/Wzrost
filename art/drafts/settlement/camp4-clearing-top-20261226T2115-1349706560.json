@@ -1,0 +1,14 @@
+{
+  "id": "camp4-clearing-top",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same light brown trodden earth, the same dark blue-green forest and the same grey rock as in the rest of the picture, seamless: every thing that reaches the empty strips from both sides goes on through them: the trodden clearings and the winding paths of earth, the grass with a few small flowers, stones and ferns, the blue stream at the left, the wall of grey rock at the top, the dark firs and the old oaks of the forest along both sides, every tree and every stone whole; no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp4/clearing-top.png",
+  "mask": "art/inputs/camp4/clearing-top-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

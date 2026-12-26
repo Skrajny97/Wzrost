@@ -1,0 +1,14 @@
+{
+  "id": "camp4-house-1-b",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference picture: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the hero's first poor house in the camp: one tiny low log hut of a single room with a steep patched roof of grey-brown mossy wooden shingles, one low plank door, one very small window with a blue shutter and warm yellow light, a short crooked stone chimney; nothing else: no porch, no balcony, no dormer",
+  "style": "art/references/camp4/style/house-crop.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02443458990669251
+  },
+  "images": 1
+}

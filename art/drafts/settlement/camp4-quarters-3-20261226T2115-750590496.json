@@ -1,0 +1,23 @@
+{
+  "id": "camp4-quarters-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great quarters of the camp's hired warriors, its outline a very long low hall: a long low house of dark round logs, three times as long as it is wide, under one long low roof of grey-brown mossy wooden shingles, along its front facing the lower right four plank doors in a row, each with a small window with warm light beside it, round wooden shields in dull worn colours and crossed spears hanging on the wall between the doors, before it a long bench and a rack with spears, two small warm lanterns, a low stone chimney at its far end; long and low, one storey: no balcony, no dormer, no porch",
+  "style": "art/references/camp4/style/quarters.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/style/house.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    },
+    {
+      "path": "art/references/camp4/style/loot-shed.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08043713376257154
+  },
+  "images": 4
+}

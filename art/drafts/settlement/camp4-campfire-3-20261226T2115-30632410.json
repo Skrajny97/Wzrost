@@ -1,0 +1,23 @@
+{
+  "id": "camp4-campfire-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great hearth of the camp in the open air: a broad round hearth ringed with big grey field stones, high bright flames over glowing logs in it, a big black iron cauldron hanging on a chain from a strong tripod of three dark poles over the fire, around it three long benches of dark half logs with brown hides on them, behind it two low posts of dark brown wood, each carved as the face of a bearded old man, not higher than the tripod, a stack of firewood; no roof, no building",
+  "style": "art/references/camp4/style/campfire.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/style/house.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    },
+    {
+      "path": "art/references/camp4/style/quarry.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08053116379843818
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "camp4-sawmill-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great sawmill of the camp, its outline long and low with a big round wheel at one end: a long low open shed under one single slanting roof of grey-brown mossy wooden shingles, high at the back and low at the front, carried by thick dark posts and open along its whole front that faces the lower right, at its left end a big dark wooden waterwheel as high as the shed, turned by clear water running from a long wooden trough on trestles, under the roof a long saw bench with a frame saw cutting a thick log, at the right end a stack of round logs, before it a neat pile of sawn planks, a small warm lantern; twice as long as it is high: no gable, no pointed roof, no house walls",
+  "style": "art/references/camp4/style/midas-lake.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/style/sawmill.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    },
+    {
+      "path": "art/references/camp4/style/house.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08027829013930426
+  },
+  "images": 4
+}
