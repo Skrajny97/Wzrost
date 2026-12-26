@@ -156,7 +156,7 @@
       "hp": 1.08,
       "perClassLevel": { "hp": 5, "mana": 4 },
       "weaponDamage": 0.72,
-      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak. Póki żywiołak stoi, ściąga na siebie ciosy wrogów, także te wymierzone w drużynę.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "lure": true, "summonMana": 0.15, "mana": 0.15, "regen": 0.03 } },
+      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.03 } },
       "skills": ["mana-mirror", "elemental-summon"]
     },
     {
@@ -366,8 +366,8 @@
       "name": "Pan Zimy",
       "nameFemale": "Pani Zimy",
       "description": "Gdzie stąpa, zamarza ziemia. Wrogowie zwalniają, zanim zdążą uderzyć.",
-      "strong": "Spowalnia wszystkich wrogów i osłabia ich ciosy.",
-      "weak": "Zadaje mniej obrażeń.",
+      "strong": "Mocno bije jednego wroga i osłabia jego ciosy.",
+      "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "intellect": 4, "wisdom": 2 },
       "hp": 1.16,
       "weaponDamage": 1.266,
@@ -1754,12 +1754,12 @@
       "name": "Deszcz meteorów",
       "style": "grupa",
       "description": "Niebo pęka i spadają z niego płonące głazy. Ogień nie wybiera, kogo dosięgnie.",
-      "effect": "Zaklęcie ognia na wszystkich wrogów zadaje {power%} obrażeń, przy jednym celu {single%}. Każdy trafiony zwalnia o {slow%} i ma {dotChance%} szans na Oparzenie: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia.",
-      "brief": "Deszcz ognistych głazów spada na wszystkich wrogów, podpala ich i spowalnia.",
+      "effect": "Zaklęcie ognia na wszystkich wrogów zadaje {power%} obrażeń, przy jednym celu {single%}. Każdy trafiony ma {dotChance%} szans na Oparzenie: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia.",
+      "brief": "Deszcz ognistych głazów spada na wszystkich wrogów i prawie zawsze ich podpala.",
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "slow": [0.42, 0.52], "power": [2.3, 3.55], "single": [2.75, 4.1], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
+      "params": { "power": [2.3, 3.55], "single": [2.75, 4.1], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
     },
     {
       "id": "elemental-harmony",
@@ -1780,12 +1780,12 @@
       "name": "Lodowa gwiazda",
       "style": "atak",
       "description": "Lód zbiera się w gwiazdę o ostrych ramionach. Kto już drży z zimna, ten pęka pod nią jak szkło.",
-      "effect": "Lodowa gwiazda trafia jednego wroga za {power%} obrażeń od mrozu, a jej odłamki pozostałych za {splash%}. Wychłodzony cel dostaje o {chilledBonus%} więcej, a wszyscy trafieni zwalniają o {slow%}.",
-      "brief": "Lodowa gwiazda w jednego wroga, a odłamki w pozostałych. Spowalnia wszystkich trafionych.",
+      "effect": "Lodowa gwiazda trafia jednego wroga za {power%} obrażeń od mrozu. Wychłodzony cel dostaje o {chilledBonus%} więcej.",
+      "brief": "Lodowa gwiazda w jednego wroga, dużo mocniejsza, gdy wróg jest wychłodzony.",
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "slow": [0.62, 0.72], "power": [2, 2.35], "category": "magical", "element": "frost", "splash": [0.75, 1.2], "chilledBonus": [0.5, 0.52] }
+      "params": { "power": [1.9, 2.9], "category": "magical", "element": "frost", "chilledBonus": [0.5, 0.9] }
     },
     {
       "id": "ice-armor",
@@ -1996,12 +1996,12 @@
       "name": "Miażdżący cios",
       "style": "atak",
       "description": "Cios Pogromcy miażdży zbroję i kości. Kto stoi za celem, obrywa razem z nim.",
-      "effect": "Cios za {power%} obrażeń, który pomija {armorIgnore%} pancerza celu. Cel ma {stunChance%} szans stracić {stunMoves} najbliższe ruchy. Trafia też dwóch wrogów stojących za celem, każdego za {pierce%} obrażeń.",
-      "brief": "Miażdżący cios: przebija pancerz, może ogłuszyć cel na dwa ruchy i trafia też dwóch wrogów za nim.",
+      "effect": "Cios za {power%} obrażeń, który pomija {armorIgnore%} pancerza celu. Cel ma {stunChance%} szans stracić {stunMoves} najbliższe ruchy. Trafia też wroga stojącego za celem, za {pierce%} obrażeń.",
+      "brief": "Miażdżący cios: przebija pancerz, może ogłuszyć cel na dwa ruchy i trafia też wroga za nim.",
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [4.47, 4.94], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1, 1.6], "pierces": 2 }
+      "params": { "power": [4.47, 4.94], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1, 1.6], "pierces": 1 }
     },
     {
       "id": "slaughter",
@@ -2009,12 +2009,12 @@
       "name": "Rzeź",
       "style": "grupa",
       "description": "Pogromca wpada w sam środek hordy. Im głębsze ma rany, tym straszniej tnie.",
-      "effect": "Cios w każdego wroga za {power%} obrażeń. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
+      "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
       "brief": "Trafia wszystkich wrogów naraz, a im mniej ma HP, tym mocniej bije.",
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [2.95, 3.28], "rage": [0.4, 0.8], "rageAt": 0.1 }
+      "params": { "power": [2.95, 3.28], "single": [2.95, 3.28], "rage": [0.4, 0.8], "rageAt": 0.1 }
     },
     {
       "id": "steel-hurricane",
@@ -2157,12 +2157,12 @@
       "name": "Kataklizm",
       "style": "grupa",
       "description": "Niebo rozdziera się naraz ogniem, lodem i błyskawicą. Ziemia pod wrogami płonie, zamarza i iskrzy.",
-      "effect": "Ogień, lód i piorun spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu i elektryczności. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, zwalnia o {slow%} i ma {stunChance%} szans stracić najbliższy ruch.",
-      "brief": "Ogień, lód i piorun biją wszystkich wrogów: podpalają, spowalniają i czasem porażają.",
+      "effect": "Ogień, lód i piorun spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu i elektryczności. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch.",
+      "brief": "Ogień, lód i piorun biją wszystkich wrogów: podpalają, osłabiają i czasem porażają.",
       "kind": "sweep",
       "mana": 20,
       "cooldown": 3,
-      "params": { "slow": [0.5, 0.55], "power": [2.885, 3.967], "single": [3.369, 4.573], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
+      "params": { "power": [2.885, 3.967], "single": [3.369, 4.573], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
     },
     {
       "id": "elemental-shield",
@@ -2253,12 +2253,12 @@
       "name": "Święte światło",
       "style": "grupa",
       "description": "Ze Świętego bije blask jaśniejszy niż słońce. Wrogów pali, a drużynie dodaje sił.",
-      "effect": "Blask rani każdego wroga za {power%} obrażeń sakrum. Cała drużyna odzyskuje po {partyHeal%} maks. HP.",
+      "effect": "Blask rani wszystkich wrogów za {power%} obrażeń sakrum, a jednego wroga za {single%}. Cała drużyna odzyskuje po {partyHeal%} maks. HP.",
       "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [3.15, 3.7], "category": "magical", "element": "sacred", "partyHeal": [0.05, 0.055] }
+      "params": { "power": [3.15, 3.7], "single": [3.15, 3.7], "category": "magical", "element": "sacred", "partyHeal": [0.05, 0.055] }
     },
     {
       "id": "last-judgment",
@@ -2564,12 +2564,12 @@
       "name": "Pierwotny chaos",
       "style": "grupa",
       "description": "Świat wraca na chwilę do początku. Ogień, lód, piorun i skały spadają naraz.",
-      "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu, elektryczności i ziemi. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, zwalnia o {slow%} i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
-      "brief": "Ogień, lód, piorun i głazy biją wszystkich wrogów: podpalają, spowalniają i czasem porażają.",
+      "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu, elektryczności i ziemi. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
+      "brief": "Ogień, lód, piorun i głazy biją wszystkich wrogów: podpalają, osłabiają i czasem porażają.",
       "kind": "sweep",
       "mana": 22,
       "cooldown": 3,
-      "params": { "slow": [0.55, 0.6], "power": [3.75, 8.25], "single": [4.15, 11.85], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.31, 0.82], "dotTicks": 3, "chill": true, "chillWeaken": [0.126, 0.36], "stunChance": [0.15, 0.288], "stunLabel": "porażony", "frontStun": [0.225, 0.425] }
+      "params": { "power": [3.75, 8.25], "single": [4.15, 11.85], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.31, 0.82], "dotTicks": 3, "chill": true, "chillWeaken": [0.126, 0.36], "stunChance": [0.15, 0.288], "stunLabel": "porażony", "frontStun": [0.225, 0.425] }
     },
     {
       "id": "elemental",
@@ -2972,12 +2972,12 @@
       "name": "Początek świata",
       "style": "grupa",
       "description": "Świat rodzi się jeszcze raz, tu i teraz. Ogień, lód, burza i kamień spadają na wrogów naraz.",
-      "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, każdego tym żywiołem, na który jest najsłabszy. Każdy trafiony płonie przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zaklęcia, zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, zwalnia o {slow%} i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
-      "brief": "Żywioły biją wszystkich wrogów w słaby punkt: podpalają, spowalniają i czasem porażają.",
+      "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, każdego tym żywiołem, na który jest najsłabszy. Każdy trafiony płonie przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zaklęcia, zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
+      "brief": "Żywioły biją wszystkich wrogów w słaby punkt: podpalają, osłabiają i czasem porażają.",
       "kind": "sweep",
       "mana": 24,
       "cooldown": 3,
-      "params": { "slow": [0.6, 0.65], "power": [4.6, 9.65], "single": [6, 14.2], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2, 0.99], "dotTicks": 3, "chill": true, "chillWeaken": [0.041, 0.466], "stunChance": [0.163, 0.35], "stunLabel": "porażony", "frontStun": [0.237, 0.512] }
+      "params": { "power": [4.6, 9.65], "single": [6, 14.2], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2, 0.99], "dotTicks": 3, "chill": true, "chillWeaken": [0.041, 0.466], "stunChance": [0.163, 0.35], "stunLabel": "porażony", "frontStun": [0.237, 0.512] }
     },
     {
       "id": "sunbirth",

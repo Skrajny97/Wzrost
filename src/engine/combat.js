@@ -1248,19 +1248,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     log(() => ({ t, kind: 'slow', actor: actor.id, targets: [target.id], effect: effect.name, element: effect.element, text: say(texts, 'mired', actions, { ...vars, effect: effect.name }) }));
   };
 
-  // A skill that slows those it hit (`hit`): a slow of 50% halves an enemy's
-  // speed until its next move: it waits twice as long for it, 1 / (1 -
-  // slow) times. Not one whose Will kept the slow off (stops).
-  const slowHit = (/** @type {Unit} */ actor, /** @type {Unit[]} */ hit, /** @type {number} */ slow, /** @type {Record<string, any>} */ base) => {
-    const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
-    const delay = slow / (1 - slow);
-    for (const unit of slowed) unit.next += delay * unit.interval;
-    if (slowed.length > 0) {
-      const one = slowed.length === 1;
-      log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
-    }
-  };
-
   // Ogłuszenie (a creature's `stun`, Nawia; the place's Grzmot): the
   // target's Will may keep it off, as with a mire; otherwise it loses its
   // next move.
@@ -1327,9 +1314,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // the healed one's HP.
   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
     const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * member.maxHp) : 0;
-    // What the heal gave past full HP: of what it would give now (a long fight's
-    // fade and the trait's bonus or malus counted), not of what it meant, so
-    // that a fading heal does not turn into a shield.
+    // What the heal gave past full HP: of what it would give here (the
+    // place's bonus or malus counted), not of what it meant.
     const over = Math.round((member.side === 'ally' ? meant * (1 + (trait?.healBonus ?? 0)) : meant) * sunless * healCut(member) - healed);
     if (cap <= 0 || over <= 0 || member.hp <= 0) return;
     member.shield = { ...member.shield, points: Math.min(cap, (member.shield?.points ?? 0) + over) };
@@ -2526,17 +2512,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             from = next;
           }
         }
-        /** @type {Unit[]} */
-        const hit = taken[target.id] > before ? [target] : [];
         if (p.splash) {
           for (const other of opponents) {
             if (other === target || other.hp <= 0 || actor.hp <= 0) continue;
-            if (strike(actor, other, t, { skill, power: p.splash, category: p.category, element: p.element, sweep: true })) hit.push(other);
+            strike(actor, other, t, { skill, power: p.splash, category: p.category, element: p.element, sweep: true });
           }
         }
-        // Lodowa gwiazda slows those it and its shards hit, as Zamieć does
-        // before the evolution (26.12.2026).
-        if (p.slow && actor.hp > 0) slowHit(actor, hit, p.slow, base);
       } else if (skill.kind === 'whirl') {
         // Wir cieni: blows at random foes.
         log(() => ({ ...base, kind: 'skill', targets: opponents.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, 'skillUse', actions, vars) }));
@@ -2726,9 +2707,20 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             }
           }
         }
-        // Only those the sweep hit ("Każdy trafiony"): not one that vanished,
-        // blocked or dodged it, or whose summon took the blow.
-        if (p.slow && actor.hp > 0) slowHit(actor, hit, p.slow, base);
+        // A slow of 50% halves a hit enemy's speed until its next move: it
+        // waits twice as long for it, 1 / (1 - slow) times. Only those the
+        // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
+        // dodged it, or whose summon took the blow, nor one whose Will kept
+        // the slow off (stops).
+        if (skill.params.slow && actor.hp > 0) {
+          const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
+          const delay = skill.params.slow / (1 - skill.params.slow);
+          for (const unit of slowed) unit.next += delay * unit.interval;
+          if (slowed.length > 0) {
+            const one = slowed.length === 1;
+            log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
+          }
+        }
         // Święte światło heals the whole party a little.
         if (p.partyHeal && actor.hp > 0) {
           for (const member of units) {
