@@ -1,0 +1,14 @@
+{
+  "id": "skin2-glass-male-shoulder",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. This man is a living stained-glass window. His near shoulder: no round plate, no ball: five sharp shards of ruby glass that lie over one another like the feathers of a wing and point outwards and back, the uppermost one rising above the shoulder as a short blade, the next ones pointing back, the lowest down over the arm; every shard is a clean blade of two flat facets, bright ruby with a light pink edge above, deep dark red below, a crisp dark line round it, the free points standing out clearly; the same family as the shards of his crown and the blades of his cloak; thin bronze where they meet at the collar bone. His breast: eight flat panes of glass in thin brown lead that follow the chest and the ribs: a warm golden yellow pane at the heart with two or three white pixels in its middle, not a white hole; amber panes around it, orange lower down, ruby towards the back and the belly; each pane with a lighter and a darker facet; no scales, no muscles, no cross, no star. Everything else stays as it is. No sparks, no glow around him, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-glass-male-shoulder.png",
+  "mask": "art/inputs/walks/skin2-glass-male-shoulder-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029756402969361
+  },
+  "images": 1
+}
