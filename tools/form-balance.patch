@@ -1,5 +1,5 @@
 diff --git a/data/evolutions.json b/data/evolutions.json
-index da7c759ae..ba8294074 100644
+index da7c759ae..5c7159794 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -355,7 +355,7 @@
@@ -7,7 +7,7 @@ index da7c759ae..ba8294074 100644
        "growth": { "intellect": 4, "wisdom": 2 },
        "hp": 1.1,
 -      "weaponDamage": 1.53,
-+      "weaponDamage": 1.7,
++      "weaponDamage": 1.76,
        "trait": { "name": "Władanie żywiołami", "text": "Zaklęcia ognia, mrozu i elektryczności są o 25% silniejsze, a ich efekty trwają 2 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają jeszcze mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.25, "elements": ["fire", "frost", "lightning"], "ticks": 2 } },
        "skills": ["meteor-shower", "elemental-harmony"]
      },
@@ -16,16 +16,34 @@ index da7c759ae..ba8294074 100644
        "growth": { "intellect": 4, "wisdom": 2 },
        "hp": 1.28,
 -      "weaponDamage": 1.17,
-+      "weaponDamage": 1.27,
++      "weaponDamage": 1.28,
        "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true } },
        "skills": ["ice-star", "ice-armor"]
      },
+@@ -590,7 +590,7 @@
+       "weak": "Słabiej chroni drużynę.",
+       "growth": { "intellect": 4, "wisdom": 3 },
+       "hp": 1.12,
+-      "weaponDamage": 1.74,
++      "weaponDamage": 1.88,
+       "trait": { "name": "Jedność żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 35% silniejsze, a ich efekty trwają o 3 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają dużo mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.35, "elements": ["fire", "frost", "lightning"], "ticks": 3 } },
+       "skills": ["cataclysm", "elemental-shield"]
+     },
+@@ -622,7 +622,7 @@
+       "hp": 1.16,
+       "perClassLevel": { "hp": 7, "mana": 6 },
+       "weaponDamage": 0.635,
+-      "statGives": { "intellect": { "speed": 0.11 }, "wisdom": { "speed": 0.08 } },
++      "statGives": { "intellect": { "speed": 0.105 }, "wisdom": { "speed": 0.08 } },
+       "companionSummons": 1.04,
+       "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "summonMana": 0.25, "mana": 0.4, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
+       "skills": ["oak-awakening", "bison-call"]
 @@ -638,7 +638,7 @@
        "weak": "Z kimś u boku zadaje mniej obrażeń.",
        "growth": { "wisdom": 4, "intellect": 3 },
        "hp": 1.01,
 -      "weaponDamage": 1.66,
-+      "weaponDamage": 1.74,
++      "weaponDamage": 1.745,
        "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
@@ -34,7 +52,7 @@ index da7c759ae..ba8294074 100644
        "growth": { "wisdom": 4, "intellect": 3 },
        "hp": 1.12,
 -      "weaponDamage": 1.92,
-+      "weaponDamage": 2,
++      "weaponDamage": 2.02,
        "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
        "skills": ["hymn", "vision"]
      },
@@ -43,7 +61,7 @@ index da7c759ae..ba8294074 100644
        "kind": "coat",
        "mana": 14,
 -      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.59, 0.61], "dotTicks": 3, "weaken": [0.07, 0.1] }
-+      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.6431, 0.6649], "dotTicks": 3, "weaken": [0.07, 0.1] }
++      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.7198, 0.7442], "dotTicks": 3, "weaken": [0.07, 0.1] }
      },
      {
        "id": "toxic-slime",
@@ -52,7 +70,52 @@ index da7c759ae..ba8294074 100644
        "mana": 18,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.185, 0.225], "dotTicks": 3, "burst": true }
-+      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.2017, 0.2453], "dotTicks": 3, "burst": true }
++      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.2257, 0.2745], "dotTicks": 3, "burst": true }
      },
      {
        "id": "blade-dance",
+@@ -1627,7 +1627,7 @@
+       "kind": "sweep",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [1.58, 2.2], "single": [1.68, 2.52], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.11, 0.219], "dotTicks": 3 }
++      "params": { "power": [1.691, 2.354], "single": [1.798, 2.696], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.11, 0.219], "dotTicks": 3 }
+     },
+     {
+       "id": "duel",
+@@ -1949,7 +1949,7 @@
+       "kind": "summon",
+       "mana": 20,
+       "cooldown": 8,
+-      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.261, 2.313], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
+     },
+     {
+       "id": "curse-of-decay",
+@@ -2233,7 +2233,7 @@
+       "mana": 22,
+       "manaShare": 0.25,
+       "cooldown": 10,
+-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [1.003, 1.16], "charge": [3.295, 3.82], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
++      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
+     },
+     {
+       "id": "miraculous-healing",
+@@ -2260,7 +2260,7 @@
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 3,
+-      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
++      "params": { "power": [2.808, 3.24], "single": [3.132, 3.672], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
+     },
+     {
+       "id": "last-judgment",
+@@ -2301,7 +2301,7 @@
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
++      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.3136, 0.4256], "words": "stanceChoir" }
+     },
+     {
+       "id": "vision",
