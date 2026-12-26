@@ -27,7 +27,8 @@
     "journal",
     "challenge",
     "sideStats",
-    "potionWisdom"
+    "potionWisdom",
+    "realDamage"
   ],
   "properties": {
     "combat": {
@@ -1735,6 +1736,31 @@
         "per": { "type": "integer", "minimum": 1 },
         "step": { "type": "number", "minimum": 0 },
         "cap": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "realDamage": {
+      "type": "object",
+      "description": "„Średnio w walce” w Statystykach (src/engine/real-damage.js): ile HP postać średnio zabiera zwykłemu stworowi na swoim poziomie między jednym jego ruchem a drugim, z prawdziwych walk silnika.",
+      "additionalProperties": false,
+      "required": ["fights", "moves", "loses", "creature"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "fights": { "type": "integer", "minimum": 1 },
+        "moves": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } },
+        "loses": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "creature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["armor", "magicResist", "dodge", "will", "speed", "families"],
+          "properties": {
+            "armor": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "magicResist": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "dodge": { "type": "number", "minimum": 0, "exclusiveMaximum": 0.3 },
+            "will": { "type": "number", "minimum": 0, "exclusiveMaximum": 0.6 },
+            "speed": { "type": "number", "exclusiveMinimum": 0 },
+            "families": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        }
       }
     }
   }

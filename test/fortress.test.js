@@ -481,7 +481,7 @@ describe('the Plac treningowy in the game', () => {
     assert.equal((await yard()).training.canStart, false);
   });
 
-  test('the class XP waits while the character explores, as its report is made with the class it has then', async () => {
+  test('the class XP can be claimed while the character explores, whose fights count the class level it set out with', async () => {
     assert.equal((await train()).status, 201);
     const database = await db();
     const state = JSON.parse((await database.prepare('SELECT fortress FROM characters').first()).fortress);
@@ -489,7 +489,22 @@ describe('the Plac treningowy in the game', () => {
     await database.prepare('UPDATE characters SET fortress = ?').bind(JSON.stringify(state)).run();
     const hunt = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } });
     assert.equal(hunt.status, 201);
-    assert.equal((await claim()).data.error.code, 'training_exploring');
+    const options = async () => JSON.parse((await database.prepare("SELECT options FROM activities WHERE kind = 'hunt'").first()).options);
+    const { levels } = await options();
+    // Enough for a level more on the way.
+    const before = (await database.prepare('SELECT class_level, class_xp FROM characters').first());
+    state.training.xp = 10 ** 9;
+    await database.prepare('UPDATE characters SET fortress = ?').bind(JSON.stringify(state)).run();
+    const claimed = await claim();
+    assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
+    assert.ok(claimed.data.character.classLevel > before.class_level);
+    assert.deepEqual((await options()).levels, levels);
+    assert.equal(levels.classLevel, before.class_level);
+    await call('POST', '/api/test/skip-time', { cookie });
+    const report = await call('POST', '/api/hunts/claim', { cookie });
+    assert.equal(report.status, 200, JSON.stringify(report.data));
+    // The exploration's XP goes onto the class as the training left it.
+    assert.ok(report.data.character.classLevel >= claimed.data.character.classLevel);
   });
 
   test('every exploration gives 1% more class XP a level of the yard, as its report says (1493)', async () => {

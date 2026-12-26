@@ -61,7 +61,8 @@ async function startTraining() {
   toast(t('Klon postaci zaczął trening.'));
 }
 
-async function claimTraining() {
+// From the yard's page, or from the bubble over it on the camp's board.
+export async function claimTraining() {
   const { trained } = await call('POST', '/api/fortress/training/claim');
   playSound('collect');
   toast([t('Trening dał {xp} XP klasy.', { xp: formatNumber(trained.xp) }), ...trained.messages].join(' '));

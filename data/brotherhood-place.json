@@ -1147,7 +1147,7 @@
       {
         "id": "own-posters",
         "brotherhood": "hunters",
-        "power": 1,
+        "power": 2,
         "now": [
           {
             "image": "art/monsters/bat.png"

@@ -5,7 +5,12 @@
 // each class's by its level, before and after the evolution, those who
 // strike with blows against those who cast spells, and line against line.
 // Run by .github/workflows/form-balance.yml (`tool: arena`), under the
-// draft's rules and under those of the live game. Only reads; prints only
+// draft's rules and under those of the live game. Since 26.12.2026 also how
+// much the mana or the Percepcja of those who summon gives their summons
+// (`summonForce`) beside a usual character of their form and level (GI: the
+// form, how many, their mean, the usual one's, and how many times harder
+// their summons strike than the usual one's: the mean of all and, from nine
+// of them on, of each third). Only reads; prints only
 // forms, classes, counts and shares, and nothing of a group of fewer than
 // three characters (the repository is public).
 //   POINTS  now, auto or both (the default)
@@ -224,6 +229,26 @@ async function main() {
         if (one.stage === two.stage && one.line !== two.line) add(`pair|${one.stage}|${one.line}|${two.line}`, me, mine, judged);
         if (one.stage === 0 && two.stage === 0 && one.classId !== two.classId) add(`pair0|${one.band}|${one.classId}|${two.classId}`, me, mine, judged);
         if (!magical[me] && magical[rival]) add(`kind|${one.band}`, me, mine, judged);
+      }
+    }
+    if (mode === 'now' && engine.summonForceOf) {
+      const { linesOf, playerAs } = await import('./form-power.mjs');
+      const lines = linesOf(content);
+      const forces = new Map();
+      for (const one of fighters) {
+        const form = one.character.evolution;
+        const own = form ? engine.playerCombatant(one, content).summonForce : 0;
+        if (!own) continue;
+        const usual = engine.playerCombatant({ name: 'x', ...playerAs(lines.find((line) => line.id === form), one.character.level, 0, content) }, content).summonForce;
+        forces.set(form, [...(forces.get(form) ?? []), { own, usual, times: (1 + own) / (1 + usual) }]);
+      }
+      const mean = (these, of) => Number((these.reduce((sum, one) => sum + of(one), 0) / these.length).toFixed(3));
+      for (const [form, these] of forces) {
+        if (these.length < LEAST) continue;
+        these.sort((a, b) => a.times - b.times);
+        const third = Math.floor(these.length / 3);
+        const thirds = third >= LEAST ? [these.slice(0, third), these.slice(third, -third), these.slice(-third)] : [];
+        console.log(`GI ${JSON.stringify([form, these.length, mean(these, (one) => one.own), mean(these, (one) => one.usual), mean(these, (one) => one.times), ...thirds.map((part) => mean(part, (one) => one.times))])}`);
       }
     }
     let played = [];

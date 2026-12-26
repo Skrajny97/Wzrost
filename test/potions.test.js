@@ -216,7 +216,8 @@ describe('potions in fights', () => {
     const brewed = simulateHunt({ ...input, buffs: { armor: { bonus: 0.15, fights: 2 }, focus: { bonus: 0.1, fights: 2 }, poison: { bonus: 0.5, fights: 10 } } }, content);
     const early = Math.min(2, brewed.fights.length);
     assert.deepEqual(brewed.buffFights, { armor: early, focus: early, poison: brewed.fights.length });
-    assert.equal(brewed.fights[0].allies[0].armor, Math.round(plain.fights[0].allies[0].armor * 1.15));
+    // Both as the fight shows them, whole.
+    assert.ok(Math.abs(brewed.fights[0].allies[0].armor - plain.fights[0].allies[0].armor * 1.15) <= 1.1);
     const late = brewed.fights[2];
     if (late) assert.equal(late.allies[0].armor, plain.fights[0].allies[0].armor);
     // The oil poisons the foes now and then; the character alone never does.

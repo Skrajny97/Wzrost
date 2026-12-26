@@ -10,7 +10,7 @@ import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { weaponStatsOf } from './side-stats.js';
-import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
+import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf, summonForceOf } from './stat-gives.js';
 import { computeStats, ownStatsOf } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -65,12 +65,13 @@ export function challengeFrom(hard, content) {
 // shares too. `statBase`: whether a share of its blow base comes from its main stat
 // (balance.combat.statDamage), as for every character and, since 1287 B,
 // every companion (companionCombatant); false gives a blow all from the
-// weapon.
+// weapon. `summonTimes`: how many times harder its summons strike beside what
+// its mana or its Percepcja gives them (a companion's, companionCombatant).
 /**
- * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, statBase?: boolean }} fighter
+ * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, statBase?: boolean, summonTimes?: number }} fighter
  * @param {Content} content
  */
-export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, statBase = true }, content) {
+export function playerCombatant({ character, equipped: worn, hp, name, area, id = 'a0', side = 'ally', statBoost = null, statBase = true, summonTimes = 1 }, content) {
   const balance = content.balance;
   // No item worn above the level lock counts in a fight (wornNow in
   // items.js), its weapon neither: also a defender's of the Arena or a
@@ -125,7 +126,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
         ...held,
         ...(scalingOf && { scaling: scalingOf }),
         ...(element && !held.element && { element }),
-        ...(factor !== 1 && { min: Math.max(1, Math.round(held.min * factor)), max: Math.max(1, Math.round(held.max * factor)) }),
+        // Exact, and rounded only where a screen shows it: in whole numbers
+        // some points of the main stat gave nothing and the next as much as
+        // six (a player's film, 26.12.2026: the 4th, the 5th and the 6th
+        // point made „+0,1%”, „+0,3%” and „+0,5%”). The armour below too.
+        ...(factor !== 1 && { min: Math.max(1, held.min * factor), max: Math.max(1, held.max * factor) }),
       }
     : unarmed(character.level, content, scalingOf ?? weaponStatsOf(key, content)[0]);
   let armor = bonuses.armor + gives('armor');
@@ -187,6 +192,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   }
   const mana = feat?.kind === 'arcana' ? Math.round(manaMax * (1 + feat.mana)) : manaMax;
   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
+  const summonForce = (1 + summonForceOf(feat, manaFull, totals, table, character.level, content)) * summonTimes - 1;
   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
   const abilities = core?.abilities ?? {};
   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
@@ -227,7 +233,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')),
     // As many times stronger its blows without a skill (a side Siła).
     ...(force('plain') > 0 && { plainPower: 1 + force('plain') }),
-    armor: Math.round(armor),
+    armor,
     magicResist,
     // The resistances to the elements from the armour's zaklęcia żywiołu
     // (#342): against the extra damage of the elements of a character's
@@ -258,9 +264,13 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // The share more Mądrość gives its heals and shields (wiseParams), for
     // the skills' cards.
     ...(healForce > 0 && { wisdomForce: healForce }),
+    // How much harder its summons strike (summonForceOf), in its summoning
+    // skills' numbers below, and for those that rise by its trait (combat.js).
+    ...(summonForce > 0 && { summonForce }),
     skills: learnedSkills(character, content).map((skill) => {
       const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
       if (healForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + healForce);
+      if (summonForce > 0 && skill.kind === 'summon') priced.params = summonedParams(priced.params, 1 + summonForce);
       const times = content.skillsById[skill.id]?.evolution ? formSkills * skillForce : skillForce;
       return times !== 1 && priced.params ? { ...priced, params: poweredParams(priced.params, times) } : priced;
     }),
@@ -352,6 +362,20 @@ export function poweredParams(params, power) {
   for (const key of POWERED) if (typeof out[key] === 'number') out[key] *= power;
   // A pack's summons (Zew zwierząt, Gaj wieków), each with its own power.
   if (Array.isArray(out.pack)) out.pack = out.pack.map((/** @type {Record<string, any>} */ one) => poweredParams(one, power));
+  return out;
+}
+
+// The blows of a skill's summons, with the charge some of them come with,
+// `times` stronger (summonForceOf).
+/**
+ * @param {Record<string, any>} params
+ * @param {number} times
+ * @returns {Record<string, any>}
+ */
+export function summonedParams(params, times) {
+  const out = { ...params };
+  for (const key of ['power', 'charge']) if (typeof out[key] === 'number') out[key] *= times;
+  if (Array.isArray(out.pack)) out.pack = out.pack.map((/** @type {Record<string, any>} */ one) => summonedParams(one, times));
   return out;
 }
 
@@ -846,7 +870,7 @@ export function combatantView(unit, opponent, content) {
     // With the damage bonus of potions, companions and events, as its blows
     // have it (combat.js; the code review, 12.11.2026).
     damage: `${Math.round(unit.weapon.min * strikes)}–${Math.round(unit.weapon.max * strikes)}`,
-    armor: unit.armor,
+    armor: Math.round(unit.armor),
     // What its armour takes off the opponent's blows and its Odporność na
     // magię off the spells: the blow is the damage above less that (a player,
     // 24.12.2026: „Jak działa redukcja obrażeń?”).

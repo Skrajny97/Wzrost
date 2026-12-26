@@ -287,7 +287,7 @@ describe('class evolutions in fights', () => {
       return playerCombatant({ character: { ...character, classLevel: 50, skills: {} }, equipped, name: 'Mira' }, content);
     };
     const at50 = (evolutionId) => evolved(evolutionId, { only: [], classLevel: 50 });
-    assert.equal(at50('guardian').armor, Math.round(plain('warrior').armor * 1.1));
+    assert.ok(Math.abs(at50('guardian').armor - plain('warrior').armor * 1.1) < 1e-9);
     assert.equal(at50('arcanist').maxMana, Math.round(plain('mage').maxMana * 1.15));
     assert.ok(Math.abs(at50('night-dancer').speed - plain('shadow').speed * 1.1) < 1e-9);
     assert.deepEqual(at50('ice-lord').shelter, { frost: 0.15 });

@@ -17,9 +17,11 @@ import { newsChatButton } from './news.js';
 import { mountChat } from './screens/community.js';
 import { isUnlocked, state, unlockInfo } from './state.js';
 
-// Wide enough for the column beside the game (styles.css hides it below).
+// Wide enough for the column beside the game (styles.css hides it below). A
+// tablet that scales the game itself (own-zoom.js) says only that its window
+// has another size.
 const roomy = window.matchMedia('(min-width: 1280px)');
-roomy.addEventListener('change', () => updateSide());
+window.addEventListener('resize', () => updateSide());
 
 let shown = null; // { chat, chatBody, bar, scroller, head, stop } while the column is there
 let measured = false;

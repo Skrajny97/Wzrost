@@ -27,6 +27,9 @@ const COUNTS = { 2: ['dw', 'two'], 3: ['trz', 'three'], 4: ['cztere', 'four'], 5
 const counted = (value) => (value === 1 ? ['pierwszy', 'first'] : COUNTS[value]);
 const WORDS = {
   aggro: () => ['częściej biją', 'more often'],
+  // How much the mana strengthens the summons: its number depends on the
+  // level, so the statistics page and the skill's card tell it.
+  summonMana: () => ['im więcej many', 'the more mana'],
   crowd: (value) => (value === 1 ? ['nie dzielą się w drużynie', 'not s'] : ['słabiej dzielą się w drużynie', 'less thinly']),
   ticks: (value) => (value === 1 ? ['ruch dłużej', 'a turn longer'] : null),
   sure: counted,

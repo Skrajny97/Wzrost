@@ -24,10 +24,10 @@ import { gearKey, statAsOf } from './gear.js';
 // By the points against K of the character's own level (kValue), so a point
 // is worth as much at every level and none goes to waste, so many times
 // points/K: `blows` (every blow and skill), `plain` (the blows without a
-// skill), `skills`, `heals` (the heals and the shields),
-// `critPower`. And `recovery`, up to this share of the missing HP more after
+// skill), `skills`, `summons` (the blows of the summons alone, summonForceOf),
+// `heals` (the heals and the shields), `critPower`. And `recovery`, up to this share of the missing HP more after
 // a won fight on an exploration (recoveryShare).
-export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'heals', 'critPower', 'recovery'];
+export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'summons', 'heals', 'critPower', 'recovery'];
 
 /** @type {WeakMap<Content, Map<string, Gives>>} */
 const cache = new WeakMap();
@@ -87,6 +87,26 @@ export const given = (effect, totals, gives) => givenParts(effect, totals, gives
  * @param {Content} content
  */
 export const givenShare = (effect, totals, gives, level, content) => given(effect, totals, gives) / kValue(level, content.balance);
+
+// How much harder the second statistic of a summoner makes its summons
+// strike, beside the main one, by which every blow goes (the author,
+// 26.12.2026, of a Druid whose Artefakt of Mana gave nearly nothing: „Druid
+// A”, for „wszystkie formy Druida i większości tych, co korzystają z
+// Przywołańców”). The Arkanista's line, the Stwórca Żywiołów and the Miecz
+// Niebios by their mana, so by Mądrość (their trait's `summonMana`); the
+// Łowca's line and the Nekromanta's by Percepcja (`summons` in the table):
+// „Łowcy można zrobić to samo co Druidowi, tylko w oparciu o Percepcję”.
+// Both so many times the points/K more, as the effects above, so they are
+// worth as much at every level.
+/**
+ * @param {Record<string, any> | null | undefined} feat The form's trait's params.
+ * @param {number} mana The maximum mana.
+ * @param {Record<string, number>} totals
+ * @param {Gives} gives
+ * @param {number} level
+ * @param {Content} content
+ */
+export const summonForceOf = (feat, mana, totals, gives, level, content) => ((feat?.summonMana ?? 0) * mana) / kValue(level, content.balance) + givenShare('summons', totals, gives, level, content);
 
 // The share of the missing HP that is back after a won fight on an
 // exploration: `own` for everybody (balance, the class's base, the place and

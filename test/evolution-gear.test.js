@@ -138,7 +138,7 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     // Below its kostur's own numbers since 22.12.2026, when its critical
     // blows got stronger instead (balance.statRule).
     assert.ok(base > 0.6 && base < 1.25, String(base));
-    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * share * base), Math.round(held.damage.max * share * base)]);
+    for (const end of ['min', 'max']) assert.ok(Math.abs(unit.weapon[end] / (held.damage[end] * share * base) - 1) < 1e-9, end);
   });
 });
 

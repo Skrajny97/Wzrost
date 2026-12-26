@@ -918,6 +918,9 @@
       "hits": [
         "Hits: {hits} of {tries}"
       ],
+      "more": [
+        "Four hits: {bonus}."
+      ],
       "skip": [
         "Skip and take the plain result"
       ],

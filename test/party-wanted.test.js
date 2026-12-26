@@ -60,14 +60,15 @@ describe('the trip\'s wanted target', () => {
     assert.ok(met);
     assert.equal(met.won, true);
     assert.deepEqual(met.enemies.map((enemy) => enemy.name), ['Krwawa Tarantula']);
-    // The holder: its poster fulfilled, the trophy and the words of it.
+    // The holder: its poster fulfilled, the material the wanted left and the
+    // words of it.
     assert.deepEqual(holder.wanted, { id: poster('d').id, met: true, beaten: true });
     assert.match(holder.entries.find((entry) => entry.fight === met.index).text, /Poszukiwana pokonana/);
-    assert.match(holder.entries.find((entry) => entry.fight === met.index).text, /Trofeum/);
+    assert.match(holder.entries.find((entry) => entry.fight === met.index).text, /Z poszukiwanego: /);
     // The other: the same fight, paid as a fight, nothing of a poster.
     assert.equal(other.wanted, undefined);
     const otherText = other.entries.find((entry) => entry.fight === met.index).text;
-    assert.doesNotMatch(otherText, /Poszukiwana pokonana|Trofeum/);
+    assert.doesNotMatch(otherText, /Poszukiwana pokonana|Z poszukiwanego/);
     assert.ok(other.fights[met.index].xp > 0);
   });
 

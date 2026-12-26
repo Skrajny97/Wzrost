@@ -213,7 +213,8 @@ describe('the fourth evolution in the engine', () => {
     const firstOf = (form) => (form.from ? firstOf(content.evolutionsById[form.from]) : form);
     const blowOver = (form) => {
       const { character, equipped } = playerOf('realistic', form.classId, 260, content, 0, firstOf(form).path);
-      const [before, after] = [form.from, form.id].map((evolution) => combatValues({ ...character, evolution }, equipped, content).damage);
+      // And by its mana or its Percepcja (summonForceOf, 26.12.2026).
+      const [before, after] = [form.from, form.id].map((evolution) => combatValues({ ...character, evolution }, equipped, content)).map(({ damage, summonForce }) => damage * (1 + summonForce));
       const trait = (one) => 1 + (one.trait.params.summonPower ?? 0);
       return (after / before) * (trait(form) / trait(content.evolutionsById[form.from]));
     };

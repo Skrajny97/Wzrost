@@ -106,6 +106,7 @@
         "skills": { "type": "number", "minimum": 0 },
         "heals": { "type": "number", "minimum": 0 },
         "critPower": { "type": "number", "minimum": 0 },
+        "summons": { "type": "number", "minimum": 0 },
         "recovery": { "type": "number", "minimum": 0 }
       }
     }

@@ -293,11 +293,12 @@
       "minutes": 60
     },
     "trophies": {
-      "$comment": "Trofea stworów (#343, data/trophies.json) wchodzą razem z modułem: zakładka Trofea w Encyklopedii z jej skrzyniami (encyclopediaTab, milestones) i słowa listów gończych o nich (wantedTexts w miejsce tych z wanted.texts: materiał za list to już nie trofeum). Bez modułu wszystko zostaje jak przed nim.",
+      "$comment": "Trofea stworów (#343, data/trophies.json) wchodzą razem z modułem: zakładka Trofea w Encyklopedii z jej skrzyniami (encyclopediaTab, milestones) i słowa listów gończych o nich (wantedTexts w miejsce tych z wanted.texts: trofeum obok materiału). Bez modułu wszystko zostaje jak przed nim.",
       "encyclopediaTab": { "id": "trophies", "name": "Trofea" },
       "milestones": [10, 25, 50, 100, 150, 200, 275, 360],
       "wantedTexts": {
         "footer": "Za pokonanie poszukiwanego odbierzesz u sołtysa złoto, Punkty Czasu i reputację Bractwa Łowców. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Możesz mieć jeden list naraz, a nowe pojawiają się codziennie.",
+        "trophyReward": "{gold} złota, trofeum, {material}",
         "trophy": ["Za list gończy: {material}."]
       }
     }
@@ -1614,11 +1615,11 @@
       "title": "Poszukiwani",
       "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami z miejsc kilka poziomów niżej niż najwyższe, które masz otwarte: o jedno miejsce niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Wywiesza też jeden list za wyjętym spod prawa. Za list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Weź list, a na zwykłej wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
       "strength": "Poszukiwani są tak silni jak elity ze swoich miejsc. Na dłuższej wyprawie zwykle spotkasz poszukiwanego z listu, także wtedy, gdy unikasz elit.",
-      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto i Punkty Czasu. Stwór zostawia trofeum: materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
+      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto i Punkty Czasu. Stwór zostawia też materiał tej samej rzadkości co on, a wyjęty spod prawa rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",
       "outlaw": "[Wyjęta|Wyjęty] spod prawa",
       "place": "{area}, {levels}",
-      "trophyReward": "{gold} złota, trofeum",
+      "trophyReward": "{gold} złota, {material}",
       "lootReward": "{gold} złota, rzadki łup",
       "take": "Weź list",
       "drop": "Porzuć list",
@@ -1643,7 +1644,7 @@
         "Stąd od dawna nikt nie wrócił żywy. Z listu gończego: {enemies}."
       ],
       "won": ["[Poszukiwana pokonana|Poszukiwany pokonany]. Nagroda czeka u sołtysa."],
-      "trophy": ["Trofeum: {material}."],
+      "trophy": ["Z poszukiwanego: {material}."],
       "loot": ["W jukach wyjętego spod prawa: {item}."]
     }
   },

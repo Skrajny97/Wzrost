@@ -104,7 +104,7 @@
       "style": { "text": "Your summons fight for you and take the blows, but calling them takes a moment. That is why you do best in a long fight with a boss and when you have companions beside you." },
       "trait": {
         "name": "Arcana",
-        "text": "Max mana +15%, and 3% of mana returns every turn.",
+        "text": "Max mana +15%, and 3% of mana returns every turn. The more mana the character has, the harder its elemental strikes.",
         "brief": "Has more mana and gets a little of it back every move."
       }
     },
@@ -247,7 +247,7 @@
       "weak": "Does worse in short fights.",
       "trait": {
         "name": "Lord of the Wilds",
-        "text": "+50% damage against beasts and birds, and 20% more materials from creatures.",
+        "text": "+50% damage against beasts and birds, and 20% more materials from creatures. The more Perception the character has, the harder its animals strike.",
         "brief": "Hits beasts and birds even harder and gets more materials from creatures."
       }
     },
@@ -283,7 +283,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Power of the Wilds",
-        "text": "Max mana +25%, 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "text": "Max mana +25%, 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. The more mana the character has, the harder they strike. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and two stronger summons fight together."
       }
     },
@@ -343,7 +343,7 @@
       "weak": "Deals little damage with its own blows.",
       "trait": {
         "name": "Harvest",
-        "text": "Poison deals 40% more and lasts 2 turns longer. An enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison.",
+        "text": "Poison deals 40% more and lasts 2 turns longer. An enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison. The more Perception the character has, the harder its skeletons strike.",
         "brief": "Poison hurts more, and an enemy it kills rises to fight on your side.",
         "params": {
           "raiseName": "Skeleton"
@@ -427,7 +427,7 @@
       "weak": "Takes longer to defeat many enemies at once.",
       "trait": {
         "name": "Law of the Wilds",
-        "text": "+65% damage against beasts and birds, and 30% more materials from creatures.",
+        "text": "+65% damage against beasts and birds, and 30% more materials from creatures. The more Perception the character has, the harder its animals strike.",
         "brief": "Hits beasts and birds much harder and gets far more materials from creatures."
       }
     },
@@ -465,7 +465,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Heart of the Wilds",
-        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and three stronger summons fight together."
       }
     },
@@ -524,7 +524,7 @@
       "weak": "Does worse when there are many enemies.",
       "trait": {
         "name": "Immortality",
-        "text": "Once per fight survives a fatal blow with 1 HP, and Poison deals 60% more. Poison lasts 2 turns longer, and an enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison.",
+        "text": "Once per fight survives a fatal blow with 1 HP, and Poison deals 60% more. Poison lasts 2 turns longer, and an enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison. The more Perception the character has, the harder its skeletons strike.",
         "brief": "Once a fight it survives a deadly blow, and Poison hurts even more.",
         "params": {
           "raiseName": "Skeleton"
@@ -611,7 +611,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Law of the Herd",
-        "text": "+80% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
+        "text": "+80% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage. The more Perception the character has, the harder its animals strike.",
         "brief": "Can have two summons at once and hits beasts, birds and snakes harder."
       }
     },
@@ -623,7 +623,7 @@
       "weak": "Does not shield the party.",
       "trait": {
         "name": "Primal Power",
-        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always strikes with whichever of the four elements the target is weakest to.",
+        "text": "Fire, frost, lightning and earth spells are 55% stronger, and their effects last 4 turns longer. A plain attack always strikes with whichever of the four elements the target is weakest to. The more mana the character has, the harder its elemental strikes.",
         "brief": "Four elements hit harder, and a plain attack picks one to suit the enemy."
       }
     },
@@ -650,7 +650,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Roots of the World",
-        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 135% more HP and deal 40% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
+        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 135% more HP and deal 40% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
         "brief": "Has more mana, and four summons with plenty of HP fight together."
       }
     },
@@ -710,7 +710,7 @@
       "weak": "Takes time to get going, so short fights go worse.",
       "trait": {
         "name": "Lord of Nav",
-        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once. The character takes 20% less damage from poison.",
+        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once. The character takes 20% less damage from poison. The more Perception the character has, the harder its wraiths strike.",
         "brief": "Slain enemies rise as wraiths of Nav and fight on your side.",
         "params": {
           "raiseName": "Wraith of Nav"
@@ -796,7 +796,7 @@
       "weak": "Weakens when the pack and the aurochs fall.",
       "trait": {
         "name": "Law of the Hunt",
-        "text": "The whole party deals 100% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
+        "text": "The whole party deals 100% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage. The more Perception the character has, the harder its animals strike.",
         "brief": "Has up to four summons; the party hits beasts, birds and snakes harder."
       }
     },
@@ -833,7 +833,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Soul of the Wilds",
-        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
+        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
         "brief": "Has more mana, and five summons with plenty of HP fight together."
       }
     },
@@ -856,7 +856,7 @@
       "weak": "Does not heal or strengthen the party.",
       "trait": {
         "name": "Holy Flame",
-        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of a spell’s damage or 60% of a plain blow’s each turn, and other enemies 15% or 23%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
+        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of a spell’s damage or 60% of a plain blow’s each turn, and other enemies 15% or 23%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once. The more mana the character has, the harder they strike.",
         "brief": "Deals more sacred damage, and the enemies it hits burn and may go blind."
       }
     },
@@ -892,7 +892,7 @@
       "weak": "Hits weakly with its weapon, so it relies on poison and the dead.",
       "trait": {
         "name": "Empire of the Dead",
-        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once. The character takes 20% less damage from poison.",
+        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once. The character takes 20% less damage from poison. The more Perception the character has, the harder its wraiths strike.",
         "brief": "When a poisoned enemy falls, its poison passes on to another enemy.",
         "params": {
           "raiseName": "Wraith of Nav"

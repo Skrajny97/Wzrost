@@ -140,7 +140,7 @@ function sizes({ level, long, short, marked, hunted, work, order }, p) {
     'elite-parts': p.explore * long.elites * power['elite-parts'] * somePart,
     shortcut: (power.shortcut / 60) * long.hour,
     'full-bags': (long.materials * 8 * 1.3) / 2,
-    'fourth-try': 0.06 * p.work * work.mix,
+    'fourth-try': 0.08 * p.work * work.mix,
     'order-parts': p.orders * power['order-parts'] * somePart,
     'smaller-orders': 0.13 * p.orders * order.usual,
   };

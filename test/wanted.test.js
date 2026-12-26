@@ -3,7 +3,8 @@
 // creatures of each of three open places a few below the highest and an
 // outlaw; the poster taken brings its target into its place's
 // explorations, as strong as the place's elite and a little more; beaten,
-// it leaves a trophy or a rarer item, and the sołtys pays the bounty.
+// it leaves the material its poster names or a rarer item, and the sołtys
+// pays the bounty.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -17,6 +18,7 @@ import {
   exploreStrength,
   gendered,
   generateItem,
+  materialView,
   monsterCombatant,
   playerCombatant,
   questPeriod,
@@ -182,6 +184,9 @@ describe('the wanted posters', () => {
     assert.ok(hunt.materials[variant.trophy] >= 1);
     const text = hunt.entries.find((entry) => entry.fight === fight.index).text;
     assert.match(text, /Poszukiwana pokonana/);
+    // The report names the material as the poster does (since 26.12.2026; a
+    // „trofeum” before, though the creatures leave none without the Bractwa).
+    assert.ok(text.includes(`Z poszukiwanego: ${materialView(variant.trophy, 1, content).label}.`), text);
     // An outlaw's item, of a rarity from the rules' weights.
     const outlaw = { id: 'd:spider-gully:bandit-chief', kind: 'outlaw', areaId: 'spider-gully', monsterId: 'bandit-chief', name: 'Herszt zbójców', female: false, level: 36 };
     const robbed = explore(always, { wanted: outlaw });
@@ -279,6 +284,11 @@ describe('the wanted posters through the API', () => {
     assert.ok(view.posters.every((poster) => poster.state === 'open' && poster.areaName && poster.levels));
     assert.equal(view.holding, false);
     assert.equal(view.texts.meet, undefined);
+    // A creature's poster names the material it leaves, an outlaw's brings
+    // its rare loot instead.
+    for (const poster of view.posters) assert.equal(poster.material, poster.kind === 'creature' ? materialView(wantedTrophy(poster.monsterId, content), 1, content).label : null, poster.id);
+    assert.deepEqual(view.texts.trophyReward.match(/\{\w+\}/g), ['{gold}', '{material}']);
+    assert.doesNotMatch(view.texts.trophyReward, /trofe/);
     const [first, second] = view.posters;
     const taken = await take(first.id);
     assert.equal(taken.status, 200, JSON.stringify(taken.data).slice(0, 300));

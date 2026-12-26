@@ -15,6 +15,7 @@
   "quietTo": 20,
   "freeReforgeDays": 14,
   "main": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności.",
+  "mainFast": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz.",
   "mainQuick": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
   "texts": {
     "strength": { "side": "Zwykłe ciosy są trochę mocniejsze, ale {main} wzmacnia je bardziej. Z wypraw przynosisz też trochę więcej zasobów." },
@@ -25,10 +26,10 @@
     "wisdom": {
       "mage": "Szybciej się ruszasz, masz więcej many i lepiej znosisz czary. Twoje czary są też trochę mocniejsze.",
       "cleric": "Mocniej leczysz i osłaniasz, szybciej się ruszasz i masz więcej many. Po wygranej walce na wyprawie wraca Ci więcej HP, a czary mniej Cię ranią.",
-      "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Szybciej się też ruszasz i lepiej znosisz czary.",
+      "summons": "Masz więcej many, a od niej zależą HP i ciosy Twoich przywołańców. Szybciej się też ruszasz i lepiej znosisz czary.",
       "side": "Bijesz odrobinę mocniej, mikstury lepiej działają, a po wygranej walce na wyprawie wraca Ci trochę więcej HP."
     },
-    "perception": { "own": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz.", "ownSkills": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz, a Twoje umiejętności są trochę mocniejsze.", "side": "Częściej trafiasz krytycznie." },
+    "perception": { "own": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz.", "summons": "Częściej i mocniej trafiasz krytycznie, a Twoje przywołańce mocniej biją. Szybciej się też ruszasz.", "ownSkills": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz, a Twoje umiejętności są trochę mocniejsze.", "side": "Częściej trafiasz krytycznie." },
     "will": { "side": "Lepiej znosisz czary, ogłuszenia i trucizny." }
   }
 }

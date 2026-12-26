@@ -56,6 +56,8 @@ export const formatNotZero = (value, usual) => {
   const text = usual(value);
   return value > 0 && !/[1-9]/.test(text) ? smallFormat().format(value) : text;
 };
+// With exactly as many decimals as asked for ("0,06", "0,110").
+export const formatFixed = (value, digits) => format(`fixed:${digits}`, (locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })).format(value);
 // Real money, in grosze, as the page's language writes it with its currency
 // ("4,99 zł", "PLN 4.99"): the price of the Punkty Systemu bought for money.
 export const formatMoney = (grosze, currency) => format(`money:${currency}`, (locale) => new Intl.NumberFormat(locale, { style: 'currency', currency })).format(grosze / 100);

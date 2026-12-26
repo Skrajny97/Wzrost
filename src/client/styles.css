@@ -3609,6 +3609,28 @@ a.segmented-option {
   font-weight: 600;
 }
 
+/* „Średnio w walce” under „Obrażenia” (real-damage.js), its „?” wide enough
+   for a finger without making the card higher. */
+.value-average-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.value-help {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -14px 0 -14px -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .pending-bar {
   position: fixed;
   right: 0;
@@ -22267,6 +22289,46 @@ button.tale-seal-face {
 .oak-choice-kind.is-on {
   border-color: var(--gold);
   background: color-mix(in srgb, var(--gold) 22%, transparent);
+}
+
+/* The regions the posters may come from, by their land (wanted.js). On a
+   phone the four choices stand two by two. */
+@media (max-width: 599px) {
+  .oak-choice-kinds--places {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oak-choice-kinds--places .oak-choice-kind {
+    padding: 6px 8px;
+  }
+}
+
+.poster-places {
+  display: grid;
+  gap: 6px;
+}
+
+.poster-places + .poster-places {
+  margin-top: 14px;
+}
+
+.poster-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  text-align: left;
+}
+
+.poster-place-name {
+  flex: 1 1 auto;
+}
+
+.poster-place-levels {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 14px;
 }
 
 .oak-choice-kind:disabled,

@@ -10,6 +10,9 @@
 // the chance of an item a rarity higher. The zones come from the work's
 // seed and the marker's place from the time since the game began on the
 // server, so the server finds the hits from the times of the taps alone.
+// With the oak's Czwarta próba there is a fourth try, and four hits give
+// more than three (30%; the author, 26.12.2026, on a player's report that
+// the game ended after three: „daj bonus jednak i możliwość 4 trafień”).
 
 import { createRng } from './rng.js';
 
@@ -26,8 +29,7 @@ const RARITY_KINDS = new Set(['items', 'jewels']);
 
 // A work's mini-game from its seed: each try's zone somewhere along the bar,
 // whole within it. `more`: tries more, with the oak's Czwarta próba (3369),
-// each in a zone of the narrowest, after those there are without it. The
-// game ends with as many hits as there are zones without them.
+// each in a zone of the narrowest, after those there are without it.
 /**
  * @param {unknown} seed
  * @param {Content} content
@@ -86,7 +88,6 @@ export function minigameHits(taps, challenge, elapsed, content, pause = 0) {
     if (typeof tap !== 'number' || !Number.isFinite(tap) || tap <= last || tap < last + pause || tap < 0 || tap > elapsed + tolerance) break;
     last = tap;
     if (tapHits(tap - index * pause, challenge.zones[index], challenge)) hits += 1;
-    if (hits >= content.minigame.tries) break;
   }
   return hits;
 }

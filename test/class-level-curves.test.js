@@ -148,8 +148,9 @@ describe('the companions by their character\'s class level', () => {
       assert.equal(boost, classLevelFactor(classLevel, companionCurve));
       const unit = companionCombatant(companion, at, content);
       assert.equal(unit.maxHp, Math.round(plain.maxHp * boost), `HP at class ${classLevel}`);
-      assert.equal(unit.weapon.min, boost === 1 ? plain.weapon.min : Math.round(plain.weapon.min * boost), `blows at class ${classLevel}`);
-      assert.equal(unit.weapon.max, boost === 1 ? plain.weapon.max : Math.round(plain.weapon.max * boost), `blows at class ${classLevel}`);
+      // Exact, as a character's (test/point-steps.test.js).
+      assert.ok(near(unit.weapon.min, plain.weapon.min * boost), `blows at class ${classLevel}`);
+      assert.ok(near(unit.weapon.max, plain.weapon.max * boost), `blows at class ${classLevel}`);
       assert.deepEqual([unit.armor, unit.speed, unit.dodgeRating, unit.skills], [plain.armor, plain.speed, plain.dodgeRating, plain.skills]);
     }
     assert.equal(companionBoost(99, content), 1);
@@ -234,7 +235,7 @@ describe('the companion\'s card shows the HP it fights with', () => {
       assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 300));
       const [card] = answer.data.settlement.companions.hired;
       const unit = companionCombatant(companion, { level: 250, classLevel }, content);
-      assert.deepEqual([card.maxHp, card.armor], [unit.maxHp, unit.armor], `class ${classLevel}`);
+      assert.deepEqual([card.maxHp, card.armor], [unit.maxHp, Math.round(unit.armor)], `class ${classLevel}`);
       shown[classLevel] = [card.maxHp, companionCombatant(companion, { level: 250, classLevel }, flat).maxHp];
     }
     for (const classLevel of [99, 100, 249, 250]) assert.equal(shown[classLevel][0], Math.round(shown[classLevel][1] * companionBoost(classLevel, content)), `class ${classLevel}`);

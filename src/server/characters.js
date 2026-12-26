@@ -130,7 +130,10 @@ import {
   pointSources,
   propertiesAs,
   statShares,
+  nextPointGains,
   pointGains,
+  realDamage,
+  realDamageKey,
   unlockedFeatures,
   upgradeCost,
   buildMinutes,
@@ -2226,16 +2229,21 @@ const withOrbs = (view, orbs) => (view && orbs ? { ...view, orbs } : view);
 // and when they come back once all are used: `refillHours` after the last
 // one (the author: "resetowane co 12h po zużyciu"; 7.11.2026: "Zmieniamy
 // Błyskawiczne wyprawy na reset co 6 godzin, a Szybkie wyprawy na reset co
-// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at },
-// flash: { used, at } }; the Szybkie Polowania counted by the day before
-// (day, used) start anew.
+// 12 godzin", five of each). Stored in quick_hunts as { quick: { used, at,
+// of }, flash: { used, at, of } }, `of` how many there were in all when the
+// last one was used (before 0.8.87 not kept: the game's own five); the
+// Szybkie Polowania counted by the day before (day, used) start anew. Once
+// all there were are used they come back at their time, however many there
+// are now: Szóste polowanie taken after the fifth of yesterday's counted
+// them as five of six, and left one (a player, 26.12.2026).
 export function huntsLeft(row, kind, now) {
-  const { refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { count: own, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
   const count = huntsCount(row, kind);
   const done = JSON.parse(row.quick_hunts ?? 'null')?.[kind];
-  if (!done || done.used < count) return { left: count - (done?.used ?? 0), backAt: null };
+  if (!done) return { left: count, backAt: null };
   const backAt = done.at + refillHours * 3600000;
-  return now >= backAt ? { left: count, backAt: null } : { left: 0, backAt };
+  if (done.used >= Math.min(done.of ?? own, count) && now >= backAt) return { left: count, backAt: null };
+  return done.used < count ? { left: count - done.used, backAt: null } : { left: 0, backAt };
 }
 
 // How many of them there are in all: one more with Szóste polowanie (oak.js).
@@ -2626,7 +2634,7 @@ export function characterView(player, now) {
     // off at first.
     simpleMode: simple,
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
-    skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower, values.skillPower),
+    skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower, values.skillPower, values.summonForce),
     // The evolution taken, or the two to choose from at class level 50.
     evolution: evolutionPanel(character, content(), equipped),
     // On the test version, a test evolution can be undone (evolutions.js).
@@ -2664,6 +2672,10 @@ export function characterView(player, now) {
       maxMana: values.mana,
       // The Moc of the simplified mode's Statystyki (1692 B), only then.
       ...(judge && { power: judge.now }),
+      // From the first evolution, where the forms part, a short mark of the
+      // character as it stands in a fight: „Średnio w walce” is counted only
+      // when the Statystyki ask for it (getRealDamage), once for each mark.
+      ...(character.evolution && { mark: damageMark(combatant) }),
       // What the next class level adds to both, without any points: the
       // current form's (classLevelRate in the engine).
       perClassLevel: classLevelRate(character, content()),
@@ -3069,6 +3081,7 @@ export async function characterProfile(context) {
           maxMana: view.maxMana,
           damage: view.combat.damage,
           damageKind: view.combat.damageKind,
+          realDamage: realDamage(fighterOf(player), content()),
           reduction: view.combat.reduction,
           stats: view.stats.map((stat) => ({ name: stat.name, total: stat.total })),
           freePoints: view.freePoints,
@@ -3602,7 +3615,8 @@ export async function previewPoints(context) {
   if (!(total <= freePoints(base, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
   }
-  if (!statsByHandOn()) return json({ gains: pointGains(base, equipped, added, content()) });
+  const gains = pointGains(base, equipped, added, content());
+  if (!statsByHandOn()) return json({ gains, each: nextPointGains(base, equipped, added, content(), gains) });
   // The sliders' numbers with the points chosen, beside those of now
   // (pointValues in the engine): of a character that gives them anew, those
   // of the spread by its class, by which it counts until then.
@@ -3612,7 +3626,24 @@ export async function previewPoints(context) {
   // The mana where Mądrość is one of the class's own.
   const wise = ownStatsOf(character, content()).includes('wisdom');
   const to = pointValues({ ...base, points }, equipped, content()).filter((one) => one.id !== 'mana' || wise);
-  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains: pointGains(base, equipped, added, content()) }) });
+  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains, each: nextPointGains(base, equipped, added, content(), gains) }) });
+}
+
+// The character as its fights take it, at full HP.
+const fighterOf = (player) => playerCombatant({ character: engineCharacter(player.row), equipped: equippedItems(player), name: player.row.name }, content());
+
+// A short mark of what „Średnio w walce” hangs on (realDamageKey): the same
+// mark, the same number.
+const damageMark = (combatant) => createRng(realDamageKey(combatant)).int(0, 2 ** 30).toString(36);
+
+// GET /api/character/real-damage: „Średnio w walce” of the Statystyki, what the
+// character takes on average from a usual creature between two moves of it, and
+// `alone` for a form that strikes harder with nobody at its side (realDamage in
+// the engine). Counted here and not with every answer, as its fights take some
+// milliseconds: the page asks once for each mark of the character.
+export async function getRealDamage(context) {
+  const { player } = await requirePlayer(context);
+  return json({ realDamage: realDamage(fighterOf(player), content()) });
 }
 
 export async function autoPoints(context) {

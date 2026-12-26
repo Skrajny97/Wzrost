@@ -16,6 +16,7 @@ import {
   applyHunt,
   buildContent,
   classNameOf,
+  combatValues,
   computeStats,
   createRng,
   evolutionArt,
@@ -34,6 +35,7 @@ import {
   skillPoints,
   skillsView,
 } from '../src/engine/index.js';
+import { playerOf } from '../tools/difficulty-sim.mjs';
 import { measureClass } from '../tools/class-balance-sim.mjs';
 import { measure } from '../tools/pvp-arena-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
@@ -205,12 +207,17 @@ describe('the fifth evolution in the engine', () => {
         const now = skillParams(grown, 195, content);
         const calledNow = now.pack?.length ?? Math.round(now.count ?? 1);
         const calledRoot = root.pack?.length ?? Math.round(root.count ?? 1);
+        // How much harder the mana or Percepcja makes the summons of each
+        // strike, for the same character (summonForceOf, 26.12.2026).
+        const firstOf = (one) => (one.from ? firstOf(content.evolutionsById[one.from]) : one);
+        const { character, equipped } = playerOf('realistic', form.classId, 390, content, 0, firstOf(form).path);
+        const [forceRoot, forceNow] = [form.from, form.id].map((evolution) => 1 + combatValues({ ...character, evolution }, equipped, content).summonForce);
         for (const key of ['power', 'single', 'heal', 'hp']) {
           if (typeof root[key] !== 'number') continue;
           const mine = rootSkill.kind === 'strike' && grown.kind === 'sweep' && key === 'power' ? now.single : now[key];
           const many = key === 'hp' || key === 'power';
-          const counted = many && grown.kind === 'summon' ? mine * calledNow : mine;
-          const rooted = many && rootSkill.kind === 'summon' ? root[key] * calledRoot : root[key];
+          const counted = many && grown.kind === 'summon' ? mine * calledNow * (key === 'power' ? forceNow : 1) : mine;
+          const rooted = many && rootSkill.kind === 'summon' ? root[key] * calledRoot * (key === 'power' ? forceRoot : 1) : root[key];
           assert.ok(counted >= rooted - 1e-9, `${grown.id} ${key}: ${counted} vs ${grown.from} ${rooted}`);
         }
       }

@@ -1,6 +1,7 @@
 {
   "$comment": "English texts of data/stat-points.json (src/engine/stat-points.js): what a statistic gives, in one sentence.",
   "main": "Your main statistic: it strengthens both your blows and your skills the most.",
+  "mainFast": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster.",
   "mainQuick": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster and dodge more often.",
   "texts": {
     "strength": { "side": "Your plain blows hit a little harder, but {main} boosts them more. You also bring back a few more resources from explorations." },
@@ -11,10 +12,10 @@
     "wisdom": {
       "mage": "You move faster, have more mana and take spells better. Your spells are a little stronger too.",
       "cleric": "Your healing and shields are stronger, you move faster and have more mana. More HP comes back after a fight won on an exploration, and spells hurt you less.",
-      "summons": "You have more mana, and your summons' HP depends on it. You also move faster and take spells better.",
+      "summons": "You have more mana, and your summons' HP and blows depend on it. You also move faster and take spells better.",
       "side": "Your blows are a touch stronger, potions work better, and a little more HP comes back after a fight won on an exploration."
     },
-    "perception": { "own": "You land critical hits more often, and they hurt more. You also move faster.", "ownSkills": "You land critical hits more often, and they hurt more. You also move faster, and your skills hit a little harder.", "side": "You land critical hits more often." },
+    "perception": { "own": "You land critical hits more often, and they hurt more. You also move faster.", "summons": "You land critical hits more often, and they hurt more, and your summons strike harder. You also move faster.", "ownSkills": "You land critical hits more often, and they hurt more. You also move faster, and your skills hit a little harder.", "side": "You land critical hits more often." },
     "will": { "side": "You take spells, stuns and poisons better." }
   }
 }

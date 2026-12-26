@@ -36,7 +36,7 @@ import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, guided, meter, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
-import { blessingSection, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
+import { blessingSection, claimTraining, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
 import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 import { mountQuarters } from '../companions.js';
@@ -659,6 +659,7 @@ function mountBoard(container, backHash) {
       underway && timer(running),
       waiting && h('span', { class: 'camp-plot-timer camp-plot-timer--queued', 'aria-hidden': 'true' }, icon('hourglass', { size: 12 }), t('w kolejce')),
       building.production && !building.production.paused && !state.character.camp.collector?.owned && bubble(building, spot.bubble),
+      building.training?.current && trainedBubble(building.training.current, spot.bubble),
     );
   }
 
@@ -709,6 +710,23 @@ function mountBoard(container, backHash) {
       button.classList.toggle('camp-bubble--full', full);
       const what = { resource: resourceName(store.resource).toLowerCase(), amount: held };
       button.setAttribute('aria-label', full ? t('Zbierz: {resource} +{amount}, magazyn pełny', what) : t('Zbierz: {resource} +{amount}', what));
+    });
+    return button;
+  }
+
+  // "Odbierz" over the Plac treningowy once its training has ended, claimed
+  // with a tap, also while the character explores (a player, 26.12.2026:
+  // whenever they thought of it, the character was out).
+  function trainedBubble(training, place) {
+    const button = h('button', {
+      type: 'button',
+      class: `camp-bubble camp-bubble--full${place === 'side' ? ' camp-bubble--side' : ''}`,
+      text: t('Odbierz'),
+      'aria-label': t('Odbierz trening'),
+      onClick: (event) => withButton(event.currentTarget, claimTraining),
+    });
+    ticks.push((now) => {
+      button.hidden = training.endsAt > now;
     });
     return button;
   }
