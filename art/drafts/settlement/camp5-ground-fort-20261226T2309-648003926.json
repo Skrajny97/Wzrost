@@ -1,0 +1,14 @@
+{
+  "id": "camp5-ground-fort",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees, the same grey rock and the same light brown trodden earth as in the rest of the picture, seamless: along the lower edge of the courtyard runs a strong high defensive wall of grey field stones with low battlements, dark mossy joints and small arrow slits, in one even line from the trees at the left to the trees at the right; in the middle, where the light brown road goes out, it has an open gate between two square stone gate towers, a little higher than the wall, each with battlements and one small warm lantern; at the foot of the wall a few boulders and tufts of grass, below it the crowns of round green trees, one or two birches and dark firs, every tree whole; above the wall, between the brown trodden clearings and paths, which stay exactly as they are, there is only soft olive green grass, darker towards the forest, with a few ferns, small grey stones, low bushes, tufts of grass and tiny white flowers, wide and calm; no more paths, no more clearings, no water, no wooden palisade, no other buildings, no flags, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp5/ground-fort.png",
+  "mask": "art/inputs/camp5/ground-fort-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
