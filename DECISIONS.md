@@ -23751,8 +23751,13 @@ Autor przyjął dwie z trzech: „dwie zaznaczylem bo obydwie super, więc miesi
 1. **Miesiące:** `narrator-cloak` w styczniu 2027 i `system-armour` w lutym 2027 (`months` w `data/insight.json`). Opis przedmiotu nie nazywa Autorskiego Wglądu, bo widać go też w aplikacji na iPhonie.
 2. **Kobieta** ma ten sam strój i te same kolory, a swoją twarz, sylwetkę i włosy: miodowe loki spod kaptura Narratora i długie czarne włosy spod przyłbicy Systemu.
 3. **W marszu i w siodle dłonie są puste**, jak przy innych skórkach. Turkusowa gwiazda i miecz zostają na portrecie, a księga wisi u pasa.
-4. **Skrzydła zbroi** są w ruchu złożone z tyłu, jedno za drugim.
-5. **Źródła:** wzory, wybrane rysunki z PixelLab i programy, które składają z nich chody i jazdę, leżą w `art/references/skins-insight/`.
+4. **Skrzydła zbroi** są w ruchu złożone z tyłu. W marszu widać postać ściśle z boku, więc widać jedno, bliższe, jak u Serafina i Króla Ciemności.
+5. **Pierwsze chody i jazdę autor odrzucił**, a portrety obu kobiet przyjął (26.12.2026). O Narratorze: „dziwne, tragiczne twarze” i „tragiczna twarz”. O Systemie: „za duże głowy w stosunku do ciał”. O jeździe Narratorki: „postać i jej rozwiane włosy się nie ruszają - jeśli są już tak rozwiane to nie może tak być”.
+6. **Cała postać to jeden rysunek.** Od drugiej próby PixelLab rysuje całą postać naraz, razem z głową, a program tylko porusza jej częściami. Głów nie doklejamy, nie rysujemy osobno w masce i nie zmniejszamy przez wycinanie wierszy.
+7. **Miara głowy w chodzie.** W przyjętych chodach od czubka włosów, kaptura albo hełmu do podbródka jest 17–23% wysokości postaci, a w poprzek, na wysokości oka, 15–23%. Nowy chód ma się w tym mieścić. Mierzy to `art/references/skins-insight/walk-2/heads.py`.
+8. **Twarz Narratora z boku** kryje się w głębokim kapturze: widać czubek nosa, usta, podbródek i turkusowy błysk oka. Loki Narratorki spływają spod kaptura na pierś i nic za nią nie powiewa. Czarne włosy kobiety w Zbroi Systemu spływają po plecach do pasa i lekko kołyszą się w kroku.
+9. **Jazda powstaje dopiero po przyjęciu chodów.** Jeździec to nieruchomy obrazek na wierzchowcu w ruchu, więc jego włosy i płaszcz są w spoczynku.
+10. **Źródła:** wzory, wybrane rysunki z PixelLab i programy leżą w `art/references/skins-insight/`. Chody składa `walk-2`, a katalog `scripts` trzyma ich wspólne części i jazdę z pierwszej próby.
 
 ## Podział na serwery: odpowiedzi autora (3612–3616, 26.12.2026)
 
