@@ -1,0 +1,12 @@
+{
+  "$comment": "„Autorski Wgląd” (src/server/insight-pass.js, src/engine/insight.js; DECISIONS.md, „Autorski Wgląd”; the author, 26.12.2026: 49,99 zł for 30 days, renewed or once, 80 Punkty Systemu a day that wait to be claimed, and once a month a cosmetic that is not in the shop). `price`: of one payment, gross, in grosze, in `currency`, in a browser; in the app from the Sklep Play the price is the one set in Play Console, the same. `days`: how long one payment works and how many daily portions of `pointsPerDay` Punkty Systemu it gives. Google Play renews by the calendar month (it has no 30 days): there the pass works for that month and still gives the same portions. `withdrawalDays`: the days after a payment in which it can be given back, paid for the days it worked. `graceDays`: how long the pass goes on after its end while the gateway still tries to take the payment of a renewed one, with no portions for the days not paid. `termsVersion`: the version of its own terms (legal/insight) accepted before a purchase, the date on their page; a new one when they change. `playId`: the id of its subscription in Play Console, the same in both. `months`: the month's thing, { month: \"2027-01\", item: the id of a cosmetic in data/cosmetics.json with event „insight” }, the earliest first; whoever has the pass at any time of that month has the thing for good, so a month once named here stays. No thing of the current month: nothing of it shows. The limits of an account and of a quarter are in data/payments.json and count these payments too.",
+  "currency": "PLN",
+  "price": 4999,
+  "days": 30,
+  "pointsPerDay": 80,
+  "withdrawalDays": 14,
+  "graceDays": 7,
+  "termsVersion": "2026-12-26",
+  "playId": "autorski_wglad",
+  "months": []
+}

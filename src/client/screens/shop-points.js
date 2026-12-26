@@ -26,46 +26,15 @@ import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { buyInPlay, forgetPlayOrder, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases, webPurchaseHere } from '../play-billing.js';
 import { inIosApp } from '../native-app.js';
+import { forgetPayment, rememberPayment, takeLeftPayment } from '../payment-wait.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, pageHeading, toast, withButton } from '../ui.js';
 import { mountShopPointsApp } from './shop-points-app.js';
 
-// The order the player went to pay, kept for the way back from the gateway's
-// page (in this tab only).
-const WAITING_KEY = 'insight-payment';
+const PAGE = '#/sklep/punkty';
 const POLL_MS = 4000;
 const POLL_FOR_MS = 3 * 60 * 1000;
-
-const remember = (orderId) => {
-  try {
-    sessionStorage.setItem(WAITING_KEY, JSON.stringify({ orderId, at: Date.now() }));
-  } catch {}
-};
-const forget = () => {
-  try {
-    sessionStorage.removeItem(WAITING_KEY);
-  } catch {}
-};
-const keptOrder = () => {
-  try {
-    return JSON.parse(sessionStorage.getItem(WAITING_KEY) ?? 'null')?.orderId ?? null;
-  } catch {
-    return null;
-  }
-};
-// Whether the player comes back from paying in this tab, within the hour:
-// the game then opens this page once (app.js), wherever on the game's
-// address the gateway sends the player.
-export function takePaymentReturn() {
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(WAITING_KEY) ?? 'null');
-    sessionStorage.removeItem(WAITING_KEY);
-    return Boolean(kept && Date.now() - kept.at < 60 * 60 * 1000);
-  } catch {
-    return false;
-  }
-}
 
 // The words of a purchase's state.
 const STATUS = {
@@ -168,7 +137,7 @@ export function mountShopPoints(container) {
       await load();
       const now = shop?.purchases.find((purchase) => purchase.id === before);
       if (now?.status === 'paid') {
-        forget();
+        forgetPayment();
         toast(t('Dodano {points}.', { points: systemPoints(now.points) }));
         await call('GET', '/api/character').catch(() => {});
       }
@@ -215,7 +184,7 @@ export function mountShopPoints(container) {
           onClick: (event) =>
             withButton(event.currentTarget, async () => {
               await call('POST', '/api/payments/cancel', { orderId: purchase.id });
-              forget();
+              forgetPayment();
               await load();
             }),
         }),
@@ -302,7 +271,7 @@ export function mountShopPoints(container) {
     if (throughPlay()) return buyThroughPlay(button, pack);
     await withButton(button, async () => {
       const { orderId, url } = await call('POST', '/api/payments/order', { packId: pack.id, terms: true, adult: true, ...(way() === 'web' ? { via: 'web' } : {}) });
-      remember(orderId);
+      rememberPayment(orderId, PAGE);
       if (url) {
         location.assign(url);
         return;
@@ -404,15 +373,16 @@ export function mountShopPoints(container) {
         { class: 'points-history-list' },
         shop.purchases.map((purchase) => {
           const status = STATUS[purchase.status] ?? { text: purchase.status, kind: '' };
-          // One bought in the iPhone app is Apple's to give back.
-          const returnable = purchase.provider !== 'app-store' && purchase.status === 'paid' && purchase.paidAt && Date.now() - purchase.paidAt <= shop.withdrawalDays * DAY;
+          // One bought in the iPhone app is Apple's to give back, and one with
+          // a name of its own is no points: its own page gives it back.
+          const returnable = purchase.provider !== 'app-store' && !purchase.name && purchase.status === 'paid' && purchase.paidAt && Date.now() - purchase.paidAt <= shop.withdrawalDays * DAY;
           return h(
             'li',
             { class: 'card points-history-row' },
             h(
               'div',
               { class: 'points-history-text' },
-              h('strong', { text: systemPoints(purchase.points) }),
+              h('strong', { text: purchase.name ?? systemPoints(purchase.points) }),
               h('span', { class: 'muted', text: purchaseLine(purchase) }),
             ),
             h('span', { class: `chip ${status.kind}`.trim(), text: t(status.text) }),
@@ -448,25 +418,6 @@ export function mountShopPoints(container) {
       toast(viaPlay ? t('Zakup zwrócony. Pieniądze wrócą przez Google Play.') : t('Zakup zwrócony. Pieniądze wrócą na kartę albo konto, z którego płacisz.'));
       await load();
     });
-  }
-
-  // Back from Stripe's page without paying (the server's way back marks it
-  // "platnosc=przerwana", payments.js): the mark taken off the address, and
-  // the order the player went to pay closed at once, so it holds no limit.
-  // (The browser's history through globalThis: `history` here is the list
-  // of purchases below.)
-  async function takeLeftPayment() {
-    const where = globalThis.location;
-    const params = new URLSearchParams(where?.search ?? '');
-    if (params.get('platnosc') !== 'przerwana') return;
-    params.delete('platnosc');
-    const query = params.toString();
-    globalThis.history?.replaceState(null, '', `${where.pathname}${query ? `?${query}` : ''}${where.hash}`);
-    const orderId = keptOrder();
-    forget();
-    if (!orderId) return;
-    await call('POST', '/api/payments/cancel', { orderId }).catch(() => {});
-    toast(t('Płatność przerwana. Zamówienie anulowane.'));
   }
 
   render();

@@ -19,8 +19,7 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power', 'invasions',
-  'insight-talks',
+  'form-power', 'invasions', 'insight', 'insight-talks',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
@@ -1173,6 +1172,7 @@ function checkReferences(data) {
   errors.push(...checkGuildWar(data));
   errors.push(...checkWeeks(data, { stats }));
   errors.push(...checkPayments(data));
+  errors.push(...checkInsight(data));
   errors.push(...checkWinter(data));
   errors.push(...checkOrbs(data));
   errors.push(...checkWorldBosses(data, { monsters }));
@@ -1299,6 +1299,29 @@ function checkPayments(data) {
     new Intl.DateTimeFormat('pl-PL', { timeZone });
   } catch {
     errors.push(`payments.json: nieznana strefa czasu ${timeZone}`);
+  }
+  return errors;
+}
+
+// „Autorski Wgląd” (insight.json): sold for the money of the packs, within the
+// limits it shares with them, and a thing of each month of its own, each one
+// month's and in no other sale; and no cosmetic that is only its is left
+// without its month.
+export function checkInsight(data) {
+  const errors = [];
+  const { currency, price, months } = data.insight;
+  const { monthlyLimit, quarterLimit } = data.payments;
+  if (currency !== data.payments.currency) errors.push('insight.json: inna waluta niż w payments.json');
+  if (price > monthlyLimit || (quarterLimit !== null && price > quarterLimit)) errors.push('insight.json: cena ponad limitem zakupów z payments.json');
+  const items = new Map(data.cosmetics.items.map((item) => [item.id, item]));
+  months.forEach(({ month, item }, index) => {
+    if (index > 0 && month <= months[index - 1].month) errors.push(`insight.json: miesiące mają iść po kolei, każdy raz (${month})`);
+    if (months.findIndex((one) => one.item === item) !== index) errors.push(`insight.json: „${item}” jest już rzeczą innego miesiąca`);
+    if (!items.has(item)) errors.push(`insight.json: ${month}: nieznany kosmetyk „${item}”`);
+    else if (items.get(item).event !== 'insight' || items.get(item).switch !== 'insight') errors.push(`insight.json: ${month}: „${item}” ma mieć w cosmetics.json event i switch „insight”, żeby nie było go w sklepie`);
+  });
+  for (const item of data.cosmetics.items) {
+    if (item.event === 'insight' && !months.some((one) => one.item === item.id)) errors.push(`cosmetics.json: ${item.id}: event „insight”, a nie ma go w miesiącach insight.json`);
   }
   return errors;
 }

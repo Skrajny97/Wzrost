@@ -58461,9 +58461,10 @@ button.ranking-guild {
   }
 }
 
-/* „Autorski Wgląd” (screens/insight.js), mock-ups: the subscription's card in
-   the Sklep Systemu, its page before the purchase and once bought; and the
-   talks with the author and the votes (screens/insight-talks.js). Gold is the
+/* [Autorski Wgląd] */
+/* „Autorski Wgląd”: the subscription's card in the Sklep Systemu and its page
+   before the purchase and once bought (screens/insight-pass.js), the talks
+   with the author and the votes (screens/insight-talks.js). Gold is the
    module's own colour, the System's ice-blue what can be tapped and what is
    chosen; the frames, the tabs, the packs, the ticks and the line to write in
    are the game's. */
@@ -58562,11 +58563,17 @@ button.ranking-guild {
 
 .insight-door-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
   margin-top: -12px;
   padding-left: 2px;
+}
+
+/* Clear of the words above also where the button does not fit beside it. */
+.insight-door-foot > .insight-price {
+  margin-top: 21px;
 }
 
 .insight-price {
@@ -58580,6 +58587,19 @@ button.ranking-guild {
 
 .insight-door-foot > .button {
   min-width: 112px;
+  margin-left: auto;
+}
+
+/* Points wait there to be claimed. */
+.insight-door-foot .community-dot {
+  position: static;
+  display: inline-block;
+  margin-left: 8px;
+}
+
+/* After its end, over the page that sells it again: what still waits. */
+.insight-left {
+  gap: 12px;
 }
 
 /* The page, in two columns on a computer. */
@@ -58662,6 +58682,11 @@ button.ranking-guild {
   border-radius: 6px;
 }
 
+/* The app's one way. */
+.insight-way:only-child {
+  grid-column: 1 / -1;
+}
+
 .insight-way-name {
   color: var(--text);
   font-family: var(--font-world);
@@ -58714,20 +58739,22 @@ button.ranking-guild {
 }
 
 .insight-row--act {
-  grid-template-columns: auto minmax(0, 1fr) 114px;
+  grid-template-columns: auto minmax(0, 1fr) minmax(114px, max-content);
   align-items: center;
 }
 
 .insight-row--act > .button {
   width: 100%;
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 
 .insight-row--act > .insight-row-text > * {
   text-wrap: balance;
 }
 
-/* As a skórka in the Sklep Systemu: its preview, in the picture's own size,
-   and beside it its words and the button. */
+/* The month's thing as in the Sklep Systemu: on the character's portrait, in
+   the picture's own size, and beside it its words and the button. */
 .insight-row--skin {
   align-items: center;
   gap: 14px;
@@ -58747,10 +58774,6 @@ button.ranking-guild {
 .insight-skin {
   width: 98px;
   border-color: rgba(217, 180, 90, 0.5);
-}
-
-.insight-skin .sprite--portrait {
-  filter: brightness(0) drop-shadow(0 0 1px var(--champion-gold)) drop-shadow(0 0 7px rgba(217, 180, 90, 0.85));
 }
 
 .insight-ways {
@@ -58794,6 +58817,28 @@ button.ranking-guild {
 
 .insight-resign > .insight-note {
   text-wrap: balance;
+}
+
+.insight-resign > .insight-note + .quiet-button {
+  margin-top: 6px;
+}
+
+.insight-resign > a {
+  text-decoration: none;
+}
+
+/* The test version's three looks of the page. */
+.insight-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.insight-test > p {
+  flex-basis: 100%;
+  text-align: center;
 }
 
 /* The talks: the tabs, „Nowy temat” and the topics. */
@@ -59543,6 +59588,10 @@ button.ranking-guild {
   padding: 0;
 }
 
+:root[data-layout='desktop'] .insight-door-foot > * {
+  margin: 0;
+}
+
 :root[data-layout='desktop'] .insight-talks {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
@@ -59828,3 +59877,4 @@ button.ranking-guild {
     font-size: 16px;
   }
 }
+/* [/Autorski Wgląd] */

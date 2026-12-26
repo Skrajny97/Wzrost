@@ -30,6 +30,7 @@ import { language, t } from './i18n.js';
 import { waitsAsked, waitsOf } from './insight-news.js';
 import { ofTalkSql, talkChannel, topicIdSql } from './insight-topics.js';
 import { insightOf, requireInsight } from './insight.js';
+import { iosApp } from './platform.js';
 import { OF_SESSION, requirePlayableWith } from './sessions.js';
 import { tutorialTestsFor } from './test-mode.js';
 import { guessLanguage, translateLines, translateText, translationOn } from './translate.js';
@@ -55,6 +56,8 @@ const roleOf = (env, row) => chatRole(env, row) ?? (tutorialTestsFor(env, row.lo
 // `read`, asked for together with whether it may read at all.
 export async function requireInsider(context, beside = () => []) {
   requireInsight();
+  // Nothing of it is in the iPhone app (insight-pass.js).
+  if (iosApp()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const { env, now } = context;
   const db = env.DB;
   const {

@@ -59,9 +59,17 @@
 // rules). An order says which way it is paid (`via`), and its purchase keeps
 // its gateway (`provider`): its news, its refund and its closing go through
 // that one. The limits and the quarter count the purchases of both ways.
+//
+// „Autorski Wgląd” (insight-pass.js) pays into the same ledger: a purchase of
+// it has a pack of its own and no points, and what it gives and what a refund
+// or a chargeback takes back are that module's (passGiven, passTaken), in the
+// same batch as the purchase's change. The quarter counts besides what its
+// renewals are still to take in it: they pay by themselves, so whatever else
+// the game sells leaves them room.
 
+import insight from '../../data/insight.json' with { type: 'json' };
 import rules from '../../data/payments.json' with { type: 'json' };
-import { orderBlock, packOf, quarterAt, quarterBlock, quarterFits, spentLately, withdrawalBlock } from '../engine/index.js';
+import { PASS_PACKS, isPassPack, orderBlock, packOf, quarterAt, quarterBlock, quarterFits, spentLately, withdrawalBlock } from '../engine/index.js';
 import { APP_STORE, applePurchase, partOf } from './app-store.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
@@ -70,6 +78,7 @@ import { paymentsAppOnlyForAuthors, paymentsAppProvider, paymentsOnlyForAuthors,
 import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAccount, voidedPurchases, voidedStatus } from './google-play.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
+import { endRenewals, passGiven, passMoneyBack, passTaken, settleRenewal } from './insight-pass.js';
 import { providerFor } from './payment-providers.js';
 import { iosApp } from './platform.js';
 import { requireSession } from './sessions.js';
@@ -90,7 +99,8 @@ const STATUS = {
 
 const notFound = () => new ApiError(404, 'not_found', 'Nie znaleziono.');
 const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, block.message);
-const newToken = () => toHex(crypto.getRandomValues(new Uint8Array(12)));
+export const newToken = () => toHex(crypto.getRandomValues(new Uint8Array(12)));
+export const isPass = (row) => isPassPack(row.pack_id);
 
 // A way of paying: the gateway `name` names, { name, gateway } where it is
 // on and has its keys, else null. The main one (PAYMENTS: Google Play, in the
@@ -106,13 +116,13 @@ const appWay = (env) => wayOf(paymentsAppProvider(), env);
 
 // The gateway a purchase was paid through, for its refund or its closing:
 // null where its keys are gone.
-const gatewayOf = (env, provider) => providerFor(provider, env);
+export const gatewayOf = (env, provider) => providerFor(provider, env);
 
 // The ways of paying an account has: each but where it is kept for the
 // author's accounts (PAYMENTS_FOR, PAYMENTS_WEB_FOR "authors", while the
 // first real purchase through it is tried), and the web one also while its
 // keys are Stripe's test ones (test cards pay there).
-function waysFor(env, user) {
+export function waysFor(env, user) {
   const author = isAuthor(env, user);
   if (iosApp()) {
     const app = appWay(env);
@@ -138,8 +148,9 @@ async function requireBuyer(context) {
 }
 
 const purchaseOf = (row) => ({ status: row.status, price: row.price, points: row.points, createdAt: row.created_at, paidAt: row.paid_at });
-// The purchases the limits count: not a licence tester's (sandbox).
-const counted = (row) => !row.sandbox;
+// What an account paid lately by its purchases, but for a licence tester's
+// (sandbox).
+export const spentBy = (rows, now) => spentLately(rows.filter((row) => !row.sandbox).map(purchaseOf), now, rules);
 // What the player pays: Apple's own price in its store's money (`charged`,
 // in thousandths), which is not the pack's in data/payments.json (6,00 zł or
 // 1,49 EUR for its 6,09 zł); none while Apple has not said it. The pack's
@@ -154,6 +165,8 @@ const purchaseView = (row) => ({
   id: row.public_id,
   packId: row.pack_id,
   points: row.points,
+  // „Autorski Wgląd”, by its name.
+  ...(isPass(row) && { name: t('Autorski Wgląd, {days} dni', { days: insight.days }) }),
   ...paidPrice(row),
   status: row.status,
   createdAt: row.created_at,
@@ -164,26 +177,46 @@ const purchaseView = (row) => ({
   provider: row.provider,
 });
 
-async function accountPurchases(db, userId) {
+export async function accountPurchases(db, userId) {
   const { results } = await db.prepare('SELECT * FROM purchases WHERE user_id = ? ORDER BY created_at DESC LIMIT 200').bind(userId).all();
   return results;
 }
 
 // The account's orders left unpaid longer than an order waits, closed as
 // unpaid.
-const expireOrders = (db, userId, now) =>
+export const expireOrders = (db, userId, now) =>
   db
     .prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE user_id = ? AND status = 'pending' AND created_at <= ?")
     .bind(now, userId, now - rules.pendingHours * HOUR)
     .run();
 
-// What the game took in the quarter, as SQL with its three values (the
-// quarter's start, twice, and the moment before which an order no longer
-// waits): the purchases paid in it and kept or being given back, and the
-// orders made in it that can still be paid (waiting, or a try failed).
-const TAKEN = `SELECT COALESCE(SUM(price), 0) FROM purchases
-  WHERE sandbox = 0 AND ((status IN ('paid', 'refunding') AND paid_at >= ?) OR (status IN ('pending', 'failed') AND created_at >= ? AND created_at > ?))`;
-const takenValues = (quarter, now) => [quarter.startsAt, quarter.startsAt, now - rules.pendingHours * HOUR];
+// What the game took in the quarter and is still to take, as SQL, each part
+// with its values: the purchases paid in it and kept or being given back (of
+// one given back in part, what was kept); the orders made in it that can
+// still be paid (waiting, or a try failed), one of a renewed pass with its
+// renewals to the quarter's end; and the renewals of the passes under way,
+// from the next one to the quarter's end.
+const RENEWING = "sandbox = 0 AND status IN ('active', 'late', 'held') AND stop IS NULL";
+const PERIOD = insight.days * DAY;
+// How many payments fall before a moment (bound twice), the first at the
+// column `at` (chargesBetween in the engine). The numbers bound are reals.
+const chargesBefore = (at) => `(CASE WHEN ${at} < ? THEN 1 + CAST((? - 1 - ${at}) / ${PERIOD} AS INTEGER) ELSE 0 END)`;
+const twice = (value) => [value, value];
+const PAID = "SELECT COALESCE(SUM(price - CASE status WHEN 'refunded' THEN COALESCE(refund_amount, price) ELSE 0 END), 0) FROM purchases WHERE sandbox = 0 AND status IN ('paid', 'refunding', 'refunded') AND paid_at >= ?";
+const paidValues = (quarter) => [quarter.startsAt];
+const WAITING = `SELECT COALESCE(SUM(price * CASE pack_id WHEN '${PASS_PACKS.monthly}' THEN ${chargesBefore('created_at')} ELSE 1 END), 0) FROM purchases
+  WHERE sandbox = 0 AND status IN ('pending', 'failed') AND created_at >= ? AND created_at > ?`;
+const waitingValues = (quarter, now) => [...twice(quarter.endsAt), quarter.startsAt, now - rules.pendingHours * HOUR];
+const RENEWALS = `SELECT COALESCE(SUM(price * ${chargesBefore('next_at')}), 0) FROM insight_renewals WHERE ${RENEWING}`;
+const renewalsValues = (quarter) => twice(quarter.endsAt);
+const TAKEN = `(${PAID}) + (${WAITING}) + (${RENEWALS})`;
+const takenValues = (quarter, now) => [...paidValues(quarter), ...waitingValues(quarter, now), ...renewalsValues(quarter)];
+// What the renewals are to take in a quarter to come, with those of the
+// passes ordered and not paid yet.
+const COMING = `SELECT COALESCE(SUM(price * (${chargesBefore('at')} - ${chargesBefore('at')})), 0) FROM (
+  SELECT price, next_at AS at FROM insight_renewals WHERE ${RENEWING}
+  UNION ALL SELECT price, created_at FROM purchases WHERE sandbox = 0 AND pack_id = '${PASS_PACKS.monthly}' AND status IN ('pending', 'failed') AND created_at > ?)`;
+const comingValues = (quarter, now) => [...twice(quarter.endsAt), ...twice(quarter.startsAt), now - rules.pendingHours * HOUR];
 
 // What an account paid lately, as SQL with its three values (the account,
 // the start of the last limitDays, the moment before which an order no
@@ -202,10 +235,16 @@ const BUYER = `id = (SELECT character_id FROM purchases WHERE id = ?)
 // The gateway's word on a refund, as the ledger keeps it.
 const refundState = (refund) => (refund.ok ? (refund.done ? 'done' : 'asked') : 'refused');
 
-async function quarterTaken(db, quarter, now) {
-  const row = await db.prepare(`SELECT (${TAKEN}) AS taken`).bind(...takenValues(quarter, now)).first();
-  return row?.taken ?? 0;
+// The quarter's sums: `paid`, `waiting` and `renewals`, together `taken`.
+export async function quarterSums(db, quarter, now) {
+  const row = await db
+    .prepare(`SELECT (${PAID}) AS paid, (${WAITING}) AS waiting, (${RENEWALS}) AS renewals`)
+    .bind(...takenValues(quarter, now))
+    .first();
+  return { ...row, taken: row.paid + row.waiting + row.renewals };
 }
+const quarterTaken = async (db, quarter, now) => (await quarterSums(db, quarter, now)).taken;
+export const renewalsComing = async (db, quarter, now) => (await db.prepare(`SELECT (${COMING}) AS coming`).bind(...comingValues(quarter, now)).first()).coming;
 
 // GET /api/payments: the packs and their prices, what the account may still
 // spend, and its purchases, newest first.
@@ -233,13 +272,17 @@ export async function getPayments(context) {
     resumesAt: packs.every((pack) => pack.available) ? null : quarter.endsAt,
     monthlyLimit: rules.monthlyLimit,
     limitDays: rules.limitDays,
-    spent: spentLately(rows.filter(counted).map(purchaseOf), context.now, rules),
+    spent: spentBy(rows, context.now),
     withdrawalDays: rules.withdrawalDays,
     adultOnly: rules.adultOnly,
     termsVersion: rules.termsVersion,
     blocked: Boolean(user?.purchases_blocked),
     // The iPhone app names no other way of paying, not even one of before.
-    purchases: rows.filter((row) => !iosApp() || row.provider === APP_STORE).slice(0, 20).map((row) => ({ ...purchaseView(row), ...(iosApp() && row.provider_token && { transaction: row.provider_token.split(':')[1] }) })),
+    // An unpaid „Autorski Wgląd” waits on its own page (insight-pass.js).
+    purchases: rows
+      .filter((row) => (!iosApp() || row.provider === APP_STORE) && (!isPass(row) || row.paid_at))
+      .slice(0, 20)
+      .map((row) => ({ ...purchaseView(row), ...(iosApp() && row.provider_token && { transaction: row.provider_token.split(':')[1] }) })),
   });
 }
 
@@ -271,84 +314,106 @@ export async function orderPoints(context) {
     rules,
     pack,
     consents: { terms: body.terms, adult: body.adult },
-    spent: spentLately(rows.filter(counted).map(purchaseOf), context.now, rules),
+    spent: spentBy(rows, context.now),
     blocked: Boolean(user?.purchases_blocked),
     taken,
     quarter,
   });
   if (block) throw refuse(block);
   const orderId = newToken();
+  const consents = { terms: way.name === APP_STORE ? rules.appTermsVersion : rules.termsVersion, adult: body.adult === true };
+  if (!(await writeOrder(context, { orderId, userId: session.userId, characterId: player.row.id, pack, provider: way.name, consents, sandbox }, quarter))) {
+    // Another order took the room meanwhile: the account's limit or the
+    // quarter's, whichever it now is.
+    const [now, takenNow] = await Promise.all([accountPurchases(db, session.userId), quarterTaken(db, quarter, context.now)]);
+    throw refuse(orderBlock({ rules, pack, consents: { terms: true, adult: true }, spent: spentBy(now, context.now), blocked: false, taken: takenNow, quarter }) ?? quarterBlock(rules, quarter));
+  }
+  const payment = await startPayment(context, gateway, {
+    orderId,
+    packId: pack.id,
+    amount: pack.price,
+    currency: rules.currency,
+    points: pack.points,
+    email: user?.email ?? null,
+    // The pack's line on the gateway's page.
+    title: t('Insight – Punkty Systemu: {points}', { points: pack.points }),
+  });
+  // `sku`: the product the app buys in Google Play for it (google-play.js),
+  // or in the App Store, with the order's `mark` on it (app-store.js).
+  return json({ orderId, url: payment.url ?? null, sku: payment.sku ?? null, ...(payment.mark && { mark: payment.mark }) }, 201);
+}
+
+// An order written before its payment, only if the quarter and the account's
+// limit still have room for it, counted in the same statement: two orders at
+// once never both pass. `also`: more it waits for (SQL with its values), and
+// `charges` how many payments of it the quarter is to take (one of a pack, a
+// renewed pass's all). Whether it was written.
+export async function writeOrder(context, { orderId, userId, characterId, pack, provider, consents, sandbox }, quarter, { charges = 1, also = null } = {}) {
   // The country of the connection (Cloudflare's), one piece of the buyer's
   // place for the VAT across the EU (OSS).
   const country = typeof context.request.cf?.country === 'string' ? context.request.cf.country : null;
-  const consents = JSON.stringify({ terms: way.name === APP_STORE ? rules.appTermsVersion : rules.termsVersion, adult: body.adult === true, at: context.now });
-  // Written only if the quarter and the account's limit still have room for
-  // it, counted in the same statement: two orders at once never both pass.
-  const written = await db
-    .prepare(
-      `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, country, provider, status, consents, created_at, sandbox)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?
-       WHERE (? IS NULL OR (${TAKEN}) + ? <= ?) AND (${SPENT}) + ? <= ?`,
-    )
+  const { now } = context;
+  const { meta } = await context.env.DB.prepare(
+    `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, country, provider, status, consents, created_at, sandbox)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?
+     WHERE (? IS NULL OR ${TAKEN} + ? <= ?) AND (${SPENT}) + ? <= ?${also ? ` AND ${also.sql}` : ''}`,
+  )
     .bind(
       orderId,
-      session.userId,
-      player.row.id,
+      userId,
+      characterId,
       pack.id,
       pack.points,
       pack.price,
       rules.currency,
       country,
-      way.name,
-      consents,
-      context.now,
+      provider,
+      JSON.stringify({ ...consents, at: now }),
+      now,
       sandbox,
       rules.quarterLimit,
-      ...takenValues(quarter, context.now),
-      pack.price,
+      ...takenValues(quarter, now),
+      pack.price * charges,
       rules.quarterLimit,
-      ...spentValues(session.userId, context.now),
+      ...spentValues(userId, now),
       pack.price,
       rules.monthlyLimit,
+      ...(also?.values ?? []),
     )
     .run();
-  if (written.meta.changes !== 1) {
-    // Another order took the room meanwhile: the account's limit or the
-    // quarter's, whichever it now is.
-    const [now, takenNow] = await Promise.all([accountPurchases(db, session.userId), quarterTaken(db, quarter, context.now)]);
-    const spent = spentLately(now.filter(counted).map(purchaseOf), context.now, rules);
-    throw refuse(orderBlock({ rules, pack, consents: { terms: true, adult: true }, spent, blocked: false, taken: takenNow, quarter }) ?? quarterBlock(rules, quarter));
-  }
-  // The gateway's payment, valid as long as the order waits; one the gateway
-  // does not take closes the order at once, so it holds no limit.
+  return meta.changes === 1;
+}
+
+// Room in the quarter to come for a renewed pass's payments there, with those
+// of all the others renewed, for `also` of writeOrder.
+export const roomComing = (quarter, now, price) => ({
+  sql: `(? IS NULL OR (${COMING}) + ? <= ?)`,
+  values: [rules.quarterLimit, ...comingValues(quarter, now), price, rules.quarterLimit],
+});
+
+// The gateway's payment of an order, valid as long as the order waits; one
+// the gateway does not take closes the order at once, so it holds no limit.
+export async function startPayment(context, gateway, order) {
+  const db = context.env.DB;
   let payment;
   try {
     payment = await gateway.create({
+      ...order,
       env: context.env,
-      orderId,
-      packId: pack.id,
-      amount: pack.price,
-      currency: rules.currency,
-      points: pack.points,
-      email: user?.email ?? null,
       ip: context.request.headers.get('CF-Connecting-IP'),
       validUntil: context.now + rules.pendingHours * HOUR,
-      // The pack's line on the gateway's page, where the gateway's page sends
-      // the player back, and its language.
-      title: t('Insight – Punkty Systemu: {points}', { points: pack.points }),
+      // Where the gateway's page sends the player back, and its language.
       origin: new URL(context.request.url).origin,
       lang: language(),
     });
   } catch (error) {
     // Never payable, it is closed as unpaid at once ('expired'), so it
     // holds no limit.
-    await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE public_id = ? AND status = 'pending'").bind(context.now, orderId).run();
+    await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE public_id = ? AND status = 'pending'").bind(context.now, order.orderId).run();
     throw error;
   }
-  if (payment.ref) await db.prepare('UPDATE purchases SET provider_ref = ? WHERE public_id = ?').bind(payment.ref, orderId).run();
-  // `sku`: the product the app buys in Google Play for it (google-play.js),
-  // or in the App Store, with the order's `mark` on it (app-store.js).
-  return json({ orderId, url: payment.url ?? null, sku: payment.sku ?? null, ...(payment.mark && { mark: payment.mark }) }, 201);
+  if (payment.ref) await db.prepare('UPDATE purchases SET provider_ref = ? WHERE public_id = ?').bind(payment.ref, order.orderId).run();
+  return payment;
 }
 
 // A payment the gateway confirmed: the purchase paid (also one closed as
@@ -358,9 +423,12 @@ export async function orderPoints(context) {
 // succeeded is kept (a player can try another way of paying within one
 // order, each with its own number), as a refund needs it. A payment of an
 // order already paid under another number is the player's second one: it
-// is kept for the author to give back ('extra'). Returned: 'credited',
+// is kept for the author to give back ('extra'). „Autorski Wgląd” gets its
+// days in the points' place (passGiven), with what the notice says of them.
+// `paidAt` of the notice: when the money came, where the gateway says it (a
+// renewal's news may come in the next quarter). Returned: 'credited',
 // 'already' (the same news again), 'extra' or 'mismatch'.
-async function markPaid(db, row, notice, now) {
+export async function markPaid(db, row, notice, now) {
   if (notice.amount !== row.price || notice.currency !== row.currency) {
     console.error(`payment ${row.public_id}: the amount or the currency differs from the order`);
     return 'mismatch';
@@ -369,13 +437,17 @@ async function markPaid(db, row, notice, now) {
   const [moved, added] = await db.batch([
     db
       .prepare("UPDATE purchases SET status = 'paid', paid_at = ?, closed_at = NULL, provider_ref = COALESCE(?, provider_ref), credit_token = ? WHERE id = ? AND status IN ('pending', 'failed', 'expired')")
-      .bind(now, notice.ref || null, token, row.id),
-    db
-      .prepare(
-        `UPDATE characters SET system_points = system_points + ?, system_points_paid = system_points_paid + ?, version = version + 1
-         WHERE ${BUYER} AND (SELECT credit_token FROM purchases WHERE id = ?) = ?`,
-      )
-      .bind(row.points, row.points, row.id, row.id, row.id, row.id, token),
+      .bind(notice.paidAt ?? now, notice.ref || null, token, row.id),
+    ...(isPass(row)
+      ? passGiven(db, row, notice, token, now)
+      : [
+          db
+            .prepare(
+              `UPDATE characters SET system_points = system_points + ?, system_points_paid = system_points_paid + ?, version = version + 1
+               WHERE ${BUYER} AND (SELECT credit_token FROM purchases WHERE id = ?) = ?`,
+            )
+            .bind(row.points, row.points, row.id, row.id, row.id, row.id, token),
+        ]),
   ]);
   if (moved.meta.changes !== 1) {
     const current = await db.prepare('SELECT provider_ref FROM purchases WHERE id = ?').bind(row.id).first();
@@ -387,7 +459,12 @@ async function markPaid(db, row, notice, now) {
     if (kept.meta.changes === 1) console.error(`payment ${row.public_id}: a second payment (${notice.ref}) of an order already paid; it waits for the author to give it back`);
     return 'extra';
   }
-  if (added.meta.changes !== 1) console.error(`payment ${row.public_id}: paid, but its character is gone`);
+  if (added.meta.changes !== 1) {
+    console.error(`payment ${row.public_id}: paid, but its ${isPass(row) ? 'account' : 'character'} is gone`);
+    // Nobody is there to have the pass: its money goes back (the cron,
+    // insight-pass.js), as the renewals end with the account.
+    if (isPass(row)) await db.prepare("UPDATE purchases SET status = 'refunding' WHERE id = ? AND status = 'paid'").bind(row.id).run();
+  }
   return 'credited';
 }
 
@@ -395,21 +472,30 @@ async function markPaid(db, row, notice, now) {
 // or taken back by the bank (a chargeback): a paid purchase's points taken
 // back, never below none; a chargeback stops the account's purchases. A
 // purchase given back from the game (refunding) had its points taken when
-// it was asked for, so the gateway's word only closes it.
+// it was asked for, so the gateway's word only closes it. Of „Autorski Wgląd”
+// go the days, what they gave and its renewals (passTaken).
 async function takeBack(db, row, status, now) {
   const token = newToken();
   const statements = [
     db.prepare("UPDATE purchases SET status = ?, closed_at = ?, credit_token = ? WHERE id = ? AND status = 'paid'").bind(status, now, token, row.id),
-    db
-      .prepare(
-        `UPDATE characters SET system_points = MAX(system_points - ?, 0), system_points_paid = MAX(system_points_paid - ?, 0), version = version + 1
-         WHERE ${BUYER} AND (SELECT credit_token FROM purchases WHERE id = ?) = ?`,
-      )
-      .bind(row.points, row.points, row.id, row.id, row.id, row.id, token),
+    ...(isPass(row)
+      ? await passTaken(db, row, token, now)
+      : [
+          db
+            .prepare(
+              `UPDATE characters SET system_points = MAX(system_points - ?, 0), system_points_paid = MAX(system_points_paid - ?, 0), version = version + 1
+               WHERE ${BUYER} AND (SELECT credit_token FROM purchases WHERE id = ?) = ?`,
+            )
+            .bind(row.points, row.points, row.id, row.id, row.id, row.id, token),
+        ]),
     db.prepare("UPDATE purchases SET status = ?, closed_at = ? WHERE id = ? AND status = 'refunding'").bind(status, now, row.id),
   ];
+  // An account that may buy nothing renews nothing either.
   if (status === 'charged_back') {
-    statements.push(db.prepare('UPDATE users SET purchases_blocked = 1 WHERE id = (SELECT user_id FROM purchases WHERE id = ? AND status = ?)').bind(row.id, status));
+    statements.push(
+      db.prepare('UPDATE users SET purchases_blocked = 1 WHERE id = (SELECT user_id FROM purchases WHERE id = ? AND status = ?)').bind(row.id, status),
+      endRenewals(db, 'blocked', now, 'user_id = (SELECT user_id FROM purchases WHERE id = ? AND status = ?)', row.id, status),
+    );
   }
   const [moved] = await db.batch(statements);
   return moved.meta.changes === 1;
@@ -418,13 +504,15 @@ async function takeBack(db, row, status, now) {
 // An order waiting for its payment asked about at its gateway by the game
 // itself, where the gateway can be asked (Stripe's check): paid there, it is
 // credited (markPaid, once, whatever news of it comes later); its gateway
-// page closed unpaid, it closes too. Not answered, it stays as it is.
+// page closed unpaid, it closes too. Not answered, it stays as it is. The
+// first payment of a renewed pass is settled with its subscription.
 async function settleOrder(env, db, row, now) {
   const gateway = gatewayOf(env, row.provider);
   if (!gateway?.check) return;
   const notice = await gateway.check({ env, ref: row.provider_ref });
   if (!notice || (notice.orderId && notice.orderId !== row.public_id)) return;
-  if (notice.status === 'paid') await markPaid(db, row, notice, now);
+  if (notice.subscription) await settleRenewal(env, row.provider, notice.subscription, now).catch((error) => console.error(`payment ${row.public_id} not settled: ${error?.message ?? error}`));
+  else if (notice.status === 'paid') await markPaid(db, row, notice, now);
   else if (notice.status === 'expired') {
     await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE id = ? AND status IN ('pending', 'failed')").bind(now, row.id).run();
   }
@@ -436,7 +524,7 @@ async function settleOrder(env, db, row, now) {
 // is late or lost (the author's first purchase through Stripe, 9.12.2026,
 // waited, as its news came in a form the game did not read yet). The three
 // newest, made within the hours an order waits.
-async function settleWaiting(env, db, userId, now) {
+export async function settleWaiting(env, db, userId, now) {
   const { results } = await db
     .prepare("SELECT * FROM purchases WHERE user_id = ? AND status IN ('pending', 'failed') AND provider_ref IS NOT NULL AND created_at > ? ORDER BY created_at DESC LIMIT 3")
     .bind(userId, now - rules.pendingHours * HOUR)
@@ -501,7 +589,9 @@ async function noteNews(db, name, how, what, now) {
 // last news taken and the last refused are noted (noteNews). The
 // gateway is the one the address names, the main way's or the web one's
 // (1589 B), and the news finds its order by the order's number, else by the
-// gateway's number of the payment (Stripe's refunds and disputes).
+// gateway's number of the payment (Stripe's refunds and disputes). News of a
+// renewed pass only says which subscription to ask the gateway about
+// (settleRenewal); the gateway not answering, it sends the news again.
 export async function paymentNotice(context) {
   if (context.params.provider === APP_STORE) return appStoreNotice(context);
   const way = [mainWay(context.env), webWay(context.env)].find((each) => each && each.name === context.params.provider);
@@ -518,6 +608,11 @@ export async function paymentNotice(context) {
   }
   await noteNews(db, name, 'taken', notice ? notice.status : 'none', context.now);
   if (!notice) return gateway.answer({ orderId: '' }, context.env, true);
+  if (notice.subscription) {
+    const known = await settleRenewal(context.env, name, notice.subscription, context.now);
+    if (!known) console.error(`payment news (${notice.status}) of an unknown subscription`);
+    return gateway.answer(notice, context.env, known);
+  }
   const row = notice.orderId
     ? await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ?').bind(notice.orderId, name).first()
     : notice.ref
@@ -534,7 +629,17 @@ export async function paymentNotice(context) {
   } else if (notice.status === 'expired') {
     await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE id = ? AND status IN ('pending', 'failed')").bind(context.now, row.id).run();
   } else if (notice.status === 'refunded' || notice.status === 'charged_back') await takeBack(db, row, notice.status, context.now);
+  else if (notice.status === 'part_refunded' && isPass(row)) await settleRefund(context.env, db, row, context.now);
   return gateway.answer(notice, context.env, confirmed);
+}
+
+// A refund the gateway took before, asked about where it can be (Stripe's
+// refunded): done, the purchase closes; not taken after all, it is asked
+// again (insight-pass.js) and waits for the author.
+export async function settleRefund(env, db, row, now) {
+  if (row.status !== 'refunding') return;
+  const state = await gatewayOf(env, row.provider)?.refunded?.({ env, ref: row.provider_ref, amount: backOf(row) });
+  if (state) await keepRefund(db, row, state, now);
 }
 
 // GET /api/payments/return: the player back from the gateway's page, sent on
@@ -547,14 +652,16 @@ export async function paymentNotice(context) {
 // 12.11.2026): the refresh and the link move it on. `przerwana`, the game's
 // own mark on Stripe's way back without paying (payment-providers.js), sends
 // the player on with "platnosc=przerwana", so the page closes the order the
-// player left (screens/shop-points.js).
+// player left (screens/shop-points.js). `strona` "wglad": the order is of
+// „Autorski Wgląd”, whose own page waits for it.
 const returnPage = (address) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="0;url=${address}"><title>Insight</title></head>
 <body><p><a href="${address}">Insight</a></p></body></html>`;
 
 export function paymentReturn(context) {
-  const left = new URL(context.request.url).searchParams.get('przerwana') === '1';
-  return new Response(returnPage(left ? '/?platnosc=przerwana#/sklep/punkty' : '/#/sklep/punkty'), {
+  const marks = new URL(context.request.url).searchParams;
+  const page = `#/sklep/${marks.get('strona') === 'wglad' ? 'wglad' : 'punkty'}`;
+  return new Response(returnPage(marks.get('przerwana') === '1' ? `/?platnosc=przerwana${page}` : `/${page}`), {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -583,7 +690,7 @@ function requirePlay(env) {
 
 // `detail`: Google's own words on what failed, for the author's accounts
 // only (the first test purchase, 1.12.2026, failed with no word on why).
-const playDown = (detail = null) => {
+export const playDown = (detail = null) => {
   const error = new ApiError(502, 'gateway_error', 'Google Play nie odpowiada. Spróbuj za chwilę.');
   if (detail) error.message += ` (${detail})`;
   return error;
@@ -931,7 +1038,12 @@ export async function playMaintenance(env, now) {
   do {
     const { voided, next } = await voidedPurchases(env, start, page);
     for (const one of voided) {
-      const row = await db.prepare('SELECT * FROM purchases WHERE provider_token = ?').bind(String(one.purchaseToken ?? '')).first();
+      // A pack by its token; a payment of a renewed pass by its order's
+      // number, as they all have one token (insight_renewals).
+      const row = await db
+        .prepare("SELECT * FROM purchases WHERE provider = 'google-play' AND (provider_token = ? OR provider_ref = ?)")
+        .bind(String(one.purchaseToken ?? ''), String(one.orderId ?? ''))
+        .first();
       if (row) await takeBack(db, row, voidedStatus(one.voidedReason), now);
     }
     page = next;
@@ -948,6 +1060,8 @@ export async function withdrawPurchase(context) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const row = await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND user_id = ?').bind(String(body.orderId ?? ''), session.userId).first();
+  // „Autorski Wgląd” goes back on its own page, paid for the days it worked.
+  if (row && isPass(row)) throw refuse({ code: 'not_withdrawable', message: 'Tego zakupu nie można już zwrócić.' });
   if (row?.provider === APP_STORE) throw new ApiError(409, 'apple_refund', 'Ten zakup sprzedało Apple, więc o zwrot poprosisz Apple: w aplikacji na iPhonie, przy tym zakupie, albo na stronie reportaproblem.apple.com.');
   const gateway = row && gatewayOf(context.env, row.provider);
   if (row && !gateway) throw notFound();
@@ -980,11 +1094,21 @@ export async function withdrawPurchase(context) {
 // The money of a purchase being given back ('refunding') asked of the
 // gateway, and its word kept: done at once closes it as refunded; taken
 // ('asked') or not taken ('refused', also no answer, or no gateway with its
-// keys) leaves it refunding, the latter for the author to ask again.
-async function askRefund(db, gateway, env, row, now) {
-  const refund = gateway ? await gateway.refund({ env, ref: row.provider_ref, orderId: row.public_id, amount: row.price, currency: row.currency }) : { ok: false, done: false };
+// keys) leaves it refunding, the latter for the author to ask again. A pass's
+// goes back for the days left, and its renewals end with it (passMoneyBack).
+export async function askRefund(db, gateway, env, row, now) {
+  const refund = !gateway
+    ? { ok: false, done: false }
+    : isPass(row)
+      ? await passMoneyBack(env, gateway, row)
+      : await gateway.refund({ env, ref: row.provider_ref, orderId: row.public_id, amount: row.price, currency: row.currency });
   const state = refundState(refund);
   if (!refund.ok) console.error(`refund of ${row.public_id} not taken by the gateway; it waits for the author`);
+  await keepRefund(db, row, state, now);
+  return state;
+}
+
+async function keepRefund(db, row, state, now) {
   await db
     .prepare(
       `UPDATE purchases SET refund_state = ?, refund_at = ?, status = CASE WHEN ? = 'done' THEN 'refunded' ELSE status END,
@@ -993,8 +1117,10 @@ async function askRefund(db, gateway, env, row, now) {
     )
     .bind(state, now, state, state, now, row.id)
     .run();
-  return state;
 }
+
+// What of a purchase goes back: all of it, or of a pass what is left.
+const backOf = (row) => row.refund_amount ?? row.price;
 
 // The day in Poland a time falls on, as YYYY-MM-DD.
 const polishDay = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: rules.timeZone }).format(new Date(ms));
@@ -1003,25 +1129,19 @@ const polishDay = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: rules.tim
 // days by Polish day (the record the bookkeeping needs: number, gross
 // amount, country, gateway, refunds), the quarter against the limit of an
 // unregistered activity (paid and kept, waiting for the payment, the
-// limit), and the purchases that wait for a hand: refunds the gateway has
-// not confirmed, paid ones whose character is gone.
+// renewals of „Autorski Wgląd” still to come in it, the limit), and the
+// purchases that wait for a hand: refunds the gateway has not confirmed, paid
+// ones whose character is gone.
 export async function authorPayments(context) {
   const session = await requireSession(context);
   if (!isAuthor(context.env, session.user)) throw notFound();
   const db = context.env.DB;
   const since = context.now - 30 * DAY;
   const quarter = quarterAt(context.now, rules);
-  const sums = await db
-    .prepare(
-      `SELECT COALESCE(SUM(CASE WHEN status IN ('paid', 'refunding') AND paid_at >= ? THEN price ELSE 0 END), 0) AS paid,
-              COALESCE(SUM(CASE WHEN status IN ('pending', 'failed') AND created_at >= ? AND created_at > ? THEN price ELSE 0 END), 0) AS waiting
-       FROM purchases WHERE sandbox = 0`,
-    )
-    .bind(...takenValues(quarter, context.now))
-    .first();
+  const { paid, waiting, renewals } = await quarterSums(db, quarter, context.now);
   const { results } = await db
     .prepare(
-      `SELECT p.public_id, p.pack_id, p.points, p.price, p.currency, p.country, p.provider, p.status, p.refund_state, p.sandbox, p.created_at, p.paid_at, p.closed_at,
+      `SELECT p.public_id, p.pack_id, p.points, p.price, p.currency, p.country, p.provider, p.status, p.refund_state, p.refund_amount, p.sandbox, p.created_at, p.paid_at, p.closed_at,
               (SELECT COUNT(*) FROM characters c WHERE c.id = p.character_id) AS character_kept
        FROM purchases p WHERE p.created_at >= ? OR p.status = 'refunding' ORDER BY p.created_at DESC LIMIT 1000`,
     )
@@ -1040,7 +1160,7 @@ export async function authorPayments(context) {
     if ((row.status === 'refunded' || row.status === 'charged_back') && row.closed_at) {
       const one = day(polishDay(row.closed_at));
       one.refunds += 1;
-      one.refunded += row.price;
+      one.refunded += backOf(row);
     }
   }
   const extras = await db
@@ -1051,12 +1171,13 @@ export async function authorPayments(context) {
     )
     .bind(since)
     .all();
-  const authorView = (row) => ({ ...purchaseView(row), price: row.price, currency: row.currency, country: row.country, provider: row.provider, refundState: row.refund_state ?? null });
+  const authorView = (row) => ({ ...purchaseView(row), price: row.price, currency: row.currency, country: row.country, provider: row.provider, refundState: row.refund_state ?? null, ...(isPass(row) && { back: row.refund_amount }) });
   return json({
     currency: rules.currency,
-    quarter: { startsAt: quarter.startsAt, endsAt: quarter.endsAt, limit: rules.quarterLimit, paid: sums?.paid ?? 0, waiting: sums?.waiting ?? 0 },
+    quarter: { startsAt: quarter.startsAt, endsAt: quarter.endsAt, limit: rules.quarterLimit, paid, waiting, renewals },
     days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)),
-    waiting: results.filter((row) => row.status === 'refunding' || (row.status === 'paid' && !row.character_kept)).map(authorView),
+    // „Autorski Wgląd” is the account's, not a character's.
+    waiting: results.filter((row) => row.status === 'refunding' || (row.status === 'paid' && !isPass(row) && !row.character_kept)).map(authorView),
     // Second payments of orders already paid, to give back (markPaid).
     extras: extras.results.map((row) => ({
       id: row.id,
@@ -1082,7 +1203,8 @@ export async function authorPayments(context) {
 //   and the purchase closes as refunded;
 // - 'restore': a purchase being given back stays after all (the refund
 //   cannot be made, or the player asked to keep it): paid again, with its
-//   points back to its character;
+//   points back to its character („Autorski Wgląd”, whose renewals ended with
+//   it, is not restored: the author gives its days anew, insight-pass.js);
 // - 'take_back': the money of a paid purchase was given back in the
 //   gateway's own panel, so its points go back, as a refund the gateway
 //   reports takes them;
@@ -1110,6 +1232,7 @@ export async function authorPaymentAction(context) {
       break;
     }
     case 'restore': {
+      if (isPass(row)) throw wrong();
       const token = newToken();
       const [moved] = await db.batch([
         db

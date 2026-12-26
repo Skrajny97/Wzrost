@@ -29,7 +29,7 @@ import { openVoteForm, voteTools } from './insight-vote-form.js';
 import { untilText, withWays } from './community.js';
 import { bust } from './select.js';
 
-// The subscription's own page (screens/insight.js), which leads here.
+// The subscription's own page (screens/insight-pass.js), which leads here.
 const HOME = '#/sklep/wglad';
 const TALKS = '#/wglad';
 const LISTS = { ideas: TALKS, news: `${TALKS}/zapowiedzi`, votes: `${TALKS}/glosowania` };

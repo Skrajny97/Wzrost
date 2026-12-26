@@ -248,7 +248,7 @@ export async function latestNews(context) {
          ORDER BY n.id LIMIT 1`,
       )
       .bind(session.userId, today, today - tuning.askDays * DAY, today),
-    ...(insightOn() ? [waitsAsked(db, session.userId, context.now)] : []),
+    ...(insightOn() && !iosApp() ? [waitsAsked(db, session.userId, context.now)] : []),
   ]);
   const [entry] = asked;
   const question = entry ? worded(entry, 'question', language()) : null;

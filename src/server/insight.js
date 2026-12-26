@@ -23,3 +23,13 @@ export async function insightOf(db, userId, now) {
 export function requireInsight() {
   if (!insightOn()) throw new ApiError(404, 'not_found', 'Nie ma takiej strony.');
 }
+
+// The renewals of an account that goes (accounts.js), detached from it as its
+// purchases are and ended at their gateway by the cron (insight-pass.js). Here,
+// and not beside the payments, as those lead to nearly every other module.
+export const detachRenewals = (db, userId, now) =>
+  db
+    .prepare(
+      `UPDATE insight_renewals SET user_id = -user_id, stop = 'account', stop_at = COALESCE(stop_at, ?), stopped_at = NULL, look_at = CASE status WHEN 'ended' THEN NULL ELSE ? END WHERE user_id = ?`,
+    )
+    .bind(now, now, userId);

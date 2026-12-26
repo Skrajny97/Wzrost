@@ -43,6 +43,15 @@ export const MODULES = [
     mark: 'Epickie skórki',
     on: (vars) => ['on', 'test'].includes(vars.EPIC_SKINS),
   },
+  {
+    // The subscription and the talks it opens (screens/insight-pass.js,
+    // screens/insight-talks.js), sold on the game's page in a browser and in Google
+    // Play. Apple lets an app have what is bought elsewhere only where the app
+    // sells it too (3.1.3 b), so it says nothing of it, whatever the game has:
+    // no setting of the game is INSIGHT_IOS.
+    mark: 'Autorski Wgląd',
+    on: (vars) => vars.INSIGHT_IOS === 'on',
+  },
 ];
 // The pictures of the epic skins go one by one: one may be in the game while
 // another waits (EPIC_SKINS; src/engine/cosmetics.js epicSkinShown).

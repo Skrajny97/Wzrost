@@ -134,6 +134,17 @@ describe('Rozmowy z autorem', () => {
     assert.deepEqual(said.map(({ links, text }) => [links === true, text.length > rules.post]), [[true, false], [false, true]]);
   });
 
+  test('nothing of the talks and the votes in the iPhone app, not for one who has the subscription either', async () => {
+    const id = await open(one, 'Łowienie ryb');
+    const ios = async (path, body) => {
+      const headers = { Cookie: one, 'X-Insight-App': 'ios/1', ...(body && { 'Content-Type': 'application/json' }) };
+      return (await server.fetch(path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) })).status;
+    };
+    const asked = [ios('/api/insight/talks'), ios(`/api/insight/topic?id=${id}`), ios('/api/insight/votes'), ios('/api/insight/posts', { topic: id, text: 'Tak.' })];
+    assert.deepEqual(await Promise.all(asked), [404, 404, 404, 404]);
+    assert.equal((await list(one)).topics.length, 1);
+  });
+
   test('a few topics a day from an account, any number from the author, and only he writes the announcements', async () => {
     for (let count = 0; count < rules.topicsPerDay; count += 1) await open(one, `Pomysł ${count + 1}`);
     assert.equal(await codeOf(post('/api/insight/topics', one, { section: 'ideas', title: 'Jeszcze jeden', text: 'Coś.' })), 'topics_limit');

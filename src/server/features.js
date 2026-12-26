@@ -58,6 +58,7 @@ let andrzejkiTest = false;
 let wigiliaTest = false;
 let newYear = false;
 let insight = false;
+let insightForAuthors = false;
 let newYearTest = false;
 let conquest = false;
 let conquestBars = false;
@@ -107,6 +108,7 @@ export function readFeatures(env) {
   wigiliaTest = env.WIGILIA === 'test';
   newYear = env.NEWYEAR === 'on' || env.NEWYEAR === 'test';
   insight = env.INSIGHT === 'on';
+  insightForAuthors = env.INSIGHT_FOR === 'authors';
   newYearTest = env.NEWYEAR === 'test';
   conquest = env.CONQUEST === 'on';
   conquestBars = env.CONQUEST_BARS === 'on';
@@ -253,6 +255,10 @@ export const newYearTestOn = () => newYearTest;
 // INSIGHT is "on": on the test version first, off in the game until the
 // author says so. Off, nothing of it shows and its routes answer "not found".
 export const insightOn = () => insight;
+// "authors" in INSIGHT_FOR: its page and its purchase only for the author's
+// accounts and for those the author gave it to, as the first real purchase is
+// tried before the players see it (as PAYMENTS_FOR).
+export const insightOnlyForAuthors = () => insightForAuthors;
 // Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
 // where CONQUEST is "on": the game and the test version from 0.6.16 (the
 // author's 1442) and local work (npm run dev). Off (the tests, unless one

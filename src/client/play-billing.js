@@ -7,7 +7,7 @@
 // word on its token and then consumes it (screens/shop-points.js).
 
 import { inIosApp } from './native-app.js';
-import { call } from './state.js';
+import { call, state } from './state.js';
 
 export const PLAY_METHOD = 'https://play.google.com/billing';
 
@@ -151,7 +151,8 @@ export function forgetPlayOrder() {
 // runs gets the same round. Answers what came of them: `paid` the purchases
 // the server has as paid, `credited` and `points` those paid by this round,
 // `waiting` whether Google still waits for some money, `failed` the last
-// refusal (the server could not confirm one yet).
+// refusal (the server could not confirm one yet), and `pass` is there when
+// days of the subscription came.
 let round = null;
 export function settlePlayPurchases() {
   round ??= settleRound().finally(() => {
@@ -164,6 +165,12 @@ async function settleRound() {
   const result = { paid: 0, credited: 0, points: 0, waiting: false, failed: null };
   for (const purchase of await playPurchases()) {
     const ours = kept?.sku === purchase.itemId;
+    // [Autorski Wgląd]
+    if (purchase.itemId === state.content?.insight?.playId) {
+      if (await settlePass(purchase.purchaseToken, ours ? kept.orderId : undefined)) result.pass = true;
+      continue;
+    }
+    // [/Autorski Wgląd]
     try {
       const done = await call('POST', '/api/payments/play', { token: purchase.purchaseToken, sku: purchase.itemId, orderId: ours ? kept.orderId : undefined });
       if (done.state === 'paid') {
@@ -180,6 +187,27 @@ async function settleRound() {
   }
   return result;
 }
+
+// [Autorski Wgląd]
+// The subscription (screens/insight-pass.js) stays in Google's list for as
+// long as it renews, so the server is told of it as the game starts, and then
+// once an hour: it asks Google itself in between. One of another account of
+// this phone is that account's, without a word here. Answers whether days came.
+const TOLD_FOR_MS = 60 * 60 * 1000;
+let toldAt = 0;
+async function settlePass(token, orderId) {
+  if (!orderId && Date.now() - toldAt < TOLD_FOR_MS) return false;
+  try {
+    const { state: how, credited } = await call('POST', '/api/insight/play', { token, orderId });
+    toldAt = Date.now();
+    if (orderId && how === 'paid') forgetPlayOrder();
+    return credited;
+  } catch (error) {
+    if (/** @type {any} */ (error).status === 409) toldAt = Date.now();
+    return false;
+  }
+}
+// [/Autorski Wgląd]
 
 // Google Play's window for a product: its answer, whose details hold the
 // purchase's token (details.purchaseToken; details.token is the old name);

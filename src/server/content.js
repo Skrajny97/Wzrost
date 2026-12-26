@@ -11,7 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
+import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -65,6 +65,7 @@ import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
+import insight from '../../data/insight.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
@@ -371,18 +372,19 @@ function prepare(built, lang) {
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
   // the gifts of the Mapa za Bramą, GUILD_MAP, "invasions" for the rewards
-  // of the Najazdy, INVASIONS, and "epicSkins" for the outfits that live by
-  // themselves, EPIC_SKINS) is not in the Sklep Systemu,
+  // of the Najazdy, INVASIONS, "epicSkins" for the outfits that live by
+  // themselves, EPIC_SKINS, and "insight" for the months' things of the
+  // „Autorski Wgląd”, INSIGHT) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn };
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn };
   const shownNow = (one) => !one.switch || switches[one.switch](one);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState()].join();
+      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn()].join();
       if (!kept.has(whole)) kept.set(whole, new Map());
       if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
       return kept.get(whole).get(on);
@@ -697,6 +699,14 @@ export function publicContent() {
     // its Rozszerzenia (1633 A, 1634 A), how many pets go along on an
     // exploration and the words of its page.
     cosmetics: { items: game.cosmetics, space: game.cosmeticSpace, petsOnTrip: game.petsOnTrip, texts: game.cosmeticTexts },
+    // „Autorski Wgląd” (screens/insight-pass.js), only where INSIGHT is on,
+    // and never in the iPhone app: what its card in the shop says, and the id of
+    // its subscription in Google Play for the app. `waits`: kept for the
+    // author's accounts for now (INSIGHT_FOR).
+    insight:
+      insightOn() && !iosApp()
+        ? { price: insight.price, currency: insight.currency, days: insight.days, pointsPerDay: insight.pointsPerDay, playId: insight.playId, ...(insightOnlyForAuthors() && { waits: true }) }
+        : null,
     // Szczodre Gody (winter.js, 1044): the words of the calendar's window and
     // tab, the winter camp's decorations and the falling snow's density
     // (snowfall.js, 1065 A). Andrzejki's fortune evening (andrzejki.js, 1082

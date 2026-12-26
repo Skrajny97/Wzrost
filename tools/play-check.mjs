@@ -13,7 +13,13 @@
 //   - the voided purchases of the last day (purchases.voidedpurchases.list,
 //     "View financial data"): 200 when it may;
 //   - the voided purchases of an app that does not exist, to show what
-//     Google answers for an app the account cannot see.
+//     Google answers for an app the account cannot see;
+//   - the subscription of „Autorski Wgląd” (monetization.subscriptions.get),
+//     as the author set it up in Play Console, and what of it the game needs
+//     otherwise (data/insight.json, src/server/google-play.js): one base plan,
+//     as the app buys the first it finds, active, renewed every month, at the
+//     game's price, and sold in the EU as a service, not as digital content,
+//     whose buyer would lose the 14 days.
 // The repository is public, so it prints neither the key nor the account's
 // address: only the address's fingerprint (the first 12 hex digits of its
 // SHA-256) to compare with the address in Play Console, and Google's words
@@ -24,6 +30,7 @@
 //   node tools/play-check.mjs
 
 import { createHash } from 'node:crypto';
+import insight from '../data/insight.json' with { type: 'json' };
 import payments from '../data/payments.json' with { type: 'json' };
 import { accessToken, serviceAccount } from '../src/server/google-play.js';
 
@@ -75,7 +82,7 @@ async function ask(label, url, allowed, json = false) {
     const words = answer?.error?.message ? ` – ${plain(answer.error.message)}` : '';
     const ok = allowed.includes(response.status) && (!json || Boolean(answer));
     console.log(`${label}: ${response.status}${reason ? ` ${reason}` : ''}${words} → ${ok ? 'ACCESS OK' : 'NO ACCESS'}`);
-    return { status: response.status, ok };
+    return { status: response.status, ok, answer };
   } catch (error) {
     console.log(`${label}: no answer (${plain(error.message)}) → NO ACCESS`);
     return { status: 0, ok: false };
@@ -91,6 +98,29 @@ const purchaseV2 = await ask('orders: the same purchase, second version', `${bas
 const order = await ask('orders: an order with a made-up id', `${base}/orders/GPA.0000-0000-0000-00000`, [400, 404], true);
 const voided = await ask('financial data: voided purchases of the last day', `${base}/purchases/voidedpurchases?maxResults=1&${day}`, [200]);
 const stranger = await ask('for comparison, an app that does not exist', `${root}/${encodeURIComponent(`${app}.nonexistent.check`)}/purchases/voidedpurchases?maxResults=1&${day}`, []);
+
+const { ok: known, answer: pass } = await ask(`the subscription ${insight.playId}`, `${base}/subscriptions/${encodeURIComponent(insight.playId)}`, [200]);
+if (known) {
+  const plans = pass.basePlans ?? [];
+  const wrong = [];
+  const needs = (what, is, wanted) => {
+    console.log(`  ${what}: ${is ?? 'not set'}`);
+    if (!wanted) wrong.push(what);
+  };
+  needs('base plans', plans.length, plans.length === 1);
+  for (const plan of plans) {
+    const type = plan.autoRenewingBasePlanType;
+    const price = plan.regionalConfigs?.find((region) => region.regionCode === 'PL')?.price;
+    const grosze = price && Number(price.units ?? 0) * 100 + Math.round(Number(price.nanos ?? 0) / 1e7);
+    needs('state', plan.state, plan.state === 'ACTIVE');
+    needs('renewed every', type?.billingPeriodDuration ?? 'no renewal', type?.billingPeriodDuration === 'P1M');
+    needs('days of grace', type?.gracePeriodDuration, true);
+    needs('price in Poland', price && `${grosze} grosze ${price.currencyCode}`, grosze === insight.price && price.currencyCode === insight.currency);
+  }
+  const right = pass.taxAndComplianceSettings?.eeaWithdrawalRightType;
+  needs('sold in the EU as', right, /SERVICE/.test(right ?? ''));
+  console.log(wrong.length > 0 ? `READING: the subscription is not as the game needs it: ${wrong.join(', ')}.` : 'READING: the subscription is as the game needs it.');
+}
 
 const sees = seesProducts.ok || seesOneTime.ok;
 const reads = purchase.ok && voided.ok;

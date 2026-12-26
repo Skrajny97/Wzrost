@@ -109,3 +109,71 @@ test('the Polityka says what the game does: no words of the chat to Apple', () =
   assert.match(read('src/server/apns.js'), /MAX_DEVICES = 10;/);
   assert.match(read('src/server/apns.js'), /KEPT_SECONDS = 6 \* 3600;/);
 });
+
+const PASS = ['autorski-wglad', 'authors-insight'];
+const withPass = (more = {}, today = '2027-01-10', insight = files.insight) => legalPages({ vars: { INSIGHT: 'on', ...more }, today, ...files, insight });
+
+test('„Autorski Wgląd”: its terms are there only where it is on, a draft still, with the numbers it is sold by', () => {
+  assert.ok(PASS.every((name) => !on('2027-02-01', { INSIGHT: '' }).has(name)));
+  const pages = withPass();
+  const { rules, limits } = files.insight;
+  for (const [name, other, lang] of [
+    [PASS[0], PASS[1], 'pl'],
+    [PASS[1], PASS[0], 'en'],
+  ]) {
+    const html = pages.get(name);
+    const text = plain(html);
+    assert.ok(!/[{}]/.test(html), name);
+    assert.ok(html.includes(`<html lang="${lang}">`) && html.includes(`href="/${other}"`) && html.includes('noindex'));
+    assert.equal(html.match(/<!--/g).length, 1);
+    assert.match(html, /<!-- A DRAFT awaiting the author's word/);
+    // The version accepted with a purchase is the date on the page.
+    const date = new Date(`${rules.termsVersion}T00:00:00Z`).toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+    assert.ok(text.includes(date), date);
+    const price = (rules.price / 100).toFixed(2);
+    const said = lang === 'pl' ? [`${price.replace('.', ',')} zł za ${rules.days} dni`, `po ${rules.pointsPerDay} na każdy z ${rules.days} dni`, `Przez ${rules.withdrawalDays} dni od zapłaty`, `1/${rules.days} ceny za każdy rozpoczęty dzień`, `najwyżej ${rules.graceDays} dni`, `najwyżej ${limits.monthlyLimit / 100} zł w ciągu ${limits.limitDays} dni`] : [`PLN ${price} for ${rules.days} days`, `${rules.pointsPerDay} for each of ${rules.days} days`, `For ${rules.withdrawalDays} days from payment`, `1/${rules.days} of the price for each day begun`, `at most ${rules.graceDays} more days`, `at most PLN ${limits.monthlyLimit / 100} on purchases in the game within ${limits.limitDays} days`];
+    for (const words of [...said, String(rules.days * rules.pointsPerDay)]) assert.ok(text.includes(words), `${name}: ${words}`);
+    // The app from the Sklep Play opens them too: no way of paying but Google's.
+    assert.ok(!/Stripe|BLIK|Przelewy|Apple|przeglądar|browser|karta kredyt|insightrpg\.com\/(?!$)/i.test(text), name);
+    // The seller as the other terms name him: by the point that does, and no more.
+    assert.match(text, lang === 'pl' ? /Twórca gry, wskazany w punkcie 1\.2 Regulaminu gry/ : /the Creator of the game, named in point 1\.2/);
+  }
+  // Point by point the same in both languages.
+  assert.deepEqual(...PASS.map((name) => pages.get(name).split('<h2>').map((part) => part.match(/<li>/g)?.length ?? 0)));
+});
+
+test("its terms speak of a month's item only once there is one", () => {
+  const months = [{ month: '2027-01', item: 'patron' }];
+  const [without, withThing] = [[], months].map((list) => withPass({}, '2027-01-10', { ...files.insight, rules: { ...files.insight.rules, months: list } }));
+  for (const [name, words] of [
+    [PASS[0], [/Raz w miesiącu dostajesz przedmiot kosmetyczny/, /Przedmiot miesiąca znika, chyba/, /, a także przedmiot miesiąca\./]],
+    [PASS[1], [/Once a month you get a cosmetic item/, /The month's item goes, unless/, /, and the month's item\./]],
+  ]) {
+    for (const said of words) assert.ok(!said.test(without.get(name)) && said.test(withThing.get(name)), `${name}: ${said}`);
+    assert.ok(!/[{}]/.test(withThing.get(name)));
+  }
+});
+
+test('the buttons its terms name are the game’s own, and the purchase leads to them', () => {
+  const pages = withPass();
+  const english = JSON.parse(read('data/en/strings.json'));
+  for (const label of ['Zrezygnuj z odnawiania', 'Odstąp od umowy']) {
+    assert.ok(read('src/client/screens/insight-pass.js').includes(`t('${label}')`), label);
+    assert.ok(pages.get(PASS[0]).includes(`„${label}”`) && pages.get(PASS[1]).includes(`“${english[label]}”`), label);
+  }
+  assert.match(read('src/client/screens/insight-pass.js'), /href: '\/autorski-wglad', 'data-href-en': '\/authors-insight'/);
+});
+
+test('with it the Polityka and the page on deleting an account name it, also with the iPhone’s changes on them', () => {
+  const names = { prywatnosc: /Punkty Systemu albo Autorski Wgląd: numer zamówienia/, privacy: /System Points or Author's Insight: the order number/, 'usun-konto': /Kończy się też Autorski Wgląd i jego odnawianie\./, 'delete-account': /Author's Insight and its renewal end too\./ };
+  const phone = on('2027-01-10');
+  const both = withPass({ IPHONE_TEXTS: DAYS });
+  for (const [name, words] of Object.entries(names)) {
+    assert.match(withPass().get(name), words);
+    assert.match(both.get(name), words);
+    assert.doesNotMatch(phone.get(name), words);
+  }
+  assert.match(both.get('prywatnosc'), /numer transakcji Apple/);
+  assert.equal(both.get('regulamin'), phone.get('regulamin'));
+  assert.throws(() => legalPages({ vars: { INSIGHT: 'on' }, today: '2027-01-10', ...files, page: (name) => files.page(name).replace('Punkty Systemu:', 'punkty:') }), /prywatnosc\.html.*legal\/insight\/changes\.json/s);
+});
