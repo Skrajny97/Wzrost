@@ -20,6 +20,7 @@ export const DATA_FILES = [
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
   'form-power', 'invasions',
+  'insight-talks',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
@@ -61,6 +62,15 @@ export function validateData(data = loadData()) {
     errors.push(...checkReferences({ ...data, regions: data.regions.filter((region) => !region.soon) }));
   }
   return errors;
+}
+
+// The talks with the author and the votes (insight-talks.json): lengths and
+// counts the right way round, and every picture the author picks from there.
+function checkInsightTalks(errors, { 'insight-talks': { talks, votes } }) {
+  const file = 'insight-talks.json';
+  for (const [name, range] of Object.entries({ 'talks.title': talks.title, 'votes.title': votes.title, 'votes.choices': votes.choices })) if (range.min > range.max) errors.push(`${file}: ${name}: min jest większe niż max`);
+  if (talks.authorPost < talks.post) errors.push(`${file}: talks.authorPost: autor nie może pisać krócej niż gracze`);
+  for (const art of [...votes.scenes, ...votes.pictures]) if (!existsSync(new URL(`${art}.png`, CLIENT_DIR))) errors.push(`${file}: brak obrazka "${art}.png"`);
 }
 
 // The brotherhoods' place (brotherhood-place.json): every hut of a known
@@ -473,6 +483,7 @@ function checkReferences(data) {
   }
   // Every creature has one trophy (#343), with the icon of its old material.
   checkBrotherhoodPlace(errors, data);
+  checkInsightTalks(errors, data);
   const { trophies } = data.trophies;
   uniqueIds(errors, 'trophies', trophies);
   for (const trophy of trophies) {

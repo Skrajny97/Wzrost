@@ -68,6 +68,7 @@ import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { mountInsight } from './screens/insight.js';
+import { mountInsightTalks } from './screens/insight-talks.js';
 import { takePaymentReturn } from './screens/shop-points.js';
 import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
@@ -221,9 +222,11 @@ const ROUTES = [
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
   // „Autorski Wgląd” (screens/insight.js), mock-ups: its page in the Sklep
-  // Systemu before and after the purchase, and the talks with the author.
+  // Systemu before and after the purchase.
   { pattern: /^#\/sklep\/(?<page>wglad|wglad-aktywny)$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
-  { pattern: /^#\/wglad(?:\/(?<page>temat|glosowanie))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsight },
+  // Its talks with the author and its votes (screens/insight-talks.js): the
+  // three lists, a topic and a vote.
+  { pattern: /^#\/wglad(?:\/(?<page>zapowiedzi|glosowania|temat|glosowanie)(?:\/(?<id>\d{1,9}))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountInsightTalks },
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
   // at one Rozszerzenie from the queue it lengthens (space-offers.js).
   { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },

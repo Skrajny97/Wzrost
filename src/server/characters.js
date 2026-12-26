@@ -204,6 +204,7 @@ import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
 import { applicationsOf } from './guild-applications.js';
+import { talksRemoval } from './insight-topics.js';
 import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks } from './guild-lab.js';
@@ -3420,6 +3421,9 @@ export function characterRemoval(db, id, now) {
     db.prepare('DELETE FROM friends WHERE character_id = ? OR friend_id = ?').bind(id, id),
     db.prepare('DELETE FROM gifts WHERE sender_id = ? OR receiver_id = ?').bind(id, id),
     db.prepare('DELETE FROM trades WHERE from_id = ? OR to_id = ?').bind(id, id),
+    // Its posts in the talks with the author go with its messages, and their
+    // topics know it (insight-topics.js).
+    ...talksRemoval(db, 'character_id', id),
     db.prepare('DELETE FROM chat_reports WHERE message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id),
     // Its tags in the chat, and the tags in its messages (mentions.js).
     db.prepare('DELETE FROM chat_mentions WHERE character_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id, id),

@@ -5,10 +5,12 @@
 // have a yellow dot. No window opens by itself (the author, 4.11.2026:
 // „wyłączmy to wyświetlanie i dajmy tylko żółtą kropkę jak wjedzie nowy
 // wpis”). Only the entries the author published show. The question about a
-// bigger change comes with the same asking (news-ask.js).
+// bigger change comes with the same asking (news-ask.js), and what waits in
+// „Autorski Wgląd” (insight-news.js).
 
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
+import { insightHeard } from './insight-news.js';
 import { call, state } from './state.js';
 
 export const NEWS_HASH = '#/co-nowego';
@@ -48,10 +50,11 @@ export function watchNews(now) {
   if (!state.character || now - checkedAt < EVERY) return;
   checkedAt = now;
   call('GET', '/api/news/latest')
-    .then(({ newest, seen: before, since, ask }) => {
+    .then(({ newest, seen: before, since, ask, insight }) => {
       seenUpTo = Math.max(seenUpTo, before);
       unseenUpTo = newest && newest.id > before && newest.publishedAt > since ? newest.id : 0;
       question = ask ?? null;
+      insightHeard(insight);
       showDots();
     })
     .catch(() => {});
@@ -62,6 +65,7 @@ export function forgetNews() {
   seenUpTo = 0;
   unseenUpTo = 0;
   question = null;
+  insightHeard(null);
   checkedAt = -Infinity;
 }
 

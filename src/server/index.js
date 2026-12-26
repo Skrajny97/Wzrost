@@ -31,6 +31,9 @@ import {
   wearGearSet,
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+// The talks with the author and the votes of „Autorski Wgląd”.
+import { acceptTalkRules, answerTopic, closeTopic, deletePost, editPost, hideWriter, listTopics, openTopic, readTopic, reportPost } from './insight-talks.js';
+import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
 import { statsByHandSince } from './stat-points.js';
@@ -835,6 +838,27 @@ const routes = [
   ['POST', '/api/chat/unpin', unpinChat],
   ['GET', '/api/chat/reports', chatReports],
   ['POST', '/api/chat/moderate', moderateChat],
+  // The talks with the author (insight-talks.js) and the votes before a new
+  // module (insight-votes.js), only where INSIGHT is on and for those who have
+  // or had „Autorski Wgląd”; the moderation of the posts is the chat's.
+  ['GET', '/api/insight/talks', listTopics],
+  ['GET', '/api/insight/topic', readTopic],
+  ['POST', '/api/insight/topics', openTopic],
+  ['POST', '/api/insight/topics/close', closeTopic],
+  ['POST', '/api/insight/posts', answerTopic],
+  ['POST', '/api/insight/posts/edit', editPost],
+  ['POST', '/api/insight/posts/delete', deletePost],
+  ['POST', '/api/insight/posts/report', reportPost],
+  ['POST', '/api/insight/posts/hide', hideWriter],
+  ['POST', '/api/insight/rules', acceptTalkRules],
+  ['GET', '/api/insight/votes', listVotes],
+  ['GET', '/api/insight/vote', readVote],
+  ['POST', '/api/insight/vote', castVote],
+  // The author's own: a vote made, corrected, ended and taken away.
+  ['POST', '/api/insight/votes', makeVote],
+  ['POST', '/api/insight/votes/edit', editVote],
+  ['POST', '/api/insight/votes/end', endVote],
+  ['POST', '/api/insight/votes/delete', deleteVote],
   ['GET', '/api/reports', listReports],
   ['GET', '/api/reports/:id', getReport],
   ['POST', '/api/time/skip', skipWithTimePoints],

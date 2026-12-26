@@ -58462,10 +58462,11 @@ button.ranking-guild {
 }
 
 /* „Autorski Wgląd” (screens/insight.js), mock-ups: the subscription's card in
-   the Sklep Systemu, its page before the purchase and once bought, the talks
-   with the author and a vote. Gold is the module's own colour, the System's
-   ice-blue what can be tapped and what is chosen; the frames, the tabs, the
-   packs, the ticks and the line to write in are the game's. */
+   the Sklep Systemu, its page before the purchase and once bought; and the
+   talks with the author and the votes (screens/insight-talks.js). Gold is the
+   module's own colour, the System's ice-blue what can be tapped and what is
+   chosen; the frames, the tabs, the packs, the ticks and the line to write in
+   are the game's. */
 .insight {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -58807,6 +58808,36 @@ button.ranking-guild {
   display: none;
 }
 
+/* Nothing to add on this list, or nothing more to show under it. */
+.insight-corner:not(:has(.insight-add)),
+.insight-after:empty {
+  display: none;
+}
+
+/* A dot in the corner of a tab, and of a topic, while something there is
+   new. */
+.insight-talks .segmented-option,
+.insight-topic {
+  position: relative;
+}
+
+.insight-talks .segmented-option > .community-dot,
+.insight-topic > .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.insight-talks .segmented-option > .community-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.insight-topic > .community-dot {
+  top: -4px;
+  right: -4px;
+}
+
 .insight-add {
   display: flex;
   align-items: center;
@@ -58852,15 +58883,43 @@ button.ranking-guild {
 .insight-topic-text > strong {
   font-size: 17px;
   line-height: 1.18;
-  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-.insight-answered {
+.insight-topic-text > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.insight-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.insight-answered,
+.insight-closed {
   gap: 5px;
   padding: 2px 8px;
+}
+
+.insight-answered {
   border-color: rgba(217, 180, 90, 0.6);
   color: var(--gold);
+}
+
+.insight-closed {
+  color: var(--text-muted);
+}
+
+/* A character that is gone leaves an empty frame. */
+.insight-face > svg {
+  color: var(--icon-muted);
+}
+
+/* A vote's scene at its own size, the middle of it in the frame. */
+.insight-face--scene > .sprite {
+  flex: none;
 }
 
 /* The author's quill, cut out of a scene of the game as the busts of the
@@ -58899,6 +58958,7 @@ button.ranking-guild {
 .insight-post-body {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   min-width: 0;
 }
@@ -58907,6 +58967,58 @@ button.ranking-guild {
   font-size: 16px;
   line-height: 1.34;
   overflow-wrap: anywhere;
+}
+
+/* The lines as they were written, and over a post's sheet the longest name in
+   two lines. */
+.insight-said {
+  white-space: pre-wrap;
+}
+
+.sheet-title.chat-sheet {
+  overflow-wrap: anywhere;
+}
+
+.insight-edited {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* The longest name takes a second line, and a moderator's mark follows it. */
+.insight-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-width: 0;
+}
+
+.insight-who > .chat-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* A post taken down leaves a line; over the answers since the last visit, what
+   they are. */
+.insight-post--gone {
+  border-style: dashed;
+  background: none;
+}
+
+.insight-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.insight-new::before,
+.insight-new::after {
+  flex: 1;
+  height: 1px;
+  background: rgba(217, 180, 90, 0.45);
+  content: '';
 }
 
 .insight-post-head {
@@ -58942,22 +59054,113 @@ button.ranking-guild {
   gap: 14px;
 }
 
+/* Under the posts the line to write in, as high as its words up to a third of
+   the screen, or why there is none. */
+.insight-foot {
+  display: contents;
+}
+
+.insight-write textarea,
+.insight-words {
+  border: 1px solid var(--bark-line);
+  border-radius: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  /* 16 px keeps iOS from zooming in on focus. */
+  font-family: var(--font-system);
+  font-size: 16px;
+}
+
+.insight-write textarea {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 48px;
+  max-height: 34vh;
+  padding: 13px 10px 11px;
+  line-height: 22px;
+  resize: none;
+}
+
+.insight-write .chat-send {
+  align-self: flex-end;
+}
+
+.insight-write textarea:focus,
+.insight-words:focus {
+  outline: none;
+  border-color: var(--system);
+  box-shadow: 0 0 0 1px var(--system);
+}
+
+.insight-way-in {
+  justify-self: start;
+  width: auto;
+  text-decoration: none;
+}
+
+/* The window of a new topic, of a post corrected and, for the author, of a
+   vote. */
+.insight-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.insight-words {
+  width: 100%;
+  min-height: 148px;
+  max-height: 42vh;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.insight-form .chat-field {
+  display: block;
+}
+
+.insight-rules p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 .screen--game:has(.insight-write) {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
-/* A vote: the place it is about, the choices and, once voted, their shares. */
+/* A vote: the place it is about (--scene, art/places) with its last day, under
+   it the author's words where he wrote any, the choices and, once voted, their
+   shares. */
 .insight-pond {
+  gap: 0;
+  padding: 0;
+}
+
+.insight-scene {
+  display: flex;
+  flex-direction: column;
   justify-content: flex-end;
-  min-height: 134px;
+  min-height: 132px;
   padding: 14px 16px;
   background:
     linear-gradient(to top, rgba(13, 17, 11, 0.94), rgba(13, 17, 11, 0.6) 34%, rgba(13, 17, 11, 0) 70%),
-    url('/art/places/system-pond.png') 50% 30% / 384px auto;
+    var(--scene) 50% 30% / 384px auto;
   image-rendering: pixelated;
 }
 
-.insight-pond > .insight-lead {
+.insight-pond-words {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 18px;
+  border-top: 1px solid rgba(217, 180, 90, 0.25);
+  font-size: 16px;
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+
+.insight-scene > .insight-lead {
   font-size: 17px;
   text-shadow: 0 1px 3px rgba(13, 17, 11, 0.95);
 }
@@ -59025,6 +59228,14 @@ button.ranking-guild {
   left: 6px;
 }
 
+/* Without a picture the letter stands alone in a smaller frame. */
+.insight-choice-art--none {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
 .insight-choice-art > b {
   position: absolute;
   top: -1px;
@@ -59042,10 +59253,18 @@ button.ranking-guild {
   line-height: 1;
 }
 
+.insight-choice-art--none > b {
+  position: static;
+  border: 0;
+  background: none;
+  font-size: 20px;
+}
+
 .insight-choice-text {
   display: grid;
   gap: 3px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .insight-choice-name {
@@ -59106,6 +59325,154 @@ button.ranking-guild {
 
 .insight-votes {
   text-align: center;
+}
+
+/* The author's: what he does with a vote, and the window that makes one
+   (screens/author-insight.js). */
+.insight-tools {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.insight-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-form input[type='date'] {
+  color-scheme: dark;
+}
+
+.insight-words--short {
+  min-height: 70px;
+}
+
+.insight-form > .field > .insight-words {
+  min-height: 92px;
+}
+
+.insight-make-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.insight-make-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.insight-make-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 20px;
+}
+
+.insight-make-pick > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.insight-make-pick > summary::-webkit-details-marker {
+  display: none;
+}
+
+.insight-make-pick > summary::after {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 18px;
+  content: '▾';
+}
+
+.insight-make-pick[open] > summary::after {
+  content: '▴';
+}
+
+.insight-make-picked {
+  display: flex;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.insight-make-picked > .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+.insight-make-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.insight-make-picture {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.insight-make-picture > .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+.insight-make-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.insight-make-scene {
+  display: block;
+  width: 96px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: none;
+}
+
+.insight-make-scene > .sprite {
+  display: block;
+  width: 96px;
+  height: 48px;
+}
+
+.insight-make-scenes > .insight-make-scene {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+}
+
+.insight-make-scenes > .insight-make-scene > .sprite {
+  width: 100%;
+  height: 100%;
+}
+
+:is(.insight-make-scene, .insight-make-picture)[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
 /* Narrow phones. */
@@ -59175,8 +59542,17 @@ button.ranking-guild {
   gap: 12px;
 }
 
-:root[data-layout='desktop'] .insight-talks > .insight-topics {
+:root[data-layout='desktop'] .insight-talks > .insight-topics,
+:root[data-layout='desktop'] .insight-talks > .insight-after {
   grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .insight-talks:not(:has(.insight-add)) > .news-tabs {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .insight-after > .button {
+  width: auto;
 }
 
 :root[data-layout='desktop'] .insight-talks .insight-topic-text {
@@ -59189,7 +59565,7 @@ button.ranking-guild {
   grid-column: 1;
 }
 
-:root[data-layout='desktop'] .insight-talks .insight-topic-text > .insight-answered {
+:root[data-layout='desktop'] .insight-talks .insight-topic-text > .insight-chips {
   grid-row: 1 / span 2;
   grid-column: 2;
   margin-right: 6px;
@@ -59202,8 +59578,18 @@ button.ranking-guild {
   align-items: start;
 }
 
+/* The other topics stay beside a long one as it is read, with room round them
+   for their dots. */
 :root[data-layout='desktop'] .insight-others {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
   display: grid;
+  max-height: calc(100vh - var(--topbar-height, 72px) - 32px);
+  margin: -5px;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .insight-topic--here {
@@ -59227,21 +59613,26 @@ button.ranking-guild {
   padding-bottom: 48px;
 }
 
-:root[data-layout='desktop'] .insight-pond {
-  min-height: 288px;
+:root[data-layout='desktop'] .insight-scene {
+  min-height: 286px;
   padding: 18px 20px;
   background:
     linear-gradient(to top, rgba(13, 17, 11, 0.94), rgba(13, 17, 11, 0.55) 28%, rgba(13, 17, 11, 0) 55%),
-    url('/art/places/system-pond.png') 40% 50% / 576px auto;
+    var(--scene) 40% 50% / 576px auto;
 }
 
-:root[data-layout='desktop'] .insight-pond > .insight-lead {
+:root[data-layout='desktop'] .insight-scene > .insight-lead {
   font-size: 20px;
+}
+
+:root[data-layout='desktop'] .insight-pond-words {
+  padding: 14px 20px 20px;
+  font-size: 17px;
 }
 
 @media (max-width: 1499px) {
   :root[data-layout='desktop'] .insight-others .insight-face,
-  :root[data-layout='desktop'] .insight-others .insight-answered {
+  :root[data-layout='desktop'] .insight-others .insight-chips {
     display: none;
   }
 
@@ -59327,17 +59718,21 @@ button.ranking-guild {
   /* „Nowy temat” on the right, under the desk, the topics beside it. */
   :root[data-layout='desktop'] .insight-talks {
     grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: 14px 24px;
     align-items: start;
   }
 
-  :root[data-layout='desktop'] .insight-talks > .insight-topics {
+  :root[data-layout='desktop'] .insight-talks > .insight-topics,
+  :root[data-layout='desktop'] .insight-talks > .insight-after,
+  :root[data-layout='desktop'] .insight-talks:not(:has(.insight-add)) > .news-tabs {
     grid-column: 1;
   }
 
-  :root[data-layout='desktop'] .insight-corner {
-    grid-row: 1 / span 2;
+  /* The desk stands there also with nothing to add. */
+  :root[data-layout='desktop'] .insight-talks > .insight-corner {
+    display: grid;
+    grid-row: 1 / span 3;
     grid-column: 2;
     gap: 14px;
   }
@@ -59371,14 +59766,18 @@ button.ranking-guild {
 
   /* The whole height of the pond's picture, four pixels for one, and the
      choices as high beside it. */
-  :root[data-layout='desktop'] .insight-pond {
-    min-height: 384px;
+  :root[data-layout='desktop'] .insight-scene {
+    min-height: 382px;
     padding: 22px 26px;
     background-size: auto, 768px auto;
   }
 
-  :root[data-layout='desktop'] .insight-pond > .insight-lead {
+  :root[data-layout='desktop'] .insight-scene > .insight-lead {
     font-size: 24px;
+  }
+
+  :root[data-layout='desktop'] .insight-pond-words {
+    padding: 18px 26px 24px;
   }
 
   :root[data-layout='desktop'] .insight-vote,
@@ -59391,7 +59790,7 @@ button.ranking-guild {
     padding: 14px 18px 14px 14px;
   }
 
-  :root[data-layout='desktop'] .insight-choice-art {
+  :root[data-layout='desktop'] .insight-choice-art:not(.insight-choice-art--none) {
     width: 80px;
     height: 80px;
   }

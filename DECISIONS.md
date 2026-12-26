@@ -23628,3 +23628,20 @@ Gracz: ulepszył Dąb o Czwartą próbę, a minigra w Profesjach kończyła się
 ## Trening z Placu treningowego także w czasie wyprawy (gracz, 26.12.2026, od 0.8.88)
 
 Gracz: „Da się zrobić tak żeby móc odebrać trening na placu treningowym nawet jak postać jest na wyprawie? (…) jak sobie o tym przypomnę to postać biega”. Zakaz pochodził z czasu, gdy raport z wyprawy liczył poziom klasy z chwili odbioru. Od 924 A walki liczą poziomy z chwili wyruszenia (`levels` w `src/server/hunts.js`), więc zakaz odpadł. Do tego kropka przy Obozie świeci się też przy skończonym treningu, a na planszy Obozu nad Placem jest „Odbierz”.
+
+## Autorski Wgląd: rozmowy z autorem i głosowania (26.12.2026, za flagą `INSIGHT`)
+
+Autor: „specjalny czat w grze, czy właściwie coś w rodzaju małego wewnętrznego forum, z którego jako pierwszego czerpałbym pomysły na nowe rzeczy” i „branie udziału w głosowaniach przed wdrożeniem danych modułów”. Przyjęte ekrany D (lista tematów), E (temat) i F (głosowanie) działają na prawdziwych danych. Kto ma Autorski Wgląd, pisze i głosuje, kto miał, tylko czyta (3601 A), reszta graczy nic z tego nie widzi. Liczby są w `data/insight-talks.json`. Poniższe zasady wybrane przy budowaniu, najprostsze zgodne z czatem:
+
+1. **Wpis to wiadomość czatu** w kanale swojego tematu (`insight:<numer>`), więc niedozwolone słowa, zakaz linków, zasady do zaakceptowania, wyciszenia, zgłoszenia, ukryte osoby, moderacja i tłumaczenie są te same co na czacie. Moderator widzi zgłoszony wpis na liście zgłoszeń czatu, z tytułem tematu. Poziom postaci nie ma znaczenia.
+2. **Lista** idzie od najnowszej odpowiedzi, po 20 tematów na raz. Temat pokazuje wpis otwierający i 30 ostatnich odpowiedzi, a wcześniejsze na przycisk.
+3. **Długości**: tytuł od 3 do 80 znaków, wpis do 2000 (autora do 5000), z zachowanymi akapitami. Wpis najwyżej co 10 sekund i 5 nowych tematów na dobę; autora to nie dotyczy.
+4. **Poprawka** własnego wpisu przez 15 minut (z tytułem, gdy otwiera temat), potem ma dopisek „(poprawiony)”. Autor poprawia swoje zawsze. Zgłoszonego wpisu nie da się zmienić, dopóki nie sprawdzi go moderacja.
+5. **Usunięcie** własnego wpisu zawsze; zostaje po nim linia „Ten wpis został usunięty.”. Temat bez odpowiedzi znika cały, a z odpowiedziami zostaje z samym tytułem.
+6. **Zgłoszenia**: trzy ukrywają wpis do decyzji moderacji, a gdy to wpis otwierający, cały temat. Wpisów autora nie da się zgłosić ani ukryć. Moderatorzy czytają, piszą i głosują bez Autorskiego Wglądu, ale nie piszą zapowiedzi i nie robią głosowań.
+7. **Zapowiedzi** pisze tylko autor, bez odpowiedzi graczy. Temat zamyka i otwiera tylko autor i w zamkniętym nadal może odpisać.
+8. **Nowe** jest to, co przyszło po ostatnim otwarciu tematu; liczba na kafelku to odpowiedzi innych od ostatniego spojrzenia na listę, najwyżej 99. Kropka przy Sklepie Systemu świeci się, gdy autor odpisze w Twoim temacie, przy nowym głosowaniu i nowej zapowiedzi, a autorowi przy nowym wpisie. Gra pyta o nią co 10 minut, razem z „Co nowego?”.
+9. **Głosowanie** ma tytuł, kilka słów (można bez nich), obrazek, od 2 do 5 odpowiedzi (nazwa, zdanie, do 2 obrazków z gry albo bez) i ostatni dzień, najdalej za 60 dni; trwa do końca tego dnia polskiego czasu. Jeden głos na konto, do zmiany do końca. Wynik widać po własnym głosie, po końcu głosowania i autorowi od razu; procenty dają razem 100. Wyciszony na czacie też głosuje.
+10. **Autor poprawia głosowanie** także w trakcie, ale po pierwszym głosie nie zmienia liczby odpowiedzi. Może je zakończyć od razu, przedłużyć (także skończone) i usunąć.
+11. **Usunięte konto albo postać** zabiera swoje wpisy, jak na czacie, a temat z odpowiedziami innych zostaje bez imienia („postać usunięta”). Usunięte konto zabiera też swoje głosy. Kto przestał wspierać, tego głos zostaje.
+12. **Angielski**: zapowiedzi i głosowania tłumaczą się same przy publikacji, wpisy graczy na przycisk, jak na czacie, a tytuły tematów graczy zostają takie, jak je napisali.
