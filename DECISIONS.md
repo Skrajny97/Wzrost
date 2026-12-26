@@ -23706,7 +23706,88 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - Przyjęte: wejście w Sklepie Systemu, strona przed zakupem i po nim, Rozmowy z autorem, Głosowania. 49,99 zł na 30 dni, z odnawianiem albo bez.
 - 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
 - 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
-- Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
+- Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js`): najpierw na wersji testowej, w grze dopiero na słowo autora.
+
+## Autorski Wgląd: rozmowy z autorem i głosowania (26.12.2026, za flagą `INSIGHT`)
+
+Autor: „specjalny czat w grze, czy właściwie coś w rodzaju małego wewnętrznego forum, z którego jako pierwszego czerpałbym pomysły na nowe rzeczy” i „branie udziału w głosowaniach przed wdrożeniem danych modułów”. Przyjęte ekrany D (lista tematów), E (temat) i F (głosowanie) działają na prawdziwych danych. Kto ma Autorski Wgląd, pisze i głosuje, kto miał, tylko czyta (3601 A), reszta graczy nic z tego nie widzi. Liczby są w `data/insight-talks.json`. Poniższe zasady wybrane przy budowaniu, najprostsze zgodne z czatem:
+
+1. **Wpis to wiadomość czatu** w kanale swojego tematu (`insight:<numer>`), więc niedozwolone słowa, zakaz linków, zasady do zaakceptowania, wyciszenia, zgłoszenia, ukryte osoby, moderacja i tłumaczenie są te same co na czacie. Moderator widzi zgłoszony wpis na liście zgłoszeń czatu, z tytułem tematu. Poziom postaci nie ma znaczenia.
+2. **Lista** idzie od najnowszej odpowiedzi, po 20 tematów na raz. Temat pokazuje wpis otwierający i 30 ostatnich odpowiedzi, a wcześniejsze na przycisk.
+3. **Długości**: tytuł od 3 do 80 znaków, wpis do 2000 (autora do 5000), z zachowanymi akapitami. Wpis najwyżej co 10 sekund i 5 nowych tematów na dobę; autora to nie dotyczy.
+4. **Poprawka** własnego wpisu przez 15 minut (z tytułem, gdy otwiera temat), potem ma dopisek „(poprawiony)”. Przy imieniu stoi, kiedy wpis powstał, jak na liście tematów. Autor poprawia swoje zawsze. Zgłoszonego wpisu nie da się zmienić, dopóki nie sprawdzi go moderacja.
+5. **Usunięcie** własnego wpisu zawsze; zostaje po nim linia „Ten wpis został usunięty.”. Temat bez odpowiedzi znika cały, a z odpowiedziami zostaje z samym tytułem.
+6. **Zgłoszenia**: trzy ukrywają wpis do decyzji moderacji, a gdy to wpis otwierający, cały temat. Wpisów autora nie da się zgłosić ani ukryć. Moderatorzy czytają, piszą i głosują bez Autorskiego Wglądu, ale nie piszą zapowiedzi i nie robią głosowań.
+7. **Zapowiedzi** pisze tylko autor, bez odpowiedzi graczy. Temat zamyka i otwiera tylko autor i w zamkniętym nadal może odpisać.
+8. **Nowe** jest to, co przyszło po ostatnim otwarciu tematu; liczba na kafelku to odpowiedzi innych od ostatniego spojrzenia na listę, najwyżej 99. Kropka przy Sklepie Systemu świeci się, gdy autor odpisze w Twoim temacie, przy nowym głosowaniu i nowej zapowiedzi, a autorowi przy nowym wpisie. Gra pyta o nią co 10 minut, razem z „Co nowego?”.
+9. **Głosowanie** ma tytuł, kilka słów (można bez nich), obrazek, od 2 do 5 odpowiedzi (nazwa, zdanie, do 2 obrazków z gry albo bez) i ostatni dzień, najdalej za 60 dni; trwa do końca tego dnia polskiego czasu. Jeden głos na konto, do zmiany do końca. Wynik widać po własnym głosie, po końcu głosowania i autorowi od razu; procenty dają razem 100. Wyciszony na czacie też głosuje.
+10. **Autor poprawia głosowanie** także w trakcie, ale po pierwszym głosie nie zmienia liczby odpowiedzi. Może je zakończyć od razu, przedłużyć (także skończone) i usunąć.
+11. **Usunięte konto albo postać** zabiera swoje wpisy, jak na czacie, a temat z odpowiedziami innych zostaje bez imienia („postać usunięta”). Usunięte konto zabiera też swoje głosy. Kto przestał wspierać, tego głos zostaje.
+12. **Angielski**: zapowiedzi i głosowania tłumaczą się same przy publikacji, wpisy graczy na przycisk, jak na czacie, a tytuły tematów graczy zostają takie, jak je napisali.
+
+## Autorski Wgląd: płatności, punkty i przedmiot miesiąca (26.12.2026, za flagą `INSIGHT`)
+
+Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe przez Stripe i Sklep Play równocześnie”. Przyjęte ekrany A–C działają na prawdziwych danych (`src/server/insight-pass.js`, `src/engine/insight.js`, `data/insight.json`). Poniższe zasady wybrane przy budowaniu:
+
+1. **Jedna księga zakupów.** Zapłata za Autorski Wgląd jest zakupem jak paczka Punktów Systemu, więc liczy się do 400 zł na 30 dni i do limitu kwartału.
+2. **Limit kwartału.** Odnawianie sprzedaje się tylko wtedy, gdy wszystkie jego płatności do końca tego i w następnym kwartale mieszczą się obok reszty; inaczej zostaje „Tylko 30 dni”. Paczki zostawiają miejsce na odnowienia. Odnowienie, które by się nie zmieściło, gra kończy na 7 dni przed terminem: nic nie pobiera, opłacone dni działają do końca, a strona mówi dlaczego i od kiedy można kupić znowu.
+3. **Dwa sposoby w przeglądarce** (Stripe): co 30 dni kartą, Apple Pay albo Google Pay, i jeden raz na 30 dni, także BLIKIEM i Przelewy24. W aplikacji ze Sklepu Play tylko subskrypcja Google Play, odnawiana co miesiąc. W aplikacji na iPhone’a nie ma z tego nic, także dla kogoś, kto Autorski Wgląd ma (zasady Apple, 3.1.3 b).
+4. **Spóźniona płatność** działa jeszcze najwyżej 7 dni, bez punktów za te dni. Zapłacona liczy się od starego terminu, a nie zapłacona kończy Autorski Wgląd.
+5. **Odstąpienie** jest możliwe przez 14 dni po każdej płatności, także odnowionej. Gracz płaci 1/30 ceny za każdy rozpoczęty dzień i zachowuje punkty z tych dni; przedmiot miesiąca znika. W Google Play kwotę liczy Google.
+6. **Cały zwrot albo cofnięcie przez bank** zabiera dni, odebrane punkty (nigdy poniżej zera) i przedmiot miesiąca oraz kończy odnawianie. Cofnięcie jakiejkolwiek zapłaty przez bank kończy odnawianie na koncie.
+7. **Rezygnacja** działa od jednego stuknięcia: gra zapisuje ją najpierw u siebie i powtarza operatorowi do skutku. Płatność pobrana po niej wraca w całości. Usunięcie konta robi to samo.
+8. **Jeden Autorski Wgląd naraz**, bez kupowania na zapas.
+9. **Punkty**: porcja 80 od północy polskiego czasu, 30 porcji za każdą płatność, także gdy miesiąc Google ma 31 dni. Dostaje je postać, którą gracz akurat gra. Liczą się jak zdobyte, nie kupione.
+10. **Przedmiot miesiąca** odbiera każda postać konta. Dopóki `months` w `data/insight.json` jest puste, gra o nim nie wspomina.
+11. **Panel autora** pokazuje, kto ma Autorski Wgląd, jakie zwroty czekają, i pozwala dać komuś od 1 do 366 dni.
+12. **`INSIGHT_FOR: "authors"`**: po włączeniu w grze stronę i zakup widzą na początku tylko konta autora i ci, którym autor go dał, żeby pierwszy prawdziwy zakup zrobił autor.
+13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta to szkic. Wchodzą na strony gry razem z włączeniem `INSIGHT`, po słowie autora.
+14. **Po angielsku** nazywa się „Author’s Insight”.
+
+## Autorski Wgląd: skórki wspierającego (3611, 26.12.2026)
+
+Autor przyjął dwie z trzech: „dwie zaznaczylem bo obydwie super, więc miesiąc po miesiącu mogą dostać każdą z nich”. Pierwsza jest Płaszcz Narratora (3611-A), druga Zbroja Systemu (3611-C). Szata Kronikarza (3611-B) odrzucona. Obie nosi każda klasa, tak jak Strój Nocy Sylwestrowej.
+
+## Podział na serwery: odpowiedzi autora (3612–3616, 26.12.2026)
+
+Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry, drugi Worker i druga baza dla serwera 1, do których dzisiejsza gra przekazuje zapytania. Aplikacje na telefony nie potrzebują nowej wersji.
+
+- 3612-A: jedno konto na oba serwery, do pięciu postaci na każdym.
+- 3613-A: kupione Punkty Systemu i stroje zostają na serwerze, na którym gracz je kupił. Limit 400 zł na 30 dni i limit kwartału liczą się razem z obu serwerów.
+- 3614-B: nowy gracz sam wybiera serwer na początku gry, „z poleceniem wybrania serwera”. Ekran startu ma o to wprost poprosić i zaznaczyć, który serwer jest polecany nowym.
+- 3615-B: serwer 1 rusza, gdy będzie gotowy, a dzień wyznacza autor: „Gdy będzie gotowy dasz mi znać i ja powiem po prostu kiedy ruszamy.”
+- 3616-A: przez pierwszy miesiąc imię postaci z serwera 0 może na serwerze 1 wziąć tylko jej właściciel. Potem jest wolne.
+
+## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
+
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, jest w następnym rozdziale. Pieniądze, powiadomienia i wybór serwera przyjdą później.
+
+1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
+2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
+3. **Zamknięte drzwi nie mówią, że są zamknięte:** każdy adres `/api/s1/…` dostaje wtedy zwykłe „Nie znaleziono”. Najpierw przechodziło przez nie jedno pytanie, `/api/s1/health` (czy serwer 1 działa), a razem z jednym kontem przechodzi cała gra.
+4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0), brak klucza Discorda, bo losowania prowadzi serwer 0, i wyłączona sprzedaż. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
+5. **Kolejność wdrożenia:** baza serwera 1 (zakładana, gdy jej nie ma), jej migracje, jego Worker, a dopiero potem gra, bo powiązanie z Workerem, którego nie ma, zatrzymałoby jej wdrożenie. Błąd serwera 1 albo pięć minut czekania kończy się ostrzeżeniem, a gra wychodzi. Gdy Worker serwera 1 już jest, gra zostaje z nim połączona, tylko w starszej wersji.
+6. **Pilne wdrożenie bez serwera 1:** zmienna repozytorium `SERVER_1` = `off` (GitHub: Settings, Secrets and variables, Actions, Variables). Drzwi do działającego serwera 1 zostają.
+7. **Logi są publiczne**, więc identyfikator bazy zakładanej albo odczytanej przy wdrożeniu GitHub zasłania gwiazdkami, także bazy gry.
+8. **Baza wie, czyja jest:** wdrożenie zapisuje w bazie serwera 1 wiersz `server` = „1” w `server_settings`. Baza obecnego serwera go nie ma. Migracja, która ma coś poprawić tylko na jednym serwerze, pyta o ten wiersz, bo każda migracja przechodzi na obu.
+9. **Postacie serwera 1 mają numery od miliona**, bo telefon zapamiętuje niektóre rzeczy pod numerem postaci i dwie takie same liczby by mu się pomieszały.
+10. **Śpiący serwer 1 też ma swój cron**, co minutę. Na pustej bazie przechodzi bez błędu i przez dwa tygodnie zapisuje kilkanaście wierszy (piątkowe towary, tygodnie oblężeń, ziemie Podboju), więc przed otwarciem nie trzeba po nim sprzątać.
+11. **Wycofanie:** `SERVERS` puste i wdrożenie, a potem w panelu Cloudflare usunąć Workera `wzrost-s1` (na wersji testowej `wzrost-test-s1`) i bazę o tej samej nazwie. W tej kolejności, żeby gra nie została podpięta do Workera, którego nie ma.
+
+## Jedno konto na wszystkich serwerach (3612-A, 26.12.2026)
+
+Trzeci krok podziału. Działa za tym samym przełącznikiem `SERVERS`, więc w grze nic się nie zmienia, a na stronie nie ma jeszcze niczego do wyboru. Kod: `src/server/door.js` (strona gry) i `src/server/behind-door.js` (strona serwera 1).
+
+1. **Konto należy do serwera 0.** Tylko tam ktoś się rejestruje, loguje (także przez Google i Apple), zmienia hasło, e-mail i język. Strona może pytać o to pod adresem `/api/s1/…`, a drzwi i tak oddają takie pytanie serwerowi 0, więc nie musi pamiętać, które czyje. Tak samo jest na razie z powiadomieniami na telefon i Discordem.
+2. **Serwer 1 trzyma kopię konta pod tym samym numerem.** Dostaje ją przy każdym starcie gry na nim (`GET /api/s1/me`) i po każdej zmianie konta. Kopiują się: login, e-mail, Google i Apple, język, odpowiedzi o wieku, blokada zakupów, kod zaproszenia i kto zaprosił, pytanie o ocenę w sklepie. Hasła nie ma tam nigdy, nawet zaszyfrowanego.
+3. **Osobne na każdym serwerze** zostają: nazwa konta na czacie, regulamin czatu, wyciszenie, moderator, dni z rzędu, Skrzynia Konta, przeczytane nowości. „Pomijaj objaśnienia narratora” przechodzi na serwer 1 raz, przy pierwszym wejściu, a potem każdy serwer ma swoje.
+4. **Sesję sprawdza serwer 0 przy każdym żądaniu do serwera 1.** Wylogowanie, nowe hasło i każdy inny koniec sesji działają więc od razu na obu, także wtedy, gdy serwer 1 akurat nie odpowiada. Kosztuje to jedno pytanie do bazy więcej, około 10 ms. Skutek uboczny: gdy nie odpowiada baza serwera 0, stoi też serwer 1.
+5. **„Usuń konto” usuwa je wszędzie, najpierw na serwerze 1.** Gdy ten nie odpowie, nic nie znika, a gracz czyta „Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.” Gdzie konto było, pamięta kolumna `users.servers` na serwerze 0 (migracja 0340), więc usunięcie konta, które nigdy nie było na serwerze 1, wcale o niego nie pyta.
+6. **Numery usuniętych kont dostają nowe osoby.** Dlatego kopia pamięta, kiedy konto powstało. Inna data pod tym samym numerem albo ten sam login pod innym oznacza poprzedniego właściciela, którego serwer 0 już usunął, i wtedy wszystko, co miał na serwerze 1, znika przed wejściem nowego.
+7. **Konto, które jeszcze nie może grać** (niepotwierdzony e-mail, pytanie o wiek), nie wchodzi na serwer 1. O tym, na co czeka, mówi serwer 0.
+8. **Na serwerze 1 niczego się nie sprzedaje**, dopóki limity obu serwerów nie liczą się razem (3613-A): `PAYMENTS`, `PAYMENTS_WEB`, `PAYMENTS_APP` i `INSIGHT` są tam puste. Dni Autorskiego Wglądu zostają na serwerze, na którym je kupiono.
+9. **Nowa kolumna w `users`** zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 ją kopiuje (`COPIED` w `door.js`), czy ma własną.
+10. **Po przywróceniu bazy serwera 0 z kopii zapasowej** trzeba od razu zamknąć drzwi (`SERVERS` puste). Konta młodsze od tej kopii znikają z serwera 0, a ich numery dostają nowi gracze, więc serwer 1 usunąłby postacie poprzednich. Te konta da się najpierw odtworzyć z ich kopii na serwerze 1.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 

@@ -125,7 +125,7 @@ Symulacja przyjmuje też opcje, np. `npm run simulate -- --levels 6,7 --minutes 
 | Metoda | Ścieżka | Opis |
 |---|---|---|
 | GET | `/api/health` | stan serwera i bazy, czas serwera, wersja; `google` mówi, czy działa logowanie przez Google |
-| GET | `/api/s1/health` | to samo z serwera 1 (`src/server/door.js`), tam gdzie `SERVERS` go otwiera |
+| każda | `/api/s1/…` | to samo pytanie do serwera 1 (`src/server/door.js`), tam gdzie `SERVERS` go otwiera; o konto pyta się zawsze serwer 0 |
 | POST | `/api/auth/register` | rejestracja: `login`, `email`, `password`; wysyła link potwierdzający (`emailSent`), a gra czeka, aż konto go otworzy |
 | POST | `/api/auth/login` | logowanie: `identifier` (login lub e-mail), `password` |
 | POST | `/api/auth/logout` | wylogowanie |
