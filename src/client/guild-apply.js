@@ -3,11 +3,12 @@
 // the mock-ups 3243 and 3244 A). Outside a guild (screens/guild.js): one's own
 // applications and the guilds that take people. A guild's card, from that list,
 // the Ranking's "Gildie" (screens/ranking.js) and a character's card
-// (profile.js): who leads it, how many it has, and "Zgłoś się" with a few words,
-// or why not. For the leader and the deputies, in the Sala Narad: who waits, and
+// (profile.js): who leads it, what it says of itself (descriptions.js), how many
+// it has, and "Zgłoś się" with a few words, or why not. For the leader and the deputies, in the Sala Narad: who waits, and
 // whom the guild takes. The rows and the numbers are the Targowisko's (.mk-…).
 
 import { crestMark } from './crest.js';
+import { described } from './descriptions.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -17,7 +18,7 @@ import { simpleMode } from './power.js';
 import { openProfile } from './profile.js';
 import { bust } from './screens/select.js';
 import { call, serverNow } from './state.js';
-import { closeSheet, guildTag, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, guildTag, openSheet, toast, withButton } from './ui.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -187,6 +188,16 @@ export async function openGuildCard(id, { after = null } = {}) {
   const input = h('textarea', { id: 'apply-word', class: 'apply-word', rows: '2', maxlength: String(rules.wordLength), placeholder: t('Np. gram codziennie wieczorem') });
   const left = h('span', { text: `0 / ${rules.wordLength}` });
   input.addEventListener('input', () => (left.textContent = `${[...input.value].length} / ${rules.wordLength}`));
+  // Its description, a message of the chat, to the moderation (chat.js).
+  const { description } = guild;
+  const report = async () => {
+    const sure = await confirmAction({ title: t('Zgłosić opis gildii?'), text: t('Moderacja przeczyta opis i zdecyduje, czy go zdjąć.'), confirmLabel: t('Zgłoś') });
+    if (sure) {
+      await call('POST', '/api/chat/report', { messageId: description.id });
+      toast(t('Zgłoszone. Dziękujemy.'));
+    }
+    if (location.hash === here) await openGuildCard(id, { after });
+  };
   const taken = !guild.open ? t('na zaproszenie') : guild.from > 1 ? t('od {level}. poz.', { level: guild.from }) : t('każdego');
   openSheet(
     h(
@@ -195,6 +206,7 @@ export async function openGuildCard(id, { after = null } = {}) {
       crestMark(guild.crest, { look: 'big', guild: guild.tag }),
       h('div', {}, h('h2', { class: 'item-title' }, titled(guild)), h('p', { class: 'item-meta', text: [guild.fame > 0 && guild.place && t('{place}. miejsce w Sławie tygodnia', { place: formatNumber(guild.place) }), guild.leader && t('lider: {name}', { name: guild.leader })].filter(Boolean).join(' · ') })),
     ),
+    description && described(description, !description.own && h('button', { type: 'button', class: 'quiet-button', text: t('Zgłoś opis'), onClick: (event) => withButton(event.currentTarget, report) })),
     h(
       'div',
       { class: 'mk-worth mk-worth--3' },

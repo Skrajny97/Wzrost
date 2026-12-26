@@ -1666,6 +1666,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     // [/Autorski Wgląd]
                     // Written with an application to a guild (guild-apply.js).
                     report.application && t('zgłoszenie do gildii'),
+                    // On a guild's or a character's card (descriptions.js).
+                    report.describes === 'guild' ? t('opis gildii {name}', { name: report.guildName ?? '' }) : report.describes && t('opis postaci'),
                     // Taken down by its writer since it was reported: it
                     // stays down, so there is nothing to keep (deleteChat).
                     report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),

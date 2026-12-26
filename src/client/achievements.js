@@ -18,9 +18,10 @@ import { formatNumber } from './format.js';
 import { fxAchievementsClaimed } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { openProfile } from './profile.js';
 import { systemPoints } from './quests.js';
 import { playSound } from './sound.js';
-import { call, state } from './state.js';
+import { call, isUnlocked, state } from './state.js';
 import { timePoints } from './time.js';
 import { openSheet, toast, withButton } from './ui.js';
 
@@ -170,6 +171,9 @@ function openAchievements(view) {
       t('Twój tytuł: '),
       h('strong', { text: view.worn ?? t('bez tytułu') }),
       view.worn && [' ', h('button', { type: 'button', class: 'button button--world button--small', text: t('Zdejmij'), onClick: (event) => withButton(event.currentTarget, () => wear(null)) })],
+      // On the card the others open the title stands over the character's
+      // description, which is written there (profile.js).
+      isUnlocked('community') && [' ', h('button', { type: 'button', class: 'button button--world button--small', text: t('Opis postaci'), onClick: (event) => withButton(event.currentTarget, () => openProfile(state.character.name)) })],
     ),
     view.groups.map((group) => [h('h3', { class: 'achievement-group', text: group.name }), h('ol', { class: 'achievements' }, group.list.map((one) => card(one, view, { wear, claim })))]),
   );

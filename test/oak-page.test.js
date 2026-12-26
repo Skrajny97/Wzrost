@@ -120,6 +120,13 @@ describe('the oak on the page', () => {
     await tap(one('.oak-set'));
     assert.equal(globalThis.location.hash, '#/oboz/craft-table');
     assert.deepEqual(seen, choices);
+    // The setting is on the table's Przedmioty, not on the tab it opens with.
+    const { craftTableSection } = await import('../src/client/craft-table.js');
+    const { character } = page.state;
+    page.state.character = { bag: [], crafting: { pace: 1, limit: 10, queue: [], materials: [], parts: [], auto: null } };
+    const [table] = craftTableSection([], null).flat().filter((part) => part?.querySelector?.('.craft-tabs'));
+    assert.deepEqual([...table.querySelectorAll('.segmented-option')].filter((tab) => tab.getAttribute('aria-pressed') === 'true').map((tab) => tab.textContent), ['Przedmioty']);
+    page.state.character = character;
     globalThis.location.hash = hash;
     for (const id of choices) page.places.delete(`[data-choice="${id}"]`);
     open(osada());
