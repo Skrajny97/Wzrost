@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-moth-of-dusk-male-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a dark moth prince in a violet hood with a thin golden rim: a smooth bone-white skull mask covers brow, eye, cheek and nose, light bone along its brow, soft beige shade below; in it one large dark eye socket with a glowing amber eye, a small dark nose hole in front, a short row of three bone teeth along its lower edge; below the mask a firm bare chin and jaw of light natural skin with a closed mouth. A clean clear shape with few large pixels, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-mm-head.png",
+  "mask": "art/inputs/riders/epic-mm-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08013127101792229
+  },
+  "images": 1
+}

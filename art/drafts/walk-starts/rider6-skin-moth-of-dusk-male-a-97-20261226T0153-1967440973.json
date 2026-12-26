@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-moth-of-dusk-male-a-97",
+  "tool": "pixellab resize",
+  "description": "a dark moth prince, sitting, seen exactly from the side, a violet hood with a thin golden rim and two thin feelers, a bone-white skull mask, a cream fur collar, dark violet plate armour, black boots, a long dark violet moth wing as a cloak with golden veins, a golden ring and a small white skull in it, an amber wing beneath, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-mm2.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.013218474010626476
+  },
+  "images": 1
+}

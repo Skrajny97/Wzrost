@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-male-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a king of stained glass: a smooth ruby red glass mask covers brow, eye and nose, a bright red light along its brow, dark ruby below, its front edge a short sharp golden point at the nose; in it one narrow almond-shaped eye glowing white with a golden rim and a dark line above it; below the mask a firm bare chin and jaw of light natural skin with a closed mouth. On the mask stands the crown of tall golden glass shards. A clean clear shape with few large pixels, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-gm2-head.png",
+  "mask": "art/inputs/riders/epic-gm2-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08014268310864767
+  },
+  "images": 1
+}
