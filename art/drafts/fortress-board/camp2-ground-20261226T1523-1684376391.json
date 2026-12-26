@@ -1,0 +1,19 @@
+{
+  "id": "camp2-ground",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, rich natural colours, crisp dark outlines, soft daylight: a large hunters' camp clearing inside an old dark pine and oak forest, soft moss green grass with ferns, small stones and a few flowers; along the top edge a low wall of grey rock with firs on it, a narrow clear stream running from the rock down the left side; empty flat clearings of trodden brown earth joined by winding beaten earth paths, one bigger clearing in the middle; along the bottom edge a low palisade of sharpened logs with an open gate in its middle and a dirt road leading out through it; every tree and rock whole, no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "art/references/guild-board/guild-court.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/camp2/guide.png",
+      "usage": "a rough plan of the map: keep each thing in its place, the brown clearings and the paths between them, the grey rock along the top, the blue stream at the left, the forest at the edges, the palisade with its gate at the bottom; draw it all anew in fine pixel art"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
