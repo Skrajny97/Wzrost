@@ -3032,7 +3032,7 @@
       "mana": 26,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.519, 4.395], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.534, 4.439], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
     },
     {
       "id": "eternal-herd",
