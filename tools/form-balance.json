@@ -128,325 +128,188 @@
    "set": {}
   },
   {
-   "name": "g01",
+   "name": "k01",
    "on": "base",
    "own": {
     "healer": {
-     "times": {
-      "skill:miracle.hp": 0.67
+     "set": {
+      "skill:renewal.cooldown": 7
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:life-aura.miracle": 0.6
-     }
-    },
-    "arcanist": {
      "set": {
-      "trait:arcanist.regen": 0.025
-     }
-    },
-    "druid": {
-     "set": {
-      "trait:druid.regen": 0.04
-     }
-    },
-    "master-hunter": {
-     "times": {
-      "skill:wolf-call.hp": 0.63
-     }
-    },
-    "necromancer": {
-     "times": {
-      "skill:raise-dead.hp": 0.75
-     }
-    },
-    "high-priest": {
-     "blow": {
-      "high-priest": 0.942
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "trait:winter-lord.weaken": 0.45
-     },
-     "blow": {
-      "winter-lord": 1.05
-     }
-    },
-    "arena-champion": {
-     "times": {
-      "skill:duel.guard": 1.2
-     },
-     "blow": {
-      "arena-champion": 1.03
-     }
-    },
-    "wild-lord": {
-     "times": {
-      "skill:pack-leader.hp": 0.54
-     }
-    },
-    "lich": {
-     "times": {
-      "skill:army-of-dead.hp": 0.5,
-      "skill:army-of-dead.power": 0.9
-     }
-    },
-    "archdruid": {
-     "set": {
-      "trait:archdruid.regen": 0.04
-     }
-    },
-    "saint": {
-     "blow": {
-      "saint": 0.8
-     }
-    },
-    "frost-monarch": {
-     "set": {
-      "trait:frost-monarch.weaken": 0.45
-     },
-     "blow": {
-      "frost-monarch": 1.05
-     }
-    },
-    "perun-chosen": {
-     "blow": {
-      "perun-chosen": 1.05
-     }
-    },
-    "demon-slayer": {
-     "set": {
-      "trait:demon-slayer.steal": 0.1
-     },
-     "blow": {
-      "demon-slayer": 1.08
-     }
-    }
-   }
-  },
-  {
-   "name": "g02",
-   "on": "base",
-   "own": {
-    "healer": {
-     "times": {
-      "skill:miracle.hp": 0.45
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.65,
-      "skill:great-renewal.hot": 0.65,
-      "skill:life-aura.heal": 0.65
+      "skill:life-aura.cooldown": 8
      },
      "blow": {
       "miracle-worker": 0.942
      }
     },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.022
-     }
-    },
-    "druid": {
-     "set": {
-      "trait:druid.regen": 0.03
-     }
-    },
-    "master-hunter": {
-     "times": {
-      "skill:wolf-call.hp": 0.63,
-      "skill:wolf-call.power": 1.1
-     }
-    },
-    "high-priest": {
-     "blow": {
-      "high-priest": 0.942
-     },
-     "times": {
-      "skill:choir.heal": 0.9
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "trait:winter-lord.weaken": 0.45
-     },
-     "times": {
-      "skill:ice-armor.ratio": 1.1,
-      "skill:ice-armor.most": 1.1
-     }
-    },
-    "wild-lord": {
-     "times": {
-      "skill:pack-leader.hp": 0.54,
-      "skill:pack-leader.power": 0.8
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:army-of-dead.mana": 500
-     }
-    },
-    "archdruid": {
-     "set": {
-      "trait:archdruid.regen": 0.03
-     }
-    },
     "saint": {
-     "blow": {
-      "saint": 0.85
-     },
-     "times": {
-      "skill:miraculous-healing.heal": 0.9,
-      "skill:miraculous-healing.hot": 0.9
-     }
-    },
-    "frost-monarch": {
      "set": {
-      "trait:frost-monarch.weaken": 0.5
+      "skill:miraculous-healing.cooldown": 7
      }
     }
    }
   },
   {
-   "name": "g03",
+   "name": "k02",
    "on": "base",
    "own": {
     "healer": {
-     "times": {
-      "skill:renewal.heal": 0.65,
-      "skill:renewal.hot": 0.65,
-      "skill:miracle.hp": 0.67
+     "set": {
+      "skill:renewal.cooldown": 8
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.65,
-      "skill:great-renewal.hot": 0.65,
-      "skill:life-aura.heal": 0.65,
-      "skill:life-aura.miracle": 0.6
+     "set": {
+      "skill:life-aura.cooldown": 12
      },
      "blow": {
       "miracle-worker": 0.942
      }
     },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.025
-     },
-     "times": {
-      "skill:elemental-summon.power": 0.9
-     }
-    },
-    "druid": {
-     "set": {
-      "trait:druid.regen": 0.02
-     }
-    },
-    "master-hunter": {
-     "set": {
-      "skill:wolf-call.mana": 200
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "trait:winter-lord.weaken": 0.5
-     }
-    },
-    "wild-lord": {
-     "times": {
-      "skill:pack-leader.hp": 0.54,
-      "skill:pack-leader.howl": 0.5
-     }
-    },
     "saint": {
-     "blow": {
-      "saint": 0.762
+     "set": {
+      "skill:miraculous-healing.cooldown": 9
      }
     }
    }
   },
   {
-   "name": "g04",
+   "name": "k03",
    "on": "base",
    "own": {
     "healer": {
-     "times": {
-      "skill:renewal.heal": 0.65,
-      "skill:renewal.hot": 0.65,
-      "skill:miracle.hp": 0.45
+     "set": {
+      "skill:renewal.cooldown": 10
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.65,
-      "skill:great-renewal.hot": 0.65,
-      "skill:life-aura.heal": 0.65
-     },
      "set": {
-      "trait:miracle-worker.smite": 0
+      "skill:life-aura.cooldown": 8,
+      "skill:great-renewal.cooldown": 8
      },
      "blow": {
       "miracle-worker": 0.942
      }
     },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.015
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:pack-leader.mana": 300
+    "saint": {
+     "times": {
+      "skill:holy-light.single": 0.9
      }
     }
    }
   },
   {
-   "name": "g05",
+   "name": "k04",
    "on": "base",
    "own": {
     "healer": {
+     "set": {
+      "skill:renewal.cooldown": 8
+     },
      "times": {
-      "skill:renewal.heal": 0.5,
       "skill:renewal.hot": 0.5
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.5,
-      "skill:great-renewal.hot": 0.5,
-      "skill:life-aura.heal": 0.5
+     "set": {
+      "skill:life-aura.cooldown": 12,
+      "skill:great-renewal.cooldown": 8
      },
      "blow": {
       "miracle-worker": 0.942
      }
     },
-    "wild-lord": {
+    "saint": {
      "set": {
-      "skill:pack-leader.mana": 600
+      "trait:saint.smite": 0.35
      }
     }
    }
   },
   {
-   "name": "g06",
+   "name": "k05",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.cooldown": 8
+     },
+     "times": {
+      "skill:renewal.heal": 0.8,
+      "skill:renewal.hot": 0.8
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.cooldown": 12,
+      "skill:great-renewal.cooldown": 10
+     },
+     "blow": {
+      "miracle-worker": 0.942
+     }
+    }
+   }
+  },
+  {
+   "name": "k06",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.cooldown": 8,
+      "skill:renewal.mana": 250
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.cooldown": 12,
+      "skill:great-renewal.cooldown": 10,
+      "trait:miracle-worker.smite": 0.5
+     },
+     "blow": {
+      "miracle-worker": 0.942
+     }
+    }
+   }
+  },
+  {
+   "name": "k07",
    "on": "base",
    "own": {
     "healer": {
      "times": {
-      "skill:renewal.heal": 0.5,
-      "skill:renewal.hot": 0.5,
-      "skill:miracle.hp": 0.67
+      "skill:renewal.heal": 0.83,
+      "skill:renewal.hot": 0.33
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.cooldown": 20,
+      "skill:great-renewal.cooldown": 8
+     },
+     "blow": {
+      "miracle-worker": 0.942
+     }
+    }
+   }
+  },
+  {
+   "name": "k08",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.67,
+      "skill:renewal.hot": 0.33
      }
     },
     "miracle-worker": {
      "times": {
-      "skill:great-renewal.heal": 0.5,
-      "skill:great-renewal.hot": 0.5,
-      "skill:life-aura.heal": 0.5
+      "skill:life-aura.heal": 0.4,
+      "skill:great-renewal.heal": 0.4,
+      "skill:great-renewal.hot": 0.4
      },
      "set": {
       "trait:miracle-worker.smite": 0.5
@@ -458,93 +321,25 @@
    }
   },
   {
-   "name": "g07",
+   "name": "k09",
    "on": "base",
    "own": {
     "healer": {
      "times": {
-      "skill:renewal.heal": 0.5,
-      "skill:renewal.hot": 0.5
+      "skill:renewal.heal": 1.2
      },
-     "blow": {
-      "healer": 1.15
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:life-aura.heal": 0.3
-     },
-     "blow": {
-      "miracle-worker": 0.942
-     }
-    }
-   }
-  },
-  {
-   "name": "g08",
-   "on": "base",
-   "own": {
-    "healer": {
-     "times": {
-      "skill:renewal.heal": 0.5,
-      "skill:renewal.hot": 0.5,
-      "skill:miracle.hp": 0.67
-     },
-     "blow": {
-      "healer": 1.15
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.5,
-      "skill:great-renewal.hot": 0.5
-     },
-     "blow": {
-      "miracle-worker": 0.942
-     }
-    }
-   }
-  },
-  {
-   "name": "g09",
-   "on": "base",
-   "own": {
-    "healer": {
-     "times": {
-      "skill:renewal.heal": 0.4,
-      "skill:renewal.hot": 0.4
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.5,
-      "skill:great-renewal.hot": 0.5,
-      "skill:life-aura.heal": 0.5,
-      "skill:life-aura.miracle": 0.6
-     },
-     "set": {
-      "trait:miracle-worker.smite": 0.5
-     },
-     "blow": {
-      "miracle-worker": 0.942
-     }
-    }
-   }
-  },
-  {
-   "name": "g10",
-   "on": "base",
-   "own": {
-    "healer": {
      "set": {
       "skill:renewal.hot": 0
      }
     },
     "miracle-worker": {
      "times": {
-      "skill:life-aura.heal": 0.4,
-      "skill:great-renewal.heal": 0.7,
-      "skill:great-renewal.hot": 0.7
+      "skill:life-aura.heal": 0.35,
+      "skill:great-renewal.heal": 0.35,
+      "skill:great-renewal.hot": 0.35
+     },
+     "set": {
+      "trait:miracle-worker.smite": 1
      },
      "blow": {
       "miracle-worker": 0.942
@@ -553,21 +348,43 @@
    }
   },
   {
-   "name": "g11",
+   "name": "k10",
    "on": "base",
    "own": {
     "healer": {
      "times": {
-      "skill:renewal.heal": 0.75,
-      "skill:renewal.hot": 0.75,
-      "skill:miracle.hp": 0.45
+      "skill:renewal.heal": 0.83,
+      "skill:renewal.hot": 0.33
+     },
+     "set": {
+      "skill:renewal.mana": 200
      }
     },
     "miracle-worker": {
      "times": {
-      "skill:life-aura.heal": 0.2,
-      "skill:great-renewal.heal": 0.8,
-      "skill:great-renewal.hot": 0.8
+      "skill:life-aura.heal": 0.4,
+      "skill:great-renewal.heal": 0.4,
+      "skill:great-renewal.hot": 0.4
+     },
+     "blow": {
+      "miracle-worker": 1.2
+     }
+    }
+   }
+  },
+  {
+   "name": "k11",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.5,
+      "skill:renewal.hot": 0.5
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.turns": 1
      },
      "blow": {
       "miracle-worker": 0.942
@@ -576,16 +393,25 @@
    }
   },
   {
-   "name": "g12",
+   "name": "k12",
    "on": "base",
    "own": {
     "healer": {
-     "times": {
-      "skill:renewal.heal": 0.65,
-      "skill:renewal.hot": 0.65
-     },
      "set": {
-      "skill:renewal.mana": 250
+      "skill:renewal.cooldown": 3
+     },
+     "times": {
+      "skill:renewal.heal": 0.4,
+      "skill:renewal.hot": 0.4
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.turns": 1,
+      "skill:great-renewal.hot": 0
+     },
+     "blow": {
+      "miracle-worker": 0.942
      }
     }
    }
@@ -593,6 +419,7 @@
  ],
  "places": [
   "duels",
-  "team"
+  "team",
+  "echo"
  ]
 }
