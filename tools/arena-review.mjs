@@ -671,10 +671,11 @@ for (const [key, one] of [...recorded.made].filter(([key, one]) => one.duels >= 
 
 // Each a change of a copy of the game's data (raw, as loadData gives it):
 // first the levers of the duels' own rules and of two caps of the fights,
-// to see which forms each one moves. Those of balance.combat change every
-// fight of the game, not only duels.
-const scaleTempo = (factor) => (data) => {
-  data.balance.combat.hardening.curve = data.balance.combat.hardening.curve.map(([level, value]) => [level, value * factor]);
+// to see which forms each one moves. Those of balance.json change every
+// fight of the game, not only duels: how many times more HP a character has
+// at a level (and its creatures strike harder).
+const scaleGrowth = (factor) => (data) => {
+  data.balance.statRule.hpGrowth = data.balance.statRule.hpGrowth.map(([level, value]) => [level, value * factor]);
 };
 // The levers of the duels' own rules and of two caps of the fights (120
 // moves, healing fading from the 10th move, tempo ×0.8 and ×1.25, reflection

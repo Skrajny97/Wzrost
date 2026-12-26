@@ -235,9 +235,9 @@ describe('findings', () => {
         if (worn) armour *= 1 - Number(worn[1]) / 100 - 0.005;
       }
       // A plain blow that is not critical takes at most its biggest roll
-      // less the share of the Strażnik's level (Zahartowanie) and of that
-      // armour (the Nekromanta has no stance, trait or bonus on its blows).
-      const most = Math.round(necromancer.weapon.max * necromancer.damageScale * guard.hardened * (1 - reduction(armour, necromancer.level, content.balance))) + 1;
+      // less the share of that armour (the Nekromanta has no stance, trait
+      // or bonus on its blows).
+      const most = Math.round(necromancer.weapon.max * necromancer.damageScale * (1 - reduction(armour, necromancer.level, content.balance))) + 1;
       if (events[at].damage > most) wrong.push(`duel guard-decay:${seed}: armour at least ${Math.round(armour)}, a plain hit at most ${most}, but "${events[at].text}"`);
     }
     assert.deepEqual(wrong.slice(0, 3), [], `${wrong.length} of 30 duels: the first plain hit after Niezłomny ends takes more than the armour left by the curse allows`);

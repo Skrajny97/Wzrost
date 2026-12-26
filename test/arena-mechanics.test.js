@@ -4,10 +4,9 @@
 // przez mechanikę (1271 B, 26.11.2026)”). No form has a strength of its own
 // in the players' duels any more (duelPower, duelHp and duelSummonPower are
 // gone), and since 26.12.2026 the duels have no rules of their own either
-// (the author: „wszystko musi być takie samo wszędzie”): a character's
-// Zahartowanie, the heals fading in a fight that drags on and the
-// reflection's cap are every fight's (balance.json combat), and the judge by
-// the HP left is the end of any fight of players (test/pvp-arena.test.js).
+// (the author: „wszystko musi być takie samo wszędzie”): the reflection's cap
+// is every fight's (balance.json combat), and the judge by the HP left is the
+// end of any fight of players (test/pvp-arena.test.js).
 // Instead 28 numbers of 18 forms' skills and traits changed, the same in
 // every fight: a verdict strikes a lone foe at any HP, Stos burns a lone foe
 // harder, the Tytan's shockwave passes all armour, the Archanioł heals
@@ -230,10 +229,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   });
 
   // Since #414 (0.7.90) its heal goes from the HP of the fight, at most every
-  // 12th move (every 5th since 24.12.2026). Since 26.12.2026 the heals of
-  // every fight fade from its 20th move and are not used from the 70th, when
-  // they would give nothing, so the boar strikes here in full: a quarter as
-  // hard it lets the Archanioł heal once before that.
+  // 12th move (every 5th since 24.12.2026).
   test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 5th move, not once a fight', () => {
     const archangel = form('archangel', { only: ['divine-healing'] });
     const { events } = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { soft: false, hp: 1e7, maxHp: 1e7 })], 120);

@@ -245,7 +245,7 @@ describe('the third evolution in the engine', () => {
     assert.equal(ready.next.fromName, 'Berserker');
     assert.equal(ready.next.description, 'Sam staje naprzeciw całej hordy i to horda się cofa. Rany tylko go rozjuszają.');
     assert.equal(ready.next.skills[0].from, 'Kruszący cios');
-    assert.match(ready.next.skills[0].effect, /^Cios za \d+% obrażeń, który pomija 85% pancerza celu\. Cel ma 55% szans stracić 2 najbliższe ruchy\. Trafia też dwóch wrogów stojących za celem, każdego za 160% obrażeń\.$/);
+    assert.match(ready.next.skills[0].effect, /^Cios za \d+% obrażeń, który pomija 85% pancerza celu\. Cel ma 55% szans stracić 2 najbliższe ruchy\. Trafia też wroga stojącego za celem, za 160% obrażeń\.$/);
     assert.equal(ready.next.skills[1].from, null);
     assert.deepEqual(ready.next.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 4', 'Wytrzymałość 3']);
     assert.equal(ready.next.trait.name, 'Szał bez granic');

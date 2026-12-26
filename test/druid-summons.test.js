@@ -371,28 +371,21 @@ describe('the Druid line in duels', () => {
     }
   });
 
-  test('in a duel its summons have 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, and every blow at them strikes whole (1495 A, #469, #491)', () => {
+  test('in a duel its summons have 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration (1495 A, #469, #491)', () => {
     const { character, equipped } = druidAt(300);
     const unit = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', content);
     const rival = duelist({ ...playerOf('realistic', 'warrior', 300, content, 1), name: 'Rywal' }, 'e0', 'enemy', content);
     const boar = { ...monsterCombatant({ monsterId: 'boar', level: 300, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
-    // The HP of the first oaks and the first blow a summon takes, from the
-    // Druid as it is or without its Zahartowanie (the same draws).
-    const first = (foe, change = {}) => {
-      const { events } = simulateFight({ allies: [{ ...unit, ...change }], enemies: [foe], rng: createRng('druid-duel-summon'), content, record: true, maxActions: 40 });
-      const summons = events.filter((event) => event.kind === 'summon' && event.target === 'a0');
-      return { hp: summons.find((event) => event.state === 'up' && event.skill === 'oak-of-ages').summonHp, blow: summons.find((event) => event.state === 'hit').damage };
+    // The HP of the first oaks.
+    const first = (foe) => {
+      const { events } = simulateFight({ allies: [{ ...unit }], enemies: [foe], rng: createRng('druid-duel-summon'), content, record: true, maxActions: 40 });
+      return events.find((event) => event.kind === 'summon' && event.target === 'a0' && event.state === 'up' && event.skill === 'oak-of-ages').summonHp;
     };
     const { trait } = content.evolutionsById[character.evolution];
     const [duel, hunt] = [first(rival), first(boar)];
     const { hp } = unit.skills.find((one) => one.id === 'oak-of-ages').params;
-    assert.equal(duel.hp, Math.round(unit.maxMana * hp * (1 + trait.params.summonHp) + unit.maxHp * 0.75));
-    assert.equal(hunt.hp, duel.hp);
-    // The Druid's Zahartowanie weakens the blows at the Druid, not those at
-    // its summons, a rival's and a creature's alike, so that they take as
-    // many blows as anywhere (#491).
-    assert.ok(unit.hardened < 0.3);
-    for (const [foe, { blow }] of [[rival, duel], [boar, hunt]]) assert.equal(blow, first(foe, { hardened: undefined }).blow, foe.name);
+    assert.equal(duel, Math.round(unit.maxMana * hp * (1 + trait.params.summonHp) + unit.maxHp * 0.75));
+    assert.equal(hunt, duel);
   });
 
   test('no one-sided burst: at levels 90 and 130 a Druid\'s biggest blow takes under a third of a rival\'s duel HP and it never kills in fewer than four of its moves, with its points in Intelekt or in Mądrość too', () => {

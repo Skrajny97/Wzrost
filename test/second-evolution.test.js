@@ -520,29 +520,6 @@ describe('the second forms in fights', () => {
     assert.equal(cast.guarded[0].shield, Math.round(friend.maxHp * skillParams(content.skillsById['divine-shield'], 50, content).guard * 1.4));
   });
 
-  test('in a fight that drags on a new shield fades like the heals, and a skill that would only shield or heal is not used once nothing comes of it (1498 A, #414; in every fight since 26.12.2026)', () => {
-    // The fade of the fights (balance.combat.healFade) moved back so that it
-    // is halfway (from -25) or over (from -100) at the first move; none
-    // (null) for the whole shield and heals.
-    const fading = (healFade) => ({ ...content, balance: { ...content.balance, combat: { ...content.balance.combat, healFade } } });
-    const none = fading(null);
-    const halfway = fading({ from: -25, perMove: 0.02 });
-    const over = fading({ from: -100, perMove: 0.02 });
-    const priest = form('high-priest', { only: ['divine-shield'], hpShare: 0.55 });
-    const cast = (game) => simulateFight({ allies: [priest], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('boska-ochrona-fade'), content: game, record: true }).events.find((event) => event.skill === 'divine-shield');
-    const whole = cast(none).shield;
-    assert.equal(whole, Math.round(priest.maxHp * skillParams(content.skillsById['divine-shield'], 50, content).guard * 1.4));
-    const half = cast(halfway).shield;
-    assert.ok(half > 0.4 * whole && half < 0.55 * whole, `${half} of ${whole}`);
-    assert.equal(cast(over), undefined);
-    // Odnowa, the Uzdrowiciel's heal, waits as well.
-    const healer = form('healer', { only: ['renewal'], hpShare: 0.3 });
-    const heals = (game) => simulateFight({ allies: [healer], enemies: [sturdy('wolf', 88, 'e0')], rng: createRng('odnowa-fade'), content: game, record: true, maxActions: 30 }).events.filter((event) => event.skill === 'renewal');
-    assert.ok(heals(none).length > 0);
-    assert.ok(heals(halfway).length > 0);
-    assert.equal(heals(over).length, 0);
-  });
-
   test('Harmonia żywiołów strengthens the spells after an element was used', () => {
     const archmage = form('archmage', { only: ['elemental-harmony', 'meteor-shower'] });
     const tuned = fight('harmonia', [archmage], [sturdy('boar', 88, 'e0')]);

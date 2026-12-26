@@ -23,14 +23,13 @@
 // (the knight stands a few blows, as on an exploration), so the Licz calls
 // its knight again in every duel, until its mana runs short. Since
 // 26.12.2026 every fight goes by the same rules and a duel has no pace of its
-// own: the Licz's Zahartowanie weakens the blows at the Licz, not those at
-// its knight, which strike whole in a duel as on an exploration.
+// own.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { summonMaxHp } from '../src/client/summon-place.js';
-import { arenaDuel, createRng, duelist, hardening, monsterCombatant, simulateFight, skillParams } from '../src/engine/index.js';
+import { arenaDuel, duelist, skillParams } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -99,10 +98,9 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
       calls.map((_, index) => army.cooldown * index),
     );
     // The knight has its whole share of the HP on the Licz's card, as its
-    // skill says (1271 B, 1495 A, #491), though every blow at the Licz is
-    // weaker by its Zahartowanie: the blows at the knight strike whole
-    // (below), so that it takes as many blows as on an exploration. (From
-    // #469 to 0.8.22 its HP was less by as much as every blow.)
+    // skill says (1271 B, 1495 A, #491), so that it takes as many blows as on
+    // an exploration. (From #469 to 0.8.22 its HP was less by as much as
+    // every blow.)
     const unit = duelist(licz, 'a0', 'ally', content);
     const share = skillParams(army, licz.character.skills['army-of-dead'], content).hp;
     assert.equal(calls[0].summonHp, Math.round(unit.maxHp * share));
@@ -120,28 +118,6 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     const start = duel.fight.allies[0].mana;
     assert.ok(start - calls[0].mana.a0 > 0);
     assert.ok(calls.at(-1).mana.a0 < 0.8 * start, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
-  });
-
-  // One rule for every fight since 26.12.2026 (src/engine/combat.js,
-  // `through` and summonTakes).
-  test('a blow at the knight strikes whole, a rival\'s in a duel as a creature\'s on an exploration, and one at the Licz is weaker by its Zahartowanie', () => {
-    const times = hardening(LEVEL, content.balance);
-    assert.ok(times > 2);
-    const boar = { ...monsterCombatant({ monsterId: 'boar', level: LEVEL, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
-    // The first blow at the knight, or at the Licz with no knight, with the
-    // Licz as it is and without its Zahartowanie: the same draws, so the same
-    // blow otherwise.
-    const first = (foe, { knight, ...change }) => {
-      const unit = duelist(licz, 'a0', 'ally', content);
-      const allies = [{ ...unit, ...(!knight && { skills: [] }), ...change }];
-      const { events } = simulateFight({ allies, enemies: [foe], rng: createRng('licz-hardened'), content, record: true, maxActions: 60 });
-      return events.find((event) => event.target === 'a0' && (knight ? event.kind === 'summon' && event.state === 'hit' : event.actor === 'e0' && event.kind === 'hit')).damage;
-    };
-    for (const [foe, at] of [[duelist(rival, 'e0', 'enemy', content), times], [boar, 1]]) {
-      assert.equal(first(foe, { knight: true }), first(foe, { knight: true, hardened: undefined }), foe.name);
-      const [weaker, whole] = [first(foe, { knight: false }), first(foe, { knight: false, hardened: undefined })];
-      assert.ok(Math.abs(weaker * at - whole) <= at, JSON.stringify({ foe: foe.name, weaker, whole, at }));
-    }
   });
 
   test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {
