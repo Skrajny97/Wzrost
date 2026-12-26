@@ -391,6 +391,9 @@ export function buildContent(raw) {
     // own skills before the first evolution (formPower in preview.js).
     formPower: raw['form-power']?.forms ?? {},
     classPower: raw['form-power']?.classes ?? {},
+    // The part of the damage of a form whose summons its mana or its
+    // Percepcja strengthens that they do (summonBlows in preview.js).
+    formCalls: raw['form-power']?.calls ?? {},
     // The part of a character's blows struck without a skill, for the Moc.
     plainShare: raw['form-power']?.plain ?? 0.5,
   };

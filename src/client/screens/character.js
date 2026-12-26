@@ -2930,6 +2930,8 @@ const CHANGES = {
   plain: ['Zwykłe ciosy', '%'],
   skillPower: ['Umiejętności', '%'],
   potions: ['Mikstury leczenia i many', '%'],
+  // By the mana or by Percepcja, for those who have summons.
+  summonForce: ['Ciosy przywołańców', '%'],
   mana: ['Maks. mana', ''],
   regen: ['Regeneracja', ' HP/min'],
   recovery: ['Odzysk HP po walce', '%'],

@@ -93,11 +93,13 @@ describe('the strength of the forms in the Moc', () => {
       // Each summon at most 0.7 of its summoner's HP, as many as may stand.
       const standing = content.evolutionsById[id].trait.params.summons ?? 1;
       assert.ok(values.guard < 0.7 * values.maxHp * standing, id);
-      // Half as much mana again: more Moc, but never as much as so many more
+      // Half as much mana again: more Moc, by the summons' HP and since
+      // 26.12.2026 by their blows too (summonBlows), as the duels say: 4 to
+      // 11% (tools/form-power.mjs' yardstick), never as much as so many more
       // HP would give (a fifth and more).
       const now = exactPower(values, content);
       const more = exactPower(valuesOf({ character: manaMore(character, 50), equipped }), content) / now;
-      assert.ok(more > 1.01 && more < 1.08, `${id}: ${more}`);
+      assert.ok(more > 1.03 && more < 1.14, `${id}: ${more}`);
       // And even a little more of it shows.
       const little = exactPower(valuesOf({ character: manaMore(character, 1), equipped }), content) - now;
       assert.ok(little >= 0.01, `${id}: ${little}`);
@@ -107,6 +109,16 @@ describe('the strength of the forms in the Moc', () => {
     for (const id of ['master-hunter', 'necromancer', 'berserker', 'marksman', 'high-priest']) {
       const { character, equipped } = playerAs(lines.find((line) => line.id === id), 128, 0, content);
       assert.equal(valuesOf({ character, equipped }).guard, 0, id);
+    }
+    // A Łowca's and a Nekromanta's strike harder by Percepcja: beside what it
+    // gives everybody, and only with a skill that calls them.
+    for (const [id, level] of [['master-hunter', 128], ['necromancer', 128], ['hunt-god', 430], ['navia-emperor', 430]]) {
+      const { character, equipped } = playerAs(lines.find((line) => line.id === id), level, 0, content);
+      const keen = { ...character, points: { ...character.points, perception: (character.points.perception ?? 0) + 300 } };
+      const [now, then] = [character, keen].map((one) => valuesOf({ character: one, equipped }));
+      assert.ok(then.summonForce > now.summonForce && now.summonForce > 0.2, id);
+      assert.ok(exactPower(then, content) / exactPower({ ...then, calls: now.calls }, content) > 1.002, id);
+      assert.equal(valuesOf({ character: { ...character, skills: {} }, equipped }).calls, 1, id);
     }
     // More summons known than may stand at once: the strongest of them.
     const one = { params: { hpFrom: 'mana', hp: 0.8 } };

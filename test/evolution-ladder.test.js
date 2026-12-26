@@ -37,6 +37,7 @@ const INSTEAD = {
   'seer aloneSteal': "the author's choice (1489 B)",
   'heaven-sword aloneSteal': "the author's choice (1489 B)",
   'unstoppable lifestealBelow': 'its blows heal at any HP',
+  'demiurge summonMana': 'it calls no summons',
 };
 const reasons = new Set();
 const instead = (key) => {
@@ -45,12 +46,37 @@ const instead = (key) => {
   return true;
 };
 const share = (skill, params) => Math.min(1, (params.turns ?? Infinity) / (skill.cooldown ?? 1));
-const called = (skill, level) => {
+// The simulations' character at the moment of the evolution into `form`: at
+// the level its class level comes at, in the gear it has there.
+const moments = new Map();
+const momentOf = (form) => {
+  if (moments.has(form.id)) return moments.get(form.id);
+  let first = form;
+  while (first.from) first = content.evolutionsById[first.from];
+  const paths = content.skills.filter((skill) => skill.classId === form.classId && !skill.evolution);
+  const path = paths[0].id === first.path ? null : first.path;
+  const need = [50, 100, 200, 300, 400][(form.stage ?? 1) - 1];
+  let level = 30;
+  while (playerOf('realistic', form.classId, level, content, 0, path).character.classLevel < need && level < 490) level += 5;
+  const { character, equipped } = playerOf('realistic', form.classId, level, content, 0, path);
+  const as = (evolution) => {
+    const one = { ...character, evolution, points: {} };
+    if (!evolution) delete one.evolution;
+    one.points = autoDistribute(one, content);
+    return combatValues(one, equipped, content);
+  };
+  const moment = { level, before: as(form.from), after: as(form.id) };
+  moments.set(form.id, moment);
+  return moment;
+};
+// `force`: how much harder the mana or Percepcja makes them strike
+// (summonForceOf), of the form before by its own.
+const called = (skill, level, force) => {
   const params = skillParams(skill, level, content);
   const { summonHp = 0, summonPower = 0 } = content.evolutionsById[skill.evolution]?.trait.params ?? {};
   const all = params.pack ?? Array.from({ length: Math.round(params.count ?? 1) }, () => ({}));
   const sum = (key) => all.reduce((total, one) => total + (one[key] ?? params[key] ?? 0), 0) * share(skill, params);
-  return { hp: sum('hp') * (1 + summonHp), power: sum('power') * (1 + summonPower) * weaponShareOf(skill.evolution, content) };
+  return { hp: sum('hp') * (1 + summonHp), power: sum('power') * (1 + summonPower) * (1 + force) * weaponShareOf(skill.evolution, content) };
 };
 
 describe('an evolution never weakens', () => {
@@ -65,7 +91,8 @@ describe('an evolution never weakens', () => {
         if (root.kind === 'summon' && grown.kind === 'summon') {
           // What a summon gives in a move of its owner, all the summons of
           // one call together, with the form's trait and the owner's blow.
-          const [before, after] = [called(root, level), called(grown, level)];
+          const moment = momentOf(form);
+          const [before, after] = [called(root, level, moment.before.summonForce), called(grown, level, moment.after.summonForce)];
           for (const key of ['hp', 'power']) assert.ok(after[key] >= before[key] * 0.995, `${id} ${key} a move: ${after[key].toFixed(3)} after ${before[key].toFixed(3)}`);
           for (const key of ['turns', 'dotPower']) if (typeof was[key] === 'number' && typeof is[key] === 'number' && is[key] < was[key] - 1e-9 && !is.count && !is.pack) assert.ok(instead(`${id} ${key}`), `${id} ${key}`);
           continue;
@@ -110,23 +137,7 @@ describe('an evolution never weakens', () => {
   test('at once at least 5% more HP, and at least 5% stronger blows but for the forms whose strength is in what they call', () => {
     const calls = (form) => form.skills.some((id) => content.skillsById[id].kind === 'summon');
     for (const form of content.evolutions) {
-      let first = form;
-      while (first.from) first = content.evolutionsById[first.from];
-      const paths = content.skills.filter((skill) => skill.classId === form.classId && !skill.evolution);
-      const path = paths[0].id === first.path ? null : first.path;
-      // The level at which the class level of the evolution comes, one of
-      // the simulations' characters in its gear, before and after.
-      const need = [50, 100, 200, 300, 400][(form.stage ?? 1) - 1];
-      let level = 30;
-      while (playerOf('realistic', form.classId, level, content, 0, path).character.classLevel < need && level < 490) level += 5;
-      const { character, equipped } = playerOf('realistic', form.classId, level, content, 0, path);
-      const as = (evolution) => {
-        const one = { ...character, evolution, points: {} };
-        if (!evolution) delete one.evolution;
-        one.points = autoDistribute(one, content);
-        return combatValues(one, equipped, content);
-      };
-      const [before, after] = [as(form.from), as(form.id)];
+      const { level, before, after } = momentOf(form);
       assert.ok(after.maxHp >= before.maxHp * 1.05, `${form.name} at ${level}: ${before.maxHp} → ${after.maxHp} HP`);
       const same = JSON.stringify(form.as ?? null) === JSON.stringify(content.evolutionsById[form.from]?.as ?? null);
       if (!calls(form) && !(form.from && calls(content.evolutionsById[form.from])) && same) assert.ok(after.damage >= before.damage * 1.049, `${form.name} at ${level}: a blow of ${before.damage} → ${after.damage}`);

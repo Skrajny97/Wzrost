@@ -21,9 +21,9 @@ import { computeStats } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, ownRecovery: number, plain: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number, critPower: number, wisdomForce: number, healing: number, shield: number, guard: number, coreAttack: number, coreToughness: number, form: number }} CombatValues
+ *   spell: number, critPower: number, wisdomForce: number, summonForce: number, calls: number, healing: number, shield: number, guard: number, coreAttack: number, coreToughness: number, form: number }} CombatValues
  */
-/** @typedef {'damage' | 'plain' | 'skillPower' | 'wisdomForce' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
+/** @typedef {'damage' | 'plain' | 'skillPower' | 'wisdomForce' | 'summonForce' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
 
 /**
@@ -79,6 +79,8 @@ export function combatValues(character, equipped, content) {
     spell,
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
+    // How much harder its summons strike by its mana or its Percepcja.
+    summonForce: unit.summonForce ?? 0,
     // What the Moc counts beside them (exactPower): that share where the
     // unit has a heal or a shield to strengthen, the damage its mana shield
     // holds and its summons out of mana take, what the Rdzeń gives that none
@@ -87,6 +89,7 @@ export function combatValues(character, equipped, content) {
     healing: healingForce(unit),
     shield: manaShield(unit),
     guard: summonGuard(unit),
+    calls: summonBlows(unit, content),
     coreAttack: coreAttack(unit, content),
     coreToughness: coreToughness(unit),
     form: formPower(character.evolution, character.classId, content),
@@ -148,6 +151,17 @@ export function summonGuard(unit) {
     .slice(0, unit.feat?.summons ?? 1);
   return each.reduce((sum, hp) => sum + most * (1 - Math.exp(-hp / most)), 0);
 }
+
+// How many times harder a unit strikes for what its mana or its Percepcja
+// adds to its summons' blows (summonForceOf): by the part of its damage they
+// do without it (`calls` in data/form-power.json, measured by the tool that
+// weighs the forms), where it has a skill that calls them.
+/**
+ * @param {{ summonForce?: number, evolution?: string | null, skills?: { kind?: string }[] }} unit
+ * @param {Content} content
+ */
+export const summonBlows = (unit, content) =>
+  1 + ((unit.skills ?? []).some(({ kind }) => kind === 'summon') ? (content.formCalls?.[unit.evolution ?? ''] ?? 0) * (unit.summonForce ?? 0) : 0);
 
 // What the Rdzeń gives in a fight that no other number shows: how many times
 // more its Przebicia, its Głębokie rany and the abilities of its large
@@ -264,7 +278,7 @@ export function pointValues(character, equipped, content) {
 // of mana (`guard`: summonGuard) and what the Rdzeń gives beside the numbers
 // (`coreAttack`, `coreToughness`).
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, guard?: number, coreAttack?: number, coreToughness?: number, form?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, calls?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, guard?: number, coreAttack?: number, coreToughness?: number, form?: number }} values
  * @param {Content} content
  * @returns {number}
  */
@@ -293,7 +307,7 @@ export function exactPower(values, content) {
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
   const mended = 1 + MENDS.healing * (values.healing ?? 0) + MENDS.recovery * (values.ownRecovery ?? 0) + MENDS.potions * (values.potions ?? 0);
   const hp = values.maxHp * (values.coreToughness ?? 1) + (values.shield ?? 0) + (values.guard ?? 0);
-  return (values.form ?? 1) * Math.sqrt((attack * (values.coreAttack ?? 1) * hp * mended) / taken);
+  return (values.form ?? 1) * Math.sqrt((attack * (values.coreAttack ?? 1) * (values.calls ?? 1) * hp * mended) / taken);
 }
 
 // The gear as Moc counts it: every item's numbers final (its upgrade,
@@ -620,7 +634,7 @@ export function statShares(character, equipped, content, only = content.statIds)
     if (part.value > 0) spare[part.id] = { ...spare[part.id], resist: part.value };
   }
   /** @type {ValueKey[]} */
-  const keys = ['damage', 'plain', 'skillPower', 'wisdomForce', 'reduction', 'dodge', 'armorPierce', 'crit', 'critPower', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
+  const keys = ['damage', 'plain', 'skillPower', 'wisdomForce', 'summonForce', 'reduction', 'dodge', 'armorPierce', 'crit', 'critPower', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
   return Object.fromEntries(
     only.map((/** @type {string} */ stat) => {
       // The Rdzeń's share of a stat goes with the stat's other points.
@@ -723,6 +737,8 @@ export const VALUES_SHOWN = {
   recovery: percent,
   plain: percent,
   potions: percent,
+  // The blows of its summons, by its mana or its Percepcja.
+  summonForce: percent,
 };
 
 /** @param {number} value */
@@ -758,7 +774,7 @@ export function valueChanges(now, after) {
 // On the trial fights of 1698 the attributes the class develops alone told
 // the winner of 82 duels in 100, all the attributes of 92.
 /** @type {(keyof CombatValues)[]} */
-const FIGHT = ['damage', 'plain', 'crit', 'critPower', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp', 'healing', 'recovery', 'potions', 'shield'];
+const FIGHT = ['damage', 'plain', 'crit', 'critPower', 'speed', 'skillPower', 'summonForce', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp', 'healing', 'recovery', 'potions', 'shield'];
 
 /**
  * @param {CombatValues} now The combat values before (combatValues).

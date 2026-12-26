@@ -37,6 +37,8 @@ const EFFECTS = [
   { key: 'plain', label: 'zwykłe ciosy', format: percentPoints, gain: gainPercent },
   { key: 'skillPower', label: 'umiejętności', format: percentPoints, gain: gainPercent },
   { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints, gain: gainPercent },
+  // What the mana gives a Druid's summons, and Percepcja a Łowca's.
+  { key: 'summonForce', label: 'ciosy przywołańców', format: percentPoints, gain: gainPercent },
   { key: 'maxHp', label: 'maks. HP', format: whole },
   { key: 'regen', label: 'regeneracja', format: (v) => `+${formatNotZero(v, formatPrecise)} HP/min`, gain: (v, points) => `+${gainNumber(v, points)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints, gain: gainPercent },
