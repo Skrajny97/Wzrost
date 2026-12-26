@@ -28,7 +28,7 @@
     },
     "calls": {
       "type": "object",
-      "description": "Forma, której przywołańce biją mocniej dzięki manie albo Percepcji (summonForceOf w src/engine/stat-gives.js), i część jej obrażeń, którą zadałyby bez tego: tyle waży w Mocy to, co dodają im mana albo Percepcja.",
+      "description": "Forma, której przywołańce biją mocniej dzięki manie albo Percepcji (summonForceOf w src/engine/stat-gives.js), i część jej siły, która zależy od ich ciosów (bez tej premii), mierzona wygranymi pojedynkami: tyle waży w Mocy to, co dodają im mana albo Percepcja.",
       "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
     },
     "classes": {

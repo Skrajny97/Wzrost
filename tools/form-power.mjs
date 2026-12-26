@@ -26,10 +26,14 @@
 // 240th level on the higher Moc told the winner of 52 to 56 pairs in 100.
 //
 // `plain`: the part of a character's own blows struck without a skill, the
-// mean of all lines and stages. `calls`: the part of the damage of a form
-// whose summons its mana or its Percepcja strengthens (summonForceOf) that
-// they do, had it none of either: by so much of what the two add to their
-// blows the form strikes harder. `measured`: the mark of the numbers of the
+// mean of all lines and stages. `calls`: how much of the strength of a form
+// whose summons its mana or its Percepcja strengthens (summonForceOf) hangs
+// on their blows, had it none of either: by so much of what the two add to
+// them the form is stronger. Measured by how much stronger it stands in duels
+// with their blows half as hard again than two fifths weaker, never by their
+// part of the damage: much of it goes into the other one's summons and wins nothing
+// (a Bóg Łowów's animals do nine tenths of its damage and less than a half
+// of its victories). `measured`: the mark of the numbers of the
 // game it was all measured on (balanceMark), so that test/form-power.test.js
 // tells when they have changed since.
 //
@@ -39,7 +43,7 @@
 //   SALT=b node tools/form-power.mjs      with other draws, for the noise
 //
 // Run it with --write after every change of the balance of the classes, the
-// forms or the duel (about two minutes), and once more where `calls` came out
+// forms or the duel (about four minutes), and once more where `calls` came out
 // another: the copies are weighed by those in the data.
 
 import { createHash } from 'node:crypto';
@@ -48,7 +52,7 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
-import { RISEN } from '../src/engine/combat.js';
+import { summonedParams } from '../src/engine/combatant.js';
 import * as engine from '../src/engine/index.js';
 import { playerOf } from './difficulty-sim.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
@@ -127,12 +131,13 @@ export const games = () => ({ content: engine.buildContent(loadData()), bare: ba
 
 // How many times stronger, in damage and in HP, `rival` has to be to win half
 // of the duels with `player`; `other`: the rules the rival's own fighter is
-// made by (a plain copy's know no trait).
-function evenAt(player, rival, seed, content, other = content, [from, to] = [0.25, 4]) {
+// made by (a plain copy's know no trait); `changed`: what is changed in the
+// player's.
+function evenAt(player, rival, seed, content, other = content, [from, to] = [0.25, 4], changed = (/** @type {any} */ unit) => unit) {
   const { level } = player.character;
   const tempo = engine.duelTempo(level, level, content);
   const { maxMoves, drawMargin } = engine.arenaRules(content).duel;
-  const full = (id, side) => engine.duelist(player, id, side, tempo, content);
+  const full = (id, side) => changed(engine.duelist(player, id, side, tempo, content));
   const against = (id, side, times) => {
     const unit = engine.duelist(rival, id, side, tempo, other);
     return { ...unit, damageScale: unit.damageScale * times, maxHp: Math.round(unit.maxHp * times), hp: Math.round(unit.maxHp * times) };
@@ -175,26 +180,19 @@ function plainShare(player, rival, seed, content) {
   return all > 0 ? plain / all : null;
 }
 
-// The part of its damage the summons of a player would do without what its
-// mana or its Percepcja gives them, against one rival; null where they give
-// nothing.
-function callsShare(player, rival, seed, content) {
+// How much of a player's strength against one rival would hang on the blows
+// of its summons without what its mana or its Percepcja gives them: how far
+// apart it stands with them two fifths weaker and half as strong again;
+// null where the two give nothing.
+const CALLS = [0.6, 1, 1.5];
+function callsWeight(player, rival, seed, content) {
   const force = engine.playerCombatant(player, content).summonForce ?? 0;
   if (!(force > 0)) return null;
-  const calls = new Set([RISEN, ...content.evolutionSkills.filter((skill) => skill.kind === 'summon').map((skill) => skill.id)]);
-  let [theirs, all] = [0, 0];
-  for (const first of [true, false]) {
-    const { fight } = engine.arenaDuel({ attacker: first ? player : rival, defender: first ? rival : player, seed: `${seed}:${first}` }, content, { record: true });
-    const own = first ? 'a0' : 'e0';
-    for (const event of fight.events) {
-      // (A blow the other one's summon took is of kind `summon`.)
-      if (!['hit', 'crit', 'summon'].includes(event.kind) || event.actor !== own || !(event.damage > 0)) continue;
-      all += event.damage;
-      if (calls.has(event.skill)) theirs += event.damage;
-    }
-  }
-  if (all === 0) return null;
-  const share = theirs / all;
+  // (Those that rise by the trait strike by `summonForce` alone.)
+  const as = (times) => (unit) => ({ ...unit, summonForce: (1 + unit.summonForce) * times - 1, skills: unit.skills.map((skill) => (skill.kind === 'summon' ? { ...skill, params: summonedParams(skill.params, times) } : skill)) });
+  const [weaker, now, stronger] = CALLS.map((times) => evenAt(player, rival, seed, content, content, [0.25, 4], as(times)));
+  // Twice the attack is √2 times the strength, as in the Moc.
+  const share = ((stronger / now) ** 2 - (weaker / now) ** 2) / (CALLS[2] - CALLS[0]);
   return share / (share + (1 - share) * (1 + force));
 }
 
@@ -210,13 +208,12 @@ export function answer({ kind, line, rival, level, set, salt = '' }, { content, 
   const other = playerAs(rival, level, set, content);
   if (!other) return null;
   const seed = `${salt}${line.id}:${rival.id}:${level}:${set}`;
-  if (kind === 'calls') return callsShare(player, other, seed, content);
+  if (kind === 'calls') return callsWeight(player, other, seed, content);
   return kind === 'plain' ? plainShare(player, other, seed, content) : evenAt(player, other, seed, content);
 }
 
 // Everything to ask of a stage. The share of the plain blows against every
-// fourth line only: it is one mean of them all; the summons' against every
-// other one.
+// fourth line only: it is one mean of them all.
 export function questionsOf(stage, content, salt = '') {
   const lines = linesOf(content).filter((line) => line.stage === stage);
   return LEVELS[stage].flatMap((level) =>
@@ -224,7 +221,7 @@ export function questionsOf(stage, content, salt = '') {
       ...lines.map((line) => ({ kind: 'copy', stage, line, level, set, salt })),
       ...lines.flatMap((line, index) => lines.slice(index + 1).map((rival) => ({ kind: 'field', stage, line, rival, level, set, salt }))),
       ...(set === 0 ? lines.flatMap((line, index) => [4, 8, 12].map((step) => ({ kind: 'plain', stage, line, rival: lines[(index + step) % lines.length], level, set, salt }))) : []),
-      ...lines.flatMap((line, index) => [2, 4, 6, 8, 10, 12, 14].map((step) => ({ kind: 'calls', stage, line, rival: lines[(index + step) % lines.length], level, set, salt }))),
+      ...lines.flatMap((line) => lines.filter((rival) => rival !== line).map((rival) => ({ kind: 'calls', stage, line, rival, level, set, salt }))),
     ]),
   );
 }
@@ -307,7 +304,7 @@ if (!isMainThread && workerData?.formPower) {
   const settled = (value, known) => (known && hundredth(value) < known && hundredth(value) >= known * 0.9899 ? known : hundredth(value));
   const plain = hundredth(mean(answers.filter(({ kind, value }) => kind === 'plain' && value !== null).map(({ value }) => value)));
   const called = Object.groupBy(answers.filter(({ kind, value }) => kind === 'calls' && value !== null), ({ line }) => line.id);
-  const calls = Object.fromEntries(content.evolutions.flatMap((form) => (called[form.id] ? [[form.id, hundredth(mean(called[form.id].map(({ value }) => value)))]] : content.formCalls[form.id] && stage !== null ? [[form.id, content.formCalls[form.id]]] : [])));
+  const calls = Object.fromEntries(content.evolutions.flatMap((form) => (called[form.id] ? [[form.id, hundredth(Math.min(1, Math.max(0, trimmed(called[form.id].map(({ value }) => value)))))]] : content.formCalls[form.id] && stage !== null ? [[form.id, content.formCalls[form.id]]] : [])));
   // The numbers alone hold the plain blows and the summons' by the shares just measured.
   const counted = { ...content, plainShare: stage === null ? plain : content.plainShare, formCalls: calls };
   const found = Object.assign({}, ...stages.map((index) => numbersOfStage(index, answers, counted)));
@@ -315,7 +312,7 @@ if (!isMainThread && workerData?.formPower) {
   const classes = stages.includes(0) ? Object.fromEntries(content.classes.map((cls) => [cls.id, settled(ofClass(cls.id), content.classPower[cls.id])])) : content.classPower;
   const forms = Object.fromEntries(content.evolutions.map((form) => [form.id, found[form.id] ? settled(found[form.id], content.formPower[form.id]) : content.formPower[form.id]]));
   console.log(`Ciosy bez umiejętności: ${plain.toFixed(2)} ciosów postaci (dziś w danych ${content.plainShare})`);
-  console.log(`Część obrażeń, którą zadają przywołańce: ${Object.entries(calls).map(([id, share]) => `${content.evolutionsById[id].name} ${share.toFixed(2)}`).join(', ')}`);
+  console.log(`Jaka część siły zależy od ciosów przywołańców: ${Object.entries(calls).map(([id, share]) => `${content.evolutionsById[id].name} ${share.toFixed(2)}`).join(', ')}`);
   console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${classes[cls.id].toFixed(2)}`).join(', ')}`);
   for (const form of content.evolutions.filter((one) => found[one.id])) {
     const rise = (atEvolution(form, counted) * forms[form.id]) / (form.from ? forms[form.from] : classes[form.classId]);
