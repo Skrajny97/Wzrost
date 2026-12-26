@@ -402,7 +402,7 @@
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.03,
-      "weaponDamage": 1.95,
+      "weaponDamage": 2.15,
       "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 70% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.7 } },
       "skills": ["great-renewal", "life-aura"]
     },
@@ -1853,7 +1853,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 4,
-      "params": { "turns": 3, "regen": true, "heal": [0.026, 0.035], "miracle": [0.35, 0.45], "words": "stanceAura" }
+      "params": { "turns": 3, "regen": true, "heal": [0.0225, 0.03], "miracle": [0.35, 0.45], "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -2258,7 +2258,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.6, 3.1], "single": [2.8, 3.3], "category": "magical", "element": "sacred", "partyHeal": [0.02, 0.026] }
+      "params": { "power": [2.6, 3.1], "single": [2.8, 3.3], "category": "magical", "element": "sacred", "partyHeal": [0.022, 0.028] }
     },
     {
       "id": "last-judgment",
@@ -2380,7 +2380,7 @@
       "kind": "whirl",
       "mana": 18,
       "cooldown": 4,
-      "params": { "blows": 7, "power": [2.5, 3.07] }
+      "params": { "blows": 7, "power": [2.45, 3.02] }
     },
     {
       "id": "eclipse",
@@ -2666,7 +2666,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 3, "partyShield": [0.035, 0.045], "retort": [0.1665, 0.3], "flare": [5.3, 6.1], "flareSingle": [5.6, 6.3], "category": "magical", "element": "sacred", "words": "stanceWings" }
+      "params": { "turns": 3, "partyShield": [0.035, 0.045], "retort": [0.1665, 0.3], "flare": [5.1, 5.9], "flareSingle": [5.4, 6.1], "category": "magical", "element": "sacred", "words": "stanceWings" }
     },
     {
       "id": "day-of-wrath",

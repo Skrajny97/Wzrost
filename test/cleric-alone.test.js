@@ -118,13 +118,12 @@ const isBlow = (event) => event.actor === 'a0' && (event.kind === 'hit' || event
 
 describe("a Kleryk's healing strikes and its blows heal by one share, everywhere", () => {
   test('the data: one share by form, told at the end of its trait in Polish and in English, and nothing left of the shares by the company and the place', () => {
-    assert.deepEqual(SMITES, { 'miracle-worker': 0.35, saint: 1, archangel: 1.5, seraph: 2 });
+    assert.deepEqual(SMITES, { 'miracle-worker': 0.7, saint: 1.6, archangel: 2, seraph: 2 });
     assert.deepEqual(STEALS, { 'demon-slayer': 0.1, prophet: 0.08, 'heaven-avenger': 0.1 });
     const english = englishOf('evolutions').evolutions;
     const told = {
-      0.35: ['35% przywróconego HP', '35% of the HP restored'],
-      1: ['tyle HP, ile przywróciło', 'the HP restored'],
-      1.5: ['półtora raza tyle HP, ile przywróciło', 'one and a half times the HP restored'],
+      0.7: ['70% przywróconego HP', '70% of the HP restored'],
+      1.6: ['160% przywróconego HP', '160% of the HP restored'],
       2: ['dwa razy tyle HP, ile przywróciło', 'twice the HP restored'],
     };
     for (const [id, share] of Object.entries(SMITES)) {
@@ -286,17 +285,17 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
     }
   });
 
-  // How high a Kleryk climbs the Wieża Solo: every tenth floor from the 100th
-  // to the 480th, 8 fights each, counted as floors won.
+  // How high a Kleryk climbs the Wieża Solo: every fourth floor round the one
+  // of its own level, 8 fights each, counted as floors won.
   const climbs = (path, level, data) => {
     let won = 0;
-    for (let floor = 100; floor <= 480; floor += 10) {
+    for (let floor = level - 60; floor < level + 90; floor += 4) {
       for (let i = 0; i < 8; i++) {
         const { character, equipped } = playerOf('realistic', 'cleric', level, data, i, path);
         if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
       }
     }
-    return 100 + (10 * won) / 8;
+    return level - 60 + (4 * won) / 8;
   };
 
   test('each form climbs the Wieża Solo higher for its trait, by some twenty floors on average (18 on 26.12.2026)', () => {
