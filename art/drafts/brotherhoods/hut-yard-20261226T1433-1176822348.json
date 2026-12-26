@@ -1,0 +1,14 @@
+{
+  "id": "hut-yard",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, one wide scene filling the whole canvas edge to edge, big clear shapes readable at a small size, crisp dark outlines, warm natural colours, slavic forest village fantasy: the homestead of one player seen straight from the front at early dusk: in the middle a cosy log house on a low base of grey field stones, a steep roof of wooden shingles, a small carved porch, white painted window frames with blue shutters and warm light in the windows, a chimney with a little smoke; in front a low wattle fence with an open gate and clay pots on its stakes, at the left a stone well with its own little roof and a small vegetable garden, at the right two straw beehives, a neat woodpile and a stack of cut stones; behind the house a dark pine forest under a deep blue evening sky; no people, no animals, no text, no letters, no symbols, no border",
+  "style": "src/client/art/squares/hermit-time.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}

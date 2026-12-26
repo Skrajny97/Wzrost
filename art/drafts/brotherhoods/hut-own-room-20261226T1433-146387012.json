@@ -1,0 +1,14 @@
+{
+  "id": "hut-own-room",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, one wide scene filling the whole canvas edge to edge, big clear shapes readable at a small size, crisp dark outlines, warm natural colours, slavic forest village fantasy: the inside of one big slavic log room cut open from the side like a doll's house, seen straight from the front, a flat plank floor along the whole bottom edge and a timber beam along the top edge: at the left a big white clay oven painted with simple flowers and a burning fire, next to it a carved cupboard with coloured plates, in the middle a long oak table with a bench, a jug and a loaf of bread, at the right a wooden bed with a red woven cover and a painted chest at its foot, a brown bear skin on the floor, two hanging lanterns and bunches of dried herbs under the beam, one embroidered white and red cloth on the log wall, a small window with a night forest behind it; each piece of furniture stands apart from the others as if placed by hand; warm candle light; no people, no animals, no text, no letters, no symbols, no border",
+  "style": "src/client/art/brotherhoods-huts/room-kitchen-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
