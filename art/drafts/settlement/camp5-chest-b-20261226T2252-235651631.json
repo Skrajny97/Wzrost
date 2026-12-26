@@ -1,0 +1,14 @@
+{
+  "id": "camp5-chest-b",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "isometric pixel art of one single object on a plain background, natural muted warm colours, crisp dark outlines, fine detail, soft light, of exactly the same make as the crates and the barrel in the reference picture: one heavy closed chest of dark brown planks with a rounded lid, bound with dull grey iron bands, on its front a big iron lock with one tiny pale blue-green glowing spot; nothing under it, nothing else, no letters, no coins, no ground",
+  "style": "art/references/camp4/style/chest-crop.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023820708106782704
+  },
+  "images": 1
+}

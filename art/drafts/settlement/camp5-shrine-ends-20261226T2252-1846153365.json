@@ -1,0 +1,14 @@
+{
+  "id": "camp5-shrine-ends",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art of one wayside shrine of dark carved wood on steps of grey field stone, on a plain olive green background: complete it where the picture ended: the small carved wooden tip on its upper roof, the lower edge and the front corner of its stone steps and the foot of the front post; exactly the same make, colours and dark outlines as the rest; around it only the plain olive green background, nothing else",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp5/shrine-ends.png",
+  "mask": "art/inputs/camp5/shrine-ends-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

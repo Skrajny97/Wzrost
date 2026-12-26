@@ -1,0 +1,14 @@
+{
+  "id": "camp5-collector-c",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "pixel art of one single small figure on a plain background, muted colours, crisp dark outlines, fine detail, soft light, of the same make as the reference picture: a small friendly spirit made of pale blue-green mist in a deep dark teal hood, two bright eyes and no other face, its body ending in a wisp of mist instead of legs, carrying on its back one tied brown sack exactly like the sack in the reference picture; it floats, nothing under it, nothing else, no letters, no weapon",
+  "style": "art/references/camp4/style/sack-crop.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02360222591548496
+  },
+  "images": 1
+}

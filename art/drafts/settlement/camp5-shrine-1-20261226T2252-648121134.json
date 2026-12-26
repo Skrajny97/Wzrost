@@ -1,0 +1,19 @@
+{
+  "id": "camp5-shrine-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, small in the middle of the picture, about half as wide as the picture, with wide empty space on every side, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the first poor wayside shrine: one plain short post of dark wood, not higher than a man, on its top a tiny open box under two slanting shingled boards with one burning candle in it, at its foot one clay bowl; nothing else: no step, no posts, no railings, no cross, no figure, no building",
+  "style": "art/references/camp4/style/loot-shed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp5/shrine-3.png",
+      "usage": "this very place full-grown: the same materials, the same colours, the same light, the same fineness of detail; draw its earlier, smaller, lower and plainer state described in the text, with fewer things, and every post, log, stone, shield, pot and candle exactly as large as here, so that the whole takes up only a small part of the picture"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029474896854824
+  },
+  "images": 4
+}

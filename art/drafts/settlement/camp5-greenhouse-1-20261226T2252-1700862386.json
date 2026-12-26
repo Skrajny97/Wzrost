@@ -1,0 +1,19 @@
+{
+  "id": "camp5-greenhouse-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, small in the middle of the picture, about half as wide as the picture, with wide empty space on every side, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the first poor garden bed under glass: one low long box of dark planks filled with green herbs, over it two slanting panes of pale grey-green glass in plain wooden frames, one of them propped open with a stick, beside it one clay pot and one wooden bucket; nothing else: no walls, no vault, no door, no building, no earth drawn under it",
+  "style": "art/references/camp4/style/midas-lake.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp5/greenhouse-3.png",
+      "usage": "this very place full-grown: the same materials, the same colours, the same light, the same fineness of detail; draw its earlier, smaller, lower and plainer state described in the text, with fewer things, and every post, log, stone, shield, pot and candle exactly as large as here, so that the whole takes up only a small part of the picture"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080707739882999
+  },
+  "images": 4
+}

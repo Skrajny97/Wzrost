@@ -1,0 +1,23 @@
+{
+  "id": "camp5-armory-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the armoury of the stronghold in its first, smaller state: a small low square house of dark logs with a flat top of grey field stones and no battlements, its front facing the lower left open under one dark timber beam, inside one suit of worn grey armour on a wooden stand and one round shield, beside it one short rack with four spears, one small warm lantern; about half as large and plainer than the full-grown one: no battlements, no chest, no gable, no shingles, no earth drawn under it",
+  "style": "art/references/camp4/style/quarry.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp5/armory-2.png",
+      "usage": "this very place full-grown: the same materials, the same colours, the same light, the same fineness of detail; draw its earlier, smaller, lower and plainer state described in the text, with fewer things, and every post, log, stone, shield, pot and candle exactly as large as here"
+    },
+    {
+      "path": "art/references/camp4/anvil-3.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08057111506991917
+  },
+  "images": 4
+}
