@@ -574,7 +574,7 @@
       "weak": "Wolniej pokonuje wielu wrogów naraz.",
       "growth": { "strength": 4, "perception": 3 },
       "statDamage": 1.23,
-      "hp": 1.32,
+      "hp": 1.36,
       "weaponDamage": 0.65,
       "companionSummons": 1.23,
       "trait": { "name": "Prawo puszczy", "text": "+65% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.65, "families": ["beast", "bird"], "materials": 0.3 } },
@@ -637,9 +637,9 @@
       "strong": "Leczy całą drużynę, a blaskiem rani wszystkich wrogów.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 3 },
-      "hp": 1.09,
-      "weaponDamage": 2.179,
-      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 70% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.7, "smite": 1 } },
+      "hp": 1.177,
+      "weaponDamage": 2.244,
+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "smite": 1 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -698,7 +698,7 @@
       "growth": { "intellect": 4, "perception": 3 },
       "statDamage": 1.41,
       "hp": 1.38,
-      "weaponDamage": 0.465,
+      "weaponDamage": 0.48,
       "companionSummons": 1.3,
       "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6949, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
       "skills": ["army-of-dead", "death-touch"]
@@ -870,9 +870,9 @@
       "strong": "Leczy całą drużynę i chroni ją skrzydłami światła.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 5, "intellect": 3 },
-      "hp": 1.26,
-      "weaponDamage": 3.403,
-      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 80% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum półtora raza tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.8, "overheal": 0.3, "smite": 1.5 } },
+      "hp": 1.462,
+      "weaponDamage": 3.607,
+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum półtora raza tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "overheal": 0.3, "smite": 1.5 } },
       "skills": ["divine-healing", "wings-of-light"]
     },
     {
@@ -900,8 +900,8 @@
       "strong": "Chroni drużynę: pomaga jej unikać ciosów i kontratakować.",
       "weak": "Leczy drużynę tylko raz na walkę.",
       "growth": { "wisdom": 5, "intellect": 3 },
-      "hp": 1.12,
-      "weaponDamage": 2.95,
+      "hp": 1.2,
+      "weaponDamage": 3.14,
       "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true } },
       "skills": ["clairvoyance", "fate-reversal"]
     },
@@ -934,7 +934,7 @@
       "statDamage": 1.67,
       "hp": 1.69,
       "weaponDamage": 0.48,
-      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 0.8346, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
+      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 0.9446, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
       "skills": ["navia-legion", "navia-mist"]
     },
     {
@@ -1038,7 +1038,7 @@
       "weak": "Słabnie, gdy wataha i tur padną.",
       "growth": { "strength": 6, "perception": 3 },
       "statDamage": 1.55,
-      "hp": 1.85,
+      "hp": 1.75,
       "weaponDamage": 0.784,
       "companionSummons": 1.03,
       "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 100% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 1, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
@@ -1101,9 +1101,9 @@
       "strong": "Leczy i osłania całą drużynę, a kto w nią uderzy, sam obrywa.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 6, "intellect": 3 },
-      "hp": 1.55,
-      "weaponDamage": 4.85,
-      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 90% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.9, "reviveAll": true, "overheal": 0.4, "smite": 2 } },
+      "hp": 1.767,
+      "weaponDamage": 5.238,
+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 50% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle HP, ile przywróciło.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.5, "reviveAll": true, "overheal": 0.4, "smite": 2 } },
       "skills": ["six-wings", "breath-of-life"]
     },
     {
@@ -1132,8 +1132,8 @@
       "strong": "Sprawia, że cała drużyna mocniej bije i rzadziej obrywa.",
       "weak": "Leczy tylko raz na walkę, gdy ktoś z drużyny padnie.",
       "growth": { "wisdom": 6, "intellect": 3 },
-      "hp": 1.12,
-      "weaponDamage": 3.15,
+      "hp": 1.22,
+      "weaponDamage": 3.33,
       "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Tak samo większa jest premia do obrażeń z Księgi losu, a jej karta już to liczy. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25 } },
       "skills": ["destiny", "book-of-fate"]
     },
@@ -1166,7 +1166,7 @@
       "hp": 1.74,
       "weaponDamage": 0.48,
       "companionSummons": 1.04,
-      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 0.8454, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
+      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 0.9504, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
       "skills": ["eternal-legion", "pestilence"]
     },
     {
@@ -1426,7 +1426,7 @@
       "mana": 18,
       "manaShare": 0.25,
       "cooldown": 8,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [2.046, 2.346], "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [2.123, 2.435], "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "renewal",
@@ -1732,7 +1732,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 4,
-      "params": { "power": [2.041, 2.879], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2688, 0.4256], "dotTicks": 5 }
+      "params": { "power": [1.73, 2.44], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.24, 0.38], "dotTicks": 5 }
     },
     {
       "id": "wolf-call",
@@ -1745,7 +1745,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 7,
-      "params": { "turns": 6, "hp": [0.18, 0.21], "power": [1, 1.75], "physical": true, "summon": "wolf", "summonName": "Wilk" }
+      "params": { "turns": 6, "hp": [0.23, 0.32], "power": [0.8753, 1.772], "physical": true, "summon": "wolf", "summonName": "Wilk" }
     },
     {
       "id": "meteor-shower",
@@ -1785,7 +1785,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "slow": [0.62, 0.72], "power": [2, 2.35], "category": "magical", "element": "frost", "splash": [0.75, 1.2], "chilledBonus": [0.5, 0.52] }
+      "params": { "slow": [0.6, 0.7], "power": [2, 2.35], "category": "magical", "element": "frost", "splash": [0.75, 1.2], "chilledBonus": [0.5, 0.52] }
     },
     {
       "id": "ice-armor",
@@ -1797,7 +1797,7 @@
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.85, "pool": 0.2, "ratio": [2.64, 3.379], "slow": [0.3225, 0.45], "most": [0.34, 0.43] }
+      "params": { "below": 0.85, "pool": 0.3472, "ratio": [2.912, 3.696], "slow": [0.3225, 0.45], "most": [0.2227, 0.2816] }
     },
     {
       "id": "ent-summon",
@@ -1947,7 +1947,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 8,
-      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.35, 0.575], "dotTicks": 3 }
     },
     {
       "id": "curse-of-decay",
@@ -2135,7 +2135,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 6, "hp": [0.21, 0.23], "power": [1.45, 2.1], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
+      "params": { "turns": 6, "hp": [0.29, 0.37], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
     },
     {
       "id": "eagle-talon",
@@ -2174,7 +2174,7 @@
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.85, "pool": 0.3461, "ratio": [2.09, 2.75], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.4, 0.5] }
+      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.2227, 0.2784] }
     },
     {
       "id": "ice-storm",
@@ -2188,7 +2188,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [1.78, 2.23], "single": [3.586, 4.43], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.74, 0.99], "slow": [0.72, 0.75] }
+      "params": { "power": [1.78, 2.23], "single": [3.586, 4.43], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.74, 0.99], "slow": [0.7, 0.73] }
     },
     {
       "id": "ice-tomb",
@@ -2216,7 +2216,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.029, 3.517], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.227, 3.746], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",
@@ -2231,7 +2231,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.5141, 0.5946], "charge": [1.689, 1.958], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [3.928, 4.569] }] }
+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.5476, 0.6334], "charge": [1.799, 2.086], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [4.185, 4.867] }] }
     },
     {
       "id": "miraculous-healing",
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [2.077, 3.022], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.5115, 0.6975], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [1.988, 2.892], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2542,7 +2542,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 7,
-      "params": { "turns": 6, "hp": [0.2423, 0.26], "power": [1.167, 1.808], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
     },
     {
       "id": "bear-call",
@@ -2555,7 +2555,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.0936, 0.1404], "power": [0.3703, 0.5924], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
+      "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7027, 1.124], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
     },
     {
       "id": "primal-chaos",
@@ -2583,7 +2583,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.08504, 0.333], "power": [4.124, 16.301], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2126, 0.8324], "power": [4.124, 16.301], "category": "magical", "weakestElement": true, "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "ice-eternity",
@@ -2624,7 +2624,7 @@
       "mana": 24,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [2.573, 2.927], "physical": true, "tank": true, "root": [0.3298, 0.5099], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [3.24, 3.686], "physical": true, "tank": true, "root": [0.2679, 0.4143], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
     },
     {
       "id": "ancient-herd",
@@ -2639,7 +2639,7 @@
       "mana": 24,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.8224, 0.9359], "charge": [2.723, 3.074], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [3.903, 4.147] }] }
+      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.7813, 0.8891], "charge": [2.587, 2.92], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.741, 5.038] }] }
     },
     {
       "id": "divine-healing",
@@ -2761,7 +2761,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 10,
-      "params": { "turns": 5, "count": 2, "hp": [0.4004, 0.6161], "power": [1.367, 2.102], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.3693, 0.5682], "dotTicks": 3 }
+      "params": { "turns": 5, "count": 2, "hp": [0.4004, 0.6161], "power": [1.547, 2.38], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.3693, 0.5682], "dotTicks": 3 }
     },
     {
       "id": "navia-mist",
@@ -2950,7 +2950,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 7,
-      "params": { "turns": 6, "count": 3, "hp": [0.05093, 0.09823], "power": [0.4713, 0.9009], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
+      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.9122, 1.743], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
     },
     {
       "id": "aurochs-call",
@@ -2963,7 +2963,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 10,
-      "params": { "turns": 6, "hp": [0.1224, 0.216], "power": [0.9171, 1.647], "charge": [0.6255, 1.377], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+      "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.776, 3.188], "charge": [1.211, 2.664], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
     },
     {
       "id": "world-genesis",
@@ -3032,7 +3032,7 @@
       "mana": 26,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.246, 3.604], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.428, 4.131], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
     },
     {
       "id": "eternal-herd",
@@ -3047,7 +3047,7 @@
       "mana": 26,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.205, 0.425], "power": [0.3976, 0.8512], "charge": [1.29, 2.849], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.147, 0.297], "power": [2.451, 5.179] }, { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.1711, 0.3606], "charge": [0.5456, 1.197], "stunLabel": "ogłuszony" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.205, 0.425], "power": [0.4558, 0.9758], "charge": [1.479, 3.266], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.147, 0.297], "power": [2.81, 5.937] }, { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.1961, 0.4134], "charge": [0.6256, 1.372], "stunLabel": "ogłuszony" }] }
     },
     {
       "id": "six-wings",
@@ -3101,7 +3101,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 7,
-      "params": { "turns": 6, "count": 2, "hp": [0.0503, 0.1908], "power": [1.1, 1.386], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
+      "params": { "turns": 6, "count": 2, "hp": [0.1572, 0.5963], "power": [1.438, 1.812], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
     },
     {
       "id": "destiny",
@@ -3168,7 +3168,7 @@
       "kind": "summon",
       "mana": 26,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 2, "hp": [0.3752, 0.6745], "power": [2.248, 3.45], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
+      "params": { "turns": 6, "count": 2, "hp": [0.3714, 0.6678], "power": [2.876, 4.415], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
     },
     {
       "id": "pestilence",
