@@ -288,8 +288,8 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
   // census he wins about half of his real duels. Till 26.12.2026 the
   // summoners of stages 1–3 had a floor of 1% here, as their summons struck
   // at 70% in the duels alone (1711 A); with one set of rules everywhere it
-  // is 5% for them too, as in test/pvp-arena.test.js: the Druid wins 32%,
-  // the Nekromanta 41% and the Arcykapłan, the least of all, 17%.
+  // is 5% for them too, as in test/pvp-arena.test.js: the Druid wins 27%,
+  // the Nekromanta 35% and the Arcykapłan, the least of all, 17%.
   test('at level 100 each second form wins 5–95% of its duels against the other paths: only a broken form fails (0.7.28)', () => {
     const result = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     const second = content.evolutions.filter((form) => content.evolutionsById[form.from] && !content.evolutionsById[form.from].from).map((form) => form.id);
