@@ -23716,3 +23716,12 @@ Gracz: „żeby w głównym widoku gildii, pod herbem, można było wstawić opi
 6. **Zgłoszenie** opisu postaci jest wśród przycisków karty („Zgłoś opis”), razem z ukryciem gracza. Moderator widzi na liście „opis gildii …” albo „opis postaci”.
 7. **Lider i zastępcy** widzą opis swojej gildii także wtedy, gdy ukryli gracza, który go napisał, żeby nie zastąpili słów, których nie widzą.
 8. **Bez nowych powiadomień, kropek i linijek w Kronice**: zmiana herbu też o sobie nie mówi, a opis i tak widać przy każdym wejściu do gildii.
+
+## Targowisko: ile sztuk po jakiej cenie (zgłoszenie gracza, 26.12.2026)
+
+Gracz: „kupowałem żurek po 500, a kupiłem po 2k (…) Powinien pokazać że kupuje n sztuk po 500 z tej oferty, a m sztuk po 2k”. Gra bierze od najtańszych sprzedawców, a gdy ich sztuk zabraknie, dobiera droższe. Okno mówiło o tym tylko średnią ceną.
+
+1. **Lista cen** w oknie towaru: ile sztuk stoi po jakiej cenie, od najtańszej, i ile z nich bierzesz. Sztuki co najmniej półtora raza droższe od najtańszych są na czerwono. Oferty w tej samej cenie są jedną linijką, a gdy cena jest tylko jedna, listy nie ma.
+2. **Stuknięcie w cenę** wybiera wszystkie sztuki do tej ceny włącznie, a gdy złota jest za mało, tyle, na ile Cię stać. Droższej oferty przy tańszej wolnej wybrać się nie da, bo towar jest ten sam.
+3. **Na początku** okno proponuje 10 sztuk, ale nigdy droższych niż najtańsza cena.
+4. Widać cztery ceny i każdą, z której bierzesz, a resztę po „Pokaż droższe”.
