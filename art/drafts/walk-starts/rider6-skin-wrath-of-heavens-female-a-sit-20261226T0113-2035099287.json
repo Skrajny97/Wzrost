@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-female-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a slim royal woman, the queen of storms, sits astride on a horse. Her long gown of dark indigo silk lies over her level near thigh: the round shape of the thigh from the hip to the knee is clearly seen under the smooth cloth, a cool light along its top, nearly black beneath it; from the thigh the cloth falls down over the horse's flank in long folds to a thin silver hem, a golden ornament in its lower front corner with quiet cloth around it; one thin silver edge closes the gown in front. Before that edge look out her bent knee in dark blue hose and the shin that goes straight down into the tall brown boot with its turned cuff. Along the upper edge of the thigh to the knee lies a narrow band of silver and golden brocade. Her near arm is bent at the elbow: the slim sleeve of indigo silk reaches level forward, its wide end has a silver hem and hangs open a little under the wrist, dark inside; out of it comes one small slender bare hand of light natural skin closed in a fist with a few finger lines. Crisp dark outline, clear clusters of light, middle and dark, no loose pixels. She does not turn towards the viewer, both hips in one line, no side-saddle. The horse, the saddle and the reins are not drawn; no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-wf.png",
+  "mask": "art/inputs/riders/epic-sit-wf-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0800778824488322
+  },
+  "images": 1
+}
