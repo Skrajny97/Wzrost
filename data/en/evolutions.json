@@ -104,7 +104,7 @@
       "style": { "text": "Your summons fight for you and take the blows, but calling them takes a moment. That is why you do best in a long fight with a boss and when you have companions beside you." },
       "trait": {
         "name": "Arcana",
-        "text": "Max mana +15%, and 3% of mana returns every turn. The more mana the character has, the harder its elemental strikes.",
+        "text": "Max mana +15%, and 3% of mana returns every turn. The more mana the character has, the harder its elemental strikes. While the elemental stands, it draws the enemies' blows onto itself, those aimed at the party too.",
         "brief": "Has more mana and gets a little of it back every move."
       }
     },
@@ -267,7 +267,7 @@
       "name": "Winter Lord",
       "nameFemale": "Winter Lady",
       "description": "Where they tread, the ground freezes. Enemies slow down before they can strike.",
-      "strong": "Hits one enemy hard and weakens its blows.",
+      "strong": "Slows every enemy and weakens their blows.",
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Eternal Winter",
@@ -292,11 +292,11 @@
       "nameFemale": "Miracle Worker",
       "description": "Their touch closes wounds faster than the enemy can deal them.",
       "strong": "Heals the whole party at once and all fight long.",
-      "weak": "Deals less damage with someone at its side.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Grace",
-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss or the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
-        "brief": "Healing removes all harmful effects and smites creatures."
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 35% of the HP restored.",
+        "brief": "Healing removes all harmful effects and smites an enemy."
       }
     },
     "grand-inquisitor": {
@@ -319,7 +319,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Great Anointing",
-        "text": "Bonuses from blessings are 40% greater and are not split in a party. The Choir's bonus and the shield of Divine Protection are greater in the same way, and their cards already count it. With no one at its side, it deals 25% more damage to creatures, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Bonuses from blessings are 40% greater and are not split in a party. The Choir's bonus and the shield of Divine Protection are greater in the same way, and their cards already count it.",
         "brief": "Blessings give more and are never split in a party."
       }
     },
@@ -474,11 +474,11 @@
       "nameFemale": "Saint",
       "description": "Where the Saint passes, wounds heal and the fallen rise.",
       "strong": "Heals the whole party and wounds every enemy with its glow.",
-      "weak": "Deals less damage with someone at its side.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss or the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
-        "brief": "Raises a fallen ally once a fight, and healing smites creatures."
+        "text": "Once per fight raises a fallen member of the party: they rise with 70% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to the HP restored.",
+        "brief": "Raises a fallen ally once a fight, and healing smites an enemy."
       }
     },
     "demon-slayer": {
@@ -489,7 +489,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Great Exorcism",
-        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of a spell's damage or 30% of a plain blow's each turn. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of a spell's damage or 30% of a plain blow's each turn. Heals by 10% of the damage dealt.",
         "brief": "Deals more sacred damage, most to spirits and demons, and heals from its blows."
       }
     },
@@ -501,8 +501,8 @@
       "weak": "Does less to save the party when things get dangerous.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. The Hymn's bonus to damage is greater in the same way, and its card already counts it. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss or the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
-        "brief": "Blesses the party from the start, and alone it hits harder."
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. The Hymn's bonus to damage is greater in the same way, and its card already counts it. Heals by 8% of the damage dealt.",
+        "brief": "Blesses the party from the start, and its blows heal it."
       }
     },
     "godslayer": {
@@ -650,7 +650,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Roots of the World",
-        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 135% more HP and deal 40% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
+        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 135% more HP and deal 40% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and four summons with plenty of HP fight together."
       }
     },
@@ -659,10 +659,10 @@
       "nameFemale": "Archangel",
       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
       "strong": "Heals the whole party and guards it with wings of light.",
-      "weak": "Deals less damage with someone at its side.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss or the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 80% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to one and a half times the HP restored.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -674,7 +674,7 @@
       "weak": "Does not heal or shield the party.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of a spell’s damage or 45% of a plain blow’s each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of a spell’s damage or 45% of a plain blow’s each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. Heals by 10% of the damage dealt.",
         "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
       }
     },
@@ -686,7 +686,7 @@
       "weak": "Heals the party only once a fight.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses.",
         "brief": "Blesses the party from the start, and the first blow at each member misses."
       }
     },
@@ -833,7 +833,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Soul of the Wilds",
-        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
+        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. The more mana the character has, the harder they strike. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and five summons with plenty of HP fight together."
       }
     },
@@ -842,11 +842,11 @@
       "nameFemale": "Seraph",
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
       "strong": "Heals and shields the whole party, and whoever strikes it gets hit back.",
-      "weak": "Deals less damage with someone at its side.",
+      "weak": "Deals less damage.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 45% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss or the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
-        "brief": "Raises every fallen ally once a fight, and healing smites creatures."
+        "text": "Once a fight raises every fallen member of the party: each rises with 90% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to twice the HP restored.",
+        "brief": "Raises every fallen ally once a fight, and healing smites an enemy."
       }
     },
     "heaven-sword": {
@@ -868,7 +868,7 @@
       "weak": "Heals only once a fight, when someone in the party falls.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance.",
         "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },
@@ -1244,8 +1244,8 @@
       "name": "Meteor Shower",
       "style": "area",
       "description": "The sky cracks open and burning boulders fall from it. The fire does not choose whom it reaches.",
-      "effect": "A fire spell on all enemies deals {power%} damage, {single%} against a single target. Every enemy hit may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn.",
-      "brief": "A rain of burning boulders falls on every enemy and almost always sets them alight."
+      "effect": "A fire spell on all enemies deals {power%} damage, {single%} against a single target. Every enemy hit slows by {slow%} and may catch Burn ({dotChance%} chance): for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn.",
+      "brief": "A rain of burning boulders falls on every enemy, sets them alight and slows them."
     },
     "elemental-harmony": {
       "name": "Elemental Harmony",
@@ -1258,8 +1258,8 @@
       "name": "Ice Star",
       "style": "attack",
       "description": "Ice gathers into a star with sharp points. Whoever already shivers with cold shatters beneath it like glass.",
-      "effect": "The ice star hits one enemy for {power%} frost damage. A chilled target takes {chilledBonus%} more.",
-      "brief": "An ice star at one enemy, much stronger when the enemy is chilled."
+      "effect": "The ice star hits one enemy for {power%} frost damage, and its shards hit the others for {splash%}. A chilled target takes {chilledBonus%} more, and everyone hit slows by {slow%}.",
+      "brief": "An ice star at one enemy, its shards at the others. Slows everyone it hits."
     },
     "ice-armor": {
       "name": "Ice Armour",
@@ -1379,8 +1379,8 @@
       "name": "Smashing Blow",
       "style": "attack",
       "description": "The Horde Slayer's blow smashes armour and bone. Whoever stands behind the target gets hit with it.",
-      "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance). It also hits the enemy standing behind the target, for {pierce%} damage.",
-      "brief": "A crushing blow through armour that may stun for two moves and also hits the enemy behind.",
+      "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance). It also hits the two enemies standing behind the target, for {pierce%} damage each.",
+      "brief": "A crushing blow through armour that may stun for two moves and also hits the two enemies behind.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1389,7 +1389,7 @@
       "name": "Slaughter",
       "style": "area",
       "description": "The Horde Slayer charges into the middle of the horde. The deeper the wounds, the more terrible the blows.",
-      "effect": "A blow at every enemy for {power%} damage, and at a single enemy for {single%}. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP.",
+      "effect": "A blow at every enemy for {power%} damage. The less HP the character has, the harder it hits: up to {rage%} more at {rageAt%} HP.",
       "brief": "Hits every enemy at once, and the less HP it has, the harder it hits."
     },
     "steel-hurricane": {
@@ -1475,8 +1475,8 @@
       "name": "Cataclysm",
       "style": "area",
       "description": "The sky tears open with fire, ice and lightning at once. The ground beneath the enemies burns, freezes and sparks.",
-      "effect": "Fire, ice and lightning fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split equally between fire, frost and lightning. Every enemy hit may catch Burn ({dotChance%} chance: for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn), is chilled, so it deals {chillWeaken%} less damage, and may lose its next turn ({stunChance%} chance).",
-      "brief": "Fire, ice and lightning strike every enemy: they burn, weaken and may shock them.",
+      "effect": "Fire, ice and lightning fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split equally between fire, frost and lightning. Every enemy hit may catch Burn ({dotChance%} chance: for {dotTicks} of its turns it loses {dotPower%} of the spell's damage each turn), is chilled, so it deals {chillWeaken%} less damage, slows by {slow%} and may lose its next turn ({stunChance%} chance).",
+      "brief": "Fire, ice and lightning strike every enemy: they burn, slow and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1547,7 +1547,7 @@
       "name": "Holy Light",
       "style": "area",
       "description": "A glow brighter than the sun shines from the Saint. It burns the enemies and gives the party strength.",
-      "effect": "The glow wounds all enemies for {power%} sacred damage, and a single enemy for {single%}. The whole party recovers {partyHeal%} of max HP each.",
+      "effect": "The glow wounds every enemy for {power%} sacred damage. The whole party recovers {partyHeal%} of max HP each.",
       "brief": "A glow that wounds every enemy and heals the whole party."
     },
     "last-judgment": {
@@ -1730,8 +1730,8 @@
       "name": "Primal Chaos",
       "style": "area",
       "description": "For a moment the world returns to its beginning. Fire, ice, lightning and rocks fall at once.",
-      "effect": "Fire, ice, lightning and boulders fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split evenly between fire, frost, lightning and earth. Everyone struck has a {dotChance%} chance of Burn (for {dotTicks|turn|turns|turns} it loses {dotPower%} of the spell’s damage each), is chilled, so it deals {chillWeaken%} less damage, and may lose its next turn ({stunChance%} chance). The boulders stun the enemy in front with a {frontStun%} chance.",
-      "brief": "Fire, ice, lightning and boulders strike every enemy: they burn, weaken and may shock them.",
+      "effect": "Fire, ice, lightning and boulders fall at once on all enemies for {power%} damage, and on a single enemy for {single%}, split evenly between fire, frost, lightning and earth. Everyone struck has a {dotChance%} chance of Burn (for {dotTicks|turn|turns|turns} it loses {dotPower%} of the spell’s damage each), is chilled, so it deals {chillWeaken%} less damage, slows by {slow%} and may lose its next turn ({stunChance%} chance). The boulders stun the enemy in front with a {frontStun%} chance.",
+      "brief": "Fire, ice, lightning and boulders strike every enemy: they burn, slow and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }
@@ -1992,8 +1992,8 @@
       "name": "Beginning of the World",
       "style": "area",
       "description": "The world is born once more, here and now. Fire, ice, storm and stone fall on the enemies all at once.",
-      "effect": "Fire, ice, lightning and boulders fall at once on every enemy for {power%} damage, and on a single enemy for {single%}, each with the element it is weakest to. Everyone struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the spell’s damage each, is chilled, so it deals {chillWeaken%} less damage, and has a {stunChance%} chance to lose its next turn. The boulders stun the enemy in front with a {frontStun%} chance.",
-      "brief": "The elements strike every enemy's weak point: they burn, weaken and may shock them.",
+      "effect": "Fire, ice, lightning and boulders fall at once on every enemy for {power%} damage, and on a single enemy for {single%}, each with the element it is weakest to. Everyone struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the spell’s damage each, is chilled, so it deals {chillWeaken%} less damage, slows by {slow%} and has a {stunChance%} chance to lose its next turn. The boulders stun the enemy in front with a {frontStun%} chance.",
+      "brief": "The elements strike every enemy's weak point: they burn, slow and may shock them.",
       "params": {
         "stunLabel": "shocked"
       }

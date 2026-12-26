@@ -443,11 +443,11 @@ export function mountTowerBoard(container, { navigate, heading }) {
     return [
       lineup.kind === 'boss'
         ? trophy
-          ? t('{count} czempionów i trofeum', { count: champions })
+          ? t('{count} czempionów i materiał', { count: champions })
           : t('{count} czempionów', { count: champions })
         : lineup.kind === 'champion'
           ? trophy
-            ? t('czempion i jego trofeum')
+            ? t('czempion i jego materiał')
             : t('czempion')
           : lineup.kind === 'elite'
             ? t('elita')

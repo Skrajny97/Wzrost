@@ -9,7 +9,7 @@
 // fell) and the posters drawn anew by their dice that day (`rerolled`, by
 // the id of each one drawn away, 24.11.2026).
 
-import { laterPeriod, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedChoices, wantedName, wantedOf, wantedPlace, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
+import { laterPeriod, materialView, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedChoices, wantedName, wantedOf, wantedPlace, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
@@ -119,6 +119,8 @@ function posterView(poster, state) {
     name: posterName(poster),
     female: poster.female,
     gold: poster.gold,
+    // The material its creature leaves (wantedTrophy); an outlaw leaves loot.
+    material: poster.kind === 'creature' && wantedTrophy(poster.monsterId, content()) ? materialView(wantedTrophy(poster.monsterId, content()), 1, content()).label : null,
     state,
   };
 }

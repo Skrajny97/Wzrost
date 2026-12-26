@@ -57,7 +57,7 @@ function posterCard(poster, view, apply, label = null) {
     h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId)),
     h('h3', { class: 'wanted-poster-name', text: poster.name }),
     h('p', { class: 'wanted-poster-place', text: filled(texts.place, { area: poster.areaName, levels: poster.levels }) }),
-    h('p', { class: 'wanted-poster-reward', text: filled(outlaw ? texts.lootReward : texts.trophyReward, { gold: formatNumber(poster.gold) }) }),
+    h('p', { class: 'wanted-poster-reward', text: filled(outlaw ? texts.lootReward : texts.trophyReward, { gold: formatNumber(poster.gold), material: poster.material ?? '' }) }),
     poster.state !== 'done' && acornChip(view.acorn),
     action?.(),
   );
