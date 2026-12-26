@@ -9,9 +9,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { combatValues, companionPower, exactPower, gearPower, playerCombatant, powerGear, towerHelp } from '../src/engine/index.js';
+import { combatValues, companionPower, exactPower, gearPower, playerCombatant, powerGear, summonGuard, towerHelp } from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
-import { atEvolution, balanceMark } from '../tools/form-power.mjs';
+import { atEvolution, balanceMark, linesOf, playerAs } from '../tools/form-power.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
 
@@ -67,7 +67,7 @@ describe('the strength of the forms in the Moc', () => {
     for (const [what, change] of Object.entries(texts)) assert.equal(changed(change), mark, what);
   });
 
-  test('a mana shield counts as the HP it is, so more mana raises the Moc of who has one, and of nobody else', () => {
+  test('a mana shield counts as the HP it is, so more mana raises the Moc of who has one', () => {
     const { character, equipped } = arcanist();
     assert.equal(character.evolution, 'arcanist');
     const values = valuesOf({ character, equipped });
@@ -78,6 +78,39 @@ describe('the strength of the forms in the Moc', () => {
     assert.ok(Math.abs(values.shield - Math.min(pool * ratio * unit.maxMana, most * unit.maxHp)) < 1e-6);
     assert.equal(exactPower(values, content), exactPower({ ...values, maxHp: values.maxHp + values.shield, shield: 0 }, content));
     for (const [classId, path] of [['warrior', null], ['archer', null], ['mage', 'fireball'], ['cleric', null], ['shadow', null]]) assert.equal(valuesOf(playerOf('realistic', classId, 75, content, 0, path)).shield, 0, classId);
+  });
+
+  // The author, 26.12.2026, of a Druid whose Artefakt of Mana „nie zmieni
+  // Mocy”, though its summons have their HP out of its mana.
+  test('the HP of summons out of mana counts, as much of it as a fight takes', () => {
+    const lines = linesOf(content);
+    const at = { arcanist: 62, druid: 128, archdruid: 235, primordial: 330, 'elder-druid': 330, 'wilds-father': 430 };
+    const manaMore = (character, shares) => ({ ...character, core: { absorbed: Array.from({ length: shares }, () => ({ element: 'none', size: 'small', rarity: 'common', roll: 0, traits: ['mana'], upgrade: 0 })), gem: null } });
+    for (const [id, level] of Object.entries(at)) {
+      const { character, equipped } = playerAs(lines.find((line) => line.id === id), level, 0, content);
+      const values = valuesOf({ character, equipped });
+      assert.ok(values.guard > 0, id);
+      // Each summon at most 0.7 of its summoner's HP, as many as may stand.
+      const standing = content.evolutionsById[id].trait.params.summons ?? 1;
+      assert.ok(values.guard < 0.7 * values.maxHp * standing, id);
+      // Half as much mana again: more Moc, but never as much as so many more
+      // HP would give (a fifth and more).
+      const now = exactPower(values, content);
+      const more = exactPower(valuesOf({ character: manaMore(character, 50), equipped }), content) / now;
+      assert.ok(more > 1.01 && more < 1.08, `${id}: ${more}`);
+      // And even a little more of it shows.
+      const little = exactPower(valuesOf({ character: manaMore(character, 1), equipped }), content) - now;
+      assert.ok(little >= 0.01, `${id}: ${little}`);
+    }
+    // The wolves and the skeletons have a share of their summoner's own HP,
+    // which the Moc counts already; the others have no summons.
+    for (const id of ['master-hunter', 'necromancer', 'berserker', 'marksman', 'high-priest']) {
+      const { character, equipped } = playerAs(lines.find((line) => line.id === id), 128, 0, content);
+      assert.equal(valuesOf({ character, equipped }).guard, 0, id);
+    }
+    // More summons known than may stand at once: the strongest of them.
+    const one = { params: { hpFrom: 'mana', hp: 0.8 } };
+    assert.equal(summonGuard({ maxHp: 1000, maxMana: 500, feat: null, skills: [one, { params: { hpFrom: 'mana', hp: 0.4 } }] }), summonGuard({ maxHp: 1000, maxMana: 500, feat: null, skills: [one] }));
   });
 
   test('the character\'s Moc has its form in it, a companion\'s the same, and the Wieża Przymierzy weighs the helpers by the numbers alone', () => {

@@ -35,7 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
-import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict } from './preview.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonGuard } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -1209,7 +1209,7 @@ export function companionPower(companion, owner, content, gear = null, { bare = 
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
-      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
+      ...(!bare && { shield: manaShield(unit), guard: summonGuard(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
     },
     content,
   );
