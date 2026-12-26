@@ -25,6 +25,7 @@ import { engineCharacter, requirePlayer, simpleOn } from './characters.js';
 import { cleanText, mutedText } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { descriptionView, guildDescriptionAsked } from './descriptions.js';
 import { weekStanding } from './guild-fame.js';
 import { crestOf } from './tag-and-crest.js';
 import { guildAnswer, guildOf, joinGuild, memberCaps, ownGuild } from './guilds.js';
@@ -187,10 +188,11 @@ export async function getGuildCard(context) {
   const { row } = player;
   const { now } = context;
   const id = guildIdOf(new URL(context.request.url).searchParams.get('id'));
-  const [found, leaders, invited] = await db.batch([
+  const [found, leaders, invited, described] = await db.batch([
     db.prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id),
     db.prepare("SELECT c.name FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.role = 'leader'").bind(id),
     db.prepare('SELECT 1 FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(id, row.id),
+    guildDescriptionAsked(db, id, session.userId),
   ]);
   const guild = found.results[0];
   if (!guild) throw new ApiError(404, 'no_guild', 'Tej gildii już nie ma.');
@@ -207,7 +209,7 @@ export async function getGuildCard(context) {
       ? { state: guild.members >= cap ? 'full' : 'invited' }
       : (refusal(guild, cap, view.own, row.level, now) ?? { state: 'open', word: wordState(account, now) });
   return json({
-    guild: { id, name: guild.name, tag: guild.tag, ...crestOf(guild), members: guild.members, size: cap, from: guild.applications_from, open: guild.applications === 1, leader: leaders.results[0]?.name ?? null, fame: standing?.fame ?? 0, place: standing?.place ?? null },
+    guild: { id, name: guild.name, tag: guild.tag, ...crestOf(guild), members: guild.members, size: cap, from: guild.applications_from, open: guild.applications === 1, leader: leaders.results[0]?.name ?? null, fame: standing?.fame ?? 0, place: standing?.place ?? null, description: descriptionView(described.results[0], { env: context.env, userId: session.userId, links: mine?.id === id }) },
     ...stands,
     level: row.level,
     rules: { atOnce: rules().atOnce, days: rules().days, wordLength: rules().wordLength, quietDays: rules().quietDays },

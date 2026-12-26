@@ -619,7 +619,8 @@ describe('the goods', () => {
       });
       const wanted = rng.int(1, 200);
       const server = piecesPlan(offers, wanted, content);
-      assert.deepEqual(planPieces(offers, wanted, sellers), { count: server.count, gold: server.gold, sellers: server.parts.length });
+      const plan = planPieces(offers, wanted, sellers);
+      assert.deepEqual([plan.count, plan.gold, plan.parts.map(({ id, count, cost }) => [id, count, cost])], [server.count, server.gold, server.parts.map(({ id, count, cost }) => [id, count, cost])]);
       const money = rng.int(0, 2000);
       const most = mostPieces(offers, sellers, money);
       assert.ok(most === 0 || (planPieces(offers, most, sellers).gold <= money && planPieces(offers, most, sellers).count === most));
@@ -643,11 +644,45 @@ describe('the goods', () => {
     await settled();
     for (const words of ['masz 7', '11 zł', '12,5 zł', 'Całe paczki i licytacje', '2 oferty']) assert.ok(says(dialog, words), words);
     type(field('market-pieces'), 30);
-    assert.ok(says(dialog, 'Od 2 sprzedawców, średnio 11,3 zł za sztukę.'));
+    assert.ok(says(dialog, 'Średnio 11,3 zł za sztukę.'));
     button(dialog, 'Kup 30 szt. za 340 zł').click();
     await settled();
     assert.deepEqual(posts(), [['buy-goods', { kind: 'herb', key: 'yarrow', count: 30, price: 340, at: { at: 'goods', kind: 'herb', sort: 'name' } }]]);
     assert.equal(plain(page.toastBox.textContent), 'Kupione: Krwawnik ×30 za 340 zł.');
+  });
+
+  // A player, 26.12.2026, bought ten at what looked like 500 gold each and paid
+  // 2000 for some of them.
+  test('how many pieces stand at each price, how many of them one takes, and none dearer until asked for', async () => {
+    const ask = (id, count, piecePrice) => ({ id, count, listed: count, buyNow: count * piecePrice, piecePrice, endsAt: id });
+    let pieces = [ask(1, 5, 500), ask(2, 3, 500), ask(3, 40, 2000), ask(4, 2, 2100), ask(5, 1, 2200), ask(6, 9, 3000)];
+    screenOf = (asked) => (asked.at === 'good' ? { ...ONE, pieces } : GOODS);
+    page.state.character.gold = 30000;
+    const open = async () => {
+      await mount('goods', 'herb');
+      by(container, 'data-good', 'yarrow').click();
+      await settled();
+    };
+    const lines = () => [...dialog.querySelectorAll('.mk-ask')].map((line) => [plain(line.textContent), line.classList.contains('is-dear')]);
+    await open();
+    assert.equal(field('market-pieces').value, '8', 'all there are at the lowest price, not ten');
+    assert.deepEqual(lines(), [['8 szt. po 500 złbierzesz 8', false], ['40 szt. po 2000 zł', false], ['2 szt. po 2100 zł', false], ['1 szt. po 2200 zł', false]]);
+    type(field('market-pieces'), 10);
+    assert.deepEqual(lines().slice(0, 2), [['8 szt. po 500 złbierzesz 8', false], ['40 szt. po 2000 złbierzesz 2', true]]);
+    assert.ok(says(dialog, 'Średnio 800 zł za sztukę.') && button(dialog, 'Kup 10 szt. za 8000 zł'));
+    dialog.querySelectorAll('.mk-ask')[0].click();
+    assert.equal(field('market-pieces').value, '8');
+    // As many of a dearer price as the gold allows.
+    dialog.querySelectorAll('.mk-ask')[1].click();
+    assert.equal(field('market-pieces').value, '21');
+    button(dialog, 'Pokaż droższe (1)').click();
+    assert.equal(lines().length, 5);
+    // One price needs no list.
+    pieces = [ask(1, 5, 500), ask(2, 30, 500)];
+    panel.unmount();
+    await open();
+    assert.ok(dialog.querySelector('.mk-asks').hidden);
+    assert.equal(field('market-pieces').value, '10');
   });
 
   test('more than the gold allows, more than there is, and more for no more gold are said', async () => {

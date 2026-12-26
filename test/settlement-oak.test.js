@@ -66,6 +66,8 @@ describe('the oak over the API', () => {
   const view = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement;
   const waits = async () => (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
   const take = (leaf) => call('POST', '/api/settlement/oak', { cookie, body: { leaf } });
+  const build = async (id, level) =>
+    (await db()).prepare('INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, ?, ?, 0, 1) ON CONFLICT (character_id, building_id) DO UPDATE SET level = excluded.level').bind((await row()).id, id, level).run();
   // A Tablica by hand, so nothing hangs on what the day draws: the week's order of three goods, the day's of one, and one of the board of
   // two, with the other places empty (settleBoard leaves orders of today's rules as they are).
   const order = (brotherhood, reputation, [first, ...more], own = {}) => ({ ...first, ...(more.length > 0 && { more }), brotherhood, reputation, gold: 500, levelGold: 100, hours: 1, story: '', ...own });
@@ -231,13 +233,18 @@ describe('the oak over the API', () => {
     assert.ok(!english.includes('Bylica'));
   });
 
-  test('what a privilege waits for is said before it is taken, and with all of them nothing ripens', async () => {
+  test('what a privilege waits for is said before it is taken and after, and with all of them nothing ripens', async () => {
     await set({ oak: { drops: 40 * ACORN } });
-    assert.equal((await view()).oak.lacks['second-trail'], 'Strażnica');
-    assert.equal((await take('second-trail')).data.settlement.oak.lacks['second-trail'], undefined);
+    // The Strażnica tracks from its 2nd level.
+    assert.equal((await view()).oak.lacks['second-trail'], 'Strażnica 2. poziomu');
+    assert.equal((await take('second-trail')).data.settlement.oak.lacks['second-trail'], 'Strażnica 2. poziomu');
+    await build('watchtower', 1);
+    assert.equal((await view()).oak.lacks['second-trail'], 'Strażnica 2. poziomu');
+    await build('watchtower', 2);
+    assert.equal((await view()).oak.lacks['second-trail'], undefined);
     await set({ oak: { drops: 40 * ACORN, leaves: ALL } });
     const { oak } = await view();
-    assert.deepEqual([oak.left, oak.share, oak.soon, oak.lacks], [0, null, [], {}]);
+    assert.deepEqual([oak.left, oak.share, oak.soon, Object.keys(oak.lacks).sort()], [0, null, [], ['double-scrap', 'quick-scrap', 'second-herb', 'two-blessings']]);
   });
 
   test('in English', async () => {

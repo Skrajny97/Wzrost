@@ -198,9 +198,10 @@
     "GAME_FX": "on",
     // "on": the interface in motion (src/client/ui-fx.js, board-fx.js;
     // DECISIONS.md, „Animacje interfejsu i Osady”): what a button brings flies
-    // into the top bar, the notes of the Tablica are stamped and nailed. Off in
-    // the game until the author accepts the clips.
-    "UI_FX": "",
+    // into the top bar, the notes of the Tablica are stamped and nailed. In the
+    // game from version 0.8.90, once the author accepted all their clips
+    // (3635–3641).
+    "UI_FX": "on",
     // "on": the Pojedynki towarzyskie in the Znajomi (src/server/friend-duels.js;
     // DECISIONS.md, "Pojedynki towarzyskie"): a friend challenged to a duel just
     // for fun, fought by the Arena's rules once accepted, with nothing at
@@ -407,7 +408,7 @@
         // The effects of actions in the other modules, as in the game
         // (1468–1475).
         "GAME_FX": "on",
-        // The interface in motion, for the author to see.
+        // The interface in motion, as in the game (3635–3641).
         "UI_FX": "on",
         // The Pojedynki towarzyskie in the Znajomi, as in the game (1586).
         "FRIEND_DUELS": "on",
