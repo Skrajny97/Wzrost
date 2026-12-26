@@ -124,8 +124,367 @@
  ],
  "variants": [
   {
-   "name": "draft",
+   "name": "base",
    "set": {}
+  },
+  {
+   "name": "v1",
+   "on": "base",
+   "own": {
+    "class:cleric": {
+     "times": {
+      "skill:prayer-of-health.heal": 0.85
+     }
+    },
+    "class:shadow": {
+     "times": {
+      "skill:backstab.power": 1.15
+     }
+    },
+    "class:archer": {
+     "times": {
+      "skill:aimed-shot.power": 1.1,
+      "skill:arrow-rain.single": 1.1,
+      "skill:pinning-shot.power": 1.1
+     }
+    },
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.85,
+      "skill:renewal.hot": 0.85
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.power": 0.7
+     }
+    },
+    "poisoner": {
+     "times": {
+      "skill:toxic-slime.dotPower": 1.2
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:great-renewal.heal": 0.85,
+      "skill:great-renewal.hot": 0.85,
+      "skill:life-aura.heal": 0.85
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.hp": 0.7
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.hp": 0.8,
+      "skill:bear-summon.hp": 0.8
+     }
+    },
+    "necromancer": {
+     "times": {
+      "skill:raise-dead.hp": 0.7
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-armor.ratio": 1.2,
+      "skill:ice-armor.most": 1.2
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:duel.guard": 1.2
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.hp": 0.7
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:army-of-dead.hp": 0.7
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.hp": 0.8,
+      "skill:bison-call.pack.0.hp": 0.8,
+      "skill:bison-call.pack.1.hp": 0.8
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.heal": 0.85,
+      "skill:miraculous-healing.hot": 0.85
+     }
+    },
+    "demon-slayer": {
+     "set": {
+      "trait:demon-slayer.steal": 0.1
+     }
+    }
+   }
+  },
+  {
+   "name": "v2",
+   "on": "base",
+   "own": {
+    "class:cleric": {
+     "times": {
+      "skill:prayer-of-health.heal": 0.7
+     }
+    },
+    "class:shadow": {
+     "times": {
+      "skill:poisoned-blade.dotPower": 1.3
+     }
+    },
+    "class:archer": {
+     "times": {
+      "skill:aimed-shot.power": 1.2,
+      "skill:arrow-rain.single": 1.2,
+      "skill:pinning-shot.power": 1.2
+     }
+    },
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.75,
+      "skill:renewal.hot": 0.75
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.power": 0.85
+     }
+    },
+    "poisoner": {
+     "times": {
+      "skill:black-venom.dotPower": 1.2
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:great-renewal.heal": 0.75,
+      "skill:great-renewal.hot": 0.75,
+      "skill:life-aura.heal": 0.75
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.hp": 0.5
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.power": 0.8,
+      "skill:bear-summon.power": 0.8
+     }
+    },
+    "necromancer": {
+     "times": {
+      "skill:raise-dead.power": 0.8
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-star.power": 1.1
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "trait:arena-champion.heal": 1.3
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.hp": 0.5
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:army-of-dead.hp": 0.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.power": 0.8,
+      "skill:bison-call.pack.0.power": 0.8,
+      "skill:bison-call.pack.0.charge": 0.8,
+      "skill:bison-call.pack.1.power": 0.8
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.heal": 0.75,
+      "skill:miraculous-healing.hot": 0.75
+     }
+    },
+    "demon-slayer": {
+     "set": {
+      "trait:demon-slayer.steal": 0.15
+     }
+    }
+   }
+  },
+  {
+   "name": "v3",
+   "on": "base",
+   "own": {
+    "class:cleric": {
+     "times": {
+      "skill:prayer-of-health.heal": 0.55
+     }
+    },
+    "class:shadow": {
+     "times": {
+      "skill:shadow-dance.counter": 1.3
+     }
+    },
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.65,
+      "skill:renewal.hot": 0.65
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.hp": 0.7
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:great-renewal.heal": 0.65,
+      "skill:great-renewal.hot": 0.65,
+      "skill:life-aura.heal": 0.65
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.power": 0.7
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.power": 0.7,
+      "skill:bear-summon.power": 0.7
+     }
+    },
+    "winter-lord": {
+     "blow": {
+      "winter-lord": 1.1
+     }
+    },
+    "arena-champion": {
+     "blow": {
+      "arena-champion": 1.05
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.power": 0.7
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:army-of-dead.power": 0.7
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.root": 0.7
+     }
+    },
+    "saint": {
+     "set": {
+      "trait:saint.smite": 0.25
+     }
+    },
+    "demon-slayer": {
+     "blow": {
+      "demon-slayer": 1.05
+     }
+    }
+   }
+  },
+  {
+   "name": "v4",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.hot": 0.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:mana-mirror.ratio": 0.8
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:life-aura.heal": 0.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.hp": 0.7,
+      "skill:wolf-call.power": 0.85
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.hp": 0.8,
+      "skill:bear-summon.hp": 0.8,
+      "skill:ent-summon.power": 0.8,
+      "skill:bear-summon.power": 0.8
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.hp": 0.7,
+      "skill:pack-leader.power": 0.85
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:army-of-dead.hp": 0.7,
+      "skill:army-of-dead.power": 0.85
+     }
+    }
+   }
+  },
+  {
+   "name": "v5",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.7,
+      "skill:renewal.hot": 0.7
+     },
+     "blow": {
+      "healer": 1.15
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.power": 0.7,
+      "skill:elemental-summon.hp": 0.8
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0
+     }
+    }
+   }
   }
+ ],
+ "places": [
+  "duels",
+  "team"
  ]
 }

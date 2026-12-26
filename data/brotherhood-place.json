@@ -1472,7 +1472,7 @@
       {
         "id": "chosen-order",
         "brotherhood": "merchants",
-        "power": 1,
+        "power": 3,
         "now": [
           {
             "image": "art/herbs/nettle.png"

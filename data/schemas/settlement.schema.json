@@ -264,7 +264,7 @@
     "oak": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["acorn", "worth", "relation", "bonus"],
+      "required": ["acorn", "worth", "relation", "bonus", "groups"],
       "properties": {
         "$comment": { "type": "string" },
         "acorn": { "type": "integer", "minimum": 1, "description": "Tyle kropel soku to jeden żołądź." },
@@ -277,12 +277,30 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "power", "name", "text"],
+            "required": ["id", "power", "name", "text", "today", "with", "where"],
             "properties": {
               "id": { "$ref": "#/definitions/id" },
               "power": { "type": "number", "exclusiveMinimum": 0 },
               "name": { "type": "string", "minLength": 1 },
-              "text": { "type": "string", "minLength": 1 }
+              "text": { "type": "string", "minLength": 1 },
+              "today": { "type": "string", "minLength": 1 },
+              "with": { "type": "string", "minLength": 1 },
+              "where": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Zakładki listy w oknie Dębu: przywileje według miejsca w grze, w którym działają. Każdy przywilej jest w dokładnie jednej.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "leaves"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id" },
+              "name": { "type": "string", "minLength": 1 },
+              "leaves": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/id" } }
             }
           }
         },

@@ -660,11 +660,20 @@ export function wearFromOf(item, team, content) {
   });
 }
 
-// The goods on sale, one entry for each good however many offers there are
-// (22.12.2026: a tile a good, not a hundred offers): how many pieces and
-// offers, and the lowest price a piece can be bought for at once (`from`);
-// where all of it is only auctioned, the lowest bid that would lead now, and
-// `bid` says so.
+// What a piece of an offer of goods costs (`each`): bought at once, or where it
+// is only auctioned (`bid`) at the lowest bid that would lead now.
+/**
+ * @param {Offer} offer
+ * @param {Content} content
+ */
+export function pieceAsk(offer, content) {
+  const bid = !offer.buyNow;
+  return { bid, each: bid ? minimumBid(offer, content) / offer.count : offer.piecePrice ? piecePrice(offer) : /** @type {number} */ (offer.buyNow) / offer.count };
+}
+
+// The goods on sale, one entry for each good however many offers there are: how
+// many pieces and offers, and the lowest price of a piece (`from`, pieceAsk),
+// that of a bid only where all of it is auctioned.
 /**
  * @param {Offer[]} offers
  * @param {Content} content
@@ -679,8 +688,7 @@ export function goodsOnSale(offers, content) {
     const good = goods.get(id) ?? { kind: offer.kind, key: offer.key, count: 0, offers: 0, from: Infinity, bid: true };
     good.count += offer.count;
     good.offers += 1;
-    const bid = !offer.buyNow;
-    const each = bid ? minimumBid(offer, content) / offer.count : offer.piecePrice ? piecePrice(offer) : offer.buyNow / offer.count;
+    const { bid, each } = pieceAsk(offer, content);
     if ((good.bid && !bid) || (good.bid === bid && each < good.from)) Object.assign(good, { from: each, bid });
     goods.set(id, good);
   }

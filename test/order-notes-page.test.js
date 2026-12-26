@@ -140,14 +140,12 @@ describe('the notes on the board', () => {
     assert.equal(week, 'Zlecenie tygodnia oddane. Następne w poniedziałek.');
     assert.match(slot, /^Nowe zlecenie za \d:\d\d:\d\d$/);
     assert.equal(fourth, 'Czwarte zlecenie odblokujesz na Dębie Bractw');
-    // With the oak's privileges: four slots, a second of the week, and the
-    // choice of what the orders ask for under the board.
-    board = { ...board, slots: [...board.slots, { order: order(4, [good('part', 'straps', 'Paski', 81, 20)], { extra: true }) }], weeklyMore: { ...weekly(), id: 'weekly-more', extra: true, systemPoints: 0 }, wishes: { kinds: ['herb', 'fish'], chosen: ['fish'] } };
+    // With the oak's privileges: four slots and a second of the week.
+    board = { ...board, slots: [...board.slots, { order: order(4, [good('part', 'straps', 'Paski', 81, 20)], { extra: true }) }], weeklyMore: { ...weekly(), id: 'weekly-more', extra: true, systemPoints: 0 } };
     await open();
     assert.equal(said(screen, 'order-place').some((text) => text.startsWith('Czwarte')), false);
     assert.deepEqual(said(notes()[0], 'order-label'), ['Zlecenie tygodnia', 'Dodatkowe']);
     assert.deepEqual(said(notes().at(-1), 'order-label'), ['Dodatkowe']);
-    assert.deepEqual(under(screen, 'oak-choice-kind').map((kind) => [kind.textContent, kind.getAttribute('aria-pressed')]), [['zioła', 'false'], ['ryby', 'true']]);
   });
 
   test('below the oak\'s level no order speaks of an acorn: who asks stands in its corner, and the fourth place says from which level', async () => {
@@ -242,6 +240,28 @@ describe('the window of a note', () => {
     state.character.guildTag = null;
     await openNote(1);
     assert.equal(under(dialog, 'guild-ask').length, 0);
+  });
+
+  // The oak's Zlecenia po Twojemu (a player, 26.12.2026: „opcja kliknięcia w
+  // materiał do oddania i wyboru innego, np z 2 czy 3 propozycji”; 3644).
+  test('„Zmień towar”: what else the order may ask for, each with its gold, and the one chosen takes its place', async () => {
+    const other = (id, ...goods) => order(id, goods, { gold: 4000 + goods[0].count });
+    board.slots[0].order.swaps = [other('1/herb:nettle:30', good('herb', 'nettle', 'Pokrzywa', 40, 30)), other('1/fish:roach:12', good('fish', 'roach', 'Płotka', 2, 12)), other('1/dish:borscht:8', good('dish', 'borscht', 'Barszcz czerwony', 0, 8))];
+    chest['1/fish:roach:12'] = [50];
+    await open();
+    // Only on the notes of the orders that may be exchanged.
+    assert.deepEqual(notes().map((note) => under(note, 'order-swap').length), [0, 0, 1, 0, 0]);
+    under(notes()[2], 'order-swap')[0].click();
+    assert.ok(dialog.open && dialog.textContent.includes('Co chcesz oddać?') && dialog.textContent.includes('W każdym zleceniu zmienisz towar raz.'));
+    const offers = under(dialog, 'order-offer');
+    assert.deepEqual(offers.map((one) => said(one, 'order-name')), [['21\u00a0× Kwarc'], ['30\u00a0× Pokrzywa'], ['12\u00a0× Płotka'], ['8\u00a0× Barszcz czerwony']]);
+    // The first is the order as it is, with nothing to choose.
+    assert.deepEqual(offers.map((one) => under(one, 'order-button').length), [0, 1, 1, 1]);
+    assert.match(offers[2].textContent, /4\s?012/);
+    under(offers[2], 'order-button')[0].click();
+    await settled();
+    assert.deepEqual(posts().map(({ path, body }) => [path, body]), [['/api/settlement/swap', { orderId: 1, choice: '1/fish:roach:12' }]]);
+    assert.equal(dialog.open, false);
   });
 
   test('what goes of any materials, and which items of the Warsztat and of the jeweler count', async () => {
