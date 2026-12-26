@@ -116,7 +116,7 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
 
 // The choice of the server: its screen, its sheet, its line, their words and
 // their styles. Which server the page is on (server.js) stays: always the game's.
-const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]/];
+const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];
 const servers = (text) => text.split('\n').flatMap((line, at) => SERVERS.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
 test('while the other server is not open to everyone, nothing of the choice is in the app’s code', () => {
@@ -126,7 +126,7 @@ test('while the other server is not open to everyone, nothing of the choice is i
     assert.ok(!('/screens/servers.js' in manifest.code));
   }
   assert.ok('/screens/servers.js' in iosClient('1', { ...OFF, SERVERS: 'on' }).manifest.code);
-  const there = ['/app.js', '/index.html', '/styles.css', '/push.js', '/screens/servers.js'].map(read);
+  const there = ['/app.js', '/index.html', '/styles.css', '/push.js', '/screens/servers.js', '/screens/shop-points.js', '/screens/shop-points-app.js'].map(read);
   for (const text of there) assert.notDeepEqual(servers(text), []);
 });
 

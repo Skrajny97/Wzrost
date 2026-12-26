@@ -23811,9 +23811,23 @@ Piąty krok podziału, za tym samym przełącznikiem `SERVERS`. Kod: `src/server
 
 1. **Telefony należą do konta, więc ma je tylko serwer 0.** Co minutę wysyła swoje powiadomienia, a potem pyta serwer 1, co wypadło tam u kont, które mają telefon i już na nim były, i wysyła to także. Nie ma drugiej listy telefonów ani drugiego klucza. Nowe hasło, wyłączone powiadomienia i usunięte konto działają więc od razu dla obu serwerów.
 2. **Powiadomienie z serwera 1 mówi, skąd jest:** „Koniec wyprawy · Serwer 1”, po angielsku „Exploration over · Server 1”. Powiadomienia serwera 0 zostają bez zmian. Na telefonie jedne nie zastępują drugich.
-3. **Stuknięcie prowadzi na ten serwer** (`#/s1/walka`). Aplikacja na iPhone’a już przyjmuje taki adres, a strona nauczy się go razem z wyborem serwera.
+3. **Stuknięcie prowadzi na ten serwer** (`#/s1/walka`, a z serwera 0 `#/s0/walka`, gdy drzwi są otwarte). Aplikacja na iPhone’a już przyjmuje taki adres.
 4. **Gdy serwer 1 nie odpowiada**, powiadomienia serwera 0 idą jak zawsze, a tamte minutę później, najwyżej z ostatniego kwadransa.
-5. **Do zrobienia razem ze stroną:** przy otwartej grze telefon milczy, bo gra sama pokazuje wieści. Wieść z drugiego serwera powinna się wtedy pokazać.
+5. Przy otwartej grze telefon milczy, bo gra sama pokazuje wieści. Wieść z drugiego serwera mówi wtedy komunikat w grze (rozdział niżej).
+
+## Wybór serwera i strona dwóch serwerów (3614-B, 3645-A, 26.12.2026)
+
+Autor: 3614-B (nowy gracz sam wybiera serwer, „z poleceniem wybrania serwera”) i 3645-A (osobny ekran na początku). Szósty krok podziału, za tym samym przełącznikiem `SERVERS`: gdy jest pusty, gracz nic z tego nie widzi, a gra odpowiada co do bajtu tak samo. Serwery i ich zdania są w `data/servers.json`. Kod: `src/server/servers.js`, `src/server/insight-guests.js`, `src/server/door.js`, `src/client/server.js`, `src/client/screens/servers.js`.
+
+1. **Kto widzi wybór.** Tylko konto, które nie ma postaci na żadnym serwerze i jeszcze nie wybrało: raz, przed pierwszą postacią. Serwer 1 jest pierwszy, z dopiskiem „Polecany nowym graczom”. Kto przyszedł z zaproszenia, widzi najpierw serwer osoby, która go zaprosiła, z jej twarzą. Gdy serwer 1 nie odpowie w 2 sekundy, pytania nie ma i gra zaczyna się na serwerze 0: początek nigdy na niego nie czeka.
+2. **Zmiana później.** Linia z nazwą serwera i „Zmień” stoi nad „Nową postacią”, nad „Wybierz postać” i w Ustawieniach pod „Zmień postać”. Okienko pokazuje, kogo gracz ma na każdym serwerze. Tam, gdzie ma postać, przechodzi od razu, a gdzie jeszcze nie ma, gra najpierw pyta.
+3. **Gdzie otwiera się gra.** Każda karta przeglądarki pamięta swój serwer, urządzenie ostatni, a konto (`users.server`) ten, na którym grało ostatnio: tam trafia gracz po zalogowaniu na nowym telefonie. Wylogowanie kasuje pamięć urządzenia.
+4. **Punkty Systemu, które czekały na pierwszą postać** (za e-mail i z zaproszenia), idą z nią na ten serwer, na którym powstała, i to raz: serwer 0 podaje zawsze całą sumę wysłaną do tej pory, a serwer 1 dopisuje tylko różnicę.
+5. **Rozmowy z autorem, głosowania i zgłoszenia błędów są jedne, na serwerze 0,** żeby autor odpowiadał w jednym miejscu. Gracz z serwera 1 pisze tam jako swoja postać z serwera 1, a wystarczy mu Autorski Wgląd na dowolnym z nich. Głos jest jeden na konto. Nowe imię i wygląd widać przy wpisach po minucie, a usunięta postać zabiera swoje wpisy. Zgłoszenie błędu mówi w Panelu Autora, skąd jest: „Serwer 1 · Radomira · Mag, poziom 12, klasa 3”. Osoby ukryte w rozmowach stoją w Ustawieniach czatu serwera 1 z dopiskiem „(rozmowy z autorem)”.
+6. **Wieści przy otwartej grze.** Gra sama pokazuje tylko wieści swojego serwera, więc o drugim mówi komunikat na górze: „Koniec wyprawy · Serwer 1. …”. Stuknięte powiadomienie przenosi na swój serwer. W aplikacji na iPhone’a komunikat przy otwartej grze pojawi się dopiero z nową wersją aplikacji, a reszta działa w obecnej.
+7. **Gdy serwer 1 milczy,** strona mówi to po imieniu i daje przycisk „Przejdź na Serwer 0”. Gdy drzwi się zamkną, odsyła tam sama.
+8. **Aplikacja na iPhone’a** dostaje kod wyboru dopiero wtedy, gdy `SERVERS` będzie „on” (znacznik `[Serwery]`), żeby w paczce dla Apple nie leżało nic uśpionego.
+9. **Zostało na później:** zamknięcie serwera dla nowych graczy („Pełny”), trzymanie imion przez miesiąc (3616-A), jedno „Co nowego?” na oba serwery i „Lejek nowych graczy”, który liczy dziś tylko postacie serwera 0.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 

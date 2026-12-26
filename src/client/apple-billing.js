@@ -9,8 +9,9 @@ import { call } from './state.js';
 
 // The purchases the server did not credit yet, given to it, each once
 // (src/server/payments.js, confirmApplePurchase). One round at a time.
-// Answers the `points` that came to this character, and `failed`, the last
-// refusal: that purchase waits for the next time.
+// Answers the `points` that came to this character, `failed`, the last
+// refusal: that purchase waits for the next time, and `elsewhere` when one was
+// of the game's other server, which has given its points there.
 let round = null;
 export function settleApplePurchases() {
   if (!offersStore()) return Promise.resolve({ points: 0, failed: null, limited: false });
@@ -29,6 +30,7 @@ async function settle() {
       // server is done with it either way.
       await storeFinish(transaction);
       if (done.credited) result.points += done.purchase?.points ?? 0;
+      if (done.elsewhere) result.elsewhere = true;
       if (done.state === 'limit') result.limited = true;
     } catch (error) {
       result.failed = error;

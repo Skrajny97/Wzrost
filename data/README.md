@@ -6,6 +6,8 @@ Każdy plik ma schemat w `schemas/`. Polecenie `npm run validate` sprawdza schem
 
 `pace.json` to tempo serwera: wszystko, co kolejny serwer ma inaczej niż dzisiejsza gra, czyli poziomy, otwarcia i liczby, które od nich zależą. Dzisiejsza gra (serwer 0) nie ma tam wpisu i czyta same pozostałe pliki. Który to serwer, mówi `PACE` w `wrangler.jsonc`, a jego liczby kładzie na dane `src/engine/pace.js`. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
 
+`servers.json` to serwery, między którymi wybiera gracz: nazwa, zdanie o każdym i obrazek karty. Kto widzi więcej niż jeden, mówi `SERVERS` w `wrangler.jsonc`.
+
 Teksty w `texts.json` mają po kilka wariantów, bo raporty czyta się setki razy. Wariant wybiera silnik, a w nawiasach klamrowych są wstawiane wartości, np. `{target}` albo `{damage}`.
 
 Teksty zadań w `quests.json` mają `{count}` (ile) i `{noun}` (rzeczownik w formie do tej liczby: 1, 2–4, 5 i więcej). Stwór w zadaniu bierze formy ze swojego `counted` w `monsters.json`, np. „wilka”, „wilki”, „wilków”.

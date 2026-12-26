@@ -5,7 +5,7 @@ import { answerTimes, ApiError, request } from './api.js';
 import { shineOn } from './dom.js';
 import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
-import { serverHere } from './server.js';
+import { OWN_SERVER, serverHere } from './server.js';
 
 export const state = {
   user: null,
@@ -89,6 +89,11 @@ export function setCharacter(character) {
 // address the browser keeps the content until the next version.
 export const pageVersion = () => document.documentElement.dataset.pageVersion ?? null;
 const contentPath = () => (pageVersion() === null ? '/api/content' : `/api/content?v=${encodeURIComponent(pageVersion())}&lang=${language()}`);
+// That of another server, asked for from the game's own, into the browser's
+// store: a new player may be there in a moment.
+export function contentAhead(server) {
+  if (server !== OWN_SERVER && serverHere() === OWN_SERVER) request('GET', contentPath().replace('/api/', `/api/s${server}/`)).catch(() => {});
+}
 let contentRequest = null;
 let contentFor = null;
 const contentHere = () => `${serverHere()} ${language()}`;

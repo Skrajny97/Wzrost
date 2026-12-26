@@ -100,7 +100,7 @@ import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
-import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
+import { call, contentAhead, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
@@ -623,6 +623,8 @@ async function serverAsked(list) {
 function showServers(answer) {
   setMusicPlace([]);
   show('servers');
+  // The new server's content meanwhile, so that „Nowa postać” comes at once.
+  contentAhead(answer.servers.find((server) => server.recommended).id);
   renderServers($('#servers-screen'), answer, async ({ id }) => {
     await request('POST', '/api/me/server', { server: id });
     await beginOn(id);
@@ -836,8 +838,11 @@ async function checkPlayPurchases() {
   if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
   playLookedAt = Date.now();
   // In the iPhone app Apple's, the same way (apple-billing.js).
-  const { points, pass } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
+  const { points, pass, elsewhere } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
   if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
+  // [Serwery]
+  else if (elsewhere) toast(t('Punkty z tego zakupu dostała Twoja postać na drugim serwerze.'));
+  // [/Serwery]
   // [Autorski Wgląd]
   if (pass) passCame();
   // [/Autorski Wgląd]

@@ -44,8 +44,11 @@ export function mountShopPointsApp(container) {
 
   // What Apple has and the server did not credit yet; also after a purchase.
   async function finish() {
-    const { points, failed, limited } = await settleApplePurchases();
+    const { points, failed, limited, elsewhere } = await settleApplePurchases();
     if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
+    // [Serwery]
+    else if (elsewhere) toast(t('Punkty z tego zakupu dostała Twoja postać na drugim serwerze.'));
+    // [/Serwery]
     else if (limited) toast(t('To konto wykorzystało już swoje darmowe zakupy próbne.'));
     else if (failed) toast(t('Zakup jest w App Store, ale gra jeszcze go nie potwierdziła. Punkty dojdą same, gdy znów otworzysz grę.'));
   }
