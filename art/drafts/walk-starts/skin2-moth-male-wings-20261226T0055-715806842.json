@@ -1,0 +1,14 @@
+{
+  "id": "skin2-moth-male-wings",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side: only the two great moth wings that hang from his shoulder behind him like a cloak. The upper wing lies in front, long and broad, velvet of deep dusk violet, lighter on the soft ridges between the veins, almost black at the root; thin fine golden veins fan out from the shoulder; near its end a large golden ring, thin above and thick below, and in it a clear small golden white skull with dark eyes and teeth; below the ring a dark band with a row of small golden and cream dots that follows the scalloped edge. Under it, towards the legs, the lower wing shows its amber underside: glowing ochre and gold with darker brown between the golden veins, a small golden eye spot, the same dark scalloped edge with dots. Each wing one calm clear shape with a crisp dark outline; rich, precious, like embroidered velvet. No feathers, no torn cloth, no loose specks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-moth-male-wings.png",
+  "mask": "art/inputs/walks/skin2-moth-male-wings-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026875397894118
+  },
+  "images": 1
+}

@@ -1,0 +1,27 @@
+{
+  "id": "skin2-mountain-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place, upright and calm, but a completely different man in different clothes: a tall mighty old warrior, the spirit of the mountains, broad chest, wide shoulders, a clearly narrower waist, strong legs. His near shoulder is a MOUNTAIN: a massive shoulder armour of grey rock and steel that lies close over the shoulder and upper arm, overgrown with green moss, its lower rim a thick line of snow; out of it a whole ridge grows up and backwards, a steep great peak with a thick white snow cap rising high behind his head, a second lower snowy peak behind it, two or three small dark green firs at their feet; white snow on the lit side, ice blue snow and dark slate rock on the shaded side. A proud stern old face seen exactly from the side, a strong straight nose, light natural skin, one clear bright blue eye with a white glint under a thick white brow. Long snow-white hair, a full mass of locks blown straight back by the wind across the mountain, and a long full white beard blown back over his breast, white light and grey blue shade between the locks. Heavy blue grey plate armour: a rounded breastplate, two belly plates, a round plate on the upper arm, an elbow plate, a big bracer and a closed steel gauntlet on the hanging near arm, a brown belt with a round steel buckle, a pointed steel plate with a bright white edge on the thigh over olive green trousers, a round knee plate, thick cream fur cuffs below the knee, steel greaves, brown leather boots; every plate has a dark line round it and one clear cold light, a little moss in the gaps. Behind him no cloth but a wide wild WATERFALL falls from under the shoulder to the ground: four or five streams of clear water, deep blue in the gaps, sky blue and white on the ridges, white foam and a torn ragged hem of long uneven tongues at the ground. Very dark, middle and light clearly apart, rich clean colours; no crown, no cloud, no robe, no hammer, nothing in the hands; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right; the whole figure from the mountain top to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+      "usage": "the pattern of pose, size and craft: copy this figure's pose, height, place, strict side view, upright bearing, the size of its head, the hanging arm, the legs, the crisp dark outline and the clear light; not its crown, cloud, robe, cloak, clothes and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+      "usage": "the new look: the same man, his face, blue eyes, white hair and beard in the wind, the snowy mountain ridge with firs on the shoulder, the separate steel plates with moss, belt, thigh plate, knee plates, fur cuffs and boots, the wild blue and white waterfall; not his standing pose, no hammer"
+    },
+    {
+      "path": "art/inputs/walks/skin2-mountain-ridge.png",
+      "usage": "the mountain ridge of his shoulder at the place and in the size it shall have on the walking man, the head stands in front of its right peak: snowy peaks, firs, moss and the snow rim; complete it and join it to his shoulder armour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035246133804322
+  },
+  "images": 4
+}

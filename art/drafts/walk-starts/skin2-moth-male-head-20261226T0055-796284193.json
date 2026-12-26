@@ -1,0 +1,14 @@
+{
+  "id": "skin2-moth-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the head, the hood, the neck and the fur collar of a tall slender silent man, the lord of the dusk moths, seen exactly from the side in strict profile, facing right, the head held high on a long neck. A pale bone half mask in the shape of a skull is the outline of his face: a high round brow, a deep dark eye socket with one clear glowing amber eye, a small dark nose hole, a row of small teeth at its lower edge; nothing stands before it. Below the mask the bare mouth and a firm chin, light natural skin, a strip of bare throat. A soft hood of deep violet cloth with a thin golden hem lies round the back of the head and falls in smooth folds over neck and nape into the collar. Around the shoulders a full collar of cream fur in separate pointed tufts: pale cream light on top, ochre in the middle, dark brown in the clefts between the tufts, a ragged lower edge. Crisp dark outline, clear clusters of light, middle and dark. No bars, no strings, no second eye, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-moth-male-head.png",
+  "mask": "art/inputs/walks/skin2-moth-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802597558763292
+  },
+  "images": 1
+}

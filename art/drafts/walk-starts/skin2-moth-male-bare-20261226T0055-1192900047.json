@@ -1,0 +1,14 @@
+{
+  "id": "skin2-moth-male-bare",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the trunk and the thighs of a tall slender man in close dark violet steel armour, WITHOUT any arm: a smooth rounded breastplate, a narrow waist of three small overlapping belly plates, a thin golden belt with a small clasp in front, slim pointed hip plates with thin golden edges, long slender thighs in violet plates, a small round knee plate above the boot top. Every plate has a dark line round it, almost black shade and one long clear light violet gleam; elegant, sleek, like the shell of a beetle. The far leg a little darker. No arm, no hand, no skirt, no cloth, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-moth-male-bare.png",
+  "mask": "art/inputs/walks/skin2-moth-male-bare-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803571072154575
+  },
+  "images": 1
+}
