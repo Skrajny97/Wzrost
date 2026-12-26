@@ -230,16 +230,30 @@
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
         "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
-        "soloShare": {
+        "healFade": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["companions", "players"],
+          "required": ["from", "perMove"],
+          "description": "W każdej walce, która się przeciąga, każde leczenie i każda nowa osłona słabną od ruchu from o perMove na ruch, aż nic nie dają (ruchy liczone na dwie walczące postacie; 1498 A i #414 w pojedynkach, od 26.12.2026 wszędzie).",
+          "properties": {
+            "from": { "type": "integer", "minimum": 0 },
+            "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+          }
+        },
+        "hardening": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["curve"],
+          "description": "Zahartowanie: ile razy mniejsze obrażenia dostaje postać na danym poziomie (src/engine/formulas.js hardening, src/engine/combat.js through).",
           "properties": {
             "$comment": { "type": "string" },
-            "companions": { "type": "number", "minimum": 0, "maximum": 1 },
-            "players": { "type": "number", "minimum": 0, "maximum": 1 }
-          },
-          "description": "Leczenie razi (aloneSmite, 1487 B) i Ciosy leczą (aloneSteal, 1489 B) Kleryka obok innych walczących, jako część pełnej siły z walki w pojedynkę: companions obok samych towarzyszy z Kwater, players obok echa innego gracza (przymierze, Wieża Przymierzy; z towarzyszami czy bez). Nie działają przeciw graczom (Arena, wojny gildii) ani na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii (soloBonus false). Samotność (alone) działa tylko bez nikogo u boku (1406 A)."
+            "curve": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Punkty [poziom, ile razy] rosnąco po poziomie, prosto między punktami, przed pierwszym jak pierwszy, za ostatnim jak ostatni.",
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+            }
+          }
         }
       }
     },

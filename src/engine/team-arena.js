@@ -13,7 +13,7 @@
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { companionCombatant, companionsGoingMost, companionStays } from './companions.js';
-import { arenaReward, arenaRewardTiers, arenaRules, duelist, duelRules, duelTempo, judgeShare } from './pvp-arena.js';
+import { arenaReward, arenaRewardTiers, arenaRules, duelist, judgeShare } from './pvp-arena.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 
@@ -58,32 +58,28 @@ export function teamArenaContent(content) {
 export const teamCompanions = (companions, content) => (companions ?? []).filter((companion) => !companionStays(companion)).slice(0, companionsGoingMost(content));
 
 // A companion in a battle, beside the character it fights for (`owner`,
-// its level and class level, companionCombatant), as slow as a duelist:
-// with its own HP, its blows `tempo` times weaker (duelist, #469).
+// its level and class level, companionCombatant).
 /**
  * @param {Record<string, any>} companion
  * @param {Record<string, any>} owner
  * @param {string} id
  * @param {'ally' | 'enemy'} side
- * @param {number} tempo
  * @param {Content} content
  * @returns {Record<string, any>}
  */
-function teamMate(companion, owner, id, side, tempo, content) {
+function teamMate(companion, owner, id, side, content) {
   // companions.js is not checked yet.
   const unit = companionCombatant(/** @type {any} */ (companion), { id, level: owner.level, classLevel: owner.classLevel }, content);
-  return { ...unit, side, ...(tempo !== 1 && { blow: 1 / tempo }) };
+  return { ...unit, side };
 }
 
 // A battle of the attacker's team (`attacker`: { character, equipped, name,
 // companions }) with the rival's (`defender`), from the server's `seed`:
 // the same teams and seed give the same battle. The characters fight as at
-// the duels (duelist), the companions beside them (teamMate), the battle
-// going as many times slower as a duel of the two characters
-// (duelTempo), by the duels' own rules (duelRules), the fighters picking
-// their targets as players do (`even`). The team with someone still
+// the duels (duelist), the companions beside them (teamMate), the fighters
+// picking their targets as players do (`even`). The team with someone still
 // standing wins; a battle that goes on and on is ended by the judge after
-// battle.movesPerFighter moves for each fighter, the team with the bigger
+// as many moves as any fight (balance.combat maxActions), the team with the bigger
 // share of its fighters' HP bars left together winning (judgeShare), or a
 // draw when the shares differ by battle.drawMargin at most, the judge's
 // words closing the log. `result` is the attacker's: 'win', 'loss' or
@@ -97,21 +93,19 @@ function teamMate(companion, owner, id, side, tempo, content) {
  */
 export function teamBattle({ attacker, defender, seed }, content, { record = true } = {}) {
   const { battle, texts } = /** @type {Record<string, any>} */ (teamArenaRules(content));
-  const tempo = duelTempo(attacker.character.level, defender.character.level, content);
   /**
    * @param {TeamFighter} team
    * @param {string} prefix
    * @param {'ally' | 'enemy'} side
    */
   const fighters = (team, prefix, side) => [
-    duelist(team, `${prefix}0`, side, tempo, content),
-    ...team.companions.map((companion, index) => teamMate(companion, team.character, `${prefix}${index + 1}`, side, tempo, content)),
+    duelist(team, `${prefix}0`, side, content),
+    ...team.companions.map((companion, index) => teamMate(companion, team.character, `${prefix}${index + 1}`, side, content)),
   ];
   const allies = fighters(attacker, 'a', 'ally');
   const enemies = fighters(defender, 'e', 'enemy');
-  const moves = battle.movesPerFighter * (allies.length + enemies.length);
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`team-arena:${seed}`), content, record, maxActions: moves, even: true, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`team-arena:${seed}`), content, record, even: true }));
   const shares = { attacker: judgeShare(fight, allies), defender: judgeShare(fight, enemies) };
   const limit = fight.won === null;
   /** @type {import('./pvp-arena.js').Result} */
@@ -128,7 +122,7 @@ export function teamBattle({ attacker, defender, seed }, content, { record = tru
     events.push({
       t: (events.at(-1)?.t ?? 0) + 1,
       kind: 'limit',
-      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves, name: ahead, mine: percent(mine), theirs: percent(theirs) }),
+      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: fight.actions, name: ahead, mine: percent(mine), theirs: percent(theirs) }),
     });
   }
   return {
@@ -136,7 +130,6 @@ export function teamBattle({ attacker, defender, seed }, content, { record = tru
     limit,
     moves: fight.actions,
     shares,
-    tempo,
     fight: {
       allies: allies.map((unit) => combatantView(unit, defender.character.level, content)),
       enemies: enemies.map((unit) => combatantView(unit, attacker.character.level, content)),

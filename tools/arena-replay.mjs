@@ -519,14 +519,13 @@ if (!PROPOSAL) {
   const span = (list) => `${Math.min(...list)}–${Math.max(...list)}`;
   // arenaDuel with each side's HP times a factor (its summons' with it).
   const duelOf = (attacker, defender, seed, scaleA = 1, scaleD = 1, game = VARIANTS[0].content) => {
-    const tempo = engine.duelTempo(attacker.character.level, defender.character.level, game);
     const side = (fighter, id, place, scale) => {
-      const unit = engine.duelist({ ...fighter, name: id }, id, place, tempo, game);
+      const unit = engine.duelist({ ...fighter, name: id }, id, place, game);
       return scale === 1 ? unit : { ...unit, maxHp: Math.round(unit.maxHp * scale), hp: Math.round(unit.hp * scale) };
     };
     const ally = side(attacker, 'a0', 'ally', scaleA);
     const enemy = side(defender, 'e0', 'enemy', scaleD);
-    const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`arena:${seed}`), content: game, record: false, maxActions: rules.maxMoves, duel: engine.duelRules(game) });
+    const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`arena:${seed}`), content: game, record: false });
     const shares = [engine.judgeShare(fight, [ally]), engine.judgeShare(fight, [enemy])];
     if (fight.won !== null) return fight.won ? 1 : 0;
     return Math.abs(shares[0] - shares[1]) <= rules.drawMargin ? 0.5 : shares[0] > shares[1] ? 1 : 0;

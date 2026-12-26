@@ -20,7 +20,7 @@ import { faintForfeit, placeMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { fightPotions } from './potions.js';
 import { gearPower } from './preview.js';
-import { arenaRules, duelRules, duelTempo, duelist, exploringHourGold, judgeShare } from './pvp-arena.js';
+import { arenaRules, duelist, exploringHourGold, judgeShare } from './pvp-arena.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 
@@ -254,9 +254,8 @@ export function invasionThreat(chance, content) {
 // attacked, at full HP with its penalty, alone, against the side as the
 // exploration left it (invasionSide): the character with the potions left,
 // and those who went with it. The rules are the Arena's for teams
-// (team-arena.js): the duels' tempo, as a character's blows are made for
-// creatures of several times its HP (1495 A), everyone with the HP of its
-// card, so nothing of the place or its week. When the moves run out, the
+// (team-arena.js), everyone with the HP of its card, so nothing of the place
+// or its week. When the moves run out, the
 // judge looks at the HP bars; a draw is a defence, as the Najeźdźca has not
 // beaten its rival. `fight` is for the playback (src/client/arena.js), the
 // explorer's side at the bottom; `record: false` skips the log.
@@ -267,7 +266,6 @@ export function invasionThreat(chance, content) {
  */
 export function invasionFight({ explorer, mates = [], invader, penalty, seed }, content, { record = true } = {}) {
   const { duel, texts } = arenaRules(content);
-  const tempo = duelTempo(explorer.character.level, invader.character.level, content);
   const left = (/** @type {Record<string, any>} */ unit, /** @type {{ share: number, mana?: number | null }} */ state) => ({
     ...unit,
     hp: Math.max(1, Math.round(unit.maxHp * state.share)),
@@ -275,24 +273,23 @@ export function invasionFight({ explorer, mates = [], invader, penalty, seed }, 
   });
   const kit = fightPotions(explorer.potions ?? {}, explorer.healBelow ?? content.potionUse?.healBelow, content);
   /** @type {Record<string, any>} */
-  const first = { ...left(duelist(explorer, 'a0', 'ally', tempo, content), explorer), ...(Object.keys(kit).length > 0 && { potions: kit }) };
+  const first = { ...left(duelist(explorer, 'a0', 'ally', content), explorer), ...(Object.keys(kit).length > 0 && { potions: kit }) };
   /** @type {Record<string, any>[]} */
   const allies = [
     first,
     ...mates.map((mate, index) => {
       const id = `a${index + 1}`;
-      if (!('companion' in mate)) return left(duelist(mate, id, 'ally', tempo, content), mate);
+      if (!('companion' in mate)) return left(duelist(mate, id, 'ally', content), mate);
       const unit = companionCombatant(/** @type {any} */ (mate.companion), { id, level: explorer.character.level, classLevel: explorer.character.classLevel }, content);
-      return { ...left(unit, mate), side: 'ally', ...(tempo !== 1 && { blow: 1 / tempo }) };
+      return { ...left(unit, mate), side: 'ally' };
     }),
   ];
-  const whole = duelist(invader, 'e0', 'enemy', tempo, content);
+  const whole = duelist(invader, 'e0', 'enemy', content);
   const maxHp = Math.max(1, Math.round(whole.maxHp * (1 - penalty)));
   /** @type {Record<string, any>} */
   const foe = penalty > 0 ? { ...whole, maxHp, hp: maxHp, damageScale: whole.damageScale * (1 - penalty) } : whole;
-  const moves = Math.round((duel.maxMoves / 2) * (allies.length + 1));
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies, enemies: [foe], rng: createRng(`invasion:${seed}`), content, record, maxActions: moves, even: true, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies, enemies: [foe], rng: createRng(`invasion:${seed}`), content, record, even: true }));
   const shares = { target: judgeShare(fight, allies), invader: judgeShare(fight, [foe]) };
   const limit = fight.won === null;
   const won = limit ? shares.target >= shares.invader - duel.drawMargin : fight.won === true;
@@ -301,7 +298,7 @@ export function invasionFight({ explorer, mates = [], invader, penalty, seed }, 
   if (limit && record) {
     const [ahead, mine, theirs] = won ? [first, shares.target, shares.invader] : [foe, shares.invader, shares.target];
     const percent = (/** @type {number} */ share) => Math.max(0, Math.round(share * 100));
-    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, 'limitWin', 0, { moves, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }) });
+    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, 'limitWin', 0, { moves: fight.actions, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }) });
   }
   return {
     winner: /** @type {Side} */ (won ? 'target' : 'invader'),

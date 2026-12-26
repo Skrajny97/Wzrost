@@ -1056,31 +1056,9 @@
         "duel": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["tempo", "maxMoves", "drawMargin", "healFade"],
+          "required": ["drawMargin"],
           "properties": {
-            "tempo": {
-              "type": "array",
-              "minItems": 1,
-              "description": "Punkty [poziom, ile razy wolniej] rosnąco po poziomie (1495 A): pojedynek idzie tyle razy wolniej niż walka na wyprawie, przy średnim poziomie obu postaci, między punktami liniowo, przed pierwszym jak pierwszy, za ostatnim jak ostatni. Każda strona ma tyle razy więcej HP, a jej leczenie, osłony, powstania i HP przywołańców liczą się od HP z karty (tools/pvp-arena-sim.mjs).",
-              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
-            },
-            "maxMoves": { "type": "integer", "minimum": 2, "description": "Po tylu ruchach obu stron razem walkę kończy sędzia." },
-            "drawMargin": { "type": "number", "minimum": 0, "maximum": 1, "description": "Remis, gdy części własnego HP, które zostały obu stronom, różnią się najwyżej o tyle (1496 A; HP przyjęte przez przywołańce strony liczy się, jakby trafiło w postać)." },
-            "healFade": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["from", "perMove"],
-              "description": "Leczenie słabnie w pojedynkach (1498 A): od ruchu from każdy kolejny ruch odbiera leczeniu część perMove, aż nic z niego nie zostanie. Ruchy liczy się na dwie postacie, także w bitwach wojen gildii.",
-              "properties": {
-                "from": { "type": "number", "minimum": 0 },
-                "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
-              }
-            },
-            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "Własny limit odbicia pojedynków, ponad limit każdej walki z balance.json (combat.reflectCap, #414). W grze brak: od #414 jeden limit dla wszystkich walk (wcześniej 1498 A: połowa, 1710 A: 75%, tylko w pojedynkach)." },
-            "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich. W grze ćwierć (1709 A, 12.12.2026; przegląd Areny #284, tools/arena-review.mjs)." },
-            "summonHp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część swojego HP ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całe (tak jest w grze; przegląd Areny #284 odradził połowę HP)." },
-            "summonPower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część siły ciosów i trucizny ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całą. W grze 70% (1711 A, 12.12.2026), tylko u form do etapu summonStages." },
-            "summonStages": { "type": "integer", "minimum": 1, "description": "Do którego etapu formy przywoływacza działają summonHp i summonPower (1711 A: do 3., czyli Arkanista, Truciciel, Druid, Nekromanta, Mistrz Łowów, Arcydruid, Licz i Władca Puszczy). Bez tego pola u wszystkich form." }
+            "drawMargin": { "type": "number", "minimum": 0, "maximum": 1, "description": "Remis, gdy części własnego HP, które zostały obu stronom, różnią się najwyżej o tyle (1496 A; HP przyjęte przez przywołańce strony liczy się, jakby trafiło w postać)." }
           }
         },
         "rating": {
@@ -1295,15 +1273,9 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "movesPerFighter",
                 "drawMargin"
               ],
               "properties": {
-                "movesPerFighter": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "description": "Po ilu ruchach na każdego walczącego walkę kończy sędzia."
-                },
                 "drawMargin": {
                   "type": "number",
                   "minimum": 0,
