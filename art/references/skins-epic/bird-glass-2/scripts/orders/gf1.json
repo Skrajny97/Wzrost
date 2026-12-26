@@ -1,0 +1,16 @@
+{
+ "skin2-glass-female-a": {
+  "entry": "the walking figure from the first picture drawn again as a woman by the same hand: the same upright proud bearing, height, place and strict side view, the same living stained glass, but a woman: tall and slender, a slim neck, a woman's breast, a narrow waist, round hips, slim arms. On her head the same tall crown of pointed glass blades, golden yellow in front, ruby ones swept back behind; a ruby half-mask covers brow and nose with one slanted eye glowing white; below it her own bare face, light natural skin, soft red lips, a small fine chin. From under the crown her very long midnight blue hair streams far back in the wind behind her shoulders, one full mass of thick shining waves that part only near the tips, steel blue on the ridges, nearly black in the depths. On the near shoulder three or four slim overlapping ruby shards, smaller than the man's, pointing back. Her bodice is made of warm stained glass panes in thin brown lead lines that follow breast and waist: yellow at the heart, amber around it, orange and ruby towards the back. The near arm hangs relaxed a little behind her: a slim sleeve of ruby and violet glass with one golden stripe, a small slender bare hand. A narrow dark ruby belt with a golden glass clasp. A long gown flows from her hips down to her ankles, close at the hips and wide only at the hem: above it is a window of ruby and orange panes with one golden yellow flame, an overskirt with a thin golden edge open at the front; from the knees down it ends in long soft deep violet folds with light violet ridges that trail back a little with the step; slim ruby boots look out under the hem, one foot before the other. No cloak and no cape: her back is bare. Dark, middle and light clearly apart, rich clean colours, a crisp dark outline; nothing in the hands, no staff; facing right, only one eye showing; the whole figure inside the image with room at the left for the hair, isolated figure on a plain background",
+  "references": [
+   {
+    "path": "art/inputs/walks/skin2-glass-male-pattern.png",
+    "usage": "the pattern: copy this figure's pose, height, size of the head, place, strict side view, crown, mask, glass, arm and step and the quality of the drawing exactly; but a woman's build, face, hair and gown"
+   },
+   {
+    "path": "art/references/skins-epic/round-9/portraits/kleryk-kobieta-B-gra.png",
+    "usage": "the new look: the same woman: her red lips and small chin under the ruby half-mask, the crown of yellow and ruby glass, the long dark blue hair blown to the side, the bodice of yellow panes, the gown of red and orange panes with golden edges that ends in violet folds, the colours; not her standing pose, no staff, no cloak"
+   }
+  ],
+  "style": "art/inputs/walks/skin2-glass-male-pattern.png"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "skin2-glass-male-head": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/skin2-glass-male-head.png",
+   "mask": "art/inputs/walks/skin2-glass-male-head-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. This man is a living stained-glass window: flat panes of coloured glass in thin dark lead, clear facets, lit from inside. His crown: tall pointed shards of glass standing close together on the brow, each a clean blade of two flat facets, cream white gold on the one side, deep amber on the other, a thin brown line round it; the second shard from the front the tallest, the others falling away to the back, the last two of ruby glass leaning back; no flames, no fur, no noise inside the shards. His mask: over brow, eye and nose and round the back of the head close panes of ruby glass in thin lead; one narrow eye glowing pure white inside an amber ring; an amber pane over the brow and an amber line down the straight nose; the nose stands out in the strict profile. The bare jaw below stays as it is. His breast: a few large flat panes of glass in thin brown lead that follow the chest, white gold at the heart with the light shining through, golden yellow beside it, amber and orange lower down, ruby at the back; each pane smooth, with one lighter facet and a sharp glint; no scales, no muscles, no cross, no star. Everything else stays as it is. No sparks, no glow around him, no background"
+  }
+ }
+}

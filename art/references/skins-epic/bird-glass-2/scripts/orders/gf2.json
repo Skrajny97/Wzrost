@@ -1,0 +1,11 @@
+{
+ "skin2-glass-female-crown": {
+  "entry": {
+   "tool": "inpaint",
+   "input": "art/inputs/walks/skin2-glass-female-crown.png",
+   "mask": "art/inputs/walks/skin2-glass-female-crown-mask.png",
+   "transparent": true,
+   "prompt": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. Her crown: tall pointed shards of glass standing close together on the brow of the ruby mask, each a clean blade of two flat facets, cream white gold on the one side, deep amber on the other, a thin brown line round it; the second shard from the front the tallest, the others falling away to the back, behind them three slim shards of ruby glass leaning back; no flames, no fur, no noise inside the shards. Her hair: very long shining midnight blue hair that streams far back in the wind from under the crown, behind her shoulder and her back: one full waving mass with long smooth strands, light steel blue along the crests of the waves, deep blue between, nearly black in the hollows; only near its end it parts into four or five locks that run out in thin curled tips at different heights; lively and light, no sack, no helmet, no straight curtain, no single threads. The mask, the face, the shards on the shoulder, the arm, the bodice and the gown stay as they are. No sparks, no glow, no background"
+  }
+ }
+}

@@ -412,3 +412,41 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Wybrane szkice: siedząca figura 3, głowa 2, błyskawica 3. Jedna wersja, bo reszta różniła się tylko drobiazgami.
 - Wielkość: oko–siodło 35, oko–podeszwa 60 (reguła 34,8 i 60,7).
 - Gdy inni zlecają rysowanie w tym samym czasie, `wrath2/run.sh` czeka tylko na wolne miejsce za trwającym zleceniem. Drugie czekające zlecenie GitHub by odwołał.
+
+## Ptak z Wyraju i Żywy Witraż: cztery nowe chody (26.12, noc)
+
+- Autor: „Tylko ten Gniew Niebios odstaje teraz od reszty, którą jakoś zrobiłeś chyba gorzej”. Chody obu skórek powstały więc od nowa, on i ona, na poziomie Gniewu A. Na stronie ocen: Ptak, on 3571, Witraż, on 3574, Ptak, ona 3578, Witraż, ona czeka na dopisanie. Pliki w `reszta-bw/`, na gałęzi roboczej w `art/references/skins-epic/bird-glass-2/`.
+
+### Jak powstają
+
+- Kolejność: cała postać (jedno wywołanie, 4 wersje), potem części w maskach (po 4 wersje), kolory z portretu, arkusz do akceptacji, chód, pomiar, film.
+- **Wzór pod maską decyduje o wyniku.** PixelLab trzyma się go prawie piksel w piksel i dodaje światło, miękkość i końcówki. Słaby wzór daje ładniej pocieniowany słaby kształt. Najlepiej wyszły włosy i pióropusz: program rysuje jedną falującą masę pasm ze światłem na grzbietach fali (`stream` w `hairlib.py`, pióra w `birdf2.py`), a PixelLab robi z tego loki i podwinięte końce.
+- **Nogi przez kolor.** W klatce startowej ubrana jest tylko bliższa noga, a cała reszta postaci ma jeden kolor, którego w stroju nie ma: róż przy zieleni, zieleń przy czerwieni. Nogę wycina się wtedy ze wszystkich ośmiu klatek po samym kolorze (`nearleg.py`). Dalsza noga to bliższa z klatki o cztery dalszej, ciemniejsza i 1 px w prawo. Pył poza obrysem usuwa `trim`, a udo, które w klatce 3 i 7 zasłania dłoń, domyka `limb` albo `fill`.
+- Z czterech chodów jednego zlecenia każdą klatkę wybiera się osobno (`PICK`). Smukłe nogi jej (Ptak) w kolorach rubinu są też nogami jej (Witraż), bo spod sukni widać tylko buty.
+- **Płaszcz z osobnych rysunków.** Każde pióro i każde ostrze jest całe, także pod sąsiadem, i wychyla się chwilę po poprzednim (`LAG`). Nic nie miga, a wachlarz sprężynuje. Końcówkę, która zostaje sama pod uniesionym butem, usuwa `islands`.
+- **Ręka** to jeden rysunek z barkiem i łokciem (`Arm` w `walklib.py`). Jemu narysował ją PixelLab osobno, obok postaci. Zamach nadgarstka około 16 px w każdą stronę u niego, 10–11 px u niej.
+- **Włosy** to jeden rysunek i fala od nasady do końców (`flow`). Faza musi zależeć trochę także od wysokości. Gdy zależy tylko od odległości od głowy, wszystkie pasma przeskakują w tej samej kolumnie i widać pionowy szew.
+- **Suknia z trzech części:** wierzchnia ze złotą krawędzią i tylnymi fałdami, spodnia fioletowa z przodu i szklany pas. Wychylenie całymi rzędami o więcej niż 3 px łamie ukośne fałdy w ząbki. Dlatego w spodniej części przesuwają się gładkie linie zagłębień (`VAL` w `glasswwalk.py`), każda rysowana jako jedna ciemna kreska, a światło między nimi pochodzi z rysunku PixelLab (wartość środkowa z siedmiu rzędów). Przód idzie za nogą o 0–7 px, rąbek unosi się z przodu do 5 px.
+- Korona, włosy i odłamki mają z PixelLab własny ciemny obrys, więc nie dostają drugiego, czarnego (`bare` w `finish`). Z podwójnym obrysem loki wyglądają na zalane.
+- Złoto, szmaragd i skóra jego i jej leżą na tych samych stopniach portretu (`dye_bird.py`). Włosy Witrażu, jej, są trochę szarsze od płaszcza, bo w czystym granacie zlewały się z nim.
+- Wszystkie cztery postacie Witrażu, jej, wyszły twarzą w lewo, choć polecenie mówiło o prawej. Lustrzane odbicie nic nie kosztuje i niczego nie traci.
+- Twarzy nikt nie malował ręcznie. Poprawione są tylko kolory ust i skóry.
+
+### Wybrane szkice (ziarna)
+
+- Ptak, on: postać 262476462 (0 i 1), ciało 882207427, plecy bez ręki 1434449515, ręka 1306761762, nogi 1222302620, 841220489, 814097497.
+- Witraż, on: postać 580800058 (2), ciało 1947225717, plecy 597728760, głowa 1674826531, odłamki na barku 435198897, pierś 1460254686, ręka 1248907972, nogi 376809336.
+- Ptak, ona: postać 366275055 (3, a poza do nóg z 2), pióropusz 1529530861, włosy 594347392, nogi 110864221, 1233723772, 1616489652.
+- Witraż, ona: góra 225183548 (0), suknia 225183548 (2), korona 2094373244, włosy 1773079598, dłoń z Ptaka, jej.
+
+### Pomiar i koszt
+
+- Najniższy rząd 122 we wszystkich 32 klatkach. Głowa z nakryciem identyczna, idzie tylko 0, 1, 2, 1 px w górę, na boki 0. Stojąca stopa około 76, 64, 53. Od klatki do klatki rysuje się na nowo 50–67 % postaci (Gniew A 58–64), najmniej u Witrażu, jej, bo suknia zasłania nogi.
+- Koszt w PixelLab: Ptak, on 1,07 USD, Witraż, on 1,72, Ptak, ona 0,43, Witraż, ona 0,40. Razem 3,62 USD.
+
+### Pliki
+
+- Skrypty `birdwalk.py`, `glasswalk.py`, `birdwwalk.py`, `glasswwalk.py` dają osiem klatek, `film.py` film, `measure.py` pomiar, `export.py` warstwy. Kopia na gałęzi (`scripts/`) działa sama, sprawdzone: wychodzą te same klatki co do piksela. Wybrane szkice leżą obok skryptów (`scripts/bf-h1.png` i podobne, nogi w `scripts/drafts/`), wszystkie pozostałe są na gałęzi `art-drafts`.
+- Warstwy w `reszta-bw/warstwy/`: `<część>-8.png` to osiem klatek z samymi widocznymi pikselami części, razem dają dokładnie całą postać. `part-<część>.png` to cała część, także to, co leży pod innymi. Dla efektów Witrażu osobno: `breast`, `pauldron`, `crown`, `coat` albo `gown`, `cloak-blade-…`.
+- Kolejka zleceń: `run2.sh` pyta co 3 s o wolne miejsce, ma własną blokadę, żeby dwa zlecenia jednej osoby nie wypchnęły się nawzajem, i ponawia zlecenie, które wypchnął ktoś inny.
+- Nie ma jeszcze: jeźdźców (robi je osobny agent), odcieni skóry, masek i efektów.

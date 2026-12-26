@@ -1,0 +1,10 @@
+{
+ "skin2-bird-male-legs": {
+  "start": "in/skin2-bird-male-legs.png",
+  "description": "a tall upright man with a golden falcon mask, a plume and a mantle of green feathers; his whole body, both arms, both hands and his far leg are plain pink; only his near leg, the one closer to the viewer, is dressed, always the same in every frame: a close near-black and dark green trouser leg, an emerald knee plate with a thin golden rim, a slim emerald greave with a thin golden edge at the back, a dark boot, no skirt, no coat, no cloak, no cape, no staff, nothing floating around, walking with a calm, even, quiet, upright step at a steady speed, the heel of the front foot coming down first and the sole rolling flat, both arms swinging evenly like pendulums at the sides, the head and the torso steady and the same in every frame, only rising and sinking a little, the body in strict profile in every frame, the hands empty"
+ },
+ "skin2-glass-male-legs": {
+  "start": "in/skin2-glass-male-legs.png",
+  "description": "a tall upright man with a ruby mask, a tall crown of glass shards and a ruby shoulder piece; his whole body, both arms, both hands and his far leg are plain green; only his near leg, the one closer to the viewer, is dressed, always the same in every frame: a close dark ruby red trouser leg, a bright ruby knee plate, a slim ruby red glass boot with one light stripe along the shin and a pointed toe, no skirt, no coat, no cloak, no cape, no staff, nothing floating around, walking with a calm, even, quiet, upright step at a steady speed, the heel of the front foot coming down first and the sole rolling flat, both arms swinging evenly like pendulums at the sides, the head and the torso steady and the same in every frame, only rising and sinking a little, the body in strict profile in every frame, the hands empty"
+ }
+}
