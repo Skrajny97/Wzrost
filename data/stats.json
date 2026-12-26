@@ -38,14 +38,14 @@
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Klerykowi wzmacnia leczenie i osłony, a trochę też ciosy, i po każdej wygranej walce na wyprawie oddaje mu więcej HP. Magowi wzmacnia trochę ciosy. Obu daje szybkość, odporność na magię i dużo many, a od many zależą osłony z many i HP przywołańców. Pozostałym klasom odrobinę wzmacnia ciosy i odzysk HP po wygranej walce, a Wojownikowi także leczenie z jego umiejętności. Każdemu wzmacnia mikstury leczenia i many.",
+    "combat": "Klerykowi wzmacnia leczenie i osłony, a trochę też ciosy, i po każdej wygranej walce na wyprawie oddaje mu więcej HP. Magowi wzmacnia trochę ciosy. Obu daje szybkość, odporność na magię i dużo many, a od many zależą osłony z many oraz HP i ciosy przywołańców. Pozostałym klasom odrobinę wzmacnia ciosy i odzysk HP po wygranej walce, a Wojownikowi także leczenie z jego umiejętności. Każdemu wzmacnia mikstury leczenia i many.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają.",
+    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają. Mistrzowi Łowów, Nekromancie i ich kolejnym formom wzmacnia też ciosy przywołańców.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {

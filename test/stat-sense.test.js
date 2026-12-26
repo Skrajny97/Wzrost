@@ -66,14 +66,18 @@ const few = (level) => balance.statRule.pointsPerLevel * Math.min(5, Math.ceil(l
 // without the potions, which Mądrość strengthens alike for every class and
 // no more past its limit (balance.potionWisdom).
 const strength = (player) => Math.log(exactPower({ ...values(player), potions: 0 }, content));
-// The forms whose summons have their HP out of mana (the Arkanista's line):
-// since 26.12.2026 the Moc counts it (summonGuard), so a point of Mądrość
-// shows as much as the duels had said before: 4 of ten points in it and 2 in
-// Witalność beat the game's advice for this line by up to 8.5%
-// (DECISIONS.md, „Reszta gry po balansie”, 8), and all of them in Mądrość a
-// Stwórca Żywiołów's by 11%. Its advice waits for the next balance of all the
-// classes („Moc widzi manę i Artefakty”, 7).
-const callsByMana = (character, data = content) => data.evolutionSkills.some((skill) => skill.evolution === character.evolution && skill.params?.hpFrom === 'mana');
+// The summoners whose second statistic strengthens their summons (summonForceOf,
+// 26.12.2026): the Arkanista's line by its mana, the Łowca's and the
+// Nekromanta's by Percepcja. The Moc counts every further point of it as much
+// as the first, so it sees up to a tenth more in putting them all there. The
+// duels do not: against all the lines of its stage no spread of a summoner
+// beats the game's advice by more than 7%, an Arkanista's without any
+// Witalność by 9.5% (8.7% before), and most by less than they did before the
+// rule (DECISIONS.md, „Druga statystyka wzmacnia przywołańców”).
+const callsBySecond = (character, data = content) => {
+  const form = data.evolutionsById[character.evolution];
+  return Boolean(form) && (form.trait.params?.summonMana > 0 || statGivesOf(character, data).perception?.summons > 0);
+};
 
 describe('where the points come from', () => {
   test('a character level gives everybody 14 to give out, a class level none', () => {
@@ -205,7 +209,7 @@ describe("the class's own statistics give the most", () => {
             }
           }
         }
-        assert.ok(top - advised <= (callsByMana(character) ? 0.12 : most), `${nameOf(player)}: ${(100 * (top - advised)).toFixed(1)}% more with ${JSON.stringify(best)}`);
+        assert.ok(top - advised <= (callsBySecond(character) ? 0.12 : most), `${nameOf(player)}: ${(100 * (top - advised)).toFixed(1)}% more with ${JSON.stringify(best)}`);
       }
     }
   });
@@ -258,14 +262,14 @@ describe('on the characters as they are, a point gives what the game says', () =
   test('the main statistic, Witalność and the second one of the class are worth about as much', () => {
     for (const { name, level, gain, main, second, character } of usual) {
       const [mine, life, other] = [gain[main], gain.vitality, gain[second]];
-      const least = callsByMana(character) ? 0.35 : 0.4;
+      const least = callsBySecond(character) ? 0.35 : 0.4;
       // On the first levels the weapon gives most of a blow, so a point of
       // Witalność is worth more there than one of the main statistic.
       // The Tarcza many of an Arkanista holds as much as its mana, up to a
       // share of its HP: below that share a point of Mądrość raises it and one
       // of Witalność does not, so the two are weighed together.
       assert.ok(life <= (level < 10 ? 1.7 : 1.45) * mine && life >= least * mine && (life + other) / 2 >= 0.5 * mine, `${name}: Witalność ${(life / mine).toFixed(2)} of the main one, ${second} ${(other / mine).toFixed(2)}`);
-      assert.ok(other <= 1.2 * Math.max(mine, life) && other >= 0.38 * mine, `${name}: ${second} ${(other / mine).toFixed(2)} of the main one`);
+      assert.ok(other <= (callsBySecond(character) ? 1.25 : 1.2) * Math.max(mine, life) && other >= 0.38 * mine, `${name}: ${second} ${(other / mine).toFixed(2)} of the main one`);
     }
   });
 
@@ -276,7 +280,7 @@ describe('on the characters as they are, a point gives what the game says', () =
   });
 
   test('„Rozdaj według klasy” is within a few hundredths of the best spread there is, and all in Witalność never beats it', () => {
-    for (const { name, loss, character } of judged) assert.ok(loss <= (callsByMana(character) ? 0.085 : 0.06), `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
+    for (const { name, loss, character } of judged) assert.ok(loss <= (callsBySecond(character) ? 0.085 : 0.06), `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
     // (Before the tenth level the weapon gives most of a blow.)
     for (const { name, level, allLife } of usual) if (level >= 10) assert.ok(allLife < 0.002, `${name}: all in Witalność, ${(100 * allLife).toFixed(2)}%`);
     for (const { id } of content.classes) {
@@ -490,6 +494,13 @@ describe('nothing goes over the whole and nothing falls', () => {
     }
   });
 
+  // What a point gives otherwise from an evolution on: a summoner's Mądrość
+  // strengthens its summons' blows by its mana in the place of its own a
+  // little (summonForceOf, 26.12.2026), and at the Arcydruid and the Stwórca
+  // Żywiołów some of the speed comes from Intelekt, at the Demiurg, who calls
+  // nothing, from Mądrość again.
+  const INSTEAD = new Set(['arcanist wisdom blows', 'primordial wisdom blows', 'archdruid wisdom speed', 'wilds-father wisdom speed', 'primordial wisdom speed', 'demiurge intellect speed']);
+
   test('no evolution takes HP or any effect of a point away', () => {
     for (const form of content.evolutions) {
       const [was, is] = [form.from ?? null, form.id].map((evolution) => ({ classId: form.classId, evolution }));
@@ -500,7 +511,23 @@ describe('nothing goes over the whole and nothing falls', () => {
         const at = after[as[stat] ?? stat];
         // The stat that takes another's place gives what that one did.
         if (Object.values(as).includes(stat) && !Object.values(asOf(was)).includes(stat)) continue;
-        for (const [effect, value] of Object.entries(effects)) assert.ok((at?.[effect] ?? 0) >= value, `${form.id} ${stat} ${effect}`);
+        for (const [effect, value] of Object.entries(effects)) assert.ok((at?.[effect] ?? 0) >= value || INSTEAD.has(`${form.id} ${stat} ${effect}`), `${form.id} ${stat} ${effect}`);
+      }
+    }
+  });
+
+  test('where Intelekt gives some of the speed in the place of Mądrość, nobody slows down at the evolution', () => {
+    for (const [id, level] of [['archdruid', 200], ['primordial', 300], ['wilds-father', 400]]) {
+      const form = content.evolutionsById[id];
+      const firstOf = (one) => (one.from ? firstOf(content.evolutionsById[one.from]) : one);
+      for (const set of [0, 1, 2]) {
+        const { character, equipped } = playerOf('realistic', form.classId, level, content, set, firstOf(form).path);
+        const [before, after] = [form.from, id].map((evolution) => {
+          const one = { ...character, evolution, points: {} };
+          return combatValues({ ...one, points: autoDistribute(one, content) }, equipped, content);
+        });
+        assert.ok(after.speed >= before.speed * 0.98, `${id} (set ${set}): ${before.speed.toFixed(3)} → ${after.speed.toFixed(3)}`);
+        assert.ok(after.summonForce > before.summonForce, `${id} (set ${set}): ${before.summonForce} → ${after.summonForce}`);
       }
     }
   });

@@ -35,7 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
-import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonGuard } from './preview.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonBlows, summonGuard } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -629,7 +629,11 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
   // wears all a character wears at the character's levels. Before, with
   // three items, a class level of its own and its strength set by
   // classLevelCurve, all of it from its weapon.
-  const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true }, content);
+  // A companion has no Rdzeń and less of its second statistic than a
+  // character of its levels, so its summons count it for as many times more
+  // as its form says (`companionSummons`): they strike as before 26.12.2026.
+  const summonTimes = companionForm(at, content)?.companionSummons ?? 1;
+  const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true, summonTimes }, content);
   const bonus = traitBonuses(at, content);
   const bond = bondBonus(at, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
@@ -1088,6 +1092,8 @@ export function companionValues(companion, owner, content, gear = null) {
     boost: companionBoost(companionClassLevel(at), content),
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
+    // How much harder its summons strike by its mana or its Percepcja.
+    summonForce: unit.summonForce ?? 0,
     // How many times harder its critical hit is, its Percepcja in it.
     critical: tuning.critMultiplier + (unit.critPower ?? 0),
     // And how much stronger its Intelekt makes its skills' blows.
@@ -1209,7 +1215,12 @@ export function companionPower(companion, owner, content, gear = null, { bare = 
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
-      ...(!bare && { shield: manaShield(unit), guard: summonGuard(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
+      ...(!bare && {
+        shield: manaShield(unit),
+        guard: summonGuard(unit),
+        calls: summonBlows({ summonForce: unit.summonForce, skills: unit.skills, evolution: companionForm(at, content)?.id }, content),
+        form: formPower(companionForm(at, content)?.id, at.classId, content),
+      }),
     },
     content,
   );

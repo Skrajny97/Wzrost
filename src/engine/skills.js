@@ -19,7 +19,7 @@
 // 100) does the same once more, with a higher top level, and so does the
 // third (class level 200).
 
-import { WISE, isPowered, poweredParams, wiseParams } from './combatant.js';
+import { WISE, isPowered, poweredParams, summonedParams, wiseParams } from './combatant.js';
 import { gearKey, magicArmed } from './gear.js';
 import { counted, decimalText, word } from './text.js';
 
@@ -494,7 +494,8 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
 // combatant's wisdomForce; combatant.js) and its critical hit as many times
 // harder as its Percepcja makes it (`critical`), and its blows as much
 // stronger as its Intelekt makes them (`power`, the combatant's skillPower),
-// so that the card says what the fight does.
+// its summons' as much more as its mana or its Percepcja does (`called`, its
+// summonForce), so that the card says what the fight does.
 /**
  * @param {Skill} skill
  * @param {number} level
@@ -503,13 +504,15 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
  * @param {number} [force]
  * @param {number} [critical]
  * @param {number} [power]
+ * @param {number} [called]
  */
-export function skillView(skill, level, content, maxMana = null, force = 0, critical = undefined, power = 1) {
+export function skillView(skill, level, content, maxMana = null, force = 0, critical = undefined, power = 1, called = 0) {
   const top = topLevel(skill, content);
   /** @param {number} at */
   const effectAt = (at) => {
     const params = skillParams(skill, at, content);
-    const wise = force > 0 ? wiseParams(params, 1 + force) : params;
+    const healing = force > 0 ? wiseParams(params, 1 + force) : params;
+    const wise = called > 0 && skill.kind === 'summon' ? summonedParams(healing, 1 + called) : healing;
     return skillText(skill.effect, skill, power !== 1 && isPowered(wise) ? poweredParams(wise, power) : wise, content, critical);
   };
   const shown = Math.max(1, level);
@@ -547,8 +550,9 @@ export function skillView(skill, level, content, maxMana = null, force = 0, crit
 // the first evolution's class level and `need`, what the skills still need
 // before it (evolutionBlock's code, or null). `maxMana`: the character's,
 // for the skills' costs (skillCost), and `force`, the share more its Mądrość
-// gives their heals and shields, `critical`, its critical hit, and `power`,
-// how much stronger its Intelekt makes their blows (skillView).
+// gives their heals and shields, `critical`, its critical hit, `power`, how
+// much stronger its Intelekt makes their blows, and `called`, how much
+// stronger its mana or its Percepcja its summons' (skillView).
 /**
  * @param {Character} character
  * @param {Content} content
@@ -556,8 +560,9 @@ export function skillView(skill, level, content, maxMana = null, force = 0, crit
  * @param {number} [force]
  * @param {number} [critical]
  * @param {number} [power]
+ * @param {number} [called]
  */
-export function skillsView(character, content, maxMana = null, force = 0, critical = undefined, power = 1) {
+export function skillsView(character, content, maxMana = null, force = 0, critical = undefined, power = 1, called = 0) {
   const learned = character.skills ?? {};
   const points = skillPoints(character, content);
   const { paths, secondClassLevel } = content.balance.skills;
@@ -573,7 +578,7 @@ export function skillsView(character, content, maxMana = null, force = 0, critic
           open: true,
           evolution: evolution.id,
           chosen: evolution.skills,
-          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana, force, critical, power), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
+          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana, force, critical, power, called), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
         },
       ]
     : levels.map((classLevel) => {
@@ -593,7 +598,7 @@ export function skillsView(character, content, maxMana = null, force = 0, critic
           classLevel,
           open: character.classLevel >= classLevel,
           chosen: known,
-          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana, force, critical, power), state: stateOf(skill) })),
+          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana, force, critical, power, called), state: stateOf(skill) })),
         };
       });
   const raisable = Object.entries(learned).some(([id, level]) => content.skillsById[id] && level < topLevel(content.skillsById[id], content));

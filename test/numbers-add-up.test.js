@@ -70,7 +70,7 @@ const shares = (level) => ({ physical: 1, magical: 1 - reduction(RESIST, level, 
 
 // The percents of a skill's card, by the names of its numbers.
 const told = (skill, rank, values, names) =>
-  skillView({ ...skill, effect: names.map((name) => `{${name}%.1}`).join('|') }, rank, content, null, 0, undefined, values.skillPower).effect.split('|').map((text) => (text.startsWith('{') ? null : Number(text.replace('%', '').replace(',', '.')) / 100));
+  skillView({ ...skill, effect: names.map((name) => `{${name}%.1}`).join('|') }, rank, content, null, 0, undefined, values.skillPower, values.summonForce).effect.split('|').map((text) => (text.startsWith('{') ? null : Number(text.replace('%', '').replace(',', '.')) / 100));
 
 function check({ character, equipped }, level, label, wrong) {
   const ok = (right, words) => right || wrong.push(words);

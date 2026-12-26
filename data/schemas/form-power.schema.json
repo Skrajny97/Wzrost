@@ -7,6 +7,7 @@
   "required": [
     "measured",
     "plain",
+    "calls",
     "classes",
     "forms"
   ],
@@ -24,6 +25,11 @@
       "description": "Część ciosów postaci zadanych bez umiejętności, średnia z form (pojedynki): tyle waży w Mocy siła zwykłych ciosów, resztę siła umiejętności.",
       "exclusiveMinimum": 0,
       "exclusiveMaximum": 1
+    },
+    "calls": {
+      "type": "object",
+      "description": "Forma, której przywołańce biją mocniej dzięki manie albo Percepcji (summonForceOf w src/engine/stat-gives.js), i część jej obrażeń, którą zadałyby bez tego: tyle waży w Mocy to, co dodają im mana albo Percepcja.",
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
     },
     "classes": {
       "type": "object",
