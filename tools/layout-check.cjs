@@ -767,12 +767,12 @@ function audit(frame) {
   // column of no width, and nothing ran out of a frame): in no column at all, on
   // four lines or more in one under 60 px or ten in one under 130, or a word of
   // the game broken in the middle for want of room (a character's name, longer
-  // than any, may break).
+  // than any, and a web address may break).
   function broken(el) {
     if (getComputedStyle(el).hyphens === 'auto') return null;
     for (const node of el.childNodes) {
       if (node.nodeType !== 3) continue;
-      for (const word of node.textContent.matchAll(/(?<!\p{L})\p{L}{4,14}(?!\p{L})/gu)) {
+      for (const word of node.textContent.matchAll(/(?<![^\s„“"'(])\p{L}{4,14}(?![^\s”"').,:;!?…])/gu)) {
         const range = document.createRange();
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
