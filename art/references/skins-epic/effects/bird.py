@@ -149,3 +149,49 @@ def cloak(still, feathers):
         quill = bent(curve)
         out[f'FE.{name}.0'] = feather(still[f'FE.{name}.0'], quill, number, (spot * quill[-1][2], 9.5))
     return out
+
+
+def cloaked(cells, feathers):
+    """The cloak of a rider, one picture: a pixel is of the front-most feather that
+    is so wide there; a spot and its ring are of the feather whose spot is nearest."""
+    quills = [(measured(line), half, spot) for _, line, half, spot in feathers]
+    quills = [(dense([point[:2] for point in line]), half, spot) for line, half, spot in quills]
+    spots = [min(line, key=lambda p: abs(p[2] - spot * line[-1][2]))[:2] for line, _, spot in quills]
+    out = {}
+    for (x, y), c in cells.items():
+        if lum(c) <= 13:
+            continue
+        far, number = min((math.dist((x + .5, y + .5), spot), n) for n, spot in enumerate(spots, 1))
+        if far <= 7 and violet(c):
+            out[x, y] = (PART['spot'], number, int(lum(c) < 58))
+            continue
+        if far <= 7 and golden(c):
+            out[x, y] = (PART['ring'], number, 0)
+            continue
+        ways = [beside(line, x, y) for line, _, _ in quills]
+        over = [off - width(way / line[-1][2], half) for (off, way), (line, half, _) in zip(ways, quills)]
+        front = next((n for n in range(len(quills) - 1, -1, -1) if over[n] <= .4), over.index(min(over)))
+        if over[front] <= 1.6:
+            off, way = ways[front]
+            out[x, y] = (PART['feather'], front + 1, max(0, round(way - .95 * off)))
+    return out
+
+
+def spans(cells, rows):
+    """The pixels of rows, each from its first to its last."""
+    return {(x, y): cells[x, y] for y, (left, right) in rows.items() for x in range(left, right + 1) if (x, y) in cells}
+
+
+def inside(cells, corners, wanted=lambda colour: True):
+    """The pixels whose middle lies within a shape."""
+    def within_it(x, y):
+        odd = False
+        for (a, b), (c, d) in zip(corners, corners[1:] + corners[:1]):
+            if (b > y) != (d > y) and x < a + (y - b) * (c - a) / (d - b):
+                odd = not odd
+        return odd
+    return {(x, y): c for (x, y), c in cells.items() if within_it(x + .5, y + .5) and wanted(c)}
+
+
+green = lambda c: c[1] >= c[0] + 6 and c[1] > c[2]
+leafy = lambda c: deep(c) and (green(c) or lum(c) > 150)
