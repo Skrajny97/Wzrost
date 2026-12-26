@@ -1,0 +1,14 @@
+{
+  "id": "skin2-narrator-male-trunk",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the side of his close charcoal coat as it looks without the near arm: the smooth doublet goes on round the ribs to his straight back, with one seam under the armpit; a dark leather belt runs level round the narrow waist to the back; under it the skirt of the coat falls over the hip in two long soft folds to its thin silver hem. Clear light towards the front, nearly black at the back, a dark outline along the back. No arm, no hand, no sleeve, no embroidery here, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-narrator-male-trunk.png",
+  "mask": "art/inputs/walks/skin2-narrator-male-trunk-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025614521238539
+  },
+  "images": 1
+}

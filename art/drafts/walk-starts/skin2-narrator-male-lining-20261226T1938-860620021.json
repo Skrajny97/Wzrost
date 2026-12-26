@@ -1,0 +1,14 @@
+{
+  "id": "skin2-narrator-male-lining",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the inside of a long cloak that hangs open behind a walking man, without the man: to the right of its thin golden edge one sees the lining, a living night sky on deep midnight blue cloth: many small silver stars of different sizes, four or five of them bright and four-pointed, and one large thin golden constellation of six stars joined by fine lines across its lower half; long soft folds run from the shoulder down to the hem, darker near the top and beside the golden edge, a little lighter towards the hem; the hem falls in a soft uneven wave with a dark outline. Quiet, deep and clear like a real night sky. No man, no arm, no legs, no moon, no planets, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-narrator-male-lining.png",
+  "mask": "art/inputs/walks/skin2-narrator-male-lining-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08013259047932095
+  },
+  "images": 1
+}

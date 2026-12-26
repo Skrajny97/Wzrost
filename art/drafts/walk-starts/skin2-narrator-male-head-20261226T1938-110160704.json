@@ -1,0 +1,14 @@
+{
+  "id": "skin2-narrator-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a man in a deep hood, in strict profile. The hood of heavy indigo cloth is up, smooth and round, with two or three soft folds towards the neck and one thin even golden edge round its opening; it stands a little over his brow and shades it. In front of the golden edge his own bare face in profile, light natural skin: the forehead and the eye socket in warm brown shade, one calm narrow eye glowing turquoise with a white point, a straight nose, closed firm lips, a strong clean-shaven chin, a soft shade under the cheekbone; under the chin a high charcoal collar with a silver edge. No hair, no beard, no mask, the far side of the hood does not show. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-narrator-male-head.png",
+  "mask": "art/inputs/walks/skin2-narrator-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08027092252837287
+  },
+  "images": 1
+}
