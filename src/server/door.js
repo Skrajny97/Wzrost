@@ -45,8 +45,8 @@ export const COPIED_ONCE = ['created_at', 'skip_tutorials'];
 const PASSWORD_HERE = 'server 0';
 
 // What is asked of the account and not of the game: server 0 answers it, as
-// if asked without the number. The phones too, until server 1 has news of its
-// own for them (step 5 of the plan).
+// if asked without the number. The phones too: they are the account's, and
+// server 0 sends them what came due on every server (push.js).
 const ACCOUNT = /^\/(auth\/.+|me\/.+|account\/rating|push\/.+|discord\/.+)$/;
 // Of it, what may change the row.
 const CHANGES = /^\/(auth|me|account)\//;

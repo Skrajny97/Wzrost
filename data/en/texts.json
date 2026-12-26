@@ -313,6 +313,7 @@
   "pushBuildBody": ["{building}: level {level} ready."],
   "pushStoreTitle": ["Store full"],
   "pushStoreBody": ["{buildings}: production halted until collected."],
+  "pushServer": ["{title} · Server {server}"],
   "pushTestTitle": ["Test notification"],
   "pushTestBody": ["This is how you will hear when an exploration, a build or work in a profession ends."],
   "emailConfirmSubject": ["Confirm your e-mail address in Insight"],

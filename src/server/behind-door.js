@@ -2,8 +2,9 @@
 // player's request passed on (door.js). To another server the game's own says
 // that an account comes in or is deleted: the account is server 0's, and there
 // is its copy, under the same number, for everything the account has on that
-// server to belong to. And what both need to count their money as one
-// (money-together.js).
+// server to belong to. It asks there for the notices that came due, as the
+// phones are the account's too (push.js). And both say what they need to count
+// their money as one (money-together.js).
 
 import { removeAccount } from './accounts.js';
 import { COPIED, COPIED_ONCE } from './door.js';
@@ -11,6 +12,7 @@ import { serverPace } from './features.js';
 import { ApiError, json } from './http.js';
 import { sumsSaid, tokenAsked } from './money-together.js';
 import { newsGiven, purchaseGiven, stopHere } from './payments.js';
+import { noticesThere } from './push.js';
 
 // Of the copied columns, those no two accounts may have alike.
 const ONE_ACCOUNTS = ['email', 'google_sub', 'apple_sub', 'referral_code'];
@@ -19,7 +21,7 @@ const ONE_ACCOUNTS = ['email', 'google_sub', 'apple_sub', 'referral_code'];
 // hears of it. Never one in place of the other, whoever asks.
 const HEARD = {
   own: { '/api/taken': sumsSaid, '/api/token': tokenAsked, '/api/purchase': purchaseGiven, '/api/stop': stopHere },
-  other: { '/api/account': keepAccount, '/api/forget': forgetAccount, '/api/payment-news': newsGiven, '/api/purchase': purchaseGiven, '/api/stop': stopHere },
+  other: { '/api/account': keepAccount, '/api/forget': forgetAccount, '/api/notices': noticesThere, '/api/payment-news': newsGiven, '/api/purchase': purchaseGiven, '/api/stop': stopHere },
 };
 
 export async function behindDoor(request, env, url) {

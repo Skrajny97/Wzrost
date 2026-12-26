@@ -23,8 +23,11 @@ const GONE = new Set(['BadDeviceToken', 'DeviceTokenNotForTopic', 'Unregistered'
 export const apnsOn = (env) => env.APNS === 'on' && Boolean(env.APPLE_SERVICE_KEY_ID && env.APPLE_SERVICE_KEY_P8 && env.APPLE_TEAM_ID);
 
 // The accounts with a phone or a browser signed up, as a piece of SQL: whose
-// news is worth looking for (push.js, mentions.js, guild-rally.js).
-export const PHONES = 'SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL UNION SELECT user_id FROM apns_devices';
+// news is worth looking for (push.js, mentions.js, guild-rally.js). On another
+// server of the game, which has no phones, the ones the game's own asks about
+// (push.js, noticesThere).
+export const PHONES = `SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL UNION SELECT user_id FROM apns_devices
+  UNION SELECT value FROM json_each((SELECT value FROM server_settings WHERE key = 'phones'))`;
 
 async function device(context) {
   const session = await requireSession(context);

@@ -312,6 +312,7 @@
   "pushBuildBody": ["{building}: poziom {level} gotowy."],
   "pushStoreTitle": ["Pełny magazyn"],
   "pushStoreBody": ["{buildings}: produkcja stoi do zebrania."],
+  "pushServer": ["{title} · Serwer {server}"],
   "pushTestTitle": ["Próbne powiadomienie"],
   "pushTestBody": ["Tak przyjdą wieści o końcu wyprawy, budowy i pracy w profesjach."],
   "emailConfirmSubject": ["Potwierdź adres e-mail w grze Insight"],
