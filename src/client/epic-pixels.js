@@ -34,6 +34,15 @@ export const mod = (value, size) => ((value % size) + size) % size;
 /** @param {number} value @param {number} top */
 export const upTo = (value, top) => (value < 0 ? 0 : value > top ? top : value);
 
+// A gleam that slides through long hair, from the temple to the tips: how many
+// pixels in a tick, how much later in each lock than in the one over it, and how
+// many steps lighter the hair is so many pixels behind its head.
+const SLIDES = 5.5;
+const LOCK = 0.7;
+const SLID = [3, 4, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1];
+/** How many steps lighter a place of the hair is so many ticks after the gleam has set out. @param {number} ticks @param {number} lock from 1, the uppermost @param {number} along from the temple, in pixels */
+export const slid = (ticks, lock, along) => SLID[Math.floor((ticks - LOCK * lock) * SLIDES - along)] ?? 0;
+
 // A circle in sixty-fourths, so that a swell costs a look into a table.
 export const ROUND = 64 / (2 * Math.PI);
 export const SWELL = Float32Array.from({ length: 64 }, (_, step) => Math.sin(step / ROUND));

@@ -672,6 +672,9 @@ def winged(made, kind, picture):
 SHONE = 1.4
 SHARDS = {'shoulder': (2, 4), 'ear': (4.5, 4), 'crown': (5, 3.5), 'blade': (4, 5), 'fold': (6, 4.5)}
 LATER = .35
+# The blades of the cloak side by side, from the body to the tail (their numbers go
+# from the hindmost to the one in front): the light comes to them as a fan opens.
+FAN = [1, 5, 7, 9, 3, 8, 6, 2, 4]
 # (64 more where the light runs along a pane: it has a white front there.)
 RUNS = 64
 
@@ -691,12 +694,15 @@ def paned(made, kind, picture):
         name = 'blade' if which == PARTS['sapphire'] else 'fold' if which == PARTS['violet'] else 'crown' if which == PARTS['topaz'] else 'ear' if (row - eyes)[cells].mean() < 4 else 'shoulder'
         first, fast = SHARDS[name]
         # (The blades take it one after another, a fold a little later than the one beside it.)
-        first += LATER * (blades.max() - one) if name == 'blade' else one * 2 % 3 if name == 'fold' else 0
+        first += LATER * FAN.index(one) if name == 'blade' else one * 2 % 3 if name == 'fold' else 0
         ticks[cells] = RUNS + first + (along[cells] - 128) / fast
     ticks[part == PARTS['eyes']] = 3 * SHONE
     out = made.copy()
     out[:, :, 1] = np.round(ticks)
     out[:, :, 2] = piece
+    # (Of her hair the lock and how far along it.)
+    hair = part == PARTS['hair']
+    out[hair] = made[hair]
     out[part == 0] = 0
     return out
 

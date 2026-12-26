@@ -77,6 +77,9 @@ const FAMILIES = {
 };
 /** The family of each part. @type {('' | Family)[]} */
 const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair', 'billow', 'gold'];
+// The light of the hair where it is not red: violet with the moth, blue with the window.
+/** @type {Partial<Record<Living, number>>} */
+const HAIR = { moth: SHEEN[SHEEN.length - 1], glass: colour('c0d4ec') };
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 
@@ -148,8 +151,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   const steps = {};
   for (const [family, counts] of Object.entries(seen)) {
     const known = FAMILIES[/** @type {Family} */ (family)];
-    // (The hair of the bird is red, that of the moth violet.)
-    const ramp = rampOf(counts, family === 'hair' && living === 'moth' ? { ...known, light: SHEEN[SHEEN.length - 1] } : known);
+    const ramp = rampOf(counts, family === 'hair' ? { ...known, light: HAIR[living] ?? known.light } : known);
     ramps[family] = ramp;
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }

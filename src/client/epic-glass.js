@@ -12,7 +12,7 @@
 // one pane, and when the light comes to it, its map says (tools/epic-maps.py
 // window).
 
-import { PART, PARTS, chance, colours, like, mod, upTo } from './epic-pixels.js';
+import { PART, PARTS, chance, colours, like, mod, slid, upTo } from './epic-pixels.js';
 
 /** @typedef {import('./epic-paint.js').Figure} Figure */
 /** @typedef {Record<import('./epic-paint.js').Place, number>} Each */
@@ -39,10 +39,13 @@ export const panes = (own) => Object.fromEntries(KINDS.map((glass) => [glass, li
 // and how many darker in the last ones before.
 const AFTER = [3, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1];
 // Along a long pane it runs from the root to the tip, with a white front: so its map
-// says, with 64 more than the tick.
+// says, with 64 more than the tick. (The spikes of the crown are so light that the
+// front would leave nothing of their drawing.)
 export const RUNS = 64;
 const FRONT = [7, 6];
 const BEFORE = [-3, -2, -2, -1];
+// When the light has come to the mask, a gleam slides through her long hair.
+const MASK = 5;
 // The gold round the white of the eyes, as steps of it.
 const GLOW = [8, 11, 12, 12, 11, 10, 9, 8, 7];
 
@@ -64,12 +67,18 @@ export function paintGlass({ place, cells, ramps }, frame, tick, px) {
   for (const glass of KINDS) {
     const ramp = ramps[glass];
     const top = ramp.length - 1;
+    const front = glass === 'topaz' ? [4, 5, 4] : FRONT;
     for (let n = from[parts + PART[glass]]; n < from[parts + PART[glass] + 1]; n += 1) {
       const comes = a[n] % RUNS;
       const age = mod(tick - comes, beat);
-      const more = (a[n] < RUNS ? undefined : FRONT[age]) ?? AFTER[age] ?? BEFORE[beat - 1 - age] ?? play(b[n], tick, glass === 'topaz' && comes < CHEST);
+      const more = (a[n] < RUNS ? undefined : front[age]) ?? AFTER[age] ?? BEFORE[beat - 1 - age] ?? play(b[n], tick, glass === 'topaz' && comes < CHEST);
       if (more) px[at[n]] = ramp[upTo(tone[n] + more, top)];
     }
+  }
+  const { hair } = ramps;
+  for (let n = from[parts + PART.hair]; n < from[parts + PART.hair + 1]; n += 1) {
+    const more = slid(mod(tick - MASK, beat), a[n], b[n]);
+    if (more) px[at[n]] = hair[upTo(tone[n] + more, hair.length - 1)];
   }
   for (let n = from[parts + PART.eyes]; n < from[parts + PART.eyes + 1]; n += 1) {
     const glow = b[n] ? GLOW[mod(tick - a[n], beat)] : 0;
