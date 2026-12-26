@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-female-a-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the near arm of a slim royal woman hanging relaxed at her side: a plain long sleeve of indigo silk, slim at the shoulder and the upper arm, a little wider towards the wrist, with a few long soft folds, nearly black in the depths, a cool light on the ridges, a dark outline on both sides; its wide end has a silver hem and is really open, the dark inside is seen; out of it comes one small slender bare hand of light natural skin with long fine fingers held together. No fist, no big hand, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-w-arm.png",
+  "mask": "art/inputs/walks/epic-wrath-w-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802682622273763
+  },
+  "images": 1
+}

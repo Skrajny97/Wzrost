@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-female-a-gown",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: only the long gown of a slim royal woman as it looks without her near arm. The close bodice of dark indigo silk goes into a narrow waist, a dark outline along her straight back, behind it the dark inside of her cloak; the thin silver edge of the belt runs round the waist to the back. Below the belt a slim long skirt falls down to the ground in long clean folds, drawn together at the waist and widening calmly to the hem, nearly black in the depths, indigo between, a cool light on the ridges; the near side ends in one thin silver edge with a golden ornament in its lower corner and quiet cloth around it; in front of it a few dark pleats. On the very front edge of the gown hangs a panel of silver and golden brocade, seen from the side and therefore very narrow, no wider than her hand: its near border is one clean silver line that follows the front of the gown, the golden pattern beside it is squeezed together, its point hangs in front below the knee. Crisp clean pixels, a dark outline in front. No arm, no hand, no front view, no wide panel, no legs, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-w-gown.png",
+  "mask": "art/inputs/walks/epic-wrath-w-gown-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803926182852851
+  },
+  "images": 1
+}
