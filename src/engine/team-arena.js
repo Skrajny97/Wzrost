@@ -31,9 +31,8 @@ export const teamArenaRules = (content) => arenaRules(content)?.teams ?? null;
 // drużynowa's own numbers from it: its fights a day, its rivals and their
 // draws, its rating and its season in place of the duels', so that
 // fightsLeft, rerollsLeft, ratingChanges, ratingStakes, drawRivals,
-// seasonFactor and seasonRating count its own. The duel's rules (the
-// tempo, the fading heals, the reflection's cap) and the rewards' tiers
-// stay the duels'.
+// seasonFactor and seasonRating count its own. The rewards' tiers stay the
+// duels'.
 /**
  * @param {Content} content
  * @returns {Content}

@@ -849,7 +849,7 @@ describe('the Wieże through the API', () => {
       floor: 1,
       level: 50,
       kind: 'regular',
-      strength: 3.49,
+      strength: 3.3,
       members: plan.encounter.members.map((member) => ({ monsterId: member.monsterId, name: content.monstersById[member.monsterId].name, level: 50, elite: false, champion: false })),
       chest: false,
       trophy: false,

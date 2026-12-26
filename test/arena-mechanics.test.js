@@ -105,21 +105,24 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // (test/evolution-ladder.test.js), and the Archanioł's heal comes every
     // 5th move and gives less back. In 0.8.71 a Wojownik's skills are 4%
     // stronger of themselves, for a side Intelekt gives them less.
+    // Since 26.12.2026 every fight goes by one set of rules and the HP grows
+    // with the level (balance.statRule.hpGrowth), so every form is evened out
+    // once more, by its numbers alone, and these are that balance's.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
-      ['sky-thunder', 'single', [2.74, 4.05]],
+      ['sky-thunder', 'single', [2.78, 4.12]],
       ['perun-storm', 'stunChance', [0.15, 0.288]],
       ['ball-lightning', 'power', [3.1, 4.85]],
-      ['unbending', 'reflect', [0.2016, 0.3528]],
-      ['pyre', 'single', [1.36, 2.74]],
+      ['unbending', 'reflect', [0.242, 0.423]],
+      ['pyre', 'single', [1.5, 3.01]],
       ['pillar-of-light', 'single', [12.8, 19.7]],
-      ['mountain-wrath', 'single', [7.64, 11.8]],
+      ['mountain-wrath', 'single', [9.64, 14.9]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.5, 12.38]],
+      ['earth-wrath', 'single', [13.6, 16.1]],
       ['earth-wrath', 'armorIgnore', 1],
       ['glory-hurricane', 'dotPower', [0.4, 0.437]],
       ['gods-hurricane', 'dotPower', [0.437, 0.53]],
-      ['last-harvest', 'power', [15.5, 24.2]],
+      ['last-harvest', 'power', [18.5, 28.9]],
       ['blade-storm', 'power', [1.42, 1.75]],
       ['blade-storm', 'undodgeable', true],
     ];
@@ -193,7 +196,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   test('Stos burns a lone foe with its own number (single) and every foe of a crowd with its power', () => {
     const inquisitor = form('grand-inquisitor', { only: ['pyre'] });
     const { power, single } = inquisitor.skills.find((one) => one.id === 'pyre').params;
-    // (2.3 times its power since 26.12.2026, when its burn of a crowd grew;
+    // (2.5 times its power since 26.12.2026, when its burn of a crowd grew;
     // four times until then.)
     assert.ok(single > 2 * power);
     // The first burn of a lone foe, with the skill's `single` and without.

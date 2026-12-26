@@ -462,7 +462,8 @@ describe('the third forms in fights', () => {
       assert.equal(firstTarget(archer, seed), 'e1', seed);
       assert.equal(firstTarget(withFeat(archer, 'focus', false), seed), 'e0', seed);
     }
-    // HP back: 15% of the most HP for the foe it kills, nothing without it.
+    // HP back: 20% of the most HP for the foe it kills (15% until
+    // 26.12.2026), nothing without it.
     const wounded = form('bow-master', { only: [], hpShare: 0.5 });
     const weak = { ...sturdy('fox', 'e0'), hp: 1, maxHp: 1 };
     const backs = (unit) => {
@@ -471,7 +472,7 @@ describe('the third forms in fights', () => {
       return result.events.slice(kill).filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
     };
     const [back] = backs(wounded);
-    near(back, 0.15 * wounded.maxHp, 2, 'HP back for a kill');
+    near(back, 0.2 * wounded.maxHp, 2, 'HP back for a kill');
     assert.deepEqual(backs(withFeat(wounded, 'killHeal', 0)), []);
     // Elites and champions: the same first blow twice as hard; a boss of a
     // shared bar (`boss`) takes it as it is.
@@ -687,7 +688,7 @@ describe('the third forms in fights', () => {
     // #414, 0.3 since, when it also counts from the duel's bigger HP).
     assert.equal(raised[0].amount, Math.round(friend.maxHp * content.evolutionsById.saint.trait.params.revive));
     // Poisoned by a spider and burned by a wisp, the Święty's heal takes both off.
-    const cleansed = many(12, 'uzdrowienie', (seed) => fight(seed, [form('saint', { only: ['miraculous-healing'], hpShare: 0.75 })], [sturdy('spider', 'e0'), sturdy('wisp', 'e1')])).find((result) => {
+    const cleansed = many(12, 'uzdrowienie', (seed) => fight(seed, [form('saint', { only: ['miraculous-healing'], hpShare: 0.95 })], [sturdy('spider', 'e0'), sturdy('wisp', 'e1')])).find((result) => {
       const heal = result.events.findIndex((event) => event.skill === 'miraculous-healing');
       return heal >= 0 && result.events.slice(heal, heal + 4).filter((event) => event.kind === 'cleanse').length >= 2;
     });
