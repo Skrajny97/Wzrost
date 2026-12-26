@@ -67,7 +67,7 @@ const FAMILIES = {
   snow: { step: 14, share: 0.01, light: colour('f2fbfc') },
   gold: { step: 16, share: 0.01, light: colour('ffffff') },
   cloud: { step: 14, share: 0.03, light: colour('a4a2bb') },
-  billow: { step: 14, share: 0.002, light: colour('d7d4f3') },
+  billow: { step: 14, share: 0.004, light: colour('d7d4f3') },
   velvet: { step: 12, share: 0.01, light: colour('9a86cf') },
   amber: { step: 18, share: 0.01, light: colour('fffbe6') },
   feather: { step: 16, share: 0.01, light: colour('edf6b0') },
