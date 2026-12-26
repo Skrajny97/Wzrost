@@ -86,12 +86,16 @@ export function withPace(raw, id) {
 
 /**
  * A server's whole entry: its own numbers and, where it says so (`like`), the
- * other server's in place of those it does not have.
+ * other server's in place of those it does not have, the unlocks one by one.
  * @param {Record<string, Raw>} servers
  * @param {string} id
  * @returns {Raw}
  */
-export const paceOf = (servers, id) => ({ ...(servers[id].like && servers[servers[id].like]), ...servers[id] });
+export function paceOf(servers, id) {
+  const own = servers[id];
+  const other = own.like && servers[own.like];
+  return { ...other, ...own, unlocks: { ...other?.unlocks, ...own.unlocks } };
+}
 
 /**
  * The levels the texts name, by the word that stands for each in them. `data`:

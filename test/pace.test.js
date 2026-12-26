@@ -98,34 +98,52 @@ describe('server 0, the game: twice the XP and the openings of server 1', () => 
     assert.deepEqual([varsOf().PACE, varsOf('test').PACE], ['0', '0']);
   });
 
-  test('a level needs twice the XP from the tenth on, of the class from the eighteenth, and the first ones what they did', () => {
-    const grown = (need) => LEVELS.map((level) => need(level, server0) / need(level, before));
-    for (const [need, asToday, joins] of [[e.xpToNext, 4, 10], [e.classXpToNext, 10, 18]]) {
-      const times = grown(need);
-      for (const level of LEVELS.slice(0, asToday)) assert.equal(times[level - 1], 1, `${need.name} ${level}`);
-      for (const level of LEVELS.slice(joins - 1)) assert.ok(Math.abs(times[level - 1] - 2) < 0.001, `${need.name} ${level}: ${times[level - 1]}`);
-      // A smooth way between: each level is as many times dearer against before as the one behind it.
-      const step = 2 ** (1 / (joins - asToday));
-      for (let level = asToday + 1; level <= joins; level += 1) assert.ok(Math.abs(times[level - 1] / times[level - 2] - step) < 0.01, `${need.name} ${level}: ${times[level - 1] / times[level - 2]}`);
-      assert.ok(LEVELS.slice(1).every((level) => need(level, server0) >= need(level - 1, server0)));
+  const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
+  // By how many percent more than the level before it each takes, from `from` on.
+  const growth = (content, from) => LEVELS.slice(from - 1).map((level) => 100 * (hoursOf(level, content) / hoursOf(level - 1, content) - 1));
+
+  test('the first twelve levels need twice the XP, and only the first of the character what it did, as the introduction waits for the second', () => {
+    assert.deepEqual(LEVELS.slice(0, 12).map((level) => e.xpToNext(level, server0)), [217, ...NEEDS_BEFORE.slice(1, 12).map((need) => 2 * need)]);
+    assert.deepEqual(LEVELS.slice(0, 12).map((level) => e.classXpToNext(level, server0)), NEEDS_BEFORE.slice(0, 12).map((need) => Math.round(2 * need * 0.6)));
+    // The narrator leads from the first report to the Statystyki, open from level 2: the first exploration has to bring it.
+    for (const { id: classId } of server0.classes) {
+      const character = newCharacter(classId, { level: 1, classLevel: 1 });
+      const area = server0.areasById['windfalls-edge'];
+      const { maxHp } = e.playerCombatant({ character, equipped: [], name: 'Mira', area }, server0);
+      const { result, xp } = e.simulateHunt({ character, equipped: [], hp: maxHp, name: 'Mira', areaId: area.id, minutes: 30, seed: `first:${classId}` }, server0);
+      assert.ok(result === 'success' && xp >= e.xpToNext(1, server0) && xp < 2 * NEEDS_BEFORE[0], `${classId}: ${xp} XP`);
     }
   });
 
-  test('one number of the data makes them slower still', () => {
-    for (const factor of [2.5, 3]) {
-      const other = structuredClone(raw);
-      other.pace.servers[0].levels.factor = factor;
-      assert.deepEqual(checkPace(other), []);
-      const slower = e.buildContent(e.withPace(other, '0'));
-      for (const level of [18, 40, 100, 235, 499]) {
-        assert.ok(Math.abs(e.xpToNext(level, slower) / e.xpToNext(level, before) - factor) < 0.001 && Math.abs(e.classXpToNext(level, slower) / e.classXpToNext(level, before) - factor) < 0.001, `${factor} ${level}`);
-      }
-      assert.deepEqual([1, 4].map((level) => e.xpToNext(level, slower)), [1, 4].map((level) => e.xpToNext(level, before)));
-    }
+  test('up to the hundredth level it is twice as long, and then at most three times up to the 250th', () => {
+    const times = (level) => hoursOf(level, server0) / hoursOf(level, before);
+    for (const level of LEVELS.slice(1, 100)) assert.ok(times(level) > 1.94 && times(level) < 2.08, `${level}: ${times(level)}`);
+    for (const level of LEVELS.slice(99, 250)) assert.ok(times(level) < 3, `${level}: ${times(level)}`);
+    assert.ok(LEVELS.slice(99, 242).every((level) => times(level) > 1.99));
+    // Past the 350th no level is shorter than it was. Before it, from the 268th on, some are: an even curve cannot
+    // keep within three times at the 210th and reach what the 300th took too.
+    assert.deepEqual([LEVELS.slice(1).find((level) => times(level) < 1), LEVELS.findLast((level) => level > 1 && times(level) < 1)], [268, 349]);
+    // A class's level takes the same hours, in its own XP.
+    for (const level of LEVELS.slice(1)) assert.equal(e.classXpToNext(level, server0), Math.round(e.xpToNext(level, server0) * 0.6), `class ${level}`);
   });
 
-  test('everything opens where it does on server 1, and what has gone up keeps the level it opened at', () => {
-    assert.deepEqual(openings(server0), openings(server1));
+  test('no part of the way gets steep of a sudden: past the first levels each is dearer than the last by less and less, never by more', () => {
+    let least = Infinity;
+    growth(server0, 9).forEach((percent, index) => {
+      assert.ok(percent > 0 && percent <= least + 0.02, `level ${index + 9}: ${percent}% after ${least}%`);
+      least = Math.min(least, percent);
+    });
+    // The XP the player sees grows as evenly.
+    const xp = LEVELS.slice(9).map((level) => e.xpToNext(level, server0) / e.xpToNext(level - 1, server0));
+    assert.ok(xp.every((times, index) => index === 0 || times <= xp[index - 1] + 0.0002));
+    // Before, near the 250th level each took over 4% more than the one behind it.
+    assert.ok(Math.max(...growth(before, 200)) > 4.5 && Math.max(...growth(server0, 100)) < 1.04);
+  });
+
+  test('everything opens where it does on server 1 but the longer explorations, and what has gone up keeps the level it opened at', () => {
+    const [here, there] = [openings(server0), openings(server1)];
+    const trips = { 'hunts-1h': 25, 'hunts-2h': 35, 'hunts-4h': 50, 'hunts-8h': 75 };
+    assert.deepEqual(here, { ...there, unlocks: { ...there.unlocks, ...trips }, longest: openings(before).longest });
     const kept = Object.fromEntries(server0.unlocks.filter((unlock) => unlock.before !== undefined).map((unlock) => [unlock.id, unlock.before]));
     assert.deepEqual(kept, {
       'settlement-crafts': 20, 'settlement-tavern': 20, 'settlement-market': 20, 'settlement-trials': 20, 'settlement-stable': 20, 'settlement-hermitage': 20, arena: 25, labyrinth: 30,
@@ -184,9 +202,13 @@ describe('server 1 is the accepted plan', () => {
   test('a level takes the hours of the plan, and nothing but the need reads them', () => {
     for (const level of LEVELS.slice(0, levels.asToday)) assert.equal(e.xpToNext(level, server1), NEEDS_BEFORE[level - 1], `level ${level}`);
     const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
-    for (const { level, hours } of levels.hours.filter((point) => point.level > levels.asToday)) {
+    for (const { level, hours } of levels.hours.filter((point) => point.level > levels.asToday && point.level < levels.growth[0][0])) {
       assert.ok(Math.abs(hoursOf(level, server1) - hours) < 0.001 * hours, `level ${level}: ${hoursOf(level, server1)} h`);
     }
+    // Past the 150th it goes on evenly, as on server 0, whose levels stay the shorter ones all the way.
+    const percent = (level) => 100 * (hoursOf(level, server1) / hoursOf(level - 1, server1) - 1);
+    for (const level of LEVELS.slice(150)) assert.ok(percent(level) < 1.04 && (level < 171 || percent(level) <= percent(level - 1) + 0.02), `level ${level}: ${percent(level)}%`);
+    assert.ok(LEVELS.slice(1).every((level) => level < 6 || hoursOf(level, server1) > 1.18 * hoursOf(level, server0)));
     for (const need of [e.xpToNext, e.classXpToNext]) assert.ok(LEVELS.slice(1).every((level) => need(level, server1) >= need(level - 1, server1)));
     // Whatever a fight, a reward or a place is counted by stays.
     for (const level of LEVELS) {
@@ -194,10 +216,9 @@ describe('server 1 is the accepted plan', () => {
       for (const one of servers) assert.deepEqual(one, was, `level ${level}`);
     }
     // The hundredth level after 2573 hours of exploring in place of 596: some four months for whoever
-    // looks in four times a day, two for whoever plays all day (3563). On server 0 twice the 596, less what
-    // the first ten levels stay cheaper by.
+    // looks in four times a day, two for whoever plays all day (3563). On server 0 twice the 596.
     const upTo100 = (content) => Math.round(LEVELS.slice(0, 99).reduce((sum, level) => sum + hoursOf(level, content), 0));
-    assert.deepEqual([before, server0, server1].map(upTo100), [596, 1190, 2573]);
+    assert.deepEqual([before, server0, server1].map(upTo100), [596, 1191, 2573]);
   });
 
   test('the first ten levels of a class cost what they did, so the first skill comes on the first day', () => {
@@ -218,11 +239,11 @@ describe('server 1 is the accepted plan', () => {
     }
     // The yard's page tells the true share of a level here.
     const share = (content) => e.trainingLevelShare(60, 1000, content);
-    assert.ok(share(server1) < share(before) / 3 && Math.abs(share(before) / share(server0) - 2) < 0.01);
+    assert.ok(share(server1) < share(before) / 3 && Math.abs(share(before) / share(server0) - 2) < 0.02);
     // And so does the building's own line, whatever level its owner's class is.
     const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, classLevel))[1];
     assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5%', '2,5%']);
-    assert.deepEqual([10, 18, 300].map((classLevel) => yard(server0, classLevel)), ['10%', '5%', '5%']);
+    assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['5%', '5%', '3,4%', '13,6%']);
   });
 
   test('an exploration is the same fight for the same reward as before, on both servers', () => {
@@ -242,8 +263,8 @@ describe('server 1 is the accepted plan', () => {
   test('the professions go as many times slower as the levels, and the extra chests end with the first hours', () => {
     assert.deepEqual([before, server0, server1].map((content) => [...new Set(content.professions.map((profession) => profession.levelMinutes))]), [[10], [20], [40]]);
     assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map((level) => e.youngChestFactor(level, server1)), [4, 4, 3.25, 2.5, 1.75, 1, 1]);
-    // On server 0 a character has found as many items by its twentieth level as before: twice as long at a level, extra chests half as long.
-    assert.deepEqual([1, 8, 9, 10, 11, 12, 13, 14, 25].map((level) => e.youngChestFactor(level, server0)), [4, 4, 3.5, 3, 2.5, 2, 1.5, 1, 1]);
+    // On server 0 a character has found as many items by its twentieth level as before: twice as long at a level, extra chests for half as many.
+    assert.deepEqual([1, 7, 8, 9, 10, 11, 12, 25].map((level) => Number(e.youngChestFactor(level, server0).toFixed(3))), [4, 4, 3.4, 2.8, 2.2, 1.6, 1, 1]);
   });
 
   test('the rewards give no goods of a profession still closed', () => {
@@ -330,7 +351,10 @@ describe('the words on both servers', () => {
     const { modules } = osada;
     const own = modules.filter((module) => module.message);
     const { levels: heard, classes } = told('0', 'pl');
-    assert.deepEqual(told('1', 'pl'), { levels: heard, classes });
+    // As on server 1, but for the longer explorations, which open there earlier.
+    const trips = server0.unlocks.filter((unlock) => unlock.huntMinutes).map((unlock) => unlock.message);
+    const rest = ({ levels: said, classes: ofClass }) => [said.filter(([, text]) => !trips.includes(text)), ofClass];
+    assert.deepEqual(rest(told('1', 'pl')), rest({ levels: heard, classes }));
     for (const { level, message } of own.filter((module) => module.level)) assert.ok(heard.some(([at, text]) => at === level && text === message), message);
     assert.deepEqual(classes, [server0.unlocksById.evolution.message, own.at(-1).message]);
     assert.ok(heard.some(([level, text]) => level === 40 && text === server0.unlocksById.arena.message) && heard.some(([level, text]) => level === 20 && text.startsWith('Odblokowano Osadę. Na początek czeka tam Tablica zleceń')));
@@ -347,7 +371,8 @@ describe('the words on both servers', () => {
     const page = on('data', 'pl', publicContent);
     assert.ok(page.settlementPlaces.every((place) => !('opens' in place)) && !('freeResetBelowClass' in page));
     const slower = on('0', 'pl', publicContent);
-    assert.deepEqual([slower.unlocks, slower.settlementPlaces], (({ unlocks, settlementPlaces }) => [unlocks, settlementPlaces])(on('1', 'pl', publicContent)));
+    const seen = ({ unlocks, settlementPlaces }) => [unlocks.filter((unlock) => !unlock.id.startsWith('hunts-')), settlementPlaces];
+    assert.deepEqual(seen(slower), seen(on('1', 'pl', publicContent)));
     assert.deepEqual(slower.settlementPlaces.filter((place) => !place.opens).map((place) => place.id), ['board']);
     assert.equal(slower.freeResetBelowClass, 50);
     assert.deepEqual(slower.unlocks.find((unlock) => unlock.id === 'settlement-crafts'), { id: 'settlement-crafts', name: 'Chata zielarki, Garbarnia i Kuźnia', level: 25, classLevel: undefined, condition: undefined, locked: undefined });
@@ -379,13 +404,15 @@ describe('the rules a pace is checked by', () => {
       [(pace) => { pace.freeResetUntil = 'stable'; }, /nie otwiera się na poziomie klasy/],
       [(pace) => { delete pace.mounts.pony; }, /mounts: mają tam być pony, horse, steed/],
       [(pace) => { pace.levels.hours[8].hours = 1; }, /kosztuje mniej niż poprzedni/],
-      [(pace) => { pace.levels.hours.pop(); }, /muszą sięgać od poziomu 4 do 500/],
+      [(pace) => { pace.levels.hours.splice(-2); }, /muszą sięgać od poziomu 4 do 150, gdzie zaczyna się growth/],
+      [(pace) => { pace.levels.growth[1][0] = 151; }, /serwer 1\): levels.growth musi iść po poziomach, najwyżej do 500/],
       [(pace) => { pace.unlocks.fishing.level = 5; }, /fishing otwiera się na poziomie 5, przed zakładką Profesje/],
       [(pace) => { pace.unlocks['hunts-2h'].level = 40; }, /musi wydłużać eksploracje/],
       [(pace) => { pace.harder.hell = 20; }, /przed Trudną/],
       // Server 0's own numbers, and whose openings it takes.
-      [(_, data) => { data.pace.servers[0].levels.joins = 4; }, /serwer 0\): levels: asToday < joins/],
-      [(_, data) => { data.pace.servers[0].levels.classJoins = 10; }, /serwer 0\).*classAsToday/],
+      [(_, data) => { data.pace.servers[0].levels.growth.at(-1)[0] = 501; }, /serwer 0\): levels.growth musi iść po poziomach, najwyżej do 500/],
+      [(_, data) => { Object.assign(data.pace.servers[0].levels, { classAsToday: 10, classJoins: 10 }); }, /serwer 0\).*classAsToday/],
+      [(_, data) => { data.pace.servers[0].unlocks['hunts-2h'].level = 60; }, /serwer 0\).*musi wydłużać eksploracje/],
       [(_, data) => { data.pace.servers[0].like = '7'; }, /serwer 0\): like: nie ma serwera „7”/],
       [(_, data) => { data.pace.servers[0].like = '0'; }, /serwer 0\): like: nie ma serwera „0”/],
     ];

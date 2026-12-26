@@ -198,10 +198,12 @@ for (const pace of ['0', '1']) {
         return { open, market: Boolean(now.market), hard: Boolean(now.hardHunt), hell: Boolean(now.hellHunt), longest: now.huntDurations.at(-1), next: now.huntNext?.level ?? null, quarters: now.camp.buildings.some((one) => one.id === 'quarters') };
       };
       const all = raw.settlement.places.map((one) => one.id).sort();
+      // The longer explorations open on server 0 as they did, on server 1 earlier.
+      const trips = (at20, next) => (pace === '0' ? { longest: at20, next } : { longest: 480, next: null });
       const opened = (...places) => [...places].sort();
-      assert.deepEqual(await seen(20, 22), { open: ['board'], market: false, hard: false, hell: false, longest: 480, next: null, quarters: false });
+      assert.deepEqual(await seen(20, 22), { open: ['board'], market: false, hard: false, hell: false, ...trips(30, 25), quarters: false });
       assert.deepEqual((await seen(25, 27)).open, opened('board', 'herbalist', 'tannery', 'forge'));
-      assert.deepEqual(await seen(35, 40), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter'), market: true, hard: true, hell: false, longest: 480, next: null, quarters: true });
+      assert.deepEqual(await seen(35, 40), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter'), market: true, hard: true, hell: false, ...trips(120, 50), quarters: true });
       assert.deepEqual((await seen(43, 50)).open, opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter', 'arena', 'hermitage'));
       assert.deepEqual((await seen(100, 110)).open, all);
     });

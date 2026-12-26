@@ -115,7 +115,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     await database.prepare('UPDATE characters SET level = 30, class_level = 30, gold = ?, settlement = ?').bind(GOLD, JSON.stringify({ companions: [dobrogost()], relations: {} })).run();
     await database.prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarters', 2, 0, 0 FROM characters").run();
     // The handlers called straight run with the Osada on.
-    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' });
   });
 
   const row = async () => (await db()).prepare('SELECT * FROM characters').first();

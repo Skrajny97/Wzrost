@@ -163,9 +163,9 @@
     // data/cosmetics.json); one without it waits.
     "EPIC_SKINS": "on",
     // Which server this is (data/pace.json, src/engine/pace.js; DECISIONS.md,
-    // „Tempo serwera w jednym miejscu”): "0", the game, whose levels take twice
-    // the XP since 26.12.2026 („Dwa razy wolniejsze poziomy i ograniczenia
-    // poziomów na serwerze 0”); "1", the slower server to come. The game and
+    // „Tempo serwera w jednym miejscu”): "0", the game, whose levels take longer
+    // since 26.12.2026 („Dwa razy wolniejsze poziomy i ograniczenia poziomów
+    // na serwerze 0”); "1", the slower server to come. The game and
     // the test version stay server 0; another server gets a deployment and a
     // database of its own. Locally: --var PACE:1, on a database of its own too.
     "PACE": "0",

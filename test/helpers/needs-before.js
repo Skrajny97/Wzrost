@@ -1,6 +1,6 @@
 // What each level of a character needed in 0.8.85, from the first to the 500th,
 // and needs still in the data without a pace (test/pace.test.js): the levels
-// of the servers are counted from these (`factor` in data/pace.json), and so
+// of the servers are counted from these (`times` in data/pace.json), and so
 // are a faint and the Plac treningowy. A change of balance.progression changes
 // these numbers too, on purpose and with its reason written down; anything
 // else that moves one of them did it by accident.

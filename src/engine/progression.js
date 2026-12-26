@@ -184,11 +184,9 @@ export function plainXpToNext(level, content) {
 }
 
 // The XP a level needs, by the pace of the server (`need`, laid over the data
-// by pace.js), past the first levels, which cost what they did (`asToday`):
-// so many times the plain need (`factor`), climbing to it by equal steps till
-// the level `joins`; or the hours of the server's own levels (`hours`). The
-// creatures, their gear (gearLevel), the places, the gold and every fight go
-// on reading levelHours, so none of their numbers change.
+// by pace.js), past the first levels, where some cost what they did
+// (`asToday`). The creatures, their gear (gearLevel), the places, the gold and
+// every fight go on reading levelHours, so none of their numbers change.
 /**
  * @param {number} level
  * @param {Content} content
@@ -196,39 +194,63 @@ export function plainXpToNext(level, content) {
  */
 export function xpToNext(level, content) {
   const { need } = content.balance.progression;
-  const plain = plainXpToNext(level, content);
-  if (!need || level <= need.asToday) return plain;
-  if (need.factor) return Math.round(plain * need.factor ** climbed(level, need.asToday, need.joins));
-  return Math.max(1, Math.round(xpPerHour(level, content) * Math.exp(needCurve(need.hours)(Math.log(level)))));
+  return need && level > (need.asToday ?? 0) ? paceXp(level, content) : plainXpToNext(level, content);
 }
 
-// How far a level is on the way from the last one that costs what it did to
-// the first one at the server's full pace: 0 to 1.
+// The XP of a level that takes the hours of the server's own pace.
 /**
  * @param {number} level
- * @param {number} from
- * @param {number} joins
+ * @param {Content} content
  */
-const climbed = (level, from, joins) => Math.min(1, Math.max(0, level - from) / (joins - from));
+function paceXp(level, content) {
+  const hours = needHours(content);
+  return Math.max(1, Math.round(xpPerHour(level, content) * hours[Math.min(level, hours.length - 1)]));
+}
 
-/** @type {WeakMap<LevelHours, (x: number) => number>} */
-const needCurves = new WeakMap();
+/** @type {WeakMap<Content, number[]>} */
+const needTables = new WeakMap();
 
-// The curve through a server's own hours, drawn as levelCurve's, built once.
+// The hours each level takes on the server (`need`), by level, built once per
+// content. Till `growth` begins, `times` as many as it took, or as many as the
+// server's own points say (`hours`, with a curve through them as levelCurve's).
+// From there on each level takes so many percent more than the one before it
+// (`growth`, curveAt), so that no part of the way gets steep of a sudden (the
+// author, 26.12.2026, of the levels around the 250th: „by nie była tak bijąca
+// po twarzy […], tylko była stale rosnąca po prostu”).
 /**
- * @param {LevelHours} points
- * @returns {(x: number) => number}
+ * @param {Content} content
+ * @returns {number[]}
  */
-function needCurve(points) {
-  let curve = needCurves.get(points);
-  if (!curve) {
-    curve = monotoneCurve(
-      points.map((point) => Math.log(point.level)),
-      points.map((point) => Math.log(point.hours)),
-    );
-    needCurves.set(points, curve);
+function needHours(content) {
+  let table = needTables.get(content);
+  if (!table) {
+    /** @type {{ need: { times?: number, hours?: LevelHours, growth: [number, number][] }, maxLevel: number }} */
+    const { need: { times = 1, hours, growth }, maxLevel } = content.balance.progression;
+    const own = hours && monotoneCurve(hours.map((point) => Math.log(point.level)), hours.map((point) => Math.log(point.hours)));
+    table = [0];
+    for (let level = 1; level <= maxLevel; level += 1) {
+      if (level >= growth[0][0]) table.push(table[level - 1] * (1 + curveAt(growth, level) / 100));
+      else table.push(own ? Math.exp(own(Math.log(level))) : (times * plainXpToNext(level, content)) / xpPerHour(level, content));
+    }
+    needTables.set(content, table);
   }
-  return curve;
+  return table;
+}
+
+// A curve's value at a level: its points [level, value], straight between
+// two points, as the first point below it and as the last past it.
+/**
+ * @param {[number, number][]} curve
+ * @param {number} level
+ * @returns {number}
+ */
+export function curveAt(curve, level) {
+  const next = curve.findIndex(([at]) => at > level);
+  if (next === 0) return curve[0][1];
+  if (next === -1) return curve[curve.length - 1][1];
+  const [fromLevel, from] = curve[next - 1];
+  const [toLevel, to] = curve[next];
+  return from + ((to - from) * (level - fromLevel)) / (toLevel - fromLevel);
 }
 
 // XP per hour of hunting at a level, in a region that suits it: the scale the
@@ -259,19 +281,21 @@ export function hoursToNext(level, xp, content) {
  */
 export const plainClassXpToNext = (level, content) => Math.round(plainXpToNext(level, content) * content.balance.progression.classXpFactor);
 
-// A class's level: classXpFactor of a character's of the same number. The
-// first ones cost what they did (`classAsToday`), so that the first skill is
-// chosen on the first day, and from there the cost climbs by equal steps to
-// the character's pace, which it meets at `classJoins`.
+// A class's level: classXpFactor of a character's of the same number, and as
+// slow from the first one on. Where a server keeps the first ones as they were
+// (`classAsToday`), so that the first skill is chosen on the first day, the
+// cost climbs from there by equal steps to the character's pace, which it
+// meets at `classJoins`.
 /**
  * @param {number} level
  * @param {Content} content
  */
 export function classXpToNext(level, content) {
   const { need, classXpFactor } = content.balance.progression;
-  if (!need || level <= need.classAsToday) return plainClassXpToNext(level, content);
+  if (!need || level <= (need.classAsToday ?? 0)) return plainClassXpToNext(level, content);
   const plain = plainXpToNext(level, content);
-  return Math.round(plain * (xpToNext(level, content) / plain) ** climbed(level, need.classAsToday, need.classJoins) * classXpFactor);
+  const climbed = need.classJoins ? Math.min(1, (level - need.classAsToday) / (need.classJoins - need.classAsToday)) : 1;
+  return Math.round(plain * (paceXp(level, content) / plain) ** climbed * classXpFactor);
 }
 
 // Whether a character still takes its stat points back free: until its class

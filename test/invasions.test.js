@@ -551,7 +551,7 @@ describe('through the API', () => {
   });
 
   test('the notices: to the Najeźdźca how it went, to the explorer in place of the end of its exploration, none at night', async () => {
-    readFeatures({ ARENA: 'on', SETTLEMENT: 'on', INVASIONS: 'on' });
+    readFeatures({ ARENA: 'on', SETTLEMENT: 'on', INVASIONS: 'on', PACE: 'data' });
     for (const who of [ala, bolek]) await gate(who, true);
     await explore(bolek);
     await attack(ala, bolek);

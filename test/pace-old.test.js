@@ -1,5 +1,5 @@
-// The characters of before the levels took twice the XP and some parts of the
-// game opened later (DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
+// The characters of before the levels took longer and some parts of the game
+// opened later (DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
 // poziomów na serwerze 0”; migrations/0335_twice_as_slow.sql, src/server/kept.js),
 // over the API of server 0: each keeps its level, the share of its XP bars and
 // whatever was open to it on that day, and what it had not reached opens at the
@@ -17,7 +17,15 @@ const raw = loadData();
 const before = e.buildContent(raw);
 const now = e.buildContent(e.withPace(raw, '0'));
 const SWITCH = readFileSync(new URL('../migrations/0335_twice_as_slow.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '').trim();
+const LEVELS = Array.from({ length: 500 }, (_, index) => index + 1);
 const VARS = { PACE: '0', SETTLEMENT: 'on', ARENA: 'on', LABYRINTH: 'on', CARDS: 'on', TEAM_ARENA: 'on', INVASIONS: 'on', FRIEND_DUELS: 'on', FORTRESS: 'on', STATS_BY_HAND: 'on' };
+
+test('the migration has the need of every level before and now, as the engine counts them', () => {
+  const list = (name) => JSON.parse(new RegExp(`'(\\[[\\d,]*\\])' AS ${name}\\b`).exec(SWITCH)[1]);
+  for (const [name, need, content] of [['was', e.xpToNext, before], ['now', e.xpToNext, now], ['class_was', e.classXpToNext, before], ['class_now', e.classXpToNext, now]]) {
+    assert.deepEqual(list(name), LEVELS.map((level) => need(level, content)), `${name}: node tools/level-curve.mjs --migration migrations/0335_twice_as_slow.sql`);
+  }
+});
 
 describe('a character of before the change', () => {
   const { call, db, signUp } = useServer(VARS);
@@ -44,9 +52,9 @@ describe('a character of before the change', () => {
     await run('UPDATE characters SET tutorial = NULL');
   });
 
-  test('keeps its levels, the share of its bars and its professions', async () => {
+  test('keeps its levels, the share of its bars and its professions, and a second run of the migration changes nothing', async () => {
     const wrong = [];
-    for (const [level, classLevel] of [[1, 1], [4, 10], [5, 11], [7, 14], [9, 17], [10, 18], [20, 22], [28, 31], [100, 118], [235, 251], [480, 499]]) {
+    for (const [level, classLevel] of [[1, 1], [2, 2], [5, 11], [9, 17], [20, 22], [28, 31], [100, 118], [235, 251], [300, 322], [480, 499]]) {
       for (const share of [0, 0.01, 0.5, 0.999]) {
         await old(level, classLevel, { xp: share, classXp: share });
         const kept = await me();
@@ -56,7 +64,10 @@ describe('a character of before the change', () => {
       }
     }
     assert.deepEqual(wrong, []);
-    await old(60, 70, { professions: { herbalism: { level: 12, xp: 60 }, mining: { level: 200, xp: 0 }, cooking: { level: 1, xp: 9 } } });
+    await old(60, 70, { xp: 0.4, classXp: 0.6, professions: { herbalism: { level: 12, xp: 60 }, mining: { level: 200, xp: 0 }, cooking: { level: 1, xp: 9 } } });
+    const once = await row();
+    await run(SWITCH);
+    assert.deepEqual(await row(), once);
     const list = Object.fromEntries((await me()).professions.list.map((one) => [one.id, [one.level, one.xp, one.xpToNext]]));
     assert.deepEqual([list.herbalism, list.mining, list.cooking], [[12, 120, 240], [200, 0, 0], [1, 18, 20]]);
   });
@@ -106,9 +117,11 @@ describe('a character of before the change', () => {
     // „Dobrawa” of the same level, but with nothing kept.
     await run("UPDATE characters SET prefs = '{}' WHERE name = 'Dobrawa'");
     assert.deepEqual(await open(), { places: ['board', 'forge', 'herbalist', 'tannery'], arena: [false, false, false], labyrinth: [false, false], harder: [false, false], mounts: [50, 100, 150] });
-    // And one below the tenth level on the day has nothing kept: nothing it had opens later now.
+    // One below the tenth level on the day had nothing yet that opens later now.
     await old(9, 11);
-    assert.deepEqual([JSON.parse((await row()).prefs), (await row()).xp >= 0], [{ simple: false }, true]);
+    await run("UPDATE characters SET level = 28, class_level = 31 WHERE name = 'Dobrawa'");
+    assert.equal(JSON.parse((await row()).prefs).kept, 9);
+    assert.deepEqual((await open()).harder, [false, false]);
   });
 
   test('goes on a Trudna and a Piekielna as hard as before, buys its Kuc and keeps all this through its settings', async () => {
