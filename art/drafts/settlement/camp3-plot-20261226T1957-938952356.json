@@ -1,0 +1,14 @@
+{
+  "id": "camp3-plot",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the marks of an empty building plot, low and flat: only four short pointed wooden stakes stuck in the ground at the corners of a small square, joined by one thin slack rope, and three pale planks with a wooden mallet on them in the middle; nothing else: no building, no ground, no earth, natural weathered colours, hand-built; drawn small, in the middle of the picture: the whole of it is only half as wide as the picture and the rest of the picture stays empty",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033289768960741
+  },
+  "images": 4
+}

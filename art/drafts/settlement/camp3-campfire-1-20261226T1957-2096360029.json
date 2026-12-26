@@ -1,0 +1,19 @@
+{
+  "id": "camp3-campfire-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: a small poor camp fire: a little heap of crossed burning sticks with one bright orange and yellow flame, set inside one tight small ring of grey field stones that touch each other and lie right around the sticks; nothing else: no benches, no posts, no cauldron; drawn small, in the middle of the picture: the whole of it is only half as wide as the picture and the rest of the picture stays empty",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp3/campfire-3.png",
+      "usage": "the third and grandest stage of this same place: take from it only the materials, the colours, the outlines, the size of the pixels and the size of its smaller things; draw the earlier, smaller and poorer stage described in the text, with a clearly different outline"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08056745791435242
+  },
+  "images": 4
+}

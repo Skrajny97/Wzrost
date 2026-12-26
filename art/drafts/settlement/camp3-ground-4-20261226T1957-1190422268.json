@@ -1,0 +1,19 @@
+{
+  "id": "camp3-ground-4",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map of a hunters' camp seen from above at a slight angle, natural colours, crisp dark outlines, soft daylight: a large open glade inside an old dark pine and oak forest, calm deep green grass with only a few tiny ferns, small stones and tiny flowers; a winding road of trodden brown earth comes from the bottom edge up to a round clearing in the middle, and narrower winding paths lead from it to ten more empty flat clearings of trodden brown earth, each exactly where the plan shows it; along the top edge a low wall of dark mossy rock with dark firs growing on it, at its left end a small waterfall from which a narrow clear stream runs down along the left edge and out of the picture; dark trees of the forest along the right edge and along the lower left edge; near the bottom a low palisade of sharpened logs, bent like a bow, with an open gate where the road goes through it, and dark treetops below it; grass and earth everywhere with the same fine texture of pixels; no tree stands before the rock; the glade itself stays open and empty: no trees, no bushes and no big rocks inside it, every tree and rock at the edges whole, no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "art/references/guild-board/guild-court.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/camp3/ground-plan.png",
+      "usage": "the exact plan of the map: keep every thing in its place and of its size: the brown clearings and the paths between them, the grey rock along the top, the blue stream at the left, the dark forest at the edges, the dark brown palisade with its gate at the bottom; draw it all anew in fine pixel art"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
