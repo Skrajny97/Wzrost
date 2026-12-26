@@ -409,14 +409,13 @@ async function accountHere() {
 
 // The game goes on with this account: in its language, or in the one picked
 // before the sign-in for it, and after a sign-in (`fresh`) on the server it
-// played on last, wherever that was. Asked anew where either was another, as
-// its servers come in the page's language.
+// played on last, wherever that was. Asked anew where either was another when
+// it was asked: it says which server it is of, in the page's language.
 async function takeAccount(user, { fresh = false } = {}) {
   const turned = await followAccount(user);
   const { servers } = user;
-  const moved = fresh && servers?.last && servers.last !== serverHere();
-  if (moved) playOn(servers.last);
-  state.user = moved || (turned && servers) ? await accountHere() : user;
+  if (fresh && servers?.last) playOn(servers.last);
+  state.user = servers && (turned || servers.here.id !== serverHere()) ? await accountHere() : user;
 }
 
 // The music and the recorded sounds, from the content.
