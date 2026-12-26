@@ -41,7 +41,10 @@ const SLIDES = 5.5;
 const LOCK = 0.7;
 const SLID = [3, 4, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1];
 /** How many steps lighter a place of the hair is so many ticks after the gleam has set out. @param {number} ticks @param {number} lock from 1, the uppermost @param {number} along from the temple, in pixels */
-export const slid = (ticks, lock, along) => SLID[Math.floor((ticks - LOCK * lock) * SLIDES - along)] ?? 0;
+export function slid(ticks, lock, along) {
+  const behind = Math.floor((ticks - LOCK * lock) * SLIDES - along);
+  return behind < 0 || behind >= SLID.length ? 0 : SLID[behind];
+}
 
 // A circle in sixty-fourths, so that a swell costs a look into a table.
 export const ROUND = 64 / (2 * Math.PI);

@@ -59,8 +59,14 @@ const [PALE_LIGHT, WHITE_LIGHT] = colours('c4fbee ffffff');
 /** The colours a bird has besides its own: the ramp of its feathers in each of what they turn to, and the lights. @param {Uint32Array} own @returns {Record<string, Uint32Array>} */
 export const plumes = (own) => ({ ...Object.fromEntries(Object.entries(TURNS).map(([name, turn]) => [name, like(own, turn)])), lights: Uint32Array.from(new Set([...BLUE, ...HEART, ...GLOW])) });
 
+// On the way, where the feathers are drawn finer, the light makes them so many
+// steps less light, or it would hide how they lie.
+const SPARED = 3;
+/** What each step of the feathers has turned to, one tick after the other from the light on. @param {Record<string, Uint32Array>} ramps @param {import('./epic-paint.js').Place} place */
+export const turnedOf = ({ feather, ...ramps }, place) => Uint32Array.from(AFTER.flatMap(([name, more, least]) => Array.from(feather, (_, step) => ramps[name][upTo(Math.max(step + more, least - (place === 'portrait' ? 0 : SPARED)), feather.length - 1)])));
+
 /** @param {Figure} figure @param {number} frame @param {number} tick @param {Uint32Array} px */
-export function paintBird({ place, cells, ramps }, frame, tick, px) {
+export function paintBird({ place, cells, ramps, turned }, frame, tick, px) {
   const { from, at, tone, a, b } = cells;
   const { feather, gold } = ramps;
   const trip = TRIP[place];
@@ -68,15 +74,11 @@ export function paintBird({ place, cells, ramps }, frame, tick, px) {
   /** The first and the last pixel of a part. @param {number} part */
   const of = (part) => [from[parts + part], from[parts + part + 1]];
 
-  const top = feather.length - 1;
-  // (On the way, where the feathers are drawn finer, less, or the light would hide
-  // how they lie.)
-  const spared = place === 'portrait' ? 0 : 3;
   // (The gold's last step is the white of lightning.)
   const bright = gold.length - 2;
   for (let [n, end] = of(PART.feather); n < end; n += 1) {
-    const after = AFTER[mod(tick - a[n], trip)];
-    if (after) px[at[n]] = ramps[after[0]][upTo(Math.max(tone[n] + after[1], after[2] - spared), top)];
+    const age = mod(tick - a[n], trip);
+    if (turned && age < AFTER.length) px[at[n]] = turned[age * feather.length + tone[n]];
   }
 
   for (let [n, end] = of(PART.spot); n < end; n += 1) {
@@ -103,7 +105,8 @@ export function paintBird({ place, cells, ramps }, frame, tick, px) {
   }
 
   for (let [n, end] = of(PART.hair); n < end; n += 1) {
-    const more = GLEAM[mod(tick - a[n], trip)];
+    const age = mod(tick - a[n], trip);
+    const more = age < GLEAM.length ? GLEAM[age] : 0;
     if (more) px[at[n]] = ramps.hair[upTo(tone[n] + more, ramps.hair.length - 1)];
   }
 

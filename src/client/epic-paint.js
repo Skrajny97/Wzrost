@@ -21,7 +21,7 @@
 // face is left alone, and nothing goes round the figure: that place belongs to
 // the auras of the Sklep Systemu.
 
-import { paintBird, plumes } from './epic-bird.js';
+import { paintBird, plumes, turnedOf } from './epic-bird.js';
 import { paintGlass, panes } from './epic-glass.js';
 import { EMBER, SHEEN, isWing, paintMoth, paintWings } from './epic-moth.js';
 import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
@@ -55,7 +55,7 @@ const ROAD = 94 / TICKS;
  * and last row; tail: the last billow of a cloud drawn anew, from the left.
  * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face' | 'tail', Int16Array>} Spots
  */
-/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`. @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf> }} Figure */
+/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`; a bird has what its feathers turn to (`turned`). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf>, turned?: Uint32Array }} Figure */
 
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
@@ -187,6 +187,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   /** @type {Figure} */
   const figure = { living, place, anew, width, height, room, frames, base, cells, ramps, spots: [], top };
   if (anew && living === 'mountain' && place === 'ride') figure.stripes = stripesOf(cells);
+  if (living === 'bird') figure.turned = turnedOf(ramps, place);
   for (let frame = 0; frame < frames; frame += 1) figure.spots.push(spotsOf(figure, frame));
   return figure;
 }
