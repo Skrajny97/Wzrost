@@ -1333,9 +1333,9 @@
     },
     "fourth-try": {
       "name": "Fourth try",
-      "text": "You have one more try in the Professions' mini-games.",
-      "today": "3 tries",
-      "with": "4 tries",
+      "text": "You have a fourth try in the Professions' mini-games. Four hits give +30% of what the work brings, and in Crafting and Jewelcrafting +6 pp chance of a higher rarity.",
+      "today": "3 tries, up to +20%",
+      "with": "4 tries, up to +30%",
       "where": "Professions"
     },
     "order-parts": {

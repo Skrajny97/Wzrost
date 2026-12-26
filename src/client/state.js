@@ -261,6 +261,10 @@ export const fullStores = (character = state.character, now = serverNow()) =>
     ? []
     : character.camp.buildings.filter((building) => building.production && !building.production.paused && storeAmount(building.production, now) >= building.production.capacity);
 
+// The Plac treningowy with a training that has ended and waits to be claimed,
+// or undefined.
+export const trainedYard = (character = state.character, now = serverNow()) => character.camp.buildings.find((building) => building.training?.current && building.training.current.endsAt <= now);
+
 // A store the Zbieracz Systemu collects by now, as he collects as it goes
 // (collectorTakes in the engine, 753 A): a whole unit made, and his
 // everySeconds passed since it started filling; so too the Szklarnia's

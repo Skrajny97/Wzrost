@@ -23617,3 +23617,14 @@ Autor o szkicu, w którym część spowolnień działała tylko na stwory: „Pa
 ## Listy gończe dają materiał, nie „trofeum” (26.12.2026, od 0.8.88)
 
 Autor: „A co my zrobiliśmy z trofeum z listów gończych? (…) Nie jest to pozostałość, której nie ogarnęliśmy?”. Była to pozostałość: od 1758 A „trofeum” z listu i z czempiona Wieży to zwykły materiał tego stwora. List mówi teraz, jaki materiał zostawi poszukiwany, a Wieża „czempion i jego materiał”. Prawdziwe trofea (#343) są gotowe, ale wchodzą tylko z modułem Bractw.
+
+## Czwarta próba daje czwarte trafienie (zgłoszenie #0011, 26.12.2026, od 0.8.88)
+
+Gracz: ulepszył Dąb o Czwartą próbę, a minigra w Profesjach kończyła się po trzech trafieniach. Tak było zamierzone (3369: premia nie rosła ponad dzisiejszą). Autor: „daj bonus jednak i możliwość 4 trafień”.
+
+1. Z Czwartą próbą liczą się cztery trafienia: +30% zdobyczy zamiast +20%, a w Rzemiośle i Jubilerstwie +6 pkt proc. szansy na wyższą rzadkość zamiast +4 (`minigame.shares` i `rarity` w `data/professions.json`). Trzy trafienia dają tyle co dotąd, a pudło nadal można nadrobić czwartą próbą.
+2. Opis minigry mówi wtedy też, co dają cztery trafienia, a opis przywileju w drzewku Dębu podaje obie liczby.
+
+## Trening z Placu treningowego także w czasie wyprawy (gracz, 26.12.2026, od 0.8.88)
+
+Gracz: „Da się zrobić tak żeby móc odebrać trening na placu treningowym nawet jak postać jest na wyprawie? (…) jak sobie o tym przypomnę to postać biega”. Zakaz pochodził z czasu, gdy raport z wyprawy liczył poziom klasy z chwili odbioru. Od 924 A walki liczą poziomy z chwili wyruszenia (`levels` w `src/server/hunts.js`), więc zakaz odpadł. Do tego kropka przy Obozie świeci się też przy skończonym treningu, a na planszy Obozu nad Placem jest „Odbierz”.

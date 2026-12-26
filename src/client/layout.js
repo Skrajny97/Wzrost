@@ -22,7 +22,7 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
-import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
+import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { NEWS_HASH, newsWaiting } from './news.js';
 import { faqTile } from './faq.js';
@@ -471,7 +471,8 @@ export function updateTopbar(now = serverNow()) {
   topbar.quests.classList.toggle('quest-button--ready', waiting);
   topbar.quests.setAttribute('aria-label', waiting ? t('Zadania od narratora, nagrody do odebrania') : t('Zadania od narratora'));
   // The camp shows the time left of the building being upgraded, and a dot
-  // when a production building's store is full and waits.
+  // when a production building's store is full or a training has ended, and
+  // waits.
   const camp = campNow(now);
   topbar.camp.classList.toggle('camp-button--busy', camp.busy);
   topbar.camp.classList.toggle('camp-button--ready', camp.ready);
@@ -634,8 +635,8 @@ const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).so
 function campNow(now = serverNow()) {
   const building = state.character.camp.construction;
   const busy = Boolean(building) && now < building.endsAt;
-  const ready = fullStores(state.character, now).length > 0;
-  return { building, busy, ready, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ready && t('pełny magazyn')].filter(Boolean).join(', ') };
+  const waits = [fullStores(state.character, now).length > 0 && t('pełny magazyn'), trainedYard(state.character, now) && t('trening do odebrania')].filter(Boolean);
+  return { building, busy, ready: waits.length > 0, waits, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ...waits].filter(Boolean).join(', ') };
 }
 const WAITING = {
   postac: () => pointsWaiting() || skillsWaiting() || evolutionWaiting() || achievementsWaiting(),
@@ -648,9 +649,10 @@ const WAITING = {
   profesje: () => tabTime('profesje').ready,
   oboz: () => Boolean(state.character) && campNow().ready,
 };
-const WAITING_TEXTS = { profesje: 'raport czeka', evolution: 'ewolucja czeka', osada: 'zlecenie czeka', oboz: 'pełny magazyn' };
+const WAITING_TEXTS = { profesje: 'raport czeka', evolution: 'ewolucja czeka', osada: 'zlecenie czeka' };
 function waitingText(id) {
   if (id === 'spolecznosc') return communityNewsText();
+  if (id === 'oboz') return campNow().waits.join(', ');
   if (id === 'walka') return combatNews() ?? t('raport czeka');
   if (WAITING_TEXTS[id]) return t(WAITING_TEXTS[id]);
   if (id === 'postac' && !pointsWaiting() && !skillsWaiting()) return evolutionWaiting() ? t(WAITING_TEXTS.evolution) : t('czeka do odebrania');
