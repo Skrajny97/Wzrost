@@ -214,9 +214,9 @@ const needTables = new WeakMap();
 // content. Till `growth` begins, `times` as many as it took, or as many as the
 // server's own points say (`hours`, with a curve through them as levelCurve's).
 // From there on each level takes so many percent more than the one before it
-// (`growth`, curveAt), so that no part of the way gets steep of a sudden (the
-// author, 26.12.2026, of the levels around the 250th: „by nie była tak bijąca
-// po twarzy […], tylko była stale rosnąca po prostu”).
+// (`growth`, curveAt), so that no part of the way gets steep all of a sudden
+// (the author, 26.12.2026, of the levels around the 250th: „by nie była tak
+// bijąca po twarzy […], tylko była stale rosnąca po prostu”).
 /**
  * @param {Content} content
  * @returns {number[]}

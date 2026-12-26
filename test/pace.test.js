@@ -127,7 +127,7 @@ describe('server 0, the game: twice the XP and the openings of server 1', () => 
     for (const level of LEVELS.slice(1)) assert.equal(e.classXpToNext(level, server0), Math.round(e.xpToNext(level, server0) * 0.6), `class ${level}`);
   });
 
-  test('no part of the way gets steep of a sudden: past the first levels each is dearer than the last by less and less, never by more', () => {
+  test('no part of the way gets steep all of a sudden: past the first levels each is dearer than the last by less and less, never by more', () => {
     let least = Infinity;
     growth(server0, 9).forEach((percent, index) => {
       assert.ok(percent > 0 && percent <= least + 0.02, `level ${index + 9}: ${percent}% after ${least}%`);
