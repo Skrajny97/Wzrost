@@ -13,7 +13,7 @@ light=lambda c:c[1]>c[0]+34 and lum(c)>62
 teal=lambda c:c[1]>c[0]+13
 def shade(c,f=.56): return c if lum(c)<9 else (int(c[0]*f),int(c[1]*f+3),int(c[2]*f+4),255)
 CFG={
- 'sm':dict(img='sm.png',off=(-2,0),
+ 'sm':dict(img='sm.png',off=(-2,0),back_edge={44:57,45:57,46:56,47:55,48:55,49:54,50:53,51:53,52:52,53:52,54:51,55:51,56:50,57:50,58:49,59:49,60:49,61:48,62:48},
   wing=[(20,11),(60.4,11),(60.4,33.6),(57,35.4),(56,36.4),(54,37.2),(54,42),(53.9,47),(53,50.4),(52,55),(50,59.6),(48,61.5),(44.4,62.6),(44,67),(43.4,70),(39,79),(34,85),(26,85),(20,60)],root=('2e6f70','225659',60),
   cape=[(47.4,62),(52,62),(52,65),(53,67),(54,70),(54,74),(55,75),(55,87.4),(61.6,87.4),(62.6,91),(60,93.8),(56,98.6),(53,102),(50.6,103.4),(46,104),(43.4,107.4),(36,106.4),(33,102.4),(32.4,108),(31.4,115),(27,115),(20.4,104),(20.4,96),(36,82),(46.6,66)],leg=None,
   stray=[(37,101),(37,100),(38,100),(38,101),(39,99),(39,100),(39,101),(38,99)],strayout=0,neck=[(62,28),(72,30),(74,38),(72,43),(62,43)],under=[(50,46),(62,46),(66,70),(67,97),(60,100),(46,101),(48,92),(51,75),(51,60)],inside=('101e25','0d181e','192c30'),folds=((60,.16),(53,.22)),
@@ -22,7 +22,7 @@ CFG={
   hidden=('101e25','1a252b','192c30'),belt={63:'000205',64:'0d242a',65:'1b3437',66:'0d242a',67:'000205',68:'0d242a',69:'1a252b'},
   hip=[(60.6,69),(72,69),(72,75),(71,78),(70,81),(69,83),(67,85),(65,87),(57,87),(55.4,86),(55.4,80),(57,74)],hidehip=lambda x,y:x<=65 and y<84 or x<=61,hipc=('1a252b','253c42','33464c'),hipx=(55,11),farhip=(8,-1,69,79),
   arm=[(52.8,47.4),(61.6,47.4),(62,52),(61.8,57),(61,60),(62,64),(62,74),(65.9,75),(65.9,82),(64.6,84),(55,84),(55,74),(54,71),(53,68),(52,65),(51.6,63),(50,62),(50,57),(51,53.4)],sleeve=(53,('010506','1a252b','253c42','33464c','43595f','33464c','253c42','1a252b','010506')),
-  fist=[(56,75),(63.9,75),(65,77),(65,80),(64,80.1),(64,82),(63,83),(57,83),(56,80)],S=(59.4,42.6),E=(55.4,60),Wr=(57.6,74.4),hand=75,SH=(57.8,43),up=17.4,fo=15,swing=dict(back=(-26,-9),mid=(-3,13),front=(24,47)),sway=1.6,
+  fist=[(56,75),(63.9,75),(65,77),(65,80),(64,80.1),(64,82),(63,83),(57,83),(56,80)],S=(59.4,42.6),E=(55.4,60),Wr=(57.6,74.4),hand=75,fore=62,SH=(57.8,43),up=17.4,fo=15,swing=dict(back=(-26,-9),mid=(-3,13),front=(24,47)),sway=1.6,
   shoulder=[(54,37.6),(56,36),(58,33.9),(60,33),(65.6,33),(67,34),(68,35),(69,37),(70,39),(70,42),(72,42.8),(72,47),(70,49),(69,50),(62,50),(59,48.2),(56,47),(53.9,45.4),(53,45),(53,42),(54,41)],
   head=[(59.6,16),(80,16),(80,36.9),(73,36.9),(73,36),(70,36),(69,34.4),(66,34.6),(64,33.2),(60,32.6)]),
  'sw':dict(img='sw.png',off=(-2,0),
@@ -35,10 +35,26 @@ CFG={
   hidden=('101a20','161a20','1c252b'),belt={64:'000205',65:'161a20',66:'29353c',67:'161a20',68:'000205',69:'161a20',70:'1c252b'},
   hip=[(60.6,69.6),(73,69.6),(73,75),(72,78),(71,81),(70,83),(69,84),(67,86),(64,88),(61,88),(59,85.4),(58.6,80),(59,74)],hidehip=lambda x,y:x<=63 and y<83 or x<=60 and y<84,hipc=('1c252b','253c42','29353c'),hipx=(58,12),farhip=(8,-1,70,79),
   arm=[(54,49.4),(62,50.6),(64,52),(64,55),(62,57),(61,60),(61,75),(63,75.6),(63,80),(64,82),(62,84),(54,84),(54,75),(53,70),(52.4,66),(52,64),(51,62.9),(51,57.1),(52,57),(52,56),(54,55.9)],sleeve=(55,('010506','1c252b','253c42','374850','414f57','253c42','1c252b','010506')),
-  fist=[(55,76),(61,76),(62,77),(62,81),(61,82),(61,83),(55,83)],S=(59.4,42.6),E=(55.4,59.2),Wr=(56.8,74.2),hand=76,SH=(57,43),up=16.6,fo=14.8,swing=dict(back=(-21,-7),mid=(-3,11),front=(18,38)),sway=1.4,
+  fist=[(55,76),(61,76),(62,77),(62,81),(61,82),(61,83),(55,83)],S=(59.4,42.6),E=(55.4,59.2),Wr=(56.8,74.2),hand=76,fore=63,SH=(57,43),up=16.6,fo=14.8,swing=dict(back=(-21,-7),mid=(-3,11),front=(18,38)),sway=1.4,
   shoulder=[(60,35),(67,35),(68,37.4),(69,39),(70,41),(70,44.6),(71,45),(71,48.9),(69,49.9),(62,51),(58.6,50.4),(56,49.9),(54,49.6),(54,46.6),(55,45),(55,43),(56,42.6),(56,41),(57,40),(58,39),(59,37.4)],
   head=[(59,18.6),(82,18.6),(82,33),(77.4,34.6),(77.4,36.9),(73,36.9),(73,36),(71,36),(71,34.9),(59,34.9)],
   hair=[(57,36),(59,36),(59,39),(57,41),(56,43),(55,45),(54.9,48),(54,54),(53,57),(49.6,57),(49.6,47),(51,45),(52,43),(53,42),(54,40),(55,39),(56,38)])}
+def steady(S,y1):
+    """the edge of a turned arm: no single row that sticks out or falls in by itself (the hand keeps its shape)"""
+    for _ in range(2):
+        for side in (1,-1):
+            E={}
+            for x,y in S: E[y]=min(E.get(y,(999,0)),(side*x,x))
+            for y in sorted(E):
+                if y>=y1 or y-1 not in E or y+1 not in E: continue
+                a,b,c=E[y-1][0],E[y][0],E[y+1][0]
+                if b<min(a,c):
+                    for i in range(b,min(a,c)): S.pop((side*i,y),None)
+                    E[y]=(min(a,c),0)
+                elif b>max(a,c):
+                    for i in range(max(a,c),b): S[side*i,y]=S.get((side*i,y-1)) or S.get((side*i,y+1)) or S[side*b,y]
+                    E[y]=(max(a,c),0)
+    return S
 REST=0
 BOOT=[(115,84,'k'),(116,84,'d k k k'),(117,84,'d e e e k k k'),(118,84,'c d e f f e d k'),(119,84,'c c d d e e d c k'),(120,84,'b c c c d c c b k'),(121,84,'a b b b k k k k'),(122,77,'k k k k k k k k k k k')]
 class System:
@@ -57,11 +73,20 @@ class System:
         a,C=s.a,s.c; P={}; IN,DK,FO=map(H,C['inside'])
         # the wing; its root goes on under the shoulder
         w={v:c for v,c in s.cut(C['wing']).items() if teal(c) or light(c)}; r0,r1,xr=C['root']
-        for y in range(36,53):
-            X=[x for x,yy in w if yy==y]
-            if X:
-                m=max(X)
-                for x in range(m+1,xr): t=(x-m)/(xr-m); w[x,y]=ramp([(0,'42a097'),(.25,'357572'),(.55,'2c5258'),(1,'1b3437')],t)
+        BE=C.get('back_edge')
+        if BE:                                # the wing's own root: it goes under the shoulder and ends on a slant, the arm's old outline left out
+            for v in [v for v,c in w.items() if v[0]>=49 and v[1]>=36 and lum(c)<40 or v==(53,46)]: w.pop(v)
+            for y in (33,34,35):               # behind the pauldron's top
+                for x in range(max(x for x,yy in w if yy==y)+1,60): w[x,y]=H('357572')
+            for y in range(36,60):
+                X=[x for x,yy in w if yy==y]; m=max(X); R=BE.get(y,61)-1
+                for i,x in enumerate(range(m+1,R+1)): w[x,y]=ramp([(0,'42a097'),(.4,'357572'),(1,'2c5258')],min(1,(i+(1 if R-m>1 else 0))/4))
+        else:
+            for y in range(36,53):
+                X=[x for x,yy in w if yy==y]
+                if X:
+                    m=max(X)
+                    for x in range(m+1,xr): t=(x-m)/(xr-m); w[x,y]=ramp([(0,'42a097'),(.25,'357572'),(.55,'2c5258'),(1,'1b3437')],t)
         P['wing']=w
         # the torn cloak, whole behind body and leg
         leg=poly(C['leg']) if C['leg'] else set(); S={v:c for v,c in s.cut(C['cape']).items() if v not in leg and (not light(c) or v[1]>=88)}
@@ -76,6 +101,12 @@ class System:
                 x=round(x0-(y-62)*sl)
                 for i in ((0,1) if y<76 else (0,1,2)):
                     if S.get((x+i,y))==IN: S[x+i,y]=FO
+        if BE:                                # the cloak goes up under the pauldron like cloth: dark outline, the lighter turned edge, the inside
+            for y,e in BE.items():
+                for x in range(44,e): S.pop((x,y),None)
+                S[e,y]=H('000205'); S[e+1,y]=H('273038' if y>=57 else '1b3437' if y>=50 else '192c30'); S[e+2,y]=H('1a252b')
+                S[e+3,y]=H('000205') if y>=53 else IN
+                for x in range(e+4,61): S[x,y]=IN
         for v in C['stray']:
             if v in S: S[v]=IN
             if a[v][3] and C['strayout']: S.pop(v,None)
@@ -108,7 +139,7 @@ class System:
             if X and (s.k=='sm' and y<82 or s.k=='sw' and y<84): h[min(X),y]=H('000205')
         P['hip']=h; dx,dy,x0,x1=C['farhip']; P['farhip']={(x+dx,y+dy):shade(c,.6) for (x,y),c in h.items() if x0<=x+dx<=x1}
         # the arm up to the shoulder, the shoulder's plate, the head
-        A={v:c for v,c in s.cut(C['arm']).items() if not (light(c) and v[1]<58 and v[0]<54)}; x0,cs=C['sleeve']
+        A={v:c for v,c in s.cut(C['arm']).items() if not (light(c) and v[1]<58)}; x0,cs=C['sleeve']
         for y in range(38,52):
             for x,c in zip(range(x0,99),cs): A.setdefault((x,y),H(c))
         # the gauntlet: a closed fist without the gaps through which the hip showed
@@ -116,7 +147,15 @@ class System:
         for v in HA:
             if v not in G and sum((v[0]+i,v[1]+j) in G for i,j in N4)>=2: G[v]=H('0d181e')
         for v in [v for v in A if v[1]>=C['hand']]: A.pop(v)
-        A.update(G); P['arm']=A; P['shoulder']=s.cut(C['shoulder']); P['head']={v:a[v] for v in s.HEAD if a[v][3]}
+        A.update(G)
+        for y in range(C['fore'],C['hand']):   # the forearm without its drawn outline: every turn gets a new, even one
+            X=sorted(x for x,yy in A if yy==y)
+            for Q in (X,X[::-1]):
+                for x in Q[:2]:
+                    if (x,y) in A and lum(A[x,y])<14: A.pop((x,y)); continue
+                    if (x,y) in A and lum(A[x,y])<=31: A[x,y]=H('1c252b')          # dark steel, light enough to get its outline
+                    break
+        P['arm']=A; P['shoulder']={v:c for v,c in s.cut(C['shoulder']).items() if not c[0]>c[2]+12 and not (light(c) and v[1]<44 and v[0]<=min(x for x,y in poly(C['shoulder']) if y==v[1])+1)}; P['head']={v:a[v] for v in s.HEAD if a[v][3]}
         # her hair: down the back to the waist, in front of the wing; what shoulder and arm hid goes on in the same locks
         P['hair']={}
         if 'hair' in C:
@@ -129,7 +168,7 @@ class System:
                 for x in range(math.ceil(m+w0),math.floor(m+w1)+1):
                     u=round(x-m-(.8 if y>50 else 0)*math.sin((y-50)/4)); h.setdefault((x,y),H({-3:'010506',-2:'142b31',-1:'234f4f',0:'1d3f41',1:'142b31',2:'0d242a',3:'1d3f41',4:'142b31',5:'010506'}.get(u,'0d242a')))
                 for x in (math.floor(m+w1)+1,): h.setdefault((x,y),H('010506'))
-                if y>=57: h[math.ceil(m+w0)-1,y]=H('010506')
+                if y>=57: h[max(50,math.ceil(m+w0)-1),y]=H('010506')
             P['hair']=h
         return P
     def near_leg(s,k):
@@ -162,7 +201,7 @@ class System:
         P,c=s.P,s.c; C={}; T={}; ox,oy=s.OFF; dy=oy+RISE[k]; kf=(k+4)%8; back=COS(k,.35); SH=c['SH']
         def lay(S,name):
             for v,q in S.items(): C[v]=q; T[v]=name
-        if kf in (3,4,5): lay({v:shade(q,.6) for v,q in s.A.turn(kf,(SH[0]+5,SH[1])).items()},'far-arm')
+        if kf in (3,4,5): lay({v:shade(q,.6) for v,q in steady(s.A.turn(kf,(SH[0]+5,SH[1])),dy+c['hand']-2).items()},'far-arm')
         if cloak: lay(s.cape(k),'cape')
         lay(s.far_leg(k),'far-leg')
         lay(lean(move(stretch(P['farhip'],RISE[k],69,84),ox,oy),lambda y:round(-1.7*max(0,(y-70)/18)**1.1*back)),'far-hip-plate')
@@ -171,9 +210,11 @@ class System:
         if P['hair']: lay(lean(move(P['hair'],ox,dy),lambda y:-round(1.7*max(0,(y-dy-42)/25)**1.3*swing(k,.6))),'hair')
         lay(move(P['neck'],ox,dy),'trunk'); lay(move(P['trunk'],ox,dy),'trunk')
         lay(lean(move(stretch(P['hip'],RISE[k],69,83),ox,oy),lambda y:round(2.0*max(0,(y-70)/20)**1.1*back)),'hip-plate')
-        lay(s.lined(s.A.turn(k,SH),set(C)),'near-arm')
+        SHO=move(P['shoulder'],ox-round(c['sway']*COS(k)),dy); left={}
+        for x,y in SHO: left[y]=min(left.get(y,999),x)
+        lay(s.lined(steady({v:q for v,q in s.A.turn(k,SH).items() if not (v[1]<=dy+45 and v[0]<=left.get(v[1],0))},dy+c['hand']-2),{v for v in C if not (v[1]<=dy+45 and v[0]<left.get(v[1],0))}),'near-arm')
         lay(move(P['head'],ox,dy),'head')
-        lay(s.lined(move(P['shoulder'],ox-round(c['sway']*COS(k)),dy),{v for v in C if T[v]!='head'}),'near-shoulder')
+        lay(s.lined(SHO,{v for v in C if T[v]!='head'}),'near-shoulder')
         for g in groups(draw({v:q for v,q in C.items() if T[v]=='hair'}).load())[1:]:
             if len(g)<=3:
                 for v in g: C.pop(v,None); T.pop(v,None)
