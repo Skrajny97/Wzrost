@@ -69,6 +69,7 @@ import insight from '../../data/insight.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
+import servers from '../../data/servers.json' with { type: 'json' };
 import formPower from '../../data/form-power.json' with { type: 'json' };
 import pace from '../../data/pace.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
@@ -126,6 +127,7 @@ import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
 import enStatPoints from '../../data/en/stat-points.json' with { type: 'json' };
+import enServers from '../../data/en/servers.json' with { type: 'json' };
 import enPace from '../../data/en/pace.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
@@ -185,6 +187,7 @@ const polishData = {
   'stat-points': statPoints,
   'form-power': formPower,
   pace,
+  servers,
 };
 
 export const OVERLAYS = {
@@ -245,6 +248,7 @@ export const OVERLAYS = {
     names: enNames,
     'stat-points': enStatPoints,
     pace: enPace,
+    servers: enServers,
   },
 };
 

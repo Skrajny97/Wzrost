@@ -156,11 +156,16 @@ export async function sendNotifications(env, now) {
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
   if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
-  // The game's own first, so they never wait for the other server.
-  const here = await deliver(env, subscriptions, await noticesDue(db, from, now), now);
+  // The game's own first, so they never wait for the other server. While there
+  // is one, each notice leads to its own server, whichever the page plays on.
+  const own = await noticesDue(db, from, now);
+  const here = await deliver(env, subscriptions, env.SERVERS ? new Map([...own].map(([userId, notices]) => [userId, notices.map((one) => ({ ...one, url: placeOn(serverPace(), one.url) }))])) : own, now);
   const there = await deliver(env, subscriptions, await noticesElsewhere(env, now), now);
   return { sent: here.sent + there.sent, gone: here.gone + there.gone };
 }
+
+// A place of the game (#/walka) on one of its servers (src/client/server.js).
+const placeOn = (server, url) => url.replace('#/', `#/s${server}/`);
 
 // What came due on the game's other server, asked of it for the accounts that
 // have been there and have a phone; while there are none, or no such server,
@@ -186,7 +191,7 @@ export async function noticesThere({ DB: db }, { now, phones }) {
   const server = serverPace();
   return [...due].map(([userId, notices]) => {
     const { texts } = contentIn(languages.get(userId));
-    return [userId, notices.map((one) => ({ ...one, title: say(texts, 'pushServer', 0, { title: one.title, server }), tag: `s${server}-${one.tag}`, url: one.url.replace('#/', `#/s${server}/`) }))];
+    return [userId, notices.map((one) => ({ ...one, title: say(texts, 'pushServer', 0, { title: one.title, server }), tag: `s${server}-${one.tag}`, url: placeOn(server, one.url) }))];
   });
 }
 

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Serwery",
+  "description": "Serwery gry, między którymi wybiera gracz: nazwy, zdania i obrazki kart (src/server/servers.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["servers"],
+  "properties": {
+    "$comment": { "type": "string" },
+    "servers": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "at", "text", "art"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9]$", "description": "Numer serwera (PACE w wrangler.jsonc)." },
+          "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "at": { "type": "string", "minLength": 1, "maxLength": 20, "description": "Nazwa w miejscowniku, po „na”." },
+          "text": { "type": "string", "minLength": 1, "maxLength": 90, "description": "Czym się różni. Na telefonie mają się zmieścić dwie linie." },
+          "art": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Obrazek karty: event-scenes, lands albo areas w src/client/art." },
+          "recommended": { "const": true, "description": "Polecany nowym graczom, dokładnie jeden." }
+        }
+      }
+    }
+  }
+}

@@ -75,7 +75,9 @@ self.addEventListener('fetch', (event) => {
 // A message from the server (src/server/push.js) shows as a notification.
 // While the game is in front of the player, it shows the same news itself
 // and the message stays quiet, except on Apple's push service: Safari takes
-// the permission away from a page whose messages show nothing. A test
+// the permission away from a page whose messages show nothing. The page is
+// told of it, as it knows the news of one of the game's servers alone, and
+// says those of the other by this word (push.js). A test
 // message (`always`) shows anyway: the player asked for it in the game.
 self.addEventListener('push', (event) => {
   let message = null;
@@ -92,7 +94,11 @@ async function notify({ title, body, tag, url, at, always = false }) {
   const subscription = await self.registration.pushManager.getSubscription();
   const apple = subscription?.endpoint.includes('.push.apple.com') ?? false;
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  if (!always && !apple && windows.some((client) => client.visibilityState === 'visible')) return;
+  const inFront = windows.filter((client) => client.visibilityState === 'visible');
+  if (!always && !apple && inFront.length > 0) {
+    for (const client of inFront) client.postMessage({ type: 'news', title, body, url });
+    return;
+  }
   await self.registration.showNotification(title, {
     body,
     // A newer message of the same kind takes the older one's place.

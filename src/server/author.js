@@ -10,6 +10,7 @@
 import { skillDemo } from '../engine/index.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
+import { BEFORE_ALL } from './insight-guests.js';
 import { nameKey } from './names.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requireSession } from './sessions.js';
@@ -78,7 +79,7 @@ export async function authorPanel(context) {
     db
       .prepare(
         `SELECT
-           (SELECT COUNT(*) FROM users) AS accounts,
+           (SELECT COUNT(*) FROM users WHERE created_at > ${BEFORE_ALL}) AS accounts,
            (SELECT COUNT(*) FROM users WHERE google_sub IS NOT NULL) AS google,
            (SELECT COUNT(*) FROM users WHERE created_at >= ?) AS new_accounts,
            (SELECT COUNT(*) FROM characters WHERE ${OWN_CHARACTERS}) AS characters,
@@ -91,6 +92,7 @@ export async function authorPanel(context) {
          c.name, c.class_id, c.level, c.class_level, c.created_at AS character_created_at,
          (SELECT COUNT(*) FROM characters o WHERE o.user_id = u.id AND o.${OWN_CHARACTERS}) AS character_count
        FROM users u LEFT JOIN characters c ON c.user_id = u.id AND c.role = 'player'
+       WHERE u.created_at > ${BEFORE_ALL}
        ORDER BY u.created_at DESC, u.id DESC
        LIMIT 1000`,
     ),

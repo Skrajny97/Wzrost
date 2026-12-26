@@ -56,7 +56,7 @@ import { insightOnlyForAuthors } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { insightOf, requireInsight } from './insight.js';
-import { insightNews } from './insight-news.js';
+import { squaresNews } from './insight-news.js';
 import { UNTAKEN, compareSums, mayTake } from './money-together.js';
 import { nameKey } from './names.js';
 import {
@@ -617,7 +617,7 @@ async function passView(context, session, player) {
     resumesAt: quarterAt(now, limits).endsAt,
     // The new answers in the talks and the votes under way, for the tiles that
     // lead there, which only one who has it now sees.
-    news: member.active ? await insightNews(db, session.userId, now) : { answers: 0, votes: 0, talks: false, toVote: false },
+    news: member.active ? await squaresNews(env, session.userId, now) : { answers: 0, votes: 0, talks: false, toVote: false },
   };
 }
 

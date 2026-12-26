@@ -14,6 +14,10 @@
 // that it is gone, without a name or a word of it. The author's posts say only
 // that they are the author's, never his character's name.
 //
+// The talks and the votes are server 0's for every server of the game, so the
+// author answers in one place: a player of another one comes as a guest, in the
+// name of his character there (insight-guests.js).
+//
 // The list goes by the newest answer. An account's mark in each topic it
 // opened (insight_reads) and at its last look at each list (insight_looks) tell
 // what is new to it (insight-news.js). The numbers are in
@@ -21,12 +25,13 @@
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
 import { lookOfRow } from './characters.js';
-import { chatRole, cleanText, mutedText, reported, shownText, writerHidden } from './chat.js';
+import { blockedList, chatRole, cleanText, moderateChat, mutedText, reported, shownText, translated, writerHidden } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { englishOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
+import { guestWrites } from './insight-guests.js';
 import { waitsAsked, waitsOf } from './insight-news.js';
 import { ofTalkSql, talkChannel, topicIdSql } from './insight-topics.js';
 import { insightOf, requireInsight } from './insight.js';
@@ -53,12 +58,13 @@ const roleOf = (env, row) => chatRole(env, row) ?? (tutorialTestsFor(env, row.lo
 // The account with the character it plays, and what it may do in the talks and
 // the votes: `writes`, while its subscription works, or as the author
 // (`author`) or a moderator. `beside(userId)`: statements whose results come as
-// `read`, asked for together with whether it may read at all.
+// `read`, asked for together with whether it may read at all. `guest`: the
+// character of a player of another server, whose subscription may be there.
 export async function requireInsider(context, beside = () => []) {
   requireInsight();
   // Nothing of it is in the iPhone app (insight-pass.js).
   if (iosApp()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const { env, now } = context;
+  const { env, now, guest = null } = context;
   const db = env.DB;
   const {
     session: { userId },
@@ -67,14 +73,15 @@ export async function requireInsider(context, beside = () => []) {
     db.prepare(`SELECT id, name, level, class_id FROM characters WHERE id = ${OF_SESSION.id}`).bind(id),
     db.prepare(`SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
   ]);
-  const character = characters.results[0];
+  const character = guest ? guest.character : characters.results[0];
   if (!character) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   const asked = beside(userId);
   const [had, read] = await Promise.all([insightOf(db, userId, now), asked.length > 0 ? db.batch(asked) : []]);
   const account = accounts.results[0];
   const role = roleOf(env, account);
-  if (!had.member && !role) throw new ApiError(403, 'no_insight', 'Rozmowy z autorem i głosowania są dla tych, którzy mają Autorski Wgląd.');
-  return { db, env, now, userId, character, account, role, author: role === 'admin', writes: had.active || role !== null, read };
+  const [member, active] = [had.member || guest?.insight.member, had.active || guest?.insight.active];
+  if (!member && !role) throw new ApiError(403, 'no_insight', 'Rozmowy z autorem i głosowania są dla tych, którzy mają Autorski Wgląd.');
+  return { db, env, now, userId, character, guest: guest?.guest ?? null, account, role, author: role === 'admin', writes: active || role !== null, read };
 }
 
 // The author alone; anyone else finds nothing there.
@@ -115,8 +122,10 @@ const noPost = () => new ApiError(404, 'no_post', 'Tego wpisu już nie ma.');
 
 // Whose a post or a topic is, for the page: the author's, with nothing more of
 // him; a player's, with its character's name and bust; or nobody's, once the
-// character is gone.
-const WRITER = 'COALESCE(c.name, m.name) AS name, m.class_id, c.appearance, c.skin, c.evolution, c.cosmetics, u.login, u.google_sub, u.chat_moderator';
+// character is gone. `m`: the message, `u`: its account.
+const WRITER = `COALESCE(c.name, m.name) AS name, m.class_id, COALESCE(c.appearance, g.appearance) AS appearance, COALESCE(c.skin, g.skin) AS skin,
+  COALESCE(c.evolution, g.evolution) AS evolution, COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, u.login, u.google_sub, u.chat_moderator`;
+const OF_WRITER = 'LEFT JOIN characters c ON c.id = m.character_id AND m.guest IS NULL LEFT JOIN insight_guests g ON g.id = m.guest';
 function writerView(row, role) {
   if (role === 'admin') return { author: true };
   if (row.name === null) return {};
@@ -139,7 +148,7 @@ const topicsAsked = (db, userId, section, before) =>
   db
     .prepare(
       `SELECT t.*, m.user_id AS writer_id, ${WRITER}, r.post_id AS read_id, (SELECT user_id FROM chat_messages WHERE id = t.last_id) AS last_user
-       FROM insight_topics t LEFT JOIN chat_messages m ON m.id = t.first_id LEFT JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
+       FROM insight_topics t LEFT JOIN chat_messages m ON m.id = t.first_id LEFT JOIN users u ON u.id = m.user_id ${OF_WRITER}
          LEFT JOIN insight_reads r ON r.user_id = ? AND r.topic_id = t.id
        WHERE t.section = ? AND t.hidden_at IS NULL AND t.last_id < ? ORDER BY t.last_id DESC LIMIT ?`,
     )
@@ -207,7 +216,7 @@ function sectionOf(value) {
 
 const POST = `SELECT m.id, m.user_id, m.text, m.created_at, m.edited_at, m.hidden_at, m.deleted_at, ${WRITER}, u.language AS writer_language,
     CASE WHEN m.hidden_at IS NOT NULL AND m.deleted_at IS NULL THEN EXISTS (SELECT 1 FROM chat_reports r WHERE r.message_id = m.id AND r.closed_at IS NULL) END AS waits`;
-const OF_POST = 'FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id';
+const OF_POST = `FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}`;
 
 // A post as the page shows it. One taken down is a line without its words and
 // its writer: `gone` "waits" while the reports wait for the moderation's
@@ -321,6 +330,7 @@ export async function openTopic(context) {
   if (section === 'news' && !author) throw new ApiError(403, 'author_only', 'Zapowiedzi pisze tylko autor gry.');
   const title = titleOf(body.title);
   const text = textOf(body.text, author);
+  const writer = who.guest ? await guestWrites(db, who) : character.id;
   const [made, sent] = await db.batch([
     db
       .prepare(
@@ -330,10 +340,10 @@ export async function openTopic(context) {
       .bind(section, title, userId, now, now, author ? 1 : 0, userId, now - DAY, rules.topicsPerDay, userId, now - rules.everySeconds * 1000),
     db
       .prepare(
-        `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
-         SELECT '${talkChannel('')}' || last_insert_rowid(), ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1`,
+        `INSERT INTO chat_messages (channel, user_id, character_id, guest, name, level, class_id, text, created_at)
+         SELECT '${talkChannel('')}' || last_insert_rowid(), ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1`,
       )
-      .bind(userId, character.id, character.name, character.level, character.class_id, text, now),
+      .bind(userId, writer, who.guest, character.name, character.level, character.class_id, text, now),
     db.prepare(`UPDATE insight_topics SET first_id = last_insert_rowid(), last_id = last_insert_rowid() WHERE changes() = 1 AND id = (SELECT ${topicIdSql('channel')} FROM chat_messages WHERE id = last_insert_rowid())`),
     db.prepare('INSERT INTO insight_reads (user_id, topic_id, post_id) SELECT user_id, id, first_id FROM insight_topics WHERE changes() = 1 AND first_id = last_insert_rowid()'),
   ]);
@@ -365,13 +375,14 @@ export async function answerTopic(context) {
   standing(who.read[0].results[0]);
   const text = textOf(body.text, author);
   const channel = talkChannel(id);
+  const writer = who.guest ? await guestWrites(db, who) : character.id;
   const [sent, , , hides, posts] = await db.batch([
     db
       .prepare(
-        `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (? OR ${NOT_LATELY}) AND EXISTS (SELECT 1 FROM insight_topics WHERE id = ? AND hidden_at IS NULL AND (? OR closed_at IS NULL))`,
+        `INSERT INTO chat_messages (channel, user_id, character_id, guest, name, level, class_id, text, created_at)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (? OR ${NOT_LATELY}) AND EXISTS (SELECT 1 FROM insight_topics WHERE id = ? AND hidden_at IS NULL AND (? OR closed_at IS NULL))`,
       )
-      .bind(channel, userId, character.id, character.name, character.level, character.class_id, text, now, author ? 1 : 0, userId, now - rules.everySeconds * 1000, id, author ? 1 : 0),
+      .bind(channel, userId, writer, who.guest, character.name, character.level, character.class_id, text, now, author ? 1 : 0, userId, now - rules.everySeconds * 1000, id, author ? 1 : 0),
     db
       .prepare(`UPDATE insight_topics SET answers = answers + 1, last_id = last_insert_rowid(), last_at = ?${author ? ', answered_id = last_insert_rowid()' : ''} WHERE changes() = 1 AND id = ?`)
       .bind(now, id),
@@ -394,7 +405,8 @@ export async function answerTopic(context) {
 async function postNamed({ db }, value) {
   const row = await db
     .prepare(
-      `SELECT m.id, m.channel, m.user_id, m.name, m.created_at, m.hidden_at, u.login, u.google_sub, u.chat_moderator, t.id AS topic_id, t.section, t.first_id = m.id AS opening
+      `SELECT m.id, m.channel, m.user_id, m.name, m.text, m.created_at, m.hidden_at, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language,
+         t.id AS topic_id, t.section, t.first_id = m.id AS opening
        FROM chat_messages m JOIN insight_topics t ON t.id = ${topicIdSql('m.channel')} JOIN users u ON u.id = m.user_id
        WHERE m.id = ? AND ${ofTalkSql('m.channel')} AND t.hidden_at IS NULL`,
     )
@@ -480,6 +492,35 @@ export async function hideWriter(context) {
   const { who, post } = await otherPost(context);
   await writerHidden(who.db, post, who.userId, who.now);
   return json({ hidden: post.name });
+}
+
+// GET /api/insight/hidden and POST { id }: for the Ustawienia czatu of another
+// server, whose own list has not those hidden here: this one, and one of it
+// shown again.
+export async function hiddenWriters(context) {
+  const { db, userId } = await requireInsider(context);
+  if (context.request.method === 'POST') {
+    const { id } = await readJson(context.request);
+    await db.prepare('DELETE FROM chat_blocks WHERE id = ? AND user_id = ?').bind(whole(id), userId).run();
+  }
+  return json({ hidden: (await blockedList(db, userId).all()).results });
+}
+
+// POST /api/insight/posts/translate { id }: a post in the reader's language, as
+// a message of the chat (chat.js, translateChat).
+export async function translatePost(context) {
+  const { id } = await readJson(context.request);
+  const who = await requireInsider(context);
+  if (!translationOn(who.env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  return json(await translated(who, who.userId, await postNamed(who, id)));
+}
+
+// POST /api/insight/posts/moderate { messageId, action }: the chat's
+// moderation, for a post. An address of its own, as the number is server 0's
+// also where the page is on another server, with a chat of its own.
+export function moderatePost(context) {
+  requireInsight();
+  return moderateChat(context);
 }
 
 // POST /api/insight/topics/close { topic, closed }: the author closes a topic

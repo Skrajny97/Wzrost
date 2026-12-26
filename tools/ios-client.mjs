@@ -9,7 +9,7 @@
 //
 // The browser's files stay as they are. What belongs to a module stands in
 // them between two marks, each a comment on a line of its own:
-//     // [Bractwa]                      or  /* [Bractwa] */
+//     // [Bractwa]        or  /* [Bractwa] */  or  <!-- [Bractwa] -->
 //     …only with the module…
 //     // [Bractwa: else]
 //     // …what stands there without it, as a comment…
@@ -52,6 +52,11 @@ export const MODULES = [
     mark: 'Autorski Wgląd',
     on: (vars) => vars.INSIGHT_IOS === 'on',
   },
+  {
+    // The choice of the server (screens/servers.js), once every player has it.
+    mark: 'Serwery',
+    on: (vars) => vars.SERVERS === 'on',
+  },
 ];
 // The pictures of the epic skins go one by one: one may be in the game while
 // another waits (EPIC_SKINS; src/engine/cosmetics.js epicSkinShown).
@@ -63,7 +68,7 @@ export function without(mark, text) {
   const kept = [];
   let part = null;
   for (const [at, line] of text.split('\n').entries()) {
-    const [, word] = /^\s*(?:\/\/|\/\*) \[(\/?[^\]:]+(?:: else)?)\](?: \*\/)?$/.exec(line) ?? [];
+    const [, word] = /^\s*(?:\/\/|\/\*|<!--) \[(\/?[^\]:]+(?:: else)?)\](?: (?:\*\/|-->))?$/.exec(line) ?? [];
     const wrong = (why) => new Error(`${why} [${mark}] w linii ${at + 1}.`);
     if (word === mark) {
       if (part) throw wrong('Zagnieżdżony znacznik');

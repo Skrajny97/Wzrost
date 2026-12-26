@@ -39,8 +39,8 @@ export const bust = (character) =>
 
 // `list`: the answer of GET /api/characters. `onChoose(id)` plays that
 // character, `onCreate()` opens the creation of a new one, `onLogout()`
-// signs out.
-export function renderSelect(container, list, { onChoose, onCreate, onLogout }) {
+// signs out. `server`: the line that says on which server they are, or null.
+export function renderSelect(container, list, { onChoose, onCreate, onLogout, server = null }) {
   const { characters, max } = list;
   const card = (character) =>
     h(
@@ -71,6 +71,7 @@ export function renderSelect(container, list, { onChoose, onCreate, onLogout }) 
       h('h1', { class: 'hero-title', tabindex: '-1', text: t('Wybierz postać') }),
       h('p', { class: 'hero-tagline', text: t('Postacie na koncie: {count} z {max}', { count: characters.length, max }) }),
     ),
+    server,
     systemPanel(t('Wybierz postać, którą chcesz grać. Pozostałe czekają, a ich wyprawy i prace trwają dalej.')),
     h('ul', { class: 'select-list' }, orderedCharacters(characters).map(card)),
     h(

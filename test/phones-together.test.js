@@ -83,7 +83,7 @@ describe('the phones of an account hear of both servers', () => {
     await cron(other(), now + 20000);
     assert.equal(received.length, 0);
     await cron(zero(), now + 20000);
-    assert.deepEqual(told(), [['Koniec budowy', '#/oboz', 'build'], ['Koniec budowy · Serwer 1', '#/s1/oboz', 's1-build']]);
+    assert.deepEqual(told(), [['Koniec budowy', '#/s0/oboz', 'build'], ['Koniec budowy · Serwer 1', '#/s1/oboz', 's1-build']]);
     assert.deepEqual(topics(), ['build', 's1-build']);
     for (const minute of [1, 2]) await cron(zero(), now + 20000 + minute * MINUTE);
     assert.equal(received.length, 4);

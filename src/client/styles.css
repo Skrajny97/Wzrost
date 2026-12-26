@@ -15219,6 +15219,390 @@ button.farm-plot {
   margin-top: 16px;
 }
 
+/* [Serwery] */
+/* Choosing the server (screens/servers.js; 3645 A): the crossroads in the
+   forest behind it, and two cards, each with the server's picture, its name
+   and the way in. On a computer the cards stand on both sides of the
+   signpost. */
+#view-servers {
+  position: relative;
+  isolation: isolate;
+}
+
+#view-servers::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw) auto;
+  height: 50vw;
+  background:
+    linear-gradient(to bottom, rgb(14 18 15 / 0) 0%, rgb(14 18 15 / 0.3) 55%, var(--bg) 100%),
+    url('/art/event-scenes/crossroads.png') center top / 100% auto no-repeat;
+  image-rendering: pixelated;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#servers-screen {
+  gap: 12px;
+}
+
+/* The title right under the signpost, whatever the picture's width. */
+.servers-hero {
+  padding-top: min(27vw, 260px);
+}
+
+.servers-hero .hero-title {
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(8, 11, 7, 0.95), 0 0 3px rgba(8, 11, 7, 0.95);
+}
+
+.servers-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.server-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.server-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+
+.server-card--best {
+  border-color: var(--system);
+  border-radius: 0;
+  background: linear-gradient(var(--system-fill), var(--system-fill)), #151c15;
+  box-shadow: 0 0 20px rgba(143, 227, 239, 0.2);
+}
+
+.server-scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 116px;
+  padding: 10px 12px 6px;
+}
+
+.server-scene::before,
+.server-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* The picture in whole pixels of the page, two for each of its own, three or
+   four in a wider card. */
+.server-scene::before {
+  background: var(--server-art) center var(--server-at, 60%) / 384px auto no-repeat;
+  image-rendering: pixelated;
+}
+
+@container (min-width: 385px) {
+  .server-scene::before {
+    background-size: 576px auto;
+  }
+}
+
+@container (min-width: 577px) {
+  .server-scene::before {
+    background-size: 768px auto;
+  }
+}
+
+/* Dark only under the name. */
+.server-scene::after {
+  background: linear-gradient(to top, rgba(13, 17, 11, 0.86), rgba(13, 17, 11, 0) 52%);
+}
+
+.server-scene--village-market {
+  --server-at: 66%;
+}
+
+.server-scene--vyraj {
+  --server-at: 78%;
+}
+
+.server-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid var(--system);
+  background: rgba(12, 22, 23, 0.9);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* The names have figures: upright ones, as the font's own 0 looks like an o. */
+.server-name,
+.server-line-name,
+.server-card,
+.server-title {
+  font-variant-numeric: lining-nums;
+}
+
+.server-name {
+  margin-top: auto;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 1px 6px rgba(8, 11, 7, 0.95), 0 0 2px rgba(8, 11, 7, 0.95);
+}
+
+.server-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 12px 12px;
+}
+
+.server-text {
+  flex: 1;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.server-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bark);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* The one tapped, while its server answers. */
+.server-card:disabled {
+  opacity: 1;
+}
+
+.server-card:disabled .server-go {
+  opacity: 0.55;
+}
+
+.server-go--best {
+  border-color: var(--system);
+  border-radius: 0;
+  background: rgba(143, 227, 239, 0.16);
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.server-mark-bust {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: -3px 0 -3px -9px;
+  overflow: hidden;
+  border-right: 1px solid var(--system-line);
+  background: linear-gradient(#24301f, #141b11);
+}
+
+.server-mark-bust > *,
+.server-own-bust > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The player's own character on that server. */
+.server-own {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+
+.server-own-bust {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: linear-gradient(#24301f, #141b11);
+}
+
+.server-own-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.server-own-text strong {
+  color: var(--text);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+/* The server over „Nowa postać” and „Wybierz postać”, with the way to change
+   it. */
+.server-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding-right: 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.server-line-scene {
+  flex: none;
+  align-self: stretch;
+  width: 112px;
+  min-height: 56px;
+  background: var(--server-art) center 70% / 192px auto no-repeat;
+  image-rendering: pixelated;
+}
+
+.server-line-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The narrowest phones: the name before the picture. */
+@media (max-width: 359px) {
+  .server-line-scene {
+    width: 80px;
+  }
+}
+
+.server-line-change {
+  min-height: 44px;
+  padding: 5px 16px;
+  font-size: 16px;
+}
+
+/* In a sheet: the picture of the server one goes to, over the question. */
+.server-picture {
+  height: 120px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--server-art) center 78% / 384px auto no-repeat;
+  image-rendering: pixelated;
+}
+
+/* A tablet has room for the two beside each other. */
+@media (min-width: 700px) {
+  #servers-screen {
+    max-width: 720px;
+  }
+
+  #servers-screen .server-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On a computer the whole window is the crossroads, and its signpost stands
+   between the two cards. */
+:root[data-layout='desktop'] #view-servers::before {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  background:
+    radial-gradient(46% 60% at 50% 48%, rgb(14 18 15 / 0.12), rgb(14 18 15 / 0.62) 70%, rgb(14 18 15 / 0.8)),
+    url('/art/event-scenes/crossroads.png') center / cover no-repeat;
+}
+
+:root[data-layout='desktop'] #servers-screen {
+  max-width: 1120px;
+  min-height: 100dvh;
+  justify-content: center;
+  gap: 24px;
+}
+
+:root[data-layout='desktop'] .servers-hero {
+  padding-top: 0;
+}
+
+:root[data-layout='desktop'] .servers-hero .hero-title {
+  font-size: 44px;
+}
+
+:root[data-layout='desktop'] #servers-screen > .system-panel,
+:root[data-layout='desktop'] .servers-note {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+:root[data-layout='desktop'] .servers-note {
+  color: var(--text);
+  text-shadow: 0 1px 6px rgba(8, 11, 7, 0.95), 0 0 2px rgba(8, 11, 7, 0.95);
+}
+
+:root[data-layout='desktop'] #servers-screen .server-cards {
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: space-between;
+}
+
+:root[data-layout='desktop'] #servers-screen .server-scene {
+  height: 190px;
+}
+
+:root[data-layout='desktop'] .sheet .server-scene {
+  height: 132px;
+}
+
+:root[data-layout='desktop'] .server-picture {
+  height: 160px;
+  background-size: 576px auto;
+}
+
+@media (min-width: 1700px) {
+  :root[data-layout='desktop'] #servers-screen {
+    max-width: 1440px;
+    gap: 36px;
+  }
+
+  :root[data-layout='desktop'] #servers-screen .server-cards {
+    grid-template-columns: repeat(2, minmax(0, 540px));
+  }
+
+  :root[data-layout='desktop'] #servers-screen .server-scene {
+    height: 250px;
+  }
+}
+/* [/Serwery] */
+
 /* A row of tabs under a page's title that stays under the top bar while the
    page scrolls: the Czat's (screens/chat.js) and the Gildia's
    (screens/guild.js), in the look the Społeczność's parts had before its

@@ -72,7 +72,7 @@ describe('the configuration of server 1', () => {
     assert.deepEqual([hasServers(config), hasServers(config, 'test')], [false, true]);
     const data = loadData();
     assert.deepEqual(checkServers(data), []);
-    const problems = (SERVERS, pace = data.pace) => checkServers({ pace }, { gra: { SERVERS } }).join();
+    const problems = (SERVERS, pace = data.pace) => checkServers({ ...data, pace }, { gra: { SERVERS } }).join();
     for (const word of ['', 'authors', 'on']) assert.equal(problems(word), '', word);
     for (const word of ['ON', 'off', 'author', undefined]) assert.match(problems(word), /SERVERS \(gra\)/, word);
     assert.match(problems('on', { servers: {} }), /nie ma jego tempa/);

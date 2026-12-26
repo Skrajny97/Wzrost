@@ -1,0 +1,15 @@
+{
+  "$comment": "English texts of data/servers.json, at the same places (src/engine/overlay.js), each server by its id. „at” stands after „on”.",
+  "servers": {
+    "1": {
+      "name": "Server 1",
+      "at": "Server 1",
+      "text": "A new server. Everyone starts from zero, and levels take longer."
+    },
+    "0": {
+      "name": "Server 0",
+      "at": "Server 0",
+      "text": "The first server. Many players have high levels here already."
+    }
+  }
+}

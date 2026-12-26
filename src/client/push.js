@@ -10,6 +10,9 @@ import { h } from './dom.js';
 import { t } from './i18n.js';
 import { onIphone, runsAsApp } from './install.js';
 import { askForPush, inIosApp, nativePush, openPhoneSettings, pushState, stopNativePush } from './native-app.js';
+// [Serwery]
+import { OWN_SERVER, serverHere, serverIn } from './server.js';
+// [/Serwery]
 import { state as game } from './state.js';
 import { toast } from './ui.js';
 
@@ -304,6 +307,19 @@ if ('serviceWorker' in navigator) {
     if (type === 'open' && typeof hash === 'string' && hash.startsWith('#/')) location.hash = hash;
   });
 }
+
+// [Serwery]
+// What came while the game was in front of the player: the news of the other
+// server, which this page does not know of (server.js). Its title names that
+// server, but for the game's own.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const { type, title, body, url } = event.data ?? {};
+    const server = type === 'news' && typeof url === 'string' ? serverIn(url) : null;
+    if (server !== null && server !== serverHere()) toast(`${server === OWN_SERVER ? t('{title} · Serwer {server}', { title, server }) : title}. ${body}`);
+  });
+}
+// [/Serwery]
 
 // The row in the iPhone app, in a build that has notifications: the phone's
 // own (native-app.js). Refused once, the iPhone asks no more, so the button

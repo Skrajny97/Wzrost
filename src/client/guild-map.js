@@ -26,6 +26,7 @@ import { lastDay } from './guild-loot.js';
 import { giftRoad } from './guild-map-gifts.js';
 import { t } from './i18n.js';
 import { walkScene } from './scenes.js';
+import { OWN_SERVER, serverHere } from './server.js';
 import { call, serverNow, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
@@ -38,8 +39,9 @@ const HEART = 'heart';
 const HEART_ART = 'gate-of-nav';
 const SEAT_ICONS = { taken: 'check', shut: 'lock', free: 'person' };
 const SVG = 'http://www.w3.org/2000/svg';
-// The last five that came back with nothing and was seen, on this device.
-const SEEN_KEY = 'insight.map.seen';
+// The last five that came back with nothing and was seen, on this device, on
+// each of the game's servers, as each numbers its own.
+const seenKey = () => `insight.map.seen${serverHere() === OWN_SERVER ? '' : `.s${serverHere()}`}`;
 
 // The face of one of a five, in a round icon.
 const face = (one, big) => {
@@ -91,7 +93,7 @@ export function mountGuildMap(container) {
     if (!last || last.won) return null;
     let seen = null;
     try {
-      seen = Number(localStorage.getItem(SEEN_KEY));
+      seen = Number(localStorage.getItem(seenKey()));
     } catch {
       // Shown again, then.
     }
@@ -99,7 +101,7 @@ export function mountGuildMap(container) {
   }
   function seenLost(five) {
     try {
-      localStorage.setItem(SEEN_KEY, String(five.id));
+      localStorage.setItem(seenKey(), String(five.id));
     } catch {
       // It shows once more the next time.
     }

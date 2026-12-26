@@ -78,7 +78,7 @@ describe('without the Bractwa module', () => {
       if (text !== undefined) assert.equal(sum, createHash('sha256').update(text).digest('hex'), path);
       if (sum !== browser.code[path]) changed.push(path);
     }
-    assert.deepEqual(changed, [...app.files.keys()].filter((path) => MODULES.some(({ mark }) => new RegExp(`^\\s*(//|/\\*) \\[${mark}\\]`, 'm').test(read(path)))));
+    assert.deepEqual(changed, [...app.files.keys()].filter((path) => MODULES.some(({ mark }) => new RegExp(`^\\s*(//|/\\*|<!--) \\[${mark}\\]`, 'm').test(read(path)))));
     assert.ok(changed.length >= 8 && changed.includes('/app.js') && changed.includes('/styles.css'));
     assert.deepEqual([app.manifest.version, app.manifest.minAppBuild], [browser.version, browser.minAppBuild]);
     // The browser's list knows nothing of the app's folder.
@@ -114,8 +114,24 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
   for (const text of there) assert.notDeepEqual(pass(text), []);
 });
 
+// The choice of the server: its screen, its sheet, its line, their words and
+// their styles. Which server the page is on (server.js) stays: always the game's.
+const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]/];
+const servers = (text) => text.split('\n').flatMap((line, at) => SERVERS.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('while the other server is not open to everyone, nothing of the choice is in the app’s code', () => {
+  for (const word of ['', 'authors']) {
+    const { files, manifest } = iosClient('1', { ...OFF, SERVERS: word });
+    assert.deepEqual([...files].flatMap(([path, text]) => (path === '/server.js' ? [] : servers(text).map((name) => `${path}:${name}`))), [], word);
+    assert.ok(!('/screens/servers.js' in manifest.code));
+  }
+  assert.ok('/screens/servers.js' in iosClient('1', { ...OFF, SERVERS: 'on' }).manifest.code);
+  const there = ['/app.js', '/index.html', '/styles.css', '/push.js', '/screens/servers.js'].map(read);
+  for (const text of there) assert.notDeepEqual(servers(text), []);
+});
+
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', SERVERS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
@@ -124,7 +140,7 @@ test('with the modules on, the app has the browser’s code whole, but for the m
   const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
   for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd']);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
@@ -147,7 +163,7 @@ test('a page that starts its joined files starts the sources one by one in the a
 });
 
 test('the marks: what is between them goes, „else” comes in its place, and a mark astray stops it all', () => {
-  const text = ['a', '  // [M]', '  b', '  // [M: else]', '  // c // d', '  // [/M]', '/* [M] */', '.e {}', '/* [/M] */', '// [Other]', 'f'].join('\n');
+  const text = ['a', '  // [M]', '  b', '  // [M: else]', '  // c // d', '  // [/M]', '/* [M] */', '.e {}', '/* [/M] */', '  <!-- [M] -->', '<main></main>', '  <!-- [/M] -->', '// [Other]', 'f'].join('\n');
   assert.equal(without('M', text), ['a', '  c // d', '// [Other]', 'f'].join('\n'));
   assert.equal(without('N', text), text);
   for (const wrong of ['// [M]\na', '// [/M]', '// [M]\n// [M]\n// [/M]', '// [M: else]', '// [M]\n// [M: else]\ncode();\n// [/M]']) assert.throws(() => without('M', wrong), /\[\/?M\]/, wrong);

@@ -3,12 +3,19 @@
 // page of „Autorski Wgląd”, and what lights the dot of the Sklep Systemu. All
 // of it is counted from what the account saw at its last look at each list
 // (insight_looks) and in each topic (insight_reads), by the ids of the chat's
-// messages, which only grow.
+// messages, which only grow. The talks are server 0's for every server
+// (insight-guests.js), so another one asks it what waits there.
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
+import { tell } from './door.js';
+import { serverPace } from './features.js';
 import { talkChannel } from './insight-topics.js';
+import { insightOf } from './insight.js';
 
 const { newsMost } = data.talks;
+// How long the page of the subscription, or the game's own look every ten
+// minutes, waits for server 0 on another one.
+const WAIT_MS = 2000;
 
 // A post (`m`) of someone else's, and in the ideas not one the account hides:
 // the announcements are the author's alone, whom nobody hides here.
@@ -75,4 +82,32 @@ export async function insightNews(db, userId, now) {
   const [row] = waits.results;
   const { ideas, news } = waitsOf(row);
   return { answers: answers.results[0].count, votes: votes.results[0].count, talks: ideas || news || row?.answered === 1, toVote: votes.results[0].mine > 0 };
+}
+
+const NOTHING_NEW = { answers: 0, votes: 0, talks: false, toVote: false };
+
+// The numbers of the squares (insightNews) and the dot of the shop
+// (insightDot; `row`: waitsAsked, as read here) for an account on its server.
+// On another server than 0 they come from there, for one who has or had the
+// subscription, and for the author; nothing waits while it does not answer.
+export const squaresNews = async (env, userId, now) => (serverPace() === '0' ? insightNews(env.DB, userId, now) : (await fromHome(env, userId, now)).news);
+export const shopDot = async (env, userId, now, author, row) => (serverPace() === '0' ? insightDot(row, author) : (await fromHome(env, userId, now, author)).dot);
+
+async function fromHome(env, userId, now, author = false) {
+  const { member, active } = await insightOf(env.DB, userId, now);
+  if (env.S0 && (member || author)) {
+    try {
+      return await tell(env.S0, 'insight-news', { id: userId, active, author }, WAIT_MS);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  return { news: NOTHING_NEW, dot: null };
+}
+
+// The same, as another server asks it (behind-door.js): `active`, the
+// subscription works there.
+export async function newsThere({ DB: db }, { id, active, author }, now) {
+  const row = await waitsAsked(db, id, now).first();
+  return { news: await insightNews(db, id, now), dot: insightDot(row && { ...row, active: active ? 1 : row.active }, author) };
 }

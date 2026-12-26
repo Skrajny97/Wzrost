@@ -17,9 +17,11 @@ import { questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
+import { opensTo } from './door.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { nameColorOf } from './cosmetics.js';
+import { inviterOn } from './servers.js';
 
 const tuning = () => content().community.referral;
 // The code's signs: letters and digits, without those easy to mistake (0
@@ -73,9 +75,13 @@ export function referredStatements(db, userId, referrer) {
 export async function inviterView({ request, env }) {
   const code = new URL(request.url).searchParams.get('code');
   const referrer = await referrerOf(env.DB, code);
-  const character = referrer ? await env.DB.prepare("SELECT name, level, class_id FROM characters WHERE user_id = ? AND role = 'player'").bind(referrer.id).first() : null;
+  // One who plays on another server of the game invites as its character there.
+  const character =
+    referrer &&
+    (opensTo(env, null) ? await inviterOn(env, referrer.id) : await env.DB.prepare("SELECT name, level, class_id AS classId FROM characters WHERE user_id = ? AND role = 'player'").bind(referrer.id).first());
   if (!character) throw new ApiError(404, 'not_found', 'Nie ma takiego zaproszenia.');
-  return json({ name: character.name, level: character.level, classId: character.class_id });
+  const { name, level, classId } = character;
+  return json({ name, level, classId });
 }
 
 // The card "Poleć grę" of the account `userId`: its link (on the page's own
