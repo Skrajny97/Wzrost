@@ -1,0 +1,14 @@
+{
+  "id": "skin2-system-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: the head of a slender young woman in strict profile. A visor of brushed graphite steel lies over her brow, eye and nose: smooth and gently curved, lighter towards the front, with a fine brow ridge; one upright line of glowing turquoise light runs down its front edge to the bridge of the nose, white in its middle; in the dark almond eye opening one narrow eye glows turquoise. A slim cheek guard with one thin turquoise line on its front edge runs down along the jaw. In front of it her own delicate lower face in one smooth field of light natural skin: soft closed rosy lips, a small fine chin, a gentle jaw. Long thick black hair with deep teal lights sweeps back from the visor over the crown in soft shining bows and falls behind her shoulder. No beard, no black lines in the skin, no horns, no ears, no full helmet. Crisp clean pixels, a dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-system-female-head.png",
+  "mask": "art/inputs/walks/skin2-system-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08036981028980679
+  },
+  "images": 1
+}
