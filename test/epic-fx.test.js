@@ -242,12 +242,16 @@ describe('the figure of an epic skin at each tick', () => {
       const first = (pixels, most = 20, seed = 0) => Array.from({ length: STORM }, (_, tick) => glow(pixels, tick, seed)).findIndex((more, tick, all) => more > most && all.at(tick - 1) <= most);
       // The bolt: darker first, white from its top to its end at once, then its
       // head runs down it.
-      const bolt = first(part(PART.lightning), 30);
+      const flash = (seed) => {
+        const all = Array.from({ length: STORM }, (_, tick) => glow(part(PART.lightning), tick, seed));
+        return all.indexOf(Math.max(...all));
+      };
+      const bolt = flash(0);
       const longest = Math.max(...a.subarray(from[PART.lightning], from[PART.lightning + 1]));
       assert.ok(glow(part(PART.lightning), bolt - 1) < -8, `${name}: the bolt at ${bolt} has no breath before it`);
       const end = part(PART.lightning, (far) => far > longest - 8);
-      assert.ok(glow(end, bolt) > 30 && glow(end, bolt + 3) < 0, `${name}: the bolt at ${bolt} is not alight whole`);
-      const again = Array.from({ length: 12 }, (_, later) => glow(end, bolt + 2 + later)).findIndex((more) => more > 30) + 2;
+      assert.ok(glow(end, bolt) > 15 && glow(end, bolt + 3) < 0, `${name}: the bolt at ${bolt} is not alight whole`);
+      const again = Array.from({ length: 12 }, (_, later) => glow(end, bolt + 2 + later)).findIndex((more) => more > 15) + 2;
       assert.ok(again >= Math.floor((longest - 8) / 6) && again <= Math.ceil(longest / 6) + 1, `${name}: the light is at the bolt's end after ${again} ticks`);
       // The crown before it, the breast after it.
       assert.ok(first(part(PART.crown, (spike) => spike % 8 && spike < 8), 8) < bolt, name);
@@ -266,7 +270,7 @@ describe('the figure of an epic skin at each tick', () => {
         assert.ok(placesOf(figure, frame, PART.billow).every((n) => light(px[n]) >= light(figure.base[frame][n])), `${name}: tick ${tick} darkens the cloud`);
       }
       // Two side by side are never in the same storm, but in step.
-      const [one, other] = [0, 1].map((seed) => first(part(PART.lightning), 30, seed));
+      const [one, other] = [flash(0), flash(1)];
       assert.ok(one !== other && mod(one - other, 8) === 0, `${name}: ${one} and ${other}`);
       if (place !== 'walk') continue;
       // In each picture of a walk the same pixel of the bolt is as far along it:

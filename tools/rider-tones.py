@@ -50,7 +50,7 @@ def main():
         colours = set() if known else walk.skin_colours(im, fix.get('portrait', name), fix)
         skin = known[0] if known else walk.skin_pixels(im, colours, fix)
         lums = [walk.luminance(im.getpixel(p)[:3]) for p in skin]
-        low, high = (min(lums), max(lums)) if lums else (1, 1)
+        low, high = (min(lums), walk.lightest(lums) if known else max(lums)) if lums else (1, 1)
         span = fix.get('span', [0, 1])
         rims = known[1] if known else walk.rim_pixels(im, skin, low, fix.get('rims_below', 1))
         toned = {}

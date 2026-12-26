@@ -12,7 +12,7 @@ warm = lambda c: c[0] > c[2] + 30 and c[0] > c[1] + 12
 
 
 def head(layer):
-    out = {**crown(layer, [(60, 15), (63, 11), (69, 7), (75, 11), (78, 14)], 25, 25), **eye([(70, 31)], [(71, 31), (72, 31)])}
+    out = {**crown(layer, [(60, 15), (63, 11), (69, 7), (75, 11), (78, 14)], 25), **eye([(70, 31)], [(71, 31), (72, 31)])}
     vein = {place for place, c in within(layer, (67, 32, 72, 38), lambda c: gold(c) and c[1] > 150 and c[1] - c[2] > 44).items()}
     out.update(line(vein, min(vein, key=lambda place: place[1]), 'vein'))
     out.update({place: (PART['stitch'], 0, 0) for place in within(layer, (70, 48, 75, 51), gold)})

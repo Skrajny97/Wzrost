@@ -10,7 +10,7 @@ LASHES = {(x, 30) for x in range(70, 74)}
 
 
 def head(layer):
-    out = {**crown(layer, [(58, 14), (62, 8), (70, 2), (77, 8), (80, 13)], 25, 25), **eye([(71, 31)], [(72, 31)])}
+    out = {**crown(layer, [(58, 14), (62, 8), (70, 2), (77, 8), (80, 13)], 25), **eye([(71, 31)], [(72, 31)])}
     vein = {place for place, c in within(layer, (67, 29, 74, 38), lambda c: gold(c) and c[1] > 150 and c[2] < 180 and c[1] - c[2] > 40).items() if place not in out}
     out.update(line(vein, min(vein, key=lambda place: place[1]), 'vein'))
     # (The collar behind his chin is drawn with the head.)

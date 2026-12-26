@@ -357,6 +357,12 @@ def check_sheet(im, toned, skin, rims, path):
     sheet.save(path)
 
 
+def lightest(lums):
+    """The skin's own light: not that of the few pixels that shine more, which
+    would make all the rest of it darker than on the portrait."""
+    return sorted(lums)[int(len(lums) * 0.97)]
+
+
 def told(name, end):
     """The skin of an epic skin and the lines round it, where its layers tell."""
     source = os.path.join(ROOT, 'art', 'epic', f'{name}{end}.map.png')
@@ -388,7 +394,7 @@ def main():
         # rims are.
         listed = {(int(frame) * FRAME + x, y) for frame, points in fix.get('pixels', {}).items() for x, y in points} & skin
         lums = [luminance(im.getpixel(p)[:3]) for p in (skin - listed or skin)]
-        low, high = (min(lums), max(lums)) if lums else (1, 1)
+        low, high = (min(lums), lightest(lums) if known else max(lums)) if lums else (1, 1)
         span = fix.get('span', [0, 1])
         shaded = {p for p in listed if luminance(im.getpixel(p)[:3]) < low}
         skin -= shaded
