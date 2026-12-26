@@ -615,8 +615,8 @@ describe('sound', () => {
           engine.statDamageShare(character.level, content.balance),
         );
         const share = engine.weaponShareOf(character.evolution, content) * blend;
-        const [min, max] = share === 1 ? [worn.damage.min, worn.damage.max] : [Math.max(1, Math.round(worn.damage.min * share)), Math.max(1, Math.round(worn.damage.max * share))];
-        if (unit.weapon.min !== min || unit.weapon.max !== max) wrong.push(`weapon ${weapon.base}: card ${worn.damage.min}–${worn.damage.max}, fight ${unit.weapon.min}–${unit.weapon.max}`);
+        const [min, max] = [Math.max(1, worn.damage.min * share), Math.max(1, worn.damage.max * share)];
+        if (Math.abs(unit.weapon.min / min - 1) > 1e-9 || Math.abs(unit.weapon.max / max - 1) > 1e-9) wrong.push(`weapon ${weapon.base}: card ${worn.damage.min}–${worn.damage.max}, fight ${unit.weapon.min}–${unit.weapon.max}`);
       }
     }
     assert.deepEqual(wrong.slice(0, 5), []);
