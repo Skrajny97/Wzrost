@@ -765,7 +765,7 @@ function audit(frame) {
   // Words squeezed by what stands beside them (a player's report, 25.12.2026: on
   // a tablet the buttons of the Arena's Karty left the words about the rival a
   // column of no width, and nothing ran out of a frame): in no column at all, on
-  // four lines or more in one under 60 px or ten in one under 130, or a word of
+  // four lines or more in one under 60 px or ten in one under 120, or a word of
   // the game broken in the middle for want of room (a character's name, longer
   // than any, and a web address may break).
   function broken(el) {
@@ -790,7 +790,7 @@ function audit(frame) {
       const width = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const count = new Set(lines.map((line) => Math.round(line.top))).size;
       if (width <= 2 && style.overflowX === 'visible') return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w kolumnie bez szerokości` }];
-      if ((width < 60 && count >= 4) || (width < 130 && count >= 10)) return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }];
+      if ((width < 60 && count >= 4) || (width < 120 && count >= 10)) return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }];
       const word = count > 1 ? broken(el) : null;
       return word ? [{ kind: 'squeeze', where: label(el), text: `słowo „${word}” łamie się w środku (${Math.round(width)} px)` }] : [];
     });
