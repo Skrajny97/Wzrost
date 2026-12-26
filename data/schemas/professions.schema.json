@@ -2374,7 +2374,7 @@
             "minimum": 0,
             "maximum": 1
           },
-          "description": "Udział więcej z pracy po 0, 1, 2 i 3 trafieniach."
+          "description": "Udział więcej z pracy po 0, 1, 2 i 3 trafieniach, a po 4 z Czwartą próbą Dębu."
         },
         "rarity": {
           "type": "array",

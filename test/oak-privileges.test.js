@@ -110,7 +110,7 @@ describe('the oak’s privileges in the engine', () => {
     assert.deepEqual(['xp', 'gold', 'luck'].map((kind) => e.blesses({ kind: 'gold' }, kind)), [false, true, false]);
   });
 
-  test('Czwarta próba: a try more in a zone of the narrowest, and never more than the hits there are without it', () => {
+  test('Czwarta próba: a try more in a zone of the narrowest, and a fourth hit gives more than three (ticket #0011)', () => {
     const plain = e.minigameChallenge('s', content);
     const game = e.minigameChallenge('s', content, power['fourth-try']);
     assert.equal(game.tries, 4);
@@ -123,10 +123,15 @@ describe('the oak’s privileges in the engine', () => {
       while (!e.tapHits(ms, zone, game)) ms += 1;
       taps.push(ms);
     }
-    assert.equal(e.minigameHits(taps, game, 1e6, content), 3);
+    assert.equal(e.minigameHits(taps, game, 1e6, content), 4);
+    assert.ok(!e.tapHits(0, game.zones[0], game));
     const missed = [0, ...taps.slice(1)];
-    assert.equal(e.minigameHits(missed, game, 1e6, content), e.tapHits(0, game.zones[0], game) ? 3 : 3);
+    assert.equal(e.minigameHits(missed, game, 1e6, content), 3);
+    // Without it a fourth tap counts for nothing.
+    assert.equal(e.minigameHits(taps, plain, 1e6, content), 3);
     assert.equal(e.minigameLine(e.minigameResult('fish', 3, content, 1), content), 'Minigra: trafienia 3 z 4, +20% ryb.');
+    assert.equal(e.minigameLine(e.minigameResult('fish', 4, content, 1), content), 'Minigra: trafienia 4 z 4, +30% ryb.');
+    assert.equal(e.minigameLine(e.minigameResult('items', 4, content, 1), content), 'Minigra: trafienia 4 z 4, +6 pkt proc. szansy na wyższą rzadkość.');
   });
 
   const herbalist = { classId: 'warrior', classLevel: 60, level: 60, professions: { herbalism: { level: 60, xp: 0 }, alchemy: { level: 60, xp: 0 }, fishing: { level: 60, xp: 0 }, farming: { level: 60, xp: 0 } }, met: [], patterns: [] };

@@ -3,10 +3,10 @@
 // The Plac treningowy (420 A): once a day, counted from Polish midnight, a
 // training of an hour for each level of the yard, alongside an exploration
 // or a profession's work; it gives the class the XP of a quarter of an
-// exploration as long at the character's level, claimed once it ends. The
-// claim waits while the character explores: the report is made with the
-// class it has when it is claimed (hunts.js), so a class level gained on the
-// way would count in every fight of it. What the buildings keep is the
+// exploration as long at the character's level, claimed once it ends, also
+// while the character explores (a player, 26.12.2026: whenever they thought
+// of it, the character was out): the exploration's fights count the class's
+// level it set out with (`levels`, hunts.js). What the buildings keep is the
 // characters.fortress column.
 
 import {
@@ -74,9 +74,6 @@ export async function claimTraining(context) {
   const { training } = state;
   if (!fortressOn() || !training || training.claimed) throw new ApiError(409, 'no_training', 'Nie ma treningu do odebrania.');
   if (training.endsAt > now) throw new ApiError(409, 'not_finished', 'Trening jeszcze trwa.');
-  if (player.activity?.kind === 'hunt') {
-    throw new ApiError(409, 'training_exploring', 'Trening odbierzesz po odebraniu raportu z wyprawy.');
-  }
   const applied = applyClassXp(engineCharacter(row), training.xp, content());
   const result = await context.env.DB.prepare(
     'UPDATE characters SET class_level = ?, class_xp = ?, time_points = time_points + ?, fortress = ?, version = version + 1 WHERE id = ? AND version = ?',

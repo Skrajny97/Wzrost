@@ -632,8 +632,8 @@
     "period": 1400,
     "pause": 450,
     "tolerance": 3000,
-    "shares": [0, 0.05, 0.1, 0.2],
-    "rarity": [0, 0.01, 0.02, 0.04],
+    "shares": [0, 0.05, 0.1, 0.2, 0.3],
+    "rarity": [0, 0.01, 0.02, 0.04, 0.06],
     "kinds": {
       "herbs": {"title": "Ostrożne zrywanie", "kicker": "Zielarstwo · na koniec zbierania", "text": "Stuknij „Zerwij!”, gdy znacznik jest w zielonym polu. Każde trafienie: +5% ziół, trzy trafienia: +20%.", "button": "Zerwij!", "bonus": "+{value}% ziół", "place": "system-grove", "look": "plain"},
       "potions": {"title": "Mieszanie", "kicker": "Alchemia · na koniec warzenia", "text": "Stuknij „Zamieszaj!”, gdy znacznik jest w zielonym polu. Każde trafienie: +5% mikstur, trzy trafienia: +20%.", "button": "Zamieszaj!", "bonus": "+{value}% mikstur", "place": "system-workshop", "look": "heat"},
@@ -652,6 +652,7 @@
       "try": ["Próba {try} z {tries}"],
       "narrower": ["pole jest coraz węższe"],
       "hits": ["Trafienia: {hits} z {tries}"],
+      "more": ["Cztery trafienia: {bonus}."],
       "skip": ["Pomiń i weź zwykły wynik"],
       "result": ["Twój wynik: {bonus}"],
       "resultNone": ["Tym razem bez premii."],

@@ -1322,9 +1322,9 @@
     },
     "fourth-try": {
       "name": "Czwarta próba",
-      "text": "W minigrach Profesji masz jedną próbę więcej.",
-      "today": "3 próby",
-      "with": "4 próby",
+      "text": "W minigrach Profesji masz czwartą próbę. Cztery trafienia dają +30% zdobyczy, a w Rzemiośle i Jubilerstwie +6 pkt proc. szansy na wyższą rzadkość.",
+      "today": "3 próby, do +20%",
+      "with": "4 próby, do +30%",
       "where": "Profesje"
     },
     "order-parts": {
