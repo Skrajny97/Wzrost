@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-male-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a stern wise old spirit of the mountains: a high weathered forehead of warm tanned skin, a thick bushy snow-white eyebrow, under it one clear open eye with a bright blue iris and a white glint, a strong straight nose standing out in front, a high cheekbone, a thick white moustache over a closed mouth, and below it the long white beard begins. White hair is combed back from the forehead. A clean clear face with few large shapes, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-dm-head.png",
+  "mask": "art/inputs/riders/epic-dm-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801231943236457
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-male-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: an old mountain spirit in steel armour sits on a horse. His near leg: the strong thigh of ordinary thickness in dark moss green cloth trousers, lighter green along its top, a few soft folds, dark green underneath, lies level forward from under the steel hip plate to the bent knee; the knee is bent under a round grey steel knee piece with a light shine, right below it sits the cream fur cuff of the boot. His near forearm in a heavy polished steel armour tube reaches level forward and ends in a heavy steel glove closed in a round fist, a few finger plates, light steel on top, dark steel below. Crisp dark outline, clear clusters of light, middle and dark, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-dm2.png",
+  "mask": "art/inputs/riders/epic-sit-dm2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08017358046107823
+  },
+  "images": 1
+}
