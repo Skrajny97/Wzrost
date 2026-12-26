@@ -50,4 +50,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/threat-census.mjs
+        run: |
+          git fetch -q --depth=1 origin 957b10c73bf98018c92869be0a89c24f4272ea8c
+          git worktree add -q old-game FETCH_HEAD
+          ln -s ../node_modules old-game/node_modules
+          node tools/threat-census.mjs --old old-game

@@ -30,6 +30,17 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
+// `--old <folder>`: the game of another version (its checkout), under whose
+// rules the same explorations are played as well: how a page not loaded
+// anew since a change of the rules would mislead.
+const folder = option('old', null);
+let old = null;
+if (folder && !isMainThread) {
+  const from = (path) => import(new URL(`../${folder}/${path}`, import.meta.url));
+  const [oldEngine, oldContent, oldFeatures] = await Promise.all([from('src/engine/index.js'), from('src/server/content.js'), from('src/server/features.js')]);
+  oldFeatures.readFeatures(varsOf());
+  old = { engine: oldEngine, plain: oldContent.content() };
+}
 
 // One exploration: what the player saw, and how often it is lost.
 function weigh({ row, items: worn, activity, self }) {
@@ -67,11 +78,19 @@ function weigh({ row, items: worn, activity, self }) {
     const at = (more) => engine.faintChances({ ...input, ...more }, plain, samples)[activity.minutes] ?? null;
     const whole = at({ rumor, rareMore });
     if (whole === null) return null;
-    return { foe: samples.foe, shown: avoids ? Math.min(whole, at({ avoidRare: true })) : seeks ? Math.max(whole, at({ seekRare: true, rumor, rareMore })) : whole };
+    // Whether the first of the trials left no doubt (QUICK_TRIPS): all came
+    // home with more than half of their HP after every fight.
+    const went = samples.trips.find((one) => one.fights >= engine.explorationPace(activity.minutes, plain, character.level).fights) ?? samples.trips.at(-1);
+    const easy = (avoids || !went.meeting ? went.avoiding : went.meeting).length === engine.QUICK_TRIPS;
+    return { easy, foe: samples.foe, shown: avoids ? Math.min(whole, at({ avoidRare: true })) : seeks ? Math.max(whole, at({ seekRare: true, rumor, rareMore })) : whole };
   };
   const found = chances(wanted && !area.safe ? wanted : null);
   if (!found) return null;
-  if (wanted && !area.safe) found.shown = Math.max(found.shown, chances(null).shown);
+  if (wanted && !area.safe) {
+    const without = chances(null);
+    found.shown = Math.max(found.shown, without.shown);
+    found.easy = found.easy && without.easy;
+  }
   // What the same page says at full HP, as a player who sets out again from
   // the report („Wyrusz ponownie”, which says no chance) last saw it.
   const rested = hpShare > 0.95 ? found.shown : Math.max(chances(wanted && !area.safe ? wanted : null, 1).shown, wanted && !area.safe ? chances(null, 1).shown : 0);
@@ -95,11 +114,24 @@ function weigh({ row, items: worn, activity, self }) {
     metLost += rare && fell ? 1 : 0;
     early += fell && !rare ? 1 : 0;
   }
+  let then = null;
+  if (old && found.shown < 0.05) {
+    const seen = { lost: 0, met: 0, metLost: 0 };
+    for (let run = 0; run < 200; run++) {
+      const hunt = old.engine.simulateHunt({ ...input, seed: `threat-census:${run}:${activity.seed}`, ...(trip && { lootSeed: `threat-census-loot:${run}` }) }, old.plain);
+      const fell = hunt.result === 'fainted';
+      const rare = hunt.fights.some((fight) => fight.elite || fight.champion);
+      seen.lost += fell ? 1 : 0;
+      seen.met += rare ? 1 : 0;
+      seen.metLost += rare && fell ? 1 : 0;
+    }
+    then = { any: seen.lost / 200, true: Boolean(found.foe) && !avoids ? (seen.met >= 20 ? seen.metLost / seen.met : null) : seen.lost / 200 };
+  }
   // The kind of the sentence the page says: of an exploration that meets the
   // elite or the champion, or of any.
   const sure = Boolean(found.foe) && !avoids;
   return {
-    shown: found.shown, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
+    then, form: character.evolution ?? character.classId, shown: found.shown, easy: found.easy && found.shown === 0, runs, lost, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
     any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
     metReal: activity.metReal, version: activity.after ? 'now' : 'before',
   };
@@ -184,7 +216,23 @@ async function main() {
     }
   };
   table('wszystkie', results);
+  const easy = results.filter((one) => one.easy);
+  const rest = results.filter((one) => !one.easy && one.shown < 0.01);
+  for (const [name, list] of [['bez wątpliwości (40 prób, po każdej walce ponad połowa HP)', easy], ['reszta „poniżej 1%”', rest]]) {
+    const [lost, runs] = [list.reduce((sum, one) => sum + one.lost, 0), list.reduce((sum, one) => sum + one.runs, 0)];
+    console.log(`  ${name}: ${list.length < LEAST ? 'za mało' : `${list.length} wypraw, przegranych ${lost} z ${runs} rozegranych`}`);
+  }
   table('od 0.8.89', results.filter((one) => one.version === 'now'));
+  if (folder) {
+    const both = results.filter((one) => one.then);
+    console.log(`  te same wyprawy na zasadach wersji „${folder}”: ${both.length}`);
+    for (const [name, from, to] of STEPS.slice(0, 3)) {
+      const part = both.filter((one) => one.shown >= from && one.shown < to);
+      if (part.length < LEAST) continue;
+      const count = (least) => { const n = part.filter((one) => Math.max(one.then.any, one.then.true ?? 0) >= least).length; return n > 0 && n < 3 ? '<3' : n; };
+      console.log(`    ${name}: ${part.length}, dziś przegrywa ${percent(mean(part, (one) => one.any))}, wtedy ${percent(mean(part, (one) => one.then.any))}; wtedy co najmniej 5%: ${count(0.05)}, co najmniej 20%: ${count(0.2)}`);
+    }
+  }
   table('z elitą albo czempionem', results.filter((one) => one.sure));
   table('bez nich', results.filter((one) => !one.sure));
   table('Trudne i Piekielne', results.filter((one) => one.hard));
