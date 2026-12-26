@@ -1,0 +1,14 @@
+{
+  "id": "skin2-bird-female-hair",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. Her crest: a tall plume of long emerald feathers that grow close together along the golden brow and the top of the head, rise high and sweep back in one proud curve like a wave, the free tips pale gold and curling upwards; separate slender feathers, light green on the ridges, dark teal between; it stands clear above the hair and does not hang down. Her hair: very long shining copper red hair that streams far back in the wind from under the crest, behind her shoulders and her back: one full waving mass with long smooth strands, light copper along the crests of the waves, rich red between, dark red in the hollows; only near its end it parts into four or five locks that run out in thin curled tips at different heights; lively and light, no sack, no helmet, no straight curtain, no single threads. The mask, the face, the front locks, the feather mantle, the armour and the arms stay as they are. No sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-bird-female-hair.png",
+  "mask": "art/inputs/walks/skin2-bird-female-hair-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007496886783176
+  },
+  "images": 1
+}
