@@ -880,6 +880,8 @@ export function publicContent() {
       linkMaxLength: game.chat.rules.linkMaxLength,
       // An announcement's on a guild's board (screens/guild.js).
       noticeMaxLength: game.chat.rules.noticeMaxLength,
+      // A guild's description's and a character's (descriptions.js).
+      descriptions: game.chat.rules.descriptions,
       link: game.chat.texts.link,
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,

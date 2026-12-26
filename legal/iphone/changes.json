@@ -71,7 +71,7 @@
   "pages": {
     "prywatnosc": [
       {
-        "old": "Obowiązuje od 22 grudnia 2026 r.",
+        "old": "Obowiązuje od 26 grudnia 2026 r.",
         "new": "Obowiązuje od {announced}"
       },
       {
@@ -113,7 +113,7 @@
     ],
     "privacy": [
       {
-        "old": "In force from 22 December 2026.",
+        "old": "In force from 26 December 2026.",
         "new": "In force from {announced}."
       },
       {
