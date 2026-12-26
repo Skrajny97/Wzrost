@@ -21,13 +21,16 @@
 // the Licz's moves after it was used and its knight stands 6. Since 1495 A
 // (8.12.2026) a duel lasts about thirty moves, every stat as on the card
 // (the knight stands a few blows, as on an exploration), so the Licz calls
-// its knight again in every duel, until its mana runs short.
+// its knight again in every duel, until its mana runs short. Since
+// 26.12.2026 every fight goes by the same rules and a duel has no pace of its
+// own: the Licz's Zahartowanie weakens the blows at the Licz, not those at
+// its knight, which strike whole in a duel as on an exploration.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { summonMaxHp } from '../src/client/summon-place.js';
-import { arenaDuel, duelist, skillParams } from '../src/engine/index.js';
+import { arenaDuel, createRng, duelist, hardening, monsterCombatant, simulateFight, skillParams } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -64,7 +67,6 @@ const ownMoves = (events, id) => movesOf(events, id).map((move) => move.t);
 const isReturn = (event) => event.order !== undefined && event.count === undefined && Boolean(content.skillsById[event.skill]?.params.returns);
 // The calls of a summoning skill by `id` (not its knights rising again).
 const callsOf = (events, id, skill) => events.filter((event) => event.kind === 'summon' && event.state === 'up' && event.actor === id && event.skill === skill && !isReturn(event));
-const fallsOf = (events, id, skill) => events.filter((event) => event.kind === 'summon' && event.state === 'fell' && event.target === id && event.summonSkill === skill);
 
 const LEVEL = 246;
 const licz = fighter('shadow', LEVEL, 0, 'poisoned-blade', 'Licz');
@@ -88,7 +90,6 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
-    const falls = fallsOf(events, 'a0', 'army-of-dead');
     // Called on the Licz's first move and again on every 10th move after it.
     // (How many times depends on how long this duel lasts: twice since the
     // duels are about half as long, 24.12.2026.)
@@ -98,29 +99,49 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
       calls.map((_, index) => army.cooldown * index),
     );
     // The knight has its whole share of the HP on the Licz's card, as its
-    // skill says (1271 B, 1495 A, #491), though the Licz fights with the HP
-    // of its card and every blow at a character hits `tempo` times weaker
-    // (#469): the blows at the knight strike whole, so that it takes as
-    // many blows as on an exploration. (From #469 to 0.8.22 its HP was less
-    // by as much as every blow.)
-    const unit = duelist(licz, 'a0', 'ally', duel.tempo, content);
+    // skill says (1271 B, 1495 A, #491), though every blow at the Licz is
+    // weaker by its Zahartowanie: the blows at the knight strike whole
+    // (below), so that it takes as many blows as on an exploration. (From
+    // #469 to 0.8.22 its HP was less by as much as every blow.)
+    const unit = duelist(licz, 'a0', 'ally', content);
     const share = skillParams(army, licz.character.skills['army-of-dead'], content).hp;
-    assert.equal(unit.blow, 1 / duel.tempo);
     assert.equal(calls[0].summonHp, Math.round(unit.maxHp * share));
     assert.equal(duel.fight.allies[0].maxHp, unit.maxHp);
-    assert.ok(share < 1 && duel.tempo > 2, JSON.stringify({ share, tempo: duel.tempo }));
+    assert.ok(share < 1);
     assert.ok(calls[0].summonHp < unit.maxHp);
     // It stands the rival's blows, as it would on an exploration: two of
-    // them in 11 of 12 such duels until 0.7.26. Since 0.7.27 the Pogromca
-    // Hord's skills are ×1.1 (the forms that strike with blows) and the
-    // knight's blows ×0.9 (the Licz's skills), and in this duel the knight
-    // falls at the rival's first blow, as in 7 of 12 such duels.
-    const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= falls[0].t);
-    assert.ok(blows.length >= 1, `${blows.length} blows`);
+    // them in 11 of 12 such duels until 0.7.26, one in 7 of 12 from 0.7.27
+    // on, when the Pogromca Hord's skills grew by a tenth, and three or four
+    // now (26.12.2026), so that in this duel it goes away as its time is up.
+    const end = events.find((event) => event.kind === 'summon' && ['fell', 'gone'].includes(event.state) && event.target === 'a0');
+    const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= end.t);
+    assert.ok(blows.length >= 2, `${blows.length} blows`);
     // Each call costs mana, and the duel spends it.
     const start = duel.fight.allies[0].mana;
     assert.ok(start - calls[0].mana.a0 > 0);
     assert.ok(calls.at(-1).mana.a0 < 0.8 * start, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
+  });
+
+  // One rule for every fight since 26.12.2026 (src/engine/combat.js,
+  // `through` and summonTakes).
+  test('a blow at the knight strikes whole, a rival\'s in a duel as a creature\'s on an exploration, and one at the Licz is weaker by its Zahartowanie', () => {
+    const times = hardening(LEVEL, content.balance);
+    assert.ok(times > 2);
+    const boar = { ...monsterCombatant({ monsterId: 'boar', level: LEVEL, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
+    // The first blow at the knight, or at the Licz with no knight, with the
+    // Licz as it is and without its Zahartowanie: the same draws, so the same
+    // blow otherwise.
+    const first = (foe, { knight, ...change }) => {
+      const unit = duelist(licz, 'a0', 'ally', content);
+      const allies = [{ ...unit, ...(!knight && { skills: [] }), ...change }];
+      const { events } = simulateFight({ allies, enemies: [foe], rng: createRng('licz-hardened'), content, record: true, maxActions: 60 });
+      return events.find((event) => event.target === 'a0' && (knight ? event.kind === 'summon' && event.state === 'hit' : event.actor === 'e0' && event.kind === 'hit')).damage;
+    };
+    for (const [foe, at] of [[duelist(rival, 'e0', 'enemy', content), times], [boar, 1]]) {
+      assert.equal(first(foe, { knight: true }), first(foe, { knight: true, hardened: undefined }), foe.name);
+      const [weaker, whole] = [first(foe, { knight: false }), first(foe, { knight: false, hardened: undefined })];
+      assert.ok(Math.abs(weaker * at - whole) <= at, JSON.stringify({ foe: foe.name, weaker, whole, at }));
+    }
   });
 
   test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {
@@ -134,7 +155,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
         const { events } = arenaDuel({ attacker, defender, seed: `licz-${seed}` }, content).fight;
         const times = ownMoves(events, id);
         const calls = callsOf(events, id, 'army-of-dead').map((call) => times.indexOf(call.t));
-        // Each call on the next of its moves 0, 8, 16…; at the end of a long
+        // Each call on the next of its moves 0, 10, 20…; at the end of a long
         // duel the mana may run short.
         assert.deepEqual(calls, calls.map((_, index) => index * army.cooldown), `licz-${seed} ${id}: ${times.length} moves`);
         assert.ok(calls.length >= 1 && calls.length <= Math.floor((times.length - 1) / army.cooldown) + 1);

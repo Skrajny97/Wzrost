@@ -39,7 +39,7 @@ describe('the kind of damage of a blow (#405)', () => {
     assert.deepEqual([...kinds].sort(), ['fire', 'frost', 'lightning', 'physical']);
     assert.deepEqual(extra, { fire: 0.25 });
     // Leczenie razi: a healer's healing strikes with sacred damage.
-    assert.deepEqual(dealtKinds({ weapon: { category: 'physical' }, feat: { aloneSmite: 0.5 }, skills: [] }).kinds.sort(), ['physical', 'sacred']);
+    assert.deepEqual(dealtKinds({ weapon: { category: 'physical' }, feat: { smite: 0.5 }, skills: [] }).kinds.sort(), ['physical', 'sacred']);
   });
 
   test("every class's kinds are kinds a fight's log names", () => {

@@ -354,7 +354,7 @@ const blankFighter = () => ({
   magicResist: undefined, dodgeRating: undefined, dodgeChance: undefined, critRating: undefined, critChance: undefined, critCurve: undefined,
   critPower: undefined, willRating: undefined, speed: undefined, skills: undefined, recovery: undefined, regen: undefined, mana: undefined,
   maxMana: undefined, healTo: undefined, wisdom: undefined, skillPower: undefined, wisdomForce: undefined, summonForce: undefined, potionBonus: undefined, potions: undefined,
-  trophies: undefined, feat: undefined, blow: undefined, order: undefined, dots: undefined, interval: undefined, next: undefined, moves: undefined,
+  trophies: undefined, feat: undefined, order: undefined, dots: undefined, interval: undefined, next: undefined, moves: undefined,
   damageBonus: undefined, guard: undefined, shield: undefined, veil: undefined, evade: undefined, shelter: undefined, stances: undefined,
   summons: undefined, riposte: undefined, struck: undefined, nextBlow: undefined, chilled: undefined, marked: undefined, doom: undefined,
   focus: undefined, nextCrit: undefined, harmony: undefined, blinded: undefined, frozen: undefined, sealed: undefined, bloodMark: undefined,
@@ -388,15 +388,16 @@ const blankFighter = () => ({
 // specjalne zasady, wszystko musi być takie samo wszędzie”): the share of a
 // blow, a spell or an effect of `actor` that gets through to `target`. A
 // character's level takes the rest off it (`hardened`, balance.combat
-// hardening, formulas.js), whoever strikes and wherever; its companions' and
-// its summons' alike. A creature strikes at one so hardened as many times
-// harder by its own level (`pressing`), at most as many as takes it all back:
-// against a creature of one's own level or above nothing changes, and a lower
-// one is safer. It took the place of the duels' own pace, their blows weaker
-// than anywhere else (1495 A, #469): the forms' blows grow faster than their
-// HP, and without it two characters of level 300 would fell each other in
-// two blows. What a shield, a summon or a reflection took is what got
-// through.
+// hardening, formulas.js), whoever strikes and wherever, and as much off one
+// at its companions. A summon has none: the blows at it strike whole
+// (summonTakes), so it takes as many of them in a duel as on an exploration.
+// A creature strikes at one so hardened as many times harder by its own
+// level (`pressing`), at most as many as takes it all back: against a
+// creature of one's own level or above nothing changes, and a lower one is
+// safer. It took the place of the duels' own pace, their blows weaker than
+// anywhere else (1495 A, #469): the forms' blows grow faster than their HP,
+// and without it two characters of level 300 would fell each other in two
+// blows. What a shield or a reflection took is what got through.
 const through = (/** @type {any} */ actor, /** @type {any} */ target) => (target.hardened ? Math.min(1, target.hardened * (actor.pressing ?? 1)) : 1);
 
 // What a skill that only heals or shields has (fadedAway in simulateFight).

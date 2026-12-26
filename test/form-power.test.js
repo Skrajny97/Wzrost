@@ -54,7 +54,10 @@ describe('the strength of the forms in the Moc', () => {
       "a skill's mana": (data) => (data.evolutions.skills[damage].mana += 1),
       "a class skill's cooldown": (data) => (data.skills[0].cooldown += 1),
       "a class's table": (data) => (data.classes[0].statGives.vitality.hp += 0.1),
-      "the duel's tempo": (data) => (data.settlement.arena.duel.tempo[0][1] += 0.1),
+      // The rules of every fight since 26.12.2026, the duels' until then.
+      'the Zahartowanie': (data) => (data.balance.combat.hardening.curve.at(-1)[1] += 0.1),
+      'the fading of the heals': (data) => (data.balance.combat.healFade.perMove += 0.01),
+      "the duels' judge": (data) => (data.settlement.arena.duel.drawMargin += 0.01),
       'the rule of the statistics': (data) => (data.balance.statRule.levelHp += 1),
     };
     for (const [what, change] of Object.entries(numbers)) assert.notEqual(changed(change), mark, what);

@@ -59,7 +59,7 @@ describe("the Arena's board of squares", () => {
       table: { endsAt: now + 3 * DAY, league: { number: 3, from: 61, to: 80 }, rows: [], own: null },
       rewards: { league: 3, tiers: [], due },
       season: { endsAt: now + 20 * DAY },
-      numbers: { perDay: 5, rerolls: 3, tempo: 1, fadeFrom: 10, fadeEnd: 20, reflect: 30, moves: 60, start: 1000, share: 50 },
+      numbers: { perDay: 5, rerolls: 3, moves: 300, start: 1000, share: 50 },
       texts: ARENA.texts,
       cards: cards ? { due: cardsDue, texts: { tab: ARENA.cards.texts.tab, duels: ARENA.cards.texts.boardDuels, cards: ARENA.cards.texts.boardCards } } : null,
       teams: teams ? { due: teamsDue, texts: { tab: ARENA.teams.texts.tab, board: ARENA.teams.texts.board, duels: ARENA.teams.texts.boardDuels } } : null,

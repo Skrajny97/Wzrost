@@ -3,9 +3,11 @@
 // arenie, to trzeba dogłębnie z pozycji mechanik”; DECISIONS.md, „Arena
 // przez mechanikę (1271 B, 26.11.2026)”). No form has a strength of its own
 // in the players' duels any more (duelPower, duelHp and duelSummonPower are
-// gone; test/pvp-arena.test.js has the duels' rules: since 1495 A–1498 A
-// the tempo, the judge by the HP left, the heals fading, the reflection's
-// cap, every summon's HP from the HP on the card).
+// gone), and since 26.12.2026 the duels have no rules of their own either
+// (the author: „wszystko musi być takie samo wszędzie”): a character's
+// Zahartowanie, the heals fading in a fight that drags on and the
+// reflection's cap are every fight's (balance.json combat), and the judge by
+// the HP left is the end of any fight of players (test/pvp-arena.test.js).
 // Instead 28 numbers of 18 forms' skills and traits changed, the same in
 // every fight: a verdict strikes a lone foe at any HP, Stos burns a lone foe
 // harder, the Tytan's shockwave passes all armour, the Archanioł heals
@@ -119,11 +121,14 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['glory-hurricane', 'dotPower', [0.4, 0.437]],
       ['gods-hurricane', 'dotPower', [0.437, 0.53]],
       ['last-harvest', 'power', [15.5, 24.2]],
-      ['oak-of-ages', 'root', [0.2061, 0.3187]],
       ['blade-storm', 'power', [1.42, 1.75]],
       ['blade-storm', 'undodgeable', true],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
+    // Each of the Pradruid's two oaks roots less than the Arcydruid's one. By
+    // one number in every fight since 26.12.2026, a little bigger for it
+    // (test/druid-summons.test.js; twice as much in the Wieże until then).
+    for (const end of [0, 1]) assert.ok(skill('oak-of-ages').params.root[end] < skill('oak-awakening').params.root[end], `end ${end}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
     assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 5]);
     assert.equal(skill('divine-healing').once, undefined);
@@ -189,7 +194,9 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   test('Stos burns a lone foe with its own number (single) and every foe of a crowd with its power', () => {
     const inquisitor = form('grand-inquisitor', { only: ['pyre'] });
     const { power, single } = inquisitor.skills.find((one) => one.id === 'pyre').params;
-    assert.ok(single > 3 * power);
+    // (2.3 times its power since 26.12.2026, when its burn of a crowd grew;
+    // four times until then.)
+    assert.ok(single > 2 * power);
     // The first burn of a lone foe, with the skill's `single` and without.
     const burn = (unit) => fight('stos', [unit], [sturdy('boar', unit.level, 'e0')], 20).events.find((event) => event.skill === 'pyre' && BLOWS.includes(event.kind)).damage;
     near(burn(inquisitor) / burn(withParam(inquisitor, 'pyre', 'single', undefined)), single / power, 0.08, 'Stos at a lone foe');
@@ -222,14 +229,21 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     }
   });
 
-  // Since #414 (0.7.90) at most every 12th move, its heal from the HP of
-  // the fight: against a boar of full strength 30 levels above it the
-  // Archanioł falls before a second one, so against one a quarter as strong.
-  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 12th move, not once a fight', () => {
+  // Since #414 (0.7.90) its heal goes from the HP of the fight, at most every
+  // 12th move (every 5th since 24.12.2026). Since 26.12.2026 the heals of
+  // every fight fade from its 20th move and are not used from the 70th, when
+  // they would give nothing, so the boar strikes here in full: a quarter as
+  // hard it lets the Archanioł heal once before that.
+  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 5th move, not once a fight', () => {
     const archangel = form('archangel', { only: ['divine-healing'] });
-    const result = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { hp: 1e7, maxHp: 1e7 })], 120);
-    const healings = result.events.filter((event) => event.actor === 'a0' && event.skill === 'divine-healing' && event.kind === 'skill');
-    assert.ok(healings.length >= 2, `${healings.length} healings`);
+    const { events } = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { soft: false, hp: 1e7, maxHp: 1e7 })], 120);
+    const own = events.filter((event) => event.actor === 'a0' && !event.counter && [...BLOWS, 'dodge', 'skill'].includes(event.kind));
+    const moves = [...new Set(own.map((event) => event.t))];
+    const healings = own.filter((event) => event.skill === 'divine-healing').map((event) => moves.indexOf(event.t));
+    assert.ok(healings.length >= 3, `${healings.length} healings`);
+    const { cooldown } = skill('divine-healing');
+    assert.equal(cooldown, 5);
+    assert.ok(healings.every((move, index) => index === 0 || move - healings[index - 1] >= cooldown), `healings at the moves ${healings}`);
   });
 
   test('the Pradruid\'s and the Ojciec Puszczy\'s summons stand by the summoner\'s mana and strike by its blows, and Mądrość on its own adds nothing on top', () => {

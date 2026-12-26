@@ -152,6 +152,15 @@ describe('Statystyki liczone jako inna on the page', () => {
     assert.ok(inquisitor.includes('ocena 456 (Zręczność), najwyżej 50%'), inquisitor.join(' | '));
     assert.ok(inquisitor.includes('im wyższa, tym częściej postać rusza się w walce (Zręczność)'));
     assert.ok(inquisitor.includes('tyle pancerza celu omijają Twoje ciosy: 75% szansy na unik (Zręczność), najwyżej 37,5%'), inquisitor.join(' | '));
+    // Zahartowanie (26.12.2026) has a row of its own once the level gives it,
+    // and none before (up to the 75th level).
+    const rowOf = (hardening) => {
+      extra.hardening = hardening;
+      notes(character(true));
+      return withClass(dialog, 'extra-row').find((one) => one.find((node) => node.tagName === 'DT')[0].textContent === 'Zahartowanie');
+    };
+    assert.equal(withClass(rowOf(0.125), 'num')[0].textContent, '12,5%');
+    assert.equal(rowOf(0), undefined);
     page.places.delete('#sheet');
   });
 

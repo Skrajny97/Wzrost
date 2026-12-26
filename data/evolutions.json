@@ -232,7 +232,7 @@
       "growth": { "dexterity": 3, "perception": 2 },
       "statGives": { "perception": { "critPower": 1, "skills": 0.05 } },
       "hp": 1.08,
-      "weaponDamage": 0.86,
+      "weaponDamage": 0.705,
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
     },
@@ -338,7 +338,7 @@
       "growth": { "strength": 4, "perception": 2 },
       "statDamage": 1.05,
       "hp": 1.23,
-      "weaponDamage": 0.7031,
+      "weaponDamage": 0.677,
       "statGives": { "perception": { "summons": 0.75 } },
       "companionSummons": 1.17,
       "trait": { "name": "Pan puszczy", "text": "+50% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird"], "materials": 0.2 } },
@@ -698,7 +698,7 @@
       "growth": { "intellect": 4, "perception": 3 },
       "statDamage": 1.41,
       "hp": 1.38,
-      "weaponDamage": 0.5184,
+      "weaponDamage": 0.48,
       "companionSummons": 1.3,
       "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6949, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
       "skills": ["army-of-dead", "death-touch"]
@@ -1545,7 +1545,7 @@
       "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
       "kind": "coat",
       "mana": 14,
-      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.59, 0.61], "dotTicks": 3, "weaken": [0.07, 0.1] }
+      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.7965, 0.8235], "dotTicks": 3, "weaken": [0.07, 0.1] }
     },
     {
       "id": "toxic-slime",
@@ -1558,7 +1558,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 8,
-      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.185, 0.225], "dotTicks": 3, "burst": true }
+      "params": { "turns": 6, "hp": 0.15, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.2497, 0.3038], "dotTicks": 3, "burst": true }
     },
     {
       "id": "blade-dance",
@@ -1759,7 +1759,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "slow": [0.4, 0.5], "power": [2.3, 3.55], "single": [2.75, 4.1], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
+      "params": { "slow": [0.42, 0.52], "power": [2.3, 3.55], "single": [2.75, 4.1], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
     },
     {
       "id": "elemental-harmony",
@@ -1785,7 +1785,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "slow": [0.6, 0.7], "power": [2, 2.35], "category": "magical", "element": "frost", "splash": [0.75, 1.2], "chilledBonus": [0.5, 0.52] }
+      "params": { "slow": [0.62, 0.72], "power": [2, 2.35], "category": "magical", "element": "frost", "splash": [0.75, 1.2], "chilledBonus": [0.5, 0.52] }
     },
     {
       "id": "ice-armor",
@@ -2188,7 +2188,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [1.424, 1.784], "single": [3.586, 4.43], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.74, 0.99], "slow": [0.7, 0.73] }
+      "params": { "power": [1.424, 1.784], "single": [3.586, 4.43], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.74, 0.99], "slow": [0.72, 0.75] }
     },
     {
       "id": "ice-tomb",
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [2.187, 3.181], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.605, 0.825], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [2.484, 3.614], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.6322, 0.8621], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
