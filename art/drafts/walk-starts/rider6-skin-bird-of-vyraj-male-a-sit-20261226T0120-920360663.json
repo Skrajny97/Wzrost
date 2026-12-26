@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-bird-of-vyraj-male-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a bird prince in emerald armour sits on a horse. His near leg: the thigh of ordinary thickness in close near-black leather lies level forward from under the golden rim of the emerald hip plate to the bent knee, a cool dark green light along its top, black beneath, with two or three soft folds; the knee is bent under its round emerald knee plate with a golden rim, from it the emerald greave goes straight down. His near forearm in the emerald bracer reaches level forward and ends in a bare hand of light natural skin closed in a round fist, a few finger lines, narrower than the bracer. Crisp dark outline, clear flat clusters of shade, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-bm.png",
+  "mask": "art/inputs/riders/epic-sit-bm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007516553666856
+  },
+  "images": 1
+}
