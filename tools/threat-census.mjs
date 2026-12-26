@@ -46,8 +46,8 @@ function weigh({ row, items, activity }) {
   const full = engine.threatParty({ ...build, hpShare: 1 }, plain).player.maxHp;
   const hpShare = Math.min(1, Math.max(0.05, Math.floor((activity.hp_at_start / full) * 10) / 10));
   const longest = engine.durationsUpTo(plain.balance.hunt.maxMinutes, plain).filter((minutes) => minutes >= activity.minutes)[0] ?? activity.minutes;
-  const chances = (poster) => {
-    const samples = engine.threatSamples({ ...build, wanted: poster, hpShare, longest }, plain);
+  const chances = (poster, share = hpShare) => {
+    const samples = engine.threatSamples({ ...build, wanted: poster, hpShare: share, longest }, plain);
     const input = { character, equipped: items, areaId: area.id, longest };
     const at = (more) => engine.faintChances({ ...input, ...more }, plain, samples)[activity.minutes] ?? null;
     const whole = at({ rumor, rareMore });
@@ -57,7 +57,10 @@ function weigh({ row, items, activity }) {
   const found = chances(wanted && !area.safe ? wanted : null);
   if (!found) return null;
   if (wanted && !area.safe) found.shown = Math.max(found.shown, chances(null).shown);
-  const runs = found.shown < 0.06 ? 400 : 60;
+  // What the same page says at full HP, as a player who sets out again from
+  // the report („Wyrusz ponownie”, which says no chance) last saw it.
+  const rested = hpShare > 0.95 ? found.shown : Math.max(chances(wanted && !area.safe ? wanted : null, 1).shown, wanted && !area.safe ? chances(null, 1).shown : 0);
+  const runs = found.shown < 0.06 || rested < 0.06 ? 400 : 60;
   const input = {
     character, equipped: items, hp: activity.hp_at_start, name: 'x', areaId: area.id, minutes: activity.minutes, avoidRare: activity.avoid_rare === 1, seekRare: activity.seek_rare === 1, rumor, rareMore,
     companions, tracked: JSON.parse(activity.tracked ?? '[]'), unknown: options.unknown ?? [], met: JSON.parse(row.met ?? '[]'), potions, healBelow, buffs: options.buffs ?? {}, trophies, blessing: options.blessing ?? null,
@@ -80,7 +83,7 @@ function weigh({ row, items, activity }) {
   // elite or the champion, or of any.
   const sure = Boolean(found.foe) && activity.avoid_rare !== 1;
   return {
-    shown: found.shown, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
+    shown: found.shown, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
     any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
     metReal: activity.metReal, version: activity.after ? 'now' : 'before',
   };
@@ -148,16 +151,16 @@ async function main() {
   const percent = (value) => `${(100 * value).toFixed(1)}%`;
   const mean = (list, of) => list.reduce((sum, one) => sum + of(one), 0) / list.length;
   const STEPS = [['poniżej 1%', 0, 0.01], ['ok. 1%', 0.01, 0.015], ['ok. 2–4%', 0.015, 0.05], ['5–20%', 0.05, 0.2], ['20–50%', 0.2, 0.5], ['50% i więcej', 0.5, 1.01]];
-  const table = (title, list) => {
+  const table = (title, list, by = (one) => one.shown) => {
     if (list.length < LEAST) return console.log(`  ${title}: za mało (${list.length < 3 ? '<3' : list.length})`);
     console.log(`  ${title}: ${list.length}`);
     for (const [name, from, to] of STEPS) {
-      const part = list.filter((one) => one.shown >= from && one.shown < to);
+      const part = list.filter((one) => by(one) >= from && by(one) < to);
       if (part.length < LEAST) { if (part.length > 0) console.log(`    ${name}: za mało`); continue; }
       const known = part.filter((one) => one.true !== null);
       const worst = known.map((one) => one.true).sort((a, b) => b - a);
       const fell = part.filter((one) => one.fell).length;
-      console.log(`    ${name}: ${part.length} wypraw, pokazane ${percent(mean(part, (one) => one.shown))}, naprawdę ${known.length >= LEAST ? percent(mean(known, (one) => one.true)) : '-'} (dziewięć dziesiątych do ${known.length >= 20 ? percent(worst[Math.floor(known.length / 10)]) : '-'}), wszystkie wyprawy ${percent(mean(part, (one) => one.any))}, bez elity ${percent(mean(part, (one) => one.early))}; w grze przegrane ${fell > 0 && fell < 3 ? '<3' : fell}, spodziewane ${mean(part, (one) => one.any).toFixed(3) * part.length < 0.5 ? '<1' : Math.round(mean(part, (one) => one.any) * part.length)}`);
+      console.log(`    ${name}: ${part.length} wypraw, pokazane ${percent(mean(part, by))}, naprawdę ${known.length >= LEAST ? percent(mean(known, (one) => one.true)) : '-'} (dziewięć dziesiątych do ${known.length >= 20 ? percent(worst[Math.floor(known.length / 10)]) : '-'}), wszystkie wyprawy ${percent(mean(part, (one) => one.any))}, bez elity ${percent(mean(part, (one) => one.early))}; w grze przegrane ${fell > 0 && fell < 3 ? '<3' : fell}, spodziewane ${mean(part, (one) => one.any).toFixed(3) * part.length < 0.5 ? '<1' : Math.round(mean(part, (one) => one.any) * part.length)}`);
     }
   };
   table('wszystkie', results);
@@ -169,6 +172,11 @@ async function main() {
   table('z towarzyszami', results.filter((one) => one.companions > 0));
   table('do godziny', results.filter((one) => one.minutes <= 60));
   table('od czterech godzin', results.filter((one) => one.minutes >= 240));
+  for (const [name, from, to] of [['pełne HP', 0.95, 2], ['HP 70–90%', 0.65, 0.95], ['HP poniżej 70%', 0, 0.65]]) {
+    const part = results.filter((one) => one.hp >= from && one.hp < to);
+    console.log(`  ruszyły z „${name}”: ${part.length < LEAST ? 'za mało' : part.length}`);
+  }
+  table('ruszyły z HP poniżej 95%, a szansa jak przy pełnym HP', results.filter((one) => one.hp < 0.95), (one) => one.rested);
 }
 
 async function openDatabase() {
