@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-female-a-97",
+  "tool": "pixellab resize",
+  "description": "a spirit of the mountains, a woman, sitting, seen exactly from the side, long streaming white hair and a thick white braid over her chest, a stern tanned face with one blue eye, a snowy mountain peak behind her hair, two dark green fir trees on a snowy ledge with icicles, a mossy boulder as shoulder armour, a polished steel breastplate, a slender steel arm and glove, a brown belt, a steel hip plate with moss and a white rim, moss green trousers, a steel knee, a cream fur cuff, a brown boot with a steel shin guard, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-dw.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.010934252560138701
+  },
+  "images": 1
+}

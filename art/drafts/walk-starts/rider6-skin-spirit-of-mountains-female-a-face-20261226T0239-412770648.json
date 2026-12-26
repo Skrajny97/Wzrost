@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-spirit-of-mountains-female-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the face of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a beautiful stern spirit of the mountains, a woman: a high clear forehead of warm tanned skin, a fine grey eyebrow, under it one clear open eye with a bright blue iris, a white glint and dark lashes, a high cheekbone, a fine straight nose whose tip stands out in front, small full dusky red lips, a firm small chin and a clean jaw line. Long white hair is combed back from the forehead, the ear is free, a white braid begins below the ear. A clean clear face with few large shapes, a crisp dark outline in front. Nothing else: no second eye, no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-dw-head.png",
+  "mask": "art/inputs/riders/epic-dw-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08040965867042542
+  },
+  "images": 1
+}
