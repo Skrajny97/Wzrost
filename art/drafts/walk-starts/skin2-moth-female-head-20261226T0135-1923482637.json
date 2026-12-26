@@ -1,0 +1,14 @@
+{
+  "id": "skin2-moth-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the head, the long hair, the neck and the fur collar of a tall slender proud woman, the lady of the dusk moths, seen exactly from the side in strict profile, facing right, the head held high on a slender neck. A pale bone half mask in the shape of a delicate skull is the outline of her face: a smooth round brow, a deep dark eye socket with one clear glowing amber eye, a small dark nose hole; nothing stands before it. Below the mask a beautiful bare mouth with full dark red lips and a small fine chin, light natural skin. On her brow a thin golden circlet with a small point in the middle. VERY LONG violet black hair streams from the crown and the nape straight back in the wind as one rich full mass of silky wavy locks, close together near the head, parting into five or six long tapering strands only towards their gently curled ends; deep violet and nearly black in the depths, clear light violet gleams running along the locks; one slim lock falls before the ear over the collar onto the breast. Around the shoulders a collar of cream fur in separate pointed tufts, pale cream light on top, ochre in the middle, dark brown in the clefts, a ragged lower edge, a smaller piece of the same fur behind the throat. Crisp dark outline, clear clusters of light, middle and dark. No hood, no thick tubes, no snakes, no second eye, no wings, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-moth-female-head.png",
+  "mask": "art/inputs/walks/skin2-moth-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080201988697052
+  },
+  "images": 1
+}
