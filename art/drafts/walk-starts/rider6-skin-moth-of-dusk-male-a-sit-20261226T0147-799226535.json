@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-moth-of-dusk-male-a-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right: a dark moth prince sits on a horse. His near leg: the thigh of ordinary thickness in smooth dark violet plate, one long light violet shine along its top, almost black violet underneath, lies level forward from under the hip plate with the thin golden rim to the bent knee; the knee is bent under a round violet knee piece with a light shine, below it a thin violet edge, and from it the tall black leather boot goes straight down. His near forearm in violet armour with a thin golden ring at the wrist reaches level forward and ends in a violet armoured glove closed in a round fist, a few finger lines, narrower than the forearm. Crisp dark outline, clear clusters of light, middle and dark, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-mm2.png",
+  "mask": "art/inputs/riders/epic-sit-mm2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08006936868031819
+  },
+  "images": 1
+}

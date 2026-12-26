@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-living-glass-male-a-97",
+  "tool": "pixellab resize",
+  "description": "a king of stained glass, sitting, seen exactly from the side, a crown of tall sharp golden glass shards, a ruby glass mask with one white glowing eye, a bare chin, ruby glass shards standing on the shoulder, a golden glass breastplate, a red coat with orange and violet glass panes and a bronze rim, ruby legs and boots, a cloak of nine long blue glass blades with light tips, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-gm2.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.01230153449376424
+  },
+  "images": 1
+}
