@@ -1,0 +1,14 @@
+{
+  "id": "skin2-glass-male-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. This man is himself a stained-glass window: flat panes of coloured glass in thin dark lead lines, lit from inside, sharp facets, clear light. His crown: tall pointed shards of glowing glass standing close together on the brow, white gold and amber in front, the second one the tallest, two ruby shards leaning back, each with a light and a dark facet and a thin brown line between. His head: a half-mask of ruby and amber panes over brow, eye and nose that closes round the back of the head, no bare skull, no ear; one slanted eye glowing pure white; below it his own bare jaw, light natural skin, firm closed lips, a strong square clean-shaven chin. His near shoulder: four curved panes of ruby glass, one over the other like the lames of a pauldron, a white glint on the top one, deep red below, thin bronze and black lines between them; not a ball. His breast: irregular flat panes of amber glass in thin brown lead that follow the chest, white golden light behind the panes at the heart, amber around it, orange near the waist; no muscles, no cross, no star. His cloak: a fan of nine long shards of blue glass hanging from the shoulder blades behind his back and legs, each a straight narrow blade with one light and one dark facet and a crisp dark outline, midnight blue at the top, then azure, bright light blue at the sharp ends, the ends free and at different heights. The sleeve, the hand, the belt, the coat and the boots stay as they are. No sparks, no glow around him, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-glass-male-b.png",
+  "mask": "art/inputs/walks/skin2-glass-male-b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08027199620670743
+  },
+  "images": 1
+}
