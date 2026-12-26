@@ -1147,7 +1147,7 @@
     },
     "own-posters": {
       "name": "Wybrany region",
-      "text": "Wybierasz region dzisiejszych listów gończych.",
+      "text": "W zakładce „Poszukiwani” na Tablicy wybierasz region dzisiejszych listów gończych.",
       "today": "Listy z miejsc, które wybrała gra",
       "with": "Wszystkie listy z wybranego regionu",
       "where": "Osada"
@@ -1203,7 +1203,7 @@
     },
     "quick-scrap": {
       "name": "Automatyczna rozbiórka",
-      "text": "Włączasz automatyczną rozbiórkę i wybierasz, jakie przedmioty na nią trafiają.",
+      "text": "Przy Stole rozbiórki włączasz automatyczną rozbiórkę i wybierasz, jakie przedmioty na nią trafiają.",
       "today": "Odkładasz każdy przedmiot ręcznie",
       "with": "Same trafiają na Stół rozbiórki",
       "where": "Obóz, Stół rozbiórki"
@@ -1266,7 +1266,7 @@
     },
     "chosen-order": {
       "name": "Zlecenia po Twojemu",
-      "text": "Wybierasz, co oddajesz w zleceniach.",
+      "text": "Pod kartkami na Tablicy zaznaczasz, co chcesz oddawać w nowych zleceniach.",
       "today": "Raz zioła, raz ruda",
       "with": "Same ryby, jeśli chcesz",
       "where": "Osada, Tablica"

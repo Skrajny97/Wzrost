@@ -100,6 +100,33 @@ describe('the oak on the page', () => {
     assert.deepEqual([words('.oak-heart b'), words('.oak-note'), one('.oak-golden')], ['1 żołądź', 'Masz go', null]);
   });
 
+  // A player, 26.12.2026, had Zlecenia po Twojemu and saw nothing to choose.
+  test('one taken that leaves a choice leads to it', async () => {
+    const hash = globalThis.location.hash;
+    // The choices as they stand on their pages.
+    const seen = [];
+    const choices = ['chosen-order', 'own-posters', 'quick-scrap'];
+    for (const id of choices) page.places.set(`[data-choice="${id}"]`, [Object.assign(globalThis.document.createElement('section'), { scrollIntoView: () => seen.push(id) })]);
+    open(osada({ leaves: [...choices, 'relist'], lacks: {} }));
+    await tap(medal('relist'));
+    assert.equal(one('.oak-set'), null, 'set where one sells');
+    for (const [id, place] of [['chosen-order', 'board'], ['own-posters', 'board/wanted']]) {
+      await tap(medal(id));
+      assert.equal(words('.oak-set'), 'Ustaw');
+      await tap(one('.oak-set'));
+      assert.equal(went.at(-1), place);
+    }
+    await tap(medal('quick-scrap'));
+    await tap(one('.oak-set'));
+    assert.equal(globalThis.location.hash, '#/oboz/craft-table');
+    assert.deepEqual(seen, choices);
+    globalThis.location.hash = hash;
+    for (const id of choices) page.places.delete(`[data-choice="${id}"]`);
+    open(osada());
+    await tap(medal('chosen-order'));
+    assert.equal(one('.oak-set'), null, 'nothing to set before it is taken');
+  });
+
   test('one that could not be taken: the Osada is asked for anew', async () => {
     open(osada());
     answer = () => ({ status: 409, data: { error: { code: 'no_acorn', message: 'Nie masz teraz wolnego żołędzia.' } } });

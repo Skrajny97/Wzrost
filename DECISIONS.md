@@ -23661,3 +23661,43 @@ Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nasta
 - 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
 - 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
 - Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
+
+## Karczma: Zbylut kupuje jedzenie (26.12.2026)
+
+Gracz zapytał, czy zbędne jedzenie da się sprzedać w Karczmie, tak jak mikstury u Zielarki (autor: „3 propozycje do zrealizowania”). Tego samego dnia autor dopisał, że Zbylut mógłby też sprzedawać składniki na podstawowe potrawy, a potem to cofnął: „Nie no w sumie jak będzie można składniki kupować to już będzie za łatwo zdecydowanie, cofam to”.
+
+1. **Trzecia zakładka Karczmy, „Jedzenie”** (`src/engine/tavern-food.js`, `src/server/tavern-food.js`, `src/client/tavern-food.js`): Spiżarnia gracza jako kafelki z liczbą sztuk i ceną, a po stuknięciu suwak i „Sprzedaj za…”.
+2. **Cena.** Ryby, plony i potrawy da się dalej sprzedać Zbylutowi z plecaka po dawnej cenie. W Karczmie płaci więcej: o 10, 15, 20, 25 i 30% według stopnia relacji, tyle samo co Jagna ponad złomiarza. Skup złomu z Obozu tego nie podnosi, bo dotyczy złomiarza.
+3. **Relacja.** Handel jedzeniem poprawia relację ze Zbylutem jak handel u Jagny (do 10 punktów dziennie, osobno od kufla), a z Dębem dokłada też kropli. Zbylut nie mówi za żadne Bractwo, więc na Terenie Bractw nie ma z tego reputacji.
+4. Karta potrawy w plecaku mówi, że w Karczmie Zbylut zapłaci więcej, a opis Gotowania, że zbędne potrawy kupi.
+5. **Przyjęte 26.12.2026.** Autor: „No chodziło właśnie o zakładkę w Karczmie”. Wchodzi z następną wersją.
+
+## Ceny ziół rosną z poziomem jak materiały u Wszebora (26.12.2026)
+
+Autor: „A zioła Jagny widzę nie skalują się jeśli chodzi o zakup wraz z poziomem, a zdecydowanie powinny i to tak jak materiały u Wszebora”.
+
+1. **Dlaczego nie było tego widać.** Od 0.7.97 (#428) zioło drożało tyle razy, ile razy więcej złota daje godzina wypraw, ale od ceny kilku złotych. Na 200. poziomie najtańsze zioło kosztowało tyle co minuta wyprawy, a materiał pospolity u Wszebora tyle co godzina.
+2. **Teraz** zioło jest warte tyle złota, ile postać na swoim poziomie zarobi na wyprawach w czasie, w którym sama by je zebrała: Żywokost 10 minut, Arnika 20, Żurawina 30, Kwiat paproci półtorej godziny. Obcy płaci całość, a im lepsza relacja, tym mniejszą część (u Przyjaciela około połowy), tak samo jak u Wszebora. Cena nigdy nie spada poniżej dawnej ceny podstawowej.
+3. To samo dotyczy ziół u Gościwita na Targowisku, żeby nie dało się tego obejść.
+4. Jedna liczba do zmiany: `herbalist.sell.gatherShare` w `data/settlement.json` (jaką część czasu zbierania kosztuje zioło).
+5. **Przyjęte 26.12.2026.** Autor po obejrzeniu cen dla 100. i 200. poziomu: „nowe ceny ziół u Jagny są okey”. Wchodzi z następną wersją.
+
+## Animacje interfejsu i Osady (26.12.2026)
+
+Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osadzie, gdzie się takowe mogą nadawać, a także do Dębu Bractw i do ogólnego używania podstawowego interfejsu, otwierania skrzyń itp. bo mało tego tak naprawdę”.
+
+1. **Jedna zasada:** to, co się zmienia, dojeżdża do nowej wartości, zamiast przeskoczyć (`src/client/ui-fx.js`).
+   - Złoto i Punkty Systemu w górnym pasku liczą się w górę albo w dół. To, co przyniósł przycisk, leci od niego do sakiewki, a zapłata leci w drugą stronę.
+   - Kupiona rzecz leci do „Postać”, gdzie jest Plecak, a podarunek do mieszkańca.
+   - Pasek relacji i pasek Dębu ruszają od miejsca, w którym gracz widział je ostatnio, a obok wyrasta „+10”.
+2. **Tablica zleceń** (`src/client/board-fx.js`): oddana kartka dostaje pieczęć „Oddane” i spada z gwoździa, a dopiero potem pozostałe zjeżdżają na jej miejsce. Kartka, która zmienia przy tym szerokość (na komputerze zlecenie tygodnia), przenika w nowe miejsce, zamiast się przesuwać. Przelosowana kartka się obraca. Nowe kartki są przybijane, a przy wejściu na Tablicę wszystkie po kolei. Listy gończe obracają się tak samo, a wzięty albo rozliczony list błyska złotem.
+3. **Dąb Bractw:** wydany żołądź leci do listka, który otwiera się w złocie. Żołądź za zlecenie leci do paska Dębu nad Tablicą.
+4. **Karczma:** plotka pojawia się słowo po słowie. **Zaklinaczka:** wylosowane afiksy wchodzą po kolei.
+5. **Skrzynie** Encyklopedii i Bestiariusza otwierają się jak skrzynia narratora: trzęsą się i pękają w złocie, a złoto wylatuje z nich dopiero wtedy.
+6. **Podstawowy interfejs:** wybrana zakładka podskakuje, ekran rozjaśnia się bez mrugnięcia (nigdy od zera), okna wysuwają się z dołu, komunikat zjeżdża spod górnego paska, a przyciski uginają się pod palcem.
+7. **Nic nie czeka na animację:** strona jest narysowana, zanim cokolwiek się poruszy, i niczego nie blokuje. Okna i ekrany potrzebują do 0,2 s, efekty do 1,5 s. Przy „Animacje: wyłączone” nic się nie rusza.
+8. Włącznik `UI_FX`: na wersji testowej włączony, w grze wyłączony, dopóki autor nie przyjmie nagrań.
+
+## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
+
+Gracz miał „Zlecenia po Twojemu” i nie znalazł, gdzie się wybiera, co oddawać: wybór jest pod wszystkimi kartkami Tablicy. Przywileje, które zostawiają graczowi wybór (Zlecenia po Twojemu, Wybrany region, Automatyczna rozbiórka), mówią teraz w opisie, gdzie się go robi, i mają w oknie Dębu przycisk „Ustaw”, który prowadzi prosto do tego miejsca. „Do skutku” zaznacza się przy każdej ofercie, więc przycisku nie ma.

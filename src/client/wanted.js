@@ -119,7 +119,7 @@ function placeChoice(choice, apply) {
   };
   return h(
     'section',
-    { class: 'oak-choice', 'aria-label': t('Region listów gończych') },
+    { class: 'oak-choice', 'data-choice': 'own-posters', 'aria-label': t('Region listów gończych') },
     h('h3', { class: 'section-title', text: t('Region listów gończych') }),
     h('p', {
       class: 'muted small',

@@ -306,7 +306,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       });
     return h(
       'section',
-      { class: 'oak-choice', 'aria-label': t('Zlecenia po Twojemu') },
+      { class: 'oak-choice', 'data-choice': 'chosen-order', 'aria-label': t('Zlecenia po Twojemu') },
       h('h3', { class: 'section-title', text: t('Zlecenia po Twojemu') }),
       h('p', { class: 'muted', text: now.size > 0 ? t('W nowych zleceniach będzie tylko to, co tu zaznaczysz.') : t('Zaznacz, co chcesz oddawać w nowych zleceniach.') }),
       h(
