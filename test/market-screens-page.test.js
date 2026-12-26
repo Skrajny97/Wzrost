@@ -439,7 +439,7 @@ describe('with the tryb uproszczony on and off', () => {
   const MOC = /\bMoc|7771|7772|7773/;
 
   beforeEach(() => {
-    page.state.character = { ...page.state.character, equipment: { head: helm(2, 'Hełm Kruka', [armour(50)]), ring: ringItem(1, 'Pierścień Kruka', 28, { lines: [stat('strength', 'Siła', 30)] }) } };
+    page.state.character = { ...page.state.character, equipment: { head: helm(2, 'Hełm Kruka', [armour(50)], { tier: 'Tier 2' }), ring: ringItem(1, 'Pierścień Kruka', 28, { lines: [stat('strength', 'Siła', 30)] }) } };
   });
 
   test('off: no Moc on any page or sheet, and none asked of the server', async () => {
@@ -470,6 +470,8 @@ describe('with the tryb uproszczony on and off', () => {
     // Its sheet compares them all, as the bag's card.
     by(container, 'data-row', 'offer:1').click();
     for (const words of ['Pancerz: +1250', 'Porównanie z założonym', 'Porównanie z tym, co nosi Milena', '+1200', '+1220']) assert.ok(says(dialog, words), words);
+    // What is worn now is named with its Tier too (a player, 26.12.2026).
+    assert.ok(says(dialog, ' · rzadki · poz. 30 · Tier 2'));
     panel.unmount();
     await mount('items', 'ring');
     assert.match(rowsOf(container)[0], /100Witalność \+40Siła −18$/);

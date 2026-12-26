@@ -625,6 +625,9 @@ describe('companions through the API', () => {
     assert.equal(preview.data.worn, null);
     const instead = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${weapon}`, { cookie });
     assert.equal(instead.data.worn.name, hired.wear.find((place) => place.slot === 'weapon').item.name);
+    // And its Tier, which that card names after its level (a player, 26.12.2026).
+    assert.equal(instead.data.worn.tier, hired.wear.find((place) => place.slot === 'weapon').item.tier);
+    assert.ok(instead.data.worn.tier);
     // "Bez ulepszeń" on its page (a player through the author, 15.12.2026):
     // the weapon at +10 counts as at +0, as if it had none.
     const { data: kept } = await database.prepare('SELECT data FROM items WHERE id = ?').bind(weapon).first();
