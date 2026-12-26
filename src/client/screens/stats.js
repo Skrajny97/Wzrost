@@ -758,9 +758,8 @@ export function mountStats(container) {
             h('span', { class: 'value-number', text: value }),
             note && h('span', { class: 'value-note', text: note }),
             more && h('span', { class: 'value-note value-note--element', text: more }),
-            index === 0 && average?.element,
           ),
-        ),
+        ).flatMap((card, index) => (index === 0 ? [card, average?.element] : [card])),
       ),
       character.combat.extra &&
         h('button', {

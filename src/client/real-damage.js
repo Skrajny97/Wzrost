@@ -1,5 +1,5 @@
 // „Średnio w walce” under „Obrażenia” in the Statystyki (DECISIONS.md, „Średnio
-// w walce: druga liczba przy „Obrażeniach””): a line with what the character
+// w walce: druga liczba przy „Obrażeniach””): a card with what the character
 // takes on average in a real fight, so that classes can be compared, and a „?”
 // that tells what it is. The server fights the fights (real-damage.js in the
 // engine) when the Statystyki are looked at, and the page keeps the last
@@ -15,7 +15,7 @@ import { openSheet } from './ui.js';
 // The last answer: { mark, average, alone }, and the mark asked for now.
 let known = null;
 let asked = null;
-// The line on the screen now: the page draws the Statystyki anew with every
+// The card on the screen now: the page draws the Statystyki anew with every
 // news of the character, also while the answer is on its way.
 let line = null;
 
@@ -33,18 +33,18 @@ function draw() {
   const answer = known?.mark === line.mark ? known : null;
   fill(
     line.element,
-    h('span', { text: t('Średnio w walce:') }),
-    h('b', { class: 'value-average-number', text: answer ? formatNumber(answer.average) : '…' }),
-    answer && h('button', { type: 'button', class: 'value-help', 'aria-label': t('Jak to działa?'), onClick: () => explain(answer) }, icon('help', { size: 18 })),
+    h('span', { class: 'value-label value-average-label' }, t('Średnio w walce'), answer && h('button', { type: 'button', class: 'value-help', 'aria-label': t('Jak to działa?'), onClick: () => explain(answer) }, icon('help', { size: 18 }))),
+    h('span', { class: 'value-number', text: answer ? formatNumber(answer.average) : '…' }),
+    h('span', { class: 'value-note', text: t('z krytykami, umiejętnościami i szybkością') }),
   );
 }
 
-// The line of a character, or null for one without a mark: { element, ask }.
-// `ask` asks the server once the line is in sight, unless the number is known
-// or on its way; without an answer the line goes.
+// The card of a character, or null for one without a mark: { element, ask }.
+// `ask` asks the server once the card is in sight, unless the number is known
+// or on its way; without an answer the card goes.
 export function realDamageLine({ combat: { mark } }) {
   if (!mark) return null;
-  const element = h('p', { class: 'value-average' });
+  const element = h('div', { class: 'value-card value-card--wide value-average' });
   line = { mark, element };
   draw();
   const ask = async () => {

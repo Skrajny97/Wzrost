@@ -1,10 +1,10 @@
 // „Średnio w walce” under „Obrażenia” in the Statystyki (src/client/
-// real-damage.js), on just enough of a page (helpers/narrator-page.js): the line
+// real-damage.js), on just enough of a page (helpers/narrator-page.js): its card
 // waits with an ellipsis, asks the server once for each mark of the character
 // and keeps the answer; its „?” tells what the number is, and what it is alone
 // for a form with Samotność; in the simplified mode it is asked for only once
 // the fold with the numbers opens; a character before its first evolution has
-// no line. The numbers are made up.
+// no such card. The numbers are made up.
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -65,7 +65,7 @@ const withClass = (node, name) => node.find((one) => one.classList.contains(name
 const line = (screen) => withClass(screen, 'value-average')[0] ?? null;
 // (Intl writes the thousands with a space that does not break.)
 const plain = (text) => text.replaceAll('\u00a0', ' ').trim();
-const words = (screen) => (line(screen) ? plain(line(screen).children.map((one) => one.textContent).join(' ')) : null);
+const words = (screen) => (line(screen) ? plain(line(screen).children.slice(0, 2).map((one) => one.textContent).join(': ')) : null);
 function statistics(view) {
   state.character = view;
   const screen = globalThis.document.createElement('main');
@@ -76,10 +76,10 @@ describe('„Średnio w walce” on the page', () => {
   test('it waits for the answer under „Obrażenia”, asks once for each mark and keeps what it was told', async () => {
     const { screen, update } = statistics(character('first'));
     assert.equal(words(screen), 'Średnio w walce: …');
-    // Under the damage, in its own card.
-    const card = withClass(screen, 'value-card--wide')[0];
-    assert.equal(withClass(card, 'value-label')[0].textContent, 'Obrażenia');
-    assert.equal(line(card), line(screen));
+    // A card of its own, right under the damage.
+    const [damage, card] = withClass(screen, 'value-card--wide');
+    assert.equal(withClass(damage, 'value-label')[0].textContent, 'Obrażenia');
+    assert.equal(card, line(screen));
     // Drawn anew while the answer is on its way.
     update();
     await settled();
@@ -133,7 +133,7 @@ describe('„Średnio w walce” on the page', () => {
     assert.equal(words(screen), 'Średnio w walce: 28 791');
   });
 
-  test('without an answer the line goes, and the next look asks again', async () => {
+  test('without an answer the card goes, and the next look asks again', async () => {
     answer = null;
     const { screen } = statistics(character('sixth'));
     await settled();
@@ -144,11 +144,12 @@ describe('„Średnio w walce” on the page', () => {
     assert.equal(words(again), 'Średnio w walce: 512');
   });
 
-  test('a character before its first evolution has no line, and nothing is asked', async () => {
+  test('a character before its first evolution has no such card, and nothing is asked', async () => {
     const { screen } = statistics(character(null));
     await settled();
     assert.equal(line(screen), null);
     assert.equal(asked.length, 0);
     assert.equal(withClass(screen, 'value-number')[0].textContent, '1688–1979');
+    assert.equal(withClass(screen, 'value-card--wide').length, 1);
   });
 });
