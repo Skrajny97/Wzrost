@@ -7,15 +7,22 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import balance from '../data/balance.json' with { type: 'json' };
-import enFaq from '../data/en/faq.json' with { type: 'json' };
-import faq from '../data/faq.json' with { type: 'json' };
+import rawEnFaq from '../data/en/faq.json' with { type: 'json' };
+import rawFaq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
 import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
 import unlocks from '../data/unlocks.json' with { type: 'json' };
+import { withLevels } from '../src/engine/pace.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+
+// The words as the game shows them: the levels they name are put in from the
+// data, as another server may have others (data/pace.json).
+const shown = (data) => JSON.parse(JSON.stringify(withLevels(data, content.namedLevels)).replaceAll('{freeResetOf}', data.levelOf.character));
+const [faq, enFaq] = [shown(rawFaq), shown(rawEnFaq)];
 
 const starter = (id) => faq.entries.find((entry) => entry.id === id);
 

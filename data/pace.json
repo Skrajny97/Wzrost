@@ -1,0 +1,115 @@
+{
+  "$comment": "Tempo serwera (src/engine/pace.js; DECISIONS.md, „Tempo serwera w jednym miejscu”): jedno miejsce na wszystko, co serwer ma inaczej niż dzisiejsza gra. Dzisiejsza gra to serwer 0. Nie ma tu wpisu, więc żadna jej liczba nie może się stąd zmienić. Liczby serwera, który ma wpis, kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie wie, na którym jest serwerze. Który serwer prowadzi wdrożenie, mówi PACE w wrangler.jsonc. Angielskie teksty są w data/en/pace.json.",
+  "servers": {
+    "1": {
+      "$comment": "Serwer 1: wolniejsze poziomy i Osada otwierana modułami (plan 3563, przyjęty 25.12.2026).",
+      "levels": {
+        "$comment": "Godziny eksploracji na poziom, czytane tylko przez doświadczenie potrzebne na poziom (xpToNext). Stwory, przedmioty, złoto, miejsca i walki czytają dalej progression.levelHours z balance.json, a omdlenie i Plac treningowy liczą się z tego, ile poziom kosztuje na serwerze 0. Do poziomu asToday postać potrzebuje tyle co na serwerze 0, a wyżej przez punkty hours idzie gładka krzywa, tak jak przez levelHours. Poziom klasy do classAsToday kosztuje tyle co na serwerze 0 (pierwszą umiejętność wybiera się pierwszego dnia), od classJoins tyle godzin co poziom postaci, a pomiędzy nimi rośnie krok po kroku.",
+        "asToday": 4,
+        "hours": [
+          { "level": 4, "hours": 0.134 },
+          { "level": 5, "hours": 0.33 },
+          { "level": 6, "hours": 0.9 },
+          { "level": 7, "hours": 2 },
+          { "level": 8, "hours": 3.6 },
+          { "level": 9, "hours": 5.6 },
+          { "level": 10, "hours": 8 },
+          { "level": 12, "hours": 11 },
+          { "level": 15, "hours": 13.4 },
+          { "level": 20, "hours": 16.2 },
+          { "level": 25, "hours": 18.8 },
+          { "level": 30, "hours": 21.4 },
+          { "level": 40, "hours": 25.6 },
+          { "level": 50, "hours": 28.8 },
+          { "level": 75, "hours": 35 },
+          { "level": 100, "hours": 41 },
+          { "level": 150, "hours": 54 },
+          { "level": 200, "hours": 76 },
+          { "level": 230, "hours": 114 },
+          { "level": 250, "hours": 208 },
+          { "level": 300, "hours": 560 },
+          { "level": 500, "hours": 1095 }
+        ],
+        "classAsToday": 10,
+        "classJoins": 18
+      },
+      "unlocks": {
+        "$comment": "Poziomy wpisów z unlocks.json na tym serwerze, a przy message także ich komunikat Systemu. Profesja bierze stąd swój unlockLevel, a guild to też poziom założyciela gildii (found.level w guilds.json). Czego tu nie ma, otwiera się jak na serwerze 0.",
+        "hunts-1h": { "level": 5 },
+        "hunts-2h": { "level": 10 },
+        "hunts-4h": { "level": 15 },
+        "hunts-8h": { "level": 20 },
+        "professions": { "level": 10 },
+        "crafting": { "level": 15 },
+        "mining": { "level": 15 },
+        "jewelcrafting": { "level": 15 },
+        "fishing": { "level": 20 },
+        "farming": { "level": 20 },
+        "cooking": { "level": 20 },
+        "guild": { "level": 15 },
+        "settlement": {
+          "level": 20,
+          "message": "Odblokowano Osadę. Na początek czeka tam Tablica zleceń, a kolejne miejsca otworzą się z Twoim poziomem."
+        },
+        "arena": { "level": 40 },
+        "labyrinth": { "level": 45 },
+        "oak": { "level": 100 }
+      },
+      "settlement": {
+        "$comment": "Moduły Osady: miejsca, które otwierają się później niż ona sama. Moduł z poziomem postaci (level) albo klasy (classLevel) dostaje własny wpis wśród odblokowań, z nazwą i komunikatem Systemu. Moduł bez poziomu otwiera wpis z unlocks.json o tym samym id. Tablica zleceń otwiera się razem z Osadą.",
+        "modules": [
+          {
+            "id": "settlement-crafts",
+            "places": ["herbalist", "tannery", "forge"],
+            "level": 25,
+            "name": "Chata zielarki, Garbarnia i Kuźnia",
+            "message": "Odblokowano w Osadzie Chatę zielarki, Garbarnię i Kuźnię. Kupisz tam zioła, materiały i zwoje do ulepszania."
+          },
+          {
+            "id": "settlement-tavern",
+            "places": ["tavern", "casino"],
+            "level": 30,
+            "name": "Karczma i Salon Gier",
+            "message": "Odblokowano w Osadzie Karczmę i Salon Gier. W Karczmie zwerbujesz towarzyszy na wyprawy, a w Salonie zagrasz w karty."
+          },
+          {
+            "id": "settlement-market",
+            "places": ["market", "enchanter"],
+            "level": 35,
+            "name": "Targowisko i Pracownia Zaklinaczki",
+            "message": "Odblokowano w Osadzie Targowisko i Pracownię Zaklinaczki. Na Targowisku handlujesz z innymi graczami, a Zaklinaczka zmieni afiksy Twoich przedmiotów."
+          },
+          { "id": "arena", "places": ["arena"] },
+          {
+            "id": "settlement-trials",
+            "places": ["trial-hall"],
+            "level": 45,
+            "name": "Sala prób",
+            "message": "Odblokowano w Osadzie Salę prób. Raz dziennie stoczysz tam trzy walki, a gdy je wygrasz, wejdziesz wcześniej do następnego miejsca wypraw."
+          },
+          {
+            "id": "settlement-stable",
+            "places": ["stable"],
+            "level": 50,
+            "name": "Stajnia",
+            "message": "Odblokowano w Osadzie Stajnię. Kupisz tam wierzchowca, z którym wyprawy trwają krócej."
+          },
+          {
+            "id": "settlement-hermitage",
+            "places": ["hermitage"],
+            "classLevel": 50,
+            "name": "Chata Pustelnika",
+            "message": "Odblokowano w Osadzie Chatę Pustelnika. Od teraz do zerowania punktów potrzebujesz Zwoju Niepamięci: dostajesz go za każdą ewolucję, a kolejny sprzeda Ci Pustelnik."
+          },
+          { "id": "oak", "places": ["oak"] }
+        ]
+      },
+      "freeResetUntil": "hermitage",
+      "harder": { "hard": 35, "hell": 65 },
+      "mounts": { "pony": 50, "horse": 100, "steed": 150 },
+      "professionMinutes": 40,
+      "youngChests": { "factor": 4, "fullTo": 4, "until": 8 },
+      "rewardsOnlyOpen": true
+    }
+  }
+}

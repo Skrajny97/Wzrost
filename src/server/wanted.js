@@ -238,7 +238,7 @@ async function save(context, session, row, next, extra = { gold: 0, time: 0 }, a
 async function start(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'board');
   const rules = wantedOf(content());
   if (!rules) throw new ApiError(404, 'not_found', 'Listów gończych jeszcze nie ma.');
   const stored = settlementOf(row);

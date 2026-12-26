@@ -7,11 +7,11 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
+import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, invasionsOn, newYearOn, serverPace } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -69,6 +69,7 @@ import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
 import formPower from '../../data/form-power.json' with { type: 'json' };
+import pace from '../../data/pace.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -124,6 +125,7 @@ import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
 import enStatPoints from '../../data/en/stat-points.json' with { type: 'json' };
+import enPace from '../../data/en/pace.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -181,6 +183,7 @@ const polishData = {
   names,
   'stat-points': statPoints,
   'form-power': formPower,
+  pace,
 };
 
 export const OVERLAYS = {
@@ -240,6 +243,7 @@ export const OVERLAYS = {
     trophies: enTrophies,
     names: enNames,
     'stat-points': enStatPoints,
+    pace: enPace,
   },
 };
 
@@ -396,10 +400,15 @@ function prepare(built, lang) {
   return built;
 }
 
-const contentByLanguage = { pl: prepare(buildContent(polishData), 'pl') };
+// The content by the server's pace (PACE, features.js), one of them for a
+// deployment, and by the language: another server's numbers are laid over the
+// data before anything reads it (withPace in the engine).
+/** @type {Record<string, Record<string, any>>} */
+const contentByPace = { 0: { pl: prepare(buildContent(polishData), 'pl') } };
 export function contentIn(lang) {
-  contentByLanguage[lang] ??= prepare(buildContent(dataIn(lang)), lang);
-  return contentByLanguage[lang];
+  const contents = (contentByPace[serverPace()] ??= {});
+  contents[lang] ??= prepare(buildContent(withPace(dataIn(lang), serverPace())), lang);
+  return contents[lang];
 }
 
 // The game's content in the request's language.
@@ -796,8 +805,10 @@ export function publicContent() {
     anvilSort: game.buildings.find((building) => building.effect.kind === 'upgradeCap')?.sort ?? null,
     scrapperPick,
     // The places of the Osada's board, for their shortcuts under the Osada
-    // in the computer's menu (src/client/layout.js).
-    settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon }) => ({ id, name, ...(soon && { soon: true }) })),
+    // in the computer's menu (src/client/layout.js); `opens`: the unlock of a
+    // place that opens later than the Osada itself, on a server whose pace
+    // says so (features.js, serverPace).
+    settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon, opens }) => ({ id, name, ...(soon && { soon: true }), ...(opens && { opens }) })),
     // The oak of the Bractwa in the Osada (settlement-oak.js,
     // src/client/oak.js): its privileges in words, by their boughs, in the
     // order they hang; null where it is the glade's.
@@ -824,7 +835,12 @@ export function publicContent() {
     // The skin tones: `drawn` is the portrait as drawn, the others have their
     // own recoloured files (art.js).
     skins: { default: game.defaultSkin, tones: game.skins.map(({ id, name, swatch, ramp }) => ({ id, name, swatch, drawn: !ramp })) },
+    // Up to which level the stat points are taken back free, or below which
+    // class level (freeReset in the engine).
     freeResetMaxLevel: game.balance.progression.freeResetMaxLevel,
+    ...(game.balance.progression.freeResetBelowClass !== undefined && { freeResetBelowClass: game.balance.progression.freeResetBelowClass }),
+    // The character level the Trudna wyprawa opens at (challengeFrom).
+    hardFrom: challengeFrom(true, game),
     // Levels a character may have above a place's strongest creatures
     // before their XP drops: then the Walka screen warns of an easy place.
     easyAbove: game.balance.hunt.lowLevelFreeDiff,

@@ -74,7 +74,7 @@ export const teamArenaHere = () => teamArenaOn() && Boolean(rules());
 // is open, from the Arena's level.
 function requireTeamArena(row) {
   if (!teamArenaHere()) throw new ApiError(404, 'not_found', 'Areny drużynowej jeszcze nie ma.');
-  requireOpen(row);
+  requireOpen(row, 'arena');
   if (row.level < unlockLevel()) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
 }
 

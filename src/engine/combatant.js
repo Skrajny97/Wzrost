@@ -33,15 +33,31 @@ export const challengeAt = (level, content) => (level >= content.balance.challen
 // An exploration's challenge (`hard`): false for a plain one, true for a
 // Trudna wyprawa (629 A), 'hell' for a Piekielna (the author, 19.11.2026:
 // „2 razy trudniejsza niz Trudna wyprawa 1,5x lepszy drop”). Its numbers
-// (challenge.hard or challenge.hell) from the challenge's level, null for a
-// plain one or before that level.
+// (challenge.hard or challenge.hell) from the level it opens at
+// (challengeFrom), null for a plain one or before that level.
 /**
  * @param {boolean | 'hell'} hard
  * @param {number} level
  * @param {Content} content
  * @returns {Record<string, any> | null}
  */
-export const challengeMode = (hard, level, content) => (hard ? (challengeAt(level, content)?.[hard === 'hell' ? 'hell' : 'hard'] ?? null) : null);
+export function challengeMode(hard, level, content) {
+  if (!hard || level < challengeFrom(hard, content)) return null;
+  return content.balance.challenge[hard === 'hell' ? 'hell' : 'hard'] ?? null;
+}
+
+// The character level a Trudna (true) or a Piekielna ('hell') opens at: the
+// challenge's, or its own where the server gives it one (`fromLevel`, pace.js),
+// while the plain explorations get harder from the challenge's all the same.
+/**
+ * @param {boolean | 'hell'} hard
+ * @param {Content} content
+ * @returns {number}
+ */
+export function challengeFrom(hard, content) {
+  const { challenge } = content.balance;
+  return Math.max(challenge.fromLevel, challenge[hard === 'hell' ? 'hell' : 'hard']?.fromLevel ?? 0);
+}
 
 // `statBoost`: shares some stats are raised by for a while, by stat (a
 // potion of focus, potions.js). A character in a fight of a week that

@@ -66,7 +66,7 @@ export function ascensionView(player, stored) {
 export async function ascendAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'enchanter');
   const body = await readJson(context.request);
   if (body.companionId !== undefined) return ascendOnCompanion(context, session, player, body);
   const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));

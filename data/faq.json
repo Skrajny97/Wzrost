@@ -1,9 +1,13 @@
 {
-  "$comment": "FAQ (src/server/faq.js, src/client/faq.js; autor 22.12.2026: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza”). topics: tematy, w tej kolejności; temat bez pytań się nie pokazuje. screens: ekrany, do których może prowadzić przycisk pod odpowiedzią: hash to adres ekranu w grze, a bez hash przycisk otwiera Ustawienia. entries: pytania na start, od których autor zaczyna w Panelu autora: id zostaje na zawsze, a nowe pytanie dopisane tutaj dochodzi do gry samo, na koniec swojego tematu. Dopóki autor go nie przeredaguje, gra pokazuje tekst stąd, po polsku i po angielsku (data/en/faq.json), więc poprawka tutaj od razu działa. W odpowiedzi wiersz zaczynający się od „- ” jest punktem listy. limits: najdłuższe pytanie i odpowiedź w znakach oraz ile pytań mieści FAQ. Liczby w odpowiedziach pilnuje test/faq.test.js.",
+  "$comment": "FAQ (src/server/faq.js, src/client/faq.js; autor 22.12.2026: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza”). topics: tematy, w tej kolejności; temat bez pytań się nie pokazuje. screens: ekrany, do których może prowadzić przycisk pod odpowiedzią: hash to adres ekranu w grze, a bez hash przycisk otwiera Ustawienia. entries: pytania na start, od których autor zaczyna w Panelu autora: id zostaje na zawsze, a nowe pytanie dopisane tutaj dochodzi do gry samo, na koniec swojego tematu. Dopóki autor go nie przeredaguje, gra pokazuje tekst stąd, po polsku i po angielsku (data/en/faq.json), więc poprawka tutaj od razu działa. W odpowiedzi wiersz zaczynający się od „- ” jest punktem listy. limits: najdłuższe pytanie i odpowiedź w znakach oraz ile pytań mieści FAQ. Poziomy, od których coś się otwiera, wstawia gra: {arenaLevel} i podobne nazwy są w namedLevels (src/engine/pace.js), więc na każdym serwerze odpowiedź mówi prawdę, a {freeResetOf} to słowo z levelOf, bo darmowe zerowanie punktów kończy poziom postaci albo klasy. Pozostałych liczb w odpowiedziach pilnuje test/faq.test.js.",
   "limits": {
     "question": 120,
     "answer": 2000,
     "entries": 200
+  },
+  "levelOf": {
+    "character": "postaci",
+    "class": "klasy"
   },
   "topics": [
     {
@@ -226,7 +230,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Czy mogę zmienić rozdane punkty?",
-      "answer": "Tak, przyciskiem „Wyzeruj punkty” w Statystykach. Do 20. poziomu postaci jest za darmo, a potem zużywa Zwój Niepamięci. Zwój dostajesz od Systemu za każdą ewolucję, a kolejny sprzeda Ci Pustelnik w Osadzie."
+      "answer": "Tak, przyciskiem „Wyzeruj punkty” w Statystykach. Do {freeResetLevel}. poziomu {freeResetOf} jest za darmo, a potem zużywa Zwój Niepamięci. Zwój dostajesz od Systemu za każdą ewolucję, a kolejny sprzeda Ci Pustelnik w Osadzie."
     },
     {
       "id": "stat-anew",
@@ -261,14 +265,14 @@
       "topic": "items",
       "screen": "market",
       "question": "Jak sprzedać coś innym graczom?",
-      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Stuknij „Sprzedaję” i wybierz z plecaka przedmiot, zioła, mikstury, materiały albo kartę. Zobaczysz, za ile zwykle sprzedają to inni gracze.\nUstawiasz stałą cenę albo licytację. Więcej sztuk naraz, np. 500 ziół, sprzedasz też na sztuki: każdy kupi wtedy tyle, ile potrzebuje.\nOferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny, a złoto odbierzesz w „Moje oferty”. Tam wraca też to, czego nikt nie kupi."
+      "answer": "Na Targowisku w Osadzie, od {marketLevel}. poziomu postaci. Stuknij „Sprzedaję” i wybierz z plecaka przedmiot, zioła, mikstury, materiały albo kartę. Zobaczysz, za ile zwykle sprzedają to inni gracze.\nUstawiasz stałą cenę albo licytację. Więcej sztuk naraz, np. 500 ziół, sprzedasz też na sztuki: każdy kupi wtedy tyle, ile potrzebuje.\nOferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny, a złoto odbierzesz w „Moje oferty”. Tam wraca też to, czego nikt nie kupi."
     },
     {
       "id": "chest-at-hand",
       "topic": "items",
       "screen": "professions",
       "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
-      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+      "answer": "Nie. Od {chestLevel}. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
     },
     {
       "id": "gem-levels",
@@ -296,14 +300,14 @@
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
+      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
     },
     {
       "id": "guild",
       "topic": "players",
       "screen": "guild",
       "question": "Jak dołączyć do gildii albo założyć własną?",
-      "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
+      "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota."
     },
     {
       "id": "guild-den",
@@ -341,7 +345,7 @@
       "topic": "players",
       "screen": "party",
       "question": "Jak grać razem ze znajomymi?",
-      "answer": "Załóż Przymierze w Społeczności, od 10. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
+      "answer": "Załóż Przymierze w Społeczności, od {partyLevel}. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
     },
     {
       "id": "invasions",
@@ -349,7 +353,7 @@
       "screen": "invasions",
       "switch": "invasions",
       "question": "Jak działają Najazdy?",
-      "answer": "Najazdy są w Walce, od 25. poziomu postaci. Gdy otworzysz Szczelinę, możesz zakłócać wyprawy innych graczy, a oni mogą zakłócać Twoje. Pierwszy wybór jest za darmo, a późniejsza zmiana kosztuje 100 Punktów Systemu.\nNajeźdźca to ostatnia walka zakłóconej wyprawy. Toczy się sama, więc nikt nie musi na nią czekać. Zwycięzca dostaje Odłamki Szczeliny i Honor.\n- Dziennie masz 3 Najazdy, a Twoje wyprawy można zakłócić najwyżej 3 razy.\n- Za Odłamki Szczeliny weźmiesz rzeczy, których nie ma nigdzie indziej: tytuły, ramkę portretu, aurę i wierzchowca."
+      "answer": "Najazdy są w Walce, od {invasionsLevel}. poziomu postaci. Gdy otworzysz Szczelinę, możesz zakłócać wyprawy innych graczy, a oni mogą zakłócać Twoje. Pierwszy wybór jest za darmo, a późniejsza zmiana kosztuje 100 Punktów Systemu.\nNajeźdźca to ostatnia walka zakłóconej wyprawy. Toczy się sama, więc nikt nie musi na nią czekać. Zwycięzca dostaje Odłamki Szczeliny i Honor.\n- Dziennie masz 3 Najazdy, a Twoje wyprawy można zakłócić najwyżej 3 razy.\n- Za Odłamki Szczeliny weźmiesz rzeczy, których nie ma nigdzie indziej: tytuły, ramkę portretu, aurę i wierzchowca."
     },
     {
       "id": "invaded",
@@ -377,7 +381,7 @@
       "topic": "other",
       "screen": "news",
       "question": "Gdzie napisać, co myślę o zmianach w grze?",
-      "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+      "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz {communityLevel}. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
     },
     {
       "id": "oak",
@@ -385,7 +389,7 @@
       "switch": "oak",
       "screen": "oak",
       "question": "Co daje Dąb Bractw?",
-      "answer": "Dąb stoi w Osadzie i budzi się na 100. poziomie postaci. Od tej pory dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- Żołędzie dojrzewają, gdy oddajesz zlecenia z Tablicy, wypełniasz listy gończe, dajesz podarunki mieszkańcom Osady i z nimi handlujesz. Przy każdej z tych rzeczy widzisz, ile procent żołędzia da.\n- Liczy się tylko to, co zrobisz od 100. poziomu.\n- Jeśli Twoja postać miała u Bractw co najmniej stopień Znajomy przed wersją 0.8.85, dostanie na start od 1 do 4 żołędzi, tym więcej, im wyższy był ten stopień."
+      "answer": "Dąb stoi w Osadzie i budzi się na {oakLevel}. poziomie postaci. Od tej pory dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- Żołędzie dojrzewają, gdy oddajesz zlecenia z Tablicy, wypełniasz listy gończe, dajesz podarunki mieszkańcom Osady i z nimi handlujesz. Przy każdej z tych rzeczy widzisz, ile procent żołędzia da.\n- Liczy się tylko to, co zrobisz od {oakLevel}. poziomu.\n- Jeśli Twoja postać miała u Bractw co najmniej stopień Znajomy przed wersją 0.8.85, dostanie na start od 1 do 4 żołędzi, tym więcej, im wyższy był ten stopień."
     },
     {
       "id": "brotherhoods",
@@ -393,7 +397,7 @@
       "switch": "brotherhoods",
       "screen": "brotherhoods",
       "question": "Co robić na Terenie Bractw?",
-      "answer": "To polana za Rozstajami, na którą przeniosły się cztery Bractwa z Osady. Wejdziesz na nią z zakładki Świat, od 20. poziomu postaci.\n- „Co teraz” nad polaną mówi, co na Ciebie czeka, i jednym stuknięciem to załatwia.\n- Stuknij izbę i wybierz, czy ma pracować dla domu, dla Ciebie czy na wóz. Dom potrzebuje jedzenia, narzędzi i leków. Ludzie pracują też wtedy, gdy nie grasz.\n- Wóz co poniedziałek jedzie na targ z tym, co zrobiły dla niego izby. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem dla Twojej klasy.\n- Rozmawiaj z ludźmi, spełniaj ich prośby i raz dziennie daj komuś podarunek. Od tego dojrzewają żołędzie na dębie, a za każdy wybierzesz przywilej, który działa w całej grze.\n- U Bractw zaczynasz od nowa. Za dawne stopnie dostajesz raz złoto i podarunki, a dawne zniżki działają jeszcze 30 dni od otwarcia polany.\n- Stuknij dach chaty, a zobaczysz, jak bardzo akceptuje Cię to Bractwo, i odbierzesz nagrody za nowe stopnie."
+      "answer": "To polana za Rozstajami, na którą przeniosły się cztery Bractwa z Osady. Wejdziesz na nią z zakładki Świat, od {settlementLevel}. poziomu postaci.\n- „Co teraz” nad polaną mówi, co na Ciebie czeka, i jednym stuknięciem to załatwia.\n- Stuknij izbę i wybierz, czy ma pracować dla domu, dla Ciebie czy na wóz. Dom potrzebuje jedzenia, narzędzi i leków. Ludzie pracują też wtedy, gdy nie grasz.\n- Wóz co poniedziałek jedzie na targ z tym, co zrobiły dla niego izby. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem dla Twojej klasy.\n- Rozmawiaj z ludźmi, spełniaj ich prośby i raz dziennie daj komuś podarunek. Od tego dojrzewają żołędzie na dębie, a za każdy wybierzesz przywilej, który działa w całej grze.\n- U Bractw zaczynasz od nowa. Za dawne stopnie dostajesz raz złoto i podarunki, a dawne zniżki działają jeszcze 30 dni od otwarcia polany.\n- Stuknij dach chaty, a zobaczysz, jak bardzo akceptuje Cię to Bractwo, i odbierzesz nagrody za nowe stopnie."
     }
   ]
 }

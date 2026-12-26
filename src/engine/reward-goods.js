@@ -10,9 +10,12 @@
 // go to the herbs, fish, crops and dishes to the Spiżarnia, potions to the
 // bag, where they take room (the server: what does not fit is lost, and the
 // words say so). The Encyklopedia counts the herbs and potions held, as any
-// other (the author: „niech i odblokowuje”).
+// other (the author: „niech i odblokowuje”). Where the server's pace says so
+// (`onlyOpen`, pace.js) a kind comes only once the profession that makes it is
+// open to a character of the level, and the others come in its place.
 // Pure: the seed is the server's.
 
+import { professionOpen } from './professions.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -23,6 +26,9 @@ import { createRng } from './rng.js';
 // character keeps them.
 const LISTS = /** @type {Record<string, string>} */ ({ herb: 'herbs', fish: 'fish', crop: 'crops', dish: 'dishes', potion: 'potions' });
 const STORES = /** @type {Record<string, 'herbs' | 'pantry' | 'potions'>} */ ({ herb: 'herbs', fish: 'pantry', crop: 'pantry', dish: 'pantry', potion: 'potions' });
+
+// The part of the content that names the profession a kind comes from.
+const WORKS = /** @type {Record<string, string>} */ ({ herb: 'gathering', fish: 'fishing', crop: 'farming', dish: 'cooking', potion: 'brewing' });
 
 /** @returns {RewardGoods} */
 export const emptyRewardGoods = () => ({ herbs: {}, pantry: {}, potions: {} });
@@ -44,7 +50,9 @@ export function rewardGoods({ level, pieces, seed }, content) {
   const goods = emptyRewardGoods();
   const rules = content.rewardGoods;
   if (!rules || !(pieces > 0)) return goods;
+  const open = (/** @type {string} */ kind) => !rules.onlyOpen || professionOpen(content.professionsById[content[WORKS[kind]].profession], level, content);
   const kinds = rules.kinds
+    .filter((/** @type {{ kind: string }} */ { kind }) => open(kind))
     .map((/** @type {{ kind: string, weight: number, count: [number, number] }} */ kind) => ({
       ...kind,
       known: /** @type {{ id: string, level: number }[]} */ (content[LISTS[kind.kind]] ?? []).filter((good) => good.level <= level).slice(-rules.newest),

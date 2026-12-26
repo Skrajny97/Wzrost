@@ -83,7 +83,7 @@ const changed = () => new ApiError(409, 'arena_changed', 'Arena zmieniła się w
 // unlock's level.
 function requireArena(row) {
   if (!arenaOn() || !rules()) throw new ApiError(404, 'not_found', 'Areny jeszcze nie ma.');
-  requireOpen(row);
+  requireOpen(row, 'arena');
   if (row.level < unlockLevel()) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
 }
 

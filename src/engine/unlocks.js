@@ -27,6 +27,30 @@ export function isUnlocked(id, level, content, classLevel = 0) {
   return unlock.classLevel !== undefined && classLevel >= unlock.classLevel;
 }
 
+// What opens a place of the Osada's board (data/settlement.json): the entry
+// the server's pace names for it (`opens`, pace.js), as such a server opens
+// the places one module after another, or on server 0 the Osada's own, which
+// opens them all. The Arena, the Labirynt and the oak have their own entries
+// there too, which they ask besides.
+/**
+ * @param {string} placeId
+ * @param {Content} content
+ * @returns {Unlock}
+ */
+export function placeUnlock(placeId, content) {
+  const place = content.settlement.places.find((/** @type {{ id: string }} */ one) => one.id === placeId);
+  if (!place) throw new Error(`There is no place "${placeId}" in the Osada.`);
+  return content.unlocksById[place.opens ?? 'settlement'];
+}
+
+/**
+ * @param {string} placeId
+ * @param {{ level: number, classLevel: number }} character
+ * @param {Content} content
+ */
+export const placeUnlocked = (placeId, { level, classLevel }, content) =>
+  isUnlocked('settlement', level, content) && isUnlocked(placeUnlock(placeId, content).id, level, content, classLevel);
+
 /**
  * @param {number} level
  * @param {Content} content

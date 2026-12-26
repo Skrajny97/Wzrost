@@ -91,7 +91,7 @@ export const cardArenaHere = () => arenaOn() && cardsOn() && Boolean(content().c
 // Osada is open.
 function requireCardArena(row) {
   if (!cardArenaHere()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(row);
+  requireOpen(row, 'arena');
   if (row.level < unlockLevel()) throw new ApiError(403, 'locked', arenaRules(content()).texts.locked.replace('{level}', String(unlockLevel())));
 }
 

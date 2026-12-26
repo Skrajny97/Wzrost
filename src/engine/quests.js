@@ -33,7 +33,7 @@ import { easyPlace, encountersFor } from './hunt.js';
 import { randomItem } from './items.js';
 import { landPiece } from './land.js';
 import { knownMinerals, mineralsPerHour } from './mining.js';
-import { herbsPerHour, knownHerbs, professionState, professionUnlockLevel } from './professions.js';
+import { herbsPerHour, knownHerbs, professionOpen, professionState, professionUnlockLevel } from './professions.js';
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { countedForm } from './text.js';
@@ -547,7 +547,8 @@ export function questPart(level, rng, content) {
 // The kinds of reward a quest of `periodId` can bring the character, with
 // their weights: those the period has numbers for (the Zwój utrwalenia only
 // in the weekly and monthly quests), the Odłamki Rdzenia only with the
-// character's Rdzeń open (`coreOpen`, #458).
+// character's Rdzeń open (`coreOpen`, #458), and the goods of a profession
+// only once it is open, where the server's pace says so (`onlyOpen`, pace.js).
 /**
  * @param {string} periodId
  * @param {Character} character
@@ -556,8 +557,13 @@ export function questPart(level, rng, content) {
  */
 export function questRewardKinds(periodId, character, content) {
   const { rewards } = content.quests;
-  return /** @type {[string, number][]} */ (Object.entries(rewards.weights)).filter(([kind]) => rewards[periodId]?.[kind] && (kind !== 'shards' || character.coreOpen === true));
+  const closed = (/** @type {string} */ kind) => rewards.onlyOpen && Boolean(REWARD_WORKS[kind]) && !professionOpen(content.professionsById[REWARD_WORKS[kind]], character.level, content);
+  return /** @type {[string, number][]} */ (Object.entries(rewards.weights)).filter(([kind]) => rewards[periodId]?.[kind] && (kind !== 'shards' || character.coreOpen === true) && !closed(kind));
 }
+
+// The professions whose goods a quest's reward may be.
+/** @type {Record<string, string>} */
+const REWARD_WORKS = { herb: 'herbalism', mineral: 'mining' };
 
 // The level a gathering profession counts at for a quest's reward of its
 // goods: the character's own, at most the profession's last (as Podbój's,
@@ -605,12 +611,12 @@ function questReward(periodId, character, rng, content, factor = 1) {
     return { kind, id, amount: amount(share) };
   }
   if (kind === 'herb') {
-    const { craft, known } = gathering('herbalism', character, content);
+    const { craft, known } = gathering(REWARD_WORKS.herb, character, content);
     const herb = rng.pick(knownHerbs(known, content));
     return { kind, id: herb.id, amount: Math.max(1, Math.round(((herbsPerHour(herb, craft, content) * numbers.minutes) / 60) * scale)) };
   }
   if (kind === 'mineral') {
-    const { craft, known } = gathering('mining', character, content);
+    const { craft, known } = gathering(REWARD_WORKS.mineral, character, content);
     const top = content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === rewards.mineralTop);
     const minerals = knownMinerals(known, content).filter((/** @type {Record<string, any>} */ mineral) => mineral.kind !== 'gem' || content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === mineral.rarity) <= top);
     const mineral = rng.pick(minerals);

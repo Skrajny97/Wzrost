@@ -34,7 +34,8 @@ import {
   companionGoes,
   companionStays,
   campLevels,
-  challengeAt,
+  challengeFrom,
+  challengeMode,
   countList,
   createRng,
   faintShare,
@@ -113,6 +114,7 @@ import {
   requireIdlePlayer,
   requirePlayer,
   settlementOpen,
+  strangersTo,
   trophiesFor,
   trophiesWon,
   rumorOf,
@@ -382,6 +384,14 @@ const levelsOf = (chances) => Object.fromEntries(Object.entries(chances).map(([m
 const chancesOf = (chances) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, Math.round(chance * 10000) / 10000]));
 const eachLength = (chances, other, pick) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, pick(chance, other[minutes] ?? chance)]));
 
+// The challenge a request about an exploration asks for: a Piekielna, which
+// wins when both come, a Trudna or none, and none that a character of `level`
+// has not got yet (challengeMode).
+function askedChallenge(params, level) {
+  const hard = params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  return challengeMode(hard, level, content()) ? hard : false;
+}
+
 // ?area=… asks for one inner region, which keeps each request within the CPU
 // limit, ?land=… for each open inner region of one region. Without either
 // the answer covers the inner region of each region that fits the
@@ -439,9 +449,9 @@ export async function huntOptions(context) {
   const last = Number(params.get('minutes'));
   const upTo = durationsUpTo(longest, content()).includes(last) ? last : null;
   // ?hard=1: the threats of a Trudna wyprawa, ?hell=1 of a Piekielna (which
-  // wins when both come), from the challenge's level (629 A; the author,
+  // wins when both come), from the level each opens at (629 A; the author,
   // 19.11.2026).
-  const hard = !challengeAt(character.level, content()) ? false : params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  const hard = askedChallenge(params, character.level);
   // The Warownia's Strażnica: the chances of an elite, a champion and an
   // event for each length, plain and with the rare sought, and from its 2nd
   // level the place's creatures to track (fortress.js).
@@ -591,7 +601,7 @@ export async function huntYieldView(context) {
   if (!huntDurations(row.level, content()).includes(minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas wyprawy.');
   const avoidRare = params.get('avoid') === '1';
   const seekRare = !avoidRare && params.get('seek') === '1';
-  const hard = !challengeAt(character.level, content()) ? false : params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  const hard = askedChallenge(params, character.level);
   const healing = healingFor(player, params);
   const stored = JSON.parse(row.settlement ?? '{}');
   const seat = player.guildHunt ?? null;
@@ -766,9 +776,9 @@ export async function beginHunt(
   if (typeof hard !== 'boolean') throw new ApiError(400, 'invalid_hard', 'Zaznacz albo odznacz Trudną wyprawę.');
   if (typeof hell !== 'boolean') throw new ApiError(400, 'invalid_hell', 'Zaznacz albo odznacz Piekielną wyprawę.');
   if (hell && quick) throw new ApiError(400, 'hell_plain_only', 'Piekielna wyprawa nie działa na Szybkim i Błyskawicznym polowaniu.');
-  if (hell && !challengeAt(player.row.level, content())) throw new ApiError(403, 'hell_locked', `Piekielna wyprawa otwiera się na ${content().balance.challenge.fromLevel}. poziomie postaci.`);
+  if (hell && !challengeMode('hell', player.row.level, content())) throw new ApiError(403, 'hell_locked', `Piekielna wyprawa otwiera się na ${challengeFrom('hell', content())}. poziomie postaci.`);
   if (hard && quick) throw new ApiError(400, 'hard_plain_only', 'Trudna wyprawa nie działa na Szybkim i Błyskawicznym polowaniu.');
-  if (hard && !challengeAt(player.row.level, content())) throw new ApiError(403, 'hard_locked', `Trudna wyprawa otwiera się na ${content().balance.challenge.fromLevel}. poziomie postaci.`);
+  if (hard && !challengeMode(true, player.row.level, content())) throw new ApiError(403, 'hard_locked', `Trudna wyprawa otwiera się na ${challengeFrom(true, content())}. poziomie postaci.`);
   // The Łowisko's hunt lasts an hour for everyone.
   if (!quarry && !huntDurations(player.row.level, content()).includes(minutes)) {
     const longest = longestHunt(player.row.level, content());
@@ -1670,7 +1680,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // tylko solo”). A leader left alone has no `party` (parties.js).
   const event =
     eventsOn() && !options.party
-      ? eventFor({ hunt, seed: activity.seed, first, quick: options.quick === true, forced: forcedEvent, drafts: eventDraftsOn(), settlement: settlementOpen(row), mates, met: metEvents }, content())
+      ? eventFor({ hunt, seed: activity.seed, first, quick: options.quick === true, forced: forcedEvent, drafts: eventDraftsOn(), settlement: settlementOpen(row), strangers: settlementOpen(row) ? strangersTo(row) : [], mates, met: metEvents }, content())
       : null;
   const drawn = event?.companion ? eventMate(event, activity.seed, mates) : null;
   // The companion of an errand in its form's look at the character's levels

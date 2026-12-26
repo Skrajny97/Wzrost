@@ -1,0 +1,40 @@
+{
+  "$comment": "English texts of data/pace.json, at the same places (src/engine/overlay.js): the System's messages of the servers with a pace of their own.",
+  "servers": {
+    "1": {
+      "unlocks": {
+        "settlement": {
+          "message": "Settlement unlocked. The Order Board waits there to begin with, and further places will open as you level up."
+        }
+      },
+      "settlement": {
+        "modules": {
+          "settlement-crafts": {
+            "name": "Herbalist's Hut, Tannery and Forge",
+            "message": "Herbalist's Hut, Tannery and Forge unlocked in the Settlement. You can buy herbs, materials and scrolls for upgrades there."
+          },
+          "settlement-tavern": {
+            "name": "Tavern and Games Parlour",
+            "message": "Tavern and Games Parlour unlocked in the Settlement. In the Tavern you can hire companions for your explorations, and in the Games Parlour you can play cards."
+          },
+          "settlement-market": {
+            "name": "Marketplace and Enchantress's Workshop",
+            "message": "Marketplace and Enchantress's Workshop unlocked in the Settlement. At the Marketplace you trade with other players, and the Enchantress changes the affixes of your items."
+          },
+          "settlement-trials": {
+            "name": "Trial Hall",
+            "message": "Trial Hall unlocked in the Settlement. Once a day you fight three fights there, and when you win them, the next place to explore opens for you early."
+          },
+          "settlement-stable": {
+            "name": "Stable",
+            "message": "Stable unlocked in the Settlement. You can buy a mount there that makes your explorations shorter."
+          },
+          "settlement-hermitage": {
+            "name": "Hermit's Hut",
+            "message": "Hermit's Hut unlocked in the Settlement. From now on resetting your points takes a Scroll of Oblivion: you get one for every evolution, and the Hermit sells you another."
+          }
+        }
+      }
+    }
+  }
+}

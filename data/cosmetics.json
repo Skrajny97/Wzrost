@@ -1044,7 +1044,7 @@
       "Po pierwszej ewolucji w zakładce Skórki pod przyciskiem „Darmowe” możesz założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać. Kupione skórki są pod przyciskiem „Płatne”. Zmienia się tylko wygląd: nazwa klasy, statystyki i umiejętności zostają bez zmian.",
       "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy.",
       "Wygląd Obozu zmienia cały Obóz postaci, także wygląd jej ozdób. Zwykły wygląd przywrócisz w każdej chwili w zakładce Obóz albo w Obozie, w panelu „Ozdoby Obozu”.",
-      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak, Dłuższa kolejka budowy i Dłuższa kolejka zleceń należą do postaci, która je kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od 20. poziomu postaci, gdy otwiera się Skrzynia."
+      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak, Dłuższa kolejka budowy i Dłuższa kolejka zleceń należą do postaci, która je kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od {chestLevel}. poziomu postaci, gdy otwiera się Skrzynia."
     ]
   }
 }

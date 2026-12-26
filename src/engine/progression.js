@@ -163,22 +163,60 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The XP a level needs: XP an hour of exploring at that level gives
-// (xpPerHour) times the hours the level takes (huntingHours). The first
+// The XP a level needs on server 0: XP an hour of exploring at that level
+// gives (xpPerHour) times the hours the level takes (huntingHours). The first
 // levels need less (earlyXpFactors): in the first inner region the monsters
 // are mostly of levels 1–2, so a level 2–5 character earns less than the
 // curve assumes, and from the 6th level the need climbs smoothly to the
 // curve's by the 13th (#461: before, it jumped from 400 to 1555 XP at the
 // 6th level). A class's level needs classXpFactor of it, by the class level
-// (classXpToNext).
+// (classXpToNext). What a level costs a character is xpToNext; this one is
+// for what must not grow with a server's slower levels: what a faint takes
+// (faintPenalty) and what the Plac treningowy gives (trainingXp).
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function plainXpToNext(level, content) {
+  const early = content.balance.progression.earlyXpFactors[level - 1] ?? 1;
+  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early));
+}
+
+// The XP a level needs: on server 0 as above. A server with a pace of its own
+// (`need`, laid over the data by pace.js) has the hours of its levels in the
+// need alone, past the first ones, which cost the same on every server
+// (`asToday`). The creatures, their gear (gearLevel), the places, the gold and
+// every fight go on reading levelHours, so none of their numbers change.
 /**
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
 export function xpToNext(level, content) {
-  const early = content.balance.progression.earlyXpFactors[level - 1] ?? 1;
-  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early));
+  const { need } = content.balance.progression;
+  if (!need || level <= need.asToday) return plainXpToNext(level, content);
+  return Math.max(1, Math.round(xpPerHour(level, content) * Math.exp(needCurve(need.hours)(Math.log(level)))));
+}
+
+/** @type {WeakMap<LevelHours, (x: number) => number>} */
+const needCurves = new WeakMap();
+
+// The curve through a server's own hours, drawn as levelCurve's, built once.
+/**
+ * @param {LevelHours} points
+ * @returns {(x: number) => number}
+ */
+function needCurve(points) {
+  let curve = needCurves.get(points);
+  if (!curve) {
+    curve = monotoneCurve(
+      points.map((point) => Math.log(point.level)),
+      points.map((point) => Math.log(point.hours)),
+    );
+    needCurves.set(points, curve);
+  }
+  return curve;
 }
 
 // XP per hour of hunting at a level, in a region that suits it: the scale the
@@ -207,8 +245,36 @@ export function hoursToNext(level, xp, content) {
  * @param {number} level
  * @param {Content} content
  */
+export const plainClassXpToNext = (level, content) => Math.round(plainXpToNext(level, content) * content.balance.progression.classXpFactor);
+
+// A class's level: classXpFactor of a character's of the same number. On a
+// server with a pace of its own the first ones cost what they do on server 0
+// (`classAsToday`), so that the first skill is chosen on the first day, and
+// from there the cost climbs by equal steps to the character's pace, which it
+// meets at `classJoins`.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
 export function classXpToNext(level, content) {
-  return Math.round(xpToNext(level, content) * content.balance.progression.classXpFactor);
+  const { need, classXpFactor } = content.balance.progression;
+  if (!need || level <= need.classAsToday) return plainClassXpToNext(level, content);
+  const plain = plainXpToNext(level, content);
+  const share = Math.min(1, (level - need.classAsToday) / (need.classJoins - need.classAsToday));
+  return Math.round(plain * (xpToNext(level, content) / plain) ** share * classXpFactor);
+}
+
+// Whether a character still takes its stat points back free: up to
+// freeResetMaxLevel, or where the server says so (`freeResetBelowClass`,
+// pace.js) until its class opens the Chata Pustelnika, as nobody sells a Zwój
+// Niepamięci before.
+/**
+ * @param {{ level: number, classLevel: number }} character
+ * @param {Content} content
+ */
+export function freeReset({ level, classLevel }, content) {
+  const { freeResetMaxLevel, freeResetBelowClass } = content.balance.progression;
+  return freeResetBelowClass === undefined ? level <= freeResetMaxLevel : classLevel < freeResetBelowClass;
 }
 
 // `hold`: at maxLevel the XP keeps adding up instead of ending at 0, so a
@@ -233,7 +299,9 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 }
 
 // Half of the XP of the current level, but never below the start of it;
-// `share` of it with the Warownia's Kapliczka (faintShare). From the 250th
+// `share` of it with the Warownia's Kapliczka (faintShare). Of what the level
+// costs on server 0 (plainXpToNext), whatever it costs here: half of a slow
+// server's level would be a day's exploring for one lost fight. From the 250th
 // level a quarter (balance.hunt.lateFaint, #471): from 0.5.52 to the smooth
 // curve (#461, 0.8.10) the half was of the level's XP without its doubling
 // there, and since #471 the levels from the 250th need what they did then.
@@ -250,8 +318,8 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 export function faintPenalty(level, xp, content, share = 1) {
   const { faintXpPenalty, lateFaint } = content.balance.hunt;
   const late = Boolean(lateFaint) && level >= lateFaint.fromLevel;
-  const most = late ? lateFaint.penalty * xpToNext(level, content) : faintXpPenalty * xpToNext(level, content);
-  const capped = lateFaint && !late ? Math.min(most, lateFaint.penalty * xpToNext(lateFaint.fromLevel, content)) : most;
+  const most = late ? lateFaint.penalty * plainXpToNext(level, content) : faintXpPenalty * plainXpToNext(level, content);
+  const capped = lateFaint && !late ? Math.min(most, lateFaint.penalty * plainXpToNext(lateFaint.fromLevel, content)) : most;
   return Math.min(xp, Math.floor(share * capped));
 }
 

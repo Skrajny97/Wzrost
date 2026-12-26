@@ -15,7 +15,7 @@ import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narratorIdle } from './narrator.js';
-import { call, state } from './state.js';
+import { call, placeClosed, placeNamed, state, unlockInfo } from './state.js';
 import { closeSheet, openSheet, withButton } from './ui.js';
 
 const ART = 20;
@@ -28,6 +28,15 @@ function rewardLines(day) {
     day.timePoints > 0 && h('span', { class: 'streak-reward' }, timePointsArt(ART), h('span', { text: formatNumber(day.timePoints) })),
     day.systemPoints > 0 && h('span', { class: 'streak-reward' }, icon(SYSTEM_POINTS_ICON, { size: ART }), h('span', { text: formatNumber(day.systemPoints) })),
   ];
+}
+
+// The Salon Gier, where the pack of cards is opened, while its place in the
+// Osada is still closed (a server that opens the places one module after
+// another): the pack waits for it, and the window says till when.
+function packWaits() {
+  const salon = placeNamed('casino');
+  if (!placeClosed(salon)) return null;
+  return h('p', { class: 'sheet-text', text: t('Pakiet kart poczeka w Salonie Gier, który otworzy się na {level}. poziomie postaci.', { level: unlockInfo(salon.opens).level }) });
 }
 
 /**
@@ -54,6 +63,7 @@ export function openStreak(view, take) {
     h('p', { class: 'system-label', text: '[ SYSTEM ]' }),
     h('h2', { class: 'sheet-title', text: t('Nagroda za kolejne dni') }),
     h('p', { class: 'sheet-text', text: t('Wracaj codziennie: każdy kolejny dzień daje więcej, a 7. dnia czeka pakiet kart. Opuszczony dzień zaczyna serię od nowa.') }),
+    packWaits(),
     view.fresh && view.day === 1 && h('p', { class: 'sheet-text streak-fresh', text: t('Wczoraj zabrakło Cię w grze, więc seria zaczyna się od 1. dnia.') }),
     h('ol', { class: 'streak-days', 'aria-label': t('Dni serii') }, view.days.map(tile)),
     view.taken

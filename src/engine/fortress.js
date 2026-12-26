@@ -11,7 +11,7 @@ import { buildingLevel, campLevel } from './camp.js';
 import { eventChance } from './events.js';
 import { explorationPace, withRareOdds } from './hunt.js';
 import { gatheringYield, herbsPerHour } from './professions.js';
-import { classXpToNext, xpPerHour } from './progression.js';
+import { classXpToNext, plainClassXpToNext, xpPerHour } from './progression.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Building A building (data/buildings.json, or camp.json's fortress). */
@@ -294,9 +294,10 @@ export const greenhouseHours = (levels, content) => fortressEffect(levels, 'gree
 export const greenhouseGroveHours = (levels, content) => greenhouseHours(levels, content) / gatheringYield(content);
 
 // The class XP of a training of the Plac treningowy (1493): `levelShare`
-// of the XP the class's level needs (classXpToNext), or `share` of what an
-// exploration as long gives at the character's level (xpPerHour) where that
-// is more, as for a young class: no training gives less than before.
+// of the XP the class's level needs on server 0 (plainClassXpToNext: slower
+// levels make no training better), or `share` of what an exploration as long
+// gives at the character's level (xpPerHour) where that is more, as for a
+// young class: no training gives less than before.
 /**
  * @param {number} level
  * @param {number} classLevel
@@ -305,7 +306,7 @@ export const greenhouseGroveHours = (levels, content) => greenhouseHours(levels,
  * @returns {number}
  */
 export const trainingXp = (level, classLevel, plan, content) =>
-  Math.max(Math.round(classXpToNext(classLevel, content) * plan.levelShare), Math.round(xpPerHour(level, content) * plan.hours * plan.share));
+  Math.max(Math.round(plainClassXpToNext(classLevel, content) * plan.levelShare), Math.round(xpPerHour(level, content) * plan.hours * plan.share));
 
 // The share of a class level a training of `xp` is, as the yard's page says
 // it: "czyli 10% poziomu klasy" (1493).

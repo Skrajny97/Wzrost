@@ -1619,6 +1619,9 @@ async function openTutorialTests() {
     return;
   }
   const told = Boolean(state.character.tutorial);
+  // The level a part opens at, for its row's words; none where the game has
+  // the part switched off, and its row does nothing then.
+  const from = (id) => ({ level: unlockInfo(id)?.level ?? unlockInfo(id)?.classLevel ?? '–' });
   const row = (title, note, run, ready) =>
     h(
       'li',
@@ -1642,29 +1645,29 @@ async function openTutorialTests() {
         testIntroduction,
         !parked,
       ),
-      row(t('Objaśnienie Szybkiego Polowania'), t('Od 2. poziomu postaci.'), repeatQuickHuntsTour, told && isUnlocked('quick-hunts')),
-      row(t('Objaśnienie Portali'), t('Od 3. poziomu postaci. Pokonane stopnie zostają.'), repeatPortalsTour, told && isUnlocked('portals')),
-      row(t('Objaśnienie Społeczności'), t('Od 5. poziomu postaci.'), repeatCommunityTour, told && isUnlocked('community')),
-      row(t('Objaśnienie Umiejętności'), t('Od 10. poziomu klasy. Postać zapomni wybrane umiejętności.'), repeatSkillsTour, told && isUnlocked('skills')),
-      row(t('Objaśnienie Profesji'), t('Od 10. poziomu postaci. Poziomy profesji zostają.'), repeatProfessionsTour, told && Boolean(state.character.professions)),
-      row(t('Objaśnienie Rzemiosła'), t('Od 15. poziomu postaci. Poziomy profesji zostają.'), repeatCraftingTour, told && Boolean(state.character.professions?.workshop)),
-      row(t('Objaśnienie Osady'), t('Od 20. poziomu postaci.'), repeatSettlementTour, told && Boolean(state.character.settlementOpen)),
-      row(t('Objaśnienie Górnictwa i Jubilerstwa'), t('Od 25. poziomu postaci. Poziomy profesji zostają.'), repeatMiningTour, told && isUnlocked('mining')),
-      row(t('Objaśnienie Labiryntu'), t('Od 30. poziomu postaci. Dzisiejszy Labirynt zostaje.'), repeatLabyrinthTour, told && Boolean(state.character.settlementOpen) && isUnlocked('labyrinth')),
-      row(t('Objaśnienie Ewolucji'), t('Od 50. poziomu klasy, dopóki ewolucja nie jest wybrana.'), repeatEvolutionTour, told && (state.character.evolution?.choices.length ?? 0) > 0),
-      row(t('Objaśnienie Wież'), t('Od 50. poziomu postaci.'), repeatTowersTour, told && isUnlocked('towers')),
+      row(t('Objaśnienie Szybkiego Polowania'), t('Od {level}. poziomu postaci.', from('quick-hunts')), repeatQuickHuntsTour, told && isUnlocked('quick-hunts')),
+      row(t('Objaśnienie Portali'), t('Od {level}. poziomu postaci. Pokonane stopnie zostają.', from('portals')), repeatPortalsTour, told && isUnlocked('portals')),
+      row(t('Objaśnienie Społeczności'), t('Od {level}. poziomu postaci.', from('community')), repeatCommunityTour, told && isUnlocked('community')),
+      row(t('Objaśnienie Umiejętności'), t('Od {level}. poziomu klasy. Postać zapomni wybrane umiejętności.', from('skills')), repeatSkillsTour, told && isUnlocked('skills')),
+      row(t('Objaśnienie Profesji'), t('Od {level}. poziomu postaci. Poziomy profesji zostają.', from('professions')), repeatProfessionsTour, told && Boolean(state.character.professions)),
+      row(t('Objaśnienie Rzemiosła'), t('Od {level}. poziomu postaci. Poziomy profesji zostają.', from('crafting')), repeatCraftingTour, told && Boolean(state.character.professions?.workshop)),
+      row(t('Objaśnienie Osady'), t('Od {level}. poziomu postaci.', from('settlement')), repeatSettlementTour, told && Boolean(state.character.settlementOpen)),
+      row(t('Objaśnienie Górnictwa i Jubilerstwa'), t('Od {level}. poziomu postaci. Poziomy profesji zostają.', from('mining')), repeatMiningTour, told && isUnlocked('mining')),
+      row(t('Objaśnienie Labiryntu'), t('Od {level}. poziomu postaci. Dzisiejszy Labirynt zostaje.', from('labyrinth')), repeatLabyrinthTour, told && Boolean(state.character.settlementOpen) && isUnlocked('labyrinth')),
+      row(t('Objaśnienie Ewolucji'), t('Od {level}. poziomu klasy, dopóki ewolucja nie jest wybrana.', from('evolution')), repeatEvolutionTour, told && (state.character.evolution?.choices.length ?? 0) > 0),
+      row(t('Objaśnienie Wież'), t('Od {level}. poziomu postaci.', from('towers')), repeatTowersTour, told && isUnlocked('towers')),
       // The lines of places (646, 647 and those of 6.11.2026), each told on
       // its first look; the Gildia's all together.
       row(t('Gildia'), t('W gildii, przy pierwszym spojrzeniu na jej stronę i na każdą jej zakładkę.'), repeatGuildTour, told && Boolean(state.character.guildTag)),
       row(t('Warownia'), t('Gdy obóz jest Warownią, przy wejściu do obozu.'), repeatFortressTour, told && Boolean(state.character.camp?.cornerstone?.fortress?.stands)),
       row(t('Kamień węgielny'), t('Po objaśnieniu Osady, przy wejściu do obozu, dopóki obóz nie jest Warownią.'), repeatCornerstoneTour, told && Boolean(state.character.settlementOpen && state.character.camp?.cornerstone?.fortress && !state.character.camp.cornerstone.fortress.stands)),
-      row(t('Przymierze'), t('Od 10. poziomu postaci, przy wejściu do Społeczności.'), repeatPartyTour, told && isUnlocked('party')),
-      row(t('Trudna wyprawa'), t('Od 10. poziomu postaci, przy wejściu na miejsce wyprawy.'), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
+      row(t('Przymierze'), t('Od {level}. poziomu postaci, przy wejściu do Społeczności.', from('party')), repeatPartyTour, told && isUnlocked('party')),
+      row(t('Trudna wyprawa'), t('Od {level}. poziomu postaci, przy wejściu na miejsce wyprawy.', { level: state.content.hardFrom }), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       // [Bractwa]
       worldOn() && row(state.content.brotherhoodsGlade.name, t('Przy wejściu na polanę i na Łowisko.'), repeatBrotherhoodsTour, told && Boolean(state.character.settlementOpen)),
       // [/Bractwa]
-      state.content.invasions && row(t('Najazdy'), t('Od 25. poziomu postaci, przy wejściu w Najazdy i po otwarciu Szczeliny.'), repeatInvasionsTour, told && isUnlocked('arena')),
+      state.content.invasions && row(t('Najazdy'), t('Od {level}. poziomu postaci, przy wejściu w Najazdy i po otwarciu Szczeliny.', from('arena')), repeatInvasionsTour, told && isUnlocked('arena')),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
       state.content.winter?.newyear && row(t('Sylwester i Nowy Rok'), t('31 grudnia przed oknem Nieba życzeń i po północy.'), repeatNewYearTour, told),

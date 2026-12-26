@@ -105,4 +105,23 @@ describe('the top bar’s XP', () => {
       ['300 / 900', '300 / 900'],
     ]);
   });
+
+  test('a phone of 320 px has room for ten characters, one of 360 px for fourteen', () => {
+    const { innerWidth } = globalThis.window;
+    const shownAt = (width, ...numbers) => {
+      globalThis.window.innerWidth = width;
+      page.state.character = character(...numbers);
+      layout.updateTopbar();
+      return bars().map(([text]) => text);
+    };
+    try {
+      assert.deepEqual(shownAt(320, 599, 9821366, 300, 900), ['0%', '33%']);
+      assert.deepEqual(shownAt(320, 500, 1200, 300, 900), ['500 / 1200', '300 / 900']);
+      assert.deepEqual(shownAt(360, 599, 9821366, 300, 900), ['599 / 9821366', '300 / 900']);
+      assert.deepEqual(shownAt(360, 483660, 907376, 300, 900), ['53%', '33%']);
+      assert.deepEqual(shownAt(375, 483660, 907376, 300, 900), ['483660 / 907376', '300 / 900']);
+    } finally {
+      globalThis.window.innerWidth = innerWidth;
+    }
+  });
 });

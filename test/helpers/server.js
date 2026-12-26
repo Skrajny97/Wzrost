@@ -61,6 +61,8 @@ export function useServer(vars = {}) {
   // the author accepts its mock-ups: the Najeźdźca at an exploration's end.
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so.
+  // The pace (PACE, pace-gates.test.js) stays wrangler.jsonc's "0", the game
+  // as it is: a test of another server's openings names it.
   const server = createTestHarness({
     workers: [
       {

@@ -813,7 +813,7 @@ async function respond(db, session, now, extra = {}, body = {}) {
 
 export async function requireMarket(context) {
   const { session, player } = await requirePlayer(context);
-  requireOpen(player.row);
+  requireOpen(player.row, 'market');
   await settleMarket(context.env.DB, context.now);
   return { session, player, db: context.env.DB };
 }
@@ -831,7 +831,7 @@ export async function getMarket(context) {
 // (itemPowers), asked for when its card unfolds.
 export async function getOfferPower(context) {
   const { player } = await requirePlayer(context);
-  requireOpen(player.row);
+  requireOpen(player.row, 'market');
   const params = new URL(context.request.url).searchParams;
   if (params.has('wanderer')) {
     const good = wandererFor(player.row, settlementOf(player.row), context.now).goods?.find((one) => one.id === params.get('wanderer'));

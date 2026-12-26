@@ -91,7 +91,7 @@ export function osadaOakView(player, { stored, board, stocks, posters, folk, now
 export async function takeAtOsadaOak(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'oak');
   if (!osadaOakOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   if (!oakAwake(row)) throw new ApiError(403, 'locked', `Dąb Bractw odblokujesz na poziomie postaci ${wakesAt()}.`);
   const { leaf } = await readJson(context.request);
