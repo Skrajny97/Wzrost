@@ -1,0 +1,14 @@
+{
+  "id": "skin2-bird-male-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side, facing right. His cloak: six long peacock feathers hang from his shoulder blades behind his back and legs and fan out towards their ends like a half-open tail. Each is a slender feather with a thin dark quill and fine slanting barbs, dark teal at the root, emerald in the middle, bright yellow green at its rounded end, and near the end lies one clear eye: a dark indigo heart in violet blue inside a thin golden ring. The feathers overlap, the nearer ones over the farther; every feather has a crisp dark outline and throws a soft shade on the next; the eyes lie at different heights; the feathers of the far side are darker. Between the feathers and his back hangs the dark teal cloth of the cloak in two or three long folds. Rich, light and springy as real feathers; not leaves, not scales, not one stiff paddle. His head: a polished golden half-mask of a falcon over brow, eye and nose, bright on the ridge of the brow, brown gold in the shade, with one sharp curved beak pointing right and down and one slanted eye glowing turquoise around a white heart; below the mask his own bare face, light natural skin: firm closed lips, a strong square clean-shaven chin and jaw, a soft shade under the cheek and down the neck. The plume, the shoulders, the armour, the arm and the legs stay as they are. No sparks, no glow around him, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-bird-male-b.png",
+  "mask": "art/inputs/walks/skin2-bird-male-b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037629622883267
+  },
+  "images": 1
+}
