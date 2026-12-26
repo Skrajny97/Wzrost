@@ -1266,9 +1266,9 @@
     },
     "chosen-order": {
       "name": "Zlecenia po Twojemu",
-      "text": "Pod kartkami na Tablicy zaznaczasz, co chcesz oddawać w nowych zleceniach.",
+      "text": "Na kartce zlecenia stukasz „Zmień towar” i wybierasz jedną z trzech propozycji. W każdym zleceniu raz.",
       "today": "Oddajesz, o co proszą",
-      "with": "Sam wybierasz, co oddasz",
+      "with": "Zmieniasz towar na inny",
       "where": "Osada, Tablica"
     },
     "generous-client": {

@@ -1183,7 +1183,7 @@ export function rerollOrder(board, orderId, { character, reputation, seed, oak =
  */
 export function orderSwaps(order, { character, reputation, seed, oak = {} }, content) {
   const swaps = /** @type {Record<string, any>[]} */ ([]);
-  if (order.swapped || periodOrder(order.id)) return swaps;
+  if (order.swapped || order.weekly || order.daily) return swaps;
   const used = new Set(goodsOf(order).map((good) => good.kind));
   const known = new Set(orderGoods(character, content).map((good) => good.kind));
   while (swaps.length < (oak.swaps ?? 0)) {

@@ -1152,15 +1152,15 @@
     "elite-mark": {
       "name": "Trace of an elite",
       "text": "On the map you see where it is easier to meet an elite or a champion today.",
-      "today": "You guess from the innkeeper's rumour",
-      "with": "A mark by the place on the map",
+      "today": "You look for elites blindly",
+      "with": "The map shows where to look today",
       "where": "Combat, Exploration"
     },
     "own-posters": {
       "name": "A region of your choice",
       "text": "In the Order Board's Wanted tab you choose the region of today's wanted posters.",
-      "today": "Posters from places the game chose",
-      "with": "All posters from the region you chose",
+      "today": "Wanted posters from various places",
+      "with": "All from the region you choose",
       "where": "Settlement"
     },
     "sure-trophy": {
@@ -1173,21 +1173,21 @@
     "saved-loot": {
       "name": "Saved loot",
       "text": "After a defeat you keep a quarter of the loot of an exploration.",
-      "today": "4000 gold is lost",
-      "with": "1000 gold stays",
+      "today": "After a defeat you come back with nothing",
+      "with": "You keep a quarter of the loot",
       "where": "Exploration report"
     },
     "sixth-hunt": {
       "name": "Sixth hunt",
       "text": "You have 6 Quick Hunts and 6 Lightning Hunts.",
-      "today": "5 and 5",
-      "with": "6 and 6",
+      "today": "5 Quick and 5 Lightning Hunts",
+      "with": "6 of each",
       "where": "Combat"
     },
     "gold-back": {
       "name": "Upgrades refunded",
       "text": "For an item you sell you get back all the gold spent on its upgrades.",
-      "today": "A level 120 sword +5: 3000 gold comes back",
+      "today": "A level 120 sword +5 gives back 3000 gold",
       "with": "All 6000 gold comes back",
       "where": "Camp, Scrapyard"
     },
@@ -1201,15 +1201,15 @@
     "second-copy": {
       "name": "Second copy",
       "text": "About every tenth item from the Workshop you get in two pieces.",
-      "today": "1 sword",
-      "with": "Now and then 2 swords",
+      "today": "1 sword from the Workshop",
+      "with": "Every tenth time 2 swords",
       "where": "Crafting"
     },
     "double-scrap": {
       "name": "Double disassembly",
       "text": "Once a day an item you take apart gives twice as many parts.",
       "today": "An epic level 120 bow: 14 parts",
-      "with": "28 parts",
+      "with": "28 parts, once a day",
       "where": "Camp, Disassembly Table"
     },
     "quick-scrap": {
@@ -1222,8 +1222,8 @@
     "weekly-gem": {
       "name": "Gem of the week",
       "text": "For the order of the week you also get a random gem, at least an Emerald.",
-      "today": "Gold and reputation",
-      "with": "And a gem, at least an Emerald",
+      "today": "Only gold for the order of the week",
+      "with": "Gold and a gem, at least an Emerald",
       "where": "Settlement, Order Board"
     },
     "more-beds": {
@@ -1236,36 +1236,36 @@
     "second-herb": {
       "name": "Second herb",
       "text": "A second herb grows in the Greenhouse too, four times slower.",
-      "today": "Mugwort",
-      "with": "Mugwort and Arnica",
+      "today": "One herb grows in the Greenhouse",
+      "with": "Two grow",
       "where": "Camp, Greenhouse"
     },
     "favourite-herb": {
       "name": "Lucky gathering",
       "text": "About every fifth gathering of herbs is doubled.",
-      "today": "45 Mugwort",
-      "with": "90 Mugwort",
+      "today": "45 Mugwort from a gathering",
+      "with": "Every fifth time 90 Mugwort",
       "where": "Herbalism"
     },
     "two-blessings": {
       "name": "Three blessings",
       "text": "Once a week the Altar gives you all three blessings at once.",
-      "today": "XP, gold or rarer items",
-      "with": "XP, gold and rarer items",
+      "today": "One blessing a day",
+      "with": "Once a week all three at once",
       "where": "Camp, System Altar"
     },
     "two-meals": {
       "name": "Second dish",
       "text": "You take a second dish on an exploration too, but not one for gold or XP.",
-      "today": "1 dish",
-      "with": "And a second: for cards, materials, resources, chests or rarer items",
+      "today": "1 dish for an exploration",
+      "with": "2 dishes at once",
       "where": "Combat, Exploration"
     },
     "hearty-meal": {
       "name": "Hearty dish",
       "text": "A dish works twice as long.",
-      "today": "4 hours of exploration",
-      "with": "8 hours, so the whole night",
+      "today": "A dish works for 4 hours",
+      "with": "It works for 8 hours, the whole night",
       "where": "Combat, Exploration"
     },
     "fourth-order": {
@@ -1277,16 +1277,16 @@
     },
     "chosen-order": {
       "name": "Orders your way",
-      "text": "Under the notes of the Order Board you mark what you want to hand in for new orders.",
-      "today": "Herbs one time, ore another",
-      "with": "Only fish, if you like",
+      "text": "On the note of an order you tap “Change the goods” and choose one of three others. Once for every order.",
+      "today": "You hand in what they ask for",
+      "with": "You swap it for other goods",
       "where": "Settlement, Order Board"
     },
     "generous-client": {
       "name": "Generous client",
       "text": "For about every fifth order you get twice as much gold.",
-      "today": "900 gold",
-      "with": "1800 gold",
+      "today": "900 gold for an order",
+      "with": "Every fifth time 1800 gold",
       "where": "Settlement, Order Board"
     },
     "relist": {
@@ -1299,50 +1299,50 @@
     "second-weekly": {
       "name": "Second order of the week",
       "text": "You have two orders of the week instead of one. The second gives no System Points.",
-      "today": "1 for about 2400 gold",
-      "with": "2, so about 4800 gold",
+      "today": "1 order of the week",
+      "with": "2 orders of the week",
       "where": "Settlement, Order Board"
     },
     "legendary-goods": {
       "name": "Rare goods",
       "text": "Every week the travelling merchant also sells you a legendary or mythic item.",
-      "today": "Rare and epic",
-      "with": "And one legendary, sometimes mythic",
+      "today": "The travelling merchant has rare and epic items",
+      "with": "Also a legendary one, sometimes mythic",
       "where": "Marketplace"
     },
     "elite-parts": {
       "name": "Parts from elites",
       "text": "A beaten elite also leaves 3 parts for Crafting.",
-      "today": "Materials",
-      "with": "Materials and 3 parts",
+      "today": "An elite leaves materials",
+      "with": "It also leaves 3 parts for Crafting",
       "where": "Exploration report"
     },
     "shortcut": {
       "name": "Shorter way",
       "text": "Once a day an exploration of 4 hours or longer takes half an hour less.",
-      "today": "8 hours",
-      "with": "7 and a half hours, with the loot of 8",
+      "today": "An exploration of 8 hours",
+      "with": "Once a day it takes 7 and a half hours, with the same loot",
       "where": "Combat, explorations from 4 hours"
     },
     "full-bags": {
       "name": "Full saddlebags",
       "text": "From the first exploration of the day you bring half as many materials again.",
       "today": "14 materials in 8 hours",
-      "with": "21 materials",
+      "with": "Once a day 21 materials",
       "where": "Exploration report"
     },
     "fourth-try": {
       "name": "Fourth try",
       "text": "You have a fourth try in the Professions' mini-games. Four hits give +30% of what the work brings, and in Crafting and Jewelcrafting +6 pp chance of a higher rarity.",
-      "today": "3 tries, up to +20%",
+      "today": "3 tries in a mini-game, up to +20%",
       "with": "4 tries, up to +30%",
       "where": "Professions"
     },
     "order-parts": {
       "name": "Parts for an order",
       "text": "For every order handed in you also get 3 random parts.",
-      "today": "Gold",
-      "with": "Gold and 3 parts, from Scraps to Bloodstone",
+      "today": "Only gold for an order",
+      "with": "Gold and 3 parts for Crafting",
       "where": "Settlement, Order Board"
     },
     "smaller-orders": {

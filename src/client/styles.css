@@ -56387,56 +56387,6 @@ button.rift-row:active {
   font-family: var(--font-system);
 }
 
-/* How many pieces of a good stand at each price, and how many of them one
-   takes. */
-.mk-asks {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mk-ask {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: none;
-  color: var(--text-muted);
-  font-family: var(--font-world);
-  font-size: 16px;
-  text-align: left;
-}
-
-.mk-ask > span > strong {
-  color: var(--gold);
-}
-
-.mk-ask > strong {
-  color: var(--leaf);
-}
-
-.mk-ask.is-taken {
-  background: color-mix(in srgb, var(--leaf) 10%, transparent);
-  border-color: color-mix(in srgb, var(--leaf) 55%, transparent);
-  color: var(--text);
-}
-
-.mk-ask.is-dear {
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
-  border-color: color-mix(in srgb, var(--danger) 60%, transparent);
-}
-
-.mk-ask.is-dear > strong {
-  color: var(--danger);
-}
-
 /* A tile a good, and a tile for each thing of the bag. */
 .mk-found {
   display: grid;

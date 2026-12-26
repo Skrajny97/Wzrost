@@ -6,13 +6,14 @@
 // - home: the four squares, and what waits to be collected;
 // - buy: "Czego szukasz?": for each slot how many offers its list opens with and
 //   how many of them are better than what the character wears, and for each
-//   kind of goods how many goods are on sale (shelves);
+//   kind of goods how many offers there are (shelves);
 // - items: the offers of items, of one slot or all, the best for the one they
 //   are looked at for first, with the search of browseOffers;
 // - auctions: all that is sold by an auction, items and goods in one list, the
 //   soonest to end first, with the same search;
-// - goods: a tile a good of one kind (goodsOnSale); good: one of them, those who
-//   sell it by the piece and the offers of all of it at once;
+// - goods: the offers of goods of one kind, a tile each (tilesOf); offer: one of
+//   them, for its sheet; good: every offer of one good, for the page of the
+//   iPhone app from before 0.8.90, which had a tile a good;
 // - find: anything by its name;
 // - sell: the bag's goods, each with what it usually sells for; worth: the
 //   prices of one of them, for the sheet it goes up from;
@@ -24,7 +25,7 @@
 // market.js). Offers of the account's other characters stay out of what is to be
 // bought: the characters of one account do not buy from one another (241).
 
-import { browseOffers, firstBase, fixedPrice, gearKey, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
+import { browseOffers, firstBase, fixedPrice, gearKey, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, pieceAsk, similarPrice } from '../engine/index.js';
 import { powerCounter } from './characters.js';
 import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
@@ -64,7 +65,7 @@ export async function marketScreen(db, player, now, asked) {
   return { at, ...(await SCREENS[at](db, player, now, asked ?? {})) };
 }
 
-const SCREENS = { home, buy, items, auctions, goods, good, find, sell, worth, mine, bids, merchants };
+const SCREENS = { home, buy, items, auctions, goods, offer, good, find, sell, worth, mine, bids, merchants };
 
 // The numbers of the character's own trade: the fee, the hours, the highest
 // price, its places and how many are taken.
@@ -181,10 +182,10 @@ async function home(db, player, now) {
 // that shows (`near`: what the character can put on now, better than its own or
 // of about its level, found by the list's own search), all the offers of the
 // place (`offers`) for one who asked for "Wszystkie", and how many of them are
-// better than what the character wears (`better`). A kind of goods has a tile a
-// good on its page (goodsOnSale), so its square counts the goods on sale
-// (`goods`), however many offers of them stand (`offers`). Each slot with the
-// Tier I item of the character's class for its picture (`base`).
+// better than what the character wears (`better`). A kind of goods has a tile an
+// offer on its page, so its square counts the offers (`goods`, the same, for the
+// page of the iPhone app from before 0.8.90). Each slot with the Tier I item of
+// the character's class for its picture (`base`).
 async function shelves(db, player, now) {
   const { row } = player;
   const light = await lightOf(db, row, now);
@@ -200,12 +201,10 @@ async function shelves(db, player, now) {
   const slots = content()
     .slots.filter((slot) => !slot.locked)
     .map((slot) => ({ id: slot.id, base: firstBase(slot.id, key, content()), offers: of(light, slot.id), near: near[slot.id] ?? 0, better: of(better, slot.id) }));
-  const onSale = goodsOnSale(light, content());
-  const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => ({
-    id: kind,
-    offers: light.filter((offer) => kindTab(offer.kind) === kind).length,
-    goods: onSale.filter((good) => kindTab(good.kind) === kind).length,
-  }));
+  const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => {
+    const offers = light.filter((offer) => kindTab(offer.kind) === kind).length;
+    return { id: kind, offers, goods: offers };
+  });
   // All the items of every place, and all the auctions.
   const ways = { items: light.filter((offer) => offer.kind === 'item').length, auctions: light.filter((offer) => !fixedPrice(offer)).length };
   return { offers: light.length, better: better.length, ...ways, slots, kinds, best: [...better].sort((a, b) => changes.get(b.id).change - changes.get(a.id).change).slice(0, 3).map((offer) => offer.id) };
@@ -313,51 +312,85 @@ async function auctions(db, player, now, asked) {
   };
 }
 
-// The goods' orders: by name, by the price of a piece, by how many there are.
-const byName = (a, b) => a.goods.name.localeCompare(b.goods.name, 'pl') || (a.goods.key < b.goods.key ? -1 : 1);
-const GOODS_SORTS = { name: byName, cheap: (a, b) => Number(a.bid) - Number(b.bid) || a.from - b.from || byName(a, b), many: (a, b) => b.goods.count - a.goods.count || byName(a, b) };
-
-const goodTile = ({ kind, key, count, offers, from, bid }) => ({ goods: goodsView(kind, key, count, null), offers, from, bid });
+// The offers of goods, each a tile of its own, so that the same good stands
+// there as many times as it is offered (the author, 26.12.2026: „to ma się
+// wyświetlać jako osobne kafelki tego samego”, after a player who took the
+// cheapest one's price for that of all): `from` the price of its piece
+// (pieceAsk), `bid` where it is only auctioned, `whole` where all of it goes at
+// once. By name and then by that price, by the price alone or by how many there
+// are.
+const ORDERS = ['name', 'cheap', 'many'];
+function tilesOf(light, order = 'name') {
+  // What is said of a good, once however many offer it.
+  const goods = new Map();
+  const goodOf = ({ kind, key }) => {
+    const id = `${kind}:${key}`;
+    if (!goods.has(id)) goods.set(id, { view: goodsView(kind, key, 1, null), key, rarity: goodsRarity({ kind, key }, content()) });
+    return goods.get(id);
+  };
+  const tiles = light.map((offer) => {
+    const good = goodOf(offer);
+    const { each, bid } = pieceAsk(offer, content());
+    return { good, tile: { id: offer.id, goods: { ...good.view, count: offer.count }, from: each, bid, whole: !bid && !offer.piecePrice && offer.count > 1 } };
+  });
+  const names = [...goods.values()].sort((a, b) => a.view.name.localeCompare(b.view.name, 'pl') || (a.key < b.key ? -1 : 1));
+  for (const [place, good] of names.entries()) good.place = place;
+  const byName = (a, b) => a.good.place - b.good.place;
+  const byPrice = (a, b) => Number(a.tile.bid) - Number(b.tile.bid) || a.tile.from - b.tile.from;
+  const byCount = (a, b) => b.tile.goods.count - a.tile.goods.count;
+  const by = { name: [byName, byPrice, byCount], cheap: [byPrice, byName, byCount], many: [byCount, byName, byPrice] }[order];
+  return tiles.sort((a, b) => by.reduce((so, next) => so || next(a, b), 0) || a.tile.id - b.tile.id);
+}
 
 async function goods(db, player, now, asked) {
   const kinds = tuning().kinds.filter((kind) => kind !== 'item' && kindTab(kind) === asked.kind);
   const light = kinds.length > 0 ? await lightOf(db, player.row, now, 'kind IN (SELECT value FROM json_each(?))', [JSON.stringify(kinds)]) : [];
-  const every = goodsOnSale(light, content()).map((good) => ({ ...good, rarity: goodsRarity(good, content()) }));
+  const sort = ORDERS.includes(asked.sort) ? asked.sort : 'name';
+  const every = tilesOf(light, sort);
   const rarities = {};
-  for (const { rarity } of every) if (rarity) rarities[rarity] = (rarities[rarity] ?? 0) + 1;
+  for (const { good } of every) if (good.rarity) rarities[good.rarity] = (rarities[good.rarity] ?? 0) + 1;
   const rarity = rarities[asked.rarity] > 0 ? asked.rarity : null;
-  const sort = Object.hasOwn(GOODS_SORTS, asked.sort ?? '') ? asked.sort : 'name';
-  const shown = every.filter((good) => !rarity || good.rarity === rarity).map(goodTile).sort(GOODS_SORTS[sort]);
+  const shown = every.filter(({ good }) => !rarity || good.rarity === rarity).map(({ tile }) => tile);
   const limit = Math.max(tuning().browse.goods, whole(asked.limit) ?? 0);
   return { ...(asked.kind === 'card' && (await cardsOf(db, player.row))), kind: kinds.length > 0 ? asked.kind : null, goods: shown.slice(0, limit), found: shown.length, page: tuning().browse.goods, counts: { rarities }, view: { sort, rarity } };
 }
 
-// One good: those who sell it by the piece (what the page counts a purchase
-// from, as piecesPlan does), the offers of all of it at once and the auctions,
-// how many the character has and what a piece usually costs.
+// How many of a good the character has, and what a piece usually costs.
+async function knownOf(db, player, now, { kind, key }) {
+  const cards = await marketCards(db, player.row);
+  const { stacks } = sellable(player, now, cards.own);
+  const averages = await marketAverages(db, now);
+  return { cards: cards.view, have: stacks.find((one) => one.kind === kind && one.key === key)?.count ?? 0, usual: usualOf(averages, kind, key), days: averages.days };
+}
+
+// One offer of goods, by its tile; null once it is gone.
+async function offer(db, player, now, asked) {
+  const { row } = player;
+  const light = await lightOf(db, row, now, "market_offers.id = ? AND kind <> 'item'", [whole(asked.id) ?? 0]);
+  const [one] = await wholeOffers(db, row, light.map(({ id }) => id), teamOf(row));
+  return one ? { offer: one, ...(await knownOf(db, player, now, one.goods)) } : { offer: null };
+}
+
+// One good: the offers of it by the piece, those of all of it at once and the
+// auctions, how many the character has and what a piece usually costs.
 async function good(db, player, now, asked) {
   const { row } = player;
   const [kind, key] = [word(asked.kind), word(asked.key)];
   const light = kind && key && kind !== 'item' ? await lightOf(db, row, now, 'kind = ? AND good = ?', [kind, key]) : [];
   const [onSale] = goodsOnSale(light, content());
   if (!onSale) return { good: null };
+  const { count, offers, from, bid } = onSale;
   const whole_ = light.filter((offer) => !offer.piecePrice);
-  const each = (offer) => (offer.buyNow ?? minimumBid(offer, content())) / offer.count;
+  const each = (offer) => pieceAsk(offer, content()).each;
   const limit = Math.max(tuning().browse.page, whole(asked.limit) ?? 0);
   const packs = [...whole_].sort((a, b) => Number(!a.buyNow) - Number(!b.buyNow) || each(a) - each(b) || a.endsAt - b.endsAt || a.id - b.id);
-  const cards = await marketCards(db, row);
-  const { stacks } = sellable(player, now, cards.own);
-  const averages = await marketAverages(db, now);
   return {
-    cards: cards.view,
-    good: goodTile(onSale),
-    have: stacks.find((one) => one.kind === kind && one.key === key)?.count ?? 0,
+    good: { goods: goodsView(kind, key, count, null), offers, from, bid },
+    ...(await knownOf(db, player, now, { kind, key })),
     pieces: (await piecesOffers(db, row, { kind, key }, now)).map((offer) => ({ id: offer.id, count: offer.count, listed: offer.listed, buyNow: offer.buy_now, piecePrice: offer.piece_price, endsAt: offer.ends_at })),
     sellers: tuning().browse.sellers,
     packs: await wholeOffers(db, row, packs.slice(0, limit).map((offer) => offer.id), teamOf(row)),
     packsFound: packs.length,
-    usual: usualOf(averages, kind, key),
-    days: averages.days,
   };
 }
 
@@ -379,7 +412,7 @@ async function find(db, player, now, asked) {
   const wanted = plain(String(asked.q ?? '').trim()).slice(0, 40);
   if (wanted.length < 2) return { q: wanted, goods: [], offers: [], found: 0 };
   const light = await lightOf(db, row, now);
-  const named = goodsOnSale(light, content()).map(goodTile).filter(({ goods: one }) => plain(one.name).includes(wanted)).sort(byName);
+  const named = tilesOf(light.filter((offer) => offer.kind !== 'item')).map(({ tile }) => tile).filter((tile) => plain(tile.goods.name).includes(wanted));
   const { results } = await db.prepare("SELECT id, item FROM market_offers WHERE state = 'open' AND ends_at > ? AND kind = 'item' AND seller_user_id IS NOT ?").bind(now, row.user_id).all();
   const ids = results.filter((offer) => plain(itemName(JSON.parse(offer.item), content())).includes(wanted)).map((offer) => offer.id);
   const team = teamOf(row);

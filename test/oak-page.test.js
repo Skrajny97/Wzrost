@@ -1,9 +1,10 @@
 // The oak of the Bractwa in the Osada on the page (src/client/oak.js;
 // DECISIONS.md, „Dąb Bractw w Osadzie”), on just enough of a page
-// (helpers/narrator-page.js): the thirty privileges and what a tap on each
-// says, one taken for an acorn, the acorns in words, what brings the next one
-// nearest, the tree asleep below its level, and how much of an acorn a thing
-// is wherever it is done.
+// (helpers/narrator-page.js): the thirty privileges on the tree and in the list
+// under it, by the part of the game they work in, what each says, one taken for
+// an acorn, the acorns in words, what brings the next one nearest, the tree
+// asleep below its level, and how much of an acorn a thing is wherever it is
+// done.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,8 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 const ALL = e.oakPrivileges(content);
-const boughs = [...new Set(ALL.map((one) => one.brotherhood))].map((id) => ({ id, leaves: ALL.filter((one) => one.brotherhood === id).map(({ id: leaf, name, text }) => ({ id: leaf, name, text })) }));
+const boughs = [...new Set(ALL.map((one) => one.brotherhood))].map((id) => ({ id, leaves: ALL.filter((one) => one.brotherhood === id).map(({ id: leaf, name, text, today, with: after, where }) => ({ id: leaf, name, text, today, with: after, where })) }));
+const { groups } = content.settlement.oak;
 const osada = (oak = {}) => ({
   oak: { leaves: [], left: 2, share: 45, bonus: 0, lacks: {}, soon: [], ...oak },
   places: [{ id: 'board', resident: 'headman' }, { id: 'market', resident: 'merchant' }, { id: 'forge', resident: 'smith' }],
@@ -40,8 +42,10 @@ describe('the oak on the page', () => {
       disconnect() {}
     };
     globalThis.HTMLElement ??= globalThis.Node;
-    state.content = { ...state.content, oak: { boughs } };
+    state.content = { ...state.content, oak: { boughs, groups } };
     dialog = globalThis.document.createElement('dialog');
+    // The page scrolls to the row unfolded.
+    Object.getPrototypeOf(dialog).scrollIntoView ??= () => {};
     page.places.set('#sheet', [dialog]);
     globalThis.fetch = async (path, options = {}) => {
       sent.push({ path: String(path), body: options.body ? JSON.parse(options.body) : null });
@@ -72,6 +76,11 @@ describe('the oak on the page', () => {
   const one = (selector, root = dialog) => all(selector, root)[0] ?? null;
   const words = (selector, root = dialog) => one(selector, root)?.textContent ?? null;
   const medal = (id) => one(`[data-leaf="${id}"]`);
+  // The rows of the list by the privileges' names, and the one unfolded.
+  const rows = () => all('.oak-row').map((row) => words('b', row));
+  const row = (name) => all('.oak-row').find((one) => words('b', one) === name);
+  const opened = () => all('.oak-row').filter((one) => one.classList.contains('is-open')).map((one) => words('b', one));
+  const tab = (name) => all('.oak-tab').find((one) => words('b', one) === name);
   const tap = async (element) => {
     element.click();
     await settled();
@@ -82,22 +91,55 @@ describe('the oak on the page', () => {
     assert.equal(all('.oak-tree .oak-medal').length, 30);
     assert.deepEqual([medal('relist').classList.contains('is-taken'), one('.oak-tick', medal('relist')) !== null, medal('more-beds').classList.contains('is-ready')], [true, true, true]);
     assert.deepEqual([words('.oak-heart b'), words('.oak-heart small')], ['2 żołędzie', 'następny: 45%']);
-    // The one shown at first is not taken, and does something already.
-    assert.equal(words('.oak-card h3'), 'Czwarte zlecenie');
-    open(osada({ leaves: ['fourth-order'], lacks: { 'second-trail': 'Strażnica' } }));
-    assert.equal(words('.oak-card h3'), 'Ślad elity');
+  });
+
+  // The author, 26.12.2026: „nieintuicyjne te bonusy z dębu w większości widzę,
+  // dziadowsko się je ogarnia”.
+  test('the privileges in a list by the part of the game, each with what it changes', async () => {
+    open(osada({ leaves: ['relist', 'big-game', 'own-posters'] }));
+    assert.deepEqual(all('.oak-tab').map((one) => one.textContent), ['Moje3', 'Walka1/10', 'Osada2/10', 'Profesje0/5', 'Obóz0/5']);
+    // An acorn to spend: at first a part of the game with something left to choose.
+    assert.equal(tab('Walka').getAttribute('aria-selected'), 'true');
+    assert.deepEqual([rows().length, opened()], [10, []]);
+    assert.equal(words('.oak-row-change', row('Szóste polowanie')), 'Po 5 Szybkich i Błyskawicznych Polowań → Po 6');
+    await tap(tab('Obóz'));
+    assert.deepEqual(rows(), groups.at(-1).leaves.map((id) => ALL.find((leaf) => leaf.id === id).name));
+    // Those taken: what is to be set first.
+    await tap(tab('Moje'));
+    assert.deepEqual(rows(), ['Okolica do wyboru', 'Gruba zwierzyna', 'Aż się sprzeda']);
+    // No acorn to spend: at first what one has; without any, what there is to choose.
+    open(osada({ leaves: ['relist'], left: 0 }));
+    assert.equal(tab('Moje').getAttribute('aria-selected'), 'true');
+    open(osada({ left: 0 }));
+    assert.deepEqual([tab('Moje'), tab('Walka').getAttribute('aria-selected')], [undefined, 'true']);
+  });
+
+  test('every privilege is in one part of the game, and says what changes and where', () => {
+    assert.deepEqual(groups.flatMap(({ leaves }) => leaves).sort(), ALL.map(({ id }) => id).sort());
+    for (const leaf of ALL) for (const key of ['name', 'text', 'today', 'with', 'where']) assert.ok(leaf[key], `${leaf.id}: ${key}`);
+  });
+
+  test('a row unfolds and lights its medal on the tree, a medal unfolds its row', async () => {
+    open(osada());
+    await tap(one('.oak-row-open', row('Szóste polowanie')));
+    assert.deepEqual([opened(), medal('sixth-hunt').classList.contains('is-on')], [['Szóste polowanie'], true]);
+    assert.deepEqual(all('.oak-row-more p', row('Szóste polowanie')).map((line) => line.textContent), ['Masz po 6 Szybkich i Błyskawicznych Polowań.', 'Gdzie: Walka']);
+    await tap(medal('more-beds'));
+    assert.deepEqual([tab('Profesje').getAttribute('aria-selected'), opened(), medal('more-beds').classList.contains('is-on'), medal('sixth-hunt').classList.contains('is-on')], ['true', ['Nowa grządka'], true, false]);
+    await tap(one('.oak-row-open', row('Nowa grządka')));
+    assert.deepEqual([opened(), medal('more-beds').classList.contains('is-on')], [[], false]);
   });
 
   test('a tap says what a privilege does, and the gold button takes it', async () => {
     open(osada());
     await tap(medal('second-trail'));
-    assert.deepEqual([words('.oak-card h3'), words('.oak-card-words p')], ['Drugi trop', 'Strażnica tropi dla Ciebie dwa stwory naraz.']);
+    assert.deepEqual([opened(), words('.oak-row-more p')], [['Drugi trop'], 'Strażnica tropi dla Ciebie dwa stwory naraz.']);
     assert.ok(medal('second-trail').classList.contains('is-on') && !medal('fourth-order').classList.contains('is-on'));
     answer = () => ({ data: { settlement: osada({ leaves: ['second-trail'], left: 1 }) } });
     await tap(one('.oak-golden'));
     assert.deepEqual(sent, [{ path: '/api/settlement/oak', body: { leaf: 'second-trail' } }]);
     assert.ok(medal('second-trail').classList.contains('is-taken'));
-    assert.deepEqual([words('.oak-heart b'), words('.oak-note'), one('.oak-golden')], ['1 żołądź', 'Masz go', null]);
+    assert.deepEqual([words('.oak-heart b'), row('Drugi trop').classList.contains('is-taken'), one('.oak-golden')], ['1 żołądź', true, null]);
   });
 
   // A player, 26.12.2026, had Zlecenia po Twojemu and saw nothing to choose.
@@ -108,16 +150,16 @@ describe('the oak on the page', () => {
     const choices = ['chosen-order', 'own-posters', 'quick-scrap'];
     for (const id of choices) page.places.set(`[data-choice="${id}"]`, [Object.assign(globalThis.document.createElement('section'), { scrollIntoView: () => seen.push(id) })]);
     open(osada({ leaves: [...choices, 'relist'], lacks: {} }));
-    await tap(medal('relist'));
-    assert.equal(one('.oak-set'), null, 'set where one sells');
+    const name = (id) => ALL.find((leaf) => leaf.id === id).name;
+    const set = (id) => one('.oak-row-set', row(name(id)));
+    await tap(tab('Moje'));
+    assert.equal(set('relist'), null, 'set where one sells');
     for (const [id, place] of [['chosen-order', 'board'], ['own-posters', 'board/wanted']]) {
-      await tap(medal(id));
-      assert.equal(words('.oak-set'), 'Ustaw');
-      await tap(one('.oak-set'));
+      assert.equal(set(id).textContent, 'Ustaw');
+      await tap(set(id));
       assert.equal(went.at(-1), place);
     }
-    await tap(medal('quick-scrap'));
-    await tap(one('.oak-set'));
+    await tap(set('quick-scrap'));
     assert.equal(globalThis.location.hash, '#/oboz/craft-table');
     assert.deepEqual(seen, choices);
     // The setting is on the table's Przedmioty, not on the tab it opens with.
@@ -131,12 +173,13 @@ describe('the oak on the page', () => {
     for (const id of choices) page.places.delete(`[data-choice="${id}"]`);
     open(osada());
     await tap(medal('chosen-order'));
-    assert.equal(one('.oak-set'), null, 'nothing to set before it is taken');
+    assert.equal(one('.oak-row-set'), null, 'nothing to set before it is taken');
   });
 
   test('one that could not be taken: the Osada is asked for anew', async () => {
     open(osada());
     answer = () => ({ status: 409, data: { error: { code: 'no_acorn', message: 'Nie masz teraz wolnego żołędzia.' } } });
+    await tap(medal('fourth-order'));
     await tap(one('.oak-golden'));
     assert.equal(reloaded, 1);
     assert.ok(!medal('fourth-order').classList.contains('is-taken'));
@@ -144,12 +187,12 @@ describe('the oak on the page', () => {
 
   test('without an acorn the next one ripens; with every privilege nothing does', async () => {
     open(osada({ left: 0, share: 30, lacks: { 'second-trail': 'Strażnica' } }));
-    assert.deepEqual([words('.oak-heart b'), words('.oak-heart small'), words('.oak-note'), one('.oak-golden')], ['30%', 'dojrzewa', 'Potrzebny żołądź', null]);
+    assert.deepEqual([words('.oak-heart b'), words('.oak-heart small')], ['30%', 'dojrzewa']);
     assert.ok(medal('relist').classList.contains('is-far'));
     await tap(medal('second-trail'));
-    assert.equal(words('.oak-card-lacks'), 'Zadziała, gdy w Obozie stanie Strażnica.');
+    assert.deepEqual([words('.oak-row-lacks'), words('.oak-row-wait'), one('.oak-golden')], ['Zadziała, gdy w Obozie stanie Strażnica.', 'Potrzebny żołądź', null]);
     open(osada({ leaves: ALL.map(({ id }) => id), left: 0, share: null }));
-    assert.deepEqual([words('.oak-heart b'), one('.oak-heart small'), words('.oak-note'), one('.oak-soon')], ['Komplet', null, 'Masz go', null]);
+    assert.deepEqual([words('.oak-heart b'), one('.oak-heart small'), rows().length, one('.oak-soon')], ['Komplet', null, 30, null]);
   });
 
   test('what brings the next acorn nearest leads there', async () => {
@@ -184,7 +227,7 @@ describe('the oak on the page', () => {
     assert.ok(one('.oak-tree').classList.contains('is-asleep'));
     assert.deepEqual([all('.oak-tree .oak-medal').length, all('.oak-tree button').length, words('.oak-heart b')], [30, 0, 'Od 100. poziomu']);
     assert.deepEqual([words('.oak-asleep'), words('.oak-asleep-bonus')], ['Dąb obudzi się na 100. poziomie. Od tej pory będą na nim dojrzewać żołędzie, a za każdy wybierzesz przywilej.', 'Za dawną akceptację u Bractw czekają tu na Ciebie 3 żołędzie.']);
-    assert.deepEqual(['.oak-card', '.oak-golden', '.oak-soon'].map((selector) => one(selector)), [null, null, null]);
+    assert.deepEqual(['.oak-row', '.oak-golden', '.oak-soon'].map((selector) => one(selector)), [null, null, null]);
     open({ oak: { opensAt: 100, bonus: 1 } });
     assert.equal(words('.oak-asleep-bonus'), 'Za dawną akceptację u Bractw czeka tu na Ciebie 1 żołądź.');
     open({ oak: { opensAt: 100, bonus: 0 } });

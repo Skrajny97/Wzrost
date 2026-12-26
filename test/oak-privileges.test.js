@@ -162,17 +162,6 @@ describe('the oak’s privileges in the engine', () => {
     assert.equal(e.ordersBefore(more, 3000, 2000, content, { more: 1, weeklyMore: 1 }), e.ordersBefore(more, 3000, 2000, content) + 2);
   });
 
-  test('Zlecenia po Twojemu: only the goods chosen, while there are any', () => {
-    for (let seed = 0; seed < 40; seed += 1) {
-      const order = e.drawOrder({ character: herbalist, seed: `z${seed}`, kinds: ['fish'] }, content);
-      assert.ok(e.goodsOf(order).every((good) => good.kind === 'fish'));
-      // With nothing of the chosen kind known, any goods.
-      assert.ok(e.drawOrder({ character: { ...herbalist, level: 5, professions: {} }, seed: `z${seed}`, kinds: ['fish'] }, content));
-    }
-    const chosen = board({ kinds: ['herb', 'potion'], more: 1, weeklyMore: 1 });
-    for (const { order } of [...chosen.slots, chosen.weekly, chosen.weeklyMore]) assert.ok(e.goodsOf(order).every((good) => ['herb', 'potion'].includes(good.kind)));
-  });
-
   test('Mniejsze zlecenia: half the herbs, crops and potions for the same gold, also of an order hung before', () => {
     const smaller = power['smaller-orders'];
     const plain = board({ kinds: ['herb', 'crop', 'potion', 'fish'] });
@@ -581,18 +570,61 @@ for (const on of [true, false]) {
       assert.equal(report.minigame.tries, on ? 4 : 3);
     });
 
+    // The orders of the Tablica made to ask for herbs only, of which there is plenty (settleBoard leaves orders of today's rules).
+    const herbsOnly = async () => {
+      const stored = JSON.parse((await row()).settlement);
+      const { board } = stored;
+      for (const order of [...board.slots.map((slot) => slot.order), board.weekly.order, board.weeklyMore?.order].filter(Boolean)) {
+        Object.assign(order, { kind: 'herb', key: 'nettle', count: 14 });
+        if (order.more) order.more = [{ kind: 'herb', key: 'mugwort', count: 9, gold: 10 }];
+        delete order.rules;
+      }
+      await set('settlement = ?', JSON.stringify(stored));
+    };
+
+    test('Zlecenia po Twojemu: an order of the Tablica exchanged for one of three', async () => {
+      await learned(60);
+      await take('chosen-order');
+      const osada = async () => (await call('GET', '/api/settlement', { cookie })).data;
+      const { settlement, orderChest } = await osada();
+      const { order } = settlement.board.slots[0];
+      const swap = (body) => call('POST', '/api/settlement/swap', { cookie, body });
+      if (!on) {
+        assert.equal(order.swaps, undefined);
+        assert.equal((await swap({ orderId: order.id, choice: 'x' })).data.error.code, 'no_swap');
+        return;
+      }
+      assert.ok(settlement.board.slots.every((slot) => slot.order.swaps.length === 3) && !settlement.board.weekly.swaps);
+      const [, chosen] = order.swaps;
+      assert.ok(chosen.gold > 0 && chosen.goods.length === order.goods.length && chosen.goods.every((good) => good.label && good.have >= 0) && chosen.who);
+      assert.ok(orderChest[chosen.id] !== undefined || orderChest[order.id] === undefined, 'the Skrzynia Konta counted for what is offered too');
+      const wrong = await swap({ orderId: order.id, choice: `${chosen.id}0` });
+      assert.deepEqual([wrong.status, wrong.data.error.code], [409, 'no_swap']);
+      const answer = await swap({ orderId: order.id, choice: chosen.id });
+      assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 200));
+      const now = answer.data.settlement.board.slots[0].order;
+      assert.deepEqual([now.id, now.expiresAt, now.gold, now.goods, now.swaps], [order.id, order.expiresAt, chosen.gold, chosen.goods, undefined]);
+      assert.deepEqual((await osada()).settlement.board.slots[0].order.goods, chosen.goods);
+      // Once, and nothing of the others changed.
+      assert.equal((await swap({ orderId: order.id, choice: order.swaps[0].id })).status, 409);
+      assert.equal((await swap({ orderId: 'weekly', choice: chosen.id })).status, 409);
+      const { slots } = answer.data.settlement.board;
+      assert.deepEqual(slots.slice(1).map((slot) => slot.order.goods), settlement.board.slots.slice(1).map((slot) => slot.order.goods));
+      // Two taps at once change it once.
+      const two = await Promise.all(slots[1].order.swaps.slice(0, 2).map((one) => swap({ orderId: slots[1].order.id, choice: one.id })));
+      assert.deepEqual(two.map(({ status }) => status).sort(), [200, 409]);
+    });
+
     test('the Tablica with the merchants’ and the joints’ privileges', async () => {
       await learned(60);
-      await take('fourth-order', 'second-weekly', 'chosen-order', 'generous-client', 'order-parts', 'smaller-orders', 'weekly-gem');
+      await take('fourth-order', 'second-weekly', 'generous-client', 'order-parts', 'smaller-orders', 'weekly-gem');
       await set("herbs = ?, pantry = ?", JSON.stringify(Object.fromEntries(content.herbs.map((herb) => [herb.id, 9999]))), '{}');
-      const wish = await call('POST', '/api/settlement/wishes', { cookie, body: { kinds: ['herb'] } });
-      assert.equal(wish.status, on ? 200 : 404, JSON.stringify(wish.data).slice(0, 200));
-      if (on) assert.equal((await call('POST', '/api/settlement/wishes', { cookie, body: { kinds: ['gold'] } })).status, 400);
-      const { settlement } = (await call('GET', '/api/settlement', { cookie })).data;
-      assert.equal(settlement.board.slots.length, on ? 4 : 3);
-      assert.equal(Boolean(settlement.board.weeklyMore), on);
-      assert.deepEqual(settlement.board.wishes?.chosen ?? null, on ? ['herb'] : null);
+      const hung = (await call('GET', '/api/settlement', { cookie })).data.settlement.board;
+      assert.equal(hung.slots.length, on ? 4 : 3);
+      assert.equal(Boolean(hung.weeklyMore), on);
       if (!on) return;
+      await herbsOnly();
+      const { settlement } = (await call('GET', '/api/settlement', { cookie })).data;
       let seen = { gold: 0, twice: 0 };
       for (const order of [...settlement.board.slots.map((slot) => slot.order), settlement.board.weekly, settlement.board.weeklyMore]) {
         assert.equal(order.kind, 'herb');

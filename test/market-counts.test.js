@@ -70,17 +70,15 @@ describe("the numbers on the Targowisko's squares", () => {
     for (const name of ['Kupiec', 'Zielarka', 'Handlarz']) await player(name);
   });
 
-  test('the report: three offers of two cards are two on the square of "Karty", as the two tiles a tap shows', async () => {
+  test('the report: three offers of two cards are three on the square of "Karty", as the three tiles a tap shows', async () => {
     await stands('Zielarka', { kind: 'card', good: 'likho', count: 2, start: 100, buy: 300 });
     await stands('Handlarz', { kind: 'card', good: 'likho', count: 1, start: 50 });
     await stands('Zielarka', { kind: 'effect-card', good: 'mist', count: 1, start: 40, buy: 80 });
     const buy = await screen('Kupiec', 'buy');
     const cards = await screen('Kupiec', 'goods', { kind: 'card', sort: 'name' });
-    assert.deepEqual([cards.found, cards.goods.length, cards.goods.map((one) => one.offers).sort()], [2, 2, [1, 2]]);
+    assert.deepEqual([cards.found, cards.goods.map((one) => [one.goods.key, one.goods.count, one.from, one.bid, one.whole]).sort()], [3, [['likho', 1, 50, true, false], ['likho', 2, 150, false, true], ['mist', 1, 80, false, false]]]);
     const square = buy.kinds.find((one) => one.id === 'card');
-    assert.equal(square.goods, 2);
-    // All three still count where offers are counted: on the start's square.
-    assert.deepEqual([square.offers, buy.offers, (await screen('Kupiec', 'home')).offers], [3, 3, 3]);
+    assert.deepEqual([square.offers, square.goods, buy.offers, (await screen('Kupiec', 'home')).offers], [3, 3, 3, 3]);
   });
 
   test('a place of the gear: what "Dla mnie" shows on its square, all of the place for "Wszystkie"; with nothing to wear there, nothing', async () => {
@@ -165,9 +163,9 @@ describe("the numbers on the Targowisko's squares", () => {
     assert.deepEqual(buy.kinds.map((kind) => kind.id).sort(), [...KINDS].sort());
     for (const kind of buy.kinds) {
       const page = await screen('Kupiec', ...TAPS.kind(kind.id));
-      assert.deepEqual([page.found, page.goods.length, page.goods.reduce((sum, one) => sum + one.offers, 0)], [kind.goods, kind.goods, kind.offers], kind.id);
+      assert.deepEqual([page.found, page.goods.length, kind.goods], [kind.offers, kind.offers, kind.offers], kind.id);
     }
-    assert.ok(buy.kinds.some((kind) => kind.goods > 0 && kind.goods < kind.offers));
+    assert.ok(buy.kinds.some((kind) => kind.offers > 1));
     // The rest of "Kupuję".
     const [items, better, auctions] = [await screen('Kupiec', ...TAPS.items()), await screen('Kupiec', ...TAPS.better()), await screen('Kupiec', ...TAPS.auctions())];
     assert.deepEqual([items.found, better.found, better.counts.better, auctions.found, auctions.counts.all], [buy.items, buy.better, buy.better, buy.auctions, buy.auctions]);
