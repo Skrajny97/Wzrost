@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-narrator-female-97",
+  "tool": "pixellab resize",
+  "description": "a young woman narrator in a deep indigo hood with a thin golden edge, sitting, seen exactly from the side, long streaming honey blond hair, a calm face with one turquoise eye, a charcoal coat with silver embroidery, a brown book at the belt, an indigo cloak with a golden edge, its inside a night sky with silver stars and a golden constellation",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/insight-full-nw.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.01220668238401413
+  },
+  "images": 1
+}
