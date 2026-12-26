@@ -21,3 +21,6 @@ ios/build/
 # (tools/build-client.mjs).
 src/client/joined/
 build/
+# Server 1's configuration, with the id of its base, written only in GitHub's
+# checkouts (tools/prepare-cloudflare.mjs).
+wrangler.s1.json

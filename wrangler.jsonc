@@ -169,6 +169,13 @@
     // another server gets a deployment and a database of its own. Locally:
     // --var PACE:1, on a database of its own too.
     "PACE": "0",
+    // The other servers (tools/servers.mjs; src/server/door.js; DECISIONS.md,
+    // „Serwer 1: własna baza i własny Worker za drzwiami”), each a Worker and
+    // a database of its own, with no address: this Worker is their door, at
+    // /api/s1/…. "": nobody gets to them, and a release makes, asks for and
+    // binds nothing of theirs; "authors": the author's accounts; "on":
+    // everybody. In the game not on without the author's clear word.
+    "SERVERS": "",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -377,6 +384,9 @@
         "EPIC_SKINS": "test",
         // Server 0, as the game (data/pace.json).
         "PACE": "0",
+        // A server 1 of its own, here first: so far only its state, at
+        // /api/s1/health.
+        "SERVERS": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game
