@@ -184,7 +184,7 @@ describe("the Targowisko's screens through the API", () => {
     await stands('Zielarka', { kind: 'item', item: piece('ring', 30), start: 50, buy: 50 });
     const more = await screen('Kupiec', 'buy');
     assert.deepEqual([view.items, view.auctions, more.items, more.auctions], [4, 5, 5, 5]);
-    assert.deepEqual(more.kinds.find((one) => one.id === 'herb'), { id: 'herb', offers: 2, goods: 1 });
+    assert.deepEqual(more.kinds.find((one) => one.id === 'herb'), { id: 'herb', offers: 2, goods: 2 });
   });
 
   test('auctions: items and goods together, the soonest to end first; by kind with its filters; none that has one price, is the character\'s own or its account\'s', async () => {
@@ -240,17 +240,35 @@ describe("the Targowisko's screens through the API", () => {
     assert.deepEqual((await screen('Kupiec', 'items', { fit: 'better' })).offers.map((offer) => offer.id), [ids.mid]);
   });
 
-  test('goods: a tile a good, by name, the cheapest or the most first; one good: who sells it by the piece, the rest, how many one has and the usual price', async () => {
+  test('goods: a tile an offer, by name, the cheapest or the most first; one offer, and one good with all of its offers, how many one has and the usual price', async () => {
     await run('UPDATE characters SET herbs = ? WHERE name = ?', JSON.stringify({ [HERB]: 7 }), 'Kupiec');
-    await byPiece('Zielarka', 100, 12, 1000);
-    await byPiece('Handlarz', 20, 11);
+    const many = await byPiece('Zielarka', 100, 12, 1000);
+    const few = await byPiece('Handlarz', 20, 11);
     const pack = await stands('Handlarz', { count: 50, start: 700, buy: 700 });
     const auction = await stands('Zielarka', { count: 10, start: 40 });
-    await stands('Zielarka', { good: OTHER, count: 3, start: 30, buy: 30 });
+    const other = await stands('Zielarka', { good: OTHER, count: 3, start: 30, buy: 30 });
     await stands('Zielarka', { count: 200, start: 1, bid: 3000, state: 'sold', hours: -2, settled: NOW - 2 * HOUR });
-    const herbs = await screen('Kupiec', 'goods', { kind: 'herb', sort: 'many' });
-    assert.deepEqual(herbs.goods.map((one) => [one.goods.key, one.goods.count, one.offers, one.from, one.bid]), [[HERB, 180, 4, 10, false], [OTHER, 3, 1, 10, false]]);
-    assert.deepEqual([herbs.found, herbs.view.sort], [2, 'many']);
+    const herbs = async (sort) => screen('Kupiec', 'goods', { kind: 'herb', sort });
+    const byCount = await herbs('many');
+    assert.deepEqual(byCount.goods.map((one) => [one.id, one.goods.key, one.goods.count, one.from, one.bid, one.whole]), [
+      [many, HERB, 100, 10, false, false],
+      [pack, HERB, 50, 14, false, true],
+      [few, HERB, 20, 11, false, false],
+      [auction, HERB, 10, 4, true, false],
+      [other, OTHER, 3, 10, false, true],
+    ]);
+    assert.deepEqual([byCount.found, byCount.view.sort], [5, 'many']);
+    assert.deepEqual(byCount.goods.map((one) => one.seller), ['Zielarka', 'Handlarz', 'Handlarz', 'Zielarka', 'Zielarka']);
+    // By name the same goods stand together, the cheapest first and the auctions last; by the price whatever is cheaper.
+    const ids = async (sort) => (await herbs(sort)).goods.map((one) => one.id);
+    const own = [many, few, pack, auction];
+    assert.deepEqual(await ids('name'), content.herbsById[HERB].name.localeCompare(content.herbsById[OTHER].name, 'pl') < 0 ? [...own, other] : [other, ...own]);
+    assert.deepEqual((await ids('cheap')).slice(-3), [few, pack, auction]);
+    // One of them, by its tile: itself, how many one has and the usual price; an item's, one's own or one gone, none.
+    const seen = await screen('Kupiec', 'offer', { id: few });
+    assert.deepEqual([seen.offer.id, seen.offer.goods.count, seen.offer.pieces.price, seen.offer.seller, seen.have, seen.usual], [few, 20, 11, 'Handlarz', 7, { gold: 15, count: 200 }]);
+    const ring = await stands('Zielarka', { kind: 'item', item: piece('ring', 40) });
+    for (const [who, id] of [['Kupiec', ring], ['Handlarz', few], ['Kupiec', 999999], ['Kupiec', 'x']]) assert.equal((await screen(who, 'offer', { id })).offer, null);
     const one = await screen('Kupiec', 'good', { kind: 'herb', key: HERB });
     assert.deepEqual([one.have, one.pieces.length, one.packs.map((offer) => offer.id), one.usual, one.days, one.good.goods.count], [7, 2, [pack, auction], { gold: 15, count: 200 }, tuning.averageDays, 180]);
     // None left, or no such good: nothing, and no error.

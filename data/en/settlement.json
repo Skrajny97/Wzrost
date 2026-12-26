@@ -225,8 +225,17 @@
     "instead": {
       "sure-trophy": {
         "name": "Big game",
-        "text": "You meet elites and champions a quarter more often."
+        "text": "You meet elites and champions a quarter more often.",
+        "today": "4 elites a week",
+        "with": "5 elites",
+        "where": "Combat, Exploration"
       }
+    },
+    "groups": {
+      "fight": { "name": "Combat" },
+      "town": { "name": "Settlement" },
+      "work": { "name": "Professions" },
+      "camp": { "name": "Camp" }
     }
   },
   "residentRelation": {

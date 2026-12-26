@@ -567,10 +567,11 @@ function conquestContent(rules) {
 const gladeContent = ({ glade, huntingGround: { name, description } }, { rules }) => ({ name: glade.name, huntingGround: { name, description }, rules });
 
 // The privileges of the Osada's oak in words, by the boughs they hang on
-// (oakPrivileges in the engine): what they do is the server's own.
+// (oakPrivileges in the engine): what they do is the server's own. `groups`: the
+// tabs of the window's list.
 const oakContent = (game) => {
   const all = oakPrivileges(game);
-  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map((one) => ({ id: one.id, name: one.name, text: one.text })) })) };
+  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map(({ id: leaf, name, text, today, with: after, where }) => ({ id: leaf, name, text, today, with: after, where })) })), groups: game.settlement.oak.groups };
 };
 
 // A place of the Gildia's board as the page has it: its parts without the

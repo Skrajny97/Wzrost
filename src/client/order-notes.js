@@ -270,6 +270,41 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
     );
   }
 
+  // Zlecenia po Twojemu, the oak's privilege (a player's idea, 26.12.2026:
+  // „opcja kliknięcia w materiał do oddania i wyboru innego, np z 2 czy 3
+  // propozycji”, accepted as 3644): what else this order may ask for (`swaps`),
+  // one of which takes its place, once.
+  function openSwap(order) {
+    const goodsRow = (one, does) => {
+      const stock = stockOf(one, chest);
+      return h(
+        'li',
+        { class: `order-offer${does ? '' : ' order-offer--now'}` },
+        !does && h('p', { class: 'order-label', text: t('Teraz') }),
+        h('div', { class: 'order-offer-goods' }, stock.map((each) => h('div', { class: 'order-good' }, goodPicture(each), goodLine(each)))),
+        h('div', { class: 'order-offer-foot' }, h('div', { class: 'order-pay' }, goldPay(one), acornPay(one)), does && h('button', { type: 'button', class: 'order-button', text: t('Wybierz'), onClick: (event) => withButton(event.currentTarget, does) })),
+      );
+    };
+    const choose = (one) => async () => {
+      const answer = await call('POST', '/api/settlement/swap', { orderId: order.id, choice: one.id });
+      playSound('system');
+      noteTurning(order.id);
+      closeSheet();
+      apply(answer);
+    };
+    openSheet(
+      h(
+        'div',
+        { class: 'order-window order-window--slot order-swaps' },
+        h('div', { class: 'order-window-head' }, h('h2', { class: 'sheet-title order-title', text: t('Co chcesz oddać?') }), h('p', { class: 'order-story', text: t('W każdym zleceniu zmienisz towar raz.') })),
+        h('ul', { class: 'order-offers' }, goodsRow(order, null), order.swaps.map((one) => goodsRow(one, choose(one)))),
+      ),
+    );
+  }
+  // `data-choice`: where the oak's window leads to (oak.js).
+  const swapButton = (order) =>
+    order.swaps?.length > 0 && h('button', { type: 'button', class: 'order-swap', 'data-choice': 'chosen-order', 'aria-haspopup': 'dialog', onClick: () => openSwap(order) }, icon('swap', { size: 18 }), t('Zmień towar'));
+
   // A note's own button, over all of it but „Oddaj” and the die, which opens
   // its window. It says the whole note to a screen reader, so the note's own
   // words are left out there.
@@ -303,6 +338,7 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
       h(
         'div',
         { class: 'order-foot' },
+        look === 'slot' && swapButton(order),
         h('div', { class: 'order-pay', 'aria-hidden': 'true' }, goldPay(order), look !== 'slot' && acornPay(order), pointsPay(order)),
         h('div', { class: 'order-do' }, deliverButton(order, stock), look === 'slot' && die(order)),
       ),

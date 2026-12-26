@@ -545,12 +545,14 @@ function raised(order, content) {
 // character knows, posted by any of the four brotherhoods, the merchants
 // too, who order nothing by themselves. `avoid`, the order a die draws anew
 // (rerollOrder): never its goods again, nor its finer materials of quality,
-// while the character can be asked for anything else.
+// while the character can be asked for anything else. `inPlaceOf`, the order it
+// may be exchanged for (orderSwaps): as many goods as that one asks for, and
+// special only when that one is, of the `kinds` of goods it does not ask for.
 /**
- * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: Record<string, any> | null, kinds?: string[] | null, extra?: boolean }} options
+ * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: Record<string, any> | null, kinds?: string[] | null, inPlaceOf?: Record<string, any> | null, extra?: boolean }} options
  * @param {Content} content
  */
-export function drawOrder({ character, reputation = {}, seed, weekly = false, avoid = null, kinds = null, extra = false }, content) {
+export function drawOrder({ character, reputation = {}, seed, weekly = false, avoid = null, kinds = null, inPlaceOf = null, extra = false }, content) {
   const { orders } = content.settlement;
   const rng = createRng(seed);
   const all = orderGoods(character, content);
@@ -559,10 +561,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
   const among = (/** @type {Good} */ good, /** @type {Record<string, any>[]} */ list) => list.some((one) => one.kind === good.kind && one.key === good.key);
   const others = all.filter((good) => !among(good, old));
   const open = others.length > 0 ? others : all;
-  // The kinds the player chose (`kinds`, the oak's Zlecenia po Twojemu),
-  // while the character knows a good of one of them.
-  const wished = kinds ? open.filter((good) => kinds.includes(good.kind)) : [];
-  const goods = wished.length > 0 ? wished : open;
+  const goods = kinds ? open.filter((good) => kinds.includes(good.kind)) : open;
   if (goods.length === 0) return null;
   const big = weekly && new Set(goods.map((good) => good.kind)).size > 1;
   const ofBrotherhood = (/** @type {Record<string, any>} */ one) => (one.goods.length === 0 && big ? goods : goods.filter((good) => one.goods.includes(good.kind)));
@@ -573,7 +572,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     return rng.pick(list.filter((good) => good.kind === kind));
   };
   const chosen = [pick(own)];
-  const many = weekly ? orders.weekly.goods : rng.chance(orders.pair.chance) ? 2 : 1;
+  const many = inPlaceOf ? goodsOf(inPlaceOf).length : weekly ? orders.weekly.goods : rng.chance(orders.pair.chance) ? 2 : 1;
   while (chosen.length < many) {
     const left = (weekly ? goods : own).filter((good) => !among(good, chosen));
     const fresh = left.filter((good) => !chosen.some((one) => one.kind === good.kind));
@@ -587,7 +586,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     const tuning = orders.counts[kind];
     let count = rng.int(tuning.min, tuning.max) + tuning.perTenLevels * Math.floor(character.level / 10);
     let key = first;
-    if (index === 0 && kind === 'material' && reached(standing, orders.quality.from, content) && rng.chance(orders.quality.chance)) {
+    if (index === 0 && kind === 'material' && !inPlaceOf && reached(standing, orders.quality.from, content) && rng.chance(orders.quality.chance)) {
       const better = finer(key, content);
       if (better !== key && !among({ kind, key: better }, [...old, ...chosen])) {
         key = better;
@@ -628,7 +627,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
   // From the special standing a brotherhood's order may be special
   // (question 82): more reputation and Punkty Systemu for the same goods
   // and gold, so it never pays for buying them.
-  const special = !weekly && !extra && reached(standing, orders.special.from, content) && rng.chance(orders.special.chance);
+  const special = inPlaceOf ? inPlaceOf.special === true : !weekly && !extra && reached(standing, orders.special.from, content) && rng.chance(orders.special.chance);
   const order = {
     ...own1,
     ...(more.length > 0 && { more }),
@@ -677,10 +676,10 @@ export function drawDaily({ character, stocks = null, seed }, content) {
 
 // What the privileges of the brotherhoods' oak (Teren Bractw, 3369) change
 // on the board: `more` slots and `weeklyMore` orders of the week, whose
-// orders (`extra`) give everything but Punkty Systemu, the `kinds` of goods
-// the player asked for, and `smaller`, the share of herbs, crops and
-// potions an order asks for, for the same gold.
-/** @typedef {{ more?: number, weeklyMore?: number, kinds?: string[] | null, smaller?: number }} BoardOak */
+// orders (`extra`) give everything but Punkty Systemu, how many others an
+// order may be exchanged for (`swaps`, orderSwaps), and `smaller`, the share
+// of herbs, crops and potions an order asks for, for the same gold.
+/** @typedef {{ more?: number, weeklyMore?: number, swaps?: number, smaller?: number }} BoardOak */
 const SMALLER = ['herb', 'crop', 'potion'];
 
 // An order asking for the smaller count, with the whole one it pays for
@@ -779,7 +778,6 @@ export function settleBoard(stored, { character, reputation, seed, oak = {}, sto
   let turn = board.turn ?? 0;
   /** @type {Record<string, any>[]} */
   const slots = Array.from({ length: orders.open + (oak.more ?? 0) }, (_, index) => board.slots[index] ?? { readyAt: now });
-  const { kinds = null } = oak;
   const settled = slots.map((first, index) => {
     let slot = first;
     // The terms gone by since an order went, while nobody looked: each
@@ -798,7 +796,7 @@ export function settleBoard(stored, { character, reputation, seed, oak = {}, sto
       }
       if (slot.order || slot.readyAt > now) return slot;
       turn += 1;
-      const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, kinds, extra: index >= orders.open }, content);
+      const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, extra: index >= orders.open }, content);
       if (!order) {
         turn -= skipped;
         return skipped > 0 ? { readyAt: gone } : slot;
@@ -814,7 +812,7 @@ export function settleBoard(stored, { character, reputation, seed, oak = {}, sto
     const kept =
       laterPeriod(week?.period, key) || (week?.period === key && (week.done || !week.order || !outdated(week.order, character, content)))
         ? /** @type {Record<string, any>} */ (week)
-        : { period: key, order: drawOrder({ character, reputation, weekly: true, kinds, ...draw, seed: draw.seed }, content), done: false };
+        : { period: key, order: drawOrder({ character, reputation, weekly: true, ...draw, seed: draw.seed }, content), done: false };
     return kept.order ? { ...kept, order: lighter(raised(freshStory(kept.order, content), content), oak) } : kept;
   };
   const today = questPeriod('daily', now, content).key;
@@ -1159,7 +1157,7 @@ export function rerollOrder(board, orderId, { character, reputation, seed, oak =
   const old = periodOrder(orderId) ? null : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
   if (!old || rerolls.left === 0) return null;
   const turn = (board.turn ?? 0) + 1;
-  const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, avoid: old, kinds: oak.kinds, extra: old.extra === true }, content);
+  const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, avoid: old, extra: old.extra === true }, content);
   if (!order) return null;
   return {
     ...board,
@@ -1167,6 +1165,54 @@ export function rerollOrder(board, orderId, { character, reputation, seed, oak =
     turn,
     rerolls: { day: rerolls.day, count: rerolls.used + 1 },
   };
+}
+
+// What an order may be exchanged for (the oak's Zlecenia po Twojemu; a player,
+// 26.12.2026: „opcja kliknięcia w materiał do oddania i wyboru innego, np z 2 czy
+// 3 propozycji”, accepted as 3644): `oak.swaps` orders drawn as the board's are,
+// for as many goods as it asks for, each of kinds neither the order nor another
+// of them has, while the character knows such. The same ones however often they
+// are looked at, each with an `id` of its own that says what it asks for, so what
+// is chosen is what was seen. None once the order was exchanged (`swapped`), and
+// none for the week's and the day's.
+/**
+ * @param {Record<string, any>} order
+ * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak }} owner
+ * @param {Content} content
+ * @returns {Record<string, any>[]}
+ */
+export function orderSwaps(order, { character, reputation, seed, oak = {} }, content) {
+  const swaps = /** @type {Record<string, any>[]} */ ([]);
+  if (order.swapped || order.weekly || order.daily) return swaps;
+  const used = new Set(goodsOf(order).map((good) => good.kind));
+  const known = new Set(orderGoods(character, content).map((good) => good.kind));
+  while (swaps.length < (oak.swaps ?? 0)) {
+    const kinds = [...known].filter((kind) => !used.has(kind));
+    const drawn = drawOrder({ character, reputation, seed: `${seed}:swap:${order.id}:${swaps.length}`, kinds, inPlaceOf: order, extra: order.extra === true }, content);
+    if (!drawn) break;
+    const goods = goodsOf(drawn);
+    for (const good of goods) used.add(good.kind);
+    swaps.push({ id: `${order.id}/${goods.map((good) => `${good.kind}:${good.key}:${good.count}`).join('+')}`, ...lighter(drawn, oak) });
+  }
+  return swaps;
+}
+
+// The board with an order exchanged for the one of its swaps `choice` names, in
+// its place and until its term. Null when there is no such order or swap.
+/**
+ * @param {Record<string, any>} board
+ * @param {unknown} orderId
+ * @param {unknown} choice
+ * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak }} owner
+ * @param {Content} content
+ * @returns {Record<string, any> | null}
+ */
+export function swapOrder(board, orderId, choice, owner, content) {
+  const old = board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
+  const chosen = old && orderSwaps(old, owner, content).find((one) => one.id === choice);
+  if (!chosen) return null;
+  const order = { ...chosen, id: old.id, expiresAt: old.expiresAt, swapped: true };
+  return { ...board, slots: board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { order } : slot)) };
 }
 
 // Rejecting an order is free, and a new one comes after refillMinutes

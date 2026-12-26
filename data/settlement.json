@@ -321,8 +321,14 @@
     "relation": 1,
     "bonus": [0, 1, 2, 3, 4],
     "instead": {
-      "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej." }
+      "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej.", "today": "4 elity w tygodniu", "with": "5 elit", "where": "Walka, Eksploracja" }
     },
+    "groups": [
+      { "id": "fight", "name": "Walka", "leaves": ["sixth-hunt", "shortcut", "full-bags", "second-trail", "elite-mark", "big-game", "elite-parts", "saved-loot", "two-meals", "hearty-meal"] },
+      { "id": "town", "name": "Osada", "leaves": ["fourth-order", "chosen-order", "smaller-orders", "generous-client", "order-parts", "second-weekly", "weekly-gem", "own-posters", "relist", "legendary-goods"] },
+      { "id": "work", "name": "Profesje", "leaves": ["fourth-try", "thrifty-smith", "second-copy", "favourite-herb", "more-beds"] },
+      { "id": "camp", "name": "Obóz", "leaves": ["gold-back", "quick-scrap", "double-scrap", "second-herb", "two-blessings"] }
+    ],
     "needs": { "second-trail": "watchtower", "second-herb": "greenhouse", "two-blessings": "system-altar", "double-scrap": "craft-table", "quick-scrap": "craft-table" }
   },
   "orders": {

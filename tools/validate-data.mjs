@@ -2454,6 +2454,10 @@ function checkSettlement(data, { rarities }) {
   const { oak } = data.settlement;
   const leaves = data['brotherhood-place']?.oak.leaves.map((leaf) => leaf.id) ?? [];
   for (const [id, other] of Object.entries(oak?.instead ?? {})) if (!leaves.includes(id) || leaves.includes(other.id)) errors.push(`settlement.json: oak.instead: "${id}" ma być przywilejem z brotherhood-place.json, a "${other.id}" nowym`);
+  // The window's list: each privilege under exactly one of its tabs.
+  const listed = (oak?.groups ?? []).flatMap((group) => group.leaves);
+  for (const id of leaves.map((leaf) => oak?.instead?.[leaf]?.id ?? leaf)) if (listed.filter((one) => one === id).length !== 1) errors.push(`settlement.json: oak.groups: "${id}" ma być w dokładnie jednej zakładce`);
+  for (const id of listed) if (!leaves.some((leaf) => (oak.instead?.[leaf]?.id ?? leaf) === id)) errors.push(`settlement.json: oak.groups: nieznany przywilej "${id}"`);
   for (const [id, building] of Object.entries(oak?.needs ?? {})) {
     if (!leaves.some((leaf) => (oak.instead?.[leaf]?.id ?? leaf) === id)) errors.push(`settlement.json: oak.needs: nieznany przywilej "${id}"`);
     if (!data.buildings.some((one) => one.id === building)) errors.push(`settlement.json: oak.needs: nieznany budynek "${building}"`);
