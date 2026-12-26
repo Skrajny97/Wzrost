@@ -1072,12 +1072,12 @@
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 }
   },
   "herbalist": {
-    "$comment": "Od 0.7.97 ceny ziół u Jagny rosną z poziomem postaci jak u Wszebora (#428, autor 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć wraz ze wzrostem poziomu tak jak u Wszebora”; src/engine/market.js, herbalistPrice): do sell.levelFrom poziomu cena bez zmian (margin nad buyCeiling po zniżce relacji), a wyżej dochodzi sell.levelGrowth (według stopnia relacji z Jagną: Obcy całość, Przyjaciel połowę) wzrostu ceny bez zniżki razem ze złotem z godziny wypraw ponad poziom sell.levelFrom.",
+    "$comment": "Ceny ziół u Jagny i u Gościwita rosną z poziomem postaci tak jak materiały u Wszebora (autor 26.12.2026: „A zioła Jagny widzę nie skalują się jeśli chodzi o zakup wraz z poziomem, a zdecydowanie powinny i to tak jak materiały u Wszebora”; src/engine/market.js, herbWorth i herbalistPrice): zioło jest warte tyle złota, ile postać na swoim poziomie zarobi na wyprawach w czasie, w którym sama by je zebrała (perHour w professions.json; sell.gatherShare: jaka część tego czasu, 1 to cały). Obcy płaci całość, a z lepszą relacją tylko część levelGrowth tego, o ile to więcej niż cena podstawowa (margin nad buyCeiling po zniżce relacji). Od 0.7.97 (#428) do tej zmiany ceny rosły od 30. poziomu w stosunku do ceny podstawowej, więc nawet na 200. poziomie najtańsze zioło kosztowało tyle co minuta wyprawy.",
     "resident": "herbalist",
     "brotherhood": "herbalists",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "levelFrom": 30, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
+    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
   },
   "tannery": {
     "resident": "tanner",

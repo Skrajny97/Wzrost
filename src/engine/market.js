@@ -381,10 +381,8 @@ export function merchantLevelGrowth(points, content) {
 // day's price, come to more, the price rises by the standing's share of the
 // difference (merchantLevelGrowth). So it never falls below the price
 // before 1658, and a better standing never pays more: its discount and its
-// share are both smaller. A herb's, as Jagna's (herbPrice, #428): the
-// day's price less the discount, and above the level herb prices start
-// rising at, the standing's share of the day's price grown as the gold of
-// an hour of exploring grows (herbLevelFactor).
+// share are both smaller. A herb's the same way, as Jagna's (herbPrice): by
+// what gathering it is worth at the character's level, swung alike.
 /**
  * @param {{ kind: string, key: string, price: number, swing: number }} good
  * @param {number} points
@@ -399,42 +397,41 @@ export function merchantPrice(good, points, level, content) {
     const byLevel = (minutesPerSell / 60) * content.raritiesById[parseStack(good.key).rarityId].sell * exploringHourGold(level, content) * good.swing;
     return Math.ceil(base + Math.max(0, byLevel - base) * merchantLevelGrowth(points, content));
   }
-  if (good.kind === 'herb') return herbPrice(good.price, relationDiscount(points, content), merchantLevelGrowth(points, content), level, content);
+  if (good.kind === 'herb') return herbPrice(good.price, relationDiscount(points, content), merchantLevelGrowth(points, content), herbWorth(good.key, level, content) * good.swing);
   const price = Math.ceil(base);
   return good.kind === 'part' ? Math.max(price, partPrice(good.key, 1, content)) : price;
 }
 
-// How much dearer a herb is for a character of `level` (#428; the author,
-// 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć wraz ze wzrostem
-// poziomu tak jak u Wszebora”): as many times as an hour of exploring at
-// that level brings more gold than at the level the prices start rising at
-// (herbalist.sell.levelFrom), less than once below it.
+// What a herb is worth in exploring at the character's level: the gold an hour
+// of it brings, for the part of an hour one piece takes to gather
+// (herbalist.sell.gatherShare of it). So its price goes by the level as
+// Wszebor's materials (the author, 26.12.2026: „zioła Jagny […] nie skalują się
+// jeśli chodzi o zakup wraz z poziomem, a zdecydowanie powinny i to tak jak
+// materiały u Wszebora”).
 /**
+ * @param {string} id the herb's
  * @param {number} level the character's level
  * @param {Content} content
  * @returns {number}
  */
-export function herbLevelFactor(level, content) {
-  return exploringHourGold(level, content) / exploringHourGold(content.settlement.herbalist.sell.levelFrom, content);
-}
+export const herbWorth = (id, level, content) => (content.settlement.herbalist.sell.gatherShare * exploringHourGold(level, content)) / content.herbsById[id].perHour;
 
-// A herb's price for a character of `level` (#428), Jagna's and Gościwit's:
-// `price` less the relation's `discount`, and above the level herb prices
-// start rising at, `growth` (the standing's share) of the rise of `price`
-// with the gold of an hour of exploring (herbLevelFactor) on top. So up to
-// that level nothing changes for anyone, the price only grows with the
-// level, and a better standing never pays more: its discount is bigger and
-// its share smaller.
+// A herb's price for a character, Jagna's and Gościwit's: `price` less the
+// relation's `discount`, and where its worth at the character's level
+// (`byLevel`, herbWorth) comes to more, `growth` (the standing's share) of the
+// difference on top, as Wszebor's materials (tanneryPrice). So it never falls
+// below the old price, and a better standing never pays more: its discount is
+// bigger and its share smaller.
 /**
  * @param {number} price before the discount
  * @param {number} discount the relation's
  * @param {number} growth the standing's share of the rise
- * @param {number} level the character's level
- * @param {Content} content
+ * @param {number} byLevel
  * @returns {number}
  */
-function herbPrice(price, discount, growth, level, content) {
-  return Math.ceil(price * (1 - discount) + price * Math.max(0, herbLevelFactor(level, content) - 1) * growth);
+function herbPrice(price, discount, growth, byLevel) {
+  const base = price * (1 - discount);
+  return Math.ceil(base + Math.max(0, byLevel - base) * growth);
 }
 
 // The share of the rise with the character's level that Jagna's prices
@@ -455,7 +452,7 @@ export function herbalistLevelGrowth(points, content) {
 // relation with her: `margin` above the most anyone pays for it ("Kup
 // oczywiście zawsze drożej"), less the standing's discount (287 A), rising
 // with the level by the standing's share (herbalistLevelGrowth) as Wszebor's
-// prices do (herbPrice). So it never falls below the price before #428.
+// prices do (herbPrice).
 /**
  * @param {string} id the herb's
  * @param {number} points
@@ -465,7 +462,7 @@ export function herbalistLevelGrowth(points, content) {
  */
 export function herbalistPrice(id, points, level, content) {
   const top = buyCeiling({ kind: 'herb', key: id }, content) * content.settlement.herbalist.sell.margin;
-  return herbPrice(top, relationDiscount(points, content), herbalistLevelGrowth(points, content), level, content);
+  return herbPrice(top, relationDiscount(points, content), herbalistLevelGrowth(points, content), herbWorth(id, level, content));
 }
 
 // The herbs Jagna sells at the standing of the relation with her (the
