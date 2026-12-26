@@ -515,8 +515,8 @@ describe('Time Points and the narrator', () => {
     // Fishing, the field and the kitchen open at the same level (3054 A).
     assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
     assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne.');
-    // The recording says the old level: the line stays silent until the author has heard a cut one.
-    assert.deepEqual(lines.map((line) => line.voice), [undefined, ...lines.slice(1).map((line) => `audio/narration/${line.id}.mp3`)]);
+    // The first cut to the words without the level, accepted by the author (3665-1).
+    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('mining-welcome') > at('towers-ending'));
     assert.deepEqual(skipWords(tutorial.chapters.mining), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Górnictwo i Jubilerstwo czekają w zakładce Profesje.' });
@@ -586,9 +586,8 @@ describe('Time Points and the narrator', () => {
     // (data/pace.json).
     assert.equal(lines[0].text[0], 'System otworzył przed Tobą Labirynt.');
     assert.equal(lines.at(-1).text[0], 'Strażnicy strzegą Artefaktów. Pierwszy pokonany strażnik otworzy Ci Rdzeń.');
-    // The takes the author accepted on the review page (880), but the first, which says the old level: the line
-    // stays silent until he has heard a cut one.
-    assert.deepEqual(lines.map((line) => line.voice), [undefined, ...lines.slice(1).map((line) => `audio/narration/${line.id}.mp3`)]);
+    // The takes the author accepted on the review page (880), the first cut to the words without the level (3665-2).
+    assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('labyrinth-welcome') > at('portals-sweep'));
     assert.deepEqual(skipWords(tutorial.chapters.labyrinth), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Labirynt czeka w Osadzie, w Sali prób.' });
