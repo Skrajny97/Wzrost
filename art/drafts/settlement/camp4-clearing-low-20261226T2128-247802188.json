@@ -1,0 +1,14 @@
+{
+  "id": "camp4-clearing-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green forest as in the rest of the picture, seamless: every thing that reaches the empty strips from both sides goes on through them: the wooden palisade of pointed dark stakes goes on without a gap, the trodden clearings of light brown earth, the grass with a few small flowers and ferns, the dark firs and round green trees before and behind the palisade, every tree whole; no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp4/clearing-low.png",
+  "mask": "art/inputs/camp4/clearing-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}

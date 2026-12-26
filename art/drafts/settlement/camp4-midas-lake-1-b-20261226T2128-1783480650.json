@@ -1,0 +1,14 @@
+{
+  "id": "camp4-midas-lake-1-b",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference picture: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the first poor state of a golden pond: a small puddle of clear turquoise water in a ring of a few uneven grey field stones, two or three gold glints on its bottom, one small tuft of brown-green reeds; nothing else: no bridge, no spring, no lantern, no building",
+  "style": "art/references/camp4/style/pond-crop.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024479860214021473
+  },
+  "images": 1
+}

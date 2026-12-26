@@ -1,0 +1,23 @@
+{
+  "id": "camp4-sawmill-3b",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great sawmill of the camp, long and low, with a big round wheel at its left end: an open shed under one single slanting roof of grey-brown mossy wooden shingles, high at the back and low at the front like a lean-to, with no ridge and no gable, carried by thick dark posts and open along its whole front that faces the lower right, at its left end a big dark wooden waterwheel with eight straight spokes, turned by clear water running down from a long wooden trough on trestles, under the roof a long saw bench with a thick log on it, at the right end a stack of round logs, before it a neat pile of sawn planks, a small warm lantern on a post; exactly as large as in the plan, with an empty margin on every side",
+  "style": "art/references/camp4/style/midas-lake.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/sawmill-plan.png",
+      "usage": "only a rough plan: keep exactly its arrangement, its size, its place in the picture and above all the shape of its roof, one single slope without a ridge; draw it in the fine make of the other pictures"
+    },
+    {
+      "path": "art/references/camp4/sawmill-3-first.png",
+      "usage": "the same sawmill in the right make: the same shingles, logs, waterwheel, trough, running water and planks; but its roof must become the one single slope of the plan and nothing may be cut off"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035650791062249
+  },
+  "images": 4
+}

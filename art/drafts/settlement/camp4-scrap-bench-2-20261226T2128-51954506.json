@@ -1,0 +1,23 @@
+{
+  "id": "camp4-scrap-bench-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the scrapyard of the camp halfway grown: one heap of old iron, broken swords, dented helmets and rusty round shields with blades sticking out of it, before it a small iron beam scale with two pans hanging from a plain wooden post with a crossbar, a wooden wheelbarrow with scrap, behind the heap a short piece of low fence of rough dark stakes; smaller and plainer than the full-grown yard: no canopy, no gate, no big cart, no house, no roof, no ground drawn under it",
+  "style": "art/references/camp4/style/mine.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/scrap-bench-3.png",
+      "usage": "this very place full-grown: the same materials, the same colours, the same light, the same fineness of detail and the same kind of parts; draw its earlier, smaller, lower and plainer state described in the text, with fewer things around it"
+    },
+    {
+      "path": "art/references/camp4/style/quarry.png",
+      "usage": "another building of the same camp: draw in exactly its make, the same dark brown of the logs, the same grey of the stone, the same mossy grey-brown shingles, the same light and darkness, the same fineness of detail and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080535323354933
+  },
+  "images": 4
+}

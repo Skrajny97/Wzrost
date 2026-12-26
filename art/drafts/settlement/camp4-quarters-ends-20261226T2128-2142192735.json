@@ -1,0 +1,14 @@
+{
+  "id": "camp4-quarters-ends",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art of one long low log house of an old slavic hunters' camp on a plain olive green background: complete the house where the picture ended: the stone chimney's top behind the ridge, the far right end of the shingle roof with its wooden edge board and eave, the right corner of the log wall, the left eave and the left corner of the gable wall; exactly the same make, colours and dark outlines as the rest of the house; around it only the plain olive green background, nothing else",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp4/quarters-ends.png",
+  "mask": "art/inputs/camp4/quarters-ends-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
