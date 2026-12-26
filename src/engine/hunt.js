@@ -122,7 +122,9 @@ export function explorationPace(minutes, content, level = 0) {
 // itemów. Znacznie zwiększyć” and „od 15 do 25 poziomu też niech bedzie
 // zwiekszony drop ale w tych zakresach niech sie wypłaszcza osiagajac na 25
 // poziomie aktualny stan”): `factor` up to `fullTo`, falling in a straight
-// line to 1 at `until`, 1 from there on.
+// line to 1 at `until`, 1 from there on. A server whose levels take longer
+// ends them sooner (youngChests in data/pace.json), so that by the twentieth
+// level a character has found as many items as before.
 /**
  * @param {number} level
  * @param {Content} content
@@ -1186,7 +1188,7 @@ export function simulateHunt(
   // its loot, from its own seed; none for a character below the level the
   // cards drop from (cardsDrop: the Osada's, 12.12.2026), whose collection
   // still adds its XP and gold.
-  const cardRng = cards && content.cards && cardsDrop(character.level ?? 1, content) ? createRng(`${lootSeed ?? seed}:cards`) : null;
+  const cardRng = cards && content.cards && cardsDrop(character.level ?? 1, content, character.kept) ? createRng(`${lootSeed ?? seed}:cards`) : null;
   /** @type {string[]} */
   const cardsFound = [];
   // And the packs of cards found instead of a card (drops.packShare).
@@ -1735,8 +1737,8 @@ export function levelUpMessages(character, { level, classLevel = character.class
   messages.push(say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }));
   if (skillGain > 0) messages.push(say(texts, 'skillPoints', 0, { points: skillGain }));
   if (heal) messages.push(say(texts, character.appearance === 'female' ? 'levelHealFemale' : 'levelHeal', 0, {}));
-  for (let at = character.level + 1; at <= level; at++) messages.push(...unlockMessages(at, content));
-  for (let at = character.classLevel + 1; at <= classLevel; at++) messages.push(...classUnlockMessages(at, content));
+  for (let at = character.level + 1; at <= level; at++) messages.push(...unlockMessages(at, content, character.kept));
+  for (let at = character.classLevel + 1; at <= classLevel; at++) messages.push(...classUnlockMessages(at, content, character.kept));
   return messages;
 }
 

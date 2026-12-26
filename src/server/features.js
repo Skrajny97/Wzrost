@@ -71,6 +71,7 @@ let guildMap = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
+let pace = '0';
 /** @type {string | undefined} */
 let epicSkins;
 
@@ -121,6 +122,7 @@ export function readFeatures(env) {
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
   epicSkins = env.EPIC_SKINS;
+  pace = env.PACE || '0';
 }
 
 export const professionsOn = () => professions;
@@ -353,3 +355,15 @@ export const statsByHandOn = () => statsByHand;
 /** @param {{ since?: string, unfinished?: string[] }} item */
 export const epicSkinOn = (item) => epicSkinShown(item, epicSkins);
 export const epicSkinsState = () => epicSkins;
+// The server's pace (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
+// „Tempo serwera w jednym miejscu”): the number of a server with an entry
+// there, which says what its levels cost and from which level each part of
+// the game opens; "0" is the game. It travels as the switches above do:
+// content.js lays its numbers over the data once, the page gets them with the
+// content, and so does the iPhone app, whose code needs no mark for it. A
+// deployment never changes its PACE: its characters' XP would mean other
+// levels. When the numbers of an entry change, the characters go along by a
+// migration (0335_twice_as_slow.sql). The dev server takes another with --var
+// PACE:1, and a name without an entry ("data") plays the data's own numbers,
+// as most tests do.
+export const serverPace = () => pace;

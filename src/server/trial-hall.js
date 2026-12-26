@@ -91,7 +91,7 @@ export function trialHallView(row, now) {
 export async function enterTrialHall(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'trial-hall');
   const hall = trialHallOf(content());
   if (!hall) throw new ApiError(404, 'not_found', 'Sali prób jeszcze nie ma.');
   const now = context.now;

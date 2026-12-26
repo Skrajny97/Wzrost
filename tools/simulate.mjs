@@ -156,7 +156,8 @@ const list = (value, fallback) => (typeof value === 'string' ? value.split(',') 
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const content = engine.buildContent(loadData());
+  // With the game's pace (data/pace.json, server 0): the hours to a level are the game's.
+  const content = engine.buildContent(engine.withPace(loadData(), '0'));
   const classes = list(options.classes, content.classes.map((cls) => cls.id));
   const levels = list(options.levels, ['1', '5', '10', '20', '26', '35', '50']).map(Number);
   const minutesList = list(options.minutes, ['5', '30', '120', '240']).map(Number);

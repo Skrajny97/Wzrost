@@ -14,7 +14,7 @@ import { requireOpen } from './settlement.js';
 
 function requireBrotherhoods(row) {
   if (!brotherhoodsOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(row);
+  requireOpen(row, 'settlement');
 }
 
 // The creatures the Łowisko offers the character, each with the place of its hunt, from what the character

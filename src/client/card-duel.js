@@ -33,7 +33,7 @@ import { formatCountdown, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { narratorIdle } from './narrator.js';
 import { playSound } from './sound.js';
-import { call, serverNow, state } from './state.js';
+import { call, placeOpen, serverNow, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
 
 // The Karty's page of the matches in the Salon Gier (#354, cards.js).
@@ -162,9 +162,9 @@ function matchBegun(duel) {
 // --- 908.1 and 908.2: the button and the challenge -------------------------
 
 // „Zagraj w karty” on another player's card (profile.js), while its player
-// is in the game (the server's `cardDuel`) and the Osada is open here.
+// is in the game (the server's `cardDuel`) and the Salon Gier is open here.
 export function duelButton(profile) {
-  if (!profile.cardDuel || !state.character?.settlementOpen) return null;
+  if (!profile.cardDuel || !placeOpen('casino')) return null;
   return h('button', {
     type: 'button',
     class: 'button button--system button--small duel-button',

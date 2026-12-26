@@ -96,10 +96,11 @@ import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { keptLevel } from './kept.js';
 import { cardTextsHere, requireParlour } from './parlour.js';
 import { parlourClosed } from './platform.js';
 import { withRelation } from './relations.js';
-import { requireOpen, settlementOf } from './settlement.js';
+import { placeOf, requireOpen, settlementOf } from './settlement.js';
 
 const rules = () => content().cards;
 const newSeed = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -108,11 +109,10 @@ const matchChanged = () => new ApiError(409, 'match_changed', 'Partia zmieniła 
 // stage (873 A), with a small summary in place of their state.
 const KEEP_FINISHED_MS = 14 * 24 * 3600 * 1000;
 
-// Off, nothing of the cards answers; the Osada's rules for the rest (the
-// Salon opens with it).
+// Off, nothing of the cards answers; the Salon Gier's rule for the rest.
 function requireCards(row) {
   if (!cardsOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(row);
+  requireOpen(row, 'casino');
 }
 
 // The character's game at the table on `day` (the Polish day): the starter
@@ -286,7 +286,7 @@ export const cardsHere = () => cardsOn() && Boolean(rules());
 // the level the Osada opens at, the author 12.12.2026), where the game has
 // them: what every source that drops one asks (sourceCards, the
 // explorations' cards of effects in hunts.js, the Labyrinth's).
-export const cardsDropFor = (row) => cardsHere() && cardsDrop(row.level, content());
+export const cardsDropFor = (row) => cardsHere() && cardsDrop(row.level, content(), keptLevel(row));
 
 // The level whose lands the professions' and the Gildia's cards come from
 // (903): the higher of the character's level and its class level.
@@ -956,6 +956,7 @@ export async function startMatch(context) {
   const asksResident = body?.resident !== undefined && body?.resident !== null;
   const table = asksResident ? residentTable(body.resident, content()) : null;
   if (asksResident && !table) throw new ApiError(400, 'invalid_resident', 'Ten mieszkaniec nie gra w karty.');
+  if (table) requireOpen(row, placeOf(table.id));
   const tier = table ? null : hostTier(body?.tier, content());
   const rival = table ?? tier;
   const [collection, running, effectDecks] = await Promise.all([cardCollection(db, row.id), runningMatch(db, row.id), effectDecksOf(db, [row.id])]);

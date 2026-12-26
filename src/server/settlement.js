@@ -63,6 +63,7 @@ import {
   DAILY,
   findOrder,
   fineGold,
+  freeReset,
   goodStock,
   goodsOf,
   herbalistLevelGrowth,
@@ -90,6 +91,7 @@ import {
   parseStack,
   pathResetCost,
   piecesOfRarity,
+  placeUnlock,
   potionPrice,
   professionState,
   propertyName,
@@ -161,6 +163,7 @@ import {
   engineCharacter,
   knowingCharacter,
   loadPlayer,
+  placeOpen,
   questsNow,
   requireBuildPlayer,
   requireIdle,
@@ -365,11 +368,26 @@ const affixLabel = (item, index) => {
   return `${propertyName(affix.stat, content())}: +${affix.value}`;
 };
 
-export function requireOpen(row) {
+// Every way into the Osada asks here first and names what it guards: a place of
+// its board (data/settlement.json), or 'settlement' for what belongs to none of
+// them. The places open one module after another (data/pace.json), each for
+// itself, as placeOpen in characters.js says. "Testuj Osadę" opens them all.
+export function requireOpen(row, place) {
   const unlock = content().unlocksById.settlement;
   if (!settlementOn() || !content().settlement) throw new ApiError(404, 'not_found', 'Osady jeszcze nie ma.');
   if (row.level < unlock.level && !settlementOf(row).test) throw new ApiError(403, 'locked', `Osadę odblokujesz na poziomie postaci ${unlock.level}.`);
+  if (place !== 'settlement' && !placeOpen(row, place)) throw new ApiError(403, 'locked', placeLock(place));
 }
+
+// When a place still closed opens, in words.
+export function placeLock(place) {
+  const { name } = content().settlement.places.find((one) => one.id === place);
+  const { level, classLevel } = placeUnlock(place, content());
+  return level === undefined ? t('{name} otworzy się na {level}. poziomie klasy.', { name, level: classLevel }) : t('{name} otworzy się na {level}. poziomie postaci.', { name, level });
+}
+
+// The place where a resident of the Osada is met.
+export const placeOf = (residentId) => content().settlement.places.find((place) => place.resident === residentId).id;
 
 // A good's name on the board.
 export function goodLabel({ kind, key, level }) {
@@ -472,7 +490,7 @@ const orderKinds = (row) => {
 export async function chooseOrderKinds(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'board');
   if (leafOf(row, 'chosen-order') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
   const known = orderKinds(row);
@@ -539,8 +557,8 @@ export function settlementView(player, stored, board, now) {
     const points = stored.relations[resident.id] ?? 0;
     const standing = standingOf(points, content());
     // `cards`: the resident plays Talia Systemu at its place (904 B), where
-    // the game has the cards.
-    const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
+    // the game has the cards and the character the Salon they come from.
+    const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content())) && placeOpen(player.row, 'casino');
     // With the Bractwa module on, the Bractwa have standings of their own.
     const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), ...(brotherhoodsOn() && { reputation: perksBy(stored) }) });
     return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
@@ -607,7 +625,7 @@ export function settlementView(player, stored, board, now) {
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
     wanted,
     // The Stajnia's mounts and the character's (stable.js).
-    stable: stableView(stored),
+    stable: stableView(player.row, stored),
     // The parcels waiting at the Targowisko (market.js), for its dot.
     market: { waiting: player.marketWaiting ?? 0 },
     companions: companionsView(player, stored, now),
@@ -675,7 +693,7 @@ function imbueView(player, stored) {
 export async function imbueAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'enchanter');
   const body = await readJson(context.request);
   if (body.companionId !== undefined) return imbueOnCompanion(context, session, player, body);
   const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
@@ -814,7 +832,7 @@ function herbalistView(player, stored, now) {
 export async function sellToHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'herbalist');
   const body = await readJson(context.request);
   // Only the two kinds: "constructor" found Object in a plain object's
   // lookup (the code review, 12.11.2026: an error of the server).
@@ -863,7 +881,7 @@ export async function sellToHerbalist(context) {
 export async function buyFromHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'herbalist');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const { herbalist } = content().settlement;
@@ -1480,7 +1498,7 @@ function giftsLeftView(row) {
 // glade gives them to nobody twice.
 export async function claimStandingGifts(context) {
   const { row } = (await requirePlayer(context)).player;
-  requireOpen(row);
+  requireOpen(row, 'settlement');
   const gifts = giftsLeft(row);
   if (!gifts) throw new ApiError(409, 'no_gifts', 'Te podarunki są już odebrane.');
   const db = context.env.DB;
@@ -1506,10 +1524,11 @@ export async function claimStandingGifts(context) {
 export async function claimStandingReward(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'settlement');
   const body = await readJson(context.request);
   const brotherhood = content().settlement.brotherhoods.find((one) => one.id === body.brotherhood);
   if (!brotherhood) throw new ApiError(404, 'no_brotherhood', 'Nie ma takiego Bractwa.');
+  requireOpen(row, placeOf(brotherhood.resident));
   const stored = settlementOf(row);
   const due = standingRewardsDue(brotherhood.id, pointsWith(stored)[brotherhood.id] ?? 0, stored.rewarded?.[brotherhood.id] ?? 0, content());
   if (!due) throw new ApiError(409, 'no_reward', 'Nagroda za ten stopień jest już odebrana.');
@@ -1602,7 +1621,7 @@ async function takeOrderShortfall(db, userId, player, orderId, now) {
 
 export async function getSettlement(context) {
   const { player } = await requirePlayer(context);
-  requireOpen(player.row);
+  requireOpen(player.row, 'settlement');
   const read = settlementOf(player.row);
   const board = settlementBoard(player.row, read, context.now);
   // The day's first look keeps what the day's wanted posters are drawn
@@ -1648,7 +1667,7 @@ function oakPayment(row, board, orderId) {
 export async function deliverSettlementOrder(context) {
   const found = await requirePlayer(context);
   const { session } = found;
-  requireOpen(found.player.row);
+  requireOpen(found.player.row, 'board');
   const body = await readJson(context.request);
   // With `fromChest` what the order lacks comes from the Skrzynia Konta
   // first (#534), and the delivery goes on with the character as it is then.
@@ -1760,7 +1779,7 @@ async function handOver(db, player, done, { settlement, quests, trial = () => []
 export async function buyMug(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const stored = settlementOf(row);
   // The day's rumor the beggar's song told is the same the innkeeper tells,
   // still unused or used as it was.
@@ -1787,7 +1806,7 @@ export async function buyMug(context) {
 export async function hireCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -1818,7 +1837,7 @@ export async function hireCompanion(context) {
 export async function redrawCandidates(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const stored = settlementOf(row);
   const week = questPeriod('weekly', context.now, content()).key;
   const done = candidateDrawsOf(stored, context.now);
@@ -1842,7 +1861,7 @@ export async function redrawCandidates(context) {
 export async function dismissCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -1882,7 +1901,7 @@ export async function dismissCompanion(context) {
 export async function recallCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -1928,7 +1947,7 @@ const backToBag = (db, row, item, saved, now) => {
 export async function equipCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -1993,7 +2012,7 @@ const nothingBetter = (companion) =>
 export async function companionBestPlan(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   requireSimple(player);
   const companion = (settlementOf(row).companions ?? []).find((one) => one.id === new URL(context.request.url).searchParams.get('companionId'));
   if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
@@ -2011,7 +2030,7 @@ export async function companionBestPlan(context) {
 export async function equipCompanionBest(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   requireSimple(player);
   const body = await readJson(context.request);
   const stored = settlementOf(row);
@@ -2069,7 +2088,7 @@ export async function equipCompanionBest(context) {
 export async function previewCompanionItem(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const params = new URL(context.request.url).searchParams;
   const companion = (settlementOf(row).companions ?? []).find((one) => one.id === params.get('companionId'));
   if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
@@ -2107,7 +2126,7 @@ export async function previewCompanionItem(context) {
 export async function unequipCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -2153,7 +2172,7 @@ export async function unequipCompanion(context) {
 export async function upgradeCompanionItem(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = hiredOf(stored);
@@ -2222,7 +2241,7 @@ export async function upgradeCompanionItem(context) {
 export async function setCompanionStay(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -2253,7 +2272,7 @@ export async function setCompanionStay(context) {
 export async function takeCompanionGift(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -2286,7 +2305,7 @@ export async function takeCompanionGift(context) {
 export async function talkWithCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
@@ -2317,7 +2336,7 @@ export async function talkWithCompanion(context) {
 export async function talkWithAll(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'tavern');
   const stored = settlementOf(row);
   const hired = stored.companions ?? [];
   const week = weekFor(row, context.now);
@@ -2352,7 +2371,7 @@ const rerollsView = ({ daily, left }) => ({ daily, left });
 export async function rerollSettlementOrder(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'board');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const settled = settlementBoard(row, stored, context.now);
@@ -2376,7 +2395,7 @@ export async function rerollSettlementOrder(context) {
 export async function rejectSettlementOrder(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'board');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const board = rejectOrder(settlementBoard(row, stored, context.now), body.orderId, context.now, content());
@@ -2407,7 +2426,7 @@ export async function rejectSettlementOrder(context) {
 export async function reforgeAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'enchanter');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   if (pendingOf(stored, player.items)) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
@@ -2535,7 +2554,7 @@ const reforgeResult = (before, after, affix) => ({ itemId: after.id, name: itemN
 export async function chooseReforged(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'enchanter');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const pending = pendingOf(stored, player.items);
@@ -2603,7 +2622,7 @@ async function chooseOnCompanion(context, session, player, stored, pending, body
 // Statystyki) and the scrolls the character holds, as he sells one only to
 // a character without one.
 function scrollView(row) {
-  const gold = statResetCost(row.level, content());
+  const gold = freeReset({ level: row.level, classLevel: row.class_level }, content()) ? null : statResetCost(row.level, content());
   return gold === null ? null : { gold, owned: row.oblivion_scrolls ?? 0 };
 }
 
@@ -2627,7 +2646,7 @@ export async function hermitService(context) {
   if (body.service === 'chamber-take') return takeFromChamber(context, body);
   const { session, player } = await requireBuildPlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'hermitage');
   const character = engineCharacter(row);
   if (body.service === 'evolution') return changeEvolution(context, session, player, body);
   let gold;
@@ -2690,7 +2709,7 @@ function chamberView(stored) {
 async function putIntoChamber(context, body) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'hermitage');
   const item = bagItems(player).find((one) => one.id === Number(body.itemId)) ?? null;
   if (!item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w plecaku.');
   requireOffRack(player, item);
@@ -2721,7 +2740,7 @@ async function putIntoChamber(context, body) {
 async function takeFromChamber(context, body) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'hermitage');
   const stored = settlementOf(row);
   const entries = chamberEntries(stored.chamber);
   const entry = entries.find((one) => one.id === Number(body.id));
@@ -2749,7 +2768,7 @@ async function takeFromChamber(context, body) {
 async function buyTimePoints(context, body) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'hermitage');
   const { count } = body;
   if (!Number.isInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz, ile Punktów Czasu kupić.');
   const stored = settlementOf(row);

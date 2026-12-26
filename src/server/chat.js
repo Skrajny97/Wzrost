@@ -530,7 +530,7 @@ export async function requireChatter(context, beside = () => []) {
     session,
     read: [characters, accounts, ...read],
   } = await requirePlayableWith(context, (id) => [
-    db.prepare(`SELECT id, name, level, class_id, cosmetics FROM characters WHERE id = ${OF_SESSION.id}`).bind(id),
+    db.prepare(`SELECT id, name, level, class_id, cosmetics, prefs FROM characters WHERE id = ${OF_SESSION.id}`).bind(id),
     db.prepare(`SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
     ...beside(id),
   ]);

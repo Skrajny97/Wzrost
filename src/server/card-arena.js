@@ -73,6 +73,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn, cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { rowUnlocked } from './kept.js';
 import { requireOpen } from './settlement.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -91,14 +92,14 @@ export const cardArenaHere = () => arenaOn() && cardsOn() && Boolean(content().c
 // Osada is open.
 function requireCardArena(row) {
   if (!cardArenaHere()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(row);
-  if (row.level < unlockLevel()) throw new ApiError(403, 'locked', arenaRules(content()).texts.locked.replace('{level}', String(unlockLevel())));
+  requireOpen(row, 'arena');
+  if (!rowUnlocked('arena', row)) throw new ApiError(403, 'locked', arenaRules(content()).texts.locked.replace('{level}', String(unlockLevel())));
 }
 
 // A character the Karty may offer as a rival to `row`'s, as the duels: of
 // another account, played or set aside, at the Arena's level at least,
 // with a deck of its own or none (it defends with defenceDeck then).
-const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rival.level >= unlockLevel();
+const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rowUnlocked('arena', rival);
 
 // Every request of the Karty first catches up with time, in one batch, as
 // the duels' (pvp-arena.js): the weeks gone by frozen once for everyone,

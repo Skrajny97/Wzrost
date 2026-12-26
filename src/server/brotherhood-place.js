@@ -151,7 +151,7 @@ const HOUSE = ['food', 'tools', 'medicine'];
 
 function requireHuts(row) {
   if (!brotherhoodsOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(row);
+  requireOpen(row, 'settlement');
 }
 
 // The narrator's day now, „2026-12-22” (Polish time), as the quests have it.

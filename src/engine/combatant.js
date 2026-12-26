@@ -12,6 +12,7 @@ import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { weaponStatsOf } from './side-stats.js';
 import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf, summonForceOf } from './stat-gives.js';
 import { computeStats, ownStatsOf } from './stats.js';
+import { reached } from './unlocks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -34,7 +35,7 @@ export const challengeAt = (level, content) => (level >= content.balance.challen
 // Trudna wyprawa (629 A), 'hell' for a Piekielna (the author, 19.11.2026:
 // „2 razy trudniejsza niz Trudna wyprawa 1,5x lepszy drop”). Its numbers
 // (challenge.hard or challenge.hell) from the challenge's level, null for a
-// plain one or before that level.
+// plain one or before that level. Who may choose it is challengeOpen's.
 /**
  * @param {boolean | 'hell'} hard
  * @param {number} level
@@ -42,6 +43,29 @@ export const challengeAt = (level, content) => (level >= content.balance.challen
  * @returns {Record<string, any> | null}
  */
 export const challengeMode = (hard, level, content) => (hard ? (challengeAt(level, content)?.[hard === 'hell' ? 'hell' : 'hard'] ?? null) : null);
+
+// The character level a Trudna (true) or a Piekielna ('hell') opens at: its
+// own (`fromLevel`, pace.js), or the challenge's where the data has no pace
+// laid over it; the plain explorations get harder from the challenge's.
+/**
+ * @param {boolean | 'hell'} hard
+ * @param {Content} content
+ * @returns {number}
+ */
+export function challengeFrom(hard, content) {
+  const { challenge } = content.balance;
+  return Math.max(challenge.fromLevel, challenge[hard === 'hell' ? 'hell' : 'hard']?.fromLevel ?? 0);
+}
+
+// Whether a character may set out on one: from that level, or as long as it
+// has been open to it (reached in unlocks.js).
+/**
+ * @param {boolean | 'hell'} hard
+ * @param {import('./unlocks.js').CharacterLevels} who
+ * @param {Content} content
+ */
+export const challengeOpen = (hard, who, content) =>
+  Boolean(hard) && reached({ level: challengeFrom(hard, content), before: content.balance.challenge[hard === 'hell' ? 'hell' : 'hard']?.before }, who);
 
 // `statBoost`: shares some stats are raised by for a while, by stat (a
 // potion of focus, potions.js). A character in a fight of a week that

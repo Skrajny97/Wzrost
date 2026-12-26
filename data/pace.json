@@ -1,0 +1,131 @@
+{
+  "$comment": "Tempo serwera (src/engine/pace.js; DECISIONS.md, „Tempo serwera w jednym miejscu” i „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”): ile kosztują poziomy, od którego poziomu otwiera się każda część gry i co musi iść razem z nimi. Te liczby kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze. Który serwer prowadzi wdrożenie, mówi PACE w wrangler.jsonc. Poziom otwarcia, który tu jest wyższy niż w pozostałych plikach, zostawia tamten jako dawny (before): co postać miała otwarte w dniu zmiany, zostaje jej otwarte. Angielskie teksty są w data/en/pace.json.",
+  "servers": {
+    "0": {
+      "$comment": "Serwer 0, czyli dzisiejsza gra (decyzje autora z 26.12.2026: „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey” i „krzywą wzrostu wymaganego xpa zmodyfikować by nie była tak bijąca po twarzy w okolicach tego 250 poziomu, tylko była stale rosnąca po prostu”). Otwarcia ma te same co serwer 1 (like), a własne są tylko liczby poniżej.",
+      "like": "1",
+      "levels": {
+        "$comment": "Pierwsze 12 poziomów postaci i klasy trwa dwa razy tyle godzin eksploracji co dawniej (times). Od 13. każdy trwa o tyle procent dłużej niż poprzedni (growth: poziom i procent). Procent nigdy nie rośnie, więc krzywa nigdzie nie robi się nagle stroma. Do 100. poziomu wychodzi dwa razy tyle co dawniej, a dalej, z 1,025%, najwyżej trzy razy. Tylko 1. poziom postaci kosztuje tyle co dawniej (asToday), bo wprowadzenie po pierwszej wyprawie prowadzi do Statystyk, a te otwierają się na 2. poziomie. Zmiana tych liczb wymaga migracji, która przelicza zebrane doświadczenie (tools/level-curve.mjs).",
+        "asToday": 1,
+        "times": 2,
+        "growth": [[13, 11], [28, 11], [32, 9.05], [36, 6.81], [40, 4.9], [45, 3.22], [50, 2.64], [60, 1.69], [72, 1.32], [100, 1.025], [350, 1.025], [500, 0.13]]
+      },
+      "unlocks": {
+        "$comment": "Dłuższe wyprawy zostają na serwerze 0 na dawnych poziomach. Otwarte wcześniej, cofnęłyby wolniejsze pierwsze poziomy komuś, kto zagląda parę razy dziennie.",
+        "hunts-1h": { "level": 25 },
+        "hunts-2h": { "level": 35 },
+        "hunts-4h": { "level": 50 },
+        "hunts-8h": { "level": 75 }
+      },
+      "professionMinutes": 20,
+      "youngChests": { "factor": 4, "fullTo": 7, "until": 12 }
+    },
+    "1": {
+      "$comment": "Serwer 1: wolniejsze poziomy i Osada otwierana modułami (plan 3563, przyjęty 25.12.2026).",
+      "levels": {
+        "$comment": "Godziny eksploracji na poziom, czytane tylko przez doświadczenie potrzebne na poziom (xpToNext). Stwory, przedmioty, złoto, miejsca i walki czytają dalej progression.levelHours z balance.json, a omdlenie i Plac treningowy liczą się z tego, ile poziom kosztował dawniej. Do poziomu asToday postać potrzebuje tyle co dawniej, a wyżej, do 150. poziomu, przez punkty hours idzie gładka krzywa, tak jak przez levelHours (punkt na 200. poziomie trzyma tylko jej kształt przed 150.). Od 151. poziomu każdy trwa o tyle procent dłużej niż poprzedni (growth: poziom i procent), tak samo jak na serwerze 0, żeby krzywa nigdzie nie robiła się nagle stroma. Poziom klasy do classAsToday kosztuje tyle co dawniej (pierwszą umiejętność wybiera się pierwszego dnia), od classJoins tyle godzin co poziom postaci, a pomiędzy nimi rośnie krok po kroku.",
+        "asToday": 4,
+        "hours": [
+          { "level": 4, "hours": 0.134 },
+          { "level": 5, "hours": 0.33 },
+          { "level": 6, "hours": 0.9 },
+          { "level": 7, "hours": 2 },
+          { "level": 8, "hours": 3.6 },
+          { "level": 9, "hours": 5.6 },
+          { "level": 10, "hours": 8 },
+          { "level": 12, "hours": 11 },
+          { "level": 15, "hours": 13.4 },
+          { "level": 20, "hours": 16.2 },
+          { "level": 25, "hours": 18.8 },
+          { "level": 30, "hours": 21.4 },
+          { "level": 40, "hours": 25.6 },
+          { "level": 50, "hours": 28.8 },
+          { "level": 75, "hours": 35 },
+          { "level": 100, "hours": 41 },
+          { "level": 150, "hours": 54 },
+          { "level": 200, "hours": 76 }
+        ],
+        "growth": [[151, 0.6], [170, 1.025], [350, 1.025], [500, 0.13]],
+        "classAsToday": 10,
+        "classJoins": 18
+      },
+      "unlocks": {
+        "$comment": "Poziomy wpisów z unlocks.json na tym serwerze, a przy message także ich komunikat Systemu. Profesja bierze stąd swój unlockLevel, a guild to też poziom założyciela gildii (found.level w guilds.json). Czego tu nie ma, otwiera się na poziomie z unlocks.json.",
+        "hunts-1h": { "level": 5 },
+        "hunts-2h": { "level": 10 },
+        "hunts-4h": { "level": 15 },
+        "hunts-8h": { "level": 20 },
+        "professions": { "level": 10 },
+        "crafting": { "level": 15 },
+        "mining": { "level": 15 },
+        "jewelcrafting": { "level": 15 },
+        "fishing": { "level": 20 },
+        "farming": { "level": 20 },
+        "cooking": { "level": 20 },
+        "guild": { "level": 15 },
+        "settlement": {
+          "level": 20,
+          "message": "Odblokowano Osadę. Na początek czeka tam Tablica zleceń, a kolejne miejsca otworzą się z Twoim poziomem."
+        },
+        "arena": { "level": 40 },
+        "labyrinth": { "level": 45 },
+        "oak": { "level": 100 }
+      },
+      "settlement": {
+        "$comment": "Moduły Osady: miejsca, które otwierają się później niż ona sama. Moduł z poziomem postaci (level) albo klasy (classLevel) dostaje własny wpis wśród odblokowań, z nazwą i komunikatem Systemu. Moduł bez poziomu otwiera wpis z unlocks.json o tym samym id. Tablica zleceń otwiera się razem z Osadą.",
+        "modules": [
+          {
+            "id": "settlement-crafts",
+            "places": ["herbalist", "tannery", "forge"],
+            "level": 25,
+            "name": "Chata zielarki, Garbarnia i Kuźnia",
+            "message": "Odblokowano w Osadzie Chatę zielarki, Garbarnię i Kuźnię. Kupisz tam zioła, materiały i zwoje do ulepszania."
+          },
+          {
+            "id": "settlement-tavern",
+            "places": ["tavern", "casino"],
+            "level": 30,
+            "name": "Karczma i Salon Gier",
+            "message": "Odblokowano w Osadzie Karczmę i Salon Gier. W Karczmie zwerbujesz towarzyszy na wyprawy, a w Salonie zagrasz w karty."
+          },
+          {
+            "id": "settlement-market",
+            "places": ["market", "enchanter"],
+            "level": 35,
+            "name": "Targowisko i Pracownia Zaklinaczki",
+            "message": "Odblokowano w Osadzie Targowisko i Pracownię Zaklinaczki. Na Targowisku handlujesz z innymi graczami, a Zaklinaczka zmieni afiksy Twoich przedmiotów."
+          },
+          { "id": "arena", "places": ["arena"] },
+          {
+            "id": "settlement-trials",
+            "places": ["trial-hall"],
+            "level": 45,
+            "name": "Sala prób",
+            "message": "Odblokowano w Osadzie Salę prób. Raz dziennie stoczysz tam trzy walki, a gdy je wygrasz, wejdziesz wcześniej do następnego miejsca wypraw."
+          },
+          {
+            "id": "settlement-stable",
+            "places": ["stable"],
+            "level": 50,
+            "name": "Stajnia",
+            "message": "Odblokowano w Osadzie Stajnię. Kupisz tam wierzchowca, z którym wyprawy trwają krócej."
+          },
+          {
+            "id": "settlement-hermitage",
+            "places": ["hermitage"],
+            "classLevel": 50,
+            "name": "Chata Pustelnika",
+            "message": "Odblokowano w Osadzie Chatę Pustelnika. Od teraz do zerowania punktów potrzebujesz Zwoju Niepamięci: dostajesz go za każdą ewolucję, a kolejny sprzeda Ci Pustelnik."
+          },
+          { "id": "oak", "places": ["oak"] }
+        ]
+      },
+      "freeResetUntil": "hermitage",
+      "harder": { "hard": 35, "hell": 65 },
+      "mounts": { "pony": 50, "horse": 100, "steed": 150 },
+      "professionMinutes": 40,
+      "youngChests": { "factor": 4, "fullTo": 4, "until": 8 },
+      "rewardsOnlyOpen": true
+    }
+  }
+}

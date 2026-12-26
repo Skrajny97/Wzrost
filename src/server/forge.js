@@ -122,7 +122,7 @@ function grown(stored, gold, level, now, row) {
 export async function buyScrolls(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'forge');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const steady = body.kind === 'steady';
@@ -203,7 +203,7 @@ const raisedView = (id, before, after, gold, points) => ({
 export async function raiseAtForge(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'forge');
   const body = await readJson(context.request);
   if (body.companionId !== undefined) return raiseOnCompanion(context, session, player, body);
   const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));

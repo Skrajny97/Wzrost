@@ -69,6 +69,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { rowUnlocked } from './kept.js';
 import { requireOpen } from './settlement.js';
 import { teamArenaBrief } from './team-arena.js';
 
@@ -83,13 +84,13 @@ const changed = () => new ApiError(409, 'arena_changed', 'Arena zmieniła się w
 // unlock's level.
 function requireArena(row) {
   if (!arenaOn() || !rules()) throw new ApiError(404, 'not_found', 'Areny jeszcze nie ma.');
-  requireOpen(row);
-  if (row.level < unlockLevel()) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
+  requireOpen(row, 'arena');
+  if (!rowUnlocked('arena', row)) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
 }
 
 // A character the Arena may offer as a rival to `row`'s: of another
 // account, played or set aside, at the Arena's level at least.
-const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rival.level >= unlockLevel();
+const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rowUnlocked('arena', rival);
 
 // Every request of the Arena first catches up with time, in one batch: the
 // weeks gone by are frozen, once for everyone, with the league, place and

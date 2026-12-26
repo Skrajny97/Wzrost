@@ -7,15 +7,24 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import balance from '../data/balance.json' with { type: 'json' };
-import enFaq from '../data/en/faq.json' with { type: 'json' };
-import faq from '../data/faq.json' with { type: 'json' };
+import rawEnFaq from '../data/en/faq.json' with { type: 'json' };
+import rawFaq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
 import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
 import unlocks from '../data/unlocks.json' with { type: 'json' };
+import { buildContent, faintPenalty, withPace, xpToNext } from '../src/engine/index.js';
+import { withLevels } from '../src/engine/pace.js';
+import { loadData } from '../tools/validate-data.mjs';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+
+// The words as the game shows them: the levels they name are put in from the
+// data, as another server may have others (data/pace.json).
+const shown = (data) => JSON.parse(JSON.stringify(withLevels(data, content.namedLevels)).replaceAll('{freeResetOf}', data.levelOf.character));
+const [faq, enFaq] = [shown(rawFaq), shown(rawEnFaq)];
 
 const starter = (id) => faq.entries.find((entry) => entry.id === id);
 
@@ -251,11 +260,10 @@ describe('FAQ with the Leże and the Mapa', () => {
 describe('the numbers in the starting answers', () => {
   const level = (id) => unlocks.find((unlock) => unlock.id === id).level;
   const { hermit, arena, market } = settlement;
-  const { timePoints, parties, progression, hunt } = balance;
+  const { timePoints, parties, progression } = balance;
   const chests = ['daily', 'weekly', 'monthly'].map((period) => quests.periods[period].chest.systemPoints);
   const numbers = {
     'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily],
-    defeat: [hunt.lateFaint.fromLevel],
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
@@ -286,4 +294,11 @@ describe('the numbers in the starting answers', () => {
       }
     });
   }
+
+  test('a defeat takes usually a quarter of a level at most, as its answer says, on the curve of the game', () => {
+    const game = buildContent(withPace(loadData(), '0'));
+    const shares = Array.from({ length: progression.maxLevel }, (_, index) => faintPenalty(index + 1, Infinity, game) / xpToNext(index + 1, game));
+    assert.ok(shares.filter((share) => share < 0.26).length > 400 && Math.max(...shares) <= 0.5);
+    assert.ok(starter('defeat').answer.includes('zwykle najwyżej ćwierć tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most a quarter of what the next level needs'));
+  });
 });

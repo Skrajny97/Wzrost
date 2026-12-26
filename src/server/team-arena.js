@@ -52,6 +52,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { teamArenaOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { rowUnlocked } from './kept.js';
 import { fighterOf } from './pvp-arena.js';
 import { ownerLevels, requireOpen } from './settlement.js';
 
@@ -74,8 +75,8 @@ export const teamArenaHere = () => teamArenaOn() && Boolean(rules());
 // is open, from the Arena's level.
 function requireTeamArena(row) {
   if (!teamArenaHere()) throw new ApiError(404, 'not_found', 'Areny drużynowej jeszcze nie ma.');
-  requireOpen(row);
-  if (row.level < unlockLevel()) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
+  requireOpen(row, 'arena');
+  if (!rowUnlocked('arena', row)) throw new ApiError(403, 'locked', texts().locked.replace('{level}', String(unlockLevel())));
 }
 
 // The companions of a character's team (teamCompanions): of those hired in
@@ -92,7 +93,7 @@ const weekNow = (now) => arenaWeek(now, content()).key;
 // character that fought this week may be challenged till the week's end,
 // so none keeps its place by telling its companions to stay in the Kwatery.
 const fairRival = (rival, row, week) =>
-  rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rival.level >= unlockLevel() && (rival.arena_week === week || teamOf(rival).length > 0);
+  rival.user_id !== row.user_id && ['player', 'aside'].includes(rival.role) && rowUnlocked('arena', rival) && (rival.arena_week === week || teamOf(rival).length > 0);
 
 // SQL: whether the character `c` has a hired companion not told to stay in
 // the Kwatery (teamOf), so a team. A broken or missing Osada has none.

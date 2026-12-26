@@ -8,10 +8,11 @@
 // brotherhood's reputation (the author named none). Each standing of that
 // relation above the first strengthens the mount (#394, relationShare).
 
-import { mountBlock, mountOf, mountPrice, mountStage, mountView, relationShare } from '../engine/index.js';
+import { mountBlock, mountOf, mountPrice, mountStage, mountView, opensAt, relationShare } from '../engine/index.js';
 import { content } from './content.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
+import { keptLevel, rowLevels } from './kept.js';
 import { withRelation } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 
@@ -23,8 +24,9 @@ import { requireOpen, settlementOf, settlementView } from './settlement.js';
 // the whole share it would shorten the wait by with this character: its
 // own (`own`) and the relation's (`relation`, #394), for the one it has at
 // the relation it has, and for one above at the relation the purchase
-// raises; one below is the mount's own.
-export function stableView(stored) {
+// raises; one below is the mount's own. A mount that has stayed open to the
+// character shows the level it was open from (opensAt in the engine).
+export function stableView(row, stored) {
   const { stable, residents } = content().settlement;
   if (!stable) return null;
   const stage = mountStage(stored, content());
@@ -40,6 +42,7 @@ export function stableView(stored) {
       return {
         stage: index + 1,
         ...mount,
+        level: opensAt(mount, keptLevel(row)),
         shorter: Math.round((mount.shorter + relation) * 10000) / 10000,
         own: mount.shorter,
         relation,
@@ -57,10 +60,10 @@ export function stableView(stored) {
 export async function buyMount(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
-  requireOpen(row);
+  requireOpen(row, 'stable');
   const body = await readJson(context.request);
   const stored = settlementOf(row);
-  const block = mountBlock(body.stage, mountStage(stored, content()), { level: row.level, gold: row.gold }, content());
+  const block = mountBlock(body.stage, mountStage(stored, content()), { ...rowLevels(row), gold: row.gold }, content());
   if (block) {
     const status = { invalid_mount: 400, locked: 403 }[block.code] ?? 409;
     throw new ApiError(status, block.code, block.message);

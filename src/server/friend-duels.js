@@ -22,6 +22,7 @@ import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { nameColorOf } from './cosmetics.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { rowUnlocked } from './kept.js';
 import { fighterOf } from './pvp-arena.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -40,7 +41,7 @@ export const duelsOn = () => friendDuelsOn() && Boolean(arenaRules(content())) &
 
 function requireDuels(character) {
   if (!duelsOn()) throw new ApiError(404, 'not_found', 'Pojedynków towarzyskich jeszcze nie ma.');
-  if (character.level < unlockLevel()) throw new ApiError(403, 'locked', t(texts().locked, { level: unlockLevel() }));
+  if (!rowUnlocked('arena', character)) throw new ApiError(403, 'locked', t(texts().locked, { level: unlockLevel() }));
 }
 
 // SQL: whether the characters `a` and `b` (columns or `?`) are friends.
@@ -90,7 +91,6 @@ export async function duelsOf(db, id, now) {
   if (unseen.length > 0) await db.prepare(`UPDATE friend_duels SET seen = 1 WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(unseen)).run();
   const open = (row) => ({ id: row.id, ...other(row), at: row.created_at, until: row.created_at + rules().hours * HOUR });
   return {
-    unlockLevel: unlockLevel(),
     hours: rules().hours,
     keepDays: rules().keepDays,
     incoming: incoming.results.map(open),
@@ -135,12 +135,12 @@ export async function challengeFriend(context) {
   const friendId = Number(body.id);
   const friend = Number.isInteger(friendId)
     ? await db
-        .prepare(`SELECT c.id, c.name, c.level FROM characters c WHERE c.id = ? AND c.${OWN_CHARACTERS} AND ${FRIENDS('?', 'c.id')}`)
+        .prepare(`SELECT c.id, c.name, c.level, c.prefs FROM characters c WHERE c.id = ? AND c.${OWN_CHARACTERS} AND ${FRIENDS('?', 'c.id')}`)
         .bind(friendId, character.id, character.id)
         .first()
     : null;
   if (!friend) throw new ApiError(404, 'not_friend', texts().notFriend);
-  if (friend.level < unlockLevel()) throw new ApiError(409, 'friend_locked', t(texts().friendLocked, { name: friend.name, level: unlockLevel() }));
+  if (!rowUnlocked('arena', friend)) throw new ApiError(409, 'friend_locked', t(texts().friendLocked, { name: friend.name, level: unlockLevel() }));
   // One challenge between two friends at a time, written only while none
   // waits, so two taps make one.
   const made = await db

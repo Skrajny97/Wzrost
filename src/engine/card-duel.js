@@ -408,14 +408,17 @@ export function duelPayout(result, stake, content) {
 // The stakes two characters may play for (901 B): none, or one of
 // Szczęsny's tiers' stakes at the lower of their levels, so the highest is
 // his top tier's (tierStake); only none while either is below minLevel.
+// `open`: whether both play for gold already, where the caller knows more of
+// them than their levels (kept.js on the server).
 /**
  * @param {number[]} levels
  * @param {Content} content
+ * @param {boolean} [open]
  * @returns {number[]}
  */
-export function duelStakes(levels, content) {
+export function duelStakes(levels, content, open = Math.min(...levels) >= liveRules(content).minLevel) {
   const level = Math.min(...levels);
-  if (level < liveRules(content).minLevel) return [0];
+  if (!open) return [0];
   return [0, ...new Set(hostTiers(content).map((tier) => tierStake(tier, level, content)))].sort((a, b) => a - b);
 }
 

@@ -1324,8 +1324,7 @@
       "id": "mining-welcome",
       "kind": "card",
       "chapter": "mining",
-      "text": ["Dwudziesty piąty poziom postaci… System otworzył przed Tobą Górnictwo i Jubilerstwo."],
-      "voice": "audio/narration/mining-welcome.mp3"
+      "text": ["System otworzył przed Tobą Górnictwo i Jubilerstwo."]
     },
     {
       "id": "mining-lead",
@@ -1408,8 +1407,7 @@
       "id": "labyrinth-welcome",
       "kind": "card",
       "chapter": "labyrinth",
-      "text": ["Trzydziesty poziom postaci… System otworzył przed Tobą Labirynt."],
-      "voice": "audio/narration/labyrinth-welcome.mp3"
+      "text": ["System otworzył przed Tobą Labirynt."]
     },
     {
       "id": "labyrinth-lead",
@@ -1598,9 +1596,8 @@
       "kind": "point",
       "chapter": "hard-hunt",
       "text": [
-        "Od dziesiątego poziomu możesz zaznaczyć Trudną wyprawę. Stwory są wtedy silniejsze, ale dają więcej doświadczenia i złota."
-      ],
-      "voice": "audio/narration/hard-hunt.mp3"
+        "Możesz zaznaczyć Trudną wyprawę. Stwory są wtedy silniejsze, ale dają więcej doświadczenia i złota."
+      ]
     },
     {
       "id": "account-chest",

@@ -81,7 +81,10 @@ export function eventChance(content, minutes = content.events.fullChanceMinutes)
 // startowych lvlach"). A draft, an event the author has not approved yet,
 // comes only where `drafts` are on (the test version), and an event of the
 // Osada (`settlement`: the merchant who pays in the Kompania Kupców'
-// reputation) only where the Osada is open. A brotherhood's event
+// reputation) only where the Osada is open, and not while one of the
+// `strangers`, the residents whose places are still closed to the character on
+// a server that opens them one after another (pace.js), would like it better
+// for it (likedBy): nobody has met them yet. A brotherhood's event
 // (`brotherhood`, #366, 1810 A: „żeby się nie mogły powtórzyć”) comes once:
 // not again to a character who `met` it.
 /**
@@ -90,18 +93,31 @@ export function eventChance(content, minutes = content.events.fullChanceMinutes)
  * @param {Content} content
  * @param {boolean} [settlement]
  * @param {string[]} [met]
+ * @param {string[]} [strangers]
  * @returns {GameEvent[]}
  */
-export const eventsIn = (areaId, drafts, content, settlement = false, met = []) =>
+export const eventsIn = (areaId, drafts, content, settlement = false, met = [], strangers = []) =>
   content.events.list.filter(
     (/** @type {GameEvent} */ event) =>
       (drafts || !event.draft) &&
       (settlement || !event.settlement) &&
+      !(strangers.length > 0 && likedBy(event).some((resident) => strangers.includes(resident))) &&
       !(event.brotherhood && met.includes(event.id)) &&
       (!event.areas || event.areas.includes(areaId)) &&
       !event.exceptAreas?.includes(areaId) &&
       (content.areasById[areaId]?.minLevel ?? 0) >= (event.minLevel ?? 0),
   );
+
+// The residents of the Osada whose relation an event may raise: those its
+// outcomes name (`relation`, by the resident's id), whatever leads to them.
+/**
+ * @param {unknown} part
+ * @returns {string[]}
+ */
+export function likedBy(part) {
+  if (part === null || typeof part !== 'object') return [];
+  return Object.entries(part).flatMap(([key, value]) => (key === 'relation' && value !== null && typeof value === 'object' ? Object.keys(value) : likedBy(value)));
+}
 
 // The event an exploration brings, or null. `forced` (an event's id, from
 // "Testuj zdarzenia" on the test version) brings that one without the draw,
@@ -110,11 +126,11 @@ export const eventsIn = (areaId, drafts, content, settlement = false, met = []) 
 // who can have it (errandMates), and a brotherhood's event only to a
 // character who has not `met` it yet (eventsIn).
 /**
- * @param {{ hunt: Hunt, seed: string, first?: boolean, quick?: boolean, forced?: string | null, drafts?: boolean, settlement?: boolean, mates?: Mate[], met?: string[] }} exploration
+ * @param {{ hunt: Hunt, seed: string, first?: boolean, quick?: boolean, forced?: string | null, drafts?: boolean, settlement?: boolean, mates?: Mate[], met?: string[], strangers?: string[] }} exploration
  * @param {Content} content
  * @returns {GameEvent | null}
  */
-export function eventFor({ hunt, seed, first = false, quick = false, forced = null, drafts = false, settlement = false, mates = [], met = [] }, content) {
+export function eventFor({ hunt, seed, first = false, quick = false, forced = null, drafts = false, settlement = false, mates = [], met = [], strangers = [] }, content) {
   if (!content.events || first || quick || hunt.result !== 'success') return null;
   const withMate = (/** @type {GameEvent} */ event) => !event.companion || errandMates(event, mates).length > 0;
   if (forced) {
@@ -123,7 +139,7 @@ export function eventFor({ hunt, seed, first = false, quick = false, forced = nu
   }
   const rng = createRng(`${seed}:event`);
   if (!rng.chance(eventChance(content, hunt.minutes))) return null;
-  const open = eventsIn(hunt.areaId, drafts, content, settlement, met).filter(withMate);
+  const open = eventsIn(hunt.areaId, drafts, content, settlement, met, strangers).filter(withMate);
   return open.length ? rng.weighted(open, (event) => event.weight ?? 1) : null;
 }
 

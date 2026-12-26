@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "limits",
+    "levelOf",
     "topics",
     "screens",
     "entries"
@@ -37,6 +38,25 @@
           "type": "integer",
           "minimum": 1,
           "description": "Ile pytań mieści FAQ, razem z ukrytymi."
+        }
+      }
+    },
+    "levelOf": {
+      "type": "object",
+      "description": "Słowo w miejscu {freeResetOf}: czyj poziom kończy darmowe zerowanie punktów, postaci albo klasy (tempo serwera, data/pace.json).",
+      "additionalProperties": false,
+      "required": [
+        "character",
+        "class"
+      ],
+      "properties": {
+        "character": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

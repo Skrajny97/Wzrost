@@ -47,6 +47,7 @@ import { invasionsOn } from './features.js';
 import { pack, unpack } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage } from './i18n.js';
+import { rowUnlocked } from './kept.js';
 import { addTo } from './professions.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -64,7 +65,7 @@ export const invasionsHere = () => invasionsOn() && Boolean(rules());
 
 function requireInvasions(row) {
   if (!invasionsHere()) throw new ApiError(404, 'not_found', 'Najazdów jeszcze nie ma.');
-  if (row.level < unlockLevel()) throw error(403, 'locked', { level: unlockLevel() });
+  if (!rowUnlocked('arena', row)) throw error(403, 'locked', { level: unlockLevel() });
 }
 
 // ---- An exploration that may be invaded ----
@@ -107,7 +108,7 @@ function partyOf(options, level, classLevel) {
 // None for one too short; nothing written for a character whose Szczelina
 // is not open.
 export function riftTrip(db, player, draft, run) {
-  if (!invasionsHere() || !run || player.row.level < unlockLevel() || draft.minutes < rules().target.minutes) return [];
+  if (!invasionsHere() || !run || !rowUnlocked('arena', player.row) || draft.minutes < rules().target.minutes) return [];
   const options = JSON.parse(draft.options);
   if (options.quick || options.quarry) return [];
   const { level, classLevel } = options.levels ?? { level: player.row.level, classLevel: player.row.class_level };
@@ -498,7 +499,7 @@ export const invasionNewsSql = (id) =>
        (SELECT COUNT(*) FROM invasions WHERE invader_id = ${id} AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS invasions_waiting`
     : '';
 export function invasionNews(row, read) {
-  if (!invasionsHere() || row.level < unlockLevel()) return 0;
+  if (!invasionsHere() || !rowUnlocked('arena', row)) return 0;
   return read?.rift_chosen ? read.invasions_waiting : 'choice';
 }
 
