@@ -1,0 +1,23 @@
+{
+  "id": "skin7-narrator-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a full-body walking young woman, seen exactly from the side, facing right: the Narrator. A deep but narrow hood of dark indigo cloth lies close round her small head, no wider than the head itself, and is drawn far forward over her face, one soft fold at the neck; its thin even golden brim curves from high in front back down to the throat. Under its edge her brow and eyes lie in deep dark shade, and out of that dark shines one small clear turquoise glint of her eye, like a tiny star. From the side only the lowest part of her face comes out of the dark, in soft warm shade: the tip of a small nose, soft closed rosy lips and a fine chin, natural light skin. Her long wavy honey blond hair stays inside the hood and falls out of it only in front, straight down over her breast to the waist in two calm locks; no hair behind her, nothing blows in the wind. A round golden clasp at the throat. The hood goes over into a long indigo cloak over her narrow near shoulder, streaming back in long folds to the calves, with one thin golden border, open inside as a living night sky on deep midnight blue: small silver stars, a few of them bright, and one thin golden constellation. A close charcoal coat with fine silver embroidery on her breast, a small waist with a dark belt, a knee-long skirt of the coat with thin silver edges, a slim sleeve with a silver cuff, a small relaxed bare hand hanging down; a small old brown leather book with golden corners hangs from the belt at her hip. Slim dark slate trousers, high slim charcoal boots, flat soles. Nothing in the hands, no staff, no star. One whole figure painted in one go, everything of one hand: soft shading in many steps, clear light and deep shade, rich clean colours, a crisp dark outline. The walk seen exactly from the side, facing right, chest and hips turned fully to the right, upright; the head small and well proportioned, a fifth of the figure's height; the whole figure inside the image, isolated on a plain background.",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin7-narrator-female.png",
+      "usage": "a soft unfinished sketch: only the pose, the step, the place, the size of every part, the small head and above all how deep the hood lies over the face; paint the whole person anew over it, crisp, in fine detail"
+    },
+    {
+      "path": "art/inputs/walks/skin2-narrator-female-look.png",
+      "usage": "the same person from the front, accepted: the look of the hood, the turquoise eyes, the lips and chin, the hair falling over the breast, the clasp, the cloak, the coat and the book; not the standing pose, not the front view, no star"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08064504856533475
+  },
+  "images": 4
+}
