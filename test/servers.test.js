@@ -33,8 +33,8 @@ describe('the configuration of server 1', () => {
       const game = env ? { ...config, ...config.env[env] } : config;
       const one = serverConfig(config, env);
       // Workers AI comes with the release, as the game's own does (below).
-      const others = different(game, one).filter((key) => !['$schema', 'env', 'ai'].includes(key));
-      assert.deepEqual(others, ['assets', 'd1_databases', 'name', 'routes', 'send_email', 'vars', 'workers_dev']);
+      const apart = different(game, one).filter((key) => !['$schema', 'env', 'ai'].includes(key));
+      assert.deepEqual(apart, ['assets', 'd1_databases', 'name', 'routes', 'send_email', 'vars', 'workers_dev']);
       // No address: only the door leads there.
       assert.deepEqual([one.name, one.workers_dev, one.preview_urls, 'routes' in one, 'assets' in one], [name, false, false, false, false]);
       // A database of its own, by the same migrations.
@@ -42,9 +42,9 @@ describe('the configuration of server 1', () => {
       assert.equal(more.length, 0);
       assert.deepEqual(different(game.d1_databases[0], base), ['database_id', 'database_name']);
       assert.deepEqual([base.binding, base.database_name, base.database_id], ['DB', name, NO_BASE]);
-      // Every switch of the game, but for these four.
-      const four = { PACE: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '' };
-      assert.deepEqual(one.vars, { ...game.vars, ...four });
+      // Every switch of the game, but for these: nothing is sold there yet.
+      const others = { PACE: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '', PAYMENTS: '', PAYMENTS_WEB: '', PAYMENTS_APP: '', INSIGHT: '' };
+      assert.deepEqual(one.vars, { ...game.vars, ...others });
     });
   }
 

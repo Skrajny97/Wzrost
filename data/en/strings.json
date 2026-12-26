@@ -2119,6 +2119,7 @@
   "Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za {minutes} min.": "Too many failed sign-in attempts. Try again in {minutes} min.",
   "To konto otwiera się tylko przez Google. Stuknij „Zaloguj się przez Google”.": "This account opens only through Google. Tap “Sign in with Google”.",
   "Wpisz swój login, żeby potwierdzić usunięcie konta.": "Type your login to confirm deleting the account.",
+  "Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.": "The account could not be deleted just now. Try again in a moment.",
   "Nie ma takiego języka.": "There is no such language.",
   "Nie jesteś zalogowany.": "You are not signed in.",
   "Najpierw potwierdź adres e-mail: link czeka w skrzynce.": "Confirm your e-mail address first: the link is waiting in your inbox.",

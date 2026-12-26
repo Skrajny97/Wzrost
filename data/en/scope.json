@@ -926,6 +926,8 @@
     "src/client/discord.js",
     "src/client/social.js",
     "src/server/accounts.js",
+    "src/server/behind-door.js",
+    "src/server/door.js",
     "src/server/atomic.js",
     "src/server/bugs.js",
     "src/server/email.js",

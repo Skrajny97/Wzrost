@@ -16,6 +16,7 @@ import { talksRemoval } from './insight-topics.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
+import { forgetElsewhere } from './door.js';
 import { detachRenewals } from './insight.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
@@ -250,6 +251,8 @@ export async function deleteAccount(context) {
   if (typed !== session.user.login.toLowerCase()) {
     throw new ApiError(400, 'login_mismatch', 'Wpisz swój login, żeby potwierdzić usunięcie konta.');
   }
+  // The game's other servers first, where it has been (door.js).
+  await forgetElsewhere(context.env, session.userId);
   await removeAccount(context.env.DB, session, context.now);
   return json({ ok: true }, 200, { 'Set-Cookie': clearedSessionCookie() });
 }
@@ -277,8 +280,9 @@ export async function confirmAge(context) {
 }
 
 // The account goes for good, with its characters and everything they have,
-// its sessions and its link to Google.
-async function removeAccount(db, session, now) {
+// its sessions and its link to Google; also its copy on another server
+// (behind-door.js).
+export async function removeAccount(db, session, now) {
   const { login, email } = session.user;
   const id = session.userId;
   const characters = 'SELECT id FROM characters WHERE user_id = ?';

@@ -114,7 +114,8 @@ import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { serverNamed, throughDoor, withoutServer } from './door.js';
+import { behindDoor } from './behind-door.js';
+import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, serverPace, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
@@ -1078,11 +1079,13 @@ export default {
 // A request to the API, in its language: the route's answer, or its error.
 async function answer(request, env, url) {
   try {
-    // Another server of the game, or this one by its number (door.js).
+    // Another server of the game, or this one by its number (door.js); or the
+    // door itself, with word of an account (behind-door.js).
+    if (url.hostname === DOOR) return await behindDoor(request, env, url);
     const server = serverNamed(url.pathname);
     if (server === serverPace()) request = withoutServer(request, url);
     else if (server) {
-      const answered = await throughDoor(server, request, env, url);
+      const answered = await throughDoor(server, request, env, url, (own) => answer(own, env, url));
       if (answered) return answered;
     }
     const matching = routes
