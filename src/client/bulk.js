@@ -77,13 +77,13 @@ function rowOf(row, index, watch) {
   );
 }
 
-// The summary of a bulk action in a sheet: its title, each line (rowOf),
-// the total and the notes (what is left, what fell), and the refusal that
+// The summary of a bulk action in a sheet: its title, what it found best
+// (`finds`, a node), each line (rowOf), the total and the notes (what is left, what fell), and the refusal that
 // stopped it, if one did. „Obejrzyj walkę” plays a line's fight in the
 // sheet (its `board`, the playback's backdrop, and `onWatch`, a cry at
 // its start); „Wróć do podsumowania” brings the summary back. `onClose`
 // runs once the sheet closes.
-export function bulkSheet({ title, rows, total = null, notes = [], error = null, onClose = null }) {
+export function bulkSheet({ title, finds = null, rows, total = null, notes = [], error = null, onClose = null }) {
   let playing = null;
   const stop = () => {
     playing?.stop();
@@ -121,6 +121,7 @@ export function bulkSheet({ title, rows, total = null, notes = [], error = null,
   function show() {
     openSheet(
       h('h2', { class: 'sheet-title', text: title }),
+      finds,
       h('ol', { class: 'bulk-list' }, rows.map((row, index) => rowOf(row, index, watch))),
       total && h('p', { class: 'bulk-total', text: total }),
       notes.filter(Boolean).map((note) => h('p', { class: 'muted bulk-note', text: note })),

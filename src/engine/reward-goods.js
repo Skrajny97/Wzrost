@@ -10,7 +10,7 @@
 // go to the herbs, fish, crops and dishes to the Spiżarnia, potions to the
 // bag, where they take room (the server: what does not fit is lost, and the
 // words say so). The Encyklopedia counts the herbs and potions held, as any
-// other (the author: „niech i odblokowuje”). Where the server's pace says so
+// other (the author: „niech i odblokowuje”). Where the pace says so
 // (`onlyOpen`, pace.js) a kind comes only once the profession that makes it is
 // open to a character of the level, and the others come in its place.
 // Pure: the seed is the server's.

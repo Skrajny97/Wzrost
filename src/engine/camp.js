@@ -19,7 +19,7 @@ import { weekCount } from './weeks.js';
 /**
  * @typedef {{
  *   id: string,
- *   costs: { resource: string, base: number, growth: number, fromLevel?: number }[],
+ *   costs: { resource: string, base: number, growth: number, fromLevel?: number, levels?: number[] }[],
  *   minutes: { levels?: number[], base: number, growth: number },
  *   maxLevel: number,
  *   beyond?: { goldGrowth: number, minutesGrowth: number },
@@ -65,7 +65,8 @@ export function construction(stored, now) {
 }
 
 // What reaching `level` costs: { gold, wood, … }. Each part counts from its
-// own level on, so the first levels take gold alone. Past its maxLevel, in
+// own level on, so the first levels take gold alone; the Chata's (house.json)
+// go level by level by a list of their own. Past its maxLevel, in
 // the Warownia (beyond; the author's 618): the resources of the maxLevel
 // and its gold growing by beyond.goldGrowth a level.
 /**
@@ -83,7 +84,7 @@ export function upgradeCost(building, level) {
   const cost = {};
   for (const part of building.costs) {
     const from = part.fromLevel ?? 1;
-    if (level >= from) cost[part.resource] = Math.round(part.base * part.growth ** (level - from));
+    if (level >= from) cost[part.resource] = part.levels ? part.levels[level - from] : Math.round(part.base * part.growth ** (level - from));
   }
   return cost;
 }

@@ -1,0 +1,9217 @@
+{
+ "width": 540,
+ "narrow": 520,
+ "tones": {
+  "ground": {
+   "saturation": 0.85,
+   "light": 0.71,
+   "floor": 0,
+   "balance": [
+    0.8,
+    1,
+    1.03
+   ]
+  },
+  "building": {
+   "saturation": 0.9,
+   "light": 1.189,
+   "floor": 0.26,
+   "colour": [
+    0.26,
+    0.29,
+    0.22
+   ],
+   "balance": [
+    0.97,
+    1,
+    1
+   ]
+  }
+ },
+ "winter": {
+  "suffix": "-snow",
+  "tones": {
+   "ground": {
+    "saturation": 0.82,
+    "light": 0.88,
+    "floor": 0,
+    "balance": [
+     0.96,
+     1,
+     1.03
+    ]
+   },
+   "building": {
+    "saturation": 0.9,
+    "light": 1.13,
+    "floor": 0.2,
+    "colour": [
+     0.26,
+     0.29,
+     0.31
+    ],
+    "balance": [
+     0.97,
+     1,
+     1
+    ]
+   }
+  },
+  "lights": {
+   "x": 210,
+   "y": 390,
+   "lamps": [
+    [
+     13,
+     16,
+     "red"
+    ],
+    [
+     22,
+     18,
+     "green"
+    ],
+    [
+     32,
+     20,
+     "blue"
+    ],
+    [
+     42,
+     22,
+     "yellow"
+    ],
+    [
+     51,
+     24,
+     "red"
+    ],
+    [
+     61,
+     24,
+     "green"
+    ],
+    [
+     71,
+     24,
+     "blue"
+    ],
+    [
+     80,
+     22,
+     "yellow"
+    ],
+    [
+     90,
+     20,
+     "red"
+    ],
+    [
+     100,
+     18,
+     "green"
+    ],
+    [
+     109,
+     16,
+     "blue"
+    ]
+   ]
+  }
+ },
+ "heights": {
+  "camp": 940,
+  "stronghold": 1270
+ },
+ "places": {
+  "quarry": [
+   120,
+   186
+  ],
+  "loot-shed": [
+   270,
+   180
+  ],
+  "craft-table": [
+   432,
+   180
+  ],
+  "midas-lake": [
+   112,
+   340
+  ],
+  "house": [
+   268,
+   350
+  ],
+  "sawmill": [
+   438,
+   340
+  ],
+  "mine": [
+   100,
+   502
+  ],
+  "campfire": [
+   270,
+   494
+  ],
+  "anvil": [
+   440,
+   502
+  ],
+  "quarters": [
+   110,
+   658
+  ],
+  "scrap-bench": [
+   436,
+   648
+  ],
+  "chest": [
+   330,
+   684
+  ],
+  "collector": [
+   295,
+   680
+  ],
+  "cornerstone": [
+   112,
+   792
+  ],
+  "training-yard": [
+   436,
+   794
+  ],
+  "trophy-hall": [
+   96,
+   952
+  ],
+  "system-altar": [
+   270,
+   946
+  ],
+  "armory": [
+   440,
+   952
+  ],
+  "greenhouse": [
+   108,
+   1100
+  ],
+  "watchtower": [
+   339,
+   1100
+  ],
+  "shrine": [
+   468,
+   1110
+  ]
+ },
+ "lift": [
+  12,
+  12,
+  5,
+  0,
+  0,
+  0
+ ],
+ "moved": {
+  "sawmill-1": [
+   6,
+   0
+  ],
+  "sawmill-2": [
+   8,
+   0
+  ],
+  "training-yard-3": [
+   2,
+   0
+  ],
+  "sawmill-4": [
+   2,
+   0
+  ],
+  "midas-lake-4": [
+   -1,
+   5
+  ],
+  "house-4": [
+   6,
+   0
+  ],
+  "house-5": [
+   3,
+   0
+  ]
+ },
+ "flat": [
+  "chest-1",
+  "collector-1",
+  "cornerstone-1",
+  "armory-2"
+ ],
+ "looks": {
+  "quarry": [
+   {
+    "src": "quarry-1",
+    "level": 1,
+    "size": [
+     58,
+     50
+    ]
+   },
+   {
+    "src": "quarry-2",
+    "level": 4,
+    "size": [
+     86,
+     88
+    ]
+   },
+   {
+    "src": "quarry-3",
+    "level": 8,
+    "size": [
+     113,
+     110
+    ]
+   },
+   {
+    "src": "quarry-4",
+    "level": 20,
+    "size": [
+     117,
+     120
+    ]
+   }
+  ],
+  "loot-shed": [
+   {
+    "src": "loot-shed-1",
+    "level": 1,
+    "size": [
+     56,
+     51
+    ]
+   },
+   {
+    "src": "loot-shed-2",
+    "level": 4,
+    "size": [
+     76,
+     86
+    ]
+   },
+   {
+    "src": "loot-shed-3",
+    "level": 8,
+    "size": [
+     91,
+     115
+    ]
+   }
+  ],
+  "craft-table": [
+   {
+    "src": "craft-table-1",
+    "level": 1,
+    "size": [
+     44,
+     38
+    ]
+   },
+   {
+    "src": "craft-table-2",
+    "level": 4,
+    "size": [
+     81,
+     79
+    ]
+   },
+   {
+    "src": "craft-table-3",
+    "level": 8,
+    "size": [
+     77,
+     107
+    ]
+   }
+  ],
+  "midas-lake": [
+   {
+    "src": "midas-lake-1",
+    "level": 1,
+    "size": [
+     44,
+     43
+    ]
+   },
+   {
+    "src": "midas-lake-2",
+    "level": 4,
+    "size": [
+     77,
+     54
+    ]
+   },
+   {
+    "src": "midas-lake-3",
+    "level": 8,
+    "size": [
+     116,
+     79
+    ]
+   },
+   {
+    "src": "midas-lake-4",
+    "level": 20,
+    "size": [
+     121,
+     84
+    ]
+   }
+  ],
+  "house": [
+   {
+    "src": "house-1",
+    "level": 1,
+    "size": [
+     64,
+     60
+    ]
+   },
+   {
+    "src": "house-2",
+    "level": 2,
+    "size": [
+     81,
+     83
+    ]
+   },
+   {
+    "src": "house-3",
+    "level": 3,
+    "size": [
+     104,
+     115
+    ]
+   },
+   {
+    "src": "house-4",
+    "level": 4,
+    "size": [
+     144,
+     115
+    ]
+   },
+   {
+    "src": "house-5",
+    "level": 5,
+    "size": [
+     139,
+     125
+    ]
+   }
+  ],
+  "sawmill": [
+   {
+    "src": "sawmill-1",
+    "level": 1,
+    "size": [
+     54,
+     39
+    ]
+   },
+   {
+    "src": "sawmill-2",
+    "level": 4,
+    "size": [
+     78,
+     70
+    ]
+   },
+   {
+    "src": "sawmill-3",
+    "level": 8,
+    "size": [
+     113,
+     80
+    ]
+   },
+   {
+    "src": "sawmill-4",
+    "level": 20,
+    "size": [
+     116,
+     101
+    ]
+   }
+  ],
+  "mine": [
+   {
+    "src": "mine-1",
+    "level": 1,
+    "size": [
+     58,
+     53
+    ]
+   },
+   {
+    "src": "mine-2",
+    "level": 4,
+    "size": [
+     88,
+     86
+    ]
+   },
+   {
+    "src": "mine-3",
+    "level": 8,
+    "size": [
+     99,
+     109
+    ]
+   },
+   {
+    "src": "mine-4",
+    "level": 20,
+    "size": [
+     99,
+     124
+    ]
+   }
+  ],
+  "campfire": [
+   {
+    "src": "campfire-1",
+    "level": 1,
+    "size": [
+     53,
+     38
+    ]
+   },
+   {
+    "src": "campfire-2",
+    "level": 4,
+    "size": [
+     87,
+     61
+    ]
+   },
+   {
+    "src": "campfire-3",
+    "level": 8,
+    "size": [
+     95,
+     85
+    ]
+   }
+  ],
+  "anvil": [
+   {
+    "src": "anvil-1",
+    "level": 1,
+    "size": [
+     64,
+     41
+    ]
+   },
+   {
+    "src": "anvil-2",
+    "level": 4,
+    "size": [
+     84,
+     70
+    ]
+   },
+   {
+    "src": "anvil-3",
+    "level": 8,
+    "size": [
+     100,
+     109
+    ]
+   }
+  ],
+  "quarters": [
+   {
+    "src": "quarters-1",
+    "level": 1,
+    "size": [
+     57,
+     51
+    ]
+   },
+   {
+    "src": "quarters-2",
+    "level": 2,
+    "size": [
+     91,
+     76
+    ]
+   },
+   {
+    "src": "quarters-3",
+    "level": 3,
+    "size": [
+     134,
+     103
+    ]
+   }
+  ],
+  "scrap-bench": [
+   {
+    "src": "scrap-bench-1",
+    "level": 1,
+    "size": [
+     36,
+     41
+    ]
+   },
+   {
+    "src": "scrap-bench-2",
+    "level": 4,
+    "size": [
+     87,
+     65
+    ]
+   },
+   {
+    "src": "scrap-bench-3",
+    "level": 8,
+    "size": [
+     118,
+     93
+    ]
+   }
+  ],
+  "chest": [
+   {
+    "src": "chest-1",
+    "level": 0,
+    "size": [
+     34,
+     31
+    ]
+   }
+  ],
+  "collector": [
+   {
+    "src": "collector-1",
+    "level": 0,
+    "size": [
+     22,
+     33
+    ]
+   }
+  ],
+  "cornerstone": [
+   {
+    "src": "cornerstone-1",
+    "level": 0,
+    "size": [
+     74,
+     77
+    ]
+   }
+  ],
+  "training-yard": [
+   {
+    "src": "training-yard-1",
+    "level": 1,
+    "size": [
+     38,
+     49
+    ]
+   },
+   {
+    "src": "training-yard-2",
+    "level": 4,
+    "size": [
+     96,
+     58
+    ]
+   },
+   {
+    "src": "training-yard-3",
+    "level": 8,
+    "size": [
+     135,
+     86
+    ]
+   }
+  ],
+  "trophy-hall": [
+   {
+    "src": "trophy-hall-1",
+    "level": 1,
+    "size": [
+     71,
+     73
+    ]
+   },
+   {
+    "src": "trophy-hall-2",
+    "level": 4,
+    "size": [
+     74,
+     72
+    ]
+   },
+   {
+    "src": "trophy-hall-3",
+    "level": 8,
+    "size": [
+     88,
+     102
+    ]
+   }
+  ],
+  "system-altar": [
+   {
+    "src": "system-altar-1",
+    "level": 1,
+    "size": [
+     34,
+     53
+    ]
+   },
+   {
+    "src": "system-altar-2",
+    "level": 4,
+    "size": [
+     62,
+     68
+    ]
+   },
+   {
+    "src": "system-altar-3",
+    "level": 8,
+    "size": [
+     98,
+     103
+    ]
+   }
+  ],
+  "armory": [
+   {
+    "src": "armory-1",
+    "level": 1,
+    "size": [
+     79,
+     80
+    ]
+   },
+   {
+    "src": "armory-2",
+    "level": 2,
+    "size": [
+     104,
+     103
+    ]
+   }
+  ],
+  "greenhouse": [
+   {
+    "src": "greenhouse-1",
+    "level": 1,
+    "size": [
+     69,
+     55
+    ]
+   },
+   {
+    "src": "greenhouse-2",
+    "level": 4,
+    "size": [
+     81,
+     65
+    ]
+   },
+   {
+    "src": "greenhouse-3",
+    "level": 8,
+    "size": [
+     103,
+     81
+    ]
+   }
+  ],
+  "watchtower": [
+   {
+    "src": "watchtower-1",
+    "level": 1,
+    "size": [
+     50,
+     72
+    ]
+   },
+   {
+    "src": "watchtower-2",
+    "level": 3,
+    "size": [
+     69,
+     84
+    ]
+   },
+   {
+    "src": "watchtower-3",
+    "level": 5,
+    "size": [
+     72,
+     117
+    ]
+   }
+  ],
+  "shrine": [
+   {
+    "src": "shrine-1",
+    "level": 1,
+    "size": [
+     35,
+     64
+    ]
+   },
+   {
+    "src": "shrine-2",
+    "level": 4,
+    "size": [
+     62,
+     79
+    ]
+   },
+   {
+    "src": "shrine-3",
+    "level": 8,
+    "size": [
+     77,
+     117
+    ]
+   }
+  ]
+ },
+ "decorations": {
+  "podlaznniczka": {
+   "string": 0.16
+  },
+  "decor-lantern": {
+   "pair": [
+    [
+     240,
+     574
+    ],
+    [
+     300,
+     574
+    ]
+   ]
+  },
+  "snopek": {
+   "at": [
+    186,
+    506
+   ]
+  },
+  "decor-well": {
+   "at": [
+    344,
+    610
+   ]
+  },
+  "decor-flowerbed": {
+   "at": [
+    212,
+    707
+   ]
+  },
+  "decor-idol": {
+   "at": [
+    300,
+    764
+   ]
+  },
+  "decor-system-crystal": {
+   "at": [
+    232,
+    760
+   ]
+  },
+  "decor-beehive": {
+   "at": [
+    214,
+    842
+   ]
+  },
+  "decor-scarecrow": {
+   "at": [
+    322,
+    842
+   ]
+  },
+  "sanie": {
+   "at": [
+    200,
+    612
+   ]
+  }
+ },
+ "outside": {
+  "building": "house",
+  "free": "shingle",
+  "looks": [
+   "thatch",
+   "red",
+   "white"
+  ]
+ },
+ "states": {
+  "oboz": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-camp",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-3",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "sawmill-3",
+    "width": 113,
+    "height": 80,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   }
+  },
+  "oboz-mlody": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "ground-young",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-1",
+     "x": 242,
+     "y": 117
+    },
+    {
+     "src": "plot",
+     "x": 400,
+     "y": 131
+    },
+    {
+     "src": "quarry-1",
+     "x": 91,
+     "y": 124
+    },
+    {
+     "src": "plot",
+     "x": 80,
+     "y": 291
+    },
+    {
+     "src": "sawmill-1",
+     "x": 417,
+     "y": 289
+    },
+    {
+     "src": "house-1",
+     "x": 236,
+     "y": 278
+    },
+    {
+     "src": "campfire-1",
+     "x": 244,
+     "y": 444
+    },
+    {
+     "src": "mine-1",
+     "x": 71,
+     "y": 437
+    },
+    {
+     "src": "anvil-1",
+     "x": 408,
+     "y": 449
+    },
+    {
+     "src": "plot",
+     "x": 404,
+     "y": 599
+    },
+    {
+     "src": "plot",
+     "x": 78,
+     "y": 609
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 444,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "anvil-1",
+    "width": 64,
+    "height": 41,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   }
+  },
+  "oboz-sredni": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "ground-middle",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-2",
+     "x": 232,
+     "y": 89
+    },
+    {
+     "src": "craft-table-2",
+     "x": 392,
+     "y": 96
+    },
+    {
+     "src": "quarry-2",
+     "x": 77,
+     "y": 93
+    },
+    {
+     "src": "midas-lake-2",
+     "x": 74,
+     "y": 281
+    },
+    {
+     "src": "sawmill-2",
+     "x": 407,
+     "y": 265
+    },
+    {
+     "src": "house-2",
+     "x": 228,
+     "y": 262
+    },
+    {
+     "src": "campfire-2",
+     "x": 227,
+     "y": 428
+    },
+    {
+     "src": "mine-2",
+     "x": 56,
+     "y": 411
+    },
+    {
+     "src": "anvil-2",
+     "x": 398,
+     "y": 427
+    },
+    {
+     "src": "scrap-bench-2",
+     "x": 393,
+     "y": 578
+    },
+    {
+     "src": "quarters-2",
+     "x": 65,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 446,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "2",
+     "x": 268,
+     "y": 347
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "anvil-2",
+    "width": 84,
+    "height": 70,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   }
+  },
+  "oboz-warownia": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-3",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "system-altar-3",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   }
+  },
+  "oboz-warownia-20": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-4",
+     "x": 62,
+     "y": 66
+    },
+    {
+     "src": "midas-lake-4",
+     "x": 51,
+     "y": 261
+    },
+    {
+     "src": "sawmill-4",
+     "x": 382,
+     "y": 239
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-4",
+     "x": 51,
+     "y": 378
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "system-altar-3",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "20",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "20",
+     "x": 111,
+     "y": 347
+    },
+    {
+     "text": "Tartak",
+     "value": "20",
+     "x": 440,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "20",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   }
+  },
+  "oboz-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-camp",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-3",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "decor-beehive",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "sawmill-3",
+    "width": 113,
+    "height": 80,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   }
+  },
+  "oboz-mlody-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "ground-young",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-1",
+     "x": 242,
+     "y": 117
+    },
+    {
+     "src": "plot",
+     "x": 400,
+     "y": 131
+    },
+    {
+     "src": "quarry-1",
+     "x": 91,
+     "y": 124
+    },
+    {
+     "src": "plot",
+     "x": 80,
+     "y": 291
+    },
+    {
+     "src": "sawmill-1",
+     "x": 417,
+     "y": 289
+    },
+    {
+     "src": "house-1",
+     "x": 236,
+     "y": 278
+    },
+    {
+     "src": "string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-1",
+     "x": 244,
+     "y": 444
+    },
+    {
+     "src": "mine-1",
+     "x": 71,
+     "y": 437
+    },
+    {
+     "src": "anvil-1",
+     "x": 408,
+     "y": 449
+    },
+    {
+     "src": "podlaznniczka",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "snopek",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "plot",
+     "x": 404,
+     "y": 599
+    },
+    {
+     "src": "plot",
+     "x": 78,
+     "y": 609
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "decor-beehive",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 444,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "anvil-1",
+    "width": 64,
+    "height": 41,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   }
+  },
+  "oboz-sredni-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "ground-middle",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-2",
+     "x": 232,
+     "y": 89
+    },
+    {
+     "src": "craft-table-2",
+     "x": 392,
+     "y": 96
+    },
+    {
+     "src": "quarry-2",
+     "x": 77,
+     "y": 93
+    },
+    {
+     "src": "midas-lake-2",
+     "x": 74,
+     "y": 281
+    },
+    {
+     "src": "sawmill-2",
+     "x": 407,
+     "y": 265
+    },
+    {
+     "src": "house-2",
+     "x": 228,
+     "y": 262
+    },
+    {
+     "src": "string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-2",
+     "x": 227,
+     "y": 428
+    },
+    {
+     "src": "podlaznniczka",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-2",
+     "x": 56,
+     "y": 411
+    },
+    {
+     "src": "anvil-2",
+     "x": 398,
+     "y": 427
+    },
+    {
+     "src": "snopek",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-2",
+     "x": 393,
+     "y": 578
+    },
+    {
+     "src": "quarters-2",
+     "x": 65,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "decor-beehive",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 446,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "2",
+     "x": 268,
+     "y": 347
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "anvil-2",
+    "width": 84,
+    "height": 70,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   }
+  },
+  "oboz-warownia-ozdoby": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-3",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "decor-beehive",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow",
+     "x": 303,
+     "y": 802
+    },
+    {
+     "src": "system-altar-3",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   }
+  },
+  "oboz-warownia-20-ozdoby": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-4",
+     "x": 62,
+     "y": 66
+    },
+    {
+     "src": "sawmill-4",
+     "x": 382,
+     "y": 239
+    },
+    {
+     "src": "midas-lake-4",
+     "x": 51,
+     "y": 261
+    },
+    {
+     "src": "house-5",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-4",
+     "x": 51,
+     "y": 378
+    },
+    {
+     "src": "anvil-3",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "decor-beehive",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow",
+     "x": 303,
+     "y": 802
+    },
+    {
+     "src": "system-altar-3",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "20",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "20",
+     "x": 111,
+     "y": 347
+    },
+    {
+     "text": "Tartak",
+     "value": "20",
+     "x": 440,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "20",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   }
+  },
+  "oboz-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-camp-snow",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3-snow",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3-snow",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3-snow",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-3-snow",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "sawmill-3-snow",
+    "width": 113,
+    "height": 80,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   },
+   "winter": true
+  },
+  "oboz-mlody-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "ground-young-snow",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-1-snow",
+     "x": 242,
+     "y": 117
+    },
+    {
+     "src": "plot-snow",
+     "x": 400,
+     "y": 131
+    },
+    {
+     "src": "quarry-1-snow",
+     "x": 91,
+     "y": 124
+    },
+    {
+     "src": "plot-snow",
+     "x": 80,
+     "y": 291
+    },
+    {
+     "src": "sawmill-1-snow",
+     "x": 417,
+     "y": 289
+    },
+    {
+     "src": "house-1-snow",
+     "x": 236,
+     "y": 278
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-1-snow",
+     "x": 244,
+     "y": 444
+    },
+    {
+     "src": "mine-1-snow",
+     "x": 71,
+     "y": 437
+    },
+    {
+     "src": "anvil-1-snow",
+     "x": 408,
+     "y": 449
+    },
+    {
+     "src": "plot-snow",
+     "x": 404,
+     "y": 599
+    },
+    {
+     "src": "plot-snow",
+     "x": 78,
+     "y": 609
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 444,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "anvil-1-snow",
+    "width": 64,
+    "height": 41,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   },
+   "winter": true
+  },
+  "oboz-sredni-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "ground-middle-snow",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-2-snow",
+     "x": 232,
+     "y": 89
+    },
+    {
+     "src": "craft-table-2-snow",
+     "x": 392,
+     "y": 96
+    },
+    {
+     "src": "quarry-2-snow",
+     "x": 77,
+     "y": 93
+    },
+    {
+     "src": "midas-lake-2-snow",
+     "x": 74,
+     "y": 281
+    },
+    {
+     "src": "sawmill-2-snow",
+     "x": 407,
+     "y": 265
+    },
+    {
+     "src": "house-2-snow",
+     "x": 228,
+     "y": 262
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-2-snow",
+     "x": 227,
+     "y": 428
+    },
+    {
+     "src": "mine-2-snow",
+     "x": 56,
+     "y": 411
+    },
+    {
+     "src": "anvil-2-snow",
+     "x": 398,
+     "y": 427
+    },
+    {
+     "src": "scrap-bench-2-snow",
+     "x": 393,
+     "y": 578
+    },
+    {
+     "src": "quarters-2-snow",
+     "x": 65,
+     "y": 577
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 446,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "2",
+     "x": 268,
+     "y": 347
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "anvil-2-snow",
+    "width": 84,
+    "height": 70,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   },
+   "winter": true
+  },
+  "oboz-warownia-zima": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort-snow",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3-snow",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3-snow",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3-snow",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-3-snow",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3-snow",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "system-altar-3-snow",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3-snow",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2-snow",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3-snow",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3-snow",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3-snow",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3-snow",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "winter": true
+  },
+  "oboz-warownia-20-zima": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort-snow",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-4-snow",
+     "x": 62,
+     "y": 66
+    },
+    {
+     "src": "midas-lake-4-snow",
+     "x": 51,
+     "y": 261
+    },
+    {
+     "src": "sawmill-4-snow",
+     "x": 382,
+     "y": 239
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "mine-4-snow",
+     "x": 51,
+     "y": 378
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3-snow",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "system-altar-3-snow",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3-snow",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2-snow",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3-snow",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3-snow",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3-snow",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "20",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "20",
+     "x": 111,
+     "y": 347
+    },
+    {
+     "text": "Tartak",
+     "value": "20",
+     "x": 440,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "20",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3-snow",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "winter": true
+  },
+  "oboz-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-camp-snow",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3-snow",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3-snow",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3-snow",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka-snow",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-3-snow",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek-snow",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern-snow",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right-snow",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well-snow",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie-snow",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed-snow",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal-snow",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol-snow",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "decor-beehive-snow",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow-snow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "sawmill-3-snow",
+    "width": 113,
+    "height": 80,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   },
+   "winter": true
+  },
+  "oboz-mlody-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "ground-young-snow",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-1-snow",
+     "x": 242,
+     "y": 117
+    },
+    {
+     "src": "plot-snow",
+     "x": 400,
+     "y": 131
+    },
+    {
+     "src": "quarry-1-snow",
+     "x": 91,
+     "y": 124
+    },
+    {
+     "src": "plot-snow",
+     "x": 80,
+     "y": 291
+    },
+    {
+     "src": "sawmill-1-snow",
+     "x": 417,
+     "y": 289
+    },
+    {
+     "src": "house-1-snow",
+     "x": 236,
+     "y": 278
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-1-snow",
+     "x": 244,
+     "y": 444
+    },
+    {
+     "src": "mine-1-snow",
+     "x": 71,
+     "y": 437
+    },
+    {
+     "src": "anvil-1-snow",
+     "x": 408,
+     "y": 449
+    },
+    {
+     "src": "podlaznniczka-snow",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "snopek-snow",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern-snow",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right-snow",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well-snow",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie-snow",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "plot-snow",
+     "x": 404,
+     "y": 599
+    },
+    {
+     "src": "plot-snow",
+     "x": 78,
+     "y": 609
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed-snow",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal-snow",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol-snow",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "decor-beehive-snow",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow-snow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 444,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "anvil-1-snow",
+    "width": 64,
+    "height": 41,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   },
+   "winter": true
+  },
+  "oboz-sredni-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "ground-middle-snow",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-2-snow",
+     "x": 232,
+     "y": 89
+    },
+    {
+     "src": "craft-table-2-snow",
+     "x": 392,
+     "y": 96
+    },
+    {
+     "src": "quarry-2-snow",
+     "x": 77,
+     "y": 93
+    },
+    {
+     "src": "midas-lake-2-snow",
+     "x": 74,
+     "y": 281
+    },
+    {
+     "src": "sawmill-2-snow",
+     "x": 407,
+     "y": 265
+    },
+    {
+     "src": "house-2-snow",
+     "x": 228,
+     "y": 262
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-2-snow",
+     "x": 227,
+     "y": 428
+    },
+    {
+     "src": "podlaznniczka-snow",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-2-snow",
+     "x": 56,
+     "y": 411
+    },
+    {
+     "src": "anvil-2-snow",
+     "x": 398,
+     "y": 427
+    },
+    {
+     "src": "snopek-snow",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern-snow",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right-snow",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well-snow",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie-snow",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-2-snow",
+     "x": 393,
+     "y": 578
+    },
+    {
+     "src": "quarters-2-snow",
+     "x": 65,
+     "y": 577
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed-snow",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal-snow",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol-snow",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "decor-beehive-snow",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow-snow",
+     "x": 303,
+     "y": 802
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 446,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "2",
+     "x": 268,
+     "y": 347
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "anvil-2-snow",
+    "width": 84,
+    "height": 70,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   },
+   "winter": true
+  },
+  "oboz-warownia-ozdoby-zima": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort-snow",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-3-snow",
+     "x": 64,
+     "y": 76
+    },
+    {
+     "src": "midas-lake-3-snow",
+     "x": 54,
+     "y": 261
+    },
+    {
+     "src": "sawmill-3-snow",
+     "x": 382,
+     "y": 260
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka-snow",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-3-snow",
+     "x": 51,
+     "y": 393
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek-snow",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern-snow",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right-snow",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well-snow",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie-snow",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed-snow",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal-snow",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol-snow",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3-snow",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "decor-beehive-snow",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow-snow",
+     "x": 303,
+     "y": 802
+    },
+    {
+     "src": "system-altar-3-snow",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3-snow",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2-snow",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3-snow",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3-snow",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3-snow",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3-snow",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "winter": true
+  },
+  "oboz-warownia-20-ozdoby-zima": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "ground-fort-snow",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "things": [
+    {
+     "src": "loot-shed-3-snow",
+     "x": 225,
+     "y": 65
+    },
+    {
+     "src": "craft-table-3-snow",
+     "x": 394,
+     "y": 73
+    },
+    {
+     "src": "quarry-4-snow",
+     "x": 62,
+     "y": 66
+    },
+    {
+     "src": "sawmill-4-snow",
+     "x": 382,
+     "y": 239
+    },
+    {
+     "src": "midas-lake-4-snow",
+     "x": 51,
+     "y": 261
+    },
+    {
+     "src": "house-5-snow",
+     "x": 202,
+     "y": 225
+    },
+    {
+     "src": "lights-snow",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "campfire-3-snow",
+     "x": 223,
+     "y": 409
+    },
+    {
+     "src": "podlaznniczka-snow",
+     "x": 222,
+     "y": 404
+    },
+    {
+     "src": "mine-4-snow",
+     "x": 51,
+     "y": 378
+    },
+    {
+     "src": "anvil-3-snow",
+     "x": 390,
+     "y": 393
+    },
+    {
+     "src": "snopek-snow",
+     "x": 174,
+     "y": 468
+    },
+    {
+     "src": "decor-lantern-snow",
+     "x": 227,
+     "y": 531
+    },
+    {
+     "src": "decor-lantern-right-snow",
+     "x": 287,
+     "y": 531
+    },
+    {
+     "src": "decor-well-snow",
+     "x": 325,
+     "y": 566
+    },
+    {
+     "src": "sanie-snow",
+     "x": 180,
+     "y": 577
+    },
+    {
+     "src": "scrap-bench-3-snow",
+     "x": 377,
+     "y": 555
+    },
+    {
+     "src": "quarters-3-snow",
+     "x": 43,
+     "y": 555
+    },
+    {
+     "src": "collector-1-snow",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "chest-1-snow",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "decor-flowerbed-snow",
+     "x": 193,
+     "y": 675
+    },
+    {
+     "src": "decor-system-crystal-snow",
+     "x": 219,
+     "y": 720
+    },
+    {
+     "src": "decor-idol-snow",
+     "x": 291,
+     "y": 719
+    },
+    {
+     "src": "cornerstone-1-snow",
+     "x": 75,
+     "y": 715
+    },
+    {
+     "src": "training-yard-3-snow",
+     "x": 371,
+     "y": 708
+    },
+    {
+     "src": "decor-beehive-snow",
+     "x": 198,
+     "y": 805
+    },
+    {
+     "src": "decor-scarecrow-snow",
+     "x": 303,
+     "y": 802
+    },
+    {
+     "src": "system-altar-3-snow",
+     "x": 221,
+     "y": 843
+    },
+    {
+     "src": "trophy-hall-3-snow",
+     "x": 52,
+     "y": 850
+    },
+    {
+     "src": "armory-2-snow",
+     "x": 388,
+     "y": 849
+    },
+    {
+     "src": "greenhouse-3-snow",
+     "x": 57,
+     "y": 1019
+    },
+    {
+     "src": "watchtower-3-snow",
+     "x": 303,
+     "y": 983
+    },
+    {
+     "src": "shrine-3-snow",
+     "x": 430,
+     "y": 993
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "20",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "20",
+     "x": 111,
+     "y": 347
+    },
+    {
+     "text": "Tartak",
+     "value": "20",
+     "x": 440,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 271,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "20",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 438,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 339,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 468,
+     "y": 1112
+    }
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "trophy-hall-3-snow",
+    "width": 88,
+    "height": 102,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "winter": true
+  },
+  "oboz-przyszlosci-mlody": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "future/ground-young",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "future/anvil-1",
+    "width": 108,
+    "height": 60,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-1",
+     "x": 235,
+     "y": 103
+    },
+    {
+     "src": "future/plot",
+     "x": 399,
+     "y": 126
+    },
+    {
+     "src": "future/quarry-1",
+     "x": 89,
+     "y": 119
+    },
+    {
+     "src": "future/plot",
+     "x": 79,
+     "y": 286
+    },
+    {
+     "src": "future/sawmill-1",
+     "x": 394,
+     "y": 253
+    },
+    {
+     "src": "future/house-1",
+     "x": 237,
+     "y": 278
+    },
+    {
+     "src": "future/campfire-1",
+     "x": 227,
+     "y": 418
+    },
+    {
+     "src": "future/mine-1",
+     "x": 47,
+     "y": 420
+    },
+    {
+     "src": "future/anvil-1",
+     "x": 386,
+     "y": 430
+    },
+    {
+     "src": "future/plot",
+     "x": 403,
+     "y": 594
+    },
+    {
+     "src": "future/plot",
+     "x": 77,
+     "y": 604
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 438,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci-mlody-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "future/ground-young",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "future/anvil-1",
+    "width": 108,
+    "height": 60,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-1",
+     "x": 235,
+     "y": 103
+    },
+    {
+     "src": "future/plot",
+     "x": 399,
+     "y": 126
+    },
+    {
+     "src": "future/quarry-1",
+     "x": 89,
+     "y": 119
+    },
+    {
+     "src": "future/plot",
+     "x": 79,
+     "y": 286
+    },
+    {
+     "src": "future/sawmill-1",
+     "x": 394,
+     "y": 253
+    },
+    {
+     "src": "future/house-1",
+     "x": 237,
+     "y": 278
+    },
+    {
+     "src": "future/string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-1",
+     "x": 227,
+     "y": 418
+    },
+    {
+     "src": "future/mine-1",
+     "x": 47,
+     "y": 420
+    },
+    {
+     "src": "future/anvil-1",
+     "x": 386,
+     "y": 430
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/plot",
+     "x": 403,
+     "y": 594
+    },
+    {
+     "src": "future/plot",
+     "x": 77,
+     "y": 604
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 438,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci-mlody-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 1,
+   "ground": "future/ground-young",
+   "height": 940,
+   "materials": [
+    "1840",
+    "960",
+    "215"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 2,
+    "src": "future/anvil-1",
+    "width": 108,
+    "height": 60,
+    "text": "Ulepsza przedmioty do +2, a na 3. poziomie do +3.",
+    "cost": [
+     [
+      "wood",
+      "23"
+     ],
+     [
+      "stone",
+      "15"
+     ],
+     [
+      "iron-ore",
+      "13"
+     ]
+    ],
+    "time": "5 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-1",
+     "x": 235,
+     "y": 103
+    },
+    {
+     "src": "future/plot",
+     "x": 399,
+     "y": 126
+    },
+    {
+     "src": "future/quarry-1",
+     "x": 89,
+     "y": 119
+    },
+    {
+     "src": "future/plot",
+     "x": 79,
+     "y": 286
+    },
+    {
+     "src": "future/sawmill-1",
+     "x": 394,
+     "y": 253
+    },
+    {
+     "src": "future/house-1",
+     "x": 237,
+     "y": 278
+    },
+    {
+     "src": "future/lights",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-1",
+     "x": 227,
+     "y": 418
+    },
+    {
+     "src": "future/mine-1",
+     "x": 47,
+     "y": 420
+    },
+    {
+     "src": "future/anvil-1",
+     "x": 386,
+     "y": 430
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/plot",
+     "x": 403,
+     "y": 594
+    },
+    {
+     "src": "future/plot",
+     "x": 77,
+     "y": 604
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "2",
+     "x": 270,
+     "y": 170
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "",
+     "x": 432,
+     "y": 170
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "2",
+     "x": 120,
+     "y": 176
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "",
+     "x": 112,
+     "y": 330
+    },
+    {
+     "text": "Tartak",
+     "value": "3",
+     "x": 438,
+     "y": 330
+    },
+    {
+     "text": "Chata",
+     "value": "1",
+     "x": 268,
+     "y": 340
+    },
+    {
+     "text": "Ognisko",
+     "value": "3",
+     "x": 270,
+     "y": 484
+    },
+    {
+     "text": "Kopalnia",
+     "value": "1",
+     "x": 100,
+     "y": 492
+    },
+    {
+     "text": "Kowadło",
+     "value": "2",
+     "x": 440,
+     "y": 492
+    },
+    {
+     "text": "Skup złomu",
+     "value": "",
+     "x": 436,
+     "y": 638
+    },
+    {
+     "text": "Kwatery",
+     "value": "",
+     "x": 110,
+     "y": 648
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci-sredni": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "future/ground-middle",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "future/anvil-2",
+    "width": 110,
+    "height": 80,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-2",
+     "x": 222,
+     "y": 99
+    },
+    {
+     "src": "future/craft-table-2",
+     "x": 382,
+     "y": 99
+    },
+    {
+     "src": "future/quarry-2",
+     "x": 83,
+     "y": 101
+    },
+    {
+     "src": "future/midas-lake-2",
+     "x": 56,
+     "y": 259
+    },
+    {
+     "src": "future/sawmill-2",
+     "x": 396,
+     "y": 263
+    },
+    {
+     "src": "future/house-3",
+     "x": 218,
+     "y": 244
+    },
+    {
+     "src": "future/campfire-2",
+     "x": 226,
+     "y": 422
+    },
+    {
+     "src": "future/mine-2",
+     "x": 58,
+     "y": 419
+    },
+    {
+     "src": "future/anvil-2",
+     "x": 385,
+     "y": 417
+    },
+    {
+     "src": "future/scrap-bench-2",
+     "x": 389,
+     "y": 569
+    },
+    {
+     "src": "future/quarters-2",
+     "x": 58,
+     "y": 576
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 438,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "3",
+     "x": 268,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci-sredni-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "future/ground-middle",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "future/anvil-2",
+    "width": 110,
+    "height": 80,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-2",
+     "x": 222,
+     "y": 99
+    },
+    {
+     "src": "future/craft-table-2",
+     "x": 382,
+     "y": 99
+    },
+    {
+     "src": "future/quarry-2",
+     "x": 83,
+     "y": 101
+    },
+    {
+     "src": "future/midas-lake-2",
+     "x": 56,
+     "y": 259
+    },
+    {
+     "src": "future/sawmill-2",
+     "x": 396,
+     "y": 263
+    },
+    {
+     "src": "future/house-3",
+     "x": 218,
+     "y": 244
+    },
+    {
+     "src": "future/string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-2",
+     "x": 226,
+     "y": 422
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-2",
+     "x": 58,
+     "y": 419
+    },
+    {
+     "src": "future/anvil-2",
+     "x": 385,
+     "y": 417
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-2",
+     "x": 389,
+     "y": 569
+    },
+    {
+     "src": "future/quarters-2",
+     "x": 58,
+     "y": 576
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 438,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "3",
+     "x": 268,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci-sredni-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 6,
+   "ground": "future/ground-middle",
+   "height": 940,
+   "materials": [
+    "5310",
+    "4120",
+    "1290"
+   ],
+   "card": {
+    "name": "Kowadło",
+    "level": 6,
+    "src": "future/anvil-2",
+    "width": 110,
+    "height": 80,
+    "text": "Ulepsza przedmioty do +6, a na 7. poziomie do +7.",
+    "cost": [
+     [
+      "wood",
+      "310"
+     ],
+     [
+      "stone",
+      "205"
+     ],
+     [
+      "iron-ore",
+      "180"
+     ]
+    ],
+    "time": "1 h 10 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-2",
+     "x": 222,
+     "y": 99
+    },
+    {
+     "src": "future/craft-table-2",
+     "x": 382,
+     "y": 99
+    },
+    {
+     "src": "future/quarry-2",
+     "x": 83,
+     "y": 101
+    },
+    {
+     "src": "future/midas-lake-2",
+     "x": 56,
+     "y": 259
+    },
+    {
+     "src": "future/sawmill-2",
+     "x": 396,
+     "y": 263
+    },
+    {
+     "src": "future/house-3",
+     "x": 218,
+     "y": 244
+    },
+    {
+     "src": "future/lights",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-2",
+     "x": 226,
+     "y": 422
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-2",
+     "x": 58,
+     "y": 419
+    },
+    {
+     "src": "future/anvil-2",
+     "x": 385,
+     "y": 417
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-2",
+     "x": 389,
+     "y": 569
+    },
+    {
+     "src": "future/quarters-2",
+     "x": 58,
+     "y": 576
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "6",
+     "x": 270,
+     "y": 177
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "5",
+     "x": 432,
+     "y": 177
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "5",
+     "x": 120,
+     "y": 183
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "5",
+     "x": 112,
+     "y": 337
+    },
+    {
+     "text": "Tartak",
+     "value": "6",
+     "x": 438,
+     "y": 337
+    },
+    {
+     "text": "Chata",
+     "value": "3",
+     "x": 268,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "6",
+     "x": 270,
+     "y": 491
+    },
+    {
+     "text": "Kopalnia",
+     "value": "4",
+     "x": 100,
+     "y": 499
+    },
+    {
+     "text": "Kowadło",
+     "value": "6",
+     "x": 440,
+     "y": 499
+    },
+    {
+     "text": "Skup złomu",
+     "value": "4",
+     "x": 436,
+     "y": 645
+    },
+    {
+     "text": "Kwatery",
+     "value": "2",
+     "x": 110,
+     "y": 655
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    }
+   ]
+  },
+  "oboz-przyszlosci": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-camp",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "future/sawmill-3",
+    "width": 106,
+    "height": 76,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ]
+  },
+  "oboz-przyszlosci-ozdoby": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-camp",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "future/sawmill-3",
+    "width": 106,
+    "height": 76,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ]
+  },
+  "oboz-przyszlosci-ozdoby-zima": {
+   "title": "Obóz",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-camp",
+   "height": 940,
+   "materials": [
+    "12 400",
+    "9800",
+    "3100"
+   ],
+   "card": {
+    "name": "Tartak",
+    "level": 9,
+    "src": "future/sawmill-3",
+    "width": 106,
+    "height": 76,
+    "text": "Wytwarza 54 drewna na godzinę, a na 10. poziomie 60.",
+    "cost": [
+     [
+      "wood",
+      "1165"
+     ],
+     [
+      "stone",
+      "1475"
+     ],
+     [
+      "iron-ore",
+      "4437"
+     ]
+    ],
+    "time": "20 h"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/lights",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "10",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "10",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "9",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "10",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    }
+   ]
+  },
+  "oboz-przyszlosci-warownia": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "future/trophy-hall-3",
+    "width": 102,
+    "height": 86,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    },
+    {
+     "src": "future/training-yard-3",
+     "x": 381,
+     "y": 713
+    },
+    {
+     "src": "future/system-altar-3",
+     "x": 218,
+     "y": 855
+    },
+    {
+     "src": "future/trophy-hall-3",
+     "x": 45,
+     "y": 866
+    },
+    {
+     "src": "future/armory-2",
+     "x": 390,
+     "y": 873
+    },
+    {
+     "src": "future/greenhouse-3",
+     "x": 54,
+     "y": 1022
+    },
+    {
+     "src": "future/watchtower-3",
+     "x": 281,
+     "y": 1009
+    },
+    {
+     "src": "future/shrine-3",
+     "x": 396,
+     "y": 1018
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 436,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 331,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 452,
+     "y": 1112
+    }
+   ]
+  },
+  "oboz-przyszlosci-warownia-ozdoby": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "future/trophy-hall-3",
+    "width": 102,
+    "height": 86,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/string",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    },
+    {
+     "src": "future/training-yard-3",
+     "x": 381,
+     "y": 713
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    },
+    {
+     "src": "future/system-altar-3",
+     "x": 218,
+     "y": 855
+    },
+    {
+     "src": "future/trophy-hall-3",
+     "x": 45,
+     "y": 866
+    },
+    {
+     "src": "future/armory-2",
+     "x": 390,
+     "y": 873
+    },
+    {
+     "src": "future/greenhouse-3",
+     "x": 54,
+     "y": 1022
+    },
+    {
+     "src": "future/watchtower-3",
+     "x": 281,
+     "y": 1009
+    },
+    {
+     "src": "future/shrine-3",
+     "x": 396,
+     "y": 1018
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 436,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 331,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 452,
+     "y": 1112
+    }
+   ]
+  },
+  "oboz-przyszlosci-warownia-ozdoby-zima": {
+   "title": "Warownia",
+   "subtitle": "Polana na skraju puszczy",
+   "level": 10,
+   "ground": "future/ground-fort",
+   "height": 1270,
+   "materials": [
+    "48 200",
+    "37 500",
+    "21 900"
+   ],
+   "card": {
+    "name": "Sala trofeów",
+    "level": 9,
+    "src": "future/trophy-hall-3",
+    "width": 102,
+    "height": 86,
+    "text": "Obrażenia +4,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu.",
+    "cost": [
+     [
+      "wood",
+      "10 554"
+     ],
+     [
+      "stone",
+      "5277"
+     ],
+     [
+      "iron-ore",
+      "5277"
+     ]
+    ],
+    "time": "5 h 40 min"
+   },
+   "skin": "future",
+   "things": [
+    {
+     "src": "future/loot-shed-3",
+     "x": 216,
+     "y": 102
+    },
+    {
+     "src": "future/craft-table-3",
+     "x": 380,
+     "y": 102
+    },
+    {
+     "src": "future/quarry-3",
+     "x": 65,
+     "y": 99
+    },
+    {
+     "src": "future/midas-lake-3",
+     "x": 57,
+     "y": 262
+    },
+    {
+     "src": "future/sawmill-3",
+     "x": 385,
+     "y": 264
+    },
+    {
+     "src": "future/house-5",
+     "x": 205,
+     "y": 234
+    },
+    {
+     "src": "future/lights",
+     "x": 210,
+     "y": 390
+    },
+    {
+     "src": "future/campfire-3",
+     "x": 216,
+     "y": 417
+    },
+    {
+     "src": "future/podlaznniczka",
+     "x": 224,
+     "y": 404
+    },
+    {
+     "src": "future/mine-3",
+     "x": 50,
+     "y": 416
+    },
+    {
+     "src": "future/anvil-3",
+     "x": 385,
+     "y": 414
+    },
+    {
+     "src": "future/snopek",
+     "x": 173,
+     "y": 467
+    },
+    {
+     "src": "future/decor-lantern",
+     "x": 228,
+     "y": 530
+    },
+    {
+     "src": "future/decor-lantern-right",
+     "x": 288,
+     "y": 530
+    },
+    {
+     "src": "future/decor-well",
+     "x": 324,
+     "y": 572
+    },
+    {
+     "src": "future/sanie",
+     "x": 181,
+     "y": 576
+    },
+    {
+     "src": "future/scrap-bench-3",
+     "x": 388,
+     "y": 558
+    },
+    {
+     "src": "future/quarters-3",
+     "x": 58,
+     "y": 577
+    },
+    {
+     "src": "collector-1",
+     "x": 284,
+     "y": 647
+    },
+    {
+     "src": "future/chest-1",
+     "x": 313,
+     "y": 653
+    },
+    {
+     "src": "future/decor-flowerbed",
+     "x": 193,
+     "y": 674
+    },
+    {
+     "src": "future/decor-system-crystal",
+     "x": 218,
+     "y": 719
+    },
+    {
+     "src": "future/decor-idol",
+     "x": 290,
+     "y": 725
+    },
+    {
+     "src": "future/cornerstone-1",
+     "x": 61,
+     "y": 708
+    },
+    {
+     "src": "future/training-yard-3",
+     "x": 381,
+     "y": 713
+    },
+    {
+     "src": "future/decor-beehive",
+     "x": 197,
+     "y": 809
+    },
+    {
+     "src": "future/decor-scarecrow",
+     "x": 303,
+     "y": 804
+    },
+    {
+     "src": "future/system-altar-3",
+     "x": 218,
+     "y": 855
+    },
+    {
+     "src": "future/trophy-hall-3",
+     "x": 45,
+     "y": 866
+    },
+    {
+     "src": "future/armory-2",
+     "x": 390,
+     "y": 873
+    },
+    {
+     "src": "future/greenhouse-3",
+     "x": 54,
+     "y": 1022
+    },
+    {
+     "src": "future/watchtower-3",
+     "x": 281,
+     "y": 1009
+    },
+    {
+     "src": "future/shrine-3",
+     "x": 396,
+     "y": 1018
+    }
+   ],
+   "names": [
+    {
+     "text": "Magazyn",
+     "value": "10",
+     "x": 270,
+     "y": 182
+    },
+    {
+     "text": "Stół rozbiórki",
+     "value": "10",
+     "x": 432,
+     "y": 182
+    },
+    {
+     "text": "Kamieniołom",
+     "value": "15",
+     "x": 120,
+     "y": 188
+    },
+    {
+     "text": "Staw Midasa",
+     "value": "15",
+     "x": 112,
+     "y": 342
+    },
+    {
+     "text": "Tartak",
+     "value": "16",
+     "x": 438,
+     "y": 342
+    },
+    {
+     "text": "Chata",
+     "value": "5",
+     "x": 274,
+     "y": 352
+    },
+    {
+     "text": "Ognisko",
+     "value": "10",
+     "x": 270,
+     "y": 496
+    },
+    {
+     "text": "Kopalnia",
+     "value": "17",
+     "x": 100,
+     "y": 504
+    },
+    {
+     "text": "Kowadło",
+     "value": "10",
+     "x": 440,
+     "y": 504
+    },
+    {
+     "text": "Skup złomu",
+     "value": "10",
+     "x": 436,
+     "y": 650
+    },
+    {
+     "text": "Kwatery",
+     "value": "3",
+     "x": 110,
+     "y": 660
+    },
+    {
+     "text": "Skrzynia Konta",
+     "value": "-",
+     "x": 330,
+     "y": 686
+    },
+    {
+     "text": "Kamień węgielny",
+     "value": "-",
+     "x": 112,
+     "y": 794
+    },
+    {
+     "text": "Plac treningowy",
+     "value": "10",
+     "x": 436,
+     "y": 796
+    },
+    {
+     "text": "Ołtarz Systemu",
+     "value": "10",
+     "x": 270,
+     "y": 948
+    },
+    {
+     "text": "Sala trofeów",
+     "value": "9",
+     "x": 96,
+     "y": 954
+    },
+    {
+     "text": "Zbrojownia",
+     "value": "2",
+     "x": 440,
+     "y": 954
+    },
+    {
+     "text": "Szklarnia",
+     "value": "10",
+     "x": 108,
+     "y": 1102
+    },
+    {
+     "text": "Strażnica",
+     "value": "5",
+     "x": 331,
+     "y": 1102
+    },
+    {
+     "text": "Kapliczka",
+     "value": "10",
+     "x": 452,
+     "y": 1112
+    }
+   ]
+  }
+ },
+ "skins": {
+  "future": {
+   "folder": "future/",
+   "tones": {
+    "ground": {
+     "saturation": 0.6,
+     "light": 0.82,
+     "floor": 0,
+     "balance": [
+      1,
+      1,
+      1
+     ]
+    },
+    "building": {
+     "saturation": 0.62,
+     "light": 0.94,
+     "floor": 0.08,
+     "colour": [
+      0.16,
+      0.2,
+      0.22
+     ],
+     "balance": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "moved": {
+    "shrine-1": [
+     -16,
+     0
+    ],
+    "shrine-2": [
+     -16,
+     0
+    ],
+    "shrine-3": [
+     -16,
+     0
+    ],
+    "watchtower-3": [
+     -8,
+     0
+    ],
+    "house-4": [
+     6,
+     0
+    ],
+    "house-5": [
+     6,
+     0
+    ],
+    "midas-lake-4": [
+     0,
+     5
+    ]
+   },
+   "sizes": {
+    "quarry-1": [
+     63,
+     55
+    ],
+    "quarry-2": [
+     74,
+     80
+    ],
+    "quarry-3": [
+     110,
+     87
+    ],
+    "quarry-4": [
+     124,
+     93
+    ],
+    "loot-shed-1": [
+     71,
+     65
+    ],
+    "loot-shed-2": [
+     97,
+     76
+    ],
+    "loot-shed-3": [
+     108,
+     78
+    ],
+    "craft-table-1": [
+     68,
+     65
+    ],
+    "craft-table-2": [
+     100,
+     76
+    ],
+    "craft-table-3": [
+     105,
+     78
+    ],
+    "midas-lake-1": [
+     81,
+     62
+    ],
+    "midas-lake-2": [
+     112,
+     76
+    ],
+    "midas-lake-3": [
+     110,
+     78
+    ],
+    "midas-lake-4": [
+     112,
+     77
+    ],
+    "house-1": [
+     63,
+     60
+    ],
+    "house-2": [
+     74,
+     82
+    ],
+    "house-3": [
+     101,
+     106
+    ],
+    "house-4": [
+     138,
+     106
+    ],
+    "house-5": [
+     138,
+     116
+    ],
+    "sawmill-1": [
+     89,
+     75
+    ],
+    "sawmill-2": [
+     85,
+     72
+    ],
+    "sawmill-3": [
+     106,
+     76
+    ],
+    "sawmill-4": [
+     120,
+     84
+    ],
+    "mine-1": [
+     107,
+     70
+    ],
+    "mine-2": [
+     85,
+     78
+    ],
+    "mine-3": [
+     100,
+     86
+    ],
+    "mine-4": [
+     98,
+     83
+    ],
+    "campfire-1": [
+     86,
+     64
+    ],
+    "campfire-2": [
+     88,
+     67
+    ],
+    "campfire-3": [
+     108,
+     77
+    ],
+    "anvil-1": [
+     108,
+     60
+    ],
+    "anvil-2": [
+     110,
+     80
+    ],
+    "anvil-3": [
+     110,
+     88
+    ],
+    "quarters-1": [
+     102,
+     72
+    ],
+    "quarters-2": [
+     105,
+     77
+    ],
+    "quarters-3": [
+     104,
+     81
+    ],
+    "scrap-bench-1": [
+     92,
+     72
+    ],
+    "scrap-bench-2": [
+     94,
+     74
+    ],
+    "scrap-bench-3": [
+     97,
+     90
+    ],
+    "chest-1": [
+     34,
+     31
+    ],
+    "cornerstone-1": [
+     102,
+     84
+    ],
+    "training-yard-1": [
+     108,
+     81
+    ],
+    "training-yard-2": [
+     109,
+     90
+    ],
+    "training-yard-3": [
+     110,
+     81
+    ],
+    "trophy-hall-1": [
+     99,
+     79
+    ],
+    "trophy-hall-2": [
+     106,
+     78
+    ],
+    "trophy-hall-3": [
+     102,
+     86
+    ],
+    "system-altar-1": [
+     96,
+     70
+    ],
+    "system-altar-2": [
+     96,
+     80
+    ],
+    "system-altar-3": [
+     104,
+     91
+    ],
+    "armory-1": [
+     97,
+     79
+    ],
+    "armory-2": [
+     101,
+     79
+    ],
+    "greenhouse-1": [
+     105,
+     79
+    ],
+    "greenhouse-2": [
+     103,
+     78
+    ],
+    "greenhouse-3": [
+     108,
+     78
+    ],
+    "watchtower-1": [
+     42,
+     82
+    ],
+    "watchtower-2": [
+     80,
+     88
+    ],
+    "watchtower-3": [
+     101,
+     91
+    ],
+    "shrine-1": [
+     96,
+     78
+    ],
+    "shrine-2": [
+     91,
+     90
+    ],
+    "shrine-3": [
+     112,
+     92
+    ]
+   },
+   "winter": {
+    "lights": "future/lights"
+   },
+   "scaffolds": {
+    "sizes": {
+     "scaffold-1": [
+      54,
+      52
+     ],
+     "scaffold-2": [
+      89,
+      87
+     ],
+     "scaffold-3": [
+      141,
+      112
+     ]
+    },
+    "before": {
+     "quarry-1": "scaffold-1",
+     "quarry-2": "scaffold-2",
+     "quarry-3": "scaffold-2",
+     "quarry-4": "scaffold-3",
+     "loot-shed-1": "scaffold-2",
+     "loot-shed-2": "scaffold-2",
+     "loot-shed-3": "scaffold-2",
+     "craft-table-1": "scaffold-2",
+     "craft-table-2": "scaffold-2",
+     "craft-table-3": "scaffold-2",
+     "midas-lake-1": "scaffold-2",
+     "midas-lake-2": "scaffold-2",
+     "midas-lake-3": "scaffold-2",
+     "midas-lake-4": "scaffold-2",
+     "house-1": "scaffold-1",
+     "house-2": "scaffold-2",
+     "house-3": "scaffold-2",
+     "house-4": "scaffold-3",
+     "house-5": "scaffold-3",
+     "sawmill-1": "scaffold-2",
+     "sawmill-2": "scaffold-2",
+     "sawmill-3": "scaffold-2",
+     "sawmill-4": "scaffold-2",
+     "mine-1": "scaffold-2",
+     "mine-2": "scaffold-2",
+     "mine-3": "scaffold-2",
+     "mine-4": "scaffold-2",
+     "campfire-1": "scaffold-2",
+     "campfire-2": "scaffold-2",
+     "campfire-3": "scaffold-2",
+     "anvil-1": "scaffold-2",
+     "anvil-2": "scaffold-2",
+     "anvil-3": "scaffold-2",
+     "quarters-1": "scaffold-2",
+     "quarters-2": "scaffold-2",
+     "quarters-3": "scaffold-2",
+     "scrap-bench-1": "scaffold-2",
+     "scrap-bench-2": "scaffold-2",
+     "scrap-bench-3": "scaffold-2",
+     "training-yard-1": "scaffold-2",
+     "training-yard-2": "scaffold-2",
+     "training-yard-3": "scaffold-2",
+     "trophy-hall-1": "scaffold-2",
+     "trophy-hall-2": "scaffold-2",
+     "trophy-hall-3": "scaffold-2",
+     "system-altar-1": "scaffold-2",
+     "system-altar-2": "scaffold-2",
+     "system-altar-3": "scaffold-2",
+     "armory-1": "scaffold-2",
+     "armory-2": "scaffold-2",
+     "greenhouse-1": "scaffold-2",
+     "greenhouse-2": "scaffold-2",
+     "greenhouse-3": "scaffold-2",
+     "watchtower-1": "scaffold-2",
+     "watchtower-2": "scaffold-2",
+     "watchtower-3": "scaffold-2",
+     "shrine-1": "scaffold-2",
+     "shrine-2": "scaffold-2",
+     "shrine-3": "scaffold-3",
+     "plot": "scaffold-1"
+    }
+   }
+  }
+ },
+ "scaffolds": {
+  "sizes": {
+   "scaffold-1": [
+    55,
+    52
+   ],
+   "scaffold-2": [
+    89,
+    87
+   ],
+   "scaffold-3": [
+    140,
+    112
+   ]
+  },
+  "before": {
+   "quarry-1": "scaffold-1",
+   "quarry-2": "scaffold-2",
+   "quarry-3": "scaffold-3",
+   "quarry-4": "scaffold-3",
+   "loot-shed-1": "scaffold-1",
+   "loot-shed-2": "scaffold-2",
+   "loot-shed-3": "scaffold-2",
+   "craft-table-1": "scaffold-1",
+   "craft-table-2": "scaffold-2",
+   "craft-table-3": "scaffold-2",
+   "midas-lake-1": "scaffold-1",
+   "midas-lake-2": "scaffold-2",
+   "midas-lake-3": "scaffold-2",
+   "midas-lake-4": "scaffold-2",
+   "house-1": "scaffold-1",
+   "house-2": "scaffold-2",
+   "house-3": "scaffold-2",
+   "house-4": "scaffold-3",
+   "house-5": "scaffold-3",
+   "sawmill-1": "scaffold-1",
+   "sawmill-2": "scaffold-2",
+   "sawmill-3": "scaffold-2",
+   "sawmill-4": "scaffold-3",
+   "mine-1": "scaffold-1",
+   "mine-2": "scaffold-2",
+   "mine-3": "scaffold-2",
+   "mine-4": "scaffold-2",
+   "campfire-1": "scaffold-1",
+   "campfire-2": "scaffold-2",
+   "campfire-3": "scaffold-2",
+   "anvil-1": "scaffold-1",
+   "anvil-2": "scaffold-2",
+   "anvil-3": "scaffold-2",
+   "quarters-1": "scaffold-1",
+   "quarters-2": "scaffold-2",
+   "quarters-3": "scaffold-3",
+   "scrap-bench-1": "scaffold-1",
+   "scrap-bench-2": "scaffold-2",
+   "scrap-bench-3": "scaffold-3",
+   "training-yard-1": "scaffold-1",
+   "training-yard-2": "scaffold-2",
+   "training-yard-3": "scaffold-3",
+   "trophy-hall-1": "scaffold-2",
+   "trophy-hall-2": "scaffold-2",
+   "trophy-hall-3": "scaffold-2",
+   "system-altar-1": "scaffold-1",
+   "system-altar-2": "scaffold-1",
+   "system-altar-3": "scaffold-2",
+   "armory-1": "scaffold-2",
+   "armory-2": "scaffold-2",
+   "greenhouse-1": "scaffold-2",
+   "greenhouse-2": "scaffold-2",
+   "greenhouse-3": "scaffold-2",
+   "watchtower-1": "scaffold-2",
+   "watchtower-2": "scaffold-2",
+   "watchtower-3": "scaffold-2",
+   "shrine-1": "scaffold-1",
+   "shrine-2": "scaffold-2",
+   "shrine-3": "scaffold-2",
+   "plot": "scaffold-1"
+  }
+ },
+ "glows": {
+  "campfire-1": {
+   "x": 18,
+   "y": 14,
+   "r": 14,
+   "color": "#ffb45c"
+  },
+  "campfire-2": {
+   "x": 44,
+   "y": 26,
+   "r": 17,
+   "color": "#ffb45c"
+  },
+  "campfire-3": {
+   "x": 46,
+   "y": 40,
+   "r": 18,
+   "color": "#ffb45c"
+  },
+  "future/campfire-1": {
+   "x": 42,
+   "y": 18,
+   "r": 16,
+   "color": "#6fe3ff"
+  },
+  "future/campfire-2": {
+   "x": 43,
+   "y": 18,
+   "r": 16,
+   "color": "#6fe3ff"
+  },
+  "future/campfire-3": {
+   "x": 54,
+   "y": 21,
+   "r": 15,
+   "color": "#6fe3ff"
+  },
+  "decor-lantern": {
+   "x": 18,
+   "y": 24,
+   "r": 8,
+   "color": "#ffc46b"
+  },
+  "decor-lantern-right": {
+   "x": 7,
+   "y": 24,
+   "r": 8,
+   "color": "#ffc46b"
+  },
+  "future/decor-lantern": {
+   "x": 18,
+   "y": 12,
+   "r": 4,
+   "color": "#ffd58a"
+  },
+  "future/decor-lantern-right": {
+   "x": 4,
+   "y": 12,
+   "r": 4,
+   "color": "#ffd58a"
+  },
+  "decor-system-crystal": {
+   "x": 12,
+   "y": 14,
+   "r": 13,
+   "color": "#6fe3ff"
+  },
+  "future/decor-system-crystal": {
+   "x": 14,
+   "y": 13,
+   "r": 13,
+   "color": "#6fe3ff"
+  }
+ }
+}

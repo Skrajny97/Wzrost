@@ -195,7 +195,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // The classes' skills and their evolutions' (data/evolutions.json).
     skills: [...data('skills'), ...data('evolutions').skills].map((skill) => skill.id),
     // The figures the evolutions' summoning skills put in fights.
-    summons: data('evolutions').skills.filter((skill) => skill.kind === 'summon').map((skill) => skill.id),
+    // The Arkanista's Żywiołak has two more, of ice and of lightning (arena.js).
+    summons: [...data('evolutions').skills.filter((skill) => skill.kind === 'summon').map((skill) => skill.id), 'elemental-summon-frost', 'elemental-summon-lightning'],
     // The Osada's places and torch, its residents' busts and its board; the
     // Duch budowniczego at the Kamień węgielny has a bust like theirs.
     settlement: [...data('settlement').places.map((place) => place.id), ...(data('settlement').torches?.length ? ['torch', 'torch-off'] : [])],
@@ -392,6 +393,7 @@ test('every sprite on the list has its file at its size, and every class has its
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...(data('invasions').shop ? ['combat-invasions'] : []),
+      ...(data('edge').seenFrom ? ['combat-edge'] : []),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
@@ -429,7 +431,8 @@ test('every sprite on the list has its file at its size, and every class has its
       const file = join(CLIENT, 'art', kind, `${id}.png`);
       assert.ok(existsSync(file), `${file} is missing`);
       const png = readFileSync(file);
-      const box = kind === 'riders' && largeRiders.ids.includes(id) ? largeRiders : { width, height };
+      const other = kind === 'riders' ? largeRiders : SPRITES[kind].wide;
+      const box = other?.ids.includes(id) ? other : { width, height };
       // A picture cut to its outline (fit) is at most that size.
       if (fit) assert.ok(png.readUInt32BE(16) <= width && png.readUInt32BE(20) <= height, file);
       else assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${box.width}x${box.height}`, file);

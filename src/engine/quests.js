@@ -548,7 +548,7 @@ export function questPart(level, rng, content) {
 // their weights: those the period has numbers for (the Zwój utrwalenia only
 // in the weekly and monthly quests), the Odłamki Rdzenia only with the
 // character's Rdzeń open (`coreOpen`, #458), and the goods of a profession
-// only once it is open, where the server's pace says so (`onlyOpen`, pace.js).
+// only once it is open, where the pace says so (`onlyOpen`, pace.js).
 /**
  * @param {string} periodId
  * @param {Character} character

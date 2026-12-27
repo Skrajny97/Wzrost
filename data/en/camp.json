@@ -7,6 +7,21 @@
     "startText": "Building at the normal pace"
   },
   "evolution": "Once the Camp and all its buildings reach their highest level, the Camp will be able to become a Stronghold.",
+  "board": {
+    "line": "Decorations and the Camp's look are yours for good. Every decoration has a place of its own in the Camp.",
+    "places": {
+      "podlaznniczka": "Above the Campfire",
+      "snopek": "By the Campfire",
+      "sanie": "By the road, next to the Quarters",
+      "decor-lanterns": "By the road from the Campfire",
+      "decor-well": "By the road, next to the Scrapyard",
+      "decor-flowerbed": "By the road, across from the Account Chest",
+      "decor-scarecrow": "By the lower road, on the right",
+      "decor-beehive": "By the lower road, on the left",
+      "decor-crystal": "By the road, next to the Cornerstone",
+      "decor-idol": "By the road, past the Account Chest"
+    }
+  },
   "fortress": {
     "name": "Stronghold",
     "description": "Stone walls where the palisade once stood. The Stronghold's buildings strengthen the character.",

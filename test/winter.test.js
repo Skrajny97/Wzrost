@@ -80,6 +80,24 @@ describe('the days of Szczodre Gody (engine)', () => {
     assert.deepEqual(campDecorations(null, content), []);
   });
 
+  // The author, 27.12.2026, of the camp's new board (CAMP_BOARD): „No i trzeba
+  // pamiętać tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób”.
+  test('on the camp’s new board each decoration has a place of its own: one another had sent off stands there too, and only those turned off there stay off', () => {
+    const on = (stored, apart = true) => campDecorations(stored, content, apart).filter((one) => one.on).map((one) => one.id);
+    // On the old one the crystal has sent the well off; the scarecrow was turned off by hand.
+    const old = { decorations: ['decor-well', 'decor-crystal', 'decor-scarecrow'], off: ['decor-well', 'decor-scarecrow'] };
+    assert.deepEqual([on(old, false), on(old)], [['decor-crystal'], ['decor-well', 'decor-crystal']]);
+    // Turned off on the new one, a decoration stays off, its old place-mates or not.
+    const without = campDecorationSwitched(old, 'decor-well', false, content, true);
+    assert.deepEqual([on(without), without.off], [['decor-crystal'], ['decor-well', 'decor-scarecrow']]);
+    const all = campDecorationSwitched(campDecorationSwitched(without, 'decor-well', true, content, true), 'decor-scarecrow', true, content, true);
+    assert.deepEqual(on(all), ['decor-well', 'decor-scarecrow', 'decor-crystal']);
+    // Back on the old board one stands in a place again, and what is chosen there is asked anew.
+    assert.deepEqual(on(all, false), ['decor-well', 'decor-scarecrow']);
+    const back = campDecorationSwitched(all, 'decor-crystal', true, content);
+    assert.deepEqual([on(back, false), on(back)], [['decor-scarecrow', 'decor-crystal'], ['decor-well', 'decor-scarecrow', 'decor-crystal']]);
+  });
+
   test('the pieces of the winter set bought before it comes for nothing: back at the price paid in the same calendar; in the first one, which kept no prices before 0.8.70, at the whole price', () => {
     const set = calendar.days[23].cosmetics;
     const in2026 = { period: '2026-12', day: 24 };

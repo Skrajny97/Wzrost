@@ -886,13 +886,24 @@ function audit(frame) {
     const position = getComputedStyle(bar).position;
     if (position !== 'sticky') found.push({ kind: 'cover', where: label(bar), text: `pasek sprzedaży nie trzyma się dołu ekranu (position: ${position}) i zasłania przedmioty` });
   }
-  // What hangs on the oak of the Teren Bractw (huts-oak.js, 23.12.2026: on a
-  // picture too small the boughs' labels and the privileges lay on one
-  // another): each apart from the others.
-  const hung = [...top.querySelectorAll('.huts-oak > button')].filter(shown).map((each) => [each, each.getBoundingClientRect()]);
-  for (const [at, [one, box]] of hung.entries()) {
-    const over = hung.slice(at + 1).find(([, other]) => Math.min(box.right, other.right) - Math.max(box.left, other.left) > 2 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2);
-    if (over) found.push({ kind: 'cover', where: label(one), text: `„${one.textContent.trim().slice(0, 30)}” zachodzi na „${over[0].textContent.trim().slice(0, 30)}”` });
+  // Labels laid on a drawing, each apart from the others: what hangs on the oak
+  // of the Teren Bractw (huts-oak.js, 23.12.2026: on a picture too small the
+  // boughs' labels and the privileges lay on one another), and the names of the
+  // places on a drawn board (pixel-scene.js), which its edge would cut besides.
+  const words = (el) => `„${el.textContent.trim().slice(0, 30)}”`;
+  function apart(labels) {
+    const boxes = [...labels].filter(shown).map((each) => [each, each.getBoundingClientRect()]);
+    for (const [at, [one, box]] of boxes.entries()) {
+      const over = boxes.slice(at + 1).find(([, other]) => Math.min(box.right, other.right) - Math.max(box.left, other.left) > 2 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2);
+      if (over) found.push({ kind: 'cover', where: label(one), text: `${words(one)} zachodzi na ${words(over[0])}` });
+    }
+    return boxes;
+  }
+  apart(top.querySelectorAll('.huts-oak > button'));
+  for (const board of top.querySelectorAll('.pixel-scene')) {
+    const edge = board.getBoundingClientRect();
+    const past = apart(board.querySelectorAll('.board-place-name, .camp-plot-label')).find(([, box]) => box.left < edge.left - 1 || box.right > edge.right + 1);
+    if (past) found.push({ kind: 'spill', where: label(past[0]), text: `${words(past[0])} wychodzi poza planszę` });
   }
   // A countdown's digits on one line (setTimer's .timer-run).
   for (const run of top.querySelectorAll('.timer-run')) {
@@ -1740,6 +1751,74 @@ async function main() {
       SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
+  // The Chata (screens/house.js, where HOUSE is on), of two shapes in turn
+  // (houseNow, before each size): at its last level, every room one below it,
+  // the attic searched, and at the one before it, its cellar being built and
+  // the camp ready to raise it. Looks of its own, guests waiting with the
+  // longest words, five of its two hundred trophies on the wall, a Wystrój in
+  // five digits, hearts in four and a guest book of the longest entries. And
+  // the house of the guild's member of the longest name, from the Ranking's
+  // list of them, which receives the character in its Świetlica.
+  let houseNow = null;
+  if (content.house) {
+    const HOUSE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/house.json'), 'utf8'));
+    const { trophies } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/trophies.json'), 'utf8'));
+    const of = (who) => `(SELECT id FROM characters WHERE name = '${who}')`;
+    const top = HOUSE.building.maxLevel;
+    const levels = (level) => Object.fromEntries(HOUSE.rooms.filter((room) => room.cost).map((room) => [room.id, level]));
+    const last = Object.fromEntries(HOUSE.slots.map((slot) => [slot.id, slot.looks.at(-1).id]));
+    const guest = (back, n, id, ask, leave) => ({ day: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(Date.now() - back * 86400000), n, id, ask, leave });
+    const guests = [
+      guest(1, 1, 'envoy', { kind: 'resource', key: 'wood', count: 3200 }, { kind: 'herb', key: 'st-johns-wort', count: 12 }),
+      guest(1, 2, 'innkeeper', { kind: 'herb', key: 'st-johns-wort', count: 40 }, { kind: 'material', key: 'material:legendary', count: 12 }),
+      guest(0, 1, 'gatherer', { kind: 'resource', key: 'stone', count: 3200 }, { kind: 'herb', key: 'mistletoe', count: 12 }),
+      guest(0, 2, 'merchant', { kind: 'material', key: 'material:legendary', count: 40 }, { kind: 'herb', key: 'nettle', count: 12 }),
+      guest(0, 3, 'bridge-builder', { kind: 'resource', key: 'iron-ore', count: 960 }, { kind: 'herb', key: 'nettle', count: 12 }),
+    ];
+    const wall = trophies.slice(0, HOUSE.rooms.find((room) => room.wall).wall).map((one) => one.monster);
+    const kept = (who, level, state, decor) =>
+      [
+        `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${of(who)}, '${HOUSE.building.id}', ${level}, 0, 1)`,
+        `INSERT OR REPLACE INTO houses (character_id, state, decor, likes, level) VALUES (${of(who)}, '${JSON.stringify({ looks: last, owned: Object.fromEntries(Object.entries(last).map(([slot, look]) => [slot, [look]])), wall, build: null, guests: [], points: null, attic: null, ...state })}', ${decor}, 9876, ${level})`,
+      ].join('; ');
+    const signed = (who, host, words) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'book:' || CAST(${of(host)} AS TEXT), user_id, id, name, level, class_id, '${words}', ${Date.now() - 90000} FROM characters WHERE name = '${who}'`;
+    // The book's own words, as somebody would write them in the page's language.
+    const [short, longer] = LANG === 'en' ? ['Nice place!', 'Extraordinarilywellarrangedhousehold with the most beautiful stove of all the lands. '] : ['Ładnie tu!', 'Wszechstronnieutalentowanegospodarstwo z najpiękniejszym piecem w całej krainie. '];
+    const long = longer.repeat(3).slice(0, HOUSE.common.length);
+    const held = JSON.stringify(Object.fromEntries(trophies.slice(0, 200).map((one) => [`trophy:${one.monster}`, 1])));
+    sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], top, { rooms: levels(top) }, 98765)}; ${signed(mates[1], mates[0], long)}; ${signed(mates[0], name, long)}; ${signed(mates[1], name, short)}`);
+    houseNow = (growing) =>
+      sql(
+        growing
+          ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
+          : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
+      );
+    const visit = `#/chata/${encodeURIComponent(mates[0])}`;
+    SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
+    TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);
+    // Before the guilds, whose card the sheet after the tabs opens.
+    TABS['#/spolecznosc/ranking'].splice(-1, 0, said('Chaty'));
+    // A room of the house's last level is not there on the sizes with the one before.
+    const inRoom = (id, more) => ({ anew: true, when: `[data-room="${id}"]`, tap: `[data-room="${id}"]`, script: true, ready: '.house-picture', words: true, ...more });
+    const furnish = (id) => [
+      inRoom(id, { name: `${id}: wygląd`, words: false }),
+      ...HOUSE.slots.filter((slot) => slot.room === id).map((slot, index) => ({ name: slot.id, tap: index === 0 ? '#sheet .house-furnish, #sheet [data-slot]' : `#sheet [data-slot="${slot.id}"]`, script: true, ready: '.house-look', words: true })),
+    ];
+    SHEETS['#/chata'] = [
+      ...HOUSE.rooms.map((room, index) => inRoom(room.id, { name: room.name, anew: index > 0 })),
+      { name: 'gość', anew: true, tap: '[data-spot="guest"]', script: true, ready: '.house-deal', words: true },
+      inRoom('guest', { name: 'lista gości' }),
+      { name: 'gość z wczoraj', tap: '#sheet .house-guest', script: true, ready: '.house-deal', words: true },
+      inRoom('hunter', { name: 'trofea', words: false }),
+      { name: 'ściana', tap: '#sheet .house-furnish', script: true, ready: '.house-trophy', words: true },
+      ...furnish('main'),
+      { name: 'cena', tap: '#sheet .house-look-price', script: true, ready: '.sheet-actions', words: true },
+      // Not bought: back to the looks.
+      { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
+      ...furnish('garden').slice(1).map((step, index) => (index === 0 ? { ...step, anew: true, tap: '[data-room="garden"]' } : step)),
+      { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
+    ];
+  }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);
   const storage = await first.storageState();
@@ -1774,7 +1853,8 @@ async function main() {
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
 
-  for (const size of SIZES) {
+  for (const [at, size] of SIZES.entries()) {
+    houseNow?.(at % 2 === 1);
     // The World Boss's attacks of today as seeded (two left), whatever the
     // size before took with its fight (SHEETS, '#/postrach').
     sql(`UPDATE world_boss_fighters SET day = '${day}', day_hits = 1 WHERE week = '${weekOf(0)}' AND character_id = ${own}`);
@@ -1897,6 +1977,7 @@ async function main() {
           }
         }
         for (const step of steps) {
+          if (step.when && (await view.locator(step.when).count()) === 0) continue;
           trail.push(step.name);
           if (step.anew) {
             await view.locator('#sheet .sheet-close').click({ timeout: 5000 });

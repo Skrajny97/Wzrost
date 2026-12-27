@@ -1,0 +1,133 @@
+{
+ "width": 540,
+ "height": 940,
+ "narrow": 520,
+ "tones": {
+  "ground": {
+   "saturation": 0.85,
+   "light": 0.71,
+   "floor": 0,
+   "balance": [0.8, 1, 1.03]
+  },
+  "building": {
+   "saturation": 0.9,
+   "light": 1.189,
+   "floor": 0.26,
+   "colour": [0.26, 0.29, 0.22],
+   "balance": [0.97, 1, 1]
+  }
+ },
+ "winter": {
+  "suffix": "-snow",
+  "tones": {
+   "ground": {
+    "saturation": 0.82,
+    "light": 0.88,
+    "floor": 0,
+    "balance": [0.96, 1, 1.03]
+   },
+   "building": {
+    "saturation": 0.9,
+    "light": 1.13,
+    "floor": 0.2,
+    "colour": [0.26, 0.29, 0.31],
+    "balance": [0.97, 1, 1]
+   }
+  }
+ },
+ "calm": {
+  "knee": 0.2,
+  "below": 0.82,
+  "above": 0.5,
+  "light": 0.97
+ },
+ "grey": {
+  "suffix": "-grey",
+  "light": 0.66,
+  "add": 14
+ },
+ "places": {
+  "oak": [274, 225],
+  "enchanter": [122, 273],
+  "board": [424, 196],
+  "forge": [286, 394],
+  "trial-hall": [108, 404],
+  "casino": [423, 348],
+  "market": [270, 546],
+  "tannery": [110, 566],
+  "tavern": [430, 524],
+  "arena": [258, 716],
+  "herbalist": [112, 722],
+  "stable": [421, 680],
+  "hermitage": [424, 826]
+ },
+ "dots": {
+  "oak": [104, 14],
+  "enchanter": [74, 26],
+  "board": [104, 12],
+  "forge": [82, 20],
+  "trial-hall": [80, 30],
+  "casino": [78, 30],
+  "market": [134, 10],
+  "tannery": [68, 20],
+  "tavern": [92, 24],
+  "arena": [106, 22],
+  "herbalist": [78, 28],
+  "stable": [106, 10],
+  "hermitage": [84, 12]
+ },
+ "props": [
+  {
+   "art": "gate",
+   "at": [270, 85]
+  },
+  {
+   "art": "gate",
+   "at": [206, 901]
+  },
+  {
+   "art": "well",
+   "at": [181, 150]
+  },
+  {
+   "art": "signpost",
+   "at": [334, 816]
+  },
+  {
+   "art": "garden",
+   "at": [128, 820]
+  },
+  {
+   "art": "hay",
+   "at": [262, 808]
+  },
+  {
+   "art": "cart",
+   "at": [214, 812],
+   "turned": true
+  },
+  {
+   "art": "tree",
+   "at": [80, 150]
+  },
+  {
+   "art": "tree",
+   "at": [131, 142],
+   "turned": true
+  }
+ ],
+ "torches": [
+  [204, 98],
+  [336, 98],
+  [186, 374],
+  [327, 652],
+  [360, 788],
+  [143, 932],
+  [272, 932]
+ ],
+ "torch": {
+  "lit": "torch",
+  "unlit": "torch-off",
+  "flame": [6, 9]
+ }
+}

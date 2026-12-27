@@ -142,7 +142,7 @@ export function fxAnvil(effect) {
 // count over the board, counted up as it lands; the gold bursting there.
 export function fxCampStore(effect, from) {
   if (!moving() || !effect || !from) return;
-  const board = document.querySelector('.camp-board');
+  const board = document.querySelector('.camp-board, .camp-scene');
   const host = board?.closest('.screen-body') ?? board?.parentElement;
   if (!host) return;
   const item = effect.into ? host.querySelector(`.camp-material[data-resource="${CSS.escape(effect.resource)}"]`) : null;

@@ -33,6 +33,9 @@ import { openProfile } from '../profile.js';
 import { rankingPage } from '../ranking-pages.js';
 import { call, state } from '../state.js';
 import { openGuildCard } from '../guild-apply.js';
+// [Chata]
+import { visitHouse } from './house.js';
+// [/Chata]
 import { framedName, guildTag, howItWorks, tagAndCrest, withButton } from '../ui.js';
 
 // The orders and their columns, their words shown in the page's language
@@ -46,6 +49,11 @@ const ORDERS = [
 const TAB_KEY = 'insight-ranking-tab';
 // The Wieże wear the icon they have in the Walka (combat-modes.js).
 const TAB_ICONS = { characters: 'person', towers: 'evolution', guilds: 'banner' };
+// [Chata]
+// The Chaty by their Wystrój, a list in one order alone, where the game has
+// houses; a tap on the number opens the house (screens/house.js).
+const HOUSES = { id: 'house', name: 'Wystrój', column: 'Wystrój' };
+// [/Chata]
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 // A profession's level with its icon beside it.
@@ -115,9 +123,16 @@ function placeLine(text, answer, label, go) {
 }
 
 export function mountRanking(container) {
-  const names = state.content.guildFame.tabs;
-  const ids = Object.keys(TAB_ICONS);
-  const row = h('div', { class: 'community-tabs ranking-tabs', role: 'tablist', 'aria-label': t('Ranking') });
+  const names = { ...state.content.guildFame.tabs };
+  const icons = { ...TAB_ICONS };
+  // [Chata]
+  if (state.content.house) {
+    names.houses = t('Chaty');
+    icons.houses = 'house';
+  }
+  // [/Chata]
+  const ids = Object.keys(icons);
+  const row = h('div', { class: `community-tabs ranking-tabs${ids.length > 3 ? ' ranking-tabs--four' : ''}`, role: 'tablist', 'aria-label': t('Ranking') });
   const body = h('div', { class: 'ranking-body' });
   fill(container, row, body);
   let current = null;
@@ -131,7 +146,7 @@ export function mountRanking(container) {
     }
     part?.unmount();
     fill(body);
-    part = id === 'guilds' ? mountGuildRanking(body) : mountCharacterRanking(body, id === 'towers');
+    part = id === 'guilds' ? mountGuildRanking(body) : mountCharacterRanking(body, id);
     fill(
       row,
       ids.map((tab) =>
@@ -146,7 +161,7 @@ export function mountRanking(container) {
               if (tab !== current) show(tab);
             },
           },
-          icon(TAB_ICONS[tab], { size: 20, className: 'community-icon' }),
+          icon(icons[tab], { size: 20, className: 'community-icon' }),
           h('span', { class: 'community-name', text: names[tab] }),
         ),
       ),
@@ -199,12 +214,16 @@ function pagedList({ ask, key, draw, board }) {
   };
 }
 
-// The characters' ranking, or with `towers` the Wieże's: its orders over
+// The characters' ranking, or in the tab `towers` the Wieże's: its orders over
 // the table (the levels, or the towers by the floor won), the class picked
 // and the table, a page at a time.
-function mountCharacterRanking(container, towers = false) {
+function mountCharacterRanking(container, tab) {
+  const towers = tab === 'towers';
   // A tower's name comes in the page's language already (its content).
-  const orders = towers ? state.content.rankingTowers.map((tower) => ({ id: `tower-${tower.id}`, label: tower.name, column: 'Piętro' })) : ORDERS;
+  let orders = towers ? state.content.rankingTowers.map((tower) => ({ id: `tower-${tower.id}`, label: tower.name, column: 'Piętro' })) : ORDERS;
+  // [Chata]
+  if (tab === 'houses') orders = [HOUSES];
+  // [/Chata]
   let by = orders[0].id;
   // Under "Poziom Profesji": one profession's ranking, or null for the
   // highest of each character's (the author, 15.11.2026: „by można było
@@ -235,7 +254,8 @@ function mountCharacterRanking(container, towers = false) {
   const choices = h('div', { class: 'ranking-choices' });
   const place = h('div', { class: 'ranking-place-box' });
   const board = h('div', { class: 'card ranking' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
-  fill(container, switcher, choices, place, board);
+  // One order alone needs no choice.
+  fill(container, orders.length > 1 && switcher, choices, place, board);
   const pressed = () => {
     for (const option of switcher.children) option.setAttribute('aria-pressed', String(option.dataset.by === by));
   };
@@ -274,13 +294,16 @@ function mountCharacterRanking(container, towers = false) {
     drawChoices(answer.professions);
     fill(place, placeLine(own ? t('Twoje miejsce: {place}.', { place: formatNumber(own) }) : '', answer, t('Moje miejsce'), list.go));
     const sorted = (id) => (id === by ? 'ranking-sorted' : undefined);
-    // A column of its own order shows only there; the Wieże's tab has the
-    // level and the floor of the tower picked.
-    const columns = towers ? [ORDERS[0], orders.find((order) => order.id === by)] : ORDERS.filter((order) => !order.own || order.id === by);
+    // A column of its own order shows only there; the other tabs have the
+    // level and what they are ordered by: the floor of the tower picked, say.
+    const columns = tab === 'characters' ? ORDERS.filter((order) => !order.own || order.id === by) : [ORDERS[0], orders.find((order) => order.id === by)];
     const cell = {
       level: (row) => formatNumber(row.level),
       class: (row) => formatNumber(row.classLevel),
       profession: (row) => professionLevel(row.profession),
+      // [Chata]
+      house: (row) => h('button', { type: 'button', class: 'name-button ranking-house', 'aria-label': t('Chata: {name}', { name: row.name }), text: formatNumber(row.decor), onClick: () => visitHouse(row.name) }),
+      // [/Chata]
     };
     fill(
       board,

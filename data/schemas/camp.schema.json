@@ -4,7 +4,7 @@
   "description": "Poziom samego obozu: od startLevel do maxLevel, za samo złoto, a każdy poziom ponad pierwszy przyspiesza budowy budynków.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "description", "startLevel", "maxLevel", "effect", "costs", "minutes", "evolution", "cornerstone", "collector", "chest", "queue"],
+  "required": ["id", "name", "description", "startLevel", "maxLevel", "effect", "costs", "minutes", "evolution", "cornerstone", "collector", "chest", "board", "queue"],
   "properties": {
     "$comment": { "type": "string" },
     "id": { "const": "camp" },
@@ -217,6 +217,16 @@
         "start": { "type": "string", "minLength": 1, "description": "Przycisk przemiany." },
         "building": { "type": "string", "minLength": 1, "description": "Zdanie w czasie przemiany." },
         "done": { "type": "string", "minLength": 1, "description": "Zdanie po przemianie." }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "places"],
+      "description": "Słowa nowej planszy Obozu (CAMP_BOARD; src/client/camp-board.js): nad ozdobami (line) i miejsce każdej ozdoby z winter.json (places). Gdzie co stoi, mówi src/client/camp-board-plan.js.",
+      "properties": {
+        "line": { "type": "string", "minLength": 1 },
+        "places": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
       }
     },
     "queue": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Ile budów obóz ma naraz, razem z trwającą; reszta czeka w kolejce." }

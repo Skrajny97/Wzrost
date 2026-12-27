@@ -8,7 +8,7 @@
 // fight's names and lines come from the server in it.
 
 import { createFx } from './arena-fx.js';
-import { artChain, boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite } from './art.js';
+import { artChain, boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite, summonTurns } from './art.js';
 import { classArt } from './class-art.js';
 import { kindChip, kindColor, takenBar, takenByKind } from './damage-kinds.js';
 import { h, icon } from './dom.js';
@@ -20,6 +20,7 @@ import { motionOn } from './motion.js';
 import { lookOf, skillEffects } from './skill-fx.js';
 import { playHit, playMoment, playSound, playVoice, preloadSkills, preloadVoices } from './sound.js';
 import { state } from './state.js';
+import { firstElement } from './summon-element.js';
 import { summonField, summonMaxHp } from './summon-place.js';
 import { sweepMoment } from './sweep-landing.js';
 
@@ -131,6 +132,21 @@ function hpWidths(maxHp) {
   return { one: emWidth(`${hp}\u00a0/ ${max}`), two: Math.max(emWidth(`${hp}\u00a0/`), emWidth(max)) };
 }
 
+// The pictures the summons of a fight stand and turn into (turnInto below),
+// asked for before it plays, so that none comes late.
+const shapesAhead = new Map();
+function preloadShapes(events) {
+  const called = new Map(events.filter((event) => event.kind === 'summon' && event.state === 'up').map((event) => [event.skill, event.figure]));
+  for (const { kind, skill, of } of events) {
+    if (!MOVES.has(kind) || !called.has(skill) || typeof of !== 'string') continue;
+    const picture = summonSprite(skill, called.get(skill), of);
+    const source = picture?.getAttribute('src');
+    if (!source || shapesAhead.has(source)) continue;
+    shapesAhead.set(source, picture);
+    picture.decode?.().catch(() => shapesAhead.delete(source));
+  }
+}
+
 // `board`: a place's picture under the fight's formation (790 B, the Arena's
 // sand; the author: „tła planszy walki… chociaż pod Arenę zacząć”).
 // `more`: what else the „Statystyki uczestników” show under their table (the
@@ -139,6 +155,7 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
   const units = [...fight.enemies, ...fight.allies];
   preloadVoices(units.map(voiceOf));
   preloadSkills([...new Set(fight.events.map((event) => event.skill).filter(Boolean))].map(artChain));
+  preloadShapes(fight.events);
   const byId = new Map(units.map((unit) => [unit.id, unit]));
   const cards = new Map();
   const running = new Set();
@@ -188,7 +205,7 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
     // wears (art.js formShown).
     const person = unit.side === 'ally' || Boolean(unit.classId);
     const art = unit.summon
-      ? summonSprite(unit.summon, unit.figure)
+      ? summonSprite(unit.summon, unit.figure, unit.turned)
       : person
         ? ((unit.companion ? (companionPortrait(unit.classId, unit.appearance ?? 'male', unit.companionForm) ?? companionBust(unit.classId, unit.appearance ?? 'male', unit.companionForm)) : null) ??
           portraitSprite(unit.classId, unit.appearance ?? 'male', { bust: true, skin: unit.skin, evolution: formShown(unit), outfit: unit.outfit }) ??
@@ -517,6 +534,24 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
     // In its summoner's own field (and with no field at all): before it.
     else cards.get(owner.id)?.card.before(card);
   }
+  // The Arkanista's Żywiołak strikes each time with the element its foe is
+  // weakest to, and stands in that element (the author, 27.12.2026: „jeśli
+  // atakuje wodą czy innym żywiołem to powinien mieć innego sprite'a”). It
+  // comes in the element of its first blow, and takes another only just
+  // before it strikes with that one. A summon's `turned`: the element it
+  // stands in, null in its own picture (art.js summonTurns).
+  const turnedTo = (skill, element) => (summonTurns(skill, element) ? element : null);
+  function turnInto(unit, element, quiet = false) {
+    const card = cards.get(unit.id)?.card;
+    const now = card?.querySelector('.unit-art .sprite--summon');
+    const to = turnedTo(unit.summon, element);
+    if (!now || typeof element !== 'string' || to === unit.turned) return null;
+    unit.turned = to;
+    const next = summonSprite(unit.summon, unit.figure, to);
+    if (!quiet && !reducedMotion()) return fxs.turn(card, now, next, element);
+    now.replaceWith(next);
+    return null;
+  }
   function summonUp(event, quiet) {
     const owner = byId.get(event.target);
     if (!owner) return Promise.resolve();
@@ -527,7 +562,7 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
       if (!decoy) {
         // A fallen summon's grey card gives way to the one called now.
         for (const old of summonsOf(owner.id)) if (old.down) summonRemove(owner.id, true, old.skill, old);
-        const unit = { id: `${owner.id}~summon~${event.skill}${order > 1 ? `~${order}` : ''}`, side: owner.side, name: event.summon, level: owner.level, maxHp: event.summonHp, strike: 'magic', summon: event.skill, figure: event.figure };
+        const unit = { id: `${owner.id}~summon~${event.skill}${order > 1 ? `~${order}` : ''}`, side: owner.side, name: event.summon, level: owner.level, maxHp: event.summonHp, strike: 'magic', summon: event.skill, figure: event.figure, turned: turnedTo(event.skill, firstElement(fight.events, event)) };
         decoy = { unit, card: unitCard(unit), skill: event.skill, owner: owner.id, down: false, order };
         summoned.set(summonKey(owner.id, event.skill, order), decoy);
         summonPlace(owner, decoy.card, Boolean(event.tank));
@@ -800,6 +835,13 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
       await later(240);
       return;
     }
+    // The Żywiołak takes the shape of the element it strikes with.
+    const turning = actor?.summon && MOVES.has(event.kind) ? turnInto(actor, event.of) : null;
+    if (turning) {
+      const id = run;
+      await turning;
+      if (id !== run) return;
+    }
     // A skill's blow shows its look; a sweep's blows land at once, as its
     // wave has already crossed the foes.
     const look = event.skill ? lookOf(event) : null;
@@ -990,6 +1032,10 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
     if (event.kind === 'hit' || event.kind === 'crit' || event.kind === 'tick') shieldLeft(event.target, event.shield);
     if (event.kind === 'tick' || event.kind === 'cleanse' || (event.kind === 'potion' && event.effect === 'cure')) effectOver(event);
     if (event.kind === 'summon') summonState(event);
+    if (MOVES.has(event.kind)) {
+      const actor = actorOf(event);
+      if (actor?.summon) turnInto(actor, event.of, true);
+    }
     if (event.kind === 'heal' && event.armor) guardUp(event);
     if (event.kind === 'fade') stanceDown(event);
     if (event.kind === 'stun') hold(event.target, event.label ?? t('przyszpilony'));

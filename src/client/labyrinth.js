@@ -1156,12 +1156,18 @@ function mountView(container, { navigate, board }) {
   // The rooms „Idź dalej sam” passed in one sheet (bulk.js): each with its
   // picture, its name, a fight's result and what it gave, a fight with
   // „Obejrzyj walkę”; then the XP and gold of them all, the Odłamki
-  // Rdzenia, and why the party stopped. A choice waiting comes before the
+  // Rdzenia, and why the party stopped. The Artefakty of the guardians
+  // stand over the rooms, the rarest first, each in its rarity's colour (a
+  // moderator, 27.12.2026: „nie widać w podsumowaniu jakie rzadkości
+  // wypadły”). A choice waiting comes before the
   // player's eyes once the sheet closes, as after a room entered by a tap.
   function walkSheet(passed, error, { opening = [], spent = 0 } = {}) {
     const sum = passed.reduce((all, { room }) => ({ xp: all.xp + room.gains.xp, gold: all.gold + room.gains.gold, shards: all.shards + room.gains.shards }), { xp: 0, gold: 0, shards: 0 });
+    const rarity = (artifact) => state.content.rarities.findIndex((one) => one.id === artifact.rarity);
+    const artifacts = passed.flatMap(({ room }) => room.artifact ?? []).sort((a, b) => rarity(b) - rarity(a) || b.sockets - a.sockets);
     bulkSheet({
       title: t('Przebyte komnaty'),
+      finds: artifacts.length > 0 && h('div', { class: 'labyrinth-finds' }, h('h3', { class: 'labyrinth-finds-title', text: t('Zdobyte Artefakty') }), artifacts.map(artifactLine)),
       rows: passed.map(({ room, report, lines }) => passedRow(room, report, lines)),
       total: t('Razem: +{xp} XP, +{gold} złota.', { xp: formatNumber(sum.xp), gold: formatNumber(sum.gold) }),
       notes: [

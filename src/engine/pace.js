@@ -1,36 +1,34 @@
 // @ts-check
-// The pace of a server (data/pace.json; DECISIONS.md, „Tempo serwera w jednym
+// The pace of the game (data/pace.json; DECISIONS.md, „Tempo serwera w jednym
 // miejscu” and „Dwa razy wolniejsze poziomy i ograniczenia poziomów na
-// serwerze 0”): what its levels cost, from which level each part of the game
-// opens, and what has to change with them. The server's numbers are laid over
-// the raw data before buildContent reads it, and from there on nothing asks
-// which server it is. What only a pace has goes by a name of its own, which
-// the schemas refuse in the data files themselves: `need` and
-// `freeResetBelowClass` in balance.progression, `fromLevel` of the Trudna and
-// of the Piekielna wyprawa, `opens` of a place of the Osada, `onlyOpen` of
-// the rewards, and `before`, the level a thing opened at until the pace
-// raised it: whoever had that level by then keeps it open (unlocks.js). The
-// data without a pace is the game as it was until 0.8.95, which the modules'
-// own tests still read.
+// serwerze 0”), the same on every server: what the levels cost, from which
+// level each part of the game opens, and what has to change with them. Its
+// numbers are laid over the raw data before buildContent reads it. What only
+// the pace has goes by a name of its own, which the schemas refuse in the data
+// files themselves: `need` and `freeResetBelowClass` in balance.progression,
+// `fromLevel` of the Trudna and of the Piekielna wyprawa, `opens` of a place of
+// the Osada, `onlyOpen` of the rewards, and `before`, the level a thing opened
+// at until the pace raised it: whoever had that level by then keeps it open
+// (unlocks.js). The data without the pace is the game as it was until 0.8.95,
+// which the modules' own tests still read.
 //
 // And the levels the game's texts name ({arenaLevel}), which come from the
-// same data, so that no text says the level of another server.
-// Pure: the caller names the server.
+// same data, so that no text says another level.
+// Pure: the caller says whether the pace is there.
 
 /** @typedef {Record<string, any>} Raw The data files by name, as loaded. */
 /** @typedef {Record<string, any>} Entry An entry of a data file's list. */
 
 /**
- * The raw data as the server `id` plays it: itself where there is no pace of
- * that name.
+ * The raw data as the game plays it: with the pace where `name` is "0", and
+ * itself by any other name.
  * @param {Raw} raw
- * @param {string} id
+ * @param {string} name
  * @returns {Raw}
  */
-export function withPace(raw, id) {
-  const servers = raw.pace?.servers ?? {};
-  if (!Object.hasOwn(servers, id)) return raw;
-  const pace = paceOf(servers, id);
+export function withPace(raw, name) {
+  if (name !== '0') return raw;
+  const { pace } = raw;
   /** @type {Entry[]} */
   const modules = pace.settlement.modules;
   // An opening raised above the level the data has for it, or given to the
@@ -85,19 +83,6 @@ export function withPace(raw, id) {
 }
 
 /**
- * A server's whole entry: its own numbers and, where it says so (`like`), the
- * other server's in place of those it does not have, the unlocks one by one.
- * @param {Record<string, Raw>} servers
- * @param {string} id
- * @returns {Raw}
- */
-export function paceOf(servers, id) {
-  const own = servers[id];
-  const other = own.like && servers[own.like];
-  return { ...other, ...own, unlocks: { ...other?.unlocks, ...own.unlocks } };
-}
-
-/**
  * The levels the texts name, by the word that stands for each in them. `data`:
  * the raw data or the content made of it.
  * @param {Raw} data
@@ -117,6 +102,7 @@ export function namedLevels(data) {
     invasionsLevel: entry('arena')?.level,
     labyrinthLevel: entry('labyrinth')?.level,
     oakLevel: entry('oak')?.level,
+    houseLevel: entry('house')?.level,
     chestLevel: data.balance?.account?.chestLevel,
     // Of the character's level, or of the class's (freeReset in progression.js).
     freeResetLevel: data.balance?.progression?.freeResetBelowClass ?? data.balance?.progression?.freeResetMaxLevel,
