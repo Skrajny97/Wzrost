@@ -180,7 +180,10 @@
     // a database of its own, with no address: this Worker is their door, at
     // /api/s1/…. "": nobody gets to them, and a release makes, asks for and
     // binds nothing of theirs; "authors": the author's accounts; "on":
-    // everybody. In the game not on without the author's clear word.
+    // everybody, and with it by themselves the choice for new players and in
+    // the iPhone app, the FAQ's question on the servers and the month in which
+    // the names of this one are held there (src/server/held-names.js). In the
+    // game not on without the author's clear word.
     "SERVERS": "",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
@@ -397,8 +400,7 @@
         "EPIC_SKINS": "test",
         // Server 0, as the game (data/pace.json).
         "PACE": "0",
-        // A server 1 of its own, here first: so far only its state, at
-        // /api/s1/health.
+        // A server 1 of its own, open to every account there.
         "SERVERS": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",

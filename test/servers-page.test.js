@@ -2,8 +2,9 @@
 // dwóch serwerów”): which one it is on and how its requests say so
 // (src/client/server.js), the choice before the first character, the sheet of
 // one who plays and the question before beginning anew
-// (screens/servers.js; 3645 A), and what the page is told of the other server
-// while it is open (sw.js). On just enough of a page (helpers/narrator-page.js).
+// (screens/servers.js; 3645 A), the author's numbers of both (screens/author.js),
+// and what the page is told of the other server while it is open (sw.js). On just
+// enough of a page (helpers/narrator-page.js).
 // The names are made up.
 
 import assert from 'node:assert/strict';
@@ -206,6 +207,65 @@ describe('the choice of the server', () => {
     button('server-line-change').click();
     await settled();
     assert.deepEqual(chosen, ['change']);
+  });
+});
+
+describe("the author's numbers", () => {
+  const path = (days, accounts, more = {}) => ({ days, accounts, characters: accounts - 1, intro: 1, trip: 1, dayBack: 0, dayOld: 0, weekBack: 0, weekOld: 0, ...more });
+  const counts = (accounts, more = {}) => ({ accounts, google: 1, newAccounts: 2, characters: accounts, newCharacters: 3, ...more });
+  const played = { name: 'Radomira', className: 'Mag', level: 12, classLevel: 9 };
+  const account = (login, more) => ({ login, email: null, google: false, emailConfirmed: false, createdAt: 1, characters: 0, character: null, chatMutedUntil: null, chatModerator: false, ...more });
+  const ONE = { counts: { bugs: 0, ...counts(40) }, emails: [], funnel: [7, 30, 0].map((days) => path(days, 40)), accounts: [account('pierwsza', { characters: 1, character: played }), account('druga')], bugs: [] };
+  const BOTH = [
+    { id: '0', counts: counts(40, { online: 5 }), funnel: [7, 30, 0].map((days) => path(days, 11, { made: 40, chose: 30 })) },
+    { id: '1', counts: counts(20, { online: 7 }), funnel: [7, 30, 0].map((days) => path(days, 19)) },
+  ];
+  let user;
+  let fetched;
+  before(async () => {
+    await page.ready;
+    ({ user } = page.state);
+    fetched = globalThis.fetch;
+  });
+  after(() => {
+    page.state.user = user;
+    globalThis.fetch = fetched;
+  });
+  // The panel's words for an answer of GET /api/author, piece by piece.
+  async function panel(answer, servers) {
+    page.state.user = { login: 'szef', author: true, ...(servers && { servers }) };
+    globalThis.fetch = async (address) => new Response(JSON.stringify({ '/api/author': answer, '/api/author/names': { waiting: [] } }[String(address)] ?? { open: true }));
+    const { mountAuthor } = await import('../src/client/screens/author.js');
+    const box = globalThis.document.createElement('main');
+    const { unmount } = mountAuthor(box, {});
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    unmount();
+    const all = (name) => box.find((node) => node.classList.contains(name)).map((node) => node.textContent.replace(/\s+/g, ' '));
+    return { counts: all('author-count'), steps: all('author-funnel-label'), values: all('author-funnel-value'), characters: all('author-account-character'), heads: all('author-news-head'), where: all('author-server'), text: box.textContent };
+  }
+
+  test('of a game with one server they are as ever', async () => {
+    const { counts: tiles, steps, values, characters, heads, where } = await panel(ONE);
+    assert.deepEqual(tiles, ['Konta40nowe w 24 h: 2', 'Postacie40nowe w 24 h: 3', 'Z Google1']);
+    assert.deepEqual([steps[0], values[0], steps.length], ['Założone konta', '40 · 100%', 6]);
+    assert.deepEqual([characters, heads, where], [['Radomira · Mag, poziom 12, klasa 9', 'bez postaci'], [], []]);
+  });
+
+  test('of two servers they stand apart, and an account says whom it plays on each', async () => {
+    const accounts = [ONE.accounts[0], account('druga', { there: { ...played, name: 'Dobrawa' } }), account('trzecia')];
+    const { counts: tiles, steps, values, characters, heads, where } = await panel({ ...ONE, accounts, servers: BOTH }, { here: { id: '1', at: 'Serwerze 1' }, last: '1' });
+    assert.deepEqual(tiles, ['Konta40nowe w 24 h: 2', 'Postacie40nowe w 24 h: 3', 'Gra teraz5', 'Konta20nowe w 24 h: 2', 'Postacie20nowe w 24 h: 3', 'Gra teraz7']);
+    assert.deepEqual(heads, ['Serwer 0', 'Serwer 1', 'Serwer 0', 'Serwer 1']);
+    assert.deepEqual([steps.length, steps[1], values[1]], [14, 'Wybrali serwer', '30 · 75%']);
+    assert.deepEqual([steps[2], values[2], steps[8], values[8]], ['Zaczęli tutaj', '11 · 100%', 'Zaczęli tutaj', '19 · 100%']);
+    assert.deepEqual(characters, ['Radomira · Mag, poziom 12, klasa 9', 'Serwer 0: bez postaci', 'Serwer 1: Dobrawa · Mag, poziom 12, klasa 9', 'bez postaci']);
+    assert.match(where[0], /^To Panel autora na Serwerze 1\./);
+  });
+
+  test('one that does not answer says so, and the other is there', async () => {
+    const { counts: tiles, steps, text } = await panel({ ...ONE, servers: [BOTH[0], { id: '1', away: true }] }, { here: { id: '0', at: 'Serwerze 0' }, last: '0' });
+    assert.deepEqual([tiles.length, steps.length], [3, 8]);
+    assert.equal(text.split('Serwer 1 teraz nie odpowiada.').length, 3);
   });
 });
 

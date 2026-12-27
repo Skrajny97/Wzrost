@@ -1081,7 +1081,8 @@ async function bothServers() {
       await open('#sheet .server-line-change', '#sheet .server-card');
       await check('okienko z serwerami', '#sheet');
       await go(`#/co-nowego/${id}`, '.change-comment');
-      await check('komentarze obu serwerów');
+      // Its words are the author's and the players' own.
+      await check('komentarze obu serwerów', null, false);
       await go('#/czat', '.chat-settings-button');
       await open('.chat-settings-button', '#sheet .chat-blocked-list li button');
       await check('ukryte w komentarzach', '#sheet');
@@ -1091,7 +1092,7 @@ async function bothServers() {
     await visit(both, '0', async ({ check, go, open }) => {
       await go(`#/co-nowego/${id}`, '.change-comment');
       await open('.change-comment:not(.chat-message--own) .chat-head .quiet-button', '#sheet .chat-sheet-actions');
-      await check('komentarz z drugiego serwera', '#sheet');
+      await check('komentarz z drugiego serwera', '#sheet', false);
       await go('#/autor', '.author-funnel');
       await check('Panel autora na Serwerze 0', null, false);
     });
