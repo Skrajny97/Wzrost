@@ -301,7 +301,7 @@ describe('the narrator', () => {
 
   test('it waits for the first resident after the sołtys, holding nothing up, and then leads back there', async () => {
     on('0', 20, 22, { tutorial: upTo('settlement', 'settlement-board') });
-    draw('osada-board', 'board-wanted');
+    draw('osada-board', 'board-door-wanted');
     page.places.set(residents, page.places.get('[data-guide="osada-board"]'));
     await at('#/osada');
     assert.ok(told().includes(words('settlement-board')), told());
