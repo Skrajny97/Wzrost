@@ -186,7 +186,7 @@ describe('the oak’s privileges in the engine', () => {
     assert.deepEqual([...gems].sort(), ['emerald', 'ruby', 'sapphire']);
   });
 
-  test('Wybrany region: every poster from the place chosen, its bounty the place’s own', () => {
+  test('Wybrany region: every poster but the harsh one from the place chosen, its bounty the place’s own', () => {
     const places = e.wantedChoices(120, content, 2);
     const usual = e.wantedPosters(120, '2026-12-23', 7, content);
     // Of the two highest lands open, the highest first.
@@ -196,13 +196,17 @@ describe('the oak’s privileges in the engine', () => {
     assert.deepEqual([...places].reverse(), open.filter((area) => lands.includes(area.regionId)).map((area) => area.id));
     for (const place of places) {
       const posters = e.wantedPosters(120, '2026-12-23', 7, content, null, place);
-      // Its one creature with a poster, and outlaws, all different.
-      assert.deepEqual(posters.map(({ kind }) => kind), ['creature', 'outlaw', 'outlaw', 'outlaw']);
+      // The harsh one first, of the highest place open whatever is chosen
+      // (3694), then the place's one creature, unless the harsh one has it,
+      // and outlaws, all different.
+      const [harsh, ...rest] = posters;
+      assert.deepEqual([harsh.harsh, harsh.areaId], [true, places[0]]);
+      assert.deepEqual(rest.map(({ kind }) => kind), [place === places[0] ? 'outlaw' : 'creature', 'outlaw', 'outlaw']);
       assert.equal(posters.length, usual.length);
       assert.equal(new Set(posters.map(({ monsterId }) => monsterId)).size, posters.length);
-      for (const poster of posters) assert.deepEqual([poster.areaId, poster.gold], [place, e.wantedGold(content.areasById[place], content, 120)]);
+      for (const poster of rest) assert.deepEqual([poster.areaId, poster.gold], [place, e.wantedGold(content.areasById[place], content, 120)]);
       // Each one's die brings another outlaw of the same place.
-      const fresh = e.rerollPoster({ classLevel: 120, day: '2026-12-23', seed: 7, place }, posters[0], posters, 1, content);
+      const fresh = e.rerollPoster({ classLevel: 120, day: '2026-12-23', seed: 7, place }, rest[0], posters, 1, content);
       assert.deepEqual([fresh.areaId, fresh.kind, posters.some(({ monsterId }) => monsterId === fresh.monsterId)], [place, 'outlaw', false]);
     }
     // The highest place never pays more than the posters the game chooses.
@@ -234,8 +238,8 @@ describe('the oak’s privileges in the engine', () => {
     const land = content.areasById[places.at(-1)].regionId;
     assert.equal(e.wantedPlace(land, places, noon(26), content), places.find((place) => content.areasById[place].regionId === land));
     const drawn = e.wantedPosters(120, '2026-12-26', 7, content, null, land);
-    assert.deepEqual(drawn.map(({ kind }) => kind), ['creature', 'creature', 'creature', 'outlaw']);
-    assert.ok(drawn.every((poster) => content.areasById[poster.areaId].regionId === land));
+    assert.deepEqual(drawn.map(({ kind, harsh = false }) => [kind, harsh]), [['creature', true], ['creature', false], ['creature', false], ['outlaw', false]]);
+    assert.ok(drawn.every((poster) => (poster.harsh ? poster.areaId === places[0] : content.areasById[poster.areaId].regionId === land)));
   });
 
   test('Drugi trop: each of the two creatures weighs as much more as the one tracked alone', () => {
@@ -670,7 +674,7 @@ for (const on of [true, false]) {
         assert.deepEqual([mine.choice.chosen, mine.choice.now], [choice, true]);
         if (place) assert.equal(mine.choice.place, place);
         else assert.ok(places.includes(mine.choice.place));
-        assert.ok(mine.posters.every((poster) => poster.areaId === mine.choice.place), choice);
+        assert.ok(mine.posters.every((poster) => poster.areaId === (poster.harsh ? places[0] : mine.choice.place)), choice);
       }
       assert.equal((await choose(null)).status, 200);
       assert.deepEqual((await wanted()).posters, usual.posters);

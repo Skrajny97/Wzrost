@@ -15,6 +15,9 @@ import { playSound } from './sound.js';
 import { call, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
 
+// The red wax seal of the day's harsh poster (3694).
+const SEAL = '/art/icons/poster-seal.png';
+
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // "[female|male]" in the texts, by the target's gender.
 const gendered = (text, female) => text.replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (_, she, he) => (female ? she : he));
@@ -59,7 +62,7 @@ function posterCard(poster, view, apply, label = null) {
     { class: `wanted-poster wanted-poster--${poster.state}${outlaw ? ' wanted-poster--outlaw' : ''}${poster.harsh ? ' wanted-poster--harsh' : ''}`, 'data-poster': poster.id },
     label && h('p', { class: 'wanted-poster-earlier', text: label }),
     h('p', { class: 'wanted-poster-label', text: gendered(outlaw ? texts.outlaw : poster.harsh ? texts.harsh : texts.wanted, poster.female) }),
-    h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId), poster.harsh && h('img', { class: 'wanted-poster-seal', src: SEAL, width: 32, height: 32, alt: '' })),
+    h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId), poster.harsh && h('img', { class: 'wanted-poster-seal', src: SEAL, width: 64, height: 64, alt: '', draggable: 'false' })),
     h('h3', { class: 'wanted-poster-name', text: poster.name }),
     h('p', { class: 'wanted-poster-place', text: filled(texts.place, { area: poster.areaName, levels: poster.levels }) }),
     h('p', { class: 'wanted-poster-reward', text: filled(outlaw ? texts.lootReward : texts.trophyReward, { gold: formatNumber(poster.gold), material: poster.material ?? '' }) }),
@@ -72,8 +75,9 @@ function posterCard(poster, view, apply, label = null) {
 // posters are from (the author, 26.12.2026: „chodzi by móc sobie ustawić pod
 // znak dnia albo najwyższy dostępny region itp.”): the highest region open
 // and the one under the Znak dnia, both followed from day to day, or one from
-// a list of the two highest lands. Null without the privilege.
-function placeChoice(choice, apply) {
+// a list of the two highest lands. Null without the privilege. The harsh
+// poster (`harsh`) stays with the highest region whatever is chosen.
+function placeChoice(choice, apply, harsh) {
   if (!choice) return null;
   const places = new Map(state.content.regions.flatMap((land) => land.areas.map((area) => [area.id, { ...area, land }])));
   const levels = ({ minLevel, maxLevel }) => `${minLevel}–${maxLevel}`;
@@ -123,7 +127,7 @@ function placeChoice(choice, apply) {
     h('h3', { class: 'section-title', text: t('Region listów gończych') }),
     h('p', {
       class: 'muted small',
-      text: !choice.now ? later : at ? t('Dzisiejsze listy: {place}, poziomy {levels}.', { place: at.name, levels: levels(at) }) : t('Sołtys wybiera regiony trochę poniżej Twojego najwyższego.'),
+      text: !choice.now ? later : at ? [t('Dzisiejsze listy: {place}, poziomy {levels}.', { place: at.name, levels: levels(at) }), harsh && t('Groźny list zawsze prowadzi do najwyższego regionu.')].filter(Boolean).join(' ') : t('Sołtys wybiera regiony trochę poniżej Twojego najwyższego.'),
     }),
     h(
       'div',
@@ -154,7 +158,7 @@ export function wantedCard(view, apply) {
     view.texts.strength && h('p', { class: 'wanted-strength', text: view.texts.strength }),
     // The dice's rerolls left today, while a poster has its die.
     view.reroll && view.posters.some((poster) => poster.state === 'open') && h('p', { class: 'board-rerolls wanted-rerolls', text: rerollsText(view.reroll) }),
-    placeChoice(view.choice, apply),
+    placeChoice(view.choice, apply, view.posters.some((poster) => poster.harsh)),
     h(
       'div',
       { class: 'wanted-posters' },
