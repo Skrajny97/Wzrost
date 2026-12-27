@@ -1,0 +1,14 @@
+{
+  "id": "camp6-sawmill-20",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted colours, light and crisp dark outlines as in the rest of the picture, seamless, just as it is sketched: a big whole sawmill of an old slavic hunters' camp behind its water wheel, one sound building under one large gabled roof of grey-brown wooden shingles with a little green moss, with brown boards along the edges of its gable and crossed carved ends on the ridge. Its left gable wall stands whole behind the wheel: grey field stone below, dark brown round logs lying one on another above, one small window lit warm yellow, boards under the ridge. Its long front is open below between stout wooden posts: inside, in warm lantern light, a thick log lies on a sawing bench under an upright steel saw blade in a wooden frame, and beside it a stack of round logs with pale cut ends; above the opening a wall of dark brown round logs with three small windows lit warm yellow, close under the eaves. Everything else stays exactly as it is; no people, no animals, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/sawmill-20.png",
+  "mask": "art/inputs/camp6/sawmill-20-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
