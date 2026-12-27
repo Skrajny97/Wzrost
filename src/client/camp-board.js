@@ -13,7 +13,7 @@ import { buildingTier } from './camp-art.js';
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
 import { desktopLayout } from './layout-mode.js';
-import { paintPieces, pictureFrom, pixelScene, sized } from './pixel-scene.js';
+import { fitBoard, paintPieces, pictureFrom, pixelScene, sized } from './pixel-scene.js';
 
 const fileOf = (name) => `/art/camp-board/${name}.png`;
 
@@ -88,20 +88,6 @@ export const rowsOf = (camp) => (camp.fortress ? CAMP.heights.fortress : CAMP.he
 
 const paint = (canvas, pieces, place) => paintPieces(canvas, pieces.map(([name, x, y]) => pictureFrom(fileOf(name)).then((image) => [image, x, y])), place);
 
-// How large a pixel of the drawing comes out: on a phone as many of the screen's as
-// let the columns with the places on them stand between its edges, on a computer
-// one of the page's. A screen of few pixels where that would leave a small board
-// in the middle of it has the whole of it drawn a step larger and shrunk to its
-// width, a little softer.
-const LEAST = 0.6;
-const WIDEST = 620;
-export function fitCamp(own, phone, ratio) {
-  if (!phone) return { times: Math.max(1, Math.min(Math.floor(own / CAMP.narrow), Math.floor(ratio + 0.4))) };
-  const wide = Math.min(own, WIDEST * ratio);
-  const times = Math.max(1, Math.floor(wide / CAMP.narrow));
-  return times / ratio >= LEAST ? { times } : { times: times + 1, px: wide / ratio / CAMP.width };
-}
-
 /**
  * The board: its element and `draw(camp)`, with the light of the camp's `hour`
  * (dayPart, scenes.js). `over(camp, places)`: what the page lays on it, over its
@@ -117,7 +103,7 @@ export function campScene({ label, over, again }) {
       return draw({
         width: CAMP.width,
         rows: rowsOf(camp),
-        fit: (own, room, phone, ratio) => fitCamp(own, phone, ratio),
+        fit: (own, room, phone, ratio) => fitBoard(CAMP, own, phone, ratio),
         over: (places) => [lightsOf(camp, places), fireOf(camp, places), over(camp, places)],
         paint: (canvas, place) => paint(canvas, [[groundOf(camp), 0, 0], ...thingsOf(camp)], place),
       });

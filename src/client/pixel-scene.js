@@ -1,6 +1,7 @@
 // A drawing painted from its pieces in whole pixels of the screen: each of its own
 // takes the same whole number of them, so that none comes out wider than the one
-// beside it: the Chata cut open, the camp's new board.
+// beside it: the Chata cut open, and the boards of the camp (camp-board.js) and of the
+// places (place-board.js).
 
 import { screenPixels } from './crest.js';
 import { fill, h } from './dom.js';
@@ -68,6 +69,21 @@ export async function paintAlone(canvas, picture, times) {
   paint.drawImage(image, 0, 0, width, height);
 }
 
+// How large a pixel of a board comes out: on a phone as many of the screen's as let the
+// columns with the places on them (`narrow`) stand between its edges, on a computer
+// one of the page's. A screen of few pixels, where that would leave a small board in the
+// middle of it or no room for those columns, has the whole of it drawn a step larger and
+// shrunk to its width, a little softer.
+const LEAST = 0.6;
+const WIDEST = 620;
+/** @param {{ width: number, narrow: number }} plan */
+export function fitBoard({ width, narrow }, own, phone, ratio) {
+  if (!phone) return { times: Math.max(1, Math.min(Math.floor(own / narrow), Math.floor(ratio + 0.4))) };
+  const wide = Math.min(own, WIDEST * ratio);
+  const times = Math.floor(wide / narrow);
+  return times / ratio >= LEAST ? { times } : { times: times + 1, px: wide / ratio / width };
+}
+
 /**
  * A scene from edge to edge of a phone, on a computer in a frame: its element and
  * `draw`, which lays it out for the room there is and resolves once it is painted.
@@ -78,9 +94,9 @@ export async function paintAlone(canvas, picture, times) {
  * many of the page's it takes (`px`); `paint(canvas, place)` (paintPieces); and
  * `over(places)`: what lies on it, told where a point [x, y] and a box [x, y,
  * columns, rows] of the drawing fall, as CSS variables (`at`, `box`), how large its
- * pixels are and which columns are in sight. `again()` is called when the room
- * across has changed since, also with no resize of the window: a page may still
- * be settling as it is first drawn.
+ * pixels are and which columns are in sight (styles.css has their width in `--across`).
+ * `again()` is called when the room across has changed since, also with no resize of
+ * the window: a page may still be settling as it is first drawn.
  */
 export function pixelScene({ kind, label, again = () => {} }) {
   const canvas = h('canvas', { role: 'img', 'aria-label': label });
@@ -108,7 +124,7 @@ export function pixelScene({ kind, label, again = () => {} }) {
     const seen = Math.min(width, 2 * Math.floor(own / (px * ratio) / 2 + 1e-6));
     const left = (width - seen) / 2;
     const beside = own - seen * px * ratio;
-    for (const [name, value] of Object.entries({ '--w': seen * px, '--h': rows * px, '--px': px, '--left': edge + Math.floor(beside / 2) / ratio })) element.style.setProperty(name, `${value}px`);
+    for (const [name, value] of Object.entries({ '--w': seen * px, '--h': rows * px, '--across': seen * px, '--px': px, '--left': edge + Math.floor(beside / 2) / ratio })) element.style.setProperty(name, `${value}px`);
     element.classList.toggle('pixel-scene--framed', !phone || beside >= 2 * times);
     element.classList.toggle('pixel-scene--soft', px * ratio < times);
     sized(canvas, seen * times, rows * times);

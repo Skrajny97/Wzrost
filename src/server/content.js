@@ -9,7 +9,7 @@
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
-import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
@@ -697,6 +697,8 @@ export function publicContent() {
     // The camp's new board (src/client/camp-board.js), only where CAMP_BOARD is
     // on: where each decoration stands on it, and the words over them.
     ...(campBoardOn() && { campBoard: game.camp.board }),
+    // The Osada's (osada-board-plan.js), only where OSADA_BOARD is on.
+    ...(osadaBoardOn() && { osadaBoard: true }),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

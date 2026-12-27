@@ -886,13 +886,24 @@ function audit(frame) {
     const position = getComputedStyle(bar).position;
     if (position !== 'sticky') found.push({ kind: 'cover', where: label(bar), text: `pasek sprzedaży nie trzyma się dołu ekranu (position: ${position}) i zasłania przedmioty` });
   }
-  // What hangs on the oak of the Teren Bractw (huts-oak.js, 23.12.2026: on a
-  // picture too small the boughs' labels and the privileges lay on one
-  // another): each apart from the others.
-  const hung = [...top.querySelectorAll('.huts-oak > button')].filter(shown).map((each) => [each, each.getBoundingClientRect()]);
-  for (const [at, [one, box]] of hung.entries()) {
-    const over = hung.slice(at + 1).find(([, other]) => Math.min(box.right, other.right) - Math.max(box.left, other.left) > 2 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2);
-    if (over) found.push({ kind: 'cover', where: label(one), text: `„${one.textContent.trim().slice(0, 30)}” zachodzi na „${over[0].textContent.trim().slice(0, 30)}”` });
+  // Labels laid on a drawing, each apart from the others: what hangs on the oak
+  // of the Teren Bractw (huts-oak.js, 23.12.2026: on a picture too small the
+  // boughs' labels and the privileges lay on one another), and the names of the
+  // places on a drawn board (pixel-scene.js), which its edge would cut besides.
+  const words = (el) => `„${el.textContent.trim().slice(0, 30)}”`;
+  function apart(labels) {
+    const boxes = [...labels].filter(shown).map((each) => [each, each.getBoundingClientRect()]);
+    for (const [at, [one, box]] of boxes.entries()) {
+      const over = boxes.slice(at + 1).find(([, other]) => Math.min(box.right, other.right) - Math.max(box.left, other.left) > 2 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2);
+      if (over) found.push({ kind: 'cover', where: label(one), text: `${words(one)} zachodzi na ${words(over[0])}` });
+    }
+    return boxes;
+  }
+  apart(top.querySelectorAll('.huts-oak > button'));
+  for (const board of top.querySelectorAll('.pixel-scene')) {
+    const edge = board.getBoundingClientRect();
+    const past = apart(board.querySelectorAll('.board-place-name, .camp-plot-label')).find(([, box]) => box.left < edge.left - 1 || box.right > edge.right + 1);
+    if (past) found.push({ kind: 'spill', where: label(past[0]), text: `${words(past[0])} wychodzi poza planszę` });
   }
   // A countdown's digits on one line (setTimer's .timer-run).
   for (const run of top.querySelectorAll('.timer-run')) {

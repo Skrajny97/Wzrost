@@ -16,6 +16,7 @@ import { buildContent } from '../src/engine/content.js';
 import enBuildings from '../data/en/buildings.json' with { type: 'json' };
 import enHouse from '../data/en/house.json' with { type: 'json' };
 import { loadData } from '../tools/validate-data.mjs';
+import { drawnPage } from './helpers/drawn-page.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const data = loadData();
@@ -38,9 +39,11 @@ const decorations = Object.entries(content.winter.decorations);
 
 const page = narratorPage();
 let board;
+let fitBoard;
 before(async () => {
   await page.ready;
   board = await import('../src/client/camp-board.js');
+  ({ fitBoard } = await import('../src/client/pixel-scene.js'));
 });
 
 describe('what the camp’s new board is drawn from', () => {
@@ -160,10 +163,12 @@ describe('how a camp is painted', () => {
   });
 
   test('its pixels are whole ones of the screen, but where the board would be left small in the middle of it', () => {
-    const phone = (wide, ratio) => board.fitCamp(wide * ratio, true, ratio);
+    const phone = (wide, ratio) => fitBoard(CAMP, wide * ratio, true, ratio);
     for (const [wide, ratio] of [[384, 2.8125], [360, 3], [390, 3], [412, 2.625], [430, 3], [768, 2]]) assert.deepEqual(phone(wide, ratio), { times: 2 }, `${wide} × ${ratio}`);
     for (const [wide, ratio] of [[320, 2], [360, 2], [375, 2], [414, 2]]) assert.deepEqual(phone(wide, ratio), { times: 2, px: wide / CAMP.width }, `${wide} × ${ratio}`);
-    assert.deepEqual([1, 1.25, 1.5, 2].map((ratio) => board.fitCamp(712 * ratio, false, ratio).times), [1, 1, 1, 2]);
+    // The whole of it also in a narrow window of a computer, too narrow for one pixel to one.
+    for (const wide of [320, 390, 500]) assert.deepEqual(phone(wide, 1), { times: 1, px: wide / CAMP.width }, `${wide} × 1`);
+    assert.deepEqual([1, 1.25, 1.5, 2].map((ratio) => fitBoard(CAMP, 712 * ratio, false, ratio).times), [1, 1, 1, 2]);
   });
 
   test('what shows over a building begins under the name above it and the button in the corner', () => {
@@ -186,27 +191,15 @@ describe('the camp’s screen with the new board', () => {
   const building = (id, level, more = {}) => ({ id, name: content.buildingsById[id].name, level, maxLevel: 10, look: null, next: null, queued: [], ...more });
   const byClass = (node, name) => node.find((one) => one.classList.contains(name));
   const words = (node) => node.textContent.replaceAll('\u00a0', ' ');
-  const painted = (node) => (node.find((one) => one.tagName === 'CANVAS')[0].pieces ?? []).map((src) => src.split('/').pop().replace('.png', ''));
+  let painted;
+  let takeBack;
 
   before(async () => {
     ({ state } = page);
-    for (const name of ['Image', 'HTMLElement', 'SVGElement', 'location', 'history']) saved[name] = globalThis[name];
-    const Node = globalThis.Node;
-    globalThis.HTMLElement ??= Node;
-    globalThis.SVGElement ??= class {};
-    Object.defineProperty(Node.prototype, 'clientWidth', { configurable: true, get: () => 390 });
-    Object.defineProperty(Node.prototype, 'parentElement', { configurable: true, get() { return this.parentNode; } });
-    globalThis.getComputedStyle = () => ({ paddingLeft: '0px', paddingRight: '0px', overflow: 'visible' });
+    for (const name of ['location', 'history']) saved[name] = globalThis[name];
+    ({ painted, takeBack } = drawnPage());
     globalThis.window.removeEventListener = () => {};
     globalThis.window.dispatchEvent = () => {};
-    globalThis.Image = class {
-      naturalWidth = 8;
-      naturalHeight = 8;
-      decode = async () => {};
-    };
-    Node.prototype.getContext = function getContext() {
-      return { clearRect: () => (this.pieces = []), drawImage: (picture) => (this.pieces ??= []).push(picture.src) };
-    };
     globalThis.fetch = async (path, options = {}) => {
       page.sent.push({ method: options.method ?? 'GET', path, body: options.body ? JSON.parse(options.body) : null });
       return new Response(JSON.stringify({ collected: { resource: 'wood', amount: 12 } }), { status: 200 });
@@ -214,7 +207,7 @@ describe('the camp’s screen with the new board', () => {
     screen = await import('../src/client/screens/camp.js');
   });
   after(() => {
-    delete globalThis.Node.prototype.getContext;
+    takeBack();
     for (const [name, value] of Object.entries(saved)) globalThis[name] = value;
   });
   beforeEach(() => {

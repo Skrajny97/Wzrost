@@ -19,7 +19,7 @@ import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
 import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
-const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', HOUSE: '', CAMP_BOARD: '', INSIGHT: 'on' };
+const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', INSIGHT: 'on' };
 // Whether the game itself has the module (wrangler.jsonc): the app gets it with the players.
 const IN_THE_GAME = varsOf().BROTHERHOODS === 'on';
 const app = iosClient('1.2.3 (abc)', OFF);
@@ -149,6 +149,18 @@ test('without the camp’s new board nothing of it is in the app’s code, nor i
   }
 });
 
+// The new board of the Osada: the board of places, its plan and its pictures.
+const OSADA = [/place-board\b|osada-board-plan|\/art\/osada-board\//, /\b(placeBoard|placeOver|content\.osadaBoard)\b/, /\.board-(place|torch)\b|settlement-board-(map|view--drawn)/];
+const newOsada = (text) => text.split('\n').flatMap((line, at) => OSADA.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the Osada’s new board nothing of it is in the app’s code, nor its pictures in its list', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => newOsada(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => newOsada(path).length > 0), []);
+  for (const text of ['/screens/settlement.js', '/styles.css'].map(read)) assert.notDeepEqual(newOsada(text), []);
+  const { manifest } = iosClient('1', { ...OFF, OSADA_BOARD: 'on' });
+  assert.ok('/place-board.js' in manifest.code && '/art/osada-board/ground.png' in manifest.media);
+});
+
 // The choice of the server: its screen, its sheet, its line, their words and
 // their styles. Which server the page is on (server.js) stays: always the game's.
 const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];
@@ -184,7 +196,7 @@ test('while the other server is not open to everyone, nothing of the choice is i
 });
 
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', HOUSE: 'on', CAMP_BOARD: 'on', SERVERS: 'on' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', HOUSE: 'on', CAMP_BOARD: 'on', OSADA_BOARD: 'on', SERVERS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
@@ -193,7 +205,7 @@ test('with the modules on, the app has the browser’s code whole, but for the m
   const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
   for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().CAMP_BOARD === 'on' ? [] : ['Nowy Obóz']), ...(varsOf().HOUSE === 'on' ? [] : ['Chata']), ...(varsOf().HOUSE === 'on' || IN_THE_GAME ? [] : ['Trofea']), ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().CAMP_BOARD === 'on' ? [] : ['Nowy Obóz']), ...(varsOf().OSADA_BOARD === 'on' ? [] : ['Nowa Osada']), ...(varsOf().HOUSE === 'on' ? [] : ['Chata']), ...(varsOf().HOUSE === 'on' || IN_THE_GAME ? [] : ['Trofea']), ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {

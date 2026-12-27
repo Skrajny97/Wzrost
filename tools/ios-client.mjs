@@ -59,6 +59,12 @@ export const MODULES = [
     media: /^\/art\/camp-board\//,
   },
   {
+    // The new board of the Osada (place-board.js, osada-board-plan.js).
+    mark: 'Nowa Osada',
+    on: (vars) => vars.OSADA_BOARD === 'on',
+    media: /^\/art\/osada-board\//,
+  },
+  {
     // The Chata, a character's own house in the Obóz (screens/house.js).
     mark: 'Chata',
     on: (vars) => vars.HOUSE === 'on',

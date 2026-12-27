@@ -3668,7 +3668,7 @@
     {
       "id": "0.8.96",
       "title": "Wersja 0.8.96",
-      "body": "- Chata: od 50. poziomu postaci możesz postawić w Obozie własny dom. Zbudujesz go z drewna, kamienia i rudy żelaza.\n- Z każdym poziomem Chata rośnie, a na obrazku widać jej nowe izby: Piwnicę, Izbę łowcy, Izbę gościnną, Świetlicę i Strych. Co dzień odbierzesz w niej też Punkty Czasu.\n- Stwory z eksploracji zostawiają czasem trofea, a wybrane powiesisz na ścianie Izby łowcy.\n- Co dzień zajrzy do Ciebie gość z traktu. Poprosi o drobną rzecz, a w zamian zostawi coś swojego.\n- Dom, izby i ogród urządzisz po swojemu, a znajomi i ludzie z gildii mogą Cię odwiedzać.\n- Obóz i Warownia mają nowy wygląd, a każda ozdoba stoi teraz na swoim miejscu.",
+      "body": "- Chata: od 50. poziomu postaci możesz postawić w Obozie własny dom. Zbudujesz go z drewna, kamienia i rudy żelaza.\n- Z każdym poziomem Chata rośnie, a na obrazku widać jej nowe izby: Piwnicę, Izbę łowcy, Izbę gościnną, Świetlicę i Strych. Co dzień odbierzesz w niej też Punkty Czasu.\n- Stwory z eksploracji zostawiają czasem trofea, a wybrane powiesisz na ścianie Izby łowcy.\n- Co dzień zajrzy do Ciebie gość z traktu. Poprosi o drobną rzecz, a w zamian zostawi coś swojego.\n- Dom, izby i ogród urządzisz po swojemu, a znajomi i ludzie z gildii mogą Cię odwiedzać.\n- Obóz, Warownia i Osada mają nowy wygląd, a każda ozdoba Obozu stoi teraz na swoim miejscu.",
       "big": {
         "name": "Chata",
         "art": "art/camp-board/house-5",
