@@ -64,6 +64,7 @@ import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
+import edge from '../../data/edge.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
 import insight from '../../data/insight.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
@@ -123,6 +124,7 @@ import enBrotherhoodWords from '../../data/en/brotherhood-words.json' with { typ
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
+import enEdge from '../../data/en/edge.json' with { type: 'json' };
 import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
@@ -181,6 +183,7 @@ const polishData = {
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
+  edge,
   invasions,
   trophies,
   names,
@@ -243,6 +246,7 @@ export const OVERLAYS = {
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
+    edge: enEdge,
     invasions: enInvasions,
     trophies: enTrophies,
     names: enNames,
@@ -669,6 +673,9 @@ export function publicContent() {
     // Whether the Walka has its Najazdy (src/client/invasions.js), where
     // INVASIONS is on (features.js); their words come with the module.
     invasions: invasionsOn() && Boolean(game.invasions),
+    // The Skraj Wszechświata's wide square in the Walka, closed till the
+    // module comes (data/edge.json, combat-modes.js).
+    edge: game.edge && { seenFrom: game.edge.seenFrom, level: game.edge.level, classLevel: game.edge.classLevel },
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

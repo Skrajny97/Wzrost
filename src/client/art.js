@@ -1035,6 +1035,7 @@ export const SPRITES = {
       'combat-world-boss',
       'combat-cultivation',
       'combat-invasions',
+      'combat-edge',
       'casino-lottery',
       'casino-wheel',
       'casino-cards',

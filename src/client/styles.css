@@ -545,6 +545,29 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* The Skraj Wszechświata (data/edge.json): one wide scene under the squares,
+   as wide as their rows, in its own colours in the dusk of its lock, as it
+   will wait there for long. */
+.combat-door--wide {
+  width: min(314px, 100%);
+}
+
+.combat-door--wide .combat-door-scene {
+  aspect-ratio: 2.4;
+}
+
+.combat-door--wide .combat-door-art {
+  object-position: 100% 50%;
+}
+
+.combat-door--wide.combat-door--locked .combat-door-art {
+  filter: brightness(0.72);
+}
+
+.combat-door--wide .combat-door-lock svg {
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #000);
+}
+
 /* Where the board is 540 px wide (a tablet, a computer), three over two,
    larger. */
 @container combat-doors (min-width: 540px) {
@@ -554,6 +577,14 @@ a.combat-door:active .combat-door-scene {
 
   .combat-door {
     width: min(200px, calc((100% - 40px) / 3));
+  }
+
+  .combat-door--wide {
+    width: min(640px, 100%);
+  }
+
+  .combat-door--wide .combat-door-scene {
+    aspect-ratio: 3;
   }
 
   /* Four squares (the Salon Gier's board, casino.js, #354): two over two,
