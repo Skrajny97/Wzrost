@@ -20,6 +20,7 @@ import { formatNumber } from './format.js';
 import { fxWigiliaGift } from './game-fx.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { duckMusic } from './music.js';
+import { narratorIdle } from './narrator.js';
 import { effectsVolume, volumeGain } from './sound.js';
 import { call, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, withButton } from './ui.js';
@@ -217,6 +218,8 @@ export function offerWigilia() {
   }
   if (!gift || gift.taken || !streakSettled() || !winterSettled()) return;
   if (document.querySelector('dialog[open]') || !document.querySelector('#toast')?.hidden) return;
+  // Nor over a pointer of the narrator's, as the days in a row's.
+  if (state.character.tutorial !== null && !narratorIdle()) return;
   offered = true;
   openWigilia(gift);
 }

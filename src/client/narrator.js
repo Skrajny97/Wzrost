@@ -400,6 +400,8 @@ const winterRuns = () => Boolean(state.character?.quests?.winter?.calendar);
 // The Niebo życzeń's day now: New Year's Eve ("eve") or New Year's Day
 // ("day"), as the server gives it with the character.
 const newYearRuns = (day) => Boolean(state.character?.newyear?.on) && state.character.newyear.eve === (day === 'eve');
+// The show of midnight plays in its window (newyear.js).
+const midnightShow = () => Boolean(document.querySelector('.newyear--show'));
 const winterQuestDone = () => Boolean(state.character?.quests?.winter?.quests?.some((quest) => quest.done));
 
 // The lines of the Gildia's places of which only some are there, by what is
@@ -858,9 +860,11 @@ const BEATS = {
   'winter-first-quest': { when: (hash, read) => winterRuns() && read.has('winter-quests') && winterQuestDone() && !onReport(hash) && quietDue(read) },
   'winter-eve': { when: (hash, read) => read.has('winter-quests') && winterLastDay() && !onReport(hash) && quietDue(read) },
   // The Niebo życzeń (newyear.js, 3094): on New Year's Eve before its window
-  // opens, and at the first moment of the new year with nothing else open.
-  'newyear-eve': { when: (hash, read) => newYearRuns('eve') && !onReport(hash) && quietDue(read) },
-  'newyear-midnight': { when: (hash, read) => newYearRuns('day') && !onReport(hash) && quietDue(read) },
+  // opens, while the day's firework waits, as he asks for it; and at the first
+  // moment of the new year, right after the show of midnight where the window
+  // plays it, never over the year written in the sky.
+  'newyear-eve': { when: (hash, read) => newYearRuns('eve') && !state.character.newyear.lit && !onReport(hash) && quietDue(read) },
+  'newyear-midnight': { when: (hash, read) => newYearRuns('day') && !midnightShow() && !onReport(hash) && quietDue(read) },
 };
 
 let place = '#/walka';
@@ -1084,7 +1088,29 @@ export function narrate(hash = place) {
     stopLight();
     aim([]);
     openCard(line);
+  } else if (line.chapter && light?.line !== line && underWindow()) {
+    stopLight();
+    aim([]);
+    release(0);
   } else lightUp(line);
+}
+
+// Whether a window is open over the screen. A chapter's pointer does not come
+// then: its light and its parchment would lie under the window, with the
+// narrator reading on (a page's first tap, which lets the sound out, often
+// opens one). It comes as the window closes.
+let covered = null;
+function underWindow() {
+  const above = document.querySelector('dialog[open]:not(.narrator)');
+  if (above && above !== covered) {
+    covered = above;
+    const closed = () => {
+      covered = null;
+      narrate();
+    };
+    above.addEventListener('close', closed, { once: true });
+  }
+  return Boolean(above);
 }
 
 // The lines passed on this page. Each "Dalej" is saved on its own, and its
@@ -1108,6 +1134,15 @@ export function narratorIdle() {
   const read = readNow();
   const halfway = !skipsAll() && ((read.has('community-welcome') && !read.has('community-rules')) || quickHuntDue(read));
   return !scroll && !light && !pause && !surveying && read.has('ending') && !halfway && !nextLine();
+}
+
+// The id of his line on the screen, or of the first one due here though it
+// does not show yet (its words wait for the first touch of the page, its place
+// is still drawn); null when he has nothing to say here. A window that opens
+// by itself goes by it (newyear.js).
+export function narratorLine() {
+  if (!state.character?.tutorial || !state.content?.tutorial) return null;
+  return (scroll?.line ?? light?.line ?? surveying ?? nextLine())?.id ?? null;
 }
 
 // The first line in the order that is due: a lead or a tap whenever its
