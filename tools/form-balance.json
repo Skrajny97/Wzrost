@@ -126,64 +126,6 @@
   {
    "name": "base",
    "set": {}
-  },
-  {
-   "name": "e1",
-   "on": "base",
-   "own": {
-    "necromancer": {
-     "times": {
-      "skill:curse-of-decay.dotPower": 1.12
-     }
-    },
-    "lich": {
-     "times": {
-      "skill:death-touch.power": 0.94
-     }
-    },
-    "elemental-avatar": {
-     "times": {
-      "skill:cataclysm.single": 1.04
-     }
-    },
-    "soul-lord": {
-     "blow": {
-      "soul-lord": 1.03
-     }
-    },
-    "godslayer": {
-     "blow": {
-      "godslayer": 1.03
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:pack-leader.howl": [
-       0.14,
-       0.21
-      ]
-     }
-    },
-    "ravager": {
-     "blow": {
-      "ravager": 1.03
-     }
-    }
-   }
-  },
-  {
-   "name": "e2",
-   "on": "base",
-   "own": {
-    "necromancer": {
-     "set": {
-      "skill:raise-dead.power": [
-       1.126,
-       2.065
-      ]
-     }
-    }
-   }
   }
  ],
  "places": [
