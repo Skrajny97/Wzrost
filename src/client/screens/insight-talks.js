@@ -12,6 +12,9 @@
 // one; its reports, hidden players, silences and moderation are the chat's.
 // Neither list asks for news by itself: they are drawn as they open and after
 // one's own post, and the dots say what came since (../insight-news.js).
+//
+// What is exported draws the topics and the posts of the guild's Forum too
+// (../guild-forum.js).
 
 import { squareArt } from '../art.js';
 import { chatLength, lengthState } from '../chat-length.js';
@@ -50,13 +53,13 @@ export function mountInsightTalks(container, { params }) {
 // --- Words, days and faces ---------------------------------------------------
 
 // A word of one letter ("w", "z") keeps to the next one, never last in its line.
-const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
+export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
 const together = (text) => text.replaceAll(' ', '\u00a0');
 
 const locale = () => (language() === 'en' ? 'en-GB' : 'pl-PL');
 const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 // „dziś, 10:42”, „wczoraj, 21:30”, else the day, by the player's clock.
-function whenOf(ms) {
+export function whenOf(ms) {
   const [at, now] = [new Date(ms), new Date(serverNow())];
   const days = Math.round((midnight(now) - midnight(at)) / 86400000);
   if (days > 1) return together(new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', ...(at.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }).format(at));
@@ -70,23 +73,23 @@ const desk = () => h('span', { class: 'insight-desk', 'aria-hidden': 'true', var
 // The face of a post or a topic: its writer's bust, or for the author the quill
 // of the game's own picture (art/squares/hermit-scroll.png) in a gold frame,
 // never a likeness; an empty frame for a character that is gone.
-const faceOf = (one) =>
+export const faceOf = (one) =>
   h(
     'span',
     { class: `select-portrait insight-face${one.author ? ' insight-face--author' : ''}`, 'aria-hidden': 'true' },
     one.author ? sharp(h('img', { class: 'sprite', src: squareArt('hermit-scroll'), alt: '', width: 126, height: 126 })) : one.look ? bust(one.look) : icon('person', { size: 28 }),
   );
 const nameOf = (one) => (one.author ? t('Autor gry') : (one.name ?? t('postać usunięta')));
-const chip = (name, words, kind = 'answered') => h('span', { class: `chip insight-${kind}` }, icon(name, { size: 14 }), words);
+export const chip = (name, words, kind = 'answered') => h('span', { class: `chip insight-${kind}` }, icon(name, { size: 14 }), words);
 // In the corner of a tab and of a topic while something there is new.
-const newDot = () => h('span', { class: 'community-dot', role: 'img', 'aria-label': t('nowe') });
+export const newDot = () => h('span', { class: 'community-dot', role: 'img', 'aria-label': t('nowe') });
 // Under a title, its parts between dots, each whole in its line.
-const meta = (...parts) => h('span', { class: 'change-meta', text: parts.filter(Boolean).map(together).join('\u00a0· ') });
+export const meta = (...parts) => h('span', { class: 'change-meta', text: parts.filter(Boolean).map(together).join('\u00a0· ') });
 
-const loading = () => h('p', { class: 'muted', text: t('Wczytywanie…') });
+export const loading = () => h('p', { class: 'muted', text: t('Wczytywanie…') });
 // Under what one whose subscription is over may only read.
 const renew = () => h('a', { class: 'button button--system button--small insight-way-in', href: HOME, text: t('Przedłuż') });
-const act = (label, run, kind = 'world') => h('button', { type: 'button', class: `button button--${kind}`, text: label, onClick: (event) => withButton(event.currentTarget, run) });
+export const act = (label, run, kind = 'world') => h('button', { type: 'button', class: `button button--${kind}`, text: label, onClick: (event) => withButton(event.currentTarget, run) });
 
 // Nothing to show: to one who never had the subscription the way to it, else
 // what went wrong.
@@ -221,7 +224,7 @@ function withRules(me, run) {
 
 // The signs used of the most a post may have, counted as the server counts
 // them, over the field's edge as in the chat (../chat-length.js).
-function counted(field, me) {
+export function counted(field, me) {
   const counter = h('span', { class: 'chat-count', hidden: true });
   const count = () => {
     const used = chatLength(field.value, me.author, true);
@@ -239,9 +242,10 @@ function counted(field, me) {
 const mostTyped = (me) => String(me.author ? state.content.chat.linkMaxLength : me.post);
 
 // The window of a new topic, or of a post corrected: a title where it has one
-// (`title`, null for an answer) and its words. It closes only by its own
+// (`title`, null for an answer) and its words, under what else is chosen with
+// them (`over`, the kinds of the guild's Forum). It closes only by its own
 // buttons, so nothing typed is lost by a tap beside it.
-function writeSheet({ heading, label, confirm, me, title = null, text = '', send }) {
+export function writeSheet({ heading, label, confirm, me, over = null, title = null, text = '', send }) {
   const name = title === null ? null : h('input', { type: 'text', id: 'insight-title', autocomplete: 'off', maxlength: String(me.title.max), value: title });
   const words = h('textarea', { id: 'insight-words', class: 'insight-words', rows: '6', maxlength: mostTyped(me) });
   words.value = text;
@@ -266,6 +270,7 @@ function writeSheet({ heading, label, confirm, me, title = null, text = '', send
           });
         },
       },
+      over,
       name && field(name, t('Tytuł')),
       field(words, label, counted(words, me)),
       failure,

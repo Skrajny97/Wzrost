@@ -1201,6 +1201,7 @@
   "src/client/guild-board.js",
   "src/client/guild-board-art.js",
   "src/client/guild-fame-chest.js",
+  "src/client/guild-forum.js",
   "src/client/guild-siege.js",
   "src/client/guild-fx.js",
   "src/server/guild-board.js",

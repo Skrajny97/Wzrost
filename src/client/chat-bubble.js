@@ -318,6 +318,8 @@ const chatInSight = () =>
   // (A topic of the talks with the author too, screens/insight-talks.js.)
   /^#\/wglad\/temat\/\d/.test(location.hash) ||
   // [/Autorski Wgląd]
+  // (And one of the guild's Forum, guild-forum.js.)
+  /^#\/gildia\/forum\/\d/.test(location.hash) ||
   location.hash === '#/czat' ||
   /^#\/co-nowego\/\d/.test(location.hash);
 // The narrator tells the chat's rules in his Społeczność chapter, on the

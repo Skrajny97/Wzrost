@@ -61306,6 +61306,155 @@ button.ranking-guild {
 }
 /* [/Autorski Wgląd] */
 
+/* The guild's Forum (guild-forum.js), a mock-up which the game does not show, in the
+   looks of the talks above. Its four filters keep to one line, each as wide as its
+   word. */
+.guild-forum-kinds {
+  display: flex;
+}
+
+.guild-forum-kinds .segmented-option {
+  flex: auto;
+  min-height: 42px;
+  padding: 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.guild-forum-by::after {
+  content: '\00a0·\00a0';
+}
+
+/* A guide is long, so its window grows with it. */
+.insight-form:has(> .guild-forum-kind) .insight-words {
+  field-sizing: content;
+  min-height: 172px;
+}
+
+/* On a large screen the guild's hall (art/squares/community-guilds.png) stands where the
+   talks have the author's desk: from its banner to the open book. */
+.guild-forum .insight-corner .insight-desk {
+  background-position-y: -111px;
+}
+
+/* On a phone the day of a post under its writer, who may have a badge beside the name. */
+:root:not([data-layout='desktop']) .guild-forum .insight-when {
+  flex-basis: 100%;
+}
+
+/* An opening post, a guide of many lines, has its words under the face, over the
+   whole width. */
+.guild-forum-opening {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.guild-forum-opening > .insight-post-body {
+  display: contents;
+}
+
+.guild-forum-opening .insight-post-head {
+  align-self: center;
+}
+
+.guild-forum-opening .insight-said {
+  grid-column: 1 / -1;
+}
+
+.guild-forum-report {
+  flex: none;
+  min-height: 34px;
+  padding: 3px 10px;
+}
+
+/* An announcement on the guild's page with the way to its topic, beside what is done
+   with it where that fits in one line. */
+.guild-notice:has(> .guild-forum-way) {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+.guild-notice:has(> .guild-forum-way) > :not(.guild-forum-way, button, .guild-notice-actions) {
+  flex: 0 0 100%;
+}
+
+.guild-notice:has(> .guild-forum-way) > :is(button, .guild-notice-actions) {
+  align-self: center;
+}
+
+.guild-notice:has(> .guild-forum-way) > .guild-notice-more {
+  margin-right: auto;
+}
+
+.guild-notice-title {
+  margin-top: -6px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.guild-forum-way {
+  flex: 1 1 236px;
+  width: auto;
+  min-height: 40px;
+}
+
+.guild-forum-way > .community-dot {
+  flex: none;
+  order: 1;
+}
+
+.guild-forum-way > svg:last-child {
+  order: 2;
+}
+
+@media (max-width: 1499px) {
+  :root[data-layout='desktop'] .insight-others .guild-forum-by {
+    display: none;
+  }
+}
+
+/* Narrow phones: the place's four tabs in one line, and in the narrowest the four
+   filters too, who began a topic on a line of its own and two chips beside each other. */
+@media (max-width: 374px) {
+  .guild-place-tabs:has(> :nth-child(4)) {
+    gap: 4px;
+  }
+
+  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 351px) {
+  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
+    padding-inline: 8px;
+  }
+
+  .guild-forum-kinds .segmented-option {
+    padding: 0 2px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .guild-forum .guild-forum-by {
+    flex-basis: 100%;
+  }
+
+  .guild-forum .guild-forum-by::after {
+    content: none;
+  }
+
+  .guild-forum .insight-chips {
+    gap: 4px;
+  }
+
+  .guild-forum .insight-chips > .chip {
+    padding-inline: 6px;
+  }
+}
+
 /* The interface in motion (ui-fx.js, board-fx.js; DECISIONS.md, „Animacje
    interfejsu i Osady”), where UI_FX is on (`ui-fx` on the root) and the
    „Animacje” are not off (`calm`). What flies over the page: */

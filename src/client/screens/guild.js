@@ -47,6 +47,7 @@ import { mountGuildBeast } from '../guild-beast.js';
 import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
+import { mountForumTopic, mountGuildForum, wayToTopic } from '../guild-forum.js';
 import { mountGuildMap } from '../guild-map.js';
 import { mountGuildDen } from '../guild-gate.js';
 import { guildHeroesCard, heroBadges } from '../guild-heroes.js';
@@ -151,6 +152,9 @@ const BOARD_MOUNTS = {
   // without them (mountGuild).
   members: (container) => mountGuild(container, { part: 'members' }),
   guild: (container) => mountGuild(container, { part: 'notices' }),
+  // The guild's Forum, a mock-up: only where the content names it among the
+  // places' parts (guild-forum.js).
+  forum: mountGuildForum,
 };
 
 export function mountGuildPage(container, context) {
@@ -159,6 +163,8 @@ export function mountGuildPage(container, context) {
   // places; outside a guild, the invitations and the founding of one, as
   // the first tab had them, with no tabs.
   const board = state.content.guildBoard;
+  const { tab, id: topic } = context?.params ?? {};
+  if (state.character.guildTag && tab === 'forum' && topic && board?.places.some(({ parts }) => parts.includes(tab))) return mountForumTopic(container, Number(topic));
   if (board && state.character.guildTag) return mountGuildBoard(container, { board, mounts: BOARD_MOUNTS, asked: context?.params?.tab ?? null });
   const heading = pageHeading(t('Gildia'), null, { back: '#/spolecznosc' });
   const art = placeArt(state.content.guildPlace);
@@ -436,7 +442,10 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
         h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) }), message.editedAt && h('span', { class: 'chat-time guild-notice-edited', text: t('zmienione {time}', { time: when(message.editedAt) }) })),
+        // With a topic of its own in the Forum, where it is answered, its title there.
+        message.topic && h('strong', { class: 'guild-notice-title', text: message.topic.title }),
         edited?.id === message.id ? h('div', { class: 'guild-notice-form' }, editing(message)) : textOf(message),
+        message.topic && wayToTopic(message.topic),
         !message.own &&
           h('button', {
             type: 'button',
