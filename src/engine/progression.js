@@ -163,16 +163,16 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The XP a level needed before 0.8.95: XP an hour
-// of exploring at that level gives (xpPerHour) times the hours the level takes
-// (huntingHours). The first levels need less (earlyXpFactors): in the first
-// inner region the monsters are mostly of levels 1–2, so a level 2–5 character
-// earns less than the curve assumes, and from the 6th level the need climbs
-// smoothly to the curve's by the 13th (#461: before, it jumped from 400 to
-// 1555 XP at the 6th level). A class's level needs classXpFactor of it, by the
-// class level (classXpToNext). What a level costs a character is xpToNext;
-// this one is for what must not grow with slower levels: what a faint takes
-// (faintPenalty) and what the Plac treningowy gives (trainingXp).
+// The XP a level needed before 0.8.95: XP an hour of exploring at that level
+// gives (xpPerHour) times the hours the level takes (huntingHours). The first
+// levels need less (earlyXpFactors): in the first inner region the monsters are
+// mostly of levels 1–2, so a level 2–5 character earns less than the curve
+// assumes, and from the 6th level the need climbs smoothly to the curve's by
+// the 13th (#461: before, it jumped from 400 to 1555 XP at the 6th level). A
+// class's level needs classXpFactor of it, by the class level (classXpToNext).
+// What a level costs a character is xpToNext; this one is for what must not
+// grow with slower levels: what a faint takes (faintPenalty) and what the Plac
+// treningowy gives (trainingXp).
 /**
  * @param {number} level
  * @param {Content} content
@@ -287,10 +287,10 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 // Half of the XP of the current level, but never below the start of it;
 // `share` of it with the Warownia's Kapliczka (faintShare). Of what the level
 // cost before 0.8.95 (plainXpToNext), whatever it costs now: half of a slower
-// level would be twice the exploring for one lost fight. From the 250th level a quarter (balance.hunt.lateFaint,
-// #471): from 0.5.52 to the smooth curve (#461, 0.8.10) the half was of the
-// level's XP without its doubling there, and since #471 the levels from the
-// 250th need what they did then.
+// level would be twice the exploring for one lost fight. From the 250th level a
+// quarter (balance.hunt.lateFaint, #471): from 0.5.52 to the smooth curve
+// (#461, 0.8.10) the half was of the level's XP without its doubling there, and
+// since #471 the levels from the 250th need what they did then.
 // Below the 250th never more than at the 250th: the curve of #471 made the
 // levels before it dearer (the 249th twice what it was before 0.8.10), and
 // half of them took up to twice the 250th's quarter, a drop at the 250th

@@ -375,7 +375,7 @@
       "switch": "servers",
       "screen": "settings",
       "question": "Czym różnią się serwery?",
-      "answer": "Na każdym serwerze gra się osobno: masz tam inną postać, inne złoto i przedmioty, innych znajomych i inną gildię. Niczego nie przeniesiesz z jednego na drugi, także kupionych Punktów Systemu i strojów.\n- Serwer 0 to pierwszy serwer. Wielu graczy ma na nim już wysokie poziomy.\n- Serwer 1 ruszył później i wszyscy zaczynali na nim od zera. Poziomy, odblokowania i zasady są tam takie same jak na Serwerze 0, a gildie i rankingi ma własne.\n- Konto masz jedno na oba serwery. Na każdym możesz mieć do {characters} postaci i grać na obu naraz. Serwer zmienisz w Ustawieniach."
+      "answer": "Na każdym serwerze gra się osobno: masz tam inną postać, inne złoto i przedmioty, innych znajomych i inną gildię. Niczego nie przeniesiesz z jednego na drugi, także kupionych Punktów Systemu i strojów.\n- Serwer 0 to pierwszy serwer. Wielu graczy ma na nim już wysokie poziomy.\n- Serwer 1 ruszył później i wszyscy zaczynali na nim od zera. Poziomy, odblokowania i zasady są tam takie same jak na Serwerze 0, a gildie i rankingi są osobne.\n- Konto masz jedno na oba serwery. Na każdym możesz mieć do {characters} postaci i grać na obu naraz. Serwer zmienisz w Ustawieniach."
     },
     {
       "id": "system-points",

@@ -7,13 +7,12 @@
 // button under an answer may lead to and the starting questions are in
 // data/faq.json; the questions themselves are in the table `faq`
 // (0208_faq.sql). A starting question shows the data's own words, in both
-// languages, with the levels of the player's server in them (starters), until
-// the author rewrites it. What the author wrote is translated by the machine,
-// as the entries of "Co nowego?" are (news.js).
+// languages, with the levels of the game in them (starters), until the author
+// rewrites it. What the author wrote is translated by the machine, as the
+// entries of "Co nowego?" are (news.js).
 //
 // The FAQ is one for the game's servers, on server 0. A page on another server
-// asks here by the door (door.js), which says which one it is, and reads the
-// same answers with that server's levels.
+// asks here by the door (door.js) and reads the same answers.
 
 import faq from '../../data/faq.json' with { type: 'json' };
 import { namedLevels, withLevels, withPace } from '../engine/index.js';
