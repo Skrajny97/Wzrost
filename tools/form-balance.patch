@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..82ed9afc6 100644
+index c042a3456..fa055b395 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -590,7 +590,7 @@ index c042a3456..82ed9afc6 100644
        "manaShare": 0.125,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.001], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
      },
      {
        "id": "bison-call",
@@ -831,14 +831,14 @@ index c042a3456..82ed9afc6 100644
      {
        "id": "pestilence",
 diff --git a/data/form-power.json b/data/form-power.json
-index 789950fd9..9b1767652 100644
+index 789950fd9..f50ea0607 100644
 --- a/data/form-power.json
 +++ b/data/form-power.json
 @@ -1,23 +1,23 @@
  {
    "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
 -  "measured": "bad53724618969ae",
-+  "measured": "e22518f7ea6deefc",
++  "measured": "58c7c5bb119a0162",
    "plain": 0.32,
    "calls": {
 -    "arcanist": 0.56,
@@ -853,8 +853,8 @@ index 789950fd9..9b1767652 100644
 +    "master-hunter": 0.35,
 +    "druid": 0.7,
 +    "necromancer": 0.26,
-+    "wild-lord": 0.48,
-+    "archdruid": 1,
++    "wild-lord": 0.47,
++    "archdruid": 0.93,
 +    "lich": 0.45,
 +    "beast-lord": 0.77,
      "primordial": 0.25,
@@ -932,7 +932,7 @@ index 789950fd9..9b1767652 100644
      "frost-monarch": 3.15,
 -    "archdruid": 2.08,
 -    "saint": 2.54,
-+    "archdruid": 2.1,
++    "archdruid": 2.13,
 +    "saint": 2.22,
      "demon-slayer": 3.14,
 -    "prophet": 2.27,
@@ -983,7 +983,7 @@ index 789950fd9..9b1767652 100644
 +    "world-shield": 4.49,
 +    "star-lord": 5.64,
 +    "perun-son": 5.33,
-+    "hunt-god": 6.52,
++    "hunt-god": 6.19,
 +    "demiurge": 5.87,
 +    "winter-incarnate": 6.5,
 +    "wilds-father": 4.78,
@@ -991,7 +991,7 @@ index 789950fd9..9b1767652 100644
 +    "heaven-sword": 7.43,
 +    "all-seeing": 5.78,
 +    "soul-lord": 5.92,
-+    "navia-emperor": 7.09,
++    "navia-emperor": 7.1,
      "dark-king": 5.19
    }
  }
