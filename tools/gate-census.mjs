@@ -662,3 +662,94 @@ for (const [name, some] of CROWDS.slice(0, 1).concat(CROWDS.slice(3))) {
   const fell = own.filter((boss) => boss.hp <= 0);
   console.log(`  ${name} (${some.length}): siła wliczona do paska: dziś ${quartiles(counts(0.85), pct)}, przy „ponad” 1: ${quartiles(counts(1), pct)}; atak wobec siły ×${plain(mean(some.map(guildRatio)))}; ataków na policzonego do upadku ${quartiles(fell.map((boss) => [boss.guild, boss.hits.length / boss.size]))}; w swoim dniu ${pct(mean(own.map((boss) => (boss.hp <= 0 && boss.fell < Math.floor((boss.came + HOUR) / DAY) * DAY - HOUR + DAY ? 1 : 0))))}; godzina ${quartiles(fell.filter((boss) => boss.fell - midnight(25) < 2 * DAY).map((boss) => [boss.guild, ((boss.fell + HOUR) % DAY) / HOUR]), clock)}`);
 }
+
+// --- After how many people a boss falls -----------------------------------
+// The author, 27.12.2026: „weź to sprawdź po ilu osobach pada średnio
+// aktualnie w grze rzeczywiście boss i zwiększ hp procentowo po prostu”. For
+// each boss that fell: at that moment the members who had struck it, out of
+// all the guild's, out of those in the game that day and out of those who
+// struck any boss that week; the attacks they had used and those left; and
+// how much longer the bar could be, had the first three quarters of that
+// day's active members (as they really came), or all of them, struck three
+// times each as hard as they do.
+{
+  const atFall = bosses.filter((boss) => boss.hp <= 0 && boss.came >= midnight(24)).map((boss) => {
+    const all = guilds.get(boss.guild) ?? [];
+    const start = midnight(24) + Math.floor((boss.fell - midnight(24)) / DAY) * DAY;
+    const struck = new Set(boss.hits.map((one) => one.id));
+    const own = bosses.filter((one) => one.guild === boss.guild);
+    const today = own.flatMap((one) => one.hits).filter((one) => one.at >= start && one.at <= boss.fell);
+    const usedBy = byKey(today, 'id');
+    const members = [...all.filter((one) => one.joined <= boss.fell), ...[...struck].filter((id) => !all.some((one) => one.id === id)).map((id) => ({ id }))];
+    const here = (id) => came(id, start);
+    const active = members.filter((one) => here(one.id) || usedBy.has(one.id));
+    const week = new Set(own.flatMap((one) => one.hits).map((one) => one.id));
+    const typical = typicalOf(boss);
+    // An attack of a member, in usual attacks: its own of that day, else of
+    // the week, else its measured strength as the guild's others strike.
+    const strikes = byKey(own.flatMap((one) => one.hits.filter((hit) => !killing(one, hit)).map((hit) => ({ id: hit.id, at: hit.at, units: unitsOf(one, hit), measured: one.measured.get(hit.id) }))), 'id');
+    const ratio = mean([...strikes.values()].flat().filter((one) => one.measured > 0).map((one) => one.units / one.measured));
+    const blowOf = (id) => {
+      const list = strikes.get(id) ?? [];
+      const day = list.filter((one) => one.at >= start && one.at < start + DAY);
+      if (day.length > 0) return mean(day.map((one) => one.units));
+      return list.length > 0 ? mean(list.map((one) => one.units)) : (boss.measured.get(id) ?? strengthOf.get(id) ?? 0.4) * (Number.isFinite(ratio) ? ratio : 1.3);
+    };
+    const order = active.map((one) => ({ id: one.id, at: usedBy.get(one.id)?.[0]?.at ?? here(one.id)?.first ?? Infinity, struck: usedBy.has(one.id) })).sort((a, b) => a.at - b.at);
+    const bar = boss.max / typical;
+    const waiting = own.filter((one) => one !== boss && one.came < start && one.hits.some((hit) => hit.at >= start)).reduce((sum, one) => sum + one.hits.filter((hit) => hit.at >= start).reduce((total, hit) => total + hit.damage, 0) / typicalOf(one), 0);
+    const could = (list) => list.reduce((sum, one) => sum + 3 * blowOf(one.id), 0);
+    const three = order.slice(0, Math.max(1, Math.round(0.75 * order.length)));
+    const strong = [...boss.measured.values()].reduce((sum, one) => sum + one, 0);
+    const reach = (list) => could(list) / (bar + waiting) - 1;
+    return {
+      guild: boss.guild, stage: boss.stage, date: Math.round((midnight(24) - midnight(24)) / DAY) + 24 + Math.floor((boss.came - midnight(24) + HOUR) / DAY), sameDay: boss.fell - boss.came < DAY,
+      hour: (boss.fell - start) / HOUR, struck: struck.size, members: members.length, active: active.length, counted: boss.size, week: week.size,
+      ofMembers: struck.size / members.length, ofActive: struck.size / active.length, ofWeek: struck.size / week.size, ofCounted: struck.size / boss.size,
+      each: today.length / usedBy.size, leftAll: 3 * members.length - today.length, leftActive: 3 * active.length - today.length, usedAll: today.length / (3 * members.length), usedActive: today.length / (3 * active.length),
+      held: strong > 0 ? [...boss.measured].filter(([id]) => struck.has(id)).reduce((sum, [, one]) => sum + one, 0) / strong : NaN,
+      three: reach(three), threeAt: (three.at(-1).at - start) / HOUR, whole: reach(order),
+    };
+  });
+  const row = (title, list, key, show = (value) => value.toFixed(0)) => {
+    const values = list.map((one) => [one.guild, one[key]]).filter(([, value]) => Number.isFinite(value));
+    const text = quartiles(values, show);
+    console.log(`    ${title.padEnd(66)} ${text}${text.startsWith('mniej') ? '' : `; średnio ${show(mean(values.map(([, value]) => value)))}`}`);
+  };
+  const percent = (value) => `${value < 0 ? '−' : ''}${Math.abs(100 * value).toFixed(0)}%`;
+  const plus = (value) => `${value < 0 ? '−' : '+'}${Math.abs(100 * value).toFixed(0)}%`;
+  console.log(`\n== Po ilu osobach pada boss (od 24.12; stan na ${new Date(now + HOUR).toISOString().slice(11, 16)}); kwartyle: 25% / 50% / 75%`);
+  const big = (list) => list.filter((one) => one.counted >= 8);
+  for (const [title, list] of [
+    ['boss dnia z 24.12 (jeszcze z dawnym, krótszym paskiem)', atFall.filter((one) => one.date === 24)],
+    ['boss dnia z 25.12', atFall.filter((one) => one.date === 25)],
+    ['boss dnia z 26.12', atFall.filter((one) => one.date === 26)],
+    ['bossowie dni z 25 i 26.12 razem', atFall.filter((one) => one.date === 25 || one.date === 26)],
+    ['ci z nich, którzy padli w swoim dniu przed południem', atFall.filter((one) => (one.date === 25 || one.date === 26) && one.sameDay && one.hour < 12)],
+    ['ci z nich, którzy padli w swoim dniu po południu', atFall.filter((one) => (one.date === 25 || one.date === 26) && one.sameDay && one.hour >= 12)],
+    ['Nemezis z 27.12', atFall.filter((one) => one.date === 27 && one.stage === 7)],
+    ['bossowie dni z 25 i 26.12, gildie od 8 policzonych', big(atFall.filter((one) => one.date === 25 || one.date === 26))],
+  ]) {
+    const known = new Set(list.map((one) => one.guild)).size;
+    console.log(`  ${title}: padło ${few(list.length)}, w gildiach ${few(known)}`);
+    if (known < MIN_GUILDS) continue;
+    row('godzina upadku', list.filter((one) => one.sameDay), 'hour', clock);
+    row('osób, które biły bossa do upadku', list, 'struck');
+    row('wszystkich członków gildii', list, 'members');
+    row('członków w grze tego dnia', list, 'active');
+    row('członków policzonych do HP', list, 'counted');
+    row('biło: część wszystkich członków', list, 'ofMembers', percent);
+    row('biło: część będących w grze tego dnia', list, 'ofActive', percent);
+    row('biło: część tych, którzy bili w tym tygodniu jakiegokolwiek bossa', list, 'ofWeek', percent);
+    row('biło: część policzonych', list, 'ofCounted', percent);
+    row('ataków na osobę, która biła', list, 'each', (value) => value.toFixed(2));
+    row('niewykorzystanych ataków, licząc wszystkich członków', list, 'leftAll');
+    row('niewykorzystanych ataków, licząc będących w grze', list, 'leftActive');
+    row('wykorzystana część ataków wszystkich członków', list, 'usedAll', percent);
+    row('wykorzystana część ataków będących w grze', list, 'usedActive', percent);
+    row('część zmierzonej siły gildii u tych, którzy bili', list, 'held', percent);
+    row('HP więcej, gdyby padał po trzech czwartych będących w grze', list, 'three', plus);
+    row('  i o której byłoby ich tylu', list, 'threeAt', clock);
+    row('HP więcej, gdyby bili wszyscy będący w grze, każdy trzy razy', list, 'whole', plus);
+  }
+}
