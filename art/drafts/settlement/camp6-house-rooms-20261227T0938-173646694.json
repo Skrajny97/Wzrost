@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-rooms",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for the rooms of an old slavic log house, for a fantasy game, seen from the front and a little from above, each thing alone on one plain flat olive green background, of exactly the same make as the old man and the table with its stools on the left, which stay: the same size of pixels, the same muted natural colours, crisp dark outlines, clear light and shade, soft light from the upper left; each just where and as large as it is sketched. Upper row, things of an attic: an old travelling trunk of dark planks with iron bands and a round lid, shut, with a brass lock; the same trunk open, its lid leaning back, a soft golden light inside, folded cloth, a small book and a bottle in it; two older dusty trunks, a small one on a big one; two bundles, a big sack tied with cord and a small grey one; a rolled-up dull red woven rug; an old narrow mirror in a carved wooden frame with a dull glass; a wicker basket with a handle, full of balls of wool. Lower row: a simple wooden guest bed seen from its side, made up and empty, with a white pillow and a dark blue woven blanket with two pale stripes; a little wooden washstand with a white bowl of water, a clay jug and a linen towel; a small chest with a burning candle in an iron holder on it; a long heavy oak table laid with four clay mugs, a loaf and red apples, and before it a long low bench; a wooden reading stand with a big open book and a goose quill; a hanging garland of green fir twigs with small red berries. Nothing else: no grass, no shadows under the things, no people besides the old man, no animals, no letters, no signs; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-rooms.png",
+  "mask": "art/inputs/camp6/house-rooms-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
