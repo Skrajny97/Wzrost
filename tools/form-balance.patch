@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..43d6821c3 100644
+index c042a3456..5734aca60 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -183,7 +183,7 @@ index c042a3456..43d6821c3 100644
        "hp": 1.01,
 -      "weaponDamage": 1.66,
 -      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
-+      "weaponDamage": 2.179,
++      "weaponDamage": 2.29,
 +      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
@@ -628,7 +628,7 @@ index c042a3456..43d6821c3 100644
 -      "cooldown": 3,
 -      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
 +      "cooldown": 8,
-+      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
++      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
      },
      {
        "id": "last-judgment",
@@ -840,14 +840,14 @@ index c042a3456..43d6821c3 100644
      {
        "id": "pestilence",
 diff --git a/data/form-power.json b/data/form-power.json
-index 789950fd9..f50ea0607 100644
+index 789950fd9..0d1a9d37d 100644
 --- a/data/form-power.json
 +++ b/data/form-power.json
 @@ -1,23 +1,23 @@
  {
    "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
 -  "measured": "bad53724618969ae",
-+  "measured": "58c7c5bb119a0162",
++  "measured": "8785d00c6e70bbfa",
    "plain": 0.32,
    "calls": {
 -    "arcanist": 0.56,
@@ -862,9 +862,9 @@ index 789950fd9..f50ea0607 100644
 +    "master-hunter": 0.35,
 +    "druid": 0.7,
 +    "necromancer": 0.26,
-+    "wild-lord": 0.47,
-+    "archdruid": 0.93,
-+    "lich": 0.45,
++    "wild-lord": 0.48,
++    "archdruid": 1,
++    "lich": 0.46,
 +    "beast-lord": 0.77,
      "primordial": 0.25,
 -    "elder-druid": 0.72,
@@ -914,34 +914,34 @@ index 789950fd9..f50ea0607 100644
 -    "archmage": 2.2,
 -    "winter-lord": 1.88,
 -    "druid": 1.79,
--    "miracle-worker": 2.07,
 +    "thunder-lord": 2.08,
 +    "master-hunter": 2.75,
 +    "archmage": 2.16,
 +    "winter-lord": 1.96,
 +    "druid": 1.8,
-+    "miracle-worker": 1.93,
+     "miracle-worker": 2.07,
      "grand-inquisitor": 2.53,
      "high-priest": 1.78,
      "kingslayer": 2.64,
 -    "necromancer": 2.44,
 +    "necromancer": 2.6,
      "phantom": 2.29,
-     "horde-slayer": 3.12,
+-    "horde-slayer": 3.12,
++    "horde-slayer": 3.07,
      "arena-legend": 2.63,
 -    "colossus": 2.11,
-+    "colossus": 2.04,
++    "colossus": 2.01,
      "bow-master": 2.92,
 -    "perun-chosen": 2.87,
 -    "wild-lord": 3.07,
 -    "elemental-avatar": 2.35,
 +    "perun-chosen": 2.8,
-+    "wild-lord": 3.16,
++    "wild-lord": 3.14,
 +    "elemental-avatar": 2.63,
      "frost-monarch": 3.15,
 -    "archdruid": 2.08,
 -    "saint": 2.54,
-+    "archdruid": 2.13,
++    "archdruid": 2.1,
 +    "saint": 2.22,
      "demon-slayer": 3.14,
 -    "prophet": 2.27,
@@ -949,27 +949,27 @@ index 789950fd9..f50ea0607 100644
 -    "lich": 3.21,
 +    "prophet": 1.98,
 +    "godslayer": 3.05,
-+    "lich": 2.93,
++    "lich": 2.92,
      "shadow-lord": 2.87,
      "ravager": 4.45,
      "immortal": 3.95,
 -    "titan": 3.02,
-+    "titan": 2.92,
++    "titan": 2.88,
      "celestial-archer": 4.06,
 -    "thunderer": 3.78,
 -    "beast-lord": 4.81,
 -    "primordial": 4.97,
-+    "thunderer": 3.9,
++    "thunderer": 3.89,
 +    "beast-lord": 4.61,
 +    "primordial": 5.01,
      "frost-god": 4.52,
 -    "elder-druid": 2.96,
 -    "archangel": 3.26,
-+    "elder-druid": 2.92,
-+    "archangel": 3.0,
++    "elder-druid": 2.91,
++    "archangel": 2.99,
      "heaven-avenger": 4.25,
 -    "seer": 3.32,
-+    "seer": 3.17,
++    "seer": 3.15,
      "soul-reaper": 4.58,
 -    "navia-king": 4.72,
 +    "navia-king": 4.75,
@@ -989,16 +989,16 @@ index 789950fd9..f50ea0607 100644
 -    "soul-lord": 6.01,
 -    "navia-emperor": 7.83,
 +    "gods-champion": 5.74,
-+    "world-shield": 4.49,
++    "world-shield": 4.43,
 +    "star-lord": 5.64,
 +    "perun-son": 5.33,
-+    "hunt-god": 6.19,
++    "hunt-god": 6.52,
 +    "demiurge": 5.87,
 +    "winter-incarnate": 6.5,
 +    "wilds-father": 4.78,
 +    "seraph": 4.13,
 +    "heaven-sword": 7.43,
-+    "all-seeing": 5.78,
++    "all-seeing": 5.77,
 +    "soul-lord": 5.92,
 +    "navia-emperor": 7.1,
      "dark-king": 5.19
