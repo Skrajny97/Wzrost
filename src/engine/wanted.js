@@ -404,7 +404,7 @@ export const wantedEncounter = (target) => ({
 });
 
 // The [damage, HP] multipliers of the wanted on an exploration of `area`
-// whose creatures have `strength` (exploreStrength): its HP and damage are
+// whose creatures have `strength` (challengeStrength): its HP and damage are
 // those of the place's elite at its level, times the rules' strength, a harsh
 // poster's target's times that of its level (`harsh.damage`, `harsh.hp`).
 /**

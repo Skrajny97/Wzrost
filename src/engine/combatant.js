@@ -431,110 +431,31 @@ function unarmed(level, content, scaling) {
   return { attackName, category: 'physical', strike: 'melee', sound: 'fist', scaling, min, max: Math.max(min, Math.round(average * (1 + variance))) };
 }
 
-// How much harder the creatures of the newest place are for a character of
-// a level, as [damage, HP] multipliers (balance.monsters.huntCurve: points
-// [level, damage, hp] by the character's level, straight between two
-// points, none before the first and as the last past it). The author,
-// 4.11.2026: harder from the 10th level (613 C), between "średnio-wysoko
-// dla okazjonalnych, średnio dla zaangażowanych" and "mocno" (611), and no
-// stronger creatures for the companions or a party along (612 C: "musi byc
-// motywacja do drużyny/towarzyszy"); from class level 250 a Drużyna's
-// players do make them stronger (partyStrength), and in the newest place
-// since 19.11.2026 below it too (newestStrength). `before`: what comes
-// before the first point ([1, 1], or [0, 0] for shares).
+// How many times harder and tougher a trip's creatures are, as [damage, HP]
+// multipliers, by the difficulty the player chose: those of a Trudna
+// wyprawa (`hard` true, 629 A) or of a Piekielna ('hell'), [1, 1] on a plain
+// one. Nothing else changes a creature: the same one at the same level has
+// the same HP and the same blow whoever fights it (the author, 27.12.2026:
+// „Nie można zwiększać trudności jakimiś współczynnikami, musiałbyś działać
+// na bazie stworów samych w sobie” and „Nie chcemy takich sztucznych
+// mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość”).
+// How hard a place is stands in its creatures' own numbers
+// (data/monsters.json: `hpFactor` and the attack's `damageFactor`).
 /**
- * @param {number} level
- * @param {number[][]} [curve]
- * @param {[number, number]} [before]
- * @returns {[number, number]}
- */
-export function huntStrength(level, curve = [], before = [1, 1]) {
-  if (curve.length === 0 || level < curve[0][0]) return before;
-  const next = curve.findIndex(([at]) => at > level);
-  if (next === -1) {
-    const last = /** @type {number[]} */ (curve.at(-1));
-    return [last[1], last[2]];
-  }
-  const [fromLevel, fromDamage, fromHp] = curve[next - 1];
-  const [toLevel, toDamage, toHp] = curve[next];
-  const share = (level - fromLevel) / (toLevel - fromLevel);
-  return [fromDamage + (toDamage - fromDamage) * share, fromHp + (toHp - fromHp) * share];
-}
-
-// The newest place's creatures stronger again on an exploration
-// (balance.monsters.newestPlace), as [damage, HP] multipliers on top of
-// huntCurve. The author, 19.11.2026, on a measurement where from the 100th
-// level on almost nobody fainted there, alone with companions or in a
-// Drużyna: „nie może tak być, chyba że na niskim zagrożeniu i nizszych od
-// aktualnego levelu krainach”, and his choice B (about one 4-hour
-// exploration in five ending in a faint). From the character's level
-// `fromLevel` on (the first levels as they were), in the place that holds
-// it and the higher ones, by `curve`: points [character level, damage, HP]
-// as huntCurve's, at the first and the last level of each place, since
-// neighbouring places' creatures are far apart (one strength by class level
-// left some places almost safe and others far too hard). A Drużyna's
-// players fighting together make them stronger still: each one beyond the
-// first adds `perPlayer`'s shares, points [class level, damage, HP] by the
-// highest class level among them (fightingClassLevel), nothing before the
-// first, as monsters.perPlayer counts. [1, 1] in the lower places.
-/**
- * @param {Area} area
+ * @param {boolean | 'hell'} hard
  * @param {number} level The character's (on a Drużyna's trip the leader's).
- * @param {number} classLevel Of those who fight (fightingClassLevel).
- * @param {number} players The Drużyna's players who fight together, 1 alone.
  * @param {Content} content
  * @returns {[number, number]}
  */
-export function newestStrength(area, level, classLevel, players, content) {
-  const newest = content.balance.monsters.newestPlace;
-  if (!newest || level < newest.fromLevel || area.maxLevel < level) return [1, 1];
-  const [damage, hp] = huntStrength(Math.max(level, area.minLevel), newest.curve);
-  const more = Math.max(0, players - 1);
-  const [eachDamage, eachHp] = more > 0 ? huntStrength(classLevel, newest.perPlayer, [0, 0]) : [0, 0];
-  return [damage * (1 + eachDamage * more), hp * (1 + eachHp * more)];
+export function challengeStrength(hard, level, content) {
+  const mode = challengeMode(hard, level, content);
+  return mode ? [mode.damage, mode.hp] : [1, 1];
 }
 
-// The strength of an exploration's creatures: in the place that holds the
-// character's level, all of them, the elite and the champion too, as
-// huntStrength says for its level, so that the place stays as hard from its
-// first level to its last; in a higher place (one opens a level before its
-// first, unlocks.js) as for its first level; a lower place as before. A
-// single multiplier for a whole place was tried: the characters grow so much
-// within a place's five levels that the place, as hard as the author asked
-// in its middle, cost the first fight almost always on its first level (91%
-// at the 11th) and little on its last.
-// From the level of the challenge's strength every exploration's creatures,
-// in any place, are stronger again by its damage and HP (the author:
-// "wszystkim zwiększamy stwory"), and from the challenge's level those of a
-// Trudna wyprawa (`hard` true, 629 A) by its hard ones on top, and those of
-// a Piekielna (`hard` 'hell') by its hell ones (challengeMode).
-// `fighters`: on an exploration and in the threat's sample fights, the
-// class level of those who fight and the Drużyna's players among them, for
-// newestStrength; without them (the Labirynt and the Sala prób, which take
-// an exploration's creatures as their measure) none of it.
-/**
- * @param {Area} area
- * @param {number} level
- * @param {Content} content
- * @param {boolean | 'hell'} [hard]
- * @param {{ classLevel?: number, players?: number } | null} [fighters]
- * @returns {[number, number]}
- */
-export function exploreStrength(area, level, content, hard = false, fighters = null) {
-  const [placeDamage, placeHp] = area.maxLevel < level ? [1, 1] : huntStrength(Math.max(level, area.minLevel), content.balance.monsters.huntCurve);
-  const [newDamage, newHp] = fighters ? newestStrength(area, level, fighters.classLevel ?? 0, fighters.players ?? 1, content) : [1, 1];
-  const [damage, hp] = [placeDamage * newDamage, placeHp * newHp];
-  const challenge = challengeAt(level, content);
-  if (!challenge) return [damage, hp];
-  const base = level >= challenge.strength.fromLevel ? challenge.strength : { damage: 1, hp: 1 };
-  const more = challengeMode(hard, level, content) ?? { damage: 1, hp: 1 };
-  return [damage * base.damage * more.damage, hp * base.hp * more.hp];
-}
-
-// A curve by class level (balance.monsters.classLevelCurve for the
-// creatures, balance.companions.classLevelCurve for the companions): points
-// [class level, multiplier] by class level, ×1 below the first, straight
-// between two points and as the last past it; ×1 for an empty curve.
+// A curve by level (the companions' own by class level,
+// balance.companions.classLevelCurve; the rewards' by the character's):
+// points [level, multiplier], ×1 below the first, straight between two
+// points and as the last past it; ×1 for an empty curve.
 /**
  * @param {number} classLevel
  * @param {number[][]} [curve]
@@ -578,53 +499,12 @@ export function statDamagePerPoint(level, curve = []) {
  */
 export const weakerBy = (level, curve = []) => (curve.length === 0 ? 1 : classLevelFactor(Math.max(level, curve[0][0]), curve));
 
-// The class level that decides how strong the creatures are for those who
-// fight them (the myth game, partyStrength): the highest of the players'
-// own (the characters of a Drużyna's trip, its copies too, of the Wieża
-// Drużyn or of a party event, or the one character), so that nobody hides
-// behind a lower one. Companions are no players.
-/**
- * @param {{ classLevel?: number }[]} characters
- * @returns {number}
- */
-export const fightingClassLevel = (characters) => Math.max(0, ...characters.map((character) => character.classLevel ?? 0));
-
-// How much stronger the creatures are against `players` players of a
-// Drużyna fighting together (a trip, the Wieża Drużyn, a party event) whose
-// highest class level is `classLevel` (fightingClassLevel): [damage, HP]
-// multipliers, balance.monsters.perPlayer's for each player beyond the
-// first, from its class level on (the author, 19.11.2026: „szczególnie z
-// drużyną”, „to miało byc od 250 poziomu klasy”). Nothing for one player,
-// with its companions or not, nor below that class level: there the
-// creatures do not grow for a party (612 C).
-/**
- * @param {number} classLevel
- * @param {number} players
- * @param {Content} content
- * @returns {[number, number]}
- */
-export function partyStrength(classLevel, players, content) {
-  const each = content.balance.monsters.perPlayer;
-  const more = players > 1 && classLevel >= each.fromClassLevel ? players - 1 : 0;
-  return [1 + each.damage * more, 1 + each.hp * more];
-}
-
 // `groupFactor` weakens each member of a group, so two or three monsters are
 // harder than one, but not two or three times harder.
-// `growth` is the share of the late, end and myth game's growth the monster
-// has: a fight where the character stands alone (the Wieża Solo, an
-// event's fight) gives it balance.monsters.soloGrowth of it (the author:
-// 438.3 A).
-// `strength`: the [damage, HP] multipliers of a creature met on an
-// exploration of the newest place (or in the danger estimate's sample
-// fights there), exploreStrength; the Wieże, the events' fights and the
-// Bestia Gildii keep their own measure.
-// `classLevel`: the class level of those it fights (fightingClassLevel), for
-// the myth game and partyStrength; 0 where the creature keeps its own
-// measure (the Bestia Gildii and the Wyprawa Gildii's guardians, the cards
-// of Talia Systemu, the skill preview). `players`: the players of a
-// Drużyna who fight it together, for partyStrength (1: a player alone,
-// with its companions or not).
+// `strength`: [damage, HP] multipliers, the chosen difficulty's on a trip
+// (challengeStrength) and the danger estimate's sample fights there, and
+// the measure of its own of another place where creatures fight (the
+// Labirynt, a floor of the Wieże, the Portale, the Wyprawa Gildii).
 // `weaken`: false where the creature is no foe of the game's fights, so it
 // keeps its strength without balance.monsters.weaker: the cards of Talia
 // Systemu (the measure of their Atak and Życie) and the skill preview of
@@ -632,10 +512,10 @@ export function partyStrength(classLevel, players, content) {
 // `monster`: the creature itself, for one that lives in no data of the
 // creatures (a World Boss, world-boss.js); else monstersById's.
 /**
- * @param {{ monsterId: string, monster?: Record<string, any>, level: number, id: string, name?: string, position?: string, side?: string, groupFactor?: number, growth?: number, strength?: number[], classLevel?: number, players?: number, weaken?: boolean }} fighter
+ * @param {{ monsterId: string, monster?: Record<string, any>, level: number, id: string, name?: string, position?: string, side?: string, groupFactor?: number, strength?: number[], weaken?: boolean }} fighter
  * @param {Content} content
  */
-export function monsterCombatant({ monsterId, monster: own, level, id, name, position, side = 'enemy', groupFactor = 1, growth = 1, strength = [1, 1], classLevel = 0, players = 1, weaken = true }, content) {
+export function monsterCombatant({ monsterId, monster: own, level, id, name, position, side = 'enemy', groupFactor = 1, strength = [1, 1], weaken = true }, content) {
   const balance = content.balance;
   const monster = own ?? content.monstersById[monsterId];
   /** @param {string} key */
@@ -656,33 +536,15 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
   // grow stronger again, the same way (the author: "Od 50 lvla zwiększamy
   // curve trudności, bo wchodza na pełnej i towarzysze i ewolucje").
   const late = balance.monsters.lateGame;
-  const later = midGameShare(level, late) * growth;
+  const later = midGameShare(level, late);
   // Past the second evolution (endGame), as the characters' skills and gear
   // keep growing, they grow on once more, the same way.
   const end = balance.monsters.endGame;
-  const latest = midGameShare(level, end) * growth;
-  // Against a character of class level 250 and more (mythGame), where the
-  // mighty items come in, every creature grows once more, wherever it
-  // lives, whatever its own level (the author, 19.11.2026: „grę od 250tego
-  // trzeba zrobić też jeszcze trudniejszą, tam wchodzą juz potezne
-  // przedmioty i wszystko”, „Od 250ego wzrost 3-krotny minimum” and „to
-  // miało byc od 250 poziomu klasy”), and more against a Drużyna's players
-  // fighting together (partyStrength).
-  const myth = balance.monsters.mythGame;
-  const mythic = (classLevel >= myth.fromClassLevel ? 1 : 0) * growth;
-  // On top of it, the creatures' strength by the same class level
-  // (balance.monsters.classLevelCurve; the author, 19.11.2026: „od 100ego
-  // też zwiekszyc mielismy poziom trudnosci tylko słabiej”, and 1207 A:
-  // from class level 100 evenly up to twice as strong just before 250),
-  // for its blows and its HP alike, in a fight alone only `growth` of it,
-  // as the myth game; ×1 with the curve empty, as before 1207 A.
-  const ramp = 1 + (classLevelFactor(classLevel, balance.monsters.classLevelCurve) - 1) * growth;
-  const [partyDamage, partyHp] = partyStrength(classLevel, players, content);
-  const [huntDamage, huntHp] = strength;
+  const latest = midGameShare(level, end);
+  const [strongerBlow, strongerHp] = strength;
   // And every creature weaker again by its own level (weakerBy), on top of
   // all of it, wherever it is fought: its blows and its HP each by the
-  // square root, so the creature as a whole that many times weaker, as
-  // mythGame makes it three times stronger.
+  // square root, so the creature as a whole that many times weaker.
   const weakened = weaken ? 1 / Math.sqrt(weakerBy(level, balance.monsters.weaker?.curve)) : 1;
   // A creature's natural weapon from one of its attacks: its own, or one of
   // its shapes' (Weles, `shapes`).
@@ -697,10 +559,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
       (1 + coop.damage) *
       (1 + late.damage * later) *
       (1 + end.damage * latest) *
-      (1 + myth.damage * mythic) *
-      ramp *
-      partyDamage *
-      huntDamage *
+      strongerBlow *
       weakened;
     return {
       attackName: attack.name,
@@ -748,7 +607,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
   const rawHp = balance.monsters.hpBase + balance.character.hpPerVitality * stat('vitality') + balance.monsters.hpPerLevel * level;
   const hpMax = Math.max(
     1,
-    Math.round(rawHp * monster.hpFactor * groupFactor * (1 + mid.hp * stronger) * (1 + coop.hp) * (1 + late.hp * later) * (1 + end.hp * latest) * (1 + myth.hp * mythic) * ramp * partyHp * huntHp * weakened),
+    Math.round(rawHp * monster.hpFactor * groupFactor * (1 + mid.hp * stronger) * (1 + coop.hp) * (1 + late.hp * later) * (1 + end.hp * latest) * strongerHp * weakened),
   );
   return {
     id,

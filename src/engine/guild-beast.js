@@ -143,9 +143,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name, area }), content);
   const strong = power === 1 ? player : { ...player, damageScale: player.damageScale * power };
   const ally = Object.keys(trophies).length > 0 ? { ...strong, trophies } : strong;
-  // The character attacks alone: the beast hits with only a share of the
-  // late and end game's growth, as in the Wieża Solo (438.3 A).
-  const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content, { growth: content.balance.monsters.soloGrowth });
+  const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content);
   const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast), ...(boss && { boss }) };
   const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;

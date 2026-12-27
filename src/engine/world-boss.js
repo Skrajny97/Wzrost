@@ -230,9 +230,7 @@ export function worldBossArea(region, content) {
  * One attack: the character (at full HP, no potions) and its companions
  * against the boss (`boss`: its id in the data, its band's land, the level
  * it fights at, its HP left and its most HP), the land's trait counting.
- * Alone, the boss has only soloGrowth of the late game's growth, as an
- * event's foe; it keeps its own measure otherwise (no class level curve,
- * as the Bestia Gildii). The fight ends when a side is down or after the
+ * The fight ends when a side is down or after the
  * most actions a fight has. The damage is what the boss lost, never more
  * than it had. No XP, gold or loot. Returns the damage, the HP left,
  * whether it fell, the fight's lines and its playback.
@@ -250,9 +248,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
       monster: worldBossCreature(definition),
       level: boss.level,
       id: 'e0',
-      growth: mates.length > 0 ? 1 : content.balance.monsters.soloGrowth,
       strength: [rules(content).power, 1],
-      classLevel: character.classLevel ?? 0,
     },
     content,
   );

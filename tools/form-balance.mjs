@@ -200,13 +200,16 @@ function climb(one, tag, partners) {
   while (top < floor + 700 && wins(top)) top += 1;
   return top - 1;
 }
-// The game with the creatures of the newest place `k` steps of a tenth
-// stronger (balance.challenge.strength).
+// The game with every creature `k` steps of a tenth stronger, by its own
+// numbers (data/monsters.json).
 function stronger(k) {
   if (!strengths.has(k)) {
     const data = dataOf(made.job);
     const by = 0.3 * 1.1 ** k;
-    data.balance.challenge.strength = { ...data.balance.challenge.strength, fromLevel: STAGE === 0 ? 5 : 30, damage: by, hp: by };
+    for (const monster of data.monsters) {
+      monster.hpFactor *= by;
+      for (const one of [monster, ...(monster.shapes ?? [])]) if (one.attack) one.attack.damageFactor *= by;
+    }
     if (strengths.size > 40) strengths.clear();
     strengths.set(k, engine.buildContent(data));
   }

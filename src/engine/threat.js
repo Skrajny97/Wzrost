@@ -34,9 +34,8 @@
 // innymi graczami w drużynie”): the other players (`partners`) fight beside
 // the character with the HP they set out with, their own healing and mana
 // potions and their mana, and, as on a trip, rest after each won fight and
-// fight on after a fall; the creatures grow for them as on the trip
-// (exploreStrength's players, by the highest class level among them), and the
-// trip goes without companions.
+// fight on after a fall; the creatures are the same as for one alone, and
+// the trip goes without companions.
 //
 // What simulateHunt has and the estimate leaves out, and why: the creatures
 // tracked (quests, those not met, the Strażnica's), which only move the
@@ -45,7 +44,7 @@
 // strengthening potions (above); and an event at the end, whose fight the
 // player chooses.
 
-import { exploreStrength, fightingClassLevel, playerCombatant } from './combatant.js';
+import { challengeStrength, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
 import { championEncounter, eliteEncounter, encounterCombatants, explorationPace, restedMana, rollEncounter, toughEncountersFor, withRareOdds } from './hunt.js';
@@ -89,7 +88,7 @@ import { weekFighter } from './weeks.js';
  *   longest (balance.hunt.maxMinutes); the server asks for the character's
  *   own (longestHunt), as the Walka screen offers no other. `hard`: against
  *   the stronger creatures of a Trudna wyprawa (true, 629 A) or of a
- *   Piekielna ('hell'; exploreStrength in combatant.js). `wanted`: the
+ *   Piekielna ('hell'; challengeStrength in combatant.js). `wanted`: the
  *   poster's target for this place, or null. `week`: the week of the year
  *   (weeks.js), whose share of the players' stats works in the fights.
  *   `trophies`: the Sala trofeów's bonuses, as the exploration takes them. `whole`: every sample exploration, also where the
@@ -217,17 +216,13 @@ export function threatParty({ character: own, equipped, areaId, hp = null, hpSha
     healBelow: one.healBelow ?? content.potionUse?.healBelow ?? 0,
   }));
   const mates = others.length > 0 ? [] : companions.map((companion, index) => companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: own.level, classLevel: own.classLevel }), content));
-  // The creatures by the highest class level of those who fight and by the
-  // Drużyna's players among them, as on the trip (simulateHunt).
-  const classLevel = fightingClassLevel([character, ...partners.map((one) => one.character)]);
-  const players = 1 + others.length;
-  const strength = exploreStrength(area, character.level, content, hard, { classLevel, players });
+  const strength = challengeStrength(hard, character.level, content);
   // In a safe place one only flees from the elite, the champion and the
   // wanted target, so none of them costs a defeat, and none is met for sure:
   // a retreat would only make the exploration shorter and the number lower.
   const target = !area.safe && wantedOf(content) && wanted && wanted.areaId === area.id ? wanted : null;
   const targetStrength = target ? wantedStrength(area, /** @type {any} */ (target), strength, content) : strength;
-  return { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, classLevel, players, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
+  return { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
 }
 
 /**
@@ -266,7 +261,7 @@ export function partySamples(party, { longest = undefined, lengths = undefined, 
 export const threatSamples = (build, content) => partySamples(threatParty(build, content), build, content);
 
 /**
- * @typedef {{ level: number, area: Record<string, any>, player: Record<string, any>, mates: Record<string, any>[], partners: { unit: Record<string, any>, hpShare: number, potions: Record<string, number>, healBelow: number }[], strength: [number, number], targetStrength: [number, number], target: Record<string, any> | null, classLevel: number, players: number, potions: Record<string, number>, healBelow: number, share: number }} Party
+ * @typedef {{ level: number, area: Record<string, any>, player: Record<string, any>, mates: Record<string, any>[], partners: { unit: Record<string, any>, hpShare: number, potions: Record<string, number>, healBelow: number }[], strength: [number, number], targetStrength: [number, number], target: Record<string, any> | null, potions: Record<string, number>, healBelow: number, share: number }} Party
  *   Those who go and against what: the combatants, the creatures' strength
  *   and the wanted target's, the potions, and the share of its HP the
  *   character sets out with.
@@ -280,14 +275,14 @@ export const threatSamples = (build, content) => partySamples(threatParty(build,
  * @param {Content} content
  * @returns {'elite' | 'champion' | null}
  */
-function strongerFoe({ area, player, mates, partners, strength, classLevel, players }, content) {
+function strongerFoe({ area, player, mates, partners, strength }, content) {
   if (!area.champion) return area.elite ? 'elite' : null;
   if (!area.elite) return 'champion';
   /** @param {any} encounter */
   const cost = (encounter) => {
     let sum = 0;
     for (let i = 0; i < FOE_FIGHTS; i++) {
-      const fight = simulateFight({ allies: [player, ...partners.map((one) => one.unit), ...mates].map((unit) => ({ ...unit })), enemies: encounterCombatants(encounter, content, { strength, classLevel, players }), rng: createRng(`threat-foe:${area.id}:${i}`), content, trait: area.trait });
+      const fight = simulateFight({ allies: [player, ...partners.map((one) => one.unit), ...mates].map((unit) => ({ ...unit })), enemies: encounterCombatants(encounter, content, { strength }), rng: createRng(`threat-foe:${area.id}:${i}`), content, trait: area.trait });
       const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)).hp;
       sum += fight.won === false ? 2 : 1 - Math.max(0, left) / player.maxHp;
     }
@@ -357,7 +352,7 @@ function tripsOf(minutes, party, foe, content, whole) {
     const known = met.get(key);
     if (known) return known;
     const strength = encounter.wanted ? party.targetStrength : party.strength;
-    const creatures = encounterCombatants(/** @type {any} */ (encounter), content, { strength, classLevel: party.classLevel, players: party.players });
+    const creatures = encounterCombatants(/** @type {any} */ (encounter), content, { strength });
     met.set(key, creatures);
     return creatures;
   };

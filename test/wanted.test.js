@@ -15,7 +15,6 @@ import {
   canUse,
   createRng,
   encounterCombatants,
-  exploreStrength,
   gendered,
   generateItem,
   materialView,
@@ -118,9 +117,8 @@ describe('the wanted posters', () => {
   test('the target is the place\'s elite\'s match in HP and damage, by the rules\' strength more, under its own name', () => {
     const area = content.areasById['wolf-circles'];
     const target = { monsterId: 'alpha-wolf', level: 46, name: 'Stary Basior' };
-    const strength = exploreStrength(area, 46, content);
-    const [enemy] = encounterCombatants(wantedEncounter(target), content, { strength: wantedStrength(area, target, strength, content) });
-    const elite = monsterCombatant({ monsterId: area.elite, level: 46, id: 'e', strength }, content);
+    const [enemy] = encounterCombatants(wantedEncounter(target), content, { strength: wantedStrength(area, target, [1, 1], content) });
+    const elite = monsterCombatant({ monsterId: area.elite, level: 46, id: 'e' }, content);
     assert.equal(enemy.name, 'Stary Basior');
     assert.equal(enemy.monsterId, 'alpha-wolf');
     assert.ok(Math.abs(enemy.maxHp / elite.maxHp - rules.strength[1]) < 0.01, `${enemy.maxHp} / ${elite.maxHp}`);

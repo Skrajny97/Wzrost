@@ -18,7 +18,7 @@
 // (src/server/party-events.js).
 
 import { simulateFight } from './combat.js';
-import { combatantView, fightingClassLevel, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant } from './combatant.js';
 import { materialPiece, materialsText, rarityUpChances } from './crafting.js';
 import { eventChance } from './events.js';
 import { encounterCombatants, hpKept } from './hunt.js';
@@ -268,9 +268,8 @@ function rewardOf(gives, member, area, rng, content) {
 // The party's one fight against the outcome's foes (the trip leader's
 // `level`, the trip's inner region): its players only, each as it is now
 // with the HP and the mana it ended the trip with (1220 B: the trip's
-// fights spend the mana from one to the next), in the trip's order; with
-// two or more the foes grow as on the way, one alone meets them as on its own
-// (events.js). Ambushed, the foes all move first. Kept for the playback as
+// fights spend the mana from one to the next), in the trip's order.
+// Ambushed, the foes all move first. Kept for the playback as
 // an exploration's event fight is, and each one's HP before and after.
 /**
  * @param {{ outcome: PartyOutcome, members: PartyMember[], area: Area, level: number, seed: string }} fight
@@ -283,13 +282,8 @@ export function partyFight({ outcome, members, area, level, seed }, content) {
     const unit = { ...full, hp: hpKept(member, full) };
     return member.manaEnd === undefined ? unit : { ...unit, mana: member.manaEnd };
   });
-  // From class level 250 of the highest of the players they are stronger
-  // (the myth game), and two or more players make them stronger still, as
-  // on the way (fightingClassLevel and partyStrength in combatant.js).
-  const classLevel = fightingClassLevel(members.map((member) => member.character));
-  const growth = allies.length > 1 ? { players: allies.length } : { growth: content.balance.monsters.soloGrowth };
   /** @type {Record<string, any>[]} */
-  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level })) }, content, { ...growth, classLevel });
+  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level })) }, content);
   const fight = simulateFight({ allies, enemies, rng: createRng(`${seed}:fight`), content, record: true, trait: area.trait, ambush: outcome.ambush === true });
   const after = (/** @type {Record<string, any>} */ unit) => Math.max(0, /** @type {Record<string, any>} */ (fight.units.find((/** @type {Record<string, any>} */ one) => one.id === unit.id)).hp);
   return {

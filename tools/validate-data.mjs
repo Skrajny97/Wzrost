@@ -992,33 +992,16 @@ function checkReferences(data) {
   const evolutions = data.balance.progression.classEvolutionLevels;
   if (evolutions.some((level, i) => i > 0 && level <= evolutions[i - 1])) errors.push('balance.json: classEvolutionLevels musi rosnąć');
   if (evolutions.at(-1) > data.balance.progression.maxLevel) errors.push('balance.json: ewolucja klasy powyżej maxLevel');
-  // The curves by class level (classLevelFactor in combatant.js): their
-  // points by rising class level, each multiplier above 0.
-  for (const [name, curve] of [
-    ['monsters.classLevelCurve', data.balance.monsters.classLevelCurve ?? []],
-    ['companions.classLevelCurve', data.balance.companions?.classLevelCurve ?? []],
-  ]) {
-    if (curve.some(([level], i) => i > 0 && level <= curve[i - 1][0])) errors.push(`balance.json: ${name} musi rosnąć po poziomie klasy`);
-    if (curve.some(([, factor]) => !(factor > 0))) errors.push(`balance.json: ${name} ma mnożnik, który nie jest większy od zera`);
-  }
+  // The companions' curve by class level (classLevelFactor in
+  // combatant.js): its points by rising class level, each multiplier above 0.
+  const companionCurve = data.balance.companions?.classLevelCurve ?? [];
+  if (companionCurve.some(([level], i) => i > 0 && level <= companionCurve[i - 1][0])) errors.push('balance.json: companions.classLevelCurve musi rosnąć po poziomie klasy');
+  if (companionCurve.some(([, factor]) => !(factor > 0))) errors.push('balance.json: companions.classLevelCurve ma mnożnik, który nie jest większy od zera');
   // The explorations' gold by the character's level (rewards.huntGold, the
   // same kind of curve): by rising level, never less gold than without it.
   const huntGold = data.balance.rewards.huntGold ?? [];
   if (huntGold.some(([level], i) => i > 0 && level <= huntGold[i - 1][0])) errors.push('balance.json: rewards.huntGold musi rosnąć po poziomie postaci');
   if (huntGold.some(([, factor]) => factor < 1)) errors.push('balance.json: rewards.huntGold nie może zmniejszać złota (mnożnik poniżej 1)');
-  // The newest place by class level (newestStrength in combatant.js): its
-  // points by rising class level, never easier than without it, and the
-  // Drużyna's shares never below nothing.
-  const newest = data.balance.monsters.newestPlace;
-  if (newest) {
-    for (const [name, points] of [
-      ['monsters.newestPlace.curve', newest.curve],
-      ['monsters.newestPlace.perPlayer', newest.perPlayer],
-    ]) {
-      if (points.some(([level], i) => i > 0 && level <= points[i - 1][0])) errors.push(`balance.json: ${name} musi rosnąć po poziomie klasy`);
-    }
-    if (newest.curve.some(([, damage, hp]) => damage < 1 || hp < 1)) errors.push('balance.json: monsters.newestPlace.curve nie może osłabiać stworów (mnożnik poniżej 1)');
-  }
 
   // Skin tones: the default among them, every tone recoloured on its own
   // ramp, Jasna too (the author: "567 A"), and a file for every portrait in

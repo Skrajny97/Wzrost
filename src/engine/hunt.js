@@ -23,7 +23,7 @@
 // easy for it, the elite and the champion it has not met yet come far more
 // often, until it meets them (rareCatchUp).
 
-import { challengeAt, challengeMode, classLevelFactor, combatantView, exploreStrength, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
+import { challengeAt, challengeMode, challengeStrength, classLevelFactor, combatantView, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, cardsDrop, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
@@ -749,14 +749,6 @@ export function championItemRarityFrom(least, level, rng, content) {
   return weights.length > 0 ? rng.weighted(weights, ([, weight]) => weight)[0] : least;
 }
 
-// Repeated monsters get numbers: "Wilk 1", "Wilk 2". `growth`: the share of
-// the late, end and myth game's growth (monsterCombatant), less in a fight
-// where the character stands alone. `strength`: the [damage, HP]
-// multipliers of the creatures of the newest place (exploreStrength in
-// combatant.js). `classLevel`: the class level of those who fight them
-// (fightingClassLevel in combatant.js), for the myth game; 0 for none.
-// `players`: the players of a Drużyna who fight them together
-// (partyStrength in combatant.js).
 // The mana a fighter of an exploration takes into its next fight after a
 // won one (1220 B, the author, 21.11.2026: „Po każdej wygranej walce wraca
 // 30% brakującej many, tak jak HP”): what the fight left it and
@@ -816,13 +808,14 @@ export function fightingPlayer({ unit, character, equipped, name, area, hp, mana
 // The creatures of an encounter as they fight, each weakened by the group
 // factor of their number (balance.hunt.groupFactors), or by `groupFactor`
 // where the fight has its own measure (a floor of the Wieże:
-// towerGroupFactor in towers.js).
+// towerGroupFactor in towers.js). Repeated ones get numbers: "Wilk 1",
+// "Wilk 2". `strength`: monsterCombatant's.
 /**
  * @param {Encounter} encounter
  * @param {Content} content
- * @param {{ growth?: any, strength?: any, classLevel?: number, players?: number, groupFactor?: number }} [options2]
+ * @param {{ strength?: any, groupFactor?: number }} [options2]
  */
-export function encounterCombatants(encounter, content, { growth = 1, strength = [1, 1], classLevel = 0, players = 1, groupFactor: own } = {}) {
+export function encounterCombatants(encounter, content, { strength = [1, 1], groupFactor: own } = {}) {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const member of encounter.members) counts[member.monsterId] = (counts[member.monsterId] ?? 0) + 1;
@@ -834,7 +827,7 @@ export function encounterCombatants(encounter, content, { growth = 1, strength =
     // A wanted creature of the Osada's posters (wanted.js) has its own name.
     const baseName = member.name ?? content.monstersById[member.monsterId].name;
     const name = counts[member.monsterId] > 1 ? `${baseName} ${seen[member.monsterId]}` : baseName;
-    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
+    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, strength }, content);
     return member.wanted ? { ...unit, wanted: true } : unit;
   });
 }
@@ -979,19 +972,12 @@ export function simulateHunt(
   // The trip's encounters follow its leader (its level and the creatures it
   // has met), the same for everyone.
   const lead = fighters[0].character;
-  // A trip's players all fight, the copies of the others too, and the
-  // creatures grow for them (partyStrength in combatant.js), by the highest
-  // class level among them as they set out (fightingClassLevel), so nobody
-  // hides behind a lower leader; the companions are no players, nor the
-  // mercenary an exploration from before 1.12.2026 took along (`partners`).
-  const playerCount = roster ? fighters.length : 1;
-  const classLevel = fightingClassLevel(fighters.map((/** @type {Record<string, any>} */ fighter) => fighter.character));
-  // The newest place's creatures, stronger by the leader's level and by
-  // that class level and those players (newestStrength), and those of a
-  // Trudna or a Piekielna wyprawa stronger still, for more XP and gold,
-  // and on a Piekielna for more chests and materials (`drop`).
+  // The creatures of a Trudna or a Piekielna wyprawa are stronger
+  // (challengeStrength), for more XP and gold, and on a Piekielna for more
+  // chests and materials (`drop`); otherwise a creature is the same for
+  // everyone, alone, with companions or in a Drużyna.
   const harder = challengeMode(hard, lead.level, content);
-  const strength = exploreStrength(area, lead.level, content, harder ? hard : false, { classLevel, players: playerCount });
+  const strength = challengeStrength(hard, lead.level, content);
   const hardXp = 1 + (harder?.xp ?? 0);
   const hardGold = 1 + (harder?.gold ?? 0);
   const hardDrop = 1 + (harder?.drop ?? 0);
@@ -1279,7 +1265,7 @@ export function simulateHunt(
       if (!catchUp.elite && !catchUp.champion) catchUp = null;
       pace = odds();
     }
-    const enemies = encounterCombatants(encounter, content, { strength: meeting ? wantedStrength(area, sought, strength, content) : strength, classLevel, players: playerCount });
+    const enemies = encounterCombatants(encounter, content, { strength: meeting ? wantedStrength(area, sought, strength, content) : strength });
     // Each player as it fights now: its strengthening potions still working
     // (in their number of the first fights; a window kept in time, of an
     // exploration started before 0.1.26, while its time lasts), the potions

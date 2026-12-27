@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { areaOpenFor, autoDistribute, curveAt, encounterCombatants, exploreStrength, monsterCombatant, rerollPoster, simulateHunt, tripWanted, wantedEncounter, wantedGold, wantedPosters, wantedStrength, wantedTarget } from '../src/engine/index.js';
+import { areaOpenFor, autoDistribute, curveAt, encounterCombatants, monsterCombatant, rerollPoster, simulateHunt, tripWanted, wantedEncounter, wantedGold, wantedPosters, wantedStrength, wantedTarget } from '../src/engine/index.js';
 import { wantedLeft } from '../src/server/wanted.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -59,9 +59,8 @@ describe('the day\'s harsh poster', () => {
     for (const area of content.areas) {
       const level = area.maxLevel + content.balance.hunt.eliteLevelBonus;
       const target = { monsterId: rules.variants.find((one) => one.area === area.id).monster, level, name: 'Cel' };
-      const strength = exploreStrength(area, level, content);
-      const [enemy] = encounterCombatants(wantedEncounter({ ...target, harsh: true }), content, { strength: wantedStrength(area, { ...target, harsh: true }, strength, content) });
-      const elite = monsterCombatant({ monsterId: area.elite, level, id: 'e', strength }, content);
+      const [enemy] = encounterCombatants(wantedEncounter({ ...target, harsh: true }), content, { strength: wantedStrength(area, { ...target, harsh: true }, [1, 1], content) });
+      const elite = monsterCombatant({ monsterId: area.elite, level, id: 'e' }, content);
       const [damage, hp] = [curveAt(rules.harsh.damage, level), curveAt(rules.harsh.hp, level)];
       assert.ok(damage >= rules.strength[0] && hp >= rules.strength[1], `${area.id}: ${damage} / ${hp}`);
       assert.ok(Math.abs(enemy.maxHp / elite.maxHp / hp - 1) < 0.02, `${area.id}: ${enemy.maxHp} / ${elite.maxHp}`);

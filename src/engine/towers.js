@@ -19,7 +19,7 @@
 // open.perMonth more with each month (towerOpenFloors, 1396 A).
 // Pure: the seed of a fight and the moment of an entry are the server's.
 
-import { classLevelFactor, combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
@@ -760,24 +760,12 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
       companionCombatant(companion, /** @type {any} */ ({ area: null, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content),
     ),
   ];
-  // Alone on a floor (the Wieża Solo), the monsters have only a share of the
-  // late and end game's growth, as no companion helps (the author: 438.3 A).
-  const alone = allies.length === 1;
   // The System's strength of the floor (1397 C), for blows and HP alike, in
   // the Wieża Przymierzy towerHelp's times over (1400 B, by the helpers' Moc
-  // since #435). From class level 250 of the highest of its players the
-  // creatures are stronger (the myth game, fightingClassLevel in
-  // combatant.js), but here no more for each player of the Drużyna beside
-  // the character, as on a trip (partyStrength; the author, 19.11.2026:
-  // „szczególnie z drużyną”): towerHelp counts every helper already, and
-  // the two together left the Wieża Przymierzy with players far harder
-  // than the Wieża Solo (#435).
+  // since #435).
   const power = towerStrength(floor, content) * towerHelp({ character, equipped, partners, companions }, content).times;
-  const classLevel = fightingClassLevel([character, ...partners.map((partner) => partner.character)]);
   const enemies = encounterCombatants(plan.encounter, content, {
-    growth: alone ? content.balance.monsters.soloGrowth : 1,
     strength: [power, power],
-    classLevel,
     groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
   });
   return { plan, player, allies, enemies, on };
