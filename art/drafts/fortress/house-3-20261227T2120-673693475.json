@@ -1,0 +1,19 @@
+{
+  "id": "house-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural calm colours, crisp dark outlines, a single isolated object on a plain background, part of a rustic camp in a forest, standing directly on bare ground with no ground tile, base or platform under it, no people, no trees, the third stage of a traveller's own home: a tall log house with an attic on a footing of field stones, walls of round brown logs crossed at the corners, a gabled roof of grey-brown wooden shingles with a little moss, a grey field-stone chimney, blue window shutters and warm yellow light in the windows, a high steep roof with one small dormer window, crossed beam ends on the top of the gable, a wooden balcony under the gable, a roofed porch with stone steps and a small lantern, a barrel by the wall",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/camp-board/house-3.png",
+      "usage": "this same house at this very stage as it stands on another board of the game: keep its idea, its parts and where they are, its proportions and its colours, and draw it anew in the pixel style, outlines, light and shading of the style picture"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035249752468533
+  },
+  "images": 4
+}
