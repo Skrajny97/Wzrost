@@ -128,106 +128,68 @@
    "set": {}
   },
   {
-   "name": "live",
-   "set": {
-    "towers.strength.points": [
-     [
-      1,
-      3.49
-     ],
-     [
-      51,
-      3.49
-     ],
-     [
-      101,
-      3.97
-     ],
-     [
-      143,
-      4.8
-     ],
-     [
-      181,
-      4.88
-     ],
-     [
-      213,
-      7.41
-     ],
-     [
-      241,
-      8.19
-     ],
-     [
-      263,
-      11.51
-     ],
-     [
-      301,
-      11.95
-     ],
-     [
-      338,
-      11.95
-     ]
-    ]
+   "name": "e1",
+   "on": "base",
+   "own": {
+    "necromancer": {
+     "times": {
+      "skill:curse-of-decay.dotPower": 1.12
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:death-touch.power": 0.94
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.single": 1.04
+     }
+    },
+    "soul-lord": {
+     "blow": {
+      "soul-lord": 1.03
+     }
+    },
+    "godslayer": {
+     "blow": {
+      "godslayer": 1.03
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:pack-leader.howl": [
+       0.14,
+       0.21
+      ]
+     }
+    },
+    "ravager": {
+     "blow": {
+      "ravager": 1.03
+     }
+    }
    }
   },
   {
-   "name": "t4",
-   "set": {
-    "towers.strength.points": [
-     [
-      1,
-      3.49
-     ],
-     [
-      51,
-      3.49
-     ],
-     [
-      101,
-      3.49
-     ],
-     [
-      143,
-      3.8
-     ],
-     [
-      181,
-      3.8
-     ],
-     [
-      213,
-      5.5
-     ],
-     [
-      241,
-      6.0
-     ],
-     [
-      263,
-      8.4
-     ],
-     [
-      301,
-      9.1
-     ],
-     [
-      338,
-      9.9
-     ],
-     [
-      450,
-      18.5
-     ]
-    ]
+   "name": "e2",
+   "on": "base",
+   "own": {
+    "necromancer": {
+     "set": {
+      "skill:raise-dead.power": [
+       1.126,
+       2.065
+      ]
+     }
+    }
    }
   }
  ],
  "places": [
-  "solo",
-  "party"
+  "duels",
+  "team",
+  "echo",
+  "prev"
  ]
 }

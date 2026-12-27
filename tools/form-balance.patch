@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..5fb96ae03 100644
+index c042a3456..e336e14cb 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -69,6 +69,15 @@ index c042a3456..5fb96ae03 100644
        "trait": { "name": "Gromowe groty", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości.", "brief": "Strzały czasem razią piorunem, który spowalnia wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3 } },
        "skills": ["sky-thunder", "thunder-orb"]
      },
+@@ -339,7 +339,7 @@
+       "statDamage": 1.05,
+       "hp": 1.23,
+       "weaponDamage": 0.62,
+-      "statGives": { "perception": { "summons": 0.75 } },
++      "statGives": { "perception": { "summons": 0.62 } },
+       "companionSummons": 1.17,
+       "trait": { "name": "Pan puszczy", "text": "+50% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird"], "materials": 0.2 } },
+       "skills": ["harpoon", "wolf-call"]
 @@ -355,7 +355,7 @@
        "weak": "Nie ma czym się osłonić.",
        "growth": { "intellect": 4, "wisdom": 2 },
@@ -480,21 +489,23 @@ index c042a3456..5fb96ae03 100644
        "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
      },
      {
-@@ -1948,7 +1946,7 @@
+@@ -1948,8 +1946,8 @@
        "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
        "kind": "summon",
        "mana": 20,
 -      "cooldown": 8,
+-      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
 +      "cooldown": 9,
-       "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [0.97, 1.78], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
      },
      {
+       "id": "curse-of-decay",
 @@ -1962,7 +1960,7 @@
        "kind": "sweep",
        "mana": 16,
        "cooldown": 5,
 -      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.87, 1.4], "dotTicks": 4, "decay": [0.03, 0.06] }
-+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.4, 2.25], "dotTicks": 4, "decay": [0.03, 0.06] }
++      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.65, 2.65], "dotTicks": 4, "decay": [0.03, 0.06] }
      },
      {
        "id": "blade-storm",
@@ -532,7 +543,7 @@ index c042a3456..5fb96ae03 100644
        "kind": "shield",
        "mana": 0,
 -      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.4, 0.5] }
-+      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.22, 0.28] }
++      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.18, 0.22] }
      },
      {
        "id": "ice-storm",
@@ -617,19 +628,10 @@ index c042a3456..5fb96ae03 100644
 -      "cooldown": 10,
 -      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [1.988, 2.892], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
 +      "cooldown": 13,
-+      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.29, 3.33], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.5, 0.675], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [1.988, 2.892], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
      },
      {
        "id": "death-touch",
-@@ -2368,7 +2366,7 @@
-       "kind": "strike",
-       "mana": 16,
-       "cooldown": 3,
--      "params": { "power": [4.6, 5.4], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
-+      "params": { "power": [4.05, 4.75], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
-     },
-     {
-       "id": "shadow-storm",
 @@ -2543,8 +2541,8 @@
        "brief": "Przywołuje basiora, który przyjmuje ciosy, gryzie do krwi i wyciem wzmacnia drużynę.",
        "kind": "summon",
@@ -777,6 +779,169 @@ index c042a3456..5fb96ae03 100644
      },
      {
        "id": "pestilence",
+diff --git a/data/form-power.json b/data/form-power.json
+index 789950fd9..acb9bdf62 100644
+--- a/data/form-power.json
++++ b/data/form-power.json
+@@ -1,23 +1,23 @@
+ {
+   "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
+-  "measured": "bad53724618969ae",
++  "measured": "7dbe562ef6af8920",
+   "plain": 0.32,
+   "calls": {
+-    "arcanist": 0.56,
+-    "master-hunter": 0.24,
+-    "druid": 0.68,
+-    "necromancer": 0.21,
+-    "wild-lord": 0.23,
+-    "archdruid": 0.91,
+-    "lich": 0.1,
+-    "beast-lord": 0.4,
+-    "primordial": 0.25,
+-    "elder-druid": 0.72,
+-    "navia-king": 0.13,
+-    "hunt-god": 0.38,
+-    "wilds-father": 0.61,
+-    "heaven-sword": 0.12,
+-    "navia-emperor": 0.26
++    "arcanist": 0.53,
++    "master-hunter": 0.33,
++    "druid": 0.71,
++    "necromancer": 0.26,
++    "wild-lord": 0.47,
++    "archdruid": 1,
++    "lich": 0.37,
++    "beast-lord": 0.78,
++    "primordial": 0.26,
++    "elder-druid": 0.63,
++    "navia-king": 0.12,
++    "hunt-god": 0.94,
++    "wilds-father": 0.41,
++    "heaven-sword": 0.22,
++    "navia-emperor": 0.4
+   },
+   "classes": {
+     "warrior": 1.24,
+@@ -28,79 +28,79 @@
+   },
+   "forms": {
+     "barbarian": 1.51,
+-    "gladiator": 1.35,
++    "gladiator": 1.33,
+     "guardian": 1.45,
+     "sniper": 1.66,
+     "storm-archer": 1.48,
+     "hunter": 1.54,
+     "elementalist": 1.68,
+     "ice-lord": 1.73,
+-    "arcanist": 1.64,
+-    "healer": 1.39,
++    "arcanist": 1.65,
++    "healer": 1.46,
+     "inquisitor": 1.56,
+     "priest": 1.47,
+     "assassin": 1.67,
+     "poisoner": 2.21,
+     "night-dancer": 1.61,
+     "berserker": 2.22,
+-    "arena-champion": 1.83,
++    "arena-champion": 1.8,
+     "bastion": 1.94,
+     "marksman": 2.2,
+-    "thunder-lord": 2.11,
+-    "master-hunter": 2.78,
+-    "archmage": 2.2,
+-    "winter-lord": 1.88,
+-    "druid": 1.79,
+-    "miracle-worker": 2.07,
++    "thunder-lord": 2.08,
++    "master-hunter": 2.76,
++    "archmage": 2.16,
++    "winter-lord": 1.96,
++    "druid": 1.8,
++    "miracle-worker": 1.93,
+     "grand-inquisitor": 2.53,
+     "high-priest": 1.78,
+     "kingslayer": 2.64,
+-    "necromancer": 2.44,
++    "necromancer": 2.61,
+     "phantom": 2.29,
+     "horde-slayer": 3.12,
+     "arena-legend": 2.63,
+-    "colossus": 2.11,
++    "colossus": 2.04,
+     "bow-master": 2.92,
+-    "perun-chosen": 2.87,
+-    "wild-lord": 3.07,
+-    "elemental-avatar": 2.35,
++    "perun-chosen": 2.8,
++    "wild-lord": 3.16,
++    "elemental-avatar": 2.63,
+     "frost-monarch": 3.15,
+-    "archdruid": 2.08,
+-    "saint": 2.54,
++    "archdruid": 2.1,
++    "saint": 2.22,
+     "demon-slayer": 3.14,
+-    "prophet": 2.27,
++    "prophet": 1.98,
+     "godslayer": 3.1,
+-    "lich": 3.21,
++    "lich": 3.19,
+     "shadow-lord": 2.87,
+     "ravager": 4.45,
+     "immortal": 3.95,
+-    "titan": 3.02,
++    "titan": 2.92,
+     "celestial-archer": 4.06,
+-    "thunderer": 3.78,
+-    "beast-lord": 4.81,
+-    "primordial": 4.97,
++    "thunderer": 3.9,
++    "beast-lord": 4.61,
++    "primordial": 5.27,
+     "frost-god": 4.52,
+-    "elder-druid": 2.96,
+-    "archangel": 3.26,
++    "elder-druid": 2.92,
++    "archangel": 3.0,
+     "heaven-avenger": 4.25,
+-    "seer": 3.32,
++    "seer": 3.18,
+     "soul-reaper": 4.58,
+-    "navia-king": 4.72,
++    "navia-king": 4.74,
+     "dark-prince": 3.89,
+     "unstoppable": 8.32,
+-    "gods-champion": 5.83,
+-    "world-shield": 4.64,
+-    "star-lord": 5.36,
+-    "perun-son": 5.67,
+-    "hunt-god": 6.88,
+-    "demiurge": 6.21,
+-    "winter-incarnate": 6.83,
+-    "wilds-father": 4.3,
+-    "seraph": 5.07,
+-    "heaven-sword": 7,
+-    "all-seeing": 5.45,
++    "gods-champion": 5.74,
++    "world-shield": 4.49,
++    "star-lord": 5.7,
++    "perun-son": 5.62,
++    "hunt-god": 6.17,
++    "demiurge": 5.87,
++    "winter-incarnate": 6.5,
++    "wilds-father": 4.78,
++    "seraph": 4.18,
++    "heaven-sword": 7.51,
++    "all-seeing": 5.84,
+     "soul-lord": 6.01,
+-    "navia-emperor": 7.83,
++    "navia-emperor": 7.14,
+     "dark-king": 5.19
+   }
+ }
 diff --git a/data/guilds.json b/data/guilds.json
 index 86164b114..88a230814 100644
 --- a/data/guilds.json
@@ -1078,13 +1243,14 @@ index 3e09e75f8..57d05743c 100644
    "extraMove": ["{actor}: {trait}! Od razu rusza się jeszcze raz."],
    "lastStand": ["{actor}: {trait}! Śmierć musi poczekać: zostaje 1 HP, a przez {turns|ruch|ruchy|ruchów} nic nie powali ani nie zatrzyma postaci."],
 diff --git a/data/towers.json b/data/towers.json
-index 1a4097153..9aa4e0bdd 100644
+index 1a4097153..4516c7382 100644
 --- a/data/towers.json
 +++ b/data/towers.json
-@@ -33,15 +33,16 @@
+@@ -32,16 +32,17 @@
+   "levelCap": 500,
    "strength": {
      "points": [
-       [1, 3.49],
+-      [1, 3.49],
 -      [51, 3.49],
 -      [101, 3.97],
 -      [143, 4.8],
@@ -1094,15 +1260,16 @@ index 1a4097153..9aa4e0bdd 100644
 -      [263, 11.51],
 -      [301, 11.95],
 -      [338, 11.95]
-+      [51, 3.55],
-+      [101, 3.55],
-+      [143, 3.95],
-+      [181, 3.95],
-+      [213, 5.75],
-+      [241, 6.3],
-+      [263, 8.85],
-+      [301, 9.6],
-+      [338, 10.1],
++      [1, 3.3],
++      [51, 3.3],
++      [101, 3.45],
++      [143, 3.8],
++      [181, 3.8],
++      [213, 5.5],
++      [241, 6],
++      [263, 8.4],
++      [301, 9.1],
++      [338, 9.9],
 +      [450, 18.5]
      ],
      "tail": 0.005
