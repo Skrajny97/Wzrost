@@ -171,7 +171,7 @@
       "topic": "start",
       "screen": "combat",
       "question": "Czy stwory rosną razem ze mną?",
-      "answer": "Nie. Ten sam stwór na tym samym poziomie ma zawsze tyle samo HP i bije tak samo mocno, kto by z nim nie walczył. Każdy awans i każdy lepszy przedmiot pomaga więc od razu, a im niższe miejsce wybierzesz, tym łatwiejsza wyprawa.\nSilniejsze stwory spotkasz tylko na Trudnej i na Piekielnej wyprawie. Poziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+      "answer": "Nie. Na wyprawach ten sam stwór na tym samym poziomie ma zawsze tyle samo HP i bije tak samo mocno, kto by z nim nie walczył. Każdy awans i każdy lepszy przedmiot pomaga więc od razu, a im niższe miejsce wybierzesz, tym łatwiejsza wyprawa.\nSilniejsze stwory spotkasz tylko na Trudnej i na Piekielnej wyprawie. Poziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
     },
     {
       "id": "defeat",

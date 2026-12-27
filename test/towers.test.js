@@ -267,7 +267,7 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // A floor's U as the formula counts it: the HP to cut through, the front
     // row first and the weakest first, each times the blows still coming.
     const unit = (id, level) => {
-      const one = encounterCombatants({ members: [{ monsterId: id, level }] }, content, { groupFactor: 1 })[0];
+      const one = encounterCombatants({ members: [{ monsterId: id, level }] }, content, { groupFactor: 1, outside: true })[0];
       return { hp: one.maxHp, blow: ((one.weapon.min + one.weapon.max) / 2) * one.damageScale, row: { front: 0, middle: 1, back: 2 }[one.position] };
     };
     for (const floor of [3, 40, 233, 300]) {
@@ -326,13 +326,13 @@ describe('the endless Wieże: floors, strength and groups', () => {
     assert.ok(bare.shares.every((share) => share < 0.5), `${bare.shares}`);
     assert.ok(bare.times < 1.5, `${bare.times}`);
     // The creatures as the fight has them: the floor's strength times
-    // towerHelp's, and no Drużyna's surcharge for the players (players 1).
+    // towerHelp's and the tower's own at that level (strengthByLevel).
     const floor = 3;
     const plan = towerFloor(floor, content);
     const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
     const strength = towerStrength(floor, content);
     const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
-    const expected = (times) => encounterCombatants(plan.encounter, content, { strength: [strength * times, strength * times], classLevel: 50, groupFactor })[0].maxHp;
+    const expected = (times) => encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, rules.strengthByLevel.party).map((own) => own * strength * times), outside: true, groupFactor })[0].maxHp;
     const ways = [
       { partners: [fighter('cleric')] },
       { partners: [fighter('cleric'), fighter('mage')] },
