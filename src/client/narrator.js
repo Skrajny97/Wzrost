@@ -244,6 +244,11 @@ const onGladeSeen = (hash) => onGlade(hash) && !gladeArrives();
 const onHuntingGround = (hash) => gladeOn() && hash === '#/bractwa/hunting-ground' && Boolean(state.character.settlementOpen);
 // [/Bractwa]
 const onPlace = (placeId) => Object.assign((hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placeOpen(placeId) && placesDue(read), { later: () => toCome(placeId) });
+// The oak's window over the board, whose address goes back to the board's as it
+// opens (app.js), once its level has come (data/unlocks.json).
+const oakToCome = () => state.character.level < (unlockInfo('oak')?.level ?? Infinity);
+const oakShown = () => Boolean(document.querySelector('dialog[open] .oak-window'));
+const onOak = Object.assign((hash, read) => oakShown() && !oakToCome() && placesDue(read), { later: oakToCome });
 // The Targowisko's lines point at its four squares, so they wait for its start.
 const onMarketStart = Object.assign((hash, read) => hash === '#/osada/market' && placeOpen('market') && placesDue(read), { later: () => toCome('market') });
 const onQuarters = (hash, read) =>
@@ -688,6 +693,9 @@ const BEATS = {
   'settlement-tavern-quarters': { place: mark('tavern-quarters'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   // The Tablica zleceń's Poszukiwani (644).
   'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
+  // The oak of the Bractwa (its window, oak.js), on the first look at it once
+  // it is awake: a card, which opens over the window.
+  'settlement-oak': { when: onOak },
   // [Bractwa]
   // The Teren Bractw and its Łowisko (#366, 2619–2622), each on its first
   // visit, where the Bractwa module is on.

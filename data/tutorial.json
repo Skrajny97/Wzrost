@@ -949,6 +949,15 @@
       "voice": "audio/narration/settlement-board-wanted.mp3"
     },
     {
+      "id": "settlement-oak",
+      "kind": "card",
+      "chapter": "settlement",
+      "text": [
+        "Dąb Bractw budzi się dla tych, którzy wiele już przeszli. Zlecenia, listy gończe i podarunki dla mieszkańców sprawiają, że dojrzewają na nim żołędzie. Za każdy wybierzesz jeden przywilej, który pomoże Ci w dalszych przygodach."
+      ],
+      "voice": "audio/narration/settlement-oak.mp3"
+    },
+    {
       "id": "brotherhoods-glade",
       "kind": "card",
       "chapter": "brotherhoods",

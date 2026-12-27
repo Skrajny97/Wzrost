@@ -348,6 +348,31 @@ test('the Skrzynia Konta is told on its first look', async () => {
   assert.equal(lights().length, 0);
 });
 
+// The Dąb Bractw (3692, 3703, 27.12.2026): what it is on the first look at its
+// window, once the character is at the level it wakes at; a card, as the window
+// stands over the page.
+const beforeOak = pastAll.filter((id) => id !== 'settlement-oak');
+test('the Dąb Bractw is told on the first look at its window, once it is awake', async () => {
+  const level = 100;
+  state.content = { ...state.content, unlocks: [{ id: 'oak', level }] };
+  state.character = character({ read: beforeOak, level });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0, 'the board says nothing of it');
+  place('dialog[open] .oak-window');
+  state.character = character({ read: beforeOak, level: level - 1 });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0, 'the oak still sleeps');
+  state.character = character({ read: beforeOak, level });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 1);
+  assert.ok(cards()[0].textContent.includes(words('settlement-oak')));
+  button('narrator-next').click();
+  await settled();
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'settlement-oak' }]);
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0);
+});
+
 // The Najazdy (3456, 24.12.2026): what the Szczelina is on the first look at
 // the module, before the character chooses; the last fight and the Odłamki as
 // soon as the Szczelina is open; each once, and never before the page has
