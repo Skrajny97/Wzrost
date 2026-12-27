@@ -27,7 +27,7 @@
 import { simulateFight } from './combat.js';
 import { companionCombatant, gendered } from './companions.js';
 import { combatantView, playerCombatant } from './combatant.js';
-import { encounterCombatants, fightingPlayer, restedMana } from './hunt.js';
+import { encounterCombatants, fightingPlayer, hpKept, restedMana } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { fightPotions } from './potions.js';
 import { countList, knownHerbs, professionOpen, professionState } from './professions.js';
@@ -651,8 +651,8 @@ export function resolveEvent(
 
   const texts = content.texts;
   // The companions who went on the exploration and are still standing fight
-  // beside the character, each with the HP it ended the exploration with
-  // (the author, 5.11.2026: "nie walczył w zdarzeniu to taki błąd") and full
+  // beside the character, each with the HP it ended the exploration with (hpKept;
+  // the author, 5.11.2026: "nie walczył w zdarzeniu to taki błąd") and full
   // mana, as in each fight on the way (hunt.js). With them the foes grow as
   // on the exploration; a character alone meets foes with only a share of
   // the late and end game's growth (438.3 A).
@@ -661,7 +661,8 @@ export function resolveEvent(
   const mates = companions.flatMap((companion, index) => {
     const end = ended.get(companion.id);
     if (!end || end.fainted || end.hpEnd <= 0) return [];
-    return [{ id: companion.id, unit: companionCombatant(companion, { hp: end.hpEnd, area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }, content) }];
+    const unit = companionCombatant(companion, { area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }, content);
+    return [{ id: companion.id, unit: { ...unit, hp: hpKept(/** @type {any} */ (end), unit) } }];
   });
   // From the character's class level 250 they are stronger (the myth game,
   // monsterCombatant).
@@ -702,7 +703,7 @@ export function resolveEvent(
   for (const kind of Object.keys(on)) buffFights[kind] = (buffFights[kind] ?? 0) + 1;
   const companionsAfter = hunt.companions?.map((/** @type {Record<string, any>} */ one) => {
     const mate = mates.find((candidate) => candidate.id === one.id);
-    return mate ? { ...one, hpEnd: hpOf(mate.unit), fainted: hpOf(mate.unit) <= 0 } : one;
+    return mate ? { ...one, hpEnd: hpOf(mate.unit), maxHp: mate.unit.maxHp, fainted: hpOf(mate.unit) <= 0 } : one;
   });
   const index = hunt.fights.length;
   const hpBefore = hunt.hpEnd;

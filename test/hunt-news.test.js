@@ -65,6 +65,18 @@ describe('the news of an exploration on its way', () => {
     ],
   };
 
+  // As migration 0344 did with 0.8.91 to the explorations under way: more HP
+  // for the whole exploration, its fights as they were fought.
+  test('the HP left is a share of its most in that fight, whatever everyone\'s HP became on the way', () => {
+    const { character, equipped } = typicalCharacter('warrior', 120, content);
+    const hunt = simulateHunt({ character, equipped, hp: 1e6, name: 'Mira', areaId: 'black-tarn', minutes: 60, seed: 'news-hp' }, content);
+    const told = allNews(hunt, when).filter((one) => one.kind === 'fight').map((one) => one.hp);
+    assert.ok(told.length > 2 && told.some((hp) => hp > 0 && hp < 100), `${told}`);
+    assert.deepEqual(told, hunt.fights.map((fight) => Math.round((100 * fight.hpAfter) / hunt.maxHp)));
+    const grown = { ...hunt, hpStart: hunt.hpStart * 3, hpEnd: hunt.hpEnd * 3, maxHp: hunt.maxHp * 3 };
+    assert.deepEqual(allNews(grown, when).filter((one) => one.kind === 'fight').map((one) => one.hp), told);
+  });
+
   test("each fight with its number of those planned, its creatures, its result and the HP left; each find but the finds of nothing", () => {
     const news = allNews(fainted, when);
     assert.deepEqual(news, [
