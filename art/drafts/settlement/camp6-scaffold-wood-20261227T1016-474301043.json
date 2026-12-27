@@ -1,0 +1,14 @@
+{
+  "id": "camp6-scaffold-wood",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a village builder game, all on one plain flat olive green background, of exactly the same make as the stone quarry with its wooden tripod and ladder on the left, which stays: the same size of pixels, crisp dark closed outlines, muted natural browns of rough timber, clear light and shade, soft light from the upper left; each just where, as large and in the shape it is sketched. Three builders' scaffolds of different sizes, each standing alone and empty, to be laid in front of a house while it is being built, so that everything between the poles stays open and only the flat olive green is seen through it: seen from the front and a little from above, two sides meeting at the front corner like an open book. Slim upright poles of rough round timber with bark and cut tops, long planks of sawn wood lying in slanting rows between them, tied to every pole with pale rope, thin slanting braces of round wood. The smallest has three poles and one row of planks, the middle one and the big one five poles, two rows of planks and a small ladder leaning on the right side. Nothing else: no house, no walls, no roof, no cloth, no people, no tools, no ground, no grass, no shadows on the ground, no letters; between the poles, the planks and around them only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/scaffold-wood.png",
+  "mask": "art/inputs/camp6/scaffold-wood-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
