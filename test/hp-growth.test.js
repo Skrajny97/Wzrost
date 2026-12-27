@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, test } from 'node:test';
 
-import { combatValues, exactPower, hpGrowth, monsterCombatant, playerCombatant } from '../src/engine/index.js';
+import { classLevelRate, combatValues, exactPower, hpGrowth, monsterCombatant, playerCombatant } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -54,6 +54,20 @@ describe('the HP grown by the level', () => {
       const [harder, beast] = [content, flat].map((game) => monsterCombatant({ monsterId: 'boar', level }, game));
       assert.ok(Math.abs(harder.weapon.max / beast.weapon.max - growth) < 1e-9, `a boar at ${level}`);
       assert.equal(harder.maxHp, beast.maxHp);
+    }
+  });
+
+  test('the Statystyki say of a class level the HP it really adds, grown by the level too, and the same mana at every level (classLevelRate)', () => {
+    for (const [classId, evolution, classLevel] of /** @type {[string, string | null, number][]} */ ([...content.classes.map((/** @type {{ id: string }} */ one) => [one.id, null, 45]), ['mage', 'arcanist', 60], ['mage', 'druid', 120], ['cleric', 'saint', 230], ['warrior', 'colossus', 230], ['shadow', 'lich', 230]])) {
+      const at = (/** @type {number} */ level, game = content) => classLevelRate({ classId, evolution, level, classLevel, points: {}, skills: {}, position: content.classesById[classId].position }, game);
+      for (const level of [60, 110, 300, 500]) {
+        const [now, later] = [classLevel, classLevel + 20].map((one) => playerCombatant({ character: { classId, evolution, level, classLevel: one, points: {}, skills: {}, position: content.classesById[classId].position }, equipped: [], name: 'Ala' }, content).maxHp);
+        const [said, plain, growth] = [at(level), at(level, flat), hpGrowth(level, balance)];
+        // (The HP is rounded before it is grown and after it.)
+        assert.ok(Math.abs((later - now) / 20 - said.hp) <= growth + 1, `${evolution ?? classId} at ${level}: +${said.hp} HP said, a class level adds ${(later - now) / 20}`);
+        assert.ok(Math.abs(said.hp - plain.hp * growth) <= growth + 1, `${evolution ?? classId} at ${level}: +${said.hp} HP, without the growth +${plain.hp}`);
+        assert.equal(said.mana, at(60).mana);
+      }
     }
   });
 

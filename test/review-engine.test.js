@@ -434,14 +434,17 @@ describe('findings: the stats screen', () => {
     assert.equal((await call('POST', '/api/character', { cookie, body: { name: 'Probna', classId: 'mage', appearance: 'female' } })).status, 201);
     await (await db()).prepare(`UPDATE characters SET level = 110, class_level = 120, evolution = 'druid', skills = '{"ent-summon":10,"bear-summon":10}'`).run();
     const { combat } = (await call('GET', '/api/character', { cookie })).data.character;
-    // What playerCombatant gives for one class level more, the stats left as
-    // they are (perClassLevelOf): 6 HP, and 5 mana before Moc puszczy's
-    // +25% of the whole (so at least 5 on the screen).
+    // What playerCombatant gives for one class level more: 5 mana before Moc
+    // puszczy's +25% of the whole (so at least 5 on the screen), and beside
+    // the 6 HP (perClassLevelOf) its part of what the class levels bring up to
+    // the next evolution, all of it grown by the 110th level (hpGrowth).
     const character = { classId: 'mage', level: 110, classLevel: 120, points: {}, evolution: 'druid', skills: {} };
     const at = (classLevel) => engine.perClassLevelOf({ ...character, classLevel }, content);
     const added = (key) => Math.round(at(121)[key] * 121 - at(120)[key] * 120);
     assert.deepEqual([added('hp'), added('mana')], [6, 5]);
-    assert.equal(combat.perClassLevel.hp, added('hp'), `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
+    const [now, next] = [120, 121].map((classLevel) => engine.playerCombatant({ character: { ...character, classLevel }, equipped: [], name: 'Probna' }, content).maxHp);
+    assert.ok(next - now > added('hp') * engine.hpGrowth(110, content.balance));
+    assert.equal(combat.perClassLevel.hp, next - now, `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
     assert.ok(combat.perClassLevel.mana >= added('mana'), `the screen says +${combat.perClassLevel.mana} mana with each class level`);
   });
 });
