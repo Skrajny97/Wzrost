@@ -146,6 +146,13 @@ export const CREATURE_BLOWS = {
   web: { tone: 'silk' },
 };
 
+// The blows of the summons alone, which no creature strikes in.
+const SUMMONED_BLOWS = {
+  // Sople (Icicles): three spikes of ice form, dart over point first, stick in
+  // the target and shatter.
+  icicles: { tone: 'frost' },
+};
+
 // The creatures' own tones beside the elements' (arena-fx.js KINDS): the
 // light of the flash and the specks that fly.
 export const TONES = {
@@ -186,7 +193,7 @@ export function creatureKind(actor, shape = null) {
 export function creatureTone(actor, kind, palettes) {
   if (actor?.fxTone && palettes[actor.fxTone]) return actor.fxTone;
   if (actor?.element && palettes[actor.element]) return actor.element;
-  return CREATURE_BLOWS[kind]?.tone ?? 'physical';
+  return (CREATURE_BLOWS[kind] ?? SUMMONED_BLOWS[kind])?.tone ?? 'physical';
 }
 
 // #384, the author (16.12.2026): „przywołańce Druida, a także wiele innych
@@ -197,7 +204,9 @@ export function creatureTone(actor, kind, palettes) {
 // with its branches, then slams down; the awakened oak's roots burst up
 // and wrap, then its branches lash; the bison charges (its first blow, the
 // charge that stuns), then gores; the Arkanista's elemental casts the
-// element its foe is weakest to (combat.js summonActs). (The wolves, the
+// element its foe is weakest to (combat.js summonActs): a ball of fire, icicles
+// (the author, 27.12.2026: the frost breath „przypomina strzał armatką wodną”)
+// or an arc of lightning, standing in that element (arena.js). (The wolves, the
 // fourth and fifth forms' beasts and oaks, the dead and the knights keep
 // their own blows, skill-fx.js.)
 const HERD = { aurochs: ['charge', 'gore'], bear: ['fangs', 'maul'] };
@@ -209,10 +218,11 @@ const SUMMON_BLOWS = {
   'bison-call': HERD,
   'ancient-herd': HERD,
 };
+const ELEMENTAL_BLOWS = { ...BY_ELEMENT, frost: 'icicles' };
 export function summonKind(actor, event, turn = 0) {
   const kinds = actor?.summon ? SUMMON_BLOWS[event.skill]?.[actor.figure] : null;
   if (!kinds) return null;
-  if (kinds === 'element') return BY_ELEMENT[event.of] ?? 'ray';
+  if (kinds === 'element') return ELEMENTAL_BLOWS[event.of] ?? 'ray';
   return kinds[turn % kinds.length];
 }
 
@@ -491,6 +501,13 @@ const WHIRL =
 // A crystal of ice, point up.
 const ICICLE =
   '<svg viewBox="-7 -18 14 36" aria-hidden="true"><path d="M0 -17L6 -2L3 16H-3L-6 -2Z" fill="#e6f7ff" stroke="#4fa8e0" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -13V13" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></svg>';
+
+// A spike of ice, its point to the right end: a crystal with a lit side and a
+// shaded one.
+const ICE_SPIKE =
+  '<svg viewBox="0 -10 64 20" aria-hidden="true"><path d="M1 0L9 -8L30 -6.5L63 0L30 6.5L9 8Z" fill="#8ed0f4" stroke="#1f5f9a" stroke-width="1.8" stroke-linejoin="round"/>' +
+  '<path d="M2 0L9 -7L30 -5.6L60 0Z" fill="#f4fcff"/><path d="M9 -7L18 0L9 7M30 -5.6L36 0L30 5.8" fill="none" stroke="#4fa8e0" stroke-width="1.2" stroke-linejoin="round"/>' +
+  '<path d="M20 -3.4L46 -1.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 const FROST_CRACKS = cracksArt(17, 8);
 const GROUND_CRACKS = cracksArt(31, 7);
@@ -1117,6 +1134,40 @@ export function creatureFx(kit) {
       });
       return { arrived: flights[0], done: Promise.all(flights) };
     },
+    // Three spikes of ice: they grow in the air before their striker, aimed,
+    // and dart over point first, the longest in the middle and ahead.
+    icicles(c) {
+      const { g } = c;
+      const grown = 170;
+      const flight = 210;
+      const flights = [0, -1, 1].map((k) => {
+        const width = g.figure * (k ? 0.56 : 0.78);
+        const spike = piece('fx-c-spike', { html: ICE_SPIKE, width, height: (width * 20) / 64 });
+        const to = { x: g.spot.x + g.n.x * k * g.figure * 0.2, y: g.spot.y + g.n.y * k * g.figure * 0.2 };
+        const base = { x: g.mouth.x + g.n.x * k * g.figure * 0.27, y: g.mouth.y + g.n.y * k * g.figure * 0.27 };
+        const way = Math.hypot(to.x - base.x, to.y - base.y) || 1;
+        const start = { x: base.x + ((to.x - base.x) / way) * width * 0.9, y: base.y + ((to.y - base.y) / way) * width * 0.9 };
+        const turn = deg(Math.atan2(to.y - base.y, to.x - base.x));
+        const delay = Math.abs(k) * 45;
+        const whole = grown + flight;
+        // Splinters fall off behind it.
+        const tail = { x: to.x - start.x + base.x, y: to.y - start.y + base.y };
+        later(delay + grown + flight * 0.35).then(() => {
+          if (alive(c) && motion()) specks.trail({ from: base, to: tail, duration: flight * 0.65, colors: ['#ffffff', '#dff4ff', '#8fd3ff'], rate: k ? 80 : 150, sizes: [1.2, 2.4], life: [200, 400], shape: 'shard' });
+        });
+        return animate(
+          spike,
+          [
+            { transform: tipAt(start, turn, 0.15), opacity: 0, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)' },
+            { transform: tipAt(start, turn), opacity: 1, offset: (grown * 0.7) / whole },
+            { transform: tipAt(lerp(start, to, -0.06), turn), opacity: 1, offset: grown / whole, easing: 'cubic-bezier(0.5, 0, 0.95, 0.6)' },
+            { transform: tipAt(to, turn), opacity: 1 },
+          ],
+          { duration: whole, delay, easing: 'linear', fill: 'both' },
+        ).then(() => spike.remove());
+      });
+      return { arrived: flights[0], done: Promise.all(flights) };
+    },
     arrow(c) {
       const { g } = c;
       const width = g.figure * 0.62;
@@ -1692,6 +1743,7 @@ export function creatureFx(kit) {
     spear: (c) => wield(c, { base: 'maurice-spear', family: 'dagger' }, { windup: 120, dash: 110 }),
     scythe: (c) => melee(c, { reach: 0.32, windup: 180, dash: 140, scale: 1.04 }),
     shards: (c) => send(c, MISSILES.shards, { pull: 5, sound: 'shot' }),
+    icicles: (c) => send(c, MISSILES.icicles, { pull: 6 }),
     arrow: (c) => send(c, MISSILES.arrow, { pull: 6, sound: 'shot', duration: 260 }),
     fireball: (c) => send(c, MISSILES.fireball),
     'fire-breath': (c) => breath(c),
@@ -2182,6 +2234,30 @@ export function creatureFx(kit) {
         stamp(i, 'fx-c-shard', { html: SHARD, size: i.figure * 0.24, at, turn: deg(i.angle) + 90 + between(-20, 20), from: 1, duration: 520, color: i.glow });
       }
       specks.burst({ x: i.spot.x, y: i.spot.y, count: 10, colors: i.colors, angle: i.angle, spread: 1.3, speed: [100, 230], life: [300, 520], size: [1.4, 2.4], shape: 'shard', gravity: 300, drag: 2 });
+    },
+    // The spikes stay in the target, frost cracks out from them, and then they
+    // shatter, their shards thrown on along the blow.
+    icicles(i) {
+      const n = { x: -Math.sin(i.angle), y: Math.cos(i.angle) };
+      const cracks = piece('fx-c-frost', { html: FROST_CRACKS, size: i.reach * 0.95, color: '#ffffff', glow: i.glow });
+      place(cracks, i.spot);
+      gone(cracks, [{ transform: centred(0.2), opacity: 1 }, { transform: centred(1), opacity: 1, offset: 0.3 }, { transform: centred(1.02), opacity: 0 }], { duration: 620, easing: 'ease-out' });
+      flare(i.spot, '#e6f7ff', i.reach * 0.7, 260);
+      const shatter = (at, count) => specks.burst({ x: at.x, y: at.y, count, colors: ['#ffffff', '#cfeeff', '#8ed0f4', '#4fa8e0'], angle: i.angle, spread: 1.5, speed: [90, 260], life: [320, 640], size: [1.8, 3.4], shape: 'shard', gravity: 320, drag: 2 });
+      shatter(i.spot, 8);
+      for (const k of [0, -1, 1]) {
+        const width = i.figure * (k ? 0.56 : 0.78);
+        const spike = piece('fx-c-spike', { html: ICE_SPIKE, width, height: (width * 20) / 64 });
+        const turn = deg(i.angle) + k * 4;
+        const at = { x: i.spot.x + n.x * k * i.figure * 0.2 + Math.cos(i.angle) * width * 0.12, y: i.spot.y + n.y * k * i.figure * 0.2 + Math.sin(i.angle) * width * 0.12 };
+        const held = 330 + Math.abs(k) * 60;
+        gone(spike, [{ transform: tipAt(at, turn) }, { transform: tipAt(at, turn + 4), offset: 0.15 }, { transform: tipAt(at, turn - 3), offset: 0.3 }, { transform: tipAt(at, turn), offset: 0.45 }, { transform: tipAt(at, turn, 1.06) }], { duration: held });
+        soon(i, held, () => {
+          const middle = { x: at.x - Math.cos(i.angle) * width * 0.4, y: at.y - Math.sin(i.angle) * width * 0.4 };
+          flare(middle, '#a8dcf8', i.reach * 0.24, 160);
+          shatter(middle, k ? 8 : 13);
+        });
+      }
     },
     arrow(i) {
       const width = i.figure * 0.62;

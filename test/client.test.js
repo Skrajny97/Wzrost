@@ -195,7 +195,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // The classes' skills and their evolutions' (data/evolutions.json).
     skills: [...data('skills'), ...data('evolutions').skills].map((skill) => skill.id),
     // The figures the evolutions' summoning skills put in fights.
-    summons: data('evolutions').skills.filter((skill) => skill.kind === 'summon').map((skill) => skill.id),
+    // The Arkanista's Żywiołak has two more, of ice and of lightning (arena.js).
+    summons: [...data('evolutions').skills.filter((skill) => skill.kind === 'summon').map((skill) => skill.id), 'elemental-summon-frost', 'elemental-summon-lightning'],
     // The Osada's places and torch, its residents' busts and its board; the
     // Duch budowniczego at the Kamień węgielny has a bust like theirs.
     settlement: [...data('settlement').places.map((place) => place.id), ...(data('settlement').torches?.length ? ['torch', 'torch-off'] : [])],
