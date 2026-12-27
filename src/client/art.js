@@ -1024,10 +1024,12 @@ export const SPRITES = {
   // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
   // cards.js, #354; the Społeczność's five parts, screens/community.js,
   // #372; the Profesje's eight and the Awatar's, screens/professions.js,
-  // #375; the Arena's four parts, pvp-arena.js, #386), 126×126.
+  // #375; the Arena's four parts, pvp-arena.js, #386), 126×126, and the wide
+  // one of the Skraj Wszechświata under the Walka's (3751).
   squares: {
     width: 126,
     height: 126,
+    wide: { width: 384, height: 128, ids: ['combat-edge'] },
     ids: [
       'combat-explore',
       'combat-portals',

@@ -431,7 +431,8 @@ test('every sprite on the list has its file at its size, and every class has its
       const file = join(CLIENT, 'art', kind, `${id}.png`);
       assert.ok(existsSync(file), `${file} is missing`);
       const png = readFileSync(file);
-      const box = kind === 'riders' && largeRiders.ids.includes(id) ? largeRiders : { width, height };
+      const other = kind === 'riders' ? largeRiders : SPRITES[kind].wide;
+      const box = other?.ids.includes(id) ? other : { width, height };
       // A picture cut to its outline (fit) is at most that size.
       if (fit) assert.ok(png.readUInt32BE(16) <= width && png.readUInt32BE(20) <= height, file);
       else assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${box.width}x${box.height}`, file);

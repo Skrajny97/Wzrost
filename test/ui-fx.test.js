@@ -91,8 +91,34 @@ describe('the gold of the top bar', () => {
     };
     for (const path of ['/api/hunts/claim', '/api/quests/claim-all', '/api/items/sell', '/api/items/12/sell', '/api/quests/chest', '/api/market/collect', '/api/settlement/arena/fight', '/api/settlement/herbalist', '/api/settlement/deliver', '/api/labyrinth/room', '/api/gift-code'])
       assert.equal(brings(path), true, path);
-    for (const path of ['/api/cards/deck', '/api/items/12/equip', '/api/prefs', '/api/settlement/herbalist/buy', '/api/guild/chest/put', '/api/market/list', '/api/hunts', '/api/chat', '/api/cosmetics/wear', '/api/settlement/wanted'])
+    for (const path of ['/api/cards/deck', '/api/items/12/equip', '/api/prefs', '/api/settlement/herbalist/buy', '/api/guild/chest/put', '/api/market/list', '/api/hunts', '/api/chat', '/api/cosmetics/wear', '/api/settlement/wanted', '/api/camp/collector', '/api/camp/build'])
       assert.equal(brings(path), false, path);
+    // The player's own collecting from the Staw Midasa; the Zbieracz Systemu
+    // collects by itself, and its gold comes with whatever the page asks next.
+    assert.equal(brings('/api/camp/collect'), true);
+  });
+
+  test('the gold the Zbieracz Systemu collected comes with a refresh and only stands in its place', async () => {
+    const { request } = await import('../src/client/api.js');
+    const answers = globalThis.fetch;
+    const clock = performance.now;
+    performance.now = () => clock.call(performance) + 1e9;
+    globalThis.fetch = async () => new Response(JSON.stringify({ character: { gold: 5250 } }), { status: 200 });
+    try {
+      const { character } = await request('GET', '/api/character');
+      await fx.fromButton(element('button'), async () => show(character.gold));
+      assert.equal(gold.textContent, '5250 zł');
+      assert.equal(flying().length, 0);
+      assert.equal(moves.length, 0);
+      // Collected by the player's own tap, the coins fly.
+      const mine = await request('POST', '/api/camp/collect', {});
+      await fx.fromButton(element('button'), async () => show(mine.character.gold + 100));
+      assert.ok(flying().length > 3);
+      await later(60);
+    } finally {
+      globalThis.fetch = answers;
+      performance.now = clock;
+    }
   });
 
   test('what a button brought flies into it and is counted once it lands', async () => {
