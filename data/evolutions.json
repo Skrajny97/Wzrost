@@ -2216,7 +2216,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.001], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
     },
     {
       "id": "bison-call",

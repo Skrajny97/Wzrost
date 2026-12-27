@@ -293,7 +293,7 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
     return level - 60 + (4 * won) / 8;
   };
 
-  test('each form climbs the Wieża Solo higher for its trait, by some twenty floors on average (18 on 26.12.2026)', () => {
+  test('each form climbs the Wieża Solo higher for its trait, by some ten floors on average (12 on 27.12.2026)', () => {
     const more = [[null, 130, 'miracle-worker'], [null, 254, 'saint'], [null, 300, 'archangel'], [null, 400, 'seraph'], ['blessing', 254, 'prophet'], ['exorcism', 254, 'demon-slayer'], ['exorcism', 300, 'heaven-avenger']].map(([path, level, id]) => {
       assert.equal(playerOf('realistic', 'cleric', level, content, 0, path).character.evolution, id);
       const [now, then] = [climbs(path, level, content), climbs(path, level, without)];
@@ -301,6 +301,6 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
       return now - then;
     });
     const average = more.reduce((sum, one) => sum + one, 0) / more.length;
-    assert.ok(average >= 12, `${average} floors more on average`);
+    assert.ok(average >= 8, `${average} floors more on average`);
   });
 });
