@@ -1,0 +1,14 @@
+{
+  "id": "chata-cellar",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: the low cellar under an old log house cut open from the front, dug into the dark earth: at its left and at its right side stands a thick wall of round grey field stones with dark joints, cut across, one stone above another from the timber beam down to the floor, the earth lying close against its outer side; under the plank floor one thin row of small flat stones and then the earth; in the middle of the back wall, beside the hanging scoop, there are only the plain old logs and brown clay with one narrow wooden shelf and three small clay jars on it; no window; the sacks, the chest, the baskets, the roots and the lantern stay exactly as they are; no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/cellar.png",
+  "mask": "art/inputs/chata/cellar-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
