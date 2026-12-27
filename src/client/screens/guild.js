@@ -48,6 +48,7 @@ import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
 import { mountGuildMap } from '../guild-map.js';
+import { mountGuildTeams } from '../guild-teams.js';
 import { mountGuildDen } from '../guild-gate.js';
 import { guildHeroesCard, heroBadges } from '../guild-heroes.js';
 import { guildHelpCard } from '../guild-help.js';
@@ -96,8 +97,8 @@ const TAB_ICONS = { guild: 'banner', seat: 'keep', expedition: 'tent', beast: 'b
 const TAB_MOUNTS = {
   guild: mountGuild,
   seat: mountGuildSeat,
-  // Where the Brama has the Mapa (GUILD_MAP), that.
-  expedition: (container) => (state.content.guildMap ? mountGuildMap(container) : mountGuildExpedition(container)),
+  // Where the Brama has the Mapa (GUILD_MAP), that, or its teams (GUILD_TEAMS).
+  expedition: (container) => (state.content.guildTeams ? mountGuildTeams : state.content.guildMap ? mountGuildMap : mountGuildExpedition)(container),
   // Where the Leże has the week of bosses (GUILD_DEN), those.
   beast: (container) => (state.content.guildDen ? mountGuildDen(container) : mountGuildBeast(container)),
   trials: mountGuildTrials,

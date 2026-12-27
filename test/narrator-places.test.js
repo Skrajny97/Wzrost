@@ -188,6 +188,38 @@ test("where the Brama Wypraw has its bosses, their own line is told in place of 
   }
 });
 
+// The Brama Wypraw with teams (GUILD_TEAMS; 3754, 27.12.2026): one line on the
+// first look at it, for whoever comes, also one who heard the Mapa's.
+test("the Brama's teams have one line, in the place of the Mapa's and once", async () => {
+  place(mark('guild-teams-week'));
+  place(mark('guild-map-week'));
+  const read = [...pastAll.filter((id) => !['guild-map', 'guild-teams', 'guild-gate', 'guild-expedition'].includes(id)), 'guild-tabs'];
+  const was = { ...state.content };
+  try {
+    state.content.guildGate = state.content.guildDen = state.content.guildMap = true;
+    state.character = character({ guildTag: 'KRUK', read });
+    narrator.narrate('#/gildia/expedition');
+    assert.ok(told().includes(words('guild-map')), 'without the teams the Mapa has its own');
+    state.character = null;
+    narrator.narrate();
+    state.content.guildTeams = true;
+    // Outside a guild it waits.
+    state.character = character({ read });
+    narrator.narrate('#/gildia/expedition');
+    assert.equal(lights().length, 0);
+    state.character = character({ guildTag: 'KRUK', read: [...read, 'guild-map'] });
+    narrator.narrate('#/gildia/expedition');
+    assert.ok(told().includes(words('guild-teams')));
+    await next();
+    assert.deepEqual(sent.map((one) => one.body), [{ card: 'guild-teams' }]);
+    narrator.narrate('#/gildia/expedition');
+    assert.equal(lights().length, 0);
+  } finally {
+    for (const key of ['guildGate', 'guildDen', 'guildMap', 'guildTeams']) if (key in was) state.content[key] = was[key];
+    else delete state.content[key];
+  }
+});
+
 test('"Pomiń objaśnienie" on a line of the Gildia passes all its lines, with its message', async () => {
   place(mark('guild-tabs'));
   state.character = character({ guildTag: 'KRUK' });

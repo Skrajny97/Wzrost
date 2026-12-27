@@ -258,6 +258,20 @@ describe('FAQ with the Leże and the Mapa', () => {
   });
 });
 
+// Where the Brama has its teams (GUILD_TEAMS) their questions stand in the
+// place of the Mapa's.
+describe('FAQ with the teams of the Brama Wypraw', () => {
+  const { call, signUp } = useServer({ GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', GUILD_TEAMS: 'on' });
+  test('the questions about the teams come after the one about guilds, and none about the Mapa', async () => {
+    const { cookie } = await signUp('gracz');
+    const { entries } = (await call('GET', '/api/faq', { cookie })).data;
+    const asked = entries.filter((entry) => entry.topic === 'players').map((entry) => entry.question);
+    const at = asked.indexOf(starter('guild').question);
+    assert.deepEqual(asked.slice(at + 1, at + 5), ['guild-den', 'guild-teams', 'guild-teams-leader', 'guild-teams-small'].map((id) => starter(id).question));
+    for (const id of ['guild-map', 'guild-map-small']) assert.ok(!asked.includes(starter(id).question), id);
+  });
+});
+
 // „Czym różnią się serwery?” (SERVERS "on"): the pace is one for both, and how
 // many characters an account has on each is put in.
 describe('FAQ with the servers open', () => {
@@ -292,6 +306,8 @@ describe('the numbers in the starting answers', () => {
     guild: [guilds.found.level, guilds.found.gold],
     'guild-den': [guilds.gate.attacksPerDay],
     'guild-map': [guilds.map.hours],
+    'guild-teams': [guilds.map.hours, guilds.map.teams.heart.hour],
+    'guild-teams-leader': [guilds.map.teams.silentDays],
     'guild-crest': [guilds.crest.signs.length, guilds.crest.colours.length],
     // Its example: a blow for 1000 at 69% leaves 310.
     'blow-takes': [1000, 69, 310],

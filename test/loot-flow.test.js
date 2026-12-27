@@ -30,7 +30,7 @@ import {
   rollRarity,
   trialChest,
 } from '../src/engine/index.js';
-import { ASSUMPTIONS, LEVELS, MAP_WEEK, lootFlow, lootFlowAt, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
+import { ASSUMPTIONS, LEVELS, MAP_WEEK, TEAMS_WEEK, lootFlow, lootFlowAt, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
 import { content } from './helpers/content.js';
 
 const RARITIES = content.rarities.map((rarity) => rarity.id);
@@ -147,6 +147,17 @@ describe('the Mapa za Bramą (guild-map.js, GUILD_MAP)', () => {
       assert.ok(more('mythic') > 0.18 && more('mythic') < 0.3, `${level}: ${more('mythic')}`);
     }
     assert.equal(flows[60].sources['guild-map'], undefined);
+  });
+
+  // The author, 27.12.2026 (3705): an item in every fourth chest of a place, and
+  // for the boss beaten a reward of one's own, from epic to divine.
+  test('its teams (GUILD_TEAMS) bring a member of a usual one 15–25% more legendary items than the rest of its week and 28–42% more mythic ones', () => {
+    for (const level of [60, 100, ...LEVELS.slice(1)]) {
+      const { sources, total } = lootFlow(level, content, { ...ASSUMPTIONS, map: TEAMS_WEEK });
+      const more = (rarity) => sources['guild-map'].items[rarity] / (total.items[rarity] - sources['guild-map'].items[rarity] - sources['guild-map-gifts'].items[rarity]);
+      assert.ok(more('legendary') > 0.15 && more('legendary') < 0.25, `${level}: ${more('legendary')}`);
+      assert.ok(more('mythic') > 0.28 && more('mythic') < 0.42, `${level}: ${more('mythic')}`);
+    }
   });
 
   // The author, 24.12.2026: a legendary item with the third great chest, then
