@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-future-45",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a village builder game on a plain flat olive green background, exactly the same make as in the rest of the picture: the same size of pixels, crisp dark closed outlines, light grey and white steel plates with fine dark seams and tiny rivets, dark slate footing, thin strips of glowing cyan, clear light and shade, soft light from the upper left; seamless, just as it is sketched. Two stages of the same cosy steel family house. On the left: a low annexe built onto its right side, its front going on in line with the gable: walls of white steel plates with upright seams and tiny rivets on a dark slate footing with a thin cyan strip above it, one window lit warm yellow, and over it a flat lean-to roof of dark blue solar panels with light blue grid lines and a white steel edge, sloping gently away to the right. On the right the same house has grown: the annexe has two floors, on each one window lit warm yellow, with a fine dark seam between the floors, under the same kind of roof of dark blue solar panels with a white steel edge; and between the eaves of the main house and its lower windows a band of the same steel plates, grey on the shaded left side and white on the right, with fine seams and tiny rivets, so that the walls go on without a break. Everything else stays exactly as it is; no people, no animals, no letters, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-future-45.png",
+  "mask": "art/inputs/camp6/house-future-45-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
