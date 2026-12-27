@@ -158,7 +158,7 @@
     "styleWear": "Włącz",
     "styleSure": "Kupić wygląd Obozu?",
     "styleSureText": "{name} za {price}. Wygląd zostanie przy tej postaci na zawsze, a zwykły wygląd Obozu przywrócisz w każdej chwili.",
-    "styleBought": "Kupiono: {name}. Twój Obóz ma nowy wygląd.",
+    "styleBought": "Kupiono: {name}. Twój Obóz już tak wygląda.",
     "lookLabel": "Zimowy wygląd",
     "lookHint": "Obóz i Osada pod śniegiem także po grudniu, z lampkami przy ognisku i padającymi płatkami. Zmienia się tylko wygląd gry.",
     "lookLocked": "Zimowy wygląd dostaniesz za wszystkie 24 okienka kalendarza Szczodrych Godów."

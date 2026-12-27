@@ -1020,6 +1020,15 @@
       "description": "Cały Obóz z przyszłości: metalowy mur, płyty z neonowymi ścieżkami, a w miejscu drewnianych budynków maszyny i laboratoria. Ozdoby też dostają wygląd z przyszłości. Na każdym poziomie budynków, w Osadzie i w Warowni.",
       "price": 2000,
       "look": "future"
+    },
+    {
+      "id": "camp-style-old",
+      "kind": "campStyle",
+      "switch": "campBoard",
+      "name": "Stary Obóz",
+      "description": "Obóz, Warownia, Osada i gród gildii na starych planszach, sprzed przebudowy, a w Obozie także Twoja Chata. Widzisz je tylko Ty, a nowe plansze włączysz z powrotem, kiedy zechcesz.",
+      "price": 500,
+      "look": "old"
     }
   ],
   "petsOnTrip": 3,

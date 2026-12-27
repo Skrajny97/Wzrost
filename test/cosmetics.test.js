@@ -136,8 +136,11 @@ describe('the Sklep Systemu in the engine', () => {
         ['winter-shadow', 'outfit', 'Płaszcz Zimowej Nocy', 800],
         // New Year's, one for every class (newyear.js).
         ['newyear-night', 'outfit', 'Strój Nocy Sylwestrowej', 800],
-        // The look of the whole camp (#292).
+        // The looks of the whole camp (#292), the second the boards of before 0.8.96
+        // (old-boards.js; the author, 27.12.2026: „ukrytą za paywallem w postaci 500
+        // Punktów Systemu i nazwiemy ten Obóz "Stary Obóz"”).
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
+        ['camp-style-old', 'campStyle', 'Stary Obóz', 500],
       ],
     );
     // The Slavic collection came all on one day, and its goods tell which: a

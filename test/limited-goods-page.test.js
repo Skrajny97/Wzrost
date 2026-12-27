@@ -292,9 +292,9 @@ test('the look of the whole camp on sale for some days: its own card in the tab,
     character.limitedGoods = limitedGoods(at, { ...content, cosmetics: [...content.cosmetics, heart] });
     const [card] = named(await shop(at, character), 'camp-style');
     assert.equal(textOf(named(card, 'shop-until')[0]), 'Do 26 grudnia');
-    assert.equal(named(await shop(at, character, 'oboz'), 'camp-style').length, 3);
-    // Not on sale: only the camp's own and the one always sold.
-    assert.equal(named(await shop(at, hero(at), 'oboz'), 'camp-style').length, 2);
+    assert.equal(named(await shop(at, character, 'oboz'), 'camp-style').length, 4);
+    // Not on sale: only the camp's own and the two always sold.
+    assert.equal(named(await shop(at, hero(at), 'oboz'), 'camp-style').length, 3);
   } finally {
     page.state.content.cosmetics = before;
   }

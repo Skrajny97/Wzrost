@@ -368,6 +368,10 @@
     "camp-style-future": {
       "name": "Camp of the Future",
       "description": "The whole Camp from the future: a metal wall, floor plates with neon paths, and machines and labs in place of the wooden buildings. The decorations get a look from the future too. At every building level, in the Settlement and in the Stronghold."
+    },
+    "camp-style-old": {
+      "name": "Old Camp",
+      "description": "The Camp, the Stronghold, the Settlement and the guild's fort on their old boards, from before the rebuilding, and your House in the Camp too. Only you see them, and you can turn the new boards back on whenever you like."
     }
   },
   "space": {

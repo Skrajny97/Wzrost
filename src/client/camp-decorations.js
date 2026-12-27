@@ -10,11 +10,11 @@
 // decorationCategories), each with its picture as the board draws it, its
 // name, its place in the camp and where it came from or what it is. One the
 // character owns has a switch: on, it stands in its place all year, off, out
-// of sight. On the old board one decoration stands in a place: the one
-// switched on sends the others of its place off; on the new one each has its
-// own. One sold for Punkty Systemu and not owned yet has "Kup", and bought it
-// stands in its place at once. Those of the calendar and of Mikołaj's gift
-// show only once owned.
+// of sight. On the old board, which „Stary Obóz” brings back (old-boards.js), one
+// decoration stands in a place: the one switched on sends the others of its place
+// off; on the new one each has its own. One sold for Punkty Systemu and not owned
+// yet has "Kup", and bought it stands in its place at once. Those of the calendar
+// and of Mikołaj's gift show only once owned.
 //
 // „Wygląd Obozu”: the camp's own look and the looks of the whole camp of
 // the Sklep Systemu (data/cosmetics.json, kind campStyle), each with a
@@ -28,6 +28,7 @@
 import { decorationArt } from './art.js';
 // [Nowy Obóz]
 import { decorationFile, styleFile } from './camp-board.js';
+import { oldBoards } from './old-boards.js';
 // [/Nowy Obóz]
 import { screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
@@ -79,7 +80,7 @@ export function campDecorationsPart() {
 // The words over the decorations.
 function lineOver(words) {
   // [Nowy Obóz]
-  if (state.content.campBoard) return state.content.campBoard.line;
+  if (state.content.campBoard && !oldBoards()) return state.content.campBoard.line;
   // [/Nowy Obóz]
   return words.decorLine;
 }
@@ -166,7 +167,7 @@ function decorationPicture(art, { campStyle: style = null, winterLook }) {
   // [Nowy Obóz]
   // As the new board draws it, each of its pixels as many whole ones of the screen
   // as the frame lets it (camp-board.js).
-  const drawn = state.content.campBoard && decorationFile({ style, winter: Boolean(winterLook) }, art);
+  const drawn = state.content.campBoard && !oldBoards() && decorationFile({ style, winter: Boolean(winterLook) }, art);
   if (drawn) {
     const px = Math.max(1, Math.floor((ART * screenPixels()) / Math.max(drawn.columns, drawn.rows))) / screenPixels();
     return h('span', { class: 'camp-decor-art camp-decor-art--drawn' }, h('img', { src: drawn.src, alt: '', style: { width: `${drawn.columns * px}px`, height: `${drawn.rows * px}px` }, decoding: 'async', draggable: 'false' }));
@@ -183,7 +184,7 @@ function decorationPicture(art, { campStyle: style = null, winterLook }) {
 function spotName(winter, { id, spot }, character) {
   // [Nowy Obóz]
   // On the new board each has a place of its own, the same in every look of it.
-  if (state.content.campBoard) return state.content.campBoard.places[id];
+  if (state.content.campBoard && !oldBoards()) return state.content.campBoard.places[id];
   // [/Nowy Obóz]
   const look = character.campStyle ?? null;
   const byLook = winter.decorationSpotsByLook ?? {};

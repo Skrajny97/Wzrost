@@ -43,14 +43,16 @@ import { state } from './state.js';
 import { guildTag } from './ui.js';
 // [Nowy Gród]
 import { COURT } from './guild-court-plan.js';
+import { oldBoards } from './old-boards.js';
 import { placeBoard, placeOver } from './place-board.js';
 // [/Nowy Gród]
 
 const PAGE = '#/gildia';
 const HISTORY_KEY = 'gildia';
-// Whether the gród has its new board, where COURT_BOARD is on.
+// Whether the gród has its new board, where COURT_BOARD is on: not in the eyes of a
+// character that wears „Stary Obóz”.
 // [Nowy Gród]
-const drawnAnew = () => Boolean(state.content.courtBoard);
+const drawnAnew = () => Boolean(state.content.courtBoard) && !oldBoards();
 // [Nowy Gród: else]
 // const drawnAnew = () => false;
 // [/Nowy Gród]
