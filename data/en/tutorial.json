@@ -17,7 +17,7 @@
     "quick-hunts": {
       "title": "Quick Hunt",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Quick Hunt waits in Combat, below “Set out”."
+      "skippedText": "Explanation skipped. You will find the Quick Hunt on the screen of every place you explore."
     },
     "towers": {
       "title": "Towers",
@@ -37,17 +37,17 @@
     "guild": {
       "title": "Guild",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Guild waits in the Community, in the Guild tab."
+      "skippedText": "Explanation skipped. The Guild waits in the Community."
     },
     "fortress": {
       "title": "Stronghold",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Stronghold waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Stronghold waits in the Camp."
     },
     "cornerstone": {
       "title": "Cornerstone",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Cornerstone waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Cornerstone waits in the Camp."
     },
     "hard-hunt": {
       "title": "Hard exploration",
@@ -57,7 +57,7 @@
     "account-chest": {
       "title": "Account Chest",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Account Chest waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Account Chest waits in the Camp."
     },
     "invasions": {
       "title": "Invasions",
@@ -92,7 +92,7 @@
     "party": {
       "title": "Pact",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Pact waits in the Community, in the Pact tab."
+      "skippedText": "Explanation skipped. The Pact waits in the Community."
     },
     "professions": {
       "title": "Professions",

@@ -636,7 +636,7 @@ describe('Time Points and the narrator', () => {
     assert.ok(at('quick-hunts-welcome') < at('skills-welcome'));
     assert.deepEqual(skipWords(tutorial.chapters['quick-hunts']), {
       skipLabel: 'Pomiń objaśnienie',
-      skippedText: 'Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”.',
+      skippedText: 'Objaśnienie pominięte. Szybkie Polowanie znajdziesz na ekranie każdego miejsca wypraw.',
     });
     const chapter = lines.filter(kept).map((line) => line.id);
     const see = (body) => call('POST', '/api/tutorial', { cookie, body });
@@ -698,7 +698,7 @@ describe('Time Points and the narrator', () => {
     // Laboratorium after it), the Wyprawa, and the Oblężenie last.
     const guild = tutorial.lines.filter((one) => one.chapter === 'guild').map((one) => one.id);
     assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-siege']);
-    assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia.' });
+    assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności.' });
     assert.deepEqual(line('guild-tabs').text, ['Każda zakładka to inna wspólna sprawa gildii. Kropka przy zakładce powie Ci, że coś tam na Ciebie czeka.']);
     assert.deepEqual(line('guild-exchange').text, ['Tu wymienisz zasoby z innymi członkami gildii, także na złoto.']);
     // The other places, each the only line of its part.

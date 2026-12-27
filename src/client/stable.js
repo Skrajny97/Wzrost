@@ -99,7 +99,7 @@ export function stableCard({ stage, step = 0, mounts }, apply) {
   };
   return h(
     'section',
-    { class: 'stack', 'data-guide': 'stable-mounts' },
+    { class: 'stack' },
     h('h2', { class: 'section-title', text: t('Wierzchowce') }),
     // All under "Jak to działa?" (the author: "Zdanie nad jak to działa
     // ładujemy pod jak to działa, a ostatnie o Szybkim Polowaniu wywalamy").
@@ -115,10 +115,12 @@ export function stableCard({ stage, step = 0, mounts }, apply) {
     h(
       'ul',
       { class: 'settlement-goods' },
-      mounts.map((mount) =>
+      // The narrator lights the first of them: the whole list is taller
+      // than a phone's screen, and nothing would be lit (27.12.2026).
+      mounts.map((mount, index) =>
         h(
           'li',
-          { class: 'card settlement-good' },
+          { class: 'card settlement-good', 'data-guide': index === 0 ? 'stable-mounts' : undefined },
           // The mount itself (the author: "wygenerować grafiki wierzchowców i
           // wkleić do stajni"), at the size it trots in the Walka scene.
           mountArt(mount.id),
