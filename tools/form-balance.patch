@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..5734aca60 100644
+index c042a3456..fa95f8759 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -160,7 +160,7 @@ index c042a3456..5734aca60 100644
        "growth": { "intellect": 4, "perception": 3 },
        "hp": 1.28,
 -      "weaponDamage": 1.39,
-+      "weaponDamage": 1.46,
++      "weaponDamage": 1.49,
        "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
        "skills": ["perun-wrath", "thunder-sign"]
      },
@@ -512,7 +512,7 @@ index c042a3456..5734aca60 100644
 -      "params": { "heal": [0.14, 0.185], "party": true, "hot": [0.028, 0.033], "hotTurns": 4 }
 +      "cooldown": 8,
 +      "mana": 200,
-+      "params": { "heal": [0.13, 0.165], "party": true, "hot": [0.0265, 0.03], "hotTurns": 4 }
++      "params": { "heal": [0.13, 0.155], "party": true, "hot": [0.0265, 0.028], "hotTurns": 4 }
      },
      {
        "id": "life-aura",
@@ -581,7 +581,7 @@ index c042a3456..5734aca60 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [3.2, 4.4], "single": [3.5, 4.75], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
-+      "params": { "power": [3.2, 4.4], "single": [3.64, 4.94], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
++      "params": { "power": [3.2, 4.4], "single": [3.75, 5.09], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
      },
      {
        "id": "elemental-shield",
@@ -637,7 +637,7 @@ index c042a3456..5734aca60 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [4.18, 5.66], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
-+      "params": { "power": [4.4, 5.95], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
++      "params": { "power": [4.6, 6.22], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
      },
      {
        "id": "holy-seal",
