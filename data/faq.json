@@ -177,7 +177,7 @@
       "id": "defeat",
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",
-      "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu, zwykle najwyżej ćwierć tego, ile trzeba na następny poziom.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+      "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu, zwykle najwyżej około jednej trzeciej tego, ile trzeba na następny poziom.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
     },
     {
       "id": "work-queue",
@@ -300,7 +300,7 @@
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od {arenaLevel}. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nZasady walki są takie same jak na wyprawach: walczysz swoim ekwipunkiem i umiejętnościami, tylko bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
+      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nZasady walki są takie same jak na wyprawach: walczysz swoim ekwipunkiem i umiejętnościami, tylko bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
     },
     {
       "id": "guild",
@@ -375,7 +375,7 @@
       "switch": "servers",
       "screen": "settings",
       "question": "Czym różnią się serwery?",
-      "answer": "Na każdym serwerze gra się osobno: masz tam inną postać, inne złoto i przedmioty, innych znajomych i inną gildię. Niczego nie przeniesiesz z jednego na drugi, także kupionych Punktów Systemu i strojów.\n- Serwer 0 to pierwszy serwer. Wielu graczy ma na nim już wysokie poziomy.\n- Serwer 1 ruszył później i wszyscy zaczynali na nim od zera. Poziomy rosną tam wolniej, szczególnie na początku: do 15. poziomu potrzebujesz około {slower:15} razy tyle doświadczenia co na Serwerze 0, a do 100. już tylko około {slower:100} razy tyle. Za to dłuższe wyprawy otwierają się wcześniej: te do 8 godzin na {hunts-8h@1}. poziomie, a nie na {hunts-8h@0}.\n- Konto masz jedno na oba serwery. Na każdym możesz mieć do {characters} postaci i grać na obu naraz. Serwer zmienisz w Ustawieniach."
+      "answer": "Na każdym serwerze gra się osobno: masz tam inną postać, inne złoto i przedmioty, innych znajomych i inną gildię. Niczego nie przeniesiesz z jednego na drugi, także kupionych Punktów Systemu i strojów.\n- Serwer 0 to pierwszy serwer. Wielu graczy ma na nim już wysokie poziomy.\n- Serwer 1 ruszył później i wszyscy zaczynali na nim od zera. Poziomy rosną tam wolniej, szczególnie na początku: do 20. poziomu potrzebujesz około {slower:20} razy tyle doświadczenia co na Serwerze 0, a do 100. już tylko około {slower:100} razy tyle. Za to dłuższe wyprawy otwierają się wcześniej: te do 8 godzin na {hunts-8h@1}. poziomie, a nie na {hunts-8h@0}.\n- Konto masz jedno na oba serwery. Na każdym możesz mieć do {characters} postaci i grać na obu naraz. Serwer zmienisz w Ustawieniach."
     },
     {
       "id": "system-points",

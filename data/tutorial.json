@@ -22,7 +22,7 @@
       "title": "Szybkie Polowanie",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”."
+      "skippedText": "Objaśnienie pominięte. Szybkie Polowanie znajdziesz na ekranie każdego miejsca wypraw."
     },
     "skills": {
       "title": "Umiejętności",
@@ -92,23 +92,23 @@
       "title": "Gildia",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia."
+      "skippedText": "Objaśnienie pominięte. Gildia czeka w Społeczności."
     },
     "fortress": {
       "title": "Warownia",
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Warownia czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Warownia czeka w Obozie."
     },
     "party": {
       "title": "Przymierze",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności, w zakładce Przymierze."
+      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności."
     },
     "cornerstone": {
       "title": "Kamień węgielny",
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Kamień węgielny czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Kamień węgielny czeka w Obozie."
     },
     "hard-hunt": {
       "title": "Trudna wyprawa",
@@ -120,7 +120,7 @@
       "title": "Skrzynia Konta",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Skrzynia Konta czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Skrzynia Konta czeka w Obozie."
     },
     "invasions": {
       "title": "Najazdy",
@@ -863,7 +863,7 @@
       "kind": "card",
       "chapter": "crafting",
       "text": [
-        "Każdy nowy poziom Rzemiosła odsłoni Ci kolejne wzory. Zajrzyj tu też, gdy rozbierzesz na części wcześniej nierozbierany przedmiot."
+        "Zajrzyj tu też, gdy rozbierzesz na części wcześniej nierozbierany przedmiot."
       ],
       "voice": "audio/narration/crafting-ending.mp3"
     },
@@ -1022,7 +1022,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Potrafi też zakląć żywioł. Broń zada część obrażeń ogniem, elektrycznością albo naturą, a pancerz się na nie uodporni."
+        "Potrafi też zakląć żywioł."
       ],
       "voice": "audio/narration/settlement-enchanter-element.mp3"
     },
@@ -1040,7 +1040,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Sambor pomoże Ci zacząć od nowa. Za złoto wyzeruje ścieżkę umiejętności albo rozdane statystyki."
+        "Sambor pomoże Ci zacząć od nowa. Za złoto wyzeruje ścieżkę umiejętności."
       ],
       "voice": "audio/narration/settlement-hermit-reset.mp3"
     },
@@ -1085,7 +1085,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Na Targowisku gracze licytują swoje towary. Licytacja trwa od godziny do doby, a przebity gracz od razu odzyskuje złoto."
+        "Na Targowisku gracze sprzedają swoje towary, za stałą cenę albo w licytacji. Przebity gracz od razu odzyskuje złoto."
       ],
       "voice": "audio/narration/settlement-market-offers.mp3"
     },
@@ -1094,7 +1094,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Tutaj wystawisz własne towary i odbierzesz to, co kupisz albo sprzedasz."
+        "Tutaj odbierzesz zapłatę za sprzedane towary i to, co wygrasz w licytacji."
       ],
       "voice": "audio/narration/settlement-market-mine.mp3"
     },
@@ -1112,7 +1112,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Każdy handel buduje poważanie w Kompanii Kupców. Im jest wyższe, tym więcej ofert wystawisz naraz."
+        "Każdy handel poprawia Twoją relację z Gościwitem. Im jest lepsza, tym więcej ofert wystawisz naraz."
       ],
       "voice": "audio/narration/settlement-market-company.mp3"
     },
@@ -1139,7 +1139,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Im lepiej Cię pozna, tym rzadsze przedmioty wykuje. Poważanie w Bractwie Kowali obniży jego ceny."
+        "Im lepiej Cię pozna, tym rzadsze przedmioty wykuje."
       ],
       "voice": "audio/narration/settlement-forge-relation.mp3"
     },
@@ -1166,7 +1166,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Handel z nim buduje też poważanie w Bractwie Łowców, a z każdym stopniem relacji Wszebor ma więcej towaru."
+        "A z każdym stopniem relacji Wszebor ma więcej towaru."
       ],
       "voice": "audio/narration/settlement-tannery-relation.mp3"
     },
@@ -1298,7 +1298,7 @@
       "kind": "point",
       "chapter": "towers",
       "text": [
-        "Każde wejście to jedna walka, z wynikiem od razu. Walczysz z pełnym HP, ale bez mikstur."
+        "Każde wejście to jedna walka, z wynikiem od razu. Walczysz z pełnym HP."
       ],
       "voice": "audio/narration/towers-entries.mp3"
     },
@@ -1375,7 +1375,7 @@
       "id": "mining-ending",
       "kind": "card",
       "chapter": "mining",
-      "text": ["Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne."],
+      "text": ["Rzadsze kamienie leżą głębiej."],
       "voice": "audio/narration/mining-ending.mp3"
     },
     {
@@ -1432,7 +1432,11 @@
       "kind": "point",
       "chapter": "labyrinth",
       "text": ["Co dzień czeka tu nowy Labirynt. Sam wybierasz drogę od komnaty do komnaty, aż do strażnika poziomu."],
-      "voice": "audio/narration/labyrinth-map.mp3"
+      "voice": "audio/narration/labyrinth-map.mp3",
+      "female": {
+        "text": ["Co dzień czeka tu nowy Labirynt. Sama wybierasz drogę od komnaty do komnaty, aż do strażnika poziomu."],
+        "voice": "audio/narration/labyrinth-map-female.mp3"
+      }
     },
     {
       "id": "labyrinth-wounds",
@@ -1471,7 +1475,11 @@
       "text": [
         "Każde miejsce w grodzie to inna wspólna sprawa gildii. Stuknij je, żeby wejść. Złota kropka przy miejscu powie Ci, że coś tam na Ciebie czeka."
       ],
-      "voice": "audio/narration/guild-court.mp3"
+      "voice": "audio/narration/guild-court.mp3",
+      "desktop": {
+        "text": ["Każde miejsce w grodzie to inna wspólna sprawa gildii. Kliknij je, żeby wejść. Złota kropka przy miejscu powie Ci, że coś tam na Ciebie czeka."],
+        "voice": "audio/narration/guild-court-desktop.mp3"
+      }
     },
     {
       "id": "guild-fame",
@@ -1498,7 +1506,13 @@
       "text": [
         "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sam wybierzesz. Wpłaty nie wracają."
       ],
-      "voice": "audio/narration/guild-lab.mp3"
+      "voice": "audio/narration/guild-lab.mp3",
+      "female": {
+        "text": [
+          "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sama wybierzesz. Wpłaty nie wracają."
+        ],
+        "voice": "audio/narration/guild-lab-female.mp3"
+      }
     },
     {
       "id": "guild-beast",
@@ -1589,7 +1603,7 @@
       "kind": "point",
       "chapter": "party",
       "text": [
-        "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."
+        "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."
       ],
       "voice": "audio/narration/party-intro.mp3"
     },

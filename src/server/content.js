@@ -432,9 +432,9 @@ function prepare(built, lang) {
 // before anything reads it (withPace in the engine).
 /** @type {Record<string, Record<string, any>>} */
 const contentByPace = { 0: { pl: prepare(buildContent(withPace(polishData, '0')), 'pl') } };
-export function contentIn(lang) {
-  const contents = (contentByPace[serverPace()] ??= {});
-  contents[lang] ??= prepare(buildContent(withPace(dataIn(lang), serverPace())), lang);
+export function contentIn(lang, pace = serverPace()) {
+  const contents = (contentByPace[pace] ??= {});
+  contents[lang] ??= prepare(buildContent(withPace(dataIn(lang), pace)), lang);
   return contents[lang];
 }
 

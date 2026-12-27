@@ -71,17 +71,17 @@ export function validateData(data = loadData()) {
 // what it takes from another (`like`): entries of the unlocks there are; every
 // place of the Osada but the board, which opens with it, in one module, whose
 // level is its own or that of an unlock of its name; a place whose class level
-// ends the free reset; every mount and only those; points of the hours that
-// reach from the levels that keep the old need to where the growth begins,
-// and points of the growth by rising levels; a class that joins later than it
-// leaves the old need, and no level that needs less than the one before it.
+// ends the free reset; every mount and only those; and a need for every level,
+// each dearer than the last by a percent that never rises on the way, of the
+// character and of the class alike (the author, 27.12.2026: „krzywa ma być po
+// prostu jednolita i nie mieć wyraźnych uskoków, jakichś blokad”).
 // The data with the numbers laid over it keeps the rules the data itself
-// does. And the game and its test version stay server 0 (PACE "0", or "data"
-// till its slower levels come): another server gets a deployment of its own,
-// as a character's XP would mean other levels there.
+// does. And the game and its test version stay server 0 (PACE): another
+// server gets a deployment of its own, as a character's XP would mean other
+// levels there.
 export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
-  for (const [where, { PACE }] of Object.entries(vars)) if (!['0', 'data'].includes(PACE)) errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
+  for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
   const unlocks = new Map(data.unlocks.map((unlock) => [unlock.id, unlock]));
   const places = data.settlement.places.map((place) => place.id);
   const { maxLevel } = data.balance.progression;
@@ -113,17 +113,19 @@ export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf
     if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
     const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
     if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
-    const { hours, growth, asToday = 1, classAsToday, classJoins } = pace.levels;
-    if (hours?.some((point, i) => i > 0 && point.level <= hours[i - 1].level)) said('levels.hours muszą iść po poziomach');
-    if (hours && (hours[0].level > asToday || hours.at(-1).level < growth[0][0] - 1)) said(`levels.hours muszą sięgać od poziomu ${asToday} do ${growth[0][0] - 1}, gdzie zaczyna się growth`);
-    if (growth.some(([level], i) => i > 0 && level <= growth[i - 1][0]) || growth.at(-1)[0] > maxLevel) said(`levels.growth musi iść po poziomach, najwyżej do ${maxLevel}`);
-    if (classAsToday !== undefined && (classAsToday < asToday || classJoins <= classAsToday)) said('levels: asToday ≤ classAsToday < classJoins');
+    if (pace.levels.xp.length !== maxLevel) said(`levels.xp ma ${pace.levels.xp.length} liczb, a poziomów jest ${maxLevel}`);
     if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
     if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');
     if (errors.length > before) continue;
     const laid = withPace({ ...data, regions: data.regions.filter((region) => !region.soon) }, id);
     for (const [name, need] of [['postaci', xpToNext], ['klasy', classXpToNext]]) {
-      for (let level = 2; level <= maxLevel; level += 1) if (need(level, laid) < need(level - 1, laid)) said(`${level}. poziom ${name} kosztuje mniej niż poprzedni`);
+      let last = Infinity;
+      for (let level = 2; level <= maxLevel; level += 1) {
+        const times = need(level, laid) / need(level - 1, laid);
+        if (times <= 1) said(`${level}. poziom ${name} nie kosztuje więcej niż poprzedni`);
+        else if (times > last * (1 + 1e-12)) said(`${level}. poziom ${name} drożeje o większy procent niż poprzedni`);
+        last = times;
+      }
     }
     const ids = (list) => new Set(list.map((one) => one.id));
     const known = { stats: ids(data.stats), resources: ids(data.resources), rarities: ids(data.rarities) };

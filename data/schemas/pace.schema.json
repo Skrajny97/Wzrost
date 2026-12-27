@@ -30,32 +30,15 @@
         "levels": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["growth"],
-          "oneOf": [{ "required": ["times"] }, { "required": ["hours"] }],
-          "dependencies": { "classAsToday": ["classJoins"], "classJoins": ["classAsToday"] },
+          "required": ["xp"],
           "properties": {
             "$comment": { "type": "string" },
-            "asToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu postać potrzebuje tyle doświadczenia co dawniej (progression.levelHours z balance.json)." },
-            "times": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy więcej godzin niż dawniej trwa poziom, dopóki nie zacznie się growth." },
-            "hours": {
+            "xp": {
               "type": "array",
               "minItems": 2,
-              "description": "Punkty krzywej do poziomu, od którego zaczyna się growth: ile godzin eksploracji trwa poziom. Pomiędzy nimi idzie gładka krzywa.",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["level", "hours"],
-                "properties": { "level": { "type": "integer", "minimum": 1 }, "hours": { "type": "number", "exclusiveMinimum": 0 } }
-              }
-            },
-            "growth": {
-              "type": "array",
-              "minItems": 2,
-              "description": "Od pierwszego z tych punktów poziom trwa o tyle procent dłużej niż poprzedni: [poziom, procent], pomiędzy punktami po linii prostej.",
-              "items": { "type": "array", "items": [{ "type": "integer", "minimum": 2 }, { "type": "number", "minimum": 0 }], "minItems": 2, "maxItems": 2 }
-            },
-            "classAsToday": { "type": "integer", "minimum": 1, "description": "Do tego poziomu klasa potrzebuje tyle doświadczenia co dawniej." },
-            "classJoins": { "type": "integer", "minimum": 2, "description": "Od tego poziomu klasa trwa tyle godzin co postać (razy classXpFactor)." }
+              "description": "Ile doświadczenia potrzeba na następny poziom postaci, po jednej liczbie na każdy poziom. Klasa potrzebuje classXpFactor tego. Każdy poziom kosztuje więcej niż poprzedni, a procent, o który rośnie, nigdy po drodze nie idzie w górę.",
+              "items": { "type": "integer", "minimum": 1 }
+            }
           }
         },
         "unlocks": {

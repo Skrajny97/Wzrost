@@ -10,7 +10,6 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
-  beastAttackDamage,
   conquestBonus,
   conquestChest,
   conquestCopies,
@@ -26,14 +25,19 @@ import {
   conquestRareOdds,
   conquestSurplus,
   conquestTerritoryName,
+  crewHpGrowth,
   cropsPerHour,
   expectedFish,
   expectedHerbs,
+  gateMeasure,
+  gateStrength,
+  gateTypical,
   goodsEmpty,
   parseStack,
   strikeHpGrowth,
   veinGoldPerHour,
 } from '../src/engine/index.js';
+import { playerOf } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 
@@ -78,16 +82,21 @@ describe('Podbój: the map, the guardians and the defenders', () => {
     assert.equal(conquestEndsAt({ now, endsAt: now + 90 * HOUR, surplus: true }, content), whole);
   });
 
-  test("a guardian's bar: kind.attacks typical attacks for each active member at the guild's level, grown as the Bestia's", () => {
+  test("a guardian's bar: kind.attacks real attacks of each active member by its strength, in HP at the guild's level, grown with the crew", () => {
+    assert.deepEqual([...new Set(rules.kinds.map((kind) => kind.attacks))].sort(), [0.7, 1, 1.3]);
     for (const kind of rules.kinds) {
       assert.ok(content.monstersById[kind.monster], kind.monster);
       assert.ok(content.areasById[conquestGuardianArea(kind.monster, content)], kind.id);
-      const one = conquestGuardianHp({ members: 1, level: 120, kind }, content);
-      assert.equal(one, Math.round(kind.attacks * beastAttackDamage(120, content) * strikeHpGrowth(content)));
-      assert.ok(Math.abs(conquestGuardianHp({ members: 6, level: 120, kind }, content) - 6 * one) <= 3);
-      // No active member counts as one; a higher level, a bigger bar.
-      assert.equal(conquestGuardianHp({ members: 0, level: 120, kind }, content), one);
-      assert.ok(conquestGuardianHp({ members: 1, level: 200, kind }, content) > one);
+      const bar = (strengths, level = 120) => conquestGuardianHp({ strengths, level, kind }, content);
+      const one = bar([1]);
+      assert.equal(one, Math.round(kind.attacks * gateTypical(120, content)));
+      const crew = Array.from({ length: 37 }, () => 1);
+      assert.equal(bar(crew), Math.round(37 * kind.attacks * gateTypical(120, content) * crewHpGrowth(37, content)));
+      assert.equal(crewHpGrowth(37, content), strikeHpGrowth(content));
+      // A member who hits half as hard asks for half as much; no active member counts as one usual.
+      assert.ok(Math.abs(bar([0.5]) - one / 2) <= 1);
+      assert.equal(bar([]), one);
+      assert.ok(bar([1], 200) > one);
     }
     // The places of the guardians: a champion's own area, an elite's region.
     assert.equal(content.areasById[conquestGuardianArea('koschei', content)].champion, 'koschei');
@@ -96,7 +105,7 @@ describe('Podbój: the map, the guardians and the defenders', () => {
   test("an attack on a guardian: never more than the bar holds, its fight to play back, stronger with the attack's power", () => {
     const player = typicalCharacter('warrior', 150, content);
     const kind = conquestKind('altar', content);
-    const maxHp = conquestGuardianHp({ members: 4, level: 150, kind }, content);
+    const maxHp = conquestGuardianHp({ strengths: [1, 1, 1, 1], level: 150, kind }, content);
     const guardian = { monsterId: kind.monster, level: 150, hp: maxHp, maxHp };
     const plain = conquestGuardianFight({ character: player.character, equipped: player.equipped, name: 'Ala', guardian, seed: 'cios' }, content);
     assert.ok(plain.damage > 0 && plain.damage <= maxHp);
@@ -106,6 +115,25 @@ describe('Podbój: the map, the guardians and the defenders', () => {
     // The last bit of a bar: the attack takes what is left.
     const last = conquestGuardianFight({ character: player.character, equipped: player.equipped, name: 'Ala', guardian: { ...guardian, hp: 3 }, seed: 'cios' }, content);
     assert.equal(last.damage, 3);
+  });
+
+  // Until 27.12.2026 a guild of 37 felled the guardian of an ordinary
+  // territory with one attack of one member (3734).
+  test('a guild of every level fells an ordinary guardian with 0.7 of an attack each, a weak member as useful as a strong one', () => {
+    const kind = conquestKind('forest', content);
+    const classes = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
+    const guild = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300].map((level, index) => playerOf('realistic', classes[index % classes.length], level, content, index));
+    const boss = { monsterId: kind.monster, areaId: conquestGuardianArea(kind.monster, content) };
+    const strengths = guild.map(({ character, equipped }, index) => gateStrength(gateMeasure({ character, equipped, name: 'x', boss, seed: `m${index}` }, content), [], content));
+    const level = 165;
+    const maxHp = conquestGuardianHp({ strengths, level, kind }, content);
+    const parts = guild.map(({ character, equipped }, index) => conquestGuardianFight({ character, equipped, name: 'x', guardian: { monsterId: kind.monster, level, hp: maxHp, maxHp }, seed: `a${index}` }, content).damage / maxHp);
+    const attacks = guild.length / parts.reduce((sum, one) => sum + one, 0);
+    const asked = kind.attacks * guild.length * crewHpGrowth(guild.length, content);
+    assert.ok(attacks > 0.8 * asked && attacks < 1.25 * asked, `${attacks} ${asked}`);
+    // Nobody fells it alone in a day, and the one of level 30 helps as the others do.
+    const told = parts.map((one) => one.toFixed(3)).join(' ');
+    assert.ok(Math.max(...parts) * rules.attacksPerDay < 1 && parts[0] > 0.3 / attacks, told);
   });
 
   test("the defenders: who dealt the guardian the most, then the strongest active members, then the others, of the guild's members only", () => {
