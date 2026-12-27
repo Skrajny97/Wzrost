@@ -13,6 +13,6 @@
     }
   },
   "names": {
-    "held": "Someone on Server 0 already goes by this name. Until {date} only that person can go by it here too. Choose another one."
+    "held": "Someone on Server 0 already goes by this name. Until {date} only that person can take it here too, so choose another one."
   }
 }

@@ -213,7 +213,7 @@ describe('what both servers have together', () => {
     test('in the first month only their owners take them, and anybody else hears why and until when', async () => {
       const until = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'long' }).format(Date.now() + servers.names.heldDays * DAY);
       const { status, data } = await taken(stranger.cookie, 'Sulimir');
-      assert.deepEqual([status, data.error.code, data.error.message], [409, 'name_held', `Na Serwerze 0 ktoś już się tak nazywa. Do ${until} tylko ta osoba może nazwać się tak samo także tutaj. Wybierz coś innego.`]);
+      assert.deepEqual([status, data.error.code, data.error.message], [409, 'name_held', `Na Serwerze 0 ktoś już się tak nazywa. Do ${until} tylko ta osoba może wziąć tę nazwę także tutaj, więc wybierz inną.`]);
       const english = await ask('POST', '/api/s1/character', { cookie: stranger.cookie, headers: { 'X-Lang': 'en' }, body: { ...HERO, name: 'sulimir' } });
       assert.match(english.data.error.message, new RegExp(`^${enServers.names.held.split('{date}')[0]}\\d+ \\w+ only`));
       // A name that only looks like it, and the name of an account.

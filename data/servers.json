@@ -19,6 +19,6 @@
   ],
   "names": {
     "heldDays": 30,
-    "held": "Na Serwerze 0 ktoś już się tak nazywa. Do {date} tylko ta osoba może nazwać się tak samo także tutaj. Wybierz coś innego."
+    "held": "Na Serwerze 0 ktoś już się tak nazywa. Do {date} tylko ta osoba może wziąć tę nazwę także tutaj, więc wybierz inną."
   }
 }
