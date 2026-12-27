@@ -2914,7 +2914,8 @@
         "oak-1": "src/client/art/settlement/tavern.png",
         "oak-2": "src/client/art/settlement/tavern.png",
         "board-planks-1": "src/client/art/settlement/board.png",
-        "board-planks-2": "src/client/art/settlement/board.png"
+        "board-planks-2": "src/client/art/settlement/board.png",
+        "poster-seal": "src/client/art/icons/ward-scroll.png"
       },
       "references": {
         "camp6-quarry-4": [{"path": "art/references/camp4/quarry-3.png", "usage": "this very place as it stands now: draw the same place grown to its last and grandest stage as described in the text, with the same materials, the same colours, the same light, the same fineness of detail and every tool, cart, stone and lantern exactly as large as here"}, {"path": "art/references/camp5/armory-2.png", "usage": "another place of the very same stronghold, already accepted: take from it only how its grey dressed stone, its logs and its outlines are drawn; do not copy its shape"}],
