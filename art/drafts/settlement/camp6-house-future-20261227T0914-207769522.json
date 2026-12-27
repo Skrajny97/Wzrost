@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a fantasy village builder game, all on one plain flat olive green background, of exactly the same make as the white steel hangar with its crates on the left, which stays: the same size of pixels, crisp dark closed outlines, light grey and white steel plates with fine dark seams and tiny rivets, dark slate edges, thin strips of glowing cyan, clear light and shade, soft light from the upper left; each just where, as large and in the shape it is sketched. The same cosy family home of a futuristic outpost at three stages of its growth. First: a tiny cabin of white steel plates under a steep gabled roof of dark blue solar panels, with a sliding steel door, one window lit warm yellow and a short slate chimney pipe. Second: a bigger house of the same kind with a little porch under its own small solar roof on two thin posts, a few low steps, three windows lit warm yellow, a chimney pipe and a thin antenna on the ridge. Third: a tall house of the same kind with an upper floor, a small gabled dormer with a lit window in the solar roof, a balcony with a railing of light blue glass and a lit door under the gable, a porch with steps, more windows lit warm yellow, a chimney pipe and an antenna. Beside the second and the third a small round green bush in a white steel tub; nothing else: no ground, no grass, no shadows under the things, no people, no animals, no vehicles, no letters; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-future.png",
+  "mask": "art/inputs/camp6/house-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
