@@ -94,8 +94,8 @@ describe('the data without a pace is the game as it was', () => {
 });
 
 describe('server 0, the game: twice the XP and the openings of server 1', () => {
-  test('the game and the test version run it', () => {
-    assert.deepEqual([varsOf().PACE, varsOf('test').PACE], ['0', '0']);
+  test('the test version runs it, and the game the levels it has had till its curve is accepted', () => {
+    assert.deepEqual([varsOf().PACE, varsOf('test').PACE], ['data', '0']);
   });
 
   const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);

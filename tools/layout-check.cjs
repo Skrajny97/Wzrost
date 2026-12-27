@@ -615,10 +615,13 @@ const SHEETS = {
     { name: 'wszystkie liczby', tap: '#sheet details > summary', script: true, ready: 'details[open]', words: true },
     { name: 'Filtry', anew: true, tap: '[data-chip="filters"]', ready: '.mk-filters', words: true },
   ],
+  // By its tiles' numbers: 123 456 pieces at 8 zł, 98 765 whole at 887,5 zł for
+  // one, and 98 765 by an auction from 125 zł.
   '#/osada/market/goods/herb': [
-    { name: 'towar', tap: '[data-good="st-johns-wort"]', ready: '#market-pieces', words: true },
+    { name: 'na sztuki', tap: '[data-offer]:has-text("123")', script: true, ready: '#market-pieces', words: true },
     { name: 'sztuki', fill: '#market-pieces', value: '98765', ready: '#market-pieces', words: true },
-    { name: 'całe paczki', tap: '#sheet .ex-line', ready: '.mk-rows', words: true },
+    { name: 'w całości', anew: true, tap: '[data-offer]:has-text("887")', script: true, ready: '[data-market="buy"]', words: true },
+    { name: 'licytacja', anew: true, tap: '[data-offer]:has-text("125")', script: true, ready: '#market-bid', words: true },
   ],
   '#/osada/market/sell': [
     { name: 'przedmiot', tap: '[data-sell-pick^="item:"]', script: true, ready: '#market-price', words: true },
@@ -1724,9 +1727,9 @@ async function main() {
     sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1390,"herbalists":699,"smiths":123456,"merchants":260}'), '$.rewarded', json('{"smiths":4}'), '$.oak', json('{"leaves":["fourth-order"],"drops":9450}')) WHERE name = '${name}'`);
     SHEETS['#/osada'] = [
       { name: 'dąb', tap: '[data-guide="osada-oak"]', script: true, ready: '.oak-tree', words: true },
-      { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.oak-card', words: true },
-      { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-card', words: true },
-      { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-card', words: true },
+      { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.oak-row-more', words: true },
+      { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-row-more', words: true },
+      { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-row-more', words: true },
     ];
     // Of goods to Zbylut, and of gold to Szczęsny.
     for (const place of ['#/osada/tavern', '#/osada/casino']) {

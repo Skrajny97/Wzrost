@@ -686,8 +686,7 @@ describe('Time Points and the narrator', () => {
     // The Przymierze's line (1296), recorded anew on 22.12.2026 (3104, 3112).
     for (const id of fresh) {
       assert.equal(line(id).kind, 'point', id);
-      // The Trudna's says the level it opened at before (data/pace.json) and waits for a cut one.
-      assert.equal(line(id).voice, id === 'hard-hunt' ? undefined : `audio/narration/${id}.mp3`, id);
+      assert.equal(line(id).voice, `audio/narration/${id}.mp3`, id);
     }
     // The introduction one line longer: the Sklep Systemu after the Encyklopedia.
     assert.equal(line('shop-system').chapter, undefined);
