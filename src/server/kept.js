@@ -1,4 +1,4 @@
-// What stays open to the characters of before 0.8.92 (DECISIONS.md, „Dwa razy
+// What stays open to the characters of before 0.8.93 (DECISIONS.md, „Dwa razy
 // wolniejsze poziomy i ograniczenia poziomów na serwerze 0”). As it went out,
 // the migration 0351 wrote into the small settings of each character (`prefs`)
 // the level it had, as `kept`. A thing whose level went up then has the earlier

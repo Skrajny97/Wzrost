@@ -15,7 +15,7 @@
 -- `version`, so that a request which had read the character before writes
 -- nothing over this.
 
--- 1. The game's own database, on the levels of before 0.8.92. Here the minutes
+-- 1. The game's own database, on the levels of before 0.8.93. Here the minutes
 --    of work toward the next level of each profession double too, as its levels
 --    take twice the work. And the level the character has today is kept in its
 --    small settings (`prefs`), so that whatever was open to it at that level

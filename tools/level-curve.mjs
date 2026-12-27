@@ -1,4 +1,4 @@
-// What a level takes on each server beside what it took before 0.8.92
+// What a level takes on each server beside what it took before 0.8.93
 // (data/pace.json; DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
 // poziomów na serwerze 0”): in hours of exploring, by how many percent more XP
 // than the level before it, and in XP. And the lists by which a migration

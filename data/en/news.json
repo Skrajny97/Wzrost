@@ -2878,8 +2878,8 @@
       "title": "Version 0.8.91",
       "body": "- A big round of balance changes: classes and their evolutions now stand on more even ground.\n- The same rules of fighting hold across the whole game: on explorations, in the Arena, in Invasions and in the Towers.\n- Every evolution still makes your character clearly stronger."
     },
-    "0.8.92": {
-      "title": "Version 0.8.92",
+    "0.8.93": {
+      "title": "Version 0.8.93",
       "body": "- Character levels and class levels now take longer, about twice as long as before, as the game has gained many things that speed them up.\n- Each next level needs a little more experience than the last one, with no jumps and no wall around level 250.\n- You lose nothing: your levels, your experience bars and everything you already have open stay.\n- The Settlement now opens step by step: the Order Board from level 20, the Tannery, the Herbalist's Hut and the Forge from 25, the Tavern and the Games Parlour from 30, the Marketplace and the Enchantress's Workshop from 35, the Arena from 40, the Trial Hall from 45, the Stable from 50, and the Hermit's Hut from class level 50.\n- Hard explorations start at level 35, Hellish ones at 65, and mounts at 50, 100 and 150. In return Mining and Jewelcrafting open sooner (from level 15), and so do Fishing, Farming and Cooking (from 20) and founding your own guild (from 15).\n- Profession levels take twice as much work. The ones you have stay."
     }
   }
