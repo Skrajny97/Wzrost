@@ -105,7 +105,7 @@
     },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
-      "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level, usually at most a quarter of what the next level needs.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+      "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level, usually at most a third of what the next level needs.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
     },
     "work-queue": {
       "question": "How do I set up several works in the Professions one after another?",

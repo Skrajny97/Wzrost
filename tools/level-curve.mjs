@@ -1,12 +1,13 @@
-// The curve of the levels on each server beside the one of before
+// What a level takes on each server beside what it took before 0.8.92
 // (data/pace.json; DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
-// poziomów na serwerze 0”): what a level takes in hours of exploring, by how
-// many percent more than the level before it, and in XP. And the lists by which
-// a migration recounts the XP gathered so far, when the curve of the game
-// changes: the need of every level before and now, of the character and of the
-// class.
+// poziomów na serwerze 0”): in hours of exploring, by how many percent more XP
+// than the level before it, and in XP. And the lists by which a migration
+// recounts the XP gathered so far when a curve changes: --migration fills those
+// of the file that are called now_<server> and class_now_<server> with what
+// every level needs from now on. What it needed before stands under the same
+// names in the migration of the change before.
 //   node tools/level-curve.mjs [--levels 1,2,10,100,250]
-//   node tools/level-curve.mjs --migration migrations/<number>_<name>.sql
+//   node tools/level-curve.mjs --migration migrations/0351_slower_levels.sql
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as e from '../src/engine/index.js';
@@ -20,14 +21,19 @@ const option = (name) => (process.argv.includes(name) ? process.argv[process.arg
 
 const file = option('--migration');
 if (file) {
-  const lists = { was: [e.xpToNext, before], now: [e.xpToNext, servers[0]], class_was: [e.classXpToNext, before], class_now: [e.classXpToNext, servers[0]] };
   let sql = readFileSync(file, 'utf8');
-  for (const [name, [need, content]] of Object.entries(lists)) sql = sql.replace(new RegExp(`'\\[[\\d,]*\\]' AS ${name}\\b`), `'${JSON.stringify(LEVELS.map((level) => need(level, content)))}' AS ${name}`);
+  for (const [id, content] of Object.entries(servers)) {
+    for (const [name, need] of [[`now_${id}`, e.xpToNext], [`class_now_${id}`, e.classXpToNext]]) {
+      sql = sql.replace(new RegExp(`'\\[[\\d,]*\\]' AS ${name}\\b`, 'g'), `'${JSON.stringify(LEVELS.map((level) => need(level, content)))}' AS ${name}`);
+    }
+  }
   writeFileSync(file, sql);
-  console.log(`${file}: ${Object.keys(lists).join(', ')}, ${LEVELS.length} levels each`);
 } else {
-  const hours = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
-  const shown = (level, content) => `${hours(level, content).toFixed(2)} h ${level > 1 ? `${(100 * (hours(level, content) / hours(level - 1, content) - 1)).toFixed(2)}% ` : ''}${e.xpToNext(level, content)} XP`;
+  const shown = (level, content) => {
+    const xp = e.xpToNext(level, content);
+    const more = level > 1 ? ` +${(100 * (xp / e.xpToNext(level - 1, content) - 1)).toFixed(2)}%` : '';
+    return `${(xp / e.xpPerHour(level, content)).toFixed(2)} h${more} ${xp} XP`;
+  };
   for (const level of option('--levels')?.split(',').map(Number) ?? [1, 2, 5, 10, 20, 30, 50, 75, 100, 150, 200, 230, 250, 275, 300, 350, 400, 500]) {
     console.log(`${level} | before ${shown(level, before)}${Object.entries(servers).map(([id, content]) => ` | server ${id} ${shown(level, content)}`).join('')}`);
   }

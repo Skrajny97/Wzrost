@@ -318,10 +318,10 @@ describe('the numbers in the starting answers', () => {
     });
   }
 
-  test('a defeat takes usually a quarter of a level at most, as its answer says, on the curve of the game', () => {
+  test('a defeat takes usually a third of a level at most, as its answer says, on the curve of the game', () => {
     const game = buildContent(withPace(loadData(), '0'));
     const shares = Array.from({ length: progression.maxLevel }, (_, index) => faintPenalty(index + 1, Infinity, game) / xpToNext(index + 1, game));
-    assert.ok(shares.filter((share) => share < 0.26).length > 400 && Math.max(...shares) <= 0.5);
-    assert.ok(starter('defeat').answer.includes('zwykle najwyżej ćwierć tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most a quarter of what the next level needs'));
+    assert.ok(shares.slice(2).every((share) => share < 0.35) && Math.max(...shares) <= 0.5);
+    assert.ok(starter('defeat').answer.includes('zwykle najwyżej jedną trzecią tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most a third of what the next level needs'));
   });
 });

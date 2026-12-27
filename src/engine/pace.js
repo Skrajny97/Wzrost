@@ -10,8 +10,8 @@
 // of the Piekielna wyprawa, `opens` of a place of the Osada, `onlyOpen` of
 // the rewards, and `before`, the level a thing opened at until the pace
 // raised it: whoever had that level by then keeps it open (unlocks.js). The
-// data without a pace is the game as it was until 26.12.2026, which the
-// modules' own tests still read.
+// data without a pace is the game as it was until 0.8.92, which the modules'
+// own tests still read.
 //
 // And the levels the game's texts name ({arenaLevel}), which come from the
 // same data, so that no text says the level of another server.

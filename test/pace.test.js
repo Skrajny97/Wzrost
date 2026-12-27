@@ -1,9 +1,10 @@
 // The pace of a server (data/pace.json, src/engine/pace.js; DECISIONS.md,
 // „Tempo serwera w jednym miejscu” and „Dwa razy wolniejsze poziomy i
 // ograniczenia poziomów na serwerze 0”): server 1 is the plan the author
-// accepted (3563), and server 0, the game, has its openings and levels that
-// take twice the XP. The data without a pace (`before`) is the game as it was
-// until 26.12.2026. The server's gates are in test/pace-gates.test.js, and
+// accepted (3563), and server 0, the game, has since 0.8.92 its openings and
+// levels about twice as long (3695), both by one even curve. The data without
+// a pace (`before`) is the game as it was until then. The server's gates are
+// in test/pace-gates.test.js, and
 // what the characters of before keep in test/pace-old.test.js. The names are
 // synthetic.
 
@@ -93,51 +94,53 @@ describe('the data without a pace is the game as it was', () => {
   });
 });
 
-describe('server 0, the game: twice the XP and the openings of server 1', () => {
-  test('the test version runs it, and the game the levels it has had till its curve is accepted', () => {
-    assert.deepEqual([varsOf().PACE, varsOf('test').PACE], ['data', '0']);
+const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
+// The hours of exploring in place from the first level to `level`.
+const wayTo = (level, content) => LEVELS.slice(0, level - 1).reduce((sum, one) => sum + hoursOf(one, content), 0);
+
+describe('server 0, the game: levels about twice as long, and the openings of server 1', () => {
+  test('the game and the test version run it', () => {
+    assert.deepEqual([varsOf().PACE, varsOf('test').PACE], ['0', '0']);
   });
 
-  const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
-  // By how many percent more than the level before it each takes, from `from` on.
-  const growth = (content, from) => LEVELS.slice(from - 1).map((level) => 100 * (hoursOf(level, content) / hoursOf(level - 1, content) - 1));
+  test('each level needs more than the last, by a percent that never rises, on both servers and for the class too', () => {
+    for (const [id, content] of [['0', server0], ['1', server1]]) {
+      for (const need of [e.xpToNext, e.classXpToNext]) {
+        const needs = LEVELS.map((level) => BigInt(need(level, content)));
+        for (const level of LEVELS.slice(1)) assert.ok(needs[level - 1] > needs[level - 2], `server ${id}, ${need.name}, level ${level}`);
+        for (const level of LEVELS.slice(2)) assert.ok(needs[level - 1] * needs[level - 3] <= needs[level - 2] ** 2n, `server ${id}, ${need.name}, level ${level}`);
+      }
+    }
+    // Before, the levels 7 and 8 needed half as much again as the one behind them, and past the 200th the percent rose
+    // to over five at the 250th: the wall.
+    const most = (content, from, to) => Math.max(...LEVELS.slice(from - 1, to).map((level) => 100 * (e.xpToNext(level, content) / e.xpToNext(level - 1, content) - 1)));
+    assert.deepEqual([[3, 20], [100, 300]].map(([from, to]) => [before, server0].map((content) => Math.round(10 * most(content, from, to)) / 10)), [[50, 26.9], [5.3, 2.4]]);
+  });
 
-  test('the first twelve levels need twice the XP, and only the first of the character what it did, as the introduction waits for the second', () => {
-    assert.deepEqual(LEVELS.slice(0, 12).map((level) => e.xpToNext(level, server0)), [217, ...NEEDS_BEFORE.slice(1, 12).map((need) => 2 * need)]);
-    assert.deepEqual(LEVELS.slice(0, 12).map((level) => e.classXpToNext(level, server0)), NEEDS_BEFORE.slice(0, 12).map((need) => Math.round(2 * need * 0.6)));
+  test('no level is quicker than it was, and the way to a level takes about twice as long', () => {
+    const times = (level) => hoursOf(level, server0) / hoursOf(level, before);
+    assert.ok(times(1) > 1 && LEVELS.slice(1).every((level) => times(level) > 1.29));
+    const ways = [50, 100, 200, 250, 300, 400, 500].map((level) => Math.round((10 * wayTo(level, server0)) / wayTo(level, before)) / 10);
+    assert.deepEqual(ways, [1.9, 2, 2.7, 3.1, 2.1, 1.8, 1.9]);
+    // The levels before the wall took nearly as long one as another, so there an even curve is dearest: about four times.
+    for (const level of LEVELS.slice(189, 240)) assert.ok(times(level) > 3.3 && times(level) < 4.4, `${level}: ${times(level)}`);
+    // A class's level takes the same hours, in its own XP.
+    for (const level of LEVELS) assert.equal(e.classXpToNext(level, server0), e.xpToNext(level, server0) * 0.6, `class ${level}`);
+  });
+
+  test('the first exploration still ends the first level, and the first skill is within the first day', () => {
     // The narrator leads from the first report to the Statystyki, open from level 2: the first exploration has to bring it.
     for (const { id: classId } of server0.classes) {
       const character = newCharacter(classId, { level: 1, classLevel: 1 });
       const area = server0.areasById['windfalls-edge'];
       const { maxHp } = e.playerCombatant({ character, equipped: [], name: 'Mira', area }, server0);
       const { result, xp } = e.simulateHunt({ character, equipped: [], hp: maxHp, name: 'Mira', areaId: area.id, minutes: 30, seed: `first:${classId}` }, server0);
-      assert.ok(result === 'success' && xp >= e.xpToNext(1, server0) && xp < 2 * NEEDS_BEFORE[0], `${classId}: ${xp} XP`);
+      assert.ok(result === 'success' && xp >= e.xpToNext(1, server0) && xp < e.xpToNext(1, server0) + e.xpToNext(2, server0), `${classId}: ${xp} XP`);
     }
-  });
-
-  test('up to the hundredth level it is twice as long, and then at most three times up to the 250th', () => {
-    const times = (level) => hoursOf(level, server0) / hoursOf(level, before);
-    for (const level of LEVELS.slice(1, 100)) assert.ok(times(level) > 1.94 && times(level) < 2.08, `${level}: ${times(level)}`);
-    for (const level of LEVELS.slice(99, 250)) assert.ok(times(level) < 3, `${level}: ${times(level)}`);
-    assert.ok(LEVELS.slice(99, 242).every((level) => times(level) > 1.99));
-    // Past the 350th no level is shorter than it was. Before it, from the 268th on, some are: an even curve cannot
-    // keep within three times at the 210th and reach what the 300th took too.
-    assert.deepEqual([LEVELS.slice(1).find((level) => times(level) < 1), LEVELS.findLast((level) => level > 1 && times(level) < 1)], [268, 349]);
-    // A class's level takes the same hours, in its own XP.
-    for (const level of LEVELS.slice(1)) assert.equal(e.classXpToNext(level, server0), Math.round(e.xpToNext(level, server0) * 0.6), `class ${level}`);
-  });
-
-  test('no part of the way gets steep all of a sudden: past the first levels each is dearer than the last by less and less, never by more', () => {
-    let least = Infinity;
-    growth(server0, 9).forEach((percent, index) => {
-      assert.ok(percent > 0 && percent <= least + 0.02, `level ${index + 9}: ${percent}% after ${least}%`);
-      least = Math.min(least, percent);
-    });
-    // The XP the player sees grows as evenly.
-    const xp = LEVELS.slice(9).map((level) => e.xpToNext(level, server0) / e.xpToNext(level - 1, server0));
-    assert.ok(xp.every((times, index) => index === 0 || times <= xp[index - 1] + 0.0002));
-    // Before, near the 250th level each took over 4% more than the one behind it.
-    assert.ok(Math.max(...growth(before, 200)) > 4.5 && Math.max(...growth(server0, 100)) < 1.04);
+    // Whoever looks in four times a day gathers on the first one some seven thousand XP, over half of them at the second place,
+    // open from the sixth level (the model of two players, DECISIONS.md): with these sums the skill comes after 15 hours.
+    const sum = (need, to) => LEVELS.slice(0, to - 1).reduce((all, level) => all + need(level, server0), 0);
+    assert.ok(sum(e.xpToNext, 6) < 3500 && sum(e.classXpToNext, 10) < 6700, `${sum(e.xpToNext, 6)}, ${sum(e.classXpToNext, 10)}`);
   });
 
   test('everything opens where it does on server 1 but the longer explorations, and what has gone up keeps the level it opened at', () => {
@@ -199,34 +202,30 @@ describe('server 1 is the accepted plan', () => {
     });
   });
 
-  test('a level takes the hours of the plan, and nothing but the need reads them', () => {
-    for (const level of LEVELS.slice(0, levels.asToday)) assert.equal(e.xpToNext(level, server1), NEEDS_BEFORE[level - 1], `level ${level}`);
-    const hoursOf = (level, content) => e.xpToNext(level, content) / e.xpPerHour(level, content);
-    for (const { level, hours } of levels.hours.filter((point) => point.level > levels.asToday && point.level < levels.growth[0][0])) {
-      assert.ok(Math.abs(hoursOf(level, server1) - hours) < 0.001 * hours, `level ${level}: ${hoursOf(level, server1)} h`);
+  test('a level takes the hours of the plan up to the hundredth, then a fifth more than on server 0, and nothing but the need reads them', () => {
+    // The plan's levels 5–8 were cheap ones and then a jump each: an even curve goes past them, and meets the plan from the 10th on.
+    for (const [level, hours] of Object.entries({ 12: 11, 15: 13.4, 20: 16.2, 25: 18.8, 30: 21.4, 40: 25.6, 50: 28.8, 75: 35, 100: 41 })) {
+      assert.ok(Math.abs(hoursOf(Number(level), server1) / hours - 1) < 0.08, `level ${level}: ${hoursOf(Number(level), server1)} h`);
     }
-    // Past the 150th it goes on evenly, as on server 0, whose levels stay the shorter ones all the way.
-    const percent = (level) => 100 * (hoursOf(level, server1) / hoursOf(level - 1, server1) - 1);
-    for (const level of LEVELS.slice(150)) assert.ok(percent(level) < 1.04 && (level < 171 || percent(level) <= percent(level - 1) + 0.02), `level ${level}: ${percent(level)}%`);
-    assert.ok(LEVELS.slice(1).every((level) => level < 6 || hoursOf(level, server1) > 1.18 * hoursOf(level, server0)));
-    for (const need of [e.xpToNext, e.classXpToNext]) assert.ok(LEVELS.slice(1).every((level) => need(level, server1) >= need(level - 1, server1)));
+    for (const need of [e.xpToNext, e.classXpToNext]) assert.ok(LEVELS.every((level) => need(level, server1) >= need(level, server0)));
+    for (const level of LEVELS.slice(199)) assert.ok(Math.abs(e.xpToNext(level, server1) / e.xpToNext(level, server0) - 1.2) < 0.02, `level ${level}`);
     // Whatever a fight, a reward or a place is counted by stays.
     for (const level of LEVELS) {
       const [was, ...servers] = [before, server0, server1].map((content) => [e.gearLevel(level, content), e.huntingHours(level, content), e.xpPerHour(level, content)]);
       for (const one of servers) assert.deepEqual(one, was, `level ${level}`);
     }
-    // The hundredth level after 2573 hours of exploring in place of 596: some four months for whoever
+    // The hundredth level after 2544 hours of exploring in place of 596 (2573 in the plan): some four months for whoever
     // looks in four times a day, two for whoever plays all day (3563). On server 0 twice the 596.
-    const upTo100 = (content) => Math.round(LEVELS.slice(0, 99).reduce((sum, level) => sum + hoursOf(level, content), 0));
-    assert.deepEqual([before, server0, server1].map(upTo100), [596, 1191, 2573]);
+    assert.deepEqual([before, server0, server1].map((content) => Math.round(wayTo(100, content))), [596, 1179, 2544]);
   });
 
-  test('the first ten levels of a class cost what they did, so the first skill comes on the first day', () => {
-    const plain = NEEDS_BEFORE.map((need) => Math.round(need * 0.6));
-    for (const level of LEVELS.slice(0, 10)) assert.equal(e.classXpToNext(level, server1), plain[level - 1], `class ${level}`);
-    for (const level of LEVELS.slice(17)) assert.equal(e.classXpToNext(level, server1), Math.round(e.xpToNext(level, server1) * 0.6), `class ${level}`);
-    // Between them each level is as many times dearer against server 0 as the one before: no jump.
-    for (let level = 11; level < 18; level += 1) assert.ok(e.classXpToNext(level, server1) / e.classXpToNext(level - 1, server1) < 2.6, `class ${level}`);
+  test('the first levels of a class have numbers of their own, so the first skill does not wait for days', () => {
+    const { classXp } = levels;
+    const share = (level) => e.xpToNext(level, server1) * 0.6;
+    for (const level of LEVELS) assert.equal(e.classXpToNext(level, server1), classXp[level - 1] ?? share(level), `class ${level}`);
+    // Never dearer than the character's pace would make them, and up to the tenth a fifth of it.
+    const sum = (need) => LEVELS.slice(0, 9).reduce((all, level) => all + need(level), 0);
+    assert.ok(classXp.every((xp, index) => xp <= share(index + 1)) && sum((level) => classXp[level - 1]) < 0.2 * sum(share));
   });
 
   test('a faint takes and the Plac treningowy gives what they did, on both servers', () => {
@@ -239,11 +238,11 @@ describe('server 1 is the accepted plan', () => {
     }
     // The yard's page tells the true share of a level here.
     const share = (content) => e.trainingLevelShare(60, 1000, content);
-    assert.ok(share(server1) < share(before) / 3 && Math.abs(share(before) / share(server0) - 2) < 0.02);
+    assert.ok(share(server1) < share(before) / 3 && Math.abs(share(before) / share(server0) - 1.93) < 0.02);
     // And so does the building's own line, whatever level its owner's class is.
     const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, classLevel))[1];
-    assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5%', '2,5%']);
-    assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['5%', '5%', '3,4%', '13,6%']);
+    assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5,2%', '2,5%']);
+    assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['6,6%', '5,2%', '2,4%', '7,6%']);
   });
 
   test('an exploration is the same fight for the same reward as before, on both servers', () => {
@@ -403,15 +402,14 @@ describe('the rules a pace is checked by', () => {
       [(pace) => { pace.settlement.modules[0].id = 'nowhere'; delete pace.settlement.modules[0].level; }, /moduł nowhere nie ma poziomu/],
       [(pace) => { pace.freeResetUntil = 'stable'; }, /nie otwiera się na poziomie klasy/],
       [(pace) => { delete pace.mounts.pony; }, /mounts: mają tam być pony, horse, steed/],
-      [(pace) => { pace.levels.hours[8].hours = 1; }, /kosztuje mniej niż poprzedni/],
-      [(pace) => { pace.levels.hours.splice(-2); }, /muszą sięgać od poziomu 4 do 150, gdzie zaczyna się growth/],
-      [(pace) => { pace.levels.growth[1][0] = 151; }, /serwer 1\): levels.growth musi iść po poziomach, najwyżej do 500/],
+      [(pace) => { pace.levels.xp[8] = 9; }, /9\. poziom postaci nie kosztuje więcej niż poprzedni/],
+      [(pace) => { pace.levels.xp.pop(); }, /serwer 1\): levels\.xp ma 499 liczb, a poziomów jest 500/],
+      [(pace) => { pace.levels.classXp.pop(); }, /serwer 1\): 24\. poziom klasy drożeje o większy procent niż poprzedni/],
       [(pace) => { pace.unlocks.fishing.level = 5; }, /fishing otwiera się na poziomie 5, przed zakładką Profesje/],
       [(pace) => { pace.unlocks['hunts-2h'].level = 40; }, /musi wydłużać eksploracje/],
       [(pace) => { pace.harder.hell = 20; }, /przed Trudną/],
       // Server 0's own numbers, and whose openings it takes.
-      [(_, data) => { data.pace.servers[0].levels.growth.at(-1)[0] = 501; }, /serwer 0\): levels.growth musi iść po poziomach, najwyżej do 500/],
-      [(_, data) => { Object.assign(data.pace.servers[0].levels, { classAsToday: 10, classJoins: 10 }); }, /serwer 0\).*classAsToday/],
+      [(_, data) => { data.pace.servers[0].levels.xp[249] += 100000; }, /serwer 0\): 250\. poziom postaci drożeje o większy procent niż poprzedni/],
       [(_, data) => { data.pace.servers[0].unlocks['hunts-2h'].level = 60; }, /serwer 0\).*musi wydłużać eksploracje/],
       [(_, data) => { data.pace.servers[0].like = '7'; }, /serwer 0\): like: nie ma serwera „7”/],
       [(_, data) => { data.pace.servers[0].like = '0'; }, /serwer 0\): like: nie ma serwera „0”/],

@@ -374,15 +374,14 @@ export const epicSkinsState = () => epicSkins;
 // The server's pace (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
 // „Tempo serwera w jednym miejscu”): the number of a server with an entry
 // there, which says what its levels cost and from which level each part of
-// the game opens; "0" is the game, which plays the data's own numbers
-// ("data", a name without an entry, as most tests do) till its curve comes
-// with its migration. It travels as the switches above do:
+// the game opens; "0" is the game. It travels as the switches above do:
 // content.js lays its numbers over the data once, the page gets them with the
 // content, and so does the iPhone app, whose code needs no mark for it. A
 // deployment never changes its PACE: its characters' XP would mean other
 // levels. When the numbers of an entry change, the characters go along by a
-// migration (tools/level-curve.mjs --migration). The dev server takes another
-// with --var PACE:1.
+// migration (0351_slower_levels.sql). The dev server takes another with --var
+// PACE:1, and a name without an entry ("data") plays the data's own numbers,
+// as most tests do.
 export const serverPace = () => pace;
 // Which of the game's servers this is (door.js): "0", the game's own, or another
 // by its number. A pace may also have a name that is no server's.
