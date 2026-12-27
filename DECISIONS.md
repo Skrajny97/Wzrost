@@ -24067,7 +24067,7 @@ Autor (27.12.2026): „we wprowadzeniu i na początku gry dalej wyświetla się 
 1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach, także ta o pierwszym zimowym zadaniu, kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą.
 2. **Zimowe zadania** kończą się 27 grudnia o północy, więc każdy zdąży odebrać nagrody z tego dnia. Autor: „ogólnie Szczodre Gody się zakończyły i trzeba im zrobić out”. Mają własne dni (`quests.days` w `data/winter.json`), niezależne od zimowego Obozu. Dni na kolejny rok trzeba ustalić z autorem.
 3. **Zimowy wygląd** zostaje do 31 grudnia (`camp`) i 1 stycznia znika sam. Autor: „zimowy wygląd nie robi out mówiłeś do 31 grudnia” i „tylko Szczodre Gody przecież odeszły”. Potem ma go tylko ten, kto otworzył wszystkie okienka i włączył go w Ustawieniach. Zimowe towary w Sklepie Systemu też zostają do 31 grudnia, bo taki termin gracze mają pokazany.
-4. **Szybkie Polowanie.** Kwestia zaczyna się od „Gdy zabraknie Ci czasu…”, po angielsku od „When you lack…”. Do wyboru na stronie ocen (3719, 3720); do tego czasu gra odtwarza dotychczasowe polskie nagranie z uciętym pierwszym słowem i nowe angielskie.
+4. **Szybkie Polowanie.** Kwestia brzmi teraz: „Gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie.”, po angielsku „When you lack the time for a long exploration, reach for the Quick Hunt.”. Autor wybrał nagrania 3719-2 i 3720-2 i kazał usunąć z nich drugie zdanie („Czeka w Walce, pod »Wyrusz«”), bo ekran wygląda już inaczej. Przy okazji: „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” (27.12.2026), osobne zadanie.
 5. **Społeczność.** Od 15.12.2026 zamiast zakładek u góry są kafelki, a narrator dalej mówił „U góry przełączasz zakładki”. Kwestia zaczyna się teraz od nazw: „Znajomi, Ranking, Gildia, Przymierze i Sława”, z nagraniem uciętym w tym samym miejscu. Pełne zdanie do wyboru na stronie ocen (3721).
 6. **Testy:** `test/winter.test.js` (25, 27, 28 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
 
@@ -24096,7 +24096,7 @@ Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez wz
 2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
 3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.
 
-## Tablica zleceń: Bogumił i dwa kafelki (3725, 27.12.2026, czeka na ocenę)
+## Tablica zleceń: Bogumił i dwa kafelki (3725, 27.12.2026, przyjęte)
 
 Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na górze jest Bogumił i możliwość podarunków itp. pod nim 2 kafelki (trochę jak u Pustelnika) - Zlecenia i Poszukiwani i odpowiednio otwierają się wspomniane”. To zmienia układ z 3549, w którym zlecenia stały pierwsze, a Bogumił pod nimi.
 
