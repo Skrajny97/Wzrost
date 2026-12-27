@@ -514,7 +514,6 @@ for (const variant of VARIANTS) {
 // what wins them. The game as it is, not the proposal's.
 if (!PROPOSAL) {
   const game = VARIANTS[0].content;
-  const rules = engine.arenaRules(game).duel;
   const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
   const span = (list) => `${Math.min(...list)}–${Math.max(...list)}`;
   // arenaDuel with each side's HP times a factor (its summons' with it).
@@ -526,9 +525,7 @@ if (!PROPOSAL) {
     const ally = side(attacker, 'a0', 'ally', scaleA);
     const enemy = side(defender, 'e0', 'enemy', scaleD);
     const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`arena:${seed}`), content: game, record: false });
-    const shares = [engine.judgeShare(fight, [ally]), engine.judgeShare(fight, [enemy])];
-    if (fight.won !== null) return fight.won ? 1 : 0;
-    return Math.abs(shares[0] - shares[1]) <= rules.drawMargin ? 0.5 : shares[0] > shares[1] ? 1 : 0;
+    return fight.won === null ? 0.5 : fight.won ? 1 : 0;
   };
   const without = (fighter, skillId) => {
     const skills = { ...fighter.character.skills };

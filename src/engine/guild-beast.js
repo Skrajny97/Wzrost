@@ -147,7 +147,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
   // late and end game's growth, as in the Wieża Solo (438.3 A).
   const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content, { growth: content.balance.monsters.soloGrowth });
   const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast), ...(boss && { boss }) };
-  const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait });
+  const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait, maxActions: content.balance.combat.attackMoves });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(beast.hp, Math.max(0, beast.hp - left));
   return {
@@ -155,7 +155,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
     hp: beast.hp - damage,
     fallen: beast.hp - damage <= 0,
     // Whether the character stood to the end: true when the beast fell,
-    // false when the character did, null when the fight dragged on.
+    // false when the character did, null when the attack's time was up.
     won: fight.won,
     actions: fight.actions,
     log: fight.events.map((event) => event.text),
@@ -163,6 +163,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
     // Atakuj w Bestii Gildii niech pokaże się ta walka symulacja").
     replay: {
       won: fight.won,
+      ...(fight.won === null && { over: true }),
       allies: [combatantView(ally, beast.level, content)],
       enemies: [combatantView(foe, ally, content)],
       events: fight.events,

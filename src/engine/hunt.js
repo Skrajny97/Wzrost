@@ -13,8 +13,8 @@
 // and XP from monsters far below the character's level drops as the character
 // levels up during the exploration. HP carries over between fights and
 // recovers only partly. A lost fight ends the exploration with fainting (or,
-// against the local elite or the champion in a safe region, with a wounded
-// retreat). The champion, the strongest creature of a region, waits in one
+// against the local elite or the champion in a safe region, with a lucky
+// escape), a draw does not. The champion, the strongest creature of a region, waits in one
 // inner region: it almost always leaves its material, the rarest of the
 // region, and sometimes a chest with an epic or rarer item. A character sent
 // out to avoid them (avoidRare) meets neither the elite nor the champion, one
@@ -1358,7 +1358,7 @@ export function simulateHunt(
     // the wanted's, the champion, an elite fight, then a demanding one,
     // otherwise the toughest group.
     const score =
-      fight.won !== true
+      fight.won === false
         ? 4e9
         : (meeting ? 3.5e9 : encounter.champion ? 3e9 : encounter.elite ? 2e9 : encounter.tough ? 1e9 : 0) + enemies.reduce((/** @type {number} */ sum, /** @type {Record<string, any>} */ e) => sum + e.maxHp, 0);
     if (!key || score > key.score) key = { score, index: summary.index };
@@ -1370,6 +1370,19 @@ export function simulateHunt(
       mate.out = true;
       lines.push(say(texts, 'companionDown', step, { name: mate.unit.name }));
     }
+
+    // The rest after a fight the exploration goes on from: a share of the
+    // missing HP back, and a player's of the missing mana (restedMana, up to
+    // the most it fought with).
+    const rest = () => {
+      fighters.forEach((/** @type {Record<string, any>} */ fighter, /** @type {number} */ index) => {
+        const back = Math.round((fighter.unit.maxHp - fighter.hp) * Math.min(1, fighter.unit.recovery + pace.restBonus));
+        if (fighter === me) summary.recovered = back;
+        fighter.hp += back;
+        fighter.mana = restedMana(fighter.mana, players[index].maxMana ?? 0, content, area.trait);
+      });
+      for (const mate of fighting.filter((one) => !one.out)) mate.hp += Math.round((mate.unit.maxHp - mate.hp) * Math.min(1, mate.unit.recovery + pace.restBonus));
+    };
 
     if (fight.won === true) {
       let fightXp = 0;
@@ -1437,15 +1450,7 @@ export function simulateHunt(
       xp += summary.xp;
       reached = gainXp(reached.level, reached.xp, summary.xp, (level) => xpToNext(level, content), maxLevel);
       gold += summary.gold;
-      // The rest: a share of the missing HP back, and a player's of the
-      // missing mana (restedMana, up to the most it fought with).
-      fighters.forEach((/** @type {Record<string, any>} */ fighter, /** @type {number} */ index) => {
-        const back = Math.round((fighter.unit.maxHp - fighter.hp) * Math.min(1, fighter.unit.recovery + pace.restBonus));
-        if (fighter === me) summary.recovered = back;
-        fighter.hp += back;
-        fighter.mana = restedMana(fighter.mana, players[index].maxMana ?? 0, content, area.trait);
-      });
-      for (const mate of fighting.filter((one) => !one.out)) mate.hp += Math.round((mate.unit.maxHp - mate.hp) * Math.min(1, mate.unit.recovery + pace.restBonus));
+      rest();
 
       lines.push(say(texts, 'victory', step), word(content, 'HP: {before} → {after}. +{xp} XP, +{gold} złota.', { before: hpBefore, after: summary.hpAfter, xp: summary.xp, gold: summary.gold }));
       if (Object.keys(summary.materials).length > 0) {
@@ -1465,17 +1470,21 @@ export function simulateHunt(
       continue;
     }
 
-    if (fight.won === false) {
-      result = (encounter.elite || encounter.champion || meeting) && area.safe ? 'escaped' : 'fainted';
-      for (const fighter of fighters) fighter.hp = Math.max(1, Math.round(fighter.unit.maxHp * tuning.hpAfterFaint));
-      lines.push(say(texts, result === 'fainted' ? 'defeat' : 'escape', step, { target: me.unit.name }));
-      endedAt = event.t;
-    } else {
-      result = 'escaped';
-      for (const fighter of fighters) fighter.hp = Math.max(1, fighter.hp);
+    // A draw, as nobody could finish the fight (combat.js, standstill):
+    // nothing for it, and after a rest the exploration goes on. Until
+    // 27.12.2026 a fight ended after 300 moves and the party went home.
+    if (fight.won === null) {
+      rest();
       lines.push(say(texts, 'draw', step, { target: me.unit.name }));
-      endedAt = event.t;
+      if (summary.recovered > 0) lines.push(say(texts, 'recover', step, { hp: summary.recovered }));
+      entries.push({ t: event.t, type: 'fight', fight: summary.index, text: lines.join(' ') });
+      continue;
     }
+
+    result = (encounter.elite || encounter.champion || meeting) && area.safe ? 'escaped' : 'fainted';
+    for (const fighter of fighters) fighter.hp = Math.max(1, Math.round(fighter.unit.maxHp * tuning.hpAfterFaint));
+    lines.push(say(texts, result === 'fainted' ? 'defeat' : 'escape', step, { target: me.unit.name }));
+    endedAt = event.t;
     summary.hpAfter = me.hp;
     entries.push({ t: event.t, type: 'fight', fight: summary.index, text: lines.join(' ') });
     break;
@@ -1524,7 +1533,7 @@ export function simulateHunt(
     hpStart,
     hpEnd: me.hp,
     maxHp: me.unit.maxHp,
-    // The fights it was to have, a faint or a retreat ending it sooner, for
+    // The fights it was to have, a lost one ending it sooner, for
     // the Wieści z wyprawy (hunt-news.js): „walka 3 z 6” tells nothing of
     // how it ends.
     plannedFights: fightCount,

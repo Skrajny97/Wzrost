@@ -1054,7 +1054,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Arena (762 A; src/engine/pvp-arena.js, src/server/pvp-arena.js): walki z postaciami innych graczy, pięć dziennie, ocena jak w szachach, tabela tygodnia z nagrodami i sezon miesięczny. Opis zasad w $comment bloku w data/settlement.json.",
-      "required": ["fightsPerDay", "winMinutes", "rivals", "duel", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
+      "required": ["fightsPerDay", "winMinutes", "rivals", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "fightsPerDay": { "type": "integer", "minimum": 1 },
@@ -1070,14 +1070,6 @@
             "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali, na wszystkich trzech Arenach (w drużynach i kartach od 3413 A, 23.12.2026), tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
             "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." },
             "seriesSamples": { "type": "integer", "minimum": 1, "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tym z rywali, z którym średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdym rywalem liczy z tylu próbnych pojedynków." }
-          }
-        },
-        "duel": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["drawMargin"],
-          "properties": {
-            "drawMargin": { "type": "number", "minimum": 0, "maximum": 1, "description": "Remis, gdy części własnego HP, które zostały obu stronom, różnią się najwyżej o tyle (1496 A; HP przyjęte przez przywołańce strony liczy się, jakby trafiło w postać)." }
           }
         },
         "rating": {
@@ -1146,7 +1138,7 @@
           "type": "object",
           "required": [
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
-            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "winGold", "gained", "goldRule", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
+            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "winGold", "gained", "goldRule", "standstill", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
             "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
@@ -1238,7 +1230,6 @@
           "required": [
             "fightsPerDay",
             "rivals",
-            "battle",
             "rating",
             "season",
             "table",
@@ -1285,21 +1276,6 @@
                   "type": "integer",
                   "minimum": 1,
                   "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tą z drużyn, z którą średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdą drużyną liczy z tylu próbnych walk."
-                }
-              }
-            },
-            "battle": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "drawMargin"
-              ],
-              "properties": {
-                "drawMargin": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 1,
-                  "description": "Remis, gdy udziały HP obu drużyn na paskach różnią się najwyżej o tyle."
                 }
               }
             },
@@ -1399,7 +1375,7 @@
             },
             "texts": {
               "type": "object",
-              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "season", "locked", "gone", "noReward"],
+              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "standstill", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "season", "locked", "gone", "noReward"],
               "additionalProperties": {
                 "anyOf": [
                   { "type": "string", "minLength": 1 },

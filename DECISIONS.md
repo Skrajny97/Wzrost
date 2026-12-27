@@ -24188,3 +24188,15 @@ Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w 
 3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
 4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
 5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
+
+## Każda walka toczy się do końca (27.12.2026, od 0.8.96)
+
+Autor, po zrzucie z Discorda, na którym drużyna gracza zrobiła odwrót przy połowie HP poszukiwanego: „Nie wiem czy powinno być coś takiego dalej jak odwrót w tej grze albo, że sędzia kończy walkę, powinni ogólnie wszyscy walczyć do końca chyba, że wychodzi to na remis i niemożliwość dociągnięcia do końca.” Dotąd każdą walkę po 300 ruchach przerywał limit: na wyprawie drużyna robiła odwrót i wracała do obozu, a na Arenie, w drużynach, w Najazdach i w Wojnach gildii sędzia patrzył, komu zostało więcej HP (1632 C, 1271 B, 1496 A). Tego już nie ma.
+
+1. **Walka trwa, aż padnie jedna ze stron.** Wszędzie tak samo: wyprawy, zdarzenia, Portale, Wieże, Labirynt, Sala prób, Mapa za Bramą, Arena, drużyny, Najazdy, Wojny gildii i oblężenia.
+2. **Remis tylko wtedy, gdy nikt nie potrafi wygrać.** Od 300. ruchu gra co 300 ruchów patrzy, czy któraś strona jest bliżej przegranej niż ostatnio: czy jej najniższe HP spadło choć o 1%. Gdy nie, dalsza walka nic nie zmieni i jest remis (`balance.json`: `combat.standstill`). Najdłuższa walka to 3000 ruchów (`maxActions`), żeby jedna nie zajęła serwera, a raport zmieścił się w bazie: 1000 ruchów to około 280 kB.
+3. **Remis nie kończy wyprawy.** Za taką walkę nie ma łupów, drużyna odpoczywa i idzie dalej. W Najazdach remis to obrona, a na Arenie zwykły remis.
+4. **Jeden atak na wspólny pasek HP trwa tyle co dotąd,** czyli 300 ruchów (`attackMoves`): Postrach Krainy, Leże Bestii, strażnicy i obrońcy Podboju, strażnicy na szlaku Wyprawy Gildii. Tam liczą się zadane obrażenia, a nie wygrana, więc bez końca ataku jedna wytrzymała postać zbijałaby pasek całej gildii. Taki atak kończy się na ekranie słowami „Koniec ataku”.
+5. **Co to zmienia w balansie.** Prawie nic. Zwykłe postacie na wyprawach w najwyższym miejscu, od 40. do 300. poziomu, doszły do limitu w jednej na około 4900 walk (z poszukiwanym z groźnego listu), a w 640 pojedynkach form tego samego poziomu ani razu. Odwrót trafiał się postaciom o mocnym leczeniu i słabym ciosie przeciw stworom z dużym HP, najczęściej poszukiwanym.
+6. **Słowo „odwrót” znika z gry.** Przegrana z elitą albo czempionem w bezpiecznej krainie dalej nie kosztuje omdlenia, ale nazywa się porażką.
+

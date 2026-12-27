@@ -215,7 +215,7 @@ export function conquestDefenderFight({ attacker, defender, bar, seed, power = 1
   /** @type {Record<string, any>} */
   const foe = { ...duelist(defender, 'e0', 'enemy', content), maxHp: bar.maxHp, hp: bar.hp };
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [foe], rng: createRng(`arena:${seed}`), content, record, lows: true }));
+  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [foe], rng: createRng(`arena:${seed}`), content, record, lows: true, maxActions: content.balance.combat.attackMoves }));
   /** @type {number} */
   const left = fight.lowest[foe.id];
   return {
@@ -227,6 +227,7 @@ export function conquestDefenderFight({ attacker, defender, bar, seed, power = 1
     actions: fight.actions,
     replay: {
       won: fight.won,
+      ...(fight.won === null && { over: true }),
       allies: [combatantView(ally, foe, content)],
       enemies: [combatantView(foe, ally, content)],
       events: fight.events,

@@ -259,7 +259,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
   // No elite to whoever strikes elites harder (`boss`, combat.js bigGame).
   const foe = { ...unit, maxHp: boss.maxHp, hp: boss.hp, boss: true };
   const allies = [player, ...mates];
-  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait });
+  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait, maxActions: content.balance.combat.attackMoves });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(boss.hp, Math.max(0, boss.hp - left));
   return {
@@ -271,6 +271,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
     log: fight.events.map((event) => event.text),
     replay: {
       won: fight.won,
+      ...(fight.won === null && { over: true }),
       allies: allies.map((ally) => combatantView(ally, boss.level, content)),
       enemies: [combatantView(foe, player, content)],
       events: fight.events,

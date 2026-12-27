@@ -320,11 +320,10 @@ async function arenaView(db, player, record, rivals, now, defences = null, tabs 
       due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(arenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
     },
     season: { endsAt: season.endsAt },
-    // The numbers the rules name; the moves are any fight's.
+    // The numbers the rules name.
     numbers: {
       perDay: arena.fightsPerDay,
       rerolls: arena.rivals.rerollsPerDay,
-      moves: content().balance.combat.maxActions,
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),
       ...winNumbers(row),
