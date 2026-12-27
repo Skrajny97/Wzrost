@@ -104,9 +104,20 @@ export function relationsWith(relations, reputation, content) {
  */
 export function withBrotherhoodsModule(settlement) {
   const { words, trophies } = settlement.brotherhoodsModule ?? {};
-  const own = words ? overlayTexts(settlement, words) : settlement;
-  return own.wanted && trophies?.wantedTexts ? { ...own, wanted: { ...own.wanted, texts: { ...own.wanted.texts, ...trophies.wantedTexts } } } : own;
+  return withTrophyWords(words ? overlayTexts(settlement, words) : settlement, trophies);
 }
+
+// The Osada's data with the wanted posters' words of the creatures' trophies
+// (`trophies`, the module's, with `own` in place of some of them where the
+// trophies come with the Chata: house.json, posters).
+/**
+ * @param {Record<string, any>} settlement
+ * @param {Record<string, any> | undefined} trophies
+ * @param {Record<string, string>} [own]
+ * @returns {Record<string, any>}
+ */
+export const withTrophyWords = (settlement, trophies, own = {}) =>
+  settlement.wanted && trophies?.wantedTexts ? { ...settlement, wanted: { ...settlement.wanted, texts: { ...settlement.wanted.texts, ...trophies.wantedTexts, ...own } } } : settlement;
 
 // What a brotherhood's standing at `index` gives, in the words of the
 // Osada's panel (brotherhoodsPanel.perks): the Kuźnia's discount for the

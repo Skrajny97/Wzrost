@@ -76,6 +76,8 @@ describe('the data without a pace is the game as it was', () => {
         stats: 2, 'quick-hunts': 2, portals: 3, community: 5, skills: 'class 10', evolution: 'class 50', professions: 10, crafting: 15, 'world-boss': 15,
         mining: 25, jewelcrafting: 25, fishing: 25, farming: 25, cooking: 25, settlement: 20, cultivation: 20, arena: 25, party: 10, guild: 30,
         'hunts-1h': 25, 'hunts-2h': 35, 'hunts-4h': 50, 'hunts-8h': 75, towers: 50, labyrinth: 30, oak: 100,
+        // Not decided yet (3682), so whatever the data says.
+        house: before.unlocksById.house.level,
       },
       places: Object.fromEntries(PLACES.map((id) => [id, 20])),
       professions: { herbalism: 10, alchemy: 10, crafting: 15, mining: 25, jewelcrafting: 25, fishing: 25, farming: 25, cooking: 25 },

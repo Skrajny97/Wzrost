@@ -260,6 +260,7 @@ export async function enterPortal(context) {
     db
       .prepare(`UPDATE characters SET gold = gold + ?${stores.sql}${trophyGain.sql}, met = ?, portals = ?, version = version + 1 WHERE id = ?`)
       .bind(hunt.gold, ...stores.binds, ...trophyGain.binds, JSON.stringify([...met]), JSON.stringify(next), row.id),
+    ...trophyGain.house(db, now),
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({

@@ -7,11 +7,11 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace } from './features.js';
+import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -66,6 +66,7 @@ import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
 import insight from '../../data/insight.json' with { type: 'json' };
+import house from '../../data/house.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
@@ -124,6 +125,7 @@ import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
+import enHouse from '../../data/en/house.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
 import enStatPoints from '../../data/en/stat-points.json' with { type: 'json' };
@@ -182,6 +184,7 @@ const polishData = {
   'world-bosses': worldBosses,
   'day-signs': daySigns,
   invasions,
+  house,
   trophies,
   names,
   'stat-points': statPoints,
@@ -244,6 +247,7 @@ export const OVERLAYS = {
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
     invasions: enInvasions,
+    house: enHouse,
     trophies: enTrophies,
     names: enNames,
     'stat-points': enStatPoints,
@@ -275,7 +279,7 @@ function prepare(built, lang) {
   // about them (unlocks.json `feature`): read when asked, as the switches are
   // read for each request (features.js).
   Object.defineProperty(built, 'features', {
-    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : []), ...(oakThere() ? ['oak'] : [])],
+    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : []), ...(oakThere() ? ['oak'] : []), ...(houseOn() ? ['house'] : [])],
   });
 
   // The class evolutions, where the deployment has them on (features.js).
@@ -308,12 +312,13 @@ function prepare(built, lang) {
   };
   // The Arena's unlock only where the Arena is on, and the Labirynt's only
   // where the Labirynt is (features.js), so their levels show nowhere else;
-  // the oak's only where it stands in the Osada.
+  // the oak's only where it stands in the Osada, and the Chata's only where
+  // there are houses.
   const unlocksOf = (parts, without) => parts.unlocks.filter((unlock) => !without.includes(unlock.id));
   const unlocksWithout = {};
   const state = () => (!evolutionsOn() ? 'off' : fifthEvolutionOn() ? 'on' : fourthEvolutionOn() ? 'fourth' : thirdEvolutionOn() ? 'third' : 'second');
   const unlocksNow = () => {
-    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth']), ...(oakThere() ? [] : ['oak'])];
+    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth']), ...(oakThere() ? [] : ['oak']), ...(houseOn() ? [] : ['house'])];
     const key = `${state()}:${without.join(',')}`;
     unlocksWithout[key] ??= unlocksOf(evolutionParts[state()], without);
     return unlocksWithout[key];
@@ -328,19 +333,23 @@ function prepare(built, lang) {
   // The numbers of its gifts for the standings of before, which wait in the
   // Osada without it (giftsLeft in fresh-start.js).
   built.brotherhoodStart = place?.start ?? null;
+  // The Chata (house.js), only where HOUSE is on.
+  const own = built.house;
+  Object.defineProperty(built, 'house', { get: () => (houseOn() ? own : null) });
 
   // The Osada with the Bractwa module (#366; withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
   // without anything of it elsewhere, as before it.
   if (built.settlement?.brotherhoodsModule) {
     const { brotherhoodsModule, ...before } = built.settlement;
-    const settlementParts = { on: withBrotherhoodsModule(built.settlement), off: before };
-    Object.defineProperty(built, 'settlement', { get: () => settlementParts[brotherhoodsOn() ? 'on' : 'off'] });
-    // The creatures' trophies (#343) come with it (the module's `trophies`):
-    // what the creatures leave and the Encyklopedia's tab Trofea after the
-    // Bestiariusz with the chests of its thresholds. Without it no creature
-    // leaves one. The Sala trofeów counts the families known in full either
-    // way (3369 E, characters.js).
     const { trophies } = brotherhoodsModule;
+    const settlementParts = { on: withBrotherhoodsModule(built.settlement), house: withTrophyWords(before, trophies, own?.posters), off: before };
+    Object.defineProperty(built, 'settlement', { get: () => settlementParts[brotherhoodsOn() ? 'on' : houseOn() ? 'house' : 'off'] });
+    // The creatures' trophies (#343) come with it (the module's `trophies`),
+    // and with the Chata, whose Wystrój they raise: what the creatures leave,
+    // the Encyklopedia's tab Trofea after the Bestiariusz with the chests of
+    // its thresholds, and the words of the wanted posters. Without both no
+    // creature leaves one. The Sala trofeów counts the families known in full
+    // either way (3369 E, characters.js).
     if (trophies && built.encyclopedia) {
       const trophyParts = {
         on: {
@@ -351,7 +360,7 @@ function prepare(built, lang) {
         off: { trophies: [], trophyByMonster: Object.create(null), encyclopedia: built.encyclopedia },
       };
       for (const key of Object.keys(trophyParts.on)) {
-        Object.defineProperty(built, key, { get: () => trophyParts[brotherhoodsOn() ? 'on' : 'off'][key] });
+        Object.defineProperty(built, key, { get: () => trophyParts[trophiesOn() ? 'on' : 'off'][key] });
       }
     }
   }
@@ -669,6 +678,10 @@ export function publicContent() {
     // Whether the Walka has its Najazdy (src/client/invasions.js), where
     // INVASIONS is on (features.js); their words come with the module.
     invasions: invasionsOn() && Boolean(game.invasions),
+    // Whether a character may have a Chata (house.js), only where HOUSE is on
+    // (features.js): elsewhere the page is told nothing of it. The rest
+    // comes with the house itself.
+    ...(houseOn() && { house: true }),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,
@@ -846,7 +859,7 @@ export function publicContent() {
     materials: game.materials.map(({ id, name, gender, rarity, names, description }) => ({ id, name, gender, rarity, names, description })),
     parts: game.parts.map(({ id, name, rarity, description }) => ({ id, name, rarity, description })),
     // The creatures' trophies (#343) for the Encyclopedia's Trofea, each
-    // with its creature: none without the Bractwa module.
+    // with its creature: none without the Bractwa module or the Chata.
     trophies: game.trophies.map(({ id, monster, name, description }) => ({ id, monster, name, description })),
     appearances: game.appearances,
     // The skin tones: `drawn` is the portrait as drawn, the others have their

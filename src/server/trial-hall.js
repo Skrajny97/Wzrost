@@ -195,6 +195,7 @@ export async function enterTrialHall(context) {
       ),
     // The Próby Gildii's trials of creatures beaten (guild-trials.js).
     ...trialProgress(db, row.id, { kills }, now),
+    ...trophyGain.house(db, now),
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({

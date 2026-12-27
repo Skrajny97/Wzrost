@@ -104,6 +104,10 @@
     "name": "Brotherhood Oak",
     "message": "Brotherhood Oak unlocked in the Settlement. From now on orders, wanted posters, gifts and trade with the residents ripen acorns on it, and each one buys a privilege that works forever."
   },
+  "house": {
+    "name": "House",
+    "message": "House unlocked. In the Camp you can build a house of your own from wood and stone and furnish it your way."
+  },
   "core": {
     "name": "Core",
     "locked": "The Core unlocks when you defeat the first guardian of the System Labyrinth. You will find the Labyrinth in the Settlement, in the Trial Hall, from character level {labyrinthLevel}."
