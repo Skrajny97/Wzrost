@@ -23743,7 +23743,8 @@ Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe prz
 12. **`INSIGHT_FOR: "authors"`**: po włączeniu w grze stronę i zakup widzą na początku tylko konta autora i ci, którym autor go dał, żeby pierwszy prawdziwy zakup zrobił autor.
 13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta wchodzą na strony gry razem z włączeniem `INSIGHT`. Autor przyjął je 27.12.2026: „regulamin może tak wejść”.
 14. **Włączony w grze od 0.8.96 tylko dla autora** (27.12.2026: „Tak, włącz abonament na razie tylko na moim koncie”). Stripe i Google Play są ustawione i sprawdzone tego samego dnia (`stripe-check`, `play-check`): wszystkie zdarzenia, 49,99 zł co miesiąc, 7 dni prolongaty, w UE jako usługa. Dla graczy otwiera go dopiero słowo autora: `INSIGHT_FOR` „”.
-15. **Po angielsku** nazywa się „Author’s Insight”.
+15. **Wiadomość powitalna** (27.12.2026: „Przygotuj mi też wiadomość powitalną do tych co kupią Autorski Wgląd z podziękowaniem itp.”). Otwiera się raz, zaraz po pierwszym zakupie konta (`firstBuy` w widoku strony, `openWelcome` w `insight-pass.js`), po polsku i po angielsku, z podpisem autora, jakiego sobie życzył, i przyciskiem do Rozmów. Po kolejnym zakupie zostaje krótki komunikat „Autorski Wgląd już działa.”. Początek i zdanie o pomysłach napisał autor.
+16. **Po angielsku** nazywa się „Author’s Insight”.
 
 ## Autorski Wgląd: skórki wspierającego (3611, 26.12.2026)
 

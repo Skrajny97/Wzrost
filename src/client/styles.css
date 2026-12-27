@@ -59458,6 +59458,23 @@ button.ranking-guild {
   border-bottom: 1px solid rgba(217, 180, 90, 0.25);
 }
 
+/* The author's welcome after the first purchase, signed at its end. */
+.insight-hello:focus {
+  outline: none;
+}
+
+.insight-welcome > .button {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.insight .insight-signature {
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 20px;
+  font-weight: 700;
+}
+
 .insight-rows {
   display: grid;
   gap: 14px;
