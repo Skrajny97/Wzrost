@@ -1853,7 +1853,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 16,
-      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.2, 0.3], "words": "stanceAura" }
+      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.17, 0.25], "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -2067,7 +2067,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [4.06, 4.58], "single": [5.3, 5.65], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
+      "params": { "power": [4.06, 4.58], "single": [5.5, 5.85], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
     },
     {
       "id": "master-shot",
@@ -2215,8 +2215,8 @@
       "kind": "summon",
       "mana": 22,
       "manaShare": 0.125,
-      "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [1, 1.35], "power": [3.72, 4.32], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
+      "cooldown": 12,
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [1.08, 1.42], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
     },
     {
       "id": "bison-call",
@@ -2230,8 +2230,8 @@
       "kind": "summon",
       "mana": 22,
       "manaShare": 0.25,
-      "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.392, 0.561], "power": [0.632, 0.731], "charge": [2.075, 2.407], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.372, 0.527], "power": [4.83, 5.62] }] }
+      "cooldown": 12,
+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.425, 0.59], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.4, 0.555], "power": [5.365, 6.24] }] }
     },
     {
       "id": "miraculous-healing",
@@ -2624,7 +2624,7 @@
       "mana": 24,
       "manaShare": 0.25,
       "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [3.411, 3.88], "physical": true, "tank": true, "root": [0.2061, 0.3187], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.28, 0.78], "power": [3.411, 3.88], "physical": true, "tank": true, "root": [0.24, 0.37], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
     },
     {
       "id": "ancient-herd",

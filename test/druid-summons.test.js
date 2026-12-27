@@ -112,7 +112,7 @@ describe('the Druid line\'s summons: a quarter of the maximum mana a creature on
     const english = JSON.parse(readFileSync(new URL('../data/en/texts.json', import.meta.url), 'utf8'));
     const en = { ...content, texts: { ...content.texts, skillCostShare: english.skillCostShare } };
     assert.equal(skillCost(content.skillsById['ent-summon'], en), 'Cost: 25% of max mana, at most once every 11 turns.');
-    assert.equal(skillCost(content.skillsById['bison-call'], en), 'Cost: 50% of max mana, at most once every 11 turns.');
+    assert.equal(skillCost(content.skillsById['bison-call'], en), 'Cost: 50% of max mana, at most once every 12 turns.');
   });
 
   test('a Druid pays a quarter of its maximum mana for the Ent and for the Bear, on an exploration and in a duel alike (1495 A)', () => {

@@ -118,7 +118,7 @@ const isBlow = (event) => event.actor === 'a0' && (event.kind === 'hit' || event
 
 describe("a Kleryk's healing strikes and its blows heal by one share, everywhere", () => {
   test('the data: one share by form, told at the end of its trait in Polish and in English, and nothing left of the shares by the company and the place', () => {
-    assert.deepEqual(SMITES, { 'miracle-worker': 0.25, saint: 0.5, archangel: 0.6, seraph: 0.75 });
+    assert.deepEqual(SMITES, { 'miracle-worker': 0.3, saint: 0.5, archangel: 0.6, seraph: 0.75 });
     assert.deepEqual(STEALS, { 'demon-slayer': 0.1, prophet: 0.08, 'heaven-avenger': 0.1 });
     const english = englishOf('evolutions').evolutions;
     for (const [id, share] of Object.entries(SMITES)) {
