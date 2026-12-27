@@ -513,7 +513,7 @@ const companionKey = (companion) => String(companion.id);
 // 13.11.2026: "Niech w Labiryncie daje przeciwników z poziomem równo miedzy
 // klasą a postacią"; from 12.11 it was the higher of the two).
 // The creatures stand at it, come from the lands at or below it (the lands
-// open by the class level) and are as strong as on its newest place; the
+// open by the class level) and are as strong as `strengthByLevel` says; the
 // gold of the fights, elites, treasures and the merchant is measured by it.
 /**
  * @param {{ level: number, classLevel?: number | null }} character

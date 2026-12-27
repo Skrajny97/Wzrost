@@ -997,6 +997,18 @@ function checkReferences(data) {
   const companionCurve = data.balance.companions?.classLevelCurve ?? [];
   if (companionCurve.some(([level], i) => i > 0 && level <= companionCurve[i - 1][0])) errors.push('balance.json: companions.classLevelCurve musi rosnąć po poziomie klasy');
   if (companionCurve.some(([, factor]) => !(factor > 0))) errors.push('balance.json: companions.classLevelCurve ma mnożnik, który nie jest większy od zera');
+  // The creatures' strength outside the trips, a table of each module by
+  // their level (strengthByLevel, strengthAt in combatant.js): its points by
+  // rising level.
+  const rising = (/** @type {unknown} */ table, /** @type {string} */ where) => {
+    if (!Array.isArray(table)) for (const [key, inner] of Object.entries(table ?? {})) rising(inner, `${where}.${key}`);
+    else if (table.some(([level], i) => i > 0 && level <= table[i - 1][0])) errors.push(`${where} musi rosnąć po poziomie stwora`);
+  };
+  const tables = (/** @type {unknown} */ value, /** @type {string} */ where) => {
+    if (value === null || typeof value !== 'object') return;
+    for (const [key, inner] of Object.entries(value)) key === 'strengthByLevel' ? rising(inner, `${where}: ${key}`) : tables(inner, where);
+  };
+  for (const [name, value] of Object.entries(data)) tables(value, name);
   // The explorations' gold by the character's level (rewards.huntGold, the
   // same kind of curve): by rising level, never less gold than without it.
   const huntGold = data.balance.rewards.huntGold ?? [];
