@@ -4,17 +4,15 @@
 // of it is counted from what the account saw at its last look at each list
 // (insight_looks) and in each topic (insight_reads), by the ids of the chat's
 // messages, which only grow. The talks are server 0's for every server
-// (insight-guests.js), so another one asks it what waits there.
+// (insight-guests.js), so another one asks it for the numbers of its squares.
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
 import { tell } from './door.js';
 import { thisServer } from './features.js';
 import { talkChannel } from './insight-topics.js';
-import { insightOf } from './insight.js';
 
 const { newsMost } = data.talks;
-// How long the page of the subscription, or the game's own look every ten
-// minutes, waits for server 0 on another one.
+// How long the page of the subscription waits for server 0 on another one.
 const WAIT_MS = 2000;
 
 // A post (`m`) of someone else's, and in the ideas not one the account hides:
@@ -46,11 +44,14 @@ export const waitsOf = (row) => ({ ideas: row?.ideas_wait === 1, news: row?.news
 // What the Sklep Systemu's dot is lit for, or null: the author's answer in a
 // topic of one's own not read yet, a new vote or a new announcement while the
 // subscription works, and for the author (`author`) a new post of anyone's.
-export function insightDot(row, author = false) {
-  if (!row) return null;
+// `there`: the subscription of a player of another server there
+// (insight-guests.js), whose shop leads to the talks only if he has or had one.
+export function insightDot(row, author = false, there = null) {
+  if (!row || (there && !there.member && !author)) return null;
+  const active = there?.active || row.active === 1;
   if (row.answered === 1) return 'answer';
-  if (row.active === 1 && row.votes_wait === 1) return 'vote';
-  if (row.active === 1 && row.news_wait === 1) return 'news';
+  if (active && row.votes_wait === 1) return 'vote';
+  if (active && row.news_wait === 1) return 'news';
   return author && row.ideas_wait === 1 ? 'ideas' : null;
 }
 
@@ -86,28 +87,18 @@ export async function insightNews(db, userId, now) {
 
 const NOTHING_NEW = { answers: 0, votes: 0, talks: false, toVote: false };
 
-// The numbers of the squares (insightNews) and the dot of the shop
-// (insightDot; `row`: waitsAsked, as read here) for an account on its server.
-// On another server than 0 they come from there, for one who has or had the
-// subscription, and for the author; nothing waits while it does not answer.
-export const squaresNews = async (env, userId, now) => (thisServer() === '0' ? insightNews(env.DB, userId, now) : (await fromHome(env, userId, now)).news);
-export const shopDot = async (env, userId, now, author, row) => (thisServer() === '0' ? insightDot(row, author) : (await fromHome(env, userId, now, author)).dot);
-
-async function fromHome(env, userId, now, author = false) {
-  const { member, active } = await insightOf(env.DB, userId, now);
-  if (env.S0 && (member || author)) {
-    try {
-      return await tell(env.S0, 'insight-news', { id: userId, active, author }, WAIT_MS);
-    } catch (error) {
-      console.error(error);
-    }
+// The numbers of the squares (insightNews) for an account on its server. On
+// another than 0 they come from there, and nothing waits while it does not
+// answer.
+export async function squaresNews(env, userId, now) {
+  if (thisServer() === '0') return insightNews(env.DB, userId, now);
+  try {
+    return await tell(env.S0, 'insight-news', { id: userId }, WAIT_MS);
+  } catch (error) {
+    console.error(error);
+    return NOTHING_NEW;
   }
-  return { news: NOTHING_NEW, dot: null };
 }
 
-// The same, as another server asks it (behind-door.js): `active`, the
-// subscription works there.
-export async function newsThere({ DB: db }, { id, active, author }, now) {
-  const row = await waitsAsked(db, id, now).first();
-  return { news: await insightNews(db, id, now), dot: insightDot(row && { ...row, active: active ? 1 : row.active }, author) };
-}
+// The same, as another server asks it (behind-door.js).
+export const newsThere = ({ DB: db }, { id }, now) => insightNews(db, id, now);

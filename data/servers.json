@@ -1,5 +1,5 @@
 {
-  "$comment": "Serwery gry, między którymi wybiera gracz (src/server/servers.js, src/client/screens/servers.js; DECISIONS.md, „Wybór serwera”; autor, 3614-B i 3645-A), w kolejności, w jakiej widzi je nowy gracz. id: numer serwera, ten sam co PACE w wrangler.jsonc; name: nazwa; at: nazwa w miejscowniku, po „na” („gra na Serwerze 0”); text: czym się różni, w dwóch krótkich zdaniach; art: obrazek karty (kraina albo miejsce ze zdarzeń, src/client/art.js eventScene); recommended: polecany nowym graczom, dokładnie jeden. Czy ktoś poza autorem widzi więcej niż jeden serwer, mówi SERVERS w wrangler.jsonc.",
+  "$comment": "Serwery gry, między którymi wybiera gracz (src/server/servers.js, src/client/screens/servers.js; DECISIONS.md, „Wybór serwera”; autor, 3614-B i 3645-A), w kolejności, w jakiej widzi je nowy gracz. id: numer serwera, ten sam co PACE w wrangler.jsonc; name: nazwa; at: nazwa w miejscowniku, po „na” („gra na Serwerze 0”); text: czym się różni, w dwóch krótkich zdaniach; art: obrazek karty (kraina albo miejsce ze zdarzeń, src/client/art.js eventScene); recommended: polecany nowym graczom, dokładnie jeden. Czy ktoś poza autorem widzi więcej niż jeden serwer, mówi SERVERS w wrangler.jsonc. names: imiona z serwera 0 na serwerze 1 (3616-A; src/server/held-names.js): przez heldDays dni od otwarcia serwera imię postaci albo nazwę konta z serwera 0 może tam wziąć tylko ten, kto je nosi, a każdy inny czyta held z dniem, do którego to potrwa ({date}).",
   "servers": [
     {
       "id": "1",
@@ -16,5 +16,9 @@
       "text": "Pierwszy serwer. Wielu graczy ma tu już wysokie poziomy.",
       "art": "village-market"
     }
-  ]
+  ],
+  "names": {
+    "heldDays": 30,
+    "held": "Na Serwerze 0 ktoś już się tak nazywa. Do {date} tylko ta osoba może wziąć tę nazwę także tutaj, więc wybierz inną."
+  }
 }

@@ -4,7 +4,7 @@
   "description": "Serwery gry, między którymi wybiera gracz: nazwy, zdania i obrazki kart (src/server/servers.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["servers"],
+  "required": ["servers", "names"],
   "properties": {
     "$comment": { "type": "string" },
     "servers": {
@@ -22,6 +22,15 @@
           "art": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Obrazek karty: event-scenes, lands albo areas w src/client/art." },
           "recommended": { "const": true, "description": "Polecany nowym graczom, dokładnie jeden." }
         }
+      }
+    },
+    "names": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heldDays", "held"],
+      "properties": {
+        "heldDays": { "type": "integer", "minimum": 1, "maximum": 366, "description": "Ile dni od otwarcia serwera imiona z serwera 0 są na nim tylko dla swoich właścicieli." },
+        "held": { "type": "string", "pattern": "\\{date\\}", "maxLength": 200, "description": "Zdanie dla kogoś, kto chce wziąć cudze imię; {date}: do kiedy jest zajęte." }
       }
     }
   }

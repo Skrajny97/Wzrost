@@ -11,5 +11,8 @@
       "at": "Server 0",
       "text": "The first server. Many players have high levels here already."
     }
+  },
+  "names": {
+    "held": "Someone on Server 0 already goes by this name. Until {date} only that person can take it here too, so choose another one."
   }
 }

@@ -211,6 +211,10 @@
       "question": "How do I play on another phone or on a computer?",
       "answer": "Sign in there with the same login and password or the same Google account. Your characters and progress are kept on the server, so there is nothing to move.\nForgot your password? Tap “I forgot my password” on the sign-in screen and we will send a link to the account's e-mail."
     },
+    "servers": {
+      "question": "How do the servers differ?",
+      "answer": "Each server is a game of its own: you have a different character there, different gold and items, different friends and a different guild. Nothing can be moved from one to the other, not even System Points and outfits you have bought.\n- Server 0 is the first server. Many players already have high levels on it.\n- Server 1 started later, and everyone on it began from zero. Levels take longer there, above all at the start: level 15 takes about {slower:15} times the experience it takes on Server 0, but level 100 only about {slower:100} times. Longer explorations open sooner, though: those of up to 8 hours at level {hunts-8h@1}, not {hunts-8h@0}.\n- You have one account for both servers. On each you can have up to {characters} characters, and you can play on both at once. You change the server in the Settings."
+    },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
       "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue. In the Professions they extend your queue of orders."

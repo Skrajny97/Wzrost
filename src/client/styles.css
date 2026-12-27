@@ -33610,6 +33610,7 @@ p.gmap-sheet-line {
 .author-news-head {
   margin: 8px 0 0;
   font-size: 17px;
+  font-variant-numeric: lining-nums;
 }
 
 .author-news-form {
@@ -55932,6 +55933,15 @@ button.rift-row:active {
 .change-comment .chat-text {
   margin: 0;
 }
+
+/* [Serwery] */
+.change-comment-server {
+  margin: -2px 0 3px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: lining-nums;
+}
+/* [/Serwery] */
 
 .change-older {
   justify-self: center;

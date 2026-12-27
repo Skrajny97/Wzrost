@@ -16,12 +16,13 @@
 // anew at each start there (GET /api/s1/me) and after each change of the
 // account asked for there, and never changed by server 1: its own on each
 // server are only the columns not named here, as the chat's name and rules,
-// the days in a row and the chest.
+// the days in a row and the chest. The chat's moderators are copied too: whom
+// the author names keeps order wherever he plays.
 //
 // Which server an account plays on is the player's choice (servers.js), and the
 // page puts the number on its requests (src/client/server.js).
 
-import { isAuthor } from './author.js';
+import { isAuthor, openBugReports } from './author.js';
 import { accountDiscord } from './discord.js';
 import { NO_PASSWORD } from './google.js';
 import { ApiError, json } from './http.js';
@@ -41,7 +42,7 @@ const WAIT_MS = 15000;
 // password: a word that no password matches says only that there is one.
 export const COPIED = [
   'login', 'email', 'password_hash', 'google_sub', 'apple_sub', 'email_confirmed_at', 'email_required', 'language',
-  'age_confirmed_at', 'age_required', 'adult_confirmed_at', 'adult_answered_at', 'purchases_blocked', 'referral_code', 'referred_by', 'rating_asked_at',
+  'age_confirmed_at', 'age_required', 'adult_confirmed_at', 'adult_answered_at', 'purchases_blocked', 'referral_code', 'referred_by', 'rating_asked_at', 'chat_moderator',
 ];
 // And once, as the account first comes there: when it was made, by which a
 // number given again to another person is told, and whether it skips the
@@ -52,16 +53,21 @@ const PASSWORD_HERE = 'server 0';
 // What is asked of the account and not of the game: server 0 answers it, as
 // if asked without the number. The phones too: they are the account's, and
 // server 0 sends them what came due on every server (push.js). And the servers
-// to choose from.
-const ACCOUNT = /^\/(auth\/.+|me\/.+|account\/rating|push\/.+|discord\/.+|servers)$/;
+// to choose from. And "Co nowego?", which is one for every server, with the
+// author's hand on it, on the reports of errors, on the chat's moderators and on
+// the Salon Gier of the iPhone app (parlour.js).
+const ACCOUNT = /^\/(auth\/.+|me\/.+|account\/rating|push\/.+|discord\/.+|servers|news(\/(entry|seen|asked))?|author\/(news(\/.+)?|bugs\/.+|chat\/moderator|ios-parlour))$/;
 // Of it, what may change the row.
 const CHANGES = /^\/(auth|me|account)\//;
-// What the author answers in one place for every server, on server 0, in the
-// name of the character played on the other (insight-guests.js): the talks with
-// him, the votes and the reports of errors.
-const GUESTS = /^\/(insight\/(talks|topic|topics(\/close)?|posts(\/(edit|delete|report|hide|translate|moderate))?|hidden|rules|votes(\/(edit|end|delete))?|vote)|bug-reports)$/;
+// What is in one place for every server, on server 0, and goes by the character
+// played on the other (insight-guests.js): the votes and the comments under
+// "Co nowego?", the talks with the author, his votes and the reports of errors.
+const GUESTS = /^\/(news\/(latest|vote|talk(\/(rules|delete|report|block|hidden|translate|moderate))?)|insight\/(talks|topic|topics(\/close)?|posts(\/(edit|delete|report|hide|translate|moderate))?|rules|votes(\/(edit|end|delete))?|vote)|bug-reports)$/;
 // Of it, what writes in that name.
-const GUEST_WRITES = /^\/insight\/(topics|posts)$/;
+const GUEST_WRITES = /^\/(news\/talk|insight\/(topics|posts))$/;
+// And what is one for every server but for the numbers in it, which are those of
+// the server the page is on (faq.js).
+const BY_NUMBERS = /^\/(faq|author\/faq(\/.+)?)$/;
 
 // The number of the server the address names (/api/s1/…), or undefined: this
 // look is all that a request of the game itself pays for the door.
@@ -99,6 +105,7 @@ export async function throughDoor(server, request, env, url, here) {
     if (answer.ok && request.method !== 'GET' && CHANGES.test(path)) await comeAgain(server, there, env, request, now);
     return answer;
   }
+  if (BY_NUMBERS.test(path)) return here(withoutServer(request, url), { server });
   // An account that cannot play yet reports an error too, of the e-mail that
   // has not come.
   if (GUESTS.test(path)) return here(withoutServer(request, url), session && (await guestFrom(server, there, session, path, request.method)));
@@ -131,12 +138,18 @@ async function guestFrom(server, there, session, path, method) {
 }
 
 // GET /api/s1/me with what server 0 alone knows of the account: the servers it
-// may choose from, and its Discord account.
+// may choose from, its Discord account, and for the author the reports of errors
+// that wait.
 async function withAccount(answer, env, session, server, now) {
   const { user, ...rest } = await answer.json();
+  const known = {
+    ...(await accountDiscord(env.DB, session.userId, now)),
+    ...(await serversWith(env, session.user, session.userId, server)),
+    ...(isAuthor(env, session.user) && { bugReports: await openBugReports(env.DB) }),
+  };
   const headers = new Headers(answer.headers);
   headers.delete('Content-Length');
-  return new Response(JSON.stringify({ ...rest, user: { ...user, ...(await accountDiscord(env.DB, session.userId, now)), ...(await serversWith(env, session.user, session.userId, server)) } }), { headers });
+  return new Response(JSON.stringify({ ...rest, user: { ...user, ...known } }), { headers });
 }
 
 // The character just made there, as it is with the points handed over; null

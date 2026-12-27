@@ -8,7 +8,8 @@
 // player: only counts, shares and levels in bands. A row of fewer than 3
 // characters goes into one line with the other such rows, and a count of
 // one or two inside a row shows as "<3".
-// Run by .github/workflows/game-census.yml, or by hand with the variables.
+// Run by .github/workflows/game-census.yml, and of server 1 (SERVER=1;
+// tools/servers.mjs) by first-days.yml, or by hand with the variables.
 //
 //   node tools/game-census.mjs
 
@@ -38,11 +39,14 @@ const cf = async (path, init = {}) => {
     if (read.status !== 429 || attempt >= 8) return read;
   }
 };
-const found = await cf('/d1/database?name=wzrost');
-const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
+const SERVER = process.env.SERVER || '0';
+const NAME = SERVER === '0' ? 'wzrost' : `wzrost-s${SERVER}`;
+const found = await cf(`/d1/database?name=${NAME}`);
+const base = (found.answer?.result ?? []).find((one) => one.name === NAME);
 if (!base) {
   console.log(`database not found: ${found.status} ${clean(JSON.stringify(found.answer?.errors ?? []))}`);
-  process.exit(1);
+  // Another server may not be there yet.
+  process.exit(SERVER !== '0' && found.status === 200 ? 0 : 1);
 }
 const sql = async (text, params = []) => {
   const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });

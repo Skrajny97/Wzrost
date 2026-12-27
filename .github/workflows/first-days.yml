@@ -1,0 +1,40 @@
+# Server 1 of the game in its first days, in sums: how long its answers take
+# and which of them end in an error (tools/latency-census.mjs), and how far its
+# new players get (tools/game-census.mjs). Run on a push of this file to the
+# work branch, by hand from the Actions page, and again with "Re-run". Only
+# reads; prints counts, times and level bands, no names (the repository is
+# public). While the game has no server 1 it says so and ends well.
+name: Serwer 1 w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [.github/workflows/first-days.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SERVER: '1'
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Czas odpowiedzi i błędy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/latency-census.mjs
+      - name: Droga nowych graczy
+        if: ${{ !cancelled() }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/game-census.mjs

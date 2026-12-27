@@ -73,6 +73,7 @@ let guildMap = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
+let servers = false;
 let pace = '0';
 /** @type {string | undefined} */
 let epicSkins;
@@ -126,6 +127,7 @@ export function readFeatures(env) {
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
   epicSkins = env.EPIC_SKINS;
+  servers = env.SERVERS === 'on';
   pace = env.PACE || '0';
 }
 
@@ -384,3 +386,6 @@ export const serverPace = () => pace;
 // Which of the game's servers this is (door.js): "0", the game's own, or another
 // by its number. A pace may also have a name that is no server's.
 export const thisServer = () => (/^[1-9]$/.test(pace) ? pace : '0');
+// Whether the game's servers are open to everybody, and so spoken of: SERVERS
+// is "on". For one account it is the door that says it (door.js, opensTo).
+export const serversOpen = () => servers;

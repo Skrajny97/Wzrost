@@ -74,9 +74,9 @@ Jeśli przebieg zakończy się błędem, poproś Claude o sprawdzenie jego logu.
 
 Każdy push do `main` uruchamia workflow „Testy i wdrożenie” (`.github/workflows/deploy.yml`):
 
-1. Testy.
+1. Testy, a obok nich pierwsze kroki nowej postaci i wybór serwera w przeglądarce (`tools/first-steps.cjs`, `tools/server-choice.cjs`).
 2. Sprawdzenie sekretów Cloudflare. Bez nich wdrożenie jest pomijane z ostrzeżeniem.
-3. Serwer 1, jeśli `SERVERS` w `wrangler.jsonc` nie jest puste: jego baza, migracje i Worker (`tools/servers.mjs`). Błąd tego kroku nie zatrzymuje gry, a zmienna repozytorium `SERVER_1` = `off` go pomija.
+3. Serwer 1, jeśli `SERVERS` w `wrangler.jsonc` nie jest puste: jego baza, migracje i Worker (`tools/servers.mjs`). Błąd tego kroku nie zatrzymuje gry, a zmienna repozytorium `SERVER_1` = `off` pomija go razem z przejściem przez wybór serwera.
 4. Założenie subdomeny workers.dev i bazy D1 `wzrost`, jeśli ich jeszcze nie ma (`tools/prepare-cloudflare.mjs`).
 5. Migracje bazy z katalogu `migrations/`.
 6. Wdrożenie Workera razem z plikami strony i kluczami logowania Google, jeśli są w sekretach repozytorium.

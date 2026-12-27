@@ -137,6 +137,20 @@ jobs:
           node tools/first-steps.cjs http://localhost:8787 || { tail -n 60 first-steps.log; exit 1; }
           # The game is in English too from 0.1.97: the beginning in English.
           node tools/first-steps.cjs http://localhost:8787 --lang en || { tail -n 60 first-steps.log; exit 1; }
+      # What comes before it where the game has a server 1: a new player chooses
+      # the server, makes his first character there and goes between the two
+      # (tools/server-choice.cjs, which starts both by itself), on the same
+      # files, in both languages. It stops a release as the walk above does. The
+      # game without a server 1 (SERVERS in wrangler.jsonc) only hears of it, and
+      # so an urgent release needs no wait for it: SERVER_1 = "off", as below.
+      - name: Wybór serwera
+        if: steps.main.outputs.same != 'true' && vars.SERVER_1 != 'off'
+        run: |
+          node tools/server-choice.cjs || {
+            servers="$(node --input-type=module -e "import { varsOf } from './tools/legal-pages.mjs'; console.log(varsOf().SERVERS)")"
+            [ "$GITHUB_REF" = refs/heads/main ] && [ -z "$servers" ] || exit 1
+            echo "::warning title=Wybór serwera::Przejście przez wybór serwera się nie udało. Gra nie ma jeszcze serwera 1, więc wydanie idzie dalej."
+          }
 
   configuration:
     name: Sprawdzenie sekretów Cloudflare

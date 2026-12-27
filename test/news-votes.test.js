@@ -30,8 +30,8 @@ describe('Oceny i komentarze do zmian', () => {
   const get = async (path, cookie) => (await call('GET', path, { cookie })).data;
   const publish = async (body) => (await call('POST', '/api/author/news', { cookie: author, body })).data.entries[0];
   const vote = (cookie, id, way) => call('POST', '/api/news/vote', { cookie, body: { id, vote: way } });
-  const say = (cookie, id, text) => call('POST', '/api/chat', { cookie, body: { channel: `news:${id}`, text } });
-  const talk = async (cookie, id) => (await get(`/api/chat?channel=news:${id}`, cookie)).messages;
+  const say = (cookie, id, text) => call('POST', '/api/news/talk', { cookie, body: { channel: `news:${id}`, text } });
+  const talk = async (cookie, id) => (await get(`/api/news/talk?channel=news:${id}`, cookie)).messages;
   // The account's last vote and message as if long ago: no waiting in tests.
   const later = async () => {
     await run('UPDATE news_votes SET voted_at = voted_at - 60000');
@@ -122,7 +122,8 @@ describe('Oceny i komentarze do zmian', () => {
     const { id } = await publish({ title: 'Wersja 9.9.9', body: '- Mapa.', big: BIG });
     await run("UPDATE users SET chat_rules_at = NULL WHERE login = 'pierwszy'");
     assert.equal((await say(one, id, 'Ładna mapa.')).data.error.code, 'rules');
-    assert.equal((await get(`/api/chat?channel=news:${id}`, one)).rulesAccepted, false);
+    // A page from before asks of them as of the chat's own channels.
+    assert.deepEqual([(await get(`/api/chat?channel=news:${id}`, one)).rulesAccepted, (await get(`/api/news/talk?channel=news:${id}`, one)).rulesAccepted], [false, false]);
     await call('POST', '/api/chat/rules', { cookie: one });
     assert.equal((await say(one, id, 'Zobacz https://example.com')).data.error.code, 'link');
     assert.equal((await say(one, id, 'x'.repeat(501))).data.error.code, 'too_long');

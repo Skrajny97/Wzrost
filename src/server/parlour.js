@@ -6,7 +6,9 @@
 // stake (cards.js, card-duel.js) and no word of them; the cards themselves,
 // their training, packs, decks and the card Arena stay. A browser and
 // Android always have all of it. No new app and no deployment: a row of
-// server_settings, turned in the Panel autora.
+// server_settings, turned in the Panel autora. Apple looks at the app and not at
+// a server of the game, so there is one switch: another server asks the game's
+// own how it stands, and the author's hand on it goes there by the door.
 //
 // On, the app asks each account once whether its player is 18 (3209 A, 0231),
 // as Apple rates such games 18+: at the first entry to the Salon, or at the
@@ -16,6 +18,8 @@
 
 import { isAuthor } from './author.js';
 import { content, contentIn } from './content.js';
+import { tell } from './door.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { forIos, iosApp, noteAdult, parlourAnswer, parlourClosed } from './platform.js';
 import { requireSession } from './sessions.js';
@@ -23,17 +27,22 @@ import { requireSession } from './sessions.js';
 const KEY = 'ios_parlour';
 // Read again after this long, so every server knows of a turn soon.
 const KEPT_MS = 30000;
+const WAIT_MS = 2000;
 let kept = null;
 
-async function readOpen(db) {
-  return (await db.prepare('SELECT value FROM server_settings WHERE key = ?').bind(KEY).first('value')) !== 'off';
+async function readOpen(env) {
+  if (thisServer() !== '0') return (await tell(env.S0, 'parlour', {}, WAIT_MS)).open;
+  return (await env.DB.prepare('SELECT value FROM server_settings WHERE key = ?').bind(KEY).first('value')) !== 'off';
 }
 
 // Whether the app has the games now; a read that fails leaves it as it was.
-export async function parlourOpen(db) {
-  if (!kept || kept.until <= Date.now()) kept = { open: await readOpen(db).catch(() => kept?.open ?? true), until: Date.now() + KEPT_MS };
+export async function parlourOpen(env) {
+  if (!kept || kept.until <= Date.now()) kept = { open: await readOpen(env).catch(() => kept?.open ?? true), until: Date.now() + KEPT_MS };
   return kept.open;
 }
+
+// The same as another server asks it (behind-door.js).
+export const parlourThere = async (env) => ({ open: await readOpen(env) });
 
 async function requireAuthor(context) {
   const session = await requireSession(context);
@@ -43,7 +52,7 @@ async function requireAuthor(context) {
 // GET /api/author/ios-parlour: how it stands.
 export async function readParlour(context) {
   await requireAuthor(context);
-  return json({ open: await readOpen(context.env.DB) });
+  return json({ open: await readOpen(context.env) });
 }
 
 // POST /api/author/ios-parlour { open }: on or off.

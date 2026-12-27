@@ -3,12 +3,17 @@
 // character, once per account. The account's row in gift_codes_used is
 // written together with the rewards, only if the character is as read (its
 // version), so two taps give one gift and a code taken already gives none.
+//
+// What the data gives to one character by its name (a code with `for`, `moves`
+// and `returns`) is for one of the game's own server: on another server that
+// name may be anybody's.
 
 import { giftCodeOf, giftMovePair, giftRewardsText, giftXp, normalCode, withGiftResources } from '../engine/index.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { raced, sameVersion } from './atomic.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { nameKey } from './names.js';
 import { iosApp } from './platform.js';
@@ -16,6 +21,8 @@ import { OWN_CHARACTERS } from './roles.js';
 import { requireSession } from './sessions.js';
 
 const usedText = () => content().giftTexts.used;
+const isHome = () => thisServer() === '0';
+const dataCodes = () => (isHome() ? content().giftCodes : content().giftCodes.filter((gift) => !gift.for));
 
 // The key of a character's name for a code given to it alone: the SHA-256 of
 // the name in small letters, in hex. The repository is public, so the data
@@ -45,7 +52,7 @@ export async function looseKey(name) {
 // the accounts that took the code are read. Returns the moves made. The
 // tests pass moves of their own, as the data's name no test character.
 export async function moveGiftRewards(env, now, moves = content().giftMoves ?? []) {
-  if (moves.length === 0 || new Date(now).getUTCMinutes() % 10 !== 0) return 0;
+  if (moves.length === 0 || !isHome() || new Date(now).getUTCMinutes() % 10 !== 0) return 0;
   const db = env.DB;
   const { results: done } = await db.prepare('SELECT id FROM gift_moves_done').all();
   let moved = 0;
@@ -84,7 +91,7 @@ export async function moveGiftRewards(env, now, moves = content().giftMoves ?? [
 // not found waits. Returns the returns made. The tests pass
 // returns of their own.
 export async function returnGiftItems(env, now, returns = content().giftReturns ?? []) {
-  if (returns.length === 0 || new Date(now).getUTCMinutes() % 10 !== 0) return 0;
+  if (returns.length === 0 || !isHome() || new Date(now).getUTCMinutes() % 10 !== 0) return 0;
   const db = env.DB;
   const { results: done } = await db.prepare('SELECT id FROM gift_returns_done').all();
   const waiting = returns.filter((one) => !done.some((row) => row.id === one.id));
@@ -129,7 +136,7 @@ export async function redeemGiftCode(context) {
   const texts = content().giftTexts;
   // The data's codes and those the author made in the panel with this text.
   const typed = normalCode(body.code);
-  const gifts = [...content().giftCodes, ...(typed ? await panelCodes(db, typed) : [])];
+  const gifts = [...dataCodes(), ...(typed ? await panelCodes(db, typed) : [])];
   const found = giftCodeOf(body.code, context.now, await usedCodes(db, session.userId, gifts), { ...content(), giftCodes: gifts }, await characterKey(player.row.name));
   if (found.reason === 'unknown') throw new ApiError(404, 'unknown_code', texts.unknown);
   if (found.reason === 'expired') throw new ApiError(400, 'expired_code', texts.expired);
@@ -228,7 +235,7 @@ export async function authorGiftCodes(context) {
   });
   return json({
     codes: made.results.map((row) => view(panelGift(row), { forName: row.for_name, createdAt: row.created_at, endedAt: row.ended_at })),
-    files: content().giftCodes.map((gift) => view(gift, { personal: Boolean(gift.for) })),
+    files: dataCodes().map((gift) => view(gift, { personal: Boolean(gift.for) })),
   });
 }
 

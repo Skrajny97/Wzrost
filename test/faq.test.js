@@ -257,6 +257,29 @@ describe('FAQ with the Leże and the Mapa', () => {
   });
 });
 
+// „Czym różnią się serwery?” (SERVERS "on"): its numbers are worked out from the
+// paces of both, the levels before which it speaks of are its own.
+describe('FAQ with the servers open', () => {
+  const { server, signUp } = useServer({ SERVERS: 'on', ENGLISH: 'on' });
+  test('the question on the servers names the levels and the experience of each', async () => {
+    const { cookie } = await signUp('gracz');
+    const asked = async (lang) => {
+      const { entries } = await (await server.fetch('/api/faq', { headers: { Cookie: cookie, 'X-Lang': lang } })).json();
+      return entries.find(({ question }) => question === (lang === 'en' ? enFaq.entries.servers : starter('servers')).question).answer;
+    };
+    const [first, second] = ['0', '1'].map((id) => buildContent(withPace(loadData(), id)));
+    const upTo = (level, game) => Array.from({ length: level - 1 }, (_, before) => xpToNext(before + 1, game)).reduce((sum, xp) => sum + xp, 0);
+    const times = (level) => Math.round(upTo(level, second) / upTo(level, first));
+    const longest = (game) => game.unlocksById['hunts-8h'].level;
+    assert.ok(times(15) > times(100) && times(100) >= 2 && longest(second) < longest(first));
+    const { characters } = balance.account;
+    const polish = await asked('pl');
+    for (const words of [`do 15. poziomu potrzebujesz około ${times(15)} razy tyle`, `a do 100. już tylko około ${times(100)} razy tyle`, `na ${longest(second)}. poziomie, a nie na ${longest(first)}.`, `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
+    const english = await asked('en');
+    for (const words of [`level 15 takes about ${times(15)} times`, `level 100 only about ${times(100)} times`, `at level ${longest(second)}, not ${longest(first)}.`, `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
+  });
+});
+
 describe('the numbers in the starting answers', () => {
   const level = (id) => unlocks.find((unlock) => unlock.id === id).level;
   const { hermit, arena, market } = settlement;

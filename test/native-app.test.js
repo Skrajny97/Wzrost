@@ -65,6 +65,19 @@ test('w aplikacji zapytanie idzie przez nią, a odpowiedź wygląda jak z fetch'
   );
 });
 
+test('strona mówi aplikacji, na którym serwerze gra, a starsza aplikacja może tego nie znać', async () => {
+  await inApp(
+    ({ type }) => {
+      if (type === 'server') throw new Error('unknown message');
+    },
+    async (app, messages) => {
+      assert.equal(await app.tellServer('1'), null);
+      assert.deepEqual(messages, [{ type: 'server', server: '1' }]);
+    },
+  );
+  assert.equal(await (await load()).tellServer('1'), null);
+});
+
 test('w aplikacji zgłoszenie z obrazkiem idzie w częściach, plik jako base64', async () => {
   const Reader = globalThis.FileReader;
   // Node has no FileReader: a stand-in with what the module uses of it.

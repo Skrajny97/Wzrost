@@ -25,13 +25,13 @@
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
 import { lookOfRow } from './characters.js';
-import { blockedList, chatRole, cleanText, moderateChat, mutedText, reported, shownText, translated, writerHidden } from './chat.js';
+import { chatRole, cleanText, moderateChat, mutedText, reported, shownText, translated, writerHidden } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { englishOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
-import { guestWrites } from './insight-guests.js';
+import { OF_WRITER, alsoThere, guestWrites } from './insight-guests.js';
 import { waitsAsked, waitsOf } from './insight-news.js';
 import { ofTalkSql, talkChannel, topicIdSql } from './insight-topics.js';
 import { insightOf, requireInsight } from './insight.js';
@@ -77,7 +77,7 @@ export async function requireInsider(context, beside = () => []) {
   if (!character) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   const asked = beside(userId);
   const [had, read] = await Promise.all([insightOf(db, userId, now), asked.length > 0 ? db.batch(asked) : []]);
-  const account = accounts.results[0];
+  const account = guest ? alsoThere(accounts.results[0], guest) : accounts.results[0];
   const role = roleOf(env, account);
   const [member, active] = [had.member || guest?.insight.member, had.active || guest?.insight.active];
   if (!member && !role) throw new ApiError(403, 'no_insight', 'Rozmowy z autorem i głosowania są dla tych, którzy mają Autorski Wgląd.');
@@ -125,7 +125,6 @@ const noPost = () => new ApiError(404, 'no_post', 'Tego wpisu już nie ma.');
 // character is gone. `m`: the message, `u`: its account.
 const WRITER = `COALESCE(c.name, m.name) AS name, m.class_id, COALESCE(c.appearance, g.appearance) AS appearance, COALESCE(c.skin, g.skin) AS skin,
   COALESCE(c.evolution, g.evolution) AS evolution, COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, u.login, u.google_sub, u.chat_moderator`;
-const OF_WRITER = 'LEFT JOIN characters c ON c.id = m.character_id AND m.guest IS NULL LEFT JOIN insight_guests g ON g.id = m.guest';
 function writerView(row, role) {
   if (role === 'admin') return { author: true };
   if (row.name === null) return {};
@@ -492,18 +491,6 @@ export async function hideWriter(context) {
   const { who, post } = await otherPost(context);
   await writerHidden(who.db, post, who.userId, who.now);
   return json({ hidden: post.name });
-}
-
-// GET /api/insight/hidden and POST { id }: for the Ustawienia czatu of another
-// server, whose own list has not those hidden here: this one, and one of it
-// shown again.
-export async function hiddenWriters(context) {
-  const { db, userId } = await requireInsider(context);
-  if (context.request.method === 'POST') {
-    const { id } = await readJson(context.request);
-    await db.prepare('DELETE FROM chat_blocks WHERE id = ? AND user_id = ?').bind(whole(id), userId).run();
-  }
-  return json({ hidden: (await blockedList(db, userId).all()).results });
 }
 
 // POST /api/insight/posts/translate { id }: a post in the reader's language, as

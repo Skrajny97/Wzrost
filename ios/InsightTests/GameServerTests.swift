@@ -43,5 +43,9 @@ final class GameServerTests: XCTestCase {
         XCTAssertEqual(Notifications.place(in: ["url": "#/raport/12"]), "#/raport/12")
         XCTAssertNil(Notifications.place(in: ["url": "https://evil.example"]))
         XCTAssertNil(Notifications.place(in: ["url": "#/a'; alert(1)//"]))
+        XCTAssertEqual(Notifications.place(in: ["url": "#/s1/walka"]), "#/s1/walka")
+        XCTAssertEqual(Notifications.server(of: "#/s1/walka"), "1")
+        XCTAssertNil(Notifications.server(of: "#/walka"))
+        XCTAssertNil(Notifications.server(of: "#/sklep/s1/punkty"))
     }
 }

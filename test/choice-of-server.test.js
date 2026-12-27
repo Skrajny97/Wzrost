@@ -207,9 +207,10 @@ describe('the choice of the server', () => {
 
       assert.equal((await ask('POST', '/api/s1/insight/posts/hide', { cookie: guest.cookie, body: { post: answer.id } })).data.hidden, 'Sulimir');
       assert.equal((await get(`/api/s1/insight/topic?id=${topic}`, guest.cookie)).posts.length, 1);
-      const { hidden } = await get('/api/s1/insight/hidden', guest.cookie);
-      assert.deepEqual(hidden.map(({ name }) => name), ['Sulimir']);
-      assert.deepEqual((await ask('POST', '/api/s1/insight/hidden', { cookie: guest.cookie, body: { id: hidden[0].id } })).data, { hidden: [] });
+      await run(1, 'UPDATE characters SET level = 5');
+      const { blocked } = await get('/api/s1/news/talk/hidden', guest.cookie);
+      assert.deepEqual(blocked.map(({ name }) => name), ['Sulimir']);
+      assert.deepEqual((await ask('POST', '/api/s1/news/talk/hidden', { cookie: guest.cookie, body: { id: blocked[0].id } })).data, { blocked: [] });
       assert.equal((await get(`/api/s1/insight/topic?id=${topic}`, guest.cookie)).posts.length, 2);
 
       // The author's page on server 1: his word is on the post, not on a
