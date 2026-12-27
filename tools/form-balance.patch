@@ -840,14 +840,14 @@ index c042a3456..fa95f8759 100644
      {
        "id": "pestilence",
 diff --git a/data/form-power.json b/data/form-power.json
-index 789950fd9..0d1a9d37d 100644
+index 789950fd9..99bf5ecb4 100644
 --- a/data/form-power.json
 +++ b/data/form-power.json
 @@ -1,23 +1,23 @@
  {
    "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
 -  "measured": "bad53724618969ae",
-+  "measured": "8785d00c6e70bbfa",
++  "measured": "e0b9838d58f11c5d",
    "plain": 0.32,
    "calls": {
 -    "arcanist": 0.56,
@@ -914,12 +914,13 @@ index 789950fd9..0d1a9d37d 100644
 -    "archmage": 2.2,
 -    "winter-lord": 1.88,
 -    "druid": 1.79,
+-    "miracle-worker": 2.07,
 +    "thunder-lord": 2.08,
 +    "master-hunter": 2.75,
 +    "archmage": 2.16,
 +    "winter-lord": 1.96,
 +    "druid": 1.8,
-     "miracle-worker": 2.07,
++    "miracle-worker": 1.93,
      "grand-inquisitor": 2.53,
      "high-priest": 1.78,
      "kingslayer": 2.64,
@@ -935,14 +936,14 @@ index 789950fd9..0d1a9d37d 100644
 -    "perun-chosen": 2.87,
 -    "wild-lord": 3.07,
 -    "elemental-avatar": 2.35,
-+    "perun-chosen": 2.8,
-+    "wild-lord": 3.14,
++    "perun-chosen": 2.77,
++    "wild-lord": 3.13,
 +    "elemental-avatar": 2.63,
      "frost-monarch": 3.15,
 -    "archdruid": 2.08,
 -    "saint": 2.54,
 +    "archdruid": 2.1,
-+    "saint": 2.22,
++    "saint": 2.16,
      "demon-slayer": 3.14,
 -    "prophet": 2.27,
 -    "godslayer": 3.1,
