@@ -276,7 +276,7 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
-      // The months' outfits of the „Autorski Wgląd”, for every class too
+      // The months' outfits of the subscription, for every class too
       // (data/insight.json).
       'skin-narrator-female', 'skin-narrator-male', 'skin-system-female', 'skin-system-male',
       // The old gods of the Slavs, an outfit for each class.
@@ -510,7 +510,7 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
-      // The months' outfits of the „Autorski Wgląd”, for every class too
+      // The months' outfits of the subscription, for every class too
       // (data/insight.json).
       'skin-narrator-female', 'skin-narrator-male', 'skin-system-female', 'skin-system-male',
       // The old gods of the Slavs, an outfit for each class.
@@ -684,7 +684,7 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
-      // The months' outfits of the „Autorski Wgląd”, for every class too
+      // The months' outfits of the subscription, for every class too
       // (data/insight.json).
       'skin-narrator-female', 'skin-narrator-male', 'skin-system-female', 'skin-system-male',
       // The old gods of the Slavs, an outfit for each class.
@@ -1626,7 +1626,7 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
-      // The months' outfits of the „Autorski Wgląd”, for every class too
+      // The months' outfits of the subscription, for every class too
       // (data/insight.json).
       'skin-narrator-female', 'skin-narrator-male', 'skin-system-female', 'skin-system-male',
       // The old gods of the Slavs, an outfit for each class.
