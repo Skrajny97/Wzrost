@@ -8,6 +8,10 @@
 // gateway do (#/s1/sklep/punkty): the page is on that one then, and goes on at
 // the address without it. While the game is open another server means the page
 // loaded anew, as every part of it keeps what it knows of its own.
+//
+// The iPhone app's copy of the page is on the game's own server alone until it
+// has the choice too (the marks, tools/ios-client.mjs): it only takes the
+// number off an address.
 
 const KEY = 'insight-server';
 export const OWN_SERVER = '0';
@@ -43,9 +47,12 @@ export const serverIn = (hash) => NAMED.exec(hash)?.[1] ?? null;
 const addressNow = () => globalThis.location?.hash ?? '';
 const withoutServer = () => history.replaceState(null, '', `${location.pathname}${location.search}${location.hash.replace(NAMED, '#')}`);
 
-let here = serverIn(addressNow());
-if (here === null) here = kept() ?? OWN_SERVER;
-else {
+const named = serverIn(addressNow());
+let here = OWN_SERVER;
+// [Serwery]
+here = named ?? kept() ?? OWN_SERVER;
+// [/Serwery]
+if (named !== null) {
   keep(here);
   withoutServer();
 }
@@ -80,12 +87,14 @@ export const addressHere = (path) => (here === OWN_SERVER || ALIKE.test(path) ? 
 // one's loads the page anew, this one's goes on without it. Before the game's
 // own listeners, which know no such address.
 globalThis.addEventListener?.('hashchange', (event) => {
-  const named = serverIn(addressNow());
-  if (named === null) return;
-  if (named === here) {
-    withoutServer();
+  const wanted = serverIn(addressNow());
+  if (wanted === null) return;
+  // [Serwery]
+  if (wanted !== here) {
+    event.stopImmediatePropagation();
+    location.reload();
     return;
   }
-  event.stopImmediatePropagation();
-  location.reload();
+  // [/Serwery]
+  withoutServer();
 });

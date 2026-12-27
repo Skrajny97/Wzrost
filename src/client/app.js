@@ -414,7 +414,9 @@ async function accountHere() {
 async function takeAccount(user, { fresh = false } = {}) {
   const turned = await followAccount(user);
   const { servers } = user;
+  // [Serwery]
   if (fresh && servers?.last) playOn(servers.last);
+  // [/Serwery]
   state.user = servers && (turned || servers.here.id !== serverHere()) ? await accountHere() : user;
 }
 

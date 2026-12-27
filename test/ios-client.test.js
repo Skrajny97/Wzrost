@@ -119,6 +119,24 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
 const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];
 const servers = (text) => text.split('\n').flatMap((line, at) => SERVERS.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
+test('and the app’s page is on the game’s own server alone, whatever an address or the phone’s store says', async () => {
+  const stored = { 'insight-server': '1' };
+  const place = { hash: '#/s1/osada', pathname: '/', search: '', reload: () => assert.fail('loaded anew') };
+  const listeners = [];
+  const names = { location: place, history: { replaceState: (_, __, to) => (place.hash = to.slice(to.indexOf('#'))) }, localStorage: { getItem: (key) => stored[key] ?? null, setItem: (key, value) => (stored[key] = value) }, addEventListener: (_, listener) => listeners.push(listener) };
+  Object.assign(globalThis, names);
+  try {
+    const script = iosClient('1', { ...OFF, SERVERS: 'authors' }).files.get('/server.js');
+    const { serverHere, addressHere } = await import(`data:text/javascript,${encodeURIComponent(script)}`);
+    assert.deepEqual([serverHere(), addressHere('/api/me'), place.hash, stored['insight-server']], ['0', '/api/me', '#/osada', '0']);
+    place.hash = '#/s1/walka';
+    for (const listener of listeners) listener({});
+    assert.deepEqual([serverHere(), place.hash], ['0', '#/walka']);
+  } finally {
+    for (const name of Object.keys(names)) delete globalThis[name];
+  }
+});
+
 test('while the other server is not open to everyone, nothing of the choice is in the app’s code', () => {
   for (const word of ['', 'authors']) {
     const { files, manifest } = iosClient('1', { ...OFF, SERVERS: word });
