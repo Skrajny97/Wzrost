@@ -3,7 +3,7 @@
   "title": "Wieże Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strength", "group", "perFighter", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
+  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strengthByLevel", "strength", "group", "perFighter", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
   "properties": {
     "$comment": { "type": "string" },
     "towers": {
@@ -46,6 +46,16 @@
     },
     "firstFloorLevel": { "type": "integer", "minimum": 1, "description": "Poziom stworów piętra 1; każde kolejne piętro o jeden wyżej, najwyżej levelCap." },
     "levelCap": { "type": "integer", "minimum": 1, "description": "Najwyższy poziom stworów Wież (1397 C)." },
+    "strengthByLevel": {
+      "type": "object",
+      "description": "Siła stworów według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json), osobno w Wieży Solo i w Wieży Przymierzy, przed siłą Systemu piętra (strength): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "additionalProperties": false,
+      "required": ["solo", "party"],
+      "properties": {
+        "solo": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } },
+        "party": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } }
+      }
+    },
     "strength": {
       "type": "object",
       "additionalProperties": false,

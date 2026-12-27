@@ -275,6 +275,25 @@ export function buildTopbar(onSettings) {
     bonusDrop,
   };
   updateTopbar();
+  rowInSight($('.topbar-row', element));
+}
+
+// Of the row's three parts none gives way: on a 360 px phone a long countdown
+// by the tent takes a few pixels of the bar's margin. Letters larger than their
+// size says (an app's own browser on a phone with its letters set large) would
+// take the row past the screen's edge, and the whole page would slide sideways
+// after it: there the last part goes to a line of its own (styles.css,
+// .topbar-row--two).
+let rowWatch = null;
+function rowInSight(row) {
+  rowWatch?.disconnect();
+  if (!row || typeof ResizeObserver !== 'function') return;
+  rowWatch = new ResizeObserver(() => {
+    const gaps = (parseFloat(getComputedStyle(row).columnGap) || 0) * (row.children.length - 1);
+    const end = [...row.children].reduce((sum, part) => sum + part.offsetWidth, row.getBoundingClientRect().left + gaps);
+    row.classList.toggle('topbar-row--two', end > document.documentElement.clientWidth);
+  });
+  for (const part of [row, ...row.children]) rowWatch.observe(part);
 }
 
 // Gold, Punkty Systemu and Punkty Czasu first, then the materials, all in

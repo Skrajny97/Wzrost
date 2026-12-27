@@ -16,7 +16,7 @@ import { cardThumb } from '../cards.js';
 import { liveTrade, tradeSeen } from '../chat-news.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
-import { formatCompact, formatCountdown, formatNumber } from '../format.js';
+import { formatCompact, formatCountdown, formatNumber, formatPocket } from '../format.js';
 import { t } from '../i18n.js';
 import { narratorIdle } from '../narrator.js';
 import { playSound } from '../sound.js';
@@ -506,7 +506,7 @@ export function mountTrade(container, { backHash }) {
           },
         },
         h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, pocket.art()),
-        h('span', { class: 'bag-pocket-count', text: formatCompact(have) }),
+        h('span', { class: 'bag-pocket-count', text: formatPocket(have) }),
         chosen > 0 && h('span', { class: 'trade-pocket-chosen', 'aria-hidden': 'true' }, icon('check', { size: 10 }), formatNumber(chosen)),
       );
     };

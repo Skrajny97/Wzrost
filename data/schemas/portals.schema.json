@@ -3,7 +3,7 @@
   "title": "Portale Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["sweeps", "maxStage", "strength", "lootMinutes", "firstWinMultiplier", "portals", "texts", "series"],
+  "required": ["sweeps", "maxStage", "strengthByLevel", "lootMinutes", "firstWinMultiplier", "portals", "texts", "series"],
   "properties": {
     "$comment": { "type": "string" },
     "sweeps": {
@@ -13,7 +13,12 @@
       "properties": { "perDay": { "type": "integer", "minimum": 1, "description": "Czyszczenia dziennie w każdym portalu." } }
     },
     "maxStage": { "type": "integer", "minimum": 1, "description": "Najwyższy stopień portali: najwyższy poziom postaci z balance.json (progression.maxLevel). Na start 100, od 17.11.2026 500 (autor: „Portale trzeba zwiększyć tak daleko jak to możliwe”)." },
-    "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 }, "description": "[obrażenia, HP] stworów razy tyle co w Eksploracji." },
+    "strengthByLevel": {
+      "type": "array",
+      "description": "Siła stworów według stopnia, czyli ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+    },
     "lootMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Łup wygranej i czyszczenia: tyle, ile średnio daje tyle minut wyprawy na poziomie stopnia." },
     "lootMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy tyle, co z lootMinutes minut wyprawy, daje wygrana i czyszczenie w każdym portalu. Bez tego pola 1. Od 25.12.2026 2 (autor: „większe nagrody z nich”)." },
     "rarer": { "type": "number", "minimum": 0, "description": "O ile większa niż w wyprawie na poziomie stopnia jest szansa, że sztuka materiału albo część będzie rzadsza: 0.5 to o połowę częściej, 1 dwa razy częściej, 0 albo bez pola tak samo. Od 25.12.2026 0.5 (autor: „rzadsze częściej”)." },

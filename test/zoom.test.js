@@ -297,6 +297,39 @@ describe('where the browser follows the tag', () => {
     kept.set('insight.zoom-own', '1');
     untouched(await started(PHONE, 90));
   });
+
+  test('a screen narrower than the game is laid out for has the narrowest page, drawn smaller', async () => {
+    // A 360 px phone with its letters set to 150%, at the game's usual size.
+    const page = await started({ width: 240, height: 520 });
+    assert.equal(page.tag.content, 'width=276, initial-scale=0.8696, viewport-fit=cover');
+    assert.deepEqual([page.zoomLevel(), page.zoomMost()], [100, 100]);
+    near(page.zoomDrawn(), (100 * 240) / page.NARROWEST, 'what the pictures count with');
+    // On its side it has the room, and turned back it has not.
+    for (const [screen, tag] of [
+      [{ width: 520, height: 240 }, NORMAL],
+      [{ width: 240, height: 520 }, 'width=276, initial-scale=0.8696, viewport-fit=cover'],
+    ]) {
+      Object.assign(page.screen, screen);
+      page.window.dispatchEvent({ type: 'resize' });
+      assert.equal(page.tag.content, tag);
+    }
+    // One just wide enough is left alone.
+    const enough = await started({ width: 277, height: 600 });
+    assert.equal(enough.tag.content, NORMAL);
+    assert.equal(enough.zoomDrawn(), 100);
+  });
+
+  test('the settings go no closer than the narrowest page allows', async () => {
+    // Kept at 125% from a wider phone.
+    const page = await started({ width: 320, height: 568 }, 125);
+    assert.equal(page.tag.content, 'width=278, initial-scale=1.15, viewport-fit=cover');
+    assert.deepEqual([page.zoomLevel(), page.zoomMost(), page.zoomDrawn()], [115, 115, 115]);
+    page.stepZoom(1);
+    assert.equal(page.zoomLevel(), 115);
+    page.stepZoom(-1);
+    assert.equal(page.tag.content, 'width=291, initial-scale=1.1, viewport-fit=cover');
+    assert.equal(kept.get('insight.zoom'), '110');
+  });
 });
 
 describe('where the browser passes over the tag', () => {

@@ -20,9 +20,17 @@ export const ZOOM_MAX = 125;
 const NORMAL = 'width=device-width, initial-scale=1, viewport-fit=cover';
 // How long a browser has to lay the page out as the tag says (ms).
 const LATE = 300;
+// The narrowest page the game is laid out for (CSS pixels): a 360 px phone's
+// with its letters set to 130%, for which Chrome on Android gives the page as
+// much less room as the letters are larger. Larger letters, a smaller phone or
+// a "Widok" above 100% on top of them left the game 240 px and less, where its
+// bars and tiles do not fit (27.12.2026). There the page is laid out this wide
+// and drawn smaller, still larger than on a phone with nothing set.
+export const NARROWEST = 276;
 
 let zoom = readZoom();
 let screenWidth = 0; // the width of the screen the tag was set for
+let drawn = 100; // the size the tag has the page drawn at
 let own = null; // whether the page scales itself; not known before the first size other than 100%
 
 function readZoom() {
@@ -35,12 +43,23 @@ function readZoom() {
 }
 
 export const zoomOffered = () => window.matchMedia('(pointer: coarse)').matches;
-// The size the game is drawn at.
-export const zoomLevel = () => (own && !zoomOffered() ? 100 : zoom);
+// The size the player has the game at, in the settings' steps: as much of the
+// chosen one as the screen has room for.
+export function zoomLevel() {
+  if (own) return zoomOffered() ? zoom : 100;
+  return Math.min(zoom, zoomMost());
+}
+// The closest the settings go on this screen.
+export function zoomMost() {
+  if (own || screenWidth <= 0) return ZOOM_MAX;
+  return Math.min(ZOOM_MAX, Math.max(100, Math.floor((screenWidth / NARROWEST) * (100 / ZOOM_STEP)) * ZOOM_STEP));
+}
+// The size the game is drawn at, for what counts in the screen's own pixels.
+export const zoomDrawn = () => (own ? zoomLevel() : drawn);
 
 // One step closer (+1) or farther (−1).
 export function stepZoom(direction) {
-  zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom + direction * ZOOM_STEP));
+  zoom = Math.min(zoomMost(), Math.max(ZOOM_MIN, zoomLevel() + direction * ZOOM_STEP));
   try {
     localStorage.setItem(ZOOM_KEY, String(zoom));
   } catch {
@@ -53,6 +72,7 @@ export function stepZoom(direction) {
 // and a pinch of the fingers did to the page.
 const screenNow = () => (window.visualViewport ? window.visualViewport.width * window.visualViewport.scale : window.innerWidth);
 const laidOut = () => document.documentElement.clientWidth;
+const narrow = () => screenWidth > 0 && screenWidth < NARROWEST;
 
 export function applyZoom() {
   if (own) {
@@ -68,12 +88,13 @@ export function applyZoom() {
   if (!tag) return;
   // Whether the browser follows the tag shows by the width it gives the page
   // before and after; a page still without a size (0) shows nothing yet.
-  const asking = own === null && zoom !== 100;
+  screenWidth = screenNow();
+  const asking = own === null && zoomLevel() !== 100;
   if (asking && tag.content !== NORMAL) tag.content = NORMAL;
   const before = asking ? laidOut() : 0;
-  screenWidth = screenNow();
-  const scale = zoom / 100;
-  tag.content = zoom === 100 ? NORMAL : `width=${Math.round(screenWidth / scale)}, initial-scale=${scale}, viewport-fit=cover`;
+  drawn = Math.min(zoomLevel(), narrow() ? (100 * screenWidth) / NARROWEST : ZOOM_MAX);
+  const scale = drawn / 100;
+  tag.content = scale === 1 ? NORMAL : `width=${Math.round(screenWidth / scale)}, initial-scale=${Number(scale.toFixed(4))}, viewport-fit=cover`;
   if (before > 0) watch(tag, before);
 }
 
@@ -83,7 +104,7 @@ export function applyZoom() {
 // not waited for the next time, and the page opens at its size.
 function watch(tag, before) {
   const decide = () => {
-    if (own !== null || zoom === 100) return;
+    if (own !== null || zoomLevel() === 100) return;
     own = Math.abs(laidOut() - before) <= 2;
     try {
       if (own) localStorage.setItem(OWN_KEY, '1');
@@ -110,7 +131,9 @@ function passedBefore() {
 // A turned phone has another width, and the tag follows it. (The scenes ask
 // for the zoom, and the tests read them without a page.)
 globalThis.window?.addEventListener('resize', () => {
-  if (!own && zoom !== 100 && Math.abs(screenNow() - screenWidth) > 1) applyZoom();
+  if (own) return;
+  const now = screenNow();
+  if ((zoom !== 100 || narrow() || now < NARROWEST) && Math.abs(now - screenWidth) > 1) applyZoom();
 });
 // A tablet with a mouse or a keyboard put to it is a computer to the game, and
 // has its browser's zoom.

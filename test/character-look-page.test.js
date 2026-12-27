@@ -147,6 +147,14 @@ describe('the Postać tab: the figure’s card and the bag’s pockets', () => {
     assert.equal(byClass(main, 'bag-pocket-caption')[0].textContent, 'Przedmioty');
   });
 
+  test('a count too wide for a phone’s pocket may put its unit under the number', async () => {
+    const { formatCompact, formatPocket } = await import('../src/client/format.js');
+    // The space that keeps the two together gives way to an ordinary one.
+    assert.equal(formatCompact(36512), '36,5\u00a0tys.');
+    assert.equal(formatPocket(36512), '36,5 tys.');
+    assert.equal(formatPocket(987), '987');
+  });
+
   test('beside the bag’s title, how full it is; red once full', async () => {
     state.character = character();
     let [meter] = byClass(await screen(), 'bag-meter');
