@@ -44,7 +44,6 @@ import {
   DANGER_LEVELS,
   dissolveShards,
   enterRoom,
-  exploreStrength,
   freeSockets,
   labyrinthAreas,
   labyrinthCharLevel,
@@ -70,6 +69,7 @@ import {
   simulateFight,
   singleBlows,
   spentRoom,
+  strengthAt,
   strongRoom,
   traitRange,
   traitValue,
@@ -151,8 +151,8 @@ describe('the creatures', () => {
     assert.deepEqual(labyrinthFoes({ day: 'd', level: 1, row: 2, room: 0, type: 'fight', charLevel: 50 }, content), labyrinthFoes({ day: 'd', level: 1, row: 2, room: 0, type: 'fight', charLevel: 50 }, content));
   });
 
-  test('as strong as the newest place\'s creatures of the level, times the level\'s strength; Piekielny twice the third\'s (854 A)', () => {
-    const base = exploreStrength({ minLevel: 80, maxLevel: 80 }, 80, content);
+  test('as strong as the Labirynt has them at their level, times the level\'s strength; Piekielny twice the third\'s (854 A)', () => {
+    const base = strengthAt(80, rules.strengthByLevel);
     const [first, second, third, hell] = [1, 2, 3, 4].map((level) => labyrinthStrength(level, 'fight', 80, content));
     assert.deepEqual(first, [base[0] * rules.levels[0].strength[0], base[1] * rules.levels[0].strength[1]]);
     assert.ok(second[0] > first[0] && third[0] > second[0]);

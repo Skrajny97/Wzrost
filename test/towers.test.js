@@ -34,6 +34,7 @@ import {
   parseStack,
   portalAmount,
   portalById,
+  strengthAt,
   towerChestFloor,
   towerFight,
   towerFloor,
@@ -50,8 +51,8 @@ import {
   towerMaterials,
   towerMet,
   towerNextFloors,
-  towerOpenFloors,
   towerOn,
+  towerOpenFloors,
   towerPlace,
   towerSides,
   towerStrength,
@@ -284,14 +285,14 @@ describe('the endless Wieże: floors, strength and groups', () => {
     }
   });
 
-  test('in a fight every creature of the floor has the floor\'s group factor and its strength, alone with half the late growth (438.3 A)', () => {
+  test('in a fight every creature of the floor has the floor\'s group factor and its strength, its tower\'s own at that level (strengthByLevel)', () => {
     const climber = newCharacter('warrior', { level: 110, classLevel: 100 });
     for (const floor of [3, 60, 150]) {
       const plan = towerFloor(floor, content);
       const strength = towerStrength(floor, content);
       const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
       const fought = towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'grupa' }, content).fights[0].enemiesView;
-      const expected = encounterCombatants(plan.encounter, content, { growth: content.balance.monsters.soloGrowth, strength: [strength, strength], classLevel: 100, players: 1, groupFactor });
+      const expected = encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, rules.strengthByLevel.solo).map((times) => times * strength), outside: true, groupFactor });
       assert.deepEqual(
         fought.map((enemy) => enemy.maxHp),
         expected.map((enemy) => enemy.maxHp),

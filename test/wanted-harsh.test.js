@@ -1,5 +1,5 @@
 // The day's harsh wanted poster (3694, 27.12.2026; src/engine/wanted.js,
-// harshPoster and wantedStrength; src/server/wanted.js): one of the three
+// harshPoster and wantedOwn; src/server/wanted.js): one of the three
 // posters for creatures leads to the character's highest open place, where its
 // target is much stronger than any elite there (the author: „ten stwór musi
 // być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa”). It
@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { areaOpenFor, autoDistribute, curveAt, encounterCombatants, exploreStrength, monsterCombatant, rerollPoster, simulateHunt, tripWanted, wantedEncounter, wantedGold, wantedPosters, wantedStrength, wantedTarget } from '../src/engine/index.js';
+import { areaOpenFor, autoDistribute, encounterCombatants, rerollPoster, simulateHunt, tripWanted, wantedEncounter, wantedGold, wantedPosters, wantedTarget } from '../src/engine/index.js';
 import { wantedLeft } from '../src/server/wanted.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -54,42 +54,27 @@ describe('the day\'s harsh poster', () => {
     assert.deepEqual([before.length, before.some((poster) => poster.harsh), before.filter((poster) => poster.kind === 'creature').length], [4, false, 3]);
   });
 
-  test('its target is stronger than the place\'s elite by the numbers of its level, and never weaker than an ordinary poster\'s', () => {
+  test('its target has a blow and HP of its own in each place from its first, never weaker than an ordinary poster\'s and far tougher from the second evolution on', () => {
     assert.deepEqual([rules.harsh.gold, rules.harsh.reputation / rules.reputation], [2, 2]);
     for (const area of content.areas) {
-      const level = area.maxLevel + content.balance.hunt.eliteLevelBonus;
-      const target = { monsterId: rules.variants.find((one) => one.area === area.id).monster, level, name: 'Cel' };
-      const strength = exploreStrength(area, level, content);
-      const [enemy] = encounterCombatants(wantedEncounter({ ...target, harsh: true }), content, { strength: wantedStrength(area, { ...target, harsh: true }, strength, content) });
-      const elite = monsterCombatant({ monsterId: area.elite, level, id: 'e', strength }, content);
-      const [damage, hp] = [curveAt(rules.harsh.damage, level), curveAt(rules.harsh.hp, level)];
-      assert.ok(damage >= rules.strength[0] && hp >= rules.strength[1], `${area.id}: ${damage} / ${hp}`);
-      assert.ok(Math.abs(enemy.maxHp / elite.maxHp / hp - 1) < 0.02, `${area.id}: ${enemy.maxHp} / ${elite.maxHp}`);
-      assert.ok(Math.abs(hit(enemy) / hit(elite) / damage - 1) < 0.12, `${area.id}: ${hit(enemy)} / ${hit(elite)}`);
-      // From the second evolution on it is another fight altogether, by its HP.
-      if (level > 105) assert.ok(hp > 5, area.id);
+      const variant = rules.variants.find((one) => one.area === area.id);
+      assert.equal(Boolean(variant.harsh), area.minLevel >= rules.harsh.from, area.id);
+      if (!variant.harsh) continue;
+      const target = { areaId: area.id, monsterId: variant.monster, level: area.maxLevel + content.balance.hunt.eliteLevelBonus, name: 'Cel', harsh: true };
+      const [enemy] = encounterCombatants(wantedEncounter(target, content), content);
+      assert.equal(enemy.maxHp, variant.harsh.hp, area.id);
+      assert.ok(Math.abs((hit(enemy) * enemy.damageScale) / 2 / variant.harsh.blow - 1) < 1e-9, area.id);
+      assert.ok(variant.harsh.hp >= variant.hp, `${area.id}: ${variant.harsh.hp} / ${variant.hp}`);
+      if (area.minLevel > 100) assert.ok(variant.harsh.hp > 2 * variant.hp, area.id);
     }
-  });
-
-  test('a character who beats an ordinary target of the place falls to the harsh one', () => {
-    const area = highest(120);
-    const always = { ...content, settlement: { ...content.settlement, wanted: { ...rules, chance: 1 } } };
-    const character = newCharacter('warrior', { level: 130, classLevel: 120 });
-    character.points = autoDistribute(character, content);
-    const [poster] = harshOf(120);
-    // Strong enough for the elite: only the target decides.
-    const lost = (target) => [1, 2, 3, 4, 5, 6].filter((seed) => simulateHunt({ character, equipped: [], hp: null, name: 'Próba', areaId: area.id, minutes: 5, seed: `s${seed}`, wanted: target, growth: 1 }, always).wanted.beaten).length;
-    const { harsh: _, ...ordinary } = poster;
-    assert.ok(lost(poster) <= lost(ordinary), `${lost(poster)} / ${lost(ordinary)}`);
   });
 
   // Its first strength, chosen by the lost trips alone, took a member's whole
   // HP with one blow from level 200 on, and two thirds at 100 (a player,
   // 27.12.2026, and the author: „nie przesadziłeś z trudnością?”). The party
   // is a usual one, with two companions.
-  test('its middle blow takes at most two fifths of a member\'s HP, or a tenth more than the place\'s elite', () => {
+  test('its middle blow takes at most two fifths of a member\'s HP', () => {
     const always = { ...content, settlement: { ...content.settlement, wanted: { ...rules, chance: 1 } } };
-    const elite = { ...content, settlement: { ...content.settlement, wanted: { ...rules, chance: 1, harsh: { ...rules.harsh, damage: [[1, 1]] } } } };
     const byStage = Map.groupBy(USUAL.filter((usual) => usual.classLevel >= rules.harsh.from), (usual) => `${usual.stage}:${usual.classLevel > 40}`);
     assert.ok(byStage.size >= 5);
     for (const [stage, usuals] of byStage) {
@@ -109,8 +94,8 @@ describe('the day\'s harsh poster', () => {
         }).sort((a, b) => a - b);
         return blows[Math.floor(blows.length / 2)];
       };
-      const [harsh, plain] = [middle(always), middle(elite)];
-      assert.ok(harsh <= Math.max(0.4, 1.15 * plain), `${stage}: ${harsh.toFixed(2)} / ${plain.toFixed(2)}`);
+      const harsh = middle(always);
+      assert.ok(harsh <= 0.4, `${stage}: ${harsh.toFixed(2)}`);
     }
   });
 

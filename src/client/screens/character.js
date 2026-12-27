@@ -19,7 +19,7 @@ import { fill, h, icon } from '../dom.js';
 import { fxAnvil } from '../game-fx.js';
 import { anvilEffect } from '../game-fx-plan.js';
 import { askGuildButton } from '../guild-requests.js';
-import { countOf, formatCompact, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
+import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPocket, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
@@ -842,7 +842,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           },
         },
         h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art),
-        h('span', { class: 'bag-pocket-count', text: id === 'items' ? `${formatNumber(amount)}/${formatNumber(capacity)}` : formatCompact(amount) }),
+        h('span', { class: 'bag-pocket-count' }, id === 'items' ? [`${formatNumber(amount)}/`, h('wbr'), formatNumber(capacity)] : formatPocket(amount)),
       );
     return h(
       'section',

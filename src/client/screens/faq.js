@@ -115,7 +115,7 @@ export function mountFaq(container, { params, openSettings }) {
     entry.classList.add('faq-entry--asked');
     // Once the screen is drawn: the game scrolls a new screen to its top.
     requestAnimationFrame(() => {
-      const top = $('#topbar')?.getBoundingClientRect().bottom ?? 0;
+      const top = Math.max(0, $('#topbar')?.getBoundingClientRect().bottom ?? 0);
       window.scrollTo({ top: window.scrollY + entry.getBoundingClientRect().top - top - 12, behavior: motionOn() ? 'smooth' : 'auto' });
     });
   }

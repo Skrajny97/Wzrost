@@ -12,6 +12,7 @@
 // to everyone who added minutes; the last one a rare item besides. Pure:
 // the levels, the minutes and the seeds are the server's.
 
+import { outsideTrips } from './combatant.js';
 import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
 import { beastAttackDamage } from './guild-beast.js';
 import { strikeHpGrowth } from './guild-strike.js';
@@ -62,8 +63,11 @@ export function expeditionLand(level, content) {
 }
 
 // How strong a creature is by its own make: its HP and its blows.
-/** @param {{ hpFactor: number, attack: { damageFactor: number } }} monster */
-const make = (monster) => monster.hpFactor * monster.attack.damageFactor;
+/** @param {Record<string, any>} monster */
+const make = (monster) => {
+  const { damageFactor, hpFactor } = outsideTrips(monster);
+  return hpFactor * damageFactor;
+};
 
 // The seven guardians of a land, the weakest first, each creature once:
 // its strongest ordinary creatures (those of its highest places, the

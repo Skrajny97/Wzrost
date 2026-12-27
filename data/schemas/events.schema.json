@@ -3,7 +3,7 @@
   "title": "Zdarzenia na końcu wyprawy",
   "type": "object",
   "additionalProperties": false,
-  "required": ["chance", "fullChanceMinutes", "longChance", "longChanceMinutes", "texts", "list", "foes"],
+  "required": ["chance", "fullChanceMinutes", "longChance", "longChanceMinutes", "strengthByLevel", "texts", "list", "foes"],
   "definitions": {
     "outcome": {
       "type": "object",
@@ -149,6 +149,16 @@
     "fullChanceMinutes": { "type": "integer", "minimum": 1, "description": "Przy tylu minutach wyprawy szansa na zdarzenie to chance; krótsza wyprawa ma ją proporcjonalnie mniejszą (338 A)." },
     "longChance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Największa szansa na zdarzenie, przy wyprawie od longChanceMinutes minut (478: najwyżej 20%)." },
     "longChanceMinutes": { "type": "integer", "minimum": 1, "description": "Od tylu minut szansa to longChance; pomiędzy fullChanceMinutes a tym czasem rośnie tak samo przy każdym podwojeniu czasu." },
+    "strengthByLevel": {
+      "type": "object",
+      "description": "Siła stworów według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json), osobno dla przeciwnika spotkanego w pojedynkę i z towarzyszami: punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "additionalProperties": false,
+      "required": ["alone", "together"],
+      "properties": {
+        "alone": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } },
+        "together": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } }
+      }
+    },
     "texts": {
       "type": "object",
       "additionalProperties": false,

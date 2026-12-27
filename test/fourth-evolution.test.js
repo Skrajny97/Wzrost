@@ -41,7 +41,7 @@ import { playerOf } from '../tools/difficulty-sim.mjs';
 import { measure } from '../tools/pvp-arena-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { loadData } from '../tools/validate-data.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
@@ -72,19 +72,16 @@ const thirdOnly = (() => {
 // 0.8.7 (#456) a character from level 250 also earned half the gold,
 // materials and chests (balance.rewards.lateRewards): fewer chests among the
 // finds change the draws of the fights after them, so the simulations keep
-// the whole rewards they were tuned with, as the game has them again. Since
-// 19.11.2026 the creatures from level 250 are
-// twice as strong (balance.monsters.mythGame), from class level 100 they
-// grow by the class level (classLevelCurve, 1207 A), and the newest place's
-// are stronger again (newestPlace): the forms are compared against the
-// creatures they were tuned with as well.
+// the whole rewards they were tuned with, as the game has them again. The
+// trips' creatures grew stronger on 19.11.2026 and hold it in their own
+// numbers since 27.12.2026: the forms are compared against the creatures
+// they were tuned with as well (easyCreatures).
 const tuned = (data) => ({
-  ...data,
+  ...easyCreatures(data, 1.1),
   balance: {
     ...data.balance,
     progression: progressionBefore(data.balance.progression),
     rewards: { ...data.balance.rewards, lateRewards: undefined },
-    monsters: { ...data.balance.monsters, mythGame: { ...data.balance.monsters.mythGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null },
   },
 });
 // On the explorations the gear they were tuned with too: since Tiers XI and

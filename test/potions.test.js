@@ -31,13 +31,8 @@ import {
   usablePotions,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content } from './helpers/content.js';
+import { calm, content } from './helpers/content.js';
 
-// The newest place's stronger creatures (balance.monsters.huntCurve and
-// newestPlace, hunt-strength.test.js and newest-place.test.js) and the
-// harder explorations from the 10th level (balance.challenge) aside: these
-// fights test something else.
-const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, huntCurve: [], newestPlace: null }, challenge: { ...content.balance.challenge, fromLevel: Infinity } } };
 import { useServer } from './helpers/server.js';
 
 const heal = { id: 'lesser-healing', accusative: 'Mniejszą miksturę leczenia', amount: 0.2, below: 0.4 };
@@ -53,7 +48,7 @@ function fighter(classId, skillId, hpShare = 1) {
   return { ...unit, hp: Math.round(unit.maxHp * hpShare) };
 }
 // A foe that does not fall quickly, so a fight lasts many moves.
-const sturdy = (monsterId, level) => ({ ...monsterCombatant({ monsterId, level, id: 'e0', name: 'Wróg' }, content), hp: 5000, maxHp: 5000 });
+const sturdy = (monsterId, level) => ({ ...monsterCombatant({ monsterId, level, id: 'e0', name: 'Wróg' }, calm), hp: 5000, maxHp: 5000 });
 const fight = (seed, ally, monsterId = 'boar') => simulateFight({ allies: [ally], enemies: [sturdy(monsterId, 12)], rng: createRng(seed), content, record: true });
 const drinks = (result, effect) => result.events.filter((event) => event.kind === 'potion' && event.effect === effect);
 const firstBlow = (result, actor) => result.events.find((event) => event.actor === actor && ['hit', 'crit'].includes(event.kind));
