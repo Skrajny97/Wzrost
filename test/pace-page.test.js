@@ -347,7 +347,7 @@ describe('the narrator', () => {
 
 test('the Samouczki tell of the places that are open, and of them all where the Osada opens at once', async () => {
   const { mountTutorials } = await import('../src/client/screens/tutorials.js');
-  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze licytują', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
+  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze sprzedają', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
   const told = (pace, level, classLevel = level) => {
     on(pace, level, classLevel, { tutorial: ['settlement-welcome', 'mining-welcome'] });
     const screen = globalThis.document.createElement('main');

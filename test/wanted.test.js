@@ -89,11 +89,12 @@ describe('the wanted posters', () => {
     assert.ok(wantedPosters(1, '2026-11-05', 'nowa', content).every((poster) => areaUnlocked(content.areasById[poster.areaId], 1, content)));
     // The place the Sala prób opened counts too, the highest of them: at
     // class level 100, three places down, the window goes one place up with
-    // it.
+    // it. The harsh poster stays in the highest place the level itself opened
+    // (wanted-harsh.test.js).
     const early = content.areas.find((area) => !areaUnlocked(area, 100, content));
     const places = wantedPlaces([...content.areas.filter((area) => areaUnlocked(area, 100, content)), early], content).places.map((area) => area.id);
     assert.deepEqual(places, ['leech-pools', 'sundew-field', 'smoldering-peat']);
-    assert.ok(wantedPosters(100, '2026-11-05', 'postać', content, early.id).every((poster) => (poster.harsh ? poster.areaId === early.id : places.includes(poster.areaId))));
+    assert.ok(wantedPosters(100, '2026-11-05', 'postać', content, early.id).every((poster) => (poster.harsh ? poster.areaId === content.areas.filter((area) => areaUnlocked(area, 100, content)).at(-1).id : places.includes(poster.areaId))));
   });
 
   test('a poster\'s target is named as the data names it now, its own name kept where the data has none', () => {
