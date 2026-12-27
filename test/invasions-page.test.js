@@ -2,7 +2,8 @@
 // on just enough of a page (helpers/narrator-page.js): the Walka's sixth
 // square, only where the server has the module, with its dot while a won
 // invasion waits; the first choice, free; the explorations within reach, one
-// with its chance, its Kara Najeźdźcy and what a win brings, and the attack;
+// with its Kara Najeźdźcy or its Wzmocnienie as the server's trial fights
+// find it and what a win brings, and the attack;
 // a won invasion with its spoils to claim; the Szczelina shut, opened again
 // for Punkty Systemu; and an invaded exploration's row on its report.
 
@@ -38,7 +39,7 @@ describe('the pages of Najazdy', () => {
     globalThis.fetch = async (path, options) => {
       const body = options.body ? JSON.parse(options.body) : null;
       page.sent.push({ method: options.method, path, body });
-      return new Response(JSON.stringify(answers[path] ?? {}), { status: 200 });
+      return new Response(JSON.stringify(answers[path] ?? {}), { status: answers[path]?.error ? 409 : 200 });
     };
     modes = await import('../src/client/combat-modes.js');
     invasions = await import('../src/client/invasions.js');
@@ -67,11 +68,21 @@ describe('the pages of Najazdy', () => {
     underway: [],
     history: [],
     shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false })),
-    numbers: { toll: 10, most: 90, from: 42, to: 85, made: 3, received: 3, hours: 48 },
+    numbers: { toll: 10, most: 90, boost: 100, from: 42, to: 85, made: 3, received: 3, hours: 48 },
     texts,
     ...more,
   });
-  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], chance: 48, threat: 'moderate', penalty: 12, toll: 8.8, honor: 9, shards: 5, revenge: false, ...more });
+  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], side: 'weaker', chance: null, threat: 'moderate', penalty: 12, toll: 8.8, honor: 9, shards: 5, revenge: false, ...more });
+  // An exploration's window, which asks the server for it.
+  const visit = async (row, more = {}) => {
+    answers['/api/invasions/targets/7'] = { target: target(more) };
+    answers['/api/invasions/targets/8'] = { target: target({ id: 8, name: 'Cela', revenge: true, party: [], ...more }) };
+    // (A button of this page is never in the document, so it stays pressed.)
+    row.disabled = false;
+    row.click();
+    await settled();
+    return sheet.textContent;
+  };
   const byClass = (node, name) => node.find((one) => one.classList.contains(name));
   const press = async (node, words) => {
     const found = node.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(words))[0];
@@ -130,30 +141,52 @@ describe('the pages of Najazdy', () => {
     assert.ok(container.textContent.includes(texts.none));
   });
 
-  test('an exploration within reach: who, with whom, the chance, the penalty, what a win brings, and the attack', async () => {
-    const container = await open(module({ targets: [target(), target({ id: 8, name: 'Cela', revenge: true, party: [] })], beyond: 4 }));
+  test('an exploration within reach: who, with whom, how strong, the penalty, what a win brings, and the attack', async () => {
+    const container = await open(module({ targets: [target(), target({ id: 8, name: 'Cela', side: 'stronger', revenge: true, party: [] })], beyond: 4 }));
     const rows = byClass(container, 'rift-row');
     assert.deepEqual(rows.map((row) => byClass(row, 'rift-row-name')[0].textContent), ['Bolek', 'Cela']);
-    assert.match(rows[0].textContent, /umiarkowane/);
-    assert.match(rows[1].textContent, /Rewanż/);
+    assert.match(rows[0].textContent, /słabsza/);
+    assert.match(rows[1].textContent, /Rewanż.*silniejsza/);
+    // No number on the list: that comes from the trial fights.
+    assert.ok(!byClass(container, 'rift-list')[0].textContent.includes('%'));
     assert.ok(container.textContent.includes(texts.beyond.replace('{count}', '4')));
-    rows[0].click();
-    const words = sheet.textContent;
-    for (const part of ['Bolek', 'Czarna Toń', 'Mirka', 'około 48%', '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '8,8%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
+    const words = await visit(rows[0]);
+    assert.deepEqual(page.sent.at(-1), { method: 'GET', path: '/api/invasions/targets/7', body: null });
+    for (const part of ['Bolek', 'Czarna Toń', 'Mirka', texts.penalty, '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '8,8%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
+    // No promise of how it ends.
+    assert.ok(!words.includes(texts.chance), words);
     answers['/api/invasions/attack'] = { invasions: module({ left: 2, underway: [{ id: 3, side: 'invader', result: 'coming', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now() + 40 * MINUTE }] }), attacked: { id: 7, endsAt: Date.now() + 40 * MINUTE } };
     await press(sheet, texts.attack);
-    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/attack', body: { id: 7 } });
+    // With the penalty the window showed.
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/attack', body: { id: 7, penalty: 12 } });
     assert.match(container.textContent, /Najazdy na dziś: 2 z 3/);
     assert.match(container.textContent, /w drodze: 1/);
   });
 
+  test('a weaker Najeźdźca sees its Wzmocnienie, and the chance only where that goes no further', async () => {
+    const container = await open(module({ targets: [target({ side: 'stronger' })] }));
+    const [row] = byClass(container, 'rift-row');
+    let words = await visit(row, { penalty: -20, toll: 10 });
+    for (const part of [texts.boost, '+20%', 'o 20% więcej HP', '10%']) assert.ok(words.includes(part), `${part}: ${words}`);
+    assert.ok(!words.includes(texts.penalty) && !words.includes(texts.chance), words);
+    words = await visit(row, { penalty: -100, chance: 15, threat: 'very-high' });
+    for (const part of ['+100%', texts.chance, 'około 15%']) assert.ok(words.includes(part), `${part}: ${words}`);
+    // The character has changed since: the window with the old number closes
+    // and the page comes anew, for another look.
+    answers['/api/invasions/attack'] = { error: { code: 'changedError', message: texts.changedError } };
+    await press(sheet, texts.attack);
+    assert.equal(sheet.open, false);
+    assert.deepEqual(page.sent.find((one) => one.path === '/api/invasions/attack').body, { id: 7, penalty: -100 });
+    assert.equal(page.sent.at(-1).path, '/api/invasions');
+  });
+
   test('with the day’s Najazdy gone only a rewanż may be taken', async () => {
-    const container = await open(module({ left: 0, targets: [target({ penalty: 0 }), target({ id: 8, revenge: true })] }));
+    const container = await open(module({ left: 0, targets: [target(), target({ id: 8, revenge: true })] }));
     const rows = byClass(container, 'rift-row');
-    rows[0].click();
+    await visit(rows[0], { penalty: 0 });
     assert.ok(sheet.textContent.includes(texts.noneLeft) && sheet.textContent.includes(texts.noPenaltyText));
     assert.equal(sheet.find((one) => one.tagName === 'BUTTON' && one.textContent === texts.attack).length, 0);
-    rows[1].click();
+    await visit(rows[1]);
     assert.equal(sheet.find((one) => one.tagName === 'BUTTON' && one.textContent === texts.attack).length, 1);
   });
 
@@ -187,7 +220,7 @@ describe('the pages of Najazdy', () => {
     assert.equal(rules.length, texts.rules.length);
     assert.match(sheet.textContent, /na poziomach od 42 do 85/);
     assert.match(sheet.textContent, /Z 1000 złota to 100,/);
-    assert.match(sheet.textContent, /nawet 90%/);
+    assert.match(sheet.textContent, /nawet −90% HP.*nawet \+100% HP/);
     assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });
 

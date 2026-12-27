@@ -31,7 +31,7 @@ const LEVEL = content.unlocksById.house.level;
 const TOP = topLevel(content);
 const trophies = content.trophies.map((trophy) => trophy.monster);
 // The strength of a side a little stronger than one of these players alone,
-// so that no Kara Najeźdźcy takes anything off.
+// so that by it no Kara Najeźdźcy takes anything off.
 const stronger = () => Math.round(invasionPower({ character: newCharacter('warrior', { level: 120, classLevel: 120 }), equipped: [], name: '' }, content) / 0.8);
 const less = (from, cost) => Object.fromEntries(Object.entries(from).map(([id, amount]) => [id, amount - (cost[id] ?? 0)]));
 const room = (house, id) => house.rooms.find((one) => one.id === id);
@@ -628,9 +628,11 @@ describe('the Chata, where HOUSE is on', () => {
     }
     await run('UPDATE rift_trips SET power = ?', stronger());
     const { targets } = await rift(ala);
-    assert.deepEqual(explorers.map((who) => targets.find((one) => one.id === who.id)).map((one) => [one.name, one.penalty, one.toll]), explorers.map((who) => [who.name, 0, who.percent]));
+    assert.deepEqual(explorers.map((who) => targets.find((one) => one.id === who.id)).map((one) => [one.name, one.toll]), explorers.map((who) => [who.name, who.percent]));
     const attacked = explorers.filter((who) => who.cellar !== 1);
     for (const who of attacked) assert.equal((await call('POST', '/api/invasions/attack', { cookie: ala.cookie, body: { id: who.id }, now: NOON })).status, 200, who.name);
+    // (Neither penalised nor strengthened by the trial fights, for the numbers here.)
+    await run('UPDATE invasions SET ratio = ?', content.invasions.penalty.edge);
     // Cela builds on meanwhile: the Najeźdźca takes what it was shown.
     await stand(attacked[1], TOP, { cellar: 5 });
     const coming = await rift(ala, NOON + 1000);
@@ -733,7 +735,7 @@ describe('the Chata, where HOUSE is off', () => {
     assert.equal((await call('POST', '/api/hunts', { cookie: bolek.cookie, body: { areaId: area.id, minutes: 60 }, now: NOON })).status, 201);
     await run('UPDATE rift_trips SET power = ?', stronger());
     const [target] = (await call('GET', '/api/invasions', { cookie: ala.cookie, now: NOON })).data.invasions.targets;
-    assert.deepEqual([target.penalty, target.toll], [0, 10]);
+    assert.equal(target.toll, 10);
     await call('POST', '/api/invasions/attack', { cookie: ala.cookie, body: { id: bolek.id }, now: NOON });
     assert.equal((await first('SELECT cellar FROM invasions')).cellar, 0);
   });
