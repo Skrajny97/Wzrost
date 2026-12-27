@@ -869,7 +869,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         ),
         opens(
           'tier',
-          'Ranga',
+          t('Ranga'),
           tier?.name,
           tiers.filter((one) => counts.tiers?.[one.id] > 0).map((one) => ({ id: one.id, name: one.name, more: one.classLevel > 1 && t('od poz. klasy {level}', { level: one.classLevel }), count: counts.tiers[one.id], picked: one.id === view.tier })),
           (id) => search({ tier: id }),

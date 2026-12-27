@@ -1843,6 +1843,17 @@ a.combat-door:active .combat-door-scene {
   font-variant-numeric: tabular-nums;
 }
 
+/* On a tablet set by hand to the computer's layout (from 1000 px) "Pełne HP za
+   26 min" lost its end, the time itself: there it goes on two lines. */
+@media (max-width: 1099px) {
+  :root[data-layout='desktop'] .activity-time {
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: right;
+    white-space: normal;
+  }
+}
+
 /* The Awatar Systemu's work beside the character's (1021 B): as wide as its
    words, its time as wide as with every digit the widest one (0), so the
    strips do not twitch each second; Chakra Petch has no tabular digits
