@@ -72,6 +72,7 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, likeHouse, settleHouses, visitHouse } from './house.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { getGuildRanking } from './guild-members.js';
@@ -111,7 +112,7 @@ import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, houseOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -192,6 +193,9 @@ import { replayTutorial, seeTutorial, setTutorialSettings } from './tutorial.js'
 import { countPlayMinute } from './play-time.js';
 import { exchangeParts, startCrafting } from './workshop.js';
 
+// Each route by its method and address, with what answers it, and one of a
+// part of the game that may be off with its switch: off, there is no such
+// address.
 const routes = [
   ['GET', '/api/health', health],
   ['POST', '/api/auth/register', register],
@@ -470,6 +474,17 @@ const routes = [
   ['POST', '/api/camp/sell', sellToSpirit],
   // The Zbieracz Systemu by the Skrzynia Konta (camp.js).
   ['POST', '/api/camp/collector', buyCollector],
+  // The Chata, a house of one's own in the Obóz (house.js), its visits and
+  // „Podoba mi się”.
+  ['GET', '/api/house', getHouse, houseOn],
+  ['POST', '/api/house/build', buildRoom, houseOn],
+  ['POST', '/api/house/cancel', cancelBuild, houseOn],
+  ['POST', '/api/house/look', chooseLook, houseOn],
+  ['POST', '/api/house/look/buy', buyLook, houseOn],
+  ['POST', '/api/house/wall', hangTrophies, houseOn],
+  ['POST', '/api/house/guest', answerGuest, houseOn],
+  ['GET', '/api/house/visit/:name', visitHouse, houseOn],
+  ['POST', '/api/house/like', likeHouse, houseOn],
   // „Ozdoby Obozu”: a decoration owned turned on or off (winter.js).
   ['POST', '/api/camp/decorations', switchCampDecoration],
   ['POST', '/api/camp/decorations/buy', buyCampDecoration],
@@ -887,7 +902,7 @@ const routes = [
   ['POST', '/api/test/events', chooseTestEvent],
   ['POST', '/api/test/introduction', testIntroduction],
   ['POST', '/api/test/back', backFromTest],
-].map(([method, pattern, handler]) => ({ method, parts: pattern.split('/'), handler }));
+].map(([method, pattern, handler, on = () => true]) => ({ method, parts: pattern.split('/'), handler, on }));
 
 // Returns the :params of a matching pattern, or null. A parameter that is
 // not a valid escape ("%E0%A4%A") matches nothing, so the address is not
@@ -954,6 +969,9 @@ export default {
       // The last fights of the invaded explorations that ended (invasions.js),
       // before the notices of them, where INVASIONS is on.
       () => settleInvasions(env.DB, controller.scheduledTime),
+      // The houses whose room was finished or whose trophies have grown, for
+      // the Ranking by their Wystrój (house.js), where HOUSE is on.
+      () => settleHouses(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),
@@ -1037,7 +1055,7 @@ async function answer(request, env, url) {
   try {
     const matching = routes
       .map((route) => ({ route, params: match(route.parts, url.pathname) }))
-      .filter(({ params }) => params);
+      .filter(({ route, params }) => params && route.on());
     if (matching.length === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
     const found = matching.find(({ route }) => route.method === request.method);
     if (!found) {

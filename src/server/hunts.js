@@ -2055,6 +2055,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     // And the exploration as it set out (1581 A), its report made.
     db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(row.id),
     ...riftTripGone(db, row.id),
+    // Its trophies raise the Wystrój of the character's Chata (house.js).
+    ...trophyGain.house(db, now),
     // The Najeźdźca's fight settled, with the Honor and the Odłamki of a won
     // defence (invasions.js).
     ...(invasion?.statements() ?? []),

@@ -193,7 +193,7 @@ import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -206,6 +206,7 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
+import { houseAsked, houseRecount } from './house.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
@@ -1132,7 +1133,9 @@ export function trophiesFor(player, now, ids) {
 // the drawing seeded with `seed`: the creatures, the report's line (null
 // for none) and the record's update, one bind however many fell (D1 takes
 // up to 100 binds a statement). They join the record as it is when the
-// statement runs, so nothing written meanwhile is undone.
+// statement runs, so nothing written meanwhile is undone. `house`: what the
+// same batch writes for the Wystrój of the character's Chata, which each of
+// them raises (house.js).
 export function trophiesWon(row, beaten, seed) {
   const discovered = JSON.parse(row.discovered ?? '{}');
   const lucky = trophyDrops(beaten, discovered, createRng(`${seed}:trophies`), content());
@@ -1146,6 +1149,7 @@ export function trophiesWon(row, beaten, seed) {
     line: trophiesWonLine(won, content()),
     sql: Object.keys(record).length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
     binds: Object.keys(record).length > 0 ? [JSON.stringify(record)] : [],
+    house: (db, now) => (won.length > 0 && houseOn() ? [houseRecount(db, row.id, now)] : []),
   };
 }
 
@@ -2827,7 +2831,7 @@ export function characterView(player, now) {
     // lists of an inner region's dangers.
     met: JSON.parse(row.met ?? '[]'),
     // The creatures whose trophies the character holds (#343, trophies.js):
-    // none without the Bractwa module.
+    // none without the Bractwa module or the Chata.
     trophies: heldTrophies(JSON.parse(row.discovered ?? '{}'), content()),
     // The inner regions and lands whose Bestiariusz chest is open for their
     // lists as they are now (bestiary.js).
@@ -2937,8 +2941,11 @@ export async function characterProfile(context) {
     // What it says of itself (descriptions.js), to the session bound as ?2.
     characterDescriptionAsked(db, BY_NAME.id, OF_SESSION.account.replace('?1', '?2'), key, id),
     ...playerStatements(db, BY_NAME, key),
+    // Its Chata, for the way there (house.js), last, where HOUSE is on.
+    ...(houseOn() ? [houseAsked(db, BY_NAME.id, key)] : []),
   ]);
   const [looks, accounts, described, ...rows] = read;
+  const house = houseOn() ? (rows.pop().results[0] ?? null) : null;
   const own = looks.results[0]?.id ? looks.results[0] : null;
   const account = accounts.results[0];
   const player = await playerOf(db, rows, account);
@@ -3043,6 +3050,9 @@ export async function characterProfile(context) {
       role: chatRole(context.env, found),
       // Its guild, by name, tag and crest (guilds.js), or null.
       guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
+      // Its Chata to look into, with its Wystrój and its „Podoba mi się”
+      // (house.js), null without one; nothing of it where HOUSE is off.
+      ...(houseOn() && { house }),
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: heroes.map((kind) => badgeView(kind, found.appearance)),
