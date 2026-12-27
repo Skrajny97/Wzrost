@@ -1425,7 +1425,7 @@
       "kind": "summon",
       "mana": 18,
       "manaShare": 0.25,
-      "cooldown": 9,
+      "cooldown": 10,
       "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.122, 3.581], "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
@@ -1440,7 +1440,7 @@
       "kind": "heal",
       "cooldown": 8,
       "mana": 200,
-      "params": { "heal": [0.12, 0.14], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
+      "params": { "heal": [0.12, 0.15], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1811,8 +1811,8 @@
       "kind": "summon",
       "mana": 20,
       "manaShare": 0.125,
-      "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.901, 3.22], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
+      "cooldown": 10,
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.521, 2.576], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
@@ -1825,8 +1825,8 @@
       "kind": "summon",
       "mana": 20,
       "manaShare": 0.125,
-      "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.638, 4.19], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
+      "cooldown": 10,
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.11, 3.352], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
     },
     {
       "id": "great-renewal",
@@ -2067,7 +2067,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [4.06, 4.58], "single": [5.5, 5.85], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
+      "params": { "power": [4.06, 4.58], "single": [5.7, 6.1], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
     },
     {
       "id": "master-shot",
@@ -2215,8 +2215,8 @@
       "kind": "summon",
       "mana": 22,
       "manaShare": 0.125,
-      "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.78, 1.045], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
+      "cooldown": 10,
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.001], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",
@@ -2230,8 +2230,8 @@
       "kind": "summon",
       "mana": 22,
       "manaShare": 0.25,
-      "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.304, 0.434], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.288, 0.408], "power": [5.365, 6.24] }] }
+      "cooldown": 10,
+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.5617, 0.6496], "charge": [1.845, 2.139], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [4.292, 4.992] }] }
     },
     {
       "id": "miraculous-healing",
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 13,
-      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.29, 3.33], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.29, 3.33], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.5, 0.675], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2542,7 +2542,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 12,
-      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.234, 0.44], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.255, 0.485], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
     },
     {
       "id": "bear-call",
@@ -2624,7 +2624,7 @@
       "mana": 24,
       "manaShare": 0.25,
       "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.17, 0.65], "power": [3.411, 3.88], "physical": true, "tank": true, "root": [0.24, 0.37], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [3.138, 3.57], "physical": true, "tank": true, "root": [0.24, 0.37], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
     },
     {
       "id": "ancient-herd",
@@ -2639,7 +2639,7 @@
       "mana": 24,
       "manaShare": 0.25,
       "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.8224, 0.9359], "charge": [2.723, 3.074], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.991, 5.303] }] }
+      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.7566, 0.861], "charge": [2.505, 2.828], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.592, 4.879] }] }
     },
     {
       "id": "divine-healing",
@@ -2950,7 +2950,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8446, 1.614], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.23, 0.5], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
+      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8446, 1.614], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.3, 0.535], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
     },
     {
       "id": "aurochs-call",
@@ -3032,7 +3032,7 @@
       "mana": 26,
       "manaShare": 0.25,
       "cooldown": 12,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.21, 0.765], "power": [1.519, 4.395], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.519, 4.395], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
     },
     {
       "id": "eternal-herd",
