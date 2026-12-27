@@ -10,7 +10,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, questPeriod, simulateHunt } from '../src/engine/index.js';
+import { companionPower, createRng, questPeriod, simulateHunt } from '../src/engine/index.js';
+import { hpGrowth } from '../src/engine/formulas.js';
 import {
   explorerPower,
   honorRank,
@@ -30,6 +31,7 @@ import {
   invasionThreat,
   invasionTime,
   invasionToll,
+  levelStrength,
   tollShare,
   invasionWorth,
   sidePower,
@@ -129,6 +131,27 @@ describe('how strong each side is', () => {
     assert.equal(invasionSide(hunt([0.4], { result: 'escaped' }), party), null);
   });
 
+  // Since 27.12.2026 the HP grows with the level (balance.statRule.hpGrowth)
+  // and the Moc leaves that out, as everyone of one level has it.
+  test('the HP a level gives counts as the Moc counts HP, for a Najeźdźca and for an echo', () => {
+    assert.equal(levelStrength(60, 30, content), 1);
+    for (const [level, than] of [[150, 100], [100, 150], [300, 120]]) {
+      const hp = (at) => hpGrowth(at, content.balance);
+      assert.ok(Math.abs(levelStrength(level, than, content) - Math.sqrt(hp(level) / hp(than))) < 1e-9);
+      const ratio = invasionRatio({ power: 100, level }, { power: 100, level: than }, content);
+      assert.ok(Math.abs(ratio - levelStrength(level, than, content) * (level / than) ** rules.strength.levels) < 1e-9);
+    }
+    const own = fighter('archer', 100);
+    const echo = { id: 7, ...fighter('mage', 150, 'Echo') };
+    const trip = hunt([1], { partners: [{ id: 7, hpEnd: 400, maxHp: 400, fainted: false }] });
+    const side = explorerPower(trip, { fighter: own, echoes: [echo] }, content);
+    assert.ok(Math.abs(side - invasionPower(own, content) - invasionPower(echo, content) * levelStrength(150, 100, content)) < 1e-6);
+    // The companions have their explorer's level, so nothing more.
+    const one = companions(100, 1);
+    const withMate = (fighterOf) => explorerPower(hunt([1, 1]), { fighter: fighterOf, companions: one }, content) - explorerPower(hunt([1]), { fighter: fighterOf }, content);
+    assert.ok(Math.abs(withMate(own) - companionPower(one[0], own.character, content)) < 1e-6);
+  });
+
   test('a higher level counts for a little more than its Moc', () => {
     const same = invasionRatio({ power: 100, level: 100 }, { power: 100, level: 100 }, content);
     assert.equal(same, 1);
@@ -203,6 +226,15 @@ describe('the last fight', () => {
     assert.ok(weaker > 0.75, `weaker ${weaker}`);
     const alone = average(rows.filter((row) => row.side === 'alone' && row.ratio >= rules.penalty.edge).map((row) => row.won));
     assert.ok(alone > 0.22, `alone ${alone}`);
+  });
+
+  // In 0.8.91, whose strengths left the levels' HP out, the defence won 23 of
+  // 100 of these, and 42 before it.
+  test('as fair against a Najeźdźca of a much higher level', () => {
+    const rows = [110, 170].flatMap((level) => trials(level, 15, content, { each: 4 })).filter((row) => !row.reach && row.ratio >= rules.penalty.edge && row.levels > 1.25);
+    const kept = average(rows.map((row) => row.won));
+    assert.ok(rows.length > 200, `${rows.length} fights`);
+    assert.ok(kept > 0.35 && kept < 0.6, `defended ${kept}`);
   });
 });
 

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, drawCandidates, encounterCombatants, eventCase, eventChance, eventFor, eventOutcomes, huntKills, playerCombatant, resolveEvent, simulateFight, simulateHunt } from '../src/engine/index.js';
+import { companionCombatant, createRng, drawCandidates, encounterCombatants, eventCase, eventChance, eventFor, eventOutcomes, huntKills, playerCombatant, resolveEvent, simulateFight, simulateHunt } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -168,6 +168,22 @@ describe('events', () => {
     const event = (withMate) =>
       resolveEvent({ hunt: late, event: woman, optionId: 'help', caseId: 'ambush', character: strong.character, equipped: strong.equipped, name: 'Mira', seed, companions: withMate ? [mate] : [] }, content).fights.at(-1);
     assert.ok(event(true).enemiesView[0].maxHp > event(false).enemiesView[0].maxHp);
+  });
+
+  // 0.8.91 gave everyone of a higher level more HP: the companions of an
+  // exploration simulated before it kept their points, and stood in its
+  // event's fight with 45% of their HP at the 200th level.
+  test('a companion fights with the share of its HP the exploration left it, whatever everyone\'s HP became since', () => {
+    const [mate] = drawCandidates({ character, seed: 'zdarzenie-ulamek' }, Date.UTC(2026, 11, 27, 12), content);
+    const most = companionCombatant(mate, { level: character.level, classLevel: character.classLevel }, content).maxHp;
+    const fight = (end) => resolveEvent({ hunt: { ...base, companions: [{ id: mate.id, name: mate.name, fainted: false, ...end }] }, event: woman, optionId: 'help', caseId: 'ambush', character, equipped, name: 'Mira', seed, companions: [mate] }, content);
+    const before = fight({ hpEnd: Math.round(most * 0.6), maxHp: most });
+    assert.equal(before.fights.at(-1).allies[1].hp, Math.round(most * 0.6));
+    // The same exploration, simulated when its HP was a quarter of today's.
+    const since = fight({ hpEnd: 600, maxHp: 1000 });
+    assert.equal(since.fights.at(-1).allies[1].hp, Math.round(most * 0.6));
+    assert.equal(since.companions[0].maxHp, most);
+    assert.deepEqual(since.companions[0], before.companions[0]);
   });
 
   test('the potions still carried and the strengthening ones still working work in the event fight too (5.11.2026)', () => {

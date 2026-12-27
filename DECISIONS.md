@@ -24027,6 +24027,75 @@ Autor: „Nie może być tak, że Arena ma jakieś specjalne zasady, wszystko mu
 17. **„Maks. HP … +N z każdym poziomem klasy” w Statystykach** mówi to, co poziom klasy naprawdę dodaje (`classLevelRate` w `src/engine/evolutions.js` liczy to teraz z gotowej postaci). Dotąd pokazywał samą stawkę klasy, bez wzrostu HP z poziomem i bez tego, co po ewolucji dokłada każdy poziom klasy (`evolvedLevelHp`, od 24.12.2026). Mana rośnie jak dotąd, po stawce.
 18. **Kleryk w Wieży Solo.** Premia za walkę ze stworami w pojedynkę zniknęła razem z Samotnością, więc Kleryk wchodzi tam niżej. Na prawdziwych postaciach Cudotwórca dochodził do 174. piętra (najwyżej ze wszystkich form drugiej ewolucji), a teraz do 129. przy średniej 136, Prorok do 336. (najwyżej z trzeciej), a teraz do 279. przy średniej 294. Święty wchodzi o 27 pięter niżej, Pogromca Demonów o 32, Arcykapłan o 10, a Uzdrowiciel o 7. W Wieży Przymierzy linie Uzdrowiciela i Kapłana zostają powyżej średniej, a linia Inkwizytora jest tuż pod nią. Autor dostał to na piśmie razem z balansem (3690).
 
+## Dąb Bractw: kwestia narratora (3692, 3703-2 i 3704-1, przyjęte 27.12.2026)
+
+1. **Słowa.** Autor poprawił ostatnie zdanie mojej propozycji: „Za każdy wybierzesz jeden przywilej, który pomoże Ci w dalszych przygodach”. Nagrania wybrał na stronie ocen: po polsku drugie, po angielsku pierwsze.
+2. **Kiedy.** Raz, przy pierwszym otwarciu okna Dębu, gdy Dąb już się obudził (poziom z `data/unlocks.json`). Poniżej tego poziomu okno samo mówi, od kiedy będzie działać, więc narrator milczy. Kto ma Dąb od dawna, usłyszy ją przy najbliższym otwarciu okna.
+3. **Jak.** To karta (`settlement-oak`, rozdział Osady), a nie wskazanie miejsca, bo Dąb jest oknem nad planszą: karta otwiera się nad nim, a po „Dalej” okno zostaje. Okno samo woła narratora (`oak.js`), a warunkiem jest otwarte okno, a nie adres, bo adres zaraz wraca do planszy.
+4. Tam, gdzie Dąb stoi w Terenie Bractw, dalej mówi o nim tamtejsza kwestia.
+5. **Testy:** `test/narrator-places.test.js`, a okno z kartą sprawdzone w przeglądarce na telefonie i na komputerze.
+
+## Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą (3693 i 3705, 27.12.2026, przyjęte zasady, przed budową)
+
+Gracz (27.12.2026, wątek przysłany przez autora jako „Istotne uwagi”): wyprawy grupowe na dużo wyższym poziomie, w każdej grupie obrońca, uzdrowiciel i reszta od obrażeń, dowódca, który decyduje, kto zostaje i kiedy grupa jest gotowa, i ostatni boss, który jest wyzwaniem z losową nagrodą dla każdego. „Aktualnie wystarczy wejść do grupy i później odebrać nagrodę.”
+
+Pomiar z tego tygodnia (same sumy): drużyny wygrały 89 na 100 wypraw za Bramą, a postać sama z echami 90 na 100.
+
+Oceny autora:
+- Osobna trudna wyprawa obok zwykłych (3693) odrzucona: „żadnych trudnych wypraw, trzeba to inaczej rozwiązać niż dodatkowymi modułami - zmienić istniejacy moduł, gracz dał ciekawe propozycje”.
+- Zmiana samej mapy (3705) przyjęta w całości: miejsca z rolami, dowódca, dużo silniejsi przeciwnicy i boss w Sercu.
+- Do ról: „Ja bym zrobił tak, że wyrusza tyle drużyn ile może i musi być uzdrowiciel i obrońca, a jeśli mała gildia nie ma opcji zbudowania takiej konfiguracji to przykro mi, ale musi się rozwinąć przed korzystaniem z tego modułu. Też te wyprawy powinny móc być robione przez jedną drużynę i w ogóle każda drużyna powinna mieć tak jakby osobno swoją wyprawę, a dodatkowo gdzieś w tle - jeśli jest możliwość większej ilości drużyn (a jeśli nie to jest to przeliczane na jedną) - tworzy się opcja jakiejś ostatecznej aktywności wspólnej”.
+
+Zasady, które z tego wynikają:
+1. **Drużyna** ma pięć miejsc: jedno dla obrońcy, jedno dla uzdrowiciela i trzy dla atakujących. Bez prawdziwego obrońcy i uzdrowiciela nie wyrusza. Echo ani towarzysz ich nie zastępują, a mała gildia musi najpierw urosnąć.
+2. **Dowódcą** jest ten, kto zakłada drużynę. Wybiera, kto w niej zostaje, widzi szansę wygranej i daje znak do wyruszenia. Gdy tego nie zrobi, drużyna wyrusza sama na koniec dnia.
+3. **Każda drużyna ma własną wyprawę** na swoim poziomie, niezależną od innych. Drużyn jest tyle, ile gildia umie złożyć.
+4. **Dobrze dobrana drużyna** wygrywa mniej więcej 7 razy na 10, a przypadkowa 3–4 razy. Szansa na przedmiot ze skrzyni rośnie z 12% do 25%.
+5. **Na koniec jest jedna wspólna walka** wszystkich drużyn gildii z bossem w Sercu, przeliczona na liczbę drużyn, także na jedną. Nawet dobre drużyny wygrywają ją co drugi raz. Kto pokona bossa, losuje własną nagrodę, od epickiej do boskiej, oprócz wielkiej skrzyni dla gildii.
+6. Bez nowych mechanizmów w walce i bez zasad, które działałyby tylko tutaj.
+
+Najpierw makiety ekranów na stronę ocen, potem budowa.
+
+## Groźny list gończy (3694, przyjęty 27.12.2026, przed budową)
+
+Jeden z trzech listów dnia na Tablicy jest groźny, z czerwoną pieczęcią. Stwór czeka w najwyższym otwartym miejscu postaci i jest dużo silniejszy od zwykłego celu, a za jego pokonanie jest 20% żołędzia i dwa razy więcej złota. Szansę porażki gra pokazuje przed wyruszeniem. Autor: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
+
+## Narrator po Wigilii i Szybkie Polowanie bez „A” (27.12.2026, od 0.8.92)
+
+Autor (27.12.2026): „we wprowadzeniu i na początku gry dalej wyświetla się okno dialogowe z narratorem odnośnie Szczodrych Godów, mimo że one minęły” i „jak odblokowuje się Szybkie Polowania, to nienaturalne jest drugie okno dialogowe »A gdy zabraknie Ci czasu«. Powinno być bez tego »A«”.
+
+1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach, także ta o pierwszym zimowym zadaniu, kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą.
+2. **Zimowe zadania** kończą się 27 grudnia o północy, więc każdy zdąży odebrać nagrody z tego dnia. Autor: „ogólnie Szczodre Gody się zakończyły i trzeba im zrobić out”. Mają własne dni (`quests.days` w `data/winter.json`), niezależne od zimowego Obozu. Dni na kolejny rok trzeba ustalić z autorem.
+3. **Zimowy wygląd** zostaje do 31 grudnia (`camp`) i 1 stycznia znika sam. Autor: „zimowy wygląd nie robi out mówiłeś do 31 grudnia” i „tylko Szczodre Gody przecież odeszły”. Potem ma go tylko ten, kto otworzył wszystkie okienka i włączył go w Ustawieniach. Zimowe towary w Sklepie Systemu też zostają do 31 grudnia, bo taki termin gracze mają pokazany.
+4. **Szybkie Polowanie.** Kwestia zaczyna się od „Gdy zabraknie Ci czasu…”, po angielsku od „When you lack…”. Do wyboru na stronie ocen (3719, 3720); do tego czasu gra odtwarza dotychczasowe polskie nagranie z uciętym pierwszym słowem i nowe angielskie.
+5. **Społeczność.** Od 15.12.2026 zamiast zakładek u góry są kafelki, a narrator dalej mówił „U góry przełączasz zakładki”. Kwestia zaczyna się teraz od nazw: „Znajomi, Ranking, Gildia, Przymierze i Sława”, z nagraniem uciętym w tym samym miejscu. Pełne zdanie do wyboru na stronie ocen (3721).
+6. **Testy:** `test/winter.test.js` (25, 27, 28 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
+
+## Zaklinaczka: czyja jest Moc przy nowych afiksach (zgłoszenie #0012, 27.12.2026, od 0.8.92)
+
+Gracz (tryb uproszczony): „na łucznika pokazuje mi że mądrość i inteligencja są lepsze od zręczności percepcji lub witalności”, +4800 za Mądrość i −250 za Zręczność.
+
+1. **Pomiar.** Moc Łucznika liczy się dobrze. W 1603 próbach na linii Snajpera (od 60. do 410. poziomu) Mądrość ani razu nie dała więcej niż Zręczność, a przez API gry Mistrz Łuku na 230. poziomie dostał za Percepcję +4755 i za Mądrość −1059. Takie liczby jak u gracza wychodzą tylko dla Kleryka albo Maga: gdy przedmiot nosi taki towarzysz albo gdy postać tej klasy zaklina przedmiot z plecaka przeznaczony dla łucznika. Okno nie mówiło, dla kogo liczy.
+2. **Poprawka.** Przy przedmiocie stoi teraz „Założony” albo „Nosi …”, także w oknie wyboru afiksu i przy wyborze, który czeka. Przy przedmiocie z plecaka każdy nowy afiks ma osobną liczbę dla postaci i dla każdego towarzysza, który może go założyć (`others`).
+3. **Testy:** `test/simple-mode-api.test.js`.
+
+## Najazdy liczą HP z poziomu (27.12.2026, od 0.8.92)
+
+Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez względu na różnicę poziomów. Od 0.8.91 HP rośnie z poziomem, a Moc tego nie liczy, więc Kara Najeźdźcy nie widziała, o ile więcej HP ma postać z wyższego poziomu. Autor o poprawce: „wdrażaj poprawkę Najazdów i powtórek jak testy przejdą”.
+
+1. **Co było źle.** W walkach próbnych na poziomach 60–300 Najeźdźca co najmniej tak silny jak obrona wygrywał 57 razy na 100 (w 0.8.90 47), a z poziomu 2,35 raza wyższego 77 razy na 100. Broniącym się z poziomów 100–200 udawała się co trzecia obrona, a przy dużej różnicy poziomów co dziesiąta.
+2. **Siła strony liczy też HP z poziomu** (`levelStrength` w `src/engine/invasions.js`): Moc razy pierwiastek z tego, ile razy więcej HP daje sam poziom (`statRule.hpGrowth`), bo tak Moc liczy HP. Echo z innego poziomu liczy się według swojego. Moc na karcie zostaje bez zmian, a w samej walce nic się nie zmienia.
+3. **Osobny dodatek za poziom jest mniejszy** (`strength.levels` 0,65 zamiast 0,85), bo największą część różnicy liczy już HP. Kara, szansa, zagrożenie, Honor, Odłamki i łupy biorą się z tej samej siły, więc zmieniają się razem z nią.
+4. **Wynik na tych samych postaciach** (`tools/invasions-sim.mjs`, po około 11 tysięcy par): Najeźdźca wygrywa 47 razy na 100, jak w 0.8.90. Według jego poziomu do poziomu obrońcy (0,7 / 0,85 / 1 / 1,15 / 1,4 / 1,8 / 2,35): 32, 39, 37, 43, 52, 47 i 57, w 0.8.90 25, 30, 35, 42, 51, 50 i 61, a w 0.8.91 22, 35, 37, 48, 62, 64 i 77. Według poziomu obrońcy (60, 100, 150, 200, 250, 300): 37, 52, 51, 44, 53 i 48. To walki postaci modelowych: prawdziwe pokaże `tools/evening-census.mjs`.
+5. **Skutek uboczny.** Wypraw, przy których kara musiałaby przekroczyć 90%, jest trochę więcej, więc Najeźdźca z poziomu prawie dwa razy wyższego zobaczy na liście 79 zamiast 86 na 100 z nich, a z 2,35 raza wyższego 62 zamiast 76.
+6. **Najazdy wysłane przed poprawką** zachowują karę, którą Najeźdźca wtedy widział (`ratio` w tabeli `invasions`).
+
+## Powtórka nie pokazuje innego końca, a rany są ułamkiem HP (27.12.2026, od 0.8.92)
+
+1. **Walki drużyn na Mapie za Bramą** gra liczy od nowa z ziarna, gdy ktoś chce je zobaczyć. Po zmianie zasad walki powtórka mogła skończyć się inaczej niż naprawdę (w próbach u 7–20 drużyn na 100, w tym u 2–11 wygrana wyglądała na przegraną). Gdy wynik się nie zgadza, gra nie pokazuje walk, tylko mówi dlaczego (`otherRules` w `data/guilds.json`). Wynik i skrzynie zostają.
+2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
+3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.
+
 ## Chata: poziom domu i siedem izb (27.12.2026, w grze wyłączona)
 
 Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/engine/house.js`, `house-guests.js`, `house-attic.js`), baza (migracja 0350) i API (`src/server/house.js` dla własnego domu, `src/server/house-visits.js` dla cudzego). W grze przełącznik `HOUSE` jest pusty, a włączony tylko na wersji testowej. Pomysł jest w rozdziale „Chata: przyjęty pomysł”, a ekran w rozdziale „Chata: ekran”.

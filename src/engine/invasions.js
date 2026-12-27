@@ -16,6 +16,7 @@
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { companionCombatant, companionPower } from './companions.js';
+import { hpGrowth } from './formulas.js';
 import { cellarKeeps } from './house.js';
 import { faintForfeit, placeMaterial } from './hunt.js';
 import { randomItem } from './items.js';
@@ -95,6 +96,20 @@ export function invasionTime({ minutes, endsAt }, now, content) {
  */
 export const invasionPower = ({ character, equipped }, content) => Math.max(1, gearPower(/** @type {any} */ (character), /** @type {any} */ (equipped), content));
 
+// How many times stronger a character of `level` is than one of level `than`
+// by what its Moc leaves out: the HP that grows with the level alone
+// (balance.statRule.hpGrowth), the same for everyone of one level, so the
+// card does not count it. By its square root, as the Moc counts HP. Until
+// 27.12.2026 a Najeźdźca of a higher level brought that HP for nothing: from
+// the 100th level on it won about two fights in three.
+/**
+ * @param {number} level
+ * @param {number} than
+ * @param {Content} content
+ * @returns {number}
+ */
+export const levelStrength = (level, than, content) => Math.sqrt(hpGrowth(level, content.balance) / hpGrowth(than, content.balance));
+
 // The strength of a side of several against one: the Moc of each, together.
 // Up to 25.12.2026 two of the same Moc were worth 1.73 of one and three 2.45,
 // as they fall one after another (tools/invasions-sim.mjs); in the first 373
@@ -153,7 +168,8 @@ export const potionsAfter = (hunt, potions = {}) =>
 
 // How strong the explorer's side will be in the last fight: the Moc of each
 // who will stand in it, less for the HP the exploration takes (its square
-// root, as the Moc counts HP), together (sidePower). An exploration that
+// root, as the Moc counts HP), together (sidePower), an echo's as one of the
+// explorer's own level would have it (levelStrength). An exploration that
 // ends in a faint or a retreat counts as one that wears its side as usual
 // (target.usualShare), all of them standing, so nothing on the list or in
 // the penalty tells it before its time.
@@ -167,28 +183,30 @@ export function explorerPower(hunt, party, content) {
   const { fighter, companions = [], echoes = [] } = party;
   const worn = (/** @type {number} */ power, /** @type {number} */ share) => power * Math.sqrt(share);
   const ofCompanion = (/** @type {Record<string, any>} */ companion) => companionPower(/** @type {any} */ (companion), /** @type {any} */ (fighter.character), content);
+  const ofEcho = (/** @type {Fighter} */ echo) => invasionPower(echo, content) * levelStrength(echo.character.level, fighter.character.level, content);
   const side = invasionSide(hunt, party);
   if (!side) {
     const usual = invasionRules(content).target.usualShare;
-    return sidePower([invasionPower(fighter, content), ...companions.map(ofCompanion), ...echoes.map((echo) => invasionPower(/** @type {any} */ (echo), content))].map((power) => worn(power, usual)));
+    return sidePower([invasionPower(fighter, content), ...companions.map(ofCompanion), ...echoes.map((echo) => ofEcho(/** @type {any} */ (echo)))].map((power) => worn(power, usual)));
   }
   return sidePower([
     worn(invasionPower(fighter, content), side.explorer.share),
-    ...side.mates.map((mate) => worn('companion' in mate ? ofCompanion(mate.companion) : invasionPower(mate, content), mate.share)),
+    ...side.mates.map((mate) => worn('companion' in mate ? ofCompanion(mate.companion) : ofEcho(mate), mate.share)),
   ]);
 }
 
 // How many times stronger a Najeźdźca is than the side it goes against: by
-// their strengths, and by their characters' levels, as the higher level's
-// armour and dodge count for more against the lower one (strength.levels;
-// tools/invasions-sim.mjs).
+// their strengths, and by their characters' levels, as the higher one has
+// more HP than its Moc says (levelStrength) and its armour and dodge count for
+// more against the lower one (strength.levels; tools/invasions-sim.mjs).
 /**
  * @param {Strength} invader
  * @param {Strength} target
  * @param {Content} content
  * @returns {number}
  */
-export const invasionRatio = (invader, target, content) => (invader.power / Math.max(1, target.power)) * (invader.level / Math.max(1, target.level)) ** invasionRules(content).strength.levels;
+export const invasionRatio = (invader, target, content) =>
+  (invader.power / Math.max(1, target.power)) * levelStrength(invader.level, target.level, content) * (invader.level / Math.max(1, target.level)) ** invasionRules(content).strength.levels;
 
 // The Kara Najeźdźcy: the share taken off a Najeźdźca's blows and HP in the
 // other dimension, in whole percent. It leaves one stronger than the side it

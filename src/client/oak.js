@@ -26,6 +26,7 @@ import { rewardGoodArt } from './goods.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { motionOn } from './motion.js';
+import { narrate } from './narrator.js';
 import { sharp } from './sharp.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
@@ -383,4 +384,6 @@ export function openOak({ data, apply, reload, orderArt, go }) {
 
   draw();
   openSheet(h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }), h('div', { class: 'oak-window' }, tree, h('div', { class: 'oak-words' }, card, list, soon)));
+  // The narrator's card about the oak lies over its window.
+  narrate();
 }

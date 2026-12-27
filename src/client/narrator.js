@@ -244,6 +244,11 @@ const onGladeSeen = (hash) => onGlade(hash) && !gladeArrives();
 const onHuntingGround = (hash) => gladeOn() && hash === '#/bractwa/hunting-ground' && Boolean(state.character.settlementOpen);
 // [/Bractwa]
 const onPlace = (placeId) => Object.assign((hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placeOpen(placeId) && placesDue(read), { later: () => toCome(placeId) });
+// The oak's window over the board, whose address goes back to the board's as it
+// opens (app.js), once its level has come (data/unlocks.json).
+const oakToCome = () => state.character.level < (unlockInfo('oak')?.level ?? Infinity);
+const oakShown = () => Boolean(document.querySelector('dialog[open] .oak-window'));
+const onOak = Object.assign((hash, read) => oakShown() && !oakToCome() && placesDue(read), { later: oakToCome });
 // The Targowisko's lines point at its four squares, so they wait for its start.
 const onMarketStart = Object.assign((hash, read) => hash === '#/osada/market' && placeOpen('market') && placesDue(read), { later: () => toCome('market') });
 const onQuarters = (hash, read) =>
@@ -387,8 +392,11 @@ const noChapterWaits = (read) => chaptersDone(read) && !quickHuntsWaiting(read);
 // told on the place's first visit, as the Osada's are (641-647): the
 // Gildia's, the Warownia's, and those of 6.11.2026 below.
 const quietDue = (read) => read.has('ending') && noChapterWaits(read);
-// Szczodre Gody's winter quests run (the character has their period).
-const winterRuns = () => Boolean(state.character?.quests?.winter);
+// Szczodre Gody run: the character has the winter quests, and their calendar
+// has days to come or today's. After Christmas Eve the quests go on to the end
+// of December, and the lines that promise the days to it are over (the
+// author, 27.12.2026).
+const winterRuns = () => Boolean(state.character?.quests?.winter?.calendar);
 // The Niebo życzeń's day now: New Year's Eve ("eve") or New Year's Day
 // ("day"), as the server gives it with the character.
 const newYearRuns = (day) => Boolean(state.character?.newyear?.on) && state.character.newyear.eve === (day === 'eve');
@@ -688,6 +696,9 @@ const BEATS = {
   'settlement-tavern-quarters': { place: mark('tavern-quarters'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   // The Tablica zleceń's Poszukiwani (644).
   'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
+  // The oak of the Bractwa (its window, oak.js), on the first look at it once
+  // it is awake: a card, which opens over the window.
+  'settlement-oak': { when: onOak },
   // [Bractwa]
   // The Teren Bractw and its Łowisko (#366, 2619–2622), each on its first
   // visit, where the Bractwa module is on.
@@ -834,12 +845,12 @@ const BEATS = {
   // At the top of the report, where it says what the faint took, a moment
   // after the report opens: the player sees it first.
   'faint-first': { place: mark('report-summary'), delay: 2500, when: (hash, read) => faintReport(hash) && quietDue(read) },
-  // Szczodre Gody (1044.8, 1046): on the first visit while the winter
-  // quests run (December), the welcome and the winter quests; the first
+  // Szczodre Gody (1044.8, 1046): on the first visit while the calendar
+  // runs (to Christmas Eve), the welcome and the winter quests; the first
   // winter quest done; and the calendar's last window, Christmas Eve.
   'winter-welcome': { when: (hash, read) => winterRuns() && !onReport(hash) && quietDue(read) },
   'winter-quests': { when: (hash, read) => winterRuns() && !onReport(hash) && quietDue(read) },
-  'winter-first-quest': { when: (hash, read) => read.has('winter-quests') && winterQuestDone() && !onReport(hash) && quietDue(read) },
+  'winter-first-quest': { when: (hash, read) => winterRuns() && read.has('winter-quests') && winterQuestDone() && !onReport(hash) && quietDue(read) },
   'winter-eve': { when: (hash, read) => read.has('winter-quests') && winterLastDay() && !onReport(hash) && quietDue(read) },
   // The Niebo życzeń (newyear.js, 3094): on New Year's Eve before its window
   // opens, and at the first moment of the new year with nothing else open.

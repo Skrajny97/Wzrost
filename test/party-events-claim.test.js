@@ -99,8 +99,10 @@ describe("a Drużyna's party event on a trip with copies", () => {
         ['Lider', true],
       ],
     );
-    // The copy as it set out, for the event's fight.
+    // The copy as it set out, for the event's fight, and the HP of each with
+    // the most it had then.
     assert.equal(members[1].character.level, 30);
+    for (const one of members) assert.ok(one.hpEnd > 0 && one.hpEnd <= one.maxHp, JSON.stringify([one.name, one.hpEnd, one.maxHp]));
     assert.equal((await as('druh', 'POST', '/api/hunts/claim', { choice: 'fly' })).data.error.code, 'invalid_choice');
     const chosen = await as('druh', 'POST', '/api/hunts/claim', { choice: 'escort' });
     assert.equal(chosen.status, 200, JSON.stringify(chosen.data).slice(0, 400));
