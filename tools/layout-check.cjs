@@ -56,7 +56,7 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative] [--sweep phones,computers]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
@@ -66,7 +66,15 @@
 // --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
-// --view alternative: the Eksploracja in its long view (explore-compact.js).
+// --view alternative: the Eksploracja in its long view (explore-compact.js);
+// --sweep phones,notches,tablets,computers: the page loaded once for each of
+// these, and every place looked at there in all the sizes and scalings a player
+// may have (tools/layout-sizes.cjs): folding phones and phones on their side, the
+// phone's larger letters, a notch and a home bar, a computer's browser zoomed.
+// Looked at closer too (tools/layout-look.cjs: words cut or out of their frames,
+// squashed pictures, controls under a bar), and on more screens (MORE). Each
+// finding once for a place, with the settings it shows in. The animations are
+// still, so it takes a tenth of the time of as many runs.
 // --servers: in place of all these the ones only a game of two servers has
 // (DECISIONS.md, „Wybór serwera i strona dwóch serwerów”): the choice of the
 // server, „Nowa postać” with the server's line, its row in the Ustawienia, the
@@ -86,6 +94,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
+const { lookCloser } = require('./layout-look.cjs');
+const SWEEPS = require('./layout-sizes.cjs');
 
 const args = process.argv.slice(2);
 const langAt = args.indexOf('--lang');
@@ -108,6 +118,10 @@ const screensAt = args.indexOf('--screens');
 const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
 const serversAt = args.indexOf('--servers');
 const BOTH = serversAt >= 0 && args.splice(serversAt, 1).length > 0;
+const sweepAt = args.indexOf('--sweep');
+const SWEEP = sweepAt >= 0 ? args.splice(sweepAt, 2)[1].split(',') : null;
+const unknown = SWEEP?.find((kind) => !SWEEPS[kind]);
+if (unknown) throw new Error(`Nie ma takich ekranów: ${unknown}. Są: ${Object.keys(SWEEPS).join(', ')}.`);
 const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
 // Without an address where both servers start here, only the folder.
@@ -127,20 +141,22 @@ function sql(command) {
   }
 }
 
-const SIZES = [
-  { name: 'telefon 320', width: 320, height: 568, mobile: true },
-  { name: 'telefon 360', width: 360, height: 780, mobile: true },
-  { name: 'telefon 375', width: 375, height: 667, mobile: true },
-  { name: 'telefon 390', width: 390, height: 844, mobile: true },
-  { name: 'telefon 414', width: 414, height: 896, mobile: true },
-  { name: 'telefon 430', width: 430, height: 932, mobile: true },
-  { name: 'tablet 768', width: 768, height: 1024, mobile: true },
-  { name: 'tablet 800', width: 800, height: 1280, mobile: true },
-  { name: 'tablet 834', width: 834, height: 1194, mobile: true },
-  { name: 'tablet 1024 na boku', width: 1024, height: 768, mobile: true },
-  { name: 'komputer 1366', width: 1366, height: 768, mobile: false },
-  { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
-].filter((size) => !WIDTHS || WIDTHS.includes(size.width));
+const SIZES = SWEEP
+  ? SWEEP.map((kind) => SWEEPS[kind])
+  : [
+      { name: 'telefon 320', width: 320, height: 568, mobile: true },
+      { name: 'telefon 360', width: 360, height: 780, mobile: true },
+      { name: 'telefon 375', width: 375, height: 667, mobile: true },
+      { name: 'telefon 390', width: 390, height: 844, mobile: true },
+      { name: 'telefon 414', width: 414, height: 896, mobile: true },
+      { name: 'telefon 430', width: 430, height: 932, mobile: true },
+      { name: 'tablet 768', width: 768, height: 1024, mobile: true },
+      { name: 'tablet 800', width: 800, height: 1280, mobile: true },
+      { name: 'tablet 834', width: 834, height: 1194, mobile: true },
+      { name: 'tablet 1024 na boku', width: 1024, height: 768, mobile: true },
+      { name: 'komputer 1366', width: 1366, height: 768, mobile: false },
+      { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
+    ].filter((size) => !WIDTHS || WIDTHS.includes(size.width));
 const SCREENS = [
   '#/postac',
   '#/postac/statystyki',
@@ -266,6 +282,20 @@ const SCREENS = [
   '#/co-nowego/wszystkie',
   '#/co-nowego/900000',
   '#/dziennik',
+];
+// With `--sweep` also those the ones above resemble: each profession and each of
+// the camp's buildings, the shop's other tabs, the Wgląd.
+const MORE = [
+  '#/postac/ewolucja/drzewko',
+  ...['zielarstwo', 'alchemia', 'rzemieslnictwo', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
+  ...['sawmill', 'quarry', 'mine', 'midas-lake', 'campfire', 'loot-shed'].map((one) => `#/oboz/${one}`),
+  ...['stable', 'tavern/food', 'trial-hall/labyrinth'].map((one) => `#/osada/${one}`),
+  '#/wymiana',
+  ...['limitowane', 'przecenione', 'ramki', 'tla', 'aury', 'slady', 'wierzchowiec', 'chowance', 'oboz', 'punkty', 'wglad'].map((one) => `#/sklep/${one}`),
+  ...['', '/zapowiedzi', '/glosowania'].map((one) => `#/wglad${one}`),
+  ...['items', 'materials'].map((one) => `#/encyklopedia/${one}`),
+  '#/dziennik/system',
+  '#/samouczki',
 ];
 // The screens already in English (data/en/scope.json, stages 2 to 4 of
 // the English beta: all of them now): in English the check lists the
@@ -714,7 +744,9 @@ function audit(frame) {
   if (sheet) {
     const box = sheet.getBoundingClientRect();
     if (box.right > vw + 1) found.push({ kind: 'edge', where: label(sheet), text: `${Math.round(box.right - vw)} px za prawą krawędzią` });
-    const wider = sheet.scrollWidth - sheet.clientWidth;
+    // (A window that shows what runs past it, as the narrator's scroll shows
+    // the ends of its rods, does not scroll.)
+    const wider = getComputedStyle(sheet).overflowX === 'visible' ? 0 : sheet.scrollWidth - sheet.clientWidth;
     if (wider > 1) found.push({ kind: 'page', where: 'okienko', text: `przewija się na boki o ${wider} px` });
     // The sheet's own right edge, inside its border and scroll bar.
     vw = box.left + sheet.clientLeft + sheet.clientWidth;
@@ -975,19 +1007,77 @@ async function settle(view) {
 // tells what is wrong with it, by the name of the place (`screen`). `words`: in
 // English also the Polish left on it, but for the `names`.
 let problems = 0;
-const frameOf = (size) => ({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, isMobile: size.mobile, hasTouch: size.mobile, locale: LOCALE, timezoneId: 'Europe/Warsaw' });
+const frameOf = (size) => ({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.pixels ?? 1, isMobile: size.mobile, hasTouch: size.mobile, ...(size.settings && { reducedMotion: 'reduce' }), locale: LOCALE, timezoneId: 'Europe/Warsaw' });
+// A number the page could not count (NaN) or a word it did not have.
+async function oddWords(view, frame) {
+  const where = frame ?? 'main';
+  const odd = await view.evaluate((from) => (document.querySelector(from)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], where);
+  return odd.map((text) => ({ kind: 'zła wartość', where, text }));
+}
+const pictureOf = (...parts) => path.join(OUT, `${parts.join('-').replace(/[^\p{L}\w]+/gu, '-').replace(/^-|-$/g, '').slice(0, 180)}.png`);
+
+// `--sweep`: one of the settings (tools/layout-sizes.cjs) put on the page already
+// open, or none of them again.
+const consoles = new WeakMap(); // the browser's own of each page
+async function setTo(view, size, { w = size.width, h = size.height, text = 100, pixels = size.pixels, insets = {} } = {}) {
+  if (!consoles.has(view)) consoles.set(view, await view.context().newCDPSession(view));
+  const browser = consoles.get(view);
+  await view.setViewportSize({ width: w, height: h });
+  // (A window of Playwright's keeps to the pixels it was opened with.)
+  if (!size.mobile) await browser.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: pixels, mobile: false });
+  // A phone's browser draws a page wider than its screen smaller, and would keep
+  // it so at the next size.
+  if (size.mobile) await browser.send('Emulation.resetPageScaleFactor');
+  const { top = 0, bottom = 0, left = 0, right = 0 } = insets;
+  await browser.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left, leftMax: left, right, rightMax: right } });
+  await view.evaluate(async (percent) => {
+    document.documentElement.style.webkitTextSizeAdjust = `${percent}%`;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }, text);
+  await view.waitForTimeout(30);
+}
+async function sweep({ view, size, names }, screen, frame, words) {
+  // The place itself, all of it come, without a window the game opened over it.
+  await view.waitForFunction((where) => !/(?:Wczytywanie|Loading)…/.test(document.querySelector(where)?.innerText ?? ''), frame ?? '#screen', { timeout: 6000 }).catch(() => {});
+  if (!frame) await closeSheets(view);
+  const known = new Map();
+  for (const one of size.settings) {
+    await setTo(view, size, one);
+    const found = [...(await view.evaluate(audit, frame)), ...(await view.evaluate(lookCloser, { frame, reach: Boolean(one.reach), insets: one.insets ?? null })), ...(await oddWords(view, frame))];
+    for (const each of found) {
+      const key = `${each.kind} ${each.where}`;
+      if (!known.has(key)) known.set(key, { ...each, at: new Set() });
+      known.get(key).at.add(one.name);
+    }
+    if (OUT && found.some((each) => each.kind !== 'cut')) await view.screenshot({ path: pictureOf(size.name, one.name, screen) });
+  }
+  await setTo(view, size);
+  const bad = [...known.values()].filter((each) => each.kind !== 'cut');
+  if (bad.length > 0) {
+    problems += bad.length;
+    console.log(`✖ ${size.name} ${screen}`);
+    for (const { kind, where, text, at } of bad) console.log(`    ${kind}: ${where} — ${text} [${at.size === size.settings.length ? 'wszędzie' : [...at].join('; ')}]`);
+  }
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+}
+async function closeSheets(view) {
+  for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
+    await view.keyboard.press('Escape');
+    await view.waitForTimeout(400);
+  }
+}
+
 async function look({ view, size, names }, screen, frame, words = false) {
+  if (size.settings) return sweep({ view, size, names }, screen, frame, words);
   const found = await view.evaluate(audit, frame);
   const bad = found.filter((one) => one.kind !== 'cut');
   const cut = found.filter((one) => one.kind === 'cut');
-  // A number the page could not count (NaN) or a word it did not have.
-  const odd = await view.evaluate((where) => (document.querySelector(where)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], frame ?? 'main');
-  for (const text of odd) bad.push({ kind: 'zła wartość', where: frame ?? 'main', text });
+  bad.push(...(await oddWords(view, frame)));
   if (bad.length > 0) {
     problems += bad.length;
     console.log(`✖ ${size.name} ${screen}`);
     for (const one of bad) console.log(`    ${one.kind}: ${one.where} — ${one.text}`);
-    if (OUT) await view.screenshot({ path: path.join(OUT, `${size.width}-${screen.replace(/[^\p{L}\w]+/gu, '-').replace(/^-|-$/g, '')}.png`) });
+    if (OUT) await view.screenshot({ path: pictureOf(size.width, screen) });
   }
   for (const one of cut) console.log(`  … ${size.name} ${screen}: ${one.where} „${one.text}”`);
   if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
@@ -1128,7 +1218,9 @@ async function bothServers() {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  // The sweep's computers with a scroll bar beside the page, as on Windows: it
+  // takes 15 px of the width, and Playwright hides it.
+  const browser = await chromium.launch(SWEEP ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
   const stamp = Date.now().toString(36).slice(-5);
   // The longest login, 24 characters, for the Ustawienia's Konto and E-mail.
   const login = `uklad${stamp}_ekranu_gracza`;
@@ -1819,6 +1911,7 @@ async function main() {
       { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
     ];
   }
+  if (SWEEP) SCREENS.push(...MORE);
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);
   const storage = await first.storageState();
@@ -1970,12 +2063,7 @@ async function main() {
         // A sheet the game opened by itself (the series of days' reward,
         // the Szczodre Gody calendar) closed first, as a player would: it
         // covers the buttons that open the sheets checked here.
-        if (steps.length > 0) {
-          for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
-            await view.keyboard.press('Escape');
-            await view.waitForTimeout(400);
-          }
-        }
+        if (steps.length > 0) await closeSheets(view);
         for (const step of steps) {
           if (step.when && (await view.locator(step.when).count()) === 0) continue;
           trail.push(step.name);
@@ -2042,7 +2130,8 @@ async function main() {
     await context.close();
   }
   await browser.close();
-  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  const sizes = SIZES.reduce((sum, size) => sum + (size.settings?.length ?? 1), 0);
+  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 
