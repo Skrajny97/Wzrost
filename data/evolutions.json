@@ -638,7 +638,7 @@
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 3 },
       "hp": 1.01,
-      "weaponDamage": 2.179,
+      "weaponDamage": 2.29,
       "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
@@ -2258,7 +2258,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 8,
-      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
+      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
     },
     {
       "id": "last-judgment",
