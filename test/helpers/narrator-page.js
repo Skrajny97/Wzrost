@@ -83,6 +83,10 @@ class FakeNode {
   setAttribute(name, value) {
     this.attributes[name] = String(value);
   }
+  toggleAttribute(name, on = this.getAttribute(name) === null) {
+    if (on) this.setAttribute(name, '');
+    else delete this.attributes[name];
+  }
   getAttribute(name) {
     return this.attributes[name] ?? null;
   }

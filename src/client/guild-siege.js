@@ -49,7 +49,11 @@ import { guildBoardArt, resourceArt } from './art.js';
 import { crestMark } from './crest.js';
 import { fill, h, icon, setTimer } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatNumber, timeFormat } from './format.js';
-import { COURT_HEIGHT, COURT_WIDTH, FIELD_BOTTOM, FIELD_TOP, SIEGE_SECTIONS, fieldX, fieldY, hallOnField } from './guild-board-art.js';
+import { COURT_FIELD } from './guild-board-art.js';
+// [Nowy Gród]
+import { DRAWN_FIELD } from './guild-board-art.js';
+import { COURT } from './guild-court-plan.js';
+// [/Nowy Gród]
 import { fxSiegeDonation, fxSiegeOrder, guildFxOn, watchSiegeNews } from './guild-fx.js';
 import { donationChange } from './guild-fx-plan.js';
 import { t } from './i18n.js';
@@ -430,6 +434,20 @@ export function mountGuildSiege(container) {
 
   // --- The field. ---------------------------------------------------------
 
+  // The court the siege is fought on, as the board has it (guild-board.js): its
+  // picture and the Sala Narad's, with where each section lies on it.
+  function courtOf() {
+    // [Nowy Gród]
+    if (state.content.courtBoard) {
+      const snow = state.character?.winterLook ? '-snow' : '';
+      const src = (name) => `${COURT.art}${name}${snow}.png`;
+      return { ...DRAWN_FIELD, art: src('ground'), hallArt: src('hall'), look: ` siege-field--drawn${snow && ' siege-field--snow'}` };
+    }
+    // [/Nowy Gród]
+    const board = state.content.guildBoard;
+    return { ...COURT_FIELD, art: guildBoardArt(board?.art ?? 'guild-court'), hallArt: guildBoardArt(board?.places.find((place) => place.id === 'hall')?.art ?? 'guild-hall'), look: '' };
+  }
+
   // The court with the sections' marks and tags. `pick` (the order sheet):
   // the tags of the ring under attack are buttons that pick their section,
   // with only their names; otherwise the tags say each section's state, its
@@ -437,25 +455,25 @@ export function mountGuildSiege(container) {
   // tap on one of the ring under attack opens the order sheet on it.
   function field({ pick = null, chosen = null } = {}) {
     const siege = now();
-    // The court's picture and the Sala Narad's, the board's (guild-board.js).
-    const board = state.content.guildBoard;
-    const court = guildBoardArt(board?.art ?? 'guild-court');
-    const hall = hallOnField();
-    const marks = svg('svg', { class: 'siege-marks', viewBox: `0 ${FIELD_TOP} ${COURT_WIDTH} ${FIELD_BOTTOM - FIELD_TOP}`, 'aria-hidden': 'true', focusable: 'false' });
-    for (const [id, shape] of Object.entries(SIEGE_SECTIONS)) {
+    const { art, hallArt, look, width, height, top, bottom, unit, hall, sections } = courtOf();
+    const rows = bottom - top;
+    // The marks in the units of the old picture, so that their lines keep their width.
+    const own = (value) => Math.round((value / unit) * 100) / 100;
+    const points = (line) => line.map((point) => point.map(own).join(',')).join(' ');
+    const boxed = ([x, y, wide, high], more = 0) => ({ x: own(x) - more, y: own(y) - more / 2, width: own(wide) + 2 * more, height: own(high) + 1.5 * more });
+    const marks = svg('svg', { class: 'siege-marks', viewBox: `0 ${own(top)} ${own(width)} ${own(rows)}`, 'aria-hidden': 'true', focusable: 'false' });
+    for (const [id, shape] of Object.entries(sections)) {
       const section = siege.sections[id];
       const status = ringStatus(ringOf(id));
       const className = `siege-mark siege-mark--${section.state} siege-mark--${status}${id === chosen ? ' siege-mark--chosen' : ''}`;
-      if (shape.walls) {
-        const points = shape.walls.map(([x, y]) => `${x},${y}`).join(' ');
-        marks.append(svg('polyline', { class: `${className} siege-mark-edge`, points }), svg('polyline', { class: `${className} siege-mark-wall`, points }));
-      } else if (shape.area) marks.append(svg('polygon', { class: `${className} siege-mark-area`, points: shape.area.map(([x, y]) => `${x},${y}`).join(' ') }));
-      else if (shape.box) {
-        const [x, y, width, height] = shape.box;
-        marks.append(svg('rect', { class: `${className} siege-mark-area siege-mark-gate`, x, y, width, height, rx: 10 }));
-      } else if (shape.hall) marks.append(svg('rect', { class: `${className} siege-mark-area`, x: hall.x - 4, y: hall.y - 2, width: hall.width + 8, height: hall.height + 6, rx: 8 }));
+      if (shape.walls) marks.append(...['edge', 'wall'].map((part) => svg('polyline', { class: `${className} siege-mark-${part}`, points: points(shape.walls) })));
+      else if (shape.area) marks.append(svg('polygon', { class: `${className} siege-mark-area`, points: points(shape.area) }));
+      else if (shape.box) marks.append(svg('rect', { class: `${className} siege-mark-area siege-mark-gate`, ...boxed(shape.box), rx: 10 }));
+      else if (shape.hall) marks.append(svg('rect', { class: `${className} siege-mark-area`, ...boxed([hall.x, hall.y, hall.width, hall.height], 4), rx: 8 }));
     }
-    const tags = Object.entries(SIEGE_SECTIONS).map(([id, shape]) => {
+    const fieldX = (x) => `${((x / width) * 100).toFixed(3)}%`;
+    const fieldY = (y) => `${(((y - top) / rows) * 100).toFixed(3)}%`;
+    const tags = Object.entries(sections).map(([id, shape]) => {
       const section = siege.sections[id];
       const name = sectionOf(id).name;
       const status = ringStatus(ringOf(id));
@@ -506,15 +524,15 @@ export function mountGuildSiege(container) {
         ? h('button', { type: 'button', class: className, style: position, 'data-section': id, 'aria-label': label, onClick: () => orderSheet(id, siege.order?.section === id ? siege.order.way : null) }, parts)
         : h('span', { class: className, style: position, role: 'img', 'aria-label': label }, parts);
     });
-    const ground = court && h('img', { class: 'siege-field-ground', src: court, alt: '', decoding: 'async', draggable: 'false' });
-    if (ground) {
-      ground.style.top = `${(-FIELD_TOP / (FIELD_BOTTOM - FIELD_TOP)) * 100}%`;
-      ground.style.height = `${(COURT_HEIGHT / (FIELD_BOTTOM - FIELD_TOP)) * 100}%`;
-    }
-    const hallArt = guildBoardArt(board?.places.find((place) => place.id === 'hall')?.art ?? 'guild-hall');
-    const hallPicture = hallArt && h('img', { class: 'siege-field-hall', src: hallArt, alt: '', decoding: 'async', draggable: 'false' });
-    if (hallPicture) Object.assign(hallPicture.style, { left: fieldX(hall.x), top: fieldY(hall.y), width: `${(hall.width / COURT_WIDTH) * 100}%` });
-    return h('div', { class: `siege-field${pick ? ' siege-field--pick' : ''}`, role: 'group', 'aria-label': view.texts.field }, ground, hallPicture, marks, tags);
+    const picture = (name, src, style) => src && h('img', { class: `siege-field-${name}`, src, alt: '', decoding: 'async', draggable: 'false', style });
+    return h(
+      'div',
+      { class: `siege-field${look}${pick ? ' siege-field--pick' : ''}`, role: 'group', 'aria-label': view.texts.field, vars: { '--field-shape': String(width / rows) } },
+      picture('ground', art, { top: `${(-top / rows) * 100}%`, height: `${(height / rows) * 100}%` }),
+      picture('hall', hallArt, { left: fieldX(hall.x), top: fieldY(hall.y), width: `${(hall.width / width) * 100}%` }),
+      marks,
+      tags,
+    );
   }
 
   // The field; the line on the numbers by the sections only while orders

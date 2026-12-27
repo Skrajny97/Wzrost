@@ -1770,7 +1770,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       over: (at) => [placesNow().map((place) => namedPlace(place, at)), boardFireworks()],
       again: drawBoard,
     });
-    return h('div', { class: 'settlement-board-map' }, scene.element);
+    return h('div', { class: 'board-map' }, scene.element);
   }
   // [/Nowa Osada]
 

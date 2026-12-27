@@ -41,9 +41,19 @@ import { narrate } from './narrator.js';
 import { dayPart } from './scenes.js';
 import { state } from './state.js';
 import { guildTag } from './ui.js';
+// [Nowy Gród]
+import { COURT } from './guild-court-plan.js';
+import { placeBoard, placeOver } from './place-board.js';
+// [/Nowy Gród]
 
 const PAGE = '#/gildia';
 const HISTORY_KEY = 'gildia';
+// Whether the gród has its new board, where COURT_BOARD is on.
+// [Nowy Gród]
+const drawnAnew = () => Boolean(state.content.courtBoard);
+// [Nowy Gród: else]
+// const drawnAnew = () => false;
+// [/Nowy Gród]
 // On a computer: the room left beside the board for the guild's name, the
 // Sława and the places, and the gap between (styles.css, .guild-board-view).
 const SIDE_MIN = 260;
@@ -126,31 +136,57 @@ function mountCourt(container, board) {
     // Its leader has its name to change (rename.js).
     if (guild.renaming) words.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
   });
+  // The narrator's first line of the Gildia points at the board, where the
+  // tabs were (narrator.js).
+  const GUIDE = { 'data-guide': 'guild-tabs' };
+  let draw = null;
+  let map = null;
+  let shape = '';
+  // [Nowy Gród]
+  // The new one (place-board.js), from edge to edge of a phone, as the camp's and
+  // the Osada's.
+  if (drawnAnew()) {
+    const places = board.places.filter(({ id }) => COURT.places[id]);
+    const scene = placeBoard({
+      plan: COURT,
+      label: texts.board,
+      over: (at) => places.map((place) => placeOver(at, COURT.places[place.id], { ...placeWay(place), name: place.name, waits: place.parts.some(partNews) })),
+      again: () => draw(),
+    });
+    draw = () => scene.draw({ winter: Boolean(state.character.winterLook), hour: dayPart(), places }).catch(() => {});
+    map = h('div', { class: 'board-map', ...GUIDE }, scene.element);
+    shape = ' guild-board-view--drawn';
+  }
+  // [/Nowy Gród]
   const court = guildBoardArt(board.art);
-  const map = h(
+  map ??= h(
     'div',
-    // The narrator's first line of the Gildia points at the board, where the
-    // tabs were (narrator.js).
-    { class: `guild-court guild-court--${dayPart()}`, role: 'group', 'aria-label': texts.board, 'data-guide': 'guild-tabs' },
+    { class: `guild-court guild-court--${dayPart()}`, role: 'group', 'aria-label': texts.board, ...GUIDE },
     court && h('img', { class: 'guild-court-ground', src: court, alt: '', decoding: 'async', draggable: 'false' }),
-    board.places.map((place) => placeLink(board, place)),
+    board.places.map((place) => placeLink(place)),
   );
   const list = h('nav', { class: 'guild-board-list', 'aria-label': texts.places }, h('h2', { class: 'guild-board-list-title', text: texts.places }), h('ul', {}, board.places.map((place) => placeRow(board, place))));
-  fill(container, h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, about, strip, list), map));
+  fill(container, h('div', { class: `guild-board-view${shape}` }, h('div', { class: 'guild-board-side' }, heading, about, strip, list), map));
 
   // The dots follow what waits in the guild, asked for at once here.
   const redraw = () => {
     for (const element of container.querySelectorAll('[data-place]')) {
-      const one = board.places.find((candidate) => candidate.id === element.dataset.place);
-      element.querySelector('.guild-place-dot')?.toggleAttribute('hidden', !one?.parts.some(partNews));
+      const one = board.places.find((candidate) => candidate.id === element.getAttribute('data-place'));
+      const dots = [element.querySelector('.guild-place-dot')];
+      // [Nowy Gród]
+      dots.push(element.querySelector('.board-place-dot'));
+      // [/Nowy Gród]
+      for (const dot of dots) dot?.toggleAttribute('hidden', !one?.parts.some(partNews));
     }
   };
   const stopNews = onChatNews(redraw);
   checkGuildTodo({ now: true });
 
   // On a computer the board fits the screen's height, shrunk evenly, with
-  // SIDE_MIN beside it, as the Osada's (screens/settlement.js, fitMap).
+  // SIDE_MIN beside it, as the Osada's (screens/settlement.js, fitMap); the
+  // drawn one keeps its size.
   function fitBoard() {
+    if (draw) return void draw();
     const view = container.querySelector('.guild-board-view');
     if (!view || !desktopLayout()) return;
     const page = container.closest('.screen--game');
@@ -172,26 +208,29 @@ function mountCourt(container, board) {
   };
 }
 
+// The way to a place from the board, as its link takes it.
+function placeWay(place) {
+  const hash = `${PAGE}/${place.parts[0]}`;
+  return {
+    href: hash,
+    'aria-label': place.name,
+    'data-place': place.id,
+    'data-guide': `guild-place-${place.id}`,
+    onClick: (event) => openView(event, hash, HISTORY_KEY),
+  };
+}
+
 // A place on the board: its picture at its spot and scale, its name on the
 // side of the picture it has there (guild-board-art.js, placeLabel), and
 // the dot while something waits in one of its parts.
-function placeLink(board, place) {
-  const hash = `${PAGE}/${place.parts[0]}`;
+function placeLink(place) {
   const art = guildBoardArt(place.art);
   const box = placeBox(place.id);
   const label = placeLabel(place.id, place.art);
   const dot = placeDot(place.art);
   return h(
     'a',
-    {
-      class: 'guild-place',
-      href: hash,
-      style: { left: box.left, top: box.top, width: box.width },
-      'aria-label': place.name,
-      'data-place': place.id,
-      'data-guide': `guild-place-${place.id}`,
-      onClick: (event) => openView(event, hash, HISTORY_KEY),
-    },
+    { ...placeWay(place), class: 'guild-place', style: { left: box.left, top: box.top, width: box.width } },
     h('span', { class: 'guild-place-art-box' }, art ? h('img', { class: 'guild-place-art', src: art, alt: '', decoding: 'async', draggable: 'false' }) : h('span', { class: 'guild-place-empty' })),
     h('span', { class: `guild-place-label guild-place-label--${label.side}`, style: { left: label.left, top: label.top }, text: place.name }),
     h('span', { class: 'guild-place-dot', style: { left: dot.left, top: dot.top }, 'aria-hidden': 'true', hidden: !place.parts.some(partNews) }),

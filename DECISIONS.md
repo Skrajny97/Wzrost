@@ -24347,7 +24347,7 @@ Autor przyjął makietę na telefon (3747) i na komputer (3748) z jedną uwagą:
 
 1. **Przełącznik `OSADA_BOARD`** stawia nową planszę w miejsce starej.
 2. **Wszystko, co było na starej planszy, jest i na nowej, i robi to samo:** trzynaście miejsc z nazwami, miejsca otwierane po kolei (następne stoją szare, z kłódką i poziomem pod nazwą), złote kropki, okno Dębu, wskazania narratora, światło pory dnia, fajerwerki i pochodnie, zgaszone w dzień, a od zmierzchu do świtu z płomieniem, każdym w swoim rytmie. Zimą leży śnieg. Miejsce, którego jeszcze nie widać, zostawia pustą polanę. Tytuł, Dąb i stopnie u mieszkańców stoją tam gdzie dotąd, na komputerze obok planszy.
-3. **Jeden malarz dla wszystkich plansz.** Obóz, Osadę i dom rysuje ten sam plik (`src/client/pixel-scene.js`), w całych pikselach ekranu, a wielkość plansz liczy jedna funkcja (`fitBoard`). Planszę miejsc (`src/client/place-board.js`) rysuje się z planu i folderu z rysunkami, które dostaje z zewnątrz, więc dziedziniec gildii potrzebuje tylko swojego planu i swoich rysunków. Obóz ma własny plik, bo tylko on ma poziomy budynków, ozdoby i wyglądy.
+3. **Jeden malarz dla wszystkich plansz.** Obóz, Osadę i dom rysuje ten sam plik (`src/client/pixel-scene.js`), w całych pikselach ekranu, a wielkość plansz liczy jedna funkcja (`fitBoard`). Planszę miejsc (`src/client/place-board.js`) rysuje się z planu i folderu z rysunkami, które dostaje z zewnątrz, więc gród gildii ma tylko swój plan i swoje rysunki (następny rozdział). Obóz ma własny plik, bo tylko on ma poziomy budynków, ozdoby i wyglądy.
 4. **Rysunki** robi `python3 -I tools/place-board-art.py osada` z surowych (`art/references/osada/board/`, opis w `WHERE.md` obok): najpierw barwy miejsca, potem uspokojenie i szara kopia miejsca zamkniętego. Wychodzą co do piksela takie, jakie przyjął autor. Ten sam skrypt zapisuje plan (`src/client/osada-board-plan.js`), więc rysunek zrobiony od nowa wymaga jednego polecenia.
 5. **Pod palcem ugina się nazwa** miejsca i jej ramka robi się złota, bo wszystkie rysunki leżą na jednym płótnie (animacje interfejsu, 3635–3641).
 6. **Nazwy** nie zachodzą na siebie, na rysunki ani na zakładki przy krawędziach telefonu. Zmierzone prawdziwymi literami w każdym z dziewięciu kroków, w których otwierają się miejsca, po polsku od 320 do 1920 px i po angielsku od 320 do 1366 px. Najciaśniej jest przy 320 px: kłódka Dębu, kłódka Salonu Gier i angielska nazwa Pracowni.
@@ -24364,3 +24364,15 @@ Gracz szukał poszukiwanego dziesięć godzin i go nie spotkał. Zgłoszenie spr
 2. Teksty gry (pergamin z listem, zasady na Tablicy, „Co nowego?”) mówią tylko: „Długa wyprawa mocno zwiększa szansę na spotkanie”.
 3. Szansa porażki się nie zmienia: od dawna liczy się tak, jakby poszukiwany trafił się na pewno.
 
+## Nowa plansza grodu gildii (3750, przyjęta 27.12.2026, od 0.8.96)
+
+Autor, gdy Obóz i Osada miały już nowe plansze: „Zapomniałeś o nowej planszy Gildii do 0.8.96” i „Jak wszystkie plansze to wszystkie”. Makietę przyjął tego samego dnia, razem z zimą i wąską kolumną obok planszy na 1366 px.
+
+1. **Przełącznik `COURT_BOARD`** stawia nową planszę w miejsce starej (`GUILD_BOARD` zostaje i mówi, że gildia ma planszę zamiast zakładek).
+2. **To ten sam gród w nowej kresce:** zamek na skale między rzeką a lasem, dwa dziedzińce ze schodami, studnia, ognisko i te same osiem miejsc pod tymi samymi nazwami. Nowa jest tylko zima, której stary gród nie miał. Herb, opis gildii, Sława tygodnia, złote kropki, lista miejsc na komputerze i wskazania narratora zostają bez zmian.
+3. **Rysuje go to samo, co Osadę** (`src/client/place-board.js`), z własnego planu (`src/client/guild-court-plan.js`) i rysunków (`src/client/art/guild-court/`). Jedno i drugie robi `python3 -I tools/place-board-art.py grod` z surowych rysunków (`art/references/grod/`, opis w `WHERE.md`). Mury mają własny odcień pod maską, bo w barwie ziemi robiły się niebieskie.
+4. **Oblężenie toczy się na tym samym zamku** (`src/client/guild-siege.js`), zimą pod śniegiem: siedem odcinków leży na nowych murach i dziedzińcach, a ich działanie, kolory i kolejność się nie zmieniły. Tło jest przygaszone pod znakami, na śniegu mocniej. Gdyby pole oblężenia zostało na starym rysunku, gildia miałaby jeden zamek na planszy, a drugi w oblężeniu.
+5. **Na laptopie** (1366 px) obok planszy zostaje 190 px, więc „Powrót” stoi nad herbem i nazwą, a miejsca na liście jedno pod drugim.
+6. **Zostają na starych rysunkach:** mała brama na mapie za Bramą Wypraw i filmiki w samouczku oblężenia, które pokazują stary zamek. Filmiki trzeba kiedyś nagrać od nowa (`tools/siege-clips.cjs`).
+7. **Aplikacja na iPhone'a:** części nowego grodu stoją między znacznikami `[Nowy Gród]`, a style wspólne z Osadą między `[Plansze miejsc]`.
+8. **Testy:** `test/guild-court.test.js` (rysunki, plan, odcinki oblężenia na starym i nowym zamku, ekran).
