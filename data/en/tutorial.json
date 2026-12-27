@@ -527,6 +527,11 @@
       "text": [
         "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back."
       ],
+      "female": {
+        "text": [
+          "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back."
+        ]
+      },
       "voice": "audio/narration/en/guild-lab.mp3"
     },
     "guild-beast": {
@@ -1212,6 +1217,11 @@
       "text": [
         "A new Labyrinth waits here every day. You choose your own way from room to room, all the way to the level's guardian."
       ],
+      "female": {
+        "text": [
+          "A new Labyrinth waits here every day. You choose your own way from room to room, all the way to the level's guardian."
+        ]
+      },
       "voice": "audio/narration/en/labyrinth-map.mp3"
     },
     "labyrinth-wounds": {

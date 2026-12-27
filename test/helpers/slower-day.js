@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 
 import { readFeatures } from '../../src/server/features.js';
 
-// The migrations that leave the mark, each one statement: the game's, and the
-// one for server 1 alone.
+// The migrations, each one statement: the one that leaves the mark, and the one
+// of the release after, by which server 1 got the pace of the game.
 const statement = (name) => readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8').replace(/^--.*$/gm, '').trim();
 export const MARK = statement('0351_slower_levels');
-export const MARK_1 = statement('0353_server_1_levels');
+export const SERVER_1 = statement('0353_server_1_levels');
 
 let copies = 0;
 /** The count's own file as a fresh isolate has it, which has not looked for the mark yet. */
