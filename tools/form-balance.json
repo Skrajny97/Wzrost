@@ -224,83 +224,13 @@
      0.055
     ],
     "trait:miracle-worker.smite": 0.3,
-    "form:saint.weaponDamage": 2.2,
+    "form:saint.weaponDamage": 2.1,
     "trait:saint.smite": 0.5,
     "skill:prayer-of-health.cooldown": 8,
     "skill:prayer-of-health.heal": [
      0.1,
      0.16
     ]
-   }
-  },
-  {
-   "name": "a1",
-   "on": "base",
-   "own": {
-    "class:cleric": {
-     "set": {
-      "skill:prayer-of-health.mana": 110
-     }
-    },
-    "healer": {
-     "times": {
-      "skill:renewal.heal": 0.96,
-      "skill:renewal.hot": 0.96
-     }
-    },
-    "miracle-worker": {
-     "times": {
-      "skill:life-aura.heal": 0.94
-     }
-    },
-    "saint": {
-     "set": {
-      "form:saint.weaponDamage": 2.1
-     }
-    }
-   }
-  },
-  {
-   "name": "a2",
-   "on": "base",
-   "own": {
-    "miracle-worker": {
-     "times": {
-      "skill:life-aura.heal": 1.06
-     }
-    },
-    "saint": {
-     "times": {
-      "skill:miraculous-healing.heal": 0.95,
-      "skill:miraculous-healing.hot": 0.95
-     }
-    }
-   }
-  },
-  {
-   "name": "Ax0",
-   "on": "A",
-   "own": {
-    "saint": {
-     "set": {
-      "skill:holy-light.partyHeal": [
-       0.0305,
-       0.0315
-      ],
-      "form:saint.weaponDamage": 2.29
-     }
-    }
-   }
-  },
-  {
-   "name": "Ax1",
-   "on": "A",
-   "own": {
-    "saint": {
-     "set": {
-      "skill:great-renewal.mana": 250
-     }
-    }
    }
   }
  ],

@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..6d2a21640 100644
+index c042a3456..c3297ee98 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -504,7 +504,7 @@ index c042a3456..6d2a21640 100644
        "mana": 16,
        "cooldown": 4,
 -      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.25, 0.35], "words": "stanceAura" }
-+      "params": { "turns": 3, "regen": true, "heal": [0.0225, 0.0267], "miracle": [0.25, 0.35], "words": "stanceAura" }
++      "params": { "turns": 3, "regen": true, "heal": [0.022, 0.026], "miracle": [0.25, 0.35], "words": "stanceAura" }
      },
      {
        "id": "final-verdict",
@@ -598,7 +598,7 @@ index c042a3456..6d2a21640 100644
        "cooldown": 5,
        "mana": 22,
 -      "params": { "heal": [0.165, 0.2], "party": true, "cleanse": true, "hot": [0.03, 0.037], "hotTurns": 4 }
-+      "params": { "heal": [0.11, 0.138], "party": true, "cleanse": true, "hot": [0.0205, 0.0255], "hotTurns": 4 }
++      "params": { "heal": [0.104, 0.131], "party": true, "cleanse": true, "hot": [0.0195, 0.0242], "hotTurns": 4 }
      },
      {
        "id": "holy-light",
