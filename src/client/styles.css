@@ -57521,7 +57521,8 @@ button.rift-row:active {
 }
 
 @media (max-width: 309px) {
-  .mk-folk .ex-square-name {
+  .mk-folk .ex-square-name,
+  .ex-squares .ex-square-name {
     font-size: 11px;
   }
 }
@@ -61816,6 +61817,22 @@ a.board-place:active > .board-place-name {
 :root[data-layout='desktop'] .settlement-board-view--drawn {
   grid-template-columns: 540px minmax(0, 1fr);
   column-gap: 32px;
+}
+
+/* On a laptop's screen the oak's line stands in 175 px: its share goes under its
+   words, which were left 63 of them ("Brotherhood" ran over it in English). */
+:root[data-layout='desktop'] .settlement-board-view--drawn > .settlement-board-side {
+  container: osada-side / inline-size;
+}
+
+@container osada-side (max-width: 240px) {
+  .oak-line {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .oak-line-share {
+    grid-column: 2;
+  }
 }
 
 /* On the narrowest screens with the chat still beside the game (a laptop of 1280 px,

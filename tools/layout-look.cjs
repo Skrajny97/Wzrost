@@ -84,8 +84,9 @@ async function lookCloser({ frame, reach, insets }) {
     if (lines.length === 0) continue;
     const said = `„${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 46)}”`;
     const clip = clipOf(el);
-    // A name may end in "…"; a number without its end says something else.
-    if (/^[+−-]?\d[\d\s.,/]*$/.test(node.textContent.trim())) clip.meant = false;
+    // A name may end in "…"; a number without its end says something else (but
+    // the top bar's, which takes its shorter form within a second).
+    if (/^[+−-]?\d[\d\s.,/]*$/.test(node.textContent.trim()) && !el.closest('#topbar')) clip.meant = false;
     for (const line of lines) {
       const across = Math.max(0, clip.left - line.left) + Math.max(0, line.right - clip.right);
       const down = Math.max(0, clip.top - line.top) + Math.max(0, line.bottom - clip.bottom);
