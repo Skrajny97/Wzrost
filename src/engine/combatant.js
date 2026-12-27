@@ -499,12 +499,46 @@ export function statDamagePerPoint(level, curve = []) {
  */
 export const weakerBy = (level, curve = []) => (curve.length === 0 ? 1 : classLevelFactor(Math.max(level, curve[0][0]), curve));
 
+// A creature's own numbers outside the trips (data/monsters.json,
+// `outsideTrips`): the blow and the HP it had before 27.12.2026, when the
+// strength of its place went into its numbers on a trip. What takes a
+// creature away from its place, to a level or a fight of its own, measures it
+// by these, with a table of its own by level (strengthAt); a creature
+// without them has the same numbers everywhere.
+/**
+ * @param {Record<string, any>} monster
+ * @returns {{ damageFactor: number, hpFactor: number, shapes?: Record<string, number> }}
+ */
+export const outsideTrips = (monster) => monster.outsideTrips ?? { damageFactor: monster.attack.damageFactor, hpFactor: monster.hpFactor };
+
+// How many times harder and tougher the creatures of a module are at a
+// level, [damage, HP], from the table in the module's data: points [level,
+// damage, HP], or [level, both], straight between two, as the first before
+// it and as the last past it. By the creature's level alone (the floor's,
+// the stage's), so the same for everyone.
+/**
+ * @param {number} level
+ * @param {number[][]} points
+ * @returns {[number, number]}
+ */
+export function strengthAt(level, points) {
+  const next = points.findIndex(([at]) => at > level);
+  const [from, to] = next === 0 ? [points[0], points[0]] : next === -1 ? [points[points.length - 1], points[points.length - 1]] : [points[next - 1], points[next]];
+  const share = from === to ? 0 : (level - from[0]) / (to[0] - from[0]);
+  /** @param {number} index */
+  const at = (index) => (from[index] ?? from[1]) + ((to[index] ?? to[1]) - (from[index] ?? from[1])) * share;
+  return [at(1), at(2)];
+}
+
 // `groupFactor` weakens each member of a group, so two or three monsters are
 // harder than one, but not two or three times harder.
 // `strength`: [damage, HP] multipliers, the chosen difficulty's on a trip
 // (challengeStrength) and the danger estimate's sample fights there, and
-// the measure of its own of another place where creatures fight (the
-// Labirynt, a floor of the Wieże, the Portale, the Wyprawa Gildii).
+// the measure of its own of another place where creatures fight, by the
+// creature's level (strengthAt), never by who fights it.
+// `outside`: with its numbers from outside the trips (outsideTrips): the
+// Labirynt, the Wieże, the Portale, the Sala prób, the events' fights, the
+// Leże, the Podbój, the Wyprawa Gildii, the cards and the skill preview.
 // `weaken`: false where the creature is no foe of the game's fights, so it
 // keeps its strength without balance.monsters.weaker: the cards of Talia
 // Systemu (the measure of their Atak and Życie) and the skill preview of
@@ -512,12 +546,14 @@ export const weakerBy = (level, curve = []) => (curve.length === 0 ? 1 : classLe
 // `monster`: the creature itself, for one that lives in no data of the
 // creatures (a World Boss, world-boss.js); else monstersById's.
 /**
- * @param {{ monsterId: string, monster?: Record<string, any>, level: number, id: string, name?: string, position?: string, side?: string, groupFactor?: number, strength?: number[], weaken?: boolean }} fighter
+ * @param {{ monsterId: string, monster?: Record<string, any>, level: number, id: string, name?: string, position?: string, side?: string, groupFactor?: number, strength?: number[], weaken?: boolean, outside?: boolean }} fighter
  * @param {Content} content
  */
-export function monsterCombatant({ monsterId, monster: own, level, id, name, position, side = 'enemy', groupFactor = 1, strength = [1, 1], weaken = true }, content) {
+export function monsterCombatant({ monsterId, monster: own, level, id, name, position, side = 'enemy', groupFactor = 1, strength = [1, 1], weaken = true, outside = false }, content) {
   const balance = content.balance;
   const monster = own ?? content.monstersById[monsterId];
+  // How hard its own blow and how much HP it has, on a trip or outside them.
+  const { damageFactor, hpFactor, shapes: shapesFactors } = outside ? outsideTrips(monster) : { damageFactor: monster.attack.damageFactor, hpFactor: monster.hpFactor, shapes: undefined };
   /** @param {string} key */
   const stat = (key) => (monster.stats.base[key] ?? 0) + (monster.stats.growth[key] ?? 0) * (level - 1);
   // A monster's natural weapon and hide match the items a character usually
@@ -548,10 +584,13 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
   const weakened = weaken ? 1 / Math.sqrt(weakerBy(level, balance.monsters.weaker?.curve)) : 1;
   // A creature's natural weapon from one of its attacks: its own, or one of
   // its shapes' (Weles, `shapes`).
-  /** @param {Record<string, any>} attack */
-  const weaponOf = (attack) => {
+  /**
+   * @param {Record<string, any>} attack
+   * @param {number} factor
+   */
+  const weaponOf = (attack, factor) => {
     const average =
-      weaponDamage(hide, attack.damageFactor, balance) *
+      weaponDamage(hide, factor, balance) *
       balance.monsters.damageMultiplier *
       hpGrowth(level, balance) *
       groupFactor *
@@ -600,14 +639,14 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
   // shape is the one it starts with (combat.js).
   const shapes = monster.shapes?.map((/** @type {Record<string, any>} */ shape) => {
     const attack = shape.attack ?? monster.attack;
-    return { name: shape.name, weapon: weaponOf(attack), damageScale: damageScale(stat(attack.scaling), level, balance) };
+    return { name: shape.name, weapon: weaponOf(attack, shape.attack ? (shapesFactors?.[shape.id] ?? attack.damageFactor) : damageFactor), damageScale: damageScale(stat(attack.scaling), level, balance) };
   });
   // Its Odporność na magię (#193, 1689 A; formulas.js).
   const magicResist = creatureMagicResist(monster, level, balance);
   const rawHp = balance.monsters.hpBase + balance.character.hpPerVitality * stat('vitality') + balance.monsters.hpPerLevel * level;
   const hpMax = Math.max(
     1,
-    Math.round(rawHp * monster.hpFactor * groupFactor * (1 + mid.hp * stronger) * (1 + coop.hp) * (1 + late.hp * later) * (1 + end.hp * latest) * strongerHp * weakened),
+    Math.round(rawHp * hpFactor * groupFactor * (1 + mid.hp * stronger) * (1 + coop.hp) * (1 + late.hp * later) * (1 + end.hp * latest) * strongerHp * weakened),
   );
   return {
     id,
@@ -636,7 +675,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     level,
     maxHp: hpMax,
     hp: hpMax,
-    weapon: shapes ? shapes[0].weapon : weaponOf(monster.attack),
+    weapon: shapes ? shapes[0].weapon : weaponOf(monster.attack, damageFactor),
     scalingValue: stat(monster.attack.scaling),
     damageScale: shapes ? shapes[0].damageScale : damageScale(stat(monster.attack.scaling), level, balance),
     armor: creatureArmor(monster, level, content),

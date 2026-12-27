@@ -19,7 +19,7 @@
 // seeds are the server's.
 
 import { simulateFight } from './combat.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
 import { strikeHpGrowth } from './guild-strike.js';
 import { championItemRarity, encounterCombatants, landMaterial } from './hunt.js';
@@ -34,7 +34,7 @@ import { createRng } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ damage: [number, number][], memberAttacks: number, chests: ChestTier[] }}
+ * @returns {{ damage: [number, number][], memberAttacks: number, chests: ChestTier[], strengthByLevel: number[][] }}
  */
 const rules = (content) => content.guilds.beast;
 
@@ -143,7 +143,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name, area }), content);
   const strong = power === 1 ? player : { ...player, damageScale: player.damageScale * power };
   const ally = Object.keys(trophies).length > 0 ? { ...strong, trophies } : strong;
-  const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content);
+  const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content, { strength: strengthAt(beast.level, rules(content).strengthByLevel), outside: true });
   const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast), ...(boss && { boss }) };
   const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;

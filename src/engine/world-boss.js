@@ -25,7 +25,7 @@
 // the seeds and the database's state come from the server.
 
 import { simulateFight } from './combat.js';
-import { combatantView, monsterCombatant, playerCombatant } from './combatant.js';
+import { combatantView, monsterCombatant, playerCombatant, strengthAt } from './combatant.js';
 import { companionCombatant } from './companions.js';
 import { materialPiece, rarityUpChances, trophiesAt } from './crafting.js';
 import { championItemRarity, landMaterial } from './hunt.js';
@@ -248,7 +248,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
       monster: worldBossCreature(definition),
       level: boss.level,
       id: 'e0',
-      strength: [rules(content).power, 1],
+      strength: [rules(content).power * strengthAt(boss.level, rules(content).strengthByLevel[mates.length > 0 ? 'together' : 'alone'])[0], 1],
     },
     content,
   );

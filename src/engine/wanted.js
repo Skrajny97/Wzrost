@@ -5,14 +5,13 @@
 // posters for each character: one for the named variant of the creatures of
 // each of three of its open places (since 20.11.2026 one to three places
 // below its highest), and one for an outlaw in one of them. A poster taken
-// brings its target into the explorations of its place (simulateHunt): as
-// strong as the place's elite, by the rules' strength more. Pure: the day
-// and the seed are the server's.
+// brings its target into the explorations of its place (simulateHunt), with
+// its own blow and HP: about the place's elite's, a little more. Pure: the
+// day and the seed are the server's.
 
-import { monsterCombatant } from './combatant.js';
 import { stackKey } from './crafting.js';
 import { daySigns } from './day-signs.js';
-import { curveAt, lateRewards } from './progression.js';
+import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { areaOpenFor } from './trial-hall.js';
 
@@ -92,7 +91,7 @@ function poster(day, area, target, classLevel, content, paid = area) {
 
 // The day's harsh poster (3694, 27.12.2026): the variant of `area`, the
 // highest place the character's class level opened, much stronger than the
-// others (wantedStrength) and paid the rules' `harsh.gold` times its place's
+// others (wantedOwn) and paid the rules' `harsh.gold` times its place's
 // bounty. Never of a place the Sala prób opened early: there its creature
 // felled everybody with one blow (a player's words an hour after it came).
 // Null where the rules have none, and below the place of their `harsh.from`.
@@ -391,39 +390,40 @@ export function wantedTrophy(monsterId, content) {
   return material ? stackKey(material.id, material.rarity) : null;
 }
 
-// The wanted's encounter: alone, at its level, by its own name. Its mark
+// The wanted's own blow and HP: those of the variant of the place it is
+// wanted in (`blow`, the middle of its blow as a fight's record shows it
+// before the other's armour, and `hp` in data/settlement.json), the harsh
+// poster's target's its own (`harsh`). An outlaw strikes and lasts as the
+// variant of the place he hides in. Nothing but the difficulty the player
+// chose adds to them, so they are the same for everyone (until 27.12.2026
+// they were the place's elite's, times the rules' strength).
+/**
+ * @param {Target} target
+ * @param {Content} content
+ * @returns {{ blow: number, hp: number } | null}
+ */
+export function wantedOwn(target, content) {
+  const variant = rulesOf(content).variants.find((/** @type {{ area: string }} */ one) => one.area === target.areaId);
+  if (!variant) return null;
+  const { blow, hp } = (target.harsh && variant.harsh) || variant;
+  return { blow, hp };
+}
+
+// The wanted's encounter: alone, at its level, by its own name, with its
+// own blow and HP (`own`: encounterCombatants in hunt.js). Its mark
 // (`wanted`) goes into the fight: as strong as the place's elite, it is big
 // game to whoever strikes elites harder (combat.js, `bigGame`). Until
 // 22.12.2026 it was not, so a Mistrz Łuku fought it twice as long as the
 // elite, and lost to it every time where the elite beat it one time in four.
-/** @param {Target} target */
-export const wantedEncounter = (target) => ({
+/**
+ * @param {Target} target
+ * @param {Content} content
+ */
+export const wantedEncounter = (target, content) => ({
   elite: false,
   wanted: true,
-  members: [{ monsterId: target.monsterId, level: target.level, name: target.name, wanted: true }],
+  members: [{ monsterId: target.monsterId, level: target.level, name: target.name, wanted: true, own: wantedOwn(target, content) }],
 });
-
-// The [damage, HP] multipliers of the wanted on an exploration of `area`
-// whose creatures have `strength` (challengeStrength): its HP and damage are
-// those of the place's elite at its level, times the rules' strength, a harsh
-// poster's target's times that of its level (`harsh.damage`, `harsh.hp`).
-/**
- * @param {Area} area
- * @param {Target} target
- * @param {[number, number]} strength
- * @param {Content} content
- * @returns {[number, number]}
- */
-export function wantedStrength(area, target, strength, content) {
-  const { strength: usual, harsh } = rulesOf(content);
-  const [damage, hp] = target.harsh && harsh ? [curveAt(harsh.damage, target.level), curveAt(harsh.hp, target.level)] : usual;
-  if (!area.elite) return [strength[0] * damage, strength[1] * hp];
-  const elite = monsterCombatant(/** @type {any} */ ({ monsterId: area.elite, level: target.level, id: 'elite' }), content);
-  const own = monsterCombatant(/** @type {any} */ ({ monsterId: target.monsterId, level: target.level, id: 'own' }), content);
-  /** @param {{ weapon: { min: number, max: number } }} unit */
-  const hit = (unit) => unit.weapon.min + unit.weapon.max;
-  return [strength[0] * damage * (hit(elite) / hit(own)), strength[1] * hp * (elite.maxHp / own.maxHp)];
-}
 
 // The rarity of the item a beaten outlaw leaves, by the rules' weights.
 /**

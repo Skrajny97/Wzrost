@@ -51,7 +51,7 @@ import { championEncounter, eliteEncounter, encounterCombatants, explorationPace
 import { carryLimit, fightPotions } from './potions.js';
 import { createRng, rngOf, shuffled } from './rng.js';
 import { durationsUpTo } from './unlocks.js';
-import { wantedEncounter, wantedOf, wantedStrength } from './wanted.js';
+import { wantedEncounter, wantedOf } from './wanted.js';
 import { weekFighter } from './weeks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -221,8 +221,7 @@ export function threatParty({ character: own, equipped, areaId, hp = null, hpSha
   // wanted target, so none of them costs a defeat, and none is met for sure:
   // a retreat would only make the exploration shorter and the number lower.
   const target = !area.safe && wantedOf(content) && wanted && wanted.areaId === area.id ? wanted : null;
-  const targetStrength = target ? wantedStrength(area, /** @type {any} */ (target), strength, content) : strength;
-  return { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
+  return { level: character.level, area, player, mates, partners: others, strength, target, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
 }
 
 /**
@@ -261,7 +260,7 @@ export function partySamples(party, { longest = undefined, lengths = undefined, 
 export const threatSamples = (build, content) => partySamples(threatParty(build, content), build, content);
 
 /**
- * @typedef {{ level: number, area: Record<string, any>, player: Record<string, any>, mates: Record<string, any>[], partners: { unit: Record<string, any>, hpShare: number, potions: Record<string, number>, healBelow: number }[], strength: [number, number], targetStrength: [number, number], target: Record<string, any> | null, potions: Record<string, number>, healBelow: number, share: number }} Party
+ * @typedef {{ level: number, area: Record<string, any>, player: Record<string, any>, mates: Record<string, any>[], partners: { unit: Record<string, any>, hpShare: number, potions: Record<string, number>, healBelow: number }[], strength: [number, number], target: Record<string, any> | null, potions: Record<string, number>, healBelow: number, share: number }} Party
  *   Those who go and against what: the combatants, the creatures' strength
  *   and the wanted target's, the potions, and the share of its HP the
  *   character sets out with.
@@ -351,8 +350,7 @@ function tripsOf(minutes, party, foe, content, whole) {
     const key = JSON.stringify([encounter.members, encounter.wanted ?? null]);
     const known = met.get(key);
     if (known) return known;
-    const strength = encounter.wanted ? party.targetStrength : party.strength;
-    const creatures = encounterCombatants(/** @type {any} */ (encounter), content, { strength });
+    const creatures = encounterCombatants(/** @type {any} */ (encounter), content, { strength: party.strength });
     met.set(key, creatures);
     return creatures;
   };
@@ -439,7 +437,7 @@ function tripsOf(minutes, party, foe, content, whole) {
     for (let fight = path.length; fight < fights; fight++) {
       const { rng, encounter: drawn } = drawnFor(trip, fight, plan.odds);
       const met = fight === plan.meets;
-      const encounter = met ? /** @type {Record<string, any>} */ (sure) : fight === plan.seeks ? wantedEncounter(/** @type {any} */ (target)) : drawn;
+      const encounter = met ? /** @type {Record<string, any>} */ (sure) : fight === plan.seeks ? wantedEncounter(/** @type {any} */ (target), content) : drawn;
       before[fight] = copyOf(state);
       path += letterOf(encounter, met);
       const end = fought(state, encounter, rng);
@@ -496,7 +494,7 @@ function tripsOf(minutes, party, foe, content, whole) {
         if (one.low[fight] > STEADY_BELOW) return [0];
         let lost = one.faint && fight === one.path.length - 1 ? 1 : 0;
         for (let again = 0; again < STEADY_FIGHTS; again++) {
-          const encounter = letter === 'm' ? /** @type {Record<string, any>} */ (sure) : wantedEncounter(/** @type {any} */ (target));
+          const encounter = letter === 'm' ? /** @type {Record<string, any>} */ (sure) : wantedEncounter(/** @type {any} */ (target), content);
           if (fought(copyOf(one.before[fight]), encounter, createRng(`threat-again:${area.id}:${trip}:${fight}:${again}`)) === 'lost') lost += 1;
         }
         return [lost / (STEADY_FIGHTS + 1)];

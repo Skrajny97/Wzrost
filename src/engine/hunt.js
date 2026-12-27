@@ -45,7 +45,7 @@ import { classUnlockMessages, unlockMessages } from './unlocks.js';
 import { classNameOf } from './evolutions.js';
 import { evolutionBlock, skillPoints } from './skills.js';
 import { companionCombatant, gendered, trackerMaterials } from './companions.js';
-import { wantedEncounter, wantedLootRarity, wantedName, wantedOf, wantedStrength } from './wanted.js';
+import { wantedEncounter, wantedLootRarity, wantedName, wantedOf } from './wanted.js';
 import { omenLines, raisedOutcome, weekChance, weekFactor, weekFighter, weekLine } from './weeks.js';
 import { laboratoryLine } from './guild-laboratory.js';
 import { bannerLine } from './guild-lands.js';
@@ -805,17 +805,32 @@ export function fightingPlayer({ unit, character, equipped, name, area, hp, mana
   };
 }
 
+// A creature with a blow and HP of its own (the wanted: wantedOwn), the
+// difficulty's `strength` times: `blow` the middle of what it strikes with
+// before the other's armour, as a fight's record shows it.
+/**
+ * @param {Record<string, any>} unit
+ * @param {{ blow: number, hp: number }} own
+ * @param {number[]} strength
+ */
+function ownNumbers(unit, { blow, hp }, [damage, toughness]) {
+  const { min, max } = unit.weapon;
+  const times = (blow * damage) / (((min + max) / 2) * unit.damageScale);
+  const most = Math.max(1, Math.round(hp * toughness));
+  return { ...unit, maxHp: most, hp: most, weapon: { ...unit.weapon, min: min * times, max: max * times } };
+}
+
 // The creatures of an encounter as they fight, each weakened by the group
 // factor of their number (balance.hunt.groupFactors), or by `groupFactor`
 // where the fight has its own measure (a floor of the Wieże:
 // towerGroupFactor in towers.js). Repeated ones get numbers: "Wilk 1",
-// "Wilk 2". `strength`: monsterCombatant's.
+// "Wilk 2". `strength` and `outside`: monsterCombatant's.
 /**
  * @param {Encounter} encounter
  * @param {Content} content
- * @param {{ strength?: any, groupFactor?: number }} [options2]
+ * @param {{ strength?: any, groupFactor?: number, outside?: boolean }} [options2]
  */
-export function encounterCombatants(encounter, content, { strength = [1, 1], groupFactor: own } = {}) {
+export function encounterCombatants(encounter, content, { strength = [1, 1], groupFactor: own, outside = false } = {}) {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const member of encounter.members) counts[member.monsterId] = (counts[member.monsterId] ?? 0) + 1;
@@ -824,11 +839,12 @@ export function encounterCombatants(encounter, content, { strength = [1, 1], gro
   const groupFactor = own ?? content.balance.hunt.groupFactors[encounter.members.length - 1];
   return encounter.members.map((/** @type {any} */ member, /** @type {number} */ index) => {
     seen[member.monsterId] = (seen[member.monsterId] ?? 0) + 1;
-    // A wanted creature of the Osada's posters (wanted.js) has its own name.
+    // A wanted creature of the Osada's posters (wanted.js) has its own name,
+    // blow and HP (`own`).
     const baseName = member.name ?? content.monstersById[member.monsterId].name;
     const name = counts[member.monsterId] > 1 ? `${baseName} ${seen[member.monsterId]}` : baseName;
-    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, strength }, content);
-    return member.wanted ? { ...unit, wanted: true } : unit;
+    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, strength, outside }, content);
+    return member.wanted ? { ...(member.own ? ownNumbers(unit, member.own, strength) : unit), wanted: true } : unit;
   });
 }
 
@@ -1258,14 +1274,14 @@ export function simulateHunt(
     const encounter = quarry
       ? quarryEncounter(area, quarry, rng, content, lead.level)
       : meeting
-        ? wantedEncounter(sought)
+        ? wantedEncounter(sought, content)
         : rollEncounter(area, rng, content, lead.level, pace, tracked, unknown, scouted);
     if (catchUp && (encounter.elite || encounter.champion)) {
       catchUp = { elite: catchUp.elite && !encounter.elite, champion: catchUp.champion && !encounter.champion };
       if (!catchUp.elite && !catchUp.champion) catchUp = null;
       pace = odds();
     }
-    const enemies = encounterCombatants(encounter, content, { strength: meeting ? wantedStrength(area, sought, strength, content) : strength });
+    const enemies = encounterCombatants(encounter, content, { strength });
     // Each player as it fights now: its strengthening potions still working
     // (in their number of the first fights; a window kept in time, of an
     // exploration started before 0.1.26, while its time lasts), the potions

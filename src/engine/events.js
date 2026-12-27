@@ -26,7 +26,7 @@
 
 import { simulateFight } from './combat.js';
 import { companionCombatant, gendered } from './companions.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { encounterCombatants, fightingPlayer, hpKept, restedMana } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { fightPotions } from './potions.js';
@@ -653,7 +653,8 @@ export function resolveEvent(
   // The companions who went on the exploration and are still standing fight
   // beside the character, each with the HP it ended the exploration with (hpKept;
   // the author, 5.11.2026: "nie walczył w zdarzeniu to taki błąd") and full
-  // mana, as in each fight on the way (hunt.js).
+  // mana, as in each fight on the way (hunt.js). A foe met alone and one met
+  // with companions have each their own strength, by the level.
   /** @type {Map<string, Record<string, any>>} */
   const ended = new Map((hunt.companions ?? []).map((/** @type {Record<string, any>} */ one) => [one.id, one]));
   const mates = companions.flatMap((companion, index) => {
@@ -663,7 +664,10 @@ export function resolveEvent(
     return [{ id: companion.id, unit: { ...unit, hp: hpKept(/** @type {any} */ (end), unit) } }];
   });
   /** @type {Record<string, any>[]} */
-  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level: character.level })) }, content);
+  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level: character.level })) }, content, {
+    strength: strengthAt(character.level, content.events.strengthByLevel[mates.length > 0 ? 'together' : 'alone']),
+    outside: true,
+  });
   // The potions the character still carries of those taken along, its
   // strengthening potions still working (in their number of the first
   // fights) and its trophies work in the event's fight as on the way (the

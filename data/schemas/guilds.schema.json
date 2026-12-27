@@ -265,6 +265,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "strengthByLevel",
         "attacksPerDay",
         "memberAttacks",
         "damage",
@@ -272,6 +273,12 @@
         "texts"
       ],
       "properties": {
+        "strengthByLevel": {
+          "type": "array",
+          "description": "Siła bestii, Leży i strażników Podboju według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+        },
         "$comment": {
           "type": "string"
         },

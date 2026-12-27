@@ -65,7 +65,7 @@ function foesFor(skill, content, level, stage = 1) {
    * @param {number} count
    */
   const foe = (monsterId, index, count, at = level - 2) =>
-    monsterCombatant(/** @type {any} */ ({ monsterId, level: at, id: `e${index}`, groupFactor: groupFactors[count - 1], weaken: false }), plain);
+    monsterCombatant(/** @type {any} */ ({ monsterId, level: at, id: `e${index}`, groupFactor: groupFactors[count - 1], weaken: false, outside: true }), plain);
   // The fifth forms' new rules, shown whole (the earlier forms' previews
   // stay as they were): a comet through every row behind its foe (Kometa)
   // needs a foe in each row; three foes frozen at once (Wielki mróz), three

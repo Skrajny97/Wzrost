@@ -29,7 +29,7 @@
 // keeps the state, the time and the seeds.
 
 import { cardDrop, PACK } from './cards.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
 import { makeArtifact } from './core.js';
@@ -257,8 +257,8 @@ export function labyrinthFoes({ day, level, row, room, type, charLevel }, conten
   return { areaId: area.id, encounter: { elite: false, members: group.monsters.map((/** @type {string} */ monsterId) => ({ monsterId, level: charLevel })) } };
 }
 
-// How strong the creatures of a room are, [damage, HP]: as those of the
-// newest place of exploration at the character's level, times the level's
+// How strong the creatures of a room are, [damage, HP]: the Labirynt's at
+// their level (strengthByLevel in data/labyrinth.json), times the level's
 // strength (Piekielny twice the third's, 854 A), an elite's and a
 // guardian's on top, a strong room's (`strong`, strongRooms), and times
 // `fit`, how much stronger they are against this party (labyrinthFit; 1
@@ -277,11 +277,12 @@ export function labyrinthFoes({ day, level, row, room, type, charLevel }, conten
  * @returns {[number, number]}
  */
 export function labyrinthStrength(level, type, charLevel, content, fit = 1, strong = false, withCompanions = false) {
+  const [atLevel, hpAtLevel] = strengthAt(charLevel, rules(content).strengthByLevel);
   const [damage, hp] = labyrinthLevel(level, content).strength;
   const [moreDamage, moreHp] = type === 'elite' ? rules(content).eliteStrength : type === 'guardian' ? rules(content).guardianStrength : [1, 1];
   const [strongDamage, strongHp] = strong && rules(content).strongRooms ? rules(content).strongRooms.strength : [1, 1];
   const blows = withCompanions && (type === 'elite' || type === 'guardian') ? singleBlows(fit, content) : fit;
-  return [damage * moreDamage * strongDamage * blows, hp * moreHp * strongHp * fit];
+  return [atLevel * damage * moreDamage * strongDamage * blows, hpAtLevel * hp * moreHp * strongHp * fit];
 }
 
 // How many times stronger the blows of a lone creature, an elite or a
@@ -363,7 +364,7 @@ export function labyrinthFit(state, party, content) {
   const cost = (times) => {
     let lost = 0;
     for (let i = 0; i < FIT_SAMPLES; i++) {
-      const enemies = encounterCombatants(plan.encounter, content, { strength: [damage * times, hp * times] });
+      const enemies = encounterCombatants(plan.encounter, content, { strength: [damage * times, hp * times], outside: true });
       const fight = simulateFight({ allies: allies.map((unit) => ({ ...unit })), enemies, rng: createRng(`${state.seed}:fit:${i}`), content, trait: area.trait });
       if (fight.won !== true) {
         lost += 1;
@@ -741,7 +742,7 @@ export function roomDanger({ state, type, row, room, party, seed }, content) {
   const sample = (times) => {
     for (let i = 0; i < times; i++, fought++) {
       const rng = createRng(`${seed}:${state.level}:${row}:${room}:${fought}`);
-      const enemies = encounterCombatants(plan.encounter, content, { strength });
+      const enemies = encounterCombatants(plan.encounter, content, { strength, outside: true });
       const fight = simulateFight({ allies: allies.map((unit) => ({ ...unit })), enemies, rng, content, trait: area.trait });
       if (fight.won !== true) {
         lost += 1;
@@ -988,7 +989,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
   const standing = fighters.filter((fighter) => fighter.unit.hp > 0);
   const allies = standing.map((fighter) => (fighter.key === 'me' && Object.keys(trophies).length > 0 ? { ...fighter.unit, trophies } : fighter.unit));
   const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content), fighters.length > 1);
-  const enemies = encounterCombatants(plan.encounter, content, { strength });
+  const enemies = encounterCombatants(plan.encounter, content, { strength, outside: true });
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
   const won = fight.won === true;
   /** @type {Record<string, number>} */

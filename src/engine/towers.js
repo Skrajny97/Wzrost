@@ -19,7 +19,7 @@
 // open.perMonth more with each month (towerOpenFloors, 1396 A).
 // Pure: the seed of a fight and the moment of an entry are the server's.
 
-import { classLevelFactor, combatantView, monsterCombatant, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, monsterCombatant, playerCombatant, strengthAt } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
@@ -231,7 +231,7 @@ function towerUnit(monsterId, level, content) {
   const key = `${monsterId}:${level}`;
   let unit = units.get(key);
   if (!unit) {
-    const one = monsterCombatant({ monsterId, level, id: 'r' }, content);
+    const one = monsterCombatant({ monsterId, level, id: 'r', outside: true }, content);
     unit = { hp: one.maxHp, blow: ((one.weapon.min + one.weapon.max) / 2) * one.damageScale, position: one.position };
     units.set(key, unit);
   }
@@ -764,8 +764,12 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
   // the Wieża Przymierzy towerHelp's times over (1400 B, by the helpers' Moc
   // since #435).
   const power = towerStrength(floor, content) * towerHelp({ character, equipped, partners, companions }, content).times;
+  // The creatures of the floor's level, as strong as its tower has them: one
+  // fights alone in the Wieża Solo and never in the Wieża Przymierzy.
+  const [damage, hp] = strengthAt(plan.level, content.towers.strengthByLevel[allies.length > 1 ? 'party' : 'solo']);
   const enemies = encounterCombatants(plan.encounter, content, {
-    strength: [power, power],
+    strength: [power * damage, power * hp],
+    outside: true,
     groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
   });
   return { plan, player, allies, enemies, on };

@@ -18,7 +18,7 @@
 // (src/server/party-events.js).
 
 import { simulateFight } from './combat.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { materialPiece, materialsText, rarityUpChances } from './crafting.js';
 import { eventChance } from './events.js';
 import { encounterCombatants, hpKept } from './hunt.js';
@@ -283,7 +283,10 @@ export function partyFight({ outcome, members, area, level, seed }, content) {
     return member.manaEnd === undefined ? unit : { ...unit, mana: member.manaEnd };
   });
   /** @type {Record<string, any>[]} */
-  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level })) }, content);
+  const enemies = encounterCombatants({ members: outcome.foes.map((/** @type {string} */ monsterId) => ({ monsterId, level })) }, content, {
+    strength: strengthAt(level, content.partyEvents.strengthByLevel[allies.length > 1 ? 'together' : 'alone']),
+    outside: true,
+  });
   const fight = simulateFight({ allies, enemies, rng: createRng(`${seed}:fight`), content, record: true, trait: area.trait, ambush: outcome.ambush === true });
   const after = (/** @type {Record<string, any>} */ unit) => Math.max(0, /** @type {Record<string, any>} */ (fight.units.find((/** @type {Record<string, any>} */ one) => one.id === unit.id)).hp);
   return {
