@@ -46,6 +46,9 @@ export const formatShort = (value) => (Math.abs(value) >= 1e6 ? shortFormat().fo
 // For the narrowest boxes (the Labirynt's rewards at its entrance): from ten
 // thousand on, "48,2 tys.".
 export const formatCompact = (value) => (Math.abs(value) >= 1e4 ? shortFormat().format(value) : integerFormat().format(value));
+// The same for a box whose unit goes under the number where the two do not fit
+// beside each other (the bag's pockets on a phone).
+export const formatPocket = (value) => formatCompact(value).replaceAll('\u00a0', ' ');
 export const formatDecimal = (value) => decimalFormat().format(value);
 export const formatPrecise = (value) => preciseFormat().format(value);
 // A value above zero that its usual rounding (`usual`, one of the formats

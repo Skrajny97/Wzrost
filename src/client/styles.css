@@ -325,6 +325,19 @@ button {
   font-weight: 700;
 }
 
+/* The icon before a title's words, clear of them: at the Przymierze, the
+   Ogłoszenia, the Kram and the Oblężenie it touched them (27.12.2026). Titles
+   laid out with a gap of their own need no more of it. */
+.card-title > svg:first-child {
+  margin-right: 8px;
+  vertical-align: -4px;
+}
+
+:is(.friends-gifts, .friends-duels, .trial-hall-target, .fame-own, .fame-reward, .world-boss) .card-title > svg:first-child,
+.expedition-title > svg:first-child {
+  margin-right: 0;
+}
+
 .status-list {
   margin: 0;
 }
@@ -819,6 +832,9 @@ a.combat-door:active .combat-door-scene {
   align-items: center;
   gap: 12px;
   min-height: 60px;
+  /* A row of four lines ended on the line under it, the kinds of damage over
+     the next creature's name. */
+  padding: 6px 0;
 }
 
 .danger-row + .danger-row {
@@ -854,6 +870,7 @@ a.combat-door:active .combat-door-scene {
   flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 /* [Trofea] */
@@ -933,8 +950,12 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* A box of its own, so that the next may go to a new line: between two pieces
+   of text that never break the browser finds no place for it, and beside a
+   trophy the row was wider than a 320 px phone's window (27.12.2026). */
 .danger-less {
-  white-space: nowrap;
+  display: inline-block;
+  white-space: pre;
 }
 
 .danger-note {
@@ -8596,6 +8617,15 @@ a.camp-level-button {
   gap: 4px;
 }
 
+/* The resource's picture over its name where the two do not fit beside each
+   other ("Drewno" at 320 px). */
+@media (max-width: 359px) {
+  .exchange-option-name {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
 .exchange-option small {
   font-size: 12px;
   font-weight: 500;
@@ -10779,6 +10809,20 @@ a.camp-level-button {
   gap: 6px;
   min-width: 0;
   font-size: 13px;
+}
+
+/* A message's name keeps at least eight signs or so: with a crest, a guild's
+   tag, a role, the level and the time after it, a moderator's long name was
+   one letter and "…" on a 320 px phone. What does not fit beside it goes to a
+   second line (27.12.2026). */
+.chat-message > .chat-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.chat-message > .chat-head > .chat-name {
+  flex: 1 1 110px;
+  max-width: max-content;
 }
 
 .chat-class {
@@ -17007,6 +17051,17 @@ button.farm-plot {
   box-shadow: 0 0 0 1px var(--system);
 }
 
+/* A sum of nine digits and more does not fit in 104 px: its field grows with
+   it, where the browser can (27.12.2026). */
+@supports (field-sizing: content) {
+  .trade-field > .trade-number:not(.trade-number--short) {
+    field-sizing: content;
+    width: auto;
+    min-width: 104px;
+    max-width: 168px;
+  }
+}
+
 .trade-field-most {
   flex: none;
   min-width: 48px;
@@ -18793,11 +18848,12 @@ a.settlement-place:active .settlement-place-art-box {
   gap: 5px;
 }
 
+/* The goods' own 32 px: in 28 they were squeezed from the sides alone. */
 .standing-gifts-goods li > span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
 }
 
 .standing-gifts-goods img {
@@ -45164,6 +45220,7 @@ button.core-socket:focus-visible {
 }
 
 .streak-pack {
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -53017,7 +53074,7 @@ button.siege-tag {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 3px;
   min-width: 0;
   padding: 6px 2px 5px;
@@ -53053,11 +53110,16 @@ button.siege-tag {
   image-rendering: pixelated;
 }
 
+/* "36,5 tys." does not fit a phone's pocket on one line, 44 px in 42 of a
+   390 px phone and in 33 of a 320 px one: the unit goes under the number,
+   the pictures of the row stay level (27.12.2026). */
 .bag-pocket-count {
+  max-width: 100%;
   font-family: 'Chakra Petch', sans-serif;
   font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.1;
+  padding-block: 0.175em;
 }
 
 /* The chosen pocket's name under the pockets. */
@@ -53832,6 +53894,21 @@ button.siege-tag {
   line-height: 1.2;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+
+/* The longest name of one word ("Niepowstrzymana") inside its path on a
+   narrow phone. */
+@media (max-width: 359px) {
+  .evo-node-name {
+    font-size: 11px;
+    letter-spacing: -0.2px;
+  }
+}
+
+@media (max-width: 309px) {
+  .evo-node-name {
+    font-size: 10.5px;
+  }
 }
 
 .evo-node-level {
@@ -56615,6 +56692,15 @@ button.rift-row:active {
 .mk-grid--five .ex-square-name {
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* "Druga ręka" inside its square on a 360 px phone: the letters a hair
+   smaller and closer. */
+@media (max-width: 389px) {
+  .mk-grid--five .ex-square-name {
+    font-size: 11.5px;
+    letter-spacing: -0.2px;
+  }
 }
 
 .mk-square--good .ex-square-value {
