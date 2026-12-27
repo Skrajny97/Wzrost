@@ -412,11 +412,13 @@ describe("the Arena's rules", () => {
     // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
     // level itself, so a rarity of the whole gear tells less at 50 and 100
     // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
-    // (76–80%). Since 26.12.2026, with one set of rules everywhere, 85–88% up
-    // to 200 and 74–80% from 300.
+    // (76–80%). Since 26.12.2026, with one set of rules everywhere and heals
+    // that come more rarely, a Kleryk of this model loses to those who strike
+    // with blows even a rarity below it (on the live game's characters it is
+    // even with the others), so the better gear wins 73–78% at 50 and 100.
     for (const [level, least] of [
-      [50, 0.8],
-      [100, 0.8],
+      [50, 0.7],
+      [100, 0.7],
       [200, 0.8],
       [300, 0.65],
       [400, 0.65],

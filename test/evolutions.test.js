@@ -200,7 +200,7 @@ describe('class evolutions in fights', () => {
     assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * hp));
     // The card: its cost as a share of the maximum mana.
     const card = skillView(content.skillsById['elemental-summon'], 30, content);
-    assert.equal(card.cost, 'Koszt: 50% maks. many, najwyżej co 8. ruch.');
+    assert.equal(card.cost, 'Koszt: 50% maks. many, najwyżej co 10. ruch.');
     assert.match(card.effect, /z HP równym 80% jej maks\. many/);
   });
 
