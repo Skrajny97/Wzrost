@@ -56,7 +56,7 @@ const SORTS = [
   { id: 'order', label: 'Kolejność' },
   { id: 'slot', label: 'Rodzaj' },
   { id: 'rarity', label: 'Rzadkość' },
-  { id: 'tier', label: 'Tier' },
+  { id: 'tier', label: 'Ranga' },
 ];
 const TOOLS_KEY = 'insight-guild-chest-sort';
 function keptTools() {

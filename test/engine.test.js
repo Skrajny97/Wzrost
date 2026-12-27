@@ -358,9 +358,9 @@ describe('items', () => {
     // oparciu o Tiery a nie poziomy samej broni"), and the card names it.
     const axe = generateItem({ baseId: 'bearded-axe', level: 36 }, rng, content);
     for (const from of [{}, { traded: 1 }, { chest: 1 }]) assert.equal(itemView({ ...axe, ...from }, content).classLevel, 25);
-    assert.equal(itemView(axe, content).tier, 'Tier III');
-    assert.equal(itemView(generateItem({ baseId: 'talisman', level: 60 }, rng, content), content).tier, 'Tier I');
-    assert.equal(itemView(generateItem({ baseId: 'holed-stone', level: 10 }, rng, content), content).tier, 'Tier II');
+    assert.equal(itemView(axe, content).tier, 'Ranga III');
+    assert.equal(itemView(generateItem({ baseId: 'talisman', level: 60 }, rng, content), content).tier, 'Ranga I');
+    assert.equal(itemView(generateItem({ baseId: 'holed-stone', level: 10 }, rng, content), content).tier, 'Ranga II');
     // Stronger by a slightly higher factor (0.32 against 0.3) and a flat
     // +2–4 Witalność on top: the lead grows only a little with the level.
     let lowLead = 0;

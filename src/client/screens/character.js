@@ -359,7 +359,7 @@ const POCKET_GOODS = { materials: 'material', parts: 'part', herbs: 'herb', poti
 const ITEM_SORTS = [
   { id: 'order', label: 'Najnowsze' },
   { id: 'rarity', label: 'Rzadkość' },
-  { id: 'tier', label: 'Tier' },
+  { id: 'tier', label: 'Ranga' },
   { id: 'level', label: 'Poziom' },
   { id: 'slot', label: 'Rodzaj' },
 ];
@@ -3098,7 +3098,7 @@ export function classLines(item) {
 // whichever is higher (wearLevelFor in items.js).
 export function requirementLines(item) {
   return [
-    item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
+    item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Rangę wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
     item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
     // Raised by the Kowal, once per item (the author, 12.11.2026).
     item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),

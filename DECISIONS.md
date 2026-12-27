@@ -4122,6 +4122,8 @@ Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json
 
 **Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
 
+**Od 0.8.96 bez darmowych zmian** (autor, 27.12.2026: „Usuń też te darmowe zamienianie afiksów”): kończą się przed czasem, a kod, napisy i zdanie w FAQ zniknęły. Karta otwarta jeszcze sprzed wdrożenia, która prosi o darmową zmianę, dostaje odmowę i nic nie płaci. Dalej opis tego, jak działały:
+
 **Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
@@ -24203,3 +24205,11 @@ Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w 
 3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
 4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
 5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
+
+## „Ranga” zamiast „Tier” (27.12.2026, od 0.8.96)
+
+Autor: „Zamień wszędzie nazwy Tier na polskie Ranga (w angielskiej wersji zostaw Tier oczywiście)”.
+
+1. **Nazwy:** Ranga I–XIII w Encyklopedii, na kartach przedmiotów, w plecaku, skrzyniach, Warsztacie i na Targowisku, „Od najwyższej Rangi” w filtrach, „Ze względu na Rangę wymaga: …” na karcie przedmiotu, „rzadkość i Rangę” w Skrzyni Gildii. Po angielsku dalej Tier.
+2. **Sortowanie członków gildii** miało już „Ranga” (przywódca, zastępcy, członkowie), a po angielsku „Rank”. Jedno słowo nie może znaczyć dwóch rzeczy, więc teraz jest tam „Funkcja”.
+3. Stare wpisy „Co nowego?” zostają, jak były. W kodzie i w komentarzach dalej jest `tier`.

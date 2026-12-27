@@ -226,13 +226,13 @@ describe('Górnictwo in the engine', () => {
     assert.deepEqual(
       minerals.tiers.map((tier) => [tier.name, tier.range, tier.current, tier.entries.map((entry) => content.mineralsById[entry.id].name)]),
       [
-        ['Tier I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Złoty kruszec']],
-        ['Tier II', 'poziomy 26–50', true, ['Szmaragd', 'Szafir']],
-        ['Tier III', 'poziomy 51–75', false, ['Gwiezdny kruszec']],
-        ['Tier IV', 'poziomy 76–100', false, ['Rubin']],
-        ['Tier V', 'poziomy 101–125', false, ['Diament']],
-        ['Tier VI', 'poziomy 126–150', false, ['Kamień Peruna']],
-        ['Tier VII', 'poziomy 151–175', false, ['Kamień Wyraju']],
+        ['Ranga I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Złoty kruszec']],
+        ['Ranga II', 'poziomy 26–50', true, ['Szmaragd', 'Szafir']],
+        ['Ranga III', 'poziomy 51–75', false, ['Gwiezdny kruszec']],
+        ['Ranga IV', 'poziomy 76–100', false, ['Rubin']],
+        ['Ranga V', 'poziomy 101–125', false, ['Diament']],
+        ['Ranga VI', 'poziomy 126–150', false, ['Kamień Peruna']],
+        ['Ranga VII', 'poziomy 151–175', false, ['Kamień Wyraju']],
       ],
     );
   });
@@ -246,53 +246,53 @@ describe('Górnictwo in the engine', () => {
       return [base.name, tier.name, set.name, tier.entries.find((entry) => entry.id === base.id).sources.find((line) => line.startsWith('Szlifiernia'))];
     });
     assert.deepEqual(rows, [
-      ['Amulet', 'Tier I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
-      ['Kaptorga', 'Tier II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
-      ['Wisior', 'Tier III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
-      ['Medalion', 'Tier IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
-      ['Kolia', 'Tier V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
-      ['Kamea', 'Tier VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
-      ['Pektorał', 'Tier VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
-      ['Ryngraf', 'Tier VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
-      ['Naszyjnik Juraty', 'Tier IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
-      ['Naszyjnik Rzepichy', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Naszyjnik Syrenki', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Naszyjnik Dzidzileli', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Pierścień', 'Tier I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
-      ['Sygnet', 'Tier II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
-      ['Obrączka', 'Tier III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
-      ['Pierścień rodowy', 'Tier IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
-      ['Pierścień koronny', 'Tier V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
-      ['Pierścień wieczności', 'Tier VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
-      ['Pierścień przodków', 'Tier VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
-      ['Pierścień Salomona', 'Tier VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
-      ['Pierścień Kingi', 'Tier IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
-      ['Pierścień Bony', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Pierścień Barbary', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Pierścień Króla Węży', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Talizman', 'Tier I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
-      ['Otoczak', 'Tier II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
-      ['Kieł', 'Tier III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
-      ['Bursztyn', 'Tier IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
-      ['Róg tura', 'Tier V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
-      ['Lunula', 'Tier VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
-      ['Grzywna', 'Tier VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
-      ['Kamień Alatyr', 'Tier VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
-      ['Złoty róg', 'Tier IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
-      ['Złota kaczka', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Złote jabłko', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Piorunowa strzałka', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Amulet', 'Ranga I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
+      ['Kaptorga', 'Ranga II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
+      ['Wisior', 'Ranga III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
+      ['Medalion', 'Ranga IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
+      ['Kolia', 'Ranga V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
+      ['Kamea', 'Ranga VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
+      ['Pektorał', 'Ranga VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
+      ['Ryngraf', 'Ranga VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
+      ['Naszyjnik Juraty', 'Ranga IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
+      ['Naszyjnik Rzepichy', 'Ranga X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Naszyjnik Syrenki', 'Ranga XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Naszyjnik Dzidzileli', 'Ranga XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Pierścień', 'Ranga I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
+      ['Sygnet', 'Ranga II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
+      ['Obrączka', 'Ranga III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
+      ['Pierścień rodowy', 'Ranga IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
+      ['Pierścień koronny', 'Ranga V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
+      ['Pierścień wieczności', 'Ranga VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
+      ['Pierścień przodków', 'Ranga VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
+      ['Pierścień Salomona', 'Ranga VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
+      ['Pierścień Kingi', 'Ranga IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
+      ['Pierścień Bony', 'Ranga X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Pierścień Barbary', 'Ranga XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Pierścień Króla Węży', 'Ranga XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Talizman', 'Ranga I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
+      ['Otoczak', 'Ranga II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
+      ['Kieł', 'Ranga III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
+      ['Bursztyn', 'Ranga IV', 'Dodatki', 'Szlifiernia: wzór od 50. poziomu Jubilerstwa.'],
+      ['Róg tura', 'Ranga V', 'Dodatki', 'Szlifiernia: wzór od 75. poziomu Jubilerstwa.'],
+      ['Lunula', 'Ranga VI', 'Dodatki', 'Szlifiernia: wzór od 100. poziomu Jubilerstwa.'],
+      ['Grzywna', 'Ranga VII', 'Dodatki', 'Szlifiernia: wzór od 125. poziomu Jubilerstwa.'],
+      ['Kamień Alatyr', 'Ranga VIII', 'Dodatki', 'Szlifiernia: wzór od 150. poziomu Jubilerstwa.'],
+      ['Złoty róg', 'Ranga IX', 'Dodatki', 'Szlifiernia: wzór od 175. poziomu Jubilerstwa.'],
+      ['Złota kaczka', 'Ranga X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Złote jabłko', 'Ranga XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
+      ['Piorunowa strzałka', 'Ranga XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
     ]);
     // The jewels of Tiers XI and XII stand in their Tiers, with a pattern of
     // the Szlifiernia at the profession's last level since the World Tree's
     // lands came (1246 A); those of Tier XIII stand in theirs with no
     // pattern: they only drop (#418).
-    for (const [id, tier] of [['syrenka-necklace', 'Tier XI'], ['barbara-ring', 'Tier XI'], ['golden-apple', 'Tier XI'], ['dzidzilela-necklace', 'Tier XII'], ['snake-king-ring', 'Tier XII'], ['thunderstone', 'Tier XII']]) {
+    for (const [id, tier] of [['syrenka-necklace', 'Ranga XI'], ['barbara-ring', 'Ranga XI'], ['golden-apple', 'Ranga XI'], ['dzidzilela-necklace', 'Ranga XII'], ['snake-king-ring', 'Ranga XII'], ['thunderstone', 'Ranga XII']]) {
       assert.equal(tierOf.get(id).name, tier, id);
       assert.ok(tierOf.get(id).entries.find((entry) => entry.id === id).sources.includes('Szlifiernia: wzór od 200. poziomu Jubilerstwa.'), id);
     }
     for (const id of ['switezianka-necklace', 'halszka-ring', 'water-of-life']) {
-      assert.equal(tierOf.get(id).name, 'Tier XIII', id);
+      assert.equal(tierOf.get(id).name, 'Ranga XIII', id);
       assert.ok(!tierOf.get(id).entries.find((entry) => entry.id === id).sources.some((line) => line.startsWith('Szlifiernia')), id);
     }
     // A jewel's card names the same Tier, and no Warsztat base says Szlifiernia.
