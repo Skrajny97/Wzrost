@@ -1,0 +1,14 @@
+{
+  "id": "chata-window-curtain",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, on a plain olive green background, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: a white lace curtain hangs at the round window from a thin dark wooden rod over it: two halves of fine white linen with a lace edge, one gathered and tied back to the left of the glass and one to the right with a small red ribbon, and along the top one narrow scalloped lace valance; soft light folds, a thin dark outline round the whole; the daylight glass and the round wooden frame between the two halves stay as they are, only the curtain is new; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/window-curtain.png",
+  "mask": "art/inputs/chata/window-curtain-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

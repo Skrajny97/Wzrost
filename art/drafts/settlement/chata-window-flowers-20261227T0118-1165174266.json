@@ -1,0 +1,14 @@
+{
+  "id": "chata-window-flowers",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, on a plain olive green background, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: the round window is decked with flowers: its heavy round wooden frame is painted light blue with a few tiny red and white folk flowers, and under it stands a narrow brown wooden sill on two small brackets with three small clay pots on it, full of bright red geraniums with green leaves that reach up before the lower panes; crisp and clear, a thin dark outline round the pots and leaves; the daylight glass stays as it is; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/window-flowers.png",
+  "mask": "art/inputs/chata/window-flowers-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
