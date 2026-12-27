@@ -302,7 +302,7 @@ describe('skills', () => {
     const first = own[prayed[0]];
     assert.ok(first.amount >= Math.round(heal * cleric.maxHp) && first.amount < 0.2 * cleric.maxHp, `${first.amount} of ${cleric.maxHp}`);
     assert.match(first.text, /Modlitwa o zdrowie/);
-    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 140 many, najwyżej co 8. ruch.');
+    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 140 many, najwyżej co 6. ruch.');
   });
 
   test('a guard wakes once below its mark: a little HP back and much more armour for a few of its moves', () => {

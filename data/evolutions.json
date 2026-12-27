@@ -403,7 +403,7 @@
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.01,
       "weaponDamage": 1.58,
-      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 30% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.3 } },
+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.6 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -638,8 +638,8 @@
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 3 },
       "hp": 1.01,
-      "weaponDamage": 2.29,
-      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
+      "weaponDamage": 2,
+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.6 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -1438,9 +1438,9 @@
       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
       "kind": "heal",
-      "cooldown": 8,
-      "mana": 200,
-      "params": { "heal": [0.12, 0.15], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
+      "cooldown": 5,
+      "mana": 16,
+      "params": { "heal": [0.068, 0.083], "party": true, "hot": [0.0115, 0.0137], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1452,7 +1452,7 @@
       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
       "kind": "miracle",
       "mana": 0,
-      "params": { "hp": [0.2, 0.27] }
+      "params": { "hp": [0.28, 0.41] }
     },
     {
       "id": "judgement",
@@ -1504,8 +1504,8 @@
       "brief": "Na kilka ruchów śpiewa psalm, który co ruch leczy całą drużynę.",
       "kind": "stance",
       "mana": 14,
-      "cooldown": 7,
-      "params": { "turns": 3, "regen": true, "heal": [0.015, 0.02] }
+      "cooldown": 6,
+      "params": { "turns": 3, "regen": true, "heal": [0.0135, 0.018] }
     },
     {
       "id": "execution",
@@ -1838,9 +1838,9 @@
       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
-      "cooldown": 8,
-      "mana": 200,
-      "params": { "heal": [0.13, 0.155], "party": true, "hot": [0.0265, 0.028], "hotTurns": 4 }
+      "cooldown": 5,
+      "mana": 20,
+      "params": { "heal": [0.07, 0.084], "party": true, "hot": [0.014, 0.015], "hotTurns": 4 }
     },
     {
       "id": "life-aura",
@@ -1852,8 +1852,8 @@
       "brief": "Na kilka ruchów ciepłe światło co ruch leczy całą drużynę, a raz na walkę podnosi poległego.",
       "kind": "stance",
       "mana": 16,
-      "cooldown": 16,
-      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.17, 0.25], "words": "stanceAura" }
+      "cooldown": 4,
+      "params": { "turns": 3, "regen": true, "heal": [0.022, 0.026], "miracle": [0.25, 0.35], "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -1893,8 +1893,8 @@
       "brief": "Na kilka ruchów chór co ruch leczy całą drużynę i wzmacnia jej ciosy.",
       "kind": "stance",
       "mana": 18,
-      "cooldown": 6,
-      "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
+      "cooldown": 5,
+      "params": { "turns": 4, "regen": true, "heal": [0.0238, 0.0335], "chorus": [0.13, 0.28], "words": "stanceChoir" }
     },
     {
       "id": "divine-shield",
@@ -2243,9 +2243,9 @@
       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
-      "cooldown": 8,
+      "cooldown": 5,
       "mana": 22,
-      "params": { "heal": [0.165, 0.2], "party": true, "cleanse": true, "hot": [0.03, 0.037], "hotTurns": 4 }
+      "params": { "heal": [0.104, 0.131], "party": true, "cleanse": true, "hot": [0.0195, 0.0242], "hotTurns": 4 }
     },
     {
       "id": "holy-light",
@@ -2257,8 +2257,8 @@
       "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
       "kind": "sweep",
       "mana": 18,
-      "cooldown": 8,
-      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
+      "cooldown": 5,
+      "params": { "power": [4, 4.6], "single": [4.8, 5.6], "category": "magical", "element": "sacred", "partyHeal": [0.051, 0.0525] }
     },
     {
       "id": "last-judgment",
@@ -2298,8 +2298,8 @@
       "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
       "kind": "stance",
       "mana": 20,
-      "cooldown": 8,
-      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
+      "cooldown": 7,
+      "params": { "turns": 5, "regen": true, "heal": [0.038, 0.05], "chorus": [0.28, 0.38], "words": "stanceChoir" }
     },
     {
       "id": "vision",
@@ -2652,8 +2652,8 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "mana": 24,
-      "cooldown": 8,
-      "params": { "heal": [0.17, 0.225], "party": true, "cleanse": true, "hot": [0.034, 0.046], "hotTurns": 4 }
+      "cooldown": 5,
+      "params": { "heal": [0.118, 0.145], "party": true, "cleanse": true, "hot": [0.0225, 0.029], "hotTurns": 4 }
     },
     {
       "id": "wings-of-light",
@@ -2706,8 +2706,8 @@
       "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, po uniku kontratakuje i odzyskuje HP.",
       "kind": "stance",
       "mana": 18,
-      "cooldown": 7,
-      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [0.87, 0.97], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.012, 0.016] }
+      "cooldown": 6,
+      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [0.87, 0.97], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.008, 0.0106] }
     },
     {
       "id": "fate-reversal",
@@ -3073,8 +3073,8 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę i zdejmuje z niej złe efekty.",
       "kind": "heal",
       "mana": 24,
-      "cooldown": 8,
-      "params": { "party": true, "heal": [0.2, 0.25], "cleanse": true, "hot": [0.042, 0.055], "hotTurns": 4 }
+      "cooldown": 5,
+      "params": { "party": true, "heal": [0.13, 0.149], "cleanse": true, "hot": [0.0275, 0.0295], "hotTurns": 4 }
     },
     {
       "id": "fiery-sword",

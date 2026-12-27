@@ -131,7 +131,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // until then).
     for (const end of [0, 1]) assert.ok(skill('oak-of-ages').params.root[end] < skill('oak-awakening').params.root[end], `end ${end}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 8]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 5]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
     // Since 23.12.2026 Mądrość strengthens the summons of the whole line one
@@ -229,8 +229,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
   });
 
   // Since #414 (0.7.90) its heal goes from the HP of the fight, at most every
-  // 12th move (every 5th from 24.12.2026, every 8th since 26.12.2026).
-  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 8th move, not once a fight', () => {
+  // 12th move (every 5th since 24.12.2026).
+  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 5th move, not once a fight', () => {
     const archangel = form('archangel', { only: ['divine-healing'] });
     const { events } = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { soft: false, hp: 1e7, maxHp: 1e7 })], 120);
     const own = events.filter((event) => event.actor === 'a0' && !event.counter && [...BLOWS, 'dodge', 'skill'].includes(event.kind));
@@ -238,7 +238,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     const healings = own.filter((event) => event.skill === 'divine-healing').map((event) => moves.indexOf(event.t));
     assert.ok(healings.length >= 3, `${healings.length} healings`);
     const { cooldown } = skill('divine-healing');
-    assert.equal(cooldown, 8);
+    assert.equal(cooldown, 5);
     assert.ok(healings.every((move, index) => index === 0 || move - healings[index - 1] >= cooldown), `healings at the moves ${healings}`);
   });
 

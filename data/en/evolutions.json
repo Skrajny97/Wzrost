@@ -295,7 +295,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Grace",
-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 30% of the HP restored.",
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
         "brief": "Healing removes all harmful effects and smites an enemy."
       }
     },
@@ -477,7 +477,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to 50% of the HP restored.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
         "brief": "Raises a fallen ally once a fight, and healing smites an enemy."
       }
     },
