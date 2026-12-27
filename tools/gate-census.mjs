@@ -510,13 +510,16 @@ for (const [guild, list] of guilds) {
     const own = bosses.filter((one) => one.guild === guild && one.came < end);
     const closed = own.some((one) => one.hp > 0 || one.fell >= end) ? end : Math.max(...own.map((one) => one.fell));
     const struckAt = byKey(own.flatMap((one) => one.hits).filter((one) => one.at >= start && one.at < end), 'id');
-    const crew = list.filter((one) => one.joined < end && (struckAt.has(one.id) || came(one.id, start))).map((one) => {
+    const gone = [...struckAt.keys()].filter((id) => !list.some((one) => one.id === id)).map((id) => ({ id, class: null, joined: 0 }));
+    const crew = [...list, ...gone].filter((one) => one.joined < end && (struckAt.has(one.id) || came(one.id, start))).map((one) => {
       const seen = came(one.id, start);
       const at = (struckAt.get(one.id) ?? []).map((hit) => hit.at).sort((a, b) => a - b);
       return { id: one.id, class: one.class, at, first: Math.min(seen?.first ?? Infinity, at[0] ?? Infinity), last: Math.max(seen?.last ?? 0, at.at(-1) ?? 0) };
     });
     const inTime = crew.filter((one) => one.first < closed - HOUR);
-    const kept = { start, closed, crew, counted: [...measured], inTime: inTime.length, struck: inTime.filter((one) => one.at.length > 0).length };
+    // What stood at midnight, in usual attacks, and the day's own boss as it was.
+    const before = own.filter((one) => one !== boss && one.came < start && (one.hp > 0 || one.fell >= start)).map((one) => (one.max - one.hits.filter((hit) => hit.at < start).reduce((sum, hit) => sum + hit.damage, 0)) / typicalOf(one));
+    const kept = { start, closed, crew, before, real: boss.max / typicalOf(boss), stage: boss.stage, fellAt: boss.hp <= 0 ? boss.fell - start : Infinity, counted: [...measured], inTime: inTime.length, struck: inTime.filter((one) => one.at.length > 0).length };
     if (date === WORKDAY) { workdays.set(guild, [kept]); continue; }
     lateness.push([guild, inTime.length > 0 ? kept.struck / inTime.length : NaN]);
     habits.set(guild, [...(habits.get(guild) ?? []), kept]);
@@ -525,6 +528,18 @@ for (const [guild, list] of guilds) {
 const strikeShare = (guild) => { const own = habits.get(guild); const every2 = [...habits.values()].flat(); const pool = every2.reduce((sum, one) => sum + one.struck, 0) / Math.max(1, every2.reduce((sum, one) => sum + one.inTime, 0)); return (own.reduce((sum, one) => sum + one.struck, 0) + 6 * pool) / (own.reduce((sum, one) => sum + one.inTime, 0) + 6); };
 const rulesWith = (above) => ({ ...content, guilds: { ...content.guilds, gate: { ...rules, strength: { ...rules.strength, above } } } });
 const contentOf = new Map([0.7, 0.85, 1].map((above) => [above, rulesWith(above)]));
+// A day's strikes in order: the real ones, and those that would still come
+// had the boss not fallen.
+function strikesOf(habit, often, rng) {
+  return habit.crew.flatMap((one) => {
+      const count = 3 - one.at.length;
+      const later = Math.max(habit.closed, one.at.at(-1) ?? one.first);
+      const more = count <= 0 ? [] : one.at.length > 0 ? (one.last > habit.closed && rng.chance(0.9) ? Array(count).fill(later) : []) : one.first > habit.closed ? (rng.chance(often) ? Array(3).fill(one.first) : []) : one.last > habit.closed + HOUR / 2 && rng.chance(often / 2) ? Array(3).fill(one.last) : [];
+      return [...one.at, ...more].map((at) => ({ id: one.id, class: one.class, at: at - habit.start }));
+    }).sort((a, b) => a.at - b.at);
+}
+const blow = (guild, id, habit, rng) => attackOf(guild, id, new Map(habit.counted).get(id)) * Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
+const barFor = (habit, attacks, game) => attacks * habit.counted.reduce((sum, [id, measured]) => sum + engine.gateStrength(measured, strengthOf.has(id) ? [strengthOf.get(id)] : [], game), 0) * engine.gateHpGrowth(habit.counted.length, content);
 function replay(guild, { arrive = [0, 1, 2, 3, 4, 5], bars, from = 6, nemesis, above = rules.strength.above, work = false }, seed) {
   const rng = engine.createRng(seed);
   const own = (work && workdays.get(guild)) || habits.get(guild);
@@ -533,19 +548,14 @@ function replay(guild, { arrive = [0, 1, 2, 3, 4, 5], bars, from = 6, nemesis, a
   const often = strikeShare(guild);
   const game = contentOf.get(above);
   const standing = [];
-  const out = { guild, onDay: [], waits: [], fallen: 0, nemesis: null };
-  const bar = (habit, attacks) => attacks * habit.counted.reduce((sum, [id, measured]) => sum + engine.gateStrength(measured, strengthOf.has(id) ? [strengthOf.get(id)] : [], game), 0) * engine.gateHpGrowth(habit.counted.length, content);
+  const out = { guild, onDay: [], waits: [], hours: [], fallen: 0, nemesis: null };
+  const bar = (habit, attacks) => barFor(habit, attacks, game);
   let used = 0;
   let could = 0;
   for (let day = 0; day < 7; day++) {
     const habit = rng.pick(own);
     if (arrive.includes(day)) standing.push({ day, left: bar(habit, bars[arrive.indexOf(day)]), kind: 'day' });
-    const strikes = habit.crew.flatMap((one) => {
-      const count = 3 - one.at.length;
-      const later = Math.max(habit.closed, one.at.at(-1) ?? one.first);
-      const more = count <= 0 ? [] : one.at.length > 0 ? (one.last > habit.closed && rng.chance(0.9) ? Array(count).fill(later) : []) : one.first > habit.closed ? (rng.chance(often) ? Array(3).fill(one.first) : []) : one.last > habit.closed + HOUR / 2 && rng.chance(often / 2) ? Array(3).fill(one.last) : [];
-      return [...one.at, ...more].map((at) => ({ id: one.id, class: one.class, at: at - habit.start }));
-    }).sort((a, b) => a.at - b.at);
+    const strikes = strikesOf(habit, often, rng);
     could += (3 * habit.counted.length) || 0;
     const come = () => { if (day >= from && out.nemesis === null && standing.every((one) => one.left <= 0) && standing.length === arrive.length) { out.nemesis = { day, at: null }; standing.push({ day, left: bar(habit, nemesis), kind: 'nemesis' }); } };
     for (const { id, at } of strikes) {
@@ -553,10 +563,10 @@ function replay(guild, { arrive = [0, 1, 2, 3, 4, 5], bars, from = 6, nemesis, a
       const boss = standing.find((one) => one.left > 0);
       if (!boss) continue;
       used += 1;
-      boss.left -= attackOf(guild, id, new Map(habit.counted).get(id)) * Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
+      boss.left -= blow(guild, id, habit, rng);
       if (boss.left > 0) continue;
       if (boss.kind === 'nemesis') out.nemesis = { ...out.nemesis, at: day + at / DAY };
-      else { out.fallen += 1; out.waits.push((day - boss.day) * 24 + at / HOUR); out.onDay.push(day - boss.day < alone ? 1 : 0); }
+      else { out.fallen += 1; out.waits.push((day - boss.day) * 24 + at / HOUR); if (day === boss.day) out.hours.push(at / HOUR); out.onDay.push(day - boss.day < alone ? 1 : 0); }
     }
     come();
   }
@@ -568,21 +578,21 @@ const longer = (by) => DAYS.map((one) => one * by);
 const CASES = [
   ['dziś', { bars: DAYS, nemesis: rules.week.attacks }],
   ['dni jak dziś, N 3', { bars: DAYS, nemesis: 3 }],
-  ['dni jak dziś, N 3,25', { bars: DAYS, nemesis: 3.25 }],
   ['dziś, ponad 1', { bars: DAYS, nemesis: rules.week.attacks, above: 1 }],
-  ['dni 2,5–2,75, N 3, ponad 1', { bars: [2.5, 2.55, 2.6, 2.65, 2.7, 2.75], nemesis: 3, above: 1 }],
   ['dni ×1,05, N 3', { bars: longer(1.05), nemesis: 3 }],
   ['dni ×1,1, N 3,2', { bars: longer(1.1), nemesis: 3.2 }],
-  ['dni ×1,1, N 3,2, ponad 1', { bars: longer(1.1), nemesis: 3.2, above: 1 }],
   ['dni ×1,2, N 3,5', { bars: longer(1.2), nemesis: 3.5 }],
+  ['dni ×1,3, N 3,75', { bars: longer(1.3), nemesis: 3.75 }],
+  ['dni ×1,5, N 4,2', { bars: longer(1.5), nemesis: 4.2 }],
+  ['4 dni pn–cz, N od pt 6', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 6 }],
   ['4 dni pn–cz, N od pt 6,5', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 6.5 }],
+  ['4 dni pn–cz, N od pt 7', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 7 }],
   ['4 dni pn–cz, N od pt 7,5', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 7.5 }],
-  ['4 dni pn–cz, N od pt 8,5', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 8.5 }],
+  ['5 dni pn–pt, N od sb 4,5', { arrive: [0, 1, 2, 3, 4], bars: DAYS.slice(1), from: 5, nemesis: 4.5 }],
   ['5 dni pn–pt, N od sb 5', { arrive: [0, 1, 2, 3, 4], bars: DAYS.slice(1), from: 5, nemesis: 5 }],
-  ['5 dni pn–pt, N od sb 5,5', { arrive: [0, 1, 2, 3, 4], bars: DAYS.slice(1), from: 5, nemesis: 5.5 }],
-  ['3 po 2 dni 5–5,2, N nd 2,75', { arrive: [0, 2, 4], bars: [5, 5.1, 5.2], nemesis: rules.week.attacks }],
-  ['3 po 2 dni 5,3–5,5, N nd 3', { arrive: [0, 2, 4], bars: [5.3, 5.4, 5.5], nemesis: 3 }],
-  ['2 po 2 dni 5,2, N od pt 7,5', { arrive: [0, 2], bars: [5.1, 5.2], from: 4, nemesis: 7.5 }],
+  ['3 po 2 dni ×2, N nd 2,75', { arrive: [0, 2, 4], bars: [4.9, 5, 5.1], nemesis: rules.week.attacks }],
+  ['2 po 2 dni ×2, N od pt 6,5', { arrive: [0, 2], bars: [4.9, 5.1], from: 4, nemesis: 6.5 }],
+  ['2 po 2 dni ×2, N od pt 7,5', { arrive: [0, 2], bars: [4.9, 5.1], from: 4, nemesis: 7.5 }],
 ];
 const ready = [...habits.keys()].filter((guild) => habits.get(guild).some((one) => one.counted.length >= 2 && one.crew.length > 0));
 const mightOf = (guild) => { const some = habits.get(guild).flatMap((one) => one.counted.map(([, measured]) => measured)); return mean(some); };
@@ -596,7 +606,32 @@ for (const [title, stage] of [['bossowie dni', (one) => one < 7], ['Nemezis', (o
   const some = bosses.filter((boss) => boss.came >= midnight(27) && stage(boss.stage)).concat(stage(1) ? bosses.filter((boss) => boss.came >= midnight(25) && boss.came < midnight(27)) : []).flatMap((boss) => boss.hits.filter((one) => !killing(boss, one) && one.at >= midnight(27) && boss.measured.get(one.id) > 0).map((one) => [boss.guild, unitsOf(boss, one) / boss.measured.get(one.id), one.at]));
   console.log(`  27.12, ${title}: atak wobec siły zmierzonej o północy przed 0.8.91 (10:12): ${quartiles(some.filter(([, , at]) => at < NEW_RULES))}; po: ${quartiles(some.filter(([, , at]) => at >= NEW_RULES))}`);
 }
-console.log('  boss w swoim czasie | od przyjścia do upadku (h) 25/50/75% | padło z bossów dni | Nemezis przyszła | padła (z wszystkich tygodni) | kiedy 25/50/75% | użyte ataki');
+// The check: the real days over again, with the boss's real bar and what
+// stood before it, and with the bar as the replay counts it.
+{
+  const rows = ready.flatMap((guild) => habits.get(guild).map((habit) => {
+    const often = strikeShare(guild);
+    const model = barFor(habit, engine.gateTuning(habit.stage, content).attacks, content);
+    const day = (boss, before) => Array.from({ length: 100 }, (_, index) => {
+      const rng = engine.createRng(`check:${guild}:${habit.start}:${index}`);
+      const left = [...before, boss];
+      for (const { id, at } of strikesOf(habit, often, rng)) {
+        const one = left.findIndex((hp) => hp > 0);
+        if (one < 0) break;
+        left[one] -= blow(guild, id, habit, rng);
+        if (one === left.length - 1 && left[one] <= 0) return at;
+      }
+      return Infinity;
+    });
+    const real = habit.crew.flatMap((one) => one.at.map((at) => ({ id: one.id, at: at - habit.start }))).filter((one) => one.at <= habit.fellAt);
+    return { guild, habit, model, as: day(habit.real, habit.before), counted: day(model, habit.before), dealt: real.reduce((sum, one) => sum + attackOf(guild, one.id, new Map(habit.counted).get(one.id)), 0) };
+  }));
+  const share = (list) => pct(mean(list));
+  const hours = (key) => quartiles(rows.flatMap((one) => one[key].filter((at) => at < DAY).map((at) => [one.guild, at / HOUR])), clock);
+  console.log(`  sprawdzenie, 25 i 26.12: w swoim dniu naprawdę ${share(rows.map((one) => (one.habit.fellAt < DAY ? 1 : 0)))}, powtórka z prawdziwym paskiem ${share(rows.flatMap((one) => one.as.map((at) => (at < DAY ? 1 : 0))))}, z paskiem powtórki ${share(rows.flatMap((one) => one.counted.map((at) => (at < DAY ? 1 : 0))))}`);
+  console.log(`    godzina: naprawdę ${quartiles(rows.filter((one) => one.habit.fellAt < DAY).map((one) => [one.guild, one.habit.fellAt / HOUR]), clock)}, powtórka ${hours('as')}, z paskiem powtórki ${hours('counted')}; pasek powtórki wobec prawdziwego ${quartiles(rows.map((one) => [one.guild, one.model / one.habit.real]))}; zadane do upadku wobec pasków ${quartiles(rows.filter((one) => one.habit.fellAt < DAY).map((one) => [one.guild, one.dealt / (one.habit.real + one.habit.before.reduce((sum, hp) => sum + hp, 0))]))}; czekało na północ ${mean(rows.map((one) => one.habit.before.length)).toFixed(2)} bossa`);
+}
+console.log('  boss w swoim czasie | godzina tych, co padli w swoim dniu | od przyjścia do upadku wszystkich, co padli (h) | nigdy nie padło | Nemezis przyszła | padła (z wszystkich tygodni) | kiedy 25/50/75% | użyte ataki');
 const DAY_NAMES = ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'];
 const moment = (value) => `${DAY_NAMES[Math.floor(value)]} ${clock((value % 1) * 24)}`;
 const RUNS = 150;
@@ -605,7 +640,7 @@ const runsOf = (guild, title, set) => { const key = `${guild}|${title}`; if (!ke
 const tell = (some, title, set) => {
   const runs = some.flatMap((guild) => runsOf(guild, title, set));
   const [waits, ends] = [runs.flatMap((one) => one.waits.map((hours) => [one.guild, hours])), runs.filter((one) => one.nemesis?.at != null).map((one) => [one.guild, one.nemesis.at])];
-  console.log(`    ${title.padEnd(30)} ${pct(mean(runs.flatMap((one) => one.onDay))).padStart(4)} | ${quartiles(waits, (value) => value.toFixed(1))} | ${mean(runs.map((one) => one.fallen)).toFixed(1)}/${set.arrive?.length ?? 6} | ${pct(mean(runs.map((one) => (one.nemesis ? 1 : 0)))).padStart(4)} | ${pct(mean(runs.map((one) => (one.nemesis?.at != null ? 1 : 0)))).padStart(4)} | ${quartiles(ends, moment)} | ${pct(mean(runs.map((one) => one.used)))}`);
+  console.log(`    ${title.padEnd(30)} ${pct(mean(runs.flatMap((one) => one.onDay))).padStart(4)} | ${quartiles(runs.flatMap((one) => one.hours.map((hour) => [one.guild, hour])), clock)} | ${quartiles(waits, (value) => value.toFixed(1))} | ${pct(1 - mean(runs.map((one) => one.fallen)) / (set.arrive?.length ?? 6)).padStart(4)} | ${pct(mean(runs.map((one) => (one.nemesis ? 1 : 0)))).padStart(4)} | ${pct(mean(runs.map((one) => (one.nemesis?.at != null ? 1 : 0)))).padStart(4)} | ${quartiles(ends, moment)} | ${pct(mean(runs.map((one) => one.used)))}`);
 };
 for (const [name, some] of CROWDS) {
   if (some.length < MIN_GUILDS) { console.log(`  ${name}: mniej niż 3 gildie`); continue; }
