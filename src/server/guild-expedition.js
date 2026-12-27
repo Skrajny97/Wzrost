@@ -497,8 +497,7 @@ export async function attackGuildGuardian(context) {
   // The Sala trofeów's bonus against the guardian's creature counts.
   const trophies = trophiesFor(player, now, [guardian.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  // A guardian is fought for a shared bar, as the Bestia is: no Samotność
-  // for the Kleryk there either (1407 B, DECISIONS.md, „Kleryk w pojedynkę”).
+  // A guardian is fought for a shared bar, as the Bestia is.
   const fight = guildBeastFight({ character: engineCharacter(row), equipped: equippedItems(player), name: row.name, beast: engineGuardian(guardian), seed, trophies, power: plan.power }, content());
   const stages = expeditionStages(content());
   // A card the fight may leave (903, cards.js), from the attack's seed.

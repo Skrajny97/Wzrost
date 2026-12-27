@@ -5,13 +5,14 @@
 // its card tells it, less the share the other's Pancerz or Odporność na magię
 // takes off, is the blow in the fight: for every class before its evolution
 // and for all of the forms, each skill by itself, without the trait, a
-// critical hit or anything else that makes a blow stronger. The fights of the
-// players tell their numbers as they are there, their pace too (duelTempo).
+// critical hit or anything else that makes a blow stronger. So is a blow by
+// the table under a fight, of a player and of a creature alike, on the Arena
+// and anywhere (26.12.2026: until then a duel had a pace of its own).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { arenaDuel, combatValues, createRng, duelTempo, playerCombatant, reduction, simulateFight, skillView } from '../src/engine/index.js';
+import { arenaDuel, combatValues, combatantView, createRng, monsterCombatant, playerCombatant, reduction, simulateFight, skillView } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -66,6 +67,7 @@ function blows(unit, skill, level) {
   return found;
 }
 
+// The shares of a blow that get through to the post.
 const shares = (level) => ({ physical: 1, magical: 1 - reduction(RESIST, level, balance) });
 
 // The percents of a skill's card, by the names of its numbers.
@@ -137,32 +139,62 @@ describe('the numbers add up', () => {
   }
 });
 
-describe('under a duel on the Arena', () => {
-  // „Statystyki uczestników”: each plain blow of the duel lies between the
-  // damage of the table less what the table says the other takes off.
-  test('the table under the fight says what the plain blows do, at every level', () => {
-    const classes = content.classes.map((one) => one.id);
-    let blowsSeen = 0;
+describe('the table under a fight', () => {
+  // „Statystyki uczestników”: each plain blow lies between the damage of the
+  // table less what the table says the other takes off, its Pancerz or its
+  // Odporność na magię. How many of the blows of a fight between `mine` and
+  // `theirs` were looked at.
+  const adds = (events, mine, theirs, label) => {
+    let seen = 0;
+    for (const event of events) {
+      if (event.kind !== 'hit' || event.skill || event.absorbed) continue;
+      const [from, to] = event.actor === mine.id ? [mine, theirs] : [theirs, mine];
+      const [least, most] = from.damage.split('–').map(Number);
+      const off = event.of === 'physical' ? to.guard : to.resist;
+      // (The table tells the share in whole percents. What a creature's
+      // element adds to its blow the log tells apart: „w tym N od ognia”.)
+      const kept = (by) => 1 - (off + by) / 100;
+      const damage = event.damage - (event.imbued?.damage ?? 0);
+      assert.ok(damage >= least * kept(0.5) - 1.5 && damage <= most * kept(-0.5) + 1.5, `${label}, ${from.name}: ${damage}, the table says ${from.damage} less ${off}%`);
+      seen += 1;
+    }
+    return seen;
+  };
+  const classes = content.classes.map((one) => one.id);
+  const fighter = (id, level) => {
+    const { character, equipped } = playerOf('realistic', id, level, content);
+    return { character: { ...character, evolution: null, skills: {}, evolutionUndo: undefined }, equipped: equipped.map((item) => ({ ...item, imbue: undefined })), name: id };
+  };
+
+  test('of a duel on the Arena says what the plain blows do, at every level', () => {
+    let seen = 0;
     for (const level of [40, 75, 160, 260]) {
       for (const [index, classId] of classes.entries()) {
-        const fighter = (id, at) => {
-          const { character, equipped } = playerOf('realistic', id, at, content);
-          return { character: { ...character, evolution: null, skills: {}, evolutionUndo: undefined }, equipped: equipped.map((item) => ({ ...item, imbue: undefined })), name: id };
-        };
         const { fight } = arenaDuel({ attacker: fighter(classId, level), defender: fighter(classes[(index + 2) % classes.length], level + 3), seed: `table:${level}:${classId}` }, content);
         const [mine, theirs] = [fight.allies[0], fight.enemies[0]];
-        const tempo = duelTempo(level, level + 3, content);
-        assert.equal(mine.weaker ?? 1, tempo > 1 ? Math.round(tempo * 10) / 10 : 1);
-        for (const event of fight.events) {
-          if (event.kind !== 'hit' || event.skill || event.absorbed) continue;
-          const [from, to] = event.actor === mine.id ? [mine, theirs] : [theirs, mine];
-          const [least, most] = from.damage.split('–').map(Number);
-          const off = event.of === 'physical' ? to.guard : to.resist;
-          assert.ok(event.damage >= least * (1 - (off + 0.5) / 100) - 1.5 && event.damage <= most * (1 - (off - 0.5) / 100) + 1.5, `${level}, ${from.name}: ${event.damage}, the table says ${from.damage} less ${off}%`);
-          blowsSeen += 1;
+        seen += adds(fight.events, mine, theirs, String(level));
+      }
+    }
+    assert.ok(seen > 100, `${seen}`);
+  });
+
+  // A creature strikes as many times harder as a character of its level has
+  // more HP (balance.statRule.hpGrowth), and its Obrażenia in the table say
+  // so: nothing beside them makes the blow weaker or stronger.
+  test('of a fight with a creature says what the plain blows do, of one below the character\'s level, of its own and of one above', () => {
+    for (const level of [40, 76, 160, 260]) {
+      for (const away of [-30, 0, 40]) {
+        for (const [index, monsterId] of ['boar', 'wisp'].entries()) {
+          const one = fighter(classes[(index + level) % classes.length], level);
+          const unit = playerCombatant(one, content);
+          const foe = { ...monsterCombatant({ monsterId, level: level + away, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+          const [mine, theirs] = [combatantView(unit, foe, content), combatantView(foe, unit, content)];
+          const { events } = simulateFight({ allies: [{ ...unit, hp: 1e9, maxHp: 1e9 }], enemies: [foe], rng: createRng(`table:${monsterId}:${level}:${away}`), content, record: true, maxActions: 60 });
+          const label = `${level}, a creature of level ${level + away}`;
+          assert.ok(adds(events, mine, theirs, label) > 20, label);
+          assert.ok(events.some((event) => event.kind === 'hit' && event.actor === 'e0' && event.of === (monsterId === 'boar' ? 'physical' : 'fire')), label);
         }
       }
     }
-    assert.ok(blowsSeen > 100, `${blowsSeen}`);
   });
 });

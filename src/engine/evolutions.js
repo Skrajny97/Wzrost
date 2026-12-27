@@ -165,10 +165,13 @@ export function classSpans(character, content) {
   return spans;
 }
 
-// What the next class level adds to the HP and mana: the rate of the
-// latest form of the character's line that has its own (the Arkanista's,
+// What the next class level adds to the HP and mana. The mana: the rate of
+// the latest form of the character's line that has its own (the Arkanista's,
 // the Druid's), else the class's, as perClassLevelOf counts it (the code
-// review, 12.11.2026: the stats screen told the class's).
+// review, 12.11.2026: the stats screen told the class's). The HP: what the
+// finished combatant has more, as beside that rate each class level after an
+// evolution brings a part of the HP up to the next one (evolvedLevelHp), and
+// the character's level makes all of it so many times more (hpGrowth).
 /**
  * @param {Character} character
  * @param {Content} content
@@ -176,7 +179,10 @@ export function classSpans(character, content) {
  */
 export function classLevelRate(character, content) {
   const own = [...evolutionLine(character, content)].reverse().find((evolution) => evolution.perClassLevel);
-  return own?.perClassLevel ?? content.classesById[character.classId].perClassLevel;
+  const { mana } = own?.perClassLevel ?? content.classesById[character.classId].perClassLevel;
+  /** @param {number} classLevel */
+  const hpAt = (classLevel) => playerCombatant(/** @type {any} */ ({ character: { ...character, classLevel }, equipped: [], name: '' }), content).maxHp;
+  return { hp: hpAt(character.classLevel + 1) - hpAt(character.classLevel), mana };
 }
 
 // How many class levels from `lowest` up to `classLevel` fall in a span.

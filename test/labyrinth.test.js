@@ -575,15 +575,17 @@ describe('the blows of an elite and a guardian against a party with companions (
   });
 
   // On the guardian of Piekielny, the strongest, since the creatures are
-  // weaker than in 0.6.24 (3.12.2026).
+  // weaker than in 0.6.24 (3.12.2026). At level 120, where it is beaten in 22
+  // fights of 30 and would be in 12 (at 263, where this was looked at until
+  // 26.12.2026, in 29 or 30 either way).
   test('a party with two companions beats the guardian of Piekielny more often than with blows as strong as the whole fit; a party of a fit up to fit.single.from fights it blow by blow as before', () => {
     let won = 0;
     let wonBefore = 0;
     let fights = 0;
     for (const classId of content.classes.map((cls) => cls.id)) {
       for (let i = 0; i < 3; i++) {
-        const one = playerOf('realistic', classId, 263, content, i);
-        const going = companionsOf(one.plan, 263, i, content);
+        const one = playerOf('realistic', classId, 120, content, i);
+        const going = companionsOf(one.plan, 120, i, content);
         const party = { character: one.character, equipped: one.equipped, name: 'Drużyna', companions: going };
         const seed = `strażnik:${classId}:${i}`;
         const fresh = newLabyrinth({ day: `2026-12-0${i + 1}`, charLevel: labyrinthCharLevel(one.character), companions: going, seed });

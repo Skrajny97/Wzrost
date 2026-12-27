@@ -68,7 +68,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 3,
-    "params": { "power": [1.35, 1.9], "undodgeable": true, "critBonus": [0.15, 0.3] }
+    "params": { "power": [1.43, 2.01], "undodgeable": true, "critBonus": [0.15, 0.3] }
   },
   {
     "id": "arrow-rain",
@@ -86,7 +86,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.85, 1.2], "single": [1.4, 1.9] }
+    "params": { "power": [0.85, 1.2], "single": [1.48, 2.01] }
   },
   {
     "id": "pinning-shot",
@@ -104,7 +104,7 @@
     "kind": "strike",
     "mana": 12,
     "cooldown": 4,
-    "params": { "power": [1.0, 1.4], "stun": true, "stunLabel": "przyszpilony" }
+    "params": { "power": [1.06, 1.48], "stun": true, "stunLabel": "przyszpilony" }
   },
   {
     "id": "fireball",
@@ -182,7 +182,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "heal",
     "mana": 140,
-    "cooldown": 6,
+    "cooldown": 8,
     "params": { "heal": [0.1, 0.16] }
   },
   {
@@ -236,7 +236,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 4,
-    "params": { "power": [1.43, 1.98], "alwaysCrit": true, "target": "back" }
+    "params": { "power": [1.5, 2.08], "alwaysCrit": true, "target": "back" }
   },
   {
     "id": "poisoned-blade",

@@ -1,6 +1,8 @@
 // @ts-check
 // Shared combat and economy formulas. Every constant comes from data/balance.json.
 
+import { curveAt } from './progression.js';
+
 /** @typedef {typeof import('../../data/balance.json')} Balance The numbers of data/balance.json. */
 /** @typedef {{ hp: number, mana: number }} PerClassLevel What a class level adds (data/classes.json). */
 
@@ -23,6 +25,17 @@ export function kValue(level, balance) {
 export function reduction(value, opponentLevel, balance) {
   return value > 0 ? value / (value + kValue(opponentLevel, balance)) : 0;
 }
+
+// How many times more HP a character of `level` has than its level, its points
+// and its class levels add up to (balance.statRule.hpGrowth), and how many
+// times harder a creature of that level strikes: so an exploration stays as it
+// is, and two characters last a few rounds against each other, as the blows
+// grow faster with the levels than the HP would.
+/**
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export const hpGrowth = (level, balance) => curveAt(balance.statRule.hpGrowth, level);
 
 /**
  * @param {number} rating

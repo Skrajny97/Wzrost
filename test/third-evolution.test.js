@@ -474,12 +474,12 @@ describe('the third forms in fights', () => {
     near(back, 0.15 * wounded.maxHp, 2, 'HP back for a kill');
     assert.deepEqual(backs(withFeat(wounded, 'killHeal', 0)), []);
     // Elites and champions: the same first blow twice as hard; a boss of a
-    // shared bar (`soloBonus` false) takes it as it is.
+    // shared bar (`boss`) takes it as it is.
     const plain = sturdy('boar', 'e0');
-    const first = (foe, soloBonus = true) => blowsOf(simulateFight({ allies: [archer], enemies: [foe], rng: createRng('gruba-zwierzyna'), content, record: true, soloBonus }), 'a0')[0].damage;
+    const first = (foe) => blowsOf(simulateFight({ allies: [archer], enemies: [foe], rng: createRng('gruba-zwierzyna'), content, record: true }), 'a0')[0].damage;
     near(first({ ...plain, elite: true }) / first(plain), 2, 0.01, 'an elite');
     near(first({ ...plain, champion: true }) / first(plain), 2, 0.01, 'a champion');
-    near(first({ ...plain, champion: true }, false) / first(plain, false), 1, 0.01, 'a boss of a shared bar');
+    near(first({ ...plain, champion: true, boss: true }) / first(plain), 1, 0.01, 'a boss of a shared bar');
   });
 
   test('Grom Peruna\'s spark jumps on to another foe; Gniew Peruna\'s bolts jump on; Znak gromu charges the party\'s blows with lightning', () => {
@@ -687,7 +687,7 @@ describe('the third forms in fights', () => {
     // #414, 0.3 since, when it also counts from the duel's bigger HP).
     assert.equal(raised[0].amount, Math.round(friend.maxHp * content.evolutionsById.saint.trait.params.revive));
     // Poisoned by a spider and burned by a wisp, the Święty's heal takes both off.
-    const cleansed = many(12, 'uzdrowienie', (seed) => fight(seed, [form('saint', { only: ['miraculous-healing'], hpShare: 0.75 })], [sturdy('spider', 'e0'), sturdy('wisp', 'e1')])).find((result) => {
+    const cleansed = many(12, 'uzdrowienie', (seed) => fight(seed, [form('saint', { only: ['miraculous-healing'], hpShare: 0.95 })], [sturdy('spider', 'e0'), sturdy('wisp', 'e1')])).find((result) => {
       const heal = result.events.findIndex((event) => event.skill === 'miraculous-healing');
       return heal >= 0 && result.events.slice(heal, heal + 4).filter((event) => event.kind === 'cleanse').length >= 2;
     });

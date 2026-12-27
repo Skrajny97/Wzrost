@@ -7,7 +7,7 @@ import { challengeAt, isPowered, isWise, playerCombatant } from './combatant.js'
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, hpGrowth, reduction, weaponSpell } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -20,7 +20,7 @@ import { computeStats } from './stats.js';
 /** @typedef {Record<string, any>} Item An item, as items.js makes it. */
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
- *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, ownRecovery: number, plain: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
+ *   speed: number, maxHp: number, hpGrowth: number, mana: number, regen: number, recovery: number, ownRecovery: number, plain: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
  *   spell: number, critPower: number, wisdomForce: number, summonForce: number, calls: number, healing: number, shield: number, guard: number, coreAttack: number, coreToughness: number, form: number }} CombatValues
  */
 /** @typedef {'damage' | 'plain' | 'skillPower' | 'wisdomForce' | 'summonForce' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
@@ -59,6 +59,9 @@ export function combatValues(character, equipped, content) {
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
     maxHp: unit.maxHp,
+    // What its level multiplies the HP by, as the creatures' blows (formulas.js):
+    // no strength of its own, so the Moc leaves it out.
+    hpGrowth: hpGrowth(level, balance),
     mana: unit.maxMana,
     regen: regenPerMinute(unit.maxHp, totals.vitality, content),
     recovery: unit.recovery,
@@ -279,7 +282,7 @@ export function pointValues(character, equipped, content) {
 // of mana (`guard`: summonGuard) and what the Rdzeń gives beside the numbers
 // (`coreAttack`, `coreToughness`).
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, calls?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, guard?: number, coreAttack?: number, coreToughness?: number, form?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, hpGrowth?: number, spell?: number, critPower?: number, calls?: number, healing?: number, ownRecovery?: number, potions?: number, shield?: number, guard?: number, coreAttack?: number, coreToughness?: number, form?: number }} values
  * @param {Content} content
  * @returns {number}
  */
@@ -307,7 +310,7 @@ export function exactPower(values, content) {
   const attack = values.damage * (1 + values.crit * (values.critPower ?? content.balance.combat.critMultiplier - 1)) * values.speed * (share * (values.plain ?? 1) + (1 - share) * values.skillPower) * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
   const mended = 1 + MENDS.healing * (values.healing ?? 0) + MENDS.recovery * (values.ownRecovery ?? 0) + MENDS.potions * (values.potions ?? 0);
-  const hp = values.maxHp * (values.coreToughness ?? 1) + (values.shield ?? 0) + (values.guard ?? 0);
+  const hp = (values.maxHp * (values.coreToughness ?? 1) + (values.shield ?? 0) + (values.guard ?? 0)) / (values.hpGrowth ?? 1);
   return (values.form ?? 1) * Math.sqrt((attack * (values.coreAttack ?? 1) * (values.calls ?? 1) * hp * mended) / taken);
 }
 

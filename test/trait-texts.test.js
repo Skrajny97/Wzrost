@@ -35,8 +35,8 @@ const WORDS = {
   sure: counted,
   summons: counted,
   hidden: counted,
-  // The healing that strikes a creature: as much as it restored, twice, thrice.
-  aloneSmite: (value) => (value === 1 ? ['tyle HP, ile przywróciło', 'equal to the HP restored'] : value === 2 ? ['dwa razy tyle', 'twice'] : [`${COUNTS[value][0]}`, `${COUNTS[value][1]} times`]),
+  // The healing that strikes an enemy: a share of what it restored, as much, half as much again, twice.
+  smite: (value) => ({ 1: ['tyle HP, ile przywróciło', 'equal to the HP restored'], 1.5: ['półtora raza tyle HP', 'one and a half times the HP'], 2: ['dwa razy tyle HP', 'twice the HP'] })[value] ?? null,
   bigGame: (value) => (value === 1 ? ['dwa razy więcej obrażeń', 'double damage'] : null),
 };
 // Not told on purpose: how strong a risen skeleton or wraith is.
@@ -52,8 +52,6 @@ function derived(form) {
     ...Object.values(start).map((share) => share * (1 + params.bonus)),
     // An arrow that ignores armour and the critical one's part on top of it.
     ...(params.armorIgnore && params.critArmorIgnore ? [1 - (1 - params.armorIgnore) * (1 - params.critArmorIgnore)] : []),
-    // How much less the roots of its oaks slow in the Wieże Systemu.
-    ...(form.towerSummonRoot && form.towerSummonRoot < 1 ? [1 - form.towerSummonRoot] : []),
   ];
 }
 const percent = (share) => Math.round(share * 1000) / 10;

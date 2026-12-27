@@ -46,9 +46,12 @@ test('Legion Nawii as before fresh after the evolution, Mgła Nawii as set on 22
 // 50% without Legion Nawii. Per move of the duel it stays stronger than
 // the Licz's Armia umarłych, from which it grows, and is now weaker than
 // the Cesarz Nawii's Wieczny legion, which grows from it (it was stronger).
-test('Legion Nawii: 5 moves every 10, per move between Armia umarłych and Wieczny legion', () => {
+// Since 26.12.2026 it comes every 13 moves, as every summon and heal comes
+// more rarely: his HP grew with the level (balance.statRule.hpGrowth) and
+// theirs, a share of it, with it.
+test('Legion Nawii: 5 moves every 13, per move between Armia umarłych and Wieczny legion', () => {
   const legion = content.skillsById['navia-legion'];
-  assert.deepEqual([legion.cooldown, legion.params.turns], [10, 5]);
+  assert.deepEqual([legion.cooldown, legion.params.turns], [13, 5]);
   const perMove = (id, level) => {
     const skill = content.skillsById[id];
     const params = skillParams(skill, level, content);

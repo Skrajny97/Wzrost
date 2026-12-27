@@ -128,8 +128,10 @@ describe('the zaklęcie żywiołu in the engine', () => {
   test("against a character, its resistance to the element takes the element's damage down (#342)", () => {
     const character = newCharacter('warrior', { level: 20, classLevel: 20 });
     const duel = (/** @type {Record<string, any>[]} */ gear) => {
-      const ally = duelist({ character, equipped: [fireSword], name: 'Mira' }, 'a0', 'ally', 1, content);
-      const enemy = duelist({ character, equipped: gear, name: 'Zbyszko' }, 'e0', 'enemy', 50, content);
+      // With so much HP that neither falls before the sixth blow.
+      const lasting = (/** @type {Record<string, any>} */ unit) => ({ ...unit, maxHp: 100000, hp: 100000 });
+      const ally = lasting(duelist({ character, equipped: [fireSword], name: 'Mira' }, 'a0', 'ally', content));
+      const enemy = lasting(duelist({ character, equipped: gear, name: 'Zbyszko' }, 'e0', 'enemy', content));
       const fight = simulateFight({ allies: [ally], enemies: [enemy], rng: createRng('pojedynek'), content, record: true });
       return { enemy, hits: fight.events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'a0' && !event.absorbed).slice(0, 6) };
     };

@@ -21,8 +21,6 @@ const {
   computeStats,
   createRng,
   duelist,
-  duelRules,
-  duelTempo,
   encounterCombatants,
   extraValues,
   fightingPlayer,
@@ -221,9 +219,8 @@ describe('findings', () => {
     const level = 120;
     const attacker = fighter('guardian', { indomitable: 45 }, level, 99, 'Strażnik');
     const defender = fighter('necromancer', { 'curse-of-decay': 95 }, level, 150, 'Nekromanta');
-    const tempo = duelTempo(level, level, content);
-    const guard = duelist(attacker, 'a0', 'ally', tempo, content);
-    const necromancer = duelist(defender, 'e0', 'enemy', tempo, content);
+    const guard = duelist(attacker, 'a0', 'ally', content);
+    const necromancer = duelist(defender, 'e0', 'enemy', content);
     const wrong = [];
     for (let seed = 0; seed < 30; seed++) {
       const { events } = arenaDuel({ attacker, defender, seed: `guard-decay:${seed}` }, content).fight;
@@ -238,8 +235,8 @@ describe('findings', () => {
         if (worn) armour *= 1 - Number(worn[1]) / 100 - 0.005;
       }
       // A plain blow that is not critical takes at most its biggest roll
-      // less that armour's share (the Nekromanta has no stance, trait or
-      // bonus on its blows).
+      // less the share of that armour (the Nekromanta has no stance, trait
+      // or bonus on its blows).
       const most = Math.round(necromancer.weapon.max * necromancer.damageScale * (1 - reduction(armour, necromancer.level, content.balance))) + 1;
       if (events[at].damage > most) wrong.push(`duel guard-decay:${seed}: armour at least ${Math.round(armour)}, a plain hit at most ${most}, but "${events[at].text}"`);
     }
@@ -437,14 +434,17 @@ describe('findings: the stats screen', () => {
     assert.equal((await call('POST', '/api/character', { cookie, body: { name: 'Probna', classId: 'mage', appearance: 'female' } })).status, 201);
     await (await db()).prepare(`UPDATE characters SET level = 110, class_level = 120, evolution = 'druid', skills = '{"ent-summon":10,"bear-summon":10}'`).run();
     const { combat } = (await call('GET', '/api/character', { cookie })).data.character;
-    // What playerCombatant gives for one class level more, the stats left as
-    // they are (perClassLevelOf): 6 HP, and 5 mana before Moc puszczy's
-    // +25% of the whole (so at least 5 on the screen).
+    // What playerCombatant gives for one class level more: 5 mana before Moc
+    // puszczy's +25% of the whole (so at least 5 on the screen), and beside
+    // the 6 HP (perClassLevelOf) its part of what the class levels bring up to
+    // the next evolution, all of it grown by the 110th level (hpGrowth).
     const character = { classId: 'mage', level: 110, classLevel: 120, points: {}, evolution: 'druid', skills: {} };
     const at = (classLevel) => engine.perClassLevelOf({ ...character, classLevel }, content);
     const added = (key) => Math.round(at(121)[key] * 121 - at(120)[key] * 120);
     assert.deepEqual([added('hp'), added('mana')], [6, 5]);
-    assert.equal(combat.perClassLevel.hp, added('hp'), `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
+    const [now, next] = [120, 121].map((classLevel) => engine.playerCombatant({ character: { ...character, classLevel }, equipped: [], name: 'Probna' }, content).maxHp);
+    assert.ok(next - now > added('hp') * engine.hpGrowth(110, content.balance));
+    assert.equal(combat.perClassLevel.hp, next - now, `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
     assert.ok(combat.perClassLevel.mana >= added('mana'), `the screen says +${combat.perClassLevel.mana} mana with each class level`);
   });
 });
@@ -512,11 +512,10 @@ describe('sound', () => {
       const rng = createRng(`pvp:${index}`);
       const size = rng.chance(0.5) ? 1 : rng.int(2, 5);
       const level = rng.pick([20, 60, 100, 150, 200, 300]);
-      const tempo = duelTempo(level, level, content);
-      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, tempo, content));
+      const team = (side, prefix) => Array.from({ length: size }, (_, at) => duelist(someCharacter(rng, { level }), `${prefix}${at}`, side, content));
       const allies = team('ally', 'a');
       const enemies = team('enemy', 'e');
-      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, maxActions: content.settlement.arena.duel.maxMoves * size, even: size > 1, duel: duelRules(content) });
+      const fight = simulateFight({ allies, enemies, rng: createRng(`pvp-fight:${index}`), content, record: true, even: size > 1 });
       for (const problem of logProblems(allies, enemies, fight)) problems.push(`pvp:${index} ${problem}`);
     }
     assert.deepEqual(problems.slice(0, 5), []);

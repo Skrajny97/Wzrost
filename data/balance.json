@@ -33,12 +33,7 @@
       "fromLevel": 1,
       "fullLevel": 50
     },
-    "summonThrough": 1,
-    "soloShare": {
-      "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
-      "companions": 0.5,
-      "players": 0.25
-    }
+    "summonThrough": 1
   },
   "character": {
     "hpBase": 75,
@@ -46,10 +41,11 @@
     "manaBase": 20
   },
   "statRule": {
-    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich: pierwsza liczba działa zaraz po ewolucji, więc nową formę od razu widać po HP, a z każdym poziomem klasy rośnie równo do drugiej, którą ma ostatni poziom przed następną ewolucją. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Od 75. poziomu całe HP postaci (z poziomu, z punktów i z klasy) rośnie szybciej: hpGrowth, ile razy więcej go jest na danym poziomie, prosto między punktami. O tyle samo mocniej biją stwory z tego poziomu, więc na wyprawach nic się od tego nie zmienia, a dwie postacie wytrzymują przeciw sobie kilka rund. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich: pierwsza liczba działa zaraz po ewolucji, więc nową formę od razu widać po HP, a z każdym poziomem klasy rośnie równo do drugiej, którą ma ostatni poziom przed następną ewolucją. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
     "pointsPerLevel": 14,
     "fullLevel": 50,
     "levelHp": 31,
+    "hpGrowth": [[75, 1], [100, 1.2], [150, 1.6], [200, 2.2], [250, 3], [300, 4], [400, 5], [500, 5.5]],
     "evolutionHp": [[1.12, 1.16], [1.27, 1.38], [1.51, 1.66], [1.82, 1.91], [2.1, 2.16]],
     "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
   },

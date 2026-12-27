@@ -59,7 +59,7 @@ describe('Statystyka ewolucji w jej umiejętnościach (986 B)', () => {
   test("in the players' duels as everywhere (1495 A): the Arena and the guild wars build their fighters as on the card", () => {
     const { character, equipped } = kingslayer();
     assert.equal(withStat.balance.skills.duelSkillStatWeight, undefined);
-    const fighter = duelist({ character, equipped, name: 'Mira' }, 'a0', 'ally', 3, withStat);
+    const fighter = duelist({ character, equipped, name: 'Mira' }, 'a0', 'ally', withStat);
     const card = playerCombatant({ character, equipped, name: 'Mira' }, withStat);
     assert.ok(fighter.skillPower > 1.01, String(fighter.skillPower));
     assert.equal(fighter.skillPower, card.skillPower);

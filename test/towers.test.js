@@ -94,17 +94,21 @@ describe('the endless Wieże: floors, strength and groups', () => {
   });
 
   test('the System\'s strength is curve C: its points, log-linear between them, the first one\'s before, ×1.005 a floor past the last (1397 C)', () => {
-    const points = [[1, 3.49], [51, 3.49], [101, 3.97], [143, 4.8], [181, 4.88], [213, 7.41], [241, 8.19], [263, 11.51], [301, 11.95], [338, 11.95]];
+    // Lower since 26.12.2026: a floor's creatures are above the level of who
+    // climbs it, and the HP and the blows grow with the level
+    // (balance.statRule.hpGrowth), so a floor as strong as before stands as
+    // high as before with these.
+    const points = [[1, 3.3], [51, 3.3], [101, 3.45], [143, 3.8], [181, 3.8], [213, 5.5], [241, 6], [263, 8.4], [301, 9.1], [338, 9.9], [450, 18.5]];
     assert.deepEqual(rules.strength, { points, tail: 0.005 });
     for (const [floor, strength] of points) assert.ok(Math.abs(towerStrength(floor, content) - strength) < 1e-9, `${floor}`);
     // Halfway between two points (in floors) the geometric mean.
-    assert.ok(Math.abs(towerStrength(122, content) - Math.sqrt(3.97 * 4.8)) < 1e-9);
-    assert.ok(Math.abs(towerStrength(227, content) - Math.sqrt(7.41 * 8.19)) < 1e-9);
-    assert.equal(towerStrength(26, content), 3.49);
-    assert.ok(Math.abs(towerStrength(339, content) / 11.95 - 1.005) < 1e-12);
-    // Floor 1000: some 325 times the creatures' blows and HP.
-    assert.ok(Math.abs(towerStrength(1000, content) - 11.95 * 1.005 ** 662) < 1e-6);
-    assert.ok(towerStrength(1000, content) > 320 && towerStrength(1000, content) < 330, `${towerStrength(1000, content)}`);
+    assert.ok(Math.abs(towerStrength(122, content) - Math.sqrt(3.45 * 3.8)) < 1e-9);
+    assert.ok(Math.abs(towerStrength(227, content) - Math.sqrt(5.5 * 6)) < 1e-9);
+    assert.equal(towerStrength(26, content), 3.3);
+    assert.ok(Math.abs(towerStrength(451, content) / 18.5 - 1.005) < 1e-12);
+    // Floor 1000: some 290 times the creatures' blows and HP.
+    assert.ok(Math.abs(towerStrength(1000, content) - 18.5 * 1.005 ** 550) < 1e-6);
+    assert.ok(towerStrength(1000, content) > 280 && towerStrength(1000, content) < 300, `${towerStrength(1000, content)}`);
     // Never weaker a floor higher (but for the last digit of a flat stretch).
     for (let floor = 2; floor <= 1500; floor++) assert.ok(towerStrength(floor, content) >= towerStrength(floor - 1, content) - 1e-9, `${floor}`);
   });
@@ -845,7 +849,7 @@ describe('the Wieże through the API', () => {
       floor: 1,
       level: 50,
       kind: 'regular',
-      strength: 3.49,
+      strength: 3.3,
       members: plan.encounter.members.map((member) => ({ monsterId: member.monsterId, name: content.monstersById[member.monsterId].name, level: 50, elite: false, champion: false })),
       chest: false,
       trophy: false,

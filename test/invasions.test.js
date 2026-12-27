@@ -192,12 +192,12 @@ describe('the last fight', () => {
   });
 
   test('fair: about half against an equal, about two in five against a stronger one', () => {
-    const rows = [60, 200].flatMap((level) => trials(level, 15, content, { each: 6 })).filter((row) => !row.reach);
+    const rows = [60, 200].flatMap((level) => trials(level, 30, content, { each: 4 })).filter((row) => !row.reach);
     const of = (from, to) => average(rows.filter((row) => row.ratio >= from && row.ratio < to).map((row) => row.won));
     const equal = of(rules.strength.even * 0.92, rules.strength.even * 1.08);
     const stronger = of(rules.penalty.edge, Infinity);
     const weaker = of(0, 0.9);
-    // (Some forty such fights here; of two hundred the defence wins six in ten.)
+    // (Some hundred such fights here; of two hundred the defence wins six in ten.)
     assert.ok(equal > 0.35 && equal < 0.7, `equal ${equal}`);
     assert.ok(stronger > 0.28 && stronger < 0.58, `stronger ${stronger}`);
     assert.ok(weaker > 0.75, `weaker ${weaker}`);

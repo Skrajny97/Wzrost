@@ -256,11 +256,10 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
     },
     content,
   );
-  const foe = { ...unit, maxHp: boss.maxHp, hp: boss.hp };
+  // No elite to whoever strikes elites harder (`boss`, combat.js bigGame).
+  const foe = { ...unit, maxHp: boss.maxHp, hp: boss.hp, boss: true };
   const allies = [player, ...mates];
-  // The Kleryk's Samotność counts nowhere on a boss everyone fights for its
-  // bar (soloBonus false, combat.js; 1407 B).
-  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait, soloBonus: false });
+  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(boss.hp, Math.max(0, boss.hp - left));
   return {

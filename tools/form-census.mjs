@@ -173,13 +173,12 @@ const duel = (one, two, seed) => {
 const rulesNow = engine.arenaRules(content).duel;
 const scaledDuel = (one, two, seed, factor, first) => {
   const [ally, enemy] = first ? [one, two] : [two, one];
-  const tempo = engine.duelTempo(ally.character.level, enemy.character.level, content);
-  const units = [engine.duelist(ally, 'a0', 'ally', tempo, content), engine.duelist(enemy, 'e0', 'enemy', tempo, content)];
+  const units = [engine.duelist(ally, 'a0', 'ally', content), engine.duelist(enemy, 'e0', 'enemy', content)];
   const [mine, theirs] = first ? units : [units[1], units[0]];
   mine.maxHp = Math.round(mine.maxHp * factor);
   mine.hp = mine.maxHp;
   mine.damageScale *= factor;
-  const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false, maxActions: rulesNow.maxMoves, duel: engine.duelRules(content) });
+  const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false });
   if (fight.won !== null) return fight.won === first ? 1 : 0;
   const gap = engine.judgeShare(fight, [mine]) - engine.judgeShare(fight, [theirs]);
   return Math.abs(gap) <= rulesNow.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
@@ -345,12 +344,11 @@ const kings = groupOf.get('navia-king') ?? [];
 const archers = [...(groupOf.get('celestial-archer') ?? []), ...(groupOf.get('bow-master') ?? [])];
 const rules = engine.arenaRules(content).duel;
 const evenHp = (king, archer, seed) => {
-  const tempo = engine.duelTempo(king.character.level, archer.character.level, content);
-  const one = engine.duelist({ ...king, name: 'k' }, 'a0', 'ally', tempo, content);
-  const two = engine.duelist({ ...archer, name: 'l' }, 'e0', 'enemy', tempo, content);
+  const one = engine.duelist({ ...king, name: 'k' }, 'a0', 'ally', content);
+  const two = engine.duelist({ ...archer, name: 'l' }, 'e0', 'enemy', content);
   one.maxHp = two.maxHp;
   one.hp = two.maxHp;
-  const fight = engine.simulateFight({ allies: [one], enemies: [two], rng: engine.createRng(seed), content, record: false, maxActions: rules.maxMoves, duel: engine.duelRules(content) });
+  const fight = engine.simulateFight({ allies: [one], enemies: [two], rng: engine.createRng(seed), content, record: false });
   if (fight.won !== null) return fight.won ? 1 : 0;
   const gap = engine.judgeShare(fight, [one]) - engine.judgeShare(fight, [two]);
   return Math.abs(gap) <= rules.drawMargin ? 0.5 : gap > 0 ? 1 : 0;

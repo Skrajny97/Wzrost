@@ -229,18 +229,7 @@
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
-        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
-        "soloShare": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["companions", "players"],
-          "properties": {
-            "$comment": { "type": "string" },
-            "companions": { "type": "number", "minimum": 0, "maximum": 1 },
-            "players": { "type": "number", "minimum": 0, "maximum": 1 }
-          },
-          "description": "Leczenie razi (aloneSmite, 1487 B) i Ciosy leczą (aloneSteal, 1489 B) Kleryka obok innych walczących, jako część pełnej siły z walki w pojedynkę: companions obok samych towarzyszy z Kwater, players obok echa innego gracza (przymierze, Wieża Przymierzy; z towarzyszami czy bez). Nie działają przeciw graczom (Arena, wojny gildii) ani na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii (soloBonus false). Samotność (alone) działa tylko bez nikogo u boku (1406 A)."
-        }
+        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." }
       }
     },
     "character": {
@@ -270,11 +259,17 @@
     "statRule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pointsPerLevel", "fullLevel", "levelHp", "evolutionHp", "companionLevelHp"],
+      "required": ["pointsPerLevel", "fullLevel", "levelHp", "hpGrowth", "evolutionHp", "companionLevelHp"],
       "properties": {
         "$comment": { "type": "string" },
         "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
         "fullLevel": { "type": "integer", "minimum": 2, "description": "Poziom, od którego własna szybkość klasy (ownSpeed) i mana za poziom (levelMana) działają w całości; rosną prosto od zera na 1. poziomie." },
+        "hpGrowth": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ile razy więcej HP ma postać na danym poziomie, niż dają jej poziom, punkty i klasa, i o ile razy mocniej biją stwory z tego poziomu (src/engine/formulas.js hpGrowth): punkty [poziom, ile razy] rosnąco po poziomie, prosto między punktami, przed pierwszym jak pierwszy, za ostatnim jak ostatni.",
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+        },
         "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
         "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 } }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy: zaraz po ewolucji i przy ostatnim poziomie klasy przed następną, a między nimi rośnie równo z poziomem klasy." },
         "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } }
