@@ -658,7 +658,7 @@ describe('Time Points and the narrator', () => {
     await see({ skip: true });
     const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
     for (const [chapter, lines] of [
-      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-siege']],
+      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-teams', 'guild-siege']],
       ['fortress', ['fortress-welcome']],
       ['party', ['party-intro']],
       ['cornerstone', ['fortress-stone']],
@@ -697,6 +697,7 @@ describe('Time Points and the narrator', () => {
     // where the Gildia is a board, the author's 1443), the Siedziba (the
     // Laboratorium after it), the Wyprawa, and the Oblężenie last.
     const guild = tutorial.lines.filter((one) => one.chapter === 'guild').map((one) => one.id);
+    // The line of the Brama's teams comes with them (GUILD_TEAMS).
     assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-siege']);
     assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności.' });
     assert.deepEqual(line('guild-tabs').text, ['Każda zakładka to inna wspólna sprawa gildii. Kropka przy zakładce powie Ci, że coś tam na Ciebie czeka.']);

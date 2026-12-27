@@ -419,7 +419,8 @@ const HERE = {
   'guild-expedition': (content) => !content.guildGate,
   'guild-gate': (content) => Boolean(content.guildGate) && !content.guildDen,
   'guild-den': (content) => Boolean(content.guildDen),
-  'guild-map': (content) => Boolean(content.guildMap),
+  'guild-map': (content) => Boolean(content.guildMap) && !content.guildTeams,
+  'guild-teams': (content) => Boolean(content.guildTeams),
   'invasions-rift': (content) => Boolean(content.invasions),
   'invasions-last-fight': (content) => Boolean(content.invasions),
   // [Bractwa]
@@ -833,6 +834,9 @@ const BEATS = {
   // Brama's place (3409, 3410, 23.12.2026).
   'guild-den': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => lineHere('guild-den') && guildTab('beast')(hash, read) },
   'guild-map': { place: mark('guild-map-week'), whole: true, when: (hash, read) => lineHere('guild-map') && guildTab('expedition')(hash, read) },
+  // Its teams in its place (GUILD_TEAMS; 3754, 27.12.2026): one line for
+  // whoever comes, with a team or without, at the picture on top of the page.
+  'guild-teams': { place: mark('guild-teams-week'), whole: true, when: (hash, read) => lineHere('guild-teams') && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the

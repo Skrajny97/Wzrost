@@ -54,7 +54,7 @@ import { countOf, formatDecimal, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
-import { desktopLayout } from './layout-mode.js';
+import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { afterSheet, closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { squareDoors } from './square-doors.js';
 
@@ -2024,6 +2024,8 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
 
   render();
   load();
+  // The bar with "Walcz" holds more on a computer (matchCard).
+  const stopLayout = onLayoutChange(() => view?.match && render());
   return {
     refresh: () => {
       if (!gone) render();
@@ -2045,6 +2047,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
     playing,
     unmount() {
       gone = true;
+      stopLayout();
       clearTimeout(timer);
       fx.stop();
       duel.unmount();

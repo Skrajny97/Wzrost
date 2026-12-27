@@ -91,6 +91,7 @@ import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, get
 import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
+import { answerAsking, askTeam, dismissFromTeam, foundTeam, getTeamChance, getTeamTrips, leaveTeam, sendTeam, withdrawAsking } from './guild-teams.js';
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, chooseAutoScrap, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
@@ -827,6 +828,17 @@ const routes = [
   ['POST', '/api/guild/map/vote', changeVote],
   ['POST', '/api/guild/map/leave', leaveSeat],
   ['POST', '/api/guild/map/claim', claimMapChest],
+  // Its teams with roles and a leader (guild-teams.js, GUILD_TEAMS): the page,
+  // the votes, the chests and the fights above are theirs too.
+  ['POST', '/api/guild/team/found', foundTeam],
+  ['POST', '/api/guild/team/ask', askTeam],
+  ['POST', '/api/guild/team/withdraw', withdrawAsking],
+  ['POST', '/api/guild/team/answer', answerAsking],
+  ['POST', '/api/guild/team/dismiss', dismissFromTeam],
+  ['POST', '/api/guild/team/leave', leaveTeam],
+  ['POST', '/api/guild/team/go', sendTeam],
+  ['GET', '/api/guild/team/chance', getTeamChance],
+  ['GET', '/api/guild/team/trips', getTeamTrips],
   // The World Bosses (world-boss.js; 1222–1226 A).
   ['GET', '/api/world-boss', getWorldBoss],
   ['POST', '/api/world-boss/attack', attackWorldBoss],

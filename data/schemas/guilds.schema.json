@@ -2360,7 +2360,7 @@
       "description": "Mapa za Bramą: piątki, mapa tygodnia i jej skrzynie (src/engine/guild-map.js; flaga GUILD_MAP).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts"],
+      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts", "teams"],
       "properties": {
         "$comment": { "type": "string" },
         "leaves": { "type": "object", "additionalProperties": false, "required": ["weekend", "noon"], "properties": { "weekend": { "type": "integer", "minimum": 1, "maximum": 23 }, "noon": { "type": "integer", "minimum": 1, "maximum": 23 } } },
@@ -2446,6 +2446,7 @@
             "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
           }
         },
+        "teams": { "$ref": "#/definitions/mapTeams" },
         "deeds": {
           "description": "Co daje rzecz dla gildii (road, sight, heart, na końcu drogi last i lastHeart) i dla piątki (second).",
           "type": "object",
@@ -2454,6 +2455,87 @@
           "properties": { "road": { "type": "string" }, "sight": { "type": "string" }, "heart": { "type": "string" }, "last": { "type": "string" }, "lastHeart": { "type": "string" }, "second": { "type": "string" } }
         }
       }
+    },
+    "mapTeams": {
+      "description": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seats", "places", "fights", "rest", "groups", "company", "creatures", "aims", "chance", "heart", "silentDays", "lastHour", "chest", "fame", "genders", "words", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "seats": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "object", "additionalProperties": false, "required": ["role"], "properties": { "role": { "enum": ["guard", "healer", "attack"] }, "classId": { "enum": ["warrior", "archer", "mage", "cleric", "shadow"] } } }
+        },
+        "places": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1, "maximum": 9 } },
+        "fights": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "enum": ["road", "guard"] } } } },
+        "rest": { "type": "number", "minimum": 0, "maximum": 1 },
+        "groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 5 } },
+        "company": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0, "maximum": 4 } },
+        "creatures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strengthByLevel", "guard", "own", "champions"],
+          "properties": {
+            "strengthByLevel": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["places", "boss"],
+              "properties": { "places": { "$ref": "#/definitions/creatureNumbers" }, "boss": { "$ref": "#/definitions/creatureNumbers" } }
+            },
+            "guard": {
+              "description": "Ile razy mocniejszy od innych stworów miejsca jest jego strażnik.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["damage", "hp"],
+              "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } }
+            },
+            "own": {
+              "description": "Ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna (1 pominięte); 0: za mocny na strażnika.",
+              "type": "object",
+              "additionalProperties": { "type": "number", "minimum": 0 }
+            },
+            "champions": {
+              "description": "Własne ciosy i HP każdego bossa w Sercu na tle innych ([ciosy, HP]), żeby każdy był tak samo trudny.",
+              "type": "object",
+              "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+            }
+          }
+        },
+        "aims": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }, "heart": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } } },
+        "chance": { "type": "object", "additionalProperties": false, "required": ["trips", "step"], "properties": { "trips": { "type": "integer", "minimum": 1 }, "step": { "type": "integer", "minimum": 1, "maximum": 50 } } },
+        "heart": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hour", "deed", "weaker"],
+          "properties": {
+            "hour": { "type": "integer", "minimum": 1, "maximum": 23 },
+            "deed": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "weaker": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+          }
+        },
+        "silentDays": { "type": "integer", "minimum": 1 },
+        "lastHour": { "type": "integer", "minimum": 1, "maximum": 23 },
+        "chest": { "type": "object", "additionalProperties": false, "required": ["itemChance"], "properties": { "itemChance": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
+        "genders": { "type": "object", "additionalProperties": { "enum": ["f", "n"] } },
+        "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "texts": { "type": "object", "required": ["roles", "free", "find", "small", "vote", "sunday", "how", "errors"], "additionalProperties": { "$ref": "#/definitions/teamText" } }
+      }
+    },
+    "creatureNumbers": {
+      "description": "Siła stworów Bramy według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): wiersze [poziom stwora, ciosy, HP], między wierszami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "teamText": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        { "type": "object", "additionalProperties": { "$ref": "#/definitions/teamText" } }
+      ]
     },
     "mapChest": {
       "type": "object",

@@ -8,9 +8,9 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
-import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
+import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
+import { guildDenOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -398,9 +398,9 @@ function prepare(built, lang) {
   // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
   // that speak of the Wyprawa's route elsewhere; and where the Leże Bestii
   // has them (GUILD_DEN; withDenWords), and the Brama the Mapa (GUILD_MAP;
-  // withMapWords).
-  const guildParts = { map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
-  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
+  // withMapWords), and it its teams (GUILD_TEAMS; withTeamWords).
+  const guildParts = { teams: withTeamWords(built.guilds), map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildTeamsOn() ? 'teams' : guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
@@ -663,6 +663,8 @@ export function publicContent() {
     guildDen: guildDenOn(),
     // And whether the Brama has the Mapa in their place (GUILD_MAP).
     guildMap: guildMapOn(),
+    // And whether it has teams with roles and a leader (GUILD_TEAMS).
+    ...(guildTeamsOn() && { guildTeams: true }),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars
@@ -935,8 +937,9 @@ export function publicContent() {
     // (`sprite`), also in a fight's playback.
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
-    // the Time Points the narrator gives.
-    tutorial: { ...data.tutorial, ...(parlourClosed() && { lines: data.tutorial.lines.filter(lineHere) }), $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    // the Time Points the narrator gives; without the line of the Brama's teams
+    // where they are off.
+    tutorial: { ...data.tutorial, lines: data.tutorial.lines.filter((line) => lineHere(line) && (line.id !== 'guild-teams' || guildTeamsOn())), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the

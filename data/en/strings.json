@@ -1007,7 +1007,7 @@
   "reszta wróciła do Ciebie": "the rest came back to you",
   "Zapłata za sprzedaż": "Gold for a sale",
   "Założone: {name}.": "Put on: {name}.",
-  "Założysz go od poziomu {level}.": "You can wear it from level {level}.",
+  "Jego Ranga wymaga {level}. poziomu klasy.": "Its Tier requires class level {level}.",
   "Zwykle za szt.": "Usually each",
   "Złoto odchodzi od razu, a wraca, gdy ktoś Cię przebije. Kto da najwięcej do końca, ten kupuje.": "The gold is taken at once and comes back when someone outbids you. Whoever offers the most by the end buys.",
   "czeka na Ciebie": "waiting for you",

@@ -74,6 +74,7 @@ let courtBoard = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
+let guildTeams = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
@@ -133,6 +134,7 @@ export function readFeatures(env) {
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
+  guildTeams = env.GUILD_TEAMS === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
@@ -370,6 +372,12 @@ export const guildDenOn = () => guildGate && guildDen;
 // Leże (guildDenOn): from the moment of the release that turns it on, on any
 // day of a week. The dev server takes it on with --var GUILD_MAP:on.
 export const guildMapOn = () => guildDenOn() && guildMap;
+// The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
+// „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where
+// GUILD_TEAMS is "on" and the Mapa is there (guildMapOn): from the moment of
+// the release that turns it on, on any day of a week. In the game only on the
+// author's word. The dev server takes it on with --var GUILD_TEAMS:on.
+export const guildTeamsOn = () => guildMapOn() && guildTeams;
 // The condensed screens of the Eksploracja (src/client/explore-compact.js;
 // DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:
 // „strasznie dużo scrolluje się w wyprawach”): one picture, one thing to do

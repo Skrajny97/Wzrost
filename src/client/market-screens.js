@@ -370,13 +370,49 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     );
   }
 
-  // What an offered item does for the one it is looked at for: the change of
-  // Moc in the tryb uproszczony, or why it is not for the character.
+  // What keeps the one an offered item is looked at for from putting it on:
+  // 'class' (never theirs), 'classLevel' (its Ranga asks for more) or 'level'
+  // (its own level does); null where they can.
+  function whatStops(offer) {
+    const who = shopper();
+    if (offer.wearers?.includes(who)) return null;
+    if (who === 'me') return offer.equipBlock === 'class_level' ? 'classLevel' : offer.equipBlock === 'item_level' ? 'level' : 'class';
+    const from = offer.wearFrom?.find((one) => one.id === who);
+    return !from || from.never ? 'class' : from.classLevel ? 'classLevel' : 'level';
+  }
+
+  // What it does for them: the change of Moc in the tryb uproszczony, or that
+  // it is for another class.
   function change(offer) {
-    const { item } = offer.goods;
-    if (offer.wearers?.includes(shopper()) && !simpleMode()) return null;
+    const stopped = whatStops(offer);
+    if (!stopped && !simpleMode()) return null;
     if (offer.power) return h('span', { class: `mk-change verdict--${offer.power.change > 0 ? 'better' : offer.power.change < 0 ? 'worse' : 'same'}`, text: signedPower(offer.power.change) });
-    return h('span', { class: 'mk-note', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('od poz. {level}', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('od poz. klasy {level}', { level: item.classLevel }) : t('dla innej klasy') });
+    return stopped === 'class' ? h('span', { class: 'mk-note', text: t('dla innej klasy') }) : null;
+  }
+
+  // From which level it is worn, at every item (a player, 27.12.2026: a list
+  // told only the item's own level): by the item's level, or by its Ranga
+  // where that asks for more or is what stops them; red while it does.
+  function wornFrom(offer) {
+    const { item } = offer.goods;
+    const stopped = whatStops(offer);
+    const byClass = stopped === 'classLevel' || (item.classLevel ?? 0) > (item.wearLevel ?? 0);
+    const level = byClass ? item.classLevel : item.wearLevel;
+    if (!level) return null;
+    return h('span', { class: `mk-note${stopped === 'level' || stopped === 'classLevel' ? ' mk-bad' : ''}`, text: byClass ? t('od poz. klasy {level}', { level }) : t('od poz. {level}', { level }) });
+  }
+
+  // The same in whole sentences, for its window: both of what it asks for,
+  // the one that stops them as a warning.
+  function asksFor(offer) {
+    const { item } = offer.goods;
+    const stopped = whatStops(offer);
+    const line = (text, stops) => h('p', { class: stops ? 'region-warning' : 'mk-note', text });
+    return [
+      stopped === 'class' && !offer.wearers?.length && line(t('Twoja klasa nie może go używać.'), true),
+      item.wearLevel && line(t('Założysz go od {level}. poziomu postaci albo klasy.', { level: item.wearLevel }), stopped === 'level'),
+      item.classLevel && line(t('Jego Ranga wymaga {level}. poziomu klasy.', { level: item.classLevel }), stopped === 'classLevel'),
+    ];
   }
 
   // How the character's bid on an offer stands, or null without one.
@@ -391,7 +427,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       id: `offer:${offer.id}`,
       words: [t('poz. {level}', { level: item.level }), ' · ', bids ? [bids, ', '] : offer.buyNow ? `${t('jeszcze')} ` : `${t('licytacja')}, `, until],
       under: numbers(offer),
-      end: [change(offer), coin(offer.buyNow ? shortGold(offer.buyNow) : t('od {gold}', { gold: shortGold(offer.minBid) }))],
+      end: [change(offer), wornFrom(offer), coin(offer.buyNow ? shortGold(offer.buyNow) : t('od {gold}', { gold: shortGold(offer.minBid) }))],
       onClick: () => offerSheet(offer),
     });
   }
@@ -408,7 +444,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       name: `${nameOf(goods)}${goods.count > 1 ? ` ×${formatNumber(goods.count)}` : ''}`,
       words: [single ? t('poz. {level}', { level: goods.item.level }) : goodsMeta(goods), ' · ', bids && [bids, ', '], clock(offer.endsAt)],
       under: single ? numbers(offer) : null,
-      end: [single ? change(offer) : goods.count > 1 && h('span', { class: 'mk-note', text: t('{gold} za szt.', { gold: tenth(asks / goods.count) }) }), coin(offer.leading ? shortGold(asks) : t('od {gold}', { gold: shortGold(asks) }))],
+      end: [single && change(offer), single ? wornFrom(offer) : goods.count > 1 && h('span', { class: 'mk-note', text: t('{gold} za szt.', { gold: tenth(asks / goods.count) }) }), coin(offer.leading ? shortGold(asks) : t('od {gold}', { gold: shortGold(asks) }))],
       onClick: () => (single ? offerSheet(offer) : stackBidSheet(offer)),
     });
   }
@@ -470,13 +506,13 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const wears = offer.wearers?.length > 0;
     const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?offerId=${offer.id}`), { team, first: who, details: facts }) : null;
     const sale = [ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, (answer) => boughtSheet(offer, answer.bought.waits)), bidParts(offer))];
-    const why = () => (offer.equipBlock === 'item_level' && item.wearLevel ? t('Założysz go od poziomu {level}.', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }) : t('Twoja klasa nie może go używać.'));
     openSheet(
       goodsHead(offer.goods, itemMeta(item)),
+      asksFor(offer),
       // Without the tryb uproszczony all its numbers and the comparisons, as on
       // the bag's card: under the price and the bid, which they would push out
       // of sight.
-      wears && !box ? [sale, h('div', { class: 'mk-item' }, facts)] : [box ? box.box : [h('p', { class: 'region-warning', text: why() }), detailsFold(t('Wszystkie liczby'), facts)], sale],
+      wears && !box ? [sale, h('div', { class: 'mk-item' }, facts)] : [box ? box.box : detailsFold(t('Wszystkie liczby'), facts), sale],
     );
     box?.start();
   }
@@ -833,7 +869,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         ),
         opens(
           'tier',
-          'Ranga',
+          t('Ranga'),
           tier?.name,
           tiers.filter((one) => counts.tiers?.[one.id] > 0).map((one) => ({ id: one.id, name: one.name, more: one.classLevel > 1 && t('od poz. klasy {level}', { level: one.classLevel }), count: counts.tiers[one.id], picked: one.id === view.tier })),
           (id) => search({ tier: id }),
