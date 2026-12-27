@@ -62,22 +62,30 @@ function placesOf(character) {
 }
 
 // One character: its trips, by set, place, difficulty, length and company.
-function play({ row, items, activity }) {
+function play({ self, row, items: worn, activity }) {
   const options = JSON.parse(activity.options ?? '{}');
-  const character = engineCharacter(row);
-  const places = placesOf(character);
+  const trip = options.party?.seed && options.party.roster?.length > 1 ? options.party : null;
+  const me = trip && trip.roster.find((one) => one.id === self);
+  if (options.party && !me) return null;
+  const character = me ? me.character : engineCharacter(row);
+  const items = me ? me.equipped : worn;
+  // A trip's places and creatures go by its leader's level.
+  const lead = trip ? trip.roster[0].character : character;
+  const places = placesOf(lead);
   if (!places.własna || !places.najwyższa) return null;
-  const companions = options.companions ?? [];
-  const { potions = {}, healBelow } = options;
+  const companions = trip ? [] : (options.companions ?? []);
+  const { potions = {}, healBelow, trophies = {} } = me ?? options;
+  const encounter = trip?.encounter ?? {};
   const input = {
-    character, equipped: items, name: 'x', potions, healBelow, week: keptWeek(options), buffs: options.buffs ?? {}, trophies: options.trophies ?? {},
+    character, equipped: items, name: 'x', potions, healBelow, week: keptWeek(options), buffs: options.buffs ?? {}, trophies,
     meal: options.meal ?? null, sign: options.sign ?? 0, banner: options.banner ?? 0, seat: options.seat ?? null,
+    ...(trip && { roster: trip.roster, self, tracked: encounter.tracked ?? [], unknown: encounter.unknown ?? [], met: encounter.met ?? [] }),
   };
   const hp = engine.playerCombatant({ character, equipped: items, name: 'x' }, plain).maxHp;
   const go = (game, area, minutes, hard, company, times, tag) => {
     const sum = { all: 0, lost: 0, hp: 0, xp: 0, fights: 0 };
-    for (let trip = 0; trip < times; trip++) {
-      const hunt = engine.simulateHunt({ ...input, hp, areaId: area.id, minutes, hard, companions: company, brief: true, seed: `risk:${tag}:${trip}:${activity.seed}` }, game);
+    for (let turn = 0; turn < times; turn++) {
+      const hunt = engine.simulateHunt({ ...input, hp, areaId: area.id, minutes, hard, companions: company, brief: true, seed: `risk:${tag}:${turn}:${activity.seed}`, ...(trip && { lootSeed: `risk-loot:${turn}` }) }, game);
       const lost = hunt.result === 'fainted';
       sum.all += 1;
       sum.lost += lost ? 1 : 0;
@@ -95,20 +103,21 @@ function play({ row, items, activity }) {
   }
   const rows = [];
   for (const [index, set] of sets.entries()) {
+    if (set.party && !trip) continue;
     for (const [place, area] of Object.entries(places)) {
       if (!area || (index > 0 && place === 'niższa' && !set.hard && !set.hell)) continue;
       if (place === 'własna' && area === places.najwyższa) { continue; }
       for (const [name, hard] of DIFFS.filter(([one]) => !set.only || set.only.includes(one))) {
         for (const minutes of LENGTHS) {
-          for (const company of set.alone ? [companions, []] : [companions]) {
+          for (const company of set.alone && !trip ? [companions, []] : [companions]) {
             if (company !== companions && companions.length === 0) continue;
-            rows.push({ set: set.name, place, name, minutes, company: company.length > 0 ? 'z towarzyszami' : 'samotnie', ...go(games[index], area, minutes, hard, company, trips, `${place}:${minutes}`) });
+            rows.push({ set: set.name, place, name, minutes, company: trip ? 'z Przymierzem' : company.length > 0 ? 'z towarzyszami' : 'samotnie', ...go(games[index], area, minutes, hard, company, trips, `${place}:${minutes}`) });
           }
         }
       }
     }
   }
-  return { level: character.level, stands: Math.sqrt(low * high), with: companions.length, form: character.evolution ?? null, one: places.najwyższa === places.własna, rows };
+  return { level: lead.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, stands: Math.sqrt(low * high), with: companions.length, form: character.evolution ?? null, one: places.najwyższa === places.własna, rows };
 }
 
 if (!isMainThread) {
@@ -139,6 +148,7 @@ async function main() {
   );
   const jobs = [];
   const real = [];
+  const parties = new Set();
   for (let start = 0; start < under.length; start += 40) {
     const batch = under.slice(start, start + 40);
     const ids = batch.map((one) => one.character_id);
@@ -159,8 +169,10 @@ async function main() {
         const place = area === places.najwyższa ? 'najwyższa' : area.maxLevel >= row.level ? 'własna albo wyższa' : area === places.niższa ? 'niższa' : 'jeszcze niższa';
         real.push({ level: row.level, hard, place, minutes: one.minutes, party, with: options.companions?.length ?? 0, faint: one.faint_at !== null });
       }
-      if (options.party || options.quarry) continue;
-      jobs.push({ row: { ...row, id: 0 }, items, activity: { seed: one.seed, options: one.options } });
+      // Each member of a trip has its own row: the trip once.
+      if (options.quarry || (options.party?.seed && parties.has(options.party.seed))) continue;
+      if (options.party?.seed) parties.add(options.party.seed);
+      jobs.push({ self: one.character_id, row: { ...row, id: 0 }, items, activity: { seed: one.seed, options: one.options } });
     }
   }
   const count = (n) => (n > 0 && n < 3 ? '<3' : `${n}`);
@@ -195,15 +207,16 @@ async function main() {
     next();
   })));
   for (const [place, n] of wrong) console.log(`  nie policzone: ${count(n)} (${place})`);
-  console.log(`== Te same postacie, każda na swoich krainach: ${results.length} (bez Przymierza); przegrane ze 100, w nawiasie HP tych, które wróciły`);
+  for (const party of [false, true]) {
+  console.log(`== Te same postacie, każda na swoich krainach: ${results.filter((one) => one.party === party).length} (${party ? 'z Przymierzem, w składzie, w którym poszły' : 'bez Przymierza'}); przegrane ze 100, w nawiasie HP tych, które wróciły`);
   for (const band of BANDS) {
-    const own = results.filter((one) => one.level >= band[0] && one.level <= band[1]).sort((a, b) => a.stands - b.stands);
+    const own = results.filter((one) => one.party === party && one.level >= band[0] && one.level <= band[1]).sort((a, b) => a.stands - b.stands);
     if (own.length < LEAST) { console.log(`  ${bandName(band)}: za mało`); continue; }
     const cut = Math.floor(own.length / 4);
     const crowds = [['wszystkie', own], ...(cut >= LEAST ? [['najsłabsza ćwiartka', own.slice(0, cut)], ['środkowa połowa', own.slice(cut, own.length - cut)], ['najsilniejsza ćwiartka', own.slice(-cut)]] : own.length >= 2 * LEAST ? [['słabsza połowa', own.slice(0, own.length >> 1)], ['silniejsza połowa', own.slice(own.length >> 1)]] : [])];
     console.log(`  Poziomy ${bandName(band)}: ${own.length} postaci, najwyższa kraina to własna u ${percent(mean(own, (one) => (one.one ? 1 : 0)))}`);
     for (const [title, crowd] of crowds) {
-      console.log(`   ${title} (${crowd.length}): towarzyszy ${mean(crowd, (one) => one.with).toFixed(1)}, wytrzymuje stwory ×${Math.exp(mean(crowd, (one) => Math.log(one.stands))).toFixed(1)} (w ćwiartkach ×${crowd[Math.floor(crowd.length / 4)].stands.toFixed(1)}, ×${crowd[Math.floor(crowd.length / 2)].stands.toFixed(1)}, ×${crowd[Math.floor((3 * crowd.length) / 4)].stands.toFixed(1)})`);
+      console.log(`   ${title} (${crowd.length}): ${party ? `w składzie ${mean(crowd, (one) => one.size).toFixed(1)}` : `towarzyszy ${mean(crowd, (one) => one.with).toFixed(1)}`}, wytrzymuje stwory ×${Math.exp(mean(crowd, (one) => Math.log(one.stands))).toFixed(1)} (w ćwiartkach ×${crowd[Math.floor(crowd.length / 4)].stands.toFixed(1)}, ×${crowd[Math.floor(crowd.length / 2)].stands.toFixed(1)}, ×${crowd[Math.floor((3 * crowd.length) / 4)].stands.toFixed(1)})`);
       // The highest place counts as its own too, where they are one.
       const cell = (set, name, place, minutes, company) => {
         const list = crowd.flatMap((one) => one.rows.filter((line) => line.set === set && line.company === company && line.name === name && line.minutes === minutes && (line.place === place || (place === 'własna' && one.one && line.place === 'najwyższa'))));
@@ -211,18 +224,19 @@ async function main() {
         const sum = (key) => list.reduce((total, one) => total + one[key], 0);
         return { lost: sum('lost') / sum('all'), hp: sum('hp') / Math.max(1, sum('all') - sum('lost')), xp: sum('xp') / sum('all') };
       };
-      const [swept, whole] = [sets.filter((set) => set.only?.length === 1), sets.filter((set) => set.only?.length !== 1)];
-      if (swept.length > 0) console.log(`     stwory zwykłej mocniejsze: ${' '.repeat(16)}${sets.filter((set) => !set.hard && !set.hell).map((set) => set.name.padStart(5)).join('')}`);
-      for (const company of swept.length > 0 ? ['z towarzyszami', 'samotnie'] : []) {
+      const ours = sets.filter((set) => party || !set.party);
+      const [swept, whole] = [ours.filter((set) => set.only?.length === 1), ours.filter((set) => set.only?.length !== 1)];
+      if (swept.length > 0) console.log(`     stwory zwykłej mocniejsze: ${' '.repeat(16)}${ours.filter((set) => !set.hard && !set.hell && (set.only || !set.k)).map((set) => set.name.padStart(5)).join('')}`);
+      for (const company of swept.length > 0 ? (party ? ['z Przymierzem'] : ['z towarzyszami', 'samotnie']) : []) {
         for (const place of ['własna', 'najwyższa']) {
           for (const minutes of LENGTHS) {
-            const cells = sets.filter((set) => !set.hard && !set.hell).map((set) => cell(set.name, 'zwykła', place, minutes, company));
+            const cells = ours.filter((set) => !set.hard && !set.hell && (set.only || !set.k)).map((set) => cell(set.name, 'zwykła', place, minutes, company));
             if (cells.some(Boolean)) console.log(`       ${company.padEnd(14)} ${place.padEnd(9)} ${String(minutes / 60).padStart(2)} h ${' '.repeat(12)}${cells.map((one) => (one ? (100 * one.lost).toFixed(0) : '-').padStart(5)).join('')}`);
           }
         }
       }
       for (const { name: set, alone } of whole) {
-        for (const company of alone ? ['z towarzyszami', 'samotnie'] : ['z towarzyszami']) {
+        for (const company of party ? ['z Przymierzem'] : alone ? ['z towarzyszami', 'samotnie'] : ['z towarzyszami']) {
           for (const place of PLACES) {
             const cells = DIFFS.map(([name]) => LENGTHS.map((minutes) => cell(set, name, place, minutes, company)));
             if (!cells.flat().some(Boolean)) continue;
@@ -231,6 +245,7 @@ async function main() {
         }
       }
     }
+  }
   }
 }
 
