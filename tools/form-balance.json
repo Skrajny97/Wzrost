@@ -126,6 +126,310 @@
   {
    "name": "base",
    "set": {}
+  },
+  {
+   "name": "d1",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.heal": [
+       0.12,
+       0.15
+      ]
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.654,
+       2.801
+      ],
+      "skill:bear-summon.power": [
+       2.295,
+       3.645
+      ]
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.654,
+       2.801
+      ],
+      "skill:bear-summon.power": [
+       2.295,
+       3.645
+      ],
+      "skill:oak-awakening.cooldown": 10,
+      "skill:bison-call.cooldown": 10,
+      "skill:oak-awakening.hp": [
+       0.7382,
+       1.0007
+      ],
+      "skill:bison-call.pack.0.hp": [
+       0.2902,
+       0.4155
+      ],
+      "skill:bison-call.pack.1.hp": [
+       0.2753,
+       0.3907
+      ],
+      "skill:oak-awakening.power": [
+       3.599,
+       4.178
+      ],
+      "skill:bison-call.pack.0.power": [
+       0.6108,
+       0.7064
+      ],
+      "skill:bison-call.pack.0.charge": [
+       2.006,
+       2.326
+      ],
+      "skill:bison-call.pack.1.power": [
+       4.668,
+       5.429
+      ]
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.power": 0.95,
+      "skill:ancient-herd.pack.0.power": 0.95,
+      "skill:ancient-herd.pack.0.charge": 0.95,
+      "skill:ancient-herd.pack.1.power": 0.95
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:army-of-dead.dotPower": 0.8
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.power": 0.95
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.howl": 1.2
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.25
+     }
+    }
+   }
+  },
+  {
+   "name": "d2",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.heal": [
+       0.12,
+       0.15
+      ],
+      "skill:miracle.hp": [
+       0.2,
+       0.3
+      ]
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.597,
+       2.705
+      ],
+      "skill:bear-summon.power": [
+       2.216,
+       3.52
+      ]
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.654,
+       2.801
+      ],
+      "skill:bear-summon.power": [
+       2.295,
+       3.645
+      ],
+      "skill:oak-awakening.cooldown": 10,
+      "skill:bison-call.cooldown": 10,
+      "skill:oak-awakening.hp": [
+       0.7382,
+       1.0007
+      ],
+      "skill:bison-call.pack.0.hp": [
+       0.2902,
+       0.4155
+      ],
+      "skill:bison-call.pack.1.hp": [
+       0.2753,
+       0.3907
+      ],
+      "skill:oak-awakening.power": [
+       3.599,
+       4.178
+      ],
+      "skill:bison-call.pack.0.power": [
+       0.6108,
+       0.7064
+      ],
+      "skill:bison-call.pack.0.charge": [
+       2.006,
+       2.326
+      ],
+      "skill:bison-call.pack.1.power": [
+       4.668,
+       5.429
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ]
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.power": 0.9,
+      "skill:ancient-herd.pack.0.power": 0.9,
+      "skill:ancient-herd.pack.0.charge": 0.9,
+      "skill:ancient-herd.pack.1.power": 0.9
+     }
+    }
+   }
+  },
+  {
+   "name": "d3",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.heal": [
+       0.12,
+       0.16
+      ],
+      "skill:renewal.hot": [
+       0.02,
+       0.025
+      ],
+      "skill:miracle.hp": [
+       0.2,
+       0.26
+      ]
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.654,
+       2.801
+      ],
+      "skill:bear-summon.power": [
+       2.295,
+       3.645
+      ],
+      "skill:oak-awakening.cooldown": 10,
+      "skill:bison-call.cooldown": 10,
+      "skill:oak-awakening.hp": [
+       0.7382,
+       1.0007
+      ],
+      "skill:bison-call.pack.0.hp": [
+       0.2902,
+       0.4155
+      ],
+      "skill:bison-call.pack.1.hp": [
+       0.2753,
+       0.3907
+      ],
+      "skill:oak-awakening.power": [
+       3.475,
+       4.034
+      ],
+      "skill:bison-call.pack.0.power": [
+       0.5898,
+       0.6821
+      ],
+      "skill:bison-call.pack.0.charge": [
+       1.937,
+       2.246
+      ],
+      "skill:bison-call.pack.1.power": [
+       4.507,
+       5.242
+      ]
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "skill:oak-of-ages.cooldown": 10,
+      "skill:ancient-herd.cooldown": 10
+     },
+     "times": {
+      "skill:oak-of-ages.power": 0.8,
+      "skill:ancient-herd.pack.0.power": 0.8,
+      "skill:ancient-herd.pack.0.charge": 0.8,
+      "skill:ancient-herd.pack.1.power": 0.8
+     }
+    }
+   }
+  },
+  {
+   "name": "d4",
+   "on": "base",
+   "own": {
+    "archdruid": {
+     "set": {
+      "skill:ent-summon.cooldown": 10,
+      "skill:bear-summon.cooldown": 10,
+      "skill:ent-summon.power": [
+       1.654,
+       2.801
+      ],
+      "skill:bear-summon.power": [
+       2.295,
+       3.645
+      ],
+      "skill:oak-awakening.cooldown": 11,
+      "skill:bison-call.cooldown": 11,
+      "skill:oak-awakening.power": [
+       3.847,
+       4.466
+      ],
+      "skill:bison-call.pack.0.power": [
+       0.653,
+       0.7552
+      ],
+      "skill:bison-call.pack.0.charge": [
+       2.145,
+       2.487
+      ],
+      "skill:bison-call.pack.1.power": [
+       4.989,
+       5.803
+      ]
+     }
+    }
+   }
   }
  ],
  "places": [
