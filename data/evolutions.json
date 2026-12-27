@@ -371,7 +371,7 @@
       "growth": { "intellect": 4, "wisdom": 2 },
       "hp": 1.28,
       "weaponDamage": 1.17,
-      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 45% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.45, "resist": 0.3, "frostChills": true } },
+      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.3, "frostChills": true } },
       "skills": ["ice-star", "ice-armor"]
     },
     {
@@ -403,7 +403,7 @@
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.01,
       "weaponDamage": 1.58,
-      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 20% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.2 } },
+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 25% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.25 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -606,7 +606,7 @@
       "growth": { "intellect": 4, "wisdom": 3 },
       "hp": 1.28,
       "weaponDamage": 1.28,
-      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 45% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.45, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
+      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
       "skills": ["ice-storm", "ice-tomb"]
     },
     {
@@ -1439,7 +1439,7 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
       "kind": "heal",
       "cooldown": 8,
-      "mana": 300,
+      "mana": 200,
       "params": { "heal": [0.12, 0.16], "party": true, "hot": [0.02, 0.027], "hotTurns": 3 }
     },
     {
@@ -1452,7 +1452,7 @@
       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
       "kind": "miracle",
       "mana": 0,
-      "params": { "hp": [0.2, 0.28] }
+      "params": { "hp": [0.22, 0.3] }
     },
     {
       "id": "judgement",
@@ -1504,7 +1504,7 @@
       "brief": "Na kilka ruchów śpiewa psalm, który co ruch leczy całą drużynę.",
       "kind": "stance",
       "mana": 14,
-      "cooldown": 6,
+      "cooldown": 7,
       "params": { "turns": 3, "regen": true, "heal": [0.015, 0.02] }
     },
     {
@@ -1812,7 +1812,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.901, 3.22], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.995, 1.18], "power": [1.901, 3.22], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
@@ -1826,7 +1826,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.638, 4.19], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.288, 0.409], "power": [2.638, 4.19], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
     },
     {
       "id": "great-renewal",
@@ -1839,8 +1839,8 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "cooldown": 8,
-      "mana": 400,
-      "params": { "heal": [0.14, 0.17], "party": true, "hot": [0.027, 0.03], "hotTurns": 4 }
+      "mana": 200,
+      "params": { "heal": [0.13, 0.155], "party": true, "hot": [0.0265, 0.028], "hotTurns": 4 }
     },
     {
       "id": "life-aura",
@@ -2135,7 +2135,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 12,
-      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.25] }
+      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.23] }
     },
     {
       "id": "eagle-talon",
@@ -2162,7 +2162,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 3,
-      "params": { "power": [3.2, 4.4], "single": [3.5, 4.75], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
+      "params": { "power": [3.2, 4.4], "single": [3.64, 4.94], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
     },
     {
       "id": "elemental-shield",
@@ -2216,7 +2216,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.85, 4.47], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.345, 0.575] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [1, 1.35], "power": [3.85, 4.47], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
     },
     {
       "id": "bison-call",
@@ -2231,7 +2231,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.653, 0.755], "charge": [2.145, 2.487], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [4.99, 5.8] }] }
+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.392, 0.561], "power": [0.653, 0.755], "charge": [2.145, 2.487], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.372, 0.527], "power": [4.99, 5.8] }] }
     },
     {
       "id": "miraculous-healing",
@@ -2257,8 +2257,8 @@
       "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
       "kind": "sweep",
       "mana": 18,
-      "cooldown": 6,
-      "params": { "power": [3.9, 4.5], "single": [5.2, 6.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
+      "cooldown": 7,
+      "params": { "power": [4.5, 5.2], "single": [6.1, 7.1], "category": "magical", "element": "sacred", "partyHeal": [0.054, 0.055] }
     },
     {
       "id": "last-judgment",

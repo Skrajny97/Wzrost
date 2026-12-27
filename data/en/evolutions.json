@@ -271,7 +271,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 45% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
+        "text": "Chilled enemies deal 50% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
         "brief": "Every frost spell chills, and chilled enemies deal less damage."
       }
     },
@@ -295,7 +295,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Grace",
-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 20% of the HP restored.",
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 25% of the HP restored.",
         "brief": "Healing removes all harmful effects and smites an enemy."
       }
     },
@@ -450,7 +450,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Eternal Ice",
-        "text": "Chilled enemies deal 45% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+        "text": "Chilled enemies deal 50% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
         "brief": "Chilled enemies deal less damage and sometimes freeze, losing a move.",
         "params": {
           "freezeLabel": "frozen"
