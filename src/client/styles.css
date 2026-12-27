@@ -59755,6 +59755,21 @@ button.ranking-guild {
   grid-column: 2;
 }
 
+/* On a phone on its side as well "Zatwierdź" stands beside the words and the
+   numbers: under them it left the sliders 90 px of the window, not one whole. */
+@media (max-height: 480px) and (min-width: 440px) {
+  .sheet--points:not(.sheet--request) .points-bottom {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    padding: 4px var(--gutter) calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .sheet--points:not(.sheet--request) .points-bottom > .button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
 /* The FAQ within the window of the request. */
 .points-faq {
   display: grid;
