@@ -709,6 +709,11 @@ for (const [name, some] of CROWDS.slice(0, 1).concat(CROWDS.slice(3))) {
       each: today.length / usedBy.size, leftAll: 3 * members.length - today.length, leftActive: 3 * active.length - today.length, usedAll: today.length / (3 * members.length), usedActive: today.length / (3 * active.length),
       held: strong > 0 ? [...boss.measured].filter(([id]) => struck.has(id)).reduce((sum, [, one]) => sum + one, 0) / strong : NaN,
       three: reach(three), threeAt: (three.at(-1).at - start) / HOUR, whole: reach(order),
+      // Every attack of that day in order, the real ones and those nobody
+      // made: of who never struck as it came, of who had some left after its
+      // last one; and the bars they had to take.
+      strikes: order.flatMap((one) => { const at = (usedBy.get(one.id) ?? []).map((hit) => hit.at); return [...at, ...Array(Math.max(0, 3 - at.length)).fill(at.at(-1) ?? one.at)].map((when, index) => ({ at: when, units: blowOf(one.id), real: index < at.length })); }).sort((a, b) => a.at - b.at),
+      start, bars: [waiting, bar],
     };
   });
   const row = (title, list, key, show = (value) => value.toFixed(0)) => {
@@ -719,6 +724,17 @@ for (const [name, some] of CROWDS.slice(0, 1).concat(CROWDS.slice(3))) {
   const percent = (value) => `${value < 0 ? '−' : ''}${Math.abs(100 * value).toFixed(0)}%`;
   const plus = (value) => `${value < 0 ? '−' : '+'}${Math.abs(100 * value).toFixed(0)}%`;
   console.log(`\n== Po ilu osobach pada boss (od 24.12; stan na ${new Date(now + HOUR).toISOString().slice(11, 16)}); kwartyle: 25% / 50% / 75%`);
+  // The same bosses with so many per cent more HP: in how many it would fall
+  // on that day and at what hour, had everybody in the game that day struck
+  // three times.
+  const longerBy = (title, list, steps) => {
+    if (new Set(list.map((one) => one.guild)).size < MIN_GUILDS) return;
+    console.log(`  ${title}: gdyby każdy, kto był tego dnia w grze, uderzył trzy razy (${list.length} bossów)`);
+    for (const more of steps) {
+      const fell = list.flatMap((one) => { let left = one.bars[0] + one.bars[1] * (1 + more); for (const hit of one.strikes) { left -= hit.units; if (left <= 0) return [[one.guild, (hit.at - one.start) / HOUR]]; } return []; });
+      console.log(`    HP ${plus(more).padStart(4)}: padłby tego dnia w ${percent(fell.length / list.length)}, o godzinie ${quartiles(fell, clock)}`);
+    }
+  };
   const big = (list) => list.filter((one) => one.counted >= 8);
   for (const [title, list] of [
     ['boss dnia z 24.12 (jeszcze z dawnym, krótszym paskiem)', atFall.filter((one) => one.date === 24)],
@@ -752,4 +768,7 @@ for (const [name, some] of CROWDS.slice(0, 1).concat(CROWDS.slice(3))) {
     row('  i o której byłoby ich tylu', list, 'threeAt', clock);
     row('HP więcej, gdyby bili wszyscy będący w grze, każdy trzy razy', list, 'whole', plus);
   }
+  const usual = big(atFall.filter((one) => (one.date === 25 || one.date === 26) && one.sameDay));
+  longerBy('Bossowie dni z 25 i 26.12, którzy padli w swoim dniu, gildie od 8 policzonych', usual, [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]);
+  longerBy('Nemezis z 27.12, ci, którzy przyszli do tej pory', atFall.filter((one) => one.date === 27 && one.stage === 7), [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]);
 }
