@@ -184,7 +184,7 @@
     // the iPhone app, the FAQ's question on the servers and the month in which
     // the names of this one are held there (src/server/held-names.js). In the
     // game not on without the author's clear word.
-    "SERVERS": "",
+    "SERVERS": "authors",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.

@@ -20,6 +20,8 @@ import { checkServers, loadData } from '../tools/validate-data.mjs';
 
 const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const config = settings(text);
+// The same with another word in the game's own switch, which stands first there.
+const withWord = (word) => text.replace(/"SERVERS": "\w*"/, `"SERVERS": "${word}"`);
 const WHERE = [[null, 'the game', 'wzrost-s1'], ['test', 'the test version', 'wzrost-test-s1']];
 
 // What of two objects is not the same, by key.
@@ -67,9 +69,10 @@ describe('the configuration of server 1', () => {
     assert.throws(() => serverConfig({ ...config, env: { test: { ...config.env.test, queues: {} } } }, 'test'), /queues/);
   });
 
-  test('there is one on the test version only, and the validator knows the words of the switch', () => {
-    // In the game with the author's clear word, written here too.
-    assert.deepEqual([hasServers(config), hasServers(config, 'test')], [false, true]);
+  test('in the game only the author gets to it, and the validator knows the words of the switch', () => {
+    // For everybody with the author's clear word, written here too.
+    assert.deepEqual([config.vars.SERVERS, config.env.test.vars.SERVERS], ['authors', 'on']);
+    assert.deepEqual([hasServers(config), hasServers(settings(withWord('')))], [true, false]);
     const data = loadData();
     assert.deepEqual(checkServers(data), []);
     const problems = (SERVERS, pace = data.pace) => checkServers({ ...data, pace }, { gra: { SERVERS } }).join();
@@ -151,13 +154,14 @@ describe('the steps of a release', () => {
   }
 
   test('where there is no server 1, they ask Cloudflare nothing and change nothing', async () => {
+    writeFileSync(join(folder, 'wrangler.jsonc'), withWord(''));
     for (const name of ['server-1', 'door']) {
       const { code, log } = await step(name);
       assert.equal(code, 0);
       assert.match(log, /Serwer 1 jest wyłączony/);
     }
     assert.deepEqual(account.asked, []);
-    assert.equal(read('wrangler.jsonc'), text);
+    assert.equal(read('wrangler.jsonc'), withWord(''));
     assert.equal(existsSync(join(folder, SERVER_FILE)), false);
   });
 
@@ -192,8 +196,8 @@ describe('the steps of a release', () => {
   });
 
   test('the game\'s own step after them finds all it needs', async () => {
-    // Turned on in the game, too, as on the day it opens.
-    writeFileSync(join(folder, 'wrangler.jsonc'), text.replace('"SERVERS": ""', '"SERVERS": "authors"'));
+    // As on the day it opens.
+    writeFileSync(join(folder, 'wrangler.jsonc'), withWord('on'));
     account.workers.push('wzrost-s1', 'wzrost-test-s1');
     for (const args of [['server-1'], ['door'], []]) assert.equal((await step(...args)).code, 0, args.join());
     const game = settings(read('wrangler.jsonc'));
