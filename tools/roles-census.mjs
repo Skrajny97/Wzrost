@@ -4,6 +4,10 @@
 // alone, and by the line of evolutions. The repository and its logs are
 // public: sums over guilds only, a count of one or two as "<3", no guild, no
 // name, no id. Run by .github/workflows/evening-census.yml, `what` "roles".
+// Before the teams it counts who goes with whom on the explorations (3733,
+// 27.12.2026): how many companions the characters of the last 7 days have by
+// level, and with whom the explorations of the last day went. There a group
+// of fewer than 8 is left out.
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -59,6 +63,67 @@ const week = dayOf(now - weekday * DAY);
 const one = async (sql, params = []) => (await select(sql, params))[0] ?? {};
 const few = (n) => (n > 0 && n < LEAST ? `<${LEAST}` : String(n ?? 0));
 const share = (part, whole) => (whole >= LEAST ? `${Math.round((100 * part) / whole)}%` : '-');
+
+// The companions of the characters seen in the last 7 days, by their level:
+// `hired` in the Kwatery, `going` those not told to stay there (two at most
+// go on a trip). The database sums them up; nothing of one character leaves it.
+const GROUP = 8;
+const bandOf = (level) => {
+  const width = level < 100 ? 10 : level < 200 ? 20 : 50;
+  const from = Math.floor(level / width) * width;
+  return [Math.max(1, from), from + width - 1];
+};
+const settled = "CASE WHEN json_valid(c.settlement) THEN c.settlement ELSE '{}' END";
+const owners = await select(
+  `SELECT level, hired, going, COUNT(*) AS n FROM (
+     SELECT c.level AS level, COALESCE(json_array_length(${settled}, '$.companions'), 0) AS hired,
+       (SELECT COUNT(*) FROM json_each(${settled}, '$.companions') AS j WHERE COALESCE(json_extract(j.value, '$.stays'), 0) = 0) AS going
+     FROM characters c WHERE c.role = 'player' AND c.seen_at > ?
+   ) GROUP BY level, hired, going`,
+  [now - 7 * DAY],
+);
+const part = (rows, test, whole) => {
+  const n = rows.filter(test).reduce((sum, row) => sum + row.n, 0);
+  return n === 0 ? '0' : n < GROUP ? `<${GROUP}` : `${n} (${Math.round((100 * n) / whole)}%)`;
+};
+const banded = (rows, line) => {
+  const bands = new Map();
+  for (const row of rows) {
+    const key = bandOf(row.level).join('–');
+    bands.set(key, [...(bands.get(key) ?? []), row]);
+  }
+  for (const [key, list] of [...bands].sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10))) {
+    const whole = list.reduce((sum, row) => sum + row.n, 0);
+    console.log(whole < GROUP ? `  ${key}: mniej niż ${GROUP}` : `  ${key}: ${whole}, ${line(list, whole)}`);
+  }
+};
+const total = owners.reduce((sum, row) => sum + row.n, 0);
+console.log(`Towarzysze postaci, które grały w ostatnich 7 dniach (${total}), według poziomu postaci:`);
+banded(owners, (list, whole) => `na wyprawy idzie: nikt ${part(list, (row) => row.going === 0, whole)}, jeden ${part(list, (row) => row.going === 1, whole)}, dwóch ${part(list, (row) => row.going >= 2, whole)}; zwerbowani: nikt ${part(list, (row) => row.hired === 0, whole)}, jeden ${part(list, (row) => row.hired === 1, whole)}, dwóch i więcej ${part(list, (row) => row.hired >= 2, whole)}`);
+// With whom the explorations under way or waiting for their report went.
+const went = await select(
+  `SELECT c.level AS level, COALESCE(json_array_length(a.options, '$.companions'), 0) AS companions, COALESCE(json_array_length(a.options, '$.party.roster'), 0) AS party,
+     CASE WHEN COALESCE(json_extract(a.options, '$.party.hell'), json_extract(a.options, '$.hell'), 0) = 1 THEN 'hell'
+       WHEN COALESCE(json_extract(a.options, '$.party.hard'), json_extract(a.options, '$.hard'), 0) = 1 THEN 'hard' ELSE 'plain' END AS way, COUNT(*) AS n
+   FROM activities a JOIN characters c ON c.id = a.character_id WHERE a.kind = 'hunt' AND c.role = 'player' AND a.started_at > ? GROUP BY 1, 2, 3, 4`,
+  [now - DAY],
+);
+const WITH = [
+  ['samotnie', (row) => row.party < 2 && row.companions === 0],
+  ['z jednym towarzyszem', (row) => row.party < 2 && row.companions === 1],
+  ['z dwoma towarzyszami', (row) => row.party < 2 && row.companions >= 2],
+  ['w Przymierzu we dwoje', (row) => row.party === 2],
+  ['w Przymierzu we troje', (row) => row.party >= 3],
+];
+const trips = went.reduce((sum, row) => sum + row.n, 0);
+console.log(`Wyprawy z ostatniej doby, w drodze albo czekające na raport (${trips}):`);
+for (const [name, test] of WITH) {
+  const list = went.filter(test);
+  const whole = list.reduce((sum, row) => sum + row.n, 0);
+  console.log(whole < GROUP ? `  ${name}: mniej niż ${GROUP}` : `  ${name}: ${whole} (${Math.round((100 * whole) / trips)}%); Zwykłe ${part(list, (row) => row.way === 'plain', whole)}, Trudne ${part(list, (row) => row.way === 'hard', whole)}, Piekielne ${part(list, (row) => row.way === 'hell', whole)}`);
+}
+console.log('Te same wyprawy według poziomu postaci:');
+banded(went, (list, whole) => WITH.map(([name, test]) => `${name} ${part(list, test, whole)}`).join(', '));
 
 const { evolutions } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
 const byId = Object.fromEntries((Array.isArray(evolutions) ? evolutions : Object.values(evolutions)).map((form) => [form.id, form]));
