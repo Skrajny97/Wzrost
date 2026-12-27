@@ -56,14 +56,14 @@ function posterCard(poster, view, apply, label = null) {
   const outlaw = poster.kind === 'outlaw';
   return h(
     'article',
-    { class: `wanted-poster wanted-poster--${poster.state}${outlaw ? ' wanted-poster--outlaw' : ''}`, 'data-poster': poster.id },
+    { class: `wanted-poster wanted-poster--${poster.state}${outlaw ? ' wanted-poster--outlaw' : ''}${poster.harsh ? ' wanted-poster--harsh' : ''}`, 'data-poster': poster.id },
     label && h('p', { class: 'wanted-poster-earlier', text: label }),
-    h('p', { class: 'wanted-poster-label', text: gendered(outlaw ? texts.outlaw : texts.wanted, poster.female) }),
-    h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId)),
+    h('p', { class: 'wanted-poster-label', text: gendered(outlaw ? texts.outlaw : poster.harsh ? texts.harsh : texts.wanted, poster.female) }),
+    h('span', { class: 'wanted-poster-art' }, monsterSprite(poster.monsterId), poster.harsh && h('img', { class: 'wanted-poster-seal', src: SEAL, width: 32, height: 32, alt: '' })),
     h('h3', { class: 'wanted-poster-name', text: poster.name }),
     h('p', { class: 'wanted-poster-place', text: filled(texts.place, { area: poster.areaName, levels: poster.levels }) }),
     h('p', { class: 'wanted-poster-reward', text: filled(outlaw ? texts.lootReward : texts.trophyReward, { gold: formatNumber(poster.gold), material: poster.material ?? '' }) }),
-    poster.state !== 'done' && acornChip(view.acorn),
+    poster.state !== 'done' && acornChip(poster.acorn ?? view.acorn),
     action?.(),
   );
 }
