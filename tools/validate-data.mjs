@@ -1298,32 +1298,53 @@ function checkInvasions(data, { rarities }) {
   return errors;
 }
 
-// The Chata (house.json): the rooms, each once and the main one first, with as
-// many costs of a resource as there are levels and none of them free, the toll
-// in the cellar and the wall in the hunter's room alone; slots of ids of their
-// own in rooms there are, whose looks begin with the plain one and then cost
-// what the Wystrój counts from and to; a Wystrój that never falls with a
-// level; the day's gathering by rising levels, a share for each level of the
-// main room; and the guests, one there from the start, of what the builder's
-// spirit buys, each no worse than those before it and within what any of them
-// may leave.
+// The Chata (house.json): the whole house's costs, times, words and Punkty
+// Czasu for each of its levels, each more than the one before and each said in
+// the words of what comes; the rooms, each once, the main one first and by the
+// level they come with, with as many costs of a resource as there are levels past
+// the first and none of them free, what a level gives for each level, and the
+// toll, the wall, the guests, the visits and the hours each in its own room
+// alone; slots of ids of their own in rooms there are, whose looks begin with the
+// plain one and then cost what the Wystrój counts from and to; a Wystrój that
+// never falls with a level; the day's gathering by rising levels, a share and
+// drops for the oak for each level of the main room; and the guests, one there
+// from the start, each asking for a resource too, no worse than those before it,
+// within what any of them may leave and with something to leave whatever it asks.
+const HOUSE_ROOMS = { cellar: 'toll', hunter: 'wall', guest: 'guests', common: 'visits', attic: 'hours' };
 function checkHouse(data) {
   const errors = [];
   const said = (text) => errors.push(`house.json: ${text}`);
-  const { rooms, minutes, slots, decor, guest, guests } = data.house;
-  const levels = minutes.length;
-  uniqueIds(errors, 'house (rooms)', rooms);
-  if (rooms[0].id !== 'main') said('pierwsza izba to main');
-  for (const id of ['cellar', 'hunter']) if (!rooms.some((room) => room.id === id)) said(`brakuje izby ${id}`);
-  for (const room of rooms) {
-    for (const [id, amounts] of Object.entries(room.cost)) if (amounts.length !== levels) said(`${room.id}: koszt ${id} na ${amounts.length} poziomy zamiast ${levels}`);
-    minutes.forEach((_, index) => {
-      if (Object.values(room.cost).every((amounts) => !amounts[index])) said(`${room.id}: ${index + 1}. poziom nic nie kosztuje`);
-    });
-    if ((room.toll !== undefined) !== (room.id === 'cellar')) said(`${room.id}: toll ma tylko piwnica`);
-    if ((room.wall !== undefined) !== (room.id === 'hunter')) said(`${room.id}: wall ma tylko izba łowcy`);
-    if ((room.toll ?? 0) * levels >= 1) said('piwnica zatrzymywałaby wszystko');
+  const { building, points, rooms, minutes, slots, decor, guest, guests, attic, hall } = data.house;
+  const levels = building.maxLevel;
+  const rising = (list) => list.every((one, index) => index === 0 || one > list[index - 1]);
+  for (const { resource, fromLevel = 1, levels: amounts } of building.costs) {
+    if (amounts.length !== levels - fromLevel + 1 || !rising(amounts)) said(`building: koszt ${resource} ma rosnąć przez ${levels - fromLevel + 1} poziomów`);
   }
+  for (const [name, list] of [['minutes', building.minutes.levels], ['adds', building.adds], ['points', points]]) if (list.length !== levels) said(`${name}: ${list.length} poziomów domu zamiast ${levels}`);
+  if (!rising(points)) said('points ma rosnąć z poziomem domu');
+  building.adds.forEach((text, index) => {
+    if (!new RegExp(`\\b${points[index]} Punkt`).test(text)) said(`adds: ${index + 1}. zdanie nie mówi o ${points[index]} Punktach Czasu`);
+  });
+  uniqueIds(errors, 'house (rooms)', rooms);
+  if (rooms[0].id !== 'main' || rooms[0].from !== 1) said('pierwsza izba to main, od 1. poziomu domu');
+  if (minutes.length !== levels - 1) said(`minutes: ${minutes.length} poziomów izby od drugiego zamiast ${levels - 1}`);
+  for (const [id, own] of Object.entries(HOUSE_ROOMS)) {
+    if (!rooms.some((room) => room.id === id)) said(`brakuje izby ${id}`);
+    for (const room of rooms) if ((room[own] !== undefined) !== (room.id === id)) said(`${room.id}: ${own} ma tylko ${id}`);
+  }
+  rooms.forEach((room, at) => {
+    if (room.from > levels || (at > 0 && room.from < rooms[at - 1].from)) said(`${room.id}: izby mają iść po poziomach domu`);
+    if (!room.cost) return;
+    for (const [id, amounts] of Object.entries(room.cost)) if (amounts.length !== levels - 1) said(`${room.id}: koszt ${id} na ${amounts.length} poziomy zamiast ${levels - 1}`);
+    minutes.forEach((_, index) => {
+      if (Object.values(room.cost).every((amounts) => !amounts[index])) said(`${room.id}: ${index + 2}. poziom nic nie kosztuje`);
+    });
+    for (const own of ['guests', 'visits', 'hours']) {
+      const list = room[own];
+      if (list && (list.length !== levels || list.some((one, index) => index > 0 && one < list[index - 1]))) said(`${room.id}: ${own} ma mieć ${levels} liczb, żadna mniejsza od poprzedniej`);
+    }
+    if ((room.toll ?? 0) * levels >= 1) said('piwnica zatrzymywałaby wszystko');
+  });
   uniqueIds(errors, 'house', slots);
   for (const { id, room, looks } of slots) {
     if (room !== undefined && !rooms.some((one) => one.id === room)) said(`${id}: nie ma izby ${room}`);
@@ -1335,17 +1356,24 @@ function checkHouse(data) {
     });
   }
   if (decor.look.most < decor.look.least || decor.look.to <= decor.look.from) said('decor.look: Wystrój i cena muszą rosnąć');
-  if (decor.trophy.length !== levels + 1 || decor.trophy.some((one, index) => index > 0 && one < decor.trophy[index - 1])) said(`decor.trophy: ma być ${levels + 1} liczb, od izby jeszcze niezbudowanej, żadna mniejsza od poprzedniej`);
+  if (decor.trophy.length !== levels + 1 || decor.trophy.some((one, index) => index > 0 && one < decor.trophy[index - 1])) said(`decor.trophy: ma być ${levels + 1} liczb, od domu jeszcze bez izby łowcy, żadna mniejsza od poprzedniej`);
   if (guest.gathered.some((point, index) => index > 0 && point.level <= guest.gathered[index - 1].level)) said('guest.gathered musi iść po poziomach');
   if (guest.share.length !== levels || guest.share.some(([from, to]) => from > to)) said(`guest.share: ma być ${levels} par od i do`);
+  if (guest.acorn.length !== levels || guest.acorn.some((one, index) => index > 0 && one < guest.acorn[index - 1])) said(`guest.acorn: ma być ${levels} liczb, żadna mniejsza od poprzedniej`);
   if (guest.worth.least > guest.worth.most) said('guest.worth: least ponad most');
   uniqueIds(errors, 'house (guests)', guests);
   if (guests[0].from !== 0) said('pierwszy gość ma zaglądać od 0 Wystroju');
   guests.forEach((one, index) => {
-    if (!data.camp.cornerstone.spirit.gold[one.resource]) said(`${one.id}: duch budowniczego nie kupuje ${one.resource}`);
+    for (const { kind, key } of one.asks) {
+      if ((kind === 'resource') !== (key !== undefined)) said(`${one.id}: key ma prośba o surowiec i żadna inna`);
+      if (one.kinds.every((other) => other === kind)) said(`${one.id}: na prośbę o ${kind} nie ma czego innego zostawić`);
+    }
+    if (!one.asks.some(({ kind }) => kind === 'resource')) said(`${one.id}: ma prosić także o surowiec, który da każdy`);
     if (one.worth < guest.worth.least || one.worth > guest.worth.most) said(`${one.id}: worth poza ${guest.worth.least}–${guest.worth.most}`);
     if (index > 0 && (one.from < guests[index - 1].from || one.worth < guests[index - 1].worth)) said(`${one.id}: goście mają iść po Wystroju, a wymiana nie może być coraz gorsza`);
   });
+  if (!data.buildings.some((one) => one.id === hall.id && one.effect.kind === 'trophyHall')) said(`hall: nie ma takiej sali: ${hall.id}`);
+  if (!data.rarities.some((rarity) => rarity.id === attic.legendary.rarity) || attic.legendary.level > levels) said('attic.legendary: nie ma takiej rzadkości albo takiego poziomu Strychu');
   return errors;
 }
 

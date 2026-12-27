@@ -117,7 +117,7 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
 // The Chata: its screen, the pictures it is drawn from and what it is called
 // from, the camp, the cards, the Ranking and the dot; and with it the trophies,
 // which the game has once it has either of the two modules (NAMES above).
-const HOUSE = [/screens\/house|house-(art|plan|scene|wall)\b|\/art\/house\//, /\b(mountHouse|visitHouse|houseWay|houseNews|guestWaits|content\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|gość w Chacie/, /\.house-|class: 'house/];
+const HOUSE = [/screens\/house|house-(art|common|plan|scene|wall)\b|\/art\/house\//, /\b(mountHouse|visitHouse|enterHouse|houseWay|houseNews|houseWaits|content\.house|camp\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|czeka w Chacie|do Chaty/, /\.house-|class: 'house/];
 const house = (text) => text.split('\n').flatMap((line, at) => HOUSE.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
 test('without the Chata nothing of it is in the app’s code, nor its pictures in its list; the trophies come with either module', () => {

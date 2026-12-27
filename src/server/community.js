@@ -17,7 +17,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { duelsOf, duelsOn } from './friend-duels.js';
 import { houseOn } from './features.js';
-import { HOUSE_RANKING } from './house.js';
+import { HOUSE_RANKING } from './house-visits.js';
 import { rowUnlocked } from './kept.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
 import { worldBossTitleSql, worldBossTitleText } from './world-boss.js';

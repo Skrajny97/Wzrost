@@ -88,7 +88,8 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
-import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, likeHouse, settleHouses, visitHouse } from './house.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takePoints } from './house.js';
+import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { getGuildRanking } from './guild-members.js';
@@ -531,8 +532,8 @@ const routes = [
   ['POST', '/api/camp/sell', sellToSpirit],
   // The Zbieracz Systemu by the Skrzynia Konta (camp.js).
   ['POST', '/api/camp/collector', buyCollector],
-  // The Chata, a house of one's own in the Obóz (house.js), its visits and
-  // „Podoba mi się”.
+  // The Chata, a house of one's own in the Obóz (house.js), and what others
+  // see of it and leave in it (house-visits.js).
   ['GET', '/api/house', getHouse, houseOn],
   ['POST', '/api/house/build', buildRoom, houseOn],
   ['POST', '/api/house/cancel', cancelBuild, houseOn],
@@ -541,8 +542,14 @@ const routes = [
   ['GET', '/api/house/trophies', getTrophies, houseOn],
   ['POST', '/api/house/wall', hangTrophies, houseOn],
   ['POST', '/api/house/guest', answerGuest, houseOn],
+  ['POST', '/api/house/points', takePoints, houseOn],
+  ['POST', '/api/house/attic', searchAttic, houseOn],
+  ['GET', '/api/house/common', getCommon, houseOn],
   ['GET', '/api/house/visit/:name', visitHouse, houseOn],
+  ['POST', '/api/house/visit', countVisit, houseOn],
   ['POST', '/api/house/like', likeHouse, houseOn],
+  ['POST', '/api/house/book', signBook, houseOn],
+  ['POST', '/api/house/book/delete', tearEntry, houseOn],
   // „Ozdoby Obozu”: a decoration owned turned on or off (winter.js).
   ['POST', '/api/camp/decorations', switchCampDecoration],
   ['POST', '/api/camp/decorations/buy', buyCampDecoration],

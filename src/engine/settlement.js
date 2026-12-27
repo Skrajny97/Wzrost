@@ -475,6 +475,20 @@ export function goodShare({ kind, key }, content) {
 const dishHours = (dish, content) =>
   Object.entries(dish.ingredients).reduce((hours, [id, count]) => hours + count / (content.pantryById[id] ?? content.herbsById[id]).perHour, 0) + content.cooking.dishMinutes / 60;
 
+// The hours one piece of a good takes at the first level of its profession: an
+// herb, a fish, a crop and a mineral at their perHour, a potion and a dish with
+// all that goes into them.
+/**
+ * @param {{ kind: string, key: string }} good
+ * @param {Content} content
+ * @returns {number}
+ */
+export function goodHours({ kind, key }, content) {
+  if (kind === 'potion') return potionHours(content.potionsById[key], content);
+  if (kind === 'dish') return dishHours(content.dishesById[key], content);
+  return 1 / (content.herbsById[key] ?? content.mineralsById[key] ?? content.pantryById[key]).perHour;
+}
+
 // The most of a good an order asks for at the character's level, the
 // week's or another.
 /**

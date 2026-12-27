@@ -17,11 +17,12 @@ import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
 import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
+import { cancelButton, constructionPanel, levelOf, moment, nextLevel, resourceName, runningBuild, underWay, waitingNote } from '../camp-builds.js';
 import { campDecorationsPart } from '../camp-decorations.js';
-import { atHand, costUse, haveText, inChest, withChest } from '../chest-goods.js';
+import { costUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
-import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { countOf, formatCountdown, formatNumber } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
 import { glideIntoSight } from '../fx-kit.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
@@ -31,20 +32,19 @@ import { t } from '../i18n.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { systemPoints } from '../quests.js';
-import { call, costShortfall, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
-import { skipControl } from '../time.js';
-import { closeSheet, confirmAction, guided, meter, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { call, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
+import { closeSheet, confirmAction, guided, meter, openSheet, toast, withButton } from '../ui.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
 import { blessingSection, claimTraining, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
 import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 // [Chata]
-import { guestWaits, isUnlocked } from '../state.js';
+import { enterHouse } from './house.js';
+import { houseWaits } from '../state.js';
 // [/Chata]
 import { mountQuarters } from '../companions.js';
 import { dayPart } from '../scenes.js';
-import { spaceRow } from '../space-offers.js';
 
 const CAMP = '#/oboz';
 const HISTORY_KEY = 'oboz'; // a building's screen lies one view below the board
@@ -95,7 +95,7 @@ export function mountCamp(container, { params, backHash = '#/walka' }) {
   if (id === CHEST) return mountChest(container, () => leaveView(CAMP, 1, HISTORY_KEY));
   // An unknown building in the address leads back to the board. The camp's
   // own level has a screen like a building's.
-  if (id && id !== campOf().id && !state.character.camp.buildings.some((building) => building.id === id)) {
+  if (id && !buildingOf(id)) {
     location.replace(CAMP);
     return {};
   }
@@ -104,6 +104,16 @@ export function mountCamp(container, { params, backHash = '#/walka' }) {
 
 // The camp's own level, which grows like a building but stands on no plot.
 const campOf = () => state.character.camp.level;
+// A building by its id: the camp's own level and the Chata among them, though
+// they are not of its plots.
+const buildingOf = (id) =>
+  [
+    campOf(),
+    // [Chata]
+    state.character.camp.house,
+    // [/Chata]
+    ...state.character.camp.buildings,
+  ].find((building) => building?.id === id);
 // The taller board, with room for the Osada's buildings (the Kwatery), once
 // the character has the Osada, and the Warownia's ("fortress", camp-art.js)
 // once the camp has turned into one.
@@ -164,89 +174,6 @@ function collectorSheet() {
     }),
   );
 }
-
-// The upgrade in progress, if its time has not passed yet.
-function runningBuild(now = serverNow()) {
-  const running = state.character.camp.construction;
-  return running && running.endsAt > now ? running : null;
-}
-
-const resourceName = (id) => walletEntries().find((entry) => entry.id === id)?.name ?? id;
-
-// "o 21:10" today, "26 paź, 01:10" on another day.
-function moment(ms) {
-  const date = new Date(ms);
-  return date.toDateString() === new Date(serverNow()).toDateString() ? t('o {time}', { time: timeFormat.format(date) }) : dateTimeFormat.format(date);
-}
-
-// "Tartak, poziom 2".
-const levelOf = (name, level) => t('{name}, poziom {level}', { name, level });
-
-// The cost that comes back, " (drewno 120, kamień 40)", or nothing.
-const costBack = (cost) => (cost ? ` (${Object.entries(cost).map(([id, amount]) => `${resourceName(id).toLowerCase()} ${formatNumber(amount)}`).join(', ')})` : '');
-
-// The higher levels of the same building that leave the queue with a build.
-const laterOnes = (later) =>
-  later.length > 0 &&
-  t('Z kolejki wypadnie też to, co wymaga tego poziomu, z pełnym zwrotem kosztu: {levels}.', {
-    levels: later.map((other) => t('poziom {level}', { level: other.level })).join(t(' i ')),
-  });
-
-// The builds the camp has now: the one under way and the waiting ones.
-const underWay = () => (runningBuild() ? 1 : 0) + state.character.camp.queue.length;
-
-// "Anuluj" by a waiting build: after a question, it leaves the queue with
-// the higher levels of the same building after it, and its cost comes back.
-async function cancelBuild(entry) {
-  const later = state.character.camp.queue.filter((other) => other.buildingId === entry.buildingId && other.level > entry.level);
-  const sure = await confirmAction({
-    title: t('Anulować budowę?'),
-    text: [t('{name}, poziom {level}: koszt wróci w całości{cost}.', { name: entry.name, level: entry.level, cost: costBack(entry.cost) }), laterOnes(later)]
-      .filter(Boolean)
-      .join(' '),
-    confirmLabel: t('Anuluj budowę'),
-    cancelLabel: t('Zostaw'),
-  });
-  if (!sure) return;
-  await call('POST', '/api/camp/cancel', { buildingId: entry.buildingId, level: entry.level });
-  toast(t('Anulowano: {name}, poziom {level}. Koszt wrócił.', { name: entry.name, level: entry.level }));
-}
-
-// "Przerwij budowę" by the build under way (the author: „Nie można anulować
-// aktualnie budowanego miejsca ze zwrotem kosztow zasobow a chcemy tego”):
-// after a question, the building goes back to the level it had, its cost and
-// that of its higher levels waiting in the queue come back.
-async function stopBuild(running) {
-  const later = state.character.camp.queue.filter((other) => other.buildingId === running.buildingId && other.level > running.level);
-  const sure = await confirmAction({
-    title: t('Przerwać budowę?'),
-    text: [
-      t('{name}, poziom {level}: koszt wróci w całości{cost}, {after}.', {
-        name: running.name,
-        level: running.level,
-        cost: costBack(running.cost),
-        after: running.level > 1 ? t('a {name} zostanie na poziomie {level}', { name: running.name, level: running.level - 1 }) : t('a plac zostanie pusty'),
-      }),
-      laterOnes(later),
-    ]
-      .filter(Boolean)
-      .join(' '),
-    confirmLabel: t('Przerwij budowę'),
-    cancelLabel: t('Buduj dalej'),
-  });
-  if (!sure) return;
-  await call('POST', '/api/camp/cancel', { buildingId: running.buildingId, level: running.level });
-  toast(t('Przerwano budowę: {name}, poziom {level}. Koszt wrócił.', { name: running.name, level: running.level }));
-}
-
-const cancelButton = (entry) =>
-  h('button', {
-    type: 'button',
-    class: 'build-queue-cancel',
-    text: t('Anuluj'),
-    'aria-label': t('Anuluj: {name}, poziom {level}', { name: entry.name, level: entry.level }),
-    onClick: (event) => withButton(event.currentTarget, () => cancelBuild(entry)),
-  });
 
 // The builds waiting after the one under way, each with the time it starts
 // and "Anuluj".
@@ -374,41 +301,6 @@ function testTools(building) {
   );
 }
 
-// The upgrade in progress: what, how long, a bar and "Przewiń" for Punkty
-// Czasu. `ticks` gets its update.
-function constructionPanel(running, ticks) {
-  const countdown = h('p', { class: 'countdown', 'aria-live': 'off' });
-  const progress = h('div', { class: 'bar-fill bar-fill--system' });
-  const skipper = skipControl('build', (now) => running.endsAt - now, levelOf(running.name, running.level));
-  ticks.push((now) => {
-    setTimer(countdown, formatCountdown(running.endsAt - now));
-    const done = (now - running.startedAt) / (running.endsAt - running.startedAt);
-    growBar(progress, done);
-    skipper.update(now);
-  });
-  return h(
-    'div',
-    { class: 'stack' },
-    guided(
-      systemPanel(
-        t('Budowa: {name}, poziom {level}.', { name: running.name, level: running.level }),
-        countdown,
-        h('div', { class: 'bar bar--system' }, progress),
-        h('p', { class: 'system-hint', text: t('Gotowe {when}.', { when: moment(running.endsAt) }) }),
-      ),
-      'build-countdown',
-    ),
-    skipper.element,
-    h('button', {
-      type: 'button',
-      class: 'button button--world button--small build-stop',
-      text: t('Przerwij budowę'),
-      'aria-label': t('Przerwij budowę: {name}, poziom {level}', { name: running.name, level: running.level }),
-      onClick: (event) => withButton(event.currentTarget, () => stopBuild(running)),
-    }),
-  );
-}
-
 // The board: the glade with a plot for each building. A plot shows the
 // building at its level, or an empty plot; scaffolding and a timer while it
 // is being built, and a bubble to collect a production building's store.
@@ -436,7 +328,7 @@ function mountBoard(container, backHash) {
       nothingBuilt &&
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
       // [Chata]
-      state.content.house && isUnlocked('house') && houseWay(),
+      state.character.camp.house && houseWay(running),
       // [/Chata]
       running && constructionPanel(running, ticks),
       queuePanel(),
@@ -598,14 +490,17 @@ function mountBoard(container, backHash) {
   }
 
   // [Chata]
-  // The way to the character's Chata (screens/house.js) from a board with no
-  // place for it, with a dot while somebody waits at its door.
-  function houseWay() {
-    const dot = h('span', { class: 'fold-part-dot', role: 'img', 'aria-label': t('gość w Chacie') });
+  // The Chata (screens/house.js) under a board with no place for it: the way into
+  // it once it stands, with a dot while something waits there, else to where it is
+  // raised as the camp's buildings are; and the time its build has left.
+  function houseWay(running) {
+    const { level, name } = state.character.camp.house;
+    const dot = h('span', { class: 'fold-part-dot', role: 'img', 'aria-label': t('coś czeka w Chacie') });
     ticks.push((now) => {
-      dot.hidden = !guestWaits(now);
+      dot.hidden = !houseWaits(now);
     });
-    return h('a', { class: 'way-row house-way', href: '#/chata', onClick: (event) => openView(event, '#/chata', HISTORY_KEY) }, h('span', {}, t('Chata')), dot, icon('chevron', { size: 18 }));
+    const hash = level > 0 ? '#/chata' : `${CAMP}/house`;
+    return h('a', { class: 'way-row house-way', href: hash, onClick: (event) => openView(event, hash, HISTORY_KEY) }, h('span', {}, name, level > 0 && h('strong', { class: 'camp-plot-level', text: String(level) })), running?.buildingId === 'house' && timer(running), dot, icon('chevron', { size: 18 }));
   }
 
   // [/Chata]
@@ -795,7 +690,7 @@ function mountBuilding(container, id) {
 
   function render() {
     const own = id === campOf().id;
-    const building = own ? campOf() : state.character.camp.buildings.find((candidate) => candidate.id === id);
+    const building = buildingOf(id);
     const running = runningBuild();
     shownBuild = running?.endsAt ?? null;
     ticks = [];
@@ -813,6 +708,9 @@ function mountBuilding(container, id) {
         ),
       ),
       testTools(running),
+      // [Chata]
+      id === 'house' && building.level > 0 && h('a', { class: 'button button--system', href: '#/chata', onClick: enterHouse }, t('Wejdź do Chaty')),
+      // [/Chata]
       underway && constructionPanel(running, ticks),
       waitingNote(id),
       withChest(['resource'], () => nextLevel(building)),
@@ -831,7 +729,7 @@ function mountBuilding(container, id) {
       h(
         'article',
         { class: 'card building-view', 'aria-label': building.name },
-        !own && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
+        !own && id !== 'house' && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).
@@ -1313,107 +1211,6 @@ function mountBuilding(container, id) {
     }
     draw();
     return section;
-  }
-
-  // This building's levels waiting in the queue, with the times they start
-  // and "Anuluj".
-  function waitingNote(id) {
-    const waiting = state.character.camp.queue.filter((entry) => entry.buildingId === id);
-    if (waiting.length === 0) return null;
-    return systemPanel(
-      ...waiting.map((entry) =>
-        h(
-          'div',
-          { class: 'build-queue-item' },
-          h('p', { class: 'system-text', text: t('W kolejce: poziom {level}, start {when}.', { level: entry.level, when: moment(entry.startsAt) }) }),
-          cancelButton(entry),
-        ),
-      ),
-    );
-  }
-
-  // The level after those under way and waiting. With a build under way it
-  // joins the queue, as long as there is room in it.
-  function nextLevel(building) {
-    const next = building.next;
-    const own = building.id === campOf().id;
-    if (!next) return h('p', { class: 'muted', text: building.evolution ?? (building.queued.length > 0 ? t('Najwyższy poziom jest już w kolejce.') : t('Najwyższy poziom.')) });
-    // The Skrzynia Konta's resources among the character's (chest-goods.js).
-    const mine = atHand(state.character);
-    const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry.amount]));
-    // What is missing, named (311).
-    const lacking = costShortfall(next.cost, mine);
-    const fromChest = lacking.length === 0 && costUse(next.cost);
-    const missing = lacking.length > 0;
-    const busy = underWay();
-    const full = busy >= state.character.camp.queueSize;
-    const label = full
-      ? t('Kolejka budowy pełna')
-      : missing
-        ? t('Brakuje: {missing}', { missing: lacking.join(', ') })
-        : busy > 0
-          ? t('Dodaj do kolejki: poziom {level}', { level: next.level })
-          : own
-            ? t('Rozwiń obóz do poziomu {level}', { level: next.level })
-            : building.level === 0
-              ? t('Zbuduj')
-              : t('Ulepsz do poziomu {level}', { level: next.level });
-    return h(
-      'section',
-      { class: 'card building-next-card', 'aria-labelledby': 'building-next' },
-      h('h2', { class: 'card-title', id: 'building-next', text: next.level === 1 ? t('Budowa') : t('Poziom {level}', { level: next.level }) }),
-      h('p', { class: 'building-next', text: next.effect }),
-      h(
-        'ul',
-        { class: 'cost-list', 'aria-label': t('Koszt') },
-        Object.entries(next.cost).map(([resource, amount]) =>
-          h(
-            'li',
-            { class: `cost${(have[resource] ?? 0) < amount ? ' cost--missing' : ''}` },
-            resourceArt(resource, 16),
-            h('span', { text: resourceName(resource) }),
-            h('strong', { text: `${formatNumber(have[resource] ?? 0)} / ${formatNumber(amount)}` }),
-          ),
-        ),
-      ),
-      fromChest && h('p', { class: 'muted', text: fromChest }),
-      h(
-        'p',
-        { class: 'building-time' },
-        icon('hourglass', { size: 16 }),
-        own ? t('Czas rozwoju: {time}', { time: formatMinutes(next.minutes) }) : t('Czas budowy: {time}', { time: formatMinutes(next.minutes) }),
-      ),
-      h('button', {
-        type: 'button',
-        class: 'button button--system',
-        'data-guide': 'build',
-        disabled: full || missing,
-        text: label,
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            await call('POST', '/api/camp/build', { buildingId: building.id });
-            playSound('build');
-          }),
-      }),
-      full &&
-        h('p', {
-          class: 'system-hint',
-          text: t('Naraz można mieć {builds}: trwającą i czekające w kolejce. Kolejna zmieści się, gdy któraś się skończy.', {
-            builds: countOf(state.character.camp.queueSize, 'budowę', 'budowy', 'budów'),
-          }),
-        }),
-      // The Dłuższa kolejka budowy of the Sklep Systemu, while the character
-      // has not bought it (cosmetics.js, buySpace).
-      full && spaceRow('queue'),
-      !full &&
-        missing &&
-        h('p', {
-          class: 'system-hint',
-          text: own
-            ? t('Złoto zdobędziesz na eksploracjach.')
-            : t('Złoto i zasoby zdobędziesz na eksploracjach. Tartak, Kamieniołom i Kopalnia wytwarzają zasoby w obozie.'),
-        }),
-    );
   }
 
   function tick(now) {

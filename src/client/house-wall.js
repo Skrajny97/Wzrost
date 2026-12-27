@@ -44,7 +44,7 @@ export function wallParts({ trophies: { held, next, wall: hanging }, list, pictu
   let size = PAGE;
   let kept = Promise.resolve();
 
-  const piece = picture(({ at, px }) =>
+  const piece = picture((_, { at, px }) =>
     HOUSE.wall.slice(0, wall.length).map((spot, index) =>
       h('button', { type: 'button', class: `house-spot${index === place ? ' is-on' : ''}`, 'aria-label': t('Miejsce {place}', { place: index + 1 }), vars: { ...at(spot), '--size': `${30 * px}px` }, onClick: () => choose(index) }),
     ),

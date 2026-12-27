@@ -1,8 +1,11 @@
-// The Chata cut open, painted from its layers (house-plan.js, art/house/): what
-// is built, the look worn in each slot, the trophies on the wall and the guest.
-// A house here is { levels, looks, wall, guest }: the rooms' levels, the look of
-// each slot, the trophies place by place and the guest at the door, or null.
-// Each pixel of a drawing takes the same whole number of the screen's pixels.
+// The Chata cut open, painted from its layers (house-plan.js, art/house/) as it
+// stands at its level, with the look worn in each slot, the trophies on the wall,
+// the guests and the attic's chest. A house here is { level, levels, looks, wall,
+// guests, searched }: the level of the whole of it and those of its rooms, the
+// look of each slot, the trophies place by place, the guests by the places they
+// stand at (null for an empty one) and whether the attic has been searched this
+// week. Each pixel of a drawing takes the same whole number of the screen's
+// pixels.
 
 import { screenPixels } from './crest.js';
 import { HOUSE } from './house-plan.js';
@@ -11,6 +14,13 @@ export { HOUSE };
 
 const pictureOf = (name) => `/art/house/${name}.png`;
 export const trophyPicture = (id) => `/art/materials/${id}.png`;
+
+// How much of the scene a house shows at its level, as it grows: the first row
+// and how many of them; and how many guests have a place to stand at.
+export function shapeOf({ level }) {
+  const top = HOUSE.tops[Math.min(HOUSE.tops.length, Math.max(1, level)) - 1];
+  return { top, height: HOUSE.height - top, places: level < HOUSE.sleeps ? 1 : HOUSE.guests.length };
+}
 
 async function load(src) {
   const image = new Image();
@@ -70,23 +80,29 @@ function drawnBox(data, { width, height }) {
 const trophy = (id) => once(`trophy:${id}`, () => load(trophyPicture(id)).then(toned));
 
 // Whether a layer of the plan shows in this house.
-export const layerShown = ({ room, since = 1, without, slot, look }, { levels, looks }) =>
-  (!room || (levels[room] ?? 0) >= since) && (!without || (levels[without] ?? 0) < 1) && (!slot || looks[slot] === look);
+export const layerShown = ({ from = 1, to = Infinity, room, since = 1, slot, look, searched }, house) =>
+  house.level >= from && house.level <= to && (!room || (house.levels[room] ?? 0) >= since) && (!slot || house.looks[slot] === look) && (searched === undefined || searched === Boolean(house.searched));
+
+// A guest stands with his feet on the row over `foot`, in the middle of his place
+// when he is narrower than it.
+const standing = (guest, at) => {
+  const place = HOUSE.guests[at];
+  return guest && place ? [once(`guest-${guest.id}`, () => load(pictureOf(`guest-${guest.id}`))).then((image) => [image, place.x + Math.max(0, Math.floor((place.box[2] - 4 - image.naturalWidth) / 2)), place.foot - image.naturalHeight])] : [];
+};
+// A trophy hangs with the middle of what is drawn on it over its place.
+const hanging = (hung, at) => {
+  const place = HOUSE.wall[at];
+  return hung && place ? [trophy(hung.id).then(({ canvas, box }) => [canvas, place[0] - Math.round((box.left + box.right) / 2), place[1] - Math.round((box.top + box.bottom) / 2)])] : [];
+};
+const PLACES = {
+  wall: ({ wall = [] }) => wall.flatMap(hanging),
+  door: ({ guests = [] }) => standing(guests[0], 0),
+  beds: ({ guests = [] }) => guests.flatMap((guest, at) => (at > 0 ? standing(guest, at) : [])),
+};
 
 // What to draw, from the back to the front: [picture, its first column and row].
 const piecesOf = (house) =>
-  HOUSE.layers
-    .filter((layer) => layerShown(layer, house))
-    .flatMap(({ place, art, x, y }) => {
-      // A trophy hangs with the middle of what is drawn on it over its place.
-      if (place === 'wall') {
-        return (house.wall ?? []).flatMap((hung, at) =>
-          hung && HOUSE.wall[at] ? [trophy(hung.id).then(({ canvas, box }) => [canvas, HOUSE.wall[at][0] - Math.round((box.left + box.right) / 2), HOUSE.wall[at][1] - Math.round((box.top + box.bottom) / 2)])] : [],
-        );
-      }
-      if (place === 'guest') return house.guest ? [once(`guest-${house.guest.id}`, () => load(pictureOf(`guest-${house.guest.id}`))).then((image) => [image, HOUSE.guest.x, HOUSE.guest.foot - image.naturalHeight])] : [];
-      return [once(art, () => load(pictureOf(art))).then((image) => [image, x, y])];
-    });
+  HOUSE.layers.filter((layer) => layerShown(layer, house)).flatMap(({ place, art, x, y }) => (place ? PLACES[place](house) : [once(art, () => load(pictureOf(art))).then((image) => [image, x, y])]));
 
 /**
  * A piece of the house on a canvas already as large as it needs, each pixel of
@@ -101,6 +117,7 @@ export async function paintHouse(canvas, house, { left = 0, top = 0, times }) {
   if (canvas.turn !== turn) return;
   const paint = canvas.getContext('2d');
   paint.imageSmoothingEnabled = false;
+  paint.clearRect(0, 0, canvas.width, canvas.height);
   for (const [picture, x, y] of pieces) {
     const [width, height] = [picture.naturalWidth ?? picture.width, picture.naturalHeight ?? picture.height];
     paint.drawImage(picture, (x - left) * times, (y - top) * times, width * times, height * times);

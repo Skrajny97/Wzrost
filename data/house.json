@@ -1,48 +1,131 @@
 {
-  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: zasady, dane i serwer”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). rooms: izby, najpierw main, a po niej pozostałe w dowolnej kolejności. cost: koszt kolejnych poziomów każdego surowca, minutes: ile minut trwa budowa kolejnego poziomu, dla każdej izby tyle samo. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. gives: co daje poziom izby, z liczbą w miejscu {value} (bez gives: nic, co dałoby się tak powiedzieć). toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to część całego domu (dach, „roof”); worn: napis pod wyglądem, który jest założony. looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat; lista pusta, dopóki nie ma rysunków. Wyglądy piwnicy, izby łowcy i dachu dojdą razem z rysunkami, jako kolejne slots. decor: Wystrój: level za każdy poziom izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego. Wystrój nigdy nie spada. guest: gość z traktu, jeden na dzień (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego może chcieć gość, od i do, według poziomu izby głównej; step: zaokrąglenie; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile za ten surowiec daje duch budowniczego; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą. guests: goście, każdy od from Wystroju, z tym, o co prosi (resource), z czego zostawia (kinds: herb, material, potion, dish) i ile razy tyle, ile daje duch budowniczego, to jest zwykle warte (worth). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty izb i poziom otwarcia przyjął autor (3682-A, 27.12.2026).",
+  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: poziom domu i siedem izb”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). building: cały dom, rozbudowywany w Obozie jak jego budynki, w tej samej kolejce (camp.js): costs.levels i minutes.levels to kolejne poziomy, a adds mówi przy każdym, co z nim dojdzie. points: Punkty Czasu do odebrania raz dziennie, według poziomu domu. rooms: izby w kolejności, w jakiej się pojawiają; from: z którym poziomem domu izba staje, od razu na swoim 1. poziomie, więc w cost i minutes są dopiero poziomy od 2., a poziom izby nigdy nie wyprzedza domu. Ogród poziomów nie ma, tylko wyglądy. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. gives: co daje poziom izby, z liczbą w miejscu {value} (bez gives: nic, co dałoby się tak powiedzieć). toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. guests w izbie gościnnej: ilu gości przychodzi dziennie; dopóki jej nie ma, jeden. visits w Świetlicy: ile odwiedzin dziennie się liczy. hours na Strychu: ile godzin wyprawy jest warte znalezisko. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to cały dom; worn: napis pod wyglądem, który jest założony; put: przycisk przy takim, który już się ma. looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat. decor: Wystrój: level za każdy poziom domu i izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego, czyli gdy jej jeszcze nie ma. Wystrój nigdy nie spada. guest: goście z traktu (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego warta jest prośba, od i do, według poziomu izby głównej; scale: ile sztuk każdego surowca to tyle samo co jedna sztuka drewna; step: zaokrąglenie surowców; most: najwięcej sztuk innej rzeczy; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile warta jest prośba; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą; acorn: ile kropli dostaje za wymianę Dąb Bractw, według poziomu izby głównej (1000 to żołądź). guests: goście, każdy od from Wystroju. asks: o co prosi (kind i key surowca albo sam rodzaj rzeczy, które postać już umie zdobyć) i swoimi słowami, po co (says); kinds: z czego coś zostawia; worth: ile razy tyle, ile warta jest prośba, to zwykle warte. attic: kinds: czego można szukać na Strychu raz w tygodniu, newest: z ilu najcenniejszych rzeczy losuje, legendary: od którego poziomu izby i jak często zamiast tego trafia się przedmiot. common: Świetlica: perVisitor to ile odwiedzin dziennie liczy się odwiedzającemu, points: po ile Punktów Czasu dostają oboje, entries: ile ostatnich wpisów trzyma księga gości, length: ile znaków ma wpis. hall: jak z Chatą nazywa się budynek Warowni, który daje premię przeciw poznanym rodzinom stworów, bo trofea wiszą wtedy tylko w Chacie (autor, 3696-A). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty izb i poziom otwarcia przyjął autor (3682-A, 27.12.2026), a koszty domu i nowych izb idą w tej samej skali.",
+  "building": {
+    "id": "house",
+    "name": "Chata",
+    "description": "W Obozie rozbudowujesz cały dom, do 5. poziomu. Z każdym poziomem rośnie na planszy, otwiera następne izby i co dzień daje Punkty Czasu: 2 na 1. poziomie, 10 na 5.",
+    "maxLevel": 5,
+    "costs": [
+      { "resource": "wood", "levels": [20000, 140000, 350000, 550000, 1100000] },
+      { "resource": "stone", "levels": [20000, 140000, 350000, 550000, 1100000] },
+      { "resource": "iron-ore", "fromLevel": 2, "levels": [6000, 16000, 27000, 60000] }
+    ],
+    "minutes": { "levels": [60, 240, 720, 1440, 1440] },
+    "gives": "Punktów Czasu dziennie: {value}",
+    "adds": [
+      "Stanie mały dom z Izbą główną i Ogrodem, a co dzień odbierzesz 2 Punkty Czasu.",
+      "Pod domem powstanie Piwnica, a co dzień odbierzesz 4 Punkty Czasu.",
+      "Dom urośnie o piętro z Izbą łowcy, a co dzień odbierzesz 6 Punktów Czasu.",
+      "Do domu dojdzie przybudówka z Izbą gościnną, a co dzień odbierzesz 8 Punktów Czasu.",
+      "Nad Izbą gościnną otworzy się Świetlica, a pod dachem Strych. Co dzień odbierzesz 10 Punktów Czasu."
+    ]
+  },
+  "points": [2, 4, 6, 8, 10],
   "rooms": [
     {
       "id": "main",
+      "from": 1,
       "name": "Izba główna",
-      "description": "Raz dziennie zagląda tu ktoś z traktu i prosi o trochę drewna albo kamienia. W zamian zostawia coś swojego: zioła, materiał, miksturę albo potrawę. Im ładniejszy dom, tym ciekawsi goście i lepsza wymiana.",
+      "description": "Co dzień zagląda tu ktoś z traktu i prosi o drobną rzecz: trochę drewna, kamienia, ziół albo jedzenia. W zamian zostawia coś swojego. Im ładniejszy dom, tym ciekawsi goście i lepsza wymiana.",
+      "gives": "wymiany z gośćmi większe o {value}%",
       "cost": {
-        "wood": [20000, 60000, 150000, 300000, 500000],
-        "stone": [20000, 60000, 150000, 300000, 500000],
-        "iron-ore": [0, 2000, 6000, 15000, 30000]
+        "wood": [60000, 150000, 300000, 500000],
+        "stone": [60000, 150000, 300000, 500000],
+        "iron-ore": [2000, 6000, 15000, 30000]
       }
     },
     {
+      "id": "garden",
+      "from": 1,
+      "name": "Ogród",
+      "description": "Płot, ścieżka, grządki, studnia i ławka przed domem. Nic nie daje poza Wystrojem, za to najwięcej w nim do urządzania."
+    },
+    {
       "id": "cellar",
+      "from": 2,
       "name": "Piwnica",
       "description": "Chowasz tu łupy z wypraw, dzięki czemu przegrane Najazdy nie są tak bolesne.",
       "gives": "o {value}% mniej",
       "cost": {
-        "wood": [80000, 150000, 250000, 400000, 600000],
-        "stone": [80000, 150000, 250000, 400000, 600000],
-        "iron-ore": [4000, 8000, 15000, 25000, 40000]
+        "wood": [150000, 250000, 400000, 600000],
+        "stone": [150000, 250000, 400000, 600000],
+        "iron-ore": [8000, 15000, 25000, 40000]
       },
       "toll": 0.02
     },
     {
       "id": "hunter",
+      "from": 3,
       "name": "Izba łowcy",
       "description": "Pięć wybranych trofeów wieszasz tu na ścianie. Każde zdobyte na stałe podnosi Wystrój domu, a im wyższy poziom izby, tym bardziej.",
       "gives": "+{value} Wystroju za każde trofeum",
       "cost": {
-        "wood": [200000, 250000, 350000, 500000, 700000],
-        "stone": [200000, 250000, 350000, 500000, 700000],
-        "iron-ore": [10000, 15000, 20000, 30000, 50000]
+        "wood": [250000, 350000, 500000, 700000],
+        "stone": [250000, 350000, 500000, 700000],
+        "iron-ore": [15000, 20000, 30000, 50000]
       },
       "wall": 5
+    },
+    {
+      "id": "guest",
+      "from": 4,
+      "name": "Izba gościnna",
+      "description": "Gość z traktu zostaje na noc, więc nie przepada, gdy jednego dnia nie zajrzysz. Od 3. poziomu izby przychodzi dwóch gości dziennie, a na 5. trzech.",
+      "gives": "gości dziennie: {value}",
+      "cost": {
+        "wood": [300000, 400000, 550000, 750000],
+        "stone": [300000, 400000, 550000, 750000],
+        "iron-ore": [18000, 25000, 35000, 55000]
+      },
+      "guests": [1, 1, 2, 2, 3]
+    },
+    {
+      "id": "common",
+      "from": 5,
+      "name": "Świetlica",
+      "description": "Tu przyjmujesz znajomych i ludzi z gildii. Kto Cię odwiedzi, może wpisać się do księgi gości, a za odwiedziny oboje dostajecie Punkt Czasu. Im wyższy poziom, tym więcej odwiedzin dziennie się liczy: od jednych do pięciu.",
+      "gives": "odwiedzin dziennie: {value}",
+      "cost": {
+        "wood": [350000, 450000, 600000, 800000],
+        "stone": [350000, 450000, 600000, 800000],
+        "iron-ore": [20000, 30000, 40000, 60000]
+      },
+      "visits": [1, 2, 3, 4, 5]
+    },
+    {
+      "id": "attic",
+      "from": 5,
+      "name": "Strych",
+      "description": "Raz w tygodniu przeszukujesz go i znajdujesz coś zapomnianego: zioła, minerały, miksturę, potrawę albo kartę. Im wyższy poziom, tym cenniejsze rzeczy, a na 5. trafia się nawet legendarny przedmiot.",
+      "gives": "znalezisko warte {value} h wyprawy",
+      "cost": {
+        "wood": [350000, 450000, 600000, 800000],
+        "stone": [350000, 450000, 600000, 800000],
+        "iron-ore": [20000, 30000, 40000, 60000]
+      },
+      "hours": [1, 2, 3, 4, 5]
     }
   ],
-  "minutes": [60, 240, 720, 1440, 1440],
+  "minutes": [240, 720, 1440, 1440],
   "slots": [
+    {
+      "id": "house",
+      "name": "Wygląd domu",
+      "worn": "Wybrany",
+      "put": "Wybierz",
+      "looks": [
+        { "id": "shingle", "name": "Gont" },
+        { "id": "thatch", "name": "Strzecha", "cost": { "wood": 60000 } },
+        { "id": "red", "name": "Czerwona dachówka", "cost": { "wood": 40000, "stone": 160000 } },
+        { "id": "white", "name": "Bielone ściany", "cost": { "stone": 200000 } }
+      ]
+    },
     {
       "id": "main-stove",
       "room": "main",
       "name": "Piec",
       "worn": "Założony",
+      "put": "Załóż",
       "looks": [
         { "id": "stone", "name": "Kamienny" },
         { "id": "white", "name": "Bielony", "cost": { "stone": 30000 } },
@@ -56,6 +139,7 @@
       "room": "main",
       "name": "Ściany",
       "worn": "Założone",
+      "put": "Załóż",
       "looks": [
         { "id": "logs", "name": "Z bali" },
         { "id": "clay", "name": "Gliniane", "cost": { "stone": 40000 } },
@@ -67,6 +151,7 @@
       "room": "main",
       "name": "Okno",
       "worn": "Założone",
+      "put": "Załóż",
       "looks": [
         { "id": "plain", "name": "Proste" },
         { "id": "curtain", "name": "Z firanką", "cost": { "wood": 40000 } },
@@ -79,11 +164,77 @@
       "room": "main",
       "name": "Stół",
       "worn": "Założony",
+      "put": "Załóż",
       "looks": [
         { "id": "plain", "name": "Prosty" },
         { "id": "napkin", "name": "Z serwetą", "cost": { "wood": 30000 } },
         { "id": "cloth", "name": "Z obrusem", "cost": { "wood": 50000 } },
         { "id": "festive", "name": "Świąteczny", "cost": { "wood": 100000 } }
+      ]
+    },
+    {
+      "id": "garden-path",
+      "room": "garden",
+      "name": "Ścieżka",
+      "worn": "Ułożona",
+      "put": "Ułóż",
+      "looks": [
+        { "id": "dirt", "name": "Udeptana" },
+        { "id": "planks", "name": "Z desek", "cost": { "wood": 40000 } },
+        { "id": "gravel", "name": "Żwirowa", "cost": { "stone": 60000 } },
+        { "id": "slabs", "name": "Z płaskich kamieni", "cost": { "stone": 110000 } }
+      ]
+    },
+    {
+      "id": "garden-fence",
+      "room": "garden",
+      "name": "Płot",
+      "worn": "Postawiony",
+      "put": "Postaw",
+      "looks": [
+        { "id": "rails", "name": "Z żerdzi" },
+        { "id": "wattle", "name": "Pleciony", "cost": { "wood": 40000 } },
+        { "id": "pickets", "name": "Ze sztachet", "cost": { "wood": 80000 } },
+        { "id": "stone", "name": "Kamienny murek", "cost": { "stone": 130000 } }
+      ]
+    },
+    {
+      "id": "garden-beds",
+      "room": "garden",
+      "name": "Grządki",
+      "worn": "Obsiane",
+      "put": "Obsiej",
+      "looks": [
+        { "id": "vegetables", "name": "Warzywa" },
+        { "id": "herbs", "name": "Zioła", "cost": { "wood": 30000 } },
+        { "id": "flowers", "name": "Kwiaty", "cost": { "wood": 60000 } },
+        { "id": "sunflowers", "name": "Słoneczniki", "cost": { "wood": 100000 } }
+      ]
+    },
+    {
+      "id": "garden-well",
+      "room": "garden",
+      "name": "Studnia",
+      "worn": "Postawiona",
+      "put": "Postaw",
+      "looks": [
+        { "id": "logs", "name": "Z bali" },
+        { "id": "stone", "name": "Kamienna", "cost": { "stone": 70000 } },
+        { "id": "roofed", "name": "Z daszkiem", "cost": { "wood": 50000, "stone": 70000 } },
+        { "id": "sweep", "name": "Z żurawiem", "cost": { "wood": 130000 } }
+      ]
+    },
+    {
+      "id": "garden-bench",
+      "room": "garden",
+      "name": "Ławka",
+      "worn": "Postawiona",
+      "put": "Postaw",
+      "looks": [
+        { "id": "log", "name": "Z pnia" },
+        { "id": "planks", "name": "Z desek", "cost": { "wood": 30000 } },
+        { "id": "carved", "name": "Rzeźbiona", "cost": { "wood": 80000 } },
+        { "id": "stone", "name": "Kamienna", "cost": { "stone": 90000 } }
       ]
     }
   ],
@@ -100,84 +251,135 @@
       { "level": 250, "amount": 40000 }
     ],
     "share": [[0.03, 0.04], [0.04, 0.05], [0.05, 0.06], [0.06, 0.07], [0.07, 0.08]],
+    "scale": { "wood": 1, "stone": 1, "iron-ore": 0.3 },
     "step": 10,
+    "most": 40,
     "worth": { "least": 1.5, "most": 3 },
-    "newest": 3
+    "newest": 3,
+    "acorn": [10, 12, 15, 17, 20]
   },
   "guests": [
     {
       "id": "merchant",
       "from": 0,
-      "resource": "wood",
-      "kinds": ["herb", "material", "potion", "dish"],
-      "worth": 1.8,
       "name": "Wędrowny kupiec",
-      "says": "Koło mi pękło na samym środku traktu. Dasz trochę drewna na nowe?"
+      "worth": 1.8,
+      "kinds": ["herb", "material", "potion", "dish"],
+      "asks": [
+        { "kind": "resource", "key": "wood", "says": "Koło mi pękło na samym środku traktu. Dasz trochę drewna na nowe?" },
+        { "kind": "dish", "says": "Od rana nic nie jadłem, a do targu jeszcze pół dnia drogi. Masz coś gotowego do jedzenia?" },
+        { "kind": "material", "says": "Na targu wszyscy pytają o materiały ze stworów, a ja mam pusty wóz. Odstąpisz mi trochę?" },
+        { "kind": "potion", "says": "Droga prowadzi przez puszczę, a mnie skończyły się mikstury. Dasz coś na wszelki wypadek?" }
+      ]
     },
     {
       "id": "gatherer",
       "from": 0,
-      "resource": "stone",
-      "kinds": ["herb"],
-      "worth": 1.8,
       "name": "Zbieraczka ziół",
-      "says": "Ulewa rozmyła mi palenisko i nie mam na czym warzyć ziół. Znajdzie się u Ciebie trochę kamienia?"
+      "worth": 1.8,
+      "kinds": ["herb", "potion"],
+      "asks": [
+        { "kind": "resource", "key": "stone", "says": "Ulewa rozmyła mi palenisko i nie mam na czym warzyć ziół. Znajdzie się u Ciebie trochę kamienia?" },
+        { "kind": "herb", "says": "Zioła, po które szłam, przekwitły tydzień temu. Masz może trochę swoich?" },
+        { "kind": "crop", "says": "Na ziołach się znam, ale w polu nic mi nie rośnie. Dasz trochę plonów na zupę?" },
+        { "kind": "fish", "says": "Na kaszel najlepsza jest zupa z ryb, a ja nie umiem ich łowić. Podzielisz się swoimi?" }
+      ]
     },
     {
       "id": "shepherd",
       "from": 0,
-      "resource": "wood",
-      "kinds": ["dish"],
-      "worth": 1.8,
       "name": "Pasterz",
-      "says": "Wilki połamały mi płot i owce się rozbiegły. Masz może trochę drewna na nowy?"
+      "worth": 1.8,
+      "kinds": ["dish", "material"],
+      "asks": [
+        { "kind": "resource", "key": "wood", "says": "Wilki połamały mi płot i owce się rozbiegły. Masz może trochę drewna na nowy?" },
+        { "kind": "crop", "says": "Susza wypaliła mi pastwisko i owce nie mają co jeść. Znajdzie się trochę plonów?" },
+        { "kind": "herb", "says": "Owce kaszlą od tygodnia i nie wiem, co im jest. Dasz mi trochę ziół?" },
+        { "kind": "dish", "says": "Od trzech dni jem sam ser. Masz może coś ciepłego?" }
+      ]
     },
     {
       "id": "huntress",
       "from": 100,
-      "resource": "wood",
-      "kinds": ["material"],
-      "worth": 2,
       "name": "Łowczyni",
-      "says": "Dzik wywrócił mi wóz i złamał dyszel. Dasz trochę drewna? Naprawię go sama."
+      "worth": 2,
+      "kinds": ["material"],
+      "asks": [
+        { "kind": "resource", "key": "wood", "says": "Dzik wywrócił mi wóz i złamał dyszel. Dasz trochę drewna? Naprawię go sama." },
+        { "kind": "resource", "key": "iron-ore", "says": "Skończyły mi się groty do strzał. Dasz trochę rudy żelaza na nowe?" },
+        { "kind": "dish", "says": "Trzeci dzień idę za jednym jeleniem i skończył mi się prowiant. Masz coś do zjedzenia?" },
+        { "kind": "potion", "says": "Tropię stwora, który jest dla mnie za silny. Z miksturą miałabym szansę. Masz coś takiego?" }
+      ]
     },
     {
       "id": "innkeeper",
       "from": 100,
-      "resource": "stone",
-      "kinds": ["dish"],
-      "worth": 2,
       "name": "Karczmarka z traktu",
-      "says": "Piec mi się zawalił, a goście czekają na obiad. Poratujesz mnie kamieniem?"
+      "worth": 2,
+      "kinds": ["dish"],
+      "asks": [
+        { "kind": "resource", "key": "stone", "says": "Piec mi się zawalił, a goście czekają na obiad. Poratujesz mnie kamieniem?" },
+        { "kind": "fish", "says": "Rybak nie przyjechał, a w karczmie wszyscy pytają o rybę. Masz jakieś na zbyciu?" },
+        { "kind": "crop", "says": "Wieczorem zjedzie się do mnie pół okolicy, a spiżarnia świeci pustkami. Dasz mi trochę plonów?" },
+        { "kind": "herb", "says": "Bez ziół moja polewka smakuje jak woda ze studni. Masz trochę?" }
+      ]
     },
     {
       "id": "apothecary",
       "from": 250,
-      "resource": "stone",
-      "kinds": ["potion"],
-      "worth": 2.2,
       "name": "Wędrowny aptekarz",
-      "says": "Moździerz spadł mi z wozu i rozbił się w drobny mak. Dasz trochę kamienia na nowy?"
+      "worth": 2.2,
+      "kinds": ["potion"],
+      "asks": [
+        { "kind": "resource", "key": "stone", "says": "Moździerz spadł mi z wozu i rozbił się w drobny mak. Dasz trochę kamienia na nowy?" },
+        { "kind": "herb", "says": "Pół wioski leży z gorączką, a mnie skończyły się zioła. Masz jakieś?" },
+        { "kind": "material", "says": "Do tego leku potrzebuję czegoś ze stwora, a na polowanie jestem za stary. Masz trochę materiału?" },
+        { "kind": "dish", "says": "Leczę innych, a sam zapominam jeść. Znajdzie się coś ciepłego?" }
+      ]
     },
     {
       "id": "bridge-builder",
       "from": 500,
-      "resource": "stone",
-      "kinds": ["material"],
-      "worth": 2.4,
       "name": "Budowniczy mostów",
-      "says": "Rzeka zabrała mi most, który stawiałem całe lato. Zacznę od nowa, jeśli dasz trochę kamienia."
+      "worth": 2.4,
+      "kinds": ["material"],
+      "asks": [
+        { "kind": "resource", "key": "stone", "says": "Rzeka zabrała mi most, który stawiałem całe lato. Zacznę od nowa, jeśli dasz trochę kamienia." },
+        { "kind": "resource", "key": "wood", "says": "Kamienny łuk już stoi, brakuje tylko poręczy. Dasz trochę drewna?" },
+        { "kind": "resource", "key": "iron-ore", "says": "Bez żelaznych klamer most nie przetrwa wiosny. Dasz mi trochę rudy żelaza?" },
+        { "kind": "dish", "says": "Moi ludzie od świtu pracują o suchym chlebie. Masz dla nich coś porządnego do jedzenia?" }
+      ]
     },
     {
       "id": "envoy",
       "from": 1000,
-      "resource": "wood",
-      "kinds": ["herb", "material", "potion", "dish"],
-      "worth": 2.6,
       "name": "Poseł księcia",
-      "says": "Zbójcy spalili nam wóz, a do grodu jeszcze trzy dni drogi. Wystarczy nam trochę drewna, żeby ruszyć dalej."
+      "worth": 2.6,
+      "kinds": ["herb", "material", "potion", "dish"],
+      "asks": [
+        { "kind": "resource", "key": "wood", "says": "Zbójcy spalili nam wóz, a do grodu jeszcze trzy dni drogi. Wystarczy nam trochę drewna, żeby ruszyć dalej." },
+        { "kind": "material", "says": "Książę zbiera osobliwości ze wszystkich krain. Masz dla niego coś ze stworów?" },
+        { "kind": "potion", "says": "Książę wybiera się na łowy i boi się, że wróci z niczym. Dasz mu mikstury na drogę?" },
+        { "kind": "fish", "says": "Książę zaprosił gości na rybę, a w stawie nie ma ani jednej. Uratujesz ucztę?" }
+      ]
     }
   ],
+  "attic": {
+    "kinds": ["herb", "mineral", "potion", "dish", "card"],
+    "newest": 6,
+    "legendary": { "level": 5, "chance": 0.04, "rarity": "legendary" }
+  },
+  "common": {
+    "perVisitor": 5,
+    "points": 1,
+    "entries": 20,
+    "length": 140
+  },
+  "hall": {
+    "id": "trophy-hall",
+    "name": "Sala Bestiariusza",
+    "description": "Długa sala z rycinami stworów i księgami o ich zwyczajach. Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim."
+  },
   "posters": {
     "footer": "Za pokonanie poszukiwanego odbierzesz u sołtysa złoto i Punkty Czasu. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Możesz mieć jeden list naraz, a nowe pojawiają się codziennie."
   },
@@ -185,23 +387,29 @@
     "errors": {
       "locked": "Chatę postawisz od {level}. poziomu postaci.",
       "invalid_room": "Nie ma takiej izby.",
-      "main_first": "Najpierw postaw izbę główną.",
+      "no_room": "Tej izby jeszcze nie ma. Pojawi się na {level}. poziomie Chaty.",
+      "house_level": "Izba nie może wyprzedzić całego domu. Najpierw rozbuduj Chatę do {level}. poziomu.",
       "building": "W Chacie trwa już jedna budowa. Poczekaj, aż się skończy.",
       "max_level": "Ta izba ma już najwyższy poziom.",
       "not_building": "W Chacie nic się teraz nie buduje.",
       "not_enough": "Brakuje zasobów na tę budowę.",
       "not_enough_look": "Brakuje zasobów na ten wygląd.",
       "invalid_look": "Nie ma takiego wyglądu.",
-      "no_room": "Najpierw postaw tę izbę.",
       "owned": "Masz już ten wygląd.",
       "not_owned": "Nie masz jeszcze tego wyglądu.",
       "invalid_wall": "Na ścianie powiesisz najwyżej {count} różnych trofeów i tylko takie, które masz.",
       "invalid_answer": "Zgódź się albo odmów.",
       "no_guest": "Tego gościa już tu nie ma.",
       "not_enough_guest": "Gość prosi o więcej, niż masz.",
+      "points_taken": "Dzisiejsze Punkty Czasu już masz. Następne odbierzesz jutro.",
+      "searched": "Strych jest już przeszukany. Zajrzyj tu znowu w poniedziałek.",
+      "bag_full": "To, co leży na Strychu, nie zmieści się w plecaku. Zrób miejsce i przeszukaj go jeszcze raz.",
       "no_house": "Ta postać nie ma jeszcze Chaty.",
       "own_house": "„Podoba mi się” zostawisz tylko w cudzej Chacie.",
-      "liked": "W tej Chacie jest już dziś Twoje „Podoba mi się”. Następne zostawisz jutro."
+      "liked": "W tej Chacie jest już dziś Twoje „Podoba mi się”. Następne zostawisz jutro.",
+      "no_book": "Do księgi gości wpisują się znajomi gospodarza i ludzie z jego gildii.",
+      "signed": "Dziś masz już tu swój wpis. Następny dodasz jutro.",
+      "no_entry": "Tego wpisu już nie ma."
     }
   }
 }

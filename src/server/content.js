@@ -336,6 +336,18 @@ function prepare(built, lang) {
   // The Chata (house.js), only where HOUSE is on.
   const own = built.house;
   Object.defineProperty(built, 'house', { get: () => (houseOn() ? own : null) });
+  // From the day the trophies hang in the Chata the Warownia's hall, whose bonus
+  // is for the families known in the Bestiariusz, is called after it (the
+  // author's 3696-A).
+  if (own?.hall) {
+    const { buildings, buildingsById } = built;
+    const hall = { ...buildingsById[own.hall.id], ...own.hall };
+    const hallParts = {
+      on: { buildings: buildings.map((one) => (one.id === hall.id ? hall : one)), buildingsById: Object.assign(Object.create(null), buildingsById, { [hall.id]: hall }) },
+      off: { buildings, buildingsById },
+    };
+    for (const key of ['buildings', 'buildingsById']) Object.defineProperty(built, key, { get: () => hallParts[houseOn() ? 'on' : 'off'][key] });
+  }
 
   // The Osada with the Bractwa module (#366; withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
   // without anything of it elsewhere, as before it.

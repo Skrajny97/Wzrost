@@ -27,7 +27,7 @@ import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
 // [Chata]
-import { guestWaits } from './state.js';
+import { houseWaits } from './state.js';
 // [/Chata]
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
@@ -655,7 +655,7 @@ function campNow(now = serverNow()) {
     fullStores(state.character, now).length > 0 && t('pełny magazyn'),
     trainedYard(state.character, now) && t('trening do odebrania'),
     // [Chata]
-    guestWaits(now) && t('gość w Chacie'),
+    houseWaits(now) && t('coś czeka w Chacie'),
     // [/Chata]
   ].filter(Boolean);
   return { building, busy, ready: waits.length > 0, waits, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ...waits].filter(Boolean).join(', ') };

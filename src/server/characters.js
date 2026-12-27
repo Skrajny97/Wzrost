@@ -207,7 +207,8 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
-import { houseAsked, houseNews, houseNewsSql, houseRecount } from './house.js';
+import { houseAsked, houseBuilding, houseNews, houseNewsSql, houseRecount } from './house.js';
+import { booksGone } from './house-visits.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
@@ -1835,6 +1836,9 @@ function campView(player, levels, now) {
       spirit: spiritView(player, built, queue, now),
     },
     collector: collectorView(player.row),
+    // The Chata, raised with the camp's buildings but not one of those the
+    // Kamień węgielny counts (house.js), only where HOUSE is on.
+    ...(houseOn() && { house: houseBuilding(player, now) }),
     level: {
       id: camp.id,
       name: camp.name,
@@ -1947,8 +1951,10 @@ function spiritView(player, open, queue, now) {
   const wallet = walletOf(player.row);
   // With the Warownia in the game, what its transformation still needs too,
   // and once it stands the resource buildings' levels up to 20 (618).
+  // And the Chata's (house.js), where the character may have one.
+  const house = houseOn() && rowUnlocked('house', player.row) ? [content().house.building] : [];
   const needs = campNeeds(
-    fortressOn() && content().camp.fortress ? [...open, content().camp.fortress] : open,
+    [...open, ...(fortressOn() && content().camp.fortress ? [content().camp.fortress] : []), ...house],
     player.buildings,
     queue,
     content(),
@@ -2895,7 +2901,7 @@ export async function getCharacter(context) {
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(houseOn() && { houseNews: houseNews(player.house, context.now) }) });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the
@@ -3490,6 +3496,8 @@ export function characterRemoval(db, id, now) {
     // Its tags in the chat, and the tags in its messages (mentions.js).
     db.prepare('DELETE FROM chat_mentions WHERE character_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id, id),
     db.prepare('DELETE FROM chat_messages WHERE character_id = ? OR recipient_id = ?').bind(id, id),
+    // The guest book of its Chata (house-visits.js).
+    booksGone(db, '= ?', id),
     db.prepare('DELETE FROM chat_closed WHERE character_id = ? OR other_id = ?').bind(id, id),
     db.prepare('DELETE FROM reports WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM activities WHERE character_id = ?').bind(id),

@@ -1,65 +1,82 @@
-// The Chata over the API (house.js in the engine, data/house.json;
-// DECISIONS.md, „Chata: zasady, dane i serwer”): a character's own house in
-// the Obóz, only where HOUSE is on (elsewhere index.js has no routes of it),
-// from the level of its unlock. One room is built at a time, beside the
-// camp's own builds, for the camp's resources, the Skrzynia Konta's too
-// (at-hand.js); a build called off gives everything back. A look is bought
-// once and then changed freely. The guest of a day is kept as the day's
-// first look drew it, so nothing changes it till midnight, and is answered
-// once. Others see the house by its character's name and may leave it one
-// „Podoba mi się” a day.
+// The Chata over the API (house.js, house-guests.js and house-attic.js in the
+// engine, data/house.json; DECISIONS.md, „Chata: poziom domu i siedem izb”): a
+// character's own house in the Obóz, only where HOUSE is on (elsewhere index.js
+// has no routes of it), from the level of its unlock. The whole house is a
+// building of the camp, raised with its others in its queue (camp.js); with its
+// levels come its rooms and the day's Punkty Czasu. One room is raised at a
+// time, beside the camp's builds, for the camp's resources, the Skrzynia
+// Konta's too (at-hand.js); a build called off gives everything back. A look is
+// bought once and then changed freely. The guests are kept as the first look of
+// a day drew them, so nothing changes them, and each is answered once. What
+// others see of a house, and the Świetlica, is in house-visits.js.
 //
-// A house has a row of its own (`houses`) from its first build on, read in
-// one go with its character. Every change is one batch that holds only while
-// the house, and the character where it pays or gets something, are as read
-// (atomic.js), so two taps at once do one thing.
+// A house has a row of its own (`houses`) from the first look at it once it
+// stands, read in one go with its character. Every change is one batch that
+// holds only while the house, and the character where it pays or gets
+// something, are as read (atomic.js), so two taps at once do one thing.
 
+import { atticFind, atticItem } from '../engine/house-attic.js';
+import { exchangeDrops, exchangeGrowth, knownGoods, withGuests } from '../engine/house-guests.js';
 import {
   beginBuild,
   buildBlock,
   cellarKeeps,
-  guestOf,
+  dayPoints,
   hasLook,
-  houseAt,
   houseDecor,
+  houseFrom,
+  houseState,
   levelOf,
   lookBlock,
   lookDecor,
   lookOf,
   lookShown,
-  newHouse,
   roomCost,
   roomMinutes,
+  roomOf,
+  roomsOf,
+  slotsOf,
   topLevel,
   trophyDecor,
+  visitsCounted,
   wallBlock,
   wallPlaces,
   withLook,
   withLookBought,
 } from '../engine/house.js';
-import { heldTrophies, missingFor, newestTrophies, parseStack, questPeriod, samePeriod, wantsOf } from '../engine/index.js';
+import { buildMinutes, buildingLevel, campLevel, gearKey, goodStock, heldTrophies, itemName, laterPeriod, missingFor, newestTrophies, parseStack, plannedLevel, questPeriod, samePeriod, upgradeCost, wantsOf } from '../engine/index.js';
 import { decimalText } from '../engine/text.js';
+import { itemInserts } from './arena-rewards.js';
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { characterView, keptAndLoaded, loadPlayer, requirePlayer, walletOf } from './characters.js';
+import { cardGains, cardsDropFor, sourceCards } from './cards.js';
+import { bagCapacityOf, bagPlaces, buildQueue, characterView, equippedItems, keptAndLoaded, knowingCharacter, loadPlayer, requirePlayer, settlementGoods, walletOf } from './characters.js';
 import { content } from './content.js';
 import { houseOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
-import { nameKey } from './names.js';
-import { addTo } from './professions.js';
-import { OWN_CHARACTERS } from './roles.js';
-import { OF_SESSION, requirePlayable, requirePlayableWith } from './sessions.js';
+import { counted, foreign } from './market.js';
+import { acornOf, oakAwake, withDrops } from './oak.js';
+import { OF_SESSION } from './sessions.js';
 import { goodLabel } from './settlement.js';
 
-const rules = () => content().house;
-const today = (now) => questPeriod('daily', now, content());
-// Where a character keeps each kind of the goods a guest leaves.
-const STORES = { herb: 'herbs', material: 'materials', potion: 'potions', dish: 'pantry' };
+export const rules = () => content().house;
+export const today = (now) => questPeriod('daily', now, content());
+const thisWeek = (now) => questPeriod('weekly', now, content());
+// The whole house among the camp's buildings (house.json, building).
+const HOUSE = 'house';
+// Where a character keeps each kind of goods, and as what the Encyklopedia has
+// them (foreign in market.js).
+const STORES = { resource: 'resources', herb: 'herbs', material: 'materials', potion: 'potions', dish: 'pantry', fish: 'pantry', crop: 'pantry', mineral: 'minerals' };
+const FOREIGN = { dish: 'pantry', fish: 'pantry', crop: 'pantry' };
 
 // A refusal by the name of its text (texts.errors in the data).
-const STATUS = { locked: 403, no_house: 404, invalid_room: 400, invalid_look: 400, invalid_wall: 400, invalid_answer: 400 };
-const refused = (code, vars = {}) => new ApiError(STATUS[code] ?? 409, code, rules().texts.errors[code].replace(/\{(\w+)\}/g, (whole, name) => vars[name] ?? whole));
+const STATUS = { locked: 403, no_house: 404, no_entry: 404, no_book: 403, invalid_room: 400, invalid_look: 400, invalid_wall: 400, invalid_answer: 400 };
+export const refused = (code, vars = {}) => new ApiError(STATUS[code] ?? 409, code, rules().texts.errors[code].replace(/\{(\w+)\}/g, (whole, name) => vars[name] ?? whole));
+// The same for a Block of the engine, or nothing for none.
+function allowed(block) {
+  if (block) throw refused(block.code, block);
+}
 
 const trophiesOf = (row) => heldTrophies(JSON.parse(row.discovered ?? '{}'), content());
 // The Wystrój of a house with the trophies its character holds.
@@ -67,76 +84,124 @@ const decorOf = (house, row) => houseDecor(house, trophiesOf(row).length, conten
 
 // ---- The house as it is now ----
 
-// The house of a character from its row in `houses` (`kept`, or none): the
-// build whose time has passed counted in, the Wystrój with what it has
-// brought and the trophies won since, never less than it was, and the guest
-// of today. `moved`: it is not as kept any more, so a look has to keep it.
-function readHouse(kept, row, now) {
-  const stored = kept ? JSON.parse(kept.state) : newHouse();
-  const built = houseAt(stored, now);
+// A house of anybody in SQL, by the id of its character: the level the camp has
+// for it and what it keeps, null for nobody's; and the house out of that.
+export const houseSql = (whose) =>
+  houseOn() ? `(SELECT json_object('level', b.level, 'endsAt', b.ends_at, 'state', h.state) FROM buildings b LEFT JOIN houses h ON h.character_id = b.character_id WHERE b.character_id = ${whose} AND b.building_id = '${HOUSE}')` : 'NULL';
+export function houseRead(found, now) {
+  if (!found) return null;
+  const { state, ...built } = JSON.parse(found);
+  return houseFrom(state && JSON.parse(state), buildingLevel(built, now), now);
+}
+// The level of an explorer's cellar for the Najazdy (invasions.js).
+export function cellarOf(found, now) {
+  const house = houseRead(found, now);
+  return house ? levelOf(house, 'cellar', content()) : 0;
+}
+
+// The house of the player's character from its row in `houses` (`kept`, or
+// none) and its camp's buildings: with what time has brought, the Wystrój never
+// less than it was, and the guests of today. `moved`: it is not as kept any
+// more, so a look has to keep it.
+function readHouse(kept, player, now) {
+  const { row, buildings } = player;
+  const state = kept && JSON.parse(kept.state);
+  const built = houseFrom(state, buildingLevel(buildings[HOUSE], now), now);
   const decor = Math.max(kept?.decor ?? 0, decorOf(built, row));
-  const house = withGuest(built, row, decor, now);
-  return { house, decor, likes: kept?.likes ?? 0, version: kept?.version ?? null, moved: house !== stored || (kept?.decor ?? 0) !== decor };
+  const house = guestsIn(built, player, decor, now);
+  const moved = built.level > 0 && (!kept || kept.decor !== decor || JSON.stringify(houseState(house)) !== JSON.stringify(houseState(houseFrom(state, built.level, 0))));
+  return { house, decor, likes: kept?.likes ?? 0, version: kept?.version ?? null, moved };
 }
 
-// With today's guest in place of the one of a day gone by.
-function withGuest(house, row, decor, now) {
-  const day = today(now).key;
-  if (samePeriod(house.guest?.day, day)) return house;
-  const guest = guestOf({ id: row.id, day, level: row.level, classLevel: row.class_level, room: levelOf(house, 'main'), decor }, content());
-  return guest ? { ...house, guest } : house;
+// With the guests of today, and of the night before where they stay for it.
+function guestsIn(house, { row }, decor, now) {
+  const { key, startsAt } = today(now);
+  // What it knows is asked for only as somebody new comes.
+  let known = null;
+  const host = {
+    id: row.id,
+    level: row.level,
+    classLevel: row.class_level,
+    decor,
+    get knows() {
+      return (known ??= knownGoods(knowingCharacter(row), content()));
+    },
+  };
+  return withGuests(house, host, { today: key, before: today(startsAt - 1).key }, content());
 }
 
-// The character of the request with its house, read together.
-async function atHouse(context) {
+// The character of the request with its house, read together. `standing`: only
+// one that stands.
+async function atHouse(context, standing = true) {
   const db = context.env.DB;
   const { session, player, read } = await requirePlayer(context, (id) => [db.prepare(`SELECT state, decor, likes, version FROM houses WHERE character_id = ${OF_SESSION.id}`).bind(id)]);
   const { row } = player;
-  if (!rowUnlocked('house', row)) throw refused('locked', { level: content().unlocksById.house.level });
-  return { db, session, player, row, read: readHouse(read[0].results[0], row, context.now) };
+  if (!rowUnlocked(HOUSE, row)) throw refused('locked', { level: content().unlocksById.house.level });
+  const found = readHouse(read[0].results[0], player, context.now);
+  if (standing && found.house.level < 1) throw refused('no_house');
+  return { db, session, player, row, read: found };
 }
 
 // What was read with the house changed.
 const withHouse = (read, house, row) => ({ ...read, house, decor: Math.max(read.decor, decorOf(house, row)) });
 
 // The writes that keep a house (withHouse), only while nobody has changed it
-// since it was read.
+// since it was read. `level`: the one its Wystrój was counted with (settleHouses).
 function houseWrites(db, row, { version, house, decor }) {
-  const values = [JSON.stringify(house), decor, house.build?.endsAt ?? null, row.id];
+  const values = [JSON.stringify(houseState(house)), decor, house.level, house.build?.endsAt ?? null, row.id];
   return version === null
-    ? [assertion(db, 'NOT EXISTS (SELECT 1 FROM houses WHERE character_id = ?)', [row.id]), db.prepare('INSERT INTO houses (state, decor, recount_at, character_id) VALUES (?, ?, ?, ?)').bind(...values)]
+    ? [assertion(db, 'NOT EXISTS (SELECT 1 FROM houses WHERE character_id = ?)', [row.id]), db.prepare('INSERT INTO houses (state, decor, level, recount_at, character_id) VALUES (?, ?, ?, ?, ?)').bind(...values)]
     : [
         assertion(db, '(SELECT version FROM houses WHERE character_id = ?) = ?', [row.id, version]),
-        db.prepare('UPDATE houses SET state = ?, decor = MAX(decor, ?), recount_at = ?, version = version + 1 WHERE character_id = ?').bind(...values),
+        db.prepare('UPDATE houses SET state = ?, decor = MAX(decor, ?), level = ?, recount_at = ?, version = version + 1 WHERE character_id = ?').bind(...values),
       ];
 }
 
-// The write that takes resources from a character (or with `sign` 1 gives
-// them back), and puts `goods` ({ sql, binds } of addTo) with its own.
-function resourcesMoved(db, id, amounts, sign, goods = { sql: '', binds: [] }) {
-  const moved = Object.entries(amounts).map(([resource, amount]) => [`$."${resource}"`, sign * amount]);
-  return db
-    .prepare(`UPDATE characters SET resources = json_set(resources, ${moved.map(() => '?, COALESCE(json_extract(resources, ?), 0) + ?').join(', ')})${goods.sql}, version = version + 1 WHERE id = ?`)
-    .bind(...moved.flatMap(([path, amount]) => [path, path, amount]), ...goods.binds, id);
+// The write that puts pieces into a character's goods and takes them away
+// (`goods`, each { kind, key, count }, less than 0 to take), and with it `also`
+// ({ sql, binds }, a SET's own). What is left at 0 goes, but for the camp's
+// resources.
+function goodsMoved(db, id, goods, also = []) {
+  const moved = {};
+  for (const { kind, key, count } of goods) {
+    const by = (moved[STORES[kind]] ??= {});
+    by[key] = (by[key] ?? 0) + count;
+  }
+  const sets = Object.entries(moved).map(([column, by]) => {
+    const { sql, binds } = counted(`characters.${column}`, by);
+    return { sql: `${column} = ${column === 'resources' ? sql : `(SELECT COALESCE(json_group_object(key, value), '{}') FROM json_each(${sql}) WHERE value > 0)`}`, binds };
+  });
+  const all = [...sets, ...also];
+  return db.prepare(`UPDATE characters SET ${[...all.map((one) => one.sql), 'version = version + 1'].join(', ')} WHERE id = ?`).bind(...all.flatMap((one) => one.binds), id);
 }
+const resourcesOf = (amounts, sign) => Object.entries(amounts).map(([key, amount]) => ({ kind: 'resource', key, count: sign * amount }));
 
 // ---- What the page shows ----
 
 const percent = (share) => Math.round(share * 1000) / 10;
 
 // What a level of a room gives, as the number in its words (`gives` in the
-// data): the cellar, how many per cent less a Najeźdźca takes; the hunter's
-// room, the Wystrój of each trophy. A room without words of its own says it
-// all in its description.
+// data), or 0 for nothing yet: the main room, how many per cent larger an
+// exchange with a guest is than at its first level; the cellar, how many per
+// cent less a Najeźdźca takes; the hunter's room, the Wystrój of each trophy;
+// the others, their own list of the data.
 const VALUES = {
+  main: (level) => Math.round(100 * exchangeGrowth(level, content())),
   cellar: (level) => percent(cellarKeeps(level, content())),
   hunter: (level) => trophyDecor(level, content()),
+  guest: (level) => roomOf('guest', content()).guests[level - 1],
+  common: (level) => roomOf('common', content()).visits[level - 1],
+  attic: (level) => roomOf('attic', content()).hours[level - 1],
 };
-const given = ({ id, gives }, level) => (gives && VALUES[id] ? gives.replace('{value}', decimalText(VALUES[id](level), content())) : null);
+function given({ id, gives }, level) {
+  const value = VALUES[id]?.(level);
+  return gives && value ? gives.replace('{value}', decimalText(value, content())) : null;
+}
 
 function roomView(house, room) {
-  const { id, name, description } = room;
-  const level = levelOf(house, id);
+  const { id, name, description, cost } = room;
+  if (!cost) return { id, name, description, level: null, effect: null, next: null };
+  const level = levelOf(house, id, content());
   const next = level < topLevel(content()) ? level + 1 : null;
   const [now, then] = [given(room, level), next && given(room, next)];
   return {
@@ -144,42 +209,47 @@ function roomView(house, room) {
     name,
     description,
     level,
-    maxLevel: topLevel(content()),
-    effect: level > 0 ? now : null,
-    // Why it cannot be built yet, in words, null where it can: the main room
-    // comes first.
-    shut: id === 'main' || levelOf(house, 'main') > 0 ? null : rules().texts.errors.main_first,
-    // `effect` only where the next level gives more than this one, and the
-    // Wystrój that any level adds.
-    next: next && { level: next, effect: then === now ? null : then, decor: rules().decor.level, cost: roomCost(id, next, content()), minutes: roomMinutes(next, content()) },
+    effect: now,
+    // `effect` only where the next level gives more than this one, the Wystrój
+    // that any level adds, and the level the whole house needs first (`house`).
+    next: next && { level: next, effect: then === now ? null : then, decor: rules().decor.level, cost: roomCost(id, next, content()), minutes: roomMinutes(next, content()), house: next > house.level ? next : null },
   };
 }
 
-// The slots with looks to choose from (one without a drawing yet has none),
-// and the look each of them shows, by its id, for the drawing of the house.
-const slotsShown = () => rules().slots.filter((slot) => slot.looks.length > 0);
-const looksOf = (house) => Object.fromEntries(slotsShown().map((slot) => [slot.id, lookShown(house, slot)]));
+// The look each slot of the house shows, by its id, for its drawing.
+export const looksOf = (house) => Object.fromEntries(slotsOf(house, content()).map((slot) => [slot.id, lookShown(house, slot)]));
 const slotView = (house) => (slot) => ({
   id: slot.id,
   room: slot.room ?? null,
   name: slot.name,
   worn: slot.worn,
+  put: slot.put,
   looks: slot.looks.map((look) => ({ id: look.id, name: look.name, cost: look.cost ?? null, decor: lookDecor(look, content()), owned: hasLook(house, slot, look), worn: lookShown(house, slot) === look.id })),
 });
 
-// Those at the door, none before the main room stands and once answered. The
-// page answers one by its `key`, so that a page left open since yesterday
-// answers nobody of today.
-const guestsView = (house) =>
-  [house.guest].filter((guest) => guest && !guest.answer).flatMap((guest) => {
-    const who = rules().guests.find((one) => one.id === guest.id);
-    return who ? [{ key: guest.day, id: who.id, name: who.name, says: who.says, asks: { resource: who.resource, amount: guest.amount }, leaves: goodView(guest) }] : [];
-  });
 const goodView = ({ kind, key, count }) => ({ kind, key, name: goodLabel({ kind, key }), count, ...(kind === 'material' && { rarity: parseStack(key).rarityId }) });
+
+// Those who wait for an answer, who came first first. Each is answered by its
+// `key`, so that a page left open since yesterday answers nobody of today.
+// `stayed`: the night before; `have`: how much of what one asks for the character
+// has; `acorn`: how much of an acorn the exchange is, only once the oak is awake.
+const guestKey = ({ day, n }) => `${day}/${n}`;
+const waitingGuests = (house) => house.guests.filter((guest) => !guest.answer && rules().guests.some((one) => one.id === guest.id));
+function guestsView(house, player, now) {
+  const guests = waitingGuests(house);
+  if (guests.length === 0) return [];
+  const stocks = settlementGoods(player.row, player.items, now);
+  const acorn = acornOf(player.row, exchangeDrops(house, content()));
+  return guests.map((guest) => {
+    const who = rules().guests.find((one) => one.id === guest.id);
+    const request = who.asks.find(({ kind, key }) => kind === guest.ask.kind && (!key || key === guest.ask.key)) ?? who.asks[0];
+    return { key: guestKey(guest), id: who.id, name: who.name, ...(guest.day !== today(now).key && { stayed: true }), says: request.says, asks: { ...goodView(guest.ask), have: goodStock(guest.ask, stocks, content()) }, leaves: goodView(guest.leave), ...(acorn && { acorn }) };
+  });
+}
 
 // The trophies on the wall, place by place, null for an empty one and for that
 // of a creature the game no longer has.
-const wallView = (house) =>
+export const wallView = (house) =>
   Array.from({ length: wallPlaces(content()) }, (_, place) => {
     const trophy = content().trophyByMonster[house.wall[place]];
     return trophy ? { id: trophy.id, monster: trophy.monster, name: trophy.name, rarity: content().monstersById[trophy.monster].rarity } : null;
@@ -192,45 +262,87 @@ function trophiesView(house, held) {
   return { held, next: next && { count: next, left: next - held }, wall: wallView(house) };
 }
 
-// The player's own house. `nextGuestAt`: when somebody else will look in, the
-// next Polish midnight, null before there is a room to look into.
-function houseView(row, { house, decor, likes }, now) {
-  return {
-    decor,
-    likes,
-    rooms: rules().rooms.map((room) => roomView(house, room)),
-    build: house.build,
-    looks: looksOf(house),
-    slots: slotsShown().map(slotView(house)),
-    guests: guestsView(house),
-    nextGuestAt: levelOf(house, 'main') > 0 ? today(now).endsAt : null,
-    trophies: trophiesView(house, trophiesOf(row).length),
-  };
+// The week's find as the page tells it: a card's by the creature it is of, an
+// item's by no more than its rarity, as it is long in the bag or gone from it.
+function findView({ kind, key, count }) {
+  if (kind === 'card') return { kind, name: content().monstersById[key]?.name ?? null, count };
+  if (kind === 'pack') return { kind, name: content().cards.texts.packName, count };
+  if (kind === 'item') return { kind, rarity: key, count };
+  return goodView({ kind, key, count });
 }
 
-// From when somebody waits at the door, for the dot on the Obóz's tab
-// (`houseNews`): 0 while a guest does, or will as soon as the player looks in;
-// else the moment it begins, the next midnight or the end of the main room's
-// build; null while there is no room to look into.
-function guestAt(house, now) {
-  const { key, endsAt } = today(now);
-  if (levelOf(house, 'main') < 1) return house.build?.room === 'main' ? house.build.endsAt : null;
-  return samePeriod(house.guest?.day, key) && house.guest.answer ? endsAt : 0;
+// From when there is something to do in the house (`houseNews`), for the dot on
+// the Obóz's tab: { guest, points, attic }, each 0 while it waits, else the
+// moment it does, or null for never. Before the house stands, nothing; one that
+// is being built has its guest and its Punkty Czasu from the build's end on.
+function newsOf(house, built, now) {
+  if (house.level < 1) return built ? { guest: built.endsAt, points: built.endsAt, attic: null } : { guest: null, points: null, attic: null };
+  const [day, week] = [today(now), thisWeek(now)];
+  const come = house.guests.some((guest) => guest.day === day.key || laterPeriod(guest.day, day.key));
+  return {
+    guest: !come || waitingGuests(house).length > 0 ? 0 : day.endsAt,
+    points: samePeriod(house.points, day.key) ? day.endsAt : 0,
+    attic: levelOf(house, 'attic', content()) < 1 ? null : samePeriod(house.attic?.week, week.key) ? week.endsAt : 0,
+  };
 }
 // The same with every answer about the character (playerStatements in
 // characters.js), in the one question of a request, only where HOUSE is on.
 export const houseNewsSql = (id) => (houseOn() ? `, (SELECT state FROM houses WHERE character_id = ${id}) AS house` : '');
-export const houseNews = (state, now) => ({ guestAt: state ? guestAt(houseAt(JSON.parse(state), now), now) : null });
+export function houseNews({ house, buildings }, now) {
+  const built = buildings[HOUSE];
+  return newsOf(houseFrom(house && JSON.parse(house), buildingLevel(built, now), now), built, now);
+}
+
+// The player's own house: what of it stands, and what waits in it.
+function houseView(player, { house, decor, likes }, now) {
+  const { points, attic } = newsOf(house, null, now);
+  return {
+    level: house.level,
+    decor,
+    likes,
+    rooms: roomsOf(house, content()).map((room) => roomView(house, room)),
+    build: house.build,
+    looks: looksOf(house),
+    slots: slotsOf(house, content()).map(slotView(house)),
+    guests: guestsView(house, player, now),
+    points: { count: dayPoints(house.level, content()), at: points },
+    attic: attic === null ? null : { at: attic, found: house.attic && samePeriod(house.attic.week, thisWeek(now).key) ? findView(house.attic) : null },
+    visits: visitsCounted(house, content()),
+    trophies: trophiesView(house, trophiesOf(player.row).length),
+  };
+}
 
 // What every answer of the house says of it.
-const told = (row, read, now) => ({ house: houseView(row, read, now), houseNews: { guestAt: guestAt(read.house, now) } });
+const told = (player, read, now) => ({ house: houseView(player, read, now), houseNews: newsOf(read.house, player.buildings[HOUSE], now) });
+
+// The whole house among the buildings of the camp, as the camp's own screen has
+// them (campView in characters.js), or null where the character has none yet:
+// what it gives, and what comes with the next level, in words.
+export function houseBuilding(player, now) {
+  if (!houseOn() || !rowUnlocked(HOUSE, player.row)) return null;
+  const { building, points } = rules();
+  const queue = buildQueue(player.row);
+  const level = buildingLevel(player.buildings[HOUSE], now);
+  const planned = plannedLevel(building, player.buildings, queue);
+  const next = planned < building.maxLevel ? planned + 1 : null;
+  return {
+    id: building.id,
+    name: building.name,
+    description: building.description,
+    level,
+    maxLevel: building.maxLevel,
+    effect: level > 0 ? building.gives.replace('{value}', String(points[level - 1])) : null,
+    next: next && { level: next, effect: building.adds[next - 1], minutes: buildMinutes(building, next, plannedLevel(content().camp, player.buildings, queue), content()), cost: upgradeCost(building, next) },
+    queued: queue.filter((entry) => entry.buildingId === HOUSE).map((entry) => entry.level),
+  };
+}
 
 // ---- The player's own house ----
 
-// GET /api/house: the house, with today's guest. What time has brought is
-// kept at the first look at it.
+// GET /api/house: the house, with today's guests. What time has brought is kept
+// at the first look at it.
 export async function getHouse(context) {
-  const { db, row, read } = await atHouse(context);
+  const { db, player, row, read } = await atHouse(context, false);
   if (read.moved) {
     try {
       await atomically(db, houseWrites(db, row, read));
@@ -239,12 +351,12 @@ export async function getHouse(context) {
       if (!(error instanceof ApiError)) throw error;
     }
   }
-  return json(told(row, read, context.now));
+  return json(told(player, read, context.now));
 }
 
 // The answer to a change that cost or gave something: the house and the
 // character as they are after it.
-const both = (after, next, now, extra) => json({ ...extra, ...told(after.row, next, now), character: characterView(after, now) });
+const both = (after, next, now, extra) => json({ ...extra, ...told(after, next, now), character: characterView(after, now) });
 
 // A change of the house paid in the camp's resources, those the character
 // lacks from the Skrzynia Konta. `lacking`: the refusal without enough.
@@ -252,44 +364,47 @@ async function paid(context, { db, session, player, row, read }, house, cost, la
   const hand = await goodsAtHand(db, player, wantsOf('resource', cost), context.now);
   if (missingFor(cost, walletOf(hand.player.row)).length > 0) throw refused(lacking);
   const next = withHouse(read, house, row);
-  await hand.run([sameVersion(db, row), resourcesMoved(db, row.id, cost, -1), ...houseWrites(db, row, next)]);
+  await hand.run([sameVersion(db, row), goodsMoved(db, row.id, resourcesOf(cost, -1)), ...houseWrites(db, row, next)]);
   return both(await loadPlayer(db, session.userId), next, context.now, hand.told);
 }
 
 // A change of the house alone, which costs nothing.
-async function changed(context, { db, row, read }, house) {
+async function changed(context, { db, player, row, read }, house) {
   const next = withHouse(read, house, row);
   await atomically(db, houseWrites(db, row, next));
-  return json(told(row, next, context.now));
+  return json(told(player, next, context.now));
+}
+
+// A change of the house with `statements` that change its character too.
+async function gained(context, { db, row, read }, house, statements, extra) {
+  const next = withHouse(read, house, row);
+  const after = await keptAndLoaded(db, row.id, [sameVersion(db, row), ...statements, ...houseWrites(db, row, next)]);
+  return both(after, next, context.now, extra);
 }
 
 // POST /api/house/build { room }: the next level of a room begun, one at a
-// time.
+// time and none above the house's own.
 export async function buildRoom(context) {
   const at = await atHouse(context);
   const { room } = await readJson(context.request);
-  const block = buildBlock(at.read.house, room, content());
-  if (block) throw refused(block);
+  allowed(buildBlock(at.read.house, room, content()));
   const house = beginBuild(at.read.house, room, context.now, content());
   return paid(context, at, house, house.build.cost, 'not_enough');
 }
 
 // POST /api/house/cancel: the build under way called off, for all it cost.
 export async function cancelBuild(context) {
-  const { db, row, read } = await atHouse(context);
-  const { build } = read.house;
+  const at = await atHouse(context);
+  const { build } = at.read.house;
   if (!build) throw refused('not_building');
-  const next = withHouse(read, { ...read.house, build: null }, row);
-  const after = await keptAndLoaded(db, row.id, [sameVersion(db, row), resourcesMoved(db, row.id, build.cost, 1), ...houseWrites(db, row, next)]);
-  return both(after, next, context.now, { refund: build.cost });
+  return gained(context, at, { ...at.read.house, build: null }, [goodsMoved(at.db, at.row.id, resourcesOf(build.cost, 1))], { refund: build.cost });
 }
 
 // POST /api/house/look/buy { slot, look }: a look bought for good, and put on.
 export async function buyLook(context) {
   const at = await atHouse(context);
   const { slot, look } = await readJson(context.request);
-  const block = lookBlock(at.read.house, slot, look, true, content());
-  if (block) throw refused(block);
+  allowed(lookBlock(at.read.house, slot, look, true, content()));
   return paid(context, at, withLookBought(at.read.house, slot, look), lookOf(slot, look, content()).look.cost, 'not_enough_look');
 }
 
@@ -297,8 +412,7 @@ export async function buyLook(context) {
 export async function chooseLook(context) {
   const at = await atHouse(context);
   const { slot, look } = await readJson(context.request);
-  const block = lookBlock(at.read.house, slot, look, false, content());
-  if (block) throw refused(block);
+  allowed(lookBlock(at.read.house, slot, look, false, content()));
   return changed(context, at, withLook(at.read.house, slot, look));
 }
 
@@ -317,131 +431,111 @@ export async function hangTrophies(context) {
   const at = await atHouse(context);
   const { trophies } = await readJson(context.request);
   const block = wallBlock(at.read.house, trophies, trophiesOf(at.row), content());
-  if (block) throw refused(block, { count: wallPlaces(content()) });
+  if (block) throw refused(block.code, { ...block, count: wallPlaces(content()) });
   return changed(context, at, { ...at.read.house, wall: trophies });
+}
+
+// POST /api/house/points: the day's Punkty Czasu, once a Polish day.
+export async function takePoints(context) {
+  const at = await atHouse(context);
+  const { house } = at.read;
+  const day = today(context.now).key;
+  if (samePeriod(house.points, day)) throw refused('points_taken');
+  const points = dayPoints(house.level, content());
+  return gained(context, at, { ...house, points: day }, [at.db.prepare('UPDATE characters SET time_points = time_points + ?, version = version + 1 WHERE id = ?').bind(points, at.row.id)], { points });
 }
 
 // POST /api/house/guest { key, accept }: the guest of that key, as the page
 // shows it, gets what it asks for and leaves its good, or is refused; gone
-// either way until tomorrow. It takes the character's own resources alone,
-// as everything given away does.
+// either way. It takes the character's own goods alone, as everything given away
+// does, and what it leaves is no find of the character's (foreign). The exchange
+// ripens the acorns of the oak of the Bractwa, once it is awake.
 export async function answerGuest(context) {
   const at = await atHouse(context);
-  const { db, row, read } = at;
-  const { key: asked, accept } = await readJson(context.request);
+  const { player, row, read } = at;
+  const { key, accept } = await readJson(context.request);
   if (typeof accept !== 'boolean') throw refused('invalid_answer');
-  const guest = guestsView(read.house).find((one) => one.key === asked);
+  const guest = waitingGuests(read.house).find((one) => guestKey(one) === key);
   if (!guest) throw refused('no_guest');
-  const house = { ...read.house, guest: { ...read.house.guest, answer: accept ? 'given' : 'refused' } };
+  const house = { ...read.house, guests: read.house.guests.map((one) => (one === guest ? { ...one, answer: accept ? 'given' : 'refused' } : one)) };
   if (!accept) return changed(context, at, house);
-  const cost = { [guest.asks.resource]: guest.asks.amount };
-  if (missingFor(cost, walletOf(row)).length > 0) throw refused('not_enough_guest');
-  const { kind, key, count } = guest.leaves;
-  const next = withHouse(read, house, row);
-  const after = await keptAndLoaded(db, row.id, [sameVersion(db, row), resourcesMoved(db, row.id, cost, -1, addTo(STORES[kind], { [key]: count })), ...houseWrites(db, row, next)]);
-  return both(after, next, context.now, { left: guest.leaves });
+  const { ask, leave } = guest;
+  if (goodStock(ask, settlementGoods(row, player.items, context.now), content()) < ask.count) throw refused('not_enough_guest');
+  const others = foreign({ [FOREIGN[leave.kind] ?? leave.kind]: { [leave.key]: leave.count } });
+  const drops = exchangeDrops(read.house, content());
+  const also = [{ sql: `foreign_stacks = ${others.sql}`, binds: others.binds }];
+  if (oakAwake(row)) also.push({ sql: 'settlement = ?', binds: [JSON.stringify(withDrops(row, JSON.parse(row.settlement ?? '{}'), drops))] });
+  return gained(context, at, house, [goodsMoved(at.db, row.id, [{ ...ask, count: -ask.count }, leave], also)], { left: goodView(leave), acorn: acornOf(row, drops) });
 }
 
-// ---- Visits ----
-
-// The Ranking's list of houses (by=house, community.js) by their Wystrój, a
-// tie going to the higher level as in its other lists.
-export const HOUSE_RANKING = { join: ' JOIN houses h ON h.character_id = c.id', where: ' AND h.decor > 0', order: 'h.decor DESC, c.level DESC, c.xp DESC, c.id' };
-
-// The house of the character of a name, of one a player plays or has set
-// aside, as the Ranking and the cards show characters: one removed, or kept
-// aside by the test version, has none.
-const NAMED = `SELECT c.id, c.user_id, c.name, h.state, h.decor, h.likes FROM characters c LEFT JOIN houses h ON h.character_id = c.id WHERE c.name_key = ?1 AND c.${OWN_CHARACTERS}`;
-
-// That row with its house, or a refusal where there is none to look into.
-function requireStanding(found, now) {
-  if (!found) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
-  const house = found.state ? houseAt(JSON.parse(found.state), now) : newHouse();
-  if (levelOf(house, 'main') < 1) throw refused('no_house');
-  return { ...found, house };
+// POST /api/house/attic: the attic searched, once a calendar week: what it
+// holds goes to the character's goods, an item to the bag, which has to have
+// room for it, else the attic waits. A card comes as from any other source
+// (sourceCards), and where none is left to come, something else is there.
+export async function searchAttic(context) {
+  const at = await atHouse(context);
+  const { db, player, row, read } = at;
+  const { now } = context;
+  const room = levelOf(read.house, 'attic', content());
+  if (room < 1) throw refused('no_room', { level: roomOf('attic', content()).from });
+  const week = thisWeek(now).key;
+  if (samePeriod(read.house.attic?.week, week)) throw refused('searched');
+  const whose = { id: row.id, week, level: row.level, room };
+  let find = atticFind({ ...whose, cards: cardsDropFor(row) }, content());
+  const cards = find.kind === 'card' ? await sourceCards(db, row, [`${row.id}:${week}:attic-card`], 1) : null;
+  if (find.kind === 'card' && !cards) find = atticFind({ ...whose, cards: false }, content());
+  const searched = (found, statements, told_) => gained(context, at, { ...read.house, attic: { week, ...found } }, statements, { found: told_ });
+  if (cards) {
+    const [card] = cards.cards;
+    const found = cards.ids.length > 0 ? { kind: 'card', key: cards.ids[0], count: 1 } : { kind: 'pack', count: 1 };
+    return searched(found, cardGains(db, row, cards.ids, now, cards.packs), { ...findView(found), name: card.name });
+  }
+  if (find.kind === 'item') {
+    if (bagPlaces(player) >= bagCapacityOf(player, now)) throw refused('bag_full');
+    const item = atticItem({ ...whose, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, wornSlots: equippedItems(player).map((worn) => worn.slot) }, content());
+    const found = { kind: 'item', key: item.rarity, count: 1 };
+    return searched(found, [goodsMoved(db, row.id, []), ...itemInserts(db, row, item, now)], { ...findView(found), name: itemName(item, content()) });
+  }
+  return searched(find, [goodsMoved(db, row.id, [find])], findView(find));
 }
 
-// GET /api/house/visit/:name: anybody's house as any player signed in sees
-// it: its rooms, looks and wall, its Wystrój with the place it has in the
-// Ranking, its „Podoba mi się” and whether the player's own is among today's.
-export async function visitHouse(context) {
-  const db = context.env.DB;
-  const key = nameKey(String(context.params.name ?? ''));
-  const { join, where, order } = HOUSE_RANKING;
-  const { session, read } = await requirePlayableWith(context, (id) => [
-    db.prepare(NAMED).bind(key),
-    db.prepare(`SELECT place FROM (SELECT c.name_key, ROW_NUMBER() OVER (ORDER BY ${order}) AS place FROM characters c${join} WHERE c.${OWN_CHARACTERS}${where}) WHERE name_key = ?`).bind(key),
-    db
-      .prepare(`SELECT 1 FROM house_likes WHERE user_id = ${OF_SESSION.account} AND day >= ?2 AND house_id = (SELECT id FROM characters WHERE name_key = ?3 AND ${OWN_CHARACTERS})`)
-      .bind(id, today(context.now).key, key),
-  ]);
-  const [[named], [ranked], [liked]] = read.map((one) => one.results);
-  const { house, ...found } = requireStanding(named, context.now);
-  return json({
-    visit: {
-      name: found.name,
-      own: found.user_id === session.userId,
-      decor: found.decor,
-      place: ranked?.place ?? null,
-      likes: found.likes,
-      liked: Boolean(liked),
-      rooms: rules().rooms.map(({ id, name }) => ({ id, name, level: levelOf(house, id) })),
-      looks: looksOf(house),
-      wall: wallView(house),
-    },
-  });
-}
-
-// POST /api/house/like { name }: „Podoba mi się”, once a day for each account
-// and house, never in a house of one's own.
-export async function likeHouse(context) {
-  const session = await requirePlayable(context);
-  const { name } = await readJson(context.request);
-  const db = context.env.DB;
-  const { id, user_id: owner } = requireStanding(await db.prepare(NAMED).bind(nameKey(String(name ?? ''))).first(), context.now);
-  if (owner === session.userId) throw refused('own_house');
-  const day = today(context.now).key;
-  const [, , counted] = await atomically(
-    db,
-    [
-      assertion(db, 'NOT EXISTS (SELECT 1 FROM house_likes WHERE house_id = ? AND user_id = ? AND day >= ?)', [id, session.userId, day]),
-      db.prepare('INSERT INTO house_likes (house_id, user_id, day) VALUES (?, ?, ?) ON CONFLICT (house_id, user_id) DO UPDATE SET day = excluded.day').bind(id, session.userId, day),
-      db.prepare('UPDATE houses SET likes = likes + 1 WHERE character_id = ? RETURNING likes').bind(id),
-    ],
-    () => refused('liked'),
-  );
-  return json({ likes: counted.results[0].likes, liked: true });
-}
+// ---- For the rest of the game ----
 
 // What a character's card tells of its house (characterProfile in
 // characters.js), for the way there: null without one.
 export const houseAsked = (db, whose, value) => db.prepare(`SELECT decor, likes FROM houses WHERE character_id = ${whose} AND decor > 0`).bind(value);
 
-// ---- For the rest of the game ----
-
 // Trophies won (trophiesWon in characters.js) raise the Wystrój: the write,
 // for their own batch, that has it counted anew.
 export const houseRecount = (db, characterId, now) => db.prepare('UPDATE houses SET recount_at = MIN(COALESCE(recount_at, ?1), ?1), version = version + 1 WHERE character_id = ?2').bind(now, characterId);
 
-// The cron's part (index.js): the Wystrój counted anew where a build has
-// ended or a trophy was won, so the Ranking has it whether its owner looks or
-// not; so many of them in a run, the rest the next minute.
+// The cron's part (index.js): the Wystrój counted anew where a room was
+// finished, a trophy won, or the camp raised the house itself since its last
+// count (`level`), so the Ranking has it whether its owner looks or not; so many
+// of them in a run, the rest the next minute. A house the camp has raised within
+// a day is looked for, as nobody writes that down.
 const AT_ONCE = 100;
+const DAY = 86_400_000;
 export async function settleHouses(db, now) {
   if (!houseOn()) return;
-  const { results } = await db.prepare('SELECT h.character_id, h.state, h.version, c.discovered FROM houses h JOIN characters c ON c.id = h.character_id WHERE h.recount_at <= ? ORDER BY h.recount_at LIMIT ?').bind(now, AT_ONCE).all();
-  if (results.length === 0) return;
+  const { results } = await db
+    .prepare(
+      `SELECT c.id, c.discovered, h.version, ${houseSql('c.id')} AS house FROM (
+         SELECT character_id FROM houses WHERE recount_at <= ?1
+         UNION SELECT b.character_id FROM buildings b LEFT JOIN houses h ON h.character_id = b.character_id
+           WHERE b.building_id = '${HOUSE}' AND b.ends_at <= ?1 AND b.ends_at > ?2 AND COALESCE(h.level, 0) < b.level
+         LIMIT ?3
+       ) due JOIN characters c ON c.id = due.character_id LEFT JOIN houses h ON h.character_id = c.id`,
+    )
+    .bind(now, now - DAY, AT_ONCE)
+    .all();
+  const due = results.map((one) => ({ ...one, house: houseRead(one.house, now) })).filter((one) => one.house?.level > 0);
+  if (due.length === 0) return;
   await db.batch(
-    results.map((one) => {
-      const house = houseAt(JSON.parse(one.state), now);
-      return db
-        .prepare('UPDATE houses SET decor = MAX(decor, ?), recount_at = ? WHERE character_id = ? AND version = ?')
-        .bind(decorOf(house, one), house.build?.endsAt ?? null, one.character_id, one.version);
-    }),
+    due.map(({ house, version, ...one }) =>
+      version === null
+        ? db.prepare('INSERT INTO houses (character_id, state, decor, level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(one.id, JSON.stringify(houseState(house)), decorOf(house, one), house.level)
+        : db.prepare('UPDATE houses SET decor = MAX(decor, ?), level = ?, recount_at = ? WHERE character_id = ? AND version = ?').bind(decorOf(house, one), house.level, house.build?.endsAt ?? null, one.id, version),
+    ),
   );
 }
-
-// The house of an explorer for the Najazdy (invasions.js): in SQL, by the id
-// of its character, and the level of its cellar from what that gives.
-export const houseSql = (whose) => (houseOn() ? `(SELECT state FROM houses WHERE character_id = ${whose})` : 'NULL');
-export const cellarOf = (state, now) => (state ? levelOf(houseAt(JSON.parse(state), now), 'cellar') : 0);

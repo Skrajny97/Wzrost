@@ -60802,7 +60802,7 @@ button.ranking-guild {
 }
 
 /* The way to the house under a board of the camp with no place for it, with a
-   dot while somebody waits at its door. */
+   dot while something waits there. */
 .house-way .fold-part-dot {
   flex: none;
 }
@@ -60829,6 +60829,12 @@ button.ranking-guild {
 
 .house-likes {
   white-space: nowrap;
+}
+
+.page-subtitle:has(.house-likes) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
 }
 
 .house-likes svg {
@@ -60885,8 +60891,8 @@ button.ranking-guild {
   outline-offset: -2px;
 }
 
-/* Somebody waits: the gold dot of the game's tabs over the guest. */
-.house-room--guest::after {
+/* A guest or the attic's chest waits: the gold dot of the game's tabs over it. */
+.house-room--waits::after {
   position: absolute;
   top: -10px;
   left: calc(50% - 6px);
@@ -60896,6 +60902,37 @@ button.ranking-guild {
   background: var(--gold);
   box-shadow: 0 0 0 2px #14100c;
   content: '';
+}
+
+/* The day's Punkty Czasu, over the forest beside the house till they are taken. */
+.house-points {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 12px 0 9px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.92);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.35);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* What raises the whole house, and its look. */
+.house-raise {
+  display: grid;
+  gap: 12px;
+}
+
+.house-raise:empty {
+  display: none;
 }
 
 /* The names lie in the middle of the beams under the rooms, smaller in a
@@ -60922,12 +60959,6 @@ button.ranking-guild {
 
 .house-plate strong {
   color: var(--gold);
-}
-
-.house-plate--empty {
-  border-style: dashed;
-  background: rgba(14, 18, 14, 0.7);
-  color: #c4bda6;
 }
 
 .house-plate--building {
@@ -61041,7 +61072,7 @@ button.ranking-guild {
   grid-auto-flow: row;
 }
 
-/* Up to four names in one row on every phone, smaller on a narrow one. */
+/* Up to five names in one row on every phone, smaller on a narrow one. */
 .house-tabs {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -61060,6 +61091,11 @@ button.ranking-guild {
   font-family: var(--font-world);
   font-size: clamp(14px, 4.2vw, 17px);
   font-weight: 600;
+}
+
+.house-tab:nth-child(5),
+.house-tab:has(~ :nth-child(5)) {
+  font-size: clamp(12.5px, 3.75vw, 17px);
 }
 
 .house-tab[aria-selected='true'] {
@@ -61154,6 +61190,15 @@ button.ranking-guild {
 
 :root[data-layout='desktop'] .house-look-art {
   height: 96px;
+}
+
+/* The pictures of the whole house are the largest. */
+.house-looks--house .house-look-art {
+  height: 88px;
+}
+
+:root[data-layout='desktop'] .house-looks--house .house-look-art {
+  height: 118px;
 }
 
 /* The price is the button that buys the look, and one that is the player's
@@ -61262,6 +61307,203 @@ button.ranking-guild {
   font-size: clamp(14px, 4.2vw, 17px);
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+/* How much of what he asks for there is, and what the oak gets of it. */
+.house-deal-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Those who wait in the guest room, each leading to his window. */
+.house-guests,
+.house-day,
+.house-book ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house-guest {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.house-guest-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.house-guest-name small {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.house-guest-deal {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+/* The attic: its search, and what the week's one has found. */
+.house-search {
+  width: 100%;
+}
+
+.house-find {
+  display: grid;
+  gap: 8px;
+}
+
+.house-find > div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  border-radius: 8px;
+  background: rgba(217, 180, 90, 0.08);
+}
+
+.house-find small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.house-find > div > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.house-find p {
+  margin: 0;
+  text-align: center;
+}
+
+.house-found-card,
+.house-found-item img {
+  image-rendering: pixelated;
+}
+
+/* The Świetlica: the day's visits, where one may still go, and the book. */
+.house-common,
+.house-visit-common,
+.house-book,
+.house-sign {
+  display: grid;
+  gap: 12px;
+}
+
+.house-day li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.house-day strong {
+  color: var(--gold);
+  font-family: var(--font-system);
+}
+
+.house-part-title {
+  margin: 4px 0 0;
+  color: #ffe7b3;
+  font-size: 18px;
+}
+
+.house-hosts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+
+.house-host {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(43, 34, 25, 0.75);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.house-host span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.house-host small {
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.house-entry {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.house-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.house-entry-head time {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.house-entry p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.house-entry-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.house-entry-field {
+  height: 76px;
 }
 
 /* The five places on the hunter's wall; the one to be changed shines. */

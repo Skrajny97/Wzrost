@@ -43,9 +43,9 @@ export const state = {
   // open, for the dot of their square in the Walka.
   invasionNews: 0,
   // [Chata]
-  // From when somebody waits at the door of the character's Chata, for the dot
-  // on the Obóz ({ guestAt }: 0 once one does, null for nobody), or null where
-  // the game has no houses (src/server/house.js).
+  // From when something waits in the character's Chata, for the dot on the Obóz
+  // ({ guest, points, attic }: 0 once it does, null for never), or null where the
+  // game has no houses (newsOf in src/server/house.js).
   houseNews: null,
   // [/Chata]
   // The module of the Najazdy while its page shows it (invasions.js): whether
@@ -282,8 +282,9 @@ export const fullStores = (character = state.character, now = serverNow()) =>
 export const trainedYard = (character = state.character, now = serverNow()) => character.camp.buildings.find((building) => building.training?.current && building.training.current.endsAt <= now);
 
 // [Chata]
-// Whether somebody waits at the door of the Chata (screens/house.js).
-export const guestWaits = (now = serverNow()) => (state.houseNews?.guestAt ?? Infinity) <= now;
+// Whether something waits in the Chata (screens/house.js): a guest, the day's
+// Punkty Czasu or the attic to search.
+export const houseWaits = (now = serverNow()) => Object.values(state.houseNews ?? {}).some((at) => at !== null && at <= now);
 
 // [/Chata]
 // A store the Zbieracz Systemu collects by now, as he collects as it goes
