@@ -34576,6 +34576,13 @@ p.gmap-sheet-line {
   overflow-wrap: anywhere;
 }
 
+/* "Przemytnik" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .wanted-poster-name {
+    font-size: 16.5px;
+  }
+}
+
 .wanted-poster-place {
   font-size: 13px;
   color: #5d4c33;
@@ -57387,6 +57394,15 @@ button.rift-row:active {
   width: auto;
   min-height: 40px;
   padding: 6px 12px;
+}
+
+/* „Wystaw znów” on two lines there, so the name beside it stays whole. */
+@media (max-width: 309px) {
+  .mk-parcel > .button {
+    width: min-content;
+    padding-inline: 10px;
+    white-space: normal;
+  }
 }
 
 .mk-row--free {
