@@ -1,0 +1,17 @@
+{
+  "id": "settlement-market-offers",
+  "payload": {
+    "text": "At the Marketplace, players sell their goods, for a fixed price or at auction. An outbid player gets their gold back at once. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/settlement-market-offers-20261227T1214-0.mp3",
+    "audio/drafts/narrationEn/settlement-market-offers-20261227T1214-1.mp3"
+  ],
+  "credits": 320
+}
