@@ -702,8 +702,10 @@ a.combat-door:active .combat-door-scene {
 
 /* The five orders of the bag's items in one row: each as wide as its word
    and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
-   on the narrowest phone. */
+   on the narrowest phone. With less room for them than that beside "Sortuj:"
+   they go under it whole (at 344 px "Rodzaj" was left alone in a second row). */
 .bag-sort-options--5 {
+  flex-basis: 252px;
   grid-template-columns: repeat(5, auto);
 }
 
@@ -1270,8 +1272,10 @@ a.combat-door:active .combat-door-scene {
 /* A phone on its side (or one with its keyboard up) is lower than the bars
    and a screen need: of 360 px the top bar took 170 and the bottom one 68.
    There the top bar goes up with the page (27.12.2026), and with it the
-   Społeczność's row under it (.community-picker). */
-@media (max-height: 480px) {
+   Społeczność's row under it (.community-picker). So it does in a computer's
+   window low and too narrow for its own layout: a laptop of 1366 px zoomed to
+   125% has 520 px down, and the guild's chat had 50 of them. */
+@media (max-height: 480px), (max-height: 600px) and (min-width: 700px) {
   :root:not([data-layout='desktop']) .topbar {
     position: relative;
   }
@@ -1816,6 +1820,15 @@ a.combat-door:active .combat-door-scene {
   white-space: nowrap;
 }
 
+/* "Odpoczynek" whole beside its time on the narrowest computer's screens, with
+   the camp's resources in the same line. */
+@media (max-width: 1340px) {
+  :root[data-layout='desktop'] .activity {
+    padding-inline: 6px;
+    letter-spacing: 0;
+  }
+}
+
 /* The time keeps its width while the words before it give way, and only
    when they are gone is it cut, rather than out of the frame, on the
    narrowest phones with every tile in the row (1021 B). */
@@ -1828,6 +1841,17 @@ a.combat-door:active .combat-door-scene {
   color: var(--system);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* On a tablet set by hand to the computer's layout (from 1000 px) "Pełne HP za
+   26 min" lost its end, the time itself: there it goes on two lines. */
+@media (max-width: 1099px) {
+  :root[data-layout='desktop'] .activity-time {
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: right;
+    white-space: normal;
+  }
 }
 
 /* The Awatar Systemu's work beside the character's (1021 B): as wide as its
@@ -4644,6 +4668,11 @@ select,
 label,
 summary {
   touch-action: manipulation;
+}
+
+/* What an empty field asks for ends in "…" where it is longer than the field. */
+input:placeholder-shown {
+  text-overflow: ellipsis;
 }
 
 /* An iPhone zooms the page in on a field smaller than 16 px as soon as it
@@ -10591,6 +10620,7 @@ a.camp-level-button {
 
 .author-account {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -15767,7 +15797,14 @@ button.farm-plot {
   position: static;
 }
 
-/* On a phone on its side it goes with the top bar (.topbar). */
+/* On a phone on its side it goes with the top bar (.topbar); in a computer's low
+   window it stays, at the very top. */
+@media (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .community-picker {
+    top: 0;
+  }
+}
+
 @media (max-height: 480px) {
   :root:not([data-layout='desktop']) .community-picker {
     position: static;
@@ -15998,6 +16035,15 @@ button.farm-plot {
 @media (max-width: 317px) {
   .ranking-who--parts .tag-and-crest > .crest {
     display: none;
+  }
+}
+
+@media (max-width: 309px) {
+  .ranking-who--parts > .chat-role {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
   }
 }
 
@@ -16549,6 +16595,24 @@ button.farm-plot {
   right: auto;
   left: calc(var(--menu-width, 0px) + env(safe-area-inset-left, 0px));
   align-items: flex-start;
+}
+
+/* On a phone on its side the tabs of the days, the calendar, the gifts and New
+   Year's sky ran down under the bottom bar (27.12.2026): there the column stands
+   in the middle of what is left over the bar, and over the ends of the top one,
+   whose row is in the middle of so wide a screen. */
+@media (max-height: 480px), (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .edge-tabs {
+    top: 8px;
+    bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 8px);
+    justify-content: safe center;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .edge-tabs {
+    z-index: 21;
+  }
 }
 
 .streak-tab {
@@ -27255,6 +27319,11 @@ button.tcard-slot {
   margin-top: 4px;
 }
 
+/* "Towarzyszami" inside its half beside the tower on a screen 1280 px wide. */
+:root[data-layout='desktop'] .party-pick .segmented-option {
+  padding: 0 2px;
+}
+
 .party-pick-who {
   margin: 0;
   color: var(--text-muted);
@@ -30491,6 +30560,17 @@ p.gmap-sheet-line {
 /* The fights of a five, one at a time. */
 .gmap-fights {
   margin: 14px 0 10px;
+}
+
+/* Four fights of a team's trip side by side, on a 320 px phone too. */
+.segmented--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.segmented--four .segmented-option {
+  padding: 0 2px;
+  font-size: 11.5px;
+  letter-spacing: 0;
 }
 
 .gmap-fight {
@@ -34520,6 +34600,13 @@ p.gmap-sheet-line {
   overflow-wrap: anywhere;
 }
 
+/* "Przemytnik" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .wanted-poster-name {
+    font-size: 16.5px;
+  }
+}
+
 .wanted-poster-place {
   font-size: 13px;
   color: #5d4c33;
@@ -34815,6 +34902,7 @@ p.gmap-sheet-line {
   .shop-tabs .segmented-option,
   .encyclopedia-tabs .segmented-option {
     font-size: 12px;
+    letter-spacing: 0;
   }
 }
 
@@ -40335,6 +40423,12 @@ button.core-socket:focus-visible {
 
 .lab-side .labyrinth-gains-row {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Under a long name on a screen near 1100 px, where the HP lost its end. */
+.lab-side .meter-label {
+  flex-wrap: wrap;
+  column-gap: 8px;
 }
 
 .lab-blessing-list,
@@ -54656,6 +54750,14 @@ button.siege-tag {
   text-align: right;
 }
 
+/* "zagrożenie niskie" on two lines beside a long name on a page narrower than a
+   phone, where it lay on its end. */
+@media (max-width: 309px) {
+  .ex-threat-line .ex-line-value {
+    flex: 0 1 min-content;
+  }
+}
+
 .ex-line > svg {
   flex: none;
   color: var(--accent);
@@ -56580,6 +56682,16 @@ button.rift-row:active {
   display: none;
 }
 
+/* On a page narrower than a phone (larger letters) both show their pictures
+   alone: the title of the Czat ran under the gear. */
+@media (max-width: 309px) {
+  .chat-screen-top .button.faq-chat-button {
+    gap: 0;
+    padding: 6px 14px;
+    font-size: 0;
+  }
+}
+
 @media (max-width: 389px) {
   .news-chat-button > span {
     display: none;
@@ -56851,6 +56963,11 @@ button.rift-row:active {
   font-family: var(--font-system);
   font-size: 12px;
   line-height: 1.3;
+}
+
+/* From which level an item is worn, while that stops the character. */
+.mk-note.mk-bad {
+  color: var(--danger);
 }
 
 .mk-gold {
@@ -57309,6 +57426,15 @@ button.rift-row:active {
   padding: 6px 12px;
 }
 
+/* „Wystaw znów” on two lines there, so the name beside it stays whole. */
+@media (max-width: 309px) {
+  .mk-parcel > .button {
+    width: min-content;
+    padding-inline: 10px;
+    white-space: normal;
+  }
+}
+
 .mk-row--free {
   min-height: 48px;
   color: var(--text-muted);
@@ -57488,7 +57614,8 @@ button.rift-row:active {
 }
 
 @media (max-width: 309px) {
-  .mk-folk .ex-square-name {
+  .mk-folk .ex-square-name,
+  .ex-squares .ex-square-name {
     font-size: 11px;
   }
 }
@@ -59721,6 +59848,21 @@ button.ranking-guild {
   grid-column: 2;
 }
 
+/* On a phone on its side as well "Zatwierdź" stands beside the words and the
+   numbers: under them it left the sliders 90 px of the window, not one whole. */
+@media (max-height: 480px) and (min-width: 440px) {
+  .sheet--points:not(.sheet--request) .points-bottom {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    padding: 4px var(--gutter) calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .sheet--points:not(.sheet--request) .points-bottom > .button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
 /* The FAQ within the window of the request. */
 .points-faq {
   display: grid;
@@ -61785,6 +61927,22 @@ a.board-place:active > .board-place-name {
   column-gap: 32px;
 }
 
+/* On a laptop's screen the oak's line stands in 175 px: its share goes under its
+   words, which were left 63 of them ("Brotherhood" ran over it in English). */
+:root[data-layout='desktop'] .settlement-board-view--drawn > .settlement-board-side {
+  container: osada-side / inline-size;
+}
+
+@container osada-side (max-width: 240px) {
+  .oak-line {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .oak-line-share {
+    grid-column: 2;
+  }
+}
+
 /* On the narrowest screens with the chat still beside the game (a laptop of 1280 px,
    1920 px at 150%) 89 px were left for the words. The title stands over the board
    there, as on a phone; a screen scaled to 125-150% draws the board smaller (its
@@ -61833,6 +61991,14 @@ a.board-place:active > .board-place-name {
 
   :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The guild's name in whole words beside its crest there, as on the narrowest
+   phones. */
+@container court-side (max-width: 220px) {
+  .guild-board-heading .crest-heading > .page-title {
+    font-size: 22px;
   }
 }
 
@@ -62968,3 +63134,846 @@ a.board-place:active > .board-place-name {
   }
 }
 /* [/Chata] */
+
+/* The Brama Wypraw with teams, roles and a leader (guild-teams.js): the map's
+   board (.gmap-*) as a strip across the top, its road from the left
+   to the right on a phone too, and under it one part after another with a
+   line between them. A five stands in columns, as on the sheet of today's,
+   under the names of its roles. On a computer the parts stand in two columns
+   under the picture, and where the page is wide enough the picture stands
+   beside them. Chests that wait stand over all of it. */
+.gteam {
+  container: gteam / inline-size;
+}
+
+.gteam-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.gteam p,
+.gteam ul {
+  margin: 0;
+}
+
+.gteam-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gteam-over {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.gteam-line,
+.gteam .gate-line {
+  font-size: 15.5px;
+  line-height: 1.32;
+}
+
+.gteam-part--place .gate-line,
+.gteam-part--when .gate-line,
+.gteam-part--wait .gteam-line {
+  text-wrap: pretty;
+}
+
+.gteam-strong {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.gteam-part {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--bark-line);
+}
+
+/* The road's strip. */
+.gteam .gteam-land {
+  height: 140px;
+  border-bottom: 0;
+  background-size: auto, 512px 352px;
+}
+
+.gteam-spot .gmap-place {
+  cursor: default;
+}
+
+.gteam-spot .gmap-ring {
+  background: #6b6048;
+}
+
+.gteam-spot--passed .gmap-ring {
+  background: var(--gold);
+}
+
+.gteam-spot--passed .gmap-art {
+  filter: brightness(0.62) saturate(0.8);
+}
+
+/* The mark of a place passed stands away from its name. */
+.gteam-spot:not(.gteam-spot--over) .gmap-check {
+  top: -4px;
+  bottom: auto;
+}
+
+.gteam-spot--next .gmap-ring {
+  box-shadow:
+    0 0 0 2px var(--system),
+    0 0 14px 4px rgba(143, 227, 239, 0.45);
+}
+
+.gteam-spot--ahead .gmap-ring {
+  background: #4d4634;
+}
+
+.gteam-spot--ahead .gmap-art {
+  filter: brightness(0.5) saturate(0.6);
+}
+
+.gteam-spot--heart .gmap-ring {
+  width: 50px;
+  height: 50px;
+}
+
+.gteam-spot--heart .gmap-art {
+  width: 44px;
+  height: 44px;
+  background-size: 50px 50px;
+}
+
+.gteam-spot .gmap-plate {
+  max-width: none;
+  white-space: nowrap;
+}
+
+.gteam .gteam-spot--over .gmap-plate {
+  top: auto;
+  bottom: 17px;
+}
+
+/* The Serce's name leans inwards, off the picture's edge. */
+.gteam .gteam-spot--heart .gmap-plate {
+  bottom: 21px;
+  transform: translateX(-66%);
+}
+
+:root:not([data-layout='desktop']) .gteam-plate--wide {
+  display: none;
+}
+
+/* A five under the names of its roles; a tap on a face opens who it is. */
+.gteam-five {
+  display: grid;
+  gap: 8px;
+}
+
+.gteam-seat,
+.gteam-ask-face {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gteam-seat {
+  width: 100%;
+}
+
+.gteam-roles,
+.gteam-five .gmap-chairs {
+  gap: 3px;
+}
+
+.gteam-roles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gteam-role {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gteam-role--attack {
+  display: flex;
+  grid-column: 3 / 6;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+}
+
+.gteam-role--attack::before,
+.gteam-role--attack::after {
+  flex: 1;
+  height: 1px;
+  background: var(--bark-line);
+  content: '';
+}
+
+.gteam-face {
+  position: relative;
+  display: grid;
+}
+
+.gteam-crown {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: var(--bg-deep);
+  color: var(--gold);
+}
+
+.gteam-five .gmap-chair-name {
+  font-size: 13px;
+}
+
+.gteam-five .gmap-chair--free .gmap-chair-name {
+  overflow: visible;
+  white-space: normal;
+}
+
+.gteam-chair--lit .gmap-face {
+  border: 1px solid var(--gold);
+  background: rgba(217, 180, 90, 0.16);
+  box-shadow: 0 0 12px 1px rgba(217, 180, 90, 0.4);
+  color: var(--gold);
+}
+
+.gteam-five .gteam-chair--lit .gmap-chair-name {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* A: a card for each team with a seat that fits, the others in lines. */
+.gteam-teams {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.gteam-team {
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.gteam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.gteam-whose {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gteam-whose svg {
+  flex: none;
+  align-self: center;
+  color: var(--gold);
+}
+
+.gteam-whose-name {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gteam-word {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.gteam-passed {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.gteam-others,
+.gteam-found {
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.gteam-rows {
+  display: grid;
+  align-content: start;
+  padding: 0;
+  list-style: none;
+}
+
+.gteam-row,
+.gteam-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.gteam-row:first-child,
+.gteam-ask:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.gteam-row:last-child,
+.gteam-ask:last-child {
+  padding-bottom: 0;
+}
+
+.gteam-row .gmap-faces {
+  gap: 2px;
+}
+
+.gteam-row .gmap-face {
+  width: 26px;
+  height: 26px;
+}
+
+.gteam-row-who {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gteam-row-who .gteam-whose {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.gteam-row-about {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.gteam-row--own .gteam-whose-name {
+  color: var(--gold);
+}
+
+/* B and C: the place with its guardian before it, and the team's parts. */
+.gteam-part--place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.gteam-guard {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: linear-gradient(rgba(13, 17, 11, 0.45), rgba(13, 17, 11, 0.45)), var(--place) 50% 50% / cover;
+}
+
+.gteam-guard .sprite {
+  width: 96px;
+  height: 96px;
+}
+
+.gteam-place-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gteam-part--place > .gate-line {
+  flex-basis: 100%;
+}
+
+.gteam-ask .gmap-face--big {
+  width: 40px;
+  height: 40px;
+}
+
+.gteam-ask-who {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gteam-ask-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gteam-ask-do {
+  display: flex;
+  gap: 6px;
+}
+
+.gteam-ask-do .button {
+  padding-inline: 10px;
+  font-size: 13px;
+}
+
+.gteam-ask-do .button--world {
+  font-size: 15px;
+}
+
+/* What went wrong the last time, with the way to see it. */
+.gteam-lost {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gteam-lost .quiet-button {
+  flex: none;
+}
+
+.gteam-part--go .button + .gate-line {
+  text-align: center;
+}
+
+.gteam-part--wait .quiet-button,
+.gteam-part--teams > .quiet-button {
+  justify-self: start;
+}
+
+.gteam-team .quiet-button {
+  align-self: start;
+}
+
+/* D: the boss in the forest of the week's land, each pixel of both three on
+   the screen (four on a computer); after the fight the chest there. */
+.gteam-scene {
+  --z: 3px;
+
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 188px;
+  padding-bottom: 10px;
+  overflow: hidden;
+  background: linear-gradient(rgba(13, 17, 11, 0) 55%, rgba(13, 17, 11, 0.7)), var(--back) 50% 100% / calc(192 * var(--z)) calc(96 * var(--z)) repeat-x #10150d;
+  image-rendering: pixelated;
+}
+
+.gteam-scene::before {
+  position: absolute;
+  bottom: 5px;
+  width: calc(36 * var(--z));
+  height: calc(6 * var(--z));
+  border-radius: 50%;
+  background: rgba(5, 8, 5, 0.55);
+  content: '';
+}
+
+.gteam-scene .sprite {
+  position: relative;
+  width: calc(48 * var(--z));
+  height: calc(48 * var(--z));
+}
+
+.gteam-chest {
+  position: relative;
+}
+
+.gteam-part--boss {
+  gap: 4px;
+}
+
+.gteam-bar .meter-track,
+.gteam-bar .meter-fill {
+  height: 14px;
+}
+
+.gteam-shares {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+}
+
+.gteam-share {
+  height: 100%;
+  background: #6f5f3c;
+}
+
+.gteam-share--own {
+  background: var(--gold);
+}
+
+.gteam-share--1 {
+  background: #9a7f45;
+}
+
+.gteam-share--left {
+  background: var(--hp);
+}
+
+/* A team of the result: its colour of the bar, whose it is, its five and its
+   part. */
+.gteam-row--part .gteam-whose-name {
+  flex: 1;
+}
+
+.gteam-key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.gteam-percent {
+  flex: none;
+  min-width: 36px;
+  font-family: var(--font-system);
+  font-size: 15px;
+  text-align: right;
+}
+
+.gteam-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gteam-item-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--rarity);
+  border-radius: 6px;
+  background: var(--bg-deep);
+}
+
+.gteam-item-art .sprite {
+  width: 64px;
+  height: 64px;
+}
+
+.gteam-part--great {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gteam-part--great .gteam-line {
+  text-wrap: balance;
+}
+
+/* The chests that wait, over the page. */
+.gteam-chests > .gteam-part:first-child {
+  border-top: 0;
+}
+
+/* The own team in a sheet, and one of it. */
+.gteam-sheet {
+  display: grid;
+  gap: 12px;
+  container-type: normal;
+}
+
+/* Where a card is narrow the names are smaller, and the crown alone says who
+   leads. */
+@container gteam (max-width: 339px) or ((min-width: 600px) and (max-width: 719px)) {
+  .gteam-team .gteam-word {
+    display: none;
+  }
+
+  .gteam-five .gmap-chair-name,
+  .gteam-role {
+    font-size: 12px;
+  }
+}
+
+/* Narrow phones: the gate off the edge, the leader's answers under who asks,
+   and the five of a team in the result under its name. */
+@container gteam (max-width: 339px) {
+  .gteam-land .gmap-gate {
+    margin-left: 5px;
+  }
+
+  .gteam-role--attack {
+    padding-left: 14px;
+  }
+
+  .gteam-ask {
+    flex-wrap: wrap;
+  }
+
+  .gteam-ask-do {
+    flex-basis: 100%;
+  }
+
+  .gteam-ask-do .button {
+    flex: 1;
+  }
+
+  .gteam-row--part {
+    flex-wrap: wrap;
+  }
+
+  .gteam-row--part .gmap-faces {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* A phone with its letters set larger, whose page is as narrow as 277 px. */
+@container gteam (max-width: 289px) {
+  .gteam-role {
+    font-size: 11px;
+  }
+
+  .gteam .gate-name {
+    font-size: 19px;
+  }
+}
+
+/* A computer: the page as wide as the guild's board, the parts in two
+   columns under the picture. */
+:root[data-layout='desktop'] .screen--game:has(.gteam) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .gteam .gteam-land {
+  height: 184px;
+  background-size: auto, 768px 528px;
+}
+
+:root[data-layout='desktop'] .gteam-card--road .gteam-land {
+  height: 160px;
+}
+
+:root[data-layout='desktop'] .gteam-spot--heart .gmap-ring {
+  width: 60px;
+  height: 60px;
+}
+
+:root[data-layout='desktop'] .gteam-spot--heart .gmap-art {
+  width: 52px;
+  height: 52px;
+  background-size: 60px 60px;
+}
+
+:root[data-layout='desktop'] .gteam .gteam-spot--over .gmap-plate {
+  bottom: 21px;
+}
+
+:root[data-layout='desktop'] .gteam .gteam-spot--heart .gmap-plate {
+  bottom: 26px;
+}
+
+:root[data-layout='desktop'] .gteam-scene {
+  --z: 4px;
+
+  height: 224px;
+}
+
+@container gteam (min-width: 600px) {
+  .gteam-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gteam-land,
+  .gteam-way,
+  .gteam-scene,
+  .gteam-card--find .gteam-part,
+  .gteam-part--wait {
+    grid-column: 1 / -1;
+  }
+
+  .gteam-card--leader .gteam-part--five,
+  .gteam-card--leader .gteam-part--go,
+  .gteam-card--member .gteam-part--five,
+  .gteam-part--vote,
+  .gteam-part--have,
+  .gteam-part--teams {
+    border-left: 1px solid var(--bark-line);
+  }
+
+  .gteam-card--leader:not(:has(.gteam-part--ask)) .gteam-part--go {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+
+  .gteam-part--teams {
+    grid-row: 2 / 4;
+    grid-column: 2;
+  }
+
+  /* Who asks to join a team that waits for the boss, under the teams. */
+  .gteam-card--sunday:has(.gteam-part--ask) .gteam-part--teams {
+    grid-row: 2;
+  }
+
+  .gteam-card--sunday .gteam-part--ask {
+    grid-row: 3;
+    grid-column: 2;
+    border-left: 1px solid var(--bark-line);
+  }
+
+  .gteam-teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gteam-others .gteam-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+
+  .gteam-others .gteam-row {
+    padding: 2px 0 0;
+    border-top: 0;
+  }
+
+  .gteam-found {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gteam-found .button {
+    width: 240px;
+  }
+
+  .gteam-chests {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .gteam-chests > .gteam-part {
+    border-top: 0;
+  }
+}
+
+/* The picture beside the parts, as tall as they are; Sunday's boss keeps his
+   place over them. */
+@container gteam (min-width: 900px) {
+  :root[data-layout='desktop'] .gteam .gteam-land {
+    height: auto;
+    background-size: auto, 1024px 704px;
+  }
+
+  :root[data-layout='desktop'] .gteam-scene {
+    height: 280px;
+  }
+
+  .gteam-page--teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gteam-page--teams > :is(.gate-links, .gteam-chests) {
+    grid-column: 1 / -1;
+  }
+
+  .gteam-page--teams .gteam-land {
+    min-height: 260px;
+  }
+
+  .gteam-card--find {
+    grid-template-rows: 1fr auto;
+  }
+
+  .gteam-page--teams .gteam-teams,
+  .gteam-page--teams .gteam-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gteam-others .gteam-row + .gteam-row {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .gteam-card:is(.gteam-card--small, .gteam-card--leader, .gteam-card--member, .gteam-card--road) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  .gteam-card:is(.gteam-card--small, .gteam-card--leader, .gteam-card--member) > .gteam-land {
+    grid-row: 1 / span 5;
+    grid-column: 1;
+    min-height: 380px;
+  }
+
+  .gteam-card:is(.gteam-card--small, .gteam-card--leader, .gteam-card--member, .gteam-card--road) > .gteam-part {
+    grid-column: 2;
+    border-left: 1px solid var(--bark-line);
+  }
+
+  .gteam-card:not(.gteam-card--find) > :is(.gteam-land, .gteam-way) + .gteam-part {
+    border-top: 0;
+  }
+
+  .gteam-page--teams .gteam-found {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .gteam-page--teams .gteam-found .button {
+    width: 100%;
+  }
+
+  .gteam-card--road > .gteam-land,
+  .gteam-card--road > .gteam-way {
+    grid-column: 1;
+  }
+
+  .gteam-card--road > .gteam-part--place {
+    grid-row: 1;
+  }
+}

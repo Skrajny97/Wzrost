@@ -40,7 +40,7 @@
 import { GATE_STAGE, countedForm, gateStages, laboratoryTechnologies, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildGateOn, guildLeagueOn, guildWarsOn } from './features.js';
+import { guildGateOn, guildLeagueOn, guildTeamsOn, guildWarsOn } from './features.js';
 import { gateFame } from './guild-gate.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
@@ -300,10 +300,14 @@ export function fameNumbers() {
     warSecond: points(war.places[1]),
     warThird: points(war.places[2]),
     landFame: points(content().guilds.lands.fame),
-    mapPlace: points(content().guilds.map.fame.place),
-    mapHeart: points(content().guilds.map.fame.heart),
+    mapPlace: points(mapFame().place),
+    mapHeart: points(mapFame().heart),
   };
 }
+
+// What the Brama Wypraw brings: a place and the Serce of the Mapa, or of the
+// teams where they are on (guild-teams.js).
+const mapFame = () => (guildTeamsOn() ? content().guilds.map.teams : content().guilds.map).fame;
 
 // The resources of the Siedziba's buildings and the Laboratorium's
 // technologies, each once, in their order.

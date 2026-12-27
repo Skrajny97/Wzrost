@@ -24415,8 +24415,10 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 1. **Skąd biorą się większe litery.** Aplikację ze Sklepu Play pokazuje Chrome, a nie WebView. Nowszy Chrome na Androidzie układa stronę na tyle węziej, na ile większe są litery ustawione w telefonie: ekran 360 px ma 313 px przy 115% i 277 px przy 130%. Tak samo działa „Widok” powyżej 100% w Ustawieniach gry. Same litery (bez szerokości) powiększają tylko przeglądarki wbudowane w inne aplikacje. Aplikacja na iPhone’a nie bierze wielkości liter z telefonu. (To, jak Chrome układa stronę, wiemy z ogólnej wiedzy o nim, a nie ze sprawdzenia na prawdziwym telefonie. Sprawdzone są same skutki: strony węższe i strony z samymi większymi literami w przeglądarce testowej.)
 2. **Najwęższa strona ma 276 px** (`NARROWEST` w `src/client/zoom.js`). Poniżej gra układa się na 276 px i jest rysowana trochę mniejsza, i tak większa niż bez ustawień. „+” przy „Widoku” kończy się tam, gdzie zabrakłoby miejsca (na ekranie 320 px na 115%).
 3. **Na stronie węższej niż telefon** (do 309 px) marginesy gry są o połowę węższe, a napisy w dolnych paskach mniejsze zamiast uciętych. Nowe ekrany sprawdzaj też na 277 px.
-4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px.
+4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px. Tak samo w niskim oknie na komputerze (do 600 px wysokości), gdy jest za wąskie na układ komputerowy, np. na laptopie 1366 px powiększonym do 125%. Zakładki na brzegach ekranu (seria dni, kalendarz, prezenty, „Niebo życzeń”) stoją tam między paskami, a nie od 38% wysokości w dół.
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
+6. **Komputer z paskiem przewijania.** W Windows pasek zabiera 15 px strony, a testy w przeglądarce domyślnie go chowają. Najciaśniej jest na 1280 px (ekran 1920 px przy 150%, małe laptopy), gdzie obok gry stoi jeszcze czat. Nowe plansze Osady i grodu mają tam nazwę nad planszą albo węższą kolumnę planszy (przy ekranie powiększonym do 125–150%), a od 1356 px wszystko obok siebie, jak zaprojektowano.
+7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
 
 ## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
 
@@ -24448,3 +24450,59 @@ Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie test
 12. **Do poprawienia kiedyś:** dwie elity stoją w miejscach o różnej sile, a mają jedną. Błędnica (1–15) musiała zostać taka jak dotąd, więc na 11–15 bije o połowę lżej niż zwykłe stwory. Licho (26–50) ma siłę dobraną do 26. poziomu, bo mocniejsze odbierałoby samotnej postaci walki, które dziś wygrywa, i na 36–50 też bije ponad połowę lżej niż zwykłe stwory. Pomogłyby osobne elity dla miejsc 11–15 i 36–50.
 13. **Dwie starsze reguły dalej patrzą na drużynę** i w 0.8.96 zostają bez zmian: `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`).
 14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.
+
+## Targowisko mówi, od którego poziomu zakłada się przedmiot (27.12.2026, od 0.8.97)
+
+Gracz napisał, że na liście ofert widać tylko poziom przedmiotu, a nie to, jaki poziom trzeba mieć, żeby go założyć. Autor przekazał to zrzutem.
+
+1. **Na liście** każdy przedmiot ma nad ceną „od poz. 300”, także ten, który postać może już założyć. Gdy więcej wymaga Ranga albo to ona zatrzymuje postać, stoi tam „od poz. klasy 250”. Napis jest czerwony, dopóki poziom postaci (albo towarzysza, dla którego się szuka) jest za niski. Przedmiot dla innej klasy mówi jedno i drugie.
+2. **W oknie oferty** oba wymagania stoją od razu pod nazwą: „Założysz go od 300. poziomu postaci albo klasy.” i „Jego Ranga wymaga 250. poziomu klasy.” To, które zatrzymuje, jest ostrzeżeniem.
+3. Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzona na 320, 384 i 1366 px i w trybie uproszczonym; test w `test/market-screens-page.test.js`.
+
+## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry w 0.8.97)
+
+Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, niedziela) bez uwag. Zasady są z rozdziału „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”. Silnik: `src/engine/guild-teams.js`, serwer: `src/server/guild-teams.js` (migracja 0352), strona: `src/client/guild-teams.js`, liczby i słowa: `data/guilds.json` → `map.teams`. Bez flagi działa Mapa za Bramą jak dotąd.
+
+**Stwory bez mnożników zależnych od graczy.** Autor (27.12.2026): „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.” Ten sam stwór na tym samym poziomie jest taki sam dla każdego:
+1. Stwory mają poziom drużyny, czyli średni poziom postaci tych, którzy idą. Stoi przy strażniku („Strażnik: Wiedźma, poz. 223”).
+2. Brama jest modułem poza wyprawami, więc tak jak w Labiryncie, Portalach i Wieżach stwór ma w niej swoje liczby spoza wypraw (`outsideTrips` w `data/monsters.json`), a Brama własną tabelę siły według poziomu stwora (`creatures.strengthByLevel`): `places` dla stworów na drodze i strażników, `boss` dla bossa w Sercu. Klasa, ewolucja, ekwipunek i liczba graczy niczego w nich nie zmieniają (test „a creature of a level is the same for whoever comes”).
+3. **Jedne miejsca mają z natury mocniejsze stwory niż inne**, dlatego wyprawa do każdego strażnika ma jedną liczbę dla wszystkich swoich stworów (`own`, od 0,77 do 1,5). Bez niej z Krukiem w Kruczych Wykrotach wygrywałaby prawie każda drużyna, a z Kikimorą co trzecia. Każdy boss ma z tego samego powodu własne ciosy i HP (`champions`): Stolem bije lżej, bo jego cios trafia kilka osób naraz, a Rokita mocniej, bo trafia jedną. Te liczby wychodzą takie same na każdym poziomie.
+4. Mniejsza drużyna spotyka mniej stworów (`groups`, `company`), każdego tak samo silnego.
+5. W Sercu jest po jednym takim samym bossie na każdą drużynę, która tam dotarła, a pasek pokazuje HP ich wszystkich razem. Tak działa zasada autora „przeliczane na liczbę drużyn, także na jedną”. Boss ma przy sobie tylu samych co strażnik (dwóch, gdy idzie pięć osób), a atak trwa najwyżej 300 ruchów, jak każdy na wspólny pasek (`attackMoves`). Walki na drodze toczą się do końca.
+
+**Jak trudno jest w Bramie** (`tools/guild-teams-sim.mjs` na stworach i walkach z 0.8.96, zwykłe postacie z 23.12.2026, wygrane ze 100). „Zwykła” to dowolny Wojownik, dowolny Kleryk i trzy przypadkowe osoby:
+
+| Poziom | Zwykła piątka | 4 osoby | 3 osoby | 2 osoby | Strażnik z Uzdrowicielem albo Kapłanem | Barbarzyńca z Inkwizytorem |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14–30 | 69–72 | 65–72 | 71–73 | 33–43 | – | – |
+| 55–70 | 70–71 | 54–59 | 47–52 | 11–16 | 80–96 | 50–52 |
+| 105–155 | 68–72 | 60–67 | 52–55 | 20–21 | 94–97 | 30–32 |
+| 205–280 | 70–71 | 51–58 | 44–51 | 8–13 | 97–98 | 35–41 |
+
+Boss w Sercu pada zwykłym drużynom co drugi raz, gdy oddały gildii połowę wygranych: jednej 38–52 razy na 100, dwóm 43–60, trzem 45–59, a sześciu 44–72. Gdy nie oddały niczego, 8–33 razy, a gdy oddały wszystko, 55–93. Jedna drużyna z czterech osób pokonuje go z połową wygranych 18–29 razy na 100, a z trzech 6–9, bo boss jest tak samo silny dla każdej.
+
+Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% więcej mitycznych przedmiotów niż reszta tygodnia (`tools/loot-flow.mjs --teams`), a dzisiejsza Mapa 15% i 25%. Powyżej 300. poziomu liczby są tylko przedłużeniem, bo takich postaci jest za mało.
+
+**Rozstrzygnięcia, których nie było w zasadach:**
+1. **Drużyny są stałe** i zostają na następne tygodnie, dopóki ktoś w nich jest. Postać jest w jednej drużynie, a zgłosić się może do wielu naraz.
+2. **Miejsca wynikają z klas** w kolejności dołączania: pierwszy Wojownik jest obrońcą, pierwszy Kleryk uzdrowicielem, reszta atakuje. Gdy uzdrowiciel odejdzie, zastępuje go drugi Kleryk z drużyny.
+3. **Koniec dnia** jest o północy, a w niedzielę o 16:00, żeby każdy zdążył wrócić na 20:00. Wtedy wchodzą zgłoszenia, kto pierwszy, ten lepszy, a drużyna z obrońcą i uzdrowicielem, która tego dnia nie wyruszyła, wyrusza sama.
+4. **Kto był już dziś na wyprawie** z inną drużyną, nie idzie drugi raz. Jeśli bez niego brakuje obrońcy albo uzdrowiciela, drużyna czeka do jutra.
+5. **Dowódca**, którego nie ma w grze od dwóch dni, oddaje drużynę temu, kto jest w niej najdłużej i zagląda do gry. Tak samo, gdy odejdzie z drużyny albo z gildii.
+6. **Kto opuści drużynę w trakcie wyprawy**, dostanie za nią skrzynię: jego echo idzie dalej. Dowódca może kogoś odprawić tylko między wyprawami, po stuknięciu w twarz.
+7. **Głos**, co zrobić po wygranej, można zmieniać do powrotu. Na początku każdy ma głos za osłabieniem bossa, a przy remisie wygrywa właśnie to.
+8. **Każda rzecz zrobiona dla gildii** zdejmuje 9% HP jednego bossa, razem najwyżej 36% całego paska.
+9. **Droga w krótszym tygodniu:** od poniedziałku i wtorku 4 miejsca, od środy 3, od czwartku i piątku 2, od soboty i niedzieli 1. Dotyczy to gildii założonej w środku tygodnia i tygodnia, w którym drużyny wchodzą do gry.
+10. **Wielka skrzynia** jest tym pełniejsza, im więcej HP bossa zabraliście i im dłuższy był tydzień. Po wygranej czeka od razu, a gdy boss wytrzyma, w poniedziałek. Własną nagrodę losuje się z takimi szansami jak przedmiot z wielkiej skrzyni.
+11. **Sława:** 10 za każde miejsce drużyny i 60 za bossa, więc gildia zbiera w tygodniu mniej więcej tyle co na Mapie.
+12. **Szansa wygranej** to 60 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje 0,1–0,5 s pracy serwera i widzi ją tylko dowódca.
+13. **Strażnikiem miejsca nie bywa** 12 stworów zbyt silnych dla każdej drużyny (`own` równe 0), a przy strażniku nie stoi nikt jego gatunku, bo wyglądałby tak samo, a byłby słabszy.
+14. **Rodzaj nazwy bossa** (`genders`): „Baba Jaga pokonana!”, „Serce Pnia pokonane!”.
+
+**Wejście do gry w dowolnym dniu tygodnia.** Pierwsza minuta po wydaniu robi każdej gildii drogę na dni, które zostały. Piątki, które się zbierały, stają się drużynami, a dowodzi ten, kto usiadł pierwszy. Piątki w drodze też są już drużynami, ale tę wyprawę kończą po staremu. Po wyłączeniu flagi wraca Mapa, a wyprawy drużyn czekają.
+
+**Ekrany ponad przyjęte obrazki:** pierwsza drużyna w gildii, drużyna, która dziś już wyruszyła albo ostatnio przegrała, droga przebyta przed niedzielą (boss z „Walka w niedzielę o 20:00”), „Nikt nie dotarł do Serca”, skrzynie do otwarcia nad stroną, krótkie linie innych drużyn pod własną i mały przycisk „Twoja drużyna” pod listą w niedzielę (skład i wyjście z drużyny).
+
+**Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach, a w jej miejscu jest jedna nowa (`guild-teams`, 3754, przyjęta 27.12.2026) dla każdego, kto wchodzi tam pierwszy raz: „Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy.” Trzy osobne kwestie (bez drużyny, dla członka i dla dowódcy) autor odrzucił: „Nie rozumiem w ogóle po co i dla kogo to rozdzielenie i jak ktos mialby miec na starcie od nowa tego modułu drużynę”. Nagrania wybrał autor ze słuchu (3756, 27.12.2026): po polsku drugie, po angielsku pierwsze.
+
+**Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).

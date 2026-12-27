@@ -52,6 +52,7 @@
 //   node tools/loot-flow.mjs --portals        the Portale's views instead
 //   node tools/loot-flow.mjs --json           the numbers as JSON
 //   node tools/loot-flow.mjs --map            with the Mapa za Bramą (GUILD_MAP)
+//   node tools/loot-flow.mjs --teams          with its teams instead (GUILD_TEAMS)
 
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/engine/index.js';
@@ -82,6 +83,12 @@ export const ASSUMPTIONS = {
 // the chests of the trips it won, the second ones, and the part of the great
 // chest its guild gets. Not in the day before GUILD_MAP is on in the game.
 export const MAP_WEEK = { chests: 6.6, second: 2, great: 0.88 };
+// And that of a member of a usual team there (GUILD_TEAMS): a trip a day, seven
+// of ten won, along a road of four places; the boss in the Serce beaten six
+// times of ten by those who reach it with three of their four deeds done for
+// the guild (`reward`: the own rewards a week), and the part of the great
+// chest the guild gets.
+export const TEAMS_WEEK = { chests: 3.8, second: 1, great: 0.8, reward: 0.52 };
 
 const empty = () => Object.fromEntries(KINDS.map((kind) => [kind, {}]));
 
@@ -387,12 +394,15 @@ function mapPieces(into, player, { pieces, fine }, content) {
 function guildMap(player, assumptions, content) {
   const source = empty();
   if (!content.guilds.map || !assumptions.map) return {};
-  const { chests, second, great } = assumptions.map;
+  const { chests, second, great, reward = null } = assumptions.map;
   for (const [count, share] of [[chests + second, null], [1, great]]) {
     const plan = engine.mapChestPlan({ level: player.level, classLevel: player.classLevel, share }, content);
     mapPieces(source.materials, player, { pieces: plan.pieces * count, fine: plan.fine * count }, content);
-    addOdds(source.items, shares(engine.mapRarities({ level: player.level, great: share !== null }, content)), (plan.itemChance * count) / 7);
+    // A team's chest has an item more often (guild-teams.js).
+    const chance = reward !== null && share === null ? content.guilds.map.teams.chest.itemChance : plan.itemChance;
+    addOdds(source.items, shares(engine.mapRarities({ level: player.level, great: share !== null }, content)), (chance * count) / 7);
   }
+  if (reward) addOdds(source.items, shares(engine.rewardRarities(player.level, content)), reward / 7);
   // Beside them, on their own: the items for the numbers of its great chests
   // (data `gifts`), one chest a week, on average over the first stretch.
   const gifts = empty();
@@ -745,7 +755,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const content = engine.buildContent(loadData());
   const at = process.argv.indexOf('--levels');
   const levels = at > 0 ? process.argv[at + 1].split(',').map(Number) : LEVELS;
-  const assumptions = process.argv.includes('--map') ? { ...ASSUMPTIONS, map: MAP_WEEK } : ASSUMPTIONS;
+  const map = process.argv.includes('--teams') ? TEAMS_WEEK : process.argv.includes('--map') ? MAP_WEEK : null;
+  const assumptions = { ...ASSUMPTIONS, map };
   const flows = levels.map((level) => lootFlow(level, content, assumptions));
   if (process.argv.includes('--json')) console.log(JSON.stringify(flows, null, 1));
   else if (process.argv.includes('--portals')) console.log(flows.map((flow) => printPortals(flow, content)).join('\n\n'));

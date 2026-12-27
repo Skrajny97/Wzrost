@@ -3674,6 +3674,11 @@
         "art": "art/camp-board/house-5",
         "question": "Jak Ci się podoba Chata?"
       }
+    },
+    {
+      "id": "0.8.97",
+      "title": "Wersja 0.8.97",
+      "body": "- Brama Wypraw: zamiast zbierać się co dzień od nowa, zakładacie stałe drużyny. W każdej Wojownik broni, Kleryk leczy, a trzy osoby dowolnej klasy atakują.\n- Dowódca przyjmuje zgłoszenia, widzi szansę wygranej i daje znak do wyruszenia. Co dzień idziecie w kolejne miejsce, a za wygraną zgarniesz skrzynię.\n- W niedzielę wieczorem wszystkie drużyny gildii razem zaatakują bossa w Sercu mapy. Po drodze możecie go osłabić, a kto pomoże go pokonać, wylosuje własną nagrodę, od epickiej do boskiej.\n- Targowisko: przy każdym przedmiocie widać, od którego poziomu się go zakłada.\n- Drobne poprawki wyglądu na małych i dużych ekranach."
     }
   ]
 }
