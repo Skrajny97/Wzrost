@@ -39,7 +39,7 @@
     "minutes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Ile minut trwa budowa kolejnych poziomów, w każdej izbie tyle samo. Tyle jest też poziomów." },
     "slots": {
       "type": "array",
-      "description": "To, czego wygląd się wybiera: w izbie głównej piec (main-stove), ściany (main-walls), podłoga (main-floor) i stół (main-table), w piwnicy i izbie łowcy ściany, podłoga i jeden sprzęt (cellar-walls, cellar-floor, cellar-piece, hunter-walls, hunter-floor, hunter-piece), a dla całego domu dach (roof, bez room).",
+      "description": "To, czego wygląd się wybiera: w izbie głównej piec (main-stove), ściany (main-walls), okno (main-window) i stół (main-table), w piwnicy i izbie łowcy ściany, podłoga i jeden sprzęt (cellar-walls, cellar-floor, cellar-piece, hunter-walls, hunter-floor, hunter-piece), a dla całego domu dach (roof, bez room).",
       "items": {
         "type": "object",
         "additionalProperties": false,

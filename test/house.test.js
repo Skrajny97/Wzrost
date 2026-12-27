@@ -88,7 +88,7 @@ describe('the looks', () => {
     assert.equal(lookBlock(house, stove.id, others[0].id, true, content), null);
     assert.equal(lookBlock(house, stove.id, plain.id, true, content), 'owned');
     assert.equal(lookBlock(newHouse(), stove.id, plain.id, false, content), 'no_room');
-    for (const [slot, look] of [['main-stove', 'gold'], ['kitchen', plain.id], [null, plain.id], ['main-walls', 'white']]) assert.equal(lookBlock(house, slot, look, false, content), 'invalid_look');
+    for (const [slot, look] of [['main-stove', 'gold'], ['kitchen', plain.id], [null, plain.id], ['main-walls', 'gold']]) assert.equal(lookBlock(house, slot, look, false, content), 'invalid_look');
     const bought = withLookBought(house, stove.id, others[0].id);
     assert.equal(lookShown(bought, stove), others[0].id);
     assert.equal(lookBlock(bought, stove.id, others[0].id, true, content), 'owned');
@@ -99,7 +99,7 @@ describe('the looks', () => {
     // A look the game no longer has shows as the plain one.
     assert.equal(lookShown(standing({ main: 1 }, { looks: { [stove.id]: 'gone' } }), stove), plain.id);
     // A slot still without drawings has none.
-    assert.equal(lookShown(house, rules.slots.find((slot) => slot.looks.length === 0)), null);
+    assert.equal(lookShown(house, { ...stove, id: 'main-floor', looks: [] }), null);
   });
 
   test('a bought one adds 5 to 20 of Wystrój by its price, the plain one none', () => {
@@ -242,8 +242,8 @@ test('the data’s own rules are checked before every deployment', () => {
     'house.json: main: koszt wood na 4 poziomy zamiast 5',
     'house.json: cellar: 1. poziom nic nie kosztuje',
     'house.json: hunter: toll ma tylko piwnica',
-    'house.json: main-stove: white: za darmo jest tylko pierwszy wygląd',
-    'house.json: main-stove: flowers: cena 1000 jest poza 30000–300000',
+    'house.json: main-stove: stone: za darmo jest tylko pierwszy wygląd',
+    'house.json: main-stove: white: cena 1000 jest poza 30000–300000',
     'house.json: decor.trophy: ma być 6 liczb, od izby jeszcze niezbudowanej, żadna mniejsza od poprzedniej',
     'house.json: guest.share: ma być 5 par od i do',
     'house.json: innkeeper: goście mają iść po Wystroju, a wymiana nie może być coraz gorsza',

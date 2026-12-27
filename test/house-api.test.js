@@ -145,7 +145,7 @@ describe('the Chata, where HOUSE is on', () => {
     const before = await resources(ala);
     await race(buyLook, 'look/buy', { slot: 'main-stove', look: 'flowers' });
     assert.equal((await resources(ala)).stone, before.stone - 60_000);
-    await race(chooseLook, 'look', { slot: 'main-stove', look: 'white' });
+    await race(chooseLook, 'look', { slot: 'main-stove', look: 'stone' });
     await race(hangTrophies, 'wall', { trophies: trophies.slice(0, 2) });
   });
 
@@ -196,12 +196,12 @@ describe('the Chata, where HOUSE is on', () => {
   test('a look is bought once, put on, and then changed for nothing', async () => {
     await stand(ala, { main: 1 });
     const stove = rules.slots.find((slot) => slot.id === 'main-stove');
-    const [white, flowers, berries] = stove.looks;
+    const [plain, , flowers, berries] = stove.looks;
     const start = await look(ala);
     // Only the slots with looks to choose from.
-    assert.deepEqual(start.slots.map((slot) => [slot.id, slot.room, slot.name]), [['main-stove', 'main', 'Piec']]);
+    assert.deepEqual(start.slots.map((slot) => [slot.id, slot.room, slot.name]), [['main-stove', 'main', 'Piec'], ['main-walls', 'main', 'Ściany'], ['main-window', 'main', 'Okno'], ['main-table', 'main', 'Stół']]);
     assert.deepEqual(start.slots[0].looks.map((one) => [one.id, one.cost, one.decor, one.owned, one.worn]), stove.looks.map((one, index) => [one.id, one.cost ?? null, lookDecor(one, content), index === 0, index === 0]));
-    assert.deepEqual(start.looks, { 'main-stove': white.id });
+    assert.deepEqual(start.looks, Object.fromEntries(rules.slots.map((slot) => [slot.id, slot.looks[0].id])));
     const choose = (id) => send(ala, 'look', { slot: stove.id, look: id });
     assert.deepEqual(await code(choose(flowers.id)), [409, 'not_owned']);
     const buy = (id) => send(ala, 'look/buy', { slot: stove.id, look: id });
@@ -211,7 +211,7 @@ describe('the Chata, where HOUSE is on', () => {
     const { house } = taps.find((one) => one.status === 200).data;
     assert.deepEqual([house.looks['main-stove'], house.decor], [flowers.id, rules.decor.level + lookDecor(flowers, content)]);
     assert.deepEqual(await code(buy(flowers.id)), [409, 'owned']);
-    for (const id of [white.id, flowers.id, white.id]) {
+    for (const id of [plain.id, flowers.id, plain.id]) {
       const changed = await choose(id);
       assert.deepEqual([changed.status, changed.data.house.looks['main-stove'], changed.data.house.decor], [200, id, house.decor]);
     }
@@ -220,7 +220,7 @@ describe('the Chata, where HOUSE is on', () => {
     await run(`UPDATE characters SET resources = '{"wood": 5}' WHERE id = ?`, ala.id);
     assert.deepEqual(await code(buy(berries.id)), [409, 'not_enough_look']);
     await stand(ala, {});
-    assert.deepEqual(await code(choose(white.id)), [409, 'no_room']);
+    assert.deepEqual(await code(choose(plain.id)), [409, 'no_room']);
   });
 
   test('the guest is the same all day whatever changes, is answered once, and another comes tomorrow', async () => {
@@ -346,7 +346,7 @@ describe('the Chata, where HOUSE is on', () => {
       likes: 128,
       liked: false,
       rooms: [{ id: 'main', name: 'Izba główna', level: 3 }, { id: 'cellar', name: 'Piwnica', level: 0 }, { id: 'hunter', name: 'Izba łowcy', level: 1 }],
-      looks: { 'main-stove': 'tiled' },
+      looks: { 'main-stove': 'tiled', 'main-walls': 'logs', 'main-window': 'plain', 'main-table': 'plain' },
       wall: [trophies[1], trophies[0]].map((id) => ({ id: content.trophyByMonster[id].id, monster: id, name: content.trophyByMonster[id].name, rarity: content.monstersById[id].rarity })),
     });
     // Nothing of its guest, its builds or its trophies at home.
@@ -546,7 +546,7 @@ describe('the Chata, where HOUSE is off', () => {
       ['GET', '/api/house/build'],
       ['POST', '/api/house/build', { room: 'main' }],
       ['POST', '/api/house/cancel', {}],
-      ['POST', '/api/house/look', { slot: 'main-stove', look: 'white' }],
+      ['POST', '/api/house/look', { slot: 'main-stove', look: 'stone' }],
       ['POST', '/api/house/look/buy', { slot: 'main-stove', look: 'flowers' }],
       ['POST', '/api/house/wall', { trophies: [] }],
       ['POST', '/api/house/guest', { day: dayOf(NOON), accept: true }],

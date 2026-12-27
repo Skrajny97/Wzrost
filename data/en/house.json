@@ -18,15 +18,39 @@
     "main-stove": {
       "name": "Stove",
       "looks": {
+        "stone": { "name": "Stone" },
         "white": { "name": "Whitewashed" },
         "flowers": { "name": "With flowers" },
         "berries": { "name": "With berries" },
         "tiled": { "name": "Tiled" }
       }
     },
-    "main-walls": { "name": "Walls" },
-    "main-floor": { "name": "Floor" },
-    "main-table": { "name": "Table" }
+    "main-walls": {
+      "name": "Walls",
+      "looks": {
+        "logs": { "name": "Logs" },
+        "clay": { "name": "Clay" },
+        "white": { "name": "Whitewashed" }
+      }
+    },
+    "main-window": {
+      "name": "Window",
+      "looks": {
+        "plain": { "name": "Plain" },
+        "curtain": { "name": "With curtains" },
+        "flowers": { "name": "With flowers" },
+        "stained": { "name": "Stained glass" }
+      }
+    },
+    "main-table": {
+      "name": "Table",
+      "looks": {
+        "plain": { "name": "Plain" },
+        "napkin": { "name": "With a napkin" },
+        "cloth": { "name": "With a tablecloth" },
+        "festive": { "name": "Festive" }
+      }
+    }
   },
   "guests": {
     "merchant": {

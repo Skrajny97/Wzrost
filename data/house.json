@@ -41,15 +41,45 @@
       "room": "main",
       "name": "Piec",
       "looks": [
-        { "id": "white", "name": "Bielony" },
+        { "id": "stone", "name": "Kamienny" },
+        { "id": "white", "name": "Bielony", "cost": { "stone": 30000 } },
         { "id": "flowers", "name": "W kwiaty", "cost": { "stone": 60000 } },
         { "id": "berries", "name": "W jagody", "cost": { "stone": 90000 } },
         { "id": "tiled", "name": "Kaflowy", "cost": { "wood": 30000, "stone": 150000 } }
       ]
     },
-    { "id": "main-walls", "room": "main", "name": "Ściany", "looks": [] },
-    { "id": "main-floor", "room": "main", "name": "Podłoga", "looks": [] },
-    { "id": "main-table", "room": "main", "name": "Stół", "looks": [] }
+    {
+      "id": "main-walls",
+      "room": "main",
+      "name": "Ściany",
+      "looks": [
+        { "id": "logs", "name": "Z bali" },
+        { "id": "clay", "name": "Gliniane", "cost": { "stone": 40000 } },
+        { "id": "white", "name": "Bielone", "cost": { "stone": 120000 } }
+      ]
+    },
+    {
+      "id": "main-window",
+      "room": "main",
+      "name": "Okno",
+      "looks": [
+        { "id": "plain", "name": "Proste" },
+        { "id": "curtain", "name": "Z firanką", "cost": { "wood": 40000 } },
+        { "id": "flowers", "name": "Z kwiatami", "cost": { "wood": 80000 } },
+        { "id": "stained", "name": "Witraż", "cost": { "stone": 120000 } }
+      ]
+    },
+    {
+      "id": "main-table",
+      "room": "main",
+      "name": "Stół",
+      "looks": [
+        { "id": "plain", "name": "Prosty" },
+        { "id": "napkin", "name": "Z serwetą", "cost": { "wood": 30000 } },
+        { "id": "cloth", "name": "Z obrusem", "cost": { "wood": 50000 } },
+        { "id": "festive", "name": "Świąteczny", "cost": { "wood": 100000 } }
+      ]
+    }
   ],
   "decor": {
     "level": 20,
