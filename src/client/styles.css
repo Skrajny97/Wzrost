@@ -16569,6 +16569,24 @@ button.farm-plot {
   align-items: flex-start;
 }
 
+/* On a phone on its side the tabs of the days, the calendar, the gifts and New
+   Year's sky ran down under the bottom bar (27.12.2026): there the column stands
+   in the middle of what is left over the bar, and over the ends of the top one,
+   whose row is in the middle of so wide a screen. */
+@media (max-height: 480px), (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .edge-tabs {
+    top: 8px;
+    bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 8px);
+    justify-content: safe center;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .edge-tabs {
+    z-index: 21;
+  }
+}
+
 .streak-tab {
   display: flex;
   flex-direction: column;
