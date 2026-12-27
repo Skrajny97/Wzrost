@@ -344,8 +344,9 @@ button {
 }
 
 /* The icon before a title's words, clear of them: at the Przymierze, the
-   Ogłoszenia, the Kram and the Oblężenie it touched them (27.12.2026). Titles
-   laid out with a gap of their own need no more of it. */
+   Ogłoszenia, the Kram, the Oblężenie and the Krainy it touched them
+   (27.12.2026). Titles laid out with a gap of their own need no more of it. */
+.guild-lands > .card-title > .sprite:first-child,
 .card-title > svg:first-child {
   margin-right: 8px;
   vertical-align: -4px;
@@ -8364,6 +8365,13 @@ a.camp-level-button {
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface);
+}
+
+/* The words under the picture on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .camp-style {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .camp-style--worn {
@@ -28908,7 +28916,7 @@ button.tcard-slot {
 
 .guild-seat-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -28951,6 +28959,17 @@ button.tcard-slot {
   font-family: var(--font-system);
   font-size: 13px;
   line-height: 1.15;
+}
+
+@media (max-width: 309px) {
+  .guild-seat-quicks {
+    gap: 4px;
+  }
+
+  .guild-seat-quicks .guild-seat-quick {
+    padding: 6px 0;
+    font-size: 12px;
+  }
 }
 
 .guild-seat-quicks .guild-seat-quick--rest {
@@ -33640,10 +33659,6 @@ p.gmap-sheet-line {
     padding-right: 24px;
     padding-left: 24px;
   }
-
-  :root[data-layout='desktop'] .character-columns {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
 }
 
 /* Narrower still, the side column gives way to the game: the quests unroll
@@ -33692,6 +33707,15 @@ p.gmap-sheet-line {
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
+}
+
+/* The narrowest screen with the side column still beside the game (1920 px at
+   150%, a laptop of 1280): the figure gives way to the bag, whose sorting ran
+   out of its frame there. */
+@media (min-width: 1280px) and (max-width: 1340px) {
+  :root[data-layout='desktop'] .character-columns {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
 }
 
 :root[data-layout='desktop'] .character-figure {
@@ -39270,6 +39294,21 @@ button.core-socket:focus-visible {
 .sheet .labyrinth-gain-label {
   overflow-wrap: break-word;
   white-space: normal;
+}
+
+/* Its long numbers go two in a row there, as on a computer's panel, instead of
+   losing their end ("+9 876…"): millions on any phone, all of them on one
+   narrower than 346 px. */
+@media (max-width: 440px) {
+  .sheet .labyrinth-gains-row--long {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 345px) {
+  .sheet .labyrinth-gains-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* The board (labyrinth.js, #/labirynt): a screen over the whole page, its
@@ -46491,6 +46530,17 @@ button.core-socket:focus-visible {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* "Gołoborza" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .lands-thumb {
+    width: 40px;
+  }
+
+  .lands-row {
+    gap: 7px;
+  }
 }
 
 .lands-name {
