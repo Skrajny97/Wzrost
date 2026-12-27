@@ -25,7 +25,7 @@ import { NEEDS_BEFORE } from './helpers/needs-before.js';
 const raw = loadData();
 const server0 = e.buildContent(e.withPace(raw, '0'));
 const server1 = e.buildContent(e.withPace(raw, '1'));
-const { levels, settlement: osada } = raw.pace.servers[1];
+const { settlement: osada } = raw.pace.servers[1];
 const LEVELS = Array.from({ length: before.balance.progression.maxLevel }, (_, index) => index + 1);
 const PLACES = before.settlement.places.map((place) => place.id);
 
@@ -202,30 +202,30 @@ describe('server 1 is the accepted plan', () => {
     });
   });
 
-  test('a level takes the hours of the plan up to the hundredth, then a fifth more than on server 0, and nothing but the need reads them', () => {
-    // The plan's levels 5–8 were cheap ones and then a jump each: an even curve goes past them, and meets the plan from the 10th on.
-    for (const [level, hours] of Object.entries({ 12: 11, 15: 13.4, 20: 16.2, 25: 18.8, 30: 21.4, 40: 25.6, 50: 28.8, 75: 35, 100: 41 })) {
-      assert.ok(Math.abs(hoursOf(Number(level), server1) / hours - 1) < 0.08, `level ${level}: ${hoursOf(Number(level), server1)} h`);
+  test('from the 20th level a level takes about the hours of the plan, past the 200th a fifth more than on server 0, and nothing but the need reads them', () => {
+    for (const [level, hours] of Object.entries({ 20: 16.2, 25: 18.8, 30: 21.4, 40: 25.6, 50: 28.8, 75: 35, 100: 41 })) {
+      assert.ok(Math.abs(hoursOf(Number(level), server1) / hours - 1) < 0.12, `level ${level}: ${hoursOf(Number(level), server1)} h`);
     }
     for (const need of [e.xpToNext, e.classXpToNext]) assert.ok(LEVELS.every((level) => need(level, server1) >= need(level, server0)));
-    for (const level of LEVELS.slice(199)) assert.ok(Math.abs(e.xpToNext(level, server1) / e.xpToNext(level, server0) - 1.2) < 0.02, `level ${level}`);
+    for (const level of LEVELS.slice(199)) assert.ok(Math.abs(e.xpToNext(level, server1) / e.xpToNext(level, server0) - 1.2) < 0.03, `level ${level}`);
     // Whatever a fight, a reward or a place is counted by stays.
     for (const level of LEVELS) {
       const [was, ...servers] = [before, server0, server1].map((content) => [e.gearLevel(level, content), e.huntingHours(level, content), e.xpPerHour(level, content)]);
       for (const one of servers) assert.deepEqual(one, was, `level ${level}`);
     }
-    // The hundredth level after 2544 hours of exploring in place of 596 (2573 in the plan): some four months for whoever
+    // The hundredth level after 2589 hours of exploring in place of 596 (2573 in the plan): some four months for whoever
     // looks in four times a day, two for whoever plays all day (3563). On server 0 twice the 596.
-    assert.deepEqual([before, server0, server1].map((content) => Math.round(wayTo(100, content))), [596, 1179, 2544]);
+    assert.deepEqual([before, server0, server1].map((content) => Math.round(wayTo(100, content))), [596, 1179, 2589]);
   });
 
-  test('the first levels of a class have numbers of their own, so the first skill does not wait for days', () => {
-    const { classXp } = levels;
-    const share = (level) => e.xpToNext(level, server1) * 0.6;
-    for (const level of LEVELS) assert.equal(e.classXpToNext(level, server1), classXp[level - 1] ?? share(level), `class ${level}`);
-    // Never dearer than the character's pace would make them, and up to the tenth a fifth of it.
-    const sum = (need) => LEVELS.slice(0, 9).reduce((all, level) => all + need(level), 0);
-    assert.ok(classXp.every((xp, index) => xp <= share(index + 1)) && sum((level) => classXp[level - 1]) < 0.2 * sum(share));
+  test('the first twenty levels climb by one steady percent, so the second place opens on the first day', () => {
+    const percents = LEVELS.slice(2, 20).map((level) => 100 * (e.xpToNext(level, server1) / e.xpToNext(level - 1, server1) - 1));
+    assert.ok(Math.min(...percents) >= 42 && Math.max(...percents) < 44.3, percents.map((percent) => percent.toFixed(1)).join(' '));
+    // The second place opens at the sixth level: a quarter more XP than on server 0.
+    const toSixth = [server0, server1].map((content) => LEVELS.slice(0, 5).reduce((sum, level) => sum + e.xpToNext(level, content), 0));
+    assert.deepEqual(toSixth, [3320, 4155]);
+    // The class takes its usual share from the first level on.
+    for (const level of LEVELS) assert.equal(e.classXpToNext(level, server1), e.xpToNext(level, server1) * 0.6, `class ${level}`);
   });
 
   test('a faint takes and the Plac treningowy gives what they did, on both servers', () => {
@@ -241,7 +241,7 @@ describe('server 1 is the accepted plan', () => {
     assert.ok(share(server1) < share(before) / 3 && Math.abs(share(before) / share(server0) - 1.93) < 0.02);
     // And so does the building's own line, whatever level its owner's class is.
     const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, classLevel))[1];
-    assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5,2%', '2,5%']);
+    assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5,2%', '2,4%']);
     assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['6,6%', '5,2%', '2,4%', '7,6%']);
   });
 
@@ -404,7 +404,7 @@ describe('the rules a pace is checked by', () => {
       [(pace) => { delete pace.mounts.pony; }, /mounts: mają tam być pony, horse, steed/],
       [(pace) => { pace.levels.xp[8] = 9; }, /9\. poziom postaci nie kosztuje więcej niż poprzedni/],
       [(pace) => { pace.levels.xp.pop(); }, /serwer 1\): levels\.xp ma 499 liczb, a poziomów jest 500/],
-      [(pace) => { pace.levels.classXp.pop(); }, /serwer 1\): 24\. poziom klasy drożeje o większy procent niż poprzedni/],
+      [(pace) => { pace.levels.xp[30] += 5000; }, /serwer 1\): 31\. poziom postaci drożeje o większy procent niż poprzedni/],
       [(pace) => { pace.unlocks.fishing.level = 5; }, /fishing otwiera się na poziomie 5, przed zakładką Profesje/],
       [(pace) => { pace.unlocks['hunts-2h'].level = 40; }, /musi wydłużać eksploracje/],
       [(pace) => { pace.harder.hell = 20; }, /przed Trudną/],

@@ -36,13 +36,7 @@
             "xp": {
               "type": "array",
               "minItems": 2,
-              "description": "Ile doświadczenia potrzeba na następny poziom postaci, po jednej liczbie na każdy poziom. Każdy poziom kosztuje więcej niż poprzedni, a procent, o który rośnie, nigdy po drodze nie idzie w górę.",
-              "items": { "type": "integer", "minimum": 1 }
-            },
-            "classXp": {
-              "type": "array",
-              "minItems": 1,
-              "description": "Własne liczby pierwszych poziomów klasy, tą samą zasadą. Dalej, a bez tego pola od 1. poziomu, klasa potrzebuje classXpFactor tego, co postać.",
+              "description": "Ile doświadczenia potrzeba na następny poziom postaci, po jednej liczbie na każdy poziom. Klasa potrzebuje classXpFactor tego. Każdy poziom kosztuje więcej niż poprzedni, a procent, o który rośnie, nigdy po drodze nie idzie w górę.",
               "items": { "type": "integer", "minimum": 1 }
             }
           }

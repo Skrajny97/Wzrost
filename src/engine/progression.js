@@ -243,18 +243,12 @@ export function hoursToNext(level, xp, content) {
  */
 export const plainClassXpToNext = (level, content) => Math.round(plainXpToNext(level, content) * content.balance.progression.classXpFactor);
 
-// A class's level: classXpFactor of a character's of the same number. On a
-// server whose characters start slower than a class may, the first levels of a
-// class have numbers of their own (`classXp`), so that the first skill does not
-// wait for days.
+// A class's level: classXpFactor of a character's of the same number.
 /**
  * @param {number} level
  * @param {Content} content
  */
-export function classXpToNext(level, content) {
-  const { need, classXpFactor } = content.balance.progression;
-  return need?.classXp?.[level - 1] ?? Math.round(xpToNext(level, content) * classXpFactor);
-}
+export const classXpToNext = (level, content) => Math.round(xpToNext(level, content) * content.balance.progression.classXpFactor);
 
 // Whether a character still takes its stat points back free: until its class
 // opens the Chata Pustelnika (`freeResetBelowClass`, pace.js), as nobody sells
