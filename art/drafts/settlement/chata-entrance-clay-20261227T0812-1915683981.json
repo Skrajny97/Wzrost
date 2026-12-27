@@ -1,0 +1,14 @@
+{
+  "id": "chata-entrance-clay",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: in an earthen clay wall a low cottage door: its leaf of light honey brown upright boards with a row of iron nail heads at the top and at the bottom, two black iron strap hinges on its left and a small black iron ring on its right, in a heavy rough-hewn frame of darker timber with a broad lintel, a thin dark outline round the frame and the leaf; over the lintel three small bunches of dried green herbs hang side by side from little wooden pegs on the brown clay wall; the wall round the door is the same smooth brown clay as in the rest of the room, no logs; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/entrance-clay.png",
+  "mask": "art/inputs/chata/entrance-clay-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

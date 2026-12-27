@@ -1,0 +1,23 @@
+{
+  "id": "camp6-training-yard-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, clear light and shade, soft light from the upper left, a single isolated group of things on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, all worn and weathered; a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no cloth: the training ground of the stronghold: only three things, standing well apart from one another. On the left one big practice dummy: a fat round body and a round head of pale yellow straw bound with cord, two short stout arms stretched out to the sides, on one thick dark post, before its body one big round wooden shield painted in dull red and cream quarters with an iron boss. In the middle, a little further back, one very thick upright striking post, a dark log as tall as the dummy, with three broad bands of pale rope round it. On the right one big round archery target turned to the viewer, pale straw with one dull red ring and a dull red middle, on two thick wooden legs. No fourth thing, no fence, no ropes between them, no rack, no weapons; every thing is big, thick and simple, a few large shapes with one closed dark outline round each, clearly lighter than its outline, readable at a glance even when the picture is tiny; nothing thin, nothing small, nothing lies about; nothing is drawn under them: no earth, no sand, no grass, no stones, no tile, no shadow on the ground, only the plain background",
+  "style": "art/references/camp4/style/campfire.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/campfire-3.png",
+      "usage": "another place of the very same camp, already accepted: draw in exactly its make, the same dark brown of the wood, the same light and darkness, the same size of pixels, the same thickness of logs and the same outlines; do not copy its shape"
+    },
+    {
+      "path": "art/references/camp4/anvil-3.png",
+      "usage": "another place of the very same camp, already accepted: draw in exactly its make, the same dark brown of the wood, the same light and darkness, the same size of pixels, the same thickness of logs and the same outlines; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080461418416765
+  },
+  "images": 4
+}

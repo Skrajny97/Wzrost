@@ -1,0 +1,14 @@
+{
+  "id": "chata-entrance-white",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: in a clean whitewashed wall a low cottage door: its leaf of upright boards is painted a soft dull blue, with a small painted posy of red and white flowers with green leaves in the middle of its upper half, two black iron strap hinges on its left and a small black iron ring on its right, in a simple heavy frame of warm brown timber with a broad plain lintel, a thin dark outline round the frame and the leaf; the wall round the door is plain white plaster without logs and without cracks, nothing hangs over the door, the painted folk border above it stays; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/entrance-white.png",
+  "mask": "art/inputs/chata/entrance-white-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
