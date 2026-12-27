@@ -30,11 +30,11 @@
 // is asked anything.
 
 import { tell } from './door.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { sumsHere } from './payments.js';
 
 // Whether this is the game's own server, the one the others ask.
-const decides = () => serverPace() === '0';
+const decides = () => thisServer() === '0';
 // The other server, null where there is none.
 const otherOne = (env) => (decides() ? env.S1 : env.S0) ?? null;
 
@@ -69,7 +69,7 @@ const written = (db, server, words) =>
 // answer. On the game's own nothing: it hears the others.
 export async function compareSums(env, now) {
   if (decides()) return;
-  const theirs = await tell(env.S0, 'taken', { server: serverPace(), now, words: await wordsHere(env.DB, now) });
+  const theirs = await tell(env.S0, 'taken', { server: thisServer(), now, words: await wordsHere(env.DB, now) });
   await written(env.DB, '0', theirs).run();
 }
 
@@ -84,7 +84,7 @@ export const UNTAKEN = 'NOT EXISTS (SELECT 1 FROM tokens_elsewhere WHERE token =
 // keeps it, is this server's to take. Another server asks before it writes the
 // number down, and may ask again: what it was granted stays its own.
 export async function mayTake(env, token) {
-  if (!decides()) return (await tell(env.S0, 'token', { server: serverPace(), token })).yours;
+  if (!decides()) return (await tell(env.S0, 'token', { server: thisServer(), token })).yours;
   return (await env.DB.prepare(`SELECT ${UNTAKEN} AS free`).bind(token).first('free')) === 1;
 }
 

@@ -7,7 +7,7 @@
 
 import { removeAccount } from './accounts.js';
 import { COPIED, COPIED_ONCE } from './door.js';
-import { serverPace } from './features.js';
+import { thisServer } from './features.js';
 import { ApiError, json } from './http.js';
 import { sumsSaid, tokenAsked } from './money-together.js';
 import { newsGiven, purchaseGiven, stopHere } from './payments.js';
@@ -23,7 +23,7 @@ const HEARD = {
 };
 
 export async function behindDoor(request, env, url) {
-  const work = HEARD[serverPace() === '0' ? 'own' : 'other'][url.pathname];
+  const work = HEARD[thisServer() === '0' ? 'own' : 'other'][url.pathname];
   if (!work || request.method !== 'POST') throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   return json((await work(env, await request.json(), Date.now())) ?? { ok: true });
 }

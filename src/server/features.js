@@ -381,3 +381,6 @@ export const epicSkinsState = () => epicSkins;
 // PACE:1, and a name without an entry ("data") plays the data's own numbers,
 // as most tests do.
 export const serverPace = () => pace;
+// Which of the game's servers this is (door.js): "0", the game's own, or another
+// by its number. A pace may also have a name that is no server's.
+export const thisServer = () => (/^[1-9]$/.test(pace) ? pace : '0');

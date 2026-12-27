@@ -77,7 +77,7 @@ import { APP_STORE, applePurchase, partOf } from './app-store.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { toHex } from './encoding.js';
-import { paymentsAppOnlyForAuthors, paymentsAppProvider, paymentsOnlyForAuthors, paymentsProvider, paymentsWebOnlyForAuthors, paymentsWebProvider, serverPace } from './features.js';
+import { paymentsAppOnlyForAuthors, paymentsAppProvider, paymentsOnlyForAuthors, paymentsProvider, paymentsWebOnlyForAuthors, paymentsWebProvider, thisServer } from './features.js';
 import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAccount, voidedPurchases, voidedStatus } from './google-play.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
@@ -108,7 +108,7 @@ const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, bl
 export const newToken = () => toHex(crypto.getRandomValues(new Uint8Array(12)));
 export const isPass = (row) => isPassPack(row.pack_id);
 // This server in an address of the game: none in the game's own.
-const serverPath = () => (serverPace() === '0' ? '' : `/s${serverPace()}`);
+const serverPath = () => (thisServer() === '0' ? '' : `/s${thisServer()}`);
 
 // A way of paying: the gateway `name` names, { name, gateway } where it is
 // on and has its keys, else null. The main one (PAYMENTS: Google Play, in the
@@ -434,7 +434,7 @@ export async function writeOrder(context, { orderId, userId, characterId, pack, 
     )
     .run();
   if (meta.changes !== 1) return false;
-  return serverPace() === '0' || stillFits(context, orderId, asked);
+  return thisServer() === '0' || stillFits(context, orderId, asked);
 }
 
 // On another server than the game's own, an order just written is compared with
