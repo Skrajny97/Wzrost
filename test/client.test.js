@@ -393,6 +393,7 @@ test('every sprite on the list has its file at its size, and every class has its
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...(data('invasions').shop ? ['combat-invasions'] : []),
+      ...(data('edge').seenFrom ? ['combat-edge'] : []),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
