@@ -3,7 +3,7 @@
   "title": "Najazdy: zakłócanie wypraw innych graczy",
   "type": "object",
   "additionalProperties": false,
-  "required": ["target", "limits", "strength", "penalty", "threat", "toll", "prize", "chest", "price", "ranks", "shop", "texts"],
+  "required": ["target", "limits", "strength", "penalty", "trials", "threat", "toll", "prize", "chest", "price", "ranks", "shop", "texts"],
   "definitions": {
     "share": { "type": "number", "minimum": 0, "maximum": 1 },
     "text": { "type": "string", "minLength": 1 },
@@ -39,19 +39,37 @@
     "strength": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["even", "steep", "levels", "least"],
+      "required": ["even", "steep", "levels", "least", "similar"],
       "properties": {
         "even": { "type": "number", "exclusiveMinimum": 0 },
         "steep": { "type": "number", "exclusiveMinimum": 0 },
         "levels": { "type": "number", "minimum": 0 },
-        "least": { "type": "number", "minimum": 0 }
+        "least": { "type": "number", "minimum": 0 },
+        "similar": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy silniejsza albo słabsza może być drużyna, żeby lista nazywała ją podobną." }
       }
     },
     "penalty": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["edge", "most"],
-      "properties": { "edge": { "type": "number", "minimum": 0.9, "description": "Ile siły broniących się zostawia Najeźdźcy Kara Najeźdźcy. Od 25.12.2026 0,94, więc równy Najeźdźca traci 6% (przedtem 1,2)." }, "most": { "$ref": "#/definitions/share" } }
+      "required": ["edge", "most", "boost"],
+      "properties": {
+        "edge": { "type": "number", "minimum": 0.9, "description": "Ile siły broniących się zostawia Najeźdźcy Kara albo daje mu Wzmocnienie: tyle, ile ma w równej walce (strength.even), więc obie strony wygrywają mniej więcej co drugą. Od 25.12.2026 0,94 (przedtem 1,2)." },
+        "most": { "$ref": "#/definitions/share", "description": "Największa kara." },
+        "boost": { "type": "number", "minimum": 0, "description": "Największe wzmocnienie: 1 to +100% HP i siły ciosów." }
+      }
+    },
+    "trials": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Walki próbne, z których bierze się kara albo wzmocnienie (invasionTrials w src/engine/invasions.js): ile ich jest, jaki jest pierwszy krok siły (logarytm), ile razy mniejszy każdy następny, jaki najmniejszy i jaka część pierwszych walk się nie liczy.",
+      "required": ["fights", "first", "slower", "least", "skip"],
+      "properties": {
+        "fights": { "type": "integer", "minimum": 1 },
+        "first": { "type": "number", "exclusiveMinimum": 0 },
+        "slower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "least": { "type": "number", "exclusiveMinimum": 0 },
+        "skip": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+      }
     },
     "threat": {
       "type": "object",
@@ -118,8 +136,14 @@
     },
     "texts": {
       "type": "object",
-      "required": ["title", "facts", "rules"],
+      "required": ["title", "sides", "facts", "rules"],
       "properties": {
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["weaker", "similar", "stronger"],
+          "properties": { "weaker": { "$ref": "#/definitions/text" }, "similar": { "$ref": "#/definitions/text" }, "stronger": { "$ref": "#/definitions/text" } }
+        },
         "facts": {
           "type": "array",
           "minItems": 1,

@@ -86,7 +86,7 @@ import { authorGuilds, authorNames, giveName, orderNames, withdrawName } from '.
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
-import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
+import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, getTarget, invade, setRift, settleInvasions } from './invasions.js';
 import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takePoints } from './house.js';
 import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
@@ -471,6 +471,7 @@ const routes = [
   ['POST', '/api/hunts/quick', quickHunt],
   // Najazdy (invasions.js), only where INVASIONS is on.
   ['GET', '/api/invasions', getInvasions],
+  ['GET', '/api/invasions/targets/:id', getTarget],
   ['POST', '/api/invasions/gate', setRift],
   ['POST', '/api/invasions/attack', invade],
   ['POST', '/api/invasions/claim', claimInvasion],
