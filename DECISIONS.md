@@ -24450,3 +24450,11 @@ Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie test
 14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.
 
 6. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
+
+## Targowisko mówi, od którego poziomu zakłada się przedmiot (27.12.2026, od 0.8.97)
+
+Gracz napisał, że na liście ofert widać tylko poziom przedmiotu, a nie to, jaki poziom trzeba mieć, żeby go założyć. Autor przekazał to zrzutem.
+
+1. **Na liście** każdy przedmiot ma nad ceną „od poz. 300”, także ten, który postać może już założyć. Gdy więcej wymaga Ranga albo to ona zatrzymuje postać, stoi tam „od poz. klasy 250”. Napis jest czerwony, dopóki poziom postaci (albo towarzysza, dla którego się szuka) jest za niski. Przedmiot dla innej klasy mówi jedno i drugie.
+2. **W oknie oferty** oba wymagania stoją od razu pod nazwą: „Założysz go od 300. poziomu postaci albo klasy.” i „Jego Ranga wymaga 250. poziomu klasy.” To, które zatrzymuje, jest ostrzeżeniem.
+3. Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzona na 320, 384 i 1366 px i w trybie uproszczonym; test w `test/market-screens-page.test.js`.

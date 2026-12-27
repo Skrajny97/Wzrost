@@ -69,7 +69,7 @@ export function goodsHead(goods, meta) {
     h('div', {}, h('h2', { class: 'item-title', vars: tint }, item ? itemTitleParts(item) : goods.name), h('p', { class: 'item-meta', text: meta })),
   );
 }
-export const itemMeta = (item) => [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ');
+export const itemMeta = (item) => [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier?.replace(' ', '\u00a0')].filter(Boolean).join(' · ');
 
 // Three prices side by side: a name and the gold, or a dash.
 export const prices = (list) =>

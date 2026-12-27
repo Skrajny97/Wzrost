@@ -56906,6 +56906,11 @@ button.rift-row:active {
   line-height: 1.3;
 }
 
+/* From which level an item is worn, while that stops the character. */
+.mk-note.mk-bad {
+  color: var(--danger);
+}
+
 .mk-gold {
   display: inline-flex;
   align-items: center;
