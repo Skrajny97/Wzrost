@@ -1370,7 +1370,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       // "Pełny opis" (#299).
       simpleMode()
         ? [
-            h('p', { class: 'muted', text: t('Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu.', { upgrade, percent: Math.round(content.bonus * 100) }) }),
+            h('p', { class: 'muted', text: t('Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu, a następna ma większą szansę.', { upgrade, percent: Math.round(content.bonus * 100) }) }),
             detailsFold(t('Pełny opis'), [
               h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
               h('p', { class: 'muted', text: starWords('rule') }),

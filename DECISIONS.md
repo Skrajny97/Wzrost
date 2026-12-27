@@ -24513,3 +24513,13 @@ Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% w
 **Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach, a w jej miejscu jest jedna nowa (`guild-teams`, 3754, przyjęta 27.12.2026) dla każdego, kto wchodzi tam pierwszy raz: „Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy.” Trzy osobne kwestie (bez drużyny, dla członka i dla dowódcy) autor odrzucił: „Nie rozumiem w ogóle po co i dla kogo to rozdzielenie i jak ktos mialby miec na starcie od nowa tego modułu drużynę”. Nagrania wybrał autor ze słuchu (3756, 27.12.2026): po polsku drugie, po angielsku pierwsze.
 
 **Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).
+
+## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, do gry po słowie autora)
+
+Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rzędu, a każda kosztuje dużo złota, i zaproponował, żeby nieudana próba podnosiła szansę następnej. Autor przekazał to zrzutem.
+
+1. **Każda nieudana próba** o tę samą gwiazdkę podnosi szansę następnej o jedną dziesiątą początkowej (`growth` w `data/settlement.json`): przy pierwszej 15%, 16,5%, 18% i tak dalej, przy piątej 5%, 5,5%, 6%.
+2. **Szansa zostaje przy przedmiocie** (`starTries`), także po sprzedaży, w skrzyniach i u towarzysza. Po udanej próbie następna gwiazdka zaczyna od swojej szansy.
+3. **Ile to zmienia:** pierwsza gwiazdka wchodzi średnio po 5 próbach zamiast 6,7, a 95 na 100 osób ma ją po 12 zamiast po 19. Piąta wchodzi średnio po 11,3 próbach zamiast 20. Komplet pięciu gwiazdek kosztuje średnio około 38% mniej złota (przedmiot z 272. poziomu: 16,8 zamiast 27,3 mln).
+4. Próby sprzed tej wersji się nie liczą, bo gra ich nie zapisywała.
+5. **Testy:** `test/ascension.test.js` (szansa pokazana i losowana, nowe liczenie po udanej próbie) i `test/companion-enchant.test.js` (przedmiot towarzysza).

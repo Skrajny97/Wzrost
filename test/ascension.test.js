@@ -5,8 +5,9 @@
 // +10% of its base numbers; each try has its own chance (15, 12.5, 10, 7.5
 // and 5%) and costs gold (twice the item's last Kowadło step, half again for
 // each next star) and parts (3, 4 and 5 Bursztyny, 2 Krwawniki, a Gwiezdny
-// odprysk); a failure takes the payment only. She sets them from Zaufany,
-// and the stars go with the item wherever it goes.
+// odprysk); a failure takes the payment only, and raises the chance of the
+// next try at that star by a tenth of the first (27.12.2026). She sets them
+// from Zaufany, and the stars go with the item wherever it goes.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -24,6 +25,7 @@ import {
   nextStar,
   rollStar,
   sellPrice,
+  settingMark,
   starBlock,
   starChance,
   starCost,
@@ -150,19 +152,49 @@ describe('the stars in the engine', () => {
     assert.equal(starBlock(sword({ stars: 4 }), { ...enough, parts: { amber: 99 } }, content).message, 'Brakuje części: Gwiezdny odprysk (potrzeba 1).');
   });
 
-  test('each try comes off at its own chance, and a failure leaves the item as it was (1181 A)', () => {
+  test('each try comes off at its own chance, and a failure leaves the item as it was, counted for the next one (1181 A)', () => {
     for (const stars of [0, 4]) {
       let successes = 0;
       for (let seed = 0; seed < 4000; seed += 1) {
         const outcome = rollStar(sword({ stars }), createRng(`gwiazda-${stars}-${seed}`), content);
         if (outcome.result === 'success') {
           successes += 1;
-          assert.equal(outcome.stars, stars + 1);
-        } else assert.deepEqual(outcome, { result: 'failure', stars });
+          assert.deepEqual(outcome, { result: 'success', stars: stars + 1, tries: 0 });
+        } else assert.deepEqual(outcome, { result: 'failure', stars, tries: 1 });
       }
       const share = successes / 4000;
       assert.ok(Math.abs(share - tuning.chances[stars]) < 0.02, `${stars}: ${share}`);
     }
+  });
+
+  // A player's idea the author passed on, 27.12.2026: seventeen tries at 15%
+  // had failed in a row.
+  test('each failed try at a star raises the next one\'s chance by a tenth of the first, never above certain', () => {
+    assert.equal(tuning.growth, 0.1);
+    const chances = (stars, failed) => Array.from({ length: failed + 1 }, (_, starTries) => Math.round(nextStar(sword({ stars, starTries }), content).chance * 10000) / 100);
+    assert.deepEqual(chances(0, 4), [15, 16.5, 18, 19.5, 21]);
+    assert.deepEqual(chances(4, 4), [5, 5.5, 6, 6.5, 7]);
+    assert.equal(starChance(1, content, 1000), 1);
+    // What the roll uses is what she shows.
+    const tried = sword({ stars: 1, starTries: 10 });
+    const share = Array.from({ length: 4000 }, (_, seed) => rollStar(tried, createRng(`po-dziesieciu-${seed}`), content)).filter((one) => one.result === 'success').length / 4000;
+    assert.ok(Math.abs(share - 0.25) < 0.02, String(share));
+    // Until the star comes off: the next one begins from its own chance.
+    let item = sword();
+    const rng = createRng('do-skutku');
+    let failed = 0;
+    while (!item.stars) {
+      assert.equal(nextStar(item, content).chance, starChance(1, content, failed));
+      const { result, stars, tries } = rollStar(item, rng, content);
+      failed = result === 'failure' ? failed + 1 : 0;
+      assert.equal(tries, failed);
+      item = { ...item, stars, starTries: tries };
+    }
+    assert.equal(nextStar(item, content).chance, tuning.chances[1]);
+    // Its numbers, its price and its mark in a gem's order know nothing of them.
+    assert.deepEqual(itemLines(sword({ starTries: 7 }), content), itemLines(sword(), content));
+    assert.equal(sellPrice(sword({ starTries: 7 }), content), sellPrice(sword(), content));
+    assert.equal(settingMark(sword({ starTries: 7 })), settingMark(sword()));
   });
 
   test('the scrapper pays half the gold of the tries that set the stars, as for the Kowadło\'s upgrades', () => {
@@ -283,6 +315,13 @@ describe('the stars through the API', () => {
     // The item lost nothing: its stars, upgrade and numbers are as they were.
     const after = await stored(itemId);
     assert.deepEqual([after.stars, after.upgrade, after.affixes, after.damage], [1, 10, item.affixes, item.damage]);
+    // Its failed try is kept, and the next one has a higher chance, as shown.
+    assert.equal(after.starTries, 1);
+    assert.equal(second.settlement.ascension.items[0].next.chance, starChance(2, content, 1));
+    // One that comes off begins the count anew.
+    const third = await ascendWith(rollBytes(1, 'success'), { itemId, stars: 1 });
+    assert.deepEqual([third.stars.result, third.stars.to, (await stored(itemId)).starTries], ['success', 2, 0]);
+    assert.equal(third.settlement.ascension.items[0].next.chance, tuning.chances[2]);
   });
 
   test('she refuses what cannot take a star now, and nothing is paid', async () => {

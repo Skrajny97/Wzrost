@@ -297,8 +297,9 @@ export function weakerGem(gemId, current, content) {
 
 // What the Kowadło, a setting and the wearing change in an item: its
 // upgrade and its last try, its gem (and one waiting to go in) and its own
-// number, and whether it came to a companion from the bag.
-const SETTING_CHANGES = new Set(['upgrade', 'lastRoll', 'gem', 'pendingGem', 'tag', 'given']);
+// number, and whether it came to a companion from the bag; and the failed
+// tries at its next star (ascension.js).
+const SETTING_CHANGES = new Set(['upgrade', 'lastRoll', 'starTries', 'gem', 'pendingGem', 'tag', 'given']);
 
 // The mark of a companion's item in a setting ordered before 26.12.2026
 // (companionSettingItem): made of all of the item but what SETTING_CHANGES
