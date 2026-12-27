@@ -357,6 +357,14 @@
       "name": "New Year's Eve Attire",
       "description": "Midnight blue velvet in golden sparks, a fur-trimmed hat, a golden mask and a sparkler in the hand. For every class: on the portrait, walking and in the saddle, at every evolution. On sale only on 31 December and 1 January."
     },
+    "narrator-cloak": {
+      "name": "Narrator's Cloak",
+      "description": "A navy hooded cloak with a night sky of stars and constellations inside. With it a dark coat with silver embroidery, an old book and a turquoise star over the hand. For every class: on the portrait, walking and in the saddle, at every evolution."
+    },
+    "system-armour": {
+      "name": "System Armour",
+      "description": "Dark armour with glowing turquoise lines running over it, and with it wings and a sword of light. A crystal gleams on the breast, and turquoise eyes look out from under the visor. For every class: on the portrait, walking and in the saddle, at every evolution."
+    },
     "camp-style-future": {
       "name": "Camp of the Future",
       "description": "The whole Camp from the future: a metal wall, floor plates with neon paths, and machines and labs in place of the wooden buildings. The decorations get a look from the future too. At every building level, in the Settlement and in the Stronghold."

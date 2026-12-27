@@ -996,6 +996,24 @@
       "sale": { "from": "2026-12-31", "until": "2027-01-01" }
     },
     {
+      "id": "narrator-cloak",
+      "event": "insight",
+      "switch": "insight",
+      "kind": "outfit",
+      "name": "Płaszcz Narratora",
+      "description": "Granatowy płaszcz z kapturem, a pod nim nocne niebo z gwiazdami i konstelacjami. Do tego ciemny kaftan w srebrne hafty, stara księga i turkusowa gwiazda nad dłonią. Dla każdej klasy: na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "look": "skin-narrator"
+    },
+    {
+      "id": "system-armour",
+      "event": "insight",
+      "switch": "insight",
+      "kind": "outfit",
+      "name": "Zbroja Systemu",
+      "description": "Ciemna zbroja, po której biegną świecące turkusowe linie, a do niej skrzydła i miecz ze światła. Na piersi lśni kryształ, a spod przyłbicy patrzą turkusowe oczy. Dla każdej klasy: na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "look": "skin-system"
+    },
+    {
       "id": "camp-style-future",
       "kind": "campStyle",
       "name": "Obóz przyszłości",

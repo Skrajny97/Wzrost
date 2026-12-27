@@ -184,6 +184,11 @@ describe('the Sklep Systemu in the engine', () => {
         ['stone-warden', 'pet', 'Chowaniec: Kamienny Strażnik', undefined, 'guildMap'],
         ['simargl-pup', 'pet', 'Chowaniec: Młody Simargł', undefined, 'guildMap'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
+        // The months' things of the „Autorski Wgląd” (data/insight.json), one for
+        // every class (the author, 26.12.2026: „obydwie super, więc miesiąc po
+        // miesiącu mogą dostać każdą z nich”).
+        ['narrator-cloak', 'outfit', 'Płaszcz Narratora', undefined, 'insight'],
+        ['system-armour', 'outfit', 'Zbroja Systemu', undefined, 'insight'],
       ],
     );
     assert.equal(cosmeticBlock('bg-andrzejki', {}, { systemPoints: 5000, mount: null }, content).code, 'event_only');
