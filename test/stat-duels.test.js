@@ -11,7 +11,9 @@
 // Measured by tools/stat-duels.mjs: each form against the fourteen others of
 // its stage, made as strong as it first, in hundredths of strength. One form
 // alone is measured here within a hundredth or two only, so the rules are of
-// whole groups; `node tools/stat-duels.mjs` measures each form closer.
+// whole groups; `node tools/stat-duels.mjs` measures each form closer. (On
+// eight duels of each question since 27.12.2026, four until then: on four,
+// chance alone moved a group of nine forms by half a hundredth.)
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -28,7 +30,7 @@ const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.
 describe('in duels', () => {
   const found = linesOf(content)
     .filter(({ stage }) => stage > 0)
-    .map((line) => ({ ...line, first: firstOf(content.evolutionsById[line.formId]), ...statDuels(line, content, { levels: LEVELS[line.stage], seeds: 4, fromMain: line.stage === 5 }) }));
+    .map((line) => ({ ...line, first: firstOf(content.evolutionsById[line.formId]), ...statDuels(line, content, { levels: LEVELS[line.stage], seeds: 8, fromMain: line.stage === 5 }) }));
   // What a statistic adds in the place of the second one, or of a tenth of
   // the points of the main one, over the forms that have it as a side one:
   // the mean of each group by `by`.
