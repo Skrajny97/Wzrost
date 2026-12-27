@@ -70,6 +70,15 @@ const HOUSE = 'house';
 const STORES = { resource: 'resources', herb: 'herbs', material: 'materials', potion: 'potions', dish: 'pantry', fish: 'pantry', crop: 'pantry', mineral: 'minerals' };
 const FOREIGN = { dish: 'pantry', fish: 'pantry', crop: 'pantry' };
 
+// How long after its tables came (the migration 0350) the first Chata is begun.
+// Cloudflare may give some requests to the version before as long, which knows
+// no such building and could not show a character that builds one.
+const WAIT = 30 * 60000;
+export async function houseReady(db, now) {
+  const came = Number(await db.prepare("SELECT value FROM server_settings WHERE key = 'houses'").first('value'));
+  if (now < came + WAIT) throw refused('soon', { minutes: Math.ceil((came + WAIT - now) / 60000) });
+}
+
 // A refusal by the name of its text (texts.errors in the data).
 const STATUS = { locked: 403, no_house: 404, no_entry: 404, no_book: 403, invalid_room: 400, invalid_look: 400, invalid_wall: 400, invalid_answer: 400 };
 export const refused = (code, vars = {}) => new ApiError(STATUS[code] ?? 409, code, rules().texts.errors[code].replace(/\{(\w+)\}/g, (whole, name) => vars[name] ?? whole));

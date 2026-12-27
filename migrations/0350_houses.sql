@@ -51,3 +51,8 @@ CREATE INDEX house_visits_user ON house_visits (user_id, day);
 -- Najeźdźca takes by it what it was shown (tollShare in
 -- src/engine/invasions.js), whatever is built meanwhile.
 ALTER TABLE invasions ADD COLUMN cellar INTEGER NOT NULL DEFAULT 0;
+
+-- When all this came: no Chata is begun for half an hour from then, as long as
+-- the version before may still answer some of the requests (houseReady in
+-- src/server/house.js). A base with nobody in it has nothing to wait for.
+INSERT INTO server_settings (key, value) SELECT 'houses', strftime('%s', 'now') || '000' WHERE EXISTS (SELECT 1 FROM characters);

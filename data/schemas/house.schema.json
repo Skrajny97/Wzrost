@@ -330,6 +330,7 @@
           "additionalProperties": false,
           "required": [
             "locked",
+            "soon",
             "invalid_room",
             "no_room",
             "house_level",
@@ -357,6 +358,7 @@
           ],
           "properties": {
             "locked": { "$ref": "#/definitions/text" },
+            "soon": { "$ref": "#/definitions/text" },
             "invalid_room": { "$ref": "#/definitions/text" },
             "no_room": { "$ref": "#/definitions/text" },
             "house_level": { "$ref": "#/definitions/text" },

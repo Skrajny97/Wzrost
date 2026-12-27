@@ -65,6 +65,7 @@ import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
+import { houseReady } from './house.js';
 import { campShare } from './guild-lab.js';
 import { weekFactorFor } from './weeks.js';
 
@@ -103,6 +104,7 @@ export async function beginBuilding(db, player, buildingId, now) {
   if (!building || (fortress ? !fortressOn() : house ? !houseOn() || !rowUnlocked('house', player.row) : !buildingOpen(building, player.row, player.buildings, now))) {
     throw new ApiError(400, 'invalid_building', 'Nie ma takiego budynku.');
   }
+  if (house) await houseReady(db, now);
   // The transformation once every camp building and the Obóz stand at the
   // top (fortress.js), once.
   if (fortress) {

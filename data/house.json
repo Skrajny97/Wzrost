@@ -386,6 +386,7 @@
   "texts": {
     "errors": {
       "locked": "Chatę postawisz od {level}. poziomu postaci.",
+      "soon": "Budowę Chaty zaczniesz za {minutes} min.",
       "invalid_room": "Nie ma takiej izby.",
       "no_room": "Tej izby jeszcze nie ma. Pojawi się na {level}. poziomie Chaty.",
       "house_level": "Izba nie może wyprzedzić całego domu. Najpierw rozbuduj Chatę do {level}. poziomu.",

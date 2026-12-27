@@ -10,6 +10,7 @@
 // house-visits-api.test.js. The names are synthetic.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { goodStock, questPeriod, upgradeCost } from '../src/engine/index.js';
@@ -94,6 +95,17 @@ describe('the Chata, where HOUSE is on', () => {
     assert.equal(third.status, 201);
     const off = await inCamp(ala, 'cancel', { buildingId: 'house', level: 3 }, then + 1000);
     assert.deepEqual([off.status, off.data.refund, off.data.character.camp.house.level], [200, upgradeCost(building, 3), 2]);
+    // Not in the first half an hour of the release that brings it, when the
+    // version before may still answer: the migration says since when.
+    const bolek = await player('Bolek');
+    await run("INSERT INTO server_settings (key, value) VALUES ('houses', ?)", String(NOON));
+    const early = await inCamp(bolek, 'build', { buildingId: 'house' }, NOON + 10.5 * 60_000);
+    assert.deepEqual([early.status, early.data.error.code, early.data.error.message], [409, 'soon', 'Budowę Chaty zaczniesz za 20 min.']);
+    assert.equal((await inCamp(bolek, 'build', { buildingId: 'house' }, NOON + HOUR / 2)).status, 201);
+    await run("DELETE FROM server_settings WHERE key = 'houses'");
+    const mark = readFileSync(new URL('../migrations/0350_houses.sql', import.meta.url), 'utf8').match(/^INSERT INTO server_settings.*$/m)[0];
+    await run(mark);
+    assert.ok(Math.abs((await first("SELECT value FROM server_settings WHERE key = 'houses'")).value - Date.now()) < 60_000);
     // The page is told there are houses, and from which level.
     const game = (await call('GET', '/api/content', { now: NOON })).data;
     assert.equal(game.house, true);

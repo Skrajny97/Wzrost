@@ -244,6 +244,7 @@
   "texts": {
     "errors": {
       "locked": "You can build a House from character level {level}.",
+      "soon": "You can start building your House in {minutes} min.",
       "invalid_room": "There is no such room.",
       "no_room": "This room is not there yet. It comes with level {level} of the House.",
       "house_level": "A room cannot outgrow the whole house. Raise the House to level {level} first.",
