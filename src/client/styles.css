@@ -1270,8 +1270,10 @@ a.combat-door:active .combat-door-scene {
 /* A phone on its side (or one with its keyboard up) is lower than the bars
    and a screen need: of 360 px the top bar took 170 and the bottom one 68.
    There the top bar goes up with the page (27.12.2026), and with it the
-   Społeczność's row under it (.community-picker). */
-@media (max-height: 480px) {
+   Społeczność's row under it (.community-picker). So it does in a computer's
+   window low and too narrow for its own layout: a laptop of 1366 px zoomed to
+   125% has 520 px down, and the guild's chat had 50 of them. */
+@media (max-height: 480px), (max-height: 600px) and (min-width: 700px) {
   :root:not([data-layout='desktop']) .topbar {
     position: relative;
   }
@@ -1814,6 +1816,15 @@ a.combat-door:active .combat-door-scene {
   color: var(--system-text);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* "Odpoczynek" whole beside its time on the narrowest computer's screens, with
+   the camp's resources in the same line. */
+@media (max-width: 1340px) {
+  :root[data-layout='desktop'] .activity {
+    padding-inline: 6px;
+    letter-spacing: 0;
+  }
 }
 
 /* The time keeps its width while the words before it give way, and only
@@ -15767,7 +15778,14 @@ button.farm-plot {
   position: static;
 }
 
-/* On a phone on its side it goes with the top bar (.topbar). */
+/* On a phone on its side it goes with the top bar (.topbar); in a computer's low
+   window it stays, at the very top. */
+@media (max-height: 600px) and (min-width: 700px) {
+  :root:not([data-layout='desktop']) .community-picker {
+    top: 0;
+  }
+}
+
 @media (max-height: 480px) {
   :root:not([data-layout='desktop']) .community-picker {
     position: static;
@@ -27253,6 +27271,11 @@ button.tcard-slot {
    and who goes with each. */
 .party-pick {
   margin-top: 4px;
+}
+
+/* "Towarzyszami" inside its half beside the tower on a screen 1280 px wide. */
+:root[data-layout='desktop'] .party-pick .segmented-option {
+  padding: 0 2px;
 }
 
 .party-pick-who {
@@ -40335,6 +40358,12 @@ button.core-socket:focus-visible {
 
 .lab-side .labyrinth-gains-row {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Under a long name on a screen near 1100 px, where the HP lost its end. */
+.lab-side .meter-label {
+  flex-wrap: wrap;
+  column-gap: 8px;
 }
 
 .lab-blessing-list,
@@ -61813,6 +61842,14 @@ a.board-place:active > .board-place-name {
 
   :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The guild's name in whole words beside its crest there, as on the narrowest
+   phones. */
+@container court-side (max-width: 220px) {
+  .guild-board-heading .crest-heading > .page-title {
+    font-size: 22px;
   }
 }
 
