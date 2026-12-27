@@ -26,6 +26,9 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
+// [Chata]
+import { guestWaits } from './state.js';
+// [/Chata]
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
 import { NEWS_HASH, newsWaiting } from './news.js';
@@ -648,7 +651,13 @@ const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).so
 function campNow(now = serverNow()) {
   const building = state.character.camp.construction;
   const busy = Boolean(building) && now < building.endsAt;
-  const waits = [fullStores(state.character, now).length > 0 && t('pełny magazyn'), trainedYard(state.character, now) && t('trening do odebrania')].filter(Boolean);
+  const waits = [
+    fullStores(state.character, now).length > 0 && t('pełny magazyn'),
+    trainedYard(state.character, now) && t('trening do odebrania'),
+    // [Chata]
+    guestWaits(now) && t('gość w Chacie'),
+    // [/Chata]
+  ].filter(Boolean);
   return { building, busy, ready: waits.length > 0, waits, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ...waits].filter(Boolean).join(', ') };
 }
 const WAITING = {

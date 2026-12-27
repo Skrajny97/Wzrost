@@ -53,6 +53,18 @@ export const MODULES = [
     on: (vars) => vars.INSIGHT_IOS === 'on',
   },
   {
+    // The Chata, a character's own house in the Obóz (screens/house.js).
+    mark: 'Chata',
+    on: (vars) => vars.HOUSE === 'on',
+    media: /^\/art\/house\//,
+  },
+  {
+    // The creatures' trophies, which come with the Chata and with the Bractwa
+    // module (trophiesOn in src/server/features.js).
+    mark: 'Trofea',
+    on: (vars) => vars.HOUSE === 'on' || vars.BROTHERHOODS === 'on',
+  },
+  {
     // The choice of the server (screens/servers.js), once every player has it.
     mark: 'Serwery',
     on: (vars) => vars.SERVERS === 'on',

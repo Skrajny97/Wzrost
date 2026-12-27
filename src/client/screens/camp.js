@@ -39,6 +39,9 @@ import { scrapperSheet } from '../scrapper.js';
 import { blessingSection, claimTraining, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
 import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
+// [Chata]
+import { guestWaits, isUnlocked } from '../state.js';
+// [/Chata]
 import { mountQuarters } from '../companions.js';
 import { dayPart } from '../scenes.js';
 import { spaceRow } from '../space-offers.js';
@@ -432,6 +435,9 @@ function mountBoard(container, backHash) {
       campBoard(character, running),
       nothingBuilt &&
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
+      // [Chata]
+      state.content.house && isUnlocked('house') && houseWay(),
+      // [/Chata]
       running && constructionPanel(running, ticks),
       queuePanel(),
       // „Ozdoby Obozu”, once the character owns a decoration (camp-decorations.js).
@@ -591,6 +597,18 @@ function mountBoard(container, backHash) {
     );
   }
 
+  // [Chata]
+  // The way to the character's Chata (screens/house.js) from a board with no
+  // place for it, with a dot while somebody waits at its door.
+  function houseWay() {
+    const dot = h('span', { class: 'fold-part-dot', role: 'img', 'aria-label': t('gość w Chacie') });
+    ticks.push((now) => {
+      dot.hidden = !guestWaits(now);
+    });
+    return h('a', { class: 'way-row house-way', href: '#/chata', onClick: (event) => openView(event, '#/chata', HISTORY_KEY) }, h('span', {}, t('Chata')), dot, icon('chevron', { size: 18 }));
+  }
+
+  // [/Chata]
   // The Kamień węgielny Warowni, like a plot: a tap shows how far the camp
   // is from the Warownia.
   function cornerstone(range = null) {

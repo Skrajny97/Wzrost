@@ -1737,6 +1737,47 @@ async function main() {
       SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
+  // The Chata (screens/house.js, where HOUSE is on): the character's built up
+  // to the last level but one in every room, with looks of its own, a guest at
+  // the door, five of its two hundred trophies on the wall, a Wystrój in five
+  // digits and hearts in four; on every other size a room is being built
+  // (houseNow, before each size). And the house of the guild's member of the
+  // longest name, from the Ranking's list of them.
+  let houseNow = null;
+  if (content.house) {
+    const HOUSE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/house.json'), 'utf8'));
+    const ROOMS = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG === 'en' ? 'en/' : ''}house.json`), 'utf8')).rooms;
+    const { trophies } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/trophies.json'), 'utf8'));
+    const of = (who) => `(SELECT id FROM characters WHERE name = '${who}')`;
+    const top = HOUSE.minutes.length;
+    const levels = (level) => Object.fromEntries(HOUSE.rooms.map((room) => [room.id, level]));
+    const last = Object.fromEntries(HOUSE.slots.map((slot) => [slot.id, slot.looks.at(-1).id]));
+    const guest = { day: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date()), id: 'merchant', amount: 3200, kind: 'herb', key: 'st-johns-wort', count: 12 };
+    const wall = trophies.slice(0, HOUSE.rooms.find((room) => room.wall).wall).map((one) => one.monster);
+    const kept = (who, state, decor) => `INSERT OR REPLACE INTO houses (character_id, state, decor, likes) VALUES (${of(who)}, '${JSON.stringify({ looks: last, owned: Object.fromEntries(Object.entries(last).map(([slot, look]) => [slot, [look]])), wall, build: null, guest, ...state })}', ${decor}, 9876)`;
+    const held = JSON.stringify(Object.fromEntries(trophies.slice(0, 200).map((one) => [`trophy:${one.monster}`, 1])));
+    sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], { rooms: levels(top) }, 98765)}`);
+    houseNow = (building) =>
+      sql(kept(name, { rooms: levels(top - 1), build: building ? { room: HOUSE.rooms.at(-1).id, level: top, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 700000, stone: 700000 } } : null }, 87654));
+    const visit = `#/chata/${encodeURIComponent(mates[0])}`;
+    SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit);
+    TRANSLATED.add('#/chata').add(visit);
+    // Before the guilds, whose card the sheet after the tabs opens.
+    TABS['#/spolecznosc/ranking'].splice(-1, 0, said('Chaty'));
+    const nameOf = (room) => (Array.isArray(ROOMS) ? ROOMS.find(({ id }) => id === room.id) : ROOMS[room.id])?.name ?? room.name;
+    SHEETS['#/chata'] = [
+      ...HOUSE.rooms.map((room, at) => ({ name: nameOf(room), anew: at > 0, tap: `[data-room="${room.id}"]`, script: true, ready: '.house-picture', words: true })),
+      { name: 'gość', anew: true, tap: '.house-room--guest', script: true, ready: '.house-deal', words: true },
+      { name: 'trofea', anew: true, tap: '[data-room="hunter"]', script: true, ready: '.house-picture' },
+      { name: 'ściana', tap: '#sheet .house-furnish', script: true, ready: '.house-trophy', words: true },
+      { name: 'wygląd', anew: true, tap: '[data-room="main"]', script: true, ready: '.house-picture' },
+      { name: 'wyglądy', tap: '#sheet .house-furnish', script: true, ready: '.house-look', words: true },
+      ...HOUSE.slots.filter((slot) => slot.room === 'main').slice(1).map((slot) => ({ name: slot.id, tap: `#sheet [data-slot="${slot.id}"]`, script: true, ready: '.house-look', words: true })),
+      { name: 'cena', tap: '#sheet .house-look-price', script: true, ready: '.sheet-actions', words: true },
+      // Not bought: back to the looks.
+      { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
+    ];
+  }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);
   const storage = await first.storageState();
@@ -1771,7 +1812,8 @@ async function main() {
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
 
-  for (const size of SIZES) {
+  for (const [at, size] of SIZES.entries()) {
+    houseNow?.(at % 2 === 1);
     // The World Boss's attacks of today as seeded (two left), whatever the
     // size before took with its fight (SHEETS, '#/postrach').
     sql(`UPDATE world_boss_fighters SET day = '${day}', day_hits = 1 WHERE week = '${weekOf(0)}' AND character_id = ${own}`);

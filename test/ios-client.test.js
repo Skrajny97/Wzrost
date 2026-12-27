@@ -19,7 +19,7 @@ import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
 import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
-const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: 'on' };
+const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', HOUSE: '', INSIGHT: 'on' };
 // Whether the game itself has the module (wrangler.jsonc): the app gets it with the players.
 const IN_THE_GAME = varsOf().BROTHERHOODS === 'on';
 const app = iosClient('1.2.3 (abc)', OFF);
@@ -114,6 +114,22 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
   for (const text of there) assert.notDeepEqual(pass(text), []);
 });
 
+// The Chata: its screen, the pictures it is drawn from and what it is called
+// from, the camp, the cards, the Ranking and the dot; and with it the trophies,
+// which the game has once it has either of the two modules (NAMES above).
+const HOUSE = [/screens\/house|house-(art|plan|scene|wall)\b|\/art\/house\//, /\b(mountHouse|visitHouse|houseWay|houseNews|guestWaits|content\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|gość w Chacie/, /\.house-|class: 'house/];
+const house = (text) => text.split('\n').flatMap((line, at) => HOUSE.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the Chata nothing of it is in the app’s code, nor its pictures in its list; the trophies come with either module', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => house(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => house(path).length > 0), []);
+  const there = ['/app.js', '/state.js', '/layout.js', '/profile.js', '/styles.css', '/screens/camp.js', '/screens/ranking.js', '/screens/house.js'].map(read);
+  for (const text of there) assert.notDeepEqual(house(text), []);
+  const [chata, bractwa] = [{ HOUSE: 'on' }, { BROTHERHOODS: 'on' }].map((vars) => iosClient('1', { ...OFF, ...vars }));
+  assert.ok('/screens/house.js' in chata.manifest.code && '/art/house/shell.png' in chata.manifest.media && !('/screens/brotherhoods.js' in chata.manifest.code));
+  for (const { files } of [chata, bractwa]) assert.match(files.get('/screens/encyclopedia.js'), /trophiesTab/);
+});
+
 // The choice of the server: its screen, its sheet, its line, their words and
 // their styles. Which server the page is on (server.js) stays: always the game's.
 const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];
@@ -149,7 +165,7 @@ test('while the other server is not open to everyone, nothing of the choice is i
 });
 
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', SERVERS: 'on' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', HOUSE: 'on', SERVERS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
@@ -158,7 +174,7 @@ test('with the modules on, the app has the browser’s code whole, but for the m
   const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
   for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().HOUSE === 'on' ? [] : ['Chata']), ...(varsOf().HOUSE === 'on' || IN_THE_GAME ? [] : ['Trofea']), ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
