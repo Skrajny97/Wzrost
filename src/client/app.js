@@ -659,7 +659,7 @@ async function changeServer() {
 // game's own.
 function offerOwnServer() {
   $('#loading-text').textContent = t('Serwer {server} teraz nie odpowiada. Spróbuj ponownie za chwilę.', { server: serverHere() });
-  $('#retry-button').after(h('button', { type: 'button', class: 'button button--world', id: 'own-server-button', onClick: () => goToServer(OWN_SERVER), text: t('Przejdź na Serwer 0') }));
+  $('#retry-button').after(h('button', { type: 'button', class: 'button button--world server-title', id: 'own-server-button', onClick: () => goToServer(OWN_SERVER), text: t('Przejdź na Serwer 0') }));
 }
 // [/Serwery]
 
