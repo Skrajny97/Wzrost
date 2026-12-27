@@ -122,8 +122,10 @@ const teamReads = (db, guildId, week, own = null) => [
     .bind(...(own ? [own.id, own.created_at] : []), guildId, week),
 ];
 function teamsFrom([teams, people, asking, trips]) {
-  return teams.results.map((team) => {
+  return teams.results.flatMap((team) => {
     const own = people.results.filter((one) => one.team_id === team.id);
+    // Never, as whoever leaves the guild leaves its team (teamsRemoval).
+    if (own.length === 0) return [];
     const went = trips.results.filter((one) => one.team_id === team.id);
     const seats = teamSeats(own.map((one) => one.class_id), content()) ?? teamRules().seats.map(() => null);
     return {

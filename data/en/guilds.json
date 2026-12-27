@@ -569,7 +569,7 @@
           "healer": "looking for a Cleric",
           "both": "looking for a Warrior and a Cleric"
         },
-        "found": { "text": "You can also found your own team and lead it.", "first": "Your guild has no team yet. Found the first one and lead it.", "button": "Found a team" },
+        "found": { "text": "You can also create your own team and lead it.", "first": "Your guild has no team yet. Create the first one and lead it.", "button": "Create a team" },
         "small": {
           "title": "You cannot set out yet",
           "text": "An expedition needs a defender and a healer. Your guild is missing {who} right now.",
@@ -649,7 +649,7 @@
           "A team has five seats: for a defender, a healer and three attackers. Any Warrior can be the defender, any Cleric the healer, and any class can attack.",
           "Without a defender or a healer the team does not set out. There may be fewer than three attackers, and then you meet fewer foes.",
           "The class levels in one team may be at most {spread} apart, and {highSpread} above level {above}.",
-          "Whoever founds a team leads it: accepts requests and gives the sign to set out. Requests without an answer are accepted by themselves at the end of the day while there are free seats, and then the team sets out without a sign.",
+          "Whoever creates a team leads it: accepts requests and gives the sign to set out. Requests without an answer are accepted by themselves at the end of the day while there are free seats, and then the team sets out without a sign.",
           "When the leader has not been in the game for {silent} days, the one who has been in the team the longest takes over.",
           "Every week a new land awaits beyond the Gate. Each team crosses it on its own and sets out once a day, for {hours} h. Your echoes go, so you can do whatever you like in the meantime.",
           "The guards have your team's level, the average character level. A win opens the next place. After a defeat the team tries at the same place the next day.",
