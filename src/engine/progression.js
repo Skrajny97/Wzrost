@@ -163,7 +163,7 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The XP a level needed before the servers had paces of their own: XP an hour
+// The XP a level needed before 0.8.95: XP an hour
 // of exploring at that level gives (xpPerHour) times the hours the level takes
 // (huntingHours). The first levels need less (earlyXpFactors): in the first
 // inner region the monsters are mostly of levels 1–2, so a level 2–5 character
@@ -183,7 +183,7 @@ export function plainXpToNext(level, content) {
   return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early));
 }
 
-// The XP a level needs. A server says it level by level (`need`, laid over the
+// The XP a level needs. The pace says it level by level (`need`, laid over the
 // data by pace.js; the author, 27.12.2026: „krzywa ma być po prostu jednolita i
 // nie mieć wyraźnych uskoków”): each level needs more than the one before it,
 // by a percent that never rises on the way, which tools/validate-data.mjs
@@ -286,9 +286,8 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 
 // Half of the XP of the current level, but never below the start of it;
 // `share` of it with the Warownia's Kapliczka (faintShare). Of what the level
-// cost before the servers' paces (plainXpToNext), whatever it costs now: half
-// of a slower level would be twice the exploring, or on server 1 a day of it,
-// for one lost fight. From the 250th level a quarter (balance.hunt.lateFaint,
+// cost before 0.8.95 (plainXpToNext), whatever it costs now: half of a slower
+// level would be twice the exploring for one lost fight. From the 250th level a quarter (balance.hunt.lateFaint,
 // #471): from 0.5.52 to the smooth curve (#461, 0.8.10) the half was of the
 // level's XP without its doubling there, and since #471 the levels from the
 // 250th need what they did then.

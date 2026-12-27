@@ -82,8 +82,8 @@ export function setCharacter(character) {
 // The content labels, asked for once in the page's language (i18n.js): the
 // start screen needs them for the music, the game for everything else. In
 // another language, as after the account's own was taken, or for another
-// server, whose levels are its own (server.js), they are asked for again, and
-// an answer for what was left behind, coming late, no longer replaces them.
+// server (server.js), they are asked for again, and an answer for what was
+// left behind, coming late, no longer replaces them.
 // The page that goes out says which version it is (tools/build-client.mjs);
 // the repository's own does not. With the version and the language in its
 // address the browser keeps the content until the next version.

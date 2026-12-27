@@ -406,8 +406,8 @@ function prepare(built, lang) {
   return built;
 }
 
-// The content by the server's pace (PACE, features.js), one of them for a
-// deployment, and by the language: the server's numbers are laid over the data
+// The content by the pace of the game (PACE, features.js), one of them for a
+// deployment, and by the language: its numbers are laid over the data
 // before anything reads it (withPace in the engine).
 /** @type {Record<string, Record<string, any>>} */
 const contentByPace = { 0: { pl: prepare(buildContent(withPace(polishData, '0')), 'pl') } };
@@ -823,8 +823,7 @@ export function publicContent() {
     scrapperPick,
     // The places of the Osada's board, for their shortcuts under the Osada
     // in the computer's menu (src/client/layout.js); `opens`: the unlock of a
-    // place that opens later than the Osada itself, on a server whose pace
-    // says so (features.js, serverPace).
+    // place that opens later than the Osada itself, by the pace (pace.js).
     settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon, opens }) => ({ id, name, ...(soon && { soon: true }), ...(opens && { opens }) })),
     // The oak of the Bractwa in the Osada (settlement-oak.js,
     // src/client/oak.js): its privileges in words, by their boughs, in the
