@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 
 import insight from '../data/insight.json' with { type: 'json' };
+import payments from '../data/payments.json' with { type: 'json' };
 import { readFeatures } from '../src/server/features.js';
 import { getPass, passTaken, wearPassThing, withdrawPass } from '../src/server/insight-pass.js';
 import { KEY, WEBHOOK, fakeStripe } from './helpers/fake-stripe.js';
@@ -22,7 +23,8 @@ const DAY = 24 * HOUR;
 const MONTH = 30 * DAY;
 // 26 December 2026, 18:30 Polish time.
 const T0 = Date.UTC(2026, 11, 26, 17, 30);
-const LIMIT = 1081350;
+// It grows with the minimum wage (1.01.2027), and only the data says it.
+const LIMIT = payments.quarterLimit;
 
 const stripe = await fakeStripe();
 after(() => stripe.close());

@@ -52681,6 +52681,10 @@ button.siege-tag {
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 18px rgba(217, 180, 90, 0.35);
 }
 
+.newyear-title:focus {
+  outline: none;
+}
+
 .newyear-clock {
   display: flex;
   flex-direction: column;
@@ -52877,6 +52881,11 @@ button.siege-tag {
 
 .newyear-big[hidden] {
   display: none;
+}
+
+/* With the animations off it stands as bright as it comes, not as it goes. */
+:root.calm .newyear-big {
+  animation: none;
 }
 
 @keyframes newyear-big {
@@ -53196,6 +53205,41 @@ button.siege-tag {
 
 :root[data-layout='desktop'] .newyear-wish:hover {
   border-color: var(--wish);
+}
+
+/* On a phone on its side so too: under the sky the wishes would lie below the
+   window's edge, and a tap in the sky without one lights them up. */
+@media (max-height: 480px) and (min-width: 560px) {
+  :root:not([data-layout='desktop']) .sheet.sheet--newyear {
+    --newyear-sky: calc(min(96dvh, 100dvh - env(safe-area-inset-top, 0px)) - 30px - env(safe-area-inset-bottom, 0px));
+    max-width: min(780px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  }
+
+  :root:not([data-layout='desktop']) .newyear {
+    grid-template-columns: min(var(--newyear-sky), 42vw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'stage head'
+      'stage lower';
+    column-gap: 18px;
+  }
+
+  :root:not([data-layout='desktop']) .newyear-stage {
+    grid-area: stage;
+  }
+
+  :root:not([data-layout='desktop']) .newyear-head {
+    grid-area: head;
+  }
+
+  :root:not([data-layout='desktop']) .newyear-lower {
+    grid-area: lower;
+    align-self: center;
+  }
+
+  :root:not([data-layout='desktop']) .newyear-big {
+    font-size: 96px;
+  }
 }
 
 @media (min-height: 920px) {

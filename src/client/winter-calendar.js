@@ -19,6 +19,7 @@ import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { priceCut, priceLowest, priceWas } from './limited-goods.js';
+import { narratorIdle } from './narrator.js';
 import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
@@ -363,6 +364,8 @@ export function offerWinter() {
   }
   if ((!calendarWaits() && !questionWaits()) || !streakSettled()) return;
   if (document.querySelector('dialog[open]') || !document.querySelector('#toast')?.hidden) return;
+  // Nor over a pointer of the narrator's, as the days in a row's.
+  if (state.character.tutorial !== null && !narratorIdle()) return;
   if (calendarWaits()) {
     offered = true;
     openWinter(calendar, take);

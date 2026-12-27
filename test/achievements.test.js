@@ -26,6 +26,9 @@ describe('the achievements (1036)', () => {
   const { call, db, signUp } = useServer({ FOURTH_EVOLUTION: 'on', FIFTH_EVOLUTION: 'on' });
   let cookie;
   const all = (view) => view.groups.flatMap((group) => group.list);
+  // Without the Niebo życzeń's, which comes beside them on 31.12.2026 and stays
+  // (newyear.test.js), so that they are as many on any day.
+  const standing = (achievements) => all(achievements).filter((one) => one.id !== 'newyear-sky');
   const find = (view, id) => all(view).find((one) => one.id === id);
   const look = async () => (await call('GET', '/api/achievements', { cookie })).data;
   // Those waiting for "Odbierz", in the window's order.
@@ -54,7 +57,7 @@ describe('the achievements (1036)', () => {
     // Strażnik Sztandaru (1202 A), the 14 smaller ones of the Profesje
     // (20.11.2026), 45 of the other fields (0.6.26) and Prawia's explorer,
     // without „Wojownik ligi”, retired on 3.12.2026.
-    assert.equal(all(achievements).length, 87);
+    assert.equal(standing(achievements).length, 87);
     assert.equal(find(achievements, 'league-warrior'), undefined);
     assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 17);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
@@ -161,7 +164,7 @@ describe('the achievements (1036)', () => {
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'league-warrior' } })).data.error.code, 'invalid_title');
     await set("achievements = ?, title = 'league-warrior'", JSON.stringify({ 'league-warrior': 1763000000000 }));
     const kept = await look();
-    assert.equal(all(kept.achievements).length, 88);
+    assert.equal(standing(kept.achievements).length, 88);
     assert.deepEqual([find(kept.achievements, 'league-warrior').done, kept.achievements.worn, kept.achievements.wornId], [true, 'Wojowniczka Ligi', 'league-warrior']);
     assert.equal((await call('GET', '/api/profile/Wytrwała', { cookie })).data.profile.title, 'Wojowniczka Ligi');
     assert.equal((await claim('league-warrior')).data.error.code, 'claimed');
