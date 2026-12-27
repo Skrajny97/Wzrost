@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..29ff808ed 100644
+index c042a3456..1bb320010 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -362,7 +362,7 @@ index c042a3456..29ff808ed 100644
 -      "params": { "heal": [0.12, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
 +      "cooldown": 8,
 +      "mana": 200,
-+      "params": { "heal": [0.12, 0.16], "party": true, "hot": [0.02, 0.027], "hotTurns": 3 }
++      "params": { "heal": [0.12, 0.14], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
      },
      {
        "id": "miracle",
@@ -1081,6 +1081,36 @@ index 3bc173886..1e170e458 100644
    "frozenMove": ["{target} zamarza i traci ruch."],
    "extraMove": ["{actor}: {trait}! Od razu rusza się jeszcze raz."],
    "lastStand": ["{actor}: {trait}! Śmierć musi poczekać: zostaje 1 HP, a przez {turns|ruch|ruchy|ruchów} nic nie powali ani nie zatrzyma postaci."],
+diff --git a/data/towers.json b/data/towers.json
+index 1a4097153..9aa4e0bdd 100644
+--- a/data/towers.json
++++ b/data/towers.json
+@@ -33,15 +33,16 @@
+   "strength": {
+     "points": [
+       [1, 3.49],
+-      [51, 3.49],
+-      [101, 3.97],
+-      [143, 4.8],
+-      [181, 4.88],
+-      [213, 7.41],
+-      [241, 8.19],
+-      [263, 11.51],
+-      [301, 11.95],
+-      [338, 11.95]
++      [51, 3.55],
++      [101, 3.55],
++      [143, 3.95],
++      [181, 3.95],
++      [213, 5.75],
++      [241, 6.3],
++      [263, 8.85],
++      [301, 9.6],
++      [338, 10.1],
++      [450, 18.5]
+     ],
+     "tail": 0.005
+   },
 diff --git a/src/engine/cards.js b/src/engine/cards.js
 index 2b94e2dac..fd3cd6fb7 100644
 --- a/src/engine/cards.js
