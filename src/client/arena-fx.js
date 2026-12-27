@@ -1043,6 +1043,25 @@ export function createFx(kit) {
     }
   }
 
+  // A summon turns into another of its elements just before it strikes with it
+  // (arena.js turnInto, the Arkanista's Żywiołak): its picture flares up white
+  // and shrinks, and out of a short burst of the new element stands the other.
+  async function turn(card, now, next, element) {
+    const id = run();
+    const { glow, specks: colors } = KINDS[element] ?? KINDS.arcane;
+    const at = pictureOf(card);
+    const point = { x: at.x + at.width / 2, y: at.y + at.height / 2 };
+    const size = Math.min(at.width, at.height);
+    await animate(now, [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(0.8)', filter: 'brightness(5) saturate(0.2)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+    if (id !== run()) return;
+    now.replaceWith(next);
+    flare(point, glow, size * 1.15, 360);
+    ring(point, glow, size * 1.25, 380);
+    const [shape, gravity] = { fire: ['ember', -70], frost: ['shard', 260] }[element] ?? ['spark', 0];
+    specks.burst({ x: point.x, y: point.y, count: 16, colors, speed: [80, 200], life: [280, 560], size: [1.4, 2.8], shape, gravity, drag: 2.4 });
+    await animate(next, [{ transform: 'scale(1.22)', filter: 'brightness(3.4) saturate(0.3)' }, { transform: 'scale(1)', filter: 'brightness(1) saturate(1)' }], { duration: 200, easing: 'ease-out' });
+  }
+
   // 953: the weapon a unit strikes with, its base (the picture) and family
   // (the swing); none for a creature, a summon or bare fists.
   function weaponOf(unit) {
@@ -2636,5 +2655,5 @@ export function createFx(kit) {
     kit.setDilation(1);
   }
 
-  return { boxOf, centerOf, number, blow, hit, dodge, strike, charge, heal, glint, tick, cast, fall, slowMotion, cancel, specks, wordsRoom };
+  return { boxOf, centerOf, number, blow, hit, dodge, strike, turn, charge, heal, glint, tick, cast, fall, slowMotion, cancel, specks, wordsRoom };
 }

@@ -1180,7 +1180,10 @@ export const SPRITES = {
     // and the Miecz Niebios's Świetlisty rycerz of the Zastęp niebios (1264,
     // version 2; drawn in PixelLab, 26.11.2026), and the Cesarz Nawii's
     // Upiorny rycerz of the Wieczny legion (2276 B1; PixelLab, 18.12.2026).
-    ids: ['elemental-summon', 'toxic-slime', 'ent-summon', 'oak-awakening', 'elemental', 'heavenly-host', 'white-pack', 'eternal-grove', 'eternal-legion'],
+    // The Arkanista's Żywiołak strikes with one of three elements and has a
+    // picture for each (the author, 27.12.2026): of fire, its first one, of
+    // ice and of lightning, the last two by the element after its skill.
+    ids: ['elemental-summon', 'elemental-summon-frost', 'elemental-summon-lightning', 'toxic-slime', 'ent-summon', 'oak-awakening', 'elemental', 'heavenly-host', 'white-pack', 'eternal-grove', 'eternal-legion'],
   },
   // The Osada (data/settlement.json): its places on the board, by the
   // place's id, each cut to its outline, the Targowisko in the middle the
@@ -1698,13 +1701,17 @@ export function worldBossSprite(bossId) {
 }
 // A creature's sprite, also a World Boss's in a fight's playback.
 export const monsterSprite = (monsterId) => sprite('monsters', monsterId, 'sprite--monster') ?? worldBossSprite(monsterId);
+// Whether a summoning skill's figure is drawn in an element besides its own
+// picture (the Arkanista's Żywiołak: of fire, and in frost and in lightning).
+export const summonTurns = (skillId, element) => available.summons.has(`${artChain(skillId)[0]}-${element}`);
 // The figure a summoning skill puts in fights: its own, else the creature
 // it calls (`figure`: a wolf, a bear, a skeleton, the white wolf as the
 // Basior, the bison as the Tur, as the creatures are drawn), else that of
-// the skill it stands in with (a later form's summon without its own).
-export function summonSprite(skillId, figure) {
+// the skill it stands in with (a later form's summon without its own); in
+// `element`, where it is drawn in that (summonTurns).
+export function summonSprite(skillId, figure, element = null) {
   const [own, ...stand] = artChain(skillId);
-  return sprite('summons', own, 'sprite--summon') ?? (figure ? sprite('monsters', figure, 'sprite--summon') : null) ?? firstSprite('summons', stand, 'sprite--summon');
+  return sprite('summons', `${own}-${element}`, 'sprite--summon') ?? sprite('summons', own, 'sprite--summon') ?? (figure ? sprite('monsters', figure, 'sprite--summon') : null) ?? firstSprite('summons', stand, 'sprite--summon');
 }
 export const itemSprite = (item) => sprite('items', item.base, 'sprite--item');
 // A material, a part ("scraps") or the chest ("chest").
