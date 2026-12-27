@@ -19,7 +19,8 @@
 // five fights of at least three characters (share in summoners-census.mjs).
 // Run by .github/workflows/rift-census.yml (what: summoner-fights); `--file
 // <sqlite>` on a local database. `--each`: the explorations each invades.
-// `--part why`: what the strengths' formula misses (why, below).
+// `--part why`: what the strengths' formula misses (why, below); `--part
+// fixes`: the strengths reckoned other ways on the same pairs (fixes).
 //
 //   node tools/summoners-fights.mjs
 
@@ -198,6 +199,40 @@ function answer({ kind, me, rivals, form }, { people, explorers }) {
       return [i, size, ratio, fight(), fight((unit) => ({ ...unit, feat: { ...unit.feat, lure: false } })), fight((unit) => ({ ...unit, skills: unit.skills.filter((skill) => skill.kind !== 'summon') }))];
     });
   }
+  if (kind === 'whatif') {
+    // The same pairs by each reckoning of the strengths (`sets`): the ratio,
+    // the penalty it gives and the fights; `dry` the explorer without its
+    // potions, `mana` with the penalty on what comes out of mana too.
+    return rivals.map((j) => {
+      const foe = people[me];
+      const one = explorers[j];
+      const side = sideOf(one);
+      const known = new Map();
+      const wins = (penalty, how) => {
+        const key = `${how}:${penalty}`;
+        if (!known.has(key)) {
+          const against = how === 'dry' ? { ...side, explorer: { ...side.explorer, potions: {} } } : side;
+          known.set(key, mean(Array.from({ length: SEEDS }, (_, seed) => lastFight({ ...against, invader: foe, penalty, seed: `whatif:${me}:${j}:${seed}` }, how === 'mana' ? CHANGES.mana : null))));
+        }
+        return known.get(key);
+      };
+      return [
+        j,
+        workerData.sets.map(({ name, how }) => {
+          const ratio = invasions.invasionRatio({ power: foe.powers[name], level: foe.character.level }, { power: one.powers[name], level: one.fighter.character.level }, content);
+          return [ratio, invasions.invasionReach(ratio, content) ? null : wins(invasions.invaderPenalty(ratio, content), how)];
+        }),
+      ];
+    });
+  }
+  if (kind === 'duels') {
+    // The character, as it is or as another form of its evolution, against
+    // others of nearly its level, both ways, and how their Moc stand.
+    const own = form ? asForm(people[me], content.evolutionsById[form]) : people[me];
+    const power = invasions.invasionPower(own, content);
+    const score = (attacker, defender, seed) => ({ win: 1, draw: 0.5, loss: 0 })[engine.arenaDuel({ attacker, defender, seed }, content, { record: false }).result];
+    return rivals.map((j) => [j, (score(own, people[j], `duels:${me}:${j}:a`) + 1 - score(people[j], own, `duels:${me}:${j}:b`)) / 2, Math.log(power / people[j].power)]);
+  }
   // The Arena drużynowa: both ways.
   return rivals.map((j) => {
     const [one, two] = [people[me], people[j]];
@@ -358,6 +393,7 @@ async function main() {
     return taken;
   };
   if (option('part', null) === 'why') return why({ people, explorers, rng, pick, seconds });
+  if (option('part', null) === 'fixes') return fixes({ people, explorers, rng, pick, seconds });
 
   // ---- The fights ----
   const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
@@ -532,7 +568,6 @@ async function why({ people, explorers, rng, pick, seconds }) {
     if (trials.length > 0) jobs.push({ kind: 'trials', me, rivals: trials });
   }
   const { sizes = [], trials = [], lure = [] } = await shared(jobs, { people, explorers });
-  const BANDS = [['25–59', 0, 59], ['60–99', 60, 99], ['100–149', 100, 149], ['150–199', 150, 199], ['200–249', 200, 249], ['od 250', 250, 9999]];
   const levelOf = (j) => explorers[j].fighter.character.level;
   const short = (rows, side) => {
     const one = share(rows, side);
@@ -575,6 +610,141 @@ async function why({ people, explorers, rng, pick, seconds }) {
       const list = some.filter((row) => row.size === size);
       console.log(`  ${nameOf({ form })}, ${['sam', 'z jednym towarzyszem', 'z dwojgiem'][size]}: ${of(list, 'now')}; bez ściągania ciosów ${of(list, 'plain')}; bez przywołańców ${of(list, 'none')}`);
     }
+  }
+  console.log(`(${seconds()} od startu)`);
+}
+
+// ---- What would even it out (`--part fixes`) ----
+
+const BANDS = [['25–59', 0, 59], ['60–99', 60, 99], ['100–149', 100, 149], ['150–199', 150, 199], ['200–249', 200, 249], ['od 250', 250, 9999]];
+
+// The strengths reckoned other ways, on the same pairs: the explorer's own
+// with the potions it still has, as HP (a healing one and one that raises
+// are drunk once a fight, src/engine/potions.js), and the Moc's number of
+// each form (data/form-power.json) as the duels of these very characters
+// have it, not of the model ones.
+async function fixes({ people, explorers, rng, pick, seconds }) {
+  const levelOf = (j) => explorers[j].fighter.character.level;
+  const inBand = (level, [, from, to]) => level >= from && level <= to;
+  const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, levelOf(j), content);
+  const keyOf = (character) => character.evolution ?? `class:${character.classId}`;
+
+  // --- The potions left for the last fight ---
+  for (const one of explorers) {
+    const kit = engine.fightPotions(invasions.potionsAfter(one.hunt, one.potions), one.healBelow ?? content.potionUse?.healBelow, content);
+    const more = 1 + (engine.playerCombatant(one.fighter, content).potionBonus ?? 0);
+    // A healing one is drunk below its mark, half of it left on average.
+    one.heals = kit.heal ? Math.min(kit.heal.amount * more, 1 - kit.heal.below / 2) : 0;
+    one.rises = kit.revive?.amount ?? 0;
+    one.mana = kit.mana ? kit.mana.amount : 0;
+  }
+  console.log(`== 8. Mikstury, które zostały obrońcy na ostatnią walkę (prawdziwe wyprawy; ${seconds()} od startu)`);
+  for (const band of BANDS) {
+    const some = [...explorers.keys()].filter((j) => explorers[j].real && inBand(levelOf(j), band)).map((j) => explorers[j]);
+    if (some.length < 5) console.log(`  obrońca ${band[0]}: za mało`);
+    else {
+      const having = (key) => `${pct(mean(some.map((one) => Number(one[key] > 0))))}${some.filter((one) => one[key] > 0).length >= 3 ? `, średnio ${pct(mean(some.filter((one) => one[key] > 0).map((one) => one[key])))}` : ''}`;
+      console.log(`  obrońca ${band[0]} (${some.length}): leczenie ma ${having('heals')} maks. HP; podnosi ${having('rises')} maks. HP; mana ${having('mana')}; razem średnio ${pct(mean(some.map((one) => one.heals + one.rises)))} maks. HP więcej`);
+    }
+  }
+
+  // --- The Moc of the forms in these characters' duels ---
+  const duels = [];
+  for (const me of people.keys()) {
+    const { level, evolution } = people[me].character;
+    const near = [...people.keys()].filter((j) => j !== me && people[j].user !== people[me].user && Math.abs(people[j].character.level - level) <= Math.max(5, 0.08 * Math.max(level, people[j].character.level)));
+    if (near.length === 0) continue;
+    const forms = evolution ? content.evolutions.filter((one) => one.stage === stageOf(evolution)).map((one) => one.id) : [null];
+    for (const form of forms) duels.push({ kind: 'duels', me, form, rivals: pick(near, form ? 6 : 12) });
+  }
+  const fought = ((await shared(duels, { people, explorers })).duels ?? []).flatMap(({ me, form, rows }) => rows.map(([j, y, moc]) => ({ y, moc, a: form ?? keyOf(people[me].character), b: keyOf(people[j].character), me })));
+  const names = [...new Set(fought.map((row) => row.a))].filter((name) => new Set(fought.filter((row) => row.a === name).map((row) => row.me)).size >= 3);
+  const [slope, ...weights] = fit(fought, [(row) => row.moc, ...names.map((name) => (row) => Number(row.a === name) - Number(row.b === name))], 1);
+  const off = Object.fromEntries(names.map((name, index) => [name, Math.exp(weights[index].value / slope.value)]));
+  const told8 = names.map((name) => ({ name, stage: stageOf(name.startsWith('class:') ? null : name), text: nameOf(name.startsWith('class:') ? { cls: name.slice(6), form: null } : { form: name }) })).sort((a, b) => a.stage - b.stage || off[b.name] - off[a.name]);
+  console.log(`== 9. O ile silniejsza w pojedynku jest forma, niż mówi jej Moc (${fought.length} par pojedynków; ta sama postać w każdej formie swojej ewolucji; stromość ${slope.value.toFixed(1)}; ${seconds()} od startu)`);
+  for (const stage of [0, 1, 2, 3, 4, 5]) {
+    const some = told8.filter((one) => one.stage === stage);
+    if (some.length > 0) console.log(`  ${stage === 0 ? 'bez ewolucji' : `${stage}. ewolucja`}: ${some.map(({ name, text }) => `${SUMMONERS.has(name) ? '● ' : ''}${text} ${off[name] >= 1 ? '+' : ''}${(100 * (off[name] - 1)).toFixed(0)}%`).join(', ')}`);
+  }
+  const mended = {
+    ...content,
+    formPower: Object.fromEntries(Object.entries(content.formPower).map(([id, value]) => [id, value * (off[id] ?? 1)])),
+    classPower: Object.fromEntries(Object.entries(content.classPower).map(([id, value]) => [id, value * (off[`class:${id}`] ?? 1)])),
+  };
+
+  // --- The strengths by each reckoning ---
+  const SETS = [
+    { name: 'now', how: 'now', title: 'dziś' },
+    { name: 'dry', how: 'dry', title: 'dziś, obrońca bez mikstur' },
+    { name: 'potions', how: 'now', title: 'siła liczy mikstury' },
+    { name: 'forms', how: 'now', title: 'Moc form z prawdziwych pojedynków' },
+    { name: 'both', how: 'mana', title: 'oba i kara na to, co z many' },
+  ];
+  for (const foe of people) {
+    const other = invasions.invasionPower(foe, mended);
+    foe.powers = { now: foe.power, dry: foe.power, potions: foe.power, forms: other, both: other };
+  }
+  for (const one of explorers) {
+    const share = Math.min(1, Math.max(0, one.hunt.hpEnd / one.hunt.maxHp));
+    const drunk = (game) => invasions.invasionPower(one.fighter, game) * (Math.sqrt(share + one.heals + one.rises) - Math.sqrt(share));
+    const other = invasions.explorerPower(one.hunt, one, mended);
+    one.powers = { now: one.power, dry: one.power, potions: one.power + drunk(content), forms: other, both: other + drunk(mended) };
+  }
+  const jobs = [];
+  const { even } = content.invasions.strength;
+  for (const me of people.keys()) {
+    const near = [...explorers.keys()].filter((j) => explorers[j].real && may(me, j));
+    const within = near.filter((j) => !invasions.invasionReach(ratioOf(people[me], explorers[j]), content));
+    if (within.length > 0) jobs.push({ kind: 'whatif', me, rivals: pick(within, people[me].character.level >= 100 ? 40 : 16) });
+    const trials = pick(near, 80)
+      .map((j) => [j, 1 - even / ratioOf(people[me], explorers[j])])
+      .filter(([, lack]) => lack > -0.35)
+      .slice(0, people[me].character.level >= 100 ? 60 : 24)
+      .map(([j, lack]) => [j, Math.round(1000 * Math.max(0, Math.min(0.9, lack + (rng.next() - 0.5) * 0.5))) / 1000]);
+    if (trials.length > 0) jobs.push({ kind: 'trials', me, rivals: trials });
+  }
+  const { whatif = [], trials = [] } = await shared(jobs, { people, explorers, sets: SETS });
+  const about = (index) => ({ id: index, cls: people[index].character.classId, form: people[index].character.evolution ?? null });
+  const rows = whatif.flatMap(({ me, rows: list }) => list.flatMap(([j, found]) => found.map(([ratio, won], index) => ({ set: SETS[index].name, me, j, ratio, invader: about(me), target: about(explorers[j].own), size: explorers[j].size, level: levelOf(j), chance: null, won: won === null ? null : { invader: won, target: 1 - won } })))).filter((row) => row.won && row.ratio > edge);
+  const short = (list, side) => {
+    const one = share(list, side);
+    return one ? `${pct(one.p)} ± ${(100 * one.error).toFixed(0)}` : 'za mało';
+  };
+  const line = (name, test, side) => console.log(`  ${name}: ${SETS.map(({ name: set, title }) => `${title} ${short(rows.filter((row) => row.set === set && test(row)), side)}`).join('; ')}`);
+  console.log(`== 10. Walki z karą na tych samych parach (prawdziwe wyprawy), wygrane Najeźdźcy (${rows.filter((row) => row.set === 'now').length} par; ${seconds()} od startu)`);
+  line('wszystkie', () => true, 'invader');
+  for (const band of BANDS) line(`obrońca ${band[0]}`, (row) => inBand(row.level, band), 'invader');
+  for (const kind of KINDS) {
+    line(`Najeźdźca ${kind}`, (row) => kindOf(row.invader) === kind, 'invader');
+    line(`obrońca ${kind} (wygrane obrony)`, (row) => kindOf(row.target) === kind, 'target');
+  }
+  for (const [side, title] of [['invader', 'Najeźdźca'], ['target', 'obrońca, wygrane obrony']]) {
+    const keys = [...new Set(rows.map((row) => row[side].form).filter(Boolean))].filter((form) => share(rows.filter((row) => row.set === 'now' && row[side].form === form), side));
+    for (const form of keys.sort((a, b) => stageOf(a) - stageOf(b))) line(`${SUMMONERS.has(form) ? '● ' : ''}${nameOf({ form })} (${title})`, (row) => row[side].form === form, side);
+  }
+  // How far the forms lie from each other, each way.
+  for (const [side, title] of [['invader', 'jako Najeźdźca'], ['target', 'jako obrońca']]) {
+    const spread = SETS.map(({ name, title: set }) => {
+      const shares = [...new Set(rows.map((row) => row[side].form ?? `class:${row[side].cls}`))].map((form) => share(rows.filter((row) => row.set === name && (row[side].form ?? `class:${row[side].cls}`) === form), side)).filter((one) => one && one.n >= 20);
+      const middle = mean(shares.map((one) => one.p));
+      return `${set} ${(100 * Math.sqrt(mean(shares.map((one) => (one.p - middle) ** 2)))).toFixed(1)}`;
+    });
+    console.log(`  rozrzut form ${title} (punkty procentowe): ${spread.join('; ')}`);
+  }
+
+  console.log('== 11. Przy jakim stosunku sił walka jest równa, z walk próbnych z losową karą (gra: 0,93)');
+  const tried = trials.flatMap(({ me, rows: list }) => list.map(([j, penalty, won]) => ({ y: won, me, j, level: levelOf(j), size: explorers[j].size, own: people[me].character.level / levelOf(j), keep: 1 - penalty, grown: invasions.levelStrength(people[me].character.level, levelOf(j), content) })));
+  for (const [name, some] of [['wszystkie', tried], ...BANDS.map((band) => [`obrońca ${band[0]}`, tried.filter((row) => inBand(row.level, band))])]) {
+    if (some.length < 200 || new Set(some.map((row) => row.j)).size < 5) {
+      console.log(`  ${name}: za mało`);
+      continue;
+    }
+    const parts = SETS.filter(({ name: set }) => set !== 'dry' && set !== 'both').map(({ name: set, title }) => {
+      const [start, steepness, levels] = fit(some, [() => 1, (row) => Math.log((people[row.me].powers[set] * row.grown * row.keep) / explorers[row.j].powers[set]), (row) => Math.log(row.own)], 0.01);
+      return `${title}: równa przy ${Math.exp(-start.value / steepness.value).toFixed(2)}, stromość ${steepness.value.toFixed(1)}, poziom ${(levels.value / steepness.value).toFixed(2)}`;
+    });
+    console.log(`  ${name} (${some.length}): ${parts.join(' | ')}`);
   }
   console.log(`(${seconds()} od startu)`);
 }

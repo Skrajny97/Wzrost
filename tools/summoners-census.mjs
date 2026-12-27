@@ -220,6 +220,8 @@ async function read(select) {
         echoes: mates.filter((mate) => !mate.companion).length,
         foe: parts.get('e0'),
         first: parts.get(first.id),
+        // The HP its potions gave the explorer in this fight, in its maximum.
+        ...Object.fromEntries(['heal', 'revive'].map((effect) => [effect, (fight.events ?? []).filter((event) => event.kind === 'potion' && event.effect === effect && event.target === first.id).reduce((sum, event) => sum + event.amount, 0) / first.maxHp])),
       });
     }
     if (some.length < 50) return rows;
@@ -288,6 +290,21 @@ async function census() {
   for (const size of [2, 3]) {
     const some = now.filter((row) => (size === 3 ? row.size > 2 : row.size === size));
     console.log(`  broni się ${size === 3 ? 'troje i więcej' : 'dwoje'}: ${[0, 1, 2].map((count) => `${count === 0 ? 'nikt z nich nie przywołuje' : count === 1 ? 'jeden przywołuje' : 'dwoje przywołuje'} ${told(some.filter((row) => Math.min(2, row.calling) === count), 'target')}`).join('; ')}`);
+  }
+
+  console.log('== Mikstury obrońcy w ostatniej walce (siła obrony ich nie liczy, a Najeźdźca ich nie ma; od 0.8.80)');
+  for (const [name, from, to] of [['25–59', 0, 59], ['60–99', 60, 99], ...LEVELS.slice(1)]) {
+    const some = now.filter((row) => row.target.level >= from && row.target.level <= to);
+    if (!share(some, 'target')) {
+      console.log(`  obrońca na poziomie ${name}: za mało`);
+      continue;
+    }
+    const drank = some.filter((row) => row.heal > 0 || row.revive > 0);
+    const part = (key) => {
+      const own = some.filter((row) => row[key] > 0);
+      return own.length < LEAST ? 'prawie nigdy' : `w ${pct(own.length / some.length)} walk, po ${pct(mean(own.map((row) => row[key])))} maks. HP`;
+    };
+    console.log(`  obrońca na poziomie ${name}: leczenie ${part('heal')}; podniesienie ${part('revive')}; razem na walkę ${pct(mean(some.map((row) => row.heal + row.revive)))} maks. HP; obrona, gdy wypił: ${told(drank, 'target')}, gdy nie: ${told(some.filter((row) => !drank.includes(row)), 'target')}`);
   }
 
   // What the summons took and dealt, sums over the fights of a kind.

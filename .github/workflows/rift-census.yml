@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'targets: kogo można najechać; summoners: kto wygrywa rozstrzygnięte Najazdy (tools/summoners-census.mjs); summoner-fights: dzisiejsze zasady na dzisiejszych postaciach (tools/summoners-fights.mjs); summoner-why: czego nie widzi wzór siły (--part why)'
+        description: 'targets: kogo można najechać; summoners: kto wygrywa rozstrzygnięte Najazdy (tools/summoners-census.mjs); summoner-fights: dzisiejsze zasady na dzisiejszych postaciach (tools/summoners-fights.mjs); summoner-why: czego nie widzi wzór siły (--part why); summoner-fixes: siła liczona inaczej na tych samych parach (--part fixes)'
         default: targets
 
 permissions:
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'summoners' && inputs.what != 'summoner-fights' && inputs.what != 'summoner-why'
+    if: inputs.what != 'summoners' && inputs.what != 'summoner-fights' && inputs.what != 'summoner-why' && inputs.what != 'summoner-fixes'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,7 +55,7 @@ jobs:
         run: node tools/summoners-census.mjs
 
   summoner-fights:
-    if: inputs.what == 'summoner-fights' || inputs.what == 'summoner-why'
+    if: inputs.what == 'summoner-fights' || inputs.what == 'summoner-why' || inputs.what == 'summoner-fixes'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -69,4 +69,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/summoners-fights.mjs ${{ inputs.what == 'summoner-why' && '--part why' || '' }}
+        run: node tools/summoners-fights.mjs ${{ inputs.what == 'summoner-why' && '--part why' || inputs.what == 'summoner-fixes' && '--part fixes' || '' }}
