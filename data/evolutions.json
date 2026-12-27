@@ -1439,8 +1439,8 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
       "kind": "heal",
       "cooldown": 8,
-      "mana": 16,
-      "params": { "heal": [0.12, 0.15], "party": true, "hot": [0.02, 0.02], "hotTurns": 3 }
+      "mana": 300,
+      "params": { "heal": [0.12, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1839,8 +1839,8 @@
       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "cooldown": 8,
-      "mana": 20,
-      "params": { "heal": [0.13, 0.15], "party": true, "hot": [0.02, 0.025], "hotTurns": 4 }
+      "mana": 300,
+      "params": { "heal": [0.14, 0.185], "party": true, "hot": [0.028, 0.033], "hotTurns": 4 }
     },
     {
       "id": "life-aura",
@@ -1946,7 +1946,7 @@
       "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
       "kind": "summon",
       "mana": 20,
-      "cooldown": 8,
+      "cooldown": 9,
       "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
     },
     {
@@ -1960,7 +1960,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 5,
-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.87, 1.4], "dotTicks": 4, "decay": [0.03, 0.06] }
+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.3, 2.1], "dotTicks": 4, "decay": [0.03, 0.06] }
     },
     {
       "id": "blade-storm",
@@ -2174,7 +2174,7 @@
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.4, 0.5] }
+      "params": { "below": 0.85, "pool": 0.3461, "ratio": [4.9, 6.5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.4, 0.5] }
     },
     {
       "id": "ice-storm",
@@ -2216,7 +2216,7 @@
       "mana": 22,
       "manaShare": 0.125,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.972, 4.61], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
     },
     {
       "id": "bison-call",
@@ -2231,7 +2231,7 @@
       "mana": 22,
       "manaShare": 0.25,
       "cooldown": 11,
-      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.674, 0.78], "charge": [2.214, 2.567], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.15, 5.99] }] }
+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
     },
     {
       "id": "miraculous-healing",
@@ -2257,8 +2257,8 @@
       "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
       "kind": "sweep",
       "mana": 18,
-      "cooldown": 3,
-      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
+      "cooldown": 5,
+      "params": { "power": [3.9, 4.5], "single": [4.4, 5.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
     },
     {
       "id": "last-judgment",
@@ -2298,7 +2298,7 @@
       "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
       "kind": "stance",
       "mana": 20,
-      "cooldown": 7,
+      "cooldown": 8,
       "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
     },
     {
@@ -2311,7 +2311,7 @@
       "brief": "Na kilka ruchów cała drużyna częściej unika ciosów.",
       "kind": "stance",
       "mana": 16,
-      "cooldown": 9,
+      "cooldown": 12,
       "params": { "turns": 4, "evasion": [0.06, 0.1], "words": "stanceVision" }
     },
     {
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 13,
-      "params": { "turns": 5, "hp": [0.58, 0.74], "power": [2.59, 3.77], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.29, 3.33], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2461,7 +2461,7 @@
       "kind": "sweep",
       "mana": 20,
       "cooldown": 4,
-      "params": { "power": [7.49, 10.4], "single": [7.64, 11.8], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
+      "params": { "power": [7.49, 10.4], "single": [8.02, 12.4], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
     },
     {
       "id": "titan-shield",
@@ -3127,7 +3127,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 9,
-      "params": { "turns": 5, "chorus": [0.16, 0.27], "evasion": [0.2467, 0.4438], "counter": [1.4, 2.5], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.01, 0.015] }
+      "params": { "turns": 5, "chorus": [0.16, 0.27], "evasion": [0.2467, 0.4438], "counter": [1.4, 2.5], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.007, 0.0105] }
     },
     {
       "id": "last-harvest",
