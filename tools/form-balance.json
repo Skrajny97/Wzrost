@@ -124,12 +124,8 @@
  ],
  "variants": [
   {
-   "name": "base",
+   "name": "draft",
    "set": {}
   }
- ],
- "places": [
-  "solo",
-  "party"
  ]
 }
