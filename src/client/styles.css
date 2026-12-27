@@ -34880,6 +34880,7 @@ p.gmap-sheet-line {
   .shop-tabs .segmented-option,
   .encyclopedia-tabs .segmented-option {
     font-size: 12px;
+    letter-spacing: 0;
   }
 }
 
