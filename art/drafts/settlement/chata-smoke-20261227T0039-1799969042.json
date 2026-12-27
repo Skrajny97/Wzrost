@@ -1,0 +1,14 @@
+{
+  "id": "chata-smoke",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "pixel art of a thin curl of pale grey-white chimney smoke for a fantasy village game, rising straight up from the bottom middle and bending a little to the right, four small soft round puffs one above another, each a little larger and paler than the one below, simple shapes in three muted grey tones without a dark outline; nothing else, no chimney, no roof, no fire, no ground, no background, no text",
+  "style": "art/inputs/chata/style-smoke.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02355950966241625
+  },
+  "images": 1
+}
