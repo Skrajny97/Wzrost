@@ -24026,3 +24026,36 @@ Autor: „Nie może być tak, że Arena ma jakieś specjalne zasady, wszystko mu
 16. **Skutki uboczne tabeli.** Na wyprawach w miejscach dużo niższych od poziomu postaci jest bezpieczniej, a stwory dużo wyższe od postaci (wysokie piętra, Bestia silniejszej gildii) biją ją mocniej niż dotąd.
 17. **„Maks. HP … +N z każdym poziomem klasy” w Statystykach** mówi to, co poziom klasy naprawdę dodaje (`classLevelRate` w `src/engine/evolutions.js` liczy to teraz z gotowej postaci). Dotąd pokazywał samą stawkę klasy, bez wzrostu HP z poziomem i bez tego, co po ewolucji dokłada każdy poziom klasy (`evolvedLevelHp`, od 24.12.2026). Mana rośnie jak dotąd, po stawce.
 18. **Kleryk w Wieży Solo.** Premia za walkę ze stworami w pojedynkę zniknęła razem z Samotnością, więc Kleryk wchodzi tam niżej. Na prawdziwych postaciach Cudotwórca dochodził do 174. piętra (najwyżej ze wszystkich form drugiej ewolucji), a teraz do 129. przy średniej 136, Prorok do 336. (najwyżej z trzeciej), a teraz do 279. przy średniej 294. Święty wchodzi o 27 pięter niżej, Pogromca Demonów o 32, Arcykapłan o 10, a Uzdrowiciel o 7. W Wieży Przymierzy linie Uzdrowiciela i Kapłana zostają powyżej średniej, a linia Inkwizytora jest tuż pod nią. Autor dostał to na piśmie razem z balansem (3690).
+
+## Dąb Bractw: kwestia narratora (3692, 3703-2 i 3704-1, przyjęte 27.12.2026)
+
+1. **Słowa.** Autor poprawił ostatnie zdanie mojej propozycji: „Za każdy wybierzesz jeden przywilej, który pomoże Ci w dalszych przygodach”. Nagrania wybrał na stronie ocen: po polsku drugie, po angielsku pierwsze.
+2. **Kiedy.** Raz, przy pierwszym otwarciu okna Dębu, gdy Dąb już się obudził (poziom z `data/unlocks.json`). Poniżej tego poziomu okno samo mówi, od kiedy będzie działać, więc narrator milczy. Kto ma Dąb od dawna, usłyszy ją przy najbliższym otwarciu okna.
+3. **Jak.** To karta (`settlement-oak`, rozdział Osady), a nie wskazanie miejsca, bo Dąb jest oknem nad planszą: karta otwiera się nad nim, a po „Dalej” okno zostaje. Okno samo woła narratora (`oak.js`), a warunkiem jest otwarte okno, a nie adres, bo adres zaraz wraca do planszy.
+4. Tam, gdzie Dąb stoi w Terenie Bractw, dalej mówi o nim tamtejsza kwestia.
+5. **Testy:** `test/narrator-places.test.js`, a okno z kartą sprawdzone w przeglądarce na telefonie i na komputerze.
+
+## Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą (3693 i 3705, 27.12.2026, przyjęte zasady, przed budową)
+
+Gracz (27.12.2026, wątek przysłany przez autora jako „Istotne uwagi”): wyprawy grupowe na dużo wyższym poziomie, w każdej grupie obrońca, uzdrowiciel i reszta od obrażeń, dowódca, który decyduje, kto zostaje i kiedy grupa jest gotowa, i ostatni boss, który jest wyzwaniem z losową nagrodą dla każdego. „Aktualnie wystarczy wejść do grupy i później odebrać nagrodę.”
+
+Pomiar z tego tygodnia (same sumy): drużyny wygrały 89 na 100 wypraw za Bramą, a postać sama z echami 90 na 100.
+
+Oceny autora:
+- Osobna trudna wyprawa obok zwykłych (3693) odrzucona: „żadnych trudnych wypraw, trzeba to inaczej rozwiązać niż dodatkowymi modułami - zmienić istniejacy moduł, gracz dał ciekawe propozycje”.
+- Zmiana samej mapy (3705) przyjęta w całości: miejsca z rolami, dowódca, dużo silniejsi przeciwnicy i boss w Sercu.
+- Do ról: „Ja bym zrobił tak, że wyrusza tyle drużyn ile może i musi być uzdrowiciel i obrońca, a jeśli mała gildia nie ma opcji zbudowania takiej konfiguracji to przykro mi, ale musi się rozwinąć przed korzystaniem z tego modułu. Też te wyprawy powinny móc być robione przez jedną drużynę i w ogóle każda drużyna powinna mieć tak jakby osobno swoją wyprawę, a dodatkowo gdzieś w tle - jeśli jest możliwość większej ilości drużyn (a jeśli nie to jest to przeliczane na jedną) - tworzy się opcja jakiejś ostatecznej aktywności wspólnej”.
+
+Zasady, które z tego wynikają:
+1. **Drużyna** ma pięć miejsc: jedno dla obrońcy, jedno dla uzdrowiciela i trzy dla atakujących. Bez prawdziwego obrońcy i uzdrowiciela nie wyrusza. Echo ani towarzysz ich nie zastępują, a mała gildia musi najpierw urosnąć.
+2. **Dowódcą** jest ten, kto zakłada drużynę. Wybiera, kto w niej zostaje, widzi szansę wygranej i daje znak do wyruszenia. Gdy tego nie zrobi, drużyna wyrusza sama na koniec dnia.
+3. **Każda drużyna ma własną wyprawę** na swoim poziomie, niezależną od innych. Drużyn jest tyle, ile gildia umie złożyć.
+4. **Dobrze dobrana drużyna** wygrywa mniej więcej 7 razy na 10, a przypadkowa 3–4 razy. Szansa na przedmiot ze skrzyni rośnie z 12% do 25%.
+5. **Na koniec jest jedna wspólna walka** wszystkich drużyn gildii z bossem w Sercu, przeliczona na liczbę drużyn, także na jedną. Nawet dobre drużyny wygrywają ją co drugi raz. Kto pokona bossa, losuje własną nagrodę, od epickiej do boskiej, oprócz wielkiej skrzyni dla gildii.
+6. Bez nowych mechanizmów w walce i bez zasad, które działałyby tylko tutaj.
+
+Najpierw makiety ekranów na stronę ocen, potem budowa.
+
+## Groźny list gończy (3694, przyjęty 27.12.2026, przed budową)
+
+Jeden z trzech listów dnia na Tablicy jest groźny, z czerwoną pieczęcią. Stwór czeka w najwyższym otwartym miejscu postaci i jest dużo silniejszy od zwykłego celu, a za jego pokonanie jest 20% żołędzia i dwa razy więcej złota. Szansę porażki gra pokazuje przed wyruszeniem. Autor: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”

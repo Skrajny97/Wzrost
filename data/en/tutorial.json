@@ -932,6 +932,12 @@
       ],
       "voice": "audio/narration/en/settlement-board-wanted.mp3"
     },
+    "settlement-oak": {
+      "text": [
+        "The Brotherhoods' Oak wakes for those who have already come a long way. Orders, wanted posters and gifts for the residents make acorns ripen on it. For each of them you will choose one privilege that will help you on your further adventures."
+      ],
+      "voice": "audio/narration/en/settlement-oak.mp3"
+    },
     "brotherhoods-glade": {
       "text": [
         "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Four masters and a few others live here, and more will come with time. From today you have a say in who works where."
