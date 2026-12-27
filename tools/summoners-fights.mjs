@@ -21,7 +21,8 @@
 // <sqlite>` on a local database. `--each`: the explorations each invades.
 // `--part why`: what the strengths' formula misses (why, below); `--part
 // fixes`: the strengths reckoned other ways on the same pairs (fixes); `--part
-// evens`: the formula on pairs not chosen by it, and the cures side by side.
+// evens`: the formula on pairs not chosen by it, and the cures side by side;
+// `--part chances`: the chance the page shows against the true one.
 //
 //   node tools/summoners-fights.mjs
 
@@ -443,6 +444,7 @@ async function main() {
   if (option('part', null) === 'why') return why({ people, explorers, rng, pick, seconds });
   if (option('part', null) === 'fixes') return fixes({ people, explorers, rng, pick, seconds });
   if (option('part', null) === 'evens') return evens({ people, explorers, rng, pick, seconds });
+  if (option('part', null) === 'chances') return chances({ people, explorers, rng, pick, seconds });
 
   // ---- The fights ----
   const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
@@ -894,6 +896,55 @@ async function evens({ people, explorers, rng, pick, seconds }) {
     const some = fights.filter((row) => row.set === index);
     const penalties = some.map((row) => row.penalty).filter((one) => one > 0).sort((a, b) => a - b);
     if (penalties.length >= 20) console.log(`  ${title}: kara w ${pct(penalties.length / some.length)} walk, w połowie z nich do ${pct(penalties[Math.floor(penalties.length / 2)])}`);
+  }
+  console.log(`(${seconds()} od startu)`);
+}
+
+// ---- The chance the page shows against the true one (`--part chances`) ----
+
+// Each character against a dozen real explorations within its reach: the
+// chance the page says (invasionChance) and how many of the fights of the
+// very pair it wins. By today's rules and with the explorer's potions
+// counted in its strength (NEW: the numbers `evens` found with them).
+const NEW = { strength: { even: 0.92, steep: 7.6, levels: 0.67 }, penalty: { edge: 0.93 } };
+async function chances({ people, explorers, rng, pick, seconds }) {
+  for (const one of explorers) {
+    const share = Math.min(1, Math.max(0, one.hunt.hpEnd / one.hunt.maxHp));
+    one.brewed = one.power + invasions.invasionPower(one.fighter, content) * (Math.sqrt(share + brewOf(one)) - Math.sqrt(share));
+  }
+  const SETS = [{ title: 'dziś' }, { title: 'siła liczy mikstury, nowe liczby', potions: true, ...NEW }];
+  const games = SETS.map((set) => ({ ...content, invasions: { ...content.invasions, strength: { ...content.invasions.strength, ...set.strength }, penalty: { ...content.invasions.penalty, ...set.penalty } } }));
+  const ratioIn = (index, i, j) => invasions.invasionRatio({ power: people[i].power, level: people[i].character.level }, { power: SETS[index].potions ? explorers[j].brewed : explorers[j].power, level: explorers[j].fighter.character.level }, games[index]);
+  const real = [...explorers.keys()].filter((j) => explorers[j].real && explorers[j].stands);
+  const jobs = [];
+  for (const me of people.keys()) {
+    const within = real.filter((j) => people[me].user !== people[explorers[j].own].user && invasions.invasionLevels(people[me].character.level, explorers[j].fighter.character.level, content) && !invasions.invasionReach(ratioIn(0, me, j), games[0]) && !invasions.invasionReach(ratioIn(1, me, j), games[1]));
+    if (within.length > 0) jobs.push({ kind: 'cures', me, rivals: pick(within, 12) });
+  }
+  const { cures = [] } = await shared(jobs, { people, explorers, sets: SETS });
+  const about = (index) => ({ id: index, cls: people[index].character.classId, form: people[index].character.evolution ?? null });
+  for (const [index, { title }] of SETS.entries()) {
+    const rows = cures.flatMap(({ me, rows: list }) => list.flatMap(([j, by]) => (by[index] ? [{ me, j, level: explorers[j].fighter.character.level, invader: about(me), shown: invasions.invasionChance(ratioIn(index, me, j), games[index]), penalty: by[index][0], real: by[index][1] }] : [])));
+    console.log(`== 14. Szansa, którą pokazuje gra, i prawdziwa (${title}; ${rows.length} par po ${SEEDS * 2} walk, prawdziwe wyprawy; ${seconds()} od startu)`);
+    const spread = (some) => [['do 10%', -1, 0.1], ['10–30%', 0.1, 0.3], ['30–70%', 0.3, 0.7], ['70–90%', 0.7, 0.9], ['ponad 90%', 0.9, 1.1]].map(([name, from, to]) => `${name} ${pct(some.filter((row) => row.real > from && row.real <= to).length / some.length)}`).join(', ');
+    for (const [name, from, to] of [['do 20%', 0, 0.2], ['20–45%', 0.2, 0.45], ['45% i więcej', 0.45, 1]]) {
+      const some = rows.filter((row) => row.shown >= from && row.shown < to);
+      if (some.length >= 50) console.log(`  gra pokazuje ${name} (${some.length} par, średnio ${pct(mean(some.map((row) => row.shown)))}): naprawdę średnio ${pct(mean(some.map((row) => row.real)))}; prawdziwa szansa: ${spread(some)}`);
+    }
+    // Whom each could beat at all: its best of the dozen.
+    const by = [...new Set(rows.map((row) => row.me))].map((me) => rows.filter((row) => row.me === me)).filter((some) => some.length >= 6);
+    const best = (some) => Math.max(...some.map((row) => row.real));
+    const crowd = (name, list) => {
+      if (list.length < 5) return;
+      const none = list.filter((some) => best(some) < 1 / 3).length;
+      const few = none > 0 && none < 3 ? '<3' : `${none}`;
+      console.log(`  ${name}: ${list.length} postaci z co najmniej sześcioma wyprawami w zasięgu; ani jednej nie pobije choć raz na trzy: ${few}; średnio do wygrania częściej niż co drugi raz ${pct(mean(list.map((some) => some.filter((row) => row.real > 0.5).length / some.length)))} z nich`);
+    };
+    crowd('wszyscy', by);
+    for (const kind of KINDS) crowd(kind, by.filter((some) => kindOf(some[0].invader) === kind));
+    const forms = [...new Set(by.map((some) => some[0].invader.form).filter(Boolean))].map((form) => ({ form, list: by.filter((some) => some[0].invader.form === form) })).filter(({ list }) => list.length >= 3);
+    const could = (list) => mean(list.map((some) => mean(some.map((row) => row.real))));
+    console.log(`  prawdziwa szansa według formy Najeźdźcy (gra pokazuje średnio ${pct(mean(rows.map((row) => row.shown)))}): ${forms.sort((a, b) => could(b.list) - could(a.list)).map(({ form, list }) => `${SUMMONERS.has(form) ? '● ' : ''}${nameOf({ form })} ${pct(could(list))}`).join(', ')}`);
   }
   console.log(`(${seconds()} od startu)`);
 }
