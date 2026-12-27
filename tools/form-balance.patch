@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..c3297ee98 100644
+index c042a3456..37b4bb751 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -416,6 +416,15 @@ index c042a3456..c3297ee98 100644
      },
      {
        "id": "miracle",
+@@ -1454,7 +1452,7 @@
+       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
+       "kind": "miracle",
+       "mana": 0,
+-      "params": { "hp": [0.3, 0.45] }
++      "params": { "hp": [0.28, 0.41] }
+     },
+     {
+       "id": "judgement",
 @@ -1507,7 +1505,7 @@
        "kind": "stance",
        "mana": 14,
@@ -821,14 +830,14 @@ index c042a3456..c3297ee98 100644
      {
        "id": "pestilence",
 diff --git a/data/form-power.json b/data/form-power.json
-index 789950fd9..99bf5ecb4 100644
+index 789950fd9..f67045e72 100644
 --- a/data/form-power.json
 +++ b/data/form-power.json
 @@ -1,23 +1,23 @@
  {
    "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
 -  "measured": "bad53724618969ae",
-+  "measured": "e0b9838d58f11c5d",
++  "measured": "ed5a9e1ec0d0b7ad",
    "plain": 0.32,
    "calls": {
 -    "arcanist": 0.56,
@@ -878,7 +887,7 @@ index 789950fd9..99bf5ecb4 100644
 -    "arcanist": 1.64,
 -    "healer": 1.39,
 +    "arcanist": 1.65,
-+    "healer": 1.46,
++    "healer": 1.49,
      "inquisitor": 1.56,
      "priest": 1.47,
      "assassin": 1.67,
@@ -901,7 +910,7 @@ index 789950fd9..99bf5ecb4 100644
 +    "archmage": 2.16,
 +    "winter-lord": 1.96,
 +    "druid": 1.8,
-+    "miracle-worker": 1.93,
++    "miracle-worker": 1.91,
      "grand-inquisitor": 2.53,
      "high-priest": 1.78,
      "kingslayer": 2.64,
@@ -918,13 +927,13 @@ index 789950fd9..99bf5ecb4 100644
 -    "wild-lord": 3.07,
 -    "elemental-avatar": 2.35,
 +    "perun-chosen": 2.77,
-+    "wild-lord": 3.13,
++    "wild-lord": 3.14,
 +    "elemental-avatar": 2.63,
      "frost-monarch": 3.15,
 -    "archdruid": 2.08,
 -    "saint": 2.54,
 +    "archdruid": 2.1,
-+    "saint": 2.16,
++    "saint": 2.5,
      "demon-slayer": 3.14,
 -    "prophet": 2.27,
 -    "godslayer": 3.1,
@@ -948,10 +957,10 @@ index 789950fd9..99bf5ecb4 100644
 -    "elder-druid": 2.96,
 -    "archangel": 3.26,
 +    "elder-druid": 2.91,
-+    "archangel": 2.99,
++    "archangel": 3.04,
      "heaven-avenger": 4.25,
 -    "seer": 3.32,
-+    "seer": 3.15,
++    "seer": 3.08,
      "soul-reaper": 4.58,
 -    "navia-king": 4.72,
 +    "navia-king": 4.75,
@@ -978,9 +987,9 @@ index 789950fd9..99bf5ecb4 100644
 +    "demiurge": 5.87,
 +    "winter-incarnate": 6.5,
 +    "wilds-father": 4.78,
-+    "seraph": 4.13,
++    "seraph": 4.07,
 +    "heaven-sword": 7.43,
-+    "all-seeing": 5.77,
++    "all-seeing": 5.75,
 +    "soul-lord": 5.92,
 +    "navia-emperor": 7.1,
      "dark-king": 5.19
