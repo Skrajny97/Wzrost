@@ -24095,3 +24095,13 @@ Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez wz
 1. **Walki drużyn na Mapie za Bramą** gra liczy od nowa z ziarna, gdy ktoś chce je zobaczyć. Po zmianie zasad walki powtórka mogła skończyć się inaczej niż naprawdę (w próbach u 7–20 drużyn na 100, w tym u 2–11 wygrana wyglądała na przegraną). Gdy wynik się nie zgadza, gra nie pokazuje walk, tylko mówi dlaczego (`otherRules` w `data/guilds.json`). Wynik i skrzynie zostają.
 2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
 3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.
+
+## Tablica zleceń: Bogumił i dwa kafelki (3725, 27.12.2026, czeka na ocenę)
+
+Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na górze jest Bogumił i możliwość podarunków itp. pod nim 2 kafelki (trochę jak u Pustelnika) - Zlecenia i Poszukiwani i odpowiednio otwierają się wspomniane”. To zmienia układ z 3549, w którym zlecenia stały pierwsze, a Bogumił pod nimi.
+
+1. Pod kartą Bogumiła (relacja, podarunek, karty) stoją dwa kafelki. Kropka przy kafelku mówi, że coś jest tam do odebrania.
+2. Zlecenia mają własną stronę (`#/osada/board/orders`) z paskiem Dębu nad tablicą, a Poszukiwani dalej otwierają się pod `#/osada/board/wanted`, więc wejścia z Walki i z Dębu prowadzą tam gdzie dotąd. „Powrót” wraca do Bogumiła.
+3. Gdy listów gończych nie ma, zlecenia stoją od razu pod Bogumiłem.
+4. Narrator wskazuje przy listach gończych kafelek Poszukiwani.
+5. Obrazki kafelków narysował PixelLab w stylu pozostałych kafelków gry.

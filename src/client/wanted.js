@@ -134,12 +134,13 @@ function placeChoice(choice, apply) {
   );
 }
 
-// The Poszukiwani card for the Tablica zleceń: `view` is the Osada's
+// The Poszukiwani card on its page of the Tablica zleceń, whose heading names
+// it (so the scene over it has no words of its own): `view` is the Osada's
 // wanted, `apply` takes the server's answer (screens/settlement.js).
 export function wantedCard(view, apply) {
   if (!view) return null;
   const art = view.backdrop && placeArt(view.backdrop);
-  const banner = h('div', { class: `wanted-banner${art ? ' wanted-banner--art' : ''}` }, h('h2', { class: 'wanted-banner-title', id: 'wanted-title', text: view.texts.title }));
+  const banner = h('div', { class: `wanted-banner${art ? ' wanted-banner--art' : ''}` }, h('h2', { class: 'visually-hidden', id: 'wanted-title', text: view.texts.title }));
   if (art) banner.style.setProperty('--place-art', `url("${art}")`);
   return h(
     'section',
