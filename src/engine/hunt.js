@@ -1168,7 +1168,8 @@ export function simulateHunt(
   const blessedBy = (/** @type {string} */ kind, /** @type {number} */ fightsDone) => (blessedWith(kind, fightsDone) ? 1 + blessing.bonus : 1);
 
   // The Osada's wanted poster (wanted.js): in its place, each fight is the
-  // fight with its target by the rules' chance, once. Its own seed draws it,
+  // fight with its target by the rules' chance, once, and on a long
+  // exploration one of them is for sure (`sureFrom`). Its own seed draws it,
   // so an exploration that does not meet it goes as it would without it.
   // On a Drużyna's trip (since 10.11.2026) the target is the trip's
   // (tripWanted), drawn from the trip's seed, so it comes in the same fight
@@ -1265,7 +1266,9 @@ export function simulateHunt(
       continue;
     }
 
-    const meeting = Boolean(sought) && !sighting.met && wantedRng.chance(rules.chance);
+    // Met by the chance of each fight, and on a long exploration (`sureFrom`)
+    // in its last fight at the latest.
+    const meeting = Boolean(sought) && !sighting.met && (wantedRng.chance(rules.chance) || (minutes >= rules.sureFrom && fights.length === fightCount - 1));
     if (meeting) sighting.met = true;
     /** @type {Encounter} */
     // On the Łowisko's hunt (`quarry`) every fight is with its creature.

@@ -34,6 +34,9 @@ import { proposeTrade } from './screens/trade.js';
 import { duelButton } from './card-duel.js';
 import { openGuildCard } from './guild-apply.js';
 import { heroBadges } from './guild-heroes.js';
+// [Chata]
+import { visitHouse } from './screens/house.js';
+// [/Chata]
 
 // Shown in the page's language (t(), i18n.js).
 const PATHS = { main: 'ścieżka główna', second: 'ścieżka poboczna' };
@@ -82,6 +85,11 @@ export async function openProfile(name, { onChange, mention } = {}) {
               h('span', { class: 'crest-line' }, crestMark(profile.guild.crest, { guild: profile.guild.tag }), h('span', { text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }) })),
             ),
           ),
+        // [Chata]
+        // Its Chata, which a tap opens for a look (screens/house.js).
+        profile.house &&
+          h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'name-button', text: t('Chata: Wystrój {decor}', { decor: formatNumber(profile.house.decor) }), onClick: () => visitHouse(profile.name) })),
+        // [/Chata]
       ),
     ),
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),

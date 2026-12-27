@@ -3218,10 +3218,12 @@ export function skillEffects(kit) {
 
   // An elemental taking shape in a whirl of mana and flame: the whirl spins
   // up where it will stand, the card comes out of it in a flare, and
-  // flames and sparks of mana burst round it.
+  // flames and sparks of mana burst round it; round the Arkanista's in ice
+  // or in lightning (arena.js, `turned`) shards of ice or sparks.
   function formElemental({ entry, card, box, art, figure, x, circle, width }) {
     const middle = { x, y: art.y + art.height * 0.5 };
     const across = Math.round(Math.min(figure * 1.35, box.width, (Math.min(x, width - x) - 2) * 2));
+    const { own, colors, shape, gravity } = { frost: { own: '#8fd3ff', colors: ICE, shape: 'shard', gravity: 240 }, lightning: { own: '#f2e36b', colors: ['#ffffff', '#fff7c2', '#f2e36b'], shape: 'spark', gravity: 0 } }[entry.unit.turned] ?? { own: '#ffb36b', colors: FIRE, shape: 'ember', gravity: -60 };
     const vortex = spark('fx-vortex', middle, { '--fx': '#8fd3ff', '--size': `${across}px` });
     vortex.innerHTML = VORTEX;
     animate(vortex.querySelector('g'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-560deg)' }], { duration: 1100, delay: 60, easing: 'cubic-bezier(0.3, 0.1, 0.5, 1)', fill: 'backwards' });
@@ -3235,7 +3237,7 @@ export function skillEffects(kit) {
       ],
       { duration: 1100, delay: 60, easing: 'ease-out', fill: 'backwards' },
     ).then(() => vortex.remove());
-    after(COMING - 160, circle, () => gatherTo(middle, across * 0.62, [...MANA, '#ffb36b'], { count: 14, life: 300 }));
+    after(COMING - 160, circle, () => gatherTo(middle, across * 0.62, [...MANA, own], { count: 14, life: 300 }));
     animate(
       card,
       [
@@ -3246,10 +3248,10 @@ export function skillEffects(kit) {
       { duration: 480, delay: COMING + 60, fill: 'backwards' },
     );
     after(COMING + 300, circle, () => {
-      particles.burst({ x: middle.x, y: middle.y, count: 16, colors: FIRE, angle: -Math.PI / 2, spread: Math.PI, speed: [80, 200], life: [380, 700], size: [1.4, 2.8], shape: 'ember', gravity: -60, drag: 2 });
+      particles.burst({ x: middle.x, y: middle.y, count: 16, colors, angle: -Math.PI / 2, spread: Math.PI, speed: [80, 200], life: [380, 700], size: [1.4, 2.8], shape, gravity, drag: 2 });
       particles.burst({ x: middle.x, y: middle.y, count: 10, colors: MANA, speed: [120, 260], life: [200, 380], size: [1.1, 2], shape: 'spark', drag: 3.5 });
-      ring(entry.unit.id, '#ffb36b', Math.round(figure * 1.3), 520);
-      aura(entry.unit.id, '#ffb36b', 1);
+      ring(entry.unit.id, own, Math.round(figure * 1.3), 520);
+      aura(entry.unit.id, own, 1);
     });
   }
 

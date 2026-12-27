@@ -138,6 +138,27 @@ test('the Skrytka sorts by the game\'s order, by rarity and by element; the orde
   assert.deepEqual(names(), ['Mały Artefakt wody']);
 });
 
+test('the sockets hold the Artefakty by element, the rarest first in each, then the bigger, then the one upgraded higher', async () => {
+  // A moderator, 27.12.2026: „wszystkie ogniste potem trucizny itd”, „wkurza
+  // to jak są tak losowo rozstawione”.
+  core = view(
+    [
+      artifact(1, 'small', 'poison', 'epic', 'trucizna epicka'),
+      artifact(2, 'small', 'fire', 'common', 'ogień mały'),
+      artifact(3, 'large', 'fire', 'common', 'ogień duży'),
+      artifact(4, 'small', 'poison', 'divine', 'trucizna boska'),
+      artifact(5, 'small', 'fire', 'common', 'ogień mały', 4),
+      artifact(6, 'medium', 'fire', 'rare', 'ogień rzadki'),
+    ],
+    [],
+  );
+  await open();
+  assert.deepEqual(
+    holder.find((node) => node.classList.contains('core-socket--taken')).map((node) => node.attributes.title ?? node.title),
+    ['ogień rzadki (rare)', 'ogień duży (common)', 'ogień mały +4 (common)', 'ogień mały (common)', 'trucizna boska (divine)', 'trucizna epicka (epic)'],
+  );
+});
+
 test('"Ulepsz" leaves the absorbed Artefakt\'s sheet open with the next level, its cost and the Odłamki left', async () => {
   const absorbed = artifact(1, 'large', 'fire', 'epic', 'Duży Artefakt ognia');
   core = view([absorbed], [], 9);

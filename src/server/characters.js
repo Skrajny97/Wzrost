@@ -193,7 +193,7 @@ import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -207,6 +207,8 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
+import { houseAsked, houseBuilding, houseNews, houseNewsSql, houseRecount } from './house.js';
+import { booksGone } from './house-visits.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
@@ -428,8 +430,9 @@ function playerStatements(db, whose, value) {
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js). The standings its gifts from the Bractwa are for,
-    // till it takes them (giftsLeft in fresh-start.js). And what lights the
-    // dot of the Najazdy, where they are (invasions.js).
+    // till it takes them (giftsLeft in fresh-start.js). What lights the
+    // dot of the Najazdy, where they are (invasions.js), and that of the
+    // Chata, where HOUSE is on (house.js).
     `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${tagAndCrestSql('one.id')} AS tag_and_crest,
        (SELECT json_object('members', COUNT(*), 'players', COUNT(DISTINCT c.user_id),
             'whole', EXISTS (SELECT 1 FROM parties WHERE id = mine.party_id) AND (COUNT(*) > 1 OR EXISTS (SELECT 1 FROM party_invites WHERE party_id = mine.party_id)))
@@ -446,7 +449,7 @@ function playerStatements(db, whose, value) {
        (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
        (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
        (SELECT json_object('level', level, 'reputation', json(reputation)) FROM standing_gifts WHERE character_id = one.id) AS standing_gifts,
-       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}
+       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}${houseNewsSql('one.id')}
      FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
@@ -519,6 +522,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
     invasionNews: invasionNews(row, parcels.results[0]),
+    // Its Chata as kept, for the dot of the guest at its door (house.js).
+    house: parcels.results[0]?.house ?? null,
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
     // bagCapacityOf) and the Dłuższa kolejka budowy (queueSizeOf), and its
     // account the Większa Skrzynia Konta (1633 A; chestSlots).
@@ -1134,7 +1139,9 @@ export function trophiesFor(player, now, ids) {
 // the drawing seeded with `seed`: the creatures, the report's line (null
 // for none) and the record's update, one bind however many fell (D1 takes
 // up to 100 binds a statement). They join the record as it is when the
-// statement runs, so nothing written meanwhile is undone.
+// statement runs, so nothing written meanwhile is undone. `house`: what the
+// same batch writes for the Wystrój of the character's Chata, which each of
+// them raises (house.js).
 export function trophiesWon(row, beaten, seed) {
   const discovered = JSON.parse(row.discovered ?? '{}');
   const lucky = trophyDrops(beaten, discovered, createRng(`${seed}:trophies`), content());
@@ -1148,6 +1155,7 @@ export function trophiesWon(row, beaten, seed) {
     line: trophiesWonLine(won, content()),
     sql: Object.keys(record).length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
     binds: Object.keys(record).length > 0 ? [JSON.stringify(record)] : [],
+    house: (db, now) => (won.length > 0 && houseOn() ? [houseRecount(db, row.id, now)] : []),
   };
 }
 
@@ -1828,6 +1836,9 @@ function campView(player, levels, now) {
       spirit: spiritView(player, built, queue, now),
     },
     collector: collectorView(player.row),
+    // The Chata, raised with the camp's buildings but not one of those the
+    // Kamień węgielny counts (house.js), only where HOUSE is on.
+    ...(houseOn() && { house: houseBuilding(player, now) }),
     level: {
       id: camp.id,
       name: camp.name,
@@ -1847,7 +1858,9 @@ function campView(player, levels, now) {
     },
     construction: running && {
       buildingId: running.buildingId,
-      name: content().buildingsById[running.buildingId].name,
+      // A build the next version began, as both answer for some minutes: this
+      // one does not know the building, and calls it by its id.
+      name: content().buildingsById[running.buildingId]?.name ?? running.buildingId,
       level: running.level,
       startedAt: running.startedAt,
       endsAt: running.endsAt,
@@ -1940,8 +1953,10 @@ function spiritView(player, open, queue, now) {
   const wallet = walletOf(player.row);
   // With the Warownia in the game, what its transformation still needs too,
   // and once it stands the resource buildings' levels up to 20 (618).
+  // And the Chata's (house.js), where the character may have one.
+  const house = houseOn() && rowUnlocked('house', player.row) ? [content().house.building] : [];
   const needs = campNeeds(
-    fortressOn() && content().camp.fortress ? [...open, content().camp.fortress] : open,
+    [...open, ...(fortressOn() && content().camp.fortress ? [content().camp.fortress] : []), ...house],
     player.buildings,
     queue,
     content(),
@@ -2829,7 +2844,7 @@ export function characterView(player, now) {
     // lists of an inner region's dangers.
     met: JSON.parse(row.met ?? '[]'),
     // The creatures whose trophies the character holds (#343, trophies.js):
-    // none without the Bractwa module.
+    // none without the Bractwa module or the Chata.
     trophies: heldTrophies(JSON.parse(row.discovered ?? '{}'), content()),
     // The inner regions and lands whose Bestiariusz chest is open for their
     // lists as they are now (bestiary.js).
@@ -2888,7 +2903,7 @@ export async function getCharacter(context) {
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the
@@ -2939,8 +2954,11 @@ export async function characterProfile(context) {
     // What it says of itself (descriptions.js), to the session bound as ?2.
     characterDescriptionAsked(db, BY_NAME.id, OF_SESSION.account.replace('?1', '?2'), key, id),
     ...playerStatements(db, BY_NAME, key),
+    // Its Chata, for the way there (house.js), last, where HOUSE is on.
+    ...(houseOn() ? [houseAsked(db, BY_NAME.id, key)] : []),
   ]);
   const [looks, accounts, described, ...rows] = read;
+  const house = houseOn() ? (rows.pop().results[0] ?? null) : null;
   const own = looks.results[0]?.id ? looks.results[0] : null;
   const account = accounts.results[0];
   const player = await playerOf(db, rows, account);
@@ -3045,6 +3063,9 @@ export async function characterProfile(context) {
       role: chatRole(context.env, found),
       // Its guild, by name, tag and crest (guilds.js), or null.
       guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
+      // Its Chata to look into, with its Wystrój and its „Podoba mi się”
+      // (house.js), null without one; nothing of it where HOUSE is off.
+      ...(houseOn() && { house }),
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: heroes.map((kind) => badgeView(kind, found.appearance)),
@@ -3477,6 +3498,8 @@ export function characterRemoval(db, id, now) {
     // Its tags in the chat, and the tags in its messages (mentions.js).
     db.prepare('DELETE FROM chat_mentions WHERE character_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id, id),
     db.prepare('DELETE FROM chat_messages WHERE character_id = ? OR recipient_id = ?').bind(id, id),
+    // The guest book of its Chata (house-visits.js).
+    booksGone(db, '= ?', id),
     db.prepare('DELETE FROM chat_closed WHERE character_id = ? OR other_id = ?').bind(id, id),
     db.prepare('DELETE FROM reports WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM activities WHERE character_id = ?').bind(id),

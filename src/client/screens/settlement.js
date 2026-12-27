@@ -47,6 +47,10 @@ import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { comeIn, sayWords, swell, uiMoving } from '../ui-fx.js';
+// [Nowa Osada]
+import { OSADA } from '../osada-board-plan.js';
+import { placeBoard, placeOver } from '../place-board.js';
+// [/Nowa Osada]
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
@@ -91,6 +95,12 @@ const RESIDENT_CARDS = 'cards';
 // Whether the Sala prób holds the Labirynt: where the game has it on and
 // the character has reached it (data/unlocks.json, 855 A).
 const labyrinthHere = () => Boolean(unlockInfo('labyrinth')) && isUnlocked('labyrinth');
+// Whether the Osada has its new board, where OSADA_BOARD is on.
+// [Nowa Osada]
+const drawnAnew = () => Boolean(state.content.osadaBoard);
+// [Nowa Osada: else]
+// const drawnAnew = () => false;
+// [/Nowa Osada]
 // The board's ground, in its pixels: a place's picture keeps its own size on it.
 const BOARD_WIDTH = 384;
 // Its shape, as styles.css draws it (.settlement-map, aspect-ratio 384 / 768).
@@ -1657,50 +1667,62 @@ export function mountSettlement(container, { params = {} } = {}) {
     return torch;
   }
 
-  // A place on the board: its picture at its own size on the ground, its
-  // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, on the oak when an acorn does, wherever the reward for
-  // a new standing waits with the resident, and on the Zaklinaczka's workshop
-  // when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026). One of
-  // the module that opens next (`lock`, placesShown) stands there grey, a
-  // padlock and its level under its name, and nothing waits in it (3558-A).
-  // It is no link, as a closed part of the Walka's board is none
-  // (combat-modes.js), but for the oak, whose window tells what will be there.
-  function placeLink(place) {
+  // Whether something waits at a place, a gold dot over it on the board: an
+  // order at the Tablica, a parcel at the Targowisko, an acorn on the oak,
+  // wherever the reward for a new standing waits with the resident, and at the
+  // Zaklinaczka's workshop tonight's Andrzejki fortune (andrzejki.js, 24.11.2026).
+  const placeWaits = (place) =>
+    !place.lock &&
+    ((place.id === 'board' && deliverable()) ||
+      (place.id === OAK && oakWaits(data)) ||
+      (place.id === 'market' && data.market?.waiting > 0) ||
+      (!place.soon && rewardWaits(place.resident, data)) ||
+      (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
+      (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit)));
+
+  // The way to a place from the board, as its link takes it. One of the module
+  // that opens next (`lock`, placesShown) stands there grey, a padlock and its
+  // level under its name (lockLine), and nothing waits in it (3558-A). It is no
+  // link, as a closed part of the Walka's board is none (combat-modes.js), but
+  // for the oak, whose window tells what will be there.
+  function placeWay(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
+    const shut = Boolean(place.lock) && place.id !== OAK;
+    return {
+      href: shut ? null : hash,
+      role: shut ? 'img' : null,
+      'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.lock ? t('{label}, zablokowane ({lock})', { label: place.name, lock: fromLevel(place.lock) }) : place.name,
+      // Where the narrator's Osada chapter points (narrator.js).
+      'data-guide': place.lock ? null : `osada-${place.id}`,
+      onClick: shut
+        ? null
+        : (event) => {
+            if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
+            event.preventDefault();
+            return oakWindow();
+          },
+    };
+  }
+  const lockLine = (place) => place.lock && h('span', { class: 'settlement-place-lock' }, icon('lock', { size: 12 }), fromLevel(place.lock));
+
+  // A place on the board: its picture at its own size on the ground, its name
+  // and its dot.
+  function placeLink(place) {
     // Under snow in the winter look (December, 1063, or the switch in the
     // Ustawienia earned by all the windows of Szczodre Gody).
     const art = settlementPlaceArt(place.id, Boolean(state.character?.winterLook));
-    const shut = Boolean(place.lock) && place.id !== OAK;
+    const way = placeWay(place);
     const link = h(
-      shut ? 'div' : 'a',
+      way.href ? 'a' : 'div',
       {
+        ...way,
         // `flip`: the building's picture mirrored, its front to the main road.
         class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.lock ? ' settlement-place--locked' : ''}${place.flip ? ' settlement-place--flip' : ''}${place.id === OAK ? ' settlement-place--oak' : ''}`,
-        href: shut ? null : hash,
-        role: shut ? 'img' : null,
         style: { left: `${place.x}%`, top: `${place.y}%` },
-        'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.lock ? t('{label}, zablokowane ({lock})', { label: place.name, lock: fromLevel(place.lock) }) : place.name,
-        // Where the narrator's Osada chapter points (narrator.js).
-        'data-guide': place.lock ? null : `osada-${place.id}`,
-        onClick: shut
-          ? null
-          : (event) => {
-              if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
-              event.preventDefault();
-              return oakWindow();
-            },
       },
       art ? h('span', { class: 'settlement-place-art-box' }, art) : h('span', { class: 'settlement-place-empty' }),
-      h('span', { class: 'settlement-place-label' }, place.name, place.lock && h('span', { class: 'settlement-place-lock' }, icon('lock', { size: 12 }), fromLevel(place.lock))),
-      !place.lock &&
-        ((place.id === 'board' && deliverable()) ||
-          (place.id === OAK && oakWaits(data)) ||
-          (place.id === 'market' && data.market?.waiting > 0) ||
-          (!place.soon && rewardWaits(place.resident, data)) ||
-          (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
-          (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
-        h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'settlement-place-label' }, place.name, lockLine(place)),
+      placeWaits(place) && h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
     if (art) {
       const size = () => (link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`);
@@ -1713,14 +1735,55 @@ export function mountSettlement(container, { params = {} } = {}) {
   // The board (question 73 A): the ground of Rozstaje, twice as tall as the
   // camp's (the author: "Ja to bym dał nawet z 2 razy większą tę Osadę"),
   // scrolling with the page, and its places.
-  function boardView() {
+  function groundWithPlaces() {
     const ground = settlementGround(Boolean(state.character?.winterLook));
     const part = dayPart();
+    return h(
+      'div',
+      // The camp's light of the hour in Poland (scenes.js), as on its board.
+      { class: `settlement-map settlement-map--${part}`, role: 'group', 'aria-label': t('Plansza Osady') },
+      ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
+      (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
+      placesShown(data.places).map(placeLink),
+      // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+      boardFireworks(),
+    );
+  }
+
+  // [Nowa Osada]
+  // The new one (place-board.js), from edge to edge of a phone, on a computer
+  // beside the title and what goes with it. It stays the same through every
+  // render, so that its drawings never blink.
+  let scene = null;
+  const placesNow = () => placesShown(data.places).filter(({ id }) => OSADA.places[id]);
+  const namedPlace = (place, at) =>
+    placeOver(at, OSADA.places[place.id], { ...placeWay(place), name: place.name, below: lockLine(place), shut: Boolean(place.lock), waits: placeWaits(place) });
+  function drawBoard() {
+    if (!scene || placeId) return;
+    scene.draw({ winter: Boolean(state.character?.winterLook), hour: dayPart(), places: placesNow().map(({ id, lock }) => ({ id, shut: Boolean(lock) })) }).catch(() => {});
+  }
+  function drawnBoard() {
+    scene ??= placeBoard({
+      plan: OSADA,
+      label: t('Plansza Osady'),
+      // Fireworks as on the old one.
+      over: (at) => [placesNow().map((place) => namedPlace(place, at)), boardFireworks()],
+      again: drawBoard,
+    });
+    return h('div', { class: 'settlement-board-map' }, scene.element);
+  }
+  // [/Nowa Osada]
+
+  function boardView() {
     fill(
       container,
       h(
         'div',
-        { class: 'settlement-board-view' },
+        // [Nowa Osada]
+        { class: `settlement-board-view${drawnAnew() ? ' settlement-board-view--drawn' : ''}` },
+        // [Nowa Osada: else]
+        // { class: 'settlement-board-view' },
+        // [/Nowa Osada]
         // [Bractwa]
         // On a computer the title and the oak's line stand beside the board
         // (styles.css), on a phone the title above it. With the Bractwa module
@@ -1740,19 +1803,13 @@ export function mountSettlement(container, { params = {} } = {}) {
           giftsCard(),
           standingsPanel(),
         ),
-        h(
-          'div',
-          // The camp's light of the hour in Poland (scenes.js), as on its board.
-          { class: `settlement-map settlement-map--${part}`, role: 'group', 'aria-label': t('Plansza Osady') },
-          ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
-          (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
-          placesShown(data.places).map(placeLink),
-          // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
-          boardFireworks(),
-        ),
+        // [Nowa Osada]
+        drawnAnew() && drawnBoard(),
+        // [/Nowa Osada]
+        !drawnAnew() && groundWithPlaces(),
       ),
     );
-    fitMap();
+    layBoard();
   }
 
   // On a computer the board fits the screen's height, shrunk evenly, as the
@@ -1803,10 +1860,16 @@ export function mountSettlement(container, { params = {} } = {}) {
       name.style.setProperty('--name-shift', `${Math.round((parseFloat(name.style.getPropertyValue('--name-shift')) || 0) + aside)}px`);
     }
   }
-  window.addEventListener('resize', fitMap);
-  const stopLayout = onLayoutChange(fitMap);
+  function layBoard() {
+    // [Nowa Osada]
+    drawBoard();
+    // [/Nowa Osada]
+    fitMap();
+  }
+  window.addEventListener('resize', layBoard);
+  const stopLayout = onLayoutChange(layBoard);
   // The page's letters, loaded after the first look, may move the board.
-  document.fonts?.ready.then(() => !gone && fitMap());
+  document.fonts?.ready.then(() => !gone && layBoard());
 
   // A place's heading, with the way back to the board, or to where else it was
   // opened from (`back`).
@@ -2014,7 +2077,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     unmount() {
       gone = true;
       clearTimeout(timer);
-      window.removeEventListener('resize', fitMap);
+      window.removeEventListener('resize', layBoard);
       stopLayout();
       market?.unmount();
       casino?.unmount();

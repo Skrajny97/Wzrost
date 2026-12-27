@@ -62,7 +62,7 @@ describe('the door', () => {
       // By the game's own address, and through the door, where the address is
       // only server 1's own, which has none such.
       assert.deepEqual(await whole(await ask({}, path, init)), nowhere);
-      assert.deepEqual(await whole(await game.fetch(new Request(ADDRESS + path.replace('/api', '/api/s1'), init), { PACE: '1' })), nowhere);
+      assert.deepEqual(await whole(await game.fetch(new Request(ADDRESS + path.replace('/api', '/api/s1'), init), { THIS_SERVER: '1' })), nowhere);
     }
   });
 });

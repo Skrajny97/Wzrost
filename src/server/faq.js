@@ -7,20 +7,19 @@
 // button under an answer may lead to and the starting questions are in
 // data/faq.json; the questions themselves are in the table `faq`
 // (0208_faq.sql). A starting question shows the data's own words, in both
-// languages, with the levels of the player's server in them (starters), until
-// the author rewrites it. What the author wrote is translated by the machine,
-// as the entries of "Co nowego?" are (news.js).
+// languages, with the levels of the game in them (starters), until the author
+// rewrites it. What the author wrote is translated by the machine, as the
+// entries of "Co nowego?" are (news.js).
 //
 // The FAQ is one for the game's servers, on server 0. A page on another server
-// asks here by the door (door.js), which says which one it is, and reads the
-// same answers with that server's levels.
+// asks here by the door (door.js) and reads the same answers.
 
 import faq from '../../data/faq.json' with { type: 'json' };
-import { namedLevels, withLevels, withPace, xpToNext } from '../engine/index.js';
+import { namedLevels, withLevels, withPace } from '../engine/index.js';
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS, dataIn as gameIn } from './content.js';
-import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
+import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, houseOn, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -34,33 +33,18 @@ const MAX_BODY = (limits.question + limits.answer) * 6 + 1024;
 const dataIn = { pl: faq, en: overlayTexts(faq, OVERLAYS.en.faq) };
 const byId = (list) => Object.fromEntries(list.map((one) => [one.id, one]));
 // The starting questions by their ids, with the levels their answers name put
-// in, those of the server `pace`: once for each and for each language.
+// in: once for each pace (slower-levels.js) and for each language.
 const kept = new Map();
-function starters(lang, pace = serverPace()) {
-  const key = `${lang} ${pace}`;
+function starters(lang) {
+  const key = `${lang} ${serverPace()}`;
   if (!kept.has(key)) {
     const { entries, levelOf } = dataIn[lang];
-    const game = withPace(gameIn('pl'), pace);
+    const game = withPace(gameIn('pl'), serverPace());
     const of = levelOf[game.balance.progression.freeResetBelowClass === undefined ? 'character' : 'class'];
-    const answer = (entry) => (entry.switch === 'servers' ? sideBySide(entry.answer) : entry.answer.replaceAll('{freeResetOf}', of));
-    kept.set(key, byId(withLevels(entries, namedLevels(game)).map((entry) => ({ ...entry, answer: answer(entry) }))));
+    const answer = (text) => text.replaceAll('{freeResetOf}', of).replaceAll('{characters}', game.balance.account.characters);
+    kept.set(key, byId(withLevels(entries, namedLevels(game)).map((entry) => ({ ...entry, answer: answer(entry.answer) }))));
   }
   return kept.get(key);
-}
-// The server whose levels the one who asks reads.
-const paceOf = ({ guest }) => guest?.server ?? serverPace();
-
-// „Czym różnią się serwery?”, whichever of them the player is on:
-// {hunts-8h@1} is the level that opens it on server 1, {slower:20} how many
-// times the experience to level 20 there is that of server 0, {characters} how
-// many an account has on each.
-function sideBySide(answer) {
-  const [first, second] = ['0', '1'].map((id) => withPace(gameIn('pl'), id));
-  const upTo = (level, game) => Array.from({ length: level - 1 }, (_, before) => xpToNext(before + 1, game)).reduce((sum, xp) => sum + xp, 0);
-  return answer
-    .replace(/\{([\w-]+)@([01])\}/g, (_, unlock, id) => [first, second][id].unlocks.find((one) => one.id === unlock).level)
-    .replace(/\{slower:(\d+)\}/g, (_, level) => String(Math.round(upTo(Number(level), second) / upTo(Number(level), first))))
-    .replace('{characters}', first.balance.account.characters);
 }
 const screens = { pl: byId(dataIn.pl.screens), en: byId(dataIn.en.screens) };
 const topicIds = faq.topics.map((topic) => topic.id);
@@ -70,10 +54,11 @@ const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at
 // A starting question about a part of the game with a switch of its own
 // (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS;
 // "guildDen", GUILD_DEN; "guildMap", GUILD_MAP; "invasions", INVASIONS;
-// "servers", SERVERS; "oak", the oak in the Osada, where BROTHERHOODS is off)
+// "servers", SERVERS; "house", HOUSE; "oak", the oak in the Osada, where
+// BROTHERHOODS is off)
 // waits until the switch is on, and so does such a part's screen in the
 // Panel autora.
-const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: guildMapOn, invasions: invasionsOn, servers: serversOpen };
+const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: guildMapOn, invasions: invasionsOn, servers: serversOpen, house: houseOn };
 const waits = (one) => Boolean(one?.switch) && !SWITCHES[one.switch]();
 
 // The questions that are not deleted, in their order, as the table keeps
@@ -100,9 +85,9 @@ async function readRows(db, now) {
 
 // The question and the answer in a language: the data's while the author has
 // not rewritten a starting one, else the author's, in English once made.
-function wordsOf(row, lang, pace) {
+function wordsOf(row, lang) {
   if (row.question === null) {
-    const { question, answer } = starters(lang, pace)[row.origin];
+    const { question, answer } = starters(lang)[row.origin];
     return { question, answer };
   }
   return lang === 'en' && row.question_en ? { question: row.question_en, answer: row.answer_en } : { question: row.question, answer: row.answer };
@@ -152,7 +137,7 @@ export async function listFaq(context) {
   // In the iPhone app an answer comes without its sentences on other shops
   // and phones, and a question of nothing else not at all (platform.js).
   const said = (row) => {
-    const words = wordsOf(row, lang, paceOf(context));
+    const words = wordsOf(row, lang);
     return iosApp() ? { question: forIos(words.question), answer: forIos(words.answer) } : words;
   };
   const entries = rows
@@ -182,7 +167,7 @@ async function authorView(context) {
     entries: rows.map((row) => ({
       id: row.id,
       topic: topicOf(row),
-      ...wordsOf(row, 'pl', paceOf(context)),
+      ...wordsOf(row, 'pl'),
       screen: screens.pl[row.screen] ? row.screen : null,
       hidden: row.hidden === 1,
       starter: row.question === null,
@@ -259,7 +244,7 @@ export async function editFaq(context) {
   const body = await readJson(context.request, MAX_BODY);
   const row = await requireRow(context, body.id);
   const { question, answer, topic, screen } = written(body);
-  const starter = starters('pl', paceOf(context))[row.origin];
+  const starter = starters('pl')[row.origin];
   const own = !(starter && question === starter.question && answer === starter.answer);
   const same = row.question === question && row.answer === answer;
   await context.env.DB.prepare(

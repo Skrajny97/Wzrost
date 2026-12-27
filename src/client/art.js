@@ -572,16 +572,16 @@ export const SPRITES = {
   },
   // The universal materials, one picture for each rarity (#295), the parts
   // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
-  // [Bractwa]
+  // [Trofea]
   // the creatures' own materials of before 13.12.2026 stay in
   // art/materials/ off this list: since #343 they are the creatures'
   // trophies (trophySprite, data/trophies.json), and art/prompts.json draws
   // new material icons in the style of one of them (rat-tail.png).
-  // [Bractwa: else]
+  // [Trofea: else]
   // // the creatures' own materials of before 13.12.2026 stay in
   // // art/materials/ off this list, and art/prompts.json draws new material
   // // icons in the style of one of them (rat-tail.png).
-  // [/Bractwa]
+  // [/Trofea]
   materials: {
     size: 32,
     ids: [
@@ -1024,10 +1024,12 @@ export const SPRITES = {
   // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
   // cards.js, #354; the Społeczność's five parts, screens/community.js,
   // #372; the Profesje's eight and the Awatar's, screens/professions.js,
-  // #375; the Arena's four parts, pvp-arena.js, #386), 126×126.
+  // #375; the Arena's four parts, pvp-arena.js, #386), 126×126, and the wide
+  // one of the Skraj Wszechświata under the Walka's (3751).
   squares: {
     width: 126,
     height: 126,
+    wide: { width: 384, height: 128, ids: ['combat-edge'] },
     ids: [
       'combat-explore',
       'combat-portals',
@@ -1180,7 +1182,10 @@ export const SPRITES = {
     // and the Miecz Niebios's Świetlisty rycerz of the Zastęp niebios (1264,
     // version 2; drawn in PixelLab, 26.11.2026), and the Cesarz Nawii's
     // Upiorny rycerz of the Wieczny legion (2276 B1; PixelLab, 18.12.2026).
-    ids: ['elemental-summon', 'toxic-slime', 'ent-summon', 'oak-awakening', 'elemental', 'heavenly-host', 'white-pack', 'eternal-grove', 'eternal-legion'],
+    // The Arkanista's Żywiołak strikes with one of three elements and has a
+    // picture for each (the author, 27.12.2026): of fire, its first one, of
+    // ice and of lightning, the last two by the element after its skill.
+    ids: ['elemental-summon', 'elemental-summon-frost', 'elemental-summon-lightning', 'toxic-slime', 'ent-summon', 'oak-awakening', 'elemental', 'heavenly-host', 'white-pack', 'eternal-grove', 'eternal-legion'],
   },
   // The Osada (data/settlement.json): its places on the board, by the
   // place's id, each cut to its outline, the Targowisko in the middle the
@@ -1698,13 +1703,17 @@ export function worldBossSprite(bossId) {
 }
 // A creature's sprite, also a World Boss's in a fight's playback.
 export const monsterSprite = (monsterId) => sprite('monsters', monsterId, 'sprite--monster') ?? worldBossSprite(monsterId);
+// Whether a summoning skill's figure is drawn in an element besides its own
+// picture (the Arkanista's Żywiołak: of fire, and in frost and in lightning).
+export const summonTurns = (skillId, element) => available.summons.has(`${artChain(skillId)[0]}-${element}`);
 // The figure a summoning skill puts in fights: its own, else the creature
 // it calls (`figure`: a wolf, a bear, a skeleton, the white wolf as the
 // Basior, the bison as the Tur, as the creatures are drawn), else that of
-// the skill it stands in with (a later form's summon without its own).
-export function summonSprite(skillId, figure) {
+// the skill it stands in with (a later form's summon without its own); in
+// `element`, where it is drawn in that (summonTurns).
+export function summonSprite(skillId, figure, element = null) {
   const [own, ...stand] = artChain(skillId);
-  return sprite('summons', own, 'sprite--summon') ?? (figure ? sprite('monsters', figure, 'sprite--summon') : null) ?? firstSprite('summons', stand, 'sprite--summon');
+  return sprite('summons', `${own}-${element}`, 'sprite--summon') ?? sprite('summons', own, 'sprite--summon') ?? (figure ? sprite('monsters', figure, 'sprite--summon') : null) ?? firstSprite('summons', stand, 'sprite--summon');
 }
 export const itemSprite = (item) => sprite('items', item.base, 'sprite--item');
 // A material, a part ("scraps") or the chest ("chest").
@@ -1716,14 +1725,14 @@ export function materialSprite(id, rarity = null) {
   const [materialId, rarityId] = at > 0 ? [id.slice(0, at), id.slice(at + 1)] : [id, rarity];
   return sprite('materials', materialId === 'material' && rarityId ? `material-${rarityId}` : materialId, 'sprite--item');
 }
-// [Bractwa]
+// [Trofea]
 // A creature's trophy (#343): the picture its own material had before the
 // universal materials (#295), in art/materials/ by the trophy's id;
 // tools/validate-data.mjs checks each trophy of data/trophies.json has it,
 // 32×32.
 export const trophySprite = (id) =>
   h('img', { src: `/art/materials/${id}.png`, alt: '', width: 32, height: 32, class: 'sprite sprite--item', decoding: 'async', draggable: 'false' });
-// [/Bractwa]
+// [/Trofea]
 // An Andrzejki omen's wax figurine, or the candle (andrzejki.js).
 export const omenSprite = (id) => sprite('omens', id, 'sprite--item');
 // A skill's icon, a second or third form's skill's stand-in until it has

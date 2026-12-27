@@ -53,6 +53,30 @@ export const MODULES = [
     on: (vars) => vars.INSIGHT_IOS === 'on',
   },
   {
+    // The new board of the Obóz and the Warownia (camp-board.js).
+    mark: 'Nowy Obóz',
+    on: (vars) => vars.CAMP_BOARD === 'on',
+    media: /^\/art\/camp-board\//,
+  },
+  {
+    // The new board of the Osada (place-board.js, osada-board-plan.js).
+    mark: 'Nowa Osada',
+    on: (vars) => vars.OSADA_BOARD === 'on',
+    media: /^\/art\/osada-board\//,
+  },
+  {
+    // The Chata, a character's own house in the Obóz (screens/house.js).
+    mark: 'Chata',
+    on: (vars) => vars.HOUSE === 'on',
+    media: /^\/art\/house\//,
+  },
+  {
+    // The creatures' trophies, which come with the Chata and with the Bractwa
+    // module (trophiesOn in src/server/features.js).
+    mark: 'Trofea',
+    on: (vars) => vars.HOUSE === 'on' || vars.BROTHERHOODS === 'on',
+  },
+  {
     // The choice of the server (screens/servers.js), once every player has it.
     mark: 'Serwery',
     on: (vars) => vars.SERVERS === 'on',

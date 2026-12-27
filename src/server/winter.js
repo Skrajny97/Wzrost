@@ -39,7 +39,7 @@ import {
 import { atomically, characterChanged, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
-import { winterTestOn } from './features.js';
+import { campBoardOn, winterTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { limitedGood } from './limited-goods.js';
 import { foreign } from './market.js';
@@ -262,7 +262,7 @@ export function campLooksView(row, now) {
     winterCamp: period ? true : null,
     winterLook: winterLookShown(stored, period, content()),
     winterLookSwitch: earned ? { on: stored?.lookOn === true } : null,
-    campDecorations: campDecorations(stored, content()).map((one) => {
+    campDecorations: campDecorations(stored, content(), campBoardOn()).map((one) => {
       const decoration = winter().decorations[one.id];
       // A decoration from outside the calendar (the Wigilia's sleigh) says where it came from.
       return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender, ...(decoration.from ? { from: decoration.from } : {}) };
@@ -293,7 +293,7 @@ export async function switchCampDecoration(context) {
   if (typeof body.on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
   const stored = storedOf(player.row);
   if (!winterDecorationsOwned(stored, content()).includes(body.id)) throw new ApiError(404, 'no_decoration', words().decorNone);
-  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on, content()));
+  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on, content(), campBoardOn()));
   return json({ character });
 }
 
@@ -325,7 +325,7 @@ export async function buyCampDecoration(context) {
       `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), winter = ?, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(decoration.price, decoration.price, JSON.stringify(campDecorationBought(stored, body.id, content())), row.id, row.version, decoration.price)
+    .bind(decoration.price, decoration.price, JSON.stringify(campDecorationBought(stored, body.id, content(), campBoardOn())), row.id, row.version, decoration.price)
     .run();
   if (meta.changes !== 1) throw characterChanged();
   const character = characterView(await loadPlayer(db, session.userId), context.now);

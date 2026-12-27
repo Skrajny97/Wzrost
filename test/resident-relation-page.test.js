@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, before, beforeEach, describe, test } from 'node:test';
 import { residentRelation, standingOf } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { drawnPage } from './helpers/drawn-page.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -128,14 +129,24 @@ describe('the relation on the card and in its window', () => {
 });
 
 describe('the reward for a new standing', () => {
+  // On today's board, and on the drawn one (OSADA_BOARD), whose dots only hide.
   const dots = () => under(screen, 'settlement-place').filter((place) => under(place, 'settlement-place-dot').length > 0).map((place) => place.getAttribute('data-guide'));
+  const drawnDots = async () => {
+    const canvas = drawnPage();
+    state.content.osadaBoard = true;
+    await open();
+    delete state.content.osadaBoard;
+    canvas.takeBack();
+    assert.equal(under(screen, 'settlement-place').length, 0);
+    return under(screen, 'board-place').filter((place) => under(place, 'board-place-dot')[0].getAttribute('hidden') === null).map((place) => place.getAttribute('data-guide'));
+  };
 
   test('waits on the card of the resident who speaks for the Bractwo, with a dot on the place, till „Odbierz” takes it', async () => {
     await open();
     assert.deepEqual(dots(), []);
     waits = { herbalists: REWARD };
     await open();
-    assert.deepEqual(dots(), ['osada-herbalist']);
+    assert.deepEqual([dots(), await drawnDots()], [['osada-herbalist'], ['osada-herbalist']]);
     await open('forge');
     assert.equal(under(screen, 'settlement-gift-present').length, 0);
     await open('herbalist');
@@ -152,7 +163,7 @@ describe('the reward for a new standing', () => {
   test("Gościwit's waits on the Targowisko's „Kupcy”, whose square has the dot", async () => {
     waits = { merchants: REWARD };
     await open();
-    assert.deepEqual(dots(), ['osada-market']);
+    assert.deepEqual([dots(), await drawnDots()], [['osada-market'], ['osada-market']]);
     const { relationBlock, rewardWaits, standingReward } = await import('../src/client/resident-relation.js');
     assert.deepEqual(['merchant', 'herbalist', 'hermit', undefined].map((id) => rewardWaits(id, osada())), [true, false, false, false]);
     assert.ok(relationBlock(resident('merchant'), osada()).textContent.includes('Stały klient: na Targowisku naraz 7 ofert'));
