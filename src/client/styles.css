@@ -16025,6 +16025,15 @@ button.farm-plot {
   }
 }
 
+@media (max-width: 309px) {
+  .ranking-who--parts > .chat-role {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
+  }
+}
+
 /* A guild: its crest stands in the padding, the name beside it and, when the
    line is short, the tag under the name. */
 .ranking-who--guild {
@@ -56611,6 +56620,16 @@ button.rift-row:active {
 
 .side-chat-head .news-chat-button > span {
   display: none;
+}
+
+/* On a page narrower than a phone (larger letters) both show their pictures
+   alone: the title of the Czat ran under the gear. */
+@media (max-width: 309px) {
+  .chat-screen-top .button.faq-chat-button {
+    gap: 0;
+    padding: 6px 14px;
+    font-size: 0;
+  }
 }
 
 @media (max-width: 389px) {
