@@ -577,7 +577,8 @@
       "voice": "audio/narration/en/guild-map.mp3"
     },
     "guild-teams": {
-      "text": ["Beyond the Gate a new map awaits every week. Join a team or create your own, and every day you will set out for the next place. On Sunday you will attack the Heart of the Map."]
+      "text": ["Beyond the Gate a new map awaits every week. Join a team or create your own, and every day you will set out for the next place. On Sunday you will attack the Heart of the Map."],
+      "voice": "audio/narration/en/guild-teams.mp3"
     },
     "guild-siege": {
       "text": [
