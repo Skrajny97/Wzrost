@@ -1,0 +1,14 @@
+{
+  "id": "camp6-training-yards",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art sprites of an old slavic hunters' camp for a fantasy village builder game, all on one plain flat olive green background, of exactly the same make as the fireplace with its logs on the left, which stays: the same size of pixels, the same muted warm browns, crisp dark outlines, soft light from the upper left, clear light and shade. Right of it three separate groups, every thing big, thick, simple and clearly outlined. First group: one practice dummy of dull hay-coloured straw bound with cord, with a round head, short stout arms and a round wooden shield in dull red and cream quarters with an iron rim and boss, on one thick dark post. Second group: the same dummy, a thick dark striking post wound with three bands of rope, and a round straw archery target with a dull red ring and a dull red middle on two stout legs. Third group: the same dummy, striking post and target standing before a low solid fence of two thick dark logs between short stout posts that closes the two far sides and meets in a corner at the back, and in front one low sturdy wooden weapon stand with exactly three big weapons standing upright and well apart: a broad axe, a sword and a spear with pale steel heads. Nothing else: no ropes, no sticks, no stones, no grass, no earth, no sand, no shadows on the ground, no people, no letters; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/yard.png",
+  "mask": "art/inputs/camp6/yard-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
