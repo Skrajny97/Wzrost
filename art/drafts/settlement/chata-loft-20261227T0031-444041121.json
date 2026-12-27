@@ -1,0 +1,14 @@
+{
+  "id": "chata-loft",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art of one old slavic log house cut open from the front like a doll's house, seen straight from the front, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: under the same roof the attic is still unfinished and empty: between the rafters there are only bare dark timber beams, one thick upright post in the middle, one level cross beam and slanting braces, joined with wooden pegs, behind them the deep dark brown inside of the shingle roof with its thin laths; on the floor a few loose planks, one old cobweb in a corner; no furniture, no window, no lamp, no trophies, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/loft.png",
+  "mask": "art/inputs/chata/loft-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

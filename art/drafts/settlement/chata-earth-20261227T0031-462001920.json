@@ -1,0 +1,14 @@
+{
+  "id": "chata-earth",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: the foot of an old log house seen exactly from the front: it stands on a low footing of one row of round grey field stones of different sizes with dark joints; at both sides of the house the soft olive green grass ends in a thin uneven fringe of hanging blades; below, along the whole width, the ground is cut open in one straight level line like a slice of earth: dark brown earth, a little lighter and full of fine pale roots just under the grass and the footing, darker towards the bottom, with many small pebbles, several round grey field stones of different sizes and a few long thin branching roots hanging down; natural and calm, no holes, no tunnels, no bones, no treasure, no animals, no people, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/earth.png",
+  "mask": "art/inputs/chata/earth-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

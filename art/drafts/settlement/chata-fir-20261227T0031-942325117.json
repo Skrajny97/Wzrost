@@ -1,0 +1,19 @@
+{
+  "id": "chata-fir",
+  "tool": "pixellab generate-image-v2",
+  "description": "one single tall old fir tree for a top-down pixel art game map, seen from the front and a little from above, standing upright, dark blue-green layered hanging branches with a few lighter green tips and nearly black gaps between the layers, a short dark brown trunk with a few roots at the bottom, crisp dark outline, fine detail, muted natural colours, soft light, exactly the same make, colours and shading as the trees in the reference picture, only drawn large, with more branches and finer detail; the tree alone, whole, nothing cut off, a small empty margin around it, no ground, no grass, no rocks, no snow, no shadow, no background, no birds, no animals, no people, no text",
+  "style": "art/inputs/chata/style-forest.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/chata/style-forest.png",
+      "usage": "the very same forest at a small size: draw in exactly its make, the same dark blue-green of the firs, the same olive and mid green of the round crowns, the same brown trunks, the same dark outlines and the same light; draw only one tree and draw it much larger"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041694921917386
+  },
+  "images": 4
+}
