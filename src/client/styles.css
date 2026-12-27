@@ -63615,6 +63615,17 @@ a.board-place:active > .board-place-name {
   }
 }
 
+/* A phone with its letters set larger, whose page is as narrow as 277 px. */
+@container gteam (max-width: 289px) {
+  .gteam-role {
+    font-size: 11px;
+  }
+
+  .gteam .gate-name {
+    font-size: 19px;
+  }
+}
+
 /* A computer: the page as wide as the guild's board, the parts in two
    columns under the picture. */
 :root[data-layout='desktop'] .screen--game:has(.gteam) {

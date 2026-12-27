@@ -24449,16 +24449,29 @@ Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie test
 13. **Dwie starsze reguły dalej patrzą na drużynę** i w 0.8.96 zostają bez zmian: `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`).
 14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.
 
-## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry na słowo autora po 0.8.96)
+## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry w 0.8.97)
 
 Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, niedziela) bez uwag. Zasady są z rozdziału „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”. Silnik: `src/engine/guild-teams.js`, serwer: `src/server/guild-teams.js` (migracja 0352), strona: `src/client/guild-teams.js`, liczby i słowa: `data/guilds.json` → `map.teams`. Bez flagi działa Mapa za Bramą jak dotąd.
 
 **Stwory bez mnożników zależnych od graczy.** Autor (27.12.2026): „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.” Ten sam stwór na tym samym poziomie jest taki sam dla każdego:
 1. Stwory mają poziom drużyny, czyli średni poziom postaci tych, którzy idą. Stoi przy strażniku („Strażnik: Wiedźma, poz. 223”).
-2. Ich siła na tym poziomie to jeden wiersz liczb w danych (`creatures`), a strażnik albo boss może mieć jeszcze własną liczbę. Klasa, ewolucja, ekwipunek i liczba graczy niczego w nich nie zmieniają (test „a creature of a level is the same for whoever comes”).
-3. Mniejsza drużyna spotyka mniej stworów (`groups`, `company`), każdego tak samo silnego. W próbach drużyna czterech osób wygrywała 53–79 razy na 100, trzech 46–85, a dwóch 11–32, gdy pełna 68–76.
-4. W Sercu jest po jednym takim samym bossie na każdą drużynę, która tam dotarła, a pasek pokazuje HP ich wszystkich razem. Tak działa zasada autora „przeliczane na liczbę drużyn, także na jedną”.
-5. Liczby na teraz są z laboratorium (`tools/guild-teams-sim.mjs`) na stworach z 0.8.94. Trzeba je policzyć od nowa na stworach z 0.8.96, a przed wejściem do gry sprawdzić na prawdziwych postaciach.
+2. Brama jest modułem poza wyprawami, więc tak jak w Labiryncie, Portalach i Wieżach stwór ma w niej swoje liczby spoza wypraw (`outsideTrips` w `data/monsters.json`), a Brama własną tabelę siły według poziomu stwora (`creatures.strengthByLevel`): `places` dla stworów na drodze i strażników, `boss` dla bossa w Sercu. Klasa, ewolucja, ekwipunek i liczba graczy niczego w nich nie zmieniają (test „a creature of a level is the same for whoever comes”).
+3. **Jedne miejsca mają z natury mocniejsze stwory niż inne**, dlatego wyprawa do każdego strażnika ma jedną liczbę dla wszystkich swoich stworów (`own`, od 0,77 do 1,5). Bez niej z Krukiem w Kruczych Wykrotach wygrywałaby prawie każda drużyna, a z Kikimorą co trzecia. Każdy boss ma z tego samego powodu własne ciosy i HP (`champions`): Stolem bije lżej, bo jego cios trafia kilka osób naraz, a Rokita mocniej, bo trafia jedną. Te liczby wychodzą takie same na każdym poziomie.
+4. Mniejsza drużyna spotyka mniej stworów (`groups`, `company`), każdego tak samo silnego.
+5. W Sercu jest po jednym takim samym bossie na każdą drużynę, która tam dotarła, a pasek pokazuje HP ich wszystkich razem. Tak działa zasada autora „przeliczane na liczbę drużyn, także na jedną”. Boss ma przy sobie tylu samych co strażnik (dwóch, gdy idzie pięć osób), a atak trwa najwyżej 300 ruchów, jak każdy na wspólny pasek (`attackMoves`). Walki na drodze toczą się do końca.
+
+**Jak trudno jest w Bramie** (`tools/guild-teams-sim.mjs` na stworach i walkach z 0.8.96, zwykłe postacie z 23.12.2026, wygrane ze 100). „Zwykła” to dowolny Wojownik, dowolny Kleryk i trzy przypadkowe osoby:
+
+| Poziom | Zwykła piątka | 4 osoby | 3 osoby | 2 osoby | Strażnik z Uzdrowicielem albo Kapłanem | Barbarzyńca z Inkwizytorem |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14–30 | 69–72 | 65–72 | 71–73 | 33–43 | – | – |
+| 55–70 | 70–71 | 54–59 | 47–52 | 11–16 | 80–96 | 50–52 |
+| 105–155 | 68–72 | 60–67 | 52–55 | 20–21 | 94–97 | 30–32 |
+| 205–280 | 70–71 | 51–58 | 44–51 | 8–13 | 97–98 | 35–41 |
+
+Boss w Sercu pada zwykłym drużynom co drugi raz, gdy oddały gildii połowę wygranych: jednej 38–52 razy na 100, dwóm 43–60, trzem 45–59, a sześciu 44–72. Gdy nie oddały niczego, 8–33 razy, a gdy oddały wszystko, 55–93. Jedna drużyna z czterech osób pokonuje go z połową wygranych 18–29 razy na 100, a z trzech 6–9, bo boss jest tak samo silny dla każdej.
+
+Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% więcej mitycznych przedmiotów niż reszta tygodnia (`tools/loot-flow.mjs --teams`), a dzisiejsza Mapa 15% i 25%. Powyżej 300. poziomu liczby są tylko przedłużeniem, bo takich postaci jest za mało.
 
 **Rozstrzygnięcia, których nie było w zasadach:**
 1. **Drużyny są stałe** i zostają na następne tygodnie, dopóki ktoś w nich jest. Postać jest w jednej drużynie, a zgłosić się może do wielu naraz.
@@ -24472,7 +24485,7 @@ Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, nied
 9. **Droga w krótszym tygodniu:** od poniedziałku i wtorku 4 miejsca, od środy 3, od czwartku i piątku 2, od soboty i niedzieli 1. Dotyczy to gildii założonej w środku tygodnia i tygodnia, w którym drużyny wchodzą do gry.
 10. **Wielka skrzynia** jest tym pełniejsza, im więcej HP bossa zabraliście i im dłuższy był tydzień. Po wygranej czeka od razu, a gdy boss wytrzyma, w poniedziałek. Własną nagrodę losuje się z takimi szansami jak przedmiot z wielkiej skrzyni.
 11. **Sława:** 10 za każde miejsce drużyny i 60 za bossa, więc gildia zbiera w tygodniu mniej więcej tyle co na Mapie.
-12. **Szansa wygranej** to 60 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje 0,1–0,3 s pracy serwera i widzi ją tylko dowódca.
+12. **Szansa wygranej** to 60 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje 0,1–0,5 s pracy serwera i widzi ją tylko dowódca.
 13. **Strażnikiem miejsca nie bywa** 12 stworów zbyt silnych dla każdej drużyny (`own` równe 0), a przy strażniku nie stoi nikt jego gatunku, bo wyglądałby tak samo, a byłby słabszy.
 14. **Rodzaj nazwy bossa** (`genders`): „Baba Jaga pokonana!”, „Serce Pnia pokonane!”.
 

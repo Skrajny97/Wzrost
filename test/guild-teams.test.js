@@ -181,10 +181,11 @@ describe('a trip', () => {
     const plain = (monsterId, strength, level) => encounterCombatants({ members: [{ monsterId, level }] }, content, { strength, groupFactor: 1, outside: true })[0].maxHp;
     for (const one of someGuards(6, content)) {
       const { level, fights } = teamTrip({ fighters: usual(155, 5), guard: one, seed: 'n', record: true }, content);
-      const [damage, hp] = strengthAt(level, strengthByLevel.places);
+      // All of a trip to a guard as many times harder as its place is easier.
+      const [damage, hp] = strengthAt(level, strengthByLevel.places).map((times) => times * (own[one.monsterId] ?? 1));
       for (const met of fights[0].enemies) assert.equal(met.maxHp, plain(met.monsterId, [damage, hp], level), met.name);
       const last = fights.at(-1);
-      if (last.kind === 'guard') assert.equal(last.enemies[0].maxHp, plain(one.monsterId, [damage * chief.damage, hp * chief.hp * (own[one.monsterId] ?? 1)], level), one.monsterId);
+      if (last.kind === 'guard') assert.equal(last.enemies[0].maxHp, plain(one.monsterId, [damage * chief.damage, hp * chief.hp], level), one.monsterId);
     }
     for (const boss of allChampions(content)) {
       const [damage, hp] = strengthAt(155, strengthByLevel.boss);

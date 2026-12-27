@@ -655,7 +655,7 @@
         "midnight": "o północy",
         "at": "o {until}",
         "roles": { "guard": "obrońca", "healer": "uzdrowiciel", "attack": "atakujący" },
-        "free": { "mine": "dla Ciebie", "guard": "dla Wojownika", "healer": "dla Kleryka", "attack": "wolne", "lacking": "brakuje" },
+        "free": { "mine": "dla Ciebie", "guard": "dla Wojow\u00adnika", "healer": "dla Kleryka", "attack": "wolne", "lacking": "brakuje" },
         "leader": { "male": "dowódca", "female": "dowódczyni" },
         "levels": "poz. {from}–{to}",
         "passed": "droga: {done} z {all}",
