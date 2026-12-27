@@ -14,23 +14,21 @@
 // the answer (data/guilds.json, map.texts). mountGuildMap(container) asks
 // for the map and gives { unmount() }.
 
-import { createArena } from './arena.js';
-import { areaArtUrl, companionFace, companionSmallFace, formShown, guildBoardArt, mapArt, mapPlaceArt, portraitFace } from './art.js';
+import { areaArtUrl, guildBoardArt, mapArt, mapPlaceArt } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatMinutes, timeFormat } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { mapPlan, roadPath } from './guild-map-plan.js';
-import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { lastDay } from './guild-loot.js';
 import { giftRoad } from './guild-map-gifts.js';
+import { chair, chestLine, claimChest, filled, roundFace, tripSheet as playedBack } from './guild-trips.js';
 import { t } from './i18n.js';
 import { walkScene } from './scenes.js';
 import { OWN_SERVER, serverHere } from './server.js';
 import { call, serverNow, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
-const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // A deed's name in the middle of a sentence.
 const lower = (text) => text.replace(/^./, (first) => first.toLowerCase());
 const SEATS = 5;
@@ -42,13 +40,6 @@ const SVG = 'http://www.w3.org/2000/svg';
 // The last five that came back with nothing and was seen, on this device, on
 // each of the game's servers, as each numbers its own.
 const seenKey = () => `insight.map.seen${serverHere() === OWN_SERVER ? '' : `.s${serverHere()}`}`;
-
-// The face of one of a five, in a round icon.
-const face = (one, big) => {
-  const { role, classId, appearance, skin, form, outfit } = one;
-  if (role === 'companion') return (big ? companionFace : companionSmallFace)(classId, appearance, form);
-  return portraitFace(classId, appearance, { skin, evolution: formShown(one), outfit });
-};
 
 export function mountGuildMap(container) {
   let view = null;
@@ -253,16 +244,7 @@ export function mountGuildMap(container) {
   // Once the own one has set out nobody can sit down any more: then everybody
   // who went, the echoes and the companions too.
   const seatsOf = ({ people, way }) => way?.crew ?? Array.from({ length: SEATS }, (_, index) => people[index] ?? null);
-  const roundFace = (one, { big = false } = {}) =>
-    h('span', { class: `gmap-face${big ? ' gmap-face--big' : ''}${one ? '' : ' gmap-face--free'}${one?.own ? ' gmap-face--own' : ''}` }, one ? (face(one, big) ?? icon('person', { size: 20 })) : icon('plus', { size: big ? 20 : 12 }));
   const faces = (five) => h('span', { class: 'gmap-faces', 'aria-hidden': 'true' }, seatsOf(five).map((one) => roundFace(one)));
-  // One of them with its name, and its class level under it; an echo and a
-  // companion are said to be one.
-  function chair(one) {
-    const { texts } = view;
-    const about = one && (one.role === 'companion' ? texts.companion : one.role === 'echo' ? `${one.level} · ${texts.echo}` : String(one.level));
-    return h('li', { class: `gmap-chair${one ? '' : ' gmap-chair--free'}` }, roundFace(one, { big: true }), h('span', { class: 'gmap-chair-name', text: one?.name ?? texts.free }), about && h('span', { class: 'gmap-chair-level', text: about }));
-  }
 
   // On Sunday, over the place: the two seats of the day, said plainly, and
   // whether each is taken.
@@ -286,7 +268,7 @@ export function mountGuildMap(container) {
   function chestPart(chest) {
     const { texts } = view;
     return infoPart({
-      title: chest.great ? chest.name : filled(chest.second ? texts.chestTwo : texts.chestFrom, { place: chest.name }),
+      title: chestLine(chest, texts),
       lines: [[chest.great ? chest.holds : isDoor(chest.place) ? texts.doorWon : texts.wonLine, chest.until && filled(texts.chestUntil, { until: lastDay(chest.until) })].filter(Boolean).join(' ')],
       action: button(chest.second ? texts.claimTwo : texts.claim, (event) => withButton(event.currentTarget, () => claim(chest, event.currentTarget))),
       aside: chest.five && quiet(texts.watch, () => tripSheet(chest.five)),
@@ -438,7 +420,7 @@ export function mountGuildMap(container) {
         box,
         h('h2', { class: 'sheet-title', text: door ? texts.heart : place.name }),
         h('p', { class: 'gmap-sheet-meta', text: [(door ?? place).levels, texts.hours, door ? map.heart.danger : place.danger].join(' · ') }),
-        h('ul', { class: 'gmap-chairs' }, seatsOf(five).map(chair)),
+        h('ul', { class: 'gmap-chairs' }, seatsOf(five).map((one) => chair(one, texts))),
         h('p', { class: 'gmap-sheet-line', text: door ? map.heart.great : view.holds }),
         door && h('p', { class: 'gmap-sheet-line', text: [filled(texts.greatPart, { fallen: map.heart.doors.filter((one) => one.fallen).length, doors: map.heart.doors.length }), map.heart.short && texts.greatShort].filter(Boolean).join(' ') }),
         place && h('h3', { class: 'gmap-sheet-title', text: texts.deedTitle }),
@@ -474,61 +456,27 @@ export function mountGuildMap(container) {
 
   // --- Chests, fights and the other sheets ----------------------------------
 
-  async function claim(chest, from) {
-    const spot = chestSpot(from);
-    const answer = await call('POST', '/api/guild/map/claim', chest.great ? { week: chest.week } : { five: chest.five });
-    checkGuildTodo({ now: true });
-    picked = null;
-    show(answer);
-    const { chest: held, character } = answer;
-    // The item of a round number has its place on that number's card.
-    const own = held.items.filter((one) => one.id !== held.round?.item);
-    openGuildChest({
-      line: chest.great ? chest.name : filled(chest.second ? view.texts.chestTwo : view.texts.chestFrom, { place: chest.name }),
-      held: { ...held, item: own[0] ?? null, more: own.slice(1), goods: [] },
-      character,
-      chest: chest.great ? 'week' : 'day',
-      from: spot,
-      words: view.texts.opening,
+  const claim = (chest, from) =>
+    claimChest(chest, from, {
+      show(answer) {
+        picked = null;
+        show(answer);
+      },
     });
-  }
 
   // What a five did at its place: what it chose, or the other thing when
   // nothing was left of that.
   const didText = (five) => (five.did ? filled(five.swapped ? view.texts.swapped : five.own ? view.texts.did : view.texts.choice, { deed: lower(five.did) }) : null);
 
-  async function tripSheet(id) {
-    const trip = await call('GET', `/api/guild/map/trip?five=${id}`).catch((error) => void toast(error.message));
-    if (!trip) return;
+  function tripSheet(id) {
     const { texts, map, chests } = view;
     const five = map?.fives.find((one) => one.id === id);
-    const name = five?.name ?? chests.find((one) => one.five === id)?.name ?? texts.heart;
-    const stage = h('div', { class: 'gmap-fight' });
-    let arena = null;
-    let on = 0;
-    const tabs = h('div', { class: `segmented${trip.fights.length === 3 ? ' segmented--three' : ''} gmap-fights` });
-    function play(index) {
-      on = index;
-      arena?.stop();
-      const fight = trip.fights[index];
-      arena = createArena(fight, { autoplay: index === 0 ? 'visible' : 'now', board: map?.land.board ?? null });
-      // A pack that stands all in one field takes the whole row, three
-      // beside each other, instead of one column down the sheet.
-      for (const [side, units] of [['enemy', fight.enemies], ['ally', fight.allies]]) {
-        const alone = new Set(units.map((unit) => unit.position)).size === 1 && !fight.events.some((event) => event.kind === 'summon');
-        arena.element.querySelector(`.arena-row--${side}`).classList.toggle('gmap-pack', alone);
-      }
-      fill(stage, arena.element);
-      fill(tabs, trip.fights.map((fight, at) => h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': String(at === on), text: fight.kind === 'guard' ? texts.guardFight : filled(texts.fight, { number: at + 1 }), onClick: () => play(at) })));
-    }
-    play(0);
-    openSheet(
-      h('h2', { class: 'sheet-title', text: filled(trip.won ? texts.won : texts.lost, { place: name }) }),
-      five?.won && (five.did || !isDoor(five.place)) && h('p', { class: 'gmap-sheet-line', text: didText(five) ?? texts.usual }),
-      h('ul', { class: 'gmap-chairs' }, trip.crew.map(chair)),
-      trip.fights.length > 1 && tabs,
-      stage,
-    ).addEventListener('close', () => arena?.stop(), { once: true });
+    return playedBack(id, {
+      texts,
+      name: five?.name ?? chests.find((one) => one.five === id)?.name ?? texts.heart,
+      line: five?.won && (five.did || !isDoor(five.place)) ? (didText(five) ?? texts.usual) : null,
+      board: map?.land.board ?? null,
+    });
   }
 
   function lootSheet() {
@@ -539,7 +487,7 @@ export function mountGuildMap(container) {
         h(
           'ul',
           { class: 'gmap-list' },
-          chests.map((chest) => h('li', {}, h('span', { text: chest.great ? chest.name : filled(chest.second ? texts.chestTwo : texts.chestFrom, { place: chest.name }) }), h('button', { type: 'button', class: 'button button--system button--small', text: texts.claim, onClick: (event) => withButton(event.currentTarget, () => claim(chest, event.currentTarget)) }))),
+          chests.map((chest) => h('li', {}, h('span', { text: chestLine(chest, texts) }), h('button', { type: 'button', class: 'button button--system button--small', text: texts.claim, onClick: (event) => withButton(event.currentTarget, () => claim(chest, event.currentTarget)) }))),
         ),
       holds && h('p', { class: 'gmap-sheet-line', text: holds }),
       map?.heart.great && h('p', { class: 'gmap-sheet-line', text: [map.heart.great, map.heart.short && texts.greatShort].filter(Boolean).join(' ') }),

@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  bossHp,
   createRng,
   guildLacks,
   heartFight,
   heartOutcome,
-  heartPart,
   heartReward,
   heartShare,
   heartStrikesAt,
@@ -23,6 +23,7 @@ import {
   seatFor,
   teamChance,
   teamLacks,
+  teamLevel,
   teamRoad,
   teamsLeaveAt,
   teamSeats,
@@ -30,7 +31,7 @@ import {
   trialDay,
   wholePercents,
 } from '../src/engine/index.js';
-import { allChampions, allGuards, rosterAt, teamOf } from '../tools/guild-teams-sim.mjs';
+import { allChampions, allGuards, rosterAt, someGuards, teamOf } from '../tools/guild-teams-sim.mjs';
 import { content } from './helpers/content.js';
 
 const rules = content.guilds.map.teams;
@@ -86,12 +87,12 @@ describe('the road of the week', () => {
         assert.equal(road.places.length, rules.places[days]);
         assert.equal(new Set(road.places.map((place) => place.kind)).size, road.places.length, land.id);
         assert.equal(new Set(road.places.map((place) => place.monsterId)).size, road.places.length, land.id);
-        assert.ok(road.places.every((place) => rules.guards[place.monsterId] !== 0 && land.areas.some((area) => area.id === place.areaId)), land.id);
+        assert.ok(road.places.every((place) => rules.creatures.own[place.monsterId] !== 0 && land.areas.some((area) => area.id === place.areaId)), land.id);
         assert.equal(road.boss.monsterId, land.areas.find((area) => area.champion).champion);
         assert.deepEqual(teamRoad({ seed: `7:${land.id}`, landId: land.id, days }, content), road);
       }
       // Enough of them, so that two weeks in a land are not the same.
-      assert.ok(landGuards(land.id, content).filter((guard) => rules.guards[guard.monsterId] !== 0).length >= 6, land.id);
+      assert.ok(landGuards(land.id, content).filter((guard) => rules.creatures.own[guard.monsterId] !== 0).length >= 6, land.id);
     }
     // A shorter road leaves a day or more to spare for a lost trip.
     assert.ok(rules.places.every((places, days) => places <= days + 1 && places < 10));
@@ -100,8 +101,8 @@ describe('the road of the week', () => {
 
   test('the table of guards names creatures that guard something, and every champion can be met', () => {
     const met = new Set([...allGuards(content), ...allChampions(content)].map((guard) => guard.monsterId));
-    for (const id of Object.keys(rules.guards)) assert.ok(met.has(id), id);
-    for (const { monsterId } of allChampions(content)) assert.ok(rules.guards[monsterId] !== 0, monsterId);
+    for (const id of Object.keys(rules.creatures.own)) assert.ok(met.has(id), id);
+    for (const { monsterId } of allChampions(content)) assert.ok(rules.creatures.own[monsterId] !== 0, monsterId);
   });
 
   test('every champion is spoken of in its own gender', () => {
@@ -133,7 +134,7 @@ const roster = (level) => rosterAt(level, content);
 const usual = (level, count, seed = 'usual') => teamOf(createRng(`${seed}:${level}:${count}`), roster(level), { count });
 
 describe('a trip', () => {
-  const [guard] = allGuards(content).filter((one) => rules.guards[one.monsterId] === undefined);
+  const [guard] = allGuards(content).filter((one) => rules.creatures.own[one.monsterId] === undefined);
 
   test('the same for the same seed, with and without its playback, each fight from what the last one left', () => {
     const fighters = usual(64, 5);
@@ -146,22 +147,37 @@ describe('a trip', () => {
     assert.equal(trip.won, trip.fights.length === rules.fights.length && trip.fights.every((fight) => fight.won));
   });
 
-  test('its creatures come from the levels alone, not from the gear, and are weaker for fewer', () => {
-    const foes = (fighters) => teamTrip({ fighters, guard, seed: 'b', record: true }, content).fights[0].enemies;
-    const five = usual(64, 5);
-    const bare = five.map((one) => ({ ...one, equipped: [] }));
-    assert.deepEqual(foes(bare).map((one) => one.maxHp), foes(five).map((one) => one.maxHp));
-    const pair = foes(five.slice(0, 2));
-    assert.equal(pair.length, rules.groups[1]);
-    assert.ok(pair[0].maxHp < foes(five)[0].maxHp);
-    assert.equal(foes(five).length, rules.groups[4]);
+  // The author, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”.
+  test('a creature of a level is the same for whoever comes: any class, evolution, gear and number', () => {
+    // The last fight, the guard and its own, as they stand before it.
+    const foes = (fighters) => teamTrip({ fighters: fighters.map((one) => ({ ...one, character: { ...one.character, points: { strength: 1e6, agility: 1e6, intelligence: 1e6, vitality: 1e6, dexterity: 1e6 } } })), guard, seed: 'b', record: true }, content).fights.at(-1).enemies;
+    const kinds = (list) => new Map(list.map((one) => [one.name.replace(/ \d+$/, ''), one.maxHp]));
+    const five = usual(100, 5);
+    const met = kinds(foes(five));
+    const others = [
+      five.map((one) => ({ ...one, equipped: [] })),
+      // Before the evolution and after it, at the same level.
+      five.map((one) => ({ ...one, character: { ...one.character, classLevel: 60, evolution: null } })),
+      five.map((one) => ({ ...one, character: { ...one.character, classLevel: 210 } })),
+      five.slice(0, 2),
+      [five[0], five[1], five[1]],
+    ];
+    for (const fighters of others) for (const [name, hp] of kinds(foes(fighters))) assert.equal(hp, met.get(name) ?? hp, name);
+    assert.equal(kinds(foes(five.slice(0, 2))).size, 1);
+    // Fewer who go meet fewer of them.
+    for (const [index, count] of rules.company.entries()) if (index > 0) assert.equal(foes(five.slice(0, index + 1)).length, 1 + count);
+    const first = (count) => teamTrip({ fighters: five.slice(0, count), guard, seed: 'b', record: true }, content).fights[0].enemies.length;
+    for (const count of [2, 3, 4, 5]) assert.equal(first(count), rules.groups[count - 1]);
+    // A higher level is a harder road.
+    assert.equal(teamLevel(five.map((one) => one.character)), 100);
+    assert.ok([...kinds(foes(usual(130, 5))).values()][0] > [...met.values()][0]);
   });
 
-  test('the usual team wins about seven of ten, before and after each evolution', () => {
-    for (const level of [31, 64, 118, 225]) {
+  test('the usual team wins about seven of ten', () => {
+    for (const level of [30, 70, 130, 230]) {
       const rng = createRng(`wins:${level}`);
       const all = roster(level);
-      const guards = allGuards(content).filter((one) => rules.guards[one.monsterId] !== 0).filter((_, index) => index % 23 === 0);
+      const guards = someGuards(15, content);
       let won = 0;
       const trips = 80;
       for (let trip = 0; trip < trips; trip++) won += teamTrip({ fighters: teamOf(rng, all), guard: guards[trip % guards.length], seed: `wins:${level}:${trip}` }, content).won ? 1 : 0;
@@ -190,16 +206,14 @@ describe('the Serce', () => {
     assert.equal(heartWeakened({ deeds: 0, teams: 0 }, content), 0);
   });
 
-  test('each team strikes the whole bar at its own level, and what it took is a part of it', () => {
+  test('there is one boss for each team, the same at its level for all, and what a team took is a part of their bar', () => {
     const [boss] = allChampions(content);
     const fighters = usual(64, 5);
-    const people = fighters.map(({ character }) => ({ level: character.level, classLevel: character.classLevel }));
-    const alone = heartPart({ people, boss, teams: 1 }, content);
-    const beside = heartPart({ people, boss, teams: 3 }, content);
-    assert.ok(beside > alone && beside < 1.2 * alone);
+    const alone = bossHp({ boss, level: 64 }, content);
     const one = heartFight({ fighters, boss, teams: 3, weaker: 0.18, seed: 'd', record: true }, content);
-    assert.ok(Math.abs(one.fight.enemies[0].maxHp - 3 * 0.82 * beside) <= 1);
-    assert.equal(one.fight.enemies.length, 1 + rules.heart.company);
+    assert.ok(Math.abs(one.fight.enemies[0].maxHp - 3 * 0.82 * alone) <= 1);
+    assert.equal(heartFight({ fighters: fighters.slice(0, 2).map((other) => ({ ...other, equipped: [] })), boss, teams: 1, weaker: 0, seed: 'd', record: true }, content).fight.enemies[0].maxHp, alone);
+    assert.equal(one.fight.enemies.length, 1 + rules.heart.company[4]);
     assert.ok(one.took >= 0 && one.took <= 1);
     assert.equal(heartFight({ fighters, boss, teams: 3, weaker: 0.18, seed: 'd' }, content).took, one.took);
     // One who took it all took all of it, whatever its length.

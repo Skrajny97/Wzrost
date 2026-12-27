@@ -97,8 +97,7 @@ const TAB_ICONS = { guild: 'banner', seat: 'keep', expedition: 'tent', beast: 'b
 const TAB_MOUNTS = {
   guild: mountGuild,
   seat: mountGuildSeat,
-  // Where the Brama has the Mapa (GUILD_MAP), that; the mock-ups of its teams
-  // (GUILD_TEAMS) in its place.
+  // Where the Brama has the Mapa (GUILD_MAP), that, or its teams (GUILD_TEAMS).
   expedition: (container) => (state.content.guildTeams ? mountGuildTeams : state.content.guildMap ? mountGuildMap : mountGuildExpedition)(container),
   // Where the Leże has the week of bosses (GUILD_DEN), those.
   beast: (container) => (state.content.guildDen ? mountGuildDen(container) : mountGuildBeast(container)),

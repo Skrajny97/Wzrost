@@ -2453,7 +2453,7 @@
       "description": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seats", "places", "fights", "rest", "blow", "groups", "forFighters", "sizes", "strength", "guards", "aims", "chance", "heart", "silentDays", "lastHour", "chest", "fame", "genders", "words", "texts"],
+      "required": ["seats", "places", "fights", "rest", "groups", "company", "creatures", "aims", "chance", "heart", "silentDays", "lastHour", "chest", "fame", "genders", "words", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "seats": {
@@ -2462,41 +2462,30 @@
           "items": { "type": "object", "additionalProperties": false, "required": ["role"], "properties": { "role": { "enum": ["guard", "healer", "attack"] }, "classId": { "enum": ["warrior", "archer", "mage", "cleric", "shadow"] } } }
         },
         "places": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1, "maximum": 9 } },
-        "fights": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "oneOf": [
-              { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "road" } } },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["kind", "damage", "hp", "company"],
-                "properties": { "kind": { "const": "guard" }, "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 }, "company": { "type": "integer", "minimum": 0, "maximum": 4 } }
-              }
-            ]
+        "fights": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "enum": ["road", "guard"] } } } },
+        "rest": { "type": "number", "minimum": 0, "maximum": 1 },
+        "groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 5 } },
+        "company": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0, "maximum": 4 } },
+        "creatures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["places", "guard", "boss", "own"],
+          "properties": {
+            "places": { "$ref": "#/definitions/creatureNumbers" },
+            "guard": { "type": "object", "additionalProperties": false, "required": ["damage", "hp"], "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } } },
+            "boss": { "$ref": "#/definitions/creatureNumbers" },
+            "own": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
           }
         },
-        "rest": { "type": "number", "minimum": 0, "maximum": 1 },
-        "blow": { "type": "number", "minimum": 0, "maximum": 1 },
-        "groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 5 } },
-        "forFighters": { "type": "object", "additionalProperties": false, "required": ["damage", "hp"], "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } } },
-        "sizes": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[1-9]$" }, "additionalProperties": { "$ref": "#/definitions/levelCurve" } },
-        "strength": { "$ref": "#/definitions/levelCurve" },
-        "guards": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
         "aims": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }, "heart": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } } },
         "chance": { "type": "object", "additionalProperties": false, "required": ["trips", "step"], "properties": { "trips": { "type": "integer", "minimum": 1 }, "step": { "type": "integer", "minimum": 1, "maximum": 50 } } },
         "heart": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["hour", "damage", "hp", "company", "strength", "more", "deed", "weaker"],
+          "required": ["hour", "company", "deed", "weaker"],
           "properties": {
             "hour": { "type": "integer", "minimum": 1, "maximum": 23 },
-            "damage": { "type": "number", "exclusiveMinimum": 0 },
-            "hp": { "type": "number", "exclusiveMinimum": 0 },
-            "company": { "type": "integer", "minimum": 0, "maximum": 5 },
-            "strength": { "$ref": "#/definitions/levelCurve" },
-            "more": { "$ref": "#/definitions/levelCurve" },
+            "company": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0, "maximum": 4 } },
             "deed": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
             "weaker": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
           }
@@ -2510,11 +2499,11 @@
         "texts": { "type": "object", "required": ["roles", "free", "find", "small", "vote", "sunday", "how", "errors"], "additionalProperties": { "$ref": "#/definitions/teamText" } }
       }
     },
-    "levelCurve": {
-      "description": "Punkty [poziom klasy, liczba], w linii prostej między nimi.",
+    "creatureNumbers": {
+      "description": "Wiersze [poziom, ciosy, HP]: ile razy mocniejsze od zwykłego stwora tego poziomu są stwory Bramy, w linii prostej między wierszami.",
       "type": "array",
       "minItems": 1,
-      "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+      "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
     },
     "teamText": {
       "anyOf": [

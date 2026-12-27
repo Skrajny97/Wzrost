@@ -31,20 +31,23 @@
 // request and a leaving, the first counts and the other is told.
 
 import {
+  bossHp,
   classNameOf,
   guildLacks,
   heartFight,
   heartOutcome,
-  heartPart,
+  heartShare,
   heartStrikesAt,
   heartWeakened,
   itemName,
   levelsFit,
   mapVote,
   questPeriod,
+  rewardRarities,
   seatFor,
   teamChance,
   teamLacks,
+  teamLevel,
   teamRoad,
   teamSeats,
   teamsLeaveAt,
@@ -107,14 +110,15 @@ const ASKING = `SELECT r.team_id, r.character_id, r.asked_at, c.user_id, c.name,
 const WEEK = '(SELECT id FROM guild_maps WHERE guild_id = ? AND week = ?)';
 
 // A guild's teams, their people, who asks to join and what they did on the
-// week's road. `own`: with who went in the trip on its way of the character
+// week's road; of a trip on its way also the level of whoever it meets, the
+// average of those who went (teamLevel). `own`: with who went in the trip on its way of the character
 // `own` (guild-map.js CREW).
 const teamReads = (db, guildId, week, own = null) => [
   db.prepare('SELECT * FROM guild_teams WHERE guild_id = ? ORDER BY id').bind(guildId),
   db.prepare(`${PEOPLE} WHERE t.guild_id = ? ORDER BY m.joined_at, m.character_id`).bind(guildId),
   db.prepare(`${ASKING} WHERE t.guild_id = ? ORDER BY r.asked_at, r.character_id`).bind(guildId),
   db
-    .prepare(`SELECT f.id, f.team_id, f.map_id, f.place, f.day, f.state, f.left_at, f.back_at, f.won, f.deed${own ? `, ${CREW} AS crew` : ''} FROM guild_fives f WHERE f.map_id = ${WEEK} AND f.team_id IS NOT NULL ORDER BY f.id`)
+    .prepare(`SELECT f.id, f.team_id, f.map_id, f.place, f.day, f.state, f.left_at, f.back_at, f.won, f.deed, CASE f.state WHEN 'road' THEN (SELECT CAST(ROUND(AVG(one.value ->> 'level')) AS INTEGER) FROM json_each(f.crew) one) END AS level${own ? `, ${CREW} AS crew` : ''} FROM guild_fives f WHERE f.map_id = ${WEEK} AND f.team_id IS NOT NULL ORDER BY f.id`)
     .bind(...(own ? [own.id, own.created_at] : []), guildId, week),
 ];
 function teamsFrom([teams, people, asking, trips]) {
@@ -770,6 +774,8 @@ function ownView(week, team, row, percent) {
     leads: leader,
     stop: stops(map, team, date, now),
     lacks: teamLacks(classesOf(team.people), content()),
+    // The level of whoever it meets on its next trip.
+    level: teamLevel(team.people),
     ...(leader && {
       asking: team.asking.filter((one) => shutTo(team, one) === null).map((one) => ({ ...personView(one, row), className: classNameOf(engineCharacter({ ...one, id: one.character_id }), content()) })),
       chance: team.chance_of?.startsWith(`${chanceOf(map, team)}:`) ? team.chance : null,
@@ -778,6 +784,7 @@ function ownView(week, team, row, percent) {
       away: {
         five: team.away.id,
         backAt: team.away.back_at,
+        level: team.away.level,
         place: placeView(map, team.away.place, percent),
         votes: votes.map((one) => ({ ...personView(one, row), vote: one.vote })),
         ...(own && { vote: own.vote, way: wayOf(placeAt(map, team.away.place), team.away, row) }),
@@ -787,8 +794,8 @@ function ownView(week, team, row, percent) {
   };
 }
 
-// The Serce before its hour: the boss's HP for the teams that can still be
-// there, less what the deeds took off it, and how each team stands.
+// The Serce before its hour: the HP of one boss for each team that can still
+// be there, less what the deeds took off it, and how each team stands.
 function heartView({ map, teams, trips, date, now }) {
   const over = date.day === 6 && now >= teamsLeaveAt(date, content());
   const lacks = (team) => teamLacks(classesOf(team.people), content());
@@ -796,8 +803,8 @@ function heartView({ map, teams, trips, date, now }) {
   const states = teams.map((team) => ({ id: team.id, state: stateOf(team) }));
   const coming = teams.filter((team, index) => states[index].state !== 'late' && lacks(team).length === 0);
   const weaker = heartWeakened({ deeds: deedsDone(trips), teams: coming.length }, content());
-  const hp = coming.reduce((sum, team) => sum + heartPart({ people: team.people.map((one) => ({ level: one.level, classLevel: one.class_level })), boss: map.road.boss, teams: coming.length }, content()), 0);
-  return { at: map.heart_at, today: date.day === 6, over, hp: Math.round(hp * (1 - weaker)), weaker: Math.round(100 * weaker), teams: states };
+  const hp = coming.reduce((sum, team) => sum + bossHp({ boss: map.road.boss, level: teamLevel(team.people) }, content()), 0);
+  return { today: date.day === 6, over, hp: Math.round(hp * (1 - weaker)), weaker: Math.round(100 * weaker), teams: states };
 }
 
 // The Serce after it: each team's part in whole per cents and who was in it,
@@ -849,14 +856,27 @@ async function smallView(db, { roster }, row, guild, lacks) {
   return { text: smallText(lacks), lacks: lacks.roles, seats, invite: guild.role !== 'member' };
 }
 
-// The words of the page: the teams' own, with the rules' numbers, and those of
-// the Mapa it goes on using (the chests, the gifts, the fights, the Kronika).
-const SHARED = ['title', 'heart', 'levels', 'loot', 'chronicle', 'none', 'rules', 'watch', 'leave', 'mine', 'midnight', 'won', 'lost', 'doorWon', 'doorLost', 'did', 'choice', 'claim', 'claimTwo', 'chestTwo', 'chestFrom', 'chestUntil', 'wonLine', 'fight', 'guardFight', 'opening', 'giftsTitle', 'giftsOpened', 'giftNext', 'giftAt', 'giftTaken', 'giftTitle', 'giftNew', 'off', 'greatShort'];
-function teamTexts() {
+// The words of the page: the teams' own, with the rules' numbers, the rarities
+// the character's reward may have and the boss spoken of in its gender, and
+// those of the Mapa it goes on using (the chests, the gifts, the fights, the
+// Kronika).
+const SHARED = ['title', 'heart', 'level', 'loot', 'chronicle', 'none', 'rules', 'watch', 'won', 'lost', 'did', 'choice', 'claim', 'claimTwo', 'chestTwo', 'chestFrom', 'chestUntil', 'fight', 'guardFight', 'companion', 'echo', 'opening', 'giftsTitle', 'giftsOpened', 'giftNext', 'giftAt', 'giftTaken', 'giftTitle', 'greatShort'];
+function teamTexts(row, boss = null) {
   const shared = mapTexts();
-  const { errors: _, ...own } = words();
-  const numbers = { ...errorVars(), hours: rules().hours, ...bandWords(), silent: teamRules().silentDays };
-  return { ...Object.fromEntries(SHARED.filter((key) => key in shared).map((key) => [key, shared[key]])), ...own, how: own.how.map((line) => filled(line, numbers)), next: { ...own.next, text: filled(own.next.text, numbers) } };
+  const { errors, ...own } = words();
+  const drawn = Object.entries(rewardRarities(row.level, content())).filter(([, weight]) => weight > 0).map(([id]) => rules().texts.rarities[id]);
+  const numbers = { ...errorVars(), hours: rules().hours, ...bandWords(), silent: teamRules().silentDays, from: drawn[0], to: drawn.at(-1) };
+  const gender = teamRules().genders[boss] ?? 'm';
+  const { sunday } = own;
+  return {
+    ...Object.fromEntries(SHARED.map((key) => [key, shared[key]])),
+    ...own,
+    dismissAway: errors.dismissAway,
+    how: own.how.map((line) => filled(line, numbers)),
+    next: { ...own.next, text: filled(own.next.text, numbers) },
+    loot: { ...own.loot, title: shared.loot, reward: filled(own.loot.reward, numbers) },
+    sunday: { ...sunday, prize: filled(sunday.prize, numbers), what: filled(sunday.what, numbers), ...Object.fromEntries(['text', 'won', 'lost', 'left'].map((key) => [key, sunday[key][gender]])) },
+  };
 }
 
 // Everything the tab shows (GET /api/guild/map where GUILD_TEAMS is on): the
@@ -867,11 +887,10 @@ function teamTexts() {
 // still open: it says so and shows the chests.
 export async function teamsPage(db, player, guild, now) {
   const { row } = player;
-  const texts = teamTexts();
   if (!guild) {
     const weeks = weeksAround(now);
     const found = chestsFrom(row, weeks, await db.batch(chestReads(db, row, weeks)));
-    return { map: null, week: null, chests: waitingChests(row, found, now), gifts: [], road: found.road, texts, noGuild: words().errors.noGuild };
+    return { map: null, week: null, chests: waitingChests(row, found, now), gifts: [], road: found.road, texts: teamTexts(row), noGuild: words().errors.noGuild };
   }
   const week = { ...(await weekOf(db, row, guild, now, { chests: true, way: true })), now };
   const { map, date, teams, roster, won, great, road } = week;
@@ -885,6 +904,7 @@ export async function teamsPage(db, player, guild, now) {
     day: date.day,
     midnight: date.endsAt,
     due: teamDue(now),
+    heartAt: map.heart_at,
     land: { id: map.land_id, name: land?.name ?? map.land_id, board: land?.fightBoard ?? null },
     places: map.road.places.map((_, index) => placeView(map, OWN + index)),
     boss: { id: map.road.boss.monsterId, name: content().monstersById[map.road.boss.monsterId]?.name ?? null },
@@ -894,7 +914,19 @@ export async function teamsPage(db, player, guild, now) {
     ...(lacks && { small: await smallView(db, week, row, guild, lacks) }),
   };
   if (view.own?.asking?.length > 0 && simpleOn(row)) await withPower(db, view.own.asking);
-  return { map: null, noGuild: rules().texts.errors.changed, week: view, chests: waitingChests(row, { won, great }, now), gifts: [], road, holds: chestWords(row, null, teamRules().chest.itemChance), texts };
+  return {
+    map: null,
+    noGuild: rules().texts.errors.changed,
+    week: view,
+    chests: waitingChests(row, { won, great }, now),
+    gifts: [],
+    road,
+    holds: chestWords(row, null, teamRules().chest.itemChance),
+    // The great chest of a boss beaten; none in a week of a Sunday alone.
+    great: map.road.days > 0 ? chestWords(row, heartShare({ left: 0, days: map.road.days })) : null,
+    short: map.road.days > 0 && map.road.days < 6,
+    texts: teamTexts(row, map.road.boss.monsterId),
+  };
 }
 
 // In the simple mode the leader sees the Moc of each who asks too, as of those

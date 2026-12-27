@@ -30276,6 +30276,17 @@ p.gmap-sheet-line {
   margin: 14px 0 10px;
 }
 
+/* Four fights of a team's trip side by side, on a 320 px phone too. */
+.segmented--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.segmented--four .segmented-option {
+  padding: 0 2px;
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
 .gmap-fight {
   min-width: 0;
 }
@@ -60838,13 +60849,13 @@ button.ranking-guild {
   transition: scale 90ms ease-out;
 }
 
-/* The Brama Wypraw with teams, roles and a leader (guild-teams.js), mock-ups:
-   the map's board (.gmap-*) as a strip across the top, its road from the left
+/* The Brama Wypraw with teams, roles and a leader (guild-teams.js): the map's
+   board (.gmap-*) as a strip across the top, its road from the left
    to the right on a phone too, and under it one part after another with a
    line between them. A five stands in columns, as on the sheet of today's,
    under the names of its roles. On a computer the parts stand in two columns
    under the picture, and where the page is wide enough the picture stands
-   beside them. */
+   beside them. Chests that wait stand over all of it. */
 .gteam {
   container: gteam / inline-size;
 }
@@ -60979,10 +60990,29 @@ button.ranking-guild {
   display: none;
 }
 
-/* A five under the names of its roles. */
+/* A five under the names of its roles; a tap on a face opens who it is. */
 .gteam-five {
   display: grid;
   gap: 8px;
+}
+
+.gteam-seat,
+.gteam-ask-face {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gteam-seat {
+  width: 100%;
 }
 
 .gteam-roles,
@@ -61251,11 +61281,24 @@ button.ranking-guild {
   font-size: 15px;
 }
 
+/* What went wrong the last time, with the way to see it. */
+.gteam-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--system-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .gteam-part--go .button + .gate-line {
   text-align: center;
 }
 
-.gteam-part--wait .quiet-button {
+.gteam-part--wait .quiet-button,
+.gteam-part--teams > .quiet-button {
   justify-self: start;
 }
 
@@ -61379,8 +61422,19 @@ button.ranking-guild {
 }
 
 .gteam-part--great .gteam-line {
-  flex: 1;
   text-wrap: balance;
+}
+
+/* The chests that wait, over the page. */
+.gteam-chests > .gteam-part:first-child {
+  border-top: 0;
+}
+
+/* The own team in a sheet, and one of it. */
+.gteam-sheet {
+  display: grid;
+  gap: 12px;
+  container-type: normal;
 }
 
 /* Where a card is narrow the names are smaller, and the crown alone says who
@@ -61502,6 +61556,17 @@ button.ranking-guild {
     grid-column: 2;
   }
 
+  /* Who asks to join a team that waits for the boss, under the teams. */
+  .gteam-card--sunday:has(.gteam-part--ask) .gteam-part--teams {
+    grid-row: 2;
+  }
+
+  .gteam-card--sunday .gteam-part--ask {
+    grid-row: 3;
+    grid-column: 2;
+    border-left: 1px solid var(--bark-line);
+  }
+
   .gteam-teams {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -61525,6 +61590,15 @@ button.ranking-guild {
   .gteam-found .button {
     width: 240px;
   }
+
+  .gteam-chests {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .gteam-chests > .gteam-part {
+    border-top: 0;
+  }
 }
 
 /* The picture beside the parts, as tall as they are; Sunday's boss keeps his
@@ -61543,7 +61617,7 @@ button.ranking-guild {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .gteam-page--teams .gate-links {
+  .gteam-page--teams > :is(.gate-links, .gteam-chests) {
     grid-column: 1 / -1;
   }
 

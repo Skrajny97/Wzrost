@@ -103,14 +103,14 @@ describe('the teams through the API', () => {
   // then `more` with it.
   async function settledHere(strength, more = () => null) {
     readFeatures(FLAGS);
-    const { heart } = gameContent().guilds.map.teams;
-    const kept = heart.strength;
-    heart.strength = [[1, strength]];
+    const { creatures } = gameContent().guilds.map.teams;
+    const kept = creatures.boss;
+    creatures.boss = [[1, strength, strength]];
     try {
       await settleMaps(await db(), now);
       return await more();
     } finally {
-      heart.strength = kept;
+      creatures.boss = kept;
     }
   }
   const EASY = 1e-6;
@@ -330,8 +330,8 @@ describe('the teams through the API', () => {
       ok(await tap(leader, 'answer', { character: await idOf(PEOPLE[login][0]), accept: true }));
     }
     // Before: how each team stands, and the HP they share.
-    const before = (await view('ada')).week.heart;
-    assert.deepEqual([before.at, before.weaker, before.teams.map((one) => one.state)], [at(6, 20), 0, ['road', 'road']]);
+    const { heart: before, heartAt } = (await view('ada')).week;
+    assert.deepEqual([heartAt, before.weaker, before.teams.map((one) => one.state)], [at(6, 20), 0, ['road', 'road']]);
     await roadPassed();
     now = at(6, 15);
     await active();
