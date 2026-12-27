@@ -164,9 +164,16 @@ describe('the guild’s page with the new board', () => {
     assert.ok(drawn.painted(screen).every((name) => name.endsWith('-snow')), String(drawn.painted(screen)));
   });
 
-  test('without the switch the page keeps its old board', async () => {
+  // Whoever wears „Stary Obóz” (old-boards.js) sees it as well.
+  test('without the switch the page keeps its old board, and with „Stary Obóz” brings it back', async () => {
     page.state.content.courtBoard = false;
     await open();
-    assert.deepEqual([byClass(screen, 'guild-place').length, byClass(screen, 'place-board').length], [board.places.length, 0]);
+    const boards = () => [byClass(screen, 'guild-place').length, byClass(screen, 'place-board').length];
+    assert.deepEqual(boards(), [board.places.length, 0]);
+    mounted.unmount();
+    Object.assign(page.state, { content: { ...page.state.content, courtBoard: true }, character: { ...page.state.character, campStyle: 'old' } });
+    await open();
+    assert.deepEqual(boards(), [board.places.length, 0]);
+    assert.ok(screen.find((one) => one.getAttribute('data-guide') === 'guild-tabs')[0].classList.contains('guild-court'));
   });
 });

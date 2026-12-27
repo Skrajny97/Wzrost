@@ -1,7 +1,8 @@
 // The Sklep Systemu's tab Obóz (screens/shop.js; #292, the author,
 // 13.12.2026: „oczywiście nowy wyglad obozu do kupienia w Sklepie
-// Systemu?”): the looks of the whole camp with the camp's own, the same
-// cards as the camp's „Ozdoby Obozu” (camp-decorations.js), bought and
+// Systemu?”): the looks of the whole camp with the camp's own, „Stary Obóz”
+// among them (old-boards.js), the same cards as the camp's „Ozdoby Obozu”
+// (camp-decorations.js) with pieces of the camp's new board, bought and
 // switched on as there. On just enough of a page (helpers/narrator-page.js);
 // the cards' own test: camp-decorations-page.test.js.
 
@@ -39,6 +40,7 @@ before(async () => {
   if (!hadHistory) globalThis.history = { state: null, replaceState() {} };
   page.state.content = {
     ...page.state.content,
+    campBoard: data('camp').board,
     cosmetics: { items: cosmetics.items, texts: cosmetics.texts },
     winter: { texts: winter.texts },
     skins: { default: 'light', tones: [{ id: 'light', drawn: false }, { id: 'tan', drawn: false }] },
@@ -80,7 +82,7 @@ const card = (one) => [
   one.find((node) => node.tagName === 'BUTTON')[0]?.textContent ?? null,
 ];
 
-test('the tab Obóz, between Skórki and Rozszerzenia: the camp’s own look and „Obóz przyszłości”, bought and worn at once', async () => {
+test('the tab Obóz, between Skórki and Rozszerzenia: the camp’s own look, „Obóz przyszłości” and „Stary Obóz”, bought and worn at once', async () => {
   const screen = await shop(hero(), 'oboz');
   const tabs = named(screen, 'shop-tabs')[0].find((node) => node.tagName === 'BUTTON');
   assert.deepEqual(
@@ -90,25 +92,31 @@ test('the tab Obóz, between Skórki and Rozszerzenia: the camp’s own look and
   assert.equal(tabs[7].getAttribute('aria-pressed'), 'true');
   assert.equal(named(screen, 'shop-items').length, 0);
   assert.deepEqual(named(screen, 'camp-style').map(card), [
-    ['/art/camp-styles/plain.png', 'Zwykły W użyciu', null],
-    ['/art/camp-styles/future.png', 'Obóz przyszłości', 'Kup'],
+    ['/art/camp-board/style-plain.png', 'Zwykły W użyciu', null],
+    ['/art/camp-board/style-future.png', 'Obóz przyszłości', 'Kup'],
+    ['/art/camp-board/style-old.png', 'Stary Obóz', 'Kup'],
   ]);
-  buttonNamed(named(screen, 'camp-style')[1], 'Kup').click();
-  await settled();
-  assert.equal(named(dialog, 'sheet-title')[0].textContent, 'Kupić wygląd Obozu?');
-  buttonNamed(dialog, 'Kup').click();
-  await settled();
-  assert.deepEqual(page.sent, [
-    { method: 'POST', path: '/api/cosmetics/buy', body: { id: 'camp-style-future', price: 2000 } },
-    { method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: 'camp-style-future' } },
-  ]);
+  for (const [at, id, price] of [[1, 'camp-style-future', 2000], [2, 'camp-style-old', 500]]) {
+    page.sent.length = 0;
+    buttonNamed(named(screen, 'camp-style')[at], 'Kup').click();
+    await settled();
+    assert.equal(named(dialog, 'sheet-title')[0].textContent, 'Kupić wygląd Obozu?');
+    assert.ok(textOf(named(dialog, 'sheet-text')[0]).includes(`${price}`), textOf(named(dialog, 'sheet-text')[0]));
+    buttonNamed(dialog, 'Kup').click();
+    await settled();
+    assert.deepEqual(page.sent, [
+      { method: 'POST', path: '/api/cosmetics/buy', body: { id, price } },
+      { method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id } },
+    ]);
+  }
 });
 
 test('owned and worn: „Włącz” on the camp’s own look takes it off; too few Punkty Systemu: how many are missing', async () => {
   const worn = await shop(hero({ owned: ['camp-style-future'], campStyle: 'camp-style-future' }), 'oboz');
   assert.deepEqual(named(worn, 'camp-style').map(card), [
-    ['/art/camp-styles/plain.png', 'Zwykły', 'Włącz'],
-    ['/art/camp-styles/future.png', 'Obóz przyszłości W użyciu', null],
+    ['/art/camp-board/style-plain.png', 'Zwykły', 'Włącz'],
+    ['/art/camp-board/style-future.png', 'Obóz przyszłości W użyciu', null],
+    ['/art/camp-board/style-old.png', 'Stary Obóz', 'Kup'],
   ]);
   buttonNamed(worn, 'Włącz').click();
   await settled();

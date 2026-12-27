@@ -48,6 +48,7 @@ import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { comeIn, sayWords, swell, uiMoving } from '../ui-fx.js';
 // [Nowa Osada]
+import { oldBoards } from '../old-boards.js';
 import { OSADA } from '../osada-board-plan.js';
 import { placeBoard, placeOver } from '../place-board.js';
 // [/Nowa Osada]
@@ -95,9 +96,10 @@ const RESIDENT_CARDS = 'cards';
 // Whether the Sala prób holds the Labirynt: where the game has it on and
 // the character has reached it (data/unlocks.json, 855 A).
 const labyrinthHere = () => Boolean(unlockInfo('labyrinth')) && isUnlocked('labyrinth');
-// Whether the Osada has its new board, where OSADA_BOARD is on.
+// Whether the Osada has its new board, where OSADA_BOARD is on: not for a character
+// that wears „Stary Obóz”.
 // [Nowa Osada]
-const drawnAnew = () => Boolean(state.content.osadaBoard);
+const drawnAnew = () => Boolean(state.content.osadaBoard) && !oldBoards();
 // [Nowa Osada: else]
 // const drawnAnew = () => false;
 // [/Nowa Osada]
@@ -1370,7 +1372,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       // "Pełny opis" (#299).
       simpleMode()
         ? [
-            h('p', { class: 'muted', text: t('Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu.', { upgrade, percent: Math.round(content.bonus * 100) }) }),
+            h('p', { class: 'muted', text: t('Przedmiot ulepszony do +{upgrade} przyjmie gwiazdki: każda dodaje {percent}% jego wartości. Nieudana próba nie psuje przedmiotu, a następna ma większą szansę.', { upgrade, percent: Math.round(content.bonus * 100) }) }),
             detailsFold(t('Pełny opis'), [
               h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
               h('p', { class: 'muted', text: starWords('rule') }),

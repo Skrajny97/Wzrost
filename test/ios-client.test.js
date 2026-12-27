@@ -177,6 +177,17 @@ test('without the gród’s new board nothing of it is in the app’s code, nor 
   }
 });
 
+// „Stary Obóz” (old-boards.js): the app has the old boards beside the new ones as the
+// game has them, for whoever wears it.
+test('with the new boards on, the old ones are in the app too, with the Chata on the camp’s, and what chooses between them', async () => {
+  const { boardGround, campArt, guildBoardArt, settlementGround } = await import('../src/client/art.js');
+  const { files, manifest } = iosClient('1', { ...OFF, HOUSE: 'on', CAMP_BOARD: 'on', OSADA_BOARD: 'on', COURT_BOARD: 'on' });
+  assert.ok('/old-boards.js' in manifest.code);
+  for (const path of ['/screens/camp.js', '/screens/settlement.js', '/guild-board.js', '/guild-siege.js', '/guild-help.js', '/camp-decorations.js']) assert.match(files.get(path), /\boldBoards\(\)/, path);
+  const pictures = [false, true].flatMap((winter) => [...[true, 'home', 'fortress', 'fortress-home'].map((shape) => boardGround(3, shape, winter)), settlementGround(winter)]);
+  for (const picture of [...pictures, ...[1, 2, 3, 4, 5].map((level) => campArt('house', level)), guildBoardArt('guild-court'), '/art/camp-board/style-old.png']) assert.ok(picture in manifest.media, picture);
+});
+
 // The choice of the server: its screen, its sheet, its line, their words and
 // their styles. Which server the page is on (server.js) stays: always the game's.
 const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];

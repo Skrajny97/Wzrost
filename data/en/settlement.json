@@ -648,7 +648,7 @@
     "texts": {
       "title": "Stars",
       "intro": "An item upgraded to +{upgrade} takes up to {max} stars more. Each star adds {percent}% of the item's value: damage, armour and affixes.",
-      "rule": "The chance is small, and each try is a draw of its own. A failed try takes only the gold and the parts: the item loses nothing.",
+      "rule": "The chance is small, but it grows with each failed try and stays with the item until the star is set. A failed try takes only the gold and the parts: the item loses nothing.",
       "locked": "The Enchantress sets stars only for those she trusts: from the standing “{standing}”. You need {points} more points for it.",
       "lockedHint": "Your relation with her grows with each affix and element she enchants.",
       "none": "You have no item upgraded to +{upgrade} yet. You can upgrade one on the Anvil in the camp.",
@@ -665,7 +665,7 @@
       "success": "The Enchantress has set a star",
       "successText": "The item now has {stars} of {max} stars, and each of its values has grown.",
       "failure": "Not this time",
-      "failureText": "The item has lost nothing: it still has {stars} of {max} stars.",
+      "failureText": "The item has lost nothing: it still has {stars} of {max} stars. The next try has a higher chance.",
       "spent": "For the try: {gold} gold and {parts}.",
       "again": "Next try: star {star} of {max}, chance {chance}, {gold} gold and {parts}.",
       "numbers": "The item's values",

@@ -52,6 +52,7 @@ import { countOf, dateTimeFormat, formatCountdown, formatNumber, timeFormat } fr
 import { COURT_FIELD } from './guild-board-art.js';
 // [Nowy Gród]
 import { DRAWN_FIELD } from './guild-board-art.js';
+import { oldBoards } from './old-boards.js';
 import { COURT } from './guild-court-plan.js';
 // [/Nowy Gród]
 import { fxSiegeDonation, fxSiegeOrder, guildFxOn, watchSiegeNews } from './guild-fx.js';
@@ -434,11 +435,12 @@ export function mountGuildSiege(container) {
 
   // --- The field. ---------------------------------------------------------
 
-  // The court the siege is fought on, as the board has it (guild-board.js): its
-  // picture and the Sala Narad's, with where each section lies on it.
+  // The court the siege is fought on, as the board has it (guild-board.js), the old one
+  // with „Stary Obóz” too: its picture and the Sala Narad's, with where each section
+  // lies on it.
   function courtOf() {
     // [Nowy Gród]
-    if (state.content.courtBoard) {
+    if (state.content.courtBoard && !oldBoards()) {
       const snow = state.character?.winterLook ? '-snow' : '';
       const src = (name) => `${COURT.art}${name}${snow}.png`;
       return { ...DRAWN_FIELD, art: src('ground'), hallArt: src('hall'), look: ` siege-field--drawn${snow && ' siege-field--snow'}` };

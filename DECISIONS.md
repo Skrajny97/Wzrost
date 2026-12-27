@@ -24513,3 +24513,26 @@ Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% w
 **Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach, a w jej miejscu jest jedna nowa (`guild-teams`, 3754, przyjęta 27.12.2026) dla każdego, kto wchodzi tam pierwszy raz: „Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy.” Trzy osobne kwestie (bez drużyny, dla członka i dla dowódcy) autor odrzucił: „Nie rozumiem w ogóle po co i dla kogo to rozdzielenie i jak ktos mialby miec na starcie od nowa tego modułu drużynę”. Nagrania wybrał autor ze słuchu (3756, 27.12.2026): po polsku drugie, po angielsku pierwsze.
 
 **Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).
+
+## „Stary Obóz”: powrót do starych plansz (27.12.2026, od 0.8.98)
+
+Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych wersji, tylko wygeneruj i dodaj Chatę w tej starszej wersji. Daj tę starszą wersję Obozu ukrytą za paywallem w postaci 500 Punktów Systemu i nazwiemy ten Obóz "Stary Obóz"”.
+
+1. **Drugi „Wygląd Obozu”** w Sklepie Systemu, obok „Obozu przyszłości”: 500 Punktów Systemu, na zawsze dla tej postaci, włączany i wyłączany w każdej chwili (`camp-style-old` w `data/cosmetics.json`). Sprzedaje się tylko tam, gdzie działa nowa plansza Obozu (`switch: campBoard`), bo bez niej niczego nie zmienia.
+2. **Wracają wszystkie plansze przerysowane w 0.8.96:** Obóz, Warownia, Osada i gród gildii, a z grodem pole oblężenia, żeby gildia nie miała dwóch zamków. Widzi je tylko ta postać, która nosi „Stary Obóz”. O to, którą planszę pokazać, wszystkie ekrany pytają w jednym miejscu: `src/client/old-boards.js`.
+3. **Chata w dawnym stylu** ma pięć rysunków, po jednym na poziom. Narysował je PixelLab w stylu Kwater, z Chatą z nowej planszy jako wzorem (`art/prompts.json`, `fortress`, `house-1` do `house-5`; szkice w `art/references/fortress`). `tools/old-camp-art.py` poprawia je i tnie do obrysu: zapala ciemne okna trzeciego poziomu, dodaje dym nad piątym i rozjaśnia wszystkie, bo stara plansza przygasza budynki. Kupiony wygląd domu (strzecha, dachówka, bielone ściany) widać tylko na nowej planszy, tak jak przy Obozie przyszłości.
+4. **Miejsce na Chatę:** na starych planszach nie zmieściłby się już żaden budynek, więc pod Kwaterami i Kamieniem węgielnym jest dodatkowy pas polany (`HOME_BAND` w `src/client/camp-art.js`), tak jak kiedyś doszedł pas Osady. Wszystko inne zostaje w dawnym układzie. Pas pojawia się razem z Chatą, od 50. poziomu postaci, a wcześniej plansza jest taka sama jak przed 0.8.96. To kawałek tego samego obrazka, wszyty tam, gdzie szwu nie widać, na każdej z ośmiu plansz: trzy wyglądy Obozu i Warownia, latem i zimą.
+5. **Zimą** bieleje sama ziemia, jak dawniej. Stare budynki nigdy nie miały śniegu, więc Chata też go nie ma.
+6. **Ozdoby** stoją tam, gdzie stały, i znów jedna w danym miejscu naraz. Po zdjęciu wyglądu każda wraca na swoje miejsce na nowej planszy.
+7. **Na komputerze** pas nie zwęża planszy: budynki są tej samej wielkości co dawniej, a jej dół przewija się ze stroną, jak w Warowni.
+8. **Testy:** `test/camp-board.test.js`, `test/osada-board.test.js` i `test/guild-court.test.js` (która postać widzi którą planszę), `test/client.test.js` (układ starej planszy z pasem i rysunki), `test/house-api.test.js` (zakup i ozdoby), a `tools/layout-check.cjs --look old` sprawdza stare plansze na wszystkich ekranach.
+
+## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, od 0.8.98)
+
+Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rzędu, a każda kosztuje dużo złota, i zaproponował, żeby nieudana próba podnosiła szansę następnej. Autor przekazał to zrzutem.
+
+1. **Każda nieudana próba** o tę samą gwiazdkę podnosi szansę następnej o jedną dziesiątą początkowej (`growth` w `data/settlement.json`): przy pierwszej 15%, 16,5%, 18% i tak dalej, przy piątej 5%, 5,5%, 6%.
+2. **Szansa zostaje przy przedmiocie** (`starTries`), także po sprzedaży, w skrzyniach i u towarzysza. Po udanej próbie następna gwiazdka zaczyna od swojej szansy.
+3. **Ile to zmienia:** pierwsza gwiazdka wchodzi średnio po 5 próbach zamiast 6,7, a 95 na 100 osób ma ją po 12 zamiast po 19. Piąta wchodzi średnio po 11,3 próbach zamiast 20. Komplet pięciu gwiazdek kosztuje średnio około 38% mniej złota (przedmiot z 272. poziomu: 16,8 zamiast 27,3 mln).
+4. Próby sprzed tej wersji się nie liczą, bo gra ich nie zapisywała.
+5. **Testy:** `test/ascension.test.js` (szansa pokazana i losowana, nowe liczenie po udanej próbie) i `test/companion-enchant.test.js` (przedmiot towarzysza).

@@ -7338,6 +7338,15 @@ a.camp-level-button {
   aspect-ratio: 360 / 827;
 }
 
+/* Either of them with a band more for the Chata. */
+.camp-board--home {
+  aspect-ratio: 360 / 748;
+}
+
+.camp-board--home.camp-board--fortress {
+  aspect-ratio: 360 / 936;
+}
+
 .camp-board-art {
   position: absolute;
   inset: 0;
@@ -34927,6 +34936,13 @@ p.gmap-sheet-line {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
+/* Only the letters enlarged, in another app's own browser: smaller words, so
+   the last tab stays on the screen (fitNav in layout.js). */
+.nav--tight .nav-item {
+  padding: 0;
+  font-size: 10.5px;
+}
+
 /* A page narrower than any phone (27.12.2026): the letters set large in an
    Android phone make Chrome, and with it the game's app, lay the page out
    narrower (a 360 px phone at 130%: 277 px), as the game's own "Widok" at
@@ -61791,19 +61807,6 @@ button.ranking-guild {
   image-rendering: pixelated;
 }
 
-/* The gold dot of the game's tabs over the Chata while something waits in it. */
-.camp-house-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 2px #14100c;
-  pointer-events: none;
-}
-
-.camp-house-dot[hidden] {
-  display: none;
-}
 /* [/Nowy Obóz] */
 /* [Plansze miejsc] */
 /* A board of places (place-board.js): its names and what is tapped on it stand where
@@ -62121,6 +62124,29 @@ a.board-place:active > .board-place-name {
 
 .house p {
   margin: 0;
+}
+
+/* The gold dot of the game's tabs over the Chata on the camp's board while something
+   waits in it. */
+.camp-house-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #14100c;
+  pointer-events: none;
+}
+
+.camp-house-dot[hidden] {
+  display: none;
+}
+
+/* On the old board at the corner of its name, clear of the names above it. */
+.camp-plot-wrap > .camp-house-dot {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - 14px);
+  left: calc(50% + clamp(24px, 8.4cqw, 31px));
 }
 
 /* The way to the house under a board of the camp with no place for it, with a
