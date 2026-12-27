@@ -24153,11 +24153,40 @@ Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te
 
 Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
 
-1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (także tego z Sali prób), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
-2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Dobrana tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
+1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (do 0.8.94 także tego z Sali prób; od 0.8.95 tylko otwartego poziomem klasy, zob. niżej), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
+2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Liczby z 0.8.94, zmienione w 0.8.95 (zob. „Łagodniejszy groźny list”), były dobrane tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
 3. **Nagroda:** dwa razy więcej złota niż za to miejsce i 20% żołędzia zamiast 10%. Punkty Czasu, relacja z sołtysem i materiał jak zwykle.
 4. **Szansa porażki** przed wyruszeniem liczy groźnego stwora tak samo jak zwykłego poszukiwanego. Gdy list jest w ręku, skrót obok zagrożenia mówi „z poszukiwanym” zamiast „z czempionem”.
 5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
 8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+
+## Łagodniejszy groźny list gończy (27.12.2026, od 0.8.95)
+
+Niecałe pół godziny po 0.8.94 gracz napisał, że groźne listy padają jego drużynie na głowę, a autor zapytał: „nie przesadziłeś z trudnością?”. Przesadziłem: siłę dobrałem tylko z liczby przegranych wypraw, a nikt nie zmierzył jednego ciosu.
+
+1. **Co było źle.** Środkowy cios groźnego stwora zabierał członkowi drużyny 45–66% HP od 100. poziomu, a od 200. 126–288%, czyli zabijał od razu. Listy prowadzące do miejsca otwartego przed czasem w Sali prób kończyły się porażką 8–10 razy na 10.
+2. **Miejsce.** Groźny list prowadzi do najwyższego miejsca, które otworzył poziom klasy, nigdy do tego z Sali prób. Zaczyna się od miejsca 31–35 (`wanted.harsh.from`), bo tuż przed nim zwykła postać nie radzi sobie nawet ze zwykłym poszukiwanym. Niżej są trzy zwykłe listy.
+3. **Siła.** Jeden cios zabiera zwykle około 1/3 HP, a stwór ma mniej HP niż w 0.8.94. Wyjątkiem są miejsca 201–210 i 311–315, gdzie już zwykła elita zabiera połowę i więcej: tam cios jest o 1/10 mocniejszy od ciosu elity. Zwykła postać z dwoma towarzyszami przegrywa 0–2 z 10 czterogodzinnych wypraw, a tuż przed ewolucją (47., 53., 60. i 70. poziom) około 3. Postać o ćwierć słabsza przegrywa 1–4 z 10, przed ewolucją do 6.
+4. **Zasada na przyszłość.** Każda zmiana trudności jest mierzona także środkowym ciosem w procentach HP i długością walki, a nie samymi porażkami. Pilnuje tego test w `test/wanted-harsh.test.js`.
+
+## Podbój: HP strażników z prawdziwej siły członków (3734, przyjęte 27.12.2026, od 0.8.95)
+
+Autor (27.12.2026): „3733 i 3734 wzmacniaj”. Przegląd skutków nowego balansu (0.8.91) pokazał, że strażnicy wolnych terytoriów padają od razu, i to już przed nim.
+
+1. **Policzone w grze** (24–27.12.2026, `tools/guards-census.mjs` na gałęzi roboczej, 93 zaczęte paski). Strażnik zwykłego terytorium padał w połowie przypadków od jednego ataku jednej osoby, choć w gildii było około 37 aktywnych, strażnik Skarbca i Obelisku od 3 ataków dwóch osób, a Kopalni, Kuźni i Ołtarza od 7 ataków trzech osób. Zasada 1425 A mówi o około 0,7, 1 i 1,3 ataku na aktywnego członka, czyli przy 37 osobach o 26, 37 i 48 atakach.
+2. **Dlaczego.** Pasek liczył się ze średniego poziomu gildii i z obrażeń sprzed wielu zmian balansu, a cios najmocniejszego członka z jego własnego poziomu.
+3. **Teraz jak w Leżu Bestii.** Każdy walczy ze strażnikiem na własnym poziomie (`gateFight`), więc członek z niskim poziomem zbija z paska tyle samo co równie dobrze ubrany z wysokim. Pasek to `kind.attacks` (0,7, 1 albo 1,3) prawdziwych ataków każdego aktywnego członka: ich siłę mierzy Leże przy przyjściu bossa (`gateStrength`), a kto nie ma pomiaru, liczy się jak zwykła postać na swoim poziomie. Klasa dnia i podcięcia wydłużają pasek jak w Leżu, zależnie od liczby osób (`crewHpGrowth`).
+4. Obrońcy zajętych terytoriów bez zmian: ich paski to HP z karty, a walki są jak na Arenie.
+5. Paski zaczęte przed wdrożeniem zostają ze swoim HP, więc te kilka strażników padnie jeszcze łatwo.
+
+## Samouczki: przegląd pod dzisiejszy układ ekranów (27.12.2026)
+
+Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” Sprawdzone wszystkie 164 kwestie narratora na ekranach gry (0.8.92).
+
+1. **13 kwestii mówiło coś nieprawdziwego.** Osiem ma przycięte nagrania (3738-1–8, przyjęte 27.12.2026), trzy o Targowisku dostają nowy tekst (3739-1–3, przyjęte), a kwestia o poważaniu u Jagny jest tylko z Terenem Bractw (3739-4, przyjęte). Trzynasta (`winter-quests`, „karp” zamiast ryby) do poprawienia przed grudniem 2027. Trzy z tych kwestii (Kuźnia, Garbarnia, Targowisko) mówiły o poważaniu w Bractwach, które wróci z Terenem Bractw: ich dawne nagrania są w historii repozytorium, w wersji 0.8.94.
+2. **Teksty bez głosu poprawione od razu:** dymki po „Pomiń objaśnienie” nie wymieniają już zakładek, których nie ma (Gildia, Przymierze, Obóz), Szybkie Polowanie jest „na ekranie każdego miejsca wypraw” (także w komunikacie Systemu na 2. poziomie), a pakiet kart otwiera się „w Salonie Gier, w Kartach”.
+3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
+4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
+5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).

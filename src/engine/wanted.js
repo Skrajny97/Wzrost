@@ -91,9 +91,11 @@ function poster(day, area, target, classLevel, content, paid = area) {
 }
 
 // The day's harsh poster (3694, 27.12.2026): the variant of `area`, the
-// highest place open to the character, much stronger than the others
-// (wantedStrength) and paid the rules' `harsh.gold` times its place's bounty.
-// Null where the rules have none.
+// highest place the character's class level opened, much stronger than the
+// others (wantedStrength) and paid the rules' `harsh.gold` times its place's
+// bounty. Never of a place the Sala prób opened early: there its creature
+// felled everybody with one blow (a player's words an hour after it came).
+// Null where the rules have none, and below the place of their `harsh.from`.
 /**
  * @param {string} day
  * @param {Area} area
@@ -104,7 +106,7 @@ function poster(day, area, target, classLevel, content, paid = area) {
 function harshPoster(day, area, classLevel, content) {
   const { harsh, variants } = rulesOf(content);
   const variant = harsh && variants.find((/** @type {{ area: string }} */ one) => one.area === area.id);
-  if (!variant) return null;
+  if (!variant || area.minLevel < harsh.from) return null;
   const plain = poster(day, area, variant, classLevel, content);
   return { ...plain, gold: plain.gold * harsh.gold, harsh: true };
 }
@@ -152,7 +154,7 @@ export function wantedPlaces(open, content) {
 function dayPlaces(classLevel, content, early, place = null) {
   const open = openAreas(classLevel, content, early);
   const chosen = place ? open.filter((area) => area.id === place || area.regionId === place) : [];
-  const highest = open.at(-1);
+  const highest = early ? openAreas(classLevel, content, null).at(-1) : open.at(-1);
   if (chosen.length > 0) return { places: chosen, paid: (area) => area, own: true, highest };
   const { places, shift } = wantedPlaces(open, content);
   return { places, paid: (area) => open[Math.min(open.indexOf(area) + shift, open.length - 1)], own: false, highest };
@@ -210,7 +212,7 @@ export function wantedPlace(choice, places, now, content) {
 // the highest it has): from the places of wantedPlaces, `creatures` of them
 // drawn, each with its variant, the highest first, then an outlaw drawn in
 // one of them. One of the creatures is the harsh poster's, first of all, from
-// the highest place open (harshPoster). From a place the player chose come its
+// the highest place the class level opened (harshPoster). From a place the player chose come its
 // variant and outlaws in the stead of the creatures of the other places, as
 // many posters in all.
 // Each pays the bounty of the place `shift` places higher, as

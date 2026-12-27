@@ -976,7 +976,7 @@
               "loot": { "type": "string", "minLength": 1 },
               "description": { "type": "string", "minLength": 1 },
               "monster": { "type": "string", "minLength": 1, "description": "The territory's guardian, a creature of data/monsters.json (1425 A)." },
-              "attacks": { "type": "number", "exclusiveMinimum": 0, "description": "The guardian's HP in typical attacks for each active member, as the Wyprawa Gildii's guardian's." },
+              "attacks": { "type": "number", "exclusiveMinimum": 0, "description": "The guardian's HP in real attacks of each active member, by their strength as the Leże measures it." },
               "rare": { "type": "boolean", "description": "The bonus after bonusHours is one rare piece (a material, a part or a gem)." },
               "yield": { "type": "number", "exclusiveMinimum": 0, "description": "The hour's loot of this kind times this (#535); 1 when missing." },
               "veinsMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Minutes of Górnictwo's veins of gold an hour held digs (#535, the Kamieniołom)." },

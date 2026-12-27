@@ -568,9 +568,9 @@
     "guild": ["Wpadła karta: {card}."],
     "trial": ["Za ukończoną Próbę Gildii wpadła karta: {card}."],
     "packName": "Pakiet kart",
-    "packDrop": ["Wśród łupu leży pakiet kart. Otworzysz go w Salonie Gier, w zakładce Karty."],
-    "packGuild": ["Wpadł pakiet kart. Otworzysz go w Salonie Gier, w zakładce Karty."],
-    "packTrial": ["Za ukończoną Próbę Gildii wpadł pakiet kart. Otworzysz go w Salonie Gier, w zakładce Karty."],
+    "packDrop": ["Wśród łupu leży pakiet kart. Otworzysz go w Salonie Gier, w Kartach."],
+    "packGuild": ["Wpadł pakiet kart. Otworzysz go w Salonie Gier, w Kartach."],
+    "packTrial": ["Za ukończoną Próbę Gildii wpadł pakiet kart. Otworzysz go w Salonie Gier, w Kartach."],
     "pack": {
       "offer": "Trzy losowe karty stworów ze wszystkich krain, od pospolitych po boskie. Ostatnia karta jest co najmniej unikalna.",
       "opened": "Szczęsny rozrywa pakiet i rozkłada karty na stole.",

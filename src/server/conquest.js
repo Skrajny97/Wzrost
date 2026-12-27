@@ -54,6 +54,7 @@ import {
   conquestTerritoryName,
   conquestPayout,
   countedForm,
+  gateStrength,
   goodsEmpty,
   materialView,
   materialsText,
@@ -174,14 +175,32 @@ async function membersOf(db, guildId, now) {
   return results.map((row) => ({ id: row.id, level: row.level, joinedAt: row.joined_at, active: Boolean(row.active) }));
 }
 
-// A guild's strength for a guardian's bar (1425 A): its active members (at
-// least one) and their rounded average level (all members' while none is
-// active).
-function strengthOf(members) {
+// How hard each member of a guild hits against the usual of its level, as the
+// Leże measured it at its last bosses, the latest first (guild-gate.js); a
+// member it has not measured is not there.
+const measuresStatement = (db, guildId) =>
+  db
+    .prepare('SELECT g.strengths FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.guild_id = ? AND g.strengths IS NOT NULL ORDER BY g.id DESC LIMIT 3')
+    .bind(guildId);
+function measuredBy(results) {
+  const measured = new Map();
+  for (const one of results) for (const [id, strength] of JSON.parse(one.strengths)) measured.set(id, [...(measured.get(id) ?? []), strength]);
+  return measured;
+}
+
+// A guild's strength for a guardian's bar (1425 A, 3734): its active members
+// (at least one), their rounded average level (all members' while none is
+// active) and how hard each of them hits (gateStrength), the usual of its
+// level for one the Leże has not measured.
+function strengthOf(members, measured) {
   const active = members.filter((member) => member.active);
   const counted = active.length > 0 ? active : members;
   const level = counted.length > 0 ? Math.round(counted.reduce((sum, member) => sum + member.level, 0) / counted.length) : 1;
-  return { members: Math.max(1, active.length), level: Math.max(1, level) };
+  const strengths = active.map(({ id }) => {
+    const [last, ...before] = measured.get(id) ?? [1];
+    return gateStrength(last, before, content());
+  });
+  return { members: Math.max(1, active.length), level: Math.max(1, level), strengths };
 }
 
 // The statements that end a hold of `territory` at `to`: a chest for each
@@ -297,13 +316,14 @@ export async function conquestView(db, player, guild, now) {
       db.prepare('SELECT b.territory_id, b.defender_id FROM conquest_breaks b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure WHERE b.guild_id = ?').bind(guild?.id ?? 0),
       attacksToday(db, row, day),
       db.prepare('SELECT * FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? ORDER BY id').bind(row.id, row.created_at),
+      measuresStatement(db, guild?.id ?? 0),
     ]),
     guild ? membersOf(db, guild.id, now) : [],
     guild ? strikeView(db, { guild, row, target: null, now }) : null,
   ]);
-  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }] = map;
+  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }, { results: measures }] = map;
   const surplus = await surplusKinds(db, territories, now);
-  const strength = strengthOf(members);
+  const strength = strengthOf(members, measuredBy(measures));
   const active = members.filter((member) => member.active).length;
   const broken = new Set(breaks.map((one) => `${one.territory_id}:${one.defender_id}`));
   const ownBars = guild ? bars.filter((bar) => bar.guild_id === guild.id) : [];
@@ -562,7 +582,7 @@ export async function attackConquest(context) {
   }
   const day = questPeriod('daily', now, game).key;
   if ((await attacksToday(db, row, day).first()).count >= rules().attacksPerDay) throw new ApiError(409, 'no_attacks', errors().noAttacks);
-  const strength = strengthOf(members);
+  const strength = found ? null : strengthOf(members, measuredBy((await measuresStatement(db, guild.id).all()).results));
   const bar = found ?? { level: strength.level, members: strength.members, max_hp: conquestGuardianHp({ ...strength, kind }, game) };
   const hp = found ? found.hp : bar.max_hp;
   const plan = await strikePlan(db, { guild, row, target: targetOf(territory, guild.id), kind: kindOfStrike, now });
