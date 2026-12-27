@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-system-female-slim",
+  "tool": "pixellab generate-image-v2",
+  "description": "A tall slender young woman, a knight of an ancient magical System, riding. Face first: large, clean and clear, seen exactly from the side: a beautiful young woman, light natural skin, one clear open eye with a bright turquoise iris, a white glint and dark lashes, a small straight nose, red lips, a softly shaded cheek and jaw, a small rounded chin. A slim visor of brushed steel is raised a little: it lies tight on the forehead and the temple with one thin upright line of turquoise light on its front and ends over the eye, so that the eye, the cheek, the nose and the lips are free. Long smooth black hair with teal lights falls calm behind the ear down the back to the waist. A tall slim figure with long limbs: a small head on a clearly visible neck, a long back, a narrow waist, small neat rounded shoulder plates that are no wider than the shoulder and sit well below the chin. Close slim plate armour of dark graphite steel, every plate edged with one thin glowing turquoise line, a small round crystal of turquoise light on the chest, a slender forearm plate, a small dark gauntlet, a small knee plate, a slim greave. Behind the back one narrow folded wing of bright turquoise light hangs close along the back down to the saddle, long feathers in clear steps of light and shade; under it a dark torn cloak hangs calm in one narrow shape. This same woman rides: exactly as big as the grey mannequin and in its place, astride a saddle that is not drawn, upright, a long straight back, seen exactly from the side in strict profile, facing right; both forearms forward, the two empty hands together on short reins, no sword, no weapon; only the near leg and one foot in the whole picture: the long slim upper leg level from the hip to the knee, the long slim lower leg hanging straight down to one whole boot, toes pointing right; the far leg not drawn; the cloak ends behind the saddle above the foot. Nothing under the rider, nothing cut off, isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/system-female.png",
+      "usage": "the character's look: this same woman, the armour, the steel visor with its upright line of light, the hair, the cloak, the wings of light and all the colours, drawn the same way; not the standing pose, not the sword and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08112521788809035
+  },
+  "images": 4
+}
