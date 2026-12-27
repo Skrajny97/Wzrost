@@ -79,17 +79,18 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(licz.character.evolution, 'lich');
     assert.ok(licz.character.skills['army-of-dead'] > 0);
     assert.equal(rival.character.evolution, 'horde-slayer');
-    // As the Król Nawii's Legion since 22.12.2026 (8 and 6 until then).
-    assert.equal(army.cooldown, 10);
+    // As the Król Nawii's Legion: 13 and 5 since 26.12.2026 (10 and 5 from
+    // 22.12.2026, 8 and 6 until then).
+    assert.equal(army.cooldown, 13);
     assert.equal(army.params.turns, 5);
   });
 
-  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 10 of its moves later, while its mana lasts', () => {
+  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 13 of its moves later, while its mana lasts', () => {
     const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
-    // Called on the Licz's first move and again on every 10th move after it.
+    // Called on the Licz's first move and again on every 13th move after it.
     // (How many times depends on how long this duel lasts: twice since the
     // duels are about half as long, 24.12.2026.)
     assert.ok(calls.length >= 2, `${calls.length} calls`);
@@ -120,7 +121,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.ok(calls.at(-1).mana.a0 < 0.8 * start, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
   });
 
-  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {
+  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 13, 26… while its mana lasts, and never while it stands', () => {
     let again = 0;
     let once = 0;
     for (let seed = 0; seed < 12; seed++) {
@@ -131,7 +132,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
         const { events } = arenaDuel({ attacker, defender, seed: `licz-${seed}` }, content).fight;
         const times = ownMoves(events, id);
         const calls = callsOf(events, id, 'army-of-dead').map((call) => times.indexOf(call.t));
-        // Each call on the next of its moves 0, 10, 20…; at the end of a long
+        // Each call on the next of its moves 0, 13, 26…; at the end of a long
         // duel the mana may run short.
         assert.deepEqual(calls, calls.map((_, index) => index * army.cooldown), `licz-${seed} ${id}: ${times.length} moves`);
         assert.ok(calls.length >= 1 && calls.length <= Math.floor((times.length - 1) / army.cooldown) + 1);

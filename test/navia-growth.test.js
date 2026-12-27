@@ -16,10 +16,8 @@ import { content } from './helpers/content.js';
 const FRESH = 146; // the 290 points back and the first class level's two
 const BEFORE = {
   // The wraiths' blows without what the Percepcja of the Król Nawii gives them
-  // since 26.12.2026 (summonForceOf): 2.8246 with a usual one's. Their share
-  // of his HP was 0.5616 until then, when his HP began to grow with the level
-  // (balance.statRule.hpGrowth, 3.4–4.3 times at the levels of the form).
-  'navia-legion': { hp: 0.2298, power: 2.1693, dotPower: 0.518 },
+  // since 26.12.2026 (summonForceOf): 2.8246 with a usual one's.
+  'navia-legion': { hp: 0.5616, power: 2.1693, dotPower: 0.518 },
   // Mgła Nawii's since the balance of all the forms (22.12.2026; 2.7445,
   // 0.4831 and 0.2078 before): twice as strong, with the Legion as it was.
   'navia-mist': { power: 5.8485, dotPower: 1.4621, drain: 0.2674 },
@@ -48,9 +46,12 @@ test('Legion Nawii as before fresh after the evolution, Mgła Nawii as set on 22
 // 50% without Legion Nawii. Per move of the duel it stays stronger than
 // the Licz's Armia umarłych, from which it grows, and is now weaker than
 // the Cesarz Nawii's Wieczny legion, which grows from it (it was stronger).
-test('Legion Nawii: 5 moves every 10, per move between Armia umarłych and Wieczny legion', () => {
+// Since 26.12.2026 it comes every 13 moves, as every summon and heal comes
+// more rarely: his HP grew with the level (balance.statRule.hpGrowth) and
+// theirs, a share of it, with it.
+test('Legion Nawii: 5 moves every 13, per move between Armia umarłych and Wieczny legion', () => {
   const legion = content.skillsById['navia-legion'];
-  assert.deepEqual([legion.cooldown, legion.params.turns], [10, 5]);
+  assert.deepEqual([legion.cooldown, legion.params.turns], [13, 5]);
   const perMove = (id, level) => {
     const skill = content.skillsById[id];
     const params = skillParams(skill, level, content);

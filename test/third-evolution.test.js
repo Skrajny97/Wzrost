@@ -462,8 +462,7 @@ describe('the third forms in fights', () => {
       assert.equal(firstTarget(archer, seed), 'e1', seed);
       assert.equal(firstTarget(withFeat(archer, 'focus', false), seed), 'e0', seed);
     }
-    // HP back: 20% of the most HP for the foe it kills (15% until
-    // 26.12.2026), nothing without it.
+    // HP back: 15% of the most HP for the foe it kills, nothing without it.
     const wounded = form('bow-master', { only: [], hpShare: 0.5 });
     const weak = { ...sturdy('fox', 'e0'), hp: 1, maxHp: 1 };
     const backs = (unit) => {
@@ -472,7 +471,7 @@ describe('the third forms in fights', () => {
       return result.events.slice(kill).filter((event) => event.kind === 'drain' && event.actor === 'a0' && event.target === 'a0').map((event) => event.amount);
     };
     const [back] = backs(wounded);
-    near(back, 0.2 * wounded.maxHp, 2, 'HP back for a kill');
+    near(back, 0.15 * wounded.maxHp, 2, 'HP back for a kill');
     assert.deepEqual(backs(withFeat(wounded, 'killHeal', 0)), []);
     // Elites and champions: the same first blow twice as hard; a boss of a
     // shared bar (`boss`) takes it as it is.

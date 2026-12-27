@@ -236,7 +236,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 4,
-    "params": { "power": [1.43, 1.98], "alwaysCrit": true, "target": "back" }
+    "params": { "power": [1.5, 2.08], "alwaysCrit": true, "target": "back" }
   },
   {
     "id": "poisoned-blade",

@@ -41,11 +41,12 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
       for (const key of ['power', 'hp', 'dotPower']) assert.ok(params[key][1] > params[key][0], `${id} ${key} grows with its levels`);
       if (index > 0) assert.ok(strikes(id) > strikes(line[index - 1]), `${id} strikes harder than ${line[index - 1]}`);
     }
-    // The knight comes every 10 of the Licz's moves and stands 5, as the
-    // Król Nawii's Legion since #539, so that he beats his previous form
-    // (8 and 6 until 22.12.2026); the skeleton stands 5 (6 until then).
-    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [10, 5]);
-    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [8, 5]);
+    // The knight comes every 13 of the Licz's moves and stands 5, as the
+    // Król Nawii's Legion, and strikes harder for it (every 10 from
+    // 22.12.2026 to 26.12.2026, every 8 before); the skeleton stands 5 of 9
+    // (5 of 8 until then).
+    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [13, 5]);
+    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [9, 5]);
   });
 
   test('the skills\' words give their numbers, in Polish and in English, at the first and the top level', () => {

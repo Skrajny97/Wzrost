@@ -107,12 +107,12 @@ describe('the Druid line\'s summons: a quarter of the maximum mana a creature on
   });
 
   test('the cards: „Koszt: 25% maks. many” for the Ent, the Bear and the Prastary dąb, 50% for a pack, in Polish and in English', () => {
-    for (const id of SINGLES) assert.equal(skillView(content.skillsById[id], 30, content).cost, 'Koszt: 25% maks. many, najwyżej co 10. ruch.', id);
-    for (const id of PACKS) assert.equal(skillView(content.skillsById[id], 30, content).cost, 'Koszt: 50% maks. many, najwyżej co 10. ruch.', id);
+    for (const id of SINGLES) assert.equal(skillView(content.skillsById[id], 30, content).cost, `Koszt: 25% maks. many, najwyżej co ${content.skillsById[id].cooldown}. ruch.`, id);
+    for (const id of PACKS) assert.equal(skillView(content.skillsById[id], 30, content).cost, `Koszt: 50% maks. many, najwyżej co ${content.skillsById[id].cooldown}. ruch.`, id);
     const english = JSON.parse(readFileSync(new URL('../data/en/texts.json', import.meta.url), 'utf8'));
     const en = { ...content, texts: { ...content.texts, skillCostShare: english.skillCostShare } };
-    assert.equal(skillCost(content.skillsById['ent-summon'], en), 'Cost: 25% of max mana, at most once every 10 turns.');
-    assert.equal(skillCost(content.skillsById['bison-call'], en), 'Cost: 50% of max mana, at most once every 10 turns.');
+    assert.equal(skillCost(content.skillsById['ent-summon'], en), 'Cost: 25% of max mana, at most once every 11 turns.');
+    assert.equal(skillCost(content.skillsById['bison-call'], en), 'Cost: 50% of max mana, at most once every 11 turns.');
   });
 
   test('a Druid pays a quarter of its maximum mana for the Ent and for the Bear, on an exploration and in a duel alike (1495 A)', () => {
