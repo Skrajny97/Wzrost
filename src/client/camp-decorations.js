@@ -9,11 +9,12 @@
 // „Ozdoby”: the decorations by category (data/winter.json,
 // decorationCategories), each with its picture as the board draws it, its
 // name, its place in the camp and where it came from or what it is. One the
-// character owns has a switch: on, it stands in its place all year (one
-// decoration a place: the one switched on sends the others of its place
-// off), off, out of sight. One sold for Punkty Systemu and not owned yet has
-// "Kup", and bought it stands in its place at once. Those of the calendar
-// and of Mikołaj's gift show only once owned.
+// character owns has a switch: on, it stands in its place all year, off, out
+// of sight. On the old board one decoration stands in a place: the one
+// switched on sends the others of its place off; on the new one each has its
+// own. One sold for Punkty Systemu and not owned yet has "Kup", and bought it
+// stands in its place at once. Those of the calendar and of Mikołaj's gift
+// show only once owned.
 //
 // „Wygląd Obozu”: the camp's own look and the looks of the whole camp of
 // the Sklep Systemu (data/cosmetics.json, kind campStyle), each with a
