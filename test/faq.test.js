@@ -10,6 +10,7 @@ import balance from '../data/balance.json' with { type: 'json' };
 import rawEnFaq from '../data/en/faq.json' with { type: 'json' };
 import rawFaq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
+import house from '../data/house.json' with { type: 'json' };
 import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
@@ -286,7 +287,7 @@ describe('the numbers in the starting answers', () => {
   const { timePoints, parties, progression } = balance;
   const chests = ['daily', 'weekly', 'monthly'].map((period) => quests.periods[period].chest.systemPoints);
   const numbers = {
-    'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily],
+    'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily, house.points[0], house.points.at(-1)],
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
@@ -307,6 +308,8 @@ describe('the numbers in the starting answers', () => {
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
     invaded: [invasions.toll * 100, invasions.limits.revengeHours],
     oak: [level('oak'), 30, settlement.oak.bonus[1], settlement.oak.bonus.at(-1)],
+    // Wood and stone cost the same at every level (house.test.js).
+    house: [level('house'), house.building.costs[0].levels[0], house.building.costs[0].levels.at(-1), house.points[0], house.points.at(-1)],
   };
   const starter = (id) => faq.entries.find((entry) => entry.id === id);
   for (const [id, wanted] of Object.entries(numbers)) {

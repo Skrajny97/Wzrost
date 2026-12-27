@@ -390,7 +390,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const place = state.content.regions.flatMap((region) => region.areas).find((one) => one.id === report.areaId);
     const finds = [
       // [Trofea]
-      // The trophies won first: on the Łowisko (#366) the hunt was for one.
+      // The trophies won first, as a hunt may be for one (#366).
       ...(report.trophies ?? []).map((trophy) => tile(trophySprite(trophy.id), { label: t('Trofeum: {trophy}', { trophy: trophy.name }) })),
       // [/Trofea]
       ...report.items.map((item) => tile(itemSprite(item) ?? icon('chest', { size: 28 }), { label: item.name, color: item.color, open: () => findSheet(item) })),

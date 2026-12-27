@@ -117,6 +117,7 @@ export function namedLevels(data) {
     invasionsLevel: entry('arena')?.level,
     labyrinthLevel: entry('labyrinth')?.level,
     oakLevel: entry('oak')?.level,
+    houseLevel: entry('house')?.level,
     chestLevel: data.balance?.account?.chestLevel,
     // Of the character's level, or of the class's (freeReset in progression.js).
     freeResetLevel: data.balance?.progression?.freeResetBelowClass ?? data.balance?.progression?.freeResetMaxLevel,

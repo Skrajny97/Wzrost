@@ -319,16 +319,14 @@ export const invasionsOn = () => arena && invasions;
 // The Chata, a character's own house in the Obóz (house.js; DECISIONS.md,
 // „Chata: zasady, dane i serwer”), where HOUSE is "on": its rooms, looks and
 // guests, the visits and the Ranking's list of houses, and the creatures'
-// trophies with it. The test version has it; the game does not until the author
-// has accepted its screens. Off, nothing of it shows: its routes are not
-// there and every other answer is as before it. The dev server takes it on
-// with --var HOUSE:on.
+// trophies with it; in the game from 0.8.96. Off, nothing of it shows: its
+// routes are not there and every other answer is as before it.
 export const houseOn = () => house;
 // The camp's and the Warownia's new board (src/client/camp-board.js;
 // DECISIONS.md, „Nowa plansza Obozu i Warowni”), where CAMP_BOARD is "on": in
 // place of the old one, with the Chata on it where HOUSE is on too, and with a
-// place of its own for each decoration. Off, the camp has its old board; the dev
-// server takes the new one on with --var CAMP_BOARD:on.
+// place of its own for each decoration; in the game from 0.8.96. Off, the camp
+// has its old board.
 export const campBoardOn = () => campBoard;
 // The creatures' trophies (#343, trophies.js in the engine) come with the
 // Bractwa module and with the Chata.

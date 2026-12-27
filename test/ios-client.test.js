@@ -29,11 +29,13 @@ const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 // server's words, and from its data the glade, the Łowisko and the masters. The four Bractwa of the Osada, whose orders hang on the
 // Tablica and for whom its residents speak, are in the game for everyone and stay.
 const { glade, huntingGround, masters } = settlement.brotherhoodsModule;
+// The creatures' trophies come with it or with the Chata, whichever the game has.
+const TROPHIES = /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/;
 const NAMES = [
-  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
+  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, TROPHIES, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
   ...[glade.name, huntingGround.name, 'hunting-ground', ...masters.flatMap(({ id, name }) => [id, name])].map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
 ];
-const named = (text) => text.split('\n').flatMap((line, at) => NAMES.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+const named = (text, names = NAMES) => text.split('\n').flatMap((line, at) => names.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
 describe('without the Bractwa module', () => {
   test('nothing of it is in the app’s code, nor its pictures and sounds in the app’s list', () => {
@@ -234,6 +236,7 @@ describe('the app’s package', () => {
     assert.deepEqual(files.filter((path) => !media.includes(path)).sort(), [...Object.keys(manifest.code), '/client-manifest.json'].sort());
     assert.ok(media.length > 500 && media.every((path) => path in manifest.media));
     for (const [path, sum] of Object.entries(manifest.code)) assert.equal(createHash('sha256').update(readFileSync(join(folder, path))).digest('hex'), sum, path);
-    if (!IN_THE_GAME) assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8')).map((name) => `${path}:${name}`)), []);
+    const names = varsOf().HOUSE === 'on' ? NAMES.filter((name) => name !== TROPHIES) : NAMES;
+    if (!IN_THE_GAME) assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8'), names).map((name) => `${path}:${name}`)), []);
   });
 });

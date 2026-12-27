@@ -24189,9 +24189,9 @@ Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w 
 4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
 5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
 
-## Chata: poziom domu i siedem izb (27.12.2026, w grze wyłączona)
+## Chata: poziom domu i siedem izb (27.12.2026, od 0.8.96)
 
-Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/engine/house.js`, `house-guests.js`, `house-attic.js`), baza (migracja 0350) i API (`src/server/house.js` dla własnego domu, `src/server/house-visits.js` dla cudzego). W grze przełącznik `HOUSE` jest pusty, a włączony tylko na wersji testowej. Pomysł jest w rozdziale „Chata: przyjęty pomysł”, a ekran w rozdziale „Chata: ekran”.
+Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/engine/house.js`, `house-guests.js`, `house-attic.js`), baza (migracja 0350) i API (`src/server/house.js` dla własnego domu, `src/server/house-visits.js` dla cudzego). Włącza ją przełącznik `HOUSE`. Pomysł jest w rozdziale „Chata: przyjęty pomysł”, a ekran w rozdziale „Chata: ekran”.
 
 **Przyjęte przez autora:** 26.12.2026 Izba główna z gościem (3603), Piwnica (3606), Izba łowcy z trofeami (3607) i Wystrój z odwiedzinami, „Podoba mi się” i listą w Rankingu (3609). 27.12.2026 otwarcie na 50. poziomie (3682-A), a po uwadze „Trzeba więcej izb wymyślić, a do tego coś rozbudowywanie Chaty musi dawać (w sensie z pozycji Obozu, podnoszenie poziomu)” także poziom całego domu (3697-1), Izba gościnna (3697-2), Ogród (3697-6), Strych i Świetlica (3706) oraz układ całego domu (3712). Opisy izb i domu stoją w danych słowo w słowo tak, jak je przyjął. **Odrzucone:** kuchnia, łaźnia, sypialnia, stajnia, warsztat, galeria, stolarnia, poddasze z lunetą, chowańce, które coś dają, i nowe zasady walki.
 
@@ -24206,7 +24206,7 @@ Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/eng
    | Punkty Czasu co dzień | 2 | 4 | 6 | 8 | 10 |
 
 2. **Izby pojawiają się same.** Autor (3712): „Tylko te izby powinny się dosłownie pojawiać wraz z poziomem, a nie być zablokowane na przykład albo od razu wszystkie dostępne. Powinna się dosłownie Chata zmieniać, rosnąć i rozszerzać.” Izba przychodzi więc z poziomem domu od razu na swoim 1. poziomie, a koszt poziomu domu to koszt tego samego poziomu Izby głównej razem z pierwszym poziomem izb, które z nim dochodzą. Kolejność: najpierw izba, bez której nie ma gości, i Ogród, który nic nie daje, potem coraz droższe, a na końcu dwie, które coś dają co tydzień i ze znajomymi.
-3. **Poziomy izb** od 2. do 5. idą osobno, jedna budowa naraz, obok budów Obozu, nigdy ponad poziom domu. Przerwana oddaje wszystko. Brakujące surowce dokłada Skrzynia Konta. Każda kolejna izba zaczyna o 50–100 tys. drożej, w skali przyjętych trzech.
+3. **Poziomy izb** od 2. do 5. idą osobno, jedna budowa naraz, obok budów Obozu, nigdy ponad poziom domu. Przerwana oddaje wszystko. Brakujące surowce dokłada Skrzynia Konta. Każda kolejna izba zaczyna o 3–7 tys. drożej, w skali przyjętych trzech.
 
    | w tysiącach, od 2. do 5. poziomu | drewno i tyle samo kamienia | ruda żelaza |
    |---|---|---|
@@ -24237,10 +24237,10 @@ Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/eng
 12. **Odwiedziny.** Dom każdej postaci, który stoi, widzi każdy zalogowany gracz: izby, wyglądy, ścianę, Wystrój, miejsce w Rankingu i „Podoba mi się”. Gości, budów i zapasów nie widać. „Podoba mi się” zostawia się raz na dzień w danym domu, z całego konta, nigdy we własnym, i nie daje nic poza liczbą. Lista domów w Rankingu (`by=house`) idzie po Wystroju, a przy równym po poziomie i doświadczeniu.
 13. **Baza.** Poziom domu stoi w `buildings`, jak inne budynki Obozu, a reszta w `houses`, od pierwszego spojrzenia. Tabeli postaci nic nie przybyło. Każda zmiana to jeden zapis, który przechodzi tylko wtedy, gdy dom, a przy płaceniu także postać, są takie, jakie zostały odczytane, więc dwa stuknięcia naraz nie zapłacą dwa razy. Własny dom to jedno zapytanie do bazy, a przy pierwszym spojrzeniu dnia jeszcze jedno. Co w Chacie czeka (gość, Punkty Czasu, Strych), mówi też każda odpowiedź o postaci (`houseNews`), więc kropka przy Obozie zapala się bez osobnego pytania. Wystrój po budowie i po zdobytym trofeum dolicza cron co minutę, więc Ranking ma go także wtedy, gdy właściciel nie zagląda.
 14. **Wyłączone `HOUSE` niczego nie zmienia:** adresy `/api/house…` odpowiadają jak każdy nieistniejący, Obóz nie zna takiego budynku, a domy zbudowane wcześniej czekają w bazie i ich piwnice nic wtedy nie zatrzymują.
-15. **Czeka:** przy wdrożeniu FAQ i nowości.
+15. **Wdrożenie.** Chata wchodzi z 0.8.96 razem z nową planszą Obozu, wpisem „Co nowego?” i pytaniem w FAQ „Co daje Chata i ile kosztuje?”, a pytania o Punkty Czasu i o Dąb Bractw wspominają o niej jednym słowem. Rozegrane na jednej bazie, dwie wersje obok siebie: migracja 0350 przechodzi po 0351, a 0.8.95 działa na niej bez zmian. Kto jednak zacząłby Chatę w nowej wersji, a następną odpowiedź dostał jeszcze ze starej, zobaczyłby błąd serwera zamiast postaci, bo stara nie zna takiego budynku. Cloudflare potrafi podawać obie nawet pół godziny, więc przez pierwsze pół godziny od migracji serwer nie zaczyna żadnej Chaty i mówi, za ile minut będzie można (`houseReady`, tak jak czekały wolniejsze poziomy). Nieznany budynek w budowie nie psuje też już widoku postaci: ma wtedy nazwę ze swojego identyfikatora. To osobny commit, bo przydaje się dopiero w wersji poprzedzającej następny nowy budynek, także przy jej przywracaniu.
 16. **Testy:** `test/house.test.js` (zasady), `test/house-api.test.js` (własny dom, także z wyłączonym `HOUSE`), `test/house-visits-api.test.js` (cudzy dom, Świetlica) i `test/loot-flow.test.js`.
 
-## Chata: ekran (3683–3687 i 3712, przyjęte 27.12.2026, w grze wyłączona)
+## Chata: ekran (3683–3687 i 3712, przyjęte 27.12.2026, od 0.8.96)
 
 Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 
@@ -24259,14 +24259,14 @@ Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 8. **Punkty Czasu** wiszą nad domem, dopóki się ich nie odbierze, a skrzynia na Strychu świeci, dopóki czeka znalezisko. Kropka przy Obozie pali się, gdy czeka gość, Punkty Czasu albo Strych.
 9. **Odwiedziny** (`#/chata/<imię>`) otwiera karta gracza („Chata: Wystrój 340”) i zakładka Rankingu „Chaty”. „Powrót” wraca tam, skąd się przyszło. Księga gości stoi pod domem. Własna Świetlica pokazuje też, do kogo dziś jeszcze warto zajrzeć: do znajomych i ludzi z gildii, u których odwiedziny się jeszcze liczą.
 10. **Do Chaty** wchodzi się z nowej planszy Obozu, na której stoi sama (następny rozdział), a ze starej wierszem pod nią. Zanim stanie, jedno i drugie prowadzi do jej budowy (`#/oboz/house`).
-11. **Aplikacja na iPhone'a** nie ma ekranu, dopóki gra go nie ma: części Chaty stoją między znacznikami `[Chata]`, a trofeów, które daje też moduł Bractw, między `[Trofea]` (`tools/ios-client.mjs`).
+11. **Aplikacja na iPhone'a** ma ekran, gdy ma go gra: części Chaty stoją między znacznikami `[Chata]`, a trofeów, które daje też moduł Bractw, między `[Trofea]` (`tools/ios-client.mjs`).
 12. **Testy:** `test/house-page.test.js` (rysunek i ekran), `test/ios-client.test.js`, a w `tools/layout-check.cjs` dom ze wszystkimi oknami, cudzy dom i lista w Rankingu na każdym rozmiarze ekranu.
 
-## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, w grze wyłączona)
+## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, od 0.8.96)
 
 Autor przyjął rano nowe plansze Obozu i Warowni, potem ich zimę, środkowy Obóz i wyglądy od 20. poziomu, a na końcu ozdoby, nowy Tartak i Chatę w czterech wyglądach. Przy zimie napisał (3699): „No i trzeba pamiętać tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób.” Osobno na ocenę poszły „Obóz przyszłości” na nowych planszach (3726) i rusztowania (3727), a całą planszę zbudowaną w grze, z Chatą i rusztowaniem, przyjął tego samego dnia (3737).
 
-1. **Przełącznik `CAMP_BOARD`** stawia nową planszę w miejsce starej. W grze jest pusty, a włączony tylko na wersji testowej, tak jak `HOUSE`. Każdy z nich działa bez drugiego: nowa plansza bez Chaty ma w tym miejscu trawę, a stara z Chatą wiersz, który do niej prowadzi.
+1. **Przełącznik `CAMP_BOARD`** stawia nową planszę w miejsce starej. Działa bez `HOUSE`, a `HOUSE` bez niego: nowa plansza bez Chaty ma w tym miejscu trawę, a stara z Chatą wiersz, który do niej prowadzi.
 2. **Wszystko, co stało na starej planszy, stoi i na nowej, i robi to samo:** budynki z nazwą i poziomem, puste place, odliczanie, „w kolejce”, zbieranie magazynów, „Odbierz” nad Placem treningowym, Skrzynia Konta z kłódką, Zbieracz Systemu, Kamień węgielny, „Rozwiń poziom obozu”, dym i blask Ogniska, światło pory dnia i fajerwerki. Ekrany budynków się nie zmieniły, mają tylko nowe rysunki.
 3. **Chata** stoi pośrodku na swoim poziomie, w wyglądzie kupionym dla całego domu, i sama się otwiera. Złota kropka pali się nad nią, gdy coś w niej czeka. Poniżej 50. poziomu postaci w tym miejscu nic nie stoi.
 4. **Rysunek** (`src/client/camp-board.js`) to jedno płótno: teren według poziomu Obozu (bez ogrodzenia, z plecionym płotem, z palisadą, z murem Warowni), a na nim budynki, ozdoby i śnieg od tyłu do przodu. Każdy piksel rysunku to kwadrat z całych pikseli ekranu: 2 na telefonie, 1 na komputerze. Ekrany o małej gęstości (np. 360 × 740 z dwoma pikselami na punkt), na których plansza zajęłaby trzy czwarte szerokości, dostają ją narysowaną o krok większą i zmniejszoną do szerokości ekranu.
@@ -24277,5 +24277,5 @@ Autor przyjął rano nowe plansze Obozu i Warowni, potem ich zimę, środkowy Ob
 9. **Na szerokim komputerze** (od 1700 px, jak na przyjętej makiecie) plansza stoi po lewej, a obok niej reszta strony Obozu albo ekran budynku, który gracz na niej stuknął. Plansza zostaje wtedy na miejscu.
 10. **Te same rysunki** mają ekrany budynków, „Ozdoby Obozu”, karty wyglądów całego Obozu w Sklepie Systemu i „Poproś gildię”.
 11. **Pliki.** Surowe rysunki i plan są w `art/references/camp5/board/`, a rysunki Chaty w `art/references/chata/levels/`. `python3 -I tools/camp-board-art.py` i `python3 -I tools/house-art.py` zapisują z nich to, co wczytuje gra (`src/client/art/camp-board/`, `src/client/art/house/`), w barwach miejsca, razem z planami (`camp-board-plan.js`, `house-plan.js`). Rysunek zrobiony od nowa pod tą samą nazwą wymaga więc jednego polecenia.
-12. **Aplikacja na iPhone'a** nie ma nowej planszy, dopóki gra jej nie ma: jej części stoją między znacznikami `[Nowy Obóz]`.
+12. **Aplikacja na iPhone'a** ma nową planszę, gdy ma ją gra: jej części stoją między znacznikami `[Nowy Obóz]`.
 13. **Testy:** `test/camp-board.test.js` sprawdza, że każdy budynek ma rysunek na każdym poziomie, a każda ozdoba miejsce i rysunek latem, zimą i w Obozie przyszłości, że żadna ozdoba nie zachodzi na budynek ani na nazwę, i że ekran Obozu robi to samo co dotąd. `tools/layout-check.cjs` ogląda planszę na każdym rozmiarze ekranu.

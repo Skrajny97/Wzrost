@@ -2893,6 +2893,14 @@
     "0.8.95": {
       "title": "Version 0.8.95",
       "body": "- Character levels and class levels now take longer, about twice as long as before, as the game has gained many things that speed them up.\n- Each next level needs a little more experience than the last one, with no jumps and no wall around level 250.\n- You lose nothing: your levels, your experience bars and everything you already have open stay.\n- The Settlement now opens step by step: the Order Board from level 20, the Tannery, the Herbalist's Hut and the Forge from 25, the Tavern and the Games Parlour from 30, the Marketplace and the Enchantress's Workshop from 35, the Arena from 40, the Trial Hall from 45, the Stable from 50, and the Hermit's Hut from class level 50.\n- Hard explorations start at level 35, Hellish ones at 65, and mounts at 50, 100 and 150. In return Mining and Jewelcrafting open sooner (from level 15), and so do Fishing, Farming and Cooking (from 20) and founding your own guild (from 15).\n- Profession levels take twice as much work. The ones you have stay.\n- Dangerous wanted posters: their creatures hit far more lightly and have less HP, and the poster no longer leads to a place opened early in the Trial Hall. Dangerous posters start at class level 30.\n- Conquest: the guardians' HP now come from the real strength of the guild's members, as in the Beast's Lair, so they no longer fall to a single attack. Every member helps just as much, whatever their level.\n- The narrator no longer speaks of places and buttons that are gone."
+    },
+    "0.8.96": {
+      "title": "Version 0.8.96",
+      "body": "- The House: from character level 50 you can build a home of your own in the Camp, from wood, stone and iron ore.\n- With every level the House grows, and the picture shows its new rooms: the Cellar, the Hunter's Room, the Guest Room, the Common Room and the Attic. Every day you also collect Time Points in it.\n- Creatures on explorations sometimes leave trophies, and you hang the ones you choose on the wall of the Hunter's Room.\n- Every day a guest from the road looks in. They ask for a little something, and leave something of their own in return.\n- Arrange the house, its rooms and the garden the way you like, and let friends and people from your guild visit you.\n- The Camp and the Stronghold have a new look, and every decoration now has a place of its own.",
+      "big": {
+        "name": "The House",
+        "question": "How do you like the House?"
+      }
     }
   }
 }
