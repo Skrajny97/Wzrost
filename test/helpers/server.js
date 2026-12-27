@@ -59,6 +59,10 @@ export function useServer(vars = {}) {
   // stats-by-hand.test.js): the numbers of every other test are the old
   // rule's. And Najazdy (INVASIONS, invasions.test.js), off in the game until
   // the author accepts its mock-ups: the Najeźdźca at an exploration's end.
+  // And the Chata (HOUSE, house-api.test.js), in the game from 0.8.96: the
+  // creatures' trophies and its unlock. And the camp's new board
+  // (CAMP_BOARD), from the same version, where each decoration has a place,
+  // and the Osada's (OSADA_BOARD), which only its page draws.
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so. And „Autorski Wgląd” (INSIGHT, insight-pass.test.js),
   // off in the game until the author says so: its card in the Sklep Systemu.
@@ -69,7 +73,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', PACE: 'data', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', PACE: 'data', ...vars },
       },
     ],
   });

@@ -210,7 +210,7 @@ export function buildContent(raw) {
     // by its id too, but it has no plot on the board; so does its
     // transformation into a Warownia (fortress.js).
     camp: raw.camp,
-    buildingsById: byId([...raw.buildings, ...(raw.camp ? [raw.camp] : []), ...(raw.camp?.fortress ? [raw.camp.fortress] : [])]),
+    buildingsById: byId([...raw.buildings, ...(raw.camp ? [raw.camp] : []), ...(raw.camp?.fortress ? [raw.camp.fortress] : []), ...(raw.house ? [raw.house.building] : [])]),
     // What creatures leave and the parts the Stół rozbiórki makes from
     // materials and from taken-apart items, one per rarity. Since #295 (the
     // author, 12.12.2026: „Powinny być uniwersalne, bo nie mają osobnych
@@ -393,6 +393,9 @@ export function buildContent(raw) {
     invasions: raw.invasions ?? null,
     // The Skraj Wszechświata's tile in the Walka (data/edge.json).
     edge: raw.edge ?? null,
+    // The Chata (house.js): the rooms with their costs, the looks, the Wystrój
+    // and the guests from the road.
+    house: raw.house ?? null,
     // The points of the statistics given by the player (stat-points.js):
     // what the rule before gave, and what each stat does in one sentence.
     statPoints: raw['stat-points'] ?? null,

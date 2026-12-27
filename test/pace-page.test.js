@@ -9,7 +9,7 @@
 // opens at once, as it did until 0.8.95. The names are synthetic.
 
 import assert from 'node:assert/strict';
-import { afterEach, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 
 import * as e from '../src/engine/index.js';
 import { publicContent } from '../src/server/content.js';
@@ -17,6 +17,7 @@ import { readFeatures } from '../src/server/features.js';
 import { runInLanguage } from '../src/server/i18n.js';
 import { varsOf } from '../tools/legal-pages.mjs';
 import { loadData } from '../tools/validate-data.mjs';
+import { drawnPage } from './helpers/drawn-page.js';
 import { button, cards, narratorPage, settled, tutorial } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -148,58 +149,74 @@ describe('the board and a closed place', () => {
       hermit: { chamber: { items: [] } },
     };
   }
-  async function screenAt(params = {}, pace = '0') {
+  // `drawn`: on the new board (OSADA_BOARD).
+  async function screenAt(params = {}, { pace = '0', drawn = false } = {}) {
     answer = osada(pace);
     sheet.replaced = null;
+    state.content = { ...state.content, osadaBoard: drawn };
     const screen = globalThis.document.createElement('main');
+    globalThis.document.body.append(screen);
     const mounted = settlement.mountSettlement(screen, { params });
     await settled();
     mounted.unmount();
+    screen.remove();
     return screen;
   }
-  const places = (screen) =>
-    byClass(screen, 'settlement-place').map((place) => ({
-      name: byClass(place, 'settlement-place-label')[0].textContent,
-      tag: place.tagName,
-      href: place.getAttribute('href'),
-      said: place.getAttribute('aria-label'),
-      guide: place.getAttribute('data-guide'),
-      grey: place.classList.contains('settlement-place--locked'),
-      padlock: byClass(place, 'settlement-place-lock').length > 0,
-      dot: byClass(place, 'settlement-place-dot').length > 0,
-    }));
 
-  test('without a pace every place is a link', async () => {
-    on('data', 20);
-    const shown = places(await screenAt({}, 'data'));
-    assert.deepEqual(shown.map(({ href }) => href), ALL.map((id) => `#/osada/${id}`));
-    for (const place of shown) assert.deepEqual([place.tag, place.said, place.grey, place.padlock], ['A', place.name, false, false]);
-    assert.deepEqual(shown.map(({ guide }) => guide), ALL.map((id) => `osada-${id}`));
-  });
+  // On the new board a place has other names in the page.
+  for (const { board, drawn, names } of [
+    { board: 'today’s board', drawn: false, names: { place: 'settlement-place', name: 'settlement-place-label', grey: 'settlement-place--locked', dot: 'settlement-place-dot' } },
+    { board: 'the new board', drawn: true, names: { place: 'board-place', name: 'board-place-name', grey: 'board-place--shut', dot: 'board-place-dot' } },
+  ]) {
+    describe(board, () => {
+      let canvas;
+      before(() => (canvas = drawnPage()));
+      after(() => canvas.takeBack());
+      const placesAt = async (pace) =>
+        byClass(await screenAt({}, { pace, drawn }), names.place).map((place) => ({
+          name: byClass(place, names.name)[0].textContent,
+          tag: place.tagName,
+          href: place.getAttribute('href'),
+          said: place.getAttribute('aria-label'),
+          guide: place.getAttribute('data-guide'),
+          grey: place.classList.contains(names.grey),
+          padlock: byClass(place, 'settlement-place-lock').length > 0,
+          dot: byClass(place, names.dot).some((dot) => !dot.hidden && dot.getAttribute('hidden') === null),
+        }));
 
-  test('the next module stands grey with its padlock and level, no link and no dot', async () => {
-    on('0', 22);
-    const shown = places(await screenAt());
-    assert.deepEqual(shown.map(({ name }) => name), ['Tablica zleceń', 'Garbarniaod 25. poziomu', 'Chata zielarkiod 25. poziomu', 'Kuźniaod 25. poziomu']);
-    const [board, ...next] = shown;
-    assert.deepEqual([board.tag, board.grey, board.guide], ['A', false, 'osada-board']);
-    for (const place of next) assert.deepEqual([place.tag, place.href, place.guide, place.grey, place.padlock, place.dot], ['DIV', null, null, true, true, false]);
-    assert.equal(next[2].said, 'Kuźnia, zablokowane (od 25. poziomu)');
-    // Open, the same reward lights its dot.
-    on('0', 25);
-    const later = places(await screenAt());
-    assert.deepEqual(later.filter(({ dot }) => dot).map(({ name }) => name), ['Kuźnia']);
-    assert.deepEqual(later.filter(({ grey }) => grey).map(({ name }) => name), ['Karczmaod 30. poziomu', 'Targowiskood 30. poziomu', 'Salon Gierod 30. poziomu']);
-  });
+      test('without a pace every place is a link', async () => {
+        on('data', 20);
+        const shown = await placesAt('data');
+        assert.deepEqual(shown.map(({ href }) => href), ALL.map((id) => `#/osada/${id}`));
+        for (const place of shown) assert.deepEqual([place.tag, place.said, place.grey, place.padlock], ['A', place.name, false, false]);
+        assert.deepEqual(shown.map(({ guide }) => guide), ALL.map((id) => `osada-${id}`));
+      });
 
-  test('the Pustelnik waits for the class, and the oak, though asleep, still opens its window', async () => {
-    on('0', 41, 47);
-    const hut = places(await screenAt()).find(({ grey }) => grey);
-    assert.deepEqual([hut.name, hut.said], ['Chata Pustelnikaod 50. poziomu klasy', 'Chata Pustelnika, zablokowane (od 50. poziomu klasy)']);
-    on('0', 60, 80);
-    const oak = places(await screenAt()).find(({ grey }) => grey);
-    assert.deepEqual([oak.name, oak.tag, oak.href], ['Dąb Bractwod 100. poziomu', 'A', '#/osada/oak']);
-  });
+      test('the next module stands grey with its padlock and level, no link and no dot', async () => {
+        on('0', 22);
+        const shown = await placesAt();
+        assert.deepEqual(shown.map(({ name }) => name), ['Tablica zleceń', 'Garbarniaod 25. poziomu', 'Chata zielarkiod 25. poziomu', 'Kuźniaod 25. poziomu']);
+        const [first, ...next] = shown;
+        assert.deepEqual([first.tag, first.grey, first.guide], ['A', false, 'osada-board']);
+        for (const place of next) assert.deepEqual([place.tag, place.href, place.guide, place.grey, place.padlock, place.dot], ['DIV', null, null, true, true, false]);
+        assert.equal(next[2].said, 'Kuźnia, zablokowane (od 25. poziomu)');
+        // Open, the same reward lights its dot.
+        on('0', 25);
+        const later = await placesAt();
+        assert.deepEqual(later.filter(({ dot }) => dot).map(({ name }) => name), ['Kuźnia']);
+        assert.deepEqual(later.filter(({ grey }) => grey).map(({ name }) => name), ['Karczmaod 30. poziomu', 'Targowiskood 30. poziomu', 'Salon Gierod 30. poziomu']);
+      });
+
+      test('the Pustelnik waits for the class, and the oak, though asleep, still opens its window', async () => {
+        on('0', 41, 47);
+        const hut = (await placesAt()).find(({ grey }) => grey);
+        assert.deepEqual([hut.name, hut.said], ['Chata Pustelnikaod 50. poziomu klasy', 'Chata Pustelnika, zablokowane (od 50. poziomu klasy)']);
+        on('0', 60, 80);
+        const oak = (await placesAt()).find(({ grey }) => grey);
+        assert.deepEqual([oak.name, oak.tag, oak.href], ['Dąb Bractwod 100. poziomu', 'A', '#/osada/oak']);
+      });
+    });
+  }
 
   test('the address of a closed place says from which level it opens, whatever page of it was asked for', async () => {
     const said = async (params) => {

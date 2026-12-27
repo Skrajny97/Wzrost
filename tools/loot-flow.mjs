@@ -35,6 +35,8 @@
 //   - the Osada: two companions (one in three works in Rzemiosło), friends
 //     with the residents who give materials;
 //   - the Awatar Systemu digs 8 hours a day at the character's level;
+//   - from the level the Chata opens at, its attic at its last level is
+//     searched every week (house-attic.js);
 //   - every item of the day goes to the Stół rozbiórki (its parts).
 //
 // The Portale beyond that day (2.12.2026; the author: „trzeba zrewidować
@@ -53,6 +55,7 @@
 
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/engine/index.js';
+import { atticGoods, atticItemChance } from '../src/engine/house-attic.js';
 import { loadData } from './validate-data.mjs';
 import { typicalClassLevel } from './simulate.mjs';
 
@@ -71,6 +74,7 @@ export const ASSUMPTIONS = {
   conquestHours: 24,
   companions: 2,
   miningHours: 8,
+  atticLevel: 5,
   salvage: true,
 };
 
@@ -550,6 +554,22 @@ function mining(player, assumptions, content) {
   return { mining: source };
 }
 
+// The attic of the Chata (house-attic.js), once a week: an item now and then,
+// and a gem among its other finds.
+function attic(player, { atticLevel: room }, content) {
+  if (!room || player.level < content.unlocksById.house.level) return {};
+  const source = empty();
+  const { legendary, kinds } = content.house.attic;
+  const chance = atticItemChance(room, content);
+  add(source.items, legendary.rarity, chance / 7);
+  const minerals = atticGoods('mineral', { level: player.level, room }, content);
+  for (const { key, count } of minerals) {
+    const { rarity } = content.mineralsById[key];
+    if (rarity) add(source.gems, rarity, ((1 - chance) * count) / (7 * kinds.length * minerals.length));
+  }
+  return { attic: source };
+}
+
 // The Stół rozbiórki (crafting.js: salvageYield): the day's items taken
 // apart, parts of each one's rarity, as many as an item of the place's
 // level gives.
@@ -610,6 +630,7 @@ export function lootFlowAt(level, content, assumptions = ASSUMPTIONS) {
     ...residents(player, assumptions, content),
     ...companions(player, assumptions, content),
     ...mining(player, assumptions, content),
+    ...attic(player, assumptions, content),
   };
   const total = empty();
   for (const source of Object.values(sources)) for (const kind of KINDS) for (const [rarity, count] of Object.entries(source[kind])) add(total[kind], rarity, count);

@@ -67,6 +67,9 @@ let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
 let invasions = false;
+let house = false;
+let campBoard = false;
+let osadaBoard = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -122,6 +125,9 @@ export function readFeatures(env) {
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
   invasions = env.INVASIONS === 'on';
+  house = env.HOUSE === 'on';
+  campBoard = env.CAMP_BOARD === 'on';
+  osadaBoard = env.OSADA_BOARD === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -314,6 +320,25 @@ export const brotherhoodsOn = () => settlement && brotherhoods;
 // shows, its routes answer "not found" and an exploration asks the database
 // nothing more.
 export const invasionsOn = () => arena && invasions;
+// The Chata, a character's own house in the Obóz (house.js; DECISIONS.md,
+// „Chata: zasady, dane i serwer”), where HOUSE is "on": its rooms, looks and
+// guests, the visits and the Ranking's list of houses, and the creatures'
+// trophies with it; in the game from 0.8.96. Off, nothing of it shows: its
+// routes are not there and every other answer is as before it.
+export const houseOn = () => house;
+// The camp's and the Warownia's new board (src/client/camp-board.js;
+// DECISIONS.md, „Nowa plansza Obozu i Warowni”), where CAMP_BOARD is "on": in
+// place of the old one, with the Chata on it where HOUSE is on too, and with a
+// place of its own for each decoration; in the game from 0.8.96. Off, the camp
+// has its old board.
+export const campBoardOn = () => campBoard;
+// The Osada's new board (src/client/place-board.js, osada-board-plan.js;
+// DECISIONS.md, „Nowa plansza Osady”), where OSADA_BOARD is "on", in place of
+// the old one; in the game from 0.8.96.
+export const osadaBoardOn = () => osadaBoard;
+// The creatures' trophies (#343, trophies.js in the engine) come with the
+// Bractwa module and with the Chata.
+export const trophiesOn = () => brotherhoodsOn() || house;
 // The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
 // Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of
 // the release that turns it on, whatever day it is (the author, 22.12.2026:

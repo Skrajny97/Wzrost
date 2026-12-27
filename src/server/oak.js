@@ -40,7 +40,7 @@ export const oakAwake = (row) => osadaOakOn() && isUnlocked('oak', row.level, co
 // How much of an acorn so many drops are, in percent (acornShare), or nothing
 // (undefined, so the page is told nothing) while the oak sleeps, and on the
 // glade's, whose acorns ripen another way.
-const acornOf = (row, drops) => (oakAwake(row) ? acornShare(drops, content()) : undefined);
+export const acornOf = (row, drops) => (oakAwake(row) ? acornShare(drops, content()) : undefined);
 
 // How much of an acorn an order or a poster of this `worth` brings (worthDrops), and so many points of a relation (relationDrops).
 export const worthAcorn = (row, worth) => acornOf(row, worthDrops(worth, content()));

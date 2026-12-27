@@ -9,8 +9,9 @@
 // "trophy:<creature id>". The Encyklopedia's tab Trofea shows them land by
 // land, and the Warownia's Sala trofeów gives a bonus against the creatures
 // whose trophies the character holds (fortress.js). They come with the
-// Bractwa module (settlement.json, brotherhoodsModule.trophies): without
-// it the content has no trophies, so no creature leaves one.
+// Bractwa module (settlement.json, brotherhoodsModule.trophies) and with the
+// Chata, whose Wystrój they raise (house.js): without both the content has
+// no trophies, so no creature leaves one.
 
 import { regionDangers } from './hunt.js';
 import { say } from './text.js';
@@ -32,6 +33,25 @@ export const trophyKey = (monsterId) => `trophy:${monsterId}`;
  */
 export const heldTrophies = (discovered, content) =>
   content.trophies.filter((/** @type {Record<string, any>} */ trophy) => discovered[trophyKey(trophy.monster)]).map((/** @type {Record<string, any>} */ trophy) => trophy.monster);
+
+// Those trophies for the wall of the character's Chata (house.js), the one won
+// last first, as the record keeps them in the order they were won: each with
+// its creature's rarity and the land it is met in.
+/**
+ * @param {Record<string, unknown>} discovered
+ * @param {TrophyContent} content
+ */
+export function newestTrophies(discovered, content) {
+  /** @type {Map<string, string>} */
+  const lands = new Map();
+  for (const land of trophyLands(content)) for (const { monster } of land.trophies) if (!lands.has(monster.id)) lands.set(monster.id, land.id);
+  return Object.keys(discovered)
+    .filter((key) => key.startsWith('trophy:') && discovered[key])
+    .map((key) => content.trophyByMonster[key.slice('trophy:'.length)])
+    .filter(Boolean)
+    .reverse()
+    .map(({ id, monster, name }) => ({ id, monster, name, rarity: content.monstersById[monster].rarity, land: lands.get(monster) ?? null }));
+}
 
 // The record's keys for trophies won: those of `monsterIds` that have one.
 /**

@@ -45,7 +45,7 @@ import {
   wantsOf,
 } from '../engine/index.js';
 import { content } from './content.js';
-import { buildingOn, fortressOn } from './features.js';
+import { buildingOn, fortressOn, houseOn } from './features.js';
 import {
   buildQueue,
   buildingOpen,
@@ -64,6 +64,8 @@ import {
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { rowUnlocked } from './kept.js';
+import { houseReady } from './house.js';
 import { campShare } from './guild-lab.js';
 import { weekFactorFor } from './weeks.js';
 
@@ -95,12 +97,14 @@ const shortOf = (building) =>
 export async function beginBuilding(db, player, buildingId, now) {
   const building = typeof buildingId === 'string' ? content().buildingsById[buildingId] : undefined;
   const fortress = Boolean(building) && building.id === content().camp.fortress?.id;
+  const house = Boolean(building) && building.id === 'house';
   // The Osada's buildings (Kwatery) once the character has the Osada, the
-  // Warownia's once the camp has turned into one, and the transformation
-  // itself where the Warownia is on.
-  if (!building || (fortress ? !fortressOn() : !buildingOpen(building, player.row, player.buildings, now))) {
+  // Warownia's once the camp has turned into one, the transformation itself
+  // where the Warownia is on, and the Chata (house.json) from its own level.
+  if (!building || (fortress ? !fortressOn() : house ? !houseOn() || !rowUnlocked('house', player.row) : !buildingOpen(building, player.row, player.buildings, now))) {
     throw new ApiError(400, 'invalid_building', 'Nie ma takiego budynku.');
   }
+  if (house) await houseReady(db, now);
   // The transformation once every camp building and the Obóz stand at the
   // top (fortress.js), once.
   if (fortress) {

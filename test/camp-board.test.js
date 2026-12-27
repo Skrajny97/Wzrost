@@ -1,0 +1,324 @@
+// The new board of the Obóz and the Warownia (src/client/camp-board.js, its plan
+// and pictures, CAMP_BOARD; DECISIONS.md, „Nowa plansza Obozu i Warowni”): that
+// every building of the game stands on it at every level, that every decoration a
+// player may own has a place there (the author, 27.12.2026: „No i trzeba pamiętać
+// tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób”), in summer, in
+// winter and in the look of the whole camp, and that nothing covers a name. Then the
+// camp's screen with it (src/client/screens/camp.js), on just enough of a page
+// (helpers/narrator-page.js).
+
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
+
+import { CAMP } from '../src/client/camp-board-plan.js';
+import { buildContent } from '../src/engine/content.js';
+import enBuildings from '../data/en/buildings.json' with { type: 'json' };
+import enHouse from '../data/en/house.json' with { type: 'json' };
+import { loadData } from '../tools/validate-data.mjs';
+import { drawnPage } from './helpers/drawn-page.js';
+import { narratorPage, settled } from './helpers/narrator-page.js';
+
+const data = loadData();
+const content = buildContent(data);
+const ART = new URL('../src/client/art/camp-board/', import.meta.url);
+const sizeOf = (name) => {
+  const file = readFileSync(new URL(`${name}.png`, ART));
+  return [file.readUInt32BE(16), file.readUInt32BE(20)];
+};
+const LOOKS = [
+  { skin: 'own', winter: false, named: (name) => name },
+  { skin: 'own', winter: true, named: (name) => `${name}-snow` },
+  ...Object.keys(CAMP.skins)
+    .filter((skin) => skin !== 'own')
+    .map((skin) => ({ skin, winter: false, named: (name) => `${skin}-${name}` })),
+];
+const buildings = [...content.buildings, content.house.building];
+const topOf = (building) => building.beyond?.maxLevel ?? building.maxLevel;
+const decorations = Object.entries(content.winter.decorations);
+
+const page = narratorPage();
+let board;
+let fitBoard;
+before(async () => {
+  await page.ready;
+  board = await import('../src/client/camp-board.js');
+  ({ fitBoard } = await import('../src/client/pixel-scene.js'));
+});
+
+describe('what the camp’s new board is drawn from', () => {
+  test('every picture is there in each look of the camp, as large as the plan says, and none for nothing', () => {
+    const known = new Set(['style-plain', ...Object.values(content.cosmeticsById).filter((item) => item.kind === 'campStyle').map((item) => `style-${item.look}`)]);
+    const drawn = (name, size) => {
+      known.add(name);
+      assert.deepEqual(sizeOf(name), size, name);
+    };
+    for (const { skin, named } of LOOKS) {
+      const plan = CAMP.skins[skin];
+      for (const [at, ground] of CAMP.grounds.entries()) drawn(named(ground), [CAMP.width, at < CAMP.grounds.length - 1 ? CAMP.heights.camp : CAMP.heights.fortress]);
+      for (const [id, looks] of Object.entries(plan.looks)) {
+        looks.forEach((box, look) => {
+          if (box) drawn(named(look === 0 ? 'plot' : `${id}-${look}`), box.slice(2, 4));
+        });
+      }
+      for (const [at, size] of plan.scaffolds.entries()) drawn(named(`scaffold-${at + 1}`), size);
+      for (const [name, , , ...size] of Object.values(plan.decorations).flat()) drawn(named(name), size);
+      const prefix = skin === 'own' ? '' : `${skin}-`;
+      drawn(`${prefix}string`, plan.string.slice(2));
+      drawn(`${prefix}lights`, plan.lights.slice(2));
+    }
+    // The looks sold for the house, in summer and under the snow.
+    assert.deepEqual(CAMP.outside, content.house.slots.find((slot) => !slot.room).looks.slice(1).map((look) => look.id));
+    for (const outside of CAMP.outside) {
+      CAMP.skins.own.looks.house.slice(1).forEach(([, , ...size], at) => {
+        for (const { named } of LOOKS.slice(0, 2)) drawn(named(`house-${at + 1}-${outside}`), size.slice(0, 2));
+      });
+    }
+    assert.deepEqual(readdirSync(ART).map((file) => file.replace(/\.png$/, '')).sort(), [...known].sort());
+  });
+
+  test('every building of the game has its place, an empty one too, and a look for each of its levels', async () => {
+    const { buildingTier } = await import('../src/client/camp-art.js');
+    for (const building of buildings) {
+      const looks = building.id === 'house' ? building.maxLevel : building.looks ? Math.max(...building.looks) : buildingTier(topOf(building));
+      for (const { looks: drawn } of Object.values(CAMP.skins)) assert.equal(drawn[building.id]?.filter(Boolean).length, looks + 1, building.id);
+    }
+    for (const plan of Object.values(CAMP.skins)) {
+      for (const id of ['chest', 'collector', 'cornerstone']) assert.deepEqual([plan.looks[id][0], plan.looks[id].length], [null, 2], id);
+      assert.equal(plan.fires.length, plan.looks.campfire.length - 1);
+    }
+  });
+
+  test('every decoration has a place of its own there, and a name for it', () => {
+    for (const [id, { art }] of decorations) {
+      for (const plan of Object.values(CAMP.skins)) assert.ok(plan.decorations[art]?.length > 0, id);
+      assert.ok(content.camp.board.places[id], id);
+    }
+    assert.equal(new Set(Object.values(content.camp.board.places)).size, decorations.length);
+  });
+
+  // By the drawings' own boxes and the longest names there are, about 8.4 of the
+  // drawing's columns to a letter at the letters' size on a phone 360 px wide.
+  test('no decoration meets a building or a name in any look of the camp, nor one name another, in both languages', () => {
+    const PLATE = { column: 8.4, sides: 14, rows: 28, under: 2 };
+    const namesIn = {
+      pl: (building) => (building.id === content.house.hall.id ? content.house.hall.name : building.name),
+      en: (building) => (building.id === content.house.hall.id ? enHouse.hall.name : building.id === 'house' ? enHouse.building.name : enBuildings[building.id].name),
+    };
+    const meet = ([x, y, wide, high], [left, top, columns, rows]) => x < left + columns && left < x + wide && y < top + rows && top < y + high;
+    for (const [skin, plan] of Object.entries(CAMP.skins)) {
+      const boxes = Object.entries(plan.looks).flatMap(([id, looks]) => looks.map((box, look) => box && { id, look, box: box.slice(0, 4) }).filter(Boolean));
+      const parts = Object.values(plan.decorations).flat();
+      for (const nameOf of Object.values(namesIn)) {
+        const plates = boxes.flatMap(({ id, look, box: [x, y, wide, high] }) => {
+          const building = buildings.find((one) => one.id === id);
+          if (!building) return [];
+          const text = `${nameOf(building)}${look === 0 ? '' : ` ${topOf(building)}`}`;
+          const columns = text.length * PLATE.column + PLATE.sides;
+          return [{ id, look, box: [x + Math.floor(wide / 2) - columns / 2, y + high + PLATE.under, columns, PLATE.rows] }];
+        });
+        for (const [name, ...box] of parts) for (const plate of plates) assert.ok(!meet(box, plate.box), `${skin}: ${name} under the name of ${plate.id}`);
+        for (const one of plates) for (const other of plates) assert.ok(one.id >= other.id || !meet(one.box, other.box), `${skin}: the names of ${one.id} and ${other.id}`);
+      }
+      // What stands by the fire, the string over it and the podłaźniczka, is its own.
+      for (const [name, ...box] of parts) for (const { id, look, box: other } of boxes) assert.ok(id === 'campfire' || !meet(box, other), `${skin}: ${name} and ${id}-${look}`);
+      parts.forEach(([name, ...box], at) => parts.slice(at + 1).forEach(([other, ...second]) => assert.ok(!meet(box, second), `${skin}: ${name} and ${other}`)));
+    }
+  });
+});
+
+describe('how a camp is painted', () => {
+  const standing = (level, more = {}) => ({ ...more, level });
+  const camp = (more = {}) => ({ level: 10, fortress: false, winter: false, style: null, buildings: [], decorations: [], ...more });
+  const names = (of) => board.thingsOf(of).map(([name]) => name);
+
+  test('from the back to the front, the scaffold right before the building it is raised for', () => {
+    const of = camp({ buildings: [standing(9, { id: 'campfire' }), standing(4, { id: 'sawmill', underway: true }), standing(0, { id: 'quarry' }), standing(2, { id: 'house', outside: 'red' })] });
+    assert.deepEqual(names(of), ['plot', 'sawmill-2', 'scaffold-2', 'house-2-red', 'campfire-3']);
+    assert.deepEqual(names({ ...of, winter: true }), ['plot-snow', 'sawmill-2-snow', 'scaffold-2-snow', 'house-2-red-snow', 'lights', 'campfire-3-snow']);
+    // In the look of the whole camp the house has that look, whatever is bought for it.
+    assert.deepEqual(names({ ...of, style: 'future', winter: true }), ['future-plot', 'future-sawmill-2', 'future-scaffold-2', 'future-house-2', 'future-lights', 'future-campfire-3']);
+    // A look the board has not keeps the camp's own.
+    assert.deepEqual(names({ ...of, style: 'some-other' }), names(of));
+  });
+
+  test('all the decorations kept on, in every look of the camp, the string only for what hangs on it', () => {
+    const arts = decorations.map(([, { art }]) => art);
+    for (const { skin, winter, named } of LOOKS) {
+      const of = camp({ style: skin === 'own' ? null : skin, winter, buildings: [standing(10, { id: 'campfire' })], decorations: arts });
+      const shown = names(of);
+      for (const art of arts) for (const [part] of CAMP.skins[skin].decorations[art]) assert.ok(shown.includes(named(part)), `${named(part)}: ${shown}`);
+      const strung = shown.filter((name) => /string|lights/.test(name));
+      assert.deepEqual(strung, [`${skin === 'own' ? '' : `${skin}-`}${winter ? 'lights' : 'string'}`]);
+      assert.deepEqual(names({ ...of, decorations: arts.filter((art) => art !== 'podlaznniczka') }).filter((name) => /string/.test(name)), []);
+    }
+  });
+
+  test('a building has the look of its level, the Warownia’s and the Kwatery their own', () => {
+    const drawn = (building) => names(camp({ buildings: [building] }))[0];
+    assert.deepEqual([1, 4, 8, 10, 20].map((level) => drawn(standing(level, { id: 'mine' }))), ['mine-1', 'mine-2', 'mine-3', 'mine-3', 'mine-4']);
+    assert.deepEqual([1, 3, 5].map((level) => drawn(standing(level, { id: 'house' }))), ['house-1', 'house-3', 'house-5']);
+    assert.equal(drawn(standing(5, { id: 'watchtower', look: 3 })), 'watchtower-3');
+    assert.deepEqual([board.buildingFile('mine', 20), board.buildingFile('house', 4), board.buildingFile('camp', 3)], ['/art/camp-board/mine-4.png', '/art/camp-board/house-4.png', null]);
+  });
+
+  test('its pixels are whole ones of the screen, but where the board would be left small in the middle of it', () => {
+    const phone = (wide, ratio) => fitBoard(CAMP, wide * ratio, true, ratio);
+    for (const [wide, ratio] of [[384, 2.8125], [360, 3], [390, 3], [412, 2.625], [430, 3], [768, 2]]) assert.deepEqual(phone(wide, ratio), { times: 2 }, `${wide} × ${ratio}`);
+    for (const [wide, ratio] of [[320, 2], [360, 2], [375, 2], [414, 2]]) assert.deepEqual(phone(wide, ratio), { times: 2, px: wide / CAMP.width }, `${wide} × ${ratio}`);
+    // The whole of it also in a narrow window of a computer, too narrow for one pixel to one.
+    for (const wide of [320, 390, 500]) assert.deepEqual(phone(wide, 1), { times: 1, px: wide / CAMP.width }, `${wide} × 1`);
+    assert.deepEqual([1, 1.25, 1.5, 2].map((ratio) => fitBoard(CAMP, 712 * ratio, false, ratio).times), [1, 1, 1, 2]);
+  });
+
+  test('what shows over a building begins under the name above it and the button in the corner', () => {
+    const of = camp({ buildings: [standing(20, { id: 'quarry' }), standing(10, { id: 'midas-lake' }), standing(20, { id: 'mine' }), standing(10, { id: 'loot-shed' })] });
+    const starts = Object.fromEntries(of.buildings.map((building) => [building.id, board.boxOf(of, building)[1] - board.raisedOver(of, building)]));
+    const under = (id) => {
+      const [, y, , rows] = board.boxOf(of, of.buildings.find((building) => building.id === id));
+      return y + rows + 28;
+    };
+    assert.ok(starts.quarry >= 50 && starts['midas-lake'] >= under('quarry') && starts.mine >= under('midas-lake'), JSON.stringify(starts));
+    assert.equal(starts['loot-shed'], board.boxOf(of, of.buildings[3])[1] - 26);
+  });
+});
+
+describe('the camp’s screen with the new board', () => {
+  let state;
+  let screen;
+  let mounted;
+  const saved = {};
+  const building = (id, level, more = {}) => ({ id, name: content.buildingsById[id].name, level, maxLevel: 10, look: null, next: null, queued: [], ...more });
+  const byClass = (node, name) => node.find((one) => one.classList.contains(name));
+  const words = (node) => node.textContent.replaceAll('\u00a0', ' ');
+  let painted;
+  let takeBack;
+
+  before(async () => {
+    ({ state } = page);
+    for (const name of ['location', 'history']) saved[name] = globalThis[name];
+    ({ painted, takeBack } = drawnPage());
+    globalThis.window.removeEventListener = () => {};
+    globalThis.window.dispatchEvent = () => {};
+    globalThis.fetch = async (path, options = {}) => {
+      page.sent.push({ method: options.method ?? 'GET', path, body: options.body ? JSON.parse(options.body) : null });
+      return new Response(JSON.stringify({ collected: { resource: 'wood', amount: 12 } }), { status: 200 });
+    };
+    screen = await import('../src/client/screens/camp.js');
+  });
+  after(() => {
+    takeBack();
+    for (const [name, value] of Object.entries(saved)) globalThis[name] = value;
+  });
+  beforeEach(() => {
+    page.sent.length = 0;
+    globalThis.history = { state: null, replaceState() {}, pushState: (_, __, to) => (globalThis.location.hash = to), back() {} };
+    globalThis.location = { hash: '#/oboz', replace: (to) => (globalThis.location.hash = to) };
+    state.content = { ...state.content, campBoard: content.camp.board, animations: data.animations, resources: content.resources, winter: { texts: content.winter.texts, decorations: content.winter.decorations, decorationCategories: content.winter.decorationCategories } };
+    state.user = { testMode: false };
+    state.houseNews = { guest: null, points: null, attic: null, look: 'thatch' };
+    state.character = {
+      id: 7,
+      name: 'Zorka',
+      level: 80,
+      gold: 500,
+      activity: null,
+      timePoints: 5,
+      timePointsGain: { since: 0, minutes: 30 },
+      resources: { wood: 10, stone: 10, 'iron-ore': 10 },
+      winterLook: false,
+      campStyle: null,
+      campDecorations: decorations.map(([id, { art, name, gender }]) => ({ id, art, name, gender, day: null, on: id !== 'decor-well' })),
+      settlementOpen: true,
+      camp: {
+        level: { id: 'camp', level: 6, name: 'Obóz' },
+        buildings: [building('sawmill', 6, { production: { resource: 'wood', perHour: 10, capacity: 100, stored: 12, since: Date.now() } }), building('campfire', 6), building('anvil', 0), building('quarters', 2, { look: 2 })],
+        house: { id: 'house', name: 'Chata', level: 3, maxLevel: 5, next: null, queued: [] },
+        cornerstone: { name: 'Kamień węgielny Warowni', label: 'Kamień węgielny', text: '', rows: [] },
+        collector: { name: 'Zbieracz Systemu', art: 'collector', owned: false },
+        queue: [],
+        queueSize: 3,
+        construction: null,
+      },
+    };
+  });
+  afterEach(() => mounted?.unmount?.());
+
+  async function open(params = {}) {
+    const container = globalThis.document.createElement('main');
+    globalThis.document.body.append(container);
+    mounted = screen.mountCamp(container, { params });
+    await settled();
+    return container;
+  }
+  const link = (container, id) => container.find((one) => one.getAttribute('data-guide') === `plot-${id}`)[0];
+
+  test('all that stands on the old one, each with its name over its drawing and the way it led', async () => {
+    const container = await open();
+    assert.equal(byClass(container, 'camp-board').length, 0);
+    assert.equal(byClass(container, 'house-way').length, 0);
+    const drawn = painted(container);
+    assert.equal(drawn[0], 'ground-middle');
+    for (const name of ['sawmill-2', 'campfire-2', 'plot', 'quarters-2', 'house-3-thatch', 'chest-1', 'cornerstone-1', 'string']) assert.ok(drawn.includes(name), `${name}: ${drawn}`);
+    // Every decoration but the one turned off, and the Zbieracz on a canvas of his own.
+    assert.deepEqual([drawn.includes('decor-well'), drawn.filter((name) => /^(decor|snopek|sanie|podlaz)/.test(name)).length], [false, 10]);
+    assert.ok(!drawn.includes('collector-1') && byClass(container, 'camp-collector')[0].find((one) => one.tagName === 'CANVAS').length === 1);
+    assert.deepEqual(
+      byClass(container, 'camp-plot').map((one) => [words(byClass(one, 'camp-plot-label')[0]), one.getAttribute('href')]),
+      [['Tartak6', '#/oboz/sawmill'], ['Ognisko6', '#/oboz/campfire'], ['Kowadło', '#/oboz/anvil'], ['Kwatery2', '#/oboz/quarters'], ['Chata3', '#/chata'], ['Skrzynia Konta', '#/oboz/skrzynia-konta'], ['Kamień węgielny', null]],
+    );
+    assert.equal(link(container, 'anvil').getAttribute('aria-label'), 'Pusty plac: Kowadło');
+    // A store is collected from its bubble.
+    byClass(container, 'camp-bubble')[0].click();
+    await settled();
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/camp/collect', body: { buildingId: 'sawmill' } });
+  });
+
+  test('under the snow, in the look of the whole camp and as a Warownia', async () => {
+    const { character } = state;
+    character.winterLook = true;
+    assert.ok(painted(await open()).includes('house-3-thatch-snow'));
+    mounted.unmount();
+    character.campStyle = 'future';
+    character.camp.cornerstone.fortress = { stands: true };
+    const container = await open();
+    const drawn = painted(container);
+    assert.deepEqual([drawn[0], drawn.includes('future-lights'), drawn.includes('future-house-3')], ['future-ground-fort', true, true]);
+    assert.ok(drawn.slice(1).every((name) => name.startsWith('future-')), String(drawn));
+  });
+
+  test('a house still to be raised leads to where it is, and shows a dot once something waits in it', async () => {
+    state.character.camp.house = { ...state.character.camp.house, level: 0 };
+    const container = await open();
+    assert.equal(link(container, 'house').getAttribute('href'), '#/oboz/house');
+    assert.equal(byClass(container, 'camp-house-dot')[0].hidden, true);
+    state.character.camp.house = { ...state.character.camp.house, level: 1 };
+    state.houseNews = { guest: 0, points: null, attic: null, look: 'thatch' };
+    mounted.update();
+    await settled();
+    assert.deepEqual([link(container, 'house').getAttribute('href'), byClass(container, 'camp-house-dot')[0].hidden], ['#/chata', false]);
+    // None below the level the Chata opens at.
+    state.character.camp.house = null;
+    mounted.update();
+    await settled();
+    assert.equal(link(container, 'house'), undefined);
+  });
+
+  test('a build under way: its scaffold, and the time it has left over it', async () => {
+    const now = Date.now();
+    Object.assign(state.character.camp, { construction: { buildingId: 'anvil', name: 'Kowadło', level: 1, startedAt: now, endsAt: now + 3_600_000, cost: {} } });
+    const container = await open();
+    assert.ok(painted(container).includes('scaffold-1'));
+    assert.match(words(byClass(container, 'camp-plot-timer')[0]), /\d:\d\d/);
+    // Its own screen has it too, faint, as it will stand first.
+    mounted.unmount();
+    const own = await open({ building: 'anvil' });
+    assert.deepEqual(painted(byClass(own, 'building-art--ahead')[0]), ['anvil-1', 'scaffold-1']);
+  });
+
+  test('without the switch the camp keeps its old board, with the row that leads to the Chata', async () => {
+    delete state.content.campBoard;
+    const container = await open();
+    assert.deepEqual([byClass(container, 'camp-scene').length, byClass(container, 'camp-board').length, byClass(container, 'house-way').length], [0, 1, 1]);
+  });
+});

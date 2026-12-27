@@ -19,6 +19,7 @@ import { endAppleLink } from './apple.js';
 import { deleteEverywhere } from './door.js';
 import { serversWith } from './servers.js';
 import { detachRenewals } from './insight.js';
+import { booksGone } from './house-visits.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
@@ -302,6 +303,8 @@ export async function removeAccount(db, session, now) {
       .prepare(`DELETE FROM chat_mentions WHERE character_id IN (${characters}) OR message_id IN (SELECT id FROM chat_messages WHERE user_id = ? OR recipient_id IN (${characters}))`)
       .bind(id, id, id),
     db.prepare(`DELETE FROM chat_messages WHERE user_id = ? OR recipient_id IN (${characters})`).bind(id, id),
+    // The guest books of its characters' houses (house-visits.js).
+    booksGone(db, `IN (${characters})`, id),
     db.prepare('DELETE FROM chat_blocks WHERE user_id = ? OR blocked_id = ?').bind(id, id),
     db.prepare('DELETE FROM news_votes WHERE user_id = ?').bind(id),
     db.prepare(`DELETE FROM chat_closed WHERE character_id IN (${characters}) OR other_id IN (${characters})`).bind(id, id),

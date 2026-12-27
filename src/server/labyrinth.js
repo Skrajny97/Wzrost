@@ -470,6 +470,7 @@ export async function enterLabyrinth(context) {
         ...(healed !== null ? [healed, now] : []),
         row.id,
       ),
+    ...trophyGain.house(db, now),
     ...(Object.keys(kills).length > 0 ? trialProgress(db, row.id, { kills }, now) : []),
     ...(artifact ? [db.prepare('INSERT INTO core_artifacts (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, artifactData(artifact), now)] : []),
     // The cards the creatures left, a copy each (cards.js).
