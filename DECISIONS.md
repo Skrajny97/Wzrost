@@ -24120,3 +24120,7 @@ Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na g
 ## Pustelnik mówi, ile będzie kosztować kolejna zmiana ewolucji (27.12.2026, od 0.8.92)
 
 Autor: „To pokazuj w grze obok pierwszej darmowej ile będzie kosztować kolejna zmiana też”. Kafelek „Zmiana ewolucji” przy pierwszej, darmowej zmianie podaje w skrócie cenę następnej, a strona zmiany i okno potwierdzenia podają ją w całości. Cena jest liczona dla obecnego poziomu, dlatego tekst mówi „na Twoim poziomie”: rośnie razem z postacią, a każda następna zmiana kosztuje dwa razy więcej niż poprzednia. Same ceny się nie zmieniły.
+
+## Starsze iPhone’y: bez wzorców, których Safari nie umie przeczytać (27.12.2026, od 0.8.93)
+
+Od 0.8.91 (27.12.2026, 9:10 UTC) do 0.8.92 gra nie uruchamiała się na Safari starszym niż 16.4. Strona „Autorskiego Wglądu” miała wyrażenie regularne z lookbehind (`(?<=…)`). Gra wychodzi jako jeden połączony skrypt, więc takie miejsce na jednej stronie zatrzymuje całą. Wyrażenie jest napisane inaczej i daje te same napisy, a `test/old-safari.test.js` pilnuje, żeby takie wzorce i bloki `static { }` nie wróciły.

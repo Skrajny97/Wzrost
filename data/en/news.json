@@ -2881,6 +2881,10 @@
     "0.8.92": {
       "title": "Version 0.8.92",
       "body": "- Invasions: both sides have even chances again, also when characters of different levels fight.\n- The Generous Feast is over. The winter quests end on December 27 at midnight, so claim today's rewards. The snow stays until the end of December.\n- The Order Board has a new layout: Bogumił waits at the top, with two tiles under him, Orders and Wanted.\n- The Power of companions has its true value again. Since version 0.8.91 it was too high, most of all at high levels. Their strength in fights stays the same.\n- At the first, free change of evolution the Hermit tells at once what the next one will cost.\n- In the simplified mode the Enchantress shows whose Power a new affix changes: your character's or a companion's.\n- The narrator tells you of the Brotherhood Oak when you open its window, and no longer mentions things that are gone from the game.\n- A replay of a fight at the Expedition Gate no longer shows another ending than the real one."
+    },
+    "0.8.93": {
+      "title": "Version 0.8.93",
+      "body": "- The game starts again on iPhones and iPads with a system older than 16.4. It had not worked there since this morning, since version 0.8.91. We are sorry.\n- On the narrowest phones a large HP fits on one line."
     }
   }
 }
