@@ -702,8 +702,10 @@ a.combat-door:active .combat-door-scene {
 
 /* The five orders of the bag's items in one row: each as wide as its word
    and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
-   on the narrowest phone. */
+   on the narrowest phone. With less room for them than that beside "Sortuj:"
+   they go under it whole (at 344 px "Rodzaj" was left alone in a second row). */
 .bag-sort-options--5 {
+  flex-basis: 252px;
   grid-template-columns: repeat(5, auto);
 }
 
