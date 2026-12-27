@@ -259,8 +259,8 @@
   "classWaitsEvolution": ["{className}: klasa czeka na {level}. poziomie, u progu ewolucji. Urośnie dalej, gdy w zakładce Ewolucja wybierzesz ewolucję. Zdobyte XP klasy nie przepada."],
   "victory": ["Zwycięstwo.", "Walka skończona. Wygrana."],
   "defeat": ["{target} traci przytomność.", "Ciemność. {target} traci przytomność."],
-  "escape": ["{target} ledwo uchodzi z życiem.", "{target} wycofuje się, zanim będzie za późno."],
-  "draw": ["Walka się przeciąga. {target} wycofuje się."],
+  "escape": ["{target} przegrywa i ledwo uchodzi z życiem.", "{target} przegrywa, ale tym razem kończy się na strachu."],
+  "draw": ["Nikt nie potrafi wygrać tej walki, więc kończy się remisem."],
   "recover": ["Odpoczynek: +{hp} HP.", "Krótki oddech: +{hp} HP."],
   "companionDown": ["{name} pada bez sił i do końca wyprawy trzyma się z tyłu.", "{name} nie wstaje po ostatnim ciosie. Dalej idziesz bez wsparcia."],
   "findGold": ["W trawie leży sakiewka: {gold} złota.", "Znaleziono {gold} złota.", "Pod kamieniem błyszczą monety: {gold} złota."],
@@ -337,7 +337,7 @@
   "result": {
     "success": "Wyprawa zakończona.",
     "fainted": "Porażka.",
-    "escaped": "Odwrót."
+    "escaped": "Porażka."
   },
   "page": {
     "toTop": "Na górę"

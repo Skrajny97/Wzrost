@@ -133,7 +133,7 @@ describe("a Kleryk's healing strikes and its blows heal by one share, everywhere
     for (const id of Object.keys(SMITES)) assert.ok(SMITES[id] >= (SMITES[content.evolutionsById[id].from] ?? 0), id);
     for (const key of ['alone', 'aloneSmite', 'aloneSteal']) assert.deepEqual(paramOf(key), {}, key);
     assert.equal(content.balance.combat.soloShare, undefined);
-    assert.equal(content.settlement.arena.duel.solo, undefined);
+    assert.equal(content.settlement.arena.duel, undefined);
     for (const { id, trait } of content.evolutions) {
       assert.doesNotMatch(trait.text, /nikogo u boku|Przeciw graczom|z echami/, id);
       assert.doesNotMatch(english[id].trait.text, /no one at (its|their) side|Against players|allies' echoes/, id);

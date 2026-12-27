@@ -52,6 +52,8 @@
         "moveTime",
         "maxConsecutiveMoves",
         "maxActions",
+        "standstill",
+        "attackMoves",
         "targetWeights",
         "unarmed"
       ],
@@ -167,7 +169,23 @@
         },
         "maxActions": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Każda walka trwa do pokonania jednej ze stron (autor, 27.12.2026: „powinni ogólnie wszyscy walczyć do końca chyba, że wychodzi to na remis i niemożliwość dociągnięcia do końca”). Po tylu ruchach walka, której dalej nikt nie wygrał, jest remisem, żeby jedna walka nie zajęła serwera i raportu na dobre. Do 27.12.2026 po 300 ruchach drużyna robiła odwrót, a na Arenie sędzia liczył HP."
+        },
+        "standstill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["moves", "share"],
+          "properties": {
+            "moves": { "type": "integer", "minimum": 1, "description": "Co tyle ruchów gra patrzy, czy walka zbliża się do końca." },
+            "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "O tyle całego HP musi od poprzedniego razu spaść najniższe HP którejś ze stron. Inaczej nikt nie potrafi wygrać i jest remis." }
+          },
+          "description": "Walka, której nie da się dociągnąć do końca: remis, gdy przez `moves` ruchów żadna ze stron nie jest bliżej przegranej o `share` swojego HP."
+        },
+        "attackMoves": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ile ruchów trwa jeden atak na wspólny pasek HP (Postrach Krainy, Leże Bestii, strażnicy i obrońcy Podboju, strażnicy na szlaku Wyprawy Gildii): tam liczą się zadane obrażenia, a nie wygrana, więc atak ma swój czas."
         },
         "targetWeights": {
           "type": "object",

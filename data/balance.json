@@ -24,7 +24,9 @@
     "speedKPerLevel": 10,
     "moveTime": 100,
     "maxConsecutiveMoves": 3,
-    "maxActions": 300,
+    "maxActions": 3000,
+    "standstill": { "moves": 300, "share": 0.01 },
+    "attackMoves": 300,
     "targetWeights": { "front": 50, "middle": 30, "back": 20 },
     "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 },
     "statDamage": {

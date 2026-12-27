@@ -496,7 +496,7 @@ export function partyEventHunt({ event, result, fight = null, memberId, area, ch
     hunt: {
       areaId: area.id,
       minutes: 0,
-      // A fight lost reads as a faint, one undecided as a retreat; nothing
+      // A fight lost reads as a faint, a draw as an escape; nothing
       // of it is forfeit (no `forfeit`) and no XP is lost.
       result: won === false ? 'fainted' : outcome.kind === 'fight' && won === null ? 'escaped' : 'success',
       xp: share.xp,

@@ -16,7 +16,7 @@
     "hpLost": "Tracisz {hp} HP.",
     "busyHp": "Rany zagoją się po drodze, bo postać jest już zajęta czym innym.",
     "fainted": "Przymierze przegrywa walkę. Każdy uchodzi z życiem, ale z resztką sił.",
-    "draw": "Walka nie ma zwycięzcy. Przymierze wycofuje się bez łupu.",
+    "draw": "Nikt nie potrafi wygrać tej walki, więc Przymierze wraca bez łupu.",
     "boonHaste": "Premia przymierza: ta wyprawa była o {percent}% krótsza.",
     "boonXp": "Premia przymierza: +{percent}% PD z tej wyprawy.",
     "boonGold": "Premia przymierza: +{percent}% złota z tej wyprawy."

@@ -57,7 +57,6 @@ const withPoints = (player, parts, sum, content) => ({
 // that part in each side statistic; `fromMain`, a tenth of all the points
 // taken from the main one, to each side statistic.
 export function statDuels(line, content, { levels = LEVELS[line.stage], seeds = 8, fromMain = true, salt = '' } = {}) {
-  const { drawMargin } = engine.arenaRules(content).duel;
   const lines = linesOf(content).filter(({ stage, id }) => stage === line.stage && id !== line.id);
   const won = {};
   let [steep, asked] = [0, 0];
@@ -91,8 +90,7 @@ export function statDuels(line, content, { levels = LEVELS[line.stage], seeds = 
               ? [paced(mine[name].ally, `${seed}:mine`), paced(times(foe.enemy, by), `${seed}:foe`)]
               : [paced(times(foe.ally, by), `${seed}:foe`), paced(mine[name].enemy, `${seed}:mine`)];
             const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(seed), content, record: false });
-            const ahead = fight.won === null ? engine.judgeShare(fight, [ally]) - engine.judgeShare(fight, [enemy]) : fight.won ? 1 : -1;
-            const result = Math.abs(ahead) <= drawMargin ? 0.5 : ahead > 0 ? 1 : 0;
+            const result = fight.won === null ? 0.5 : fight.won ? 1 : 0;
             all += first ? result : 1 - result;
           }
         }

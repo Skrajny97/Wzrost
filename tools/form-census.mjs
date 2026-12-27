@@ -170,7 +170,6 @@ const duel = (one, two, seed) => {
 };
 // A duel by the Arena's rules with the first one's HP and blows `factor`
 // times as large (src/engine/pvp-arena.js arenaDuel, only the score).
-const rulesNow = engine.arenaRules(content).duel;
 const scaledDuel = (one, two, seed, factor, first) => {
   const [ally, enemy] = first ? [one, two] : [two, one];
   const units = [engine.duelist(ally, 'a0', 'ally', content), engine.duelist(enemy, 'e0', 'enemy', content)];
@@ -180,8 +179,7 @@ const scaledDuel = (one, two, seed, factor, first) => {
   mine.damageScale *= factor;
   const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false });
   if (fight.won !== null) return fight.won === first ? 1 : 0;
-  const gap = engine.judgeShare(fight, [mine]) - engine.judgeShare(fight, [theirs]);
-  return Math.abs(gap) <= rulesNow.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
+  return fight.won === null ? 0.5 : fight.won ? 1 : 0;
 };
 // By how much one is stronger: 1 over the factor at which `pairs` ([one,
 // two, seed]) come out even.
@@ -342,7 +340,6 @@ for (const [formId, list] of groupOf) {
 }
 const kings = groupOf.get('navia-king') ?? [];
 const archers = [...(groupOf.get('celestial-archer') ?? []), ...(groupOf.get('bow-master') ?? [])];
-const rules = engine.arenaRules(content).duel;
 const evenHp = (king, archer, seed) => {
   const one = engine.duelist({ ...king, name: 'k' }, 'a0', 'ally', content);
   const two = engine.duelist({ ...archer, name: 'l' }, 'e0', 'enemy', content);
@@ -350,8 +347,7 @@ const evenHp = (king, archer, seed) => {
   one.hp = two.maxHp;
   const fight = engine.simulateFight({ allies: [one], enemies: [two], rng: engine.createRng(seed), content, record: false });
   if (fight.won !== null) return fight.won ? 1 : 0;
-  const gap = engine.judgeShare(fight, [one]) - engine.judgeShare(fight, [two]);
-  return Math.abs(gap) <= rules.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
+  return fight.won === null ? 0.5 : fight.won ? 1 : 0;
 };
 for (const king of kings) {
   for (const archer of archers) {

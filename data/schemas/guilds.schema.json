@@ -4899,7 +4899,6 @@
         "maxTeams",
         "battleHour",
         "league",
-        "battle",
         "reward",
         "chest",
         "backdrop",
@@ -4957,21 +4956,6 @@
                   }
                 }
               }
-            }
-          }
-        },
-        "battle": {
-          "description": "Bitwa drużyn (798 A): sędzia kończy ją po tylu ruchach co każdą walkę (balance.json combat.maxActions); wygrywa strona, której zostało razem więcej własnego HP (1496 A; obrażenia przyjęte przez przywołańce liczą się, jakby trafiły w postacie), a przy różnicy najwyżej drawMargin jest remis.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "drawMargin"
-          ],
-          "properties": {
-            "drawMargin": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
             }
           }
         },
@@ -5085,8 +5069,7 @@
             "noneNext",
             "noGuild",
             "how",
-            "limitWin",
-            "limitDraw",
+            "standstill",
             "errors",
             "rivalLabel",
             "teamsFor",
@@ -5460,16 +5443,7 @@
                 "minLength": 1
               }
             },
-            "limitWin": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 50,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "limitDraw": {
+            "standstill": {
               "type": "array",
               "minItems": 1,
               "maxItems": 50,
