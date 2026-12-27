@@ -118,7 +118,7 @@ function savedPlace() {
 // over the „Powrót” at the top.
 function room() {
   const menu = desktopLayout() ? $('#menu') : null;
-  const top = ($('#topbar')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const top = Math.max(0, $('#topbar')?.getBoundingClientRect().bottom ?? 0) + 8;
   const bars = [...document.querySelectorAll(menu ? '.pending-bar' : '#menu .nav, .pending-bar')].filter((bar) => !bar.hidden).map((bar) => bar.getBoundingClientRect().top);
   const floor = bars.length ? Math.min(...bars) : window.innerHeight;
   return { top, bottom: Math.max(top, floor - 8 - SIZE), left: menu?.getBoundingClientRect().right ?? 0, right: document.documentElement.clientWidth };

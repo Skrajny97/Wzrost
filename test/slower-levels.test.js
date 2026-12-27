@@ -3,7 +3,9 @@
 // src/server/slower-levels.js): the migration changes no bar, so the code of
 // before reads them as ever; the new code plays by the old levels for half an
 // hour, and then counts every bar anew, once, in one batch. On the game's
-// database, on the test version's and on server 1's. The names are synthetic.
+// database, and at once on server 1's, whose old curve is nowhere else. And the
+// release after, in which server 1 got the pace of the game
+// (0353_server_1_levels.sql). The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -14,35 +16,33 @@ import * as e from '../src/engine/index.js';
 import { readFeatures, serverPace } from '../src/server/features.js';
 import { loadData } from '../tools/validate-data.mjs';
 import { useServer } from './helpers/server.js';
-import { MARK, freshIsolate } from './helpers/slower-day.js';
+import { MARK, SERVER_1, freshIsolate } from './helpers/slower-day.js';
 import { useTwoServers } from './helpers/two-servers.js';
 
 const raw = loadData();
-const [before, server0, server1] = ['data', '0', '1'].map((id) => e.buildContent(e.withPace(raw, id)));
+const [before, game] = ['data', '0'].map((name) => e.buildContent(e.withPace(raw, name)));
 const LEVELS = Array.from({ length: 500 }, (_, index) => index + 1);
 const ONE = "INSERT INTO server_settings (key, value) VALUES ('server', '1')";
 const HERO = { name: 'Dobrawa', classId: 'warrior', appearance: 'female' };
-const WORKS = '{"mining":{"level":4,"xp":7},"cooking":{"level":1,"xp":0}}';
+const works = (minutes) => JSON.stringify({ mining: { level: 4, xp: minutes }, cooking: { level: 1, xp: 0 } });
 const PREFS = '{"simple":false}';
-// On the test version the characters have a level kept already, by its first curve.
-const TESTS = '{"simple":false,"kept":3}';
 const T0 = Date.UTC(2026, 11, 28, 5);
 
 const needs = (content) => ({ was: LEVELS.map((level) => e.xpToNext(level, content)), classWas: LEVELS.map((level) => e.classXpToNext(level, content)) });
 const markOf = async (base) => JSON.parse((await base.prepare("SELECT value FROM server_settings WHERE key = 'slower_levels'").first('value')) ?? 'null');
 const rowsOf = async (base) => (await base.prepare('SELECT * FROM characters ORDER BY id').all()).results;
 // The character's bars at these shares of what its levels need by `was` and `classWas`.
-const put = (base, { was, classWas }, level, classLevel, [share, classShare], prefs = PREFS) =>
+const put = (base, { was, classWas }, level, classLevel, [share, classShare]) =>
   base
     .prepare('UPDATE characters SET level = ?, class_level = ?, xp = ?, class_xp = ?, professions = ?, prefs = ?, tutorial = NULL')
-    .bind(level, classLevel, Math.floor(was[level - 1] * share), Math.floor(classWas[classLevel - 1] * classShare), WORKS, prefs)
+    .bind(level, classLevel, Math.floor(was[level - 1] * share), Math.floor(classWas[classLevel - 1] * classShare), works(8), PREFS)
     .run();
 // The hours a level took by the needs of a mark.
 const hoursBy = ({ was }, levels) => levels.map((level) => Number((was[level - 1] / e.xpPerHour(level, before)).toFixed(1)));
 // What the bars come to: the same share of what the levels need from now on.
-const moved = (row, { was, classWas }, content) => ({
-  xp: Math.floor((row.xp * e.xpToNext(row.level, content)) / was[row.level - 1]),
-  class_xp: Math.floor((row.class_xp * e.classXpToNext(row.class_level, content)) / classWas[row.class_level - 1]),
+const moved = (row, { was, classWas }) => ({
+  xp: Math.floor((row.xp * e.xpToNext(row.level, game)) / was[row.level - 1]),
+  class_xp: Math.floor((row.class_xp * e.classXpToNext(row.class_level, game)) / classWas[row.class_level - 1]),
   version: row.version + 1,
 });
 
@@ -109,19 +109,19 @@ describe('on the day of the release, over both servers', () => {
 
     const there = await me('/api/s1/character', 1);
     const [row] = await rowsOf(one);
-    const { xp, class_xp: classXp, version } = moved(had.oneRow, had.one, server1);
-    assert.deepEqual([there.level, there.xp, there.xpToNext, there.classXp, there.classXpToNext], [12, xp, e.xpToNext(12, server1), classXp, e.classXpToNext(14, server1)]);
+    const { xp, class_xp: classXp, version } = moved(had.oneRow, had.one);
+    assert.deepEqual([there.level, there.xp, there.xpToNext, there.classXp, there.classXpToNext], [12, xp, e.xpToNext(12, game), classXp, e.classXpToNext(14, game)]);
     assert.ok(row.version >= version && Math.abs(row.xp / there.xpToNext - 0.6) < 0.001 && Math.abs(row.class_xp / there.classXpToNext - 0.35) < 0.001);
-    // Nothing else of server 1 moves: its professions and openings were its own from the start.
-    assert.deepEqual([row.professions, JSON.parse(row.prefs).kept, await markOf(one)], [WORKS, undefined, null]);
+    // Nothing else of server 1 moves by the mark.
+    assert.deepEqual([row.professions, JSON.parse(row.prefs).kept, await markOf(one)], [works(8), undefined, null]);
   });
 
   test('then the first requests count every bar once, however many come together, and the new levels are on', async () => {
     const answers = await Promise.all([1, 2, 3, 4].map(() => me('/api/character', 30.1)));
-    const { xp, class_xp: classXp } = moved(had.zeroRow, needs(before), server0);
-    for (const seen of answers) assert.deepEqual([seen.level, seen.xp, seen.xpToNext, seen.classLevel, seen.classXp, seen.classXpToNext], [214, xp, e.xpToNext(214, server0), 231, classXp, e.classXpToNext(231, server0)]);
+    const { xp, class_xp: classXp } = moved(had.zeroRow, needs(before));
+    for (const seen of answers) assert.deepEqual([seen.level, seen.xp, seen.xpToNext, seen.classLevel, seen.classXp, seen.classXpToNext], [214, xp, e.xpToNext(214, game), 231, classXp, e.classXpToNext(231, game)]);
     const [row] = await rowsOf(zero);
-    assert.deepEqual([row.level, row.xp, row.class_xp, JSON.parse(row.professions), JSON.parse(row.prefs), await markOf(zero)], [214, xp, classXp, { mining: { level: 4, xp: 14 }, cooking: { level: 1, xp: 0 } }, { simple: false, kept: 214 }, null]);
+    assert.deepEqual([row.level, row.xp, row.class_xp, row.professions, JSON.parse(row.prefs), await markOf(zero)], [214, xp, classXp, works(16), { simple: false, kept: 214 }, null]);
     assert.equal((await get('/api/health', 30.2)).data.levels, undefined);
     assert.equal((await ask('GET', '/api/content', { headers: at(30.2) })).data.unlocks.find((unlock) => unlock.id === 'arena').level, 40);
     // The next isolate finds nothing to do.
@@ -151,37 +151,30 @@ describe('the count itself', () => {
     }
   };
 
-  test('of two isolates at the same moment one counts, on each of the three databases', async () => {
-    for (const [PACE, prefs, content] of [['0', PREFS, server0], ['0', TESTS, server0], ['1', PREFS, server1], ['1', TESTS, server1]]) {
-      await base.prepare("DELETE FROM server_settings WHERE key = 'server'").run();
-      if (PACE === '1') await base.prepare(ONE).run();
+  test('of two isolates at the same moment one counts, on both databases', async () => {
+    for (const plays of ['data', undefined]) {
+      if (!plays) await base.prepare(ONE).run();
       for (const [level, classLevel] of [[1, 1], [3, 6], [9, 17], [28, 31], [120, 140], [214, 231], [300, 322]]) {
         for (const share of [0, 0.5, 0.999]) {
-          await base.prepare('UPDATE characters SET prefs = ?').bind(prefs).run();
+          // On that day nobody in the game had a level kept yet.
+          await base.prepare('UPDATE characters SET prefs = ?').bind(PREFS).run();
           await base.prepare(MARK).run();
           const mark = await markOf(base);
-          await put(base, mark, level, classLevel, [share, share], prefs);
+          assert.equal(mark.plays, plays);
+          await put(base, mark, level, classLevel, [share, share]);
           const [was] = await rowsOf(base);
-          readFeatures({ PACE });
           const isolates = await Promise.all([freshIsolate(), freshIsolate()]);
           const { WAIT } = isolates[0];
-          assert.equal(mark.plays, PACE === '0' && prefs === PREFS ? 'data' : undefined);
-          if (mark.plays) await isolates[0].levelsReady({ DB: base }, T0);
-          assert.equal((await markOf(base)).since, mark.plays && T0);
+          if (plays) await isolates[0].levelsReady({ DB: base }, T0);
+          assert.equal((await markOf(base)).since, plays && T0);
           await Promise.all(isolates.map(({ levelsReady }) => levelsReady({ DB: base }, T0 + WAIT + 5000)));
           const [row] = await rowsOf(base);
-          const all = { ...was, ...moved(was, mark, content), ...(mark.plays && { professions: '{"mining":{"level":4,"xp":14},"cooking":{"level":1,"xp":0}}', prefs: JSON.stringify({ simple: false, kept: level }) }) };
-          assert.deepEqual(row, all, `${PACE} ${prefs}, ${level}/${classLevel}, ${share}`);
-          assert.ok(row.xp < e.xpToNext(level, content) && row.class_xp < e.classXpToNext(classLevel, content));
-          assert.deepEqual([await markOf(base), serverPace()], [null, PACE]);
+          assert.deepEqual(row, { ...was, ...moved(was, mark), professions: works(plays ? 16 : 8), prefs: plays ? JSON.stringify({ simple: false, kept: level }) : PREFS }, `${plays}, ${level}/${classLevel}, ${share}`);
+          assert.ok(row.xp < e.xpToNext(level, game) && row.class_xp < e.classXpToNext(classLevel, game));
+          assert.deepEqual([await markOf(base), serverPace()], [null, '0']);
         }
       }
     }
-    // The test version's own curve, the first of these levels, by its hours.
-    await base.prepare("DELETE FROM server_settings WHERE key = 'server'").run();
-    await base.prepare('UPDATE characters SET prefs = ?').bind(TESTS).run();
-    await base.prepare(MARK).run();
-    assert.deepEqual(hoursBy(await markOf(base), [20, 50, 100, 200, 250, 300, 500]), [1.6, 12.8, 26.1, 72.5, 120.7, 201, 789.9]);
   });
 
   test('a batch that fails changes nothing: the game goes on by the old levels, and the next request tries again', async () => {
@@ -198,21 +191,20 @@ describe('the count itself', () => {
     assert.deepEqual([await rowsOf(base), serverPace(), (await markOf(base)).since], [rows, 'data', T0]);
     await levelsReady({ DB: base }, T0 + WAIT + 6000);
     const [row] = await rowsOf(base);
-    assert.deepEqual([row.xp, serverPace(), await markOf(base)], [moved(rows[0], needs(before), server0).xp, '0', null]);
+    assert.deepEqual([row.xp, serverPace(), await markOf(base)], [moved(rows[0], needs(before)).xp, '0', null]);
   });
 
   test('where the old levels are nowhere else any more, a request whose batch fails goes on by the new ones, and the next one counts', async () => {
     await base.prepare(ONE).run();
     await base.prepare(MARK).run();
-    readFeatures({ PACE: '1' });
     const mark = await markOf(base);
     await put(base, mark, 12, 14, [0.6, 0.35]);
     const rows = await rowsOf(base);
     const { levelsReady } = await freshIsolate();
     await quiet(() => levelsReady({ DB: broken() }, T0));
-    assert.deepEqual([await rowsOf(base), await markOf(base), serverPace()], [rows, mark, '1']);
+    assert.deepEqual([await rowsOf(base), await markOf(base), serverPace()], [rows, mark, '0']);
     await levelsReady({ DB: base }, T0 + 1000);
-    assert.equal((await rowsOf(base))[0].xp, moved(rows[0], mark, server1).xp);
+    assert.equal((await rowsOf(base))[0].xp, moved(rows[0], mark).xp);
   });
 
   test('a batch done whose answer got lost is not done again', async () => {
@@ -224,7 +216,7 @@ describe('the count itself', () => {
     const lost = { prepare: (sql) => base.prepare(sql), batch: async (statements) => { await base.batch(statements); throw new Error('Network connection lost.'); } };
     await quiet(() => levelsReady({ DB: lost }, T0 + WAIT + 5000));
     const [{ xp }] = await rowsOf(base);
-    assert.deepEqual([xp, await markOf(base), serverPace()], [moved(was, needs(before), server0).xp, null, '0']);
+    assert.deepEqual([xp, await markOf(base), serverPace()], [moved(was, needs(before)).xp, null, '0']);
     await (await freshIsolate()).levelsReady({ DB: base }, T0 + WAIT + 6000);
     assert.equal((await rowsOf(base))[0].xp, xp);
   });
@@ -266,6 +258,59 @@ describe('the count itself', () => {
     await levelsReady({ DB: base }, T0 + WAIT + 1600);
     assert.ok(performance.now() - from >= 390);
     assert.equal(await markOf(base), null);
+  });
+});
+
+describe('server 1 gets the pace of the game in the release after', () => {
+  const { call, db, signUp } = useServer({ PACE: '0' });
+  // What its levels needed in 0.8.95 and what they need from now on, as the migration has them.
+  const [was, now] = [...SERVER_1.matchAll(/'(\[\d[^']*\])' AS (?:was|now)/g)].map(([, list]) => JSON.parse(list));
+  const steep = { was, classWas: was.map((need) => (need * 3) / 5) };
+  let base;
+  beforeEach(async () => {
+    const { cookie } = await signUp('pierwsza');
+    await call('POST', '/api/character', { cookie, body: HERO });
+    base = await db();
+    readFeatures({ PACE: '0' });
+  });
+
+  test('to the levels of the game, none of which needs more than it did there, so the version before gives nobody a level by it', () => {
+    assert.deepEqual([now, now.map((need) => (need * 3) / 5)], [needs(game).was, needs(game).classWas]);
+    assert.ok(was.length === 500 && was.every((need, index) => need >= now[index]));
+    assert.deepEqual(hoursBy(steep, [10, 20, 50, 100, 150, 250, 300, 500]), [1.1, 18, 31.4, 41.8, 68.5, 231.5, 429.4, 1386.9]);
+  });
+
+  test('every bar stays filled by the same share, the professions too, and only on its own database', async () => {
+    await base.prepare('DELETE FROM server_settings').run();
+    await put(base, steep, 12, 14, [0.6, 0.35]);
+    const rows = await rowsOf(base);
+    await base.prepare(SERVER_1).run();
+    assert.deepEqual(await rowsOf(base), rows);
+    await base.prepare(ONE).run();
+    for (const [level, classLevel] of [[1, 1], [3, 6], [9, 17], [28, 31], [120, 140], [500, 500]]) {
+      for (const share of [0, 0.5, 0.999]) {
+        await put(base, steep, level, classLevel, [share, share]);
+        const [before] = await rowsOf(base);
+        await base.prepare(SERVER_1).run();
+        const [row] = await rowsOf(base);
+        assert.deepEqual(row, { ...before, ...moved(before, steep), professions: works(4) }, `${level}/${classLevel}, ${share}`);
+        assert.ok(row.xp < e.xpToNext(level, game) && row.class_xp < e.classXpToNext(classLevel, game));
+      }
+    }
+  });
+
+  test('where the mark of 0.8.95 still waits for the first request, the bars go straight from the curve before it', async () => {
+    await base.prepare(ONE).run();
+    await base.prepare(MARK).run();
+    const mark = await markOf(base);
+    await put(base, mark, 12, 14, [0.6, 0.35]);
+    const [before] = await rowsOf(base);
+    await base.prepare(SERVER_1).run();
+    const [waits] = await rowsOf(base);
+    assert.deepEqual([waits, await markOf(base)], [{ ...before, professions: works(4), version: before.version + 1 }, mark]);
+    await (await freshIsolate()).levelsReady({ DB: base }, T0);
+    const [row] = await rowsOf(base);
+    assert.deepEqual([row, await markOf(base)], [{ ...waits, ...moved(waits, mark) }, null]);
   });
 });
 

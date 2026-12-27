@@ -44,7 +44,18 @@ export const COMBAT_MODES = [
   { id: 'invasions', label: 'Najazdy', hash: '#/najazdy', icon: 'rift', unlock: 'arena', here: () => state.content?.invasions === true },
   { id: 'world-boss', label: 'Postrach Krainy', hash: '#/postrach', icon: 'swords', unlock: 'world-boss' },
   { id: 'cultivation', label: 'Kultywacja', hash: '#/kultywacja', icon: 'spirit', unlock: 'cultivation' },
+  // The Skraj Wszechświata (data/edge.json; the author, 27.12.2026), the end of
+  // the game to come: a wide square under the others from a character's level
+  // `seenFrom` on, closed till the levels it asks for, and till it is built.
+  { id: 'edge', label: 'Skraj Wszechświata', icon: 'star', wide: true, here: () => (state.character?.level ?? 0) >= (state.content?.edge?.seenFrom ?? Infinity), closed: edgeLock },
 ];
+
+// Its lock in the menu, short as the others', and in full under the square.
+function edgeLock(full = false) {
+  const { level, classLevel } = state.content.edge;
+  if (state.character.level >= level && state.character.classLevel >= classLevel) return t('wkrótce');
+  return full ? t('od {level}. poziomu postaci i klasy', { level }) : t('poz. {level}', { level });
+}
 
 // What lights a part, in a few words for a screen reader, or nothing: an
 // exploration's report to claim, a Skrzynia Bossa to open
@@ -64,7 +75,7 @@ const MODE_NEWS = {
 export function combatModeList() {
   return COMBAT_MODES.filter((mode) => (!mode.unlock || unlockInfo(mode.unlock)) && (mode.here?.() ?? true)).map((mode) => ({
     ...mode,
-    lock: mode.unlock && !isUnlocked(mode.unlock) ? t('poz. {level}', { level: unlockInfo(mode.unlock).level }) : null,
+    lock: mode.closed ? mode.closed() : mode.unlock && !isUnlocked(mode.unlock) ? t('poz. {level}', { level: unlockInfo(mode.unlock).level }) : null,
   }));
 }
 
@@ -92,19 +103,20 @@ export const combatHome = () => (combatHubOn() ? COMBAT_HUB : '#/walka');
 function door(mode) {
   const news = combatModeNews(mode.id);
   const art = squareArt(`combat-${mode.id}`);
+  const lock = mode.closed ? mode.closed(true) : mode.lock;
   const body = [
     h(
       'span',
       { class: 'combat-door-scene' },
-      art && h('img', { class: 'combat-door-art', src: art, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }),
+      art && h('img', { class: 'combat-door-art', src: art, alt: '', width: mode.wide ? 384 : 126, height: mode.wide ? 128 : 126, decoding: 'async', draggable: 'false' }),
       mode.lock && h('span', { class: 'combat-door-lock' }, icon('lock', { size: 24 })),
     ),
     h('span', { class: 'combat-door-name' }, t(mode.label), news && newsDot(news)),
-    mode.lock && h('span', { class: 'combat-door-level', text: mode.lock }),
+    lock && h('span', { class: 'combat-door-level', text: lock }),
   ];
   if (mode.lock) {
-    const said = t('{name}: od poziomu postaci {level}', { name: t(mode.label), level: unlockInfo(mode.unlock).level });
-    return h('div', { class: 'combat-door combat-door--locked', 'data-mode': mode.id, role: 'img', 'aria-label': said }, body);
+    const said = mode.closed ? `${t(mode.label)}: ${lock}` : t('{name}: od poziomu postaci {level}', { name: t(mode.label), level: unlockInfo(mode.unlock).level });
+    return h('div', { class: `combat-door combat-door--locked${mode.wide ? ' combat-door--wide' : ''}`, 'data-mode': mode.id, role: 'img', 'aria-label': said }, body);
   }
   return h('a', { class: 'combat-door', 'data-mode': mode.id, href: mode.hash }, body);
 }

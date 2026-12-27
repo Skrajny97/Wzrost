@@ -222,9 +222,9 @@ export function threatParty({ character: own, equipped, areaId, hp = null, hpSha
   const classLevel = fightingClassLevel([character, ...partners.map((one) => one.character)]);
   const players = 1 + others.length;
   const strength = exploreStrength(area, character.level, content, hard, { classLevel, players });
-  // In a safe place one only flees from the elite, the champion and the
-  // wanted target, so none of them costs a defeat, and none is met for sure:
-  // a retreat would only make the exploration shorter and the number lower.
+  // In a safe place losing to the elite, the champion or the wanted target
+  // costs nothing (hunt.js), and none is met for sure: such a loss would
+  // only make the exploration shorter and the number lower.
   const target = !area.safe && wantedOf(content) && wanted && wanted.areaId === area.id ? wanted : null;
   const targetStrength = target ? wantedStrength(area, /** @type {any} */ (target), strength, content) : strength;
   return { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, classLevel, players, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
@@ -370,12 +370,12 @@ function tripsOf(minutes, party, foe, content, whole) {
   const seekings = shuffled(STRATA, createRng(`threat-seeks:${area.id}`)).map((order) => order % Math.max(1, fights - 1));
 
   // One fight of `trip` against `encounter` from `state`, which it leaves as
-  // the exploration goes on: 'won', 'lost' or 'drawn'.
+  // the exploration goes on: 'lost' ends it, a draw does not (hunt.js).
   /**
    * @param {State} state
    * @param {Record<string, any>} encounter
    * @param {Rng} rng
-   * @returns {'won' | 'lost' | 'drawn'}
+   * @returns {'won' | 'lost'}
    */
   const fought = (state, encounter, rng) => {
     const kit = fightPotions(state.left, party.healBelow, content);
@@ -397,7 +397,6 @@ function tripsOf(minutes, party, foe, content, whole) {
       const from = drinker >= 0 ? state.partnerLeft[drinker] : state.left;
       from[id] = (from[id] ?? 0) - 1;
     });
-    if (result.won === null) return 'drawn';
     if (result.won === false) return 'lost';
     /** @param {string} id */
     const after = (id) => /** @type {{ hp: number, mana?: number } | undefined} */ (result.units.find((/** @type {{ id: string }} */ unit) => unit.id === id));

@@ -98,8 +98,8 @@ export async function huntMany(kind, choices, along, navigate, done = null) {
     if (error) throw error;
     return;
   }
-  const badges = { success: t('Udane'), fainted: t('Porażka'), escaped: t('Odwrót') };
-  const kinds = { success: 'win', fainted: 'loss', escaped: 'draw' };
+  const badges = { success: t('Udane'), fainted: t('Porażka'), escaped: t('Porażka') };
+  const kinds = { success: 'win', fainted: 'loss', escaped: 'loss' };
   const sum = (pick) => reports.reduce((total, report) => total + (pick(report.summary) ?? 0), 0);
   bulkSheet({
     title: kind === 'flash' ? t('Błyskawiczne polowania') : t('Szybkie Polowania'),

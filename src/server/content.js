@@ -64,6 +64,7 @@ import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
+import edge from '../../data/edge.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
 import insight from '../../data/insight.json' with { type: 'json' };
 import house from '../../data/house.json' with { type: 'json' };
@@ -124,6 +125,7 @@ import enBrotherhoodWords from '../../data/en/brotherhood-words.json' with { typ
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
+import enEdge from '../../data/en/edge.json' with { type: 'json' };
 import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
 import enHouse from '../../data/en/house.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
@@ -183,6 +185,7 @@ const polishData = {
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
+  edge,
   invasions,
   house,
   trophies,
@@ -246,6 +249,7 @@ export const OVERLAYS = {
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
+    edge: enEdge,
     invasions: enInvasions,
     house: enHouse,
     trophies: enTrophies,
@@ -427,8 +431,8 @@ function prepare(built, lang) {
   return built;
 }
 
-// The content by the server's pace (PACE, features.js), one of them for a
-// deployment, and by the language: the server's numbers are laid over the data
+// The content by the pace of the game (PACE, features.js), one of them for a
+// deployment, and by the language: its numbers are laid over the data
 // before anything reads it (withPace in the engine).
 /** @type {Record<string, Record<string, any>>} */
 const contentByPace = { 0: { pl: prepare(buildContent(withPace(polishData, '0')), 'pl') } };
@@ -690,6 +694,9 @@ export function publicContent() {
     // Whether the Walka has its Najazdy (src/client/invasions.js), where
     // INVASIONS is on (features.js); their words come with the module.
     invasions: invasionsOn() && Boolean(game.invasions),
+    // The Skraj Wszechświata's wide square in the Walka, closed till the
+    // module comes (data/edge.json, combat-modes.js).
+    edge: game.edge && { seenFrom: game.edge.seenFrom, level: game.edge.level, classLevel: game.edge.classLevel },
     // Whether a character may have a Chata (house.js), only where HOUSE is on
     // (features.js): elsewhere the page is told nothing of it. The rest
     // comes with the house itself.
@@ -855,8 +862,7 @@ export function publicContent() {
     scrapperPick,
     // The places of the Osada's board, for their shortcuts under the Osada
     // in the computer's menu (src/client/layout.js); `opens`: the unlock of a
-    // place that opens later than the Osada itself, on a server whose pace
-    // says so (features.js, serverPace).
+    // place that opens later than the Osada itself, by the pace (pace.js).
     settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon, opens }) => ({ id, name, ...(soon && { soon: true }), ...(opens && { opens }) })),
     // The oak of the Bractwa in the Osada (settlement-oak.js,
     // src/client/oak.js): its privileges in words, by their boughs, in the

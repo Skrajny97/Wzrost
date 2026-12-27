@@ -75,6 +75,7 @@
     "voidInvasionText": "{name} did not finish that exploration, so there was no fight. You get this Invasion back.",
     "wonDefenceText": "At the end of your exploration {name} steps out of the Rift. You win that fight.",
     "lostDefenceText": "At the end of your exploration {name} steps out of the Rift and wins, taking {toll}% of its gold and materials.",
+    "standstill": "The Invader can't beat this team, so they leave with nothing.",
     "withPenalty": "The Invader's Penalty: −{penalty}% HP, strength of blows and loot.",
     "taken": "Taken from the exploration",
     "chest": "Rift Chest",

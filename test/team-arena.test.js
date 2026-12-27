@@ -2,8 +2,7 @@
 // src/server/team-arena.js): in the engine, the team (the character with
 // the companions who go on its explorations, at most two), the battle's
 // determinism, everyone as on its card and by the rules of every other
-// fight (26.12.2026), the judge after as many moves as any fight, its own
-// numbers and its table's rewards at their share of the duels'; through the
+// fight (26.12.2026), fought to the end (27.12.2026), its own numbers and its table's rewards at their share of the duels'; through the
 // API, its
 // own team ratings beside the duels', rivals only of other accounts and
 // only with a team, a fight refused without one, both ratings moved and the
@@ -130,7 +129,7 @@ describe("the Arena drużynowa's rules", () => {
     // in the duels and here, a companion's by its form's stage (#416). Level
     // 230: a companion of a druid's form of the third stage; level 310: of
     // the fourth, against a summoner's of the fourth stage too.
-    assert.deepEqual(rules.battle, { drawMargin: 0.02 });
+    assert.equal(rules.battle, undefined);
     const stages = (fighter) => fighter.companions.map((one) => content.evolutionsById[companionCombatant(one, { level: fighter.character.level, classLevel: fighter.character.classLevel }, content).companionForm].stage);
     for (const [level, stage] of [[230, 3], [310, 4]]) {
       const attacker = team('warrior', level, 'Ala', 2, 1);
@@ -146,30 +145,21 @@ describe("the Arena drużynowa's rules", () => {
     }
   });
 
-  test('the judge ends a battle after as many moves as any fight: the team with more of its HP bars left wins, about as much is a draw', () => {
+  test('a battle goes on to the end, and one nobody can finish is a draw (27.12.2026)', () => {
     const attacker = team('warrior', 100, 'Ala');
     const defender = team('cleric', 100, 'Bolek');
-    const none = teamBattle({ attacker, defender, seed: 'limit' }, withMoves(0));
-    assert.equal(none.limit, true);
-    assert.deepEqual(none.shares, { attacker: 1, defender: 1 });
-    assert.equal(none.result, 'draw');
-    assert.equal(none.fight.draw, true);
-    assert.equal(none.fight.events.at(-1).kind, 'limit');
-    assert.equal(none.fight.events.at(-1).text, rules.texts.limitDraw[0].replace('{moves}', '0'));
-    let judged = 0;
-    for (const seed of ['a', 'b', 'c', 'd']) {
-      const battle = teamBattle({ attacker, defender, seed }, withMoves(6, { battle: { drawMargin: 0 } }));
-      if (!battle.limit) continue;
-      judged += 1;
-      assert.equal(battle.moves, 6);
-      const { attacker: mine, defender: theirs } = battle.shares;
-      assert.equal(battle.result, mine === theirs ? 'draw' : mine > theirs ? 'win' : 'loss');
-      if (battle.result === 'draw') continue;
-      const percent = (share) => Math.max(0, Math.round(share * 100));
-      const [ahead, more, less] = battle.result === 'win' ? ['Ala', mine, theirs] : ['Bolek', theirs, mine];
-      assert.equal(battle.fight.events.at(-1).text, `Po 6 ruchach walkę kończy sędzia: drużynie postaci ${ahead} zostało razem więcej HP (${percent(more)}% wobec ${percent(less)}%).`);
+    for (const moves of [0, 6]) {
+      const battle = teamBattle({ attacker, defender, seed: 'limit' }, withMoves(moves));
+      assert.equal(battle.limit, true);
+      assert.equal(battle.moves, moves);
+      assert.equal(battle.result, 'draw');
+      assert.equal(battle.fight.draw, true);
+      assert.equal(battle.fight.events.at(-1).kind, 'limit');
+      assert.equal(battle.fight.events.at(-1).text, 'Żadna z drużyn nie potrafi pokonać drugiej, więc jest remis.');
     }
-    assert.ok(judged > 0, 'some battle reaches the judge');
+    const whole = teamBattle({ attacker, defender, seed: 'limit' }, content);
+    assert.equal(whole.limit, false);
+    assert.equal(whole.shares[whole.result === 'win' ? 'defender' : 'attacker'], 0);
   });
 
   test('two companions beside a character win against the same character alone', () => {
@@ -185,7 +175,6 @@ describe("the Arena drużynowa's rules", () => {
     assert.equal(own.rivals, rules.rivals);
     assert.equal(own.rating, rules.rating);
     assert.equal(own.season, rules.season);
-    assert.equal(own.duel, content.settlement.arena.duel);
     assert.equal(own.rewards, content.settlement.arena.rewards);
     // Its numbers, not the duels': other ones count.
     const other = teamArenaContent(withTeams({ fightsPerDay: 7, rating: { ...rules.rating, attackK: 64, defenceK: 8 } }));
@@ -265,13 +254,12 @@ describe('the Arena drużynowa through the API', () => {
     );
     assert.ok(view.team.companions.every((one) => one.className && one.classId && one.appearance));
     assert.equal(view.numbers.most, 2);
-    // The rules tell of one set of rules everywhere and name the moves after
-    // which the judge ends a battle, any fight's (26.12.2026; 40 for each
-    // fighter before), and every number they name is there.
-    assert.equal(view.numbers.moves, content.balance.combat.maxActions);
+    // The rules tell of one set of rules everywhere and of battles to the
+    // end, and every number they name is there.
+    assert.match(view.texts.rules, /Walczycie do końca/);
     assert.match(view.texts.rules, /Zasady walki są takie same jak wszędzie w grze/);
-    assert.deepEqual(view.texts.rules.match(/\{\w+\}/g), ['{perDay}', '{most}', '{moves}']);
-    assert.deepEqual(Object.keys(view.numbers).sort(), ['most', 'moves', 'perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
+    assert.deepEqual(view.texts.rules.match(/\{\w+\}/g), ['{perDay}', '{most}']);
+    assert.deepEqual(Object.keys(view.numbers).sort(), ['most', 'perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
     assert.equal(view.texts.weaker, undefined);
     assert.equal(view.texts.tab, rules.texts.tab);
     // The duels' look names its tab and the rewards waiting.

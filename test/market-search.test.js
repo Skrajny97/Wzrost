@@ -262,7 +262,7 @@ describe('the search over the offers, through the API', () => {
       [offered.saber, offered['band-ring']],
     );
     assert.deepEqual([found.view.tier, found.counts.tiers], ['3', { 1: 1, 3: 2 }]);
-    assert.deepEqual(found.tiers[2], { id: '3', name: 'Tier III', classLevel: 25 });
+    assert.deepEqual(found.tiers[2], { id: '3', name: 'Ranga III', classLevel: 25 });
   });
 
   test('"Dla mnie" for a companion: what it can put on now, and what it wears for the comparison', async () => {

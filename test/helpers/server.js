@@ -67,9 +67,8 @@ export function useServer(vars = {}) {
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so. And „Autorski Wgląd” (INSIGHT, insight-pass.test.js),
   // off in the game until the author says so: its card in the Sklep Systemu.
-  // And the pace of a server (PACE): the data's own numbers, as the other
-  // tests were written with them, for no server has the name "data". The
-  // game's ("0") and the other server's only where a test names them
+  // And the pace of the game (PACE): the data's own numbers, as the other
+  // tests were written with them. The game's ("0") only where a test names it
   // (pace-gates.test.js, pace-old.test.js).
   const server = createTestHarness({
     workers: [

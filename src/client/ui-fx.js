@@ -6,7 +6,8 @@
 // instead of jumping to it.
 // - The gold and the Punkty Systemu of the top bar are counted up or down
 //   (showPurse). What a button brought flies from it into them, and a price
-//   flies the other way.
+//   flies the other way. More of either that came by itself, a sale or a
+//   defence while the player did something else, is only written (earnings.js).
 // - A bar with its number, drawn anew, slides from where the page showed it
 //   last (slide): the relation with a resident, the oak's next acorn.
 // - What is bought flies into the menu's „Postać”, where the bag is, and a gift
@@ -17,6 +18,7 @@
 // (motion.js) nothing moves.
 
 import { h, say } from './dom.js';
+import { earnedNow } from './earnings.js';
 import { motionOn } from './motion.js';
 import { state } from './state.js';
 
@@ -182,7 +184,7 @@ export function showPurse(kind, { element, row, picture, value, format }) {
     return;
   }
   const mark = row.firstElementChild?.getBoundingClientRect();
-  if (shown?.element !== element || !uiMoving() || !mark || !inSight(mark)) {
+  if (shown?.element !== element || !uiMoving() || !mark || !inSight(mark) || (value > shown.value && !earnedNow())) {
     cancelAnimationFrame(shown?.frame);
     purse.set(kind, { element, value, number: value, frame: 0, waits: false });
     say(element, format(value));

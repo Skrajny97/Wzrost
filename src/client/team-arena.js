@@ -432,7 +432,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, most: numbers.most, moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay, most: numbers.most }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.goldRule, { minutes: numbers.winMinutes }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),

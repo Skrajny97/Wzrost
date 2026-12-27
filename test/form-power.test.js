@@ -55,7 +55,7 @@ describe('the strength of the forms in the Moc', () => {
       "a class skill's cooldown": (data) => (data.skills[0].cooldown += 1),
       "a class's table": (data) => (data.classes[0].statGives.vitality.hp += 0.1),
       'the HP grown by the level': (data) => (data.balance.statRule.hpGrowth.at(-1)[1] += 0.1),
-      "the duels' judge": (data) => (data.settlement.arena.duel.drawMargin += 0.01),
+      'when a fight is a draw': (data) => (data.balance.combat.standstill.share += 0.01),
       'the rule of the statistics': (data) => (data.balance.statRule.levelHp += 1),
     };
     for (const [what, change] of Object.entries(numbers)) assert.notEqual(changed(change), mark, what);

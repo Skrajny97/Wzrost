@@ -3,6 +3,7 @@
 // the server the language (X-Lang, where the server offers English, i18n.js),
 // and goes to the one of the game's servers the page plays on (server.js).
 
+import { noteAnswer } from './earnings.js';
 import { englishOffered, language, t } from './i18n.js';
 import { apiFetch } from './native-app.js';
 import { addressHere } from './server.js';
@@ -49,5 +50,6 @@ export async function request(method, path, body) {
       data?.error?.message ?? t('Wystąpił nieoczekiwany błąd. Spróbuj ponownie.'),
     );
   }
+  if (method !== 'GET') noteAnswer(path);
   return data;
 }

@@ -8,5 +8,8 @@
   "graceDays": 7,
   "termsVersion": "2026-12-26",
   "playId": "autorski_wglad",
-  "months": []
+  "months": [
+    { "month": "2027-01", "item": "narrator-cloak" },
+    { "month": "2027-02", "item": "system-armour" }
+  ]
 }

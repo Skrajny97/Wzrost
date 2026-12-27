@@ -96,7 +96,7 @@ function pointsBox(report) {
   return box;
 }
 // Shown through t(), as the page loads its English after this module.
-const FIGHT_RESULTS = { true: 'wygrana', false: 'przegrana', null: 'odwrót' };
+const FIGHT_RESULTS = { true: 'wygrana', false: 'przegrana', null: 'remis' };
 const fightResult = (won) => t(FIGHT_RESULTS[String(won)]);
 const SWIPE_DISTANCE = 60;
 // The failed work cracks once the hammer's blows have rung out, and a gem

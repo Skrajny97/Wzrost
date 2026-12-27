@@ -101,9 +101,9 @@ describe('the places shown', () => {
     const open = [];
     const steps = [
       [20, 22, ['board'], ['herbalist: 25', 'tannery: 25', 'forge: 25']],
-      [25, 27, ['herbalist', 'tannery', 'forge'], ['tavern: 30', 'casino: 30']],
-      [30, 33, ['tavern', 'casino'], ['market: 35', 'enchanter: 35']],
-      [35, 40, ['market', 'enchanter'], ['arena: 40']],
+      [25, 27, ['herbalist', 'tannery', 'forge'], ['tavern: 30', 'casino: 30', 'market: 30']],
+      [30, 33, ['tavern', 'casino', 'market'], ['enchanter: 35']],
+      [35, 40, ['enchanter'], ['arena: 40']],
       // From here the class's fiftieth level is nearer than the character's next.
       [40, 46, ['arena'], ['hermitage: class 50']],
       [43, 50, ['hermitage'], ['trial-hall: 45']],
@@ -204,7 +204,7 @@ describe('the board and a closed place', () => {
         on('0', 25);
         const later = await placesAt();
         assert.deepEqual(later.filter(({ dot }) => dot).map(({ name }) => name), ['Kuźnia']);
-        assert.deepEqual(later.filter(({ grey }) => grey).map(({ name }) => name), ['Karczmaod 30. poziomu', 'Salon Gierod 30. poziomu']);
+        assert.deepEqual(later.filter(({ grey }) => grey).map(({ name }) => name), ['Karczmaod 30. poziomu', 'Targowiskood 30. poziomu', 'Salon Gierod 30. poziomu']);
       });
 
       test('the Pustelnik waits for the class, and the oak, though asleep, still opens its window', async () => {
@@ -364,7 +364,7 @@ describe('the narrator', () => {
 
 test('the Samouczki tell of the places that are open, and of them all where the Osada opens at once', async () => {
   const { mountTutorials } = await import('../src/client/screens/tutorials.js');
-  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze sprzedają', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
+  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze sprzedają', enchanter: 'Wiedana zaklina jeden afiks', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
   const told = (pace, level, classLevel = level) => {
     on(pace, level, classLevel, { tutorial: ['settlement-welcome', 'mining-welcome'] });
     const screen = globalThis.document.createElement('main');
@@ -377,8 +377,8 @@ test('the Samouczki tell of the places that are open, and of them all where the 
     ['board'],
     ['board', 'works'],
     ['board', 'others', 'forge', 'works'],
-    ['board', 'others', 'forge', 'tavern', 'quarters', 'works'],
     ['board', 'others', 'forge', 'tavern', 'quarters', 'market', 'works'],
+    ['board', 'others', 'forge', 'tavern', 'quarters', 'market', 'enchanter', 'works'],
     Object.keys(words),
   ]);
 });

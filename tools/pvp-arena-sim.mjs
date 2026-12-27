@@ -197,7 +197,7 @@ export function measureEdge({ level, seeds, weak = 'low', paths = false }, conte
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const { balance, settlement } = loadData();
-  const base = { growth: balance.statRule.hpGrowth, maxMoves: balance.combat.maxActions, drawMargin: settlement.arena.duel.drawMargin };
+  const base = { growth: balance.statRule.hpGrowth, maxMoves: balance.combat.maxActions };
   // The growths tried: one factor each (--growth 2,3), a table (--growth
   // 75:1,100:1.4) or the data's.
   const growths =
@@ -216,7 +216,7 @@ function main() {
     for (const maxMoves of limits) {
       const content = contentWith({ growth, maxMoves });
       const points = (curve) => curve.map(([level, value]) => (curve.length > 1 ? `${value} (poz. ${level})` : String(value))).join(', ');
-      console.log(`\nHP postaci × ${points(growth)}, limit ${maxMoves} ruchów, remis do ${base.drawMargin * 100}% różnicy${gap ? `, obrońca +${gap} poz.` : ''}`);
+      console.log(`\nHP postaci × ${points(growth)}, najwyżej ${maxMoves} ruchów${gap ? `, obrońca +${gap} poz.` : ''}`);
       for (const level of levels) {
         const r = measure({ level, gap, seeds, model: 'realistic', paths }, content);
         const shares = Object.entries(r.paths ?? r.wins)

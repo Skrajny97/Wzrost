@@ -294,10 +294,10 @@ export const greenhouseHours = (levels, content) => fortressEffect(levels, 'gree
 export const greenhouseGroveHours = (levels, content) => greenhouseHours(levels, content) / gatheringYield(content);
 
 // The class XP of a training of the Plac treningowy (1493): `levelShare`
-// of the XP the class's level needed before the servers' paces
-// (plainClassXpToNext: slower levels make no training better), or `share` of
-// what an exploration as long gives at the character's level (xpPerHour) where
-// that is more, as for a young class: no training gives less than before.
+// of the XP the class's level needed before 0.8.95 (plainClassXpToNext: slower
+// levels make no training better), or `share` of what an exploration as long
+// gives at the character's level (xpPerHour) where that is more, as for a young
+// class: no training gives less than before.
 /**
  * @param {number} level
  * @param {number} classLevel

@@ -1354,7 +1354,7 @@
         "To, co leży dla wszystkich, weźmie każdy członek gildii poza nowicjuszami (R1). To, co czeka na jedną postać, weźmie tylko ona, a dopóki czeka, możesz to zabrać z powrotem.",
         "Skrzynia mieści {capacity}. Materiały, części, zwoje, zioła, mikstury, minerały i zapasy ze Spiżarni nie zajmują w niej miejsca. Żeby wziąć przedmiot, potrzebujesz miejsca w plecaku.",
         "Wkładać i brać można od {level}. poziomu postaci, jak w Wymianie. Swoje zabierzesz z powrotem także wcześniej.",
-        "Przedmiot zachowuje ulepszenie, kamień, rzadkość i Tier. Encyklopedia nie zaliczy tego, co masz od innej postaci.",
+        "Przedmiot zachowuje ulepszenie, kamień, rzadkość i Rangę. Encyklopedia nie zaliczy tego, co masz od innej postaci.",
         "„Ostatnie ruchy” pokazują do {log}: kto, co i kiedy wkłada albo wyjmuje.",
         "Gdy ktoś opuści gildię, to, co na niego czekało, jest odtąd dla wszystkich. Ostatnia postać opuści gildię dopiero przy pustej skrzyni."
       ],
@@ -1424,7 +1424,6 @@
         { "least": 4, "items": 0 }
       ]
     },
-    "battle": { "drawMargin": 0.02 },
     "reward": {
       "gold": { "base": 6, "perLevel": 1.2 },
       "systemPoints": 2
@@ -1497,8 +1496,7 @@
         "W niedzielę o {hour} liga się kończy. 1. miejsce zgarnia {first} i {firstItems} w rzadkości czempiona do Skrzyni gildii, 2. miejsce {second} i {secondItems}, a 3. miejsce {third}. Nagroda za miejsce jest tylko wtedy, gdy w tabeli ktoś jest niżej.",
         "Za każdą wygraną walkę zgarniesz {gold} złota, a za wygrany mecz, w którym walczysz, {systemPoints}."
       ],
-      "limitWin": ["Po {moves} ruchach bitwę kończy sędzia: wygrywa drużyna, której zostało więcej HP ({mine}% wobec {theirs}%)."],
-      "limitDraw": ["Po {moves} ruchach bitwę kończy sędzia: obu drużynom zostało prawie tyle samo HP, więc jest remis."],
+      "standstill": ["Żadna z drużyn nie potrafi pokonać drugiej, więc jest remis."],
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",

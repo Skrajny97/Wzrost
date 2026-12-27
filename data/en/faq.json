@@ -137,7 +137,7 @@
     },
     "stat-anew": {
       "question": "Why does the game ask me to spend my points anew?",
-      "answer": "Statistics work differently now: the class gives only two main ones, and the rest is up to you. That is why every character spends all its points once more. Nothing is lost: whoever would have fewer points than before was given the difference.\n- The rest of the game waits until you spend all the points.\n- An exploration under way ends the old way. The game asks about the points only after it.\n- Not sure what to choose? “Spend by class” does it for you, and you can change the points later.\nFor two weeks from the change the Enchantress changes affixes of statistics outside your class for free, each once."
+      "answer": "Statistics work differently now: the class gives only two main ones, and the rest is up to you. That is why every character spends all its points once more. Nothing is lost: whoever would have fewer points than before was given the difference.\n- The rest of the game waits until you spend all the points.\n- An exploration under way ends the old way. The game asks about the points only after it.\n- Not sure what to choose? “Spend by class” does it for you, and you can change the points later."
     },
     "skin": {
       "question": "How do I change my character's skin tone or sex?",
@@ -213,7 +213,7 @@
     },
     "servers": {
       "question": "How do the servers differ?",
-      "answer": "Each server is a game of its own: you have a different character there, different gold and items, different friends and a different guild. Nothing can be moved from one to the other, not even System Points and outfits you have bought.\n- Server 0 is the first server. Many players already have high levels on it.\n- Server 1 started later, and everyone on it began from zero. Levels take longer there, above all at the start: level 20 takes about {slower:20} times the experience it takes on Server 0, but level 100 only about {slower:100} times. Longer explorations open sooner, though: those of up to 8 hours at level {hunts-8h@1}, not {hunts-8h@0}.\n- You have one account for both servers. On each you can have up to {characters} characters, and you can play on both at once. You change the server in the Settings."
+      "answer": "Each server is a game of its own: you have a different character there, different gold and items, different friends and a different guild. Nothing can be moved from one to the other, not even System Points and outfits you have bought.\n- Server 0 is the first server. Many players already have high levels on it.\n- Server 1 started later, and everyone on it began from zero. Its levels, unlocks and rules are the same as on Server 0, while its guilds and rankings are its own.\n- You have one account for both servers. On each you can have up to {characters} characters, and you can play on both at once. You change the server in the Settings."
     },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",

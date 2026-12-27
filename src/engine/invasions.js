@@ -22,7 +22,7 @@ import { faintForfeit, placeMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { fightPotions } from './potions.js';
 import { gearPower } from './preview.js';
-import { arenaRules, duelist, exploringHourGold, judgeShare } from './pvp-arena.js';
+import { duelist, exploringHourGold } from './pvp-arena.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 
@@ -129,7 +129,7 @@ export function sidePower(powers) {
 // (`fighter`) with the hired companions (`companions`) or the echoes of its
 // Przymierze (`echoes`: the others of the trip's roster) who still stand,
 // each with the share of its HP left. `null` for an exploration that ends in
-// a faint or a retreat, which has no last fight.
+// a lost fight, which has no last one.
 /**
  * @param {Record<string, any>} hunt
  * @param {{ fighter: Fighter, companions?: Record<string, any>[], echoes?: Record<string, any>[], potions?: Record<string, number>, healBelow?: number }} party
@@ -170,7 +170,7 @@ export const potionsAfter = (hunt, potions = {}) =>
 // who will stand in it, less for the HP the exploration takes (its square
 // root, as the Moc counts HP), together (sidePower), an echo's as one of the
 // explorer's own level would have it (levelStrength). An exploration that
-// ends in a faint or a retreat counts as one that wears its side as usual
+// ends in a lost fight counts as one that wears its side as usual
 // (target.usualShare), all of them standing, so nothing on the list or in
 // the penalty tells it before its time.
 /**
@@ -274,9 +274,8 @@ export function invasionThreat(chance, content) {
 // exploration left it (invasionSide): the character with the potions left,
 // and those who went with it. The rules are the Arena's for teams
 // (team-arena.js), everyone with the HP of its card, so nothing of the place
-// or its week. When the moves run out, the
-// judge looks at the HP bars; a draw is a defence, as the Najeźdźca has not
-// beaten its rival. `fight` is for the playback (src/client/arena.js), the
+// or its week. A fight nobody can finish (combat.js, standstill) is a
+// defence, as the Najeźdźca has not beaten its rival. `fight` is for the playback (src/client/arena.js), the
 // explorer's side at the bottom; `record: false` skips the log.
 /**
  * @param {{ explorer: Explorer, mates?: Mate[], invader: Fighter, penalty: number, seed: unknown }} last
@@ -284,7 +283,7 @@ export function invasionThreat(chance, content) {
  * @param {{ record?: boolean }} [options]
  */
 export function invasionFight({ explorer, mates = [], invader, penalty, seed }, content, { record = true } = {}) {
-  const { duel, texts } = arenaRules(content);
+  const { texts } = invasionRules(content);
   const left = (/** @type {Record<string, any>} */ unit, /** @type {{ share: number, mana?: number | null }} */ state) => ({
     ...unit,
     hp: Math.max(1, Math.round(unit.maxHp * state.share)),
@@ -309,16 +308,11 @@ export function invasionFight({ explorer, mates = [], invader, penalty, seed }, 
   const foe = penalty > 0 ? { ...whole, maxHp, hp: maxHp, damageScale: whole.damageScale * (1 - penalty) } : whole;
   // combat.js is not checked yet.
   const fight = simulateFight(/** @type {any} */ ({ allies, enemies: [foe], rng: createRng(`invasion:${seed}`), content, record, even: true }));
-  const shares = { target: judgeShare(fight, allies), invader: judgeShare(fight, [foe]) };
   const limit = fight.won === null;
-  const won = limit ? shares.target >= shares.invader - duel.drawMargin : fight.won === true;
+  const won = fight.won !== false;
   /** @type {Record<string, any>[]} */
   const events = [...fight.events];
-  if (limit && record) {
-    const [ahead, mine, theirs] = won ? [first, shares.target, shares.invader] : [foe, shares.invader, shares.target];
-    const percent = (/** @type {number} */ share) => Math.max(0, Math.round(share * 100));
-    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, 'limitWin', 0, { moves: fight.actions, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }) });
-  }
+  if (limit && record) events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: texts.standstill });
   return {
     winner: /** @type {Side} */ (won ? 'target' : 'invader'),
     moves: fight.actions,

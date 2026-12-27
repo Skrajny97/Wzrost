@@ -292,6 +292,18 @@ button {
   text-decoration: none;
 }
 
+/* On a page narrower still (a phone with larger letters) the title has the
+   room and "Powrót" is smaller: "Eksploracja" and "Jubilerstwo" ran under it
+   (27.12.2026). */
+@media (max-width: 317px) {
+  .page-heading--back .back-button {
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 10px 0 6px;
+    font-size: 14px;
+  }
+}
+
 .page-title {
   margin: 0;
   font-size: 28px;
@@ -323,6 +335,19 @@ button {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
+}
+
+/* The icon before a title's words, clear of them: at the Przymierze, the
+   Ogłoszenia, the Kram and the Oblężenie it touched them (27.12.2026). Titles
+   laid out with a gap of their own need no more of it. */
+.card-title > svg:first-child {
+  margin-right: 8px;
+  vertical-align: -4px;
+}
+
+:is(.friends-gifts, .friends-duels, .trial-hall-target, .fame-own, .fame-reward, .world-boss) .card-title > svg:first-child,
+.expedition-title > svg:first-child {
+  margin-right: 0;
 }
 
 .status-list {
@@ -545,6 +570,29 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* The Skraj Wszechświata (data/edge.json): one wide scene under the squares,
+   as wide as their rows, in its own colours in the dusk of its lock, as it
+   will wait there for long. */
+.combat-door--wide {
+  width: min(314px, 100%);
+}
+
+.combat-door--wide .combat-door-scene {
+  aspect-ratio: 2.4;
+}
+
+.combat-door--wide .combat-door-art {
+  object-position: 100% 50%;
+}
+
+.combat-door--wide.combat-door--locked .combat-door-art {
+  filter: brightness(0.72);
+}
+
+.combat-door--wide .combat-door-lock svg {
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #000);
+}
+
 /* Where the board is 540 px wide (a tablet, a computer), three over two,
    larger. */
 @container combat-doors (min-width: 540px) {
@@ -554,6 +602,14 @@ a.combat-door:active .combat-door-scene {
 
   .combat-door {
     width: min(200px, calc((100% - 40px) / 3));
+  }
+
+  .combat-door--wide {
+    width: min(640px, 100%);
+  }
+
+  .combat-door--wide .combat-door-scene {
+    aspect-ratio: 3;
   }
 
   /* Four squares (the Salon Gier's board, casino.js, #354): two over two,
@@ -638,7 +694,7 @@ a.combat-door:active .combat-door-scene {
 }
 
 /* The five orders of the bag's items in one row: each as wide as its word
-   and an equal part of what is left, so that "Najnowsze" fits beside "Tier"
+   and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
    on the narrowest phone. */
 .bag-sort-options--5 {
   grid-template-columns: repeat(5, auto);
@@ -732,6 +788,25 @@ a.combat-door:active .combat-door-scene {
   text-transform: none;
 }
 
+/* Where the five orders are too wide for one row all the same (larger letters
+   on a phone, 27.12.2026), the last of them go to a second one: each has its
+   lines on the left and over it, and those by the frame lie under it. */
+@media (max-width: 480px) {
+  .bag-sort-options--5 {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: clip;
+  }
+
+  .bag-sort-options--5 .segmented-option {
+    flex: 1 0 auto;
+    min-height: 35px;
+    margin: -1px 0 0 -1px;
+    border: solid var(--system-line);
+    border-width: 1px 0 0 1px;
+  }
+}
+
 /* The Bestiariusz on an inner region's card, with its chest beside it (the
    quests' chest, styled for the dark card), and its list. */
 .bestiary-row {
@@ -788,6 +863,9 @@ a.combat-door:active .combat-door-scene {
   align-items: center;
   gap: 12px;
   min-height: 60px;
+  /* A row of four lines ended on the line under it, the kinds of damage over
+     the next creature's name. */
+  padding: 6px 0;
 }
 
 .danger-row + .danger-row {
@@ -823,6 +901,7 @@ a.combat-door:active .combat-door-scene {
   flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 /* [Trofea] */
@@ -902,8 +981,12 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* A box of its own, so that the next may go to a new line: between two pieces
+   of text that never break the browser finds no place for it, and beside a
+   trophy the row was wider than a 320 px phone's window (27.12.2026). */
 .danger-less {
-  white-space: nowrap;
+  display: inline-block;
+  white-space: pre;
 }
 
 .danger-note {
@@ -1162,6 +1245,16 @@ a.combat-door:active .combat-door-scene {
   border-bottom: 1px solid var(--line);
 }
 
+/* A phone on its side (or one with its keyboard up) is lower than the bars
+   and a screen need: of 360 px the top bar took 170 and the bottom one 68.
+   There the top bar goes up with the page (27.12.2026), and with it the
+   Społeczność's row under it (.community-picker). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .topbar {
+    position: relative;
+  }
+}
+
 .topbar-row {
   display: flex;
   justify-content: space-between;
@@ -1330,7 +1423,10 @@ a.combat-door:active .combat-door-scene {
    only spills over its box's edges, which stay. */
 .timer-digit {
   display: inline-block;
-  width: 0.66em;
+  /* 1.025ch is as much in the System's letters, and grows where only the
+     letters are larger than their size says (an app's own browser on a phone
+     with larger letters): there the digits lay on each other. */
+  width: max(0.66em, 1.025ch);
   text-align: center;
 }
 
@@ -3102,18 +3198,8 @@ a.segmented-option {
 }
 
 .item-row > .verdict,
-.item-row > .chip,
-.item-row > .item-row-chips {
+.item-row > .chip {
   margin-left: auto;
-}
-
-/* Two tags of one item, one under the other. */
-.item-row-chips {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
 }
 
 /* The Kowadło part of the item card. */
@@ -8562,6 +8648,15 @@ a.camp-level-button {
   gap: 4px;
 }
 
+/* The resource's picture over its name where the two do not fit beside each
+   other ("Drewno" at 320 px). */
+@media (max-width: 359px) {
+  .exchange-option-name {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
 .exchange-option small {
   font-size: 12px;
   font-weight: 500;
@@ -10745,6 +10840,20 @@ a.camp-level-button {
   gap: 6px;
   min-width: 0;
   font-size: 13px;
+}
+
+/* A message's name keeps at least eight signs or so: with a crest, a guild's
+   tag, a role, the level and the time after it, a moderator's long name was
+   one letter and "…" on a 320 px phone. What does not fit beside it goes to a
+   second line (27.12.2026). */
+.chat-message > .chat-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.chat-message > .chat-head > .chat-name {
+  flex: 1 1 110px;
+  max-width: max-content;
 }
 
 .chat-class {
@@ -14031,6 +14140,14 @@ button.farm-plot {
   background: var(--place-art) center / cover no-repeat;
   image-rendering: pixelated;
 }
+
+/* On a page narrower than a phone (larger letters) a tenth smaller, inside its
+   card. */
+@media (max-width: 317px) {
+  .scene > .scene-stage {
+    zoom: 0.9;
+  }
+}
 .scene-walk {
   position: relative;
   isolation: isolate;
@@ -15623,6 +15740,13 @@ button.farm-plot {
   position: static;
 }
 
+/* On a phone on its side it goes with the top bar (.topbar). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .community-picker {
+    position: static;
+  }
+}
+
 /* The parts as tabs in a row scrolling sideways (321 A). */
 .community-tabs {
   display: flex;
@@ -16966,6 +17090,17 @@ button.farm-plot {
   box-shadow: 0 0 0 1px var(--system);
 }
 
+/* A sum of nine digits and more does not fit in 104 px: its field grows with
+   it, where the browser can (27.12.2026). */
+@supports (field-sizing: content) {
+  .trade-field > .trade-number:not(.trade-number--short) {
+    field-sizing: content;
+    width: auto;
+    min-width: 104px;
+    max-width: 168px;
+  }
+}
+
 .trade-field-most {
   flex: none;
   min-width: 48px;
@@ -17648,6 +17783,19 @@ a.settlement-place:active .settlement-place-art-box {
   border-radius: 4px;
   background: #151d12;
   overflow: hidden;
+}
+
+/* On a page narrower than a phone (larger letters) the words go round the
+   portrait: beside it they were a column of sixteen lines. */
+@media (max-width: 309px) {
+  .settlement-resident-head {
+    display: flow-root;
+  }
+
+  .settlement-resident-bust {
+    float: left;
+    margin: 0 10px 4px 0;
+  }
 }
 
 .settlement-resident-bust .resident-bust,
@@ -18752,11 +18900,12 @@ a.settlement-place:active .settlement-place-art-box {
   gap: 5px;
 }
 
+/* The goods' own 32 px: in 28 they were squeezed from the sides alone. */
 .standing-gifts-goods li > span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
 }
 
 .standing-gifts-goods img {
@@ -23008,6 +23157,7 @@ button.tale-seal-face {
 
 .oak-words {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 14px;
   min-width: 0;
@@ -23294,7 +23444,7 @@ button.tale-seal-face {
 }
 
 .oak-tab b {
-  font-size: clamp(12.5px, 4.1vw, 16px);
+  font-size: clamp(11.3px, 4.1vw, 16px);
 }
 
 .oak-tab small {
@@ -23479,6 +23629,13 @@ button.tale-seal-face {
   display: flex;
   flex: none;
   gap: 8px;
+}
+
+/* On a page narrower than a phone (larger letters) the tiles go under it. */
+@media (max-width: 309px) {
+  .oak-soon {
+    flex-wrap: wrap;
+  }
 }
 
 .oak-soon-tile {
@@ -34465,6 +34622,14 @@ p.gmap-sheet-line {
    "I.."); the buttons on the right give way instead. Last in the file, so
    these win over the buttons' own rules above. */
 @media (max-width: 480px) {
+  /* Where the row would run past the screen's edge all the same (letters
+     larger than their size says, in an app's own browser), and take the whole
+     page wider with it, its buttons go to a line of their own (layout.js,
+     rowInSight; 27.12.2026). */
+  .topbar-row--two {
+    flex-wrap: wrap;
+  }
+
   .topbar-badges {
     flex: none;
   }
@@ -34487,7 +34652,9 @@ p.gmap-sheet-line {
   }
 }
 
-@media (max-width: 374px) {
+/* Up to 389 px since 27.12.2026: at 375 px (many iPhones), with a countdown by
+   the tent, the row ran through its margin to the very edge of the screen. */
+@media (max-width: 389px) {
   .topbar-row {
     gap: 6px;
   }
@@ -34511,20 +34678,21 @@ p.gmap-sheet-line {
 
 /* The narrowest phones: the tent without its word. */
 @media (max-width: 340px) {
-  .topbar-row {
-    gap: 4px;
-  }
-
-  .gold {
-    font-size: 12px;
-  }
-
   .camp-label {
     display: none;
   }
 
   .camp-button {
     min-width: 28px;
+  }
+}
+
+/* The rest of the row up to 359 px since 27.12.2026: on the outer screen of a
+   folding phone (344 px) the row of the narrow phones above, with a purse near
+   a million, was 14 px wider than the screen, and the page slid sideways. */
+@media (max-width: 359px) {
+  .gold {
+    font-size: 12px;
   }
 
   .topbar-right .icon-button {
@@ -34584,17 +34752,63 @@ p.gmap-sheet-line {
 
 /* The bottom bars on narrow phones (tools/layout-check.cjs, 5.11.2026): a
    long label ("Społeczność", "Umiejętności" at 320 px) gets the room it
-   needs instead of being cut, and the other tabs share the rest; below
-   310 px they cut again rather than push the page wider. */
+   needs instead of being cut, and the other tabs share the rest. */
 .nav--main,
 .nav--character {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
+/* A page narrower than any phone (27.12.2026): the letters set large in an
+   Android phone make Chrome, and with it the game's app, lay the page out
+   narrower (a 360 px phone at 130%: 277 px), as the game's own "Widok" at
+   125% does; zoom.js lets none be narrower than 276 px. There the page
+   keeps half its margins, and the bars' words are smaller, not cut. */
 @media (max-width: 309px) {
-  .nav--main,
-  .nav--character {
-    grid-auto-columns: minmax(0, 1fr);
+  :root {
+    --gutter: 8px;
+  }
+
+  /* The top row in one line, with 999 999 of gold. */
+  .topbar-middle {
+    gap: 1px;
+  }
+
+  .quest-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .system-shop {
+    width: 28px;
+    height: 28px;
+  }
+
+  .gold {
+    padding: 0;
+  }
+
+  .camp-button {
+    min-width: 26px;
+  }
+
+  .topbar-right .icon-button {
+    width: 25px;
+  }
+
+  .nav--main .nav-item,
+  .nav--character .nav-item {
+    padding: 0;
+    font-size: 10.5px;
+  }
+
+  .segmented-option {
+    padding: 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .camp-material strong {
+    font-size: 12px;
   }
 }
 
@@ -38168,6 +38382,23 @@ a.social-button {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+/* The Artefakty of a whole „Idź dalej sam”, over its rooms (walkSheet). */
+.labyrinth-finds {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.labyrinth-finds > * {
+  margin: 0;
+}
+
+.labyrinth-finds-title {
+  font-size: 16px;
 }
 
 .sheet-title--art {
@@ -45095,6 +45326,7 @@ button.core-socket:focus-visible {
 }
 
 .streak-pack {
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -46468,6 +46700,14 @@ button.core-socket:focus-visible {
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+}
+
+/* Under the picture on a page narrower than a phone (larger letters): beside
+   it the description was a column of eleven lines. */
+@media (max-width: 309px) {
+  .world-boss-head {
+    flex-direction: column;
+  }
 }
 
 .world-boss-name {
@@ -48573,6 +48813,13 @@ button.core-socket:focus-visible {
 .siege-ring-name {
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+
+/* "Dziedziniec" whole on a page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .siege-ring {
+    font-size: 12px;
+  }
 }
 
 .siege-ring--now {
@@ -50808,6 +51055,17 @@ button.siege-tag {
   overflow-wrap: anywhere;
 }
 
+/* On a page narrower than a phone (larger letters) the button goes under. */
+@media (max-width: 309px) {
+  .conquest-chest {
+    flex-wrap: wrap;
+  }
+
+  .conquest-chest-body {
+    flex: 1 1 140px;
+  }
+}
+
 .conquest-chest-bonus {
   margin: 0;
   color: var(--gold);
@@ -51553,6 +51811,7 @@ button.siege-tag {
 .fx-c-splat,
 .fx-c-web,
 .fx-c-icicle,
+.fx-c-spike,
 .fx-c-horns {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
 }
@@ -52947,7 +53206,7 @@ button.siege-tag {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 3px;
   min-width: 0;
   padding: 6px 2px 5px;
@@ -52983,11 +53242,16 @@ button.siege-tag {
   image-rendering: pixelated;
 }
 
+/* "36,5 tys." does not fit a phone's pocket on one line, 44 px in 42 of a
+   390 px phone and in 33 of a 320 px one: the unit goes under the number,
+   the pictures of the row stay level (27.12.2026). */
 .bag-pocket-count {
+  max-width: 100%;
   font-family: 'Chakra Petch', sans-serif;
   font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.1;
+  padding-block: 0.175em;
 }
 
 /* The chosen pocket's name under the pockets. */
@@ -53762,6 +54026,21 @@ button.siege-tag {
   line-height: 1.2;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+
+/* The longest name of one word ("Niepowstrzymana") inside its path on a
+   narrow phone. */
+@media (max-width: 359px) {
+  .evo-node-name {
+    font-size: 11px;
+    letter-spacing: -0.2px;
+  }
+}
+
+@media (max-width: 309px) {
+  .evo-node-name {
+    font-size: 10.5px;
+  }
 }
 
 .evo-node-level {
@@ -54651,6 +54930,13 @@ button.siege-tag {
   font-size: 14px;
   line-height: 1.1;
   text-shadow: none;
+}
+
+/* "Wiatrołomów" inside its plate on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .ex-node .area-tile-name {
+    font-size: 12.5px;
+  }
 }
 
 .ex-node .area-levels,
@@ -56545,6 +56831,15 @@ button.rift-row:active {
 .mk-grid--five .ex-square-name {
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* "Druga ręka" inside its square on a 360 px phone: the letters a hair
+   smaller and closer. */
+@media (max-width: 389px) {
+  .mk-grid--five .ex-square-name {
+    font-size: 11.5px;
+    letter-spacing: -0.2px;
+  }
 }
 
 .mk-square--good .ex-square-value {
@@ -58650,6 +58945,13 @@ button.ranking-guild {
   line-height: 1.2;
 }
 
+/* "Wytrzymałość" beside its number on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .points-name {
+    font-size: 16px;
+  }
+}
+
 .points-sum {
   display: inline-flex;
   align-items: center;
@@ -59210,19 +59512,6 @@ button.ranking-guild {
   display: none;
 }
 
-/* The Zaklinaczka's free changes of affixes (3338). */
-.settlement-free-cost {
-  margin: 0;
-  color: var(--system);
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.chip--free {
-  border-color: var(--system);
-  color: var(--system);
-}
-
 /* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
    takes its colour), so a divine thing is never taken for a legendary one (a
    player, 24.12.2026: „za łatwo jest je pomylić z legendarnymi”): white, its
@@ -59457,6 +59746,23 @@ button.ranking-guild {
 
 .insight-about > .insight-hero {
   border-bottom: 1px solid rgba(217, 180, 90, 0.25);
+}
+
+/* The author's welcome after the first purchase, signed at its end. */
+.insight-hello:focus {
+  outline: none;
+}
+
+.insight-welcome > .button {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.insight .insight-signature {
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .insight-rows {
@@ -61012,6 +61318,10 @@ button.ranking-guild {
 
 .building-art > canvas {
   display: block;
+  /* Drawn for the screen it was opened on: a phone turned upright since, or a
+     folding one closed, has less room, and the page slid sideways. */
+  max-width: 100%;
+  height: auto !important;
   margin: 10px auto;
   image-rendering: pixelated;
 }
@@ -61139,7 +61449,7 @@ button.ranking-guild {
   border-radius: 4px;
   background: rgba(14, 18, 14, 0.9);
   font-family: var(--font-system);
-  font-size: clamp(10px, calc(0.0315 * var(--across)), 12px);
+  font-size: clamp(9.4px, calc(0.0315 * var(--across)), 12px);
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
@@ -61675,31 +61985,33 @@ a.board-place:active > .board-place-name {
   color: #ffe7b3;
 }
 
-/* As high in every tab; how large its picture is drawn follows from it. */
+/* As high in every tab; how large its picture is drawn follows from it. On a
+   screen with one pixel to the page's, a large picture is higher at its smallest
+   already, and its name goes under it rather than over it. */
 .house-look-art {
   display: grid;
   place-items: center;
-  height: 80px;
+  min-height: 80px;
 }
 
 /* The whole window without scrolling on a phone 360 px wide and 800 high. */
 @media (max-width: 375px) {
   .house-look-art {
-    height: 75px;
+    min-height: 75px;
   }
 }
 
 :root[data-layout='desktop'] .house-look-art {
-  height: 96px;
+  min-height: 96px;
 }
 
 /* The pictures of the whole house are the largest. */
 .house-looks--house .house-look-art {
-  height: 88px;
+  min-height: 88px;
 }
 
 :root[data-layout='desktop'] .house-looks--house .house-look-art {
-  height: 118px;
+  min-height: 118px;
 }
 
 /* The price is the button that buys the look, and one that is the player's
@@ -61808,6 +62120,15 @@ a.board-place:active > .board-place-name {
   font-size: clamp(14px, 4.2vw, 17px);
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+/* The goods' picture over their words on a page narrower than a phone (larger
+   letters): "3200 kamienia" beside it broke in the middle of the word. */
+@media (max-width: 317px) {
+  .house-deal > div > span {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 /* How much of what he asks for there is, and what the oak gets of it. */
@@ -62221,6 +62542,12 @@ a.board-place:active > .board-place-name {
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 309px) {
+  .house-trophy {
+    font-size: 11.3px;
+  }
+}
+
 @media (min-width: 428px) {
   .house-trophies {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -62342,7 +62669,7 @@ a.board-place:active > .board-place-name {
   }
 
   :root[data-layout='desktop'] .house-look-art {
-    height: 140px;
+    min-height: 140px;
   }
 
   :root[data-layout='desktop'] .sheet:has(.house-deal) {

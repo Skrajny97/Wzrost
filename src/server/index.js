@@ -49,7 +49,6 @@ import {
 import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
-import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -1192,7 +1191,6 @@ async function answer(request, env, url, guest = null) {
     // Before anything here reads a bar (slower-levels.js).
     await levelsReady(env, now);
     await fridaysReady(env.DB, now);
-    await statsByHandSince(env.DB, now);
     await gladeSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params, ...(guest && { guest }) });
   } catch (error) {

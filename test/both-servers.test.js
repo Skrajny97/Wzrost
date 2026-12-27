@@ -1,8 +1,8 @@
 // What is one for both servers of the game and what is told apart (DECISIONS.md,
 // „Jedno „Co nowego?” na oba serwery”, „Imiona z serwera 0 na serwerze 1” and
 // „Liczby obu serwerów w Panelu autora”): "Co nowego?" with its votes and
-// comments, the FAQ with the numbers of the player's server, the names of server
-// 0 kept for their owners on server 1, and the author's numbers. Two Workers and
+// comments, the FAQ, the names of server 0 kept for their owners on server 1,
+// and the author's numbers. Two Workers and
 // two databases, as a release of the test version leaves them. All names are
 // made up.
 
@@ -181,7 +181,7 @@ describe('what both servers have together', () => {
     });
   });
 
-  test('the FAQ is one, with the levels of the server the player is on, and says how the two differ', async () => {
+  test('the FAQ is one, whichever server the player is on, and says how the two differ', async () => {
     const asked = async (server, words, headers) => (await get(`${at(server)}/faq`, local.cookie, headers)).entries.find(({ question }) => question === words);
     const [here, there] = [await asked('0', 'Czym różnią się serwery?'), await asked('1', 'Czym różnią się serwery?')];
     assert.equal(here.answer, there.answer);
@@ -231,7 +231,7 @@ describe('what both servers have together', () => {
     });
 
     test('a new player does not wait for a server 0 that does not answer: the name is his', async () => {
-      readFeatures({ PACE: '1' });
+      readFeatures({ THIS_SERVER: '1' });
       const asked = [];
       const silent = { fetch: async (address) => (asked.push(address), Promise.reject(new Error('away'))) };
       const { error } = console;

@@ -258,26 +258,20 @@ describe('FAQ with the Leże and the Mapa', () => {
   });
 });
 
-// „Czym różnią się serwery?” (SERVERS "on"): its numbers are worked out from the
-// paces of both, the levels before which it speaks of are its own.
+// „Czym różnią się serwery?” (SERVERS "on"): the pace is one for both, and how
+// many characters an account has on each is put in.
 describe('FAQ with the servers open', () => {
   const { server, signUp } = useServer({ SERVERS: 'on', ENGLISH: 'on' });
-  test('the question on the servers names the levels and the experience of each', async () => {
+  test('the question on the servers says what is of each its own and what is the same', async () => {
     const { cookie } = await signUp('gracz');
     const asked = async (lang) => {
       const { entries } = await (await server.fetch('/api/faq', { headers: { Cookie: cookie, 'X-Lang': lang } })).json();
       return entries.find(({ question }) => question === (lang === 'en' ? enFaq.entries.servers : starter('servers')).question).answer;
     };
-    const [first, second] = ['0', '1'].map((id) => buildContent(withPace(loadData(), id)));
-    const upTo = (level, game) => Array.from({ length: level - 1 }, (_, before) => xpToNext(before + 1, game)).reduce((sum, xp) => sum + xp, 0);
-    const times = (level) => Math.round(upTo(level, second) / upTo(level, first));
-    const longest = (game) => game.unlocksById['hunts-8h'].level;
-    assert.ok(times(20) > times(100) && times(100) >= 2 && longest(second) < longest(first));
     const { characters } = balance.account;
-    const polish = await asked('pl');
-    for (const words of [`do 20. poziomu potrzebujesz około ${times(20)} razy tyle`, `a do 100. już tylko około ${times(100)} razy tyle`, `na ${longest(second)}. poziomie, a nie na ${longest(first)}.`, `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
-    const english = await asked('en');
-    for (const words of [`level 20 takes about ${times(20)} times`, `level 100 only about ${times(100)} times`, `at level ${longest(second)}, not ${longest(first)}.`, `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
+    const [polish, english] = [await asked('pl'), await asked('en')];
+    for (const words of ['Poziomy, odblokowania i zasady są tam takie same jak na Serwerze 0', `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
+    for (const words of ['Its levels, unlocks and rules are the same as on Server 0', `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
   });
 });
 

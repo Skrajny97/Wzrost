@@ -96,7 +96,7 @@ import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
 import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
-import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
+import { ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomMost, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
 import { askAboutChange } from './news-ask.js';
@@ -1280,7 +1280,7 @@ function zoomRow() {
   const show = () => {
     output.textContent = `${zoomLevel()}%`;
     farther.disabled = zoomLevel() <= ZOOM_MIN;
-    closer.disabled = zoomLevel() >= ZOOM_MAX;
+    closer.disabled = zoomLevel() >= zoomMost();
   };
   show();
   return h(

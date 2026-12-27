@@ -366,8 +366,15 @@ const blankFighter = () => ({
   skin: undefined, evolution: undefined, companion: undefined, companionForm: undefined, outfit: undefined, form: undefined,
 });
 
-// `maxActions`: the moves after which a fight ends undecided (won: null),
-// balance.combat's unless a fight has its own (an Arena duel, pvp-arena.js).
+// A fight goes on till one side falls (the author, 27.12.2026: „powinni
+// ogólnie wszyscy walczyć do końca chyba, że wychodzi to na remis i
+// niemożliwość dociągnięcia do końca”). It is a draw (won: null) only when
+// nobody can finish it: when for balance.combat.standstill's moves neither
+// side has come any nearer to its fall (its lowest HP so far, together, not
+// lower by its `share`), or after balance.combat's maxActions, which guards
+// the server against a fight without an end.
+// `maxActions`: the moves of a fight of a set length instead, which ends
+// undecided then (an attack on a bar of many, `attackMoves`).
 // `until`: the time after which it does, for a fight of a set length: nobody
 // moves later (real-damage.js); no end by time without one.
 // `even`: both sides are players' characters and pick their targets as the
@@ -387,6 +394,34 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const balance = content.balance;
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
+  const standstill = maxActions === null && until === null ? tuning.standstill : null;
+  // The least share of its HP each side has had since the first look, and
+  // the same as it was at the last one.
+  let least = { ally: 1, enemy: 1 };
+  let looked = least;
+  /** @param {'ally' | 'enemy'} side */
+  const shareOf = (side) => {
+    let [hp, most] = [0, 0];
+    for (const unit of units) if (unit.side === side) [hp, most] = [hp + Math.max(0, unit.hp), most + unit.maxHp];
+    return hp / most;
+  };
+  // Whether nobody can finish the fight: asked before each move from the
+  // first look on, which only sees where the sides stand, so a fight that
+  // ends sooner costs nothing more.
+  const stands = () => {
+    if (!standstill || actions < standstill.moves) return false;
+    const now = { ally: shareOf('ally'), enemy: shareOf('enemy') };
+    if (actions === standstill.moves) {
+      least = now;
+      looked = now;
+      return false;
+    }
+    least = { ally: Math.min(least.ally, now.ally), enemy: Math.min(least.enemy, now.enemy) };
+    if (actions % standstill.moves !== 0) return false;
+    const nearer = looked.ally - least.ally >= standstill.share || looked.enemy - least.enemy >= standstill.share;
+    looked = least;
+    return !nearer;
+  };
   const texts = content.texts;
   // Whether the resistances to the elements from the armour's zaklęcia
   // żywiołu also guard against the creatures' blows of the elements (#342,
@@ -3085,9 +3120,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const alive = units.filter((unit) => unit.hp > 0);
     const enemiesLeft = alive.some((unit) => unit.side === 'enemy');
     const alliesLeft = alive.some((unit) => unit.side === 'ally');
-    if (!enemiesLeft || !alliesLeft || actions >= actionLimit || (until !== null && alive.every((unit) => unit.next > until))) {
+    if (!enemiesLeft || !alliesLeft || actions >= actionLimit || (until !== null && alive.every((unit) => unit.next > until)) || stands()) {
       return {
-        // null: the fight dragged on for too long and the allies withdrew.
+        // null: a draw, as nobody could finish it, or the end of its set length.
         won: !enemiesLeft ? true : !alliesLeft ? false : null,
         actions,
         clock,

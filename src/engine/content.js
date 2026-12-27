@@ -1,7 +1,7 @@
 // @ts-check
 // Turns the raw data files into lookups used by the engine. Pure: the caller
 // loads the JSON (the Worker bundles it, tools read it from disk), with the
-// pace of its server laid over it (withPace in pace.js).
+// pace of the game laid over it (withPace in pace.js).
 
 import { namedLevels, withLevels } from './pace.js';
 
@@ -391,6 +391,8 @@ export function buildContent(raw) {
     // Najazdy (invasions.js): who may be invaded, the strengths, the Kara
     // Najeźdźcy, the rewards and the words.
     invasions: raw.invasions ?? null,
+    // The Skraj Wszechświata's tile in the Walka (data/edge.json).
+    edge: raw.edge ?? null,
     // The Chata (house.js): the rooms with their costs, the looks, the Wystrój
     // and the guests from the road.
     house: raw.house ?? null,

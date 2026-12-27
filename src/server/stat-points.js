@@ -24,12 +24,11 @@
 // class anyway; one still in the introduction; and a low one that has never
 // given a point.
 
-import { pointsMissing, questPeriod } from '../engine/index.js';
+import { pointsMissing } from '../engine/index.js';
 import { content } from './content.js';
 import { statsByHandOn } from './features.js';
 import { ApiError } from './http.js';
 
-const DAY = 24 * 3600000;
 // Which of the game's suggestions the points were given under: the second,
 // of 0.8.69 (none is written with those given before it).
 const ADVICE = 2;
@@ -161,37 +160,3 @@ export function pointsFirst({ request, now }, waiting) {
   }
   throw new ApiError(409, 'points_first', 'Najpierw rozdaj punkty na nowo.');
 }
-
-// --- The two weeks of free changes of affixes (3338) ----------------------
-
-// The moment the change came: the first request with the switch on writes it
-// down (server_settings), and it never moves again. A read that fails leaves
-// it for the next request.
-const KEY = 'stats_by_hand_at';
-let since = null;
-
-export async function statsByHandSince(db, now) {
-  if (!statsByHandOn()) return null;
-  if (since !== null) return since;
-  const read = async () => Number(await db.prepare('SELECT value FROM server_settings WHERE key = ?').bind(KEY).first('value')) || null;
-  try {
-    since = await read();
-    if (since === null) {
-      await db.prepare('INSERT INTO server_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING').bind(KEY, String(now)).run();
-      since = await read();
-    }
-  } catch (error) {
-    console.error(error);
-  }
-  return since;
-}
-
-// Until when an affix of a stat outside the class is changed free, or null:
-// the end of the Polish day two weeks after the change (statsByHandSince, as
-// the request began).
-export function freeReforgeUntil(now) {
-  if (!statsByHandOn() || since === null) return null;
-  const until = questPeriod('daily', since + content().statPoints.freeReforgeDays * DAY, content()).endsAt;
-  return now < until ? until : null;
-}
-
