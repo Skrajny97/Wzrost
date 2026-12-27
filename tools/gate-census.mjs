@@ -490,13 +490,15 @@ const NEW_RULES = Date.parse('2026-12-27T09:12:00Z');
 const killing = (boss, one) => boss.hp <= 0 && one === boss.hits.at(-1);
 const unitsOf = (boss, one) => one.damage / typicalOf(boss);
 const bossById = new Map(bosses.map((boss) => [boss.id, boss]));
-const steadyHits = bosses.filter((boss) => boss.came >= midnight(25) && boss.came < midnight(27)).flatMap((boss) => boss.hits.filter((one) => !killing(boss, one) && one.at < midnight(27) && boss.measured.get(one.id) > 0).map((one) => ({ guild: boss.guild, id: one.id, units: unitsOf(boss, one), ratio: unitsOf(boss, one) / boss.measured.get(one.id) })));
+const steadyHits = bosses.filter((boss) => boss.came >= midnight(25) && boss.came < midnight(27)).flatMap((boss) => boss.hits.filter((one) => !killing(boss, one) && one.at < midnight(27) && boss.measured.get(one.id) > 0).map((one) => ({ guild: boss.guild, id: one.id, at: one.at, units: unitsOf(boss, one), ratio: unitsOf(boss, one) / boss.measured.get(one.id) })));
 const byKey = (list, key) => list.reduce((all, one) => all.set(one[key], [...(all.get(one[key]) ?? []), one]), new Map());
 const [hitsOfMember, hitsOfGuild] = [byKey(steadyHits, 'id'), byKey(steadyHits, 'guild')];
 const allRatio = mean(steadyHits.map((one) => one.ratio));
 const guildRatio = (guild) => { const own = hitsOfGuild.get(guild) ?? []; return (own.reduce((sum, one) => sum + one.ratio, 0) + 10 * allRatio) / (own.length + 10); };
-// One attack of a member, in usual attacks: as its own of those days were.
-const attackOf = (guild, id, measured) => { const own = hitsOfMember.get(id) ?? []; return own.length >= 2 ? mean(own.map((one) => one.units)) : (measured ?? strengthOf.get(id) ?? 0.5) * guildRatio(guild); };
+// One attack of a member, in usual attacks: as its own of that day were
+// (the class of the day, the rallies and the undercuts in them), or else of
+// both days.
+const attackOf = (guild, id, measured, start) => { const all = hitsOfMember.get(id) ?? []; const own = all.filter((one) => one.at >= start && one.at < start + DAY); if (own.length > 0) return mean(own.map((one) => one.units)); return all.length >= 2 ? mean(all.map((one) => one.units)) : (measured ?? strengthOf.get(id) ?? 0.5) * guildRatio(guild); };
 const habits = new Map();
 const workdays = new Map();
 const lateness = [];
@@ -538,7 +540,7 @@ function strikesOf(habit, often, rng) {
       return [...one.at, ...more].map((at) => ({ id: one.id, class: one.class, at: at - habit.start }));
     }).sort((a, b) => a.at - b.at);
 }
-const blow = (guild, id, habit, rng) => attackOf(guild, id, new Map(habit.counted).get(id)) * Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
+const blow = (guild, id, habit, rng) => attackOf(guild, id, new Map(habit.counted).get(id), habit.start) * Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
 const barFor = (habit, attacks, game) => attacks * habit.counted.reduce((sum, [id, measured]) => sum + engine.gateStrength(measured, strengthOf.has(id) ? [strengthOf.get(id)] : [], game), 0) * engine.gateHpGrowth(habit.counted.length, content);
 function replay(guild, { arrive = [0, 1, 2, 3, 4, 5], bars, from = 6, nemesis, above = rules.strength.above, work = false }, seed) {
   const rng = engine.createRng(seed);
@@ -624,7 +626,7 @@ for (const [title, stage] of [['bossowie dni', (one) => one < 7], ['Nemezis', (o
       return Infinity;
     });
     const real = habit.crew.flatMap((one) => one.at.map((at) => ({ id: one.id, at: at - habit.start }))).filter((one) => one.at <= habit.fellAt);
-    return { guild, habit, model, as: day(habit.real, habit.before), counted: day(model, habit.before), dealt: real.reduce((sum, one) => sum + attackOf(guild, one.id, new Map(habit.counted).get(one.id)), 0) };
+    return { guild, habit, model, as: day(habit.real, habit.before), counted: day(model, habit.before), dealt: real.reduce((sum, one) => sum + attackOf(guild, one.id, new Map(habit.counted).get(one.id), habit.start), 0) };
   }));
   const share = (list) => pct(mean(list));
   const hours = (key) => quartiles(rows.flatMap((one) => one[key].filter((at) => at < DAY).map((at) => [one.guild, at / HOUR])), clock);
