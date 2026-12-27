@@ -6,11 +6,11 @@
 // server's:
 //   - copies: one of each kind for every started `guildsPerCopy` guilds with
 //     `minActive` members active in the last `activeDays` days (1427 C);
-//   - a guardian: a creature of the game (kind.monster) at the level of the
-//     guild that strikes it, with HP for each of its active members, as the
-//     Wyprawa Gildii's guardian (1425 A): `kind.attacks` typical attacks
-//     each, grown as the Bestia's (strikeHpGrowth); every guild strikes its
-//     own bar, fought as the Bestia is (guildBeastFight);
+//   - a guardian: a creature of the game (kind.monster) with HP for each of
+//     the active members of the guild that strikes it (1425 A): `kind.attacks`
+//     of each one's real attacks, by their strength as the Leże measures it;
+//     every guild strikes its own bar, each member at its own level, as a boss
+//     of the Leże (gateFight);
 //   - the defenders: three echoes of the holding guild's members, those who
 //     dealt the guardian the most (after a takeover, who broke the echoes),
 //     topped up with the strongest active members (1426 A); fought in duels
@@ -30,8 +30,7 @@
 
 import { simulateFight } from './combat.js';
 import { combatantView, playerCombatant } from './combatant.js';
-import { beastAttackDamage, guildBeastFight } from './guild-beast.js';
-import { strikeHpGrowth } from './guild-strike.js';
+import { crewHpGrowth, gateFight, gateTypical } from './guild-gate.js';
 import { expectedExploration, placeMaterialWeights } from './hunt.js';
 import { stackKey } from './crafting.js';
 import { herbsPerHour, professionState } from './professions.js';
@@ -108,16 +107,23 @@ export function conquestEndsAt({ now, endsAt, surplus }, content) {
   return surplus && endsAt !== null ? Math.min(endsAt, whole) : whole;
 }
 
-// A guild's bar of a guardian of `kind`: `members` active members (at least
-// one) at `level` (their average), each kind.attacks typical attacks of a
-// character of that level on the Bestia, grown as the Bestia's.
+// A guild's bar of a guardian of `kind`: kind.attacks real attacks of each
+// active member (`strengths`, how hard each hits against the usual of its
+// level, gateStrength; one usual member for none), in HP at the guild's
+// `level`, grown for the classes of the day and the podcięcia as the bars of
+// the Leże (crewHpGrowth). Until 27.12.2026 it came from the average level and
+// the damage of long ago, and one attack of the strongest member took all of
+// it (the author: „3733 i 3734 wzmacniaj”).
 /**
- * @param {{ members: number, level: number, kind: TerritoryKind }} guild
+ * @param {{ strengths: number[], level: number, kind: TerritoryKind }} guild
  * @param {Content} content
  * @returns {number}
  */
-export const conquestGuardianHp = ({ members, level, kind }, content) =>
-  Math.max(1, Math.round(Math.max(1, members) * kind.attacks * beastAttackDamage(Math.max(1, level), content) * strikeHpGrowth(content)));
+export function conquestGuardianHp({ strengths, level, kind }, content) {
+  const counted = strengths.length > 0 ? strengths : [1];
+  const sum = counted.reduce((total, one) => total + one, 0);
+  return Math.max(1, Math.round(kind.attacks * sum * gateTypical(Math.max(1, level), content) * crewHpGrowth(counted.length, content)));
+}
 
 // The place a guardian fights in (its region's trait counts, as the
 // Bestia's): an area whose champion it is, else one of the region whose
@@ -136,16 +142,18 @@ export function conquestGuardianArea(monsterId, content) {
 }
 
 // An attack on a guardian (`guardian`: its monster, level, HP left and
-// most HP): a fight as the Bestia's, with the attack's power (Cios or
-// podcięcie, the class of the day, the rally) and the Encyklopedia's
-// trophies; the damage, the HP left and whether it fell, and the fight.
+// most HP): a fight at the character's own level, as with a boss of the Leże
+// (gateFight), so a member of a low level takes as much off the bar as one of
+// a high one; with the attack's power (Cios or podcięcie, the class of the
+// day, the rally) and the Encyklopedia's trophies. The damage, whether it
+// fell, and the fight.
 /**
  * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, guardian: { monsterId: string, level: number, hp: number, maxHp: number }, seed: unknown, trophies?: Record<string, any>, power?: number }} attack
  * @param {Content} content
  */
 export function conquestGuardianFight({ character, equipped, name, guardian, seed, trophies = {}, power = 1 }, content) {
-  const beast = { monsterId: guardian.monsterId, areaId: conquestGuardianArea(guardian.monsterId, content), level: guardian.level, hp: guardian.hp, maxHp: guardian.maxHp };
-  return guildBeastFight({ character, equipped, name, beast, seed: `${seed}:conquest`, trophies, power, boss: false }, content);
+  const boss = { ...guardian, areaId: conquestGuardianArea(guardian.monsterId, content) };
+  return gateFight({ character, equipped, name, boss, seed: `${seed}:conquest`, trophies, power, big: false }, content);
 }
 
 // The defenders of a territory taken (1426 A): those who dealt its

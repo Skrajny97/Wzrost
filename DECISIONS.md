@@ -24168,3 +24168,13 @@ Niecałe pół godziny po 0.8.94 gracz napisał, że groźne listy padają jego 
 2. **Miejsce.** Groźny list prowadzi do najwyższego miejsca, które otworzył poziom klasy, nigdy do tego z Sali prób. Zaczyna się od miejsca 31–35 (`wanted.harsh.from`), bo tuż przed nim zwykła postać nie radzi sobie nawet ze zwykłym poszukiwanym. Niżej są trzy zwykłe listy.
 3. **Siła.** Jeden cios zabiera zwykle około 1/3 HP, a stwór ma mniej HP niż w 0.8.94. Wyjątkiem są miejsca 201–210 i 311–315, gdzie już zwykła elita zabiera połowę i więcej: tam cios jest o 1/10 mocniejszy od ciosu elity. Zwykła postać z dwoma towarzyszami przegrywa 0–2 z 10 czterogodzinnych wypraw, a tuż przed ewolucją (47., 53., 60. i 70. poziom) około 3. Postać o ćwierć słabsza przegrywa 1–4 z 10, przed ewolucją do 6.
 4. **Zasada na przyszłość.** Każda zmiana trudności jest mierzona także środkowym ciosem w procentach HP i długością walki, a nie samymi porażkami. Pilnuje tego test w `test/wanted-harsh.test.js`.
+
+## Podbój: HP strażników z prawdziwej siły członków (3734, przyjęte 27.12.2026, od 0.8.95)
+
+Autor (27.12.2026): „3733 i 3734 wzmacniaj”. Przegląd skutków nowego balansu (0.8.91) pokazał, że strażnicy wolnych terytoriów padają od razu, i to już przed nim.
+
+1. **Policzone w grze** (24–27.12.2026, `tools/guards-census.mjs` na gałęzi roboczej, 93 zaczęte paski). Strażnik zwykłego terytorium padał w połowie przypadków od jednego ataku jednej osoby, choć w gildii było około 37 aktywnych, strażnik Skarbca i Obelisku od 3 ataków dwóch osób, a Kopalni, Kuźni i Ołtarza od 7 ataków trzech osób. Zasada 1425 A mówi o około 0,7, 1 i 1,3 ataku na aktywnego członka, czyli przy 37 osobach o 26, 37 i 48 atakach.
+2. **Dlaczego.** Pasek liczył się ze średniego poziomu gildii i z obrażeń sprzed wielu zmian balansu, a cios najmocniejszego członka z jego własnego poziomu.
+3. **Teraz jak w Leżu Bestii.** Każdy walczy ze strażnikiem na własnym poziomie (`gateFight`), więc członek z niskim poziomem zbija z paska tyle samo co równie dobrze ubrany z wysokim. Pasek to `kind.attacks` (0,7, 1 albo 1,3) prawdziwych ataków każdego aktywnego członka: ich siłę mierzy Leże przy przyjściu bossa (`gateStrength`), a kto nie ma pomiaru, liczy się jak zwykła postać na swoim poziomie. Klasa dnia i podcięcia wydłużają pasek jak w Leżu, zależnie od liczby osób (`crewHpGrowth`).
+4. Obrońcy zajętych terytoriów bez zmian: ich paski to HP z karty, a walki są jak na Arenie.
+5. Paski zaczęte przed wdrożeniem zostają ze swoim HP, więc te kilka strażników padnie jeszcze łatwo.
