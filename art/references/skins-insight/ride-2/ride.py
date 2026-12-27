@@ -2,7 +2,7 @@
 # PixelLab; this program sets it on the riders' canvas (96 x 104: the sole on row 92, the eye then falls on row 31 or 32),
 # puts single pixels right (outlines, reins, stray points) and gives the face the colours of the accepted walk.
 #   narrator-male-big.png     drawn at the walk's size (128 x 128); PixelLab's own resize made narrator-male-small.png
-#   system-male.png, system-female.png, narrator-female-1.png, -2.png   drawn at the riders' own size, so that eye,
+#   system-male.png, system-female.png, narrator-female.png   drawn at the riders' own size, so that eye,
 #                             nose, mouth and chin have whole pixels of their own; the head of the accepted walk was
 #                             the source of the face (art/inputs/riders/insight6-*.png on the art branch)
 # Rows are added or taken out only below the head, columns only behind or in front of it: the two riders of Zbroja
@@ -68,19 +68,16 @@ def system_female():
     L=face(im,(39,28,50,40),1.12,('e6b899','cc997b','9b674c','7f4a31'),[(44,34)],'965d4a',[(42,31),(43,31)],'6de7dd')
     for v,c in {(45,32):'29353c',(46,33):'cc997b',(43,36):'cc997b',(44,36):'7f4a31'}.items(): q[v]=H(c)
     return im,[v for v in L+[(46,33)] if v!=(44,34)]          # the lips keep their colour in every tone
-def narrator_female(n,rows,box,hair,fingers):
-    im,p=load(f'narrator-female-{n}'); im=seat(more(im,rows),65); q=im.load(); head=(40,27,48,39)
-    for a,b,c,d in (head,box):
+def narrator_female():
+    im,p=load('narrator-female'); im=seat(more(im,(77,)),65); q=im.load(); head,hand=(40,27,48,39),(52,51,60,58)
+    for a,b,c,d in (head,hand):
         for y in range(b,d):
             for x in range(a,c):
                 m={'e6ad87':'e6b899','d6b793':'e6b899','c39072':'d09e7f'}.get(HX(q[x,y]))
                 if q[x,y][3] and m: q[x,y]=H(m)
-    for v in hair: q[v]=H('ae8150')
     for v,c in {(42,32):'cad5cd',(43,32):'87b89c',(44,32):'4d755a',(44,36):'923425',(45,36):'923425',(46,34):'b17e61'}.items(): q[v]=H(c)
     at=lambda b,cs:[(x,y) for y in range(b[1],b[3]) for x in range(b[0],b[2]) if q[x,y][3] and HX(q[x,y]) in cs]
-    L=[v for v in at(head,('e6b899','d09e7f','b17e61')) if v not in hair]+at(box,('e6b899','d09e7f','c39072','c08c6e','b17e61'))
-    for v,c in fingers.items(): q[v]=H(c)
-    return im,L
+    return im,at(head,('e6b899','d09e7f','b17e61'))+at(hand,('e6b899','d09e7f','c39072','c08c6e','b17e61'))
 def narrator_male():
     im,p=load('narrator-male-small'); im=seat(im); p=im.load(); p[33,27]=BK; p[40,38]=H('3c3b42'); p[40,39]=H('4d4c54')
     for x in (30,31,32,33): p[x,73]=H('0d0d1b')
@@ -92,15 +89,12 @@ def narrator_male():
                 q=p[x,y]
                 if q[3] and q[0]>q[1]+18 and q[1]>q[2]+4 and q[0]>90 and q[1]/q[0]<.8: p[x,y]=tuple(min(v,round(q[i]*(1.04,1.115,1.133)[i])) for i,v in enumerate((236,190,158)))+(255,); L.append((x,y))
     return im,L
-FIST={(57,53):'d09e7f',(57,54):'d09e7f',(55,55):'d09e7f',(56,55):'c08c6e',(57,55):'b17e61',(57,56):'d09e7f',(55,57):'c39072',(56,57):'b17e61'}
-ALL={'skin-narrator-male':narrator_male,'skin-system-male':system_male,'skin-system-female':system_female,
-     'skin-narrator-female':lambda:narrator_female(1,(),(52,52,60,59),[(41,38)],FIST),'skin-narrator-female-2':lambda:narrator_female(2,(77,),(52,51,60,58),[],{})}
+ALL={'skin-narrator-male':narrator_male,'skin-narrator-female':narrator_female,'skin-system-male':system_male,'skin-system-female':system_female}
 if __name__=='__main__':
     path=os.path.join(ROOT,'tools','rider-tones.json'); game='--game' in sys.argv; T=open(path,encoding='utf8').read().split('\n')
     for look,f in ALL.items():
         im,L=f(); print(look,len(L),'pixels of skin')
         if not game: im.save(os.path.join(HERE,look+'-ride.png')); continue
-        if look.endswith('-2'): continue
         im.save(os.path.join(ROOT,'src','client','art','riders',look+'.png')); i=[k for k,l in enumerate(T) if l.startswith(f'  "{look}":')][0]
         e=json.loads('{'+T[i].strip().rstrip(',')+'}')[look]; e['pixels']={'0':[list(v) for v in sorted(L)]}; T[i]=f'  "{look}": {json.dumps(e)}'+(',' if T[i].endswith(',') else '')
     if game: open(path,'w',encoding='utf8').write('\n'.join(T))
