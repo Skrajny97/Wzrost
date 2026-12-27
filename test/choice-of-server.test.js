@@ -104,9 +104,10 @@ describe('the choice of the server', () => {
     assert.deepEqual(await left(there.id), [0, 30]);
     for (let time = 0; time < 2; time += 1) await get('/api/s1/me', there.cookie);
     assert.equal(await has('1', there.cookie), start + 30);
-    // What comes later, while none is on server 0, goes there too.
+    // What comes later, while none is on server 0, goes there too, and once
+    // also when several of the account's pages start at one moment.
     await wait(there.id, 10);
-    await get('/api/s1/me', there.cookie);
+    await Promise.all(Array.from({ length: 8 }, () => get('/api/s1/me', there.cookie)));
     assert.equal(await has('1', there.cookie), start + 40);
     assert.deepEqual(await left(there.id), [0, 40]);
     // And a later character here starts as anybody's.
