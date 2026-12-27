@@ -24,13 +24,15 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(va
 const counted = (count, forms) => countOf(count, ...forms);
 
 // A week by its key, the date of its Monday on the Polish clock: "2–8
-// listopada", "2–8 November".
+// listopada", "2–8 November". The week the year turns in goes without the years
+// too, which a range over two of them would write ("28 grudnia – 3 stycznia").
 function weekName(key) {
   const [year, month, day] = key.split('-').map(Number);
   const start = new Date(Date.UTC(year, month - 1, day));
   const end = new Date(Date.UTC(year, month - 1, day + 6));
   const format = new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  return typeof format.formatRange === 'function' ? format.formatRange(start, end) : `${format.format(start)} – ${format.format(end)}`;
+  const oneYear = start.getUTCFullYear() === end.getUTCFullYear();
+  return oneYear && typeof format.formatRange === 'function' ? format.formatRange(start, end) : `${format.format(start)} – ${format.format(end)}`;
 }
 
 // What is left of the week: days and hours, its last day by the clock.
