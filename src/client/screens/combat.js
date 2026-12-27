@@ -2062,8 +2062,12 @@ export function mountCombat(container, { params, navigate }) {
       if (known.foe === 'elite') return 'Szansa porażki, gdy trafisz na elitę: {chance}.';
       return 'Szansa porażki: {chance}.';
     };
-    // The same beside the threat's level on the condensed screen.
-    const chanceShort = (known) => (avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}');
+    // The same beside the threat's level on the condensed screen; with a
+    // poster in hand for the place its target, met whatever is avoided.
+    const chanceShort = (known) => {
+      if (known.wanted) return known.wanted.female ? 'z poszukiwaną {chance}' : 'z poszukiwanym {chance}';
+      return avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}';
+    };
     // The poster in hand for this place: that its target is counted, and the
     // chance without it where that is another step of the gauge or at least
     // ten points less, as for "Unikaj" (calmer).

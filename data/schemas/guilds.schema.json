@@ -2516,6 +2516,7 @@
         "activeDays",
         "missedWaits",
         "fullCrew",
+        "moreHp",
         "days",
         "week",
         "pool",
@@ -2548,6 +2549,30 @@
           "description": "Od tylu policzonych członków HP bossa rośnie o całe premie klasy dnia i podcięć (gateHpGrowth); przy mniejszej liczbie odpowiednio mniej, a przy jednym wcale.",
           "type": "integer",
           "minimum": 2
+        },
+        "moreHp": {
+          "description": "Ile razy więcej HP mają bossowie dni (day) i boss tygodnia (week) od crew policzonych członków; przy mniejszej liczbie odpowiednio mniej, przy jednym wcale.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crew",
+            "day",
+            "week"
+          ],
+          "properties": {
+            "crew": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "day": {
+              "type": "number",
+              "minimum": 1
+            },
+            "week": {
+              "type": "number",
+              "minimum": 1
+            }
+          }
         },
         "days": {
           "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy gateHpGrowth: klasa dnia i podcięcia, od fullCrew policzonych członków w całości) i skrzynia.",

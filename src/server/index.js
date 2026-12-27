@@ -1130,11 +1130,12 @@ export default {
 // (insight-guests.js), for what is answered here for every server.
 async function answer(request, env, url, guest = null) {
   try {
-    // Before anything reads a bar (slower-levels.js).
-    await levelsReady(env, clock(request, env));
     // Another server of the game, or this one by its number (door.js); or
     // that other server itself, with words of its own (behind-door.js).
-    if (url.hostname === DOOR) return await behindDoor(request, env, url);
+    if (url.hostname === DOOR) {
+      await levelsReady(env, Date.now());
+      return await behindDoor(request, env, url);
+    }
     const server = serverNamed(url.pathname);
     if (server === thisServer()) request = withoutServer(request, url);
     else if (server) {
@@ -1158,7 +1159,12 @@ async function answer(request, env, url, guest = null) {
     // The server clock is the only source of truth about time: the moment
     // the whole request has come (bodyCome).
     await bodyCome(request);
-    const now = clock(request, env);
+    // The tests' clock (TEST_CLOCK, only where a test turns it on: the
+    // league's tests in guild-wars.test.js): a request may give its moment
+    // in X-Test-Now, so a test of a week runs the same on any day.
+    const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
+    // Before anything here reads a bar (slower-levels.js).
+    await levelsReady(env, now);
     await fridaysReady(env.DB, now);
     await statsByHandSince(env.DB, now);
     await gladeSince(env.DB, now);
@@ -1171,11 +1177,6 @@ async function answer(request, env, url, guest = null) {
     );
   }
 }
-
-// The server's clock, or the tests' (TEST_CLOCK, only where a test turns it on:
-// the league's tests in guild-wars.test.js): a request may give its moment in
-// X-Test-Now, so a test of a week runs the same on any day.
-const clock = (request, env) => (env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now());
 
 // The most of a body read before the clock: as much as the biggest that a
 // route takes, a bug report's picture (bugs.js). A bigger one is the

@@ -30,6 +30,8 @@ describe('a character of before the change', () => {
   const post = (path, body = {}) => call('POST', path, { cookie, body });
   // The character at `level` and `classLevel` with these shares of its bars, as the game before kept it, and then the day of the change.
   async function old(level, classLevel, { xp = 0, classXp = 0, professions = {}, name = 'Dobrawa' } = {}) {
+    // On that day nobody in the game had a level kept yet; here an earlier call may have left one.
+    await run("UPDATE characters SET prefs = json_remove(COALESCE(prefs, '{}'), '$.kept')");
     await run(
       "UPDATE characters SET level = ?, class_level = ?, xp = ?, class_xp = ?, professions = ?, prefs = '{\"simple\":false}', settlement = '{}', gold = 0 WHERE name = ?",
       level, classLevel, Math.floor(e.xpToNext(level, before) * xp), Math.floor(e.classXpToNext(classLevel, before) * classXp), JSON.stringify(professions), name,

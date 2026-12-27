@@ -189,13 +189,15 @@ describe('the oak over the API', () => {
     const day = e.questPeriod('daily', Date.now(), content).key;
     await set({ board: board(), gifts: { given: Object.fromEntries(content.settlement.residents.map(({ id }) => [id, day])) } });
     const { oak, wanted } = await view();
-    // Nothing at hand: the richest first. An order names all its goods, and its picture is the first one's.
+    // Nothing at hand: the richest first. An order names all its goods, and its picture is the first one's. Of the posters an ordinary one, never the
+    // harsh one, which may be too strong for the character.
+    assert.deepEqual(wanted.posters.map((one) => one.harsh === true), [true, false, false, false]);
     assert.deepEqual(
       oak.soon.map(({ kind, ready, acorn, name }) => [kind, ready, acorn, name]),
       [
         ['weekly', false, 25, '12 × Smażony karp z cebulą, 30 × Babka lancetowata, 10 × Sandacz'],
         ['order', false, 10, '8 × Bylica, 5 × Karp'],
-        ['wanted', false, 10, wanted.posters[0].name],
+        ['wanted', false, 10, wanted.posters[1].name],
       ],
     );
     assert.deepEqual([oak.soon[0].good, oak.soon[1].good], [{ kind: 'dish', key: 'fried-carp' }, { kind: 'herb', key: 'mugwort' }]);
