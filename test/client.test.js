@@ -340,6 +340,8 @@ test('every sprite on the list has its file at its size, and every class has its
       // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
       'rift-shard',
       'rift-honor',
+      // The seal of the harsh wanted poster (wanted.js).
+      'poster-seal',
       'fir-branch',
       data('orbs').art,
       'rally-horn',
@@ -395,6 +397,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('community').sections.map((section) => `community-${section.id}`),
       ...[...data('professions').professions.map((profession) => profession.id), 'avatar'].map((id) => `professions-${id}`),
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
+      // The Tablica zleceń's two (screens/settlement.js, BOARD_TABS).
+      ...['orders', 'wanted'].map((id) => `board-${id}`),
       // The Targowisko's four (market-screens.js, 3173).
       ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).

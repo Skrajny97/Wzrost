@@ -5,7 +5,7 @@
 // (helpers/narrator-page.js): what each note says, what of the Skrzynia Konta
 // counts for „Oddaj” and what the game asks before it takes it, the window
 // with everything the unfolded card told before, the empty places, and the
-// sołtys under his board. The names are the game's own people.
+// sołtys over his board. The names are the game's own people.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, describe, test } from 'node:test';
@@ -41,6 +41,7 @@ const pair = () => order(2, [good('herb', 'nettle', 'Pokrzywa', 12, 40), good('c
 const special = () => order(3, [good('fish', 'roach', 'Płotka', 60, 52)], { special: true, systemPoints: 1, brotherhood: 'hunters', brotherhoodName: 'Bractwo Łowców', who: { id: 'zegota', name: 'Żegota' }, expiresAt: now + 2 * DAY });
 
 let board;
+let wanted;
 let chest;
 let oak;
 let dialog;
@@ -48,7 +49,7 @@ let state;
 let mounted;
 let screen;
 const HEADMAN = { id: 'headman', name: 'Bogumił', title: 'sołtys', story: 'Prowadzi Rozstaje od trzydziestu zim.', greeting: 'Nowa twarz.', standing: { name: 'Obcy' }, relation: { points: 0, next: 50, line: null, now: [], then: null, grows: null }, cards: false };
-const osada = () => ({ name: 'Osada', residentRelation: { points: '{points} / {next}', pointsTop: '{points} pkt' }, places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], oak, board });
+const osada = () => ({ name: 'Osada', residentRelation: { points: '{points} / {next}', pointsTop: '{points} pkt' }, places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], oak, board, ...(wanted && { wanted }) });
 
 const under = (node, name) => node.find((one) => one.classList.contains(name));
 const notes = () => under(screen, 'order-note');
@@ -78,6 +79,7 @@ beforeEach(() => {
   dialog.replaceChildren();
   dialog.open = false;
   oak = undefined;
+  wanted = undefined;
   chest = { daily: [120], weekly: [0, 0, 0], 1: [120], 2: [100, 0], 3: [0] };
   board = { daily: daily(), dailyDone: false, dailyEndsAt: now + 5 * HOUR, weekly: weekly(), weeklyDone: false, weeklyEndsAt: now + 2.5 * DAY, slots: [{ order: quartz() }, { order: pair() }, { order: special() }], reroll: { daily: 3, left: 3 } };
   state.character = { id: 1, name: 'Próbna', level: 60, classLevel: 40, gold: 1000, features: [], activity: null, bag: [], equipment: {}, guildTag: 'PRO' };
@@ -162,21 +164,34 @@ describe('the notes on the board', () => {
     assert.deepEqual(said(screen, 'order-place'), ['Czwarte zlecenie odblokujesz na Dębie Bractw, od 100. poziomu']);
   });
 
-  test('the sołtys stands under his board, over it only where the address leads to his cards; the Bractwa have no card there', async () => {
+  test('the sołtys stands over his board, his cards under it where the address leads to them; the Bractwa have no card there', async () => {
     const inOrder = (...names) => {
       const found = screen.find((node) => names.some((name) => node.classList.contains(name)));
       return found.map((node) => names.find((name) => node.classList.contains(name)));
     };
     await open();
-    assert.deepEqual(inOrder('orders-board', 'settlement-resident'), ['orders-board', 'settlement-resident']);
+    assert.deepEqual(inOrder('orders-board', 'settlement-resident'), ['settlement-resident', 'orders-board']);
     assert.equal(under(screen, 'settlement-brotherhoods').length, 0);
     HEADMAN.cards = true;
     try {
       await open({ tab: 'cards' });
-      assert.deepEqual(inOrder('orders-board', 'settlement-resident', 'resident-cards-holder'), ['settlement-resident', 'resident-cards-holder', 'orders-board']);
+      assert.deepEqual(inOrder('orders-board', 'settlement-resident', 'resident-cards-holder'), ['settlement-resident', 'orders-board', 'resident-cards-holder']);
     } finally {
       HEADMAN.cards = false;
     }
+  });
+
+  // The author, 27.12.2026 (3725): „na górze jest Bogumił i możliwość
+  // podarunków itp. pod nim 2 kafelki […] - Zlecenia i Poszukiwani”.
+  test('with wanted posters two squares stand under the sołtys, and each opens a page of its own', async () => {
+    wanted = { texts: { title: 'Poszukiwani', intro: 'Listy gończe.', footer: 'Nagroda u sołtysa.' }, posters: [], earlier: null };
+    const doors = () => screen.find((node) => /^board-door-/.test(node.getAttribute?.('data-guide') ?? '')).map((node) => node.getAttribute('data-guide'));
+    await open();
+    assert.deepEqual([under(screen, 'settlement-resident').length, doors(), notes().length, under(screen, 'wanted-card').length], [1, ['board-door-orders', 'board-door-wanted'], 0, 0]);
+    await open({ tab: 'orders' });
+    assert.deepEqual([under(screen, 'settlement-resident').length, doors(), notes().length, under(screen, 'wanted-card').length], [0, [], 5, 0]);
+    await open({ tab: 'wanted' });
+    assert.deepEqual([under(screen, 'settlement-resident').length, doors(), notes().length, under(screen, 'wanted-card').length], [0, [], 0, 1]);
   });
 });
 

@@ -39,7 +39,11 @@ const POLL_FOR_MS = 3 * 60 * 1000;
 
 // The words that belong together on one line: a word of one letter with the
 // next one, and both words of a name.
-const tied = (text) => text.replace(/(?<=^|[\s„(])(\p{L}|od) (?=\S)/giu, '$1\u00a0').replace(/(Autorsk\p{L}+) (Wgląd)/gu, '$1\u00a0$2').replace(/(Apple|Google) (Pay|Play)/g, '$1\u00a0$2');
+// Without a lookbehind: Safari before 16.4 cannot read one, and the whole game
+// would not start there (0.8.91 and 0.8.92, 27.12.2026; test/old-safari.test.js).
+// Twice, as of two such words side by side the first takes the space between.
+const short = (text) => text.replace(/(^|[\s„(])(\p{L}|od) (?=\S)/giu, '$1$2\u00a0');
+const tied = (text) => short(short(text)).replace(/(Autorsk\p{L}+) (Wgląd)/gu, '$1\u00a0$2').replace(/(Apple|Google) (Pay|Play)/g, '$1\u00a0$2');
 const day = (ms) => dayFormat.format(new Date(ms)).replaceAll(' ', '\u00a0');
 const daysOf = (count) => countOf(count, 'dzień', 'dni', 'dni').replaceAll(' ', '\u00a0');
 const price = (text) => h('strong', { class: 'insight-price', text });

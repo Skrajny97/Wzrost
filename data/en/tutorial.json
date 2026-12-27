@@ -850,7 +850,7 @@
     },
     "community-ending": {
       "text": [
-        "When you lack the time for a long exploration, reach for the Quick Hunt. It waits in Combat, below “Set out”."
+        "When you lack the time for a long exploration, reach for the Quick Hunt."
       ],
       "voice": "audio/narration/en/community-ending.mp3"
     },

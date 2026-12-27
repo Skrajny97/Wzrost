@@ -129,16 +129,20 @@ describe('the week of bosses', () => {
     const falls = (stage, most, size = 20) => gateFalls({ size, stage, tactics: 1.25, most, tries: 200 }, content);
     const stages = rules.days.map((_, index) => index + 1);
     // Since 24.12.2026 (the author: „w bramie wypraw bossy padają jak muchy
-    // dalej”) half of them, or six of ten, are not enough on any day.
+    // dalej”) half of them, or six of ten, are not enough on any day, and
+    // since 27.12.2026 („zdecydowanie za szybko padają te Bestie”, `moreHp`)
+    // eight of ten seldom are.
     for (const stage of stages) {
       assert.ok(falls(stage, 0.5) < 0.05, `${stage}: ${falls(stage, 0.5)}`);
       assert.ok(falls(stage, 0.6) < 0.1, `${stage}: ${falls(stage, 0.6)}`);
-      assert.ok(falls(stage, 0.9) > 0.7, `${stage}: ${falls(stage, 0.9)}`);
-      assert.ok(falls(stage, 1) > 0.96, `${stage}: ${falls(stage, 1)}`);
+      assert.ok(falls(stage, 0.8) < 0.3, `${stage}: ${falls(stage, 0.8)}`);
+      assert.ok(falls(stage, 0.9) > 0.15, `${stage}: ${falls(stage, 0.9)}`);
+      assert.ok(falls(stage, 1) > 0.85, `${stage}: ${falls(stage, 1)}`);
     }
-    // The boss of the week asks for more of them, but still can be beaten.
-    assert.ok(falls(7, 0.7) < 0.1, `${falls(7, 0.7)}`);
-    assert.ok(falls(7, 1) > 0.9, `${falls(7, 1)}`);
+    // The boss of the week asks for nearly all of them, but still can be
+    // beaten: with a fifth more HP instead of a tenth not even by all.
+    assert.ok(falls(7, 0.8) < 0.1, `${falls(7, 0.8)}`);
+    assert.ok(falls(7, 1) > 0.45, `${falls(7, 1)}`);
     // The same part of a guild of any size, two or three of three included.
     for (const size of [3, 5, 10, 35]) for (const stage of [1, 3, 6, 7]) {
       const part = gateNeeded({ size, stage, tactics: 1.25 }, content);
@@ -148,12 +152,11 @@ describe('the week of bosses', () => {
 
   test('a guild that plays beats all six and meets the boss of the week, one where few attack does not', () => {
     const rows = Object.fromEntries(simulateGate({ sizes: [20], weeks: 80 }, content).map((row) => [row.kind, row]));
-    // An active guild fells about half of them on their day and the rest on
-    // the next, one that plays together nearly all on their day.
-    assert.ok(rows.aktywna.onDay > 0.35 && rows.aktywna.open > 0.9, JSON.stringify(rows.aktywna));
-    assert.ok(rows.zgrana.onDay > 0.75 && rows.zgrana.open > 0.97 && rows.zgrana.weekly > 0.5, JSON.stringify(rows.zgrana));
-    assert.ok(rows.aktywna.weekly > 0.1, JSON.stringify(rows.aktywna));
-    assert.ok(rows.zgrana.weekly > rows.aktywna.weekly && rows.aktywna.weekly > rows.zwykła.weekly, JSON.stringify(rows));
+    // An active guild fells some of them on their day and the rest on the
+    // next, one that plays together more than half on their day.
+    assert.ok(rows.aktywna.onDay > 0.08 && rows.aktywna.open > 0.85, JSON.stringify(rows.aktywna));
+    assert.ok(rows.zgrana.onDay > 0.45 && rows.zgrana.open > 0.97 && rows.zgrana.weekly > 0.12, JSON.stringify(rows.zgrana));
+    assert.ok(rows.zgrana.weekly > rows.aktywna.weekly && rows.aktywna.weekly >= rows.zwykła.weekly, JSON.stringify(rows));
     assert.ok(rows.luźna.onDay < 0.1, JSON.stringify(rows.luźna));
     // Most of those who come in the day come before it falls.
     assert.ok(rows.aktywna.could > 0.9 && rows.zgrana.could > 0.8, JSON.stringify(rows));
@@ -199,8 +202,8 @@ describe('the week of bosses', () => {
     // The gear taken off for the boss's coming.
     assert.equal(gateStrength(0.01, [1.2, 1], content), kept * 1.1);
     const usual = (count) => gateMaxHp({ stage: 1, level: 60, strengths: Array.from({ length: count }, () => 1) }, content);
-    assert.equal(usual(6), Math.round(6 * gateTuning(1, content).attacks * gateTypical(60, content) * strikeHpGrowth(content)));
-    assert.ok(Math.abs(usual(18) - 3 * usual(6)) <= 2);
+    assert.equal(usual(6), Math.round(6 * gateTuning(1, content).attacks * gateTypical(60, content) * gateHpGrowth(6, content)));
+    assert.ok(Math.abs(usual(30) - 3 * usual(10)) <= 2);
   });
 
   const everyStage = Array.from({ length: gateStages(content) }, (_, index) => index + 1);
@@ -210,10 +213,14 @@ describe('the week of bosses', () => {
   const counted = (size) => Array.from({ length: size }, (_, index) => gateStrength(MEASURED[index % MEASURED.length], [], content));
 
   test('from fullCrew members counted on the bar grows by the classes of the day and the podcięcia in whole, for fewer by less', () => {
-    const { fullCrew } = rules;
+    // On 27.12.2026 a day's boss fell once 24 of a guild's 33 members had
+    // struck it and Nemezis after 22 of 35, so both got a plain percent more.
+    const { fullCrew, moreHp } = rules;
+    assert.deepEqual(moreHp, { crew: 10, day: 1.1, week: 1.1 });
     for (const size of [2, 3, 4, 5, 10, 20, 35]) for (const stage of everyStage) for (const level of [8, 60, 250, 600]) {
       const strengths = counted(size);
-      const growth = 1 + (strikeHpGrowth(content) - 1) * Math.min(1, (size - 1) / (fullCrew - 1));
+      const more = 1 + ((stage === 7 ? moreHp.week : moreHp.day) - 1) * Math.min(1, (size - 1) / (moreHp.crew - 1));
+      const growth = (1 + (strikeHpGrowth(content) - 1) * Math.min(1, (size - 1) / (fullCrew - 1))) * more;
       assert.equal(gateMaxHp({ stage, level, strengths }, content), grown(stage, level, strengths, growth), `${size} members, stage ${stage}, level ${level}`);
     }
   });
@@ -234,7 +241,7 @@ describe('the week of bosses', () => {
   test('a guild of two can fell every boss with its own attacks, without a class of the day and the rally', () => {
     const { undercut } = content.guilds;
     const best = undercut.power + undercut.uses * undercut.bonus + 2;
-    for (const stage of everyStage) assert.ok(2 * gateTuning(stage, content).attacks * gateHpGrowth(2, content) < best, `stage ${stage}`);
+    for (const stage of everyStage) assert.ok(2 * gateTuning(stage, content).attacks * gateHpGrowth(2, content, stage) < best, `stage ${stage}`);
   });
 
   // The same in play (tools/guild-gate-sim.mjs: a guild of one as strong as
