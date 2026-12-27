@@ -45,7 +45,7 @@ describe('the configuration of server 1', () => {
       assert.deepEqual(different(game.d1_databases[0], base), ['database_id', 'database_name']);
       assert.deepEqual([base.binding, base.database_name, base.database_id], ['DB', name, NO_BASE]);
       // Every switch of the game, but for these.
-      const others = { PACE: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '' };
+      const others = { THIS_SERVER: '1', SERVERS: '', REGISTRATION: 'closed', DISCORD_PUBLIC_KEY: '' };
       assert.deepEqual(one.vars, { ...game.vars, ...others });
       // It asks the game's own Worker, to count their money together.
       assert.deepEqual(one.services, [{ binding: 'S0', service: game.name }]);
@@ -75,11 +75,9 @@ describe('the configuration of server 1', () => {
     assert.deepEqual([hasServers(config), hasServers(settings(withWord('')))], [true, false]);
     const data = loadData();
     assert.deepEqual(checkServers(data), []);
-    const problems = (SERVERS, pace = data.pace) => checkServers({ ...data, pace }, { gra: { SERVERS } }).join();
+    const problems = (SERVERS) => checkServers(data, { gra: { SERVERS } }).join();
     for (const word of ['', 'authors', 'on']) assert.equal(problems(word), '', word);
     for (const word of ['ON', 'off', 'author', undefined]) assert.match(problems(word), /SERVERS \(gra\)/, word);
-    assert.match(problems('on', { servers: {} }), /nie ma jego tempa/);
-    assert.equal(problems('', { servers: {} }), '');
   });
 });
 

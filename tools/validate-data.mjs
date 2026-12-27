@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
-import { paceOf, withPace } from '../src/engine/pace.js';
+import { withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
@@ -67,70 +67,62 @@ export function validateData(data = loadData()) {
   return errors;
 }
 
-// The pace of each server (pace.json; src/engine/pace.js), its own entry with
-// what it takes from another (`like`): entries of the unlocks there are; every
-// place of the Osada but the board, which opens with it, in one module, whose
-// level is its own or that of an unlock of its name; a place whose class level
-// ends the free reset; every mount and only those; and a need for every level,
-// each dearer than the last by a percent that never rises on the way, of the
-// character and of the class alike (the author, 27.12.2026: „krzywa ma być po
-// prostu jednolita i nie mieć wyraźnych uskoków, jakichś blokad”).
+// The pace of the game (pace.json; src/engine/pace.js): entries of the unlocks
+// there are; every place of the Osada but the board, which opens with it, in
+// one module, whose level is its own or that of an unlock of its name; a place
+// whose class level ends the free reset; every mount and only those; and a
+// need for every level, each dearer than the last by a percent that never
+// rises on the way, of the character and of the class alike (the author,
+// 27.12.2026: „krzywa ma być po prostu jednolita i nie mieć wyraźnych uskoków,
+// jakichś blokad”).
 // The data with the numbers laid over it keeps the rules the data itself
-// does. And the game and its test version stay server 0 (PACE): another
-// server gets a deployment of its own, as a character's XP would mean other
-// levels there.
+// does. And the game and its test version play by it (PACE).
 export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
-  for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
+  for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a gra idzie tempem „0”`);
   const unlocks = new Map(data.unlocks.map((unlock) => [unlock.id, unlock]));
   const places = data.settlement.places.map((place) => place.id);
   const { maxLevel } = data.balance.progression;
-  for (const [id, { like }] of Object.entries(data.pace.servers)) {
-    const said = (text) => errors.push(`pace.json (serwer ${id}): ${text}`);
-    const before = errors.length;
-    if (like !== undefined && (like === id || !data.pace.servers[like] || data.pace.servers[like].like !== undefined)) {
-      said(`like: nie ma serwera „${like}” z pełnym wpisem`);
-      continue;
-    }
-    const pace = paceOf(data.pace.servers, id);
-    for (const [unlock, { level }] of Object.entries(pace.unlocks).filter(([key]) => key !== '$comment')) {
-      if (!unlocks.has(unlock)) said(`nie ma odblokowania "${unlock}"`);
-      else if (unlocks.get(unlock).level === undefined) said(`${unlock} nie otwiera się na poziomie postaci`);
-      if (level > maxLevel) said(`${unlock} ma poziom ponad ${maxLevel}`);
-    }
-    const { modules } = pace.settlement;
-    for (const { id: module, places: own, level, classLevel } of modules) {
-      const has = level !== undefined || classLevel !== undefined;
-      if (has && unlocks.has(module)) said(`moduł ${module} ma id odblokowania z unlocks.json, a własny poziom`);
-      if (!has && unlocks.get(module)?.level === undefined) said(`moduł ${module} nie ma poziomu ani wpisu w unlocks.json`);
-      for (const place of own) if (!places.includes(place)) said(`moduł ${module} ma nieznane miejsce "${place}"`);
-    }
-    const opened = modules.flatMap((module) => module.places);
-    for (const place of places) {
-      const times = opened.filter((one) => one === place).length;
-      if (times !== (place === 'board' ? 0 : 1)) said(`miejsce ${place} jest w ${times} modułach${place === 'board' ? ', a tablica otwiera się razem z Osadą' : ''}`);
-    }
-    if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
-    const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
-    if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
-    if (pace.levels.xp.length !== maxLevel) said(`levels.xp ma ${pace.levels.xp.length} liczb, a poziomów jest ${maxLevel}`);
-    if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
-    if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');
-    if (errors.length > before) continue;
-    const laid = withPace({ ...data, regions: data.regions.filter((region) => !region.soon) }, id);
-    for (const [name, need] of [['postaci', xpToNext], ['klasy', classXpToNext]]) {
-      let last = Infinity;
-      for (let level = 2; level <= maxLevel; level += 1) {
-        const times = need(level, laid) / need(level - 1, laid);
-        if (times <= 1) said(`${level}. poziom ${name} nie kosztuje więcej niż poprzedni`);
-        else if (times > last * (1 + 1e-12)) said(`${level}. poziom ${name} drożeje o większy procent niż poprzedni`);
-        last = times;
-      }
-    }
-    const ids = (list) => new Set(list.map((one) => one.id));
-    const known = { stats: ids(data.stats), resources: ids(data.resources), rarities: ids(data.rarities) };
-    for (const error of [...checkHuntSteps(laid), ...checkQuests(laid, known), ...checkProfessions(laid, known), ...checkSettlement(laid, known), ...checkStable(laid), ...checkTowers(laid), ...checkCards(laid, known)]) said(error);
+  const said = (text) => errors.push(`pace.json: ${text}`);
+  const before = errors.length;
+  const { pace } = data;
+  for (const [unlock, { level }] of Object.entries(pace.unlocks).filter(([key]) => key !== '$comment')) {
+    if (!unlocks.has(unlock)) said(`nie ma odblokowania "${unlock}"`);
+    else if (unlocks.get(unlock).level === undefined) said(`${unlock} nie otwiera się na poziomie postaci`);
+    if (level > maxLevel) said(`${unlock} ma poziom ponad ${maxLevel}`);
   }
+  const { modules } = pace.settlement;
+  for (const { id: module, places: own, level, classLevel } of modules) {
+    const has = level !== undefined || classLevel !== undefined;
+    if (has && unlocks.has(module)) said(`moduł ${module} ma id odblokowania z unlocks.json, a własny poziom`);
+    if (!has && unlocks.get(module)?.level === undefined) said(`moduł ${module} nie ma poziomu ani wpisu w unlocks.json`);
+    for (const place of own) if (!places.includes(place)) said(`moduł ${module} ma nieznane miejsce "${place}"`);
+  }
+  const opened = modules.flatMap((module) => module.places);
+  for (const place of places) {
+    const times = opened.filter((one) => one === place).length;
+    if (times !== (place === 'board' ? 0 : 1)) said(`miejsce ${place} jest w ${times} modułach${place === 'board' ? ', a tablica otwiera się razem z Osadą' : ''}`);
+  }
+  if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
+  const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
+  if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
+  if (pace.levels.xp.length !== maxLevel) said(`levels.xp ma ${pace.levels.xp.length} liczb, a poziomów jest ${maxLevel}`);
+  if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
+  if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');
+  if (errors.length > before) return errors;
+  const laid = withPace({ ...data, regions: data.regions.filter((region) => !region.soon) }, '0');
+  for (const [name, need] of [['postaci', xpToNext], ['klasy', classXpToNext]]) {
+    let last = Infinity;
+    for (let level = 2; level <= maxLevel; level += 1) {
+      const times = need(level, laid) / need(level - 1, laid);
+      if (times <= 1) said(`${level}. poziom ${name} nie kosztuje więcej niż poprzedni`);
+      else if (times > last * (1 + 1e-12)) said(`${level}. poziom ${name} drożeje o większy procent niż poprzedni`);
+      last = times;
+    }
+  }
+  const ids = (list) => new Set(list.map((one) => one.id));
+  const known = { stats: ids(data.stats), resources: ids(data.resources), rarities: ids(data.rarities) };
+  for (const error of [...checkHuntSteps(laid), ...checkQuests(laid, known), ...checkProfessions(laid, known), ...checkSettlement(laid, known), ...checkStable(laid), ...checkTowers(laid), ...checkCards(laid, known)]) said(error);
   return errors;
 }
 
@@ -144,8 +136,7 @@ function checkInsightTalks(errors, { 'insight-talks': { talks, votes } }) {
 }
 
 // The other servers (SERVERS; tools/servers.mjs, src/server/door.js): a word
-// the door knows, as any other would close it without a word to anybody, and
-// where there is a server 1, a pace for it.
+// the door knows, as any other would close it without a word to anybody.
 export function checkServers(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
   // The cards of the servers (servers.json): the game's own and each other one
@@ -157,7 +148,6 @@ export function checkServers(data, vars = { gra: varsOf(), 'wersja testowa': var
   for (const { id, art } of servers) if (!['event-scenes', 'lands', 'areas'].some((kind) => existsSync(new URL(`art/${kind}/${art}.png`, CLIENT_DIR)))) errors.push(`servers.json: ${id}: brak obrazka „${art}”`);
   for (const [where, { SERVERS }] of Object.entries(vars)) {
     if (!SERVERS_WORDS.includes(SERVERS)) errors.push(`wrangler.jsonc: SERVERS (${where}) to „${SERVERS}”, a może być tylko „”, „authors” albo „on”`);
-    else if (SERVERS && !Object.hasOwn(data.pace.servers, SERVER)) errors.push(`wrangler.jsonc: SERVERS (${where}) włącza serwer ${SERVER}, a pace.json nie ma jego tempa`);
   }
   return errors;
 }

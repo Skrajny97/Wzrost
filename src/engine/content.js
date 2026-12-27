@@ -1,7 +1,7 @@
 // @ts-check
 // Turns the raw data files into lookups used by the engine. Pure: the caller
 // loads the JSON (the Worker bundles it, tools read it from disk), with the
-// pace of its server laid over it (withPace in pace.js).
+// pace of the game laid over it (withPace in pace.js).
 
 import { namedLevels, withLevels } from './pace.js';
 

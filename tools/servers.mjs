@@ -1,7 +1,7 @@
 // Server 1 of the game (DECISIONS.md, „Serwer 1: własna baza i własny Worker
-// za drzwiami”): the same code deployed once more, with a base, a cron and a
-// pace of its own (data/pace.json) and no address: the game's Worker is its
-// door (src/server/door.js). The test version has a server 1 of its own.
+// za drzwiami”): the same code deployed once more, with a base and a cron of its
+// own and no address: the game's Worker is its door (src/server/door.js). The
+// test version has a server 1 of its own.
 //
 // Its configuration is no second copy to keep like the game's: each release
 // writes it out of the game's own (prepare-cloudflare.mjs), so a switch
@@ -29,7 +29,8 @@ export const SERVERS_WORDS = ['', 'authors', 'on'];
 
 // The switches server 1 has in place of the game's.
 export const OWN_VARS = {
-  PACE: SERVER,
+  // Who it is (thisServer in src/server/features.js).
+  THIS_SERVER: SERVER,
   // No door behind the door.
   SERVERS: '',
   // The accounts are server 0's, so nobody makes one here, whatever comes.
