@@ -8,7 +8,10 @@ taken are in art/references/fortress), touched up and cut to their outline, into
 And the ground under it: the old boards had no place left for one more building, so each of them, with the Osada and the Warownia's,
 under snow and without, gets a strip of glade more below the row of the Kwatery, as the Osada's strip once came below the Magazyn's
 (camp-art.js, HOME_BAND). The strip is a piece of the same picture, sewn in where the two differ least, so no pixel is new and the
-seams follow the grass, the fence and the leaves: src/client/art/board-home, board-fortress-home and the same two under snow."""
+seams follow the grass, the fence and the leaves: src/client/art/board-home, board-fortress-home and the same two under snow.
+
+The look's picture on the shop's tile, src/client/art/camp-board/style-old.png, is a piece of that board taken from the game by day,
+without the names: columns 96 to 342 and rows 206 to 575 of its units."""
 
 import os
 

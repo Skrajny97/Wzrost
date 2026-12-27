@@ -56,7 +56,7 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative] [--sweep phones,computers]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative] [--look old] [--sweep phones,computers]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
@@ -67,6 +67,8 @@
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
+// --look old: the look of the whole camp the character wears (data/cosmetics.json,
+// campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
 // --sweep phones,notches,tablets,computers: the page loaded once for each of
 // these, and every place looked at there in all the sizes and scalings a player
 // may have (tools/layout-sizes.cjs): folding phones and phones on their side, the
@@ -131,6 +133,8 @@ if (unknown) throw new Error(`Nie ma takich ekranów: ${unknown}. Są: ${Object.
 const LAUNCH = SWEEP ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {};
 const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
+const lookAt = args.indexOf('--look');
+const LOOK = lookAt >= 0 ? `camp-style-${args.splice(lookAt, 2)[1]}` : null;
 // Without an address where both servers start here, only the folder.
 const BASE = BOTH ? null : (args[0] ?? 'http://localhost:8787');
 const OUT = args[BOTH ? 0 : 1] ?? null;
@@ -1259,6 +1263,7 @@ async function main() {
   // the board (FOLDS opens it), and the winter look earned, for its switch
   // „Zimowy wygląd” in the Ustawienia (1.12.2026).
   sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
+  if (LOOK) sql(`UPDATE characters SET cosmetics = '${JSON.stringify({ owned: [LOOK], campStyle: LOOK })}' WHERE name = '${name}'`);
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
   // A Discord account linked for the draws, of the longest name Discord
