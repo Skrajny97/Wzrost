@@ -1482,7 +1482,8 @@ describe('the Osada through the API', () => {
     assert.equal(notYet.data.error.code, 'not_evolved');
     await set(`evolution = 'guardian', class_level = 50, skills = ?`, JSON.stringify({ challenge: 5, indomitable: 3 }));
     const offer = (await view()).hermit.evolution;
-    assert.equal(offer.price, 0);
+    // The free one says what the next will cost (the author, 27.12.2026).
+    assert.deepEqual([offer.price, offer.next], [0, content.settlement.hermit.evolutionGold]);
     assert.deepEqual(offer.choices.map((choice) => choice.id).sort(), evolutionChanges({ classId: 'warrior', evolution: 'guardian' }, content).map((one) => one.id).sort());
     assert.ok(!offer.choices.some((choice) => choice.id === 'guardian'));
     const free = await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'evolution', evolutionId: 'gladiator' } });
