@@ -6,7 +6,7 @@
 // which level it opens, the narrator speaks of what is open, and whatever
 // leads to a place waits for it. Server 1 opens the same at the same levels
 // (test/pace.test.js). Where the data has no pace („data”) the whole Osada
-// opens at once, as it did until 0.8.94. The names are synthetic.
+// opens at once, as it did until 0.8.93. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, test } from 'node:test';
@@ -301,7 +301,7 @@ describe('the narrator', () => {
 
   test('it waits for the first resident after the sołtys, holding nothing up, and then leads back there', async () => {
     on('0', 20, 22, { tutorial: upTo('settlement', 'settlement-board') });
-    draw('osada-board', 'board-wanted');
+    draw('osada-board', 'board-door-wanted');
     page.places.set(residents, page.places.get('[data-guide="osada-board"]'));
     await at('#/osada');
     assert.ok(told().includes(words('settlement-board')), told());

@@ -1,7 +1,7 @@
 // The pace of a server (data/pace.json, src/engine/pace.js; DECISIONS.md,
 // „Tempo serwera w jednym miejscu” and „Dwa razy wolniejsze poziomy i
 // ograniczenia poziomów na serwerze 0”): server 1 is the plan the author
-// accepted (3563), and server 0, the game, has since 0.8.94 its openings and
+// accepted (3563), and server 0, the game, has since 0.8.93 its openings and
 // levels about twice as long (3695), both by one even curve. The data without
 // a pace (`before`) is the game as it was until then. The server's gates are
 // in test/pace-gates.test.js, and
