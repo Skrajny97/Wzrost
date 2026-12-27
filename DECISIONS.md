@@ -4122,6 +4122,8 @@ Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json
 
 **Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
 
+**Od 0.8.96 bez darmowych zmian** (autor, 27.12.2026: „Usuń też te darmowe zamienianie afiksów”): kończą się przed czasem, a kod, napisy i zdanie w FAQ zniknęły. Karta otwarta jeszcze sprzed wdrożenia, która prosi o darmową zmianę, dostaje odmowę i nic nie płaci. Dalej opis tego, jak działały:
+
 **Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
@@ -23741,8 +23743,10 @@ Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe prz
 10. **Przedmiot miesiąca** odbiera każda postać konta. Dopóki `months` w `data/insight.json` jest puste, gra o nim nie wspomina.
 11. **Panel autora** pokazuje, kto ma Autorski Wgląd, jakie zwroty czekają, i pozwala dać komuś od 1 do 366 dni.
 12. **`INSIGHT_FOR: "authors"`**: po włączeniu w grze stronę i zakup widzą na początku tylko konta autora i ci, którym autor go dał, żeby pierwszy prawdziwy zakup zrobił autor.
-13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta to szkic. Wchodzą na strony gry razem z włączeniem `INSIGHT`, po słowie autora.
-14. **Po angielsku** nazywa się „Author’s Insight”.
+13. **Regulamin Autorskiego Wglądu** (`legal/insight`, po polsku i po angielsku) i dopiski w Polityce prywatności oraz na stronie usuwania konta wchodzą na strony gry razem z włączeniem `INSIGHT`. Autor przyjął je 27.12.2026: „regulamin może tak wejść”.
+14. **Włączony w grze od 0.8.96 tylko dla autora** (27.12.2026: „Tak, włącz abonament na razie tylko na moim koncie”). Stripe i Google Play są ustawione i sprawdzone tego samego dnia (`stripe-check`, `play-check`): wszystkie zdarzenia, 49,99 zł co miesiąc, 7 dni prolongaty, w UE jako usługa. Dla graczy otwiera go dopiero słowo autora: `INSIGHT_FOR` „”.
+15. **Wiadomość powitalna** (27.12.2026: „Przygotuj mi też wiadomość powitalną do tych co kupią Autorski Wgląd z podziękowaniem itp.”). Otwiera się raz, zaraz po pierwszym zakupie konta (`firstBuy` w widoku strony, `openWelcome` w `insight-pass.js`), po polsku i po angielsku, z podpisem autora, jakiego sobie życzył, i przyciskiem do Rozmów. Po kolejnym zakupie zostaje krótki komunikat „Autorski Wgląd już działa.”. Początek i zdanie o pomysłach napisał autor.
+16. **Po angielsku** nazywa się „Author’s Insight”.
 
 ## Autorski Wgląd: skórki wspierającego (3611, 26.12.2026)
 
@@ -24201,3 +24205,33 @@ Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w 
 3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
 4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
 5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
+
+## „Ranga” zamiast „Tier” (27.12.2026, od 0.8.96)
+
+Autor: „Zamień wszędzie nazwy Tier na polskie Ranga (w angielskiej wersji zostaw Tier oczywiście)”.
+
+1. **Nazwy:** Ranga I–XIII w Encyklopedii, na kartach przedmiotów, w plecaku, skrzyniach, Warsztacie i na Targowisku, „Od najwyższej Rangi” w filtrach, „Ze względu na Rangę wymaga: …” na karcie przedmiotu, „rzadkość i Rangę” w Skrzyni Gildii. Po angielsku dalej Tier.
+2. **Sortowanie członków gildii** miało już „Ranga” (przywódca, zastępcy, członkowie), a po angielsku „Rank”. Jedno słowo nie może znaczyć dwóch rzeczy, więc teraz jest tam „Funkcja”.
+3. Stare wpisy „Co nowego?” zostają, jak były. W kodzie i w komentarzach dalej jest `tier`.
+
+## Skraj Wszechświata: kafelek zawczasu (27.12.2026)
+
+Pomysł autora, słowo w słowo: „Kolejną rzeczą będzie zaprojektowanie i zbudowanie nowego kafelka w ekranie Walki "Skraj Wszechświata" zablokowanego do 500 poziomu postaci i klasy. Celem tego modułu będą takie ostateczne (niby) walki z nowymi potężnymi stworami, tym razem nawiązującymi do systemu i wszechświata. Bardzo epickie stwory. To taki w zasadzie wstępny "koniec gry", po którym będą wchodziły poziomy mistrzowskie i jakby new game +, ale to w przyszłości, najpierw będzie trzeba zaprojektować ten motyw Skraju Wszechświata tak, że nawet po odblokowaniu tego kafelka trzeba będzie przejść kolejne bramy w środku, a żeby je przejść będzie trzeba mieć Profesje rozwinięte na bardzo wysoki poziom, bo Strażnicy Bram przed potyczką będą wymagali danego klucza, żeby ktoś mógł w ogóle podejść do Próby i stoczyć z nimi walkę. Będzie trzeba stworzyć kategorię "klucze", które nie będą nigdzie pokazywane, tylko w plecaku, jak już ktoś pierwszy zdobędzie. Strażnicy Bram będą też nawiązywali swoim wyglądem częściowo do danych Profesji. Ostatecznym Strażnikiem będzie ten nawiązujący do Kultywacji (z której też się klucz będzie zgarniać taki) i po nim będzie ostateczny boss do pokonania "Administrator". Trzeba będzie te walkę ostatnią dodatkowo zanimować i dać opcję jakiegoś wpływu w trakcie jej trwania na nią. Ogólnie pieśń przyszłości, ale kafelek może już się pojawić w sumie zawczasu.” I zaraz potem: „Niech kafelek Skraj Wszechświata będzie widoczny dopiero dla osób od 100 poziomu postaci też.”
+
+1. Teraz jest tylko kafelek: siódmy w Walce, pod pozostałymi, na całą szerokość rzędu (na telefonie w proporcji 2,4 do 1, na szerszej planszy 3 do 1). Widać go od 100. poziomu postaci, zamknięty do 500. poziomu postaci i klasy (`data/edge.json`: `seenFrom`, `level`, `classLevel`). Obrazek wybrał autor (3751, obrazek 1).
+2. Inne zamknięte kafelki są szare, bo zaraz się otworzą. Ten poczeka długo, więc zostaje w swoich kolorach, tylko przyciemniony pod kłódką.
+3. Kto miałby już oba poziomy, zanim moduł powstanie, zobaczy na kafelku „wkrótce”.
+4. W menu na komputerze stoi krótko „poz. 500”, pod kafelkiem całe „od 500. poziomu postaci i klasy”.
+5. Modułu nie projektujemy bez autora. Z opisu wynika dziewięć bram: po jednej na każdą z ośmiu Profesji i ostatnia od Kultywacji, a za nią Administrator.
+
+## Każda walka toczy się do końca (27.12.2026, od 0.8.96)
+
+Autor, po zrzucie z Discorda, na którym drużyna gracza zrobiła odwrót przy połowie HP poszukiwanego: „Nie wiem czy powinno być coś takiego dalej jak odwrót w tej grze albo, że sędzia kończy walkę, powinni ogólnie wszyscy walczyć do końca chyba, że wychodzi to na remis i niemożliwość dociągnięcia do końca.” Dotąd każdą walkę po 300 ruchach przerywał limit: na wyprawie drużyna robiła odwrót i wracała do obozu, a na Arenie, w drużynach, w Najazdach i w Wojnach gildii sędzia patrzył, komu zostało więcej HP (1632 C, 1271 B, 1496 A). Tego już nie ma.
+
+1. **Walka trwa, aż padnie jedna ze stron.** Wszędzie tak samo: wyprawy, zdarzenia, Portale, Wieże, Labirynt, Sala prób, Mapa za Bramą, Arena, drużyny, Najazdy, Wojny gildii i oblężenia.
+2. **Remis tylko wtedy, gdy nikt nie potrafi wygrać.** Od 300. ruchu gra co 300 ruchów patrzy, czy któraś strona jest bliżej przegranej niż ostatnio: czy jej najniższe HP spadło choć o 1%. Gdy nie, dalsza walka nic nie zmieni i jest remis (`balance.json`: `combat.standstill`). Najdłuższa walka to 3000 ruchów (`maxActions`), żeby jedna nie zajęła serwera, a raport zmieścił się w bazie: 1000 ruchów to około 280 kB.
+3. **Remis nie kończy wyprawy.** Za taką walkę nie ma łupów, drużyna odpoczywa i idzie dalej. W Najazdach remis to obrona, a na Arenie zwykły remis.
+4. **Jeden atak na wspólny pasek HP trwa tyle co dotąd,** czyli 300 ruchów (`attackMoves`): Postrach Krainy, Leże Bestii, strażnicy i obrońcy Podboju, strażnicy na szlaku Wyprawy Gildii. Tam liczą się zadane obrażenia, a nie wygrana, więc bez końca ataku jedna wytrzymała postać zbijałaby pasek całej gildii. Taki atak kończy się na ekranie słowami „Koniec ataku”.
+5. **Co to zmienia w balansie.** Prawie nic. Zwykłe postacie na wyprawach w najwyższym miejscu, od 40. do 300. poziomu, doszły do limitu w jednej na około 4900 walk (z poszukiwanym z groźnego listu), a w 640 pojedynkach form tego samego poziomu ani razu. Odwrót trafiał się postaciom o mocnym leczeniu i słabym ciosie przeciw stworom z dużym HP, najczęściej poszukiwanym.
+6. **Słowo „odwrót” znika z gry.** Przegrana z elitą albo czempionem w bezpiecznej krainie dalej nie kosztuje omdlenia, ale nazywa się porażką.
+

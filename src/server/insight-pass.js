@@ -593,6 +593,8 @@ async function passView(context, session, player) {
     pointsPerDay: insight.pointsPerDay,
     withdrawalDays: insight.withdrawalDays,
     state: member.active ? 'active' : member.member ? 'ended' : 'new',
+    // The account's first purchase of it, which the author's welcome follows.
+    ...(member.active && passRows.filter((row) => row.status === 'paid').length === 1 && { firstBuy: true }),
     // The end of the days paid for, and until when it works, longer while a
     // late payment is tried again.
     until: endOf(passes),

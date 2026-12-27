@@ -1,0 +1,7 @@
+{
+  "$comment": "Skraj Wszechświata (autor, 27.12.2026): przyszły wstępny koniec gry, z bramami i Strażnikami Profesji, a na końcu z Administratorem. Na razie jest tylko jego szeroki kafelek w Walce (src/client/combat-modes.js), widoczny od poziomu postaci `seenFrom` („dopiero dla osób od 100 poziomu postaci”) i zamknięty do poziomu postaci `level` i klasy `classLevel` („zablokowanego do 500 poziomu postaci i klasy”). Kto dojdzie tam przed budową modułu, przeczyta, że otworzy się wkrótce. DECISIONS.md, „Skraj Wszechświata: kafelek zawczasu”.",
+  "name": "Skraj Wszechświata",
+  "seenFrom": 100,
+  "level": 500,
+  "classLevel": 500
+}

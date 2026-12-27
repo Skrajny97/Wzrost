@@ -15,7 +15,7 @@
 /**
  * @typedef {{ at: number, kind: 'fight', number: number, of: number, foes: NewsFoe[], won: boolean | null, hp: number, end: string | null, elite: boolean, champion: boolean }} FightNews
  *   A fight: its number of those planned, its creatures, whether it was won
- *   (null: a retreat), the share of the character's HP it left and how it
+ *   (null: a draw), the share of the character's HP it left and how it
  *   ended the exploration, if it did ('fainted', 'escaped').
  */
 /**

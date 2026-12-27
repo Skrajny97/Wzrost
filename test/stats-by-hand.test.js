@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { affixOutside, autoDistribute, createRng, earnedPoints, generateItem, levelUpMessages, mainStatsOf, ownStatsOf, pointsMissing, statSentence } from '../src/engine/index.js';
+import { autoDistribute, createRng, earnedPoints, generateItem, levelUpMessages, mainStatsOf, ownStatsOf, pointsMissing, statSentence } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -71,17 +71,6 @@ describe('what the screens of the points tell (engine)', () => {
     const gained = earnedPoints({ ...character, level: 31 }, content) - earnedPoints(character, content);
     assert.ok(levelUpMessages(character, { level: 31 }, content).some((line) => line.includes(`+${gained}`)));
     assert.ok(levelUpMessages({ ...character, autoPoints: true }, { level: 31 }, content).some((line) => line.includes('Rozdały się same')));
-  });
-
-  test('an affix of a stat outside the class may be changed free, once each (3338)', () => {
-    const affix = (stat) => ({ id: stat, kind: 'prefix', stat, value: 10 });
-    const item = { affixes: [affix('strength'), affix('intellect'), affix('armor')] };
-    const warrior = counted('warrior', 50, 40);
-    assert.deepEqual([0, 1, 2].map((index) => affixOutside(item, index, warrior, content)), [false, true, false]);
-    assert.equal(affixOutside({ ...item, freeReforged: [1] }, 1, warrior, content), false);
-    assert.equal(affixOutside(item, '1', warrior, content), false);
-    // The Strzelec Burzy's Zręczność is its Intelekt.
-    assert.equal(affixOutside({ affixes: [affix('dexterity')] }, 0, counted('archer', 120, 90, 'storm-archer'), content), false);
   });
 });
 
@@ -422,41 +411,22 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
     assert.deepEqual((await stored()).anew.points, own);
   });
 
-  test('the Zaklinaczka changes an affix of a stat outside the class free, once, for two weeks (3338)', async () => {
+  // The two weeks of free changes (3338) ended with 0.8.96, on the author's
+  // word (27.12.2026: „Usuń też te darmowe zamienianie afiksów”).
+  test('the Zaklinaczka changes no affix free any more: a page still open from then is told so, and nothing is taken', async () => {
     const now = Date.now();
     await before(60, { wisdom: 1 });
     await give({ auto: true }, { now });
-    await run("UPDATE characters SET gold = 100 WHERE name = 'Jagna'");
+    await run("UPDATE characters SET gold = 10000000 WHERE name = 'Jagna'");
     const made = generateItem({ baseId: 'aspergillum', level: 40, rarityId: 'epic', area: content.areas[0] }, createRng('gratis'), content);
     const affixes = made.affixes.map((affix, index) => ({ ...affix, stat: ['perception', 'wisdom'][index] ?? affix.stat }));
     const id = (await run("INSERT INTO items (character_id, slot, data, created_at) VALUES ((SELECT id FROM characters WHERE name = 'Jagna'), NULL, ?, 0)", JSON.stringify({ ...made, affixes }))).meta.last_row_id;
-    const osada = async (at) => (await call('GET', '/api/settlement', { cookie, now: at })).data.settlement;
-    const { reforge, ...rest } = await osada(now);
-    assert.ok(reforge.freeUntil > now + content.statPoints.freeReforgeDays * DAY - DAY && reforge.freeUntil <= now + (content.statPoints.freeReforgeDays + 1) * DAY, `${reforge.freeUntil - now}`);
-    const shown = reforge.items.find((one) => one.id === id);
-    assert.equal(shown.hints[0].free, true);
-    assert.equal(shown.hints[1].free, undefined);
-    const relation = rest.residents.find((one) => one.service === 'reforge').standing;
-    const ask = (affix, free, at = now) => call('POST', '/api/settlement/reforge', { cookie, now: at, body: { itemId: id, affix, ...(free && { free: true }) } });
-    // The class's own costs as always.
-    assert.equal((await ask(1, true)).data.error.code, 'not_free');
-    const done = await ask(0, true);
-    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
-    assert.equal(done.data.gold, 0);
-    assert.equal(done.data.character.gold, 100);
-    const kept = JSON.parse((await first('SELECT data FROM items WHERE id = ?', id)).data);
-    assert.deepEqual(kept.freeReforged, [0]);
-    assert.equal(kept.reforged ?? 0, 0);
-    assert.notEqual(kept.affixes[0].stat, 'perception');
-    assert.deepEqual((await osada(now)).residents.find((one) => one.service === 'reforge').standing, relation);
-    // Once each.
-    assert.equal((await ask(0, true)).data.error.code, 'not_free');
-    // Nothing free after the two weeks.
-    const later = now + (content.statPoints.freeReforgeDays + 2) * DAY;
-    await run("UPDATE items SET data = json_remove(data, '$.freeReforged') WHERE id = ?", id);
-    await run("UPDATE items SET data = json_set(data, '$.affixes[0].stat', 'perception') WHERE id = ?", id);
-    assert.equal((await osada(later)).reforge.freeUntil, undefined);
-    assert.equal((await ask(0, true, later)).data.error.code, 'not_free');
-    assert.notEqual((await ask(0, false, later)).status, 200);
+    const { reforge } = (await call('GET', '/api/settlement', { cookie, now })).data.settlement;
+    assert.equal(reforge.freeUntil, undefined);
+    assert.ok(reforge.items.find((one) => one.id === id).hints.every((hint) => hint.free === undefined));
+    const refused = await call('POST', '/api/settlement/reforge', { cookie, now, body: { itemId: id, affix: 0, free: true } });
+    assert.deepEqual([refused.status, refused.data.error.code], [409, 'not_free']);
+    assert.equal((await first("SELECT gold FROM characters WHERE name = 'Jagna'")).gold, 10000000);
+    assert.equal(JSON.parse((await first('SELECT data FROM items WHERE id = ?', id)).data).affixes[0].stat, 'perception');
   });
 });

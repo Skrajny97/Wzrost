@@ -30,8 +30,10 @@ const FIELDS = [
   ['middle', 'środek'],
   ['back', 'tył'],
 ];
-// A draw ends only an Arena duel (src/engine/pvp-arena.js, `draw`).
-const RESULTS = { true: 'Zwycięstwo', false: 'Porażka', null: 'Odwrót', draw: 'Remis' };
+// A fight nobody can finish is a draw (src/engine/combat.js, standstill), and
+// an attack on a bar of many (`over`: a Postrach's, the Leże's, the
+// Podbój's) ends when its time is up.
+const RESULTS = { true: 'Zwycięstwo', false: 'Porażka', null: 'Remis', over: 'Koniec ataku' };
 // The events of a unit's own move, as its actor (a counter is not one).
 const MOVES = new Set(['hit', 'crit', 'dodge']);
 // 964: the marks a stance leaves on its card while it holds (skill-fx.js
@@ -1026,7 +1028,7 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
   }
 
   function showResult(withSound) {
-    const result = fight.draw ? 'draw' : String(fight.won);
+    const result = fight.over ? 'over' : String(fight.won);
     banner.textContent = t(RESULTS[result]);
     banner.dataset.result = result;
     banner.classList.add('arena-banner--shown');

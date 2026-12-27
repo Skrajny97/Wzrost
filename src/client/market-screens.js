@@ -84,7 +84,7 @@ const SORTS = [
   ['ends', 'Kończące się'],
   ['new', 'Najnowsze'],
   ['high', 'Od najwyższego poziomu'],
-  ['tier', 'Od najwyższego Tieru'],
+  ['tier', 'Od najwyższej Rangi'],
   ['low', 'Od najniższego poziomu'],
 ];
 // Those that order goods too, over a list that mixes them with items.
@@ -833,7 +833,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         ),
         opens(
           'tier',
-          'Tier',
+          'Ranga',
           tier?.name,
           tiers.filter((one) => counts.tiers?.[one.id] > 0).map((one) => ({ id: one.id, name: one.name, more: one.classLevel > 1 && t('od poz. klasy {level}', { level: one.classLevel }), count: counts.tiers[one.id], picked: one.id === view.tier })),
           (id) => search({ tier: id }),

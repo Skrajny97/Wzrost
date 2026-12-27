@@ -299,14 +299,12 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
       due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
     },
     season: { endsAt: season.endsAt },
-    // The numbers the rules name: how many fight beside the character at
-    // most and the moves after which the judge ends a fight, as any fight
-    // (balance.combat maxActions).
+    // The numbers the rules name, with how many fight beside the character at
+    // most.
     numbers: {
       perDay: teams.fightsPerDay,
       rerolls: teams.rivals.rerollsPerDay,
       most: content().balance.parties.size - 1,
-      moves: content().balance.combat.maxActions,
       start: teams.rating.start,
       share: Math.round(teams.season.share * 100),
       ...winNumbers(row),

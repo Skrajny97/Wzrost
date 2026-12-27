@@ -358,9 +358,9 @@ describe('items', () => {
     // oparciu o Tiery a nie poziomy samej broni"), and the card names it.
     const axe = generateItem({ baseId: 'bearded-axe', level: 36 }, rng, content);
     for (const from of [{}, { traded: 1 }, { chest: 1 }]) assert.equal(itemView({ ...axe, ...from }, content).classLevel, 25);
-    assert.equal(itemView(axe, content).tier, 'Tier III');
-    assert.equal(itemView(generateItem({ baseId: 'talisman', level: 60 }, rng, content), content).tier, 'Tier I');
-    assert.equal(itemView(generateItem({ baseId: 'holed-stone', level: 10 }, rng, content), content).tier, 'Tier II');
+    assert.equal(itemView(axe, content).tier, 'Ranga III');
+    assert.equal(itemView(generateItem({ baseId: 'talisman', level: 60 }, rng, content), content).tier, 'Ranga I');
+    assert.equal(itemView(generateItem({ baseId: 'holed-stone', level: 10 }, rng, content), content).tier, 'Ranga II');
     // Stronger by a slightly higher factor (0.32 against 0.3) and a flat
     // +2–4 Witalność on top: the lead grows only a little with the level.
     let lowLead = 0;
@@ -2886,7 +2886,7 @@ describe('champions', () => {
     assert.ok(shares.at(-1) < 0.5, `${shares}`);
   });
 
-  test('losing to the champion of a safe region is a retreat, elsewhere a faint', () => {
+  test('losing to the champion of a safe region is a lucky escape, elsewhere a faint', () => {
     const game = always();
     const weak = geared('mage', 12);
     const windfalls = simulateHunt({ ...weak, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 30, seed: 'ucieczka' }, game);

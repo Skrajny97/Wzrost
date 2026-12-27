@@ -35,14 +35,14 @@ const row = (at, art, text, extra = '') => h('li', { class: `hunt-news-item${ext
 const foesText = (foes) => foes.map((foe) => (foe.count > 1 ? `${foe.count} × ${foe.name}` : foe.name)).join(', ');
 
 function fightRow(item) {
-  const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Odwrót.');
+  const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Remis.');
   const detail =
     item.end === 'fainted'
       ? state.character?.oak?.kept
         ? t('Postać mdleje. Z łupów tej wyprawy ocaleje ćwierć.')
         : t('Postać mdleje, a łupy z tej wyprawy przepadają.')
       : item.end === 'escaped'
-        ? t('Postać wycofuje się i wraca do obozu.')
+        ? t('Postać wraca do obozu.')
         : t('Zostało {hp}% HP.', { hp: item.hp });
   return row(
     item.at,
@@ -90,7 +90,7 @@ export function lastNews(news) {
   const item = news?.items.at(-1);
   if (!item) return null;
   if (item.kind !== 'fight') return { art: findArt(item), title: item.text, note: null };
-  const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Odwrót.');
+  const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Remis.');
   return {
     art: monsterSprite(item.foes[0]?.monsterId) ?? icon('sword', { size: 26 }),
     title: t('Walka {number} z {count}: {foes}.', { number: item.number, count: item.of, foes: foesText(item.foes) }),

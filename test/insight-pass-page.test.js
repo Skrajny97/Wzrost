@@ -201,6 +201,28 @@ test('once bought: the points in one tap, and the renewals stopped and turned ba
   leave();
 });
 
+test('after the first purchase the author\'s own welcome opens, signed by him, with a way to the talks; after a later one only a short line', async () => {
+  const [sheet] = page.places.get('#sheet');
+  const waiting = { ...OFFER, waiting: { orderId: 'o-1', provider: 'stripe', createdAt: Date.now() } };
+  const came = async (pass) => {
+    sheet.replaceChildren();
+    page.toastBox.replaceChildren();
+    server.pass = waiting;
+    const { leave } = await open();
+    server.pass = pass;
+    heard.get('visibilitychange')();
+    await settled();
+    leave();
+    assert.match(words(page.toastBox), /Autorski Wgląd już działa\./);
+    return words(sheet);
+  };
+  const welcome = await came({ ...BOUGHT, firstBuy: true });
+  assert.match(welcome, /^Cześć!Dziękuję za zakup Autorskiego Wglądu\. .*Od dziś masz:80 Punktów Systemu na każdy dzień.*Rozmowy z autorem.*Głosowania/);
+  assert.match(welcome, /Na początek, jeśli masz już jakieś ciekawe pomysły – zachęcam do podrzucenia ich w Rozmowach\.Do zobaczenia w grze!SkrajnyPrzejdź do Rozmów$/);
+  assert.equal(sheet.find((node) => node.tagName === 'A')[0].getAttribute('href'), '#/wglad');
+  assert.equal(await came(BOUGHT), '');
+});
+
 test('back from another window the page asks anew: a payment that came meanwhile, never an older answer over a newer one, and no word where the server is silent', async () => {
   server.pass = { ...OFFER, waiting: { orderId: 'o-1', provider: 'stripe', createdAt: Date.now() } };
   const { button, text, leave } = await open();

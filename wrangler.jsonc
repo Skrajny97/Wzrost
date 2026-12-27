@@ -137,11 +137,13 @@
     // do poprzedniego stanu przywrócić”. Off since 0.8.81, and not on again
     // without the author's clear word.
     "BROTHERHOODS": "",
-    // „Autorski Wgląd” (src/server/insight.js), "on" to have it: off in the
-    // game until the author says so. INSIGHT_FOR "authors": only the author's
-    // accounts, and those he gave it to, see it and can buy it, while the first
-    // real purchases are tried; "" for everyone.
-    "INSIGHT": "",
+    // „Autorski Wgląd” (src/server/insight.js), "on" to have it: in the game
+    // since 0.8.96, for the author alone (his word, 27.12.2026: „Tak, włącz
+    // abonament na razie tylko na moim koncie”). INSIGHT_FOR "authors": only
+    // the author's accounts, and those he gave it to, see it and can buy it,
+    // while the first real purchases are tried; "" for everyone, only when he
+    // says so.
+    "INSIGHT": "on",
     "INSIGHT_FOR": "authors",
     // "on": the condensed screens of the Eksploracja (src/client/
     // explore-compact.js), in the game from version 0.8.46 (the author's

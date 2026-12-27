@@ -545,6 +545,29 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* The Skraj Wszechświata (data/edge.json): one wide scene under the squares,
+   as wide as their rows, in its own colours in the dusk of its lock, as it
+   will wait there for long. */
+.combat-door--wide {
+  width: min(314px, 100%);
+}
+
+.combat-door--wide .combat-door-scene {
+  aspect-ratio: 2.4;
+}
+
+.combat-door--wide .combat-door-art {
+  object-position: 100% 50%;
+}
+
+.combat-door--wide.combat-door--locked .combat-door-art {
+  filter: brightness(0.72);
+}
+
+.combat-door--wide .combat-door-lock svg {
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #000);
+}
+
 /* Where the board is 540 px wide (a tablet, a computer), three over two,
    larger. */
 @container combat-doors (min-width: 540px) {
@@ -554,6 +577,14 @@ a.combat-door:active .combat-door-scene {
 
   .combat-door {
     width: min(200px, calc((100% - 40px) / 3));
+  }
+
+  .combat-door--wide {
+    width: min(640px, 100%);
+  }
+
+  .combat-door--wide .combat-door-scene {
+    aspect-ratio: 3;
   }
 
   /* Four squares (the Salon Gier's board, casino.js, #354): two over two,
@@ -3102,18 +3133,8 @@ a.segmented-option {
 }
 
 .item-row > .verdict,
-.item-row > .chip,
-.item-row > .item-row-chips {
+.item-row > .chip {
   margin-left: auto;
-}
-
-/* Two tags of one item, one under the other. */
-.item-row-chips {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
 }
 
 /* The Kowadło part of the item card. */
@@ -59209,19 +59230,6 @@ button.ranking-guild {
   display: none;
 }
 
-/* The Zaklinaczka's free changes of affixes (3338). */
-.settlement-free-cost {
-  margin: 0;
-  color: var(--system);
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.chip--free {
-  border-color: var(--system);
-  color: var(--system);
-}
-
 /* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
    takes its colour), so a divine thing is never taken for a legendary one (a
    player, 24.12.2026: „za łatwo jest je pomylić z legendarnymi”): white, its
@@ -59456,6 +59464,23 @@ button.ranking-guild {
 
 .insight-about > .insight-hero {
   border-bottom: 1px solid rgba(217, 180, 90, 0.25);
+}
+
+/* The author's welcome after the first purchase, signed at its end. */
+.insight-hello:focus {
+  outline: none;
+}
+
+.insight-welcome > .button {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.insight .insight-signature {
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .insight-rows {

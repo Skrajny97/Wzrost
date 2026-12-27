@@ -33,7 +33,7 @@ const TRADE = { today: 3, daily: 30, perPoint: 100, toNext: 20 };
 const RESIDENT = { id: 'merchant', name: 'Gościwit', title: 'kupiec', story: 'Przyjechał z karawaną.', greeting: 'Patrz i wybieraj.', standing: { name: 'Obcy' }, gift: { kind: 'gold' }, present: null };
 const offer = (id, goods, fields = {}) => ({ id, seller: 'Zielarka', goods, startPrice: 100, buyNow: 100, minBid: 100, bid: null, bids: 0, own: false, leading: false, myBid: null, fixed: true, endsAt: Date.now() + 5 * HOUR, wearers: ['me'], wearFrom: [], ...fields });
 const HOME = { at: 'home', numbers: NUMBERS, trade: TRADE, waiting: { gold: 0, sold: 0, returned: 0, won: 0, bought: 0 }, offers: 7, better: 2, bids: { bids: 0, outbid: 0 }, merchants: { endsAt: Date.now() + HOUR, wanderer: null } };
-const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Tier I', classLevel: 1 }, { id: '2', name: 'Tier II', classLevel: 25 }], ...more });
+const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Ranga I', classLevel: 1 }, { id: '2', name: 'Ranga II', classLevel: 25 }], ...more });
 
 before(async () => {
   await page.ready;
@@ -214,13 +214,13 @@ describe('the offers of items in a list', () => {
     button(dialog, /^Epicki/).click();
     await settled();
     assert.deepEqual([dialog.open, asks().at(-1).rarity], [false, 'epic']);
-    button(container, 'Tier').click();
-    assert.ok(says(dialog, 'Tier IIod poz. klasy 25 · ofert: 1'));
-    button(dialog, /^Tier II/).click();
+    button(container, 'Ranga').click();
+    assert.ok(says(dialog, 'Ranga IIod poz. klasy 25 · ofert: 1'));
+    button(dialog, /^Ranga II/).click();
     await settled();
     assert.deepEqual([asks().at(-1).rarity, asks().at(-1).tier], ['epic', '2']);
     // The chips say so, for the eye and for a reader, and only they.
-    assert.ok(button(container, 'Epicki') && button(container, 'Tier II') && button(container, 'Filtry') && !button(container, 'Rzadkość'));
+    assert.ok(button(container, 'Epicki') && button(container, 'Ranga II') && button(container, 'Filtry') && !button(container, 'Rzadkość'));
     assert.equal(by(container, 'data-chip', 'rarity').getAttribute('aria-label'), 'Rzadkość: Epicki');
     button(container, 'Epicki').click();
     button(dialog, 'Każda').click();
@@ -519,7 +519,7 @@ describe('every auction in one list', () => {
     offer(12, { kind: 'item', item: ringItem(null, 'Pierścień Lisa', 40) }, { fixed: false, buyNow: 900, minBid: 210, power: { item: 60, change: 20 } }),
     lot(13, 1, { leading: true, bid: 77, myBid: 77, minBid: 81 }),
   ];
-  const AUCTIONS = (asked, more = {}) => ({ at: 'auctions', cards: null, offers: LOTS, found: 30, counts: { all: 30, kinds: { item: 12, herb: 18 }, rarities: { rare: 4 }, tiers: asked.kind === 'item' ? { 1: 3 } : {} }, view: { kind: asked.kind ?? null, tier: asked.tier ?? null, rarity: asked.rarity ?? null }, near: { from: 24, to: 60 }, page: 30, most: 150, team: [], tiers: [{ id: '1', name: 'Tier I', classLevel: 1 }], ...more });
+  const AUCTIONS = (asked, more = {}) => ({ at: 'auctions', cards: null, offers: LOTS, found: 30, counts: { all: 30, kinds: { item: 12, herb: 18 }, rarities: { rare: 4 }, tiers: asked.kind === 'item' ? { 1: 3 } : {} }, view: { kind: asked.kind ?? null, tier: asked.tier ?? null, rarity: asked.rarity ?? null }, near: { from: 24, to: 60 }, page: 30, most: 150, team: [], tiers: [{ id: '1', name: 'Ranga I', classLevel: 1 }], ...more });
 
   test('items and goods together, the soonest to end first: what is left, how the bid stands and what to bid', async () => {
     screenOf = (asked) => AUCTIONS(asked);
@@ -537,7 +537,7 @@ describe('every auction in one list', () => {
   test('by kind; of items also the Tier, the level and the class; a filter of one kind does not follow to another', async () => {
     screenOf = (asked) => AUCTIONS(asked);
     await mount('auctions');
-    assert.ok(!button(container, 'Tier') && button(container, 'Rzadkość'));
+    assert.ok(!button(container, 'Ranga') && button(container, 'Rzadkość'));
     button(container, 'Filtry').click();
     for (const words of ['Klasa', 'Poziom', 'Sprzedaż', 'Najlepsze']) assert.ok(!says(dialog, words), words);
     button(dialog, 'Najtańsze').click();
@@ -546,8 +546,8 @@ describe('every auction in one list', () => {
     assert.deepEqual(asks().at(-1), { at: 'auctions', sort: 'cheap', limit: '10' });
     button(container, 'Przedmioty 12').click();
     await settled();
-    button(container, 'Tier').click();
-    button(dialog, /^Tier I/).click();
+    button(container, 'Ranga').click();
+    button(dialog, /^Ranga I/).click();
     await settled();
     button(container, 'Filtry').click();
     button(dialog, 'Mag').click();
@@ -794,7 +794,7 @@ describe('one\'s own trade', () => {
 
   test('"Sprzedaję": an item with its upgrade, its stars and its gem; its items by Tier too, the rest after them (two graczy, 25.12.2026)', async () => {
     const gem = { id: 'ruby', name: 'Rubin', color: '#d1435b' };
-    const items = [ringItem(41, 'Lisi Pierścień', 30, { tier: 'Tier II', classLevel: 10, upgrade: 10, stars: 2, gem }), ringItem(42, 'Pierścień Wilka', 30, { tier: 'Tier X', classLevel: 200 })];
+    const items = [ringItem(41, 'Lisi Pierścień', 30, { tier: 'Ranga II', classLevel: 10, upgrade: 10, stars: 2, gem }), ringItem(42, 'Pierścień Wilka', 30, { tier: 'Ranga X', classLevel: 200 })];
     screenOf = () => ({ ...BAG, items });
     await mount('sell');
     const marks = (id) => ['slot-level', 'slot-gem'].map((name) => all(by(container, 'data-sell-pick', `item:${id}`), (one) => one.classList.contains(name)).map((one) => one.textContent));
@@ -803,8 +803,8 @@ describe('one\'s own trade', () => {
     const shown = () => all(container, (one) => one.classList.contains('mk-bag'))[0].children.map((one) => one.getAttribute('data-sell-pick') ?? one.textContent);
     const before = shown();
     assert.deepEqual(before.slice(0, 2), ['item:41', 'item:42']);
-    button(container, 'Tier').click();
-    assert.deepEqual(shown(), ['Tier X', 'item:42', 'Tier II', 'item:41', 'Inne towary', ...before.slice(2)]);
+    button(container, 'Ranga').click();
+    assert.deepEqual(shown(), ['Ranga X', 'item:42', 'Ranga II', 'item:41', 'Inne towary', ...before.slice(2)]);
     button(container, 'Najnowsze').click();
     assert.deepEqual(shown(), before);
   });

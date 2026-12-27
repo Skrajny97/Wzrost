@@ -7,7 +7,6 @@
   "required": [
     "before",
     "quietTo",
-    "freeReforgeDays",
     "main",
     "mainQuick",
     "mainFast",
@@ -54,11 +53,6 @@
       "type": "integer",
       "minimum": 1,
       "description": "Do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi okna z prośbą."
-    },
-    "freeReforgeDays": {
-      "type": "integer",
-      "minimum": 1,
-      "description": "Ile dni od zmiany trwa darmowa zmiana afiksów u Zaklinaczki."
     },
     "main": { "type": "string", "minLength": 1, "description": "Co daje statystyka, którą bije broń postaci." },
     "mainQuick": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość i uniki." },

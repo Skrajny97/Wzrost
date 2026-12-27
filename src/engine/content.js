@@ -391,6 +391,8 @@ export function buildContent(raw) {
     // Najazdy (invasions.js): who may be invaded, the strengths, the Kara
     // Najeźdźcy, the rewards and the words.
     invasions: raw.invasions ?? null,
+    // The Skraj Wszechświata's tile in the Walka (data/edge.json).
+    edge: raw.edge ?? null,
     // The points of the statistics given by the player (stat-points.js):
     // what the rule before gave, and what each stat does in one sentence.
     statPoints: raw['stat-points'] ?? null,
