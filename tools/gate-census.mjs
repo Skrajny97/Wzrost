@@ -579,22 +579,19 @@ const DAYS = rules.days.map((one) => one.attacks);
 const longer = (by) => DAYS.map((one) => one * by);
 const CASES = [
   ['dziś', { bars: DAYS, nemesis: rules.week.attacks }],
-  ['dni jak dziś, N 3', { bars: DAYS, nemesis: 3 }],
+  ['dni ×1,04, N 2,85', { bars: [2.55, 2.58, 2.61, 2.64, 2.67, 2.7], nemesis: 2.85 }],
   ['dziś, ponad 1', { bars: DAYS, nemesis: rules.week.attacks, above: 1 }],
-  ['dni ×1,05, N 3', { bars: longer(1.05), nemesis: 3 }],
   ['dni ×1,1, N 3,2', { bars: longer(1.1), nemesis: 3.2 }],
   ['dni ×1,2, N 3,5', { bars: longer(1.2), nemesis: 3.5 }],
   ['dni ×1,3, N 3,75', { bars: longer(1.3), nemesis: 3.75 }],
   ['dni ×1,5, N 4,2', { bars: longer(1.5), nemesis: 4.2 }],
-  ['4 dni pn–cz, N od pt 6', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 6 }],
   ['4 dni pn–cz, N od pt 6,5', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 6.5 }],
   ['4 dni pn–cz, N od pt 7', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 7 }],
   ['4 dni pn–cz, N od pt 7,5', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 7.5 }],
+  ['4 dni, N od pt 6,5, ponad 1', { arrive: [0, 1, 2, 3], bars: DAYS.slice(2), from: 4, nemesis: 6.5, above: 1 }],
   ['5 dni pn–pt, N od sb 4,5', { arrive: [0, 1, 2, 3, 4], bars: DAYS.slice(1), from: 5, nemesis: 4.5 }],
-  ['5 dni pn–pt, N od sb 5', { arrive: [0, 1, 2, 3, 4], bars: DAYS.slice(1), from: 5, nemesis: 5 }],
   ['3 po 2 dni ×2, N nd 2,75', { arrive: [0, 2, 4], bars: [4.9, 5, 5.1], nemesis: rules.week.attacks }],
   ['2 po 2 dni ×2, N od pt 6,5', { arrive: [0, 2], bars: [4.9, 5.1], from: 4, nemesis: 6.5 }],
-  ['2 po 2 dni ×2, N od pt 7,5', { arrive: [0, 2], bars: [4.9, 5.1], from: 4, nemesis: 7.5 }],
 ];
 const ready = [...habits.keys()].filter((guild) => habits.get(guild).some((one) => one.counted.length >= 2 && one.crew.length > 0));
 const mightOf = (guild) => { const some = habits.get(guild).flatMap((one) => one.counted.map(([, measured]) => measured)); return mean(some); };
