@@ -128,7 +128,7 @@
    "set": {}
   },
   {
-   "name": "q1",
+   "name": "r1",
    "on": "base",
    "own": {
     "healer": {
@@ -138,158 +138,134 @@
     },
     "miracle-worker": {
      "set": {
-      "skill:great-renewal.mana": 450
+      "skill:great-renewal.heal": [
+       0.14,
+       0.185
+      ],
+      "skill:great-renewal.hot": [
+       0.028,
+       0.033
+      ]
      }
     },
     "saint": {
      "set": {
-      "skill:holy-light.cooldown": 4,
-      "skill:holy-light.single": [
-       3.9,
-       4.5
-      ],
       "skill:holy-light.power": [
-       3.4,
-       4
-      ],
-      "skill:holy-light.partyHeal": [
-       0.04,
-       0.042
+       4.4,
+       5.1
       ]
      }
     },
-    "necromancer": {
-     "times": {
-      "skill:curse-of-decay.dotPower": 1.2
-     }
-    },
-    "lich": {
-     "times": {
-      "trait:lich.raisePower": 1.3
-     }
-    },
-    "wild-lord": {
+    "winter-lord": {
      "set": {
-      "skill:pack-leader.howl": [
-       0.14,
-       0.25
+      "skill:ice-armor.most": [
+       0.28,
+       0.35
+      ]
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:elemental-shield.most": [
+       0.27,
+       0.34
       ]
      }
     },
     "beast-lord": {
      "times": {
-      "skill:pack-chief.howl": 1.3
-     }
-    },
-    "hunt-god": {
-     "times": {
-      "skill:white-pack.howl": 1.2
+      "skill:pack-chief.howl": 1.2
      }
     },
     "archdruid": {
      "times": {
-      "skill:oak-awakening.root": 1.15
+      "skill:oak-awakening.root": 1.1
      }
     },
-    "navia-emperor": {
+    "elder-druid": {
      "times": {
-      "trait:navia-emperor.raisePower": 1.3
+      "skill:oak-of-ages.root": 1.2,
+      "skill:oak-of-ages.power": 0.93,
+      "skill:ancient-herd.pack.0.power": 0.93,
+      "skill:ancient-herd.pack.0.charge": 0.93,
+      "skill:ancient-herd.pack.1.power": 0.93
      }
     },
-    "navia-king": {
+    "druid": {
      "times": {
-      "trait:navia-king.raisePower": 1.3
+      "skill:ent-summon.hp": 1.3,
+      "skill:bear-summon.hp": 1.3
      }
     },
-    "world-shield": {
+    "kingslayer": {
      "times": {
-      "skill:earth-wrath.single": 1.05
+      "skill:beheading.power": 0.96
      }
     },
-    "demon-slayer": {
-     "set": {
-      "trait:demon-slayer.steal": 0.15
-     }
-    },
-    "berserker": {
-     "set": {
-      "trait:berserker.lifesteal": 0.25
-     }
-    },
-    "horde-slayer": {
-     "set": {
-      "trait:horde-slayer.lifesteal": 0.25
-     }
-    },
-    "winter-lord": {
-     "times": {
-      "skill:ice-armor.ratio": 1.15
+    "arena-champion": {
+     "blow": {
+      "arena-champion": 1.03
      }
     }
    }
   },
   {
-   "name": "q2",
+   "name": "r2",
    "on": "base",
    "own": {
     "healer": {
      "set": {
-      "skill:miracle.hp": [
-       0.2,
-       0.27
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:life-aura.cooldown": 20
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:great-renewal.mana": 450
-     }
-    },
-    "necromancer": {
-     "times": {
-      "trait:necromancer.raisePower": 1.3
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:army-of-dead.cooldown": 12
-     }
-    }
-   }
-  },
-  {
-   "name": "q3",
-   "on": "base",
-   "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 200
-     },
-     "times": {
-      "skill:renewal.heal": 0.9,
-      "skill:renewal.hot": 0.9
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.heal": [
-       0.13,
-       0.15
+      "skill:renewal.heal": [
+       0.12,
+       0.18
       ],
-      "skill:great-renewal.hot": [
-       0.028,
+      "skill:renewal.hot": [
+       0.02,
        0.03
       ]
      }
     },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.3
+     }
+    },
     "saint": {
-     "blow": {
-      "saint": 0.93
+     "set": {
+      "skill:great-renewal.mana": 300
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-star.power": 1.05
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.single": 1.05
+     }
+    }
+   }
+  },
+  {
+   "name": "r3",
+   "on": "base",
+   "own": {
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.cooldown": 12
+     }
+    },
+    "saint": {
+     "set": {
+      "skill:great-renewal.heal": [
+       0.14,
+       0.185
+      ],
+      "skill:great-renewal.hot": [
+       0.028,
+       0.033
+      ]
      }
     }
    }
