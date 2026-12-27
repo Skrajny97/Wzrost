@@ -1239,6 +1239,9 @@ async function main() {
   sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = '${login}'`);
   await api('POST', '/api/auth/login', { identifier: login, password: 'pierwszekroki1' });
   if ((await api('POST', '/api/character', { name, classId: 'warrior', appearance: 'female' })) >= 400) throw new Error('Nie powstała postać.');
+  // The day's reward taken at once, or its window opens by itself over a page
+  // being looked at (daily-streak.js).
+  await api('POST', '/api/streak', {});
   sql(`UPDATE characters SET level = 146, class_level = 99, gold = 987654, system_points = 12345, time_points = 9876, tutorial = NULL WHERE name = '${name}'`);
   sql(`UPDATE characters SET resources = '${JSON.stringify({ wood: 123456, stone: 98765, 'iron-ore': 54321 })}' WHERE name = '${name}'`);
   // The camp's two decorations of Szczodre Gody, for „Ozdoby Obozu” under

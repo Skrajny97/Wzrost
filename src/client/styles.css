@@ -54718,6 +54718,14 @@ button.siege-tag {
   text-align: right;
 }
 
+/* "zagrożenie niskie" on two lines beside a long name on a page narrower than a
+   phone, where it lay on its end. */
+@media (max-width: 309px) {
+  .ex-threat-line .ex-line-value {
+    flex: 0 1 min-content;
+  }
+}
+
 .ex-line > svg {
   flex: none;
   color: var(--accent);
