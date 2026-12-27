@@ -1,0 +1,134 @@
+// How quickly the guardians of the Podbój fall in the live game (the author,
+// 27.12.2026, of what the new balance does to the rest of the game): for the
+// bars the guilds began on free territories, how many of their members struck
+// and how many attacks it took till the guardian fell, and how much of the bar
+// one attack takes. Before 0.8.91 and since. The repository and its logs are
+// public: medians and quartiles over at least eight bars, no guild, no name,
+// no id. Run by .github/workflows/evening-census.yml, `what` "guards".
+
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const LEAST = 3;
+const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
+
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+process.on('uncaughtException', stop);
+process.on('unhandledRejection', stop);
+
+
+async function openDatabase() {
+  const file = option('file', null);
+  if (file) {
+    const { DatabaseSync } = await import('node:sqlite');
+    const local = new DatabaseSync(file, { readOnly: true });
+    return async (sql, params) => local.prepare(sql).all(...params);
+  }
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  return async (sql, params) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) }))?.result?.[0]?.results ?? [];
+}
+
+const query = await openDatabase();
+const select = async (sql, params = []) => {
+  if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
+  return query(sql, params);
+};
+
+const now = Number(option('now', Date.now()));
+// The Polish winter's day (UTC+1) and the week's Monday, as the server keys them.
+const dayOf = (at) => new Date(at + HOUR).toISOString().slice(0, 10);
+const today = dayOf(now);
+const midnight = Math.floor((now + HOUR) / DAY) * DAY - HOUR;
+const weekday = (new Date(now + HOUR).getUTCDay() + 6) % 7;
+const week = dayOf(now - weekday * DAY);
+const one = async (sql, params = []) => (await select(sql, params))[0] ?? {};
+const few = (n) => (n > 0 && n < LEAST ? `<${LEAST}` : String(n ?? 0));
+const share = (part, whole) => (whole >= LEAST ? `${Math.round((100 * part) / whole)}%` : '-');
+
+
+const { conquest } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../data/guilds.json', import.meta.url), 'utf8'));
+const kinds = Object.fromEntries(conquest.kinds.map((kind) => [kind.id, kind]));
+const BARS = 8;
+const quantile = (values, part) => {
+  const sorted = [...values].sort((one, other) => one - other);
+  const at = (sorted.length - 1) * part;
+  const low = Math.floor(at);
+  return sorted[low] + (sorted[Math.min(low + 1, sorted.length - 1)] - sorted[low]) * (at - low);
+};
+const spread = (values, digits = 0) => (values.length < BARS ? 'za mało' : [0.25, 0.5, 0.75].map((part) => quantile(values, part).toFixed(digits)).join(' / '));
+// 0.8.69 changed how hard everybody hits; 0.8.91 the balance of the forms, the HP and the blows.
+const TIMES = [
+  ['od 0.8.69 do 0.8.90', Date.parse('2026-12-24T12:32:00Z'), Date.parse('2026-12-27T09:10:00Z')],
+  ['od 0.8.91', Date.parse('2026-12-27T09:10:00Z'), now + 1],
+];
+// A bar goes with its tenure, but its attacks stay, and their damage sums up
+// to it. The guardian fell to the guild that held the territory from its last
+// blow on.
+const struck = await select(
+  `SELECT t.kind, t.copy, a.territory_id AS territory, a.tenure, a.guild_id AS guild, MIN(a.at) AS first, MAX(a.at) AS last,
+     COUNT(*) AS attacks, COUNT(DISTINCT a.character_id) AS people, SUM(a.damage) AS most, MAX(a.damage) AS top
+   FROM conquest_attacks a JOIN conquest_territories t ON t.id = a.territory_id
+   WHERE a.at >= ? AND a.kind IN ('strike', 'undercut') AND a.defender_id IS NULL GROUP BY a.territory_id, a.tenure, a.guild_id`,
+  [TIMES[0][1]],
+);
+const holds = [
+  ...(await select('SELECT kind, copy, guild_id AS guild, held_from AS since FROM conquest_chests WHERE held_from >= ? GROUP BY kind, copy, guild_id, held_from', [TIMES[0][1]])),
+  ...(await select('SELECT kind, copy, guild_id AS guild, since FROM conquest_territories WHERE guild_id IS NOT NULL')),
+];
+const held = new Set(holds.map((hold) => `${hold.kind}:${hold.copy}:${hold.guild}:${Math.round(hold.since / 1000)}`));
+const active = Object.fromEntries(
+  (
+    await select(
+      `SELECT m.guild_id AS guild, COUNT(*) AS members, AVG(c.level) AS level FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
+       WHERE COALESCE(u.seen_at, 0) >= ? GROUP BY m.guild_id`,
+      [now - conquest.activeDays * DAY],
+    )
+  ).map((one) => [one.guild, one]),
+);
+const bars = struck.map((bar) => ({
+  ...bar,
+  begun: bar.first,
+  members: active[bar.guild]?.members ?? 0,
+  level: active[bar.guild]?.level ?? 0,
+  hp: [-1, 0, 1].some((off) => held.has(`${bar.kind}:${bar.copy}:${bar.guild}:${Math.round(bar.last / 1000) + off}`)) ? 0 : 1,
+}));
+console.log(`== Strażnicy Podboju (stan na ${new Date(now).toISOString().slice(0, 16)}Z), pasków: ${few(bars.length)}`);
+console.log('kwartyle: dolny / środkowy / górny');
+for (const [name, from, to] of TIMES) {
+  const mine = bars.filter((bar) => bar.begun >= from && bar.begun < to && bar.attacks > 0);
+  console.log(`\n${name}: zaczętych ${few(mine.length)}`);
+  for (const size of [...new Set(conquest.kinds.map((kind) => kind.attacks))].sort((one, other) => one - other)) {
+    const of = mine.filter((bar) => kinds[bar.kind]?.attacks === size);
+    const fallen = of.filter((bar) => bar.hp <= 0);
+    console.log(`  strażnik za ${size} typowe ataki na osobę (${conquest.kinds.filter((kind) => kind.attacks === size).map((kind) => kind.name).join(', ')}): pasków ${few(of.length)}, padł ${share(fallen.length, of.length)}`);
+    if (fallen.length < BARS) continue;
+    console.log(`    aktywnych w gildii (dziś): ${spread(fallen.map((bar) => bar.members))}`);
+    console.log(`    ilu członków uderzyło, zanim padł: ${spread(fallen.map((bar) => bar.people))}`);
+    console.log(`    to część aktywnych: ${spread(fallen.map((bar) => (100 * bar.people) / Math.max(1, bar.members)))}%`);
+    console.log(`    ile ataków: ${spread(fallen.map((bar) => bar.attacks))}`);
+    console.log(`    minut od pierwszego do ostatniego ataku: ${spread(fallen.map((bar) => (bar.last - bar.first) / 60000))}`);
+    console.log(`    część paska jednym atakiem: ${spread(fallen.map((bar) => 100 / bar.attacks), 1)}%, najmocniejszym: ${spread(fallen.map((bar) => (100 * bar.top) / Math.max(1, bar.most)), 1)}%`);
+  }
+  const levels = [[1, 99], [100, 199], [200, 999]];
+  for (const [low, high] of levels) {
+    const fallen = mine.filter((bar) => bar.level >= low && bar.level <= high && bar.hp <= 0);
+    if (fallen.length < BARS) continue;
+    console.log(`  średni poziom gildii ${low}–${high}: padło ${few(fallen.length)}, ataków ${spread(fallen.map((bar) => bar.attacks))}, osób ${spread(fallen.map((bar) => bar.people))}, aktywnych ${spread(fallen.map((bar) => bar.members))}`);
+  }
+}
