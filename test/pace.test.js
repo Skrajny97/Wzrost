@@ -149,7 +149,7 @@ describe('the pace of the game: levels about twice as long, and the openings of 
         'settlement-crafts': 25, 'settlement-tavern': 30, 'settlement-market': 35, 'settlement-trials': 45, 'settlement-stable': 50, 'settlement-hermitage': 'class 50',
       },
       places: {
-        board: 20, herbalist: 25, tannery: 25, forge: 25, tavern: 30, casino: 30, market: 35, enchanter: 35, arena: 40, 'trial-hall': 45, stable: 50, hermitage: 'class 50', oak: 100,
+        board: 20, herbalist: 25, tannery: 25, forge: 25, tavern: 30, casino: 30, market: 30, enchanter: 35, arena: 40, 'trial-hall': 45, stable: 50, hermitage: 'class 50', oak: 100,
       },
       professions: { herbalism: 10, alchemy: 10, crafting: 15, mining: 15, jewelcrafting: 15, fishing: 20, farming: 20, cooking: 20 },
       hard: 35,

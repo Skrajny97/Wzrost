@@ -200,6 +200,7 @@ describe('the gates', () => {
     const opened = (...places) => [...places].sort();
     assert.deepEqual(await seen(20, 22), { open: ['board'], market: false, hard: false, hell: false, longest: 30, next: 25, quarters: false });
     assert.deepEqual((await seen(25, 27)).open, opened('board', 'herbalist', 'tannery', 'forge'));
+    assert.deepEqual(await seen(30, 33), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market'), market: true, hard: false, hell: false, longest: 60, next: 35, quarters: true });
     assert.deepEqual(await seen(35, 40), { open: opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter'), market: true, hard: true, hell: false, longest: 120, next: 50, quarters: true });
     assert.deepEqual((await seen(43, 50)).open, opened('board', 'herbalist', 'tannery', 'forge', 'tavern', 'casino', 'market', 'enchanter', 'arena', 'hermitage'));
     assert.deepEqual((await seen(100, 110)).open, all);

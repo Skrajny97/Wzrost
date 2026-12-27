@@ -71,7 +71,7 @@
     "labyrinth": { "level": 45 }
   },
   "settlement": {
-    "$comment": "Moduły Osady: miejsca, które otwierają się później niż ona sama. Moduł z poziomem postaci (level) albo klasy (classLevel) dostaje własny wpis wśród odblokowań, z nazwą i komunikatem Systemu. Moduł bez poziomu otwiera wpis z unlocks.json o tym samym id. Tablica zleceń otwiera się razem z Osadą.",
+    "$comment": "Moduły Osady: miejsca, które otwierają się później niż ona sama. Moduł z poziomem postaci (level) albo klasy (classLevel) dostaje własny wpis wśród odblokowań, z nazwą i komunikatem Systemu. Moduł bez poziomu otwiera wpis z unlocks.json o tym samym id. Tablica zleceń otwiera się razem z Osadą. Targowisko jest od 30. poziomu (autor, 27.12.2026: „Targowisko niech się jednak otwiera od 30 poziomu”), a settlement-market to teraz sama Zaklinaczka: id zostaje, bo strona otwarta w chwili wdrożenia pyta o nie, zanim się odświeży, i bez niego pokazałaby kłódkę komuś, kto ma tam już otwarte.",
     "modules": [
       {
         "id": "settlement-crafts",
@@ -82,17 +82,17 @@
       },
       {
         "id": "settlement-tavern",
-        "places": ["tavern", "casino"],
+        "places": ["tavern", "casino", "market"],
         "level": 30,
-        "name": "Karczma i Salon Gier",
-        "message": "Odblokowano w Osadzie Karczmę i Salon Gier. W Karczmie zwerbujesz towarzyszy na wyprawy, a w Salonie zagrasz w karty."
+        "name": "Karczma, Salon Gier i Targowisko",
+        "message": "Odblokowano w Osadzie Karczmę, Salon Gier i Targowisko. W Karczmie zwerbujesz towarzyszy na wyprawy, w Salonie zagrasz w karty, a na Targowisku pohandlujesz z innymi graczami."
       },
       {
         "id": "settlement-market",
-        "places": ["market", "enchanter"],
+        "places": ["enchanter"],
         "level": 35,
-        "name": "Targowisko i Pracownia Zaklinaczki",
-        "message": "Odblokowano w Osadzie Targowisko i Pracownię Zaklinaczki. Na Targowisku handlujesz z innymi graczami, a Zaklinaczka zmieni afiksy Twoich przedmiotów."
+        "name": "Pracownia Zaklinaczki",
+        "message": "Odblokowano w Osadzie Pracownię Zaklinaczki. Zmienisz tam afiksy swoich przedmiotów."
       },
       { "id": "arena", "places": ["arena"] },
       {
