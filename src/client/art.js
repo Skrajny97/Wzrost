@@ -786,6 +786,29 @@ export const SPRITES = {
     height: 729,
     ids: ['fortress'],
   },
+  // The taller board and the Warownia's with one strip of 96 rows more, below the
+  // Osada's, for the Chata (camp-art.js, HOME_BAND), and both of them under snow
+  // (tools/old-camp-art.py).
+  'board-home': {
+    width: 320,
+    height: 659,
+    ids: ['camp-1', 'camp-2', 'camp-3'],
+  },
+  'board-home-winter': {
+    width: 320,
+    height: 659,
+    ids: ['camp-1', 'camp-2', 'camp-3'],
+  },
+  'board-fortress-home': {
+    width: 320,
+    height: 825,
+    ids: ['fortress'],
+  },
+  'board-fortress-home-winter': {
+    width: 320,
+    height: 825,
+    ids: ['fortress'],
+  },
   // The same boards in the look of the camp of the future, the whole camp's
   // look sold in the Sklep Systemu (#292, cosmetics camp-style-future; the
   // author, 1726: „Obóz przyszłości jest okey”): the author's picture of the
@@ -816,8 +839,9 @@ export const SPRITES = {
   // węgielny Warowni on the board with the Osada. The Warownia's buildings
   // after them (578, 585, 588); the Plac treningowy's looks 2 and 3 were
   // completed past their 128 × 96 frame by PixelLab (608 A, 609 A), so a
-  // picture may be up to 160 × 128. Last, the Zbieracz Systemu's icon by the
-  // Skrzynia Konta, 32 × 32 (data/camp.json, collector.art).
+  // picture may be up to 160 × 128. The Chata has one for each of its levels
+  // (tools/old-camp-art.py). Last, the Zbieracz Systemu's icon by the Skrzynia
+  // Konta, 32 × 32 (data/camp.json, collector.art).
   camp: {
     width: 160,
     height: 128,
@@ -830,6 +854,7 @@ export const SPRITES = {
       'training-yard-1', 'training-yard-2', 'training-yard-3', 'armory-1', 'armory-2', 'trophy-hall-1', 'trophy-hall-2', 'trophy-hall-3',
       'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
       'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
+      'house-1', 'house-2', 'house-3', 'house-4', 'house-5',
       'collector-spirit',
     ],
   },
@@ -1754,11 +1779,12 @@ export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/land
 // `winter`: the board under snow of the winter camp, where it has one.
 // `style`: the look of the whole camp the character wears (#292, e.g.
 // future), whose own board and buildings stand in place of the camp's,
-// snow or not, where it has them.
+// snow or not, where it has them. `tall`: the board's shape (camp-art.js).
+const BOARD_SHAPES = { home: 'board-home', fortress: 'board-fortress', 'fortress-home': 'board-fortress-home' };
 export const boardGround = (tier, tall = false, winter = false, style = null) => {
+  const kind = tall ? (BOARD_SHAPES[tall] ?? 'board-tall') : 'board';
   // The Warownia stands only on a camp at its top level, on the walls' board.
-  const kind = tall === 'fortress' ? 'board-fortress' : tall ? 'board-tall' : 'board';
-  const id = tall === 'fortress' ? 'fortress' : `camp-${tier}`;
+  const id = kind.startsWith('board-fortress') ? 'fortress' : `camp-${tier}`;
   if (style && available[`${kind}-${style}`]?.has(id)) return `/art/${kind}-${style}/${id}.png`;
   if (winter && available[`${kind}-winter`].has(id)) return `/art/${kind}-winter/${id}.png`;
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;

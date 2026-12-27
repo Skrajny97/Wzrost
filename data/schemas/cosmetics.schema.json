@@ -57,7 +57,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "kind": {
-            "description": "frame: ramka portretu, background: tło portretu, mountSkin: wygląd wierzchowca ze Stajni, aura: światło wokół postaci, trail: świecące ślady za postacią w scenie Walki, pet: chowaniec przy postaci w scenie Walki i na portrecie, outfit: skórka, inny wygląd postaci jednej klasy przy każdej ewolucji, campStyle: wygląd całego Obozu (look: future, src/client/camp-art.js).",
+            "description": "frame: ramka portretu, background: tło portretu, mountSkin: wygląd wierzchowca ze Stajni, aura: światło wokół postaci, trail: świecące ślady za postacią w scenie Walki, pet: chowaniec przy postaci w scenie Walki i na portrecie, outfit: skórka, inny wygląd postaci jednej klasy przy każdej ewolucji, campStyle: wygląd całego Obozu (look: future, src/client/camp-board.js, albo old, stare plansze sprzed 0.8.96, src/client/old-boards.js).",
             "enum": [
               "frame",
               "background",
@@ -328,7 +328,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "look": {
-            "description": "Skórka: przedrostek grafik, <look>-<płeć> w src/client/art/portraits, walkers i riders. Wygląd Obozu (campStyle): jego rysunek w src/client/camp-art.js (future).",
+            "description": "Skórka: przedrostek grafik, <look>-<płeć> w src/client/art/portraits, walkers i riders. Wygląd Obozu (campStyle): future (src/client/camp-board.js i camp-art.js) albo old (src/client/old-boards.js).",
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },
@@ -346,13 +346,14 @@
             ]
           },
           "switch": {
-            "description": "Przedmiot, który ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń), guildMap to GUILD_MAP (Mapa za Bramą), invasions to INVASIONS (Najazdy), insight to INSIGHT (Autorski Wgląd), a epicSkins to EPIC_SKINS (epickie skórki: na wersji testowej wszystkie skończone, w grze te, które mają dzień premiery, since; src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
+            "description": "Przedmiot, który ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń), guildMap to GUILD_MAP (Mapa za Bramą), invasions to INVASIONS (Najazdy), insight to INSIGHT (Autorski Wgląd), campBoard to CAMP_BOARD (nowa plansza Obozu, bez której „Stary Obóz” niczego nie zmienia), a epicSkins to EPIC_SKINS (epickie skórki: na wersji testowej wszystkie skończone, w grze te, które mają dzień premiery, since; src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
             "enum": [
               "newyear",
               "guildMap",
               "invasions",
               "epicSkins",
-              "insight"
+              "insight",
+              "campBoard"
             ]
           },
           "living": {

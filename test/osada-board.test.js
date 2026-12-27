@@ -155,4 +155,14 @@ describe('the Osada’s screen with the new board', () => {
     assert.ok(pictures.every((name) => /-snow( turned)?$/.test(name)), String(pictures));
     assert.equal(byClass(screen, 'board-torch').length, 0);
   });
+
+  // old-boards.js; the author, 27.12.2026: „Co do nowych plansz Obozu, osady itd. to
+  // daj opcję powrotu do starych wersji”.
+  test('whoever wears „Stary Obóz” has the old board, every place on it leading where it led', async () => {
+    state.character.campStyle = 'old';
+    await open();
+    assert.deepEqual([byClass(screen, 'place-board').length, byClass(screen, 'settlement-map').length, byClass(screen, 'settlement-board-view--drawn').length], [0, 1, 0]);
+    assert.deepEqual(byClass(screen, 'settlement-place').map((one) => one.getAttribute('href')), settlement.places.map(({ id }) => `#/osada/${id}`));
+    for (const { id, name } of settlement.places) assert.equal(link(id).getAttribute('aria-label') ?? byClass(link(id), 'settlement-place-label')[0].textContent, name);
+  });
 });

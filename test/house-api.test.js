@@ -445,6 +445,23 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(standing((await character(ala)).character), ['decor-well', 'decor-crystal']);
     const { data } = await call('POST', '/api/camp/decorations', { cookie: ala.cookie, now: NOON, body: { id: 'decor-crystal', on: false } });
     assert.deepEqual(standing(data.character), ['decor-well']);
+    // „Stary Obóz” (the author, 27.12.2026: „Daj tę starszą wersję Obozu ukrytą za
+    // paywallem w postaci 500 Punktów Systemu”) brings back the board on which one
+    // decoration stands in a place; taken off, each has its own again.
+    const post = async (path, body) => {
+      const answer = await call('POST', path, { cookie: ala.cookie, now: NOON, body });
+      assert.equal(answer.status, 200, JSON.stringify(answer.data));
+      return answer.data.character;
+    };
+    const wear = (id) => post('/api/cosmetics/wear', { kind: 'campStyle', id });
+    await run('UPDATE characters SET winter = ?, system_points = 640 WHERE id = ?', JSON.stringify({ decorations: ['decor-well', 'decor-crystal'], apart: true }), ala.id);
+    const bought = await post('/api/cosmetics/buy', { id: 'camp-style-old', price: 500 });
+    assert.deepEqual([bought.systemPoints, bought.campStyle, standing(bought)], [140, null, ['decor-well', 'decor-crystal']]);
+    const old = await wear('camp-style-old');
+    assert.deepEqual([old.campStyle, standing(old)], ['old', ['decor-well']]);
+    assert.deepEqual(standing(await post('/api/camp/decorations', { id: 'decor-crystal', on: true })), ['decor-crystal']);
+    const plain = await wear(null);
+    assert.deepEqual([plain.campStyle, standing(plain)], [null, ['decor-well', 'decor-crystal']]);
     // The look bought for the house goes to the board with it.
     await stand(ala, 1, {}, { looks: { house: 'red' }, owned: { house: ['red'] } });
     assert.equal((await character(ala)).houseNews.look, 'red');

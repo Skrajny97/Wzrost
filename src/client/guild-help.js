@@ -16,9 +16,10 @@
 // took the place of the shortcut on the Walka screen (20.11.2026).
 
 import { campArt, guildHelpArt, professionSprite } from './art.js';
-import { buildingTier } from './camp-art.js';
+import { buildingLook } from './camp-art.js';
 // [Nowy Obóz]
 import { buildingFile } from './camp-board.js';
+import { oldBoards } from './old-boards.js';
 // [/Nowy Obóz]
 import { checkGuildTodo, guildHelpGiven, guildHelpWaiting, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
@@ -51,9 +52,9 @@ const left = (endsAt) => {
 // A building as the camp's board has it at the level it reaches.
 function buildPicture({ buildingId, level }) {
   // [Nowy Obóz]
-  if (state.content.campBoard) return buildingFile(buildingId, level ?? 1);
+  if (state.content.campBoard && !oldBoards()) return buildingFile(buildingId, level ?? 1);
   // [/Nowy Obóz]
-  return campArt(buildingId, buildingTier(level ?? 1));
+  return campArt(buildingId, buildingLook(buildingId, level ?? 1));
 }
 
 export function guildHelpCard() {

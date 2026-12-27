@@ -406,18 +406,19 @@ function prepare(built, lang) {
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
   // the gifts of the Mapa za Bramą, GUILD_MAP, "invasions" for the rewards
   // of the Najazdy, INVASIONS, "epicSkins" for the outfits that live by
-  // themselves, EPIC_SKINS, and "insight" for the months' things of the
-  // „Autorski Wgląd”, INSIGHT) is not in the Sklep Systemu,
+  // themselves, EPIC_SKINS, "insight" for the months' things of the
+  // „Autorski Wgląd”, INSIGHT, and "campBoard" for „Stary Obóz”, which changes
+  // nothing without the camp's new board, CAMP_BOARD) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn };
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn, campBoard: campBoardOn };
   const shownNow = (one) => !one.switch || switches[one.switch](one);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn()].join();
+      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn(), campBoardOn()].join();
       if (!kept.has(whole)) kept.set(whole, new Map());
       if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
       return kept.get(whole).get(on);

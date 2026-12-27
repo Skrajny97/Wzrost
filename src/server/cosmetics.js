@@ -17,7 +17,7 @@ import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, petsBlo
 import { assertion, atomically, characterChanged } from './atomic.js';
 import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
-import { epicSkinOn, settlementOn } from './features.js';
+import { campBoardOn, epicSkinOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
@@ -60,12 +60,13 @@ export function wayLook(row) {
 
 const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, block.message);
 
-// The epic skins (`living`) are standing goods with a price of their own, so
-// the page's not knowing one that is not there yet (EPIC_SKINS) is not enough: a
-// request with its id hears that there is no such thing.
+// The epic skins (`living`) and „Stary Obóz” are standing goods with a price of
+// their own, so the page's not knowing one that is not there (EPIC_SKINS,
+// CAMP_BOARD) is not enough: a request with its id hears that there is no such
+// thing.
 const unheardOf = (id) => {
   const item = content().cosmeticsById[id];
-  return Boolean(item?.living) && !epicSkinOn(item);
+  return (Boolean(item?.living) && !epicSkinOn(item)) || (item?.switch === 'campBoard' && !campBoardOn());
 };
 const noSuchThing = () => refuse({ code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' });
 

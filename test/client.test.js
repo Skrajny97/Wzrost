@@ -139,15 +139,19 @@ test('every building has its picture and a plot on the camp board, apart from th
   assert.deepEqual(buildings.filter((id) => !art.campArtIds.includes(id)), []);
   // The board without the Osada has the camp's own buildings; the taller one
   // with it the Osada's too (the Kwatery), and the Warownia's board all of
-  // them with the Warownia's seven.
-  for (const tall of [false, true, 'fortress']) {
+  // them with the Warownia's seven. Both of these have one more shape, with a
+  // band for the Chata and its larger plot.
+  for (const tall of [false, true, 'fortress', 'home', 'fortress-home']) {
     const plots = art.campPlots(tall);
-    const on = every.filter((building) => (tall || !building.settlement) && (tall === 'fortress' || !building.fortress)).map((building) => building.id);
-    assert.deepEqual(on.filter((id) => !plots[id]), []);
+    const [walls, house] = [String(tall).startsWith('fortress'), String(tall).endsWith('home')];
+    const on = every.filter((building) => (tall || !building.settlement) && (walls || !building.fortress)).map((building) => building.id);
+    if (house) on.push('house');
+    assert.deepEqual([on.filter((id) => !plots[id]), Object.keys(plots).filter((id) => !on.includes(id))], [[], []]);
     // Plots stay on the board and their pictures do not overlap.
     const boxes = on.map((id) => {
-      const { x, y } = plots[id];
-      return { id, left: x - art.PLOT_WIDTH / 2, right: x + art.PLOT_WIDTH / 2, top: y - art.PLOT_HEIGHT / 2, bottom: y + art.PLOT_HEIGHT / 2 };
+      const { x, y, scale = 1 } = plots[id];
+      const [width, height] = [art.PLOT_WIDTH * scale, art.PLOT_HEIGHT * scale];
+      return { id, left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
     });
     for (const box of boxes) {
       assert.ok(box.left >= 0 && box.right <= art.BOARD_WIDTH && box.top >= 0 && box.bottom <= art.boardHeight(tall), `${box.id} leaves the board`);
@@ -155,10 +159,36 @@ test('every building has its picture and a plot on the camp board, apart from th
     for (const [i, a] of boxes.entries()) {
       for (const b of boxes.slice(i + 1)) {
         const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-        assert.ok(apart, `${a.id} overlaps ${b.id}${tall === 'fortress' ? " on the Warownia's board" : tall ? ' on the taller board' : ''}`);
+        assert.ok(apart, `${a.id} overlaps ${b.id}${tall ? ` on the board ${tall === true ? 'with the Osada' : tall}` : ''}`);
       }
     }
   }
+  // The Chata's band moves down what lies below it and nothing else, all of it as
+  // far as the board grows, and each ground is as much taller.
+  const { SPRITES, boardGround } = await import('../src/client/art.js');
+  for (const [tall, kind] of [[true, 'board-tall'], ['fortress', 'board-fortress']]) {
+    const home = art.withHome(tall);
+    const band = art.boardHeight(home) - art.boardHeight(tall);
+    const [before, after] = [art.campPlots(tall), art.campPlots(home)];
+    const moved = Object.keys(before).filter((id) => after[id].y !== before[id].y);
+    assert.deepEqual(moved, Object.keys(before).filter((id) => before[id].y > before.quarters.y));
+    assert.ok(moved.includes('craft-table') && moved.every((id) => after[id].y - before[id].y === band && after[id].x === before[id].x));
+    for (const winter of [false, true]) {
+      const ground = boardGround(3, home, winter);
+      assert.match(ground, winter ? /-home-winter\// : /-home\//);
+      const shape = ({ width, height }) => height / width;
+      const stretched = (sprite, height) => height / art.BOARD_WIDTH / shape(sprite);
+      const [old, grown] = [SPRITES[kind], SPRITES[ground.split('/')[2]]];
+      assert.ok(Math.abs(stretched(old, art.boardHeight(tall)) - stretched(grown, art.boardHeight(home))) < 0.002);
+    }
+  }
+  // The Chata has its own drawing at each of its levels, larger each time.
+  const top = JSON.parse(readFileSync(new URL('../data/house.json', import.meta.url), 'utf8')).building.maxLevel;
+  const levels = Array.from({ length: top }, (_, index) => index + 1);
+  assert.deepEqual(levels.map((level) => art.buildingLook('house', level)), levels);
+  const drawn = levels.map((level) => art.plotMarkup('house', { level }).match(/href="([^"]+)" x="[\d.]+" y="[\d.]+" width="([\d.]+)"/).slice(1));
+  assert.deepEqual(drawn.map(([src]) => src), levels.map((level) => `/art/camp/house-${level}.png`));
+  assert.ok(drawn.every(([, width], at) => at === 0 || Number(width) > Number(drawn[at - 1][1])));
   // The look grows with the level: levels 1–3, 4–7 and 8–10.
   assert.deepEqual([1, 3, 4, 7, 8, 10].map(art.buildingTier), [1, 1, 2, 2, 3, 3]);
 });
@@ -263,15 +293,21 @@ test('every sprite on the list has its file at its size, and every class has its
     'board-winter': ['camp-1', 'camp-2', 'camp-3'],
     'board-tall-winter': ['camp-1', 'camp-2', 'camp-3'],
     'board-fortress-winter': ['fortress'],
+    'board-home': ['camp-1', 'camp-2', 'camp-3'],
+    'board-home-winter': ['camp-1', 'camp-2', 'camp-3'],
+    'board-fortress-home': ['fortress'],
+    'board-fortress-home-winter': ['fortress'],
     // The same boards in the look of the camp of the future (#292).
     'board-future': ['camp-1', 'camp-2', 'camp-3'],
     'board-tall-future': ['camp-1', 'camp-2', 'camp-3'],
     'board-fortress-future': ['fortress'],
     // The camp's buildings at their three looks, a fourth for those that go
-    // on to level 20 in the Warownia (beyond, 618), the Kamień węgielny
-    // Warowni and the Zbieracz Systemu's icon (data/camp.json).
+    // on to level 20 in the Warownia (beyond, 618), the Chata at each of its
+    // levels, the Kamień węgielny Warowni and the Zbieracz Systemu's icon
+    // (data/camp.json).
     camp: [
       ...data('buildings').flatMap((building) => [1, 2, 3, ...(building.beyond ? [4] : [])].map((tier) => `${building.id}-${tier}`)),
+      ...Array.from({ length: data('house').building.maxLevel }, (_, index) => `house-${index + 1}`),
       ...(data('camp').cornerstone ? ['cornerstone-1'] : []),
       data('camp').collector.art,
     ],

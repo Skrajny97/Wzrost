@@ -50,13 +50,26 @@ const TALL_BAND = 94;
 // and everything below moves down by FORTRESS_BANDS (board-fortress/fortress).
 const FORTRESS_CUT = 464;
 const FORTRESS_BANDS = 188;
-export const boardHeight = (tall) => BOARD_HEIGHT + (tall ? TALL_BAND : 0) + (tall === 'fortress' ? FORTRESS_BANDS : 0);
+// With a Chata to stand on it either of them has one band more at the same place
+// (`tall` is then "home" or "fortress-home"; board-home and board-fortress-home,
+// tools/old-camp-art.py), below the row of the Kwatery, and all below it moves down
+// by HOME_BAND: none of the old boards had room left for one more building. A
+// Chata comes long after the Osada, so the lowest board never has one.
+const HOME_BAND = 109;
+const walled = (tall) => tall === 'fortress' || tall === 'fortress-home';
+const homely = (tall) => tall === 'home' || tall === 'fortress-home';
+/** The board of the same shape with the Chata's band. */
+export const withHome = (tall) => (walled(tall) ? 'fortress-home' : 'home');
+export const boardHeight = (tall) => BOARD_HEIGHT + (tall ? TALL_BAND : 0) + (walled(tall) ? FORTRESS_BANDS : 0) + (homely(tall) ? HOME_BAND : 0);
 export const stretchY = (y, tall) => {
   const taller = tall && y > TALL_CUT ? y + TALL_BAND : y;
-  return tall === 'fortress' && taller > FORTRESS_CUT ? taller + FORTRESS_BANDS : taller;
+  return taller > FORTRESS_CUT ? taller + (walled(tall) ? FORTRESS_BANDS : 0) + (homely(tall) ? HOME_BAND : 0) : taller;
 };
+// What is given in the Warownia's own units, from the row of the Plac treningowy down.
+export const courtyardY = (y, tall) => (homely(tall) ? y + HOME_BAND : y);
 // The y of every "x y" pair in an SVG path or point list.
-const stretchPoints = (points, tall) => (tall ? points.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${stretchY(Number(y), tall)}`) : points);
+const movePoints = (points, move) => points.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${move(Number(y))}`);
+const stretchPoints = (points, tall) => (tall ? movePoints(points, (y) => stretchY(y, tall)) : points);
 
 // Rows of plots 92 apart: a name hangs below its plot, and the narrator's
 // ring stands 6 off the plot it lights. The campfire is the middle of the
@@ -99,13 +112,21 @@ const FORTRESS_PLOTS = {
   shrine: { x: 284, y: 702 },
 };
 
+// The Chata's plot, by the road in the band of its own, across it from the Kwatery:
+// larger than the others (`scale`), as the house outgrows every other building.
+const HOME_PLOTS = {
+  house: { x: 255, y: 519, scale: 1.25 },
+};
+
 // The plots on the board, the taller one with the Osada and the Warownia's.
+const movedPlots = (plots, move) => Object.fromEntries(Object.entries(plots).map(([id, spot]) => [id, { ...spot, y: move(spot.y) }]));
 export const campPlots = (tall) =>
   tall
     ? {
-        ...Object.fromEntries(Object.entries(CAMP_PLOTS).map(([id, spot]) => [id, { ...spot, y: stretchY(spot.y, tall) }])),
+        ...movedPlots(CAMP_PLOTS, (y) => stretchY(y, tall)),
         ...TALL_PLOTS,
-        ...(tall === 'fortress' && FORTRESS_PLOTS),
+        ...(walled(tall) && movedPlots(FORTRESS_PLOTS, (y) => courtyardY(y, tall))),
+        ...(homely(tall) && HOME_PLOTS),
       }
     : CAMP_PLOTS;
 
@@ -113,6 +134,8 @@ export const campPlots = (tall) =>
 // The fourth look at level 20, which only the resource buildings reach, in
 // the Warownia (the author: „z jedną jeszcze przemianą na 20tym”, 618).
 export const buildingTier = (level) => (level >= 20 ? 4 : level >= 8 ? 3 : level >= 4 ? 2 : 1);
+// The Chata has a look of its own at each of its levels.
+export const buildingLook = (buildingId, level) => (buildingId === 'house' ? Math.min(Math.max(1, level), HOUSE_SIZES.length) : buildingTier(level));
 
 const log = (x, y, w, h, fill = WOOD) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="${LINE}" stroke-width="0.8"></rect>` +
@@ -524,10 +547,12 @@ const TALL_PATHS = ' M180 424 Q156 424 134 428 M188 424 Q212 424 230 428';
 // gateway and past the Ołtarz Systemu, and a path leaves it for each
 // building beside them and for the Kapliczka.
 const FORTRESS_PATHS = ' M176 524 Q152 524 128 530 M192 524 Q216 524 240 530 M176 616 Q152 616 128 622 M192 616 Q216 616 240 622 M190 718 Q222 718 246 720';
+// To the steps of the Chata's porch.
+const HOME_PATH = ' M186 548 Q202 548 218 556';
 // `gateX`: where the road from the bottom starts, the middle of the gate of
 // the board's picture (GATES).
 const boardPaths = (tall, gateX = 182) =>
-  `${stretchPoints(gateX === 182 ? PATHS : PATHS.replace('M182 545', `M${gateX} 545`), tall)}${tall === 'fortress' ? FORTRESS_PATHS : stretchPoints(CHEST_PATH, tall)}${tall ? TALL_PATHS : ''}`;
+  `${stretchPoints(gateX === 182 ? PATHS : PATHS.replace('M182 545', `M${gateX} 545`), tall)}${walled(tall) ? movePoints(FORTRESS_PATHS, (y) => courtyardY(y, tall)) : stretchPoints(CHEST_PATH, tall)}${tall ? TALL_PATHS : ''}${homely(tall) ? HOME_PATH : ''}`;
 const paths = (edge, middle, extra = '', tall = false, gateX = 182) => {
   const d = boardPaths(tall, gateX);
   return `<g fill="none" stroke-linecap="round"${extra}><path d="${d}" stroke="${edge}" stroke-width="16"></path><path d="${d}" stroke="${middle}" stroke-width="10"></path></g>`;
@@ -536,19 +561,19 @@ const paths = (edge, middle, extra = '', tall = false, gateX = 182) => {
 // The closed gates in the bottom wall of the ground's pictures: the third
 // look's palisade and the Warownia's wall. `top`: the wall's top edge as a
 // share of the picture's height, on the board, the taller one and the
-// Warownia's; `x`: the gate's middle on the board. The paths worn into the
-// ground stop at the wall, meeting the gate's middle, and the picture's own
-// road goes on through the gate (the author's screenshot, 1.12.2026: in the
-// winter camp the light path ran down over the closed gate and the
-// palisade, a little right of the gate).
+// Warownia's, and on both of these with the Chata's band; `x`: the gate's
+// middle on the board. The paths worn into the ground stop at the wall,
+// meeting the gate's middle, and the picture's own road goes on through the
+// gate (the author's screenshot, 1.12.2026: in the winter camp the light path
+// ran down over the closed gate and the palisade, a little right of the gate).
 const GATES = {
-  'camp-3': { top: { board: 428 / 480, tall: 511 / 563 }, x: 172 },
-  fortress: { top: { fortress: 651 / 729 }, x: 181 },
+  'camp-3': { top: { board: 428 / 480, tall: 511 / 563, home: 607 / 659 }, x: 172 },
+  fortress: { top: { fortress: 651 / 729, 'fortress-home': 747 / 825 }, x: 181 },
 };
 // The clip and the gate of a ground's picture (`src`), or none.
 function pathsAtGate(src, tall) {
   const gate = GATES[/([a-z0-9-]+)\.png$/.exec(src)?.[1] ?? ''];
-  const top = gate?.top[tall === 'fortress' ? 'fortress' : tall ? 'tall' : 'board'];
+  const top = gate?.top[tall === true ? 'tall' : tall || 'board'];
   if (!top) return { clip: '', extra: '', x: 182 };
   return {
     clip: `<clipPath id="camp-path-gate"><rect width="${BOARD_WIDTH}" height="${(top * boardHeight(tall)).toFixed(1)}"></rect></clipPath>`,
@@ -755,7 +780,7 @@ export function campTouches(tall, decorations = [], winter = false, style = null
       const at = point(spot.at);
       return [{ glow, src, x: at.x - size / 2, top: at.y - 1, size, turn: false, strung: true }];
     }
-    const own = tall === 'fortress' && spot.fortress ? spot.fortress : null;
+    const own = walled(tall) && spot.fortress ? spot.fortress : null;
     const middle = own ? own.y : y(spot.y);
     const xs = spot.pair ?? [own ? own.x : spot.x];
     const top = spot.grow === 'down' ? middle - spot.size / 2 : spot.grow === 'up' ? middle + spot.size / 2 - size : middle - size / 2;
@@ -829,6 +854,15 @@ function svgElement(viewBox, className, markup) {
 // grows on the board with its level; the fourth look of the resource
 // buildings at level 20 (618) fills it as the third does.
 const ART_SIZES = [0.64, 0.82, 1, 1];
+// The same for the Chata at each of its levels, on its larger plot, and how wide the
+// drawing comes out then, for its shadow: these fill the plot by their height.
+const HOUSE_SIZES = [
+  [0.47, 0.42],
+  [0.63, 0.49],
+  [0.8, 0.58],
+  [0.9, 0.82],
+  [0.95, 0.88],
+];
 
 // A picture sits into the board: its colours muted and dimmed, its edges
 // soft and a faint blur of it around them. Each plot has its own filter, as
@@ -869,9 +903,10 @@ export const mirrored = (buildingId, tier) => Boolean(MIRRORED[buildingId]?.incl
 // soft shadow, or its vector stand-in. The picture's address is one of the fixed
 // ones in art.js. A mirrored look turns about the plot's middle; a look of
 // the whole camp (`style`, #292) is drawn as it stands.
-function look(buildingId, tier, grey = false, size = ART_SIZES[tier - 1], style = null) {
+function look(buildingId, tier, grey = false, own = null, style = null) {
   const src = campArt(buildingId, tier, style);
-  if (!src) return (BUILDINGS[buildingId] ?? BUILDINGS.campfire)[tier - 1]();
+  if (!src) return (BUILDINGS[buildingId] ?? BUILDINGS.campfire)[Math.min(tier, 3) - 1]();
+  const [size, shade = size] = buildingId === 'house' ? HOUSE_SIZES[tier - 1] : [own ?? ART_SIZES[tier - 1]];
   const width = 100 * size;
   const height = 78 * size;
   filters += 1;
@@ -879,7 +914,7 @@ function look(buildingId, tier, grey = false, size = ART_SIZES[tier - 1], style 
   const styled = Boolean(style && src.includes(`/camp-${style}/`));
   const turn = !styled && mirrored(buildingId, tier) ? ' transform="matrix(-1 0 0 1 100 0)"' : '';
   return `${blend(id, grey)}<filter id="${id}-shadow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter>
-<ellipse cx="50" cy="75" rx="${(width * 0.46).toFixed(1)}" ry="${(3.5 + 3 * size).toFixed(1)}" fill="#0b0f09" opacity="0.55" filter="url(#${id}-shadow)"></ellipse>
+<ellipse cx="50" cy="75" rx="${(100 * shade * 0.46).toFixed(1)}" ry="${(3.5 + 3 * shade).toFixed(1)}" fill="#0b0f09" opacity="0.55" filter="url(#${id}-shadow)"></ellipse>
 <image href="${src}" x="${((100 - width) / 2).toFixed(1)}" y="${(78 - height).toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" preserveAspectRatio="xMidYMax meet"${turn} filter="url(#${id})"></image>`;
 }
 
@@ -895,7 +930,7 @@ export function plotMarkup(buildingId, { level, building = false, tier: own, sty
     const faint = campArt(buildingId, 1, style) ? (building ? 0.7 : 0.5) : building ? 0.45 : 0.22;
     return `${styled?.empty ?? EMPTY_PLOT}<g opacity="${faint}">${look(buildingId, own ?? 1, true, undefined, style)}</g>${frame}`;
   }
-  const tier = own ?? buildingTier(level);
+  const tier = own ?? buildingLook(buildingId, level);
   return `${campArt(buildingId, tier, style) ? '' : GROUND}${look(buildingId, tier, false, undefined, style)}${frame}`;
 }
 
