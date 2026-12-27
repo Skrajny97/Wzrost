@@ -156,9 +156,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // (evolvedLevelHp). A companion gets a part of the level's (`levelHpShare`,
   // companionCharacter).
   const formHp = formHpOf(character, content);
-  const hpBase = Math.round(
-    maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1)) * hpGrowth(character.level, balance),
-  );
+  const fromLevel = formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1);
+  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, fromLevel, hpGrowth(character.level, balance));
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
   // shape the character itself: Opoka's armour and magic resistance, Arkana's

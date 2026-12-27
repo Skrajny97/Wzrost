@@ -206,16 +206,19 @@ export function speed(dexterity, level, balance) {
 // HP grows with the statistics, by what a point of each gives the class
 // (statGives), with each class level, by as much as the class gives
 // (perClassLevel in data/classes.json), and with the character's level
-// (`fromLevel`, levelHp).
+// (`fromLevel`, levelHp), all of it so many times more by that level
+// (`growth`, hpGrowth). Rounded once, at the end: grown from whole numbers,
+// one point of Witalność would add 12 HP and the next one 16.
 /**
  * @param {number} fromStats
  * @param {number} classLevel
  * @param {PerClassLevel} perClassLevel
  * @param {Balance} balance
  * @param {number} [fromLevel]
+ * @param {number} [growth]
  */
-export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel = 0) {
-  return Math.round(balance.character.hpBase + fromStats + perClassLevel.hp * classLevel + fromLevel);
+export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel = 0, growth = 1) {
+  return Math.round((balance.character.hpBase + fromStats + perClassLevel.hp * classLevel + fromLevel) * growth);
 }
 
 // The HP a character has from its level alone, the same for every class and

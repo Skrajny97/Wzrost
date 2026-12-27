@@ -63,8 +63,7 @@ describe('the HP grown by the level', () => {
       for (const level of [60, 110, 300, 500]) {
         const [now, later] = [classLevel, classLevel + 20].map((one) => playerCombatant({ character: { classId, evolution, level, classLevel: one, points: {}, skills: {}, position: content.classesById[classId].position }, equipped: [], name: 'Ala' }, content).maxHp);
         const [said, plain, growth] = [at(level), at(level, flat), hpGrowth(level, balance)];
-        // (The HP is rounded before it is grown and after it.)
-        assert.ok(Math.abs((later - now) / 20 - said.hp) <= growth + 1, `${evolution ?? classId} at ${level}: +${said.hp} HP said, a class level adds ${(later - now) / 20}`);
+        assert.ok(Math.abs((later - now) / 20 - said.hp) <= 1.1, `${evolution ?? classId} at ${level}: +${said.hp} HP said, a class level adds ${(later - now) / 20}`);
         assert.ok(Math.abs(said.hp - plain.hp * growth) <= growth + 1, `${evolution ?? classId} at ${level}: +${said.hp} HP, without the growth +${plain.hp}`);
         assert.equal(said.mana, at(60).mana);
       }
