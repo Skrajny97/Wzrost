@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat' && inputs.what != 'roles'
+    if: inputs.what != 'threat' && inputs.what != 'roles' && inputs.what != 'risk'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -72,3 +72,20 @@ jobs:
           git worktree add -q old-game FETCH_HEAD
           ln -s ../node_modules old-game/node_modules
           node tools/threat-census.mjs --old old-game
+
+  risk:
+    if: inputs.what == 'risk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przegrane na wyprawach według trudności i krainy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/risk-census.mjs

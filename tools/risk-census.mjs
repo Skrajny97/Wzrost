@@ -1,0 +1,253 @@
+// How dangerous the explorations are for the live game's characters, by
+// difficulty and place (the author, 27.12.2026: „bez problemu robię
+// Piekielne wyprawy na najwyższy dostępny dla mnie region, mimo że nie mam
+// jakiejś super najlepszej postaci”). First what they went on in the last
+// day and how it ended; then each of them, with the gear, the companions and
+// the potions of its last exploration, plays the highest place open to it
+// (`najwyższa`), the one that holds its level (`własna`) and the one below
+// that (`niższa`), with the game's numbers and with those of
+// tools/risk-census.json: `k` multiplies balance.monsters.newestPlace.curve
+// (a number, or points [level, damage, HP]), `hard` and `hell` stand in for
+// balance.challenge's, `only` the difficulties to play, `alone` without the
+// companions too. Its strength among those of its levels is told by how
+// many times stronger creatures of the usual difficulty it stands in the
+// place of its level, four hours, half of the time.
+// Takes nothing but SELECT. The repository and its logs are public: only
+// sums over at least LEAST characters or explorations, no name, no id. An
+// error is told by its place in the code alone.
+// Run by .github/workflows/evening-census.yml (what: risk).
+import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { isMainThread, parentPort, Worker } from 'node:worker_threads';
+
+import * as engine from '../src/engine/index.js';
+import { content } from '../src/server/content.js';
+import { readFeatures } from '../src/server/features.js';
+import { engineCharacter } from '../src/server/characters.js';
+import { keptWeek } from '../src/server/weeks.js';
+import { varsOf } from './legal-pages.mjs';
+
+const LEAST = 8;
+const DAY = 24 * 3600000;
+const BANDS = [[30, 64], [65, 99], [100, 149], [150, 219], [220, 999]];
+const PLACES = ['najwyższa', 'własna', 'niższa'];
+const DIFFS = [['zwykła', false], ['Trudna', true], ['Piekielna', 'hell']];
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+readFeatures(varsOf());
+const plain = content();
+const { sets, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const valueAt = (curve, level) => {
+  if (typeof curve === 'number') return [curve, curve];
+  const next = curve.findIndex(([at]) => at > level);
+  if (next === 0) return curve[0].slice(1);
+  if (next === -1) return curve.at(-1).slice(1);
+  const [a, b] = [curve[next - 1], curve[next]];
+  return [1, 2].map((part) => a[part] + ((b[part] - a[part]) * (level - a[0])) / (b[0] - a[0]));
+};
+function gameWith({ k = 1, hard = {}, hell = {} }) {
+  const { balance } = plain;
+  const { newestPlace } = balance.monsters;
+  const curve = newestPlace.curve.map(([level, damage, hp]) => { const [d, h] = valueAt(k, level); return [level, damage * d, hp * h]; });
+  return { ...plain, balance: { ...balance, monsters: { ...balance.monsters, newestPlace: { ...newestPlace, curve } }, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
+}
+const games = sets.map((set) => gameWith(set));
+function placesOf(character) {
+  const open = plain.areas.filter((area) => !area.safe && engine.areaOpenFor(area, character.classLevel, null, plain));
+  const own = open.findIndex((area) => area.maxLevel >= character.level);
+  return { najwyższa: open.at(-1) ?? null, własna: open[own] ?? null, niższa: own > 0 ? open[own - 1] : null };
+}
+
+// One character: its trips, by set, place, difficulty, length and company.
+function play({ row, items, activity }) {
+  const options = JSON.parse(activity.options ?? '{}');
+  const character = engineCharacter(row);
+  const places = placesOf(character);
+  if (!places.własna || !places.najwyższa) return null;
+  const companions = options.companions ?? [];
+  const { potions = {}, healBelow } = options;
+  const input = {
+    character, equipped: items, name: 'x', potions, healBelow, week: keptWeek(options), buffs: options.buffs ?? {}, trophies: options.trophies ?? {},
+    meal: options.meal ?? null, sign: options.sign ?? 0, banner: options.banner ?? 0, seat: options.seat ?? null,
+  };
+  const hp = engine.playerCombatant({ character, equipped: items, name: 'x' }, plain).maxHp;
+  const go = (game, area, minutes, hard, company, times, tag) => {
+    const sum = { all: 0, lost: 0, hp: 0, xp: 0, fights: 0 };
+    for (let trip = 0; trip < times; trip++) {
+      const hunt = engine.simulateHunt({ ...input, hp, areaId: area.id, minutes, hard, companions: company, brief: true, seed: `risk:${tag}:${trip}:${activity.seed}` }, game);
+      const lost = hunt.result === 'fainted';
+      sum.all += 1;
+      sum.lost += lost ? 1 : 0;
+      sum.hp += lost ? 0 : hunt.hpEnd / hunt.maxHp;
+      sum.xp += hunt.xp ?? 0;
+      sum.fights += hunt.fights.length;
+    }
+    return sum;
+  };
+  // How many times stronger creatures it stands (its blows and HP alike).
+  let [low, high] = [0.25, 32];
+  for (let step = 0; step < 7; step++) {
+    const middle = Math.sqrt(low * high);
+    if (go(gameWith({ k: middle }), places.własna, 240, false, companions, 6, 'hold').lost >= 3) high = middle; else low = middle;
+  }
+  const rows = [];
+  for (const [index, set] of sets.entries()) {
+    for (const [place, area] of Object.entries(places)) {
+      if (!area || (index > 0 && place === 'niższa' && !set.hard && !set.hell)) continue;
+      if (place === 'własna' && area === places.najwyższa) { continue; }
+      for (const [name, hard] of DIFFS.filter(([one]) => !set.only || set.only.includes(one))) {
+        for (const minutes of LENGTHS) {
+          for (const company of set.alone ? [companions, []] : [companions]) {
+            if (company !== companions && companions.length === 0) continue;
+            rows.push({ set: set.name, place, name, minutes, company: company.length > 0 ? 'z towarzyszami' : 'samotnie', ...go(games[index], area, minutes, hard, company, trips, `${place}:${minutes}`) });
+          }
+        }
+      }
+    }
+  }
+  return { level: character.level, stands: Math.sqrt(low * high), with: companions.length, form: character.evolution ?? null, one: places.najwyższa === places.własna, rows };
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (one) => {
+    try {
+      parentPort.postMessage({ found: play(one) });
+    } catch (error) {
+      const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+      parentPort.postMessage({ wrong: `${error?.name}:${places[0] ?? ''}` });
+    }
+  });
+} else {
+  process.on('uncaughtException', stop);
+  process.on('unhandledRejection', stop);
+  await main();
+}
+
+async function main() {
+  const query = await openDatabase();
+  const select = async (sql, params = []) => {
+    if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
+    return query(sql, params);
+  };
+  const under = await select(
+    `SELECT a.character_id, a.region_id, a.minutes, a.started_at, a.seed, a.options, r.faint_at
+     FROM activities a JOIN hunt_runs r ON r.character_id = a.character_id AND r.seed = a.seed WHERE a.kind = 'hunt' AND a.started_at > ?`,
+    [Date.now() - 2 * DAY],
+  );
+  const jobs = [];
+  const real = [];
+  for (let start = 0; start < under.length; start += 40) {
+    const batch = under.slice(start, start + 40);
+    const ids = batch.map((one) => one.character_id);
+    const marks = ids.map(() => '?').join(', ');
+    const rows = new Map((await select(`SELECT id, class_id, level, xp, class_level, class_xp, points, bonus_points, position, appearance, skin, skills, evolution, professions, core, prefs, met FROM characters WHERE id IN (${marks})`, ids)).map((row) => [row.id, row]));
+    const worn = await select(`SELECT character_id AS c, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${marks})`, ids);
+    for (const one of batch) {
+      const row = rows.get(one.character_id);
+      if (!row || row.level < BANDS[0][0]) continue;
+      const items = worn.filter((item) => item.c === one.character_id).map((item, index) => ({ id: `${index}`, equippedSlot: item.slot, ...JSON.parse(item.data) }));
+      const options = JSON.parse(one.options ?? '{}');
+      const character = engineCharacter({ ...row, id: 0 });
+      const places = placesOf(character);
+      const area = plain.areasById[one.region_id];
+      const party = options.party?.roster?.length > 1;
+      const hard = (options.party ?? options).hell === true ? 'Piekielna' : (options.party ?? options).hard === true ? 'Trudna' : 'zwykła';
+      if (area && !options.quarry) {
+        const place = area === places.najwyższa ? 'najwyższa' : area.maxLevel >= row.level ? 'własna albo wyższa' : area === places.niższa ? 'niższa' : 'jeszcze niższa';
+        real.push({ level: row.level, hard, place, minutes: one.minutes, party, with: options.companions?.length ?? 0, faint: one.faint_at !== null });
+      }
+      if (options.party || options.quarry) continue;
+      jobs.push({ row: { ...row, id: 0 }, items, activity: { seed: one.seed, options: one.options } });
+    }
+  }
+  const count = (n) => (n > 0 && n < 3 ? '<3' : `${n}`);
+  const percent = (value) => `${(100 * value).toFixed(0)}%`;
+  const mean = (list, of) => list.reduce((sum, one) => sum + of(one), 0) / list.length;
+  const bandName = ([from, to]) => `${from}–${to > 900 ? '' : to}`;
+  console.log(`== Ostatnie wyprawy postaci od ${BANDS[0][0]}. poziomu, z dwóch dób: ${real.length}`);
+  for (const band of [[30, 999], ...BANDS]) {
+    const own = real.filter((one) => one.level >= band[0] && one.level <= band[1]);
+    if (own.length < LEAST) { console.log(`  ${bandName(band)}: za mało`); continue; }
+    const share = (test) => { const n = own.filter(test).length; return n >= 3 ? percent(n / own.length) : n > 0 ? '<3' : '0%'; };
+    console.log(`  ${bandName(band)}: ${own.length} wypraw; Przymierze ${share((one) => one.party)}, z towarzyszami ${share((one) => one.with > 0)}, samotnie ${share((one) => !one.party && one.with === 0)}; do 1 h ${share((one) => one.minutes <= 60)}, od 8 h ${share((one) => one.minutes >= 480)}`);
+    for (const [name] of DIFFS) {
+      const some = own.filter((one) => one.hard === name);
+      const parts = ['najwyższa', 'własna albo wyższa', 'niższa', 'jeszcze niższa'].map((place) => { const list = some.filter((one) => one.place === place); return `${place} ${count(list.length)}${list.length >= LEAST ? ` (przegrane ${count(list.filter((one) => one.faint).length)})` : ''}`; });
+      console.log(`    ${name.padEnd(9)} ${count(some.length).padStart(3)}: ${parts.join(', ')}`);
+    }
+  }
+
+  const results = [];
+  const wrong = new Map();
+  const wait = [...jobs];
+  const crew = Array.from({ length: Math.min(4, availableParallelism()) }, () => new Worker(new URL(import.meta.url)));
+  await Promise.all(crew.map((worker) => new Promise((done, fail) => {
+    const next = () => (wait.length > 0 ? worker.postMessage(wait.pop()) : worker.terminate().then(done));
+    worker.on('message', ({ found, wrong: place }) => {
+      if (place) wrong.set(place, (wrong.get(place) ?? 0) + 1);
+      else if (found) results.push(found);
+      next();
+    });
+    worker.on('error', fail);
+    next();
+  })));
+  for (const [place, n] of wrong) console.log(`  nie policzone: ${count(n)} (${place})`);
+  console.log(`== Te same postacie, każda na swoich krainach: ${results.length} (bez Przymierza); przegrane ze 100, w nawiasie HP tych, które wróciły`);
+  for (const band of BANDS) {
+    const own = results.filter((one) => one.level >= band[0] && one.level <= band[1]).sort((a, b) => a.stands - b.stands);
+    if (own.length < LEAST) { console.log(`  ${bandName(band)}: za mało`); continue; }
+    const cut = Math.floor(own.length / 4);
+    const crowds = [['wszystkie', own], ...(cut >= LEAST ? [['najsłabsza ćwiartka', own.slice(0, cut)], ['środkowa połowa', own.slice(cut, own.length - cut)], ['najsilniejsza ćwiartka', own.slice(-cut)]] : own.length >= 2 * LEAST ? [['słabsza połowa', own.slice(0, own.length >> 1)], ['silniejsza połowa', own.slice(own.length >> 1)]] : [])];
+    console.log(`  Poziomy ${bandName(band)}: ${own.length} postaci, najwyższa kraina to własna u ${percent(mean(own, (one) => (one.one ? 1 : 0)))}`);
+    for (const [title, crowd] of crowds) {
+      console.log(`   ${title} (${crowd.length}): towarzyszy ${mean(crowd, (one) => one.with).toFixed(1)}, wytrzymuje stwory ×${Math.exp(mean(crowd, (one) => Math.log(one.stands))).toFixed(1)} (w ćwiartkach ×${crowd[Math.floor(crowd.length / 4)].stands.toFixed(1)}, ×${crowd[Math.floor(crowd.length / 2)].stands.toFixed(1)}, ×${crowd[Math.floor((3 * crowd.length) / 4)].stands.toFixed(1)})`);
+      // The highest place counts as its own too, where they are one.
+      const cell = (set, name, place, minutes, company) => {
+        const list = crowd.flatMap((one) => one.rows.filter((line) => line.set === set && line.company === company && line.name === name && line.minutes === minutes && (line.place === place || (place === 'własna' && one.one && line.place === 'najwyższa'))));
+        if (list.length < LEAST) return null;
+        const sum = (key) => list.reduce((total, one) => total + one[key], 0);
+        return { lost: sum('lost') / sum('all'), hp: sum('hp') / Math.max(1, sum('all') - sum('lost')), xp: sum('xp') / sum('all') };
+      };
+      const [swept, whole] = [sets.filter((set) => set.only?.length === 1), sets.filter((set) => set.only?.length !== 1)];
+      if (swept.length > 0) console.log(`     stwory zwykłej mocniejsze: ${' '.repeat(16)}${sets.filter((set) => !set.hard && !set.hell).map((set) => set.name.padStart(5)).join('')}`);
+      for (const company of swept.length > 0 ? ['z towarzyszami', 'samotnie'] : []) {
+        for (const place of ['własna', 'najwyższa']) {
+          for (const minutes of LENGTHS) {
+            const cells = sets.filter((set) => !set.hard && !set.hell).map((set) => cell(set.name, 'zwykła', place, minutes, company));
+            if (cells.some(Boolean)) console.log(`       ${company.padEnd(14)} ${place.padEnd(9)} ${String(minutes / 60).padStart(2)} h ${' '.repeat(12)}${cells.map((one) => (one ? (100 * one.lost).toFixed(0) : '-').padStart(5)).join('')}`);
+          }
+        }
+      }
+      for (const { name: set, alone } of whole) {
+        for (const company of alone ? ['z towarzyszami', 'samotnie'] : ['z towarzyszami']) {
+          for (const place of PLACES) {
+            const cells = DIFFS.map(([name]) => LENGTHS.map((minutes) => cell(set, name, place, minutes, company)));
+            if (!cells.flat().some(Boolean)) continue;
+            console.log(`     ${set.padEnd(18)} ${company === 'samotnie' ? 'samotnie ' : ''}${place.padEnd(9)} | ${cells.map((line, index) => `${DIFFS[index][0]} ${line.map((one) => (one ? `${(100 * one.lost).toFixed(0)} (${(100 * one.hp).toFixed(0)}) xp${(one.xp / 1000).toFixed(1)}` : '-')).join(' / ')}`).join(' | ')}`);
+          }
+        }
+      }
+    }
+  }
+}
+
+async function openDatabase() {
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  return async (sql, params) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) }))?.result?.[0]?.results ?? [];
+}
