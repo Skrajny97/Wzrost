@@ -702,8 +702,10 @@ a.combat-door:active .combat-door-scene {
 
 /* The five orders of the bag's items in one row: each as wide as its word
    and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
-   on the narrowest phone. */
+   on the narrowest phone. With less room for them than that beside "Sortuj:"
+   they go under it whole (at 344 px "Rodzaj" was left alone in a second row). */
 .bag-sort-options--5 {
+  flex-basis: 252px;
   grid-template-columns: repeat(5, auto);
 }
 
@@ -16022,6 +16024,15 @@ button.farm-plot {
 @media (max-width: 317px) {
   .ranking-who--parts .tag-and-crest > .crest {
     display: none;
+  }
+}
+
+@media (max-width: 309px) {
+  .ranking-who--parts > .chat-role {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    text-overflow: ellipsis;
   }
 }
 
@@ -34567,6 +34578,13 @@ p.gmap-sheet-line {
   overflow-wrap: anywhere;
 }
 
+/* "Przemytnik" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .wanted-poster-name {
+    font-size: 16.5px;
+  }
+}
+
 .wanted-poster-place {
   font-size: 13px;
   color: #5d4c33;
@@ -34862,6 +34880,7 @@ p.gmap-sheet-line {
   .shop-tabs .segmented-option,
   .encyclopedia-tabs .segmented-option {
     font-size: 12px;
+    letter-spacing: 0;
   }
 }
 
@@ -54709,6 +54728,14 @@ button.siege-tag {
   text-align: right;
 }
 
+/* "zagrożenie niskie" on two lines beside a long name on a page narrower than a
+   phone, where it lay on its end. */
+@media (max-width: 309px) {
+  .ex-threat-line .ex-line-value {
+    flex: 0 1 min-content;
+  }
+}
+
 .ex-line > svg {
   flex: none;
   color: var(--accent);
@@ -56633,6 +56660,16 @@ button.rift-row:active {
   display: none;
 }
 
+/* On a page narrower than a phone (larger letters) both show their pictures
+   alone: the title of the Czat ran under the gear. */
+@media (max-width: 309px) {
+  .chat-screen-top .button.faq-chat-button {
+    gap: 0;
+    padding: 6px 14px;
+    font-size: 0;
+  }
+}
+
 @media (max-width: 389px) {
   .news-chat-button > span {
     display: none;
@@ -57365,6 +57402,15 @@ button.rift-row:active {
   width: auto;
   min-height: 40px;
   padding: 6px 12px;
+}
+
+/* „Wystaw znów” on two lines there, so the name beside it stays whole. */
+@media (max-width: 309px) {
+  .mk-parcel > .button {
+    width: min-content;
+    padding-inline: 10px;
+    white-space: normal;
+  }
 }
 
 .mk-row--free {
@@ -59778,6 +59824,21 @@ button.ranking-guild {
 :root[data-layout='desktop'] .sheet--points .points-bottom > .button {
   grid-row: 1 / span 2;
   grid-column: 2;
+}
+
+/* On a phone on its side as well "Zatwierdź" stands beside the words and the
+   numbers: under them it left the sliders 90 px of the window, not one whole. */
+@media (max-height: 480px) and (min-width: 440px) {
+  .sheet--points:not(.sheet--request) .points-bottom {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    padding: 4px var(--gutter) calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .sheet--points:not(.sheet--request) .points-bottom > .button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
 }
 
 /* The FAQ within the window of the request. */
