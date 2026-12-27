@@ -191,6 +191,18 @@
       "question": "Can a small guild manage the map beyond the Gate?",
       "answer": "Yes, 2 people are enough. The larger the guild, the larger the map, and how strong the guards are depends on how strong your guild is.\nEchoes of other guild members take the free places in a team, and when there are not enough of them, companions do. A team sets out by itself, at midnight at the latest and earlier at the weekend, so you do not have to play at the same time."
     },
+    "guild-teams": {
+      "question": "How do the teams of the Expedition Gate work?",
+      "answer": "Found a team or ask to join one of your guild's. A team has five seats: for a defender (any Warrior can be one), for a healer (any Cleric) and for three attackers. Without a defender or a healer it does not set out.\nEvery day the team sets out for the next place of the week's land and comes back after 4 hours. Your echoes go, so you can do whatever you like in the meantime. If it wins, you get a chest. While the team is on its way, you vote on whether it weakens the boss if it wins, or takes a second chest for each of you. After a defeat you try at the same place the next day.\nOn Sunday at 20:00 all the teams that have passed the whole road attack the boss in the Heart of the Map together. If they win, everyone who attacked draws a reward of their own, and the whole guild gets the great chest."
+    },
+    "guild-teams-leader": {
+      "question": "What does the leader of a team do, and what if the leader is away?",
+      "answer": "Whoever founded the team leads it: accepts requests, sees the chance to win and gives the sign to set out. The leader can also send someone away: tap the face of that person.\nThe team does not wait for its leader. Requests without an answer are accepted by themselves at the end of the day while there are free seats, and a team with a defender and a healer then sets out without a sign. When the leader has not been in the game for 2 days, the one who has been in the team the longest takes over."
+    },
+    "guild-teams-small": {
+      "question": "Can a small guild set out beyond the Gate?",
+      "answer": "Yes, if it has at least one Warrior and one Cleric of similar class level. There may be fewer than three attackers, and then you meet fewer foes. When someone is missing, the Expedition Gate tells you whom to look for.\nOn Sunday one team is enough for the boss, as how much HP the boss has depends on how many teams have reached the Heart."
+    },
     "guild-crest": {
       "question": "How do I change the guild's crest?",
       "answer": "The leader and the deputies can change it. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall, and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag."

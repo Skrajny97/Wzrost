@@ -639,7 +639,7 @@ export function publicContent() {
     // And whether the Brama has the Mapa in their place (GUILD_MAP).
     guildMap: guildMapOn(),
     // And whether it has teams with roles and a leader (GUILD_TEAMS).
-    guildTeams: guildTeamsOn(),
+    ...(guildTeamsOn() && { guildTeams: true }),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

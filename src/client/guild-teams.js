@@ -55,10 +55,12 @@ const ROLE_ICONS = { guard: 'shield', healer: 'heart', attack: 'sword' };
 // From here on the picture stands beside the parts (styles.css, @container).
 const WIDE = 898;
 // Where the road's ends and its places stand on the picture, in hundredths
-// of it: left to right, up and down by turns.
+// of it: left to right, up and down by turns, the last one down, under the
+// Serce's name.
 const GATE = { x: 10, y: 62 };
 const HEART = { x: 88, y: 57 };
-const spotAt = (index, all) => ({ x: GATE.x + ((HEART.x - GATE.x) * (index + 1)) / (all + 1), y: index % 2 === 0 ? 33 : 66 });
+const isUp = (index, all) => (all - index) % 2 === 0;
+const spotAt = (index, all) => ({ x: GATE.x + ((HEART.x - GATE.x) * (index + 1)) / (all + 1), y: isUp(index, all) ? 33 : 66 });
 
 export function mountGuildTeams(container) {
   let view = null;
@@ -176,7 +178,7 @@ export function mountGuildTeams(container) {
     stops.slice(1).forEach((to, index) => {
       for (const layer of ['under', done === null || index === done ? 'next' : index < done ? 'open' : 'far']) {
         const path = document.createElementNS(SVG, 'path');
-        path.setAttribute('d', roadPath(stops[index], to, index % 2 === 0 ? 1 : -1));
+        path.setAttribute('d', roadPath(stops[index], to, isUp(index, all) ? 1 : -1));
         path.setAttribute('class', `gmap-road gmap-road--${layer}`);
         svg.append(path);
       }
@@ -205,7 +207,7 @@ export function mountGuildTeams(container) {
               at: spotAt(index, all),
               art: mapPlaceArt(place.kind),
               name: place.name,
-              over: index % 2 === 0,
+              over: isUp(index, all),
               kind: done === null ? 'seen' : index < done ? 'passed' : index === done ? 'next' : 'ahead',
               // On a phone only the place it goes to has its name on the road.
               plate: index === done,

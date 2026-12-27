@@ -69,7 +69,8 @@ const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at
 
 // A starting question about a part of the game with a switch of its own
 // (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS;
-// "guildDen", GUILD_DEN; "guildMap", GUILD_MAP; "invasions", INVASIONS;
+// "guildDen", GUILD_DEN; "guildMap", GUILD_MAP without its teams;
+// "guildTeams", those, GUILD_TEAMS; "invasions", INVASIONS;
 // "servers", SERVERS; "oak", the oak in the Osada, where BROTHERHOODS is off)
 // waits until the switch is on, and so does such a part's screen in the
 // Panel autora.

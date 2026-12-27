@@ -417,7 +417,8 @@ const HERE = {
   'guild-expedition': (content) => !content.guildGate,
   'guild-gate': (content) => Boolean(content.guildGate) && !content.guildDen,
   'guild-den': (content) => Boolean(content.guildDen),
-  'guild-map': (content) => Boolean(content.guildMap),
+  // Of the Mapa alone: its teams (GUILD_TEAMS) have no lines yet.
+  'guild-map': (content) => Boolean(content.guildMap) && !content.guildTeams,
   'invasions-rift': (content) => Boolean(content.invasions),
   'invasions-last-fight': (content) => Boolean(content.invasions),
   // [Bractwa]

@@ -42,7 +42,7 @@ describe('without their flag', () => {
     for (const [method, path] of TAPS) assert.equal((await call(method, path, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404, path);
     const { data } = await call('GET', '/api/content', { cookie });
     assert.equal(data.guildMap, true);
-    assert.ok(!data.guildTeams);
+    assert.ok(!('guildTeams' in data));
     const said = JSON.stringify(data);
     for (const text of [texts.find.title, texts.found.button, rules.teams.words['members.how.1']]) assert.ok(!said.includes(text), text);
   });

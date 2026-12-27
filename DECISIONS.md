@@ -24149,3 +24149,38 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
 8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+
+## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry na słowo autora po 0.8.96)
+
+Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, niedziela) bez uwag. Zasady są z rozdziału „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”. Silnik: `src/engine/guild-teams.js`, serwer: `src/server/guild-teams.js` (migracja 0352), strona: `src/client/guild-teams.js`, liczby i słowa: `data/guilds.json` → `map.teams`. Bez flagi działa Mapa za Bramą jak dotąd.
+
+**Stwory bez mnożników zależnych od graczy.** Autor (27.12.2026): „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.” Ten sam stwór na tym samym poziomie jest taki sam dla każdego:
+1. Stwory mają poziom drużyny, czyli średni poziom postaci tych, którzy idą. Stoi przy strażniku („Strażnik: Wiedźma, poz. 223”).
+2. Ich siła na tym poziomie to jeden wiersz liczb w danych (`creatures`), a strażnik albo boss może mieć jeszcze własną liczbę. Klasa, ewolucja, ekwipunek i liczba graczy niczego w nich nie zmieniają (test „a creature of a level is the same for whoever comes”).
+3. Mniejsza drużyna spotyka mniej stworów (`groups`, `company`), każdego tak samo silnego. W próbach drużyna czterech osób wygrywała 53–79 razy na 100, trzech 46–85, a dwóch 11–32, gdy pełna 68–76.
+4. W Sercu jest po jednym takim samym bossie na każdą drużynę, która tam dotarła, a pasek pokazuje HP ich wszystkich razem. Tak działa zasada autora „przeliczane na liczbę drużyn, także na jedną”.
+5. Liczby na teraz są z laboratorium (`tools/guild-teams-sim.mjs`) na stworach z 0.8.94. Trzeba je policzyć od nowa na stworach z 0.8.96, a przed wejściem do gry sprawdzić na prawdziwych postaciach.
+
+**Rozstrzygnięcia, których nie było w zasadach:**
+1. **Drużyny są stałe** i zostają na następne tygodnie, dopóki ktoś w nich jest. Postać jest w jednej drużynie, a zgłosić się może do wielu naraz.
+2. **Miejsca wynikają z klas** w kolejności dołączania: pierwszy Wojownik jest obrońcą, pierwszy Kleryk uzdrowicielem, reszta atakuje. Gdy uzdrowiciel odejdzie, zastępuje go drugi Kleryk z drużyny.
+3. **Koniec dnia** jest o północy, a w niedzielę o 16:00, żeby każdy zdążył wrócić na 20:00. Wtedy wchodzą zgłoszenia, kto pierwszy, ten lepszy, a drużyna z obrońcą i uzdrowicielem, która tego dnia nie wyruszyła, wyrusza sama.
+4. **Kto był już dziś na wyprawie** z inną drużyną, nie idzie drugi raz. Jeśli bez niego brakuje obrońcy albo uzdrowiciela, drużyna czeka do jutra.
+5. **Dowódca**, którego nie ma w grze od dwóch dni, oddaje drużynę temu, kto jest w niej najdłużej i zagląda do gry. Tak samo, gdy odejdzie z drużyny albo z gildii.
+6. **Kto opuści drużynę w trakcie wyprawy**, dostanie za nią skrzynię: jego echo idzie dalej. Dowódca może kogoś odprawić tylko między wyprawami, po stuknięciu w twarz.
+7. **Głos**, co zrobić po wygranej, można zmieniać do powrotu. Na początku każdy ma głos za osłabieniem bossa, a przy remisie wygrywa właśnie to.
+8. **Każda rzecz zrobiona dla gildii** zdejmuje 9% HP jednego bossa, razem najwyżej 36% całego paska.
+9. **Droga w krótszym tygodniu:** od poniedziałku i wtorku 4 miejsca, od środy 3, od czwartku i piątku 2, od soboty i niedzieli 1. Dotyczy to gildii założonej w środku tygodnia i tygodnia, w którym drużyny wchodzą do gry.
+10. **Wielka skrzynia** jest tym pełniejsza, im więcej HP bossa zabraliście i im dłuższy był tydzień. Po wygranej czeka od razu, a gdy boss wytrzyma, w poniedziałek. Własną nagrodę losuje się z takimi szansami jak przedmiot z wielkiej skrzyni.
+11. **Sława:** 10 za każde miejsce drużyny i 60 za bossa, więc gildia zbiera w tygodniu mniej więcej tyle co na Mapie.
+12. **Szansa wygranej** to 80 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje około 0,3 s pracy serwera i widzi ją tylko dowódca.
+13. **Strażnikiem miejsca nie bywa** 12 stworów zbyt silnych dla każdej drużyny (`own` równe 0), a przy strażniku nie stoi nikt jego gatunku, bo wyglądałby tak samo, a byłby słabszy.
+14. **Rodzaj nazwy bossa** (`genders`): „Baba Jaga pokonana!”, „Serce Pnia pokonane!”.
+
+**Wejście do gry w dowolnym dniu tygodnia.** Pierwsza minuta po wydaniu robi każdej gildii drogę na dni, które zostały. Piątki, które się zbierały, stają się drużynami, a dowodzi ten, kto usiadł pierwszy. Piątki w drodze też są już drużynami, ale tę wyprawę kończą po staremu. Po wyłączeniu flagi wraca Mapa, a wyprawy drużyn czekają.
+
+**Ekrany ponad przyjęte obrazki:** pierwsza drużyna w gildii, drużyna, która dziś już wyruszyła albo ostatnio przegrała, droga przebyta przed niedzielą (boss z „Walka w niedzielę o 20:00”), „Nikt nie dotarł do Serca”, skrzynie do otwarcia nad stroną, krótkie linie innych drużyn pod własną i mały przycisk „Twoja drużyna” pod listą w niedzielę (skład i wyjście z drużyny).
+
+**Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach. Nowe kwestie czekają na zgodę autora.
+
+**Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).
