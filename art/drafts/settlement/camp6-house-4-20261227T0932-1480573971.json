@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-4",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted colours, light and crisp dark outlines as in the rest of the picture, seamless, just as it is sketched: a low annexe built onto the right side of the old slavic log house, its front going on in line with the gable: walls of dark brown round logs lying one on another with their round ends at the right corner, on a low footing of grey field stones, one small window lit warm yellow in a carved frame between two blue shutters, and over it a lean-to roof of the same brown wooden shingles with a little green moss, sloping away to the right, with a brown board along its edge. Everything else stays exactly as it is; no people, no animals, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-4.png",
+  "mask": "art/inputs/camp6/house-4-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
