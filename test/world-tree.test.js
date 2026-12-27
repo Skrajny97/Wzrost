@@ -132,7 +132,7 @@ describe('the World Tree', () => {
       const { character, equipped } = typicalCharacter('warrior', 425, content);
       return { ...playerCombatant({ character, equipped, name: id, id }, content), maxHp: 1e8, hp: 1e8 };
     };
-    const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [pride], rng: createRng('pycha'), content, record: true, maxActions: 600 });
+    const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [pride], rng: createRng('pycha'), content, record: true });
     assert.equal(result.won, true);
     assert.deepEqual(result.events.filter((event) => event.kind === 'drain' && event.actor === 'e0' && event.amount === Math.round(pride.maxHp * 0.5)).length, 1);
   });

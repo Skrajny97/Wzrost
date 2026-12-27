@@ -100,8 +100,8 @@
       "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nA low threat is under 5%, a moderate one up to 20%, a high one up to 50%, and a very high one even more.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
     },
     "place-levels": {
-      "question": "Why does the same exploration not get easier as I level up?",
-      "answer": "As long as your level is within the levels of the place, the creatures grow with you. Once you are above them they stop growing, and the exploration gets much easier.\nThe levels of a place stand by its name, e.g. “lvl 21–25”."
+      "question": "Do the creatures grow along with me?",
+      "answer": "No. On explorations the same creature at the same level always has the same HP and strikes just as hard, whoever fights it. So every level and every better item helps you at once, and the lower the place you choose, the easier the exploration.\nYou will meet stronger creatures only on a Hard or a Hellish exploration. The levels of a place stand by its name, e.g. “lvl 21–25”."
     },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",

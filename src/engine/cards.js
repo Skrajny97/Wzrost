@@ -231,7 +231,7 @@ function cardShapes(content) {
   const { shapeExponent, shapeRange } = cardRules(content).stats;
   /** @type {[string, number][]} */
   const ratios = [...cardHomes(content)].map(([id, home]) => {
-    const unit = monsterCombatant({ monsterId: id, level: home.level, id: 'card', weaken: false }, content);
+    const unit = monsterCombatant({ monsterId: id, level: home.level, id: 'card', weaken: false, outside: true }, content);
     const blow = (((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale) / hpGrowth(home.level, content.balance);
     return [id, blow / Math.max(1, unit.maxHp)];
   });

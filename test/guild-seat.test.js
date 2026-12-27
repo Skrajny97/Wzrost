@@ -33,15 +33,14 @@ import {
 } from '../src/engine/index.js';
 import { contentIn } from '../src/server/content.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.seat;
 const TOP = seatCostTo(rules.maxLevel, content);
-// The newest place's stronger creatures (balance.monsters.huntCurve and
-// newestPlace, hunt-strength.test.js and newest-place.test.js) aside:
-// these fights test something else.
-const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, huntCurve: [], newestPlace: null } } };
+// The creatures as weak as outside the trips: these fights test something
+// else.
+const calm = easyCreatures(content);
 
 describe('the Siedziba Gildii in the engine', () => {
   test('four buildings, each with its resource and its bonus (616 A, 623)', () => {

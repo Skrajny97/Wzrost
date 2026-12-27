@@ -43,7 +43,7 @@ import {
 import { evolvedSkills as simulatedSkills } from '../tools/evolution-sim.mjs';
 import { measure } from '../tools/pvp-arena-sim.mjs';
 import { areaForLevel, typicalCharacter } from '../tools/simulate.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
@@ -607,18 +607,16 @@ describe('the second forms in fights', () => {
     const tunedCurve = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression) } };
     const area = areaForLevel(level + 30, content);
     const { lateGame, endGame } = content.balance.monsters;
-    // Nor the class-level curve of 19.11.2026 (1207 A): from class level 100
-    // the creatures grow by the fighter's class level; nor the newest
-    // place's strength of the same day (balance.monsters.newestPlace); nor
-    // the weaker creatures of 24.11.2026 (balance.monsters.weaker), with
+    // Nor the strength the trips' creatures got on 19.11.2026, in their own
+    // numbers since 27.12.2026 (easyCreatures); nor the weaker creatures of 24.11.2026 (balance.monsters.weaker), with
     // which neither form faints there.
-    const monsters = { ...content.balance.monsters, lateGame: { ...lateGame, damage: 0.25, hp: 0.25 }, endGame: { ...endGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null, weaker: null };
+    const monsters = { ...content.balance.monsters, lateGame: { ...lateGame, damage: 0.25, hp: 0.25 }, endGame: { ...endGame, damage: 0, hp: 0 }, weaker: null };
     const challenge = { ...content.balance.challenge, fromLevel: Infinity };
     // And all the mana back after each fight, as the forms were set (before
     // 1220 B, balance.hunt.manaRecoveryAfterFight).
     const rested = { ...content.balance.hunt, manaRecoveryAfterFight: 1 };
     const placed = (by) => {
-      const then = { ...content, balance: { ...content.balance, monsters: { ...monsters, lateGame: { ...lateGame, damage: by, hp: by } }, challenge, hunt: rested } };
+      const then = { ...easyCreatures(content), balance: { ...content.balance, monsters: { ...monsters, lateGame: { ...lateGame, damage: by, hp: by } }, challenge, hunt: rested } };
       return { ...then, areasById: { ...content.areasById, [area.id]: area } };
     };
     // Since the statistics of 22.12.2026 nobody faints among those creatures,

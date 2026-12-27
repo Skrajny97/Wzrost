@@ -3,7 +3,7 @@
   "title": "Zdarzenia drużynowe na końcu wyprawy drużyny",
   "type": "object",
   "additionalProperties": false,
-  "required": ["autoHours", "texts", "list"],
+  "required": ["autoHours", "strengthByLevel", "texts", "list"],
   "definitions": {
     "gives": {
       "description": "Co dostaje każdy, na swoim poziomie, bez dzielenia (847 B).",
@@ -130,6 +130,16 @@
   "properties": {
     "$comment": { "type": "string" },
     "autoHours": { "type": "number", "exclusiveMinimum": 0, "description": "Po tylu godzinach od końca wyprawy zdarzenie rozstrzyga się samo opcją auto." },
+    "strengthByLevel": {
+      "type": "object",
+      "description": "Siła stworów według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json), osobno dla przeciwnika spotkanego w pojedynkę i we dwoje albo więcej: punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "additionalProperties": false,
+      "required": ["alone", "together"],
+      "properties": {
+        "alone": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } },
+        "together": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } }
+      }
+    },
     "texts": {
       "type": "object",
       "additionalProperties": false,

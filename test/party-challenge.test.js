@@ -3,9 +3,8 @@
 // drużyną”). A member ticks one with "Z drużyną" and its trip with the
 // copies of the others goes so (src/server/parties.js, partyHunt; since
 // 1.12.2026 the trip is its own exploration): the trip keeps the mode with
-// its crew, its creatures the mode's times as strong, on top of the class
-// level 250's and the party's own (myth-game.test.js), and the one who set
-// out gets the mode's XP, gold and, on a Piekielna, chests and materials on
+// its crew, its creatures the mode's times as strong and by nothing else
+// (one-strength.test.js), and the one who set out gets the mode's XP, gold and, on a Piekielna, chests and materials on
 // its own loot, halved from its own class level 250 as on every
 // exploration. The mode is the one's own who sets out: a copy of one who
 // has not opened it goes all the same. Alone, the boxes work as ever
@@ -14,13 +13,12 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { classLevelFactor, simulateHunt } from '../src/engine/index.js';
+import { simulateHunt } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const challenge = content.balance.challenge;
-const { mythGame, perPlayer } = content.balance.monsters;
 // Each mode: its name, the engine's `hard` and its numbers.
 const MODES = [
   ['Trudna', true, challenge.hard],
@@ -70,19 +68,12 @@ describe("a Drużyna's trip in the Trudna or the Piekielna wyprawa, in the engin
     }
   });
 
-  test("on top of the class level 250's threefold creatures and the party's own 25% a player", () => {
-    // The same trip with a member of class level 255, the highest of them
-    // (fightingClassLevel), and with all below 250, where the creatures grow
-    // by the class level alone (1207 A, classLevelCurve).
+  test('and by nothing else: the same creatures whatever the class levels and the number of the players (the author, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”)', () => {
     const high = party.map((one, index) => ({ ...one, character: { ...one.character, classLevel: index === 1 ? 255 : 246 } }));
-    const low = party.map((one) => ({ ...one, character: { ...one.character, classLevel: 246 } }));
-    const below = tripOf(low, 'druh', false).fights[0].enemiesView;
-    const myth = ((1 + mythGame.hp) * (1 + 2 * perPlayer.hp)) / classLevelFactor(246, content.balance.monsters.classLevelCurve);
-    for (const [, hard, numbers] of MODES) {
-      const plain = tripOf(high, 'druh', false).fights[0].enemiesView;
-      const harder = tripOf(high, 'druh', hard).fights[0].enemiesView;
-      for (const ratio of hpRatios(plain, harder)) near(ratio, numbers.hp, 0.02);
-      for (const ratio of hpRatios(below, harder)) near(ratio, numbers.hp * myth, 0.05);
+    for (const hard of [false, true, 'hell']) {
+      const three = tripOf(party, 'druh', hard).fights[0].enemiesView;
+      assert.deepEqual(foes([tripOf(high, 'druh', hard).fights[0].enemiesView]), foes([three]), `${hard}: class level 255 among them`);
+      assert.deepEqual(foes([tripOf(party.slice(0, 2), 'druh', hard).fights[0].enemiesView]), foes([three]), `${hard}: two players`);
     }
   });
 
