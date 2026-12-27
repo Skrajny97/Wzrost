@@ -140,6 +140,10 @@
      0.02,
      0.025
     ],
+    "skill:miracle.hp": [
+     0.2,
+     0.27
+    ],
     "skill:psalm.cooldown": 7,
     "skill:psalm.heal": [
      0.015,
@@ -160,6 +164,10 @@
      0.085,
      0.1
     ],
+    "skill:life-aura.miracle": [
+     0.17,
+     0.25
+    ],
     "skill:choir.cooldown": 6,
     "skill:choir.heal": [
      0.031,
@@ -173,6 +181,15 @@
     "skill:miraculous-healing.hot": [
      0.03,
      0.037
+    ],
+    "skill:holy-light.cooldown": 8,
+    "skill:holy-light.power": [
+     5.1,
+     5.9
+    ],
+    "skill:holy-light.single": [
+     7,
+     8.1
     ],
     "skill:hymn.cooldown": 8,
     "skill:hymn.heal": [
@@ -214,127 +231,80 @@
    "on": "base",
    "own": {
     "class:cleric": {
-     "times": {
-      "skill:prayer-of-health.heal": 0.9
+     "set": {
+      "skill:prayer-of-health.heal": [
+       0.08,
+       0.122
+      ]
      }
     },
     "healer": {
-     "set": {
-      "skill:renewal.mana": 16
+     "times": {
+      "skill:renewal.heal": 0.95,
+      "skill:renewal.hot": 0.95
      }
     },
     "priest": {
-     "times": {
-      "skill:psalm.heal": 1.15
+     "set": {
+      "skill:psalm.heal": [
+       0.014,
+       0.0185
+      ]
      }
     },
     "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 20
+     "times": {
+      "skill:life-aura.heal": 1.1
      }
     },
     "high-priest": {
      "times": {
-      "skill:choir.heal": 1.12
+      "skill:choir.heal": 1.06
      }
     },
     "saint": {
-     "times": {
-      "skill:miraculous-healing.heal": 0.9,
-      "skill:miraculous-healing.hot": 0.9
+     "set": {
+      "skill:holy-light.partyHeal": [
+       0.05,
+       0.052
+      ]
      }
     },
     "prophet": {
      "times": {
-      "skill:hymn.heal": 1.12
+      "skill:hymn.heal": 1.08
      }
     },
     "archangel": {
      "times": {
-      "skill:divine-healing.heal": 0.9,
-      "skill:divine-healing.hot": 0.9
+      "skill:divine-healing.heal": 0.95,
+      "skill:divine-healing.hot": 0.95
      }
     },
     "seer": {
      "times": {
-      "skill:clairvoyance.heal": 1.25
+      "skill:clairvoyance.heal": 0.9
      }
     },
     "seraph": {
      "times": {
-      "skill:breath-of-life.heal": 0.9,
-      "skill:breath-of-life.hot": 0.9
+      "skill:breath-of-life.heal": 0.95,
+      "skill:breath-of-life.hot": 0.95
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:book-of-fate.cooldown": 7,
+      "skill:book-of-fate.heal": [
+       0.005,
+       0.0075
+      ]
      }
     }
    }
   },
   {
    "name": "a2",
-   "on": "base",
-   "own": {
-    "class:cleric": {
-     "times": {
-      "skill:prayer-of-health.heal": 1.12
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 16
-     },
-     "times": {
-      "skill:renewal.heal": 0.9,
-      "skill:renewal.hot": 0.9
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "trait:miracle-worker.smite": 0.6
-     }
-    },
-    "saint": {
-     "times": {
-      "skill:miraculous-healing.heal": 1.12,
-      "skill:miraculous-healing.hot": 1.12
-     }
-    },
-    "archangel": {
-     "times": {
-      "skill:divine-healing.heal": 1.12,
-      "skill:divine-healing.hot": 1.12
-     }
-    },
-    "seraph": {
-     "times": {
-      "skill:breath-of-life.heal": 1.12,
-      "skill:breath-of-life.hot": 1.12
-     }
-    }
-   }
-  },
-  {
-   "name": "a3",
-   "on": "base",
-   "own": {
-    "healer": {
-     "times": {
-      "skill:renewal.heal": 0.9,
-      "skill:renewal.hot": 0.9
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "trait:miracle-worker.smite": 1
-     }
-    },
-    "saint": {
-     "set": {
-      "trait:saint.smite": 0.8
-     }
-    }
-   }
-  },
-  {
-   "name": "a4",
    "on": "base",
    "own": {
     "healer": {
@@ -346,26 +316,63 @@
      }
     },
     "miracle-worker": {
-     "set": {
-      "trait:miracle-worker.smite": 1
-     },
      "times": {
-      "skill:great-renewal.heal": 0.85,
-      "skill:great-renewal.hot": 0.85,
-      "skill:life-aura.heal": 0.85
+      "skill:life-aura.heal": 0.9
      }
     },
     "saint": {
      "set": {
-      "skill:holy-light.cooldown": 3,
+      "skill:holy-light.cooldown": 6,
       "skill:holy-light.power": [
-       2.6,
-       3
+       4.5,
+       5.2
       ],
       "skill:holy-light.single": [
-       2.9,
-       3.4
+       5.6,
+       6.5
       ]
+     }
+    },
+    "prophet": {
+     "set": {
+      "skill:vision.cooldown": 9
+     }
+    }
+   }
+  },
+  {
+   "name": "a3",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 1.06,
+      "skill:renewal.hot": 1.06
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.5
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.heal": 1.06,
+      "skill:miraculous-healing.hot": 1.06
+     }
+    }
+   }
+  },
+  {
+   "name": "a4",
+   "on": "base",
+   "own": {
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.6
+     },
+     "times": {
+      "skill:life-aura.heal": 0.85
      }
     }
    }
@@ -374,51 +381,12 @@
    "name": "a5",
    "on": "base",
    "own": {
-    "healer": {
-     "set": {
-      "skill:miracle.hp": [
-       0.3,
-       0.45
-      ]
-     },
-     "times": {
-      "skill:renewal.heal": 0.85,
-      "skill:renewal.hot": 0.85
-     }
-    },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.85,
-      "skill:great-renewal.hot": 0.85,
-      "skill:life-aura.heal": 1.3
-     }
-    },
-    "saint": {
      "set": {
-      "skill:holy-light.cooldown": 3,
-      "skill:holy-light.power": [
-       2.6,
-       3
-      ],
-      "skill:holy-light.single": [
-       2.9,
-       3.4
-      ]
+      "trait:miracle-worker.smite": 1
      },
-     "blow": {
-      "saint": 0.92
-     }
-    }
-   }
-  },
-  {
-   "name": "a6",
-   "on": "base",
-   "own": {
-    "healer": {
      "times": {
-      "skill:renewal.heal": 1.12,
-      "skill:renewal.hot": 0.6
+      "skill:life-aura.heal": 0.7
      }
     }
    }
@@ -428,13 +396,8 @@
    "on": "A",
    "own": {
     "saint": {
-     "set": {
-      "skill:great-renewal.mana": 250
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 250
+     "times": {
+      "skill:holy-light.partyHeal": 2
      }
     }
    }
@@ -444,13 +407,16 @@
    "on": "A",
    "own": {
     "saint": {
+     "times": {
+      "skill:holy-light.partyHeal": 2
+     },
      "set": {
-      "skill:great-renewal.mana": 300
+      "skill:great-renewal.mana": 250
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:great-renewal.mana": 300
+      "skill:great-renewal.mana": 250
      }
     }
    }
@@ -460,8 +426,11 @@
    "on": "A",
    "own": {
     "saint": {
+     "times": {
+      "skill:holy-light.partyHeal": 2.67
+     },
      "blow": {
-      "saint": 1.06
+      "saint": 0.97
      }
     }
    }
@@ -472,7 +441,7 @@
    "own": {
     "saint": {
      "times": {
-      "skill:holy-light.partyHeal": 2
+      "skill:holy-light.partyHeal": 2.67
      }
     }
    }
@@ -486,19 +455,10 @@
       "skill:holy-light.partyHeal": 2
      },
      "set": {
-      "skill:great-renewal.mana": 300
-     }
-    }
-   }
-  },
-  {
-   "name": "Ax6",
-   "on": "A",
-   "own": {
-    "saint": {
-     "times": {
-      "skill:holy-light.power": 1.1,
-      "skill:holy-light.single": 1.1
+      "skill:great-renewal.mana": 250
+     },
+     "blow": {
+      "saint": 0.98
      }
     }
    }

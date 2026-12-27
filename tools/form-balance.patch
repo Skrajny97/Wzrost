@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..cd9f9237d 100644
+index c042a3456..951493ec4 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -407,32 +407,21 @@ index c042a3456..cd9f9237d 100644
        "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.122, 3.581], "summon": "elemental", "summonName": "Żywiołak" }
      },
      {
-@@ -1441,8 +1439,8 @@
-       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
+@@ -1442,7 +1440,7 @@
        "kind": "heal",
        "cooldown": 5,
--      "mana": 16,
+       "mana": 16,
 -      "params": { "heal": [0.12, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
-+      "mana": 100,
-+      "params": { "heal": [0.088, 0.105], "party": true, "hot": [0.014, 0.017], "hotTurns": 3 }
++      "params": { "heal": [0.07, 0.086], "party": true, "hot": [0.0118, 0.0142], "hotTurns": 3 }
      },
      {
        "id": "miracle",
-@@ -1454,7 +1452,7 @@
-       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
-       "kind": "miracle",
-       "mana": 0,
--      "params": { "hp": [0.3, 0.45] }
-+      "params": { "hp": [0.2, 0.27] }
-     },
-     {
-       "id": "judgement",
 @@ -1507,7 +1505,7 @@
        "kind": "stance",
        "mana": 14,
        "cooldown": 6,
 -      "params": { "turns": 3, "regen": true, "heal": [0.015, 0.02] }
-+      "params": { "turns": 3, "regen": true, "heal": [0.014, 0.0185] }
++      "params": { "turns": 3, "regen": true, "heal": [0.0135, 0.018] }
      },
      {
        "id": "execution",
@@ -501,14 +490,12 @@ index c042a3456..cd9f9237d 100644
      },
      {
        "id": "great-renewal",
-@@ -1841,8 +1839,8 @@
-       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
+@@ -1842,7 +1840,7 @@
        "kind": "heal",
        "cooldown": 5,
--      "mana": 20,
+       "mana": 20,
 -      "params": { "heal": [0.14, 0.185], "party": true, "hot": [0.028, 0.033], "hotTurns": 4 }
-+      "mana": 100,
-+      "params": { "heal": [0.095, 0.108], "party": true, "hot": [0.0172, 0.019], "hotTurns": 4 }
++      "params": { "heal": [0.072, 0.088], "party": true, "hot": [0.0142, 0.0155], "hotTurns": 4 }
      },
      {
        "id": "life-aura",
@@ -517,7 +504,7 @@ index c042a3456..cd9f9237d 100644
        "mana": 16,
        "cooldown": 4,
 -      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.25, 0.35], "words": "stanceAura" }
-+      "params": { "turns": 3, "regen": true, "heal": [0.023, 0.0275], "miracle": [0.17, 0.25], "words": "stanceAura" }
++      "params": { "turns": 3, "regen": true, "heal": [0.026, 0.031], "miracle": [0.25, 0.35], "words": "stanceAura" }
      },
      {
        "id": "final-verdict",
@@ -526,7 +513,7 @@ index c042a3456..cd9f9237d 100644
        "mana": 18,
        "cooldown": 5,
 -      "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
-+      "params": { "turns": 4, "regen": true, "heal": [0.0248, 0.035], "chorus": [0.13, 0.28], "words": "stanceChoir" }
++      "params": { "turns": 4, "regen": true, "heal": [0.0238, 0.0335], "chorus": [0.13, 0.28], "words": "stanceChoir" }
      },
      {
        "id": "divine-shield",
@@ -621,8 +608,8 @@ index c042a3456..cd9f9237d 100644
        "mana": 18,
 -      "cooldown": 3,
 -      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
-+      "cooldown": 8,
-+      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
++      "cooldown": 5,
++      "params": { "power": [4, 4.6], "single": [4.8, 5.6], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
      },
      {
        "id": "last-judgment",
@@ -649,7 +636,7 @@ index c042a3456..cd9f9237d 100644
        "mana": 20,
        "cooldown": 7,
 -      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
-+      "params": { "turns": 5, "regen": true, "heal": [0.0368, 0.048], "chorus": [0.28, 0.38], "words": "stanceChoir" }
++      "params": { "turns": 5, "regen": true, "heal": [0.038, 0.05], "chorus": [0.28, 0.38], "words": "stanceChoir" }
      },
      {
        "id": "vision",
@@ -731,7 +718,7 @@ index c042a3456..cd9f9237d 100644
        "mana": 24,
        "cooldown": 5,
 -      "params": { "heal": [0.17, 0.225], "party": true, "cleanse": true, "hot": [0.034, 0.046], "hotTurns": 4 }
-+      "params": { "heal": [0.12, 0.155], "party": true, "cleanse": true, "hot": [0.025, 0.032], "hotTurns": 4 }
++      "params": { "heal": [0.118, 0.145], "party": true, "cleanse": true, "hot": [0.0225, 0.029], "hotTurns": 4 }
      },
      {
        "id": "wings-of-light",
@@ -798,7 +785,7 @@ index c042a3456..cd9f9237d 100644
        "mana": 24,
        "cooldown": 5,
 -      "params": { "party": true, "heal": [0.2, 0.25], "cleanse": true, "hot": [0.042, 0.055], "hotTurns": 4 }
-+      "params": { "party": true, "heal": [0.14, 0.172], "cleanse": true, "hot": [0.03, 0.038], "hotTurns": 4 }
++      "params": { "party": true, "heal": [0.13, 0.149], "cleanse": true, "hot": [0.0275, 0.0295], "hotTurns": 4 }
      },
      {
        "id": "fiery-sword",
@@ -1234,7 +1221,7 @@ index 6bf1c8b9a..f348caa9c 100644
          "ratingRules": "Ocena drużyny jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenioną drużyną zgarniesz więcej. Gdy ktoś wyzwie Twoją drużynę, jej ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}.",
          "tableRules": "W tabeli drużyn są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę drużyną. Do końca tygodnia każdą z tych postaci można wyzwać, także gdy nie ma już towarzyszy: broni się wtedy sama. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za podium ligi także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
 diff --git a/data/skills.json b/data/skills.json
-index 9f7fe0d8e..b2b62a131 100644
+index 9f7fe0d8e..2659a715a 100644
 --- a/data/skills.json
 +++ b/data/skills.json
 @@ -68,7 +68,7 @@
@@ -1269,7 +1256,7 @@ index 9f7fe0d8e..b2b62a131 100644
      "mana": 140,
      "cooldown": 6,
 -    "params": { "heal": [0.1, 0.16] }
-+    "params": { "heal": [0.078, 0.125] }
++    "params": { "heal": [0.08, 0.115] }
    },
    {
      "id": "exorcism",
@@ -1979,6 +1966,39 @@ index 848d61d89..379b8421f 100644
    const extra = weapon.imbue?.element ? { [weapon.imbue.element]: weapon.imbue.share } : {};
    return { kinds: [...kinds], extra };
  }
+diff --git a/src/engine/evolutions.js b/src/engine/evolutions.js
+index e35c647d5..f5350e127 100644
+--- a/src/engine/evolutions.js
++++ b/src/engine/evolutions.js
+@@ -165,10 +165,13 @@ export function classSpans(character, content) {
+   return spans;
+ }
+ 
+-// What the next class level adds to the HP and mana: the rate of the
+-// latest form of the character's line that has its own (the Arkanista's,
++// What the next class level adds to the HP and mana. The mana: the rate of
++// the latest form of the character's line that has its own (the Arkanista's,
+ // the Druid's), else the class's, as perClassLevelOf counts it (the code
+-// review, 12.11.2026: the stats screen told the class's).
++// review, 12.11.2026: the stats screen told the class's). The HP: what the
++// finished combatant has more, as beside that rate each class level after an
++// evolution brings a part of the HP up to the next one (evolvedLevelHp), and
++// the character's level makes all of it so many times more (hpGrowth).
+ /**
+  * @param {Character} character
+  * @param {Content} content
+@@ -176,7 +179,10 @@ export function classSpans(character, content) {
+  */
+ export function classLevelRate(character, content) {
+   const own = [...evolutionLine(character, content)].reverse().find((evolution) => evolution.perClassLevel);
+-  return own?.perClassLevel ?? content.classesById[character.classId].perClassLevel;
++  const { mana } = own?.perClassLevel ?? content.classesById[character.classId].perClassLevel;
++  /** @param {number} classLevel */
++  const hpAt = (classLevel) => playerCombatant(/** @type {any} */ ({ character: { ...character, classLevel }, equipped: [], name: '' }), content).maxHp;
++  return { hp: hpAt(character.classLevel + 1) - hpAt(character.classLevel), mana };
+ }
+ 
+ // How many class levels from `lowest` up to `classLevel` fall in a span.
 diff --git a/src/engine/formulas.js b/src/engine/formulas.js
 index eb6f36c39..62e2076fb 100644
 --- a/src/engine/formulas.js
