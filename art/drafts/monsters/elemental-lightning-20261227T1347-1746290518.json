@@ -1,0 +1,14 @@
+{
+  "id": "elemental-lightning",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small lightning elemental spirit, the electric twin of the little fire spirit: a hooded ghost-like little figure made entirely of crackling electricity, its head a pointed hood of jagged bright yellow and white lightning bolts with one tall zigzag bolt on top, inside the hood a dark round indigo face with only two small glowing white-blue eyes and no mouth, two short stubby arms of zigzag sparks at its sides, a short body that tapers into short zigzag bolts, no legs, floating, sharp angular zigzag shapes, bright yellow and white with deep violet shadows and dark outlines, clearly lightning and not fire, front view, the whole figure inside the picture, small in the middle with empty space on every side, the creature alone, no rocks, no ground, no background",
+  "style": "art/references/summons/elemental-fire.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023889337491353357
+  },
+  "images": 1
+}
