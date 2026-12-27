@@ -19,6 +19,7 @@
 // five fights of at least three characters (share in summoners-census.mjs).
 // Run by .github/workflows/rift-census.yml (what: summoner-fights); `--file
 // <sqlite>` on a local database. `--each`: the explorations each invades.
+// `--part why`: what the strengths' formula misses (why, below).
 //
 //   node tools/summoners-fights.mjs
 
@@ -29,7 +30,7 @@ import * as engine from '../src/engine/index.js';
 import * as invasions from '../src/engine/invasions.js';
 import { engineCharacter } from '../src/server/characters.js';
 import { evolvedSkills } from './evolution-sim.mjs';
-import { content, KINDS, kindOf, mean, nameOf, OF_MANA, openDatabase, pct, share, stageOf, SUMMONERS, told } from './summoners-census.mjs';
+import { content, fit, KINDS, kindOf, mean, nameOf, OF_MANA, openDatabase, pct, share, stageOf, SUMMONERS, told } from './summoners-census.mjs';
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const FROM_LEVEL = 25;
@@ -44,28 +45,32 @@ const { steep } = content.invasions.strength;
 // ---- The rules ----
 
 // What the Kara Najeźdźcy does not take its share of today: the HP of the
-// summons called out of mana (`hpFrom`), and how much a point of mana holds
-// in a shield (its other limit is a share of the HP, which it does take).
+// summons called out of mana (`hpFrom`), and what a shield held out of mana
+// takes on where its mana is its limit (its other limit, `most`, is a share
+// of the HP, which the penalty does lower).
 const lessSummons = (keep) => (skill) => {
   if (skill.kind !== 'summon' || skill.params.hpFrom !== 'mana') return skill;
   const { hp, pack } = skill.params;
   return { ...skill, params: { ...skill.params, ...(hp !== undefined && { hp: hp * keep }), ...(pack && { pack: pack.map((one) => (one.hp === undefined ? one : { ...one, hp: one.hp * keep })) }) } };
 };
-const lessShields = (keep) => (skill) => (skill.params?.pool && skill.params.ratio && !skill.params.hpFrom ? { ...skill, params: { ...skill.params, ratio: skill.params.ratio * keep } } : skill);
+const lessShields = (unit, keep) => (skill) => {
+  const { pool, ratio, hpFrom, most = Infinity } = skill.params ?? {};
+  return pool && ratio && !hpFrom ? { ...skill, params: { ...skill.params, most: Math.min(most, (pool * ratio * unit.maxMana * keep) / unit.maxHp) } } : skill;
+};
 const CHANGES = {
   now: null,
   summons: (keep) => (unit) => ({ ...unit, skills: unit.skills.map(lessSummons(keep)) }),
-  mana: (keep) => (unit) => ({ ...unit, skills: unit.skills.map(lessSummons(keep)).map(lessShields(keep)) }),
+  mana: (keep) => (unit) => ({ ...unit, skills: unit.skills.map(lessSummons(keep)).map(lessShields(unit, keep)) }),
 };
 
 // The last fight of an invaded exploration, as invasionFight has it
 // (src/engine/invasions.js), with the Najeźdźca changed besides (`change`);
 // main() checks that without a change the two end alike.
-function lastFight({ explorer, mates, invader, penalty, seed }, change) {
+function lastFight({ explorer, mates, invader, penalty, seed }, change, explorerChange = (/** @type {any} */ unit) => unit) {
   const left = (unit, state) => ({ ...unit, hp: Math.max(1, Math.round(unit.maxHp * state.share)), ...(state.mana !== null && state.mana !== undefined && { mana: Math.min(unit.maxMana ?? 0, state.mana) }) });
   const kit = engine.fightPotions(explorer.potions ?? {}, explorer.healBelow ?? content.potionUse?.healBelow, content);
   const allies = [
-    { ...left(engine.duelist(explorer, 'a0', 'ally', content), explorer), ...(Object.keys(kit).length > 0 && { potions: kit }) },
+    explorerChange({ ...left(engine.duelist(explorer, 'a0', 'ally', content), explorer), ...(Object.keys(kit).length > 0 && { potions: kit }) }),
     ...mates.map((mate, index) => {
       const id = `a${index + 1}`;
       if (!('companion' in mate)) return left(engine.duelist(mate, id, 'ally', content), mate);
@@ -110,6 +115,11 @@ function asForm({ character: own, equipped, name }, form) {
 
 const ratioOf = (foe, one) => invasions.invasionRatio({ power: foe.power, level: foe.character.level }, { power: one.power, level: one.fighter.character.level }, content);
 const sideOf = (one) => invasions.invasionSide(one.hunt, one);
+// An explorer's exploration with only the first `size` of those who went along.
+function cutTo(one, size) {
+  const cut = { ...one, companions: one.companions.slice(0, size), echoes: one.echoes.slice(0, size) };
+  return { ...cut, power: invasions.explorerPower(cut.hunt, cut, content) };
+}
 
 function answer({ kind, me, rivals, form }, { people, explorers }) {
   if (kind === 'fights') {
@@ -156,6 +166,36 @@ function answer({ kind, me, rivals, form }, { people, explorers }) {
       const penalty = invasions.invaderPenalty(ratio, content);
       if (invasions.invasionReach(ratio, content)) return [i, ratio, penalty, null];
       return [i, ratio, penalty, lastFight({ ...side, invader: foe, penalty, seed: `defend:${me}:${i}` }, null)];
+    });
+  }
+  if (kind === 'sizes') {
+    // The same exploration with none, one and two of those who went along.
+    return rivals.map(([i, size]) => {
+      const one = cutTo(explorers[me], size);
+      const ratio = ratioOf(people[i], one);
+      const penalty = invasions.invaderPenalty(ratio, content);
+      return [i, size, ratio, penalty, lastFight({ ...sideOf(one), invader: people[i], penalty, seed: `sizes:${me}:${i}:${size}` }, null)];
+    });
+  }
+  if (kind === 'trials') {
+    // Any penalty about the one that makes the fight even (as `fit` in
+    // tools/invasions-sim.mjs), for the formula of the strength.
+    return rivals.map(([j, penalty]) => [j, penalty, lastFight({ ...sideOf(explorers[j]), invader: people[me], penalty, seed: `trials:${me}:${j}` }, null)]);
+  }
+  if (kind === 'lure') {
+    // The explorer as a Druid of its evolution, with and without the trait
+    // that draws the blows meant for its company onto its summons, and with
+    // no summons at all.
+    const fighter = asForm(explorers[me].fighter, content.evolutionsById[form]);
+    return rivals.map(([i, size]) => {
+      const one = { ...cutTo(explorers[me], size), fighter };
+      one.hunt = { ...one.hunt, manaEnd: one.manaShare === null ? null : Math.round(one.manaShare * engine.playerCombatant(fighter, content).maxMana) };
+      one.power = invasions.explorerPower(one.hunt, one, content);
+      const ratio = ratioOf(people[i], one);
+      const penalty = invasions.invaderPenalty(ratio, content);
+      if (invasions.invasionReach(ratio, content)) return [i, size, ratio, null];
+      const fight = (changed) => lastFight({ ...sideOf(one), invader: people[i], penalty, seed: `lure:${me}:${i}:${size}` }, null, changed);
+      return [i, size, ratio, fight(), fight((unit) => ({ ...unit, feat: { ...unit.feat, lure: false } })), fight((unit) => ({ ...unit, skills: unit.skills.filter((skill) => skill.kind !== 'summon') }))];
     });
   }
   // The Arena drużynowa: both ways.
@@ -271,6 +311,34 @@ function explorersOf({ people, at, trips }, rng) {
   return { explorers, wear };
 }
 
+// The jobs shared among the workers; gives { kind: [{ ...job, rows }] }.
+async function shared(jobs, data) {
+  const results = {};
+  const wrong = new Map();
+  // The longest first, a few at a time to each worker.
+  const wait = jobs.sort((a, b) => a.rivals.length - b.rivals.length);
+  const crew = Array.from({ length: Math.max(1, Math.min(8, Number(option('threads', availableParallelism())))) }, () => new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: data }));
+  await Promise.all(
+    crew.map(
+      (worker) =>
+        new Promise((done, fail) => {
+          const next = () => (wait.length > 0 ? worker.postMessage(wait.splice(-20)) : worker.terminate().then(done));
+          worker.on('message', (answers) => {
+            for (const { job, found: rows, wrong: place } of answers) {
+              if (place) wrong.set(place, (wrong.get(place) ?? 0) + 1);
+              else (results[job.kind] ??= []).push({ ...job, rows });
+            }
+            next();
+          });
+          worker.on('error', fail);
+          next();
+        }),
+    ),
+  );
+  for (const [place, count] of wrong) console.log(`  nie policzone: ${count} (${place})`);
+  return results;
+}
+
 async function main() {
   const started = performance.now();
   const seconds = () => `${((performance.now() - started) / 1000).toFixed(0)} s`;
@@ -283,13 +351,15 @@ async function main() {
   console.log(`== Postacie od ${FROM_LEVEL}. poziomu, które grały w ostatnim tygodniu: ${people.length} (stan na ${new Date(now + 3600000).toISOString().slice(0, 16).replace('T', ' ')})`);
   if (wear.length >= 5) console.log(`  z prawdziwą wyprawą, która dojdzie do końca: ${wear.length}; HP obrońcy po niej: ćwierć ${pct(middle(wear.map((one) => one.share), 0.25))}, połowa ${pct(middle(wear.map((one) => one.share)))}, trzy czwarte ${pct(middle(wear.map((one) => one.share), 0.75))}; reszta idzie z własnymi towarzyszami, zużyta jak one`);
 
-  // ---- The fights ----
   const pick = (list, count) => {
     const left = [...list];
     const taken = [];
     while (left.length > 0 && taken.length < count) taken.push(left.splice(rng.int(0, left.length - 1), 1)[0]);
     return taken;
   };
+  if (option('part', null) === 'why') return why({ people, explorers, rng, pick, seconds });
+
+  // ---- The fights ----
   const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
   const jobs = [];
   for (const me of people.keys()) {
@@ -324,29 +394,7 @@ async function main() {
   }
   console.log(`  walka liczona tak jak w grze: ${alike} z ${checked} prób kończy się tak samo`);
 
-  const results = { fights: [], attack: [], defend: [], team: [] };
-  const wrong = new Map();
-  // The longest first, a few at a time to each worker.
-  const wait = jobs.sort((a, b) => a.rivals.length - b.rivals.length);
-  const crew = Array.from({ length: Math.max(1, Math.min(8, Number(option('threads', availableParallelism())))) }, () => new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: { people, explorers } }));
-  await Promise.all(
-    crew.map(
-      (worker) =>
-        new Promise((done, fail) => {
-          const next = () => (wait.length > 0 ? worker.postMessage(wait.splice(-20)) : worker.terminate().then(done));
-          worker.on('message', (answers) => {
-            for (const { job, found: rows, wrong: place } of answers) {
-              if (place) wrong.set(place, (wrong.get(place) ?? 0) + 1);
-              else results[job.kind].push({ ...job, rows });
-            }
-            next();
-          });
-          worker.on('error', fail);
-          next();
-        }),
-    ),
-  );
-  for (const [place, count] of wrong) console.log(`  nie policzone: ${count} (${place})`);
+  const results = await shared(jobs, { people, explorers });
 
   // ---- 1. As they are ----
   const about = (index) => ({ id: index, cls: people[index].character.classId, form: people[index].character.evolution ?? null, level: people[index].character.level });
@@ -445,6 +493,89 @@ async function main() {
   for (const stage of [1, 2, 3, 4, 5]) console.log(`  ${stage}. ewolucja: ${KINDS.slice(0, 2).map((kind) => `${kind} ${told(teams.filter((row) => stageOf(row.me.form) === stage && kindOf(row.me) === kind), 'me')}`).join('; ')}`);
   const byForm = [...new Set(teams.map((row) => `${row.me.cls}|${row.me.form ?? ''}`))].map((key) => teams.filter((row) => `${row.me.cls}|${row.me.form ?? ''}` === key)).filter((rows) => share(rows, 'me')).sort((a, b) => share(b, 'me').p - share(a, 'me').p);
   console.log(`  forma po formie: ${byForm.map((rows) => `${SUMMONERS.has(rows[0].me.form) ? '● ' : ''}${nameOf(rows[0].me)} ${short(rows, 'me')} (${share(rows, 'me').people})`).join('; ')}`);
+  console.log(`(${seconds()} od startu)`);
+}
+
+// ---- Why (`--part why`) ----
+
+// What the strengths' formula misses on these characters: the same
+// explorations with none, one and two of those who went along; the formula
+// anew from trial fights, by the explorer's level and company; and how much
+// of a Druid's defence is its summons drawing the blows.
+async function why({ people, explorers, rng, pick, seconds }) {
+  const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
+  const jobs = [];
+  const { even } = content.invasions.strength;
+  for (const me of explorers.keys()) {
+    if (!explorers[me].stands) continue;
+    const foes = [...people.keys()].filter((i) => may(i, me));
+    const sizes = Array.from({ length: explorers[me].size }, (_, size) => size);
+    const within = (size) => {
+      const one = cutTo(explorers[me], size);
+      return foes.filter((i) => {
+        const ratio = ratioOf(people[i], one);
+        return ratio > edge && !invasions.invasionReach(ratio, content);
+      });
+    };
+    const chosen = sizes.flatMap((size) => pick(within(size), 12).map((i) => [i, size]));
+    if (chosen.length > 0) jobs.push({ kind: 'sizes', me, rivals: chosen });
+    const stage = stageOf(explorers[me].fighter.character.evolution);
+    const druid = { 2: 'druid', 3: 'archdruid', 4: 'elder-druid', 5: 'wilds-father' }[stage];
+    if (druid && chosen.length > 0) jobs.push({ kind: 'lure', me, form: druid, rivals: chosen });
+  }
+  for (const me of people.keys()) {
+    const trials = pick([...explorers.keys()].filter((j) => may(me, j)), 60)
+      .map((j) => [j, 1 - even / ratioOf(people[me], explorers[j])])
+      .filter(([, near]) => near > -0.35)
+      .slice(0, 40)
+      .map(([j, near]) => [j, Math.round(1000 * Math.max(0, Math.min(0.9, near + (rng.next() - 0.5) * 0.5))) / 1000]);
+    if (trials.length > 0) jobs.push({ kind: 'trials', me, rivals: trials });
+  }
+  const { sizes = [], trials = [], lure = [] } = await shared(jobs, { people, explorers });
+  const BANDS = [['25–59', 0, 59], ['60–99', 60, 99], ['100–149', 100, 149], ['150–199', 150, 199], ['200–249', 200, 249], ['od 250', 250, 9999]];
+  const levelOf = (j) => explorers[j].fighter.character.level;
+  const short = (rows, side) => {
+    const one = share(rows, side);
+    return one ? `${pct(one.p)} ± ${(100 * one.error).toFixed(0)} (${one.n}, postaci ${one.people})` : 'za mało';
+  };
+  console.log(`== 5. Te same wyprawy z towarzyszami i bez (walki z karą, wygrane Najeźdźcy; ${seconds()} od startu)`);
+  const cut = sizes.flatMap(({ me, rows }) => rows.map(([i, size, ratio, penalty, won]) => ({ me, i, size, ratio, penalty, levels: people[i].character.level / levelOf(me), target: { id: explorers[me].own }, invader: { id: i }, chance: null, won: { invader: won, target: 1 - won } })));
+  for (const [name, from, to] of BANDS) {
+    const some = cut.filter((row) => levelOf(row.me) >= from && levelOf(row.me) <= to);
+    const full = some.filter((row) => explorers[row.me].size === 3);
+    console.log(`  obrońca ${name}: te z dwojgiem: sam ${short(full.filter((row) => row.size === 0), 'target')}, z jednym ${short(full.filter((row) => row.size === 1), 'target')}, z dwojgiem ${short(full.filter((row) => row.size === 2), 'target')} (wygrane obrony)`);
+    console.log(`    Najeźdźca o tym samym poziomie (do 10%): sam ${short(full.filter((row) => row.size === 0 && Math.abs(Math.log(row.levels)) < 0.1), 'target')}, z dwojgiem ${short(full.filter((row) => row.size === 2 && Math.abs(Math.log(row.levels)) < 0.1), 'target')}; wyższy o ponad 25%: sam ${short(full.filter((row) => row.size === 0 && row.levels > 1.25), 'target')}, z dwojgiem ${short(full.filter((row) => row.size === 2 && row.levels > 1.25), 'target')}`);
+  }
+
+  console.log('== 6. Wzór siły z walk próbnych z losową karą: przy jakim stosunku sił walka jest równa (gra: 0,93), jak stroma (6,3), w jakiej potędze liczy się poziom (0,6)');
+  const rows = trials.flatMap(({ me, rows: list }) =>
+    list.map(([j, penalty, won]) => {
+      const level = levelOf(j);
+      return { y: won, me, j, size: explorers[j].size, level, power: people[me].power * invasions.levelStrength(people[me].character.level, level, content) * (1 - penalty), side: explorers[j].power, levels: people[me].character.level / level, stage: stageOf(people[me].character.evolution), other: stageOf(explorers[j].fighter.character.evolution), penalty };
+    }),
+  );
+  const line = (name, some) => {
+    if (some.length < 200 || new Set(some.map((row) => row.j)).size < 5) return console.log(`  ${name}: za mało`);
+    const [start, slope, levels] = fit(some, [() => 1, (row) => Math.log(row.power / row.side), (row) => Math.log(row.levels)], 0.01);
+    return console.log(`  ${name}: ${some.length} walk, równa przy ${Math.exp(-start.value / slope.value).toFixed(2)}, stromość ${slope.value.toFixed(1)}, poziom w potędze ${(levels.value / slope.value).toFixed(2)} ± ${(levels.error / slope.value).toFixed(2)}`);
+  };
+  line('wszystkie', rows);
+  for (const [name, from, to] of BANDS) {
+    const some = rows.filter((row) => row.level >= from && row.level <= to);
+    line(`obrońca ${name}`, some);
+    for (const size of [1, 2, 3]) line(`  broni się ${size}`, some.filter((row) => row.size === size));
+  }
+  for (const stage of [0, 1, 2, 3]) line(`oboje po ${stage}. ewolucji`, rows.filter((row) => row.stage === stage && row.other === stage));
+
+  console.log('== 7. Przywołańce Druida i Arcydruida w obronie: każda postać tej ewolucji jako on (wygrane obrony, walki z karą)');
+  for (const form of ['druid', 'archdruid', 'elder-druid']) {
+    const some = lure.filter((one) => one.form === form).flatMap(({ me, rows: list }) => list.filter(([, , ratio, won]) => won !== null && ratio > edge).map(([i, size, , now, plain, none]) => ({ target: { id: me }, size, chance: null, now, plain, none })));
+    const of = (list, key) => short(list.map((row) => ({ ...row, won: { target: 1 - row[key] } })), 'target');
+    for (const size of [0, 1, 2]) {
+      const list = some.filter((row) => row.size === size);
+      console.log(`  ${nameOf({ form })}, ${['sam', 'z jednym towarzyszem', 'z dwojgiem'][size]}: ${of(list, 'now')}; bez ściągania ciosów ${of(list, 'plain')}; bez przywołańców ${of(list, 'none')}`);
+    }
+  }
   console.log(`(${seconds()} od startu)`);
 }
 
