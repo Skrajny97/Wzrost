@@ -156,24 +156,32 @@ export async function sendNotifications(env, now) {
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
   if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
-  // The game's own first, so they never wait for the other server. While there
-  // is one, each notice leads to its own server, whichever the page plays on.
+  // The game's own first, so they never wait for the other server.
+  const away = await phonesElsewhere(env);
   const own = await noticesDue(db, from, now);
-  const here = await deliver(env, subscriptions, env.SERVERS ? new Map([...own].map(([userId, notices]) => [userId, notices.map((one) => ({ ...one, url: placeOn(thisServer(), one.url) }))])) : own, now);
-  const there = await deliver(env, subscriptions, await noticesElsewhere(env, now), now);
+  const here = await deliver(env, subscriptions, new Map([...own].map(([userId, notices]) => [userId, away.has(userId) ? notices.map((one) => ({ ...one, url: placeOn(thisServer(), one.url) })) : notices])), now);
+  const there = await deliver(env, subscriptions, await noticesElsewhere(env, away, now), now);
   return { sent: here.sent + there.sent, gone: here.gone + there.gone };
 }
 
 // A place of the game (#/walka) on one of its servers (src/client/server.js).
 const placeOn = (server, url) => url.replace('#/', `#/s${server}/`);
 
-// What came due on the game's other server, asked of it for the accounts that
-// have been there and have a phone; while there are none, or no such server,
-// nobody is asked.
-async function noticesElsewhere(env, now) {
-  if (!env.S1) return new Map();
+// The accounts with a phone that have been to the game's other server. Each of
+// their notices leads to its own one, whichever the page plays on. Everybody
+// else's lead where they always have: a copy of the page from before the
+// servers, as in an iPhone app not yet brought up to date, knows no address
+// with a server and would open the game's first screen instead.
+async function phonesElsewhere(env) {
+  if (!env.S1) return new Set();
   const { results } = await env.DB.prepare(`SELECT id FROM users WHERE servers IS NOT NULL AND id IN (${PHONES})`).all();
-  return new Map(results.length > 0 ? await tell(env.S1, 'notices', { now, phones: results.map(({ id }) => id) }) : []);
+  return new Set(results.map(({ id }) => id));
+}
+
+// What came due on the game's other server, asked of it for the accounts
+// `away`; while there are none nobody is asked.
+async function noticesElsewhere(env, away, now) {
+  return new Map(away.size > 0 ? await tell(env.S1, 'notices', { now, phones: [...away] }) : []);
 }
 
 // That server's side of it (behind-door.js), for the accounts `phones`: what
