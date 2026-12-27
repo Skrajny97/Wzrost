@@ -24355,3 +24355,12 @@ Autor przyjął makietę na telefon (3747) i na komputer (3748) z jedną uwagą:
 8. **Starsze iPhone'y:** Safari sprzed 16 nie zna szerokości kontenera (`cqw`), od której zależało miejsce nazw, więc malarz podaje szerokość planszy sam (`--across`). To samo dostała plansza Obozu. Okno węższe niż plansza przy jednym pikselu na punkt (wąskie okno na komputerze) pokazuje ją całą, zmniejszoną, zamiast obciętej po bokach.
 9. **Aplikacja na iPhone'a** ma nową planszę, gdy ma ją gra: jej części stoją między znacznikami `[Nowa Osada]`.
 10. **Testy:** `test/osada-board.test.js` (rysunki, plan, ekran), a otwieranie miejsc i kropki te same testy sprawdzają na obu planszach (`test/pace-page.test.js`, `test/resident-relation-page.test.js`, `test/andrzejki-page.test.js`). `tools/layout-check.cjs` pilnuje na każdym ekranie, żeby nazwy na narysowanych planszach nie zachodziły na siebie ani nie wychodziły poza planszę.
+
+## Poszukiwany na długiej wyprawie (27.12.2026, od 0.8.96)
+
+Gracz szukał poszukiwanego dziesięć godzin i go nie spotkał. Zgłoszenie sprawdzone: kto ma list w ręku, widzi pergamin z miejscem na ekranie Eksploracji, w krainie i w samym miejscu, a każda walka na wyprawie ma 18% szans na spotkanie, więc na 4 godzinach pech zdarzał się raz na siedem razy. Autor: „Tak niech na wyprawie od 4 godzin w górę poszukiwany z listu trafiał się zawsze. W grze jakoś trzeba gdzieś o tym poinformować, że długa eksploracja mocno zwiększa szansę na spotkanie poszukiwanego (ale nie mówimy, że 100%, niech to będzie schowane pod rąbkiem tajemnicy)”.
+
+1. Od `sureFrom` (240) minut poszukiwany trafia się najpóźniej w ostatniej walce wyprawy. Wcześniej jak dotąd, z szansą każdej walki. Przegrana po drodze dalej kończy wyprawę.
+2. Teksty gry (pergamin z listem, zasady na Tablicy, „Co nowego?”) mówią tylko: „Długa wyprawa mocno zwiększa szansę na spotkanie”.
+3. Szansa porażki się nie zmienia: od dawna liczy się tak, jakby poszukiwany trafił się na pewno.
+
