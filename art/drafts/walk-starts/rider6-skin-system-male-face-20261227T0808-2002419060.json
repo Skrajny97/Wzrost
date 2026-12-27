@@ -1,0 +1,31 @@
+{
+  "id": "rider6-skin-system-male-face",
+  "tool": "pixellab generate-image-v2",
+  "description": "The chosen champion of the ancient magical System, a tall broad knight in living armour with a small head on strong shoulders, riding. Short black hair, close to the skull, the ear bare; a slim visor of brushed steel lies tight on his face like a half mask over brow, eye and nose, with one upright line of glowing turquoise light down the brow and one narrow glowing turquoise eye; under it his bare jaw, closed lips, a strong chin, natural light skin. Heavy plate armour of dark graphite steel, each plate with one thin even glowing turquoise line along its edge: a high collar, a big layered shoulder plate, bands on the upper arm, a strong forearm plate, a closed dark gauntlet; a breastplate with a round crystal of turquoise light; a plated belt, a curved hip plate, a knee plate, a greave, an armoured boot. Behind his back one folded wing of pure turquoise light rises in one smooth bend to the height of his ear and hangs down to the saddle, bright mint in the middle, long pointed feathers. Under it a dark torn cloak hangs behind the saddle, a few small glowing turquoise squares at its ragged hem. The figure rides: it sits upright, with a straight back, on a saddle that is not drawn, seen exactly from the side in strict profile, facing right. One arm only: the near forearm reaches level forward, the closed hand holds short thin brown reins that end just in front of it; the far arm is hidden. One leg only: the thigh lies level forward to the bent knee, from it the lower leg hangs straight down to one whole foot, toes to the right; the far leg is hidden, no second foot. Everything hangs calm. The whole figure inside the image with room around it, nothing cut off; no horse, no weapon, no background. One whole figure painted in one go, a crisp dark outline. The face is the most important part, clear and sharp: a bright turquoise eye in the dark slit of the visor, clean light skin, the tip of the nose, the closed mouth and the chin, each in its own whole pixels, no blur.",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/insight6-sm.png",
+      "usage": "this same rider, finished and accepted, drawn on these very pixels: keep everything exactly as it is, the pose, the place, the size, the small head, the short black hair, the armour, the arm with the hand on the reins, the one leg, the folded wing, the cloak at rest, all colours; paint the whole rider once more, crisp, with the face as clear as here"
+    },
+    {
+      "path": "art/inputs/riders/insight6-sm-head.png",
+      "usage": "his head from the side, accepted, enlarged four times: exactly this visor, this bright narrow eye in its dark slit, this nose, this mouth, this strong chin, this ear, this skin; not this size"
+    },
+    {
+      "path": "art/inputs/riders/insight2-walk-sm.png",
+      "usage": "the same person walking, accepted, at the same size: exactly this head, this face, this hair, these clothes and colours; not the walking legs, not the hanging arm"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the same person from the front: the look in detail; not the standing pose, not the front view, nothing held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0807839015060001
+  },
+  "images": 4
+}
