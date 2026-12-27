@@ -65,6 +65,17 @@ export const MODULES = [
     media: /^\/art\/osada-board\//,
   },
   {
+    // The new board of the guild's gród (place-board.js, guild-court-plan.js).
+    mark: 'Nowy Gród',
+    on: (vars) => vars.COURT_BOARD === 'on',
+    media: /^\/art\/guild-court\//,
+  },
+  {
+    // The styles both of them share.
+    mark: 'Plansze miejsc',
+    on: (vars) => vars.OSADA_BOARD === 'on' || vars.COURT_BOARD === 'on',
+  },
+  {
     // The Chata, a character's own house in the Obóz (screens/house.js).
     mark: 'Chata',
     on: (vars) => vars.HOUSE === 'on',

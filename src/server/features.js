@@ -70,6 +70,7 @@ let invasions = false;
 let house = false;
 let campBoard = false;
 let osadaBoard = false;
+let courtBoard = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -128,6 +129,7 @@ export function readFeatures(env) {
   house = env.HOUSE === 'on';
   campBoard = env.CAMP_BOARD === 'on';
   osadaBoard = env.OSADA_BOARD === 'on';
+  courtBoard = env.COURT_BOARD === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -336,6 +338,11 @@ export const campBoardOn = () => campBoard;
 // DECISIONS.md, „Nowa plansza Osady”), where OSADA_BOARD is "on", in place of
 // the old one; in the game from 0.8.96.
 export const osadaBoardOn = () => osadaBoard;
+// The new board of the guild's gród (src/client/guild-board.js,
+// guild-court-plan.js; DECISIONS.md, „Nowa plansza grodu gildii”) and the siege on its
+// castle, where COURT_BOARD is "on" and GUILD_BOARD too, in place of the old one; in
+// the game from 0.8.96.
+export const courtBoardOn = () => guildBoard && courtBoard;
 // The creatures' trophies (#343, trophies.js in the engine) come with the
 // Bractwa module and with the Chata.
 export const trophiesOn = () => brotherhoodsOn() || house;

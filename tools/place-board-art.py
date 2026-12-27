@@ -3,6 +3,7 @@
 artist's raw drawings, and the plan of where each of them stands.
 
     python3 -I tools/place-board-art.py osada
+    python3 -I tools/place-board-art.py grod
 
 BOARDS says for each board the folder of its drawings with board.json, the artist's
 plan: the size of the board (`width`, `height`) and the columns that must be seen
@@ -10,11 +11,13 @@ plan: the size of the board (`width`, `height`) and the columns that must be see
 something waiting stands in its picture (`dots`), what stands between them
 (`props`, some turned round) and the `torches`, the tones of the ground and of what
 stands on it, in summer and in winter, and how the colours are calmed (`calm`) and
-turned grey (`grey`) after them (art/references/osada/WHERE.md, „Colours”).
+turned grey (`grey`) after them (art/references/osada/WHERE.md, „Colours”). On the
+gród's ground the walls have a tone of their own (`stone`, under its mask), and its
+plan says besides where each section of a siege lies (`siege`).
 
 Each picture comes out finished: a place under its id, with -snow in winter and with
--grey while it has not opened yet. So a drawing made anew under the same name costs
-one run of this script.
+-grey where its board shows places that have not opened yet. So a drawing made anew
+under the same name costs one run of this script.
 """
 
 import json
@@ -34,6 +37,7 @@ CLIENT = os.path.join(ROOT, 'src/client')
 # the same name), what the plan is called there and whose board it is.
 BOARDS = {
     'osada': ('art/references/osada/board', 'osada-board', 'OSADA', "the Osada's new board"),
+    'grod': ('art/references/grod/board', 'guild-court', 'COURT', "the new board of the guild's gród"),
 }
 # The flame of a burning torch keeps its colours: so many rows from its top.
 FLAME = 14
@@ -70,6 +74,7 @@ def main(board):
     with open(os.path.join(source, 'board.json'), encoding='utf-8') as file:
         plan = json.load(file)
     winter = plan['winter']
+    stone = plan.get('stone')
     art = Folder(os.path.join(CLIENT, 'art', folder))
     sizes = {}
 
@@ -82,6 +87,9 @@ def main(board):
     def save(name, tone='building', snow=True, grey=False, flame=0):
         for suffix, tones in [('', plan['tones'])] + ([(winter['suffix'], winter['tones'])] if snow else []):
             image = toned(opened(name + suffix), tones[tone])
+            if tone == 'ground' and stone:
+                walls = toned(opened(name + suffix), stone['winter' if suffix else 'tone'])
+                image.paste(walls, (0, 0), Image.open(os.path.join(source, f"{stone['mask']}.png")).convert('L'))
             if tone == 'building':
                 calm = calmed(image, plan['calm'])
                 calm.paste(image.crop((0, 0, image.width, flame)), (0, 0))
@@ -134,6 +142,20 @@ def main(board):
             '  torches: [',
             *(f"    {line({'lit': box(torch['lit'], *at), 'unlit': box(torch['unlit'], *at)})}," for at in plan['torches']),
             '  ],',
+        ]
+    if 'siege' in plan:
+        field = plan['siege'].pop('field')
+        out += [
+            "  // A siege on it (guild-siege.js): the rows of the board its field shows, and each",
+            "  // section, a wall's line, a ring's ground, the gatehouse's box or the hall where it",
+            '  // stands, with the place of its name.',
+            '  siege: {',
+            f"    top: {field['top']},",
+            f"    bottom: {field['bottom']},",
+            '    sections: {',
+            *(f"      {name if name.isidentifier() else js(name)}: {line(section)}," for name, section in plan['siege'].items()),
+            '    },',
+            '  },',
         ]
     out += ['};', '']
     with open(os.path.join(CLIENT, f'{folder}-plan.js'), 'w', encoding='utf-8') as file:
