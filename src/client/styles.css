@@ -33640,10 +33640,6 @@ p.gmap-sheet-line {
     padding-right: 24px;
     padding-left: 24px;
   }
-
-  :root[data-layout='desktop'] .character-columns {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
 }
 
 /* Narrower still, the side column gives way to the game: the quests unroll
@@ -33692,6 +33688,15 @@ p.gmap-sheet-line {
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
+}
+
+/* The narrowest screen with the side column still beside the game (1920 px at
+   150%, a laptop of 1280): the figure gives way to the bag, whose sorting ran
+   out of its frame there. */
+@media (min-width: 1280px) and (max-width: 1340px) {
+  :root[data-layout='desktop'] .character-columns {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
 }
 
 :root[data-layout='desktop'] .character-figure {
