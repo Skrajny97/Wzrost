@@ -4657,6 +4657,11 @@ summary {
   touch-action: manipulation;
 }
 
+/* What an empty field asks for ends in "…" where it is longer than the field. */
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 /* An iPhone zooms the page in on a field smaller than 16 px as soon as it
    takes the focus, also when a closed sheet gives the focus back, and the
    page stays zoomed (the author, 10.11.2026: „przybliża się a oddalenie nie
@@ -10602,6 +10607,7 @@ a.camp-level-button {
 
 .author-account {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
