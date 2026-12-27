@@ -729,6 +729,7 @@
     "!guilds:shrine.gods.weles.domain",
     "!guilds:shrine.gods.swarog.domain",
     "!guilds:shrine.gods.mokosz.domain",
+    "!guilds:map.teams.seats", "!guilds:map.teams.genders",
     "!guilds:war.backdrop",
     "!guilds:war.fightBoard",
     "!guilds:war.banner",

@@ -337,10 +337,11 @@ export const guildDenOn = () => guildGate && guildDen;
 // Leże (guildDenOn): from the moment of the release that turns it on, on any
 // day of a week. The dev server takes it on with --var GUILD_MAP:on.
 export const guildMapOn = () => guildDenOn() && guildMap;
-// The Brama Wypraw with teams, roles and a leader (3705; src/client/
-// guild-teams.js): mock-ups with made-up data in the Mapa's place, where
-// GUILD_TEAMS is "on"; off in the game and on the test version. The dev
-// server takes it on with --var GUILD_TEAMS:on.
+// The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
+// „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where
+// GUILD_TEAMS is "on" and the Mapa is there (guildMapOn): from the moment of
+// the release that turns it on, on any day of a week. In the game only on the
+// author's word. The dev server takes it on with --var GUILD_TEAMS:on.
 export const guildTeamsOn = () => guildMapOn() && guildTeams;
 // The condensed screens of the Eksploracja (src/client/explore-compact.js;
 // DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:

@@ -2353,7 +2353,7 @@
       "description": "Mapa za Bramą: piątki, mapa tygodnia i jej skrzynie (src/engine/guild-map.js; flaga GUILD_MAP).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts"],
+      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts", "teams"],
       "properties": {
         "$comment": { "type": "string" },
         "leaves": { "type": "object", "additionalProperties": false, "required": ["weekend", "noon"], "properties": { "weekend": { "type": "integer", "minimum": 1, "maximum": 23 }, "noon": { "type": "integer", "minimum": 1, "maximum": 23 } } },
@@ -2439,6 +2439,7 @@
             "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
           }
         },
+        "teams": { "$ref": "#/definitions/mapTeams" },
         "deeds": {
           "description": "Co daje rzecz dla gildii (road, sight, heart, na końcu drogi last i lastHeart) i dla piątki (second).",
           "type": "object",
@@ -2447,6 +2448,80 @@
           "properties": { "road": { "type": "string" }, "sight": { "type": "string" }, "heart": { "type": "string" }, "last": { "type": "string" }, "lastHeart": { "type": "string" }, "second": { "type": "string" } }
         }
       }
+    },
+    "mapTeams": {
+      "description": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seats", "places", "fights", "rest", "blow", "groups", "forFighters", "sizes", "strength", "guards", "aims", "chance", "heart", "silentDays", "lastHour", "chest", "fame", "genders", "words", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "seats": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "object", "additionalProperties": false, "required": ["role"], "properties": { "role": { "enum": ["guard", "healer", "attack"] }, "classId": { "enum": ["warrior", "archer", "mage", "cleric", "shadow"] } } }
+        },
+        "places": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1, "maximum": 9 } },
+        "fights": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "road" } } },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "damage", "hp", "company"],
+                "properties": { "kind": { "const": "guard" }, "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 }, "company": { "type": "integer", "minimum": 0, "maximum": 4 } }
+              }
+            ]
+          }
+        },
+        "rest": { "type": "number", "minimum": 0, "maximum": 1 },
+        "blow": { "type": "number", "minimum": 0, "maximum": 1 },
+        "groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 5 } },
+        "forFighters": { "type": "object", "additionalProperties": false, "required": ["damage", "hp"], "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } } },
+        "sizes": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[1-9]$" }, "additionalProperties": { "$ref": "#/definitions/levelCurve" } },
+        "strength": { "$ref": "#/definitions/levelCurve" },
+        "guards": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "aims": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }, "heart": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } } },
+        "chance": { "type": "object", "additionalProperties": false, "required": ["trips", "step"], "properties": { "trips": { "type": "integer", "minimum": 1 }, "step": { "type": "integer", "minimum": 1, "maximum": 50 } } },
+        "heart": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hour", "damage", "hp", "company", "strength", "more", "deed", "weaker"],
+          "properties": {
+            "hour": { "type": "integer", "minimum": 1, "maximum": 23 },
+            "damage": { "type": "number", "exclusiveMinimum": 0 },
+            "hp": { "type": "number", "exclusiveMinimum": 0 },
+            "company": { "type": "integer", "minimum": 0, "maximum": 5 },
+            "strength": { "$ref": "#/definitions/levelCurve" },
+            "more": { "$ref": "#/definitions/levelCurve" },
+            "deed": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "weaker": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+          }
+        },
+        "silentDays": { "type": "integer", "minimum": 1 },
+        "lastHour": { "type": "integer", "minimum": 1, "maximum": 23 },
+        "chest": { "type": "object", "additionalProperties": false, "required": ["itemChance"], "properties": { "itemChance": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
+        "genders": { "type": "object", "additionalProperties": { "enum": ["f", "n"] } },
+        "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "texts": { "type": "object", "required": ["roles", "free", "find", "small", "vote", "sunday", "how", "errors"], "additionalProperties": { "$ref": "#/definitions/teamText" } }
+      }
+    },
+    "levelCurve": {
+      "description": "Punkty [poziom klasy, liczba], w linii prostej między nimi.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "teamText": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        { "type": "object", "additionalProperties": { "$ref": "#/definitions/teamText" } }
+      ]
     },
     "mapChest": {
       "type": "object",

@@ -379,7 +379,7 @@ export async function waitingView(db, viewer, guild, now) {
 }
 
 // The Moc of each of `rows`, characters, in what it wears, by its id.
-async function powersOf(db, rows) {
+export async function powersOf(db, rows) {
   const { results } = await db.prepare('SELECT character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(rows.map((row) => row.id))).all();
   return new Map(
     rows.map((row) => {

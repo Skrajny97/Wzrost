@@ -40,6 +40,9 @@ import {
   greatShare,
   guildMap,
   heartReached,
+  heartFight,
+  heartReward,
+  heartShare,
   heartWeaker,
   isUnlocked,
   itemName,
@@ -57,6 +60,7 @@ import {
   placeStates,
   questPeriod,
   teamCompanions,
+  teamTrip,
   titleOf,
   trialDay,
   trialFives,
@@ -68,41 +72,44 @@ import { fightersOf } from './conquest.js';
 import { content } from './content.js';
 import { wayLook } from './cosmetics.js';
 import { toHex } from './encoding.js';
-import { guildMapOn } from './features.js';
+import { guildMapOn, guildTeamsOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
+import { HEART, placeAt, settleGuildTeams, settleTeams, teamsPage, teamsTodo } from './guild-teams.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
 
 const rules = () => content().guilds.map;
 const words = () => rules().texts;
-const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
-const refused = (code, vars = {}, status = 409) => new ApiError(status, code, filled(words().errors[code], { weekend: hourOf(rules().leaves.weekend), ...vars }));
+export const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
+export const refused = (code, vars = {}, status = 409) => new ApiError(status, code, filled(words().errors[code], { weekend: hourOf(rules().leaves.weekend), ...vars }));
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const hourOf = (hour) => `${hour}:00`;
 const path = (key) => `$."${key}"`;
-// The number a door of the Serce has among the places: 100 and its band.
-const DOOR = 100;
+// The number a door of the Serce has among the places: 100 and its band. From
+// HEART on (guild-teams.js) they are the teams', which the Mapa does not count.
+export const DOOR = 100;
 
 // The members of a waiting or full five, for the statements below.
 const SEATED = '(SELECT COUNT(*) FROM guild_five_members s WHERE s.five_id = f.id)';
 
-async function requireMapPlayer(context) {
+export async function requireMapPlayer(context) {
   if (!guildMapOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const found = await requirePlayer(context);
   if (!isUnlocked('community', found.player.row.level, content())) throw refused('locked', { level: content().unlocksById.community.level }, 403);
   return { ...found, db: context.env.DB };
 }
 
-function weeksAround(now) {
+export function weeksAround(now) {
   const current = questPeriod('weekly', now, content());
   return { current, previous: questPeriod('weekly', current.startsAt - 1, content()), nextEndsAt: questPeriod('weekly', current.endsAt, content()).endsAt };
 }
 
 // --- The map of a week ---------------------------------------------------
 
-const mapRow = (row) => row && { ...row, bands: JSON.parse(row.bands), map: JSON.parse(row.map) };
+// `road` and `heart`: the week of the teams (guild-teams.js), null without them.
+export const mapRow = (row) => row && { ...row, bands: JSON.parse(row.bands), map: JSON.parse(row.map), road: row.road ? JSON.parse(row.road) : null, heart: row.heart ? JSON.parse(row.heart) : null };
 const readMap = async (db, guildId, week) => mapRow(await db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guildId, week).first());
 
 // The rows of the weeks before `week`, of every guild, taken away as a new
@@ -119,7 +126,7 @@ const clearedBefore = (db, week) => [
 // from the members in the game in the last activeDays days (all of them
 // when none was), the day it starts on, and another land than last week's.
 // Of two looks at once the first one's stays.
-async function mapOfWeek(db, guild, now) {
+export async function mapOfWeek(db, guild, now) {
   const { current, previous } = weeksAround(now);
   const found = await readMap(db, guild.id, current.key);
   if (found) return found;
@@ -151,12 +158,12 @@ async function mapOfWeek(db, guild, now) {
 
 const placeOf = (map, id) => map.map.places.find((place) => place.id === id);
 const doorOf = (map, id) => map.map.doors.find((door) => DOOR + door.band === id);
-const kindOf = (place) => rules().kinds.find((kind) => kind.id === place.kind) ?? rules().kinds[0];
+export const kindOf = (place) => rules().kinds.find((kind) => kind.id === place.kind) ?? rules().kinds[0];
 
 // What the fives home did (MapProgress of the engine), and the bands whose
 // doors fell.
 const deedsOf = (db, mapId) =>
-  db.prepare("SELECT place, deed, COUNT(*) AS count FROM guild_fives WHERE map_id = ? AND state = 'home' AND won = 1 GROUP BY place, deed").bind(mapId);
+  db.prepare(`SELECT place, deed, COUNT(*) AS count FROM guild_fives WHERE map_id = ? AND place < ${HEART} AND state = 'home' AND won = 1 GROUP BY place, deed`).bind(mapId);
 function progressOf(rows) {
   const progress = {};
   const fallen = new Set();
@@ -173,7 +180,7 @@ function progressOf(rows) {
 // rows: each with the gear it wears, its Sala trofeów's bonus against the
 // creatures there, as in the guild's other fights (guild-gate.js), and the
 // companions set to go with it.
-async function copiesOf(db, rows, guard, now) {
+export async function copiesOf(db, rows, guard, now) {
   const [fighters, { results }] = await Promise.all([
     fightersOf(db, rows),
     db.prepare('SELECT character_id, building_id, level, started_at, ends_at, collected_at FROM buildings WHERE character_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(rows.map((row) => row.id))).all(),
@@ -250,7 +257,7 @@ const seatedIn = (db, fiveId) =>
 
 // How one looks, for its face and its figure: with the outfit and the look of
 // evolution it wears (characters.js).
-const lookOf = (row) => {
+export const lookOf = (row) => {
   const { outfit = null, form = null } = row.cosmetics ? lookOfRow(row) : {};
   return { classId: row.class_id, appearance: row.appearance, skin: row.skin ?? content().defaultSkin, evolution: content().evolutionsById[row.evolution] ? row.evolution : null, outfit, form };
 };
@@ -260,7 +267,7 @@ const lookOf = (row) => {
 // (fillFive), all as they are now; how the trip ends is settled at once.
 // Holds only while the five waits with the same people; false when it no
 // longer does. A five everyone has left goes away.
-async function setOut(db, map, five, at) {
+export async function setOut(db, map, five, at) {
   const door = five.place >= DOOR;
   const [people, rows, taken, deeds, kept] = await db.batch([
     seatedIn(db, five.id),
@@ -315,7 +322,7 @@ async function setOut(db, map, five, at) {
 // of the Serce falls; with the guild's deed done or a door fallen come the
 // Sława and the Kronika's lines. Holds only while the votes and what the
 // others did there are as read.
-async function comeHome(db, map, five) {
+export async function comeHome(db, map, five) {
   const at = five.back_at;
   const [people, deeds] = await db.batch([seatedIn(db, five.id), deedsOf(db, map.id)]);
   const { progress, fallen } = progressOf(deeds.results);
@@ -349,7 +356,7 @@ async function comeHome(db, map, five) {
   const counted = progress[five.place] ?? {};
   try {
     await db.batch([
-      assertion(db, `(SELECT state FROM guild_fives WHERE id = ?3) = 'road' AND ${did('guild')} = ?4 AND ${did('chest')} = ?5 AND (SELECT COUNT(*) FROM guild_five_members WHERE five_id = ?3 AND vote = 'chest') = ?6 AND (SELECT COUNT(DISTINCT place) FROM guild_fives WHERE map_id = ?1 AND state = 'home' AND won = 1 AND place >= ${DOOR}) = ?7`, [
+      assertion(db, `(SELECT state FROM guild_fives WHERE id = ?3) = 'road' AND ${did('guild')} = ?4 AND ${did('chest')} = ?5 AND (SELECT COUNT(*) FROM guild_five_members WHERE five_id = ?3 AND vote = 'chest') = ?6 AND (SELECT COUNT(DISTINCT place) FROM guild_fives WHERE map_id = ?1 AND state = 'home' AND won = 1 AND place >= ${DOOR} AND place < ${HEART}) = ?7`, [
         map.id,
         five.place,
         five.id,
@@ -371,13 +378,13 @@ async function comeHome(db, map, five) {
 // The first of the fives something is due for at `now`, but those in
 // `failed`: those on the road home by then, and those waiting whose hour has
 // come or that are full; `at`: when it happened. Of the guild `guildId`, by
-// its maps alone, or of all.
-const firstDue = (db, now, guildId = null, failed = []) =>
+// its maps alone, or of all. The teams' trips wait while those are off.
+export const firstDue = (db, now, guildId = null, failed = []) =>
   db
     .prepare(
       `SELECT * FROM (SELECT f.*, CASE f.state WHEN 'road' THEN f.back_at ELSE MIN(f.leaves_by, ?1) END AS at FROM guild_fives f
          WHERE ${guildId === null ? '' : "f.map_id IN (SELECT id FROM guild_maps WHERE guild_id = ?4) AND f.state IN ('road', 'waiting') AND "}
-           ((f.state = 'road' AND f.back_at <= ?1) OR (f.state = 'waiting' AND (f.leaves_by <= ?1 OR ${SEATED} >= ?2))))
+           ((f.state = 'road' AND f.back_at <= ?1${guildTeamsOn() ? '' : ` AND f.place < ${HEART}`}) OR (f.state = 'waiting' AND (f.leaves_by <= ?1 OR ${SEATED} >= ?2))))
        WHERE id NOT IN (SELECT value FROM json_each(?3)) ORDER BY at, state, id LIMIT 1`,
     )
     .bind(now, rules().seats, JSON.stringify(failed), ...(guildId === null ? [] : [guildId]));
@@ -422,11 +429,12 @@ function unmeasured(map, deeds, kept) {
 // Worker's clock moves on with each query), the rest the next minute.
 export async function settleMaps(db, now, { until = Infinity } = {}) {
   if (!guildMapOn()) return;
+  if (guildTeamsOn()) return settleGuildTeams(db, now, { until });
   await settleDue(db, now, { until });
   const week = weeksAround(now).current.key;
   const [maps, deeds, kept] = await db.batch([
     db.prepare('SELECT * FROM guild_maps WHERE week = ?').bind(week),
-    db.prepare("SELECT map_id, place, deed, COUNT(*) AS count FROM guild_fives WHERE map_id IN (SELECT id FROM guild_maps WHERE week = ?) AND state = 'home' AND won = 1 GROUP BY map_id, place, deed").bind(week),
+    db.prepare(`SELECT map_id, place, deed, COUNT(*) AS count FROM guild_fives WHERE map_id IN (SELECT id FROM guild_maps WHERE week = ?) AND place < ${HEART} AND state = 'home' AND won = 1 GROUP BY map_id, place, deed`).bind(week),
     db.prepare('SELECT map_id, place FROM guild_map_places WHERE map_id IN (SELECT id FROM guild_maps WHERE week = ?) AND strength IS NOT NULL').bind(week),
   ]);
   const ofMap = (rows, map) => rows.results.filter((one) => one.map_id === map.id);
@@ -440,7 +448,7 @@ export async function settleMaps(db, now, { until = Infinity } = {}) {
 
 // --- What a character sees -----------------------------------------------
 
-const dayNow = (now) => ({ day: trialDay(now, content()), ...questPeriod('daily', now, content()) });
+export const dayNow = (now) => ({ day: trialDay(now, content()), ...questPeriod('daily', now, content()) });
 
 // What the page and the dots are drawn from: `state`, the guild's map with
 // what was due on it done, its fives of the week with their people, and the
@@ -472,7 +480,7 @@ async function weekOf(db, row, guild, now, { chests = false, seats: waiting = fa
 // when it was made); null for any other five, whose copies are never opened.
 // Read with the fives themselves, so nobody waits for it, and without the gear
 // and the numbers, most of what a copy holds.
-const CREW = `CASE WHEN f.state = 'road' AND EXISTS (SELECT 1 FROM guild_five_members o WHERE o.five_id = f.id AND o.character_id = ? AND o.sat_at >= ?) THEN
+export const CREW = `CASE WHEN f.state = 'road' AND EXISTS (SELECT 1 FROM guild_five_members o WHERE o.five_id = f.id AND o.character_id = ? AND o.sat_at >= ?) THEN
     (SELECT json_group_array(CASE one.value ->> 'role' WHEN 'companion' THEN json_remove(one.value, '$.companion.gear') ELSE json_remove(one.value, '$.character', '$.equipped', '$.trophies') END) FROM json_each(f.crew) one) END`;
 
 const stateReads = (db, row, guild, now, { waiting, way }) => {
@@ -483,12 +491,12 @@ const stateReads = (db, row, guild, now, { waiting, way }) => {
     firstDue(db, now, guild.id),
     db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guild.id, week),
     db
-      .prepare(`SELECT f.id, f.place, f.band, f.day, f.state, f.created_at, f.leaves_by, f.left_at, f.back_at, f.won, f.deed${way ? `, ${CREW} AS crew` : ''} FROM guild_fives f WHERE ${onMap} ORDER BY f.id`)
+      .prepare(`SELECT f.id, f.place, f.band, f.day, f.state, f.created_at, f.leaves_by, f.left_at, f.back_at, f.won, f.deed${way ? `, ${CREW} AS crew` : ''} FROM guild_fives f WHERE ${onMap} AND f.place < ${HEART} ORDER BY f.id`)
       .bind(...(way ? [row.id, row.created_at] : []), guild.id, week),
     db
       .prepare(
         `SELECT s.five_id, s.character_id, s.user_id, s.vote, s.claimed_at, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution, c.cosmetics FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
-         JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at WHERE ${onMap}${waiting ? " AND f.state = 'waiting'" : ''} ORDER BY s.sat_at, s.character_id`,
+         JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at WHERE ${onMap} AND f.place < ${HEART}${waiting ? " AND f.state = 'waiting'" : ''} ORDER BY s.sat_at, s.character_id`,
       )
       .bind(guild.id, week),
     // Its own seats of the day, and of the day before: that five may still be
@@ -552,6 +560,7 @@ const today = (now) => questPeriod('daily', now, content()).key;
 // seat that day is left to wait for.
 export async function sitDown(context) {
   const { player, db } = await requireMapPlayer(context);
+  if (guildTeamsOn()) throw refused('changed');
   const { row } = player;
   const { now } = context;
   const body = await readJson(context.request);
@@ -634,7 +643,7 @@ const fiveAsked = async (context) => {
 // The character's seat in a five of any guild, with the five.
 const ownFive = (db, row, id) =>
   db
-    .prepare('SELECT f.*, s.vote, s.claimed_at AS opened_at, m.map, m.bands, m.week FROM guild_fives f JOIN guild_five_members s ON s.five_id = f.id JOIN guild_maps m ON m.id = f.map_id WHERE f.id = ? AND s.character_id = ? AND s.sat_at >= ?')
+    .prepare('SELECT f.*, s.vote, s.claimed_at AS opened_at, m.map, m.road, m.bands, m.week FROM guild_fives f JOIN guild_five_members s ON s.five_id = f.id JOIN guild_maps m ON m.id = f.map_id WHERE f.id = ? AND s.character_id = ? AND s.sat_at >= ?')
     .bind(id, row.id, row.created_at)
     .first();
 
@@ -655,13 +664,14 @@ export async function changeVote(context) {
     ],
     () => refused('counted'),
   );
-  return json(await mapPage(db, player, guild, context.now));
+  return json(await pageOf(db, player, guild, context.now));
 }
 
 // POST /api/guild/map/leave { five }: the seat given back while the five
 // waits, and with it the day's; a five left empty goes away.
 export async function leaveSeat(context) {
   const { player, db } = await requireMapPlayer(context);
+  if (guildTeamsOn()) throw refused('changed');
   const { row } = player;
   const { id } = await fiveAsked(context);
   const [five, guild] = await Promise.all([ownFive(db, row, id), guildOf(db, row.id)]);
@@ -685,7 +695,7 @@ export async function leaveSeat(context) {
 const wonFives = (db, row, weeks) =>
   db
     .prepare(
-      `SELECT f.id, f.place, f.band, f.deed, f.back_at, m.map, m.week FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id JOIN guild_maps m ON m.id = f.map_id
+      `SELECT f.id, f.place, f.band, f.deed, f.back_at, m.map, m.road, m.week FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id JOIN guild_maps m ON m.id = f.map_id
        WHERE s.character_id = ? AND s.sat_at >= ? AND s.claimed_at IS NULL AND f.state = 'home' AND f.won = 1 AND m.week IN (?, ?) ORDER BY f.back_at, f.id`,
     )
     .bind(row.id, row.created_at, weeks.current.key, weeks.previous.key);
@@ -693,29 +703,44 @@ const wonFives = (db, row, weeks) =>
 // The great chests the character may open: of the last week's map, by the
 // doors that fell, and of this week's once all of them did; of a guild it
 // was in as the last of them fell or in whose fives it sat that week, one a
-// week, the fuller of two guilds'.
+// week, the fuller of two guilds'. And in a week of the teams by what they
+// took of the boss in the Serce (heartShare), at once when it fell.
 const greatReads = (db, row, weeks) => [
   db
     .prepare(
-      `SELECT m.id, m.week, m.map, COUNT(*) AS fallen FROM guild_maps m JOIN guild_map_places p ON p.map_id = m.id AND p.place >= ${DOOR} AND p.done_at IS NOT NULL
+      `SELECT m.id, m.week, m.map, COUNT(*) AS fallen FROM guild_maps m JOIN guild_map_places p ON p.map_id = m.id AND p.place >= ${DOOR} AND p.place < ${HEART} AND p.done_at IS NOT NULL
        WHERE m.week IN (?2, ?3) AND (EXISTS (SELECT 1 FROM guild_members g WHERE g.character_id = ?1 AND g.guild_id = m.guild_id
-           AND g.joined_at <= (SELECT MAX(d.done_at) FROM guild_map_places d WHERE d.map_id = m.id AND d.place >= ${DOOR}))
+           AND g.joined_at <= (SELECT MAX(d.done_at) FROM guild_map_places d WHERE d.map_id = m.id AND d.place >= ${DOOR} AND d.place < ${HEART}))
          OR EXISTS (SELECT 1 FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id WHERE f.map_id = m.id AND s.character_id = ?1 AND s.sat_at >= ?4))
        GROUP BY m.id`,
+    )
+    .bind(row.id, weeks.current.key, weeks.previous.key, row.created_at),
+  db
+    .prepare(
+      `SELECT m.id, m.week, m.road, m.heart FROM guild_maps m WHERE m.heart IS NOT NULL AND m.week IN (?2, ?3)
+         AND (EXISTS (SELECT 1 FROM guild_members g WHERE g.character_id = ?1 AND g.guild_id = m.guild_id AND g.joined_at <= m.heart_at)
+           OR EXISTS (SELECT 1 FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id WHERE f.map_id = m.id AND s.character_id = ?1 AND s.sat_at >= ?4))`,
     )
     .bind(row.id, weeks.current.key, weeks.previous.key, row.created_at),
   // The weeks whose great chest it has opened, all of them: the gifts count
   // them (greatGifts).
   db.prepare('SELECT week FROM guild_map_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at),
 ];
-function greatFrom(weeks, [found, opened]) {
+function greatFrom(weeks, [found, hearts, opened]) {
   const gone = new Set(opened.results.map((one) => one.week));
   const best = new Map();
+  // `areaId`: whose land its materials are from.
+  const offer = (one) => one.share > (best.get(one.week)?.share ?? 0) && best.set(one.week, one);
   for (const { id, week, map: text, fallen } of found.results) {
     const map = JSON.parse(text);
     if (gone.has(week) || (week === weeks.current.key && fallen < map.doors.length)) continue;
-    const share = greatShare({ doors: map.doors.length, fallen, days: map.days });
-    if (share > (best.get(week)?.share ?? 0)) best.set(week, { id, week, map, share });
+    offer({ id, week, areaId: map.doors[0]?.areaId, share: greatShare({ doors: map.doors.length, fallen, days: map.days }) });
+  }
+  for (const { id, week, road, heart } of hearts.results) {
+    const { won, left } = JSON.parse(heart);
+    if (gone.has(week) || (week === weeks.current.key && !won)) continue;
+    const { days, boss } = JSON.parse(road);
+    offer({ id, week, areaId: boss.areaId, share: heartShare({ left, days }) });
   }
   return [...best.values()].sort((a, b) => a.week.localeCompare(b.week));
 }
@@ -762,8 +787,8 @@ function roundOf(row, opened, opener) {
 
 // The character's chests as weekOf reads them: the fives that won for it
 // (`won`), the great chests to open (`great`) and the road of their gifts.
-const chestReads = (db, row, weeks) => [wonFives(db, row, weeks), ...greatReads(db, row, weeks)];
-const chestsFrom = (row, weeks, [won, found, opened]) => ({ won: won.results, great: greatFrom(weeks, [found, opened]), road: roadFrom(row, opened) });
+export const chestReads = (db, row, weeks) => [wonFives(db, row, weeks), ...greatReads(db, row, weeks)];
+export const chestsFrom = (row, weeks, [won, found, hearts, opened]) => ({ won: won.results, great: greatFrom(weeks, [found, hearts, opened]), road: roadFrom(row, opened) });
 
 // The statements that put chests into the character's hands: the gold, the
 // materials, the items and what a great chest of a round number brings
@@ -805,7 +830,7 @@ async function open(context, { session, player, db }, { chests, marks, claimed, 
   const after = await loadPlayer(db, session.userId);
   // The items came last, so their ids are the highest of the character's.
   const ids = after.items.map((one) => one.id).sort((a, b) => a - b).slice(-items.length);
-  const contents = [filled(words().gold, { gold: numberText(gold) }), ...items.map((item) => itemName(item, content())), found.length > 0 && materialsText(materials, content())].filter(Boolean).join(', ');
+  const contents = [gold > 0 && filled(words().gold, { gold: numberText(gold) }), ...items.map((item) => itemName(item, content())), found.length > 0 && materialsText(materials, content())].filter(Boolean).join(', ');
   return {
     after,
     chest: {
@@ -838,7 +863,7 @@ export async function claimMapChest(context) {
   const { body, id } = await fiveAsked(context);
   const guild = await guildOf(db, row.id);
   // A five due home comes first: its chest may be the one asked for.
-  if (guild) await settleDue(db, now, { guildId: guild.id });
+  if (guild) await (guildTeamsOn() ? settleTeams : settleDue)(db, now, { guildId: guild.id });
   const opener = openerOf(player);
   let opening;
   if (typeof body.week === 'string') {
@@ -847,7 +872,7 @@ export async function claimMapChest(context) {
     const great = greatFrom(weeks, read).find((one) => one.week === body.week);
     const claimed = async () => Boolean(await db.prepare('SELECT 1 FROM guild_map_chests WHERE character_id = ? AND week = ? AND claimed_at >= ?').bind(row.id, body.week, row.created_at).first());
     if (!great) throw (await claimed()) ? refused('claimed') : refused('noChest', {}, 404);
-    const { areaId } = great.map.doors[0];
+    const { areaId } = great;
     opening = {
       chests: [mapChest({ ...opener, areaId, seed: `${row.id}:map:${great.week}`, share: great.share }, content())],
       // OR REPLACE: a chest written down for a removed character whose id
@@ -857,26 +882,32 @@ export async function claimMapChest(context) {
         db.prepare('INSERT OR REPLACE INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, ?, ?)').bind(row.id, great.week, great.id, now),
       ],
       claimed,
-      round: roundOf(row, read[1], { ...opener, areaId }),
+      round: roundOf(row, read.at(-1), { ...opener, areaId }),
     };
   } else {
     const five = await ownFive(db, row, id);
     if (!five || five.state !== 'home' || !five.won) throw refused('noChest', {}, 404);
     if (five.opened_at) throw refused('claimed');
-    const map = JSON.parse(five.map);
-    const place = five.place >= DOOR ? map.doors.find((door) => DOOR + door.band === five.place) : map.places.find((one) => one.id === five.place);
+    const { areaId } = placeOfFive(five);
+    // For the boss in the Serce an item of its own to each who struck it; a
+    // team's chest has an item more often (map.teams.chest).
+    const reward = five.place === HEART ? heartReward({ ...opener, areaId, seed: `${row.id}:five:${five.id}` }, content()) : null;
+    const itemChance = five.place > HEART ? rules().teams.chest.itemChance : undefined;
     opening = {
-      chests: Array.from({ length: five.deed === 'chest' ? 2 : 1 }, (_, index) => mapChest({ ...opener, areaId: place.areaId, seed: `${row.id}:five:${five.id}:${index}` }, content())),
+      chests: reward ? [{ gold: 0, materials: {}, item: reward }] : Array.from({ length: five.deed === 'chest' ? 2 : 1 }, (_, index) => mapChest({ ...opener, areaId, itemChance, seed: `${row.id}:five:${five.id}:${index}` }, content())),
       marks: [
         assertion(db, '(SELECT claimed_at FROM guild_five_members WHERE five_id = ? AND character_id = ?) IS NULL', [five.id, row.id]),
-        db.prepare('UPDATE guild_five_members SET claimed_at = ? WHERE five_id = ? AND character_id = ?').bind(now, five.id, row.id),
+        db.prepare('UPDATE guild_five_members SET claimed_at = ?, reward = ? WHERE five_id = ? AND character_id = ?').bind(now, reward && JSON.stringify(reward), five.id, row.id),
       ],
       claimed: async () => Boolean((await ownFive(db, row, id))?.opened_at),
     };
   }
   const { after, chest } = await open(context, found, opening);
-  return json({ chest: { ...chest, ...(typeof body.week === 'string' ? { great: true, week: body.week } : { five: id }) }, character: characterView(after, now), ...(await mapPage(db, after, await guildOf(db, row.id), now)) });
+  return json({ chest: { ...chest, ...(typeof body.week === 'string' ? { great: true, week: body.week } : { five: id }) }, character: characterView(after, now), ...(await pageOf(db, after, await guildOf(db, row.id), now)) });
 }
+
+// The place of a five that comes with its week's `map` and `road`.
+const placeOfFive = ({ place, map, road }) => placeAt({ map: JSON.parse(map), road: JSON.parse(road) }, place);
 
 // --- The page ------------------------------------------------------------
 
@@ -884,8 +915,8 @@ const levelsText = ({ from, to }) => filled(from === to ? words().level : words(
 
 // What a chest of a place holds for the character, or with `share` the great
 // one, in one line.
-function chestWords(row, share = null) {
-  const plan = mapChestPlan({ level: row.level, classLevel: row.class_level, share }, content());
+export function chestWords(row, share = null, itemChance = undefined) {
+  const plan = { ...mapChestPlan({ level: row.level, classLevel: row.class_level, share }, content()), ...(itemChance !== undefined && { itemChance }) };
   const drawn = Object.entries(mapRarities({ level: row.level, great: share !== null }, content())).filter(([, weight]) => weight > 0).map(([id]) => words().rarities[id]);
   const { gate } = content().guilds;
   const count = plan.fine || plan.pieces;
@@ -927,8 +958,7 @@ const mateView = ({ role, name, character, companion }) => ({ role, name, classI
 // tell how the trip ends. The copies of a five that set out before there was
 // this scene hold no mounts, auras, trails or pets: in it the others walk, the
 // companions go as on the character's exploration.
-function wayOf(state, five, row) {
-  const { areaId } = five.place >= DOOR ? doorOf(state.map, five.place) : placeOf(state.map, five.place);
+export function wayOf({ areaId }, five, row) {
   const crew = JSON.parse(five.crew).map((one) => {
     if (one.role === 'companion') return { ...mateView(one), rides: one.rides };
     const { role, id, name, classLevel: level } = one;
@@ -953,18 +983,32 @@ function fiveView(state, five, row) {
     ...(own && { vote: own.vote, canVote: five.state !== 'home' && !(five.place >= DOOR) }),
     leavesBy: five.leaves_by,
     backAt: five.back_at,
-    ...(five.crew && { way: wayOf(state, five, row) }),
+    ...(five.crew && { way: wayOf(five.place >= DOOR ? doorOf(state.map, five.place) : placeOf(state.map, five.place), five, row) }),
     // Told only once it is home.
     ...(five.state === 'home' && { won: Boolean(five.won), deed: five.deed, ...(five.deed && place && { did: five.deed === 'chest' ? kindOf(place).chest : kindOf(place).guild, swapped: five.deed !== mapVote(five.people.map((one) => one.vote)) }), ...(own && { opened: Boolean(own.claimed_at) }) }),
   };
 }
 
 // The words of the tab with the rules' numbers.
-function mapTexts() {
+export function mapTexts() {
   const { errors: _, rarities: __, dangers: ___, dangerDoor: ____, ...texts } = words();
   const numbers = { weekend: hourOf(rules().leaves.weekend), noon: hourOf(rules().leaves.noon) };
   const gate = content().guilds.gate.texts;
   return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew, gifts: texts.giftNewOf, round: texts.giftRound, title: texts.giftTitleNew } };
+}
+
+// The chests that wait for the character, each until the end of the week after
+// its own; `reward`: what it draws for the boss beaten in the Serce.
+export function waitingChests(row, { won, great }, now) {
+  const weeks = weeksAround(now);
+  const until = (week) => (week === weeks.current.key ? weeks.nextEndsAt : weeks.current.endsAt);
+  return [
+    ...won.map((five) => {
+      const heart = five.place >= DOOR && five.place <= HEART;
+      return { five: five.id, place: five.place, name: heart ? words().heart : kindOf(placeOfFive(five)).name, second: five.deed === 'chest', until: until(five.week), ...(five.place === HEART && { reward: true }) };
+    }),
+    ...great.map((one) => ({ week: one.week, great: true, name: one.week === weeks.current.key ? words().greatChest : words().greatPast, holds: chestWords(row, one.share), until: until(one.week) })),
+  ];
 }
 
 // Everything the tab shows: the week's land, day and bands; each place with
@@ -977,14 +1021,7 @@ async function mapPage(db, player, guild, now) {
   const weeks = weeksAround(now);
   const texts = mapTexts();
   const { state, won, great, road } = await weekOf(db, row, guild, now, { chests: true, way: true });
-  const chests = [
-    ...won.map((five) => {
-      const map = JSON.parse(five.map);
-      const place = map.places.find((one) => one.id === five.place);
-      return { five: five.id, place: five.place, name: place ? kindOf(place).name : words().heart, second: five.deed === 'chest', until: five.week === weeks.current.key ? weeks.nextEndsAt : weeks.current.endsAt };
-    }),
-    ...great.map((one) => ({ week: one.week, great: true, name: one.week === weeks.current.key ? words().greatChest : words().greatPast, holds: chestWords(row, one.share), until: one.week === weeks.current.key ? weeks.nextEndsAt : weeks.current.endsAt })),
-  ];
+  const chests = waitingChests(row, { won, great }, now);
   // `gifts`: for a page of 0.8.73 still open, which lists them; none here.
   const gifts = [];
   if (!state) return { map: null, chests, gifts, road, texts, noGuild: words().errors.noGuild };
@@ -1055,10 +1092,13 @@ async function mapPage(db, player, guild, now) {
   };
 }
 
+// The tab as the game has it: the teams (guild-teams.js) where they are on.
+const pageOf = (db, player, guild, now) => (guildTeamsOn() ? teamsPage : mapPage)(db, player, guild, now);
+
 // GET /api/guild/map
 export async function getGuildMap(context) {
   const { player, db } = await requireMapPlayer(context);
-  return json(await mapPage(db, player, await guildOf(db, player.row.id), context.now));
+  return json(await pageOf(db, player, await guildOf(db, player.row.id), context.now));
 }
 
 // GET /api/guild/map/trip?five=12: the fights of a five that is home, for the
@@ -1074,7 +1114,7 @@ export async function getFiveTrip(context) {
   const five = Number.isInteger(id)
     ? await db
         .prepare(
-          `SELECT f.*, m.map FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id
+          `SELECT f.*, m.map, m.road, m.heart FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id
            WHERE f.id = ?1 AND f.state = 'home' AND (f.guild_id = (SELECT g.guild_id FROM guild_members g WHERE g.character_id = ?2)
              OR EXISTS (SELECT 1 FROM guild_five_members s WHERE s.five_id = f.id AND s.character_id = ?2 AND s.sat_at >= ?3))`,
         )
@@ -1082,10 +1122,9 @@ export async function getFiveTrip(context) {
         .first()
     : null;
   if (!five) throw refused('noFive', {}, 404);
-  const map = JSON.parse(five.map);
-  const place = five.place >= DOOR ? map.doors.find((door) => DOOR + door.band === five.place) : map.places.find((one) => one.id === five.place);
+  const place = placeOfFive(five);
   const crew = JSON.parse(five.crew);
-  const trip = fiveTrip({ fighters: crew, guard: place, strength: five.strength, seed: five.seed, record: true }, content());
+  const trip = five.place === HEART ? strikeAgain(five, place, crew) : five.place > HEART ? teamTrip({ fighters: crew, guard: place, seed: five.seed, record: true }, content()) : fiveTrip({ fighters: crew, guard: place, strength: five.strength, seed: five.seed, record: true }, content());
   if (trip.won !== (five.won === 1)) throw refused('otherRules');
   return json({
     five: id,
@@ -1100,9 +1139,18 @@ export async function getFiveTrip(context) {
   });
 }
 
+// A team's strike at the boss in the Serce fought again; its end is the one of
+// all of them (`heart`), while it takes as much off the boss as it did.
+function strikeAgain(five, boss, fighters) {
+  const { won, weaker, teams } = JSON.parse(five.heart);
+  const { took, level, fight } = heartFight({ fighters, boss, teams: teams.length, weaker, seed: five.seed, record: true }, content());
+  return { won: Math.abs(took - five.strength) < 1e-6 ? won : !won, level, fights: [fight] };
+}
+
 // Whether something of the Mapa waits for the character: a chest, or a seat
 // it may take now (the guild's dots, guild-todo.js).
 export async function mapTodo(db, row, guild, now) {
+  if (guildTeamsOn()) return teamsTodo(db, row, guild, now);
   const { state, won, great } = await weekOf(db, row, guild, now, { chests: true, seats: true });
   if (won.length > 0 || great.length > 0) return true;
   if (!state) return false;

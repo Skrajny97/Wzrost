@@ -219,7 +219,7 @@ export function guildMap({ seed, bands, days, level, avoid = null }, content) {
  * @param {Content} content
  * @returns {Guard[]}
  */
-function landGuards(landId, content) {
+export function landGuards(landId, content) {
   /** @type {Map<string, string>} */
   const found = new Map();
   for (const area of content.regionsById[landId].areas) {
@@ -546,17 +546,18 @@ export const mapRarities = ({ level, great = false }, content) => gateRarities((
 // gold, the materials of the land, and maybe an item of its class at its
 // level, rarer than elsewhere, favouring its empty slots. The same seed,
 // the same chest.
+// `itemChance`: another than the data's, of a team's chest (guild-teams.js).
 /**
- * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], areaId: string, seed: unknown, share?: number | null }} chest
+ * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], areaId: string, seed: unknown, share?: number | null, itemChance?: number }} chest
  * @param {Content} content
  * @returns {{ gold: number, materials: Record<string, number>, item: Record<string, any> | null }}
  */
-export function mapChest({ level, classId, classLevel, wornSlots = [], areaId, seed, share = null }, content) {
+export function mapChest({ level, classId, classLevel, wornSlots = [], areaId, seed, share = null, itemChance }, content) {
   const plan = mapChestPlan({ level, classLevel, share }, content);
   const rng = createRng(`${seed}:chest`);
   const area = content.areasById[areaId];
   const rarityId = rng.weighted(Object.entries(mapRarities({ level, great: share !== null }, content)), ([, weight]) => weight)[0];
-  const item = rng.chance(plan.itemChance) ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots), area })) : null;
+  const item = rng.chance(itemChance ?? plan.itemChance) ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots), area })) : null;
   return { gold: plan.gold, materials: drawnPieces(plan, { level, regionId: area.regionId }, rng, content), item };
 }
 

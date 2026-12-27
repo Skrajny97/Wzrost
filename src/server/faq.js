@@ -20,7 +20,7 @@ import { namedLevels, withLevels, withPace, xpToNext } from '../engine/index.js'
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS, dataIn as gameIn } from './content.js';
-import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
+import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, guildTeamsOn, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -73,7 +73,7 @@ const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at
 // "servers", SERVERS; "oak", the oak in the Osada, where BROTHERHOODS is off)
 // waits until the switch is on, and so does such a part's screen in the
 // Panel autora.
-const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: guildMapOn, invasions: invasionsOn, servers: serversOpen };
+const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: () => guildMapOn() && !guildTeamsOn(), guildTeams: guildTeamsOn, invasions: invasionsOn, servers: serversOpen };
 const waits = (one) => Boolean(one?.switch) && !SWITCHES[one.switch]();
 
 // The questions that are not deleted, in their order, as the table keeps

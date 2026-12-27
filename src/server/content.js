@@ -8,7 +8,7 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace } from '../engine/index.js';
-import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
+import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace } from './features.js';
@@ -373,9 +373,9 @@ function prepare(built, lang) {
   // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
   // that speak of the Wyprawa's route elsewhere; and where the Leże Bestii
   // has them (GUILD_DEN; withDenWords), and the Brama the Mapa (GUILD_MAP;
-  // withMapWords).
-  const guildParts = { map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
-  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
+  // withMapWords), and it its teams (GUILD_TEAMS; withTeamWords).
+  const guildParts = { teams: withTeamWords(built.guilds), map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildTeamsOn() ? 'teams' : guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
@@ -638,7 +638,7 @@ export function publicContent() {
     guildDen: guildDenOn(),
     // And whether the Brama has the Mapa in their place (GUILD_MAP).
     guildMap: guildMapOn(),
-    // The mock-ups of that Brama with teams and roles (GUILD_TEAMS).
+    // And whether it has teams with roles and a leader (GUILD_TEAMS).
     guildTeams: guildTeamsOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
