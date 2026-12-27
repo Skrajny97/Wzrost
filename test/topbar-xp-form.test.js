@@ -124,4 +124,43 @@ describe('the top bar’s XP', () => {
       globalThis.window.innerWidth = innerWidth;
     }
   });
+
+  // (layout.js, rowInSight.) Its three parts give no way, so on a 360 px phone a
+  // long countdown takes some of the bar's margin; letters larger than their size
+  // says took the whole page wider than the screen.
+  test('the row takes a second line only where it would run past the screen’s edge', () => {
+    const { ResizeObserver, document } = globalThis;
+    const { documentElement } = document;
+    let measure = null;
+    globalThis.ResizeObserver = class {
+      constructor(look) {
+        measure = look;
+      }
+      observe() {}
+      disconnect() {}
+    };
+    try {
+      document.documentElement = { ...documentElement, clientWidth: 360 };
+      page.state.character = character(5000, 12000, 300, 900);
+      bar = document.createElement('header');
+      page.places.set('#topbar', [bar]);
+      layout.buildTopbar(() => {});
+      const [row] = bar.find((node) => node.classList.contains('topbar-row'));
+      assert.equal(row.children.length, 3);
+      row.getBoundingClientRect = () => ({ left: 16 });
+      const lines = (...widths) => {
+        row.children.forEach((part, index) => (part.offsetWidth = widths[index]));
+        measure();
+        return row.classList.contains('topbar-row--two') ? 2 : 1;
+      };
+      assert.equal(lines(54, 76, 190), 1);
+      // Up to the edge of the screen itself.
+      assert.equal(lines(54, 76, 214), 1);
+      assert.equal(lines(62, 80, 230), 2);
+      assert.equal(lines(54, 76, 190), 1);
+    } finally {
+      Object.assign(globalThis, { ResizeObserver });
+      document.documentElement = documentElement;
+    }
+  });
 });

@@ -1193,6 +1193,16 @@ a.combat-door:active .combat-door-scene {
   border-bottom: 1px solid var(--line);
 }
 
+/* A phone on its side (or one with its keyboard up) is lower than the bars
+   and a screen need: of 360 px the top bar took 170 and the bottom one 68.
+   There the top bar goes up with the page (27.12.2026), and with it the
+   Społeczność's row under it (.community-picker). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .topbar {
+    position: relative;
+  }
+}
+
 .topbar-row {
   display: flex;
   justify-content: space-between;
@@ -1361,7 +1371,10 @@ a.combat-door:active .combat-door-scene {
    only spills over its box's edges, which stay. */
 .timer-digit {
   display: inline-block;
-  width: 0.66em;
+  /* 1.025ch is as much in the System's letters, and grows where only the
+     letters are larger than their size says (an app's own browser on a phone
+     with larger letters): there the digits lay on each other. */
+  width: max(0.66em, 1.025ch);
   text-align: center;
 }
 
@@ -15642,6 +15655,13 @@ button.farm-plot {
    scrolls with the page, so his camera never frames a place behind it. */
 .narrator-held .community-picker {
   position: static;
+}
+
+/* On a phone on its side it goes with the top bar (.topbar). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .community-picker {
+    position: static;
+  }
 }
 
 /* The parts as tabs in a row scrolling sideways (321 A). */
@@ -34486,6 +34506,14 @@ p.gmap-sheet-line {
    "I.."); the buttons on the right give way instead. Last in the file, so
    these win over the buttons' own rules above. */
 @media (max-width: 480px) {
+  /* Where the row would run past the screen's edge all the same (letters
+     larger than their size says, in an app's own browser), and take the whole
+     page wider with it, its buttons go to a line of their own (layout.js,
+     rowInSight; 27.12.2026). */
+  .topbar-row--two {
+    flex-wrap: wrap;
+  }
+
   .topbar-badges {
     flex: none;
   }
@@ -34508,7 +34536,9 @@ p.gmap-sheet-line {
   }
 }
 
-@media (max-width: 374px) {
+/* Up to 389 px since 27.12.2026: at 375 px (many iPhones), with a countdown by
+   the tent, the row ran through its margin to the very edge of the screen. */
+@media (max-width: 389px) {
   .topbar-row {
     gap: 6px;
   }
@@ -34532,20 +34562,21 @@ p.gmap-sheet-line {
 
 /* The narrowest phones: the tent without its word. */
 @media (max-width: 340px) {
-  .topbar-row {
-    gap: 4px;
-  }
-
-  .gold {
-    font-size: 12px;
-  }
-
   .camp-label {
     display: none;
   }
 
   .camp-button {
     min-width: 28px;
+  }
+}
+
+/* The rest of the row up to 359 px since 27.12.2026: on the outer screen of a
+   folding phone (344 px) the row of the narrow phones above, with a purse near
+   a million, was 14 px wider than the screen, and the page slid sideways. */
+@media (max-width: 359px) {
+  .gold {
+    font-size: 12px;
   }
 
   .topbar-right .icon-button {
