@@ -1,9 +1,9 @@
 {
   "strength": {
-    "even": 0.93,
+    "even": 0.94,
     "steep": 7.6,
     "levels": 0.67,
-    "least": 0.5,
+    "least": 0.58,
     "similar": 1.25
   },
   "penalty": {

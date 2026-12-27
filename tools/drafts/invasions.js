@@ -186,14 +186,34 @@ export function potionShare(fighter, potions, healBelow, content) {
   return (heal ? Math.min(heal.amount * more, 1 - heal.below / 2) : 0) + (revive?.amount ?? 0);
 }
 
-// How strong the explorer's side will be in the last fight: the Moc of each
-// who will stand in it, less for the HP the exploration takes and more for
-// what the explorer's potions give back (the square root of both, as the Moc
-// counts HP), together (sidePower), an echo's as one of the
-// explorer's own level would have it (levelStrength). An exploration that
-// ends in a lost fight counts as one that wears its side as usual
-// (target.usualShare), all of them standing, so nothing on the list or in
-// the penalty tells it before its time.
+// That side as it may be told before the exploration is over. One that ends in
+// a lost fight, which has no last one, shows a side worn as usual
+// (target.usualShare), everyone standing, with the potions they took, so
+// nothing on the list, in the penalty or in the chance tells it before its
+// time.
+/**
+ * @param {Record<string, any>} hunt
+ * @param {{ fighter: Fighter, companions?: Record<string, any>[], echoes?: Record<string, any>[], potions?: Record<string, number>, healBelow?: number }} party
+ * @param {Content} content
+ * @returns {{ explorer: Explorer, mates: Mate[] }}
+ */
+export function foreseenSide(hunt, party, content) {
+  const side = invasionSide(hunt, party);
+  if (side) return side;
+  const { fighter, companions = [], echoes = [], potions = {}, healBelow } = party;
+  const share = invasionRules(content).target.usualShare;
+  return {
+    explorer: { ...fighter, share, mana: null, potions, healBelow },
+    mates: [...companions.map((companion) => ({ companion, share })), ...echoes.map((echo) => ({ character: echo.character, equipped: echo.equipped, name: echo.name, share, mana: null }))],
+  };
+}
+
+// How strong the explorer's side will be in the last fight (foreseenSide):
+// the Moc of each who will stand in it, less for the HP the exploration takes
+// and more for what the explorer's potions give back (the square root of
+// both, as the Moc counts HP), together (sidePower), an echo's as one of the
+// explorer's own level would have it (levelStrength). For the list of targets
+// and as the first guess of the trial fights (invasionTrials).
 /**
  * @param {Record<string, any>} hunt
  * @param {{ fighter: Fighter, companions?: Record<string, any>[], echoes?: Record<string, any>[], potions?: Record<string, number>, healBelow?: number }} party
@@ -201,22 +221,14 @@ export function potionShare(fighter, potions, healBelow, content) {
  * @returns {number}
  */
 export function explorerPower(hunt, party, content) {
-  const { fighter, companions = [], echoes = [], potions = {}, healBelow } = party;
+  const { fighter } = party;
+  const { explorer, mates } = foreseenSide(hunt, party, content);
   const worn = (/** @type {number} */ power, /** @type {number} */ share) => power * Math.sqrt(share);
-  const ofCompanion = (/** @type {Record<string, any>} */ companion) => companionPower(/** @type {any} */ (companion), /** @type {any} */ (fighter.character), content);
-  const ofEcho = (/** @type {Fighter} */ echo) => invasionPower(echo, content) * levelStrength(echo.character.level, fighter.character.level, content);
-  const side = invasionSide(hunt, party);
-  if (!side) {
-    const usual = invasionRules(content).target.usualShare;
-    return sidePower([
-      worn(invasionPower(fighter, content), usual + potionShare(fighter, potions, healBelow, content)),
-      ...[...companions.map(ofCompanion), ...echoes.map((echo) => ofEcho(/** @type {any} */ (echo)))].map((power) => worn(power, usual)),
-    ]);
-  }
-  return sidePower([
-    worn(invasionPower(fighter, content), side.explorer.share + potionShare(fighter, side.explorer.potions ?? {}, healBelow, content)),
-    ...side.mates.map((mate) => worn('companion' in mate ? ofCompanion(mate.companion) : ofEcho(mate), mate.share)),
-  ]);
+  const ofMate = (/** @type {Mate} */ mate) =>
+    'companion' in mate
+      ? companionPower(/** @type {any} */ (mate.companion), /** @type {any} */ (fighter.character), content)
+      : invasionPower(mate, content) * levelStrength(mate.character.level, fighter.character.level, content);
+  return sidePower([worn(invasionPower(fighter, content), explorer.share + potionShare(explorer, explorer.potions ?? {}, explorer.healBelow, content)), ...mates.map((mate) => worn(ofMate(mate), mate.share))]);
 }
 
 // How many times stronger a Najeźdźca is than the side it goes against: by
