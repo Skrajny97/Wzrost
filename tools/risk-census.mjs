@@ -6,10 +6,10 @@
 // the potions of its last exploration, plays the highest place open to it
 // (`najwyższa`), the one that holds its level (`własna`) and the one below
 // that (`niższa`), with the game's numbers and with those of
-// tools/risk-census.json: `k` multiplies balance.monsters.newestPlace.curve
-// (a number, or points [level, damage, HP]), `hard` and `hell` stand in for
-// balance.challenge's, `only` the difficulties to play, `alone` without the
-// companions too. Its strength among those of its levels is told by how
+// tools/risk-census.json: `k` makes every creature so many times stronger, in
+// its blows and its HP, `hard` and `hell` stand in for balance.challenge's,
+// `only` the difficulties to play, `alone` without the companions too, and
+// `since` leaves out the explorations begun before it (a release). Its strength among those of its levels is told by how
 // many times stronger creatures of the usual difficulty it stands in the
 // place of its level, four hours, half of the time.
 // Takes nothing but SELECT. The repository and its logs are public: only
@@ -39,20 +39,12 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
-const { sets, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
-const valueAt = (curve, level) => {
-  if (typeof curve === 'number') return [curve, curve];
-  const next = curve.findIndex(([at]) => at > level);
-  if (next === 0) return curve[0].slice(1);
-  if (next === -1) return curve.at(-1).slice(1);
-  const [a, b] = [curve[next - 1], curve[next]];
-  return [1, 2].map((part) => a[part] + ((b[part] - a[part]) * (level - a[0])) / (b[0] - a[0]));
-};
+const { sets, since, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
 function gameWith({ k = 1, hard = {}, hell = {} }) {
-  const { balance } = plain;
-  const { newestPlace } = balance.monsters;
-  const curve = newestPlace.curve.map(([level, damage, hp]) => { const [d, h] = valueAt(k, level); return [level, damage * d, hp * h]; });
-  return { ...plain, balance: { ...balance, monsters: { ...balance.monsters, newestPlace: { ...newestPlace, curve } }, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
+  const { balance, monstersById } = plain;
+  const creatures = k === 1 ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(k)(one) : one])) };
+  return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
 }
 const games = sets.map((set) => gameWith(set));
 function placesOf(character) {
@@ -144,7 +136,7 @@ async function main() {
   const under = await select(
     `SELECT a.character_id, a.region_id, a.minutes, a.started_at, a.seed, a.options, r.faint_at
      FROM activities a JOIN hunt_runs r ON r.character_id = a.character_id AND r.seed = a.seed WHERE a.kind = 'hunt' AND a.started_at > ?`,
-    [Date.now() - 2 * DAY],
+    [since ? Date.parse(since) : Date.now() - 2 * DAY],
   );
   const jobs = [];
   const real = [];
@@ -179,7 +171,7 @@ async function main() {
   const percent = (value) => `${(100 * value).toFixed(0)}%`;
   const mean = (list, of) => list.reduce((sum, one) => sum + of(one), 0) / list.length;
   const bandName = ([from, to]) => `${from}–${to > 900 ? '' : to}`;
-  console.log(`== Ostatnie wyprawy postaci od ${BANDS[0][0]}. poziomu, z dwóch dób: ${real.length}`);
+  console.log(`== Ostatnie wyprawy postaci od ${BANDS[0][0]}. poziomu, ${since ? `od ${since}` : 'z dwóch dób'}: ${real.length}`);
   for (const band of [[30, 999], ...BANDS]) {
     const own = real.filter((one) => one.level >= band[0] && one.level <= band[1]);
     if (own.length < LEAST) { console.log(`  ${bandName(band)}: za mało`); continue; }
