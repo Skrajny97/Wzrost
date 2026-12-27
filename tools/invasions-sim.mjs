@@ -12,9 +12,10 @@
 // companions and with one and two echoes of a Przymierze, with the potions
 // left; against Najeźdźcy of every class and path at levels up to
 // target.levelShare apart, drawn at random, those too strong and too weak
-// for it left out (invasionReach). A row a side: how often the defence wins,
-// against anyone, against one of about its own strength, and against a
-// clearly stronger one, whom the Kara Najeźdźcy holds back.
+// for it left out (invasionReach), each with the penalty or the strengthening
+// its trial fights find (invasionTrials). A row a side: how often the defence
+// wins, against anyone, against one of about its own strength, and against a
+// clearly stronger one.
 //
 // `fit`: the same fights with penalties drawn at random, and what the chance
 // hangs on: the strengths' ratio with the levels' HP in it (levelStrength),
@@ -114,7 +115,7 @@ export function trials(level, count, content, { each = 8, penalties = null } = {
             rows.push({ side: side.name, ratio, reach });
             continue;
           }
-          const penalty = penalties ? penalties(ratio, rng) : invasions.invaderPenalty(ratio, content);
+          const penalty = penalties ? penalties(ratio, rng) : invasions.invaderPenalty(invasions.invasionTrials({ ...ending, invader: foe.fighter, reckoned: ratio, seed: `${level}:${one.index}:${at}:${index}` }, content), content);
           if (penalty === null) continue;
           rows.push({ side: side.name, ratio, reach: null, penalty, levels: foe.level / level, raw: (foe.power / ending.power) * invasions.levelStrength(foe.level, level, content), share: ending.share, classId: one.classId, foeClass: foe.classId, won: defence(ending, foe, penalty, `${level}:${one.index}:${at}:${index}`, content) });
         }

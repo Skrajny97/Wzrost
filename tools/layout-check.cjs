@@ -1686,6 +1686,9 @@ async function main() {
       [
         ...[name, mates[0]].map((who) => `INSERT OR REPLACE INTO rifts (character_id, open, chosen_at, honor, shards) VALUES (${of(who)}, 1, 1, 98765, 98765)`),
         `INSERT OR REPLACE INTO rift_trips (character_id, seed, level, power, party) VALUES (${of(mates[0])}, 'layout', 146, 1, '${JSON.stringify(party)}')`,
+        // How it ends, for the trial fights of its window (getTarget in
+        // src/server/invasions.js).
+        `INSERT OR REPLACE INTO hunt_runs (character_id, seed, hunt) VALUES (${of(mates[0])}, 'layout', '${JSON.stringify({ result: 'success', hpEnd: 60, maxHp: 100, manaEnd: null, companions: [], partners: [], potionsUsed: {}, events: [] })}')`,
         kept({ target: mates[1], invader: name, winner: 'invader', seed: 'layout-won' }),
         kept({ target: name, invader: mates[1], winner: 'invader', seed: 'layout-lost' }),
       ].join('; '),

@@ -9339,7 +9339,7 @@ Autor: „co do samouczka oblężenia i ogólnie samouczków i kwestii narratora
    - „Machiny i umocnienia”: „Wpłacajcie zasoby na machiny oblężnicze albo umocnienia, także przed oblężeniem. Gotowa machina wzmacnia rozkazy na swoich odcinkach do końca oblężenia.”
    - „Sala Narad”: „Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich lider albo zastępca, a gdy nikt tego nie zrobi, wylosuje ich serwer.”
    - „Nagrody”: „Za każdy zdobyty albo utrzymany pierścień gildia zgarnia Sławę. Każdy, kto wydał choć jeden rozkaz, dostaje za taki pierścień skrzynię ze złotem i Punktami Systemu.”
-2. **Filmiki** (`src/client/video/siege-tutorial/pl/` i `en/`, MP4 H.264 yuv420p, 780 × 976, 30 klatek na sekundę, 10–13 s, bez dźwięku) nagrywa z prawdziwej gry `tools/siege-clips.cjs`: postać na 146. poziomie prowadzi gildię dwunastu postaci o słowiańskich imionach, a oblężenia kładzie `tools/siege-scene.cjs` i rozstrzyga serwer. W miejscu stuknięcia pojawia się jasne kółko, kadr 4 : 5 jedzie za tym, co się dzieje, a filmik zaczyna się i kończy krótkim przyciemnieniem, żeby było widać, gdzie pętla zaczyna się od nowa. Śnieg grudnia, zakładki przy krawędzi ekranu i dymek czatu są w filmikach ukryte, bo nie należą do oblężenia.
+2. **Filmiki** (`src/client/video/siege-tutorial/pl/` i `en/`, MP4 H.264 yuv420p, 780 × 976, 30 klatek na sekundę, 10–13 s, bez dźwięku) nagrywa z prawdziwej gry `tools/siege-clips.cjs`: postać na 146. poziomie prowadzi gildię dwunastu postaci o słowiańskich imionach, a oblężenia kładzie `tools/siege-scene.cjs` i rozstrzyga serwer. W miejscu stuknięcia pojawia się jasne kółko, kadr 4 : 5 jedzie za tym, co się dzieje, a filmik zaczyna się i kończy krótkim przyciemnieniem, żeby było widać, gdzie pętla zaczyna się od nowa. Śnieg grudnia, zakładki przy krawędzi ekranu, dymek czatu, dolny pasek i przycisk powrotu na górę są w filmikach ukryte, bo nie należą do oblężenia.
 3. **Ustalone przy makiecie** (do zmiany przez autora przy ocenie):
    - Przyciski: „Pomiń” na pierwszej karcie w miejscu „Wstecz”, „Wstecz” na dalszych, „Dalej”, a na ostatniej „Zamknij”. Między nimi kropki kart, a krzyżyk w rogu zamyka jak w każdym okienku.
    - Samouczek otwiera się sam przy pierwszym wejściu w Oblężenie na tym urządzeniu (zapis w przeglądarce), dopiero gdy narrator nic nie mówi i nie ma innego okienka. Potem otwiera go „Obejrzyj samouczek” na górze „Jak to działa?” Oblężenia. Przy „Pomijaj objaśnienia narratora” nie otwiera się sam. Przy wdrożeniu lepiej zapisywać to przy postaci na serwerze, jak kwestie narratora, żeby samouczek nie wracał na innym urządzeniu.
@@ -13632,6 +13632,8 @@ Autor: „nie może tak być, chyba że na niskim zagrożeniu i nizszych od aktu
 
 ## Najnowsze miejsce znów groźne (19.11.2026)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.newestPlace` zniknęło, a siła miejsca stoi w liczbach jego stworów.*
+
 Autor (19.11.2026), po pomiarze, z którego wyszło, że „Na zwykłych wyprawach i postać z towarzyszami, i drużyna mdleją prawie nigdy, przed zmianą i po niej” (realistyczny gracz na 100.–300. poziomie klasy, wyprawa 4 h): „nie może tak być, chyba że na niskim zagrożeniu i nizszych od aktualnego levelu krainach.” Prawie zerowe omdlenia zostają więc tylko przy niskim „Zagrożeniu” i w miejscach niższych niż poziom postaci, a zwykła wyprawa w najnowsze miejsce znów niesie prawdziwe ryzyko. Tak zapowiadały to wpisy „Co nowego?” z 0.1.51 („Od 11. poziomu stwory w najnowszym miejscu są silniejsze. Długa wyprawa w najnowsze miejsce może się skończyć omdleniem.”) i z 0.1.52 („Od 30. poziomu najnowsze miejsce jest trudniejsze także z towarzyszami. Najdłuższa wyprawa czasem kończy się omdleniem.”), czyli `huntCurve` z „Trudniejszych wypraw” (611 między B a C, 612 C, 613 C, 614 C; od 30. poziomu średnio ok. 9% omdleń gracza okazjonalnego i zaangażowanego z towarzyszami). Ta krzywa kończy się jednak na 96. poziomie, a od tamtej pory gracze dostali ewolucje, kolejne Tiery, mocniejsze mikstury i silniejszych towarzyszy, więc realistyczny gracz przestał mdleć także niżej.
 
 **Wybór autora: B (ok. 20%).** Do wyboru były trzy cele dla zwykłej wyprawy 4 h w najnowsze miejsce, postać z dwoma towarzyszami: A ok. 10% (wyprawa godzinna 2–3%), B ok. 20%, C ok. 5%. W każdym o miejsce niżej najwyżej 1–2%, o dwa miejsca niżej ok. 0%, poziomy 1–29 bez zmian, Trudna i Piekielna wyprawa ze swoimi mnożnikami na dokładkę, a drużyna trzech graczy z podobnym ryzykiem jak postać z towarzyszami.
@@ -14015,6 +14017,8 @@ Ten sam gracz (poz. 33) na czacie gry: „guzik powrotu na górę zakładki. Nie
 
 ## Wersja 0.4.64 (19.11.2026): trudniej od 100. poziomu klasy i silniejsi towarzysze (1207 A)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.classLevelCurve` zniknęło. Krzywa towarzyszy (`companions.classLevelCurve`) zostaje.*
+
 Autor: „trzeba też w obliczu zmian wzmocnić towarzyszy jakoś, bo po zmianach - bez drużyny ciezko bedzie walczyć”, a potem: „Ale od 100ego też zwiekszyc mielismy poziom trudnosci tylko słabiej (nie wiem czy zwiekszyles) to wypadaloby też wzmocnić towarzyszy od 100ego”. Od 100. poziomu dotąd zwalniały tylko poziomy (0.4.46), a stwory rosły w siłę dopiero od 250. poziomu klasy (0.4.57, 0.4.60). Na stronie ocen autor wybrał 1207 A: od 100. poziomu klasy stwory rosną równo do dwa razy silniejszych tuż przed 250., a od 250. zostają trzy razy silniejsze, jak dotąd.
 
 1. **Stwory od 100. poziomu klasy (1207 A).** Stwór rośnie z poziomem klasy postaci, która z nim walczy: na 100. poziomie klasy jest taki jak dotąd, na 249. dwa razy silniejszy (cios i HP po ×1,4142, czyli √2), a pomiędzy równo (na 175. cios i HP po ×1,21). Od 250. jest trzy razy silniejszy, jak dotąd (`mythGame`), a 25% za każdego gracza Drużyny poza pierwszym dalej dochodzi dopiero od 250.
@@ -14173,6 +14177,8 @@ Zgłoszenie gracza (wersja 0.4.56): „W labiryncie przy walce z bossem poziomu 
 
 ## Wersja 0.4.60 (19.11.2026): od 250. poziomu klasy, nie stwora
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.mythGame` zniknęło.*
+
 Autor (19.11.2026), o wersji 0.4.57: „to miało byc od 250 poziomu klasy, mam nadzieje ze tak zrobiles”, a potem: „wszystkie te obwarowania trudnosci sa od poziomu klasy co podałem”.
 
 1. **Trzy razy silniejsze stwory od 250. poziomu klasy postaci, która walczy.** W 0.4.57 liczył się poziom stwora. Teraz postać od 250. poziomu klasy spotyka każdy stwór trzy razy silniejszy (cios i HP ×1,7321), gdziekolwiek walczy, także w niższych miejscach. Postać poniżej 250. poziomu klasy spotyka stwory takie jak dawniej, także te od 250. poziomu. W danych jest `monsters.mythGame.fromClassLevel` (250) zamiast `fromLevel` i `toLevel`. W walce postaci samej dalej połowa (`soloGrowth`). *Od 1207 A stwory rosną już od 100. poziomu klasy, do dwa razy silniejszych na 249., a towarzysze od 100. poziomu klasy są silniejsi: zob. „Trudniej od 100. poziomu klasy i silniejsi towarzysze”.*
@@ -14231,6 +14237,8 @@ Autor: „Dodaj też opcje Piekielnej wyprawy - 2 razy trudniejsza niz Trudna wy
    - Przykład z szacunku zagrożenia: typowy Wojownik bez towarzyszy w Omszałych Głazach (26–30), wyprawa godzinna, szansa omdlenia: zwykła / Trudna / Piekielna. Na 40. poziomie: 0% / 3% / 91,5%. Na 60. poziomie: 0% / 0% / 3,7%.
 
 ## Wersja 0.4.57 (19.11.2026): od 250. poziomu co najmniej trzy razy trudniej, drużyna jeszcze bardziej
+
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.mythGame` i `monsters.perPlayer` zniknęły.*
 
 Autor (19.11.2026): „grę od 250tego trzeba zrobić też jeszcze trudniejszą, tam wchodzą juz potezne przedmioty i wszystko, tak z 2 razy trudniej, szczególnie z drużyną”, a potem: „trudność jest za niska dla wysoko lvlowych postaci. Od 250ego wzrost 3-krotny minimum, bo to jest żart co się dzieje, jak szybko lecą z lvlami, na nic te Twoje symulacje”.
 
@@ -18358,6 +18366,8 @@ Autor: „615 A”, „616 A - akcept, ale muszą być zwijalne budynki i ludzie
 
 ## Trudniejsze wyprawy (4.11.2026, w grze od 0.1.51, z towarzyszami od 0.1.52)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.huntCurve` i `challenge.strength` zniknęły. Odpoczynek po walce, Trudna i Piekielna zostają.*
+
 Autor: „utrudniamy, nie przesadzamy, ale utrudniamy”, „robimy mid-high dla casuali trudność od zera przeglądając i mid dla graczy”, „Chcemy tez utrudnić niżej poniżej 30 lvlu”, a na pytania: „611 miedzy B a C, 612 C (musi byc motywacja do drużyny/towarzyszy) 613 C” i „614 C”.
 
 1. **Jak było.** W symulacji 4-godzinna wyprawa (10 walk) w najnowszym miejscu na poziomach 10–60 prawie nigdy nie kończyła się omdleniem (0–1%), także na pierwszym poziomie miejsca. Gracz na 33. poziomie nie przegrał żadnej walki.
@@ -20270,6 +20280,8 @@ Autor: „Jeśli zadna proba jest niewzieta z Prob gildii niech podswietla sie i
     - Kropki Gildii sprawdzono w przeglądarce na telefonie: zakładka Społeczność i część „Bestia” strony Gildii.
 
 ## Trudność po 50. poziomie: odpowiedzi autora 438 (2.11.2026)
+
+*Od 0.8.96 nie ma już połowy wzrostu w walce w pojedynkę (438.3 A, `monsters.soloGrowth`): Wieża Solo i zdarzenia mają własne tabele siły według poziomu stwora (zob. „Ten sam stwór jest tak samo silny dla każdego”).*
 
 Autor (432 A): „na pierwszych poziomach do 50ego może być łatwiej, ale pozniej curve trudnosci musi troche rosnac i od 100ego być mid”. Odpowiedzi: „438.1 B / 438.2 A / 438.3 A”.
 
@@ -23121,6 +23133,8 @@ Pomysł gracza przysłany przez autora 24.12.2026: „Żeby można było edytowa
 
 Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Flaga jest włączona od 0.8.74, w grze i na wersji testowej. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
 
+*Od 0.8.96 karę Najeźdźcy ustalają walki próbne i może być ujemna (zob. „Najazdy: kara i wzmocnienie z walk próbnych”).*
+
 Decyzje autora:
 
 1. **Zgoda.** Postać raz wybiera, czy jej Szczelina jest otwarta. Potem zmienia to tylko za Punkty Systemu. Zakłócać cudze wyprawy może tylko ta, której Szczelina jest otwarta, i sama musi wybrać, czyją.
@@ -24178,7 +24192,7 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
-8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+8. Od 0.8.96 każdy groźny stwór ma w swoim miejscu własny cios i własne HP (`wanted.variants` w `data/settlement.json`), więc nie mnoży się już przez siłę miejsca. Gdy zmieni się siła postaci, te liczby trzeba dobrać od nowa.
 
 ## Łagodniejszy groźny list gończy (27.12.2026, od 0.8.95)
 
@@ -24356,6 +24370,23 @@ Autor przyjął makietę na telefon (3747) i na komputer (3748) z jedną uwagą:
 9. **Aplikacja na iPhone'a** ma nową planszę, gdy ma ją gra: jej części stoją między znacznikami `[Nowa Osada]`.
 10. **Testy:** `test/osada-board.test.js` (rysunki, plan, ekran), a otwieranie miejsc i kropki te same testy sprawdzają na obu planszach (`test/pace-page.test.js`, `test/resident-relation-page.test.js`, `test/andrzejki-page.test.js`). `tools/layout-check.cjs` pilnuje na każdym ekranie, żeby nazwy na narysowanych planszach nie zachodziły na siebie ani nie wychodziły poza planszę.
 
+## Najazdy: kara i wzmocnienie z walk próbnych (27.12.2026, od 0.8.96)
+
+Gracze pisali, że summonerzy są najsilniejsi, a w Najazdach trudno kogokolwiek pokonać. Autor po pomiarach: „Dolicz mikstury obrońcy do jego siły jeszcze w 0.8.96, a też te formy, które jako obrońcy wygrywają najczęściej niech powodują mniejszą karę u Najeźdźcy. Niech kara może być też ujemna, jeśli Najeźdźca jest słabszy niż Obrońca i wzmacnia wspomnianego.” Wynik poznał słowami i przyjął razem z całym wydaniem: „Jak będzie wszystko gotowe i przejdzie testy to wpuszczaj te stwory i wszystko, wdrażaj 0.8.96”.
+
+1. **Co było źle.** Policzone na 548 prawdziwych postaciach i 338 prawdziwych wyprawach (`tools/summoners-census.mjs` i `tools/summoners-fights.mjs` na gałęzi roboczej). Formy z przywołańcami jako całość nie wygrywały częściej od innych. Najlepiej broniły się Arcydruid, Wybraniec Peruna i Druid, w około 9 walkach na 10. Najeźdźca wygrywał 39 walk na 100, z obrońcami z poziomów 200–249 19, a od 250. poziomu 5, bo siła obrony nie liczyła mikstur, a te oddają tam obrońcy około 85% HP.
+2. **Jedna reguła zamiast liczb dla form.** Gra toczy 40 walk próbnych tych samych dwóch stron, dokładnie takich jak ostatnia walka: z HP, które zostanie po wyprawie, z miksturami i z tymi, którzy poszli (`invasionTrials` w `src/engine/invasions.js`, liczby w `trials` w `data/invasions.json`). Po każdej wygranej Najeźdźca robi się trochę słabszy, po każdej przegranej trochę silniejszy, coraz mniejszymi krokami. Siła, przy której obie strony wygrywają tak samo często, to jego kara albo wzmocnienie. Liczą się więc mikstury, przywołańcy, leczenie i wszystko, czego nie widzi Moc, a po zmianie balansu niczego nie trzeba dobierać od nowa.
+3. **Granice.** Kara zostaje najwyżej −90%, wzmocnienie sięga +100% HP i siły ciosów (`penalty.boost`). Najsłabszym, których wpuszcza lista, wystarcza zwykle +42%, a więcej niż +100% potrzebowałoby 6 na 100 z nich. Na granicy stoi jedna para na 100 i tylko tam okno mówi, jaka jest szansa. W walkach to 15 na 100 i tyle samo mówi gra. Poza tym teksty nigdzie nie obiecują równych szans.
+4. **Lista mówi słowem, okno liczbą.** Lista liczy tylko z siły, już z miksturami, i nie toczy walk: drużyna jest „słabsza”, „podobna” albo „silniejsza” (`strength.similar`), a najbliższe siłą stoją najwyżej. Karę albo wzmocnienie podaje dopiero okno wyprawy (`GET /api/invasions/targets/:id`). Jedno nie przeczy drugiemu: przy „słabszej” wzmocnienie ponad 5% trafia się raz na 100, a przy „silniejszej” kara ponad 5% trzy razy na 100.
+5. **Atak idzie z liczbą, którą pokazało okno.** Ziarno walk próbnych to wyprawa i Najeźdźca, więc każde spojrzenie daje to samo. Gdy postać zmieni się między spojrzeniem a atakiem, gra prosi, żeby zajrzeć jeszcze raz, i nie zabiera Najazdu. Zmierzona siła zostaje w `invasions.ratio`, a z niej biorą się kara, Honor, Odłamki i łupy.
+6. **Łupy.** Wzmocniony Najeźdźca zgarnia tyle co równy, czyli najwyżej 10% złota i materiałów i zwykły Honor z Odłamkami, nigdy więcej. Na prawdziwych wyprawach jego wygrana to zwykle złoto z 0,34 godziny jego własnych wypraw (dotąd 0,43), więc na najsilniejszych się nie zarabia.
+7. **Nic nie zdradza końca wyprawy.** Taka, która skończy się omdleniem albo odwrotem, staje do walk próbnych zużyta jak zwykle, w komplecie i z miksturami (`foreseenSide`).
+8. **Wynik** (prawie 3500 par po 12 walk na tych samych postaciach). Najeźdźca wygrywa 50 walk na 100. Według poziomu obrońcy (25–59, 60–99, 100–149, 150–199, 200–249, od 250): 50, 51, 51, 52, 50 i 36, przedtem 39, 41, 54, 40, 19 i 5 (od 250. poziomu to tylko 44 pary i częściej działa granica). Najeźdźca wyraźnie słabszy: 48 zamiast 8. Formy z przywołańcami wygrywają jako Najeźdźca 50, a jako obrońca 51, inne 51 i 49. Rozrzut form spadł z 13 do 4 punktów w ataku i z 18 do 4 w obronie: Druid broni się w 51 walkach na 100, Arcydruid w 66, a Wielki Inkwizytor wygrywa jako Najeźdźca 53 zamiast 11.
+9. **Czas.** 40 walk próbnych to średnio około 20 ms pracy serwera, a w najdłuższych parach na wysokich poziomach do 0,6 s. Toczą się raz, gdy gracz otwiera okno, i raz przy ataku.
+10. **Najazdy wysłane wcześniej** zostają takie, jak je widział Najeźdźca: kara bez zmian, a kto był słabszy, nie dostaje wzmocnienia (migracja `0354_even_invasions.sql`).
+11. **Teksty** po polsku i po angielsku: „Kara Najeźdźcy” i „Wzmocnienie Najeźdźcy” w oknie, w wyniku, w raporcie, w Zasadach i w FAQ. Kwestie narratora się nie zmieniły i dalej są prawdziwe.
+12. **Testy:** `test/invasions.test.js`, `test/invasions-page.test.js`, `test/house-api.test.js`. `tools/invasions-sim.mjs` liczy karę tak samo jak gra.
+
 ## Poszukiwany na długiej wyprawie (27.12.2026, od 0.8.96)
 
 Gracz szukał poszukiwanego dziesięć godzin i go nie spotkał. Zgłoszenie sprawdzone: kto ma list w ręku, widzi pergamin z miejscem na ekranie Eksploracji, w krainie i w samym miejscu, a każda walka na wyprawie ma 18% szans na spotkanie, więc na 4 godzinach pech zdarzał się raz na siedem razy. Autor: „Tak niech na wyprawie od 4 godzin w górę poszukiwany z listu trafiał się zawsze. W grze jakoś trzeba gdzieś o tym poinformować, że długa eksploracja mocno zwiększa szansę na spotkanie poszukiwanego (ale nie mówimy, że 100%, niech to będzie schowane pod rąbkiem tajemnicy)”.
@@ -24371,9 +24402,9 @@ Autor, gdy Obóz i Osada miały już nowe plansze: „Zapomniałeś o nowej plan
 1. **Przełącznik `COURT_BOARD`** stawia nową planszę w miejsce starej (`GUILD_BOARD` zostaje i mówi, że gildia ma planszę zamiast zakładek).
 2. **To ten sam gród w nowej kresce:** zamek na skale między rzeką a lasem, dwa dziedzińce ze schodami, studnia, ognisko i te same osiem miejsc pod tymi samymi nazwami. Nowa jest tylko zima, której stary gród nie miał. Herb, opis gildii, Sława tygodnia, złote kropki, lista miejsc na komputerze i wskazania narratora zostają bez zmian.
 3. **Rysuje go to samo, co Osadę** (`src/client/place-board.js`), z własnego planu (`src/client/guild-court-plan.js`) i rysunków (`src/client/art/guild-court/`). Jedno i drugie robi `python3 -I tools/place-board-art.py grod` z surowych rysunków (`art/references/grod/`, opis w `WHERE.md`). Mury mają własny odcień pod maską, bo w barwie ziemi robiły się niebieskie.
-4. **Oblężenie toczy się na tym samym zamku** (`src/client/guild-siege.js`), zimą pod śniegiem: siedem odcinków leży na nowych murach i dziedzińcach, a ich działanie, kolory i kolejność się nie zmieniły. Tło jest przygaszone pod znakami, na śniegu mocniej. Gdyby pole oblężenia zostało na starym rysunku, gildia miałaby jeden zamek na planszy, a drugi w oblężeniu.
+4. **Oblężenie toczy się na tym samym zamku** (`src/client/guild-siege.js`), zimą pod śniegiem: siedem odcinków leży na nowych murach i dziedzińcach, a ich działanie, kolory i kolejność się nie zmieniły. Tło jest przygaszone pod znakami, na śniegu mocniej. Gdyby pole oblężenia zostało na starym rysunku, gildia miałaby jeden zamek na planszy, a drugi w oblężeniu. Autor przyjął je 27.12.2026 (3755).
 5. **Na laptopie** (1366 px) obok planszy zostaje 190 px, więc „Powrót” stoi nad herbem i nazwą, a miejsca na liście jedno pod drugim.
-6. **Zostają na starych rysunkach:** mała brama na mapie za Bramą Wypraw i filmiki w samouczku oblężenia, które pokazują stary zamek. Filmiki trzeba kiedyś nagrać od nowa (`tools/siege-clips.cjs`).
+6. **Filmiki w samouczku oblężenia** są nagrane od nowa na nowym zamku: tych samych pięć, tej samej wielkości i prawie tak samo długich, po polsku i po angielsku. Nie ma na nich śniegu, bo zostaną w grze dłużej niż zima. Na zajętym komputerze `tools/siege-clips.cjs` z `--slow 3` zwalnia stronę na czas nagrania, więc obraz jest płynny, a filmik trwa tyle, co zawsze. Na starym rysunku została tylko mała brama na mapie za Bramą Wypraw.
 7. **Aplikacja na iPhone'a:** części nowego grodu stoją między znacznikami `[Nowy Gród]`, a style wspólne z Osadą między `[Plansze miejsc]`.
 8. **Testy:** `test/guild-court.test.js` (rysunki, plan, odcinki oblężenia na starym i nowym zamku, ekran).
 
@@ -24388,3 +24419,34 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
 6. **Komputer z paskiem przewijania.** W Windows pasek zabiera 15 px strony, a testy w przeglądarce domyślnie go chowają. Najciaśniej jest na 1280 px (ekran 1920 px przy 150%, małe laptopy), gdzie obok gry stoi jeszcze czat. Nowe plansze Osady i grodu mają tam nazwę nad planszą albo węższą kolumnę planszy (przy ekranie powiększonym do 125–150%), a od 1356 px wszystko obok siebie, jak zaprojektowano.
 7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
+
+## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
+
+Autor (27.12.2026) o Piekielnych wyprawach w najwyższym miejscu: „trudność jest chyba trochę za niska”. A o tym, jak ją podnieść: „Nie można zwiększać trudności jakimiś współczynnikami, musiałbyś działać na bazie stworów samych w sobie” i „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.”
+
+Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie testy to wpuszczaj te stwory i wszystko, wdrażaj 0.8.96”. Wiedział wtedy, że zwykła postać z dwoma towarzyszami przegra Piekielną w najwyższym miejscu 8 razy na 10, od 200. poziomu 5–6 razy, 10 poziomów niżej 4 razy, 20 poziomów niżej 1–2 razy, a 30 poziomów niżej najwyżej raz; Trudną najwyżej raz na 10; trzy osoby w Przymierzu przegrają Piekielną 5–6 razy na 10, a od 200. poziomu 2 razy; tempo zostanie prawie takie jak dotąd do 100. poziomu i będzie o około 27% wolniejsze od 101.
+
+1. **Zasada.** Na wyprawie ten sam stwór na tym samym poziomie ma tyle samo HP i bije tak samo mocno, kto by z nim nie walczył, a w każdym innym module ma jedną siłę dla wszystkich. Nie liczy się poziom postaci ani klasy, towarzysze, Drużyna ani to, czy miejsce jest dla kogoś najwyższe. Silniejszy jest tylko na Trudnej i Piekielnej wyprawie, bo tę trudność gracz wybiera i widzi. Trudność zmienia się liczbami stworów, nigdy regułą, która patrzy na gracza. Pilnuje tego `test/one-strength.test.js`.
+2. **Zniknęło siedem reguł** z `data/balance.json` razem z kodem: `monsters.huntCurve` i `monsters.newestPlace` (silniejsze stwory w miejscu, do którego postać właśnie dorosła), `classLevelCurve` i `mythGame` (silniejsze od 100. i od 250. poziomu klasy postaci), `perPlayer` (silniejsze z każdym graczem Drużyny), `soloGrowth` (słabsze, gdy ktoś walczy sam) i `challenge.strength` (o 1/10 silniejsze od 30. poziomu). Zostaje to, co wynika z samego stwora: jego poziom (`midGame`, `coop`, `lateGame`, `endGame`, `weaker`, `hpGrowth`) i liczba stworów w grupie (`groupFactor`).
+3. **Siła miejsca jest w jego stworach** (`attack.damageFactor` i `hpFactor` w `data/monsters.json`): nowe liczby ma 351 z 360. Miejsca 1–10 są bez zmian. Od 61. poziomu każdy stwór bije według swojej natury (szybki lżej, powolny i ciężki mocniej), a całe miejsce ma jedną siłę, dobraną pomiarem: zwykła postać z dwoma towarzyszami przegrywa w nim Piekielną, gdy miejsce się dla niej otwiera, 80–90 razy na 100, a od 201. poziomu coraz rzadziej, do około 55 od 216. Miejsca 321–380 są silniejsze tylko o tyle, żeby żadne nie było słabsze od 316–320.
+4. **Stwory niższych krain mają być łatwiejsze.** Autor: „powinny stare stwory w niższych krainach być łatwiejsze, naturalnie”. Dlatego miejsca 61–200 są o 11–28% lżejsze niż w pierwszej wersji tej zmiany, w której Piekielną w miejscu, z którego dopiero się wyrosło, przegrywało się średnio co drugi raz. Ceną jest Trudna, od 61. poziomu prawie bez ryzyka. Jednego i drugiego naraz nie da się osiągnąć samymi stworami: Piekielna jest dwa razy mocniejsza od Trudnej, a miejsce o trzy niższe tylko o około 1/4 słabsze, więc gdyby Trudna była groźna w najwyższym miejscu, Piekielna byłaby taka i w kilku niższych.
+5. **Jak trudne są wyprawy.** Przegrane 4-godzinne wyprawy ze 100 w najwyższym miejscu, zwykła postać z dwoma towarzyszami (`tools/usual-characters.mjs`), w 0.8.95 → teraz, od najłatwiejszego do najtrudniejszego miejsca w przedziale:
+
+   | Miejsca | Zwykła | Trudna | Piekielna |
+   | --- | --- | --- | --- |
+   | 61–100 | 0 → 0 | 2–38 → 0–16 (średnio 6) | 83–98 → 80–90 (średnio 86) |
+   | 101–200 | 0 → 0–1 | 0 → 0–9 (średnio 1) | 0–48 → 81–91 (średnio 86) |
+   | 201–215 | 0 → 0 | 0–2 → 0–7 | 7–68 → 63–88 (średnio 74) |
+   | 216–320 | 0 → 0–1 | 0–2 → 0–7 | 2–37 → 42–62 (średnio 55) |
+   | 321–400 | 0 → 0 | – | 0–11 → 0–42 (średnio 9) |
+
+   Powyżej ok. 250. poziomu jest za mało prawdziwych postaci, żeby policzyć z nich zwykłą, więc wyniki od 321. miejsca są tylko przybliżone.
+6. **Niższe miejsca i trójka.** Piekielna w miejscu, z którego dopiero się wyrosło: 0 → 27 ze 100 na 61–100. poziomie, 20 na 101–200. i 19 na 201–300.; Trudna zostaje tam bez ryzyka. Trzy osoby w Przymierzu (bez towarzyszy) w najwyższym miejscu: Trudna 34 → 2 na 60–90. poziomie, wyżej 0; Piekielna 97 → 50, 78 → 57 na 105–195. i 24 → 20 na 205–290. Trójka ma więc do ok. 90. poziomu dużo łatwiej niż dotąd, bo stwory nie rosną już z liczbą graczy.
+7. **Z kim się idzie** (`tools/roles-census.mjs` na gałęzi roboczej, 27.12.2026, 566 postaci z ostatnich 7 dni i 234 wyprawy z ostatniej doby). Dwóch towarzyszy ma 59% postaci na 50–59. poziomie, 73% na 60–69., około 80% na 80–119. i prawie wszystkie od 120. Do Przymierza prawie zawsze idą trzy osoby (53 wyprawy), rzadko dwie (13). Dwie osoby bez towarzyszy mają na 92–160. poziomie dużo trudniej niż dotąd. Autor: „możesz to tak zostawić, przecież wystarczy, że dobiorą trzecią osobę.”
+8. **Poziomy 11–60** mają iść tak szybko jak dotąd. Siła tych miejsc jest dobrana najlepszym doświadczeniem na godzinę, jakie zdobędzie tam nowa postać. Średnio w pięciu poziomach wychodzi od ×0,89 do ×1,11 dzisiejszego tempa, tylko na 21–25 zwykła postać idzie o 1/5 szybciej, a słabsza o ćwierć o 1/5 wolniej. Lepiej się nie da: dotąd miejsce słabło, gdy postać z niego wyrosła, więc obie szły na Trudną albo Piekielną w miejscu niżej, a teraz to miejsce zostaje tak samo silne i jedna liczba nie pasuje obu. Powyżej 60. poziomu najlepsze doświadczenie na godzinę spada o 7% (61–100), o 27% (101–200) i o 26% (201–300). Tracą ci, którzy zarabiali na Piekielnej: daje ona o połowę więcej doświadczenia niż Trudna, więc gdy przestaje się opłacać, ubywa jedna trzecia. Zwykła i Trudna dają tyle co dotąd.
+9. **Poza wyprawami trudność jest taka jak była.** Każdy stwór ma tam swoje dawne liczby (`outsideTrips`), a każdy moduł własną tabelę siły według poziomu stwora (`strengthByLevel`): Labirynt, Portale, Wieża Solo i Wieża Przymierzy, Sala prób, zdarzenia, Leże Bestii, strażnicy Podboju i Postrachy Krainy. Karty i Wyprawa Gildii biorą dawne liczby bez tabeli. Ten sam stwór ma więc na wyprawie większe liczby niż na tym samym poziomie np. w Portalu, choć sam Portal jest tak trudny jak był. Z 1950 walk, porównanych w obu wersjach, trzy skończyły się inaczej. Łatwiej jest tylko w Portalach i na piętrach Wieży Przymierzy daleko poniżej tego, dokąd postać zwykle dochodzi.
+10. **Poszukiwani** mają w każdym miejscu własny cios i własne HP (`wanted.variants`), osobno na zwykłym i na groźnym liście. Wyniki są jak w 0.8.95: groźny list kończy się porażką 0–2 razy na 10, tuż przed ewolucją około 3, a jego cios zabiera zwykle 1/3 HP. Policzone z tym, że na wyprawie od 4 godzin poszukiwany jest pewny (`sureFrom`).
+11. **Co się nie zmienia:** Moc postaci, doświadczenie, złoto i łupy z wygranej wyprawy.
+12. **Do poprawienia kiedyś:** dwie elity stoją w miejscach o różnej sile, a mają jedną. Błędnica (1–15) musiała zostać taka jak dotąd, więc na 11–15 bije o połowę lżej niż zwykłe stwory. Licho (26–50) ma siłę dobraną do 26. poziomu, bo mocniejsze odbierałoby samotnej postaci walki, które dziś wygrywa, i na 36–50 też bije ponad połowę lżej niż zwykłe stwory. Pomogłyby osobne elity dla miejsc 11–15 i 36–50.
+13. **Dwie starsze reguły dalej patrzą na drużynę** i w 0.8.96 zostają bez zmian: `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`).
+14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.

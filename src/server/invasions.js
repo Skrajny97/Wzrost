@@ -20,6 +20,7 @@
 import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, mountStage, questPeriod } from '../engine/index.js';
 import {
   explorerPower,
+  foreseenSide,
   honorRank,
   invaderPenalty,
   invasionBand,
@@ -32,10 +33,12 @@ import {
   invasionReach,
   invasionRules,
   invasionSide,
+  invasionSideWord,
   invasionsLeft,
   invasionThreat,
   invasionTime,
   invasionToll,
+  invasionTrials,
   tollShare,
   withToll,
 } from '../engine/invasions.js';
@@ -138,6 +141,37 @@ export const breakRefused = () => error(409, 'breakError');
 // The invasion of an exploration as the database has it, or none.
 export const invasionRead = (db, characterId, seed) => db.prepare('SELECT * FROM invasions WHERE target_id = ? AND seed = ?').bind(characterId, seed);
 
+// Who set out on the exploration of `player` (the explorer: its row, gear and
+// activity), for its last fight: the character at the levels it set out with
+// and those who went along (partyOf).
+function setOut(player) {
+  const { row, activity } = player;
+  const options = JSON.parse(activity.options ?? '{}');
+  const { level, classLevel } = options.levels ?? { level: row.level, classLevel: row.class_level };
+  const { companions, echoes, potions, healBelow } = partyOf(options, level, classLevel);
+  const own = fighterOf(player);
+  return { fighter: { ...own, character: { ...own.character, level, classLevel } }, companions, echoes, potions, healBelow };
+}
+
+// How many times stronger the character of `row` (`fighter`) is than the
+// side of the exploration `trip` (tripsStatement), by trial fights of the two
+// (invasionTrials): what the card of the target shows and what the attack
+// goes by. The trials have the exploration's and the Najeźdźca's seed, so
+// every look finds the same, as long as the Najeźdźca is as it was.
+// null for an exploration that is over.
+async function triedRatio(db, trip, row, fighter) {
+  const reckoned = reckonedRatio(trip, row.level, invasionPower(fighter, content()));
+  const [explorer, kept] = await Promise.all([loadCharacter(db, trip.id), db.prepare(HUNT_END).bind(trip.id, trip.seed).first('hunt')]);
+  if (!explorer?.activity || explorer.activity.seed !== trip.seed || !kept) return null;
+  const side = foreseenSide(JSON.parse(kept), setOut(explorer), content());
+  return invasionTrials({ ...side, invader: fighter, reckoned, seed: `${trip.seed}:${row.id}` }, content());
+}
+// How an exploration ends for those who went (invasionSide), out of the whole
+// of it as it was simulated.
+const HUNT_END = `SELECT json_object(${['result', 'hpEnd', 'maxHp', 'manaEnd', 'companions', 'partners', 'potionsUsed'].map((key) => `'${key}', json_extract(hunt, '$.${key}')`).join(', ')}) AS hunt FROM hunt_runs WHERE character_id = ? AND seed = ?`;
+// And by the strengths alone, as the list has it, for one of `power` at `level`.
+const reckonedRatio = (trip, level, power) => invasionRatio({ power, level }, { power: trip.power, level: trip.trip_level }, content());
+
 // What an invasion comes to: who won, the fight, what each side gets and
 // what the lost defence costs. `player` is the explorer (its row, gear and
 // activity) and `hunt` its exploration as it was simulated when it set out.
@@ -146,12 +180,9 @@ function outcomeOf(invasion, player, hunt) {
   const { row, activity } = player;
   const none = { winner: 'none', fight: null, prize: null };
   if (!hunt || !activity || activity.seed !== invasion.seed) return none;
-  const options = JSON.parse(activity.options ?? '{}');
-  const { level, classLevel } = options.levels ?? { level: row.level, classLevel: row.class_level };
-  const { companions, echoes, potions, healBelow } = partyOf(options, level, classLevel);
-  const own = fighterOf(player);
-  const fighter = { ...own, character: { ...own.character, level, classLevel } };
-  const side = invasionSide(hunt, { fighter, companions, echoes, potions, healBelow });
+  const party = setOut(player);
+  const { level, classLevel } = party.fighter.character;
+  const side = invasionSide(hunt, party);
   if (!side) return none;
   const { fighter: invader } = JSON.parse(invasion.invader);
   const penalty = invaderPenalty(invasion.ratio, content());
@@ -167,7 +198,7 @@ function outcomeOf(invasion, player, hunt) {
           level,
           classId: gearKey(row.class_id, row.evolution, content()),
           classLevel,
-          wornSlots: own.equipped.map((item) => item.slot),
+          wornSlots: party.fighter.equipped.map((item) => item.slot),
           areaId: hunt.areaId,
           seed: `${invasion.seed}:${invasion.id}`,
         },
@@ -267,6 +298,7 @@ export async function invasionClaim(db, row, player, hunt, now) {
       report.entries.push({ t: at, type: 'fight', fight: report.fights.length - 1, text: `${entry} ${won ? words.entryWon : words.entryLost}` });
       // Its words come with it, as the report's other parts have theirs.
       const penalty = percent(invaderPenalty(row.ratio, content()));
+      const handicap = penalty > 0 ? filled(words.withPenalty, { penalty }) : penalty < 0 ? filled(words.withBoost, { boost: -penalty }) : null;
       report.invasion = {
         won,
         fight: report.fights.length - 1,
@@ -275,7 +307,7 @@ export async function invasionClaim(db, row, player, hunt, now) {
         texts: {
           title: won ? words.wonDefence : words.lostDefence,
           text: filled(won ? words.wonDefenceText : words.lostDefenceText, { name, toll: decimalText(tollTaken(prize), content()) }),
-          penalty: penalty > 0 ? filled(words.withPenalty, { penalty }) : null,
+          penalty: handicap,
           prize: won ? words.chest : words.taken,
           revenge: won || row.revenge ? null : filled(words.revengeReport, { hours: rules().limits.revengeHours }),
           shards: words.shards,
@@ -380,11 +412,12 @@ function tripsStatement(db, row, now, { where, binds }) {
     .bind(row.id, now - limits.revengeHours * HOUR, day, day, row.id, row.id, ...binds, now + target.secondsLeft * 1000, target.minutes, row.user_id, row.id, row.user_id, row.user_id, row.level, MOST_READ, limits.received);
 }
 
-// One of those explorations as the list and its window show it, for a
-// Najeźdźca of `power` at `level`: with the chance, the threat, the penalty
-// and what a win brings; `reach` says why it cannot be invaded, if so.
-function targetView(trip, power, level, now) {
-  const ratio = invasionRatio({ power, level }, { power: trip.power, level: trip.trip_level }, content());
+// One of those explorations as the list shows it, by the strengths alone
+// (reckonedRatio): how strong its side is (`side`) and why it cannot be
+// invaded, if so (`reach`); and as its window does (getTarget), by the trial
+// fights (triedRatio): the chance, the penalty or, below zero, the
+// strengthening, and what a win brings.
+function targetView(trip, ratio, now) {
   const chance = invasionChance(ratio, content());
   const area = areaFor(trip.region_id, trip.level, content());
   return {
@@ -398,6 +431,7 @@ function targetView(trip, power, level, now) {
     party: JSON.parse(trip.party),
     ratio,
     reach: invasionReach(ratio, content()),
+    side: invasionSideWord(ratio, content()),
     chance: percent(chance),
     threat: invasionThreat(chance, content()),
     penalty: percent(invaderPenalty(ratio, content())),
@@ -460,10 +494,11 @@ function view({ rift, trips, own }, player, now) {
   const { row } = player;
   const { target } = rules();
   const power = invasionPower(fighterOf(player), content());
-  const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, power, row.level, now)) : [];
-  // The best chance first, and of an equal one the nearest in strength, so
-  // the strong leave the weak to those who can reach no one else.
-  const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || b.chance - a.chance || a.penalty - b.penalty || a.endsAt - b.endsAt);
+  const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, reckonedRatio(trip, row.level, power), now)) : [];
+  // The nearest in strength first, so the strong leave the weak to those who
+  // can reach no one else.
+  const far = (one) => Math.abs(Math.log(one.ratio / rules().strength.even));
+  const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || far(a) - far(b) || a.endsAt - b.endsAt);
   const taken = own.filter((one) => one.invader_id === row.id && one.revenge && one.winner !== 'none');
   const fights = own.map((one) => fightView(one, row.id, taken.some((later) => later.target_id === one.invader_id && later.created_at > one.settled_at)));
   const honor = rift.honor ?? 0;
@@ -486,7 +521,7 @@ function view({ rift, trips, own }, player, now) {
     history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
     // The toll at most of this explorer, whatever the Najeźdźca's Kara.
-    numbers: { toll: tollPercent(0, cellarOf(rift.house, now)), most: percent(penalty.most), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
+    numbers: { toll: tollPercent(penalty.edge, cellarOf(rift.house, now)), most: percent(penalty.most), boost: percent(penalty.boost), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
   };
 }
@@ -581,10 +616,48 @@ export async function setRift(context) {
   return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ text, character: characterView(after, now) }));
 }
 
-// POST /api/invasions/attack { id }: the exploration under way of the
-// character `id` invaded. Everything is asked anew, as the list may be
-// old; the batch holds only while the exploration goes on, nobody has
-// invaded it and the day's limits still allow it.
+// The exploration of the character `id` as the character of `player` may
+// invade it now, everything asked anew, as the list may be old (`trip`); the
+// character as it would fight (`fighter`) and how many invasions it has made
+// today (`made`).
+async function targetNow(db, player, id, now) {
+  const { row } = player;
+  if (!Number.isSafeInteger(id)) throw error(409, 'goneError');
+  const [rift, found] = await db.batch([
+    db.prepare(`SELECT (SELECT open FROM rifts WHERE character_id = ?) AS open, (${MADE}) AS made`).bind(row.id, row.id, today(now).key),
+    tripsStatement(db, row, now, { where: 't.character_id = ?', binds: [id] }),
+  ]);
+  if (rift.results[0].open !== 1) throw error(403, 'shutError');
+  const trip = found.results[0];
+  const { from, to } = invasionBand(row.level, content());
+  if (!trip || trip.trip_level < from || trip.trip_level > to || !invasionTime({ minutes: trip.minutes, endsAt: trip.ends_at }, now, content())) throw error(409, 'goneError');
+  const fighter = fighterOf(player);
+  if (invasionReach(reckonedRatio(trip, row.level, invasionPower(fighter, content())), content())) throw error(409, 'goneError');
+  return { trip, fighter, made: rift.results[0].made };
+}
+const MADE = `SELECT COUNT(*) FROM invasions WHERE invader_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none'`;
+
+// GET /api/invasions/targets/:id: one exploration within reach for its
+// window, with the penalty or the strengthening its trial fights found; the
+// chance only where the limit of those leaves one side the stronger (null
+// otherwise).
+export async function getTarget(context) {
+  const { player } = await requirePlayer(context);
+  requireInvasions(player.row);
+  const db = context.env.DB;
+  const { trip, fighter } = await targetNow(db, player, Number(context.params.id), context.now);
+  const ratio = await triedRatio(db, trip, player.row, fighter);
+  if (ratio === null) throw error(409, 'goneError');
+  const { ratio: _, reach: __, side: ___, chance, ...target } = targetView(trip, ratio, context.now);
+  return json({ target: { ...target, chance: chance === 50 ? null : chance } });
+}
+
+// POST /api/invasions/attack { id, penalty }: the exploration under way of
+// the character `id` invaded. The batch holds only while the exploration
+// goes on, nobody has invaded it and the day's limits still allow it.
+// `penalty`: the one its window showed, in percent; when the character has
+// changed since and the trial fights find another, the attack waits for a
+// new look at it.
 export async function invade(context) {
   const { player } = await requirePlayer(context);
   const { row } = player;
@@ -595,27 +668,18 @@ export async function invade(context) {
   const now = context.now;
   const day = today(now).key;
   const { limits } = rules();
-  if (!Number.isSafeInteger(id)) throw error(409, 'goneError');
-  const own = `SELECT COUNT(*) FROM invasions WHERE invader_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none'`;
-  const [rift, found] = await db.batch([
-    db.prepare(`SELECT (SELECT open FROM rifts WHERE character_id = ?) AS open, (${own}) AS made`).bind(row.id, row.id, day),
-    tripsStatement(db, row, now, { where: 't.character_id = ?', binds: [id] }),
-  ]);
-  if (rift.results[0].open !== 1) throw error(403, 'shutError');
-  const trip = found.results[0];
-  const { from, to } = invasionBand(row.level, content());
-  if (!trip || trip.trip_level < from || trip.trip_level > to || !invasionTime({ minutes: trip.minutes, endsAt: trip.ends_at }, now, content())) throw error(409, 'goneError');
+  const { trip, fighter, made } = await targetNow(db, player, id, now);
   const revenge = trip.revenge === 1;
-  if (!revenge && invasionsLeft(rift.results[0].made, content()) <= 0) throw error(409, 'noneLeft');
-  const fighter = fighterOf(player);
-  const ratio = invasionRatio({ power: invasionPower(fighter, content()), level: row.level }, { power: trip.power, level: trip.trip_level }, content());
-  if (invasionReach(ratio, content())) throw error(409, 'goneError');
+  if (!revenge && invasionsLeft(made, content()) <= 0) throw error(409, 'noneLeft');
+  const ratio = await triedRatio(db, trip, row, fighter);
+  if (ratio === null) throw error(409, 'goneError');
+  if (Number.isFinite(body.penalty) && body.penalty !== percent(invaderPenalty(ratio, content()))) throw error(409, 'changedError');
   try {
     await db.batch([
       assertion(
         db,
         `EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND seed = ? AND ends_at >= ?) AND EXISTS (SELECT 1 FROM rifts WHERE character_id = ? AND open = 1)
-           AND (? = 1 OR ((${own}) < ? AND (SELECT COUNT(*) FROM invasions WHERE target_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none') < ?))`,
+           AND (? = 1 OR ((${MADE}) < ? AND (SELECT COUNT(*) FROM invasions WHERE target_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none') < ?))`,
         [id, trip.seed, now, id, revenge ? 1 : 0, row.id, day, limits.made, id, day, limits.received],
       ),
       db

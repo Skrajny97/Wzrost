@@ -55651,9 +55651,9 @@ button.rift-row:active {
   height: 32px;
 }
 
-/* Who goes along and the threat, side by side; on the narrowest phones one
-   under the other, so that the name and the time the exploration ends are
-   whole. */
+/* Who goes along and how strong the side is, side by side; on a phone, and
+   beside the picture on a computer, one under the other, so that the name
+   and the time the exploration ends are whole. */
 .rift-row-side {
   display: flex;
   flex: none;
@@ -55661,7 +55661,7 @@ button.rift-row:active {
   gap: 9px;
 }
 
-@media (max-width: 379px) {
+@media (max-width: 430px) {
   .rift-row-side {
     flex-direction: column-reverse;
     align-items: flex-end;
@@ -55669,6 +55669,18 @@ button.rift-row:active {
   }
 
   .rift-row-side .rift-mate {
+    zoom: 0.75;
+  }
+}
+
+@container (min-width: 620px) {
+  .rift-split .rift-row-side {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .rift-split .rift-row-side .rift-mate {
     zoom: 0.75;
   }
 }
@@ -55805,12 +55817,20 @@ button.rift-row:active {
   margin: 0;
 }
 
+/* The numbers on one line, though a name takes two. */
 .rift-odds > div {
+  display: grid;
+  align-content: space-between;
   padding: 8px 6px;
   border: 1px solid var(--bark-line);
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.5);
   text-align: center;
+}
+
+/* The penalty without a chance beside it. */
+.rift-odds > div:only-child {
+  grid-column: 1 / -1;
 }
 
 .rift-odds dt {

@@ -8,9 +8,11 @@
 // Before the character's first choice the card asks whether to open the
 // Szczelina; with it shut, it says so and offers to open it. With it open:
 // a won invasion to claim, the invasions under way, and the explorations
-// within the character's reach, the likeliest first, each a row with its
-// faces and its threat. A tap on one opens its window (targetSheet): the
-// chance, the Kara Najeźdźcy, what a win brings and „Zakłóć wyprawę”. The
+// within the character's reach, the nearest in strength first, each a row
+// with its faces and how strong its side is. A tap on one asks the server to
+// try the two sides against each other and opens its window (targetSheet):
+// the Kara Najeźdźcy or its Wzmocnienie as those trial fights found it, what
+// a win brings and „Zakłóć wyprawę”. The
 // squares: the rewards with the Honor (#/najazdy/nagrody), the last fights,
 // the rules and the Szczelina itself.
 
@@ -35,7 +37,8 @@ import { bust } from './screens/select.js';
 
 const PAGE = '#/najazdy';
 export const REWARDS_PAGE = '#/najazdy/nagrody';
-const THREATS = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 'very-high': 'bardzo wysokie' };
+// The colour of how strong a side is, on the list: those of the threats.
+const SIDES = { weaker: 'low', similar: 'moderate', stronger: 'high' };
 const clock = (at) => timeFormat.format(new Date(at));
 // The time alone today, with the day otherwise.
 const moment = (at) => (new Date(at).toDateString() === new Date(serverNow()).toDateString() ? clock(at) : dateTimeFormat.format(new Date(at)));
@@ -148,13 +151,16 @@ export function mountInvasions(container, { params = {} } = {}) {
     state.rift = view && { open: view.open };
     narrate(location.hash);
   }
-  // One refused because something changed meanwhile: its words show, and the
-  // module comes again as it is now.
+  // One refused because something changed meanwhile: its window, with what
+  // was, closes, its words show, and the module comes again as it is now.
   const orAgain = async (action) => {
     try {
       await action();
     } catch (error) {
-      if (error.status === 409) load();
+      if (error.status === 409) {
+        closeSheet();
+        load();
+      }
       throw error;
     }
   };
@@ -241,7 +247,9 @@ export function mountInvasions(container, { params = {} } = {}) {
 
   // ---- The explorations within reach ----
 
-  const threatWord = (one) => h('span', { class: `rift-threat threat--${one.threat}`, text: t(THREATS[one.threat]) });
+  // How strong the side is by the strengths alone: a word, as the number of
+  // the penalty comes with its window, from the trial fights.
+  const sideWord = (one) => h('span', { class: `rift-threat threat--${SIDES[one.side]}`, text: view.texts.sides[one.side] });
 
   function targetRow(one) {
     const { texts } = view;
@@ -250,10 +258,10 @@ export function mountInvasions(container, { params = {} } = {}) {
       {},
       h(
         'button',
-        { type: 'button', class: 'rift-row', onClick: () => targetSheet(one), 'aria-label': `${one.name}, ${t('poz. {level}', { level: one.level })}, ${t('zagrożenie {level}', { level: t(THREATS[one.threat]) })}` },
+        { type: 'button', class: 'rift-row', onClick: (event) => look(one, event.currentTarget), 'aria-label': `${one.name}, ${t('poz. {level}', { level: one.level })}, ${texts.side} ${texts.sides[one.side]}` },
         portrait(one),
         h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: one.name }), h('span', { class: 'rift-row-line' }, one.revenge ? h('span', { class: 'rift-revenge', text: texts.revenge }) : t('poz. {level}', { level: formatNumber(one.level) }), ` · ${say(texts.until, { time: clock(one.endsAt) })}`)),
-        h('span', { class: 'rift-row-side' }, faces(one.party), threatWord(one)),
+        h('span', { class: 'rift-row-side' }, faces(one.party), sideWord(one)),
         icon('chevron', { size: 16 }),
       ),
     );
@@ -263,10 +271,29 @@ export function mountInvasions(container, { params = {} } = {}) {
   // player, 24.12.2026: „żeby podejrzeć z kim mamy doczynienia”).
   const cardButton = (name) => h('button', { type: 'button', class: 'quiet-button rift-profile', text: t('Zobacz postać'), onClick: (event) => withButton(event.currentTarget, () => openProfile(name)) });
 
-  // One exploration to invade: whose it is and who goes along, the chance and
-  // the penalty, what a win brings, and the attack.
+  // The Kara Najeźdźcy, or below zero its Wzmocnienie: its name, how much and
+  // what it does.
+  const handicap = ({ penalty }, texts) =>
+    penalty > 0
+      ? { name: texts.penalty, value: `−${penalty}%`, text: say(texts.penaltyText, { penalty }) }
+      : penalty < 0
+        ? { name: texts.boost, value: `+${-penalty}%`, text: say(texts.boostText, { boost: -penalty }) }
+        : { name: texts.penalty, value: texts.noPenalty, text: texts.noPenaltyText };
+
+  // An exploration's window, once the server has tried the two sides.
+  const look = (one, button) =>
+    withButton(button, () =>
+      orAgain(async () => {
+        const { target } = await call('GET', `/api/invasions/targets/${one.id}`);
+        if (!gone) targetSheet(target);
+      }),
+    );
+
+  // One exploration to invade: whose it is and who goes along, the penalty or
+  // the strengthening, what a win brings, and the attack.
   function targetSheet(one) {
-    const { texts, numbers } = view;
+    const { texts } = view;
+    const own = handicap(one, texts);
     const names = one.party.map((mate) => mate.name).join(', ');
     openSheet(
       who(one, one.name, { more: `${one.area.name} · ${say(texts.ends, { time: clock(one.endsAt) })}` }),
@@ -275,10 +302,11 @@ export function mountInvasions(container, { params = {} } = {}) {
       h(
         'dl',
         { class: 'rift-odds' },
-        h('div', {}, h('dt', { text: texts.chance }), h('dd', { class: `threat--${one.threat}`, text: say(texts.about, { chance: one.chance }) })),
-        h('div', {}, h('dt', { text: texts.penalty }), h('dd', { text: one.penalty > 0 ? `−${one.penalty}%` : texts.noPenalty })),
+        h('div', {}, h('dt', { text: own.name }), h('dd', { text: own.value })),
+        // Where the limit of either leaves one side the stronger.
+        one.chance !== null && h('div', {}, h('dt', { text: texts.chance }), h('dd', { class: `threat--${one.threat}`, text: say(texts.about, { chance: one.chance }) })),
       ),
-      h('p', { class: 'sheet-text', text: one.penalty > 0 ? say(texts.penaltyText, { penalty: one.penalty }) : texts.noPenaltyText }),
+      h('p', { class: 'sheet-text', text: own.text }),
       h('h3', { class: 'rift-heading', text: texts.win }),
       h('ul', { class: 'rift-spoils' }, spoil(riftShardArt(32), formatNumber(one.shards), texts.shards), spoil(honorArt(32), formatNumber(one.honor), texts.honor), spoil(goldArt(26), `${formatDecimal(one.toll)}%`, texts.spoils, 'rift-spoil--wide')),
       h('p', { class: 'muted rift-terms', text: say(texts.terms, { time: clock(one.endsAt) }) }),
@@ -290,7 +318,8 @@ export function mountInvasions(container, { params = {} } = {}) {
             onClick: (event) =>
               withButton(event.currentTarget, () =>
                 orAgain(async () => {
-                  const answer = await call('POST', '/api/invasions/attack', { id: one.id });
+                  // With the penalty it shows, so no other is fought by.
+                  const answer = await call('POST', '/api/invasions/attack', { id: one.id, penalty: one.penalty });
                   playSound('portal');
                   closeSheet();
                   toast(say(texts.attacked, { time: clock(answer.attacked.endsAt) }));
@@ -326,7 +355,7 @@ export function mountInvasions(container, { params = {} } = {}) {
   // How one of them went, with its playback and, for a won invasion, its
   // spoils to claim.
   function resultSheet(one) {
-    const { texts, numbers } = view;
+    const { texts } = view;
     const words = `${TITLES[one.side][one.result]}`;
     const claim = async (button) =>
       withButton(button, () =>
@@ -341,7 +370,7 @@ export function mountInvasions(container, { params = {} } = {}) {
     openSheet(
       who(one.other, texts[words], { name: one.other.name }),
       h('p', { class: 'sheet-text', text: say(texts[`${words}Text`], { name: one.other.name, toll: formatDecimal(one.toll) }) }),
-      one.result !== 'none' && one.penalty > 0 && h('p', { class: 'muted', text: say(texts.withPenalty, { penalty: one.penalty }) }),
+      one.result !== 'none' && one.penalty !== 0 && h('p', { class: 'muted', text: one.penalty > 0 ? say(texts.withPenalty, { penalty: one.penalty }) : say(texts.withBoost, { boost: -one.penalty }) }),
       one.result === 'won' && spoilsRow(one, texts),
       one.result === 'lost' && one.side === 'target' && [h('h3', { class: 'rift-heading', text: texts.taken }), spoilsRow(one, texts, { loss: true })],
       one.revengeUntil > serverNow() && h('p', { class: 'muted', text: say(texts.revengeNote, { time: moment(one.revengeUntil) }) }),
@@ -410,7 +439,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       scene([say(texts.left, { left, made })]),
       squaresRow(),
       waiting.length > 0 && h('ul', { class: 'rift-list rift-list--won' }, waiting.map((one) => h('li', {}, h('button', { type: 'button', class: 'rift-row rift-row--claim', onClick: () => resultSheet(one) }, portrait(one.other), h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: texts.wonInvasion }), h('span', { class: 'rift-row-line', text: one.other.name })), h('span', { class: 'rift-claim', text: texts.claim }))))),
-      h('div', { class: 'rift-list-head' }, h('h2', { class: 'rift-heading', text: texts.list }), targets.length > 0 && h('span', { text: t('zagrożenie') })),
+      h('div', { class: 'rift-list-head' }, h('h2', { class: 'rift-heading', text: texts.list }), targets.length > 0 && h('span', { text: texts.side })),
       targets.length > 0 ? h('ul', { class: 'rift-list' }, targets.map(targetRow)) : h('p', { class: 'rift-empty', text: texts.none }),
       beyond > 0 && h('p', { class: 'ex-hint rift-note', text: say(texts.beyond, { count: beyond }) }),
     );

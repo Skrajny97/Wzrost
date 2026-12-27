@@ -12,7 +12,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { allNews, faintMoment, huntNews, newsMoment, simulateHunt } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content } from './helpers/content.js';
+import { calm, content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const MINUTE = 60000;
@@ -69,7 +69,8 @@ describe('the news of an exploration on its way', () => {
   // for the whole exploration, its fights as they were fought.
   test('the HP left is a share of its most in that fight, whatever everyone\'s HP became on the way', () => {
     const { character, equipped } = typicalCharacter('warrior', 120, content);
-    const hunt = simulateHunt({ character, equipped, hp: 1e6, name: 'Mira', areaId: 'black-tarn', minutes: 60, seed: 'news-hp' }, content);
+    // Creatures as weak as outside the trips, so that it wins its way through.
+    const hunt = simulateHunt({ character, equipped, hp: 1e6, name: 'Mira', areaId: 'black-tarn', minutes: 60, seed: 'news-hp' }, calm);
     const told = allNews(hunt, when).filter((one) => one.kind === 'fight').map((one) => one.hp);
     assert.ok(told.length > 2 && told.some((hp) => hp > 0 && hp < 100), `${told}`);
     assert.deepEqual(told, hunt.fights.map((fight) => Math.round((100 * fight.hpAfter) / hunt.maxHp)));

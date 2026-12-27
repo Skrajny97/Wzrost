@@ -68,7 +68,7 @@ const howLines = (view) => [
   t('Gdy wyruszasz z przymierzem, System przywołuje echa sprzymierzeńców, takich, jacy są w chwili „Wyrusz”. Echa walczą obok Ciebie z pełnym HP, bez mikstur i posiłków. Nikt nie musi być wtedy w grze ani wolny, a ich postacie robią dalej swoje.'),
   ...xpText(view.copiesXp),
   spreadText(view.range),
-  t('Raport, przewijanie czasu i pełny plecak działają jak na zwykłej wyprawie. Pozostali nie widzą Twojej wyprawy, a stwory są silniejsze za każde echo, które z Tobą idzie.'),
+  t('Raport, przewijanie czasu i pełny plecak działają jak na zwykłej wyprawie. Pozostali nie widzą Twojej wyprawy. Stwory są tak samo silne bez względu na to, ile ech idzie z Tobą.'),
   t('Bez „Z przymierzem” wyprawa jest tylko Twoja, a towarzysze z Kwater idą z Tobą jak zawsze. Na wyprawę z przymierzem towarzysze nie idą.'),
   t('Założyciel przymierza zaprasza sprzymierzeńców i usuwa ich z przymierza. Gdy wyjdzie, tę rolę przejmuje ten, kto dołączył najwcześniej.'),
 ];

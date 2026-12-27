@@ -190,7 +190,7 @@ describe('Prawia', () => {
         const { character, equipped } = typicalCharacter('warrior', level - 2, content);
         return { ...playerCombatant({ character, equipped, name: id, id }, content), maxHp: 1e8, hp: 1e8 };
       };
-      const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [unit], rng: createRng(monsterId), content, record: true, maxActions: 600 });
+      const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [unit], rng: createRng(monsterId), content, record: true });
       assert.equal(result.won, true, monsterId);
       assert.equal(result.events.filter((event) => event.kind === 'drain' && event.actor === 'e0' && event.amount === Math.round(unit.maxHp * 0.5)).length, 1, monsterId);
     }

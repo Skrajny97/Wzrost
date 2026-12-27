@@ -170,8 +170,8 @@
       "id": "place-levels",
       "topic": "start",
       "screen": "combat",
-      "question": "Dlaczego ta sama wyprawa nie robi się łatwiejsza, gdy awansuję?",
-      "answer": "Dopóki Twój poziom mieści się w poziomach miejsca, stwory rosną razem z Tobą. Gdy je przekroczysz, przestają rosnąć i wyprawa robi się dużo łatwiejsza.\nPoziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+      "question": "Czy stwory rosną razem ze mną?",
+      "answer": "Nie. Na wyprawach ten sam stwór na tym samym poziomie ma zawsze tyle samo HP i bije tak samo mocno, kto by z nim nie walczył. Każdy awans i każdy lepszy przedmiot pomaga więc od razu, a im niższe miejsce wybierzesz, tym łatwiejsza wyprawa.\nSilniejsze stwory spotkasz tylko na Trudnej i na Piekielnej wyprawie. Poziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
     },
     {
       "id": "defeat",
@@ -353,7 +353,7 @@
       "screen": "invasions",
       "switch": "invasions",
       "question": "Jak działają Najazdy?",
-      "answer": "Najazdy są w Walce, od {invasionsLevel}. poziomu postaci. Gdy otworzysz Szczelinę, możesz zakłócać wyprawy innych graczy, a oni mogą zakłócać Twoje. Pierwszy wybór jest za darmo, a późniejsza zmiana kosztuje 100 Punktów Systemu.\nNajeźdźca to ostatnia walka zakłóconej wyprawy. Toczy się sama, więc nikt nie musi na nią czekać. Zwycięzca dostaje Odłamki Szczeliny i Honor.\n- Dziennie masz 3 Najazdy, a Twoje wyprawy można zakłócić najwyżej 3 razy.\n- Za Odłamki Szczeliny weźmiesz rzeczy, których nie ma nigdzie indziej: tytuły, ramkę portretu, aurę i wierzchowca."
+      "answer": "Najazdy są w Walce, od {invasionsLevel}. poziomu postaci. Gdy otworzysz Szczelinę, możesz zakłócać wyprawy innych graczy, a oni mogą zakłócać Twoje. Pierwszy wybór jest za darmo, a późniejsza zmiana kosztuje 100 Punktów Systemu.\nNajeźdźca to ostatnia walka zakłóconej wyprawy. Toczy się sama, więc nikt nie musi na nią czekać. Zwycięzca dostaje Odłamki Szczeliny i Honor.\n- Przed Najazdem gra sprawdza obie strony w walkach próbnych. Silniejszy Najeźdźca dostaje karę, a słabszy wzmocnienie.\n- Dziennie masz 3 Najazdy, a Twoje wyprawy można zakłócić najwyżej 3 razy.\n- Za Odłamki Szczeliny weźmiesz rzeczy, których nie ma nigdzie indziej: tytuły, ramkę portretu, aurę i wierzchowca."
     },
     {
       "id": "invaded",
@@ -361,7 +361,7 @@
       "screen": "invasions",
       "switch": "invasions",
       "question": "Co tracę, gdy ktoś zakłóci moją wyprawę?",
-      "answer": "Jeśli pokonasz Najeźdźcę, nic nie tracisz, a do tego dostajesz Skrzynię Szczeliny. Jeśli przegrasz, Najeźdźca zabiera najwyżej 10% złota i materiałów z tej jednej wyprawy. Doświadczenie, przedmioty i reszta łupów zostają.\n- Obok Ciebie walczą ci, z którymi idziesz: towarzysze albo echa Przymierza.\n- Silniejszy Najeźdźca traci w tej walce część HP i siły ciosów. To Kara Najeźdźcy. O tyle samo mniej Ci zabierze.\n- Po przegranej masz 48 godzin na rewanż.\nJeśli nie chcesz takich walk, zostaw Szczelinę zamkniętą."
+      "answer": "Jeśli pokonasz Najeźdźcę, nic nie tracisz, a do tego dostajesz Skrzynię Szczeliny. Jeśli przegrasz, Najeźdźca zabiera najwyżej 10% złota i materiałów z tej jednej wyprawy. Doświadczenie, przedmioty i reszta łupów zostają.\n- Obok Ciebie walczą ci, z którymi idziesz: towarzysze albo echa Przymierza.\n- Silniejszy Najeźdźca traci w tej walce część HP i siły ciosów. To Kara Najeźdźcy. O tyle samo mniej Ci zabierze.\n- Słabszy Najeźdźca dostaje więcej HP i siły ciosów. To Wzmocnienie Najeźdźcy. Zabierze Ci najwyżej tyle, co równy Tobie.\n- Po przegranej masz 48 godzin na rewanż.\nJeśli nie chcesz takich walk, zostaw Szczelinę zamkniętą."
     },
     {
       "id": "device",

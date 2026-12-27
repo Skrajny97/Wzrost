@@ -23,7 +23,7 @@
 // Nothing else comes out of a portal (no XP, items or quests), so an entry
 // may come during an exploration. Pure: the seed is the server's.
 
-import { classLevelFactor, combatantView, playerCombatant } from './combatant.js';
+import { classLevelFactor, combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
 import { materialsText, raisedOdds, raisedRarity, rarerChances } from './crafting.js';
@@ -375,9 +375,7 @@ export function portalFight({ character, equipped, name, portalId, stage, first 
     { ...player, ...(Object.keys(trophies).length > 0 && { trophies }) },
     ...companions.map((companion, index) => companionCombatant(companion, /** @type {any} */ ({ area, id: `a${index + 1}`, level: character.level, classLevel: character.classLevel }), content)),
   ];
-  // From the character's class level 250 they are stronger (the myth game,
-  // monsterCombatant).
-  const enemies = encounterCombatants(plan.encounter, content, { strength: content.portals.strength, classLevel: character.classLevel ?? 0 });
+  const enemies = encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, content.portals.strengthByLevel), outside: true });
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
   const won = fight.won === true;
   const hpAfter = Math.max(0, fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)?.hp ?? 0);

@@ -1,31 +1,23 @@
-// The creatures and the companions by the class level (19.11.2026). The
-// author chose 1207 A: from class level 100 the creatures grow evenly to
-// twice as strong just before 250, and from 250 they stay three times as
-// strong as before (balance.monsters.classLevelCurve on top of mythGame, by
-// the class level of those who fight them, half in a fight alone). The
-// companions grow with their character's class level
-// (balance.companions.classLevelCurve; the author: „trzeba też w obliczu
-// zmian wzmocnić towarzyszy jakoś, bo po zmianach - bez drużyny ciezko
-// bedzie walczyć” and „to wypadaloby też wzmocnić towarzyszy od 100ego”):
-// their blows and HP, wherever they fight, and their card shows it. A
-// Drużyna's players are no companions, and what keeps its own measure keeps
-// it. Since 1287 B (1.12.2026) a companion also counts at its character's
-// level and class level (companionAt), so each comparison takes it at the
-// same levels with the curve and without it (`flat`).
+// The companions by their character's class level (19.11.2026; the author:
+// „trzeba też w obliczu zmian wzmocnić towarzyszy jakoś, bo po zmianach -
+// bez drużyny ciezko bedzie walczyć” and „to wypadaloby też wzmocnić
+// towarzyszy od 100ego”): their blows and HP by
+// balance.companions.classLevelCurve, wherever they fight, and their card
+// shows it. A Drużyna's players are no companions. Since 1287 B (1.12.2026)
+// a companion also counts at its character's level and class level
+// (companionAt), so each comparison takes it at the same levels with the
+// curve and without it (`flat`). The creatures' own curve by the same class
+// level (1207 A) is gone since 27.12.2026: one creature, one strength
+// (test/one-strength.test.js).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
-  cardHomes,
-  cardStats,
   classLevelFactor,
   companionBoost,
   companionCombatant,
-  guildBeast,
-  guildBeastFight,
   labyrinthFighters,
-  monsterCombatant,
   newLabyrinth,
   portalFight,
   simulateHunt,
@@ -34,23 +26,11 @@ import {
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
-const { mythGame, soloGrowth, classLevelCurve: creatureCurve } = content.balance.monsters;
 const companionCurve = content.balance.companions.classLevelCurve;
 const near = (a, b, within = 1e-9) => Math.abs(a - b) < within;
 
-// The content with balance.monsters' or balance.companions' curve set.
-const withCurves = ({ monsters, companions }) => ({
-  ...content,
-  balance: {
-    ...content.balance,
-    monsters: { ...content.balance.monsters, ...(monsters && { classLevelCurve: monsters }) },
-    companions: { ...content.balance.companions, ...(companions && { classLevelCurve: companions }) },
-  },
-});
-const flat = withCurves({ monsters: [], companions: [] });
-
-const monsterId = Object.keys(content.monstersById).find((id) => !content.monstersById[id].elite && !content.monstersById[id].champion);
-const monster = (level, extra = {}, data = content) => monsterCombatant({ monsterId, level, id: 'a', ...extra }, data);
+// The content with the companions' curve empty.
+const flat = { ...content, balance: { ...content.balance, companions: { ...content.balance.companions, classLevelCurve: [] } } };
 
 // A hired companion, as the Osada keeps it.
 const hired = (id, classId = 'warrior', level = 240) => ({
@@ -81,53 +61,6 @@ describe('a curve by class level', () => {
     assert.equal(classLevelFactor(400, curve), 1);
     assert.equal(classLevelFactor(300, [[250, 1.3]]), 1.3);
     assert.equal(classLevelFactor(249, [[250, 1.3]]), 1);
-  });
-});
-
-describe('the creatures by the class level of those who fight them (1207 A)', () => {
-  test('as it stands: evenly from ×1 at class level 100 to ×√2 (twice as strong) at 249, and from 250 the myth game\'s ×√3 alone', () => {
-    assert.deepEqual(creatureCurve, [[100, 1], [249, 1.4142], [250, 1]]);
-    assert.ok(near(1.4142 ** 2, 2, 0.001));
-  });
-
-  test('the same creature by class level: as before up to 100, twice as strong at 249, three times from 250', () => {
-    for (const level of [60, 200, 300]) {
-      const plain = monster(level);
-      assert.deepEqual(monster(level, { classLevel: 99 }), plain, `class 99 at ${level}`);
-      assert.deepEqual(monster(level, { classLevel: 100 }), plain, `class 100 at ${level}`);
-      const strength = (classLevel) => {
-        const unit = monster(level, { classLevel });
-        return { blows: unit.weapon.max / plain.weapon.max, hp: unit.maxHp / plain.maxHp };
-      };
-      const middle = strength(175);
-      assert.ok(near(middle.blows, classLevelFactor(175, creatureCurve)), `blows at class 175, ${level}`);
-      const before = strength(249);
-      assert.ok(near(before.blows, 1.4142), `blows at class 249, ${level}`);
-      assert.ok(near(before.hp, 1.4142, 0.01), `HP at class 249, ${level}`);
-      assert.ok(near(before.blows * before.hp, 2, 0.03), `twice as strong at class 249, ${level}`);
-      const from = strength(250);
-      assert.ok(near(from.blows, 1 + mythGame.damage), `blows at class 250, ${level}`);
-      assert.ok(near(from.blows * from.hp, 3, 0.03), `three times as strong at class 250, ${level}`);
-      assert.deepEqual(monster(level, { classLevel: 300 }), monster(level, { classLevel: 300 }, flat), `class 300 at ${level}: as before`);
-    }
-  });
-
-  test('alone (the Wieża Solo, an event\'s fight without companions) half of it, as the myth game', () => {
-    const plain = monster(200, { growth: soloGrowth });
-    const alone = monster(200, { growth: soloGrowth, classLevel: 249 });
-    assert.ok(near(alone.weapon.max / plain.weapon.max, 1 + 0.4142 * soloGrowth));
-  });
-
-  test('below class level 250 no more for a Drużyna\'s players than the ramp (612 C)', () => {
-    assert.deepEqual(monster(200, { classLevel: 249, players: 3 }), monster(200, { classLevel: 249 }));
-  });
-
-  test('the Bestia Gildii and the cards of Talia Systemu keep their measure', () => {
-    const wild = withCurves({ monsters: [[1, 5]] });
-    const beast = guildBeast({ seed: 'bestia', levels: [200, 200] }, content);
-    const attack = (data) => guildBeastFight({ character: newCharacter('warrior', { level: 200, classLevel: 240 }), equipped: [], name: 'Łowczyni', beast: { ...beast, hp: beast.maxHp }, seed: 's' }, data);
-    assert.deepEqual(attack(wild), attack(content));
-    for (const id of [...cardHomes(content).keys()].slice(0, 40)) assert.deepEqual(cardStats(id, 1, wild), cardStats(id, 1, content), id);
   });
 });
 
@@ -211,7 +144,7 @@ describe('the companions by their character\'s class level', () => {
       const roster = [player('warrior', 'lead', 260), player('cleric', 'p1', 255), player('mage', 'p2', 252)];
       return simulateHunt({ character: roster[0].character, equipped: [], hp: null, name: 'lead', areaId: 'mossy-boulders', minutes: 60, seed: 'druzyna', lootSeed: 'lupy', roster, self: 'lead' }, data);
     };
-    assert.deepEqual(trip(withCurves({ companions: [[1, 5]] })), trip(content));
+    assert.deepEqual(trip({ ...content, balance: { ...content.balance, companions: { ...content.balance.companions, classLevelCurve: [[1, 5]] } } }), trip(content));
     assert.ok(trip(content).fights[0].allies.every((unit) => !unit.companion));
   });
 });

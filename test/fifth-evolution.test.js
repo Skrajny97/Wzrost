@@ -40,7 +40,7 @@ import { measureClass } from '../tools/class-balance-sim.mjs';
 import { measure } from '../tools/pvp-arena-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { loadData } from '../tools/validate-data.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
@@ -72,12 +72,11 @@ const fourthOnly = (() => {
 // the creatures players fight now, not to those of 24.11.2026 they were
 // tuned with.
 const tuned = (data) => ({
-  ...data,
+  ...easyCreatures(data, 1.1),
   balance: {
     ...data.balance,
     progression: progressionBefore(data.balance.progression),
     rewards: { ...data.balance.rewards, lateRewards: undefined },
-    monsters: { ...data.balance.monsters, mythGame: { ...data.balance.monsters.mythGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null },
   },
 });
 
