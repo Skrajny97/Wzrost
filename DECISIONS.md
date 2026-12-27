@@ -24096,6 +24096,17 @@ Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez wz
 2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
 3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.
 
+## Moc towarzysza bez HP z poziomu (27.12.2026, od 0.8.93)
+
+Błąd z 0.8.91, znaleziony w przeglądzie zmian balansu, o który prosił autor.
+
+1. **Co było źle.** Moc postaci nie liczy HP, które daje sam poziom (`statRule.hpGrowth`), a Moc towarzysza je liczyła. Była przez to za duża: na 100. poziomie 1,1 raza, na 150. 1,26, na 200. 1,5, na 250. 1,75, a na 300. dwa razy. Towarzysz miał na karcie więcej Mocy niż jego postać, a te same za duże liczby pokazywały Karczma, Kwatery, Zaklinaczka i porównania przedmiotów. Walki towarzyszy liczą się z ich prawdziwych liczb, więc w nich nic się nie zmienia.
+2. **Wieża Przymierzy** wzmacnia stwory według Mocy pomocników, więc z towarzyszami była za trudna: na 210. poziomie stwory były silniejsze 1,66 zamiast 1,45 raza, na 250. 1,89 zamiast 1,62, a na 300. 2 zamiast 1,8. Najwyższe piętro 15 postaci, po jednej z każdej linii, z dwoma towarzyszami: na 130. poziomie średnio o 3 niżej, na 210. o 10, na 250. o 15, na 300. o 14; na 90. i 170. bez zmian. Niczego nie trzeba zwracać: wejścia nie mają dziennego limitu, przegrana zabiera tylko jedną walkę działających mikstur i błogosławieństwa, a rekordy nie spadają.
+3. **Najazdy.** Strona z towarzyszami uchodziła za silniejszą, niż jest, więc Najeźdźca dostawał za małą karę: w 0.8.92 wygrywał z nią 56–60 razy na 100, a ze stroną z echami 41–49. Po poprawce 46–47 z towarzyszami i 46–53 z echami.
+4. **`strength` w Najazdach ma znowu liczby z 0.8.90** (`levels` 0,6 i `steep` 6,3), ustalone na prawdziwych walkach: 0,65 dobrałem przy za dużej Mocy towarzyszy. Na tych samych postaciach co w 0.8.92 Najeźdźca wygrywa 44 razy na 100. Według jego poziomu do poziomu obrońcy (0,7 / 0,85 / 1 / 1,15 / 1,4 / 1,8 / 2,35): 23, 32, 34, 38, 46, 47 i 61, prawie jak w 0.8.90 (25, 30, 35, 42, 51, 50 i 61). Według poziomu obrońcy (60, 100, 150, 200, 250, 300): 41, 54, 47, 37, 44 i 41.
+5. **Testy:** `test/moc-rules.test.js` liczy Moc towarzysza każdej z 15 linii na sześciu poziomach i porównuje ją z Mocą postaci o tych samych liczbach. Różnić się mogą tylko wzmocnienie z poziomu klasy (`companionBoost`), siła przywołańców (`companionSummons`) i mikstury, których towarzysz nie pije. Drugi test pilnuje, że HP z samego poziomu nie zmienia Mocy postaci, towarzysza ani pomocnika w Wieży.
+6. **Opis Witalności** mówił, że poziom postaci daje każdej klasie tyle samo HP. Od 75. poziomu każdy następny podnosi całe maks. HP, więc teraz mówi to (`data/stats.json`, `test/hp-growth.test.js`).
+
 ## Tablica zleceń: Bogumił i dwa kafelki (3725, 27.12.2026, przyjęte)
 
 Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na górze jest Bogumił i możliwość podarunków itp. pod nim 2 kafelki (trochę jak u Pustelnika) - Zlecenia i Poszukiwani i odpowiednio otwierają się wspomniane”. To zmienia układ z 3549, w którym zlecenia stały pierwsze, a Bogumił pod nimi.

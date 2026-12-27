@@ -36,6 +36,14 @@ describe('the HP grown by the level', () => {
     }
   });
 
+  test("Witalność's words name the level from which each next one raises all the HP", () => {
+    const read = (/** @type {string} */ path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
+    const [from] = balance.statRule.hpGrowth[0];
+    const own = read('stats.json').find((/** @type {{ id: string }} */ stat) => stat.id === 'vitality').combat;
+    assert.ok(own.includes(`od ${from}. poziomu każdy następny podnosi całe maks. HP`), own);
+    assert.ok(read('en/stats.json').vitality.combat.includes(`from level ${from} each next one raises all of your max HP`));
+  });
+
   test('every character has as many times more HP as the creatures of its level strike harder, and the Moc leaves the growth out', () => {
     for (const level of [40, 75, 100, 180, 260, 400, 500]) {
       const growth = hpGrowth(level, balance);

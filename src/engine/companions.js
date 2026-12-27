@@ -33,7 +33,7 @@
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { armorPierce, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
+import { armorPierce, cappedChance, critChance, hpGrowth, reduction, weaponSpell } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
 import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonBlows, summonGuard } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
@@ -1206,7 +1206,11 @@ export function companionPower(companion, owner, content, gear = null, { bare = 
       reduction: reduction(unit.armor, level, balance),
       magicResist: reduction(unit.magicResist, level, balance),
       dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
+      // The HP without what the level alone multiplies it by, as the
+      // character's (combatValues): in 0.8.91 it was left in, and a companion
+      // of the 300th level showed twice its Moc.
       maxHp: unit.maxHp,
+      hpGrowth: hpGrowth(level, balance),
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
       ...(!bare && {
