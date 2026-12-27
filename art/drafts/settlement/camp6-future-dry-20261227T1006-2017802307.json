@@ -1,0 +1,14 @@
+{
+  "id": "camp6-future-dry",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art ground of a glade at the edge of an old dark spruce forest for a village builder game, seen from above at an angle, exactly the same make as in the rest of the picture: the same size of pixels, the same muted natural colours, the same light. Two pieces of it side by side. On the left the narrow strip between the dark spruces and the grey rocks is dry land now: short olive grass with a few darker tufts, low dark green undergrowth at the foot of the spruces and a small stone or two, joining the grass, the trees and the rocks around it without a seam. On the right the band across is dry land too: the dark green undergrowth and the feet of the spruces go on down to the crown of the oak without a seam, a little grass at its left end. No water, no stream, no brook, no puddle, no path, no people, no animals, no buildings, no letters",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/future-dry.png",
+  "mask": "art/inputs/camp6/future-dry-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
