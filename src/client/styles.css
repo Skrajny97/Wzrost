@@ -34927,6 +34927,13 @@ p.gmap-sheet-line {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
+/* Only the letters enlarged, in another app's own browser: smaller words, so
+   the last tab stays on the screen (fitNav in layout.js). */
+.nav--tight .nav-item {
+  padding: 0;
+  font-size: 10.5px;
+}
+
 /* A page narrower than any phone (27.12.2026): the letters set large in an
    Android phone make Chrome, and with it the game's app, lay the page out
    narrower (a 360 px phone at 130%: 277 px), as the game's own "Widok" at
