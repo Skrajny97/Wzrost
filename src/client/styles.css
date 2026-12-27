@@ -61282,15 +61282,16 @@ button.ranking-guild {
 }
 
 /* What went wrong the last time, with the way to see it. */
-.gteam-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--system-text);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+.gteam-lost {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gteam-lost .quiet-button {
+  flex: none;
 }
 
 .gteam-part--go .button + .gate-line {

@@ -96,11 +96,12 @@ export function mountGuildTeams(container) {
       show(answer);
       return answer;
     });
-  // What another's tap made impossible leaves an old page behind the refusal.
-  const doing = (work) => (event) =>
-    withButton(event.currentTarget, async () => {
+  // What a button does (`work`, with the button itself). What another's tap
+  // made impossible leaves an old page behind the refusal, so it comes anew.
+  const doing = (work) => ({ currentTarget }) =>
+    withButton(currentTarget, async () => {
       try {
-        await work(event);
+        await work(currentTarget);
       } catch (error) {
         refresh();
         throw error;
@@ -311,13 +312,11 @@ export function mountGuildTeams(container) {
         away ? away.way && timed(h('p', { class: 'gteam-line' }), until(texts.way.until)) : line(texts.next.text),
       ),
       away && (away.way ? line(texts.way.text) : timed(h('p', { class: 'gate-line' }), until(texts.way.without))),
-      !away && own.lost && h('p', { class: 'gate-line gteam-lost' }, bound(texts.next.lost), ' ', watchLink(own.lost, week.places[own.done].name)),
+      !away && own.lost && h('div', { class: 'gteam-lost' }, line(texts.next.lost), quiet(texts.watch, () => tripSheet(own.lost, { texts, name: week.places[own.done].name, board: week.land.board }))),
       // The five walk in the picture; their names and seats are a tap away.
       away && quiet(texts.mine, teamSheet),
     );
   }
-
-  const watchLink = (id, name) => h('button', { type: 'button', class: 'gteam-link', text: view.texts.watch, onClick: () => tripSheet(id, { texts: view.texts, name, board: view.week.land.board }) });
 
   // The own team in a sheet, where the page shows something else: the five,
   // and who asks to join.
@@ -457,7 +456,7 @@ export function mountGuildTeams(container) {
     const away = Boolean(week.own.away);
     const send = async () => {
       const { dismissSure: sure } = texts;
-      if (!(await confirmAction({ title: sure.title, text: filled(sure.text, { name: one.name }), confirmLabel: texts.dismiss, cancelLabel: sure.stay, danger: true }))) return;
+      if (!(await confirmAction({ title: sure.title, text: filled(sure.text, { name: one.name }), confirmLabel: texts.dismiss, danger: true }))) return;
       await tap('dismiss', { character: one.id }).then(() => toast(filled(texts.dismissed, { name: one.name })), (error) => toast(error.message));
     };
     openSheet(
@@ -527,7 +526,7 @@ export function mountGuildTeams(container) {
           'reward',
           h('h2', { class: 'gate-name', text: nobody ? sunday.nobody : filled(won ? sunday.won : sunday.lost, { boss: week.boss.name }) }),
           !won && line(nobody ? sunday.nobodyText : filled(sunday.left, { percent: left })),
-          reward && [line(sunday.what), button(sunday.draw, doing((event) => claimChest(reward, event.currentTarget, { show })))],
+          reward && [line(sunday.what), button(sunday.draw, doing((from) => claimChest(reward, from, { show })))],
           item && [
             h(
               'div',
@@ -562,7 +561,7 @@ export function mountGuildTeams(container) {
       'great',
       gateChestSprite(Boolean(chest.great || chest.reward)),
       h('div', { class: 'gteam-row-who' }, line(name ?? chestLine(chest, view.texts), false), !name && chest.until && h('p', { class: 'gteam-row-about', text: filled(view.texts.chestUntil, { until: lastDay(chest.until) }) })),
-      small(chest.reward ? view.texts.chests.draw : view.texts.claim, doing((event) => claimChest(chest, event.currentTarget, { show }))),
+      small(chest.reward ? view.texts.chests.draw : view.texts.claim, doing((from) => claimChest(chest, from, { show }))),
     );
   // Those over the page: all but the ones the result shows itself.
   function chestsPart() {

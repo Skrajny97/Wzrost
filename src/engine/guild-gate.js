@@ -159,16 +159,17 @@ export function gateTypical(level, content) {
 // One attack: a fight with the boss at the character's own level, as an
 // attack on the Bestia (guildBeastFight), the bar (`hp` of `maxHp`, at the
 // guild's `level`) turned into HP at the character's. The damage it gives
-// is what the bar loses, all of it when the boss fell.
+// is what the bar loses, all of it when the boss fell. `big`: false for a
+// guardian of the Podbój, fought in the same way, which is no boss.
 /**
- * @param {Fighter & { boss: GateBoss & { level: number, hp: number, maxHp: number }, seed: unknown, trophies?: Record<string, any>, power?: number }} attack
+ * @param {Fighter & { boss: GateBoss & { level: number, hp: number, maxHp: number }, seed: unknown, trophies?: Record<string, any>, power?: number, big?: boolean }} attack
  * @param {Content} content
  */
-export function gateFight({ character, equipped, name, boss, seed, trophies = {}, power = 1 }, content) {
+export function gateFight({ character, equipped, name, boss, seed, trophies = {}, power = 1, big = true }, content) {
   const scale = gateTypical(character.level, content) / gateTypical(boss.level, content);
   const own = (/** @type {number} */ hp) => Math.max(1, Math.round(hp * scale));
   const beast = { monsterId: boss.monsterId, areaId: boss.areaId, level: character.level, hp: own(boss.hp), maxHp: own(boss.maxHp) };
-  const fight = guildBeastFight({ character, equipped, name, beast, seed, trophies, power }, content);
+  const fight = guildBeastFight({ character, equipped, name, beast, seed, trophies, power, boss: big }, content);
   return { ...fight, damage: fight.fallen ? boss.hp : Math.min(boss.hp, Math.round(fight.damage / scale)) };
 }
 
@@ -203,6 +204,13 @@ export function gateStrength(measured, before, content) {
   return Math.min(1, strength) + above * Math.max(0, strength - 1);
 }
 
+/**
+ * @param {number} counted
+ * @param {number} crew
+ * @returns {number}
+ */
+const partOf = (counted, crew) => Math.min(1, Math.max(0, (counted - 1) / Math.max(1, crew - 1)));
+
 // How many times as long a bar is for `counted` members, as together their
 // attacks hit harder than plain ones: by the classes of the day and by the
 // podcięcia (strikeHpGrowth), in whole from `fullCrew` members on, and for
@@ -210,7 +218,15 @@ export function gateStrength(measured, before, content) {
 // of another player's member (strikePower), so a member counted alone never
 // has one, and two or three have fewer than the bar of a big guild takes
 // for granted: with the whole of it, a guild of two needed more than the six
-// attacks it has in a day, the podcięcia played perfectly. On top of it the
+// attacks it has in a day, the podcięcia played perfectly.
+/**
+ * @param {number} counted
+ * @param {Content} content
+ * @returns {number}
+ */
+export const crewHpGrowth = (counted, content) => 1 + (strikeHpGrowth(content) - 1) * partOf(counted, rules(content).fullCrew);
+
+// The same for a boss (crewHpGrowth), and on top of it the
 // percent every boss got on 27.12.2026 (`moreHp`, the days' and the week's by
 // the boss's `stage`; the author: „zwiększ hp procentowo po prostu”), in whole
 // from its own `crew` on, and for fewer by as much less in the same way.
@@ -221,10 +237,9 @@ export function gateStrength(measured, before, content) {
  * @returns {number}
  */
 export function gateHpGrowth(counted, content, stage = 1) {
-  const { fullCrew, moreHp } = rules(content);
-  const part = (/** @type {number} */ crew) => Math.min(1, Math.max(0, (counted - 1) / Math.max(1, crew - 1)));
+  const { moreHp } = rules(content);
   const more = gateWeekly(stage, content) ? moreHp.week : moreHp.day;
-  return (1 + (strikeHpGrowth(content) - 1) * part(fullCrew)) * (1 + (more - 1) * part(moreHp.crew));
+  return crewHpGrowth(counted, content) * (1 + (more - 1) * partOf(counted, moreHp.crew));
 }
 
 // The bar of the boss of `stage` for the members counted (`strengths`,

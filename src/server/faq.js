@@ -51,8 +51,8 @@ function starters(lang, pace = serverPace()) {
 const paceOf = ({ guest }) => guest?.server ?? serverPace();
 
 // „Czym różnią się serwery?”, whichever of them the player is on:
-// {hunts-8h@1} is the level that opens it on server 1, {slower:15} how many
-// times the experience to level 15 there is that of server 0, {characters} how
+// {hunts-8h@1} is the level that opens it on server 1, {slower:20} how many
+// times the experience to level 20 there is that of server 0, {characters} how
 // many an account has on each.
 function sideBySide(answer) {
   const [first, second] = ['0', '1'].map((id) => withPace(gameIn('pl'), id));

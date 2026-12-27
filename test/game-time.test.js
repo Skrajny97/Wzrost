@@ -514,7 +514,7 @@ describe('Time Points and the narrator', () => {
     assert.equal(lines[2].text[0], 'W Kopalni wydobędziesz kamienie szlachetne i kruszce. Po drodze Twój kilof trafi też na żyły złota.');
     // Fishing, the field and the kitchen open at the same level (3054 A).
     assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
-    assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne.');
+    assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej.');
     // The first cut to the words without the level, accepted by the author (3665-1).
     assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
@@ -636,7 +636,7 @@ describe('Time Points and the narrator', () => {
     assert.ok(at('quick-hunts-welcome') < at('skills-welcome'));
     assert.deepEqual(skipWords(tutorial.chapters['quick-hunts']), {
       skipLabel: 'Pomiń objaśnienie',
-      skippedText: 'Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”.',
+      skippedText: 'Objaśnienie pominięte. Szybkie Polowanie znajdziesz na ekranie każdego miejsca wypraw.',
     });
     const chapter = lines.filter(kept).map((line) => line.id);
     const see = (body) => call('POST', '/api/tutorial', { cookie, body });
@@ -698,7 +698,7 @@ describe('Time Points and the narrator', () => {
     // Laboratorium after it), the Wyprawa, and the Oblężenie last.
     const guild = tutorial.lines.filter((one) => one.chapter === 'guild').map((one) => one.id);
     assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-siege']);
-    assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia.' });
+    assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności.' });
     assert.deepEqual(line('guild-tabs').text, ['Każda zakładka to inna wspólna sprawa gildii. Kropka przy zakładce powie Ci, że coś tam na Ciebie czeka.']);
     assert.deepEqual(line('guild-exchange').text, ['Tu wymienisz zasoby z innymi członkami gildii, także na złoto.']);
     // The other places, each the only line of its part.
@@ -714,7 +714,7 @@ describe('Time Points and the narrator', () => {
     // The Zbieracz Systemu has no line since 0.2.26: the player finds him alone.
     assert.equal(line('system-collector'), undefined);
     assert.equal(tutorial.chapters['system-collector'], undefined);
-    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
+    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
     assert.deepEqual(line('faint-first').text, ['Po porażce nic z wyprawy nie zostaje, a System odbiera jeszcze część doświadczenia. Zanim znów wyruszysz, sprawdź zagrożenie i odpocznij.']);
     // The two cards changed (their recordings come anew).
     assert.match(line('professions-list').text[0], / Na pozostałe profesje przyjdzie jeszcze czas\.$/);

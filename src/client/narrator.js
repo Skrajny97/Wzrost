@@ -422,8 +422,9 @@ const HERE = {
   'invasions-rift': (content) => Boolean(content.invasions),
   'invasions-last-fight': (content) => Boolean(content.invasions),
   // [Bractwa]
-  // Orders raise the standing with the Bractwa, as it says, only with the glade.
+  // Orders and trade raise the standing with the Bractwa, as they say, only with the glade.
   'settlement-brotherhoods': (content) => Boolean(content.brotherhoodsGlade),
+  'settlement-herbalist-relation': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-glade': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-rooms': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-people': (content) => Boolean(content.brotherhoodsGlade),
@@ -716,7 +717,11 @@ const BEATS = {
   'settlement-hermit-evolution': { place: mark('hermit-door-growth'), when: onPlace('hermitage') },
   'settlement-herbalist-buy': { place: mark('herbalist-buy'), when: onPlace('herbalist') },
   'settlement-herbalist-sell': { place: mark('herbalist-tab-sell'), when: onPlace('herbalist') },
-  'settlement-herbalist-relation': { place: mark('resident-card'), when: onPlace('herbalist') },
+  // [Bractwa]
+  // Of the standing with the Bractwo Zielarzy, which is there only with the
+  // glade; without it the two lines before say all of Jagna (3739-4).
+  'settlement-herbalist-relation': { place: mark('resident-card'), when: (hash, read) => lineHere('settlement-herbalist-relation') && onPlace('herbalist')(hash, read) },
+  // [/Bractwa]
   'settlement-market-offers': { place: mark('market-door-buy'), when: onMarketStart },
   'settlement-market-mine': { place: mark('market-door-mine'), when: onMarketStart },
   'settlement-market-residents': { place: mark('market-door-merchants'), when: onMarketStart },

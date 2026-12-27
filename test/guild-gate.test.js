@@ -18,7 +18,6 @@ import { beforeEach, describe, test } from 'node:test';
 import {
   GATE_STAGE,
   beastAttackDamage,
-  conquestGuardianHp,
   createRng,
   expeditionChest,
   expeditionGuardian,
@@ -254,14 +253,13 @@ describe('the week of bosses', () => {
     assert.ok(falls(everyStage.at(-1)) > 0.78, `${falls(everyStage.at(-1))}`);
   });
 
-  test('the Bestia, the Podbój and the route of minutes keep both growths, for one member too', () => {
-    const { classDay, undercut, beast, conquest, expedition } = content.guilds;
+  test('the Bestia and the route of minutes keep both growths, for one member too', () => {
+    const { classDay, undercut, beast, expedition } = content.guilds;
     const both = classDay.hp * undercut.hp;
     assert.equal(strikeHpGrowth(content), both);
     for (const level of [8, 60, 250]) {
       const typical = beastAttackDamage(level, content);
       assert.equal(guildBeast({ seed: 'a', levels: [level] }, content).maxHp, Math.round(beast.memberAttacks * typical * both));
-      for (const kind of conquest.kinds) assert.equal(conquestGuardianHp({ members: 1, level, kind }, content), Math.round(kind.attacks * typical * both), kind.id);
       const { guardians } = guildExpedition({ levels: [level] }, content);
       assert.equal(expeditionGuardian({ stage: 1, level, members: 1, guardians }, content).maxHp, Math.round(expedition.guardians[0].attacks * typical * both));
     }

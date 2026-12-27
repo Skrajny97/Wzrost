@@ -17,7 +17,7 @@
     "quick-hunts": {
       "title": "Quick Hunt",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Quick Hunt waits in Combat, below “Set out”."
+      "skippedText": "Explanation skipped. You will find the Quick Hunt on the screen of every place you explore."
     },
     "towers": {
       "title": "Towers",
@@ -37,17 +37,17 @@
     "guild": {
       "title": "Guild",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Guild waits in the Community, in the Guild tab."
+      "skippedText": "Explanation skipped. The Guild waits in the Community."
     },
     "fortress": {
       "title": "Stronghold",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Stronghold waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Stronghold waits in the Camp."
     },
     "cornerstone": {
       "title": "Cornerstone",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Cornerstone waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Cornerstone waits in the Camp."
     },
     "hard-hunt": {
       "title": "Hard exploration",
@@ -57,7 +57,7 @@
     "account-chest": {
       "title": "Account Chest",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Account Chest waits in the Camp tab."
+      "skippedText": "Explanation skipped. The Account Chest waits in the Camp."
     },
     "invasions": {
       "title": "Invasions",
@@ -92,7 +92,7 @@
     "party": {
       "title": "Pact",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Pact waits in the Community, in the Pact tab."
+      "skippedText": "Explanation skipped. The Pact waits in the Community."
     },
     "professions": {
       "title": "Professions",
@@ -471,7 +471,7 @@
     },
     "towers-entries": {
       "text": [
-        "Each entry is a single fight, with the result at once. You fight with full HP, but without potions."
+        "Each entry is a single fight, with the result at once. You fight with full HP."
       ],
       "voice": "audio/narration/en/towers-entries.mp3"
     },
@@ -503,6 +503,12 @@
       "text": [
         "Each place in the fort is another of the guild's shared undertakings. Tap one to go in. A gold dot by a place tells you something is waiting for you there."
       ],
+      "desktop": {
+        "text": [
+          "Each place in the fort is another of the guild's shared undertakings. Click one to go in. A gold dot by a place tells you something is waiting for you there."
+        ],
+        "voice": "audio/narration/en/guild-court-desktop.mp3"
+      },
       "voice": "audio/narration/en/guild-court.mp3"
     },
     "guild-fame": {
@@ -521,6 +527,11 @@
       "text": [
         "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back."
       ],
+      "female": {
+        "text": [
+          "Each technology in the Laboratory gives a bonus to every guild member, and a bigger one with every level. You donate gold and resources to the one you choose. Donations do not come back."
+        ]
+      },
       "voice": "audio/narration/en/guild-lab.mp3"
     },
     "guild-beast": {
@@ -783,7 +794,7 @@
     },
     "party-intro": {
       "text": [
-        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
+        "A Pact is up to three wanderers. Each of you sets out whenever you like, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
       ],
       "voice": "audio/narration/en/party-intro.mp3"
     },
@@ -874,7 +885,7 @@
     },
     "crafting-ending": {
       "text": [
-        "Each new level of Crafting will reveal more patterns to you. Look in here too when you disassemble an item you have never disassembled before."
+        "Look in here too when you disassemble an item you have never disassembled before."
       ],
       "voice": "audio/narration/en/crafting-ending.mp3"
     },
@@ -934,7 +945,7 @@
     },
     "settlement-oak": {
       "text": [
-        "The Brotherhoods' Oak wakes for those who have already come a long way. Orders, wanted posters and gifts for the residents make acorns ripen on it. For each of them you will choose one privilege that will help you on your further adventures."
+        "The Brotherhood Oak wakes for those who have already come a long way. Orders, wanted posters and gifts for the residents make acorns ripen on it. For each of them you will choose one privilege that will help you on your further adventures."
       ],
       "voice": "audio/narration/en/settlement-oak.mp3"
     },
@@ -982,7 +993,7 @@
     },
     "settlement-enchanter-element": {
       "text": [
-        "She can also bind an element. A weapon will deal part of its damage as fire, lightning or nature, and armour will grow resistant to it."
+        "She can also bind an element."
       ],
       "voice": "audio/narration/en/settlement-enchanter-element.mp3"
     },
@@ -994,7 +1005,7 @@
     },
     "settlement-hermit-reset": {
       "text": [
-        "Sambor will help you begin anew. For gold, he will reset your skill path or the stats you have spent."
+        "Sambor will help you begin anew. For gold, he will reset your skill path."
       ],
       "voice": "audio/narration/en/settlement-hermit-reset.mp3"
     },
@@ -1024,13 +1035,13 @@
     },
     "settlement-market-offers": {
       "text": [
-        "At the Marketplace, players auction their goods. An auction lasts from an hour to a full day, and an outbid player gets their gold back at once."
+        "At the Marketplace, players sell their goods, for a fixed price or at auction. An outbid player gets their gold back at once."
       ],
       "voice": "audio/narration/en/settlement-market-offers.mp3"
     },
     "settlement-market-mine": {
       "text": [
-        "Here you put up your own goods, and collect whatever you buy or sell."
+        "Here you collect the gold for what you sell, and whatever you win at auction."
       ],
       "voice": "audio/narration/en/settlement-market-mine.mp3"
     },
@@ -1042,7 +1053,7 @@
     },
     "settlement-market-company": {
       "text": [
-        "Every trade builds your standing with the Merchants' Company. The higher it is, the more offers you can put up at once."
+        "Every trade improves your relationship with Gościwit. The better it is, the more offers you can put up at once."
       ],
       "voice": "audio/narration/en/settlement-market-company.mp3"
     },
@@ -1060,7 +1071,7 @@
     },
     "settlement-forge-relation": {
       "text": [
-        "The better he knows you, the rarer the items he will forge. Standing with the Brotherhood of Smiths will lower his prices."
+        "The better he knows you, the rarer the items he will forge."
       ],
       "voice": "audio/narration/en/settlement-forge-relation.mp3"
     },
@@ -1078,7 +1089,7 @@
     },
     "settlement-tannery-relation": {
       "text": [
-        "Trading with him also builds your standing with the Brotherhood of Hunters, and with every standing you reach with him, Wszebor has more wares."
+        "And with every standing you reach with him, Wszebor has more wares."
       ],
       "voice": "audio/narration/en/settlement-tannery-relation.mp3"
     },
@@ -1156,7 +1167,7 @@
     },
     "mining-ending": {
       "text": [
-        "The rarer stones lie deeper. Each new level of Mining will reveal more of them to you."
+        "The rarer stones lie deeper."
       ],
       "voice": "audio/narration/en/mining-ending.mp3"
     },
@@ -1206,6 +1217,11 @@
       "text": [
         "A new Labyrinth waits here every day. You choose your own way from room to room, all the way to the level's guardian."
       ],
+      "female": {
+        "text": [
+          "A new Labyrinth waits here every day. You choose your own way from room to room, all the way to the level's guardian."
+        ]
+      },
       "voice": "audio/narration/en/labyrinth-map.mp3"
     },
     "labyrinth-wounds": {

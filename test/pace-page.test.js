@@ -6,7 +6,7 @@
 // which level it opens, the narrator speaks of what is open, and whatever
 // leads to a place waits for it. Server 1 opens the same at the same levels
 // (test/pace.test.js). Where the data has no pace („data”) the whole Osada
-// opens at once, as it did until 26.12.2026. The names are synthetic.
+// opens at once, as it did until 0.8.95. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, test } from 'node:test';
@@ -347,7 +347,7 @@ describe('the narrator', () => {
 
 test('the Samouczki tell of the places that are open, and of them all where the Osada opens at once', async () => {
   const { mountTutorials } = await import('../src/client/screens/tutorials.js');
-  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze licytują', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
+  const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze sprzedają', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
   const told = (pace, level, classLevel = level) => {
     on(pace, level, classLevel, { tutorial: ['settlement-welcome', 'mining-welcome'] });
     const screen = globalThis.document.createElement('main');

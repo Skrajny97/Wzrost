@@ -126,9 +126,9 @@ describe('Podbój on', () => {
     const mine = map.territories.find((one) => one.kind === 'mine');
     assert.equal(mine.name, 'Kopalnia I');
     assert.equal(mine.holder, null);
-    // The bar the guild would get: its three active members at their
-    // rounded average level, (146 + 120 + 120) / 3.
-    const maxHp = conquestGuardianHp({ members: 3, level: 129, kind: conquestKind('mine', content) }, content);
+    // The bar the guild would get: its three active members, whom the Leże
+    // has not measured yet, at their rounded average level, (146 + 120 + 120) / 3.
+    const maxHp = conquestGuardianHp({ strengths: [1, 1, 1], level: 129, kind: conquestKind('mine', content) }, content);
     assert.deepEqual(mine.guardian, { monsterId: 'basilisk', name: content.monstersById.basilisk.name, level: 129, maxHp, hp: maxHp, started: false });
     assert.deepEqual(mine.race, { others: 0, leader: 0 });
     assert.equal(map.chests.length, 0);

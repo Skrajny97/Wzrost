@@ -285,12 +285,12 @@ describe('FAQ with the servers open', () => {
     const upTo = (level, game) => Array.from({ length: level - 1 }, (_, before) => xpToNext(before + 1, game)).reduce((sum, xp) => sum + xp, 0);
     const times = (level) => Math.round(upTo(level, second) / upTo(level, first));
     const longest = (game) => game.unlocksById['hunts-8h'].level;
-    assert.ok(times(15) > times(100) && times(100) >= 2 && longest(second) < longest(first));
+    assert.ok(times(20) > times(100) && times(100) >= 2 && longest(second) < longest(first));
     const { characters } = balance.account;
     const polish = await asked('pl');
-    for (const words of [`do 15. poziomu potrzebujesz około ${times(15)} razy tyle`, `a do 100. już tylko około ${times(100)} razy tyle`, `na ${longest(second)}. poziomie, a nie na ${longest(first)}.`, `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
+    for (const words of [`do 20. poziomu potrzebujesz około ${times(20)} razy tyle`, `a do 100. już tylko około ${times(100)} razy tyle`, `na ${longest(second)}. poziomie, a nie na ${longest(first)}.`, `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
     const english = await asked('en');
-    for (const words of [`level 15 takes about ${times(15)} times`, `level 100 only about ${times(100)} times`, `at level ${longest(second)}, not ${longest(first)}.`, `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
+    for (const words of [`level 20 takes about ${times(20)} times`, `level 100 only about ${times(100)} times`, `at level ${longest(second)}, not ${longest(first)}.`, `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
   });
 });
 
@@ -334,10 +334,10 @@ describe('the numbers in the starting answers', () => {
     });
   }
 
-  test('a defeat takes usually a quarter of a level at most, as its answer says, on the curve of the game', () => {
+  test('a defeat takes usually a third of a level at most, as its answer says, on the curve of the game', () => {
     const game = buildContent(withPace(loadData(), '0'));
     const shares = Array.from({ length: progression.maxLevel }, (_, index) => faintPenalty(index + 1, Infinity, game) / xpToNext(index + 1, game));
-    assert.ok(shares.filter((share) => share < 0.26).length > 400 && Math.max(...shares) <= 0.5);
-    assert.ok(starter('defeat').answer.includes('zwykle najwyżej ćwierć tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most a quarter of what the next level needs'));
+    assert.ok(shares.slice(2).every((share) => share < 0.37) && Math.max(...shares) <= 0.5);
+    assert.ok(starter('defeat').answer.includes('zwykle najwyżej około jednej trzeciej tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most about a third of what the next level needs'));
   });
 });

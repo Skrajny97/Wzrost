@@ -1,9 +1,9 @@
-// What each level of a character needed in 0.8.85, from the first to the 500th,
-// and needs still in the data without a pace (test/pace.test.js): the levels
-// of the servers are counted from these (`times` in data/pace.json), and so
-// are a faint and the Plac treningowy. A change of balance.progression changes
-// these numbers too, on purpose and with its reason written down; anything
-// else that moves one of them did it by accident.
+// What each level of a character needed until 0.8.95, from the first to the
+// 500th, and needs still in the data without a pace (test/pace.test.js): a
+// faint and the Plac treningowy are counted from these on every server. A
+// change of balance.progression changes these numbers too, on purpose and with
+// its reason written down; anything else that moves one of them did it by
+// accident.
 export const NEEDS_BEFORE = [
   217, 400, 400, 400, 400, 500, 750, 1125, 1615, 2200,
   2855, 3570, 4325, 5175, 6196, 7397, 8782, 10353, 12106, 14033,

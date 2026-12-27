@@ -23421,7 +23421,7 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 
 Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu”. To podwaliny pod serwer 1 według planu z poprzedniego rozdziału. Na obecnym serwerze nic się od nich nie zmienia, a serwera 1 jeszcze nie ma: brakuje osobnej bazy i wyboru serwera. Kod: `src/engine/pace.js`, liczby: `data/pace.json`.
 
-Tego samego dnia autor zdecydował, że serwer 0 też dostaje wolniejsze poziomy i ograniczenia: rozdział „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”. Niżej „serwer 0”, „dziś” i „jak dotąd” znaczą grę sprzed tamtej zmiany.
+Tego samego dnia autor zdecydował, że serwer 0 też dostaje wolniejsze poziomy i ograniczenia: rozdział „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”. Niżej „serwer 0”, „dziś” i „jak dotąd” znaczą grę sprzed tamtej zmiany. Od 0.8.95 inaczej jest też z samą krzywą serwera 1, opisaną w punktach 3 i 4: dostał równą, tą samą zasadą co serwer 0, a jej liczby są w tamtym rozdziale.
 
 1. **Jedno miejsce na wszystko, co serwer ma inaczej.** `data/pace.json` ma wpis dla każdego serwera poza zerowym. Serwer 0 wpisu nie ma, więc gra na samych danych, tak jak dotąd. Liczby serwera 1 kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze.
 2. **Który to serwer, mówi `PACE` w `wrangler.jsonc`:** „0” w grze, na wersji testowej i lokalnie. Zmienna idzie tą samą drogą co inne przełączniki (`src/server/features.js`), a strona i aplikacja na iPhone’a dostają gotowe dane z serwera, więc niczego nie trzeba w nich wycinać. Walidator nie przepuści innej wartości w grze ani na wersji testowej, bo zmiana tempa pod postaciami, które już grają, zmieniłaby im poziomy.
@@ -23923,63 +23923,73 @@ Gracz: „kupowałem żurek po 500, a kupiłem po 2k (…) a najlepiej jakby by�
 1. **Obóz (3617–3628) odrzucony.** Autor: „To nie jest kompletnie ten styl, potrzebujemy takiego samego jak w grze jest, wcześniej używałeś PixelLab(ale nie musisz), co Ty to robisz xD poprzednia opcja była dobra, tylko zbyt podobne do siebie budynki oraz nie dałeś przykładów rozwoju budynków”. Wracamy do stylu z 3602: ciemne bale, omszałe gonty, szary kamień, ciepłe światła i ta sama polana. Budynki mają różnić się kształtem i wysokością, a nie kolorem, i każdy ma trzy wyglądy.
 2. **Skórki.** Portrety kobiet przyjęte (3629 Płaszcz Narratora, 3632 Zbroja Systemu). Chody i jazda odrzucone: „dziwne, tragiczne twarze”, „za duże głowy w stosunku do ciał”, a o jeździe Narratorki: „postać i jej rozwiane włosy się nie ruszają - jeśli są już tak rozwiane to nie może tak być”. Najpierw powstają nowe chody, a jazda dopiero z przyjętych. Włosy i płaszcz jeźdźca leżą spokojnie, bo jeździec jest nieruchomym rysunkiem na poruszającym się wierzchowcu.
 
-## Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0 (3661-A, 3662, 3663-A i 3664, przyjęte 26.12.2026, krzywa do poprawy)
+## Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0 (3661-A, 3662, 3663-A i 3664, przyjęte 26.12.2026; krzywa 3695, przyjęta 27.12.2026; od 0.8.95)
 
-**Jeszcze nie w grze.** 27.12.2026 (3688) autor odrzucił krzywą: „Nie no, miało być wolniej, a Ty mówisz, że 300 wbija się szybciej. A miało być tak z 2-3 razy wolniej mniej więcej...”. Każdy poziom ma więc trwać 2–3 razy dłużej niż dotąd, nigdzie krócej. Do tego czasu gra ma `PACE` „data”, czyli dawne poziomy i otwarcia, a migracja, która przelicza doświadczenie, i jej test przyjdą z nową krzywą. Liczby niżej są z odrzuconej.
+Autor, 26.12.2026: „musimy powoli szykować podział na serwery i wprowadzac też na serwer 0 czyli aktualną wersję ograniczenia lvlowe i wolniejszy lvl curve bo duzo boostów doszło”, „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey”, „wystarczyłoby chyba 2-3 razy zwiekszyc wymagana ilość xp klasy i postaci”, a potem: „Też musimy jakoś krzywą wzrostu wymaganego xpa zmodyfikować by nie była tak bijąca po twarzy w okolicach tego 250 poziomu, tylko była stale rosnąca po prostu i to co mówiłem - pierwsze poziomy też wolniej wbijane”.
 
-Autor: „musimy powoli szykować podział na serwery i wprowadzac też na serwer 0 czyli aktualną wersję ograniczenia lvlowe i wolniejszy lvl curve bo duzo boostów doszło”, „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey”, „wystarczyłoby chyba 2-3 razy zwiekszyc wymagana ilość xp klasy i postaci”, a potem: „Też musimy jakoś krzywą wzrostu wymaganego xpa zmodyfikować by nie była tak bijąca po twarzy w okolicach tego 250 poziomu, tylko była stale rosnąca po prostu i to co mówiłem - pierwsze poziomy też wolniej wbijane”. Kod: `src/engine/pace.js`, `src/engine/progression.js` i `src/server/kept.js`. Liczby: wpis „0” w `data/pace.json`. Migracja: `0335_twice_as_slow.sql`.
+Autor, 27.12.2026, gdy pierwsza krzywa wychodziła przy 300. poziomie szybciej niż dotąd: „Nie no, miało być wolniej, a Ty mówisz, że 300 wbija się szybciej. A miało być tak z 2-3 razy wolniej mniej więcej...” (3688), „musi być ze 2 razy wolniej, w sensie ta krzywa przez całą grę obniżona i te pierwsze levele wygładzone wyrównane w dół i wtedy dopiero będziemy myśleć nad wdrożeniem”, a na koniec: „Ty nie rozumiesz, krzywa ma być po prostu jednolita i nie mieć wyraźnych uskoków, jakichś blokad, ma iść jednolicie, wzrastać i w ten sposób doprowadzić do tego, że poziomy wbija się około 2 razy wolniej niż obecnie. TYLE”. Krzywą 3695 przyjął tego samego dnia bez uwag.
 
-1. **Równa krzywa poziomów, ta sama dla postaci i klasy.** Pierwsze 12 poziomów trwa dwa razy tyle godzin eksploracji co dotąd (`times`). Od 13. każdy poziom trwa o tyle procent dłużej niż poprzedni (`growth`): o 11% do 28. poziomu, o 4,9% przy 40., o 2,6% przy 50., o 1% od 100. do 350., a dalej coraz mniej, aż do 0,13% przy 500. Procent nigdy nie rośnie, więc nigdzie nie robi się nagle stromo. Dotąd rósł od 0,5% przed 200. poziomem do 4,6% na 250. i to była ta ściana. `node tools/level-curve.mjs` wypisuje krzywe obok siebie.
+Kod: `src/engine/pace.js`, `src/engine/progression.js`, `src/server/slower-levels.js` i `src/server/kept.js`. Liczby: wpis „0” w `data/pace.json`. Migracja: `0351_slower_levels.sql`.
 
-   | poziom | dotąd, godzin | teraz, godzin | ile razy |
-   |---|---|---|---|
-   | 10. | 0,27 | 0,54 | 2,0 |
-   | 50. | 6,4 | 12,8 | 2,0 |
-   | 100. | 13,1 | 26,2 | 2,0 |
-   | 150. | 19,1 | 43,5 | 2,3 |
-   | 200. | 24,7 | 72,5 | 2,9 |
-   | 230. | 38,1 | 98,4 | 2,6 |
-   | 250. | 77,7 | 121 | 1,55 |
-   | 300. | 273 | 201 | 0,74 |
-   | 350. | 334 | 335 | 1,0 |
-   | 400. | 397 | 517 | 1,3 |
-   | 500. | 531 | 790 | 1,5 |
+1. **Jedna równa krzywa, ta sama dla postaci i klasy.** `levels.xp` mówi wprost, ile doświadczenia potrzeba na każdy z 500 poziomów, a klasa potrzebuje 0,6 tego. Zasada jest jedna: każdy poziom kosztuje więcej niż poprzedni, a procent, o który rośnie, nigdy po drodze nie idzie w górę. Pilnuje jej `npm run validate`, na obu serwerach, dla postaci i dla klasy, co do jednego XP. Pierwszy poziom kosztuje 250 XP, drugi 450, a dalej każdy o 25–29% więcej do 20. poziomu. Potem procent spada: 12,6 przy 30. poziomie, 5,1 przy 50., 2,4 przy 100., 1,9 przy 200., 1,8 przy 250., 1,4 przy 300. i 0,6 przy 500. Liczby są zaokrąglone tak, żeby zasada nadal trzymała się dokładnie. `node tools/level-curve.mjs` wypisuje krzywe obok siebie.
 
-2. **Co musiało ustąpić.** Do 100. poziomu ma być dwa razy tyle co dotąd, między 100. a 250. najwyżej trzy razy tyle, a procent ma nie rosnąć. Taka krzywa nie sięgnie dawnych 273 godzin na 300. poziomie. Dlatego od 243. do 250. poziomu wychodzi mniej niż dwa razy tyle, a poziomy od 268. do 349. są tańsze niż dotąd, najwięcej o 26% na 300. Cała droga od 250. do 300. trwa 7832 godziny zamiast 8604. Gdyby od 100. poziomu było 1,08% zamiast 1,025%, trwałaby tyle co dotąd, ale na 210. poziomie wyszłoby 3,2 raza tyle.
-3. **Tylko pierwszy poziom postaci zostaje po staremu** (217 XP, `asToday`). Pierwsza wyprawa z wprowadzenia daje zawsze 276 XP, a zaraz po jej raporcie narrator prowadzi do Statystyk, które otwierają się na 2. poziomie. Na nic więcej wprowadzenie nie czeka. Pierwsza umiejętność (10. poziom klasy) dalej przychodzi pierwszego dnia: po 15 godzinach od założenia postaci, gdy ktoś zagląda cztery razy dziennie (dotąd po 5), i po 2,5 godziny, gdy gra cały dzień (dotąd po 40 minutach).
-4. **Wolniejsze są tylko poziomy.** Stwory, walki, przedmioty, złoto i miejsca czytają dalej `levelHours`, więc ta sama wyprawa daje dokładnie to samo co dotąd.
-5. **Otwarcia są takie jak w przyjętym planie serwera 1** (3563), poza dłuższymi wyprawami. Serwer 0 bierze je od niego (`like`), więc liczby stoją w jednym miejscu.
+   | poziom | dotąd, godzin | teraz, godzin | ile razy | cała droga do niego, ile razy |
+   |---|---|---|---|---|
+   | 10. | 0,27 | 0,38 | 1,4 | 1,6 |
+   | 20. | 0,80 | 1,77 | 2,2 | 1,7 |
+   | 50. | 6,4 | 12,3 | 1,9 | 1,9 |
+   | 100. | 13,1 | 27,2 | 2,1 | 2,0 |
+   | 150. | 19,1 | 52,5 | 2,8 | 2,2 |
+   | 200. | 24,7 | 101 | 4,1 | 2,7 |
+   | 250. | 77,7 | 195 | 2,5 | 3,1 |
+   | 300. | 273 | 358 | 1,3 | 2,1 |
+   | 400. | 397 | 778 | 2,0 | 1,8 |
+   | 500. | 531 | 1156 | 2,2 | 1,9 |
+
+2. **Dlaczego procent nigdy nie rośnie.** Uskok i ściana to właśnie miejsca, w których kolejne poziomy nagle drożeją szybciej niż poprzednie. Dotąd 7. i 8. poziom drożały o połowę, a po 200. poziomie procent urósł z 1,2 do 5,3 przy 250. i to była ta ściana. Gdy procent tylko spada, takiego miejsca nie ma nigdzie.
+3. **Dlaczego nie równo dwa razy na każdym poziomie.** Taka krzywa powtórzyłaby dawną razem ze ścianą. Równa musi zacząć drożeć wcześniej, żeby na 300. poziomie nie było szybciej niż dotąd. Dlatego najbardziej wydłużają się poziomy od 190. do 240., które dotąd prawie nie drożały: jeden trwa około cztery razy dłużej. Najmniej wydłużają się dwa pierwsze, o kilkanaście procent, i 300., o 30%. Żaden poziom nie jest szybszy niż dotąd.
+4. **Odrzucone krzywe:** pierwsza trzymała się dwóch razy do 100. poziomu, ale poziomy od 268. do 349. robiła tańsze niż dotąd (3688). Druga mieściła każdy poziom między 2,2 a 3,3 raza, przez co procent znowu rósł przed 250.
+5. **Pierwszy poziom mieści się w pierwszej wyprawie.** Daje ona zawsze 276 XP, a zaraz po jej raporcie narrator prowadzi do Statystyk, które otwierają się na 2. poziomie. Na nic więcej wprowadzenie nie czeka. Pierwsza umiejętność (10. poziom klasy) dalej przychodzi pierwszego dnia: po 15 godzinach od założenia postaci, gdy ktoś zagląda cztery razy dziennie (dotąd po 5), i po 1,4 godziny, gdy gra cały dzień (dotąd po 40 minutach).
+   - **Mała zmiana poziomów od 2. do 19. już po przyjęciu krzywej 3695.** Miała ona 2. poziom za 520 XP. Autor przeczytał przy niej, że pierwszą umiejętność nadal wybiera się pierwszego dnia, a to było na styk: wystarczyły 4 minuty na jedną wyprawę zamiast 3 albo pierwsza wizyta o połowę krótsza i umiejętność przychodziła dopiero następnego ranka. Dlatego 2. poziom kosztuje 450 XP. Jest tańszy o 13%, każdy następny o coraz mniej, a od 20. wszystko jest takie, jak przyjęte. Teraz umiejętność przychodzi po 15 godzinach także u kogoś, kto gra mniej sprawnie, a zasada równego wzrostu trzyma się dalej.
+6. **Wolniejsze są tylko poziomy.** Stwory, walki, przedmioty, złoto i miejsca czytają dalej `levelHours`, więc ta sama wyprawa daje dokładnie to samo co dotąd.
+7. **Otwarcia są takie jak w przyjętym planie serwera 1** (3563), poza dłuższymi wyprawami. Serwer 0 bierze je od niego (`like`), więc liczby stoją w jednym miejscu.
    - Osada otwiera się modułami: Tablica zleceń od 20. poziomu, Garbarnia, Chata zielarki i Kuźnia od 25., Karczma i Salon Gier od 30., Targowisko i Pracownia Zaklinaczki od 35., Arena (a z nią Najazdy i Pojedynki towarzyskie) od 40., Sala prób z Labiryntem od 45., Stajnia od 50., a Chata Pustelnika od 50. poziomu klasy.
    - Trudna wyprawa jest od 35. poziomu, Piekielna od 65., a wierzchowce od 50., 100. i 150.
    - Wcześniej niż dotąd otwierają się Górnictwo i Jubilerstwo (od 15.), Rybołówstwo, Rolnictwo i Gotowanie (od 20.) i zakładanie gildii (od 15.).
    - Darmowe zerowanie punktów jest do 50. poziomu klasy, a nie do 20. poziomu postaci.
    - Wyprawy na 1, 2, 4 i 8 godzin zostają od 25., 35., 50. i 75. poziomu. Otwarte wcześniej, cofnęłyby wolniejsze pierwsze poziomy komuś, kto zagląda parę razy dziennie: do 30. poziomu szedłby tak szybko jak dotąd.
-6. **Kto już gra, niczego nie traci.** Migracja przelicza zebrane doświadczenie postaci i klasy tyle razy, ile razy zmienił się koszt akurat tego poziomu, a doświadczenie Profesji dwa razy, więc każdy pasek stoi w tym samym miejscu. Poziomy się nie zmieniają. Listy kosztów w migracji są liczbami silnika (`tools/level-curve.mjs --migration`), a uruchomiona drugi raz niczego nie zmienia.
-7. **Co postać miała otwarte w dniu zmiany, zostaje jej otwarte na stałe,** a do reszty dochodzi na nowych poziomach.
-   - Migracja zapisuje poziom z tego dnia (`kept` w kolumnie `prefs`). Otwarcie, które się przesunęło w górę, ma obok dawny poziom (`before`) i jest otwarte dla każdego, kto tego dnia już go miał. Kolumna przychodzi razem z postacią, więc zapytań do bazy nie przybyło, a w tabeli postaci nie doszła nowa. Postacie założone po zmianie nie mają tego wpisu.
+8. **Kto już gra, niczego nie traci.** Zebrane doświadczenie postaci i klasy zmienia się tyle razy, ile razy zmienił się koszt akurat tego poziomu, a doświadczenie Profesji dwa razy, więc każdy pasek zostaje zapełniony w tej samej części. Poziomy się nie zmieniają.
+   - **Przelicza nowy kod, a nie migracja** (`src/server/slower-levels.js`). Po wdrożeniu Cloudflare potrafi przez kilka minut obsługiwać graczy dawną i nową wersją naraz, a dawna wzięłaby przeliczone paski za zdobyte poziomy, nawet cztery naraz. Dlatego migracja zostawia tylko znak w `server_settings`, a w nim dawne koszty poziomów tej bazy, i nie rusza żadnego paska.
+   - Od swojego pierwszego żądania nowy kod gra jeszcze pół godziny według dawnych poziomów i otwarć. Potem pierwsze żądanie albo zegar gry (co minutę) przelicza wszystko jednym zapisem i od tej chwili obowiązują nowe poziomy. Kilka żądań naraz przeliczy to raz, bo zapis zabiera znak. Gdy zapis się nie uda, nic się nie zmienia, gra idzie dalej po dawnemu i próbuje następne żądanie. Gdy baza nie odpowie na samo pytanie o znak, żądanie też idzie dalej, ale według nowych poziomów: z nimi dawny pasek nikomu nie da poziomu za darmo. Dopóki gra czeka, `/api/health` podaje `"levels":"waiting"`.
+   - Bazy stały na trzech krzywych: gry, serwera 1 (poznaje się go po znaku jego wdrożenia) i wersji testowej, która miała już pierwszą, odrzuconą krzywą (jej postacie mają zapisane `kept`). Dawnych krzywych serwera 1 i wersji testowej nie ma już nigdzie indziej, więc tam liczy od razu pierwsze żądanie, i tylko paski doświadczenia: Profesje i otwarcia zostają. Baza, w której nikt nie gra, nie dostaje znaku i od razu ma nowe poziomy.
+9. **Co postać miała otwarte w dniu zmiany, zostaje jej otwarte na stałe,** a do reszty dochodzi na nowych poziomach.
+   - Razem z paskami zapisuje się poziom z tej chwili (`kept` w kolumnie `prefs`). Otwarcie, które się przesunęło w górę, ma obok dawny poziom (`before`) i jest otwarte dla każdego, kto tego dnia już go miał. Kolumna przychodzi razem z postacią, więc zapytań do bazy nie przybyło, a w tabeli postaci nie doszła nowa. Postacie założone po zmianie nie mają tego wpisu.
    - Wystarcza sam poziom postaci, bo wszystko, co otwiera się teraz później, otwierało się dotąd według niego.
    - Stajnia pokazuje takiej postaci dawny poziom przy wierzchowcu, którego mogła już kupić. System nie ogłasza jej drugi raz tego, co ma.
    - Na Arenie rywale to nadal ci, którzy ją mają: od 40. poziomu albo z dawnym otwarciem. Dzięki temu postacie między 25. a 39. poziomem dalej mają rywali ze swojego poziomu. O Pojedynku towarzyskim decyduje Arena obu osób.
-8. **Co liczy się jako część poziomu, zostaje takie jak dotąd.** Omdlenie zabiera, a Plac treningowy daje tyle doświadczenia co przed zmianą. Reszta źródeł nie zależy od kosztu poziomu: wyprawy, Wieże, Labirynt, Kultywacja i Profesje liczą godziny, a zadania, kalendarz i seria dni nie dają doświadczenia. Towarzysze nie mają własnego (1287 B). FAQ mówi teraz, że porażka zabiera zwykle najwyżej ćwierć tego, ile trzeba na następny poziom, a opis Placu treningowego podaje prawdziwą część poziomu klasy tej postaci.
-9. **Co idzie razem z wolniejszymi poziomami:**
+10. **Co liczy się jako część poziomu, zostaje takie jak dotąd.** Omdlenie zabiera, a Plac treningowy daje tyle doświadczenia co przed zmianą. Reszta źródeł nie zależy od kosztu poziomu: wyprawy, Wieże, Labirynt, Kultywacja i Profesje liczą godziny, a zadania, kalendarz i seria dni nie dają doświadczenia. Towarzysze nie mają własnego (1287 B). FAQ mówi teraz, że porażka zabiera zwykle najwyżej około jednej trzeciej tego, ile trzeba na następny poziom, a opis Placu treningowego podaje prawdziwą część poziomu klasy tej postaci.
+11. **Co idzie razem z wolniejszymi poziomami:**
    - **Profesje dwa razy wolniej:** awans z poziomu L kosztuje 20 × L minut pracy zamiast 10 × L. Ich poziomy dokładają statystyki i liczą godziny, więc bez tego na tym samym poziomie postaci dawałyby o jedną trzecią więcej niż dotąd.
-   - **Dodatkowe skrzynie młodych postaci** są cztery razy częstsze do 7. poziomu i kończą się na 12., a nie na 15. i 25. Do 20. poziomu postać znajdzie wtedy prawie tyle samo przedmiotów co dotąd: 20 zamiast 19, gdy gra cały dzień, i 31 zamiast 29, gdy zagląda cztery razy dziennie. Bez tego byłoby ich 37 i 54. Między 8. a 24. poziomem godzina wypraw daje za to mniej przedmiotów niż dotąd.
+   - **Dodatkowe skrzynie młodych postaci** są cztery razy częstsze do 7. poziomu i kończą się na 12., a nie na 15. i 25. Do 20. poziomu postać znajdzie wtedy prawie tyle samo przedmiotów co dotąd: 17 zamiast 18, gdy gra cały dzień, i 28 zamiast 29, gdy zagląda cztery razy dziennie. Bez tego byłoby ich 30 i 46. Między 8. a 24. poziomem godzina wypraw daje za to mniej przedmiotów niż dotąd.
    - **Nagrody dają tylko to, co jest już otwarte,** jak na serwerze 1.
-10. **Ile to daje naprawdę** (model dwóch graczy na dzisiejszym silniku, zwykłe wyprawy, od założenia postaci do poziomu, dotąd → teraz):
+12. **Ile to daje naprawdę** (model dwóch graczy na dzisiejszym silniku, zwykłe wyprawy, od założenia postaci do poziomu, dotąd → teraz):
 
     | | 10. | 20. | 50. | 100. | 200. | 250. | 300. |
     |---|---|---|---|---|---|---|---|
-    | zagląda 4 razy dziennie | 10 h → 24 h | 29 h → 58 h | 8 → 16 dni | 34 → 64 | 114 → 234 | 183 → 415 | 511 → 711 |
-    | gra cały dzień | 1 h → 2,5 h | 4 h → 11 h | 3 → 7 dni | 18 → 34 | 65 → 134 | 108 → 243 | 302 → 424 |
+    | zagląda 4 razy dziennie | 10 h → 24 h | 29 h → 53 h | 8 → 16 dni | 34 → 63 | 114 → 274 | 183 → 547 | 512 → 1031 |
+    | gra cały dzień | 1 h → 2 h | 4 h → 9 h | 3 → 7 dni | 18 → 34 | 65 → 158 | 108 → 323 | 303 → 627 |
 
-    - Od 20. do 250. poziomu wychodzi 1,8–2,5 raza wolniej na każdym etapie, a do 300. 1,4 raza.
-    - Pierwsze dziesięć poziomów to około 5,5 godziny wypraw zamiast 3.
-    - Jeden poziom u kogoś, kto zagląda cztery razy dziennie: na 240. poziomie 4,2 dnia zamiast 1,8, na 250. 4,6 zamiast 3, na 260. 5,1 zamiast 4,5, na 280. 6,2 zamiast 7,2, a na 300. 7,4 zamiast 10,2.
-    - Na prawdziwych postaciach: połowa tych, które grają od 46 do 60 dni, ma co najmniej 261. poziom. Z tym samym doświadczeniem na nowej krzywej byłyby na 216. Ich następny poziom kosztuje teraz o 13% więcej, a u tych od 268. poziomu mniej niż dotąd (na 290. o 22%).
-11. **Serwer 1 ma od 151. poziomu tę samą równą krzywą.** Jego liczby do 150. poziomu zostają takie, jak zostały przyjęte. Miał tę samą ścianę: 76 godzin na 200. poziomie, 208 na 250. i 560 na 300. Teraz ma 86, 144 i 239. Procent rośnie tam raz, łagodnie, z 0,6% na 150. poziomie do 1% na 170., bo przyjęte liczby przed 150. rosną wolniej niż na serwerze 0. Gdyby nie urósł, od około 200. poziomu serwer 1 byłby szybszy niż serwer 0. Od 170. poziomu jest wolniejszy od serwera 0 już tylko 1,2 raza (na 50. poziomie 2,2 raza, na 100. 1,6 raza).
-12. **Trzy kwestie narratora bez poziomu.** `mining-welcome` mówiła „Dwudziesty piąty poziom postaci…”, `labyrinth-welcome` „Trzydziesty poziom postaci…”, a `hard-hunt` „Od dziesiątego poziomu…”. Zostały słowa bez liczby, po polsku i po angielsku. Dawne nagrania mówiły stary poziom, więc pięć z nich ma ucięty początek: `mining-welcome` i `labyrinth-welcome` w obu językach oraz angielski `hard-hunt` (przyjęte 26.12.2026: 3665-1, 2, 4, 5 i 6). Polski `hard-hunt` tracił przy cięciu początek słowa „Możesz” (3665-3, odrzucony), więc jest nagrany od nowa (3667-2).
-13. **Wdrożenie.** Migracja idzie tuż przed nowym kodem. Przez tę chwilę dawna gra czyta już przeliczone paski, więc kto akurat wtedy odbierze wyprawę, może zyskać jeden poziom. Gdyby wdrożenie stanęło między migracją a nowym kodem, trzeba je od razu powtórzyć, bo doświadczenia zebranego w tym czasie nic już nie przeliczy.
-14. **Testy** czytają dalej dane bez tempa (`PACE: 'data'` w `test/helpers/server.js`), chyba że same wskażą serwer, bo tak były pisane testy pozostałych modułów. Nowe zasady trzymają `test/pace.test.js` (krzywa na każdym z 500 poziomów), `test/pace-gates.test.js`, `test/pace-page.test.js` i `test/pace-old.test.js` (postać sprzed zmiany, przez API i na prawdziwej migracji).
+    - Autor czytał na stronie ocen te same dni policzone poziom po poziomie, dla czterech wejść dziennie: do 50. poziomu 16 zamiast 8, do 100. 64 zamiast 34, do 200. 276 zamiast 114, do 250. 552 zamiast 186 i do 300. 1038 zamiast 519.
+    - Jeden poziom u kogoś, kto zagląda cztery razy dziennie: na 100. poziomie 1,2 dnia zamiast 0,6, na 200. 3,8 zamiast 0,9, na 250. 7,5 zamiast 3, na 280. 10 zamiast 7,2, a na 300. 11,8 zamiast 10,1.
+    - Pierwszego dnia dochodzi on do 10. poziomu zamiast 16., a w tydzień do 33. zamiast 45.
+    - Na prawdziwych postaciach: połowa tych, które grają od 46 do 60 dni, ma co najmniej 261. poziom. Ich następny poziom kosztuje teraz najwyżej 1,9 raza tyle co dotąd, a od 268. poziomu najwyżej 1,7. Z tym samym doświadczeniem na nowej krzywej byłyby na 204.
+13. **Serwer 1 idzie tą samą zasadą.** Do 20. poziomu każdy kosztuje o 42–44% więcej niż poprzedni, a dalej procent już tylko spada: 7,9 na 21. poziomie, 3,1 na 50. i 2 na 100. Klasa potrzebuje 0,6 tego, co postać, od pierwszego poziomu. Nigdzie nie jest tam szybciej niż na serwerze 0.
+    - Od 20. do 100. poziomu godziny są takie, jak zostały przyjęte, albo do 11% większe (na 50. poziomie 31,4 zamiast 28,8, na 100. 41,8 zamiast 41). Od 200. to mniej więcej 1,2 raza tyle co na serwerze 0: 124 na 200. poziomie, 232 na 250., 429 na 300. i 1387 na 500.
+    - Kto zagląda cztery razy dziennie, dochodzi do 50. poziomu po 44 dniach (w planie 48), a do 100. po 118 (w planie 121). Kto gra cały dzień, po 25 i 69 (w planie 24 i 67).
+    - Pierwsze poziomy są tańsze niż w planie: 20. wypada po 5 dniach zamiast 12. W planie 6., 7. i 8. poziom drożały po dwa, trzy razy, a tego krzywa ma właśnie nie robić. Przy równym wzroście drugie miejsce wypraw otwiera się jeszcze pierwszego dnia. Pierwsza umiejętność przychodzi po 24 godzinach od założenia postaci, gdy ktoś zagląda cztery razy dziennie (w planie po 10), i po 3,5 godziny, gdy gra cały dzień.
+14. **Trzy kwestie narratora bez poziomu.** `mining-welcome` mówiła „Dwudziesty piąty poziom postaci…”, `labyrinth-welcome` „Trzydziesty poziom postaci…”, a `hard-hunt` „Od dziesiątego poziomu…”. Zostały słowa bez liczby, po polsku i po angielsku. Dawne nagrania mówiły stary poziom, więc pięć z nich ma ucięty początek: `mining-welcome` i `labyrinth-welcome` w obu językach oraz angielski `hard-hunt` (przyjęte 26.12.2026: 3665-1, 2, 4, 5 i 6). Polski `hard-hunt` tracił przy cięciu początek słowa „Możesz” (3665-3, odrzucony), więc jest nagrany od nowa (3667-2).
+15. **Wdrożenie.** Poziomy zwalniają pół godziny po wdrożeniu, a nie razem z nim. Po przeliczeniu nie wolno już wrócić do wcześniejszej wersji gry, bo rozdałaby darmowe poziomy. W ciągu tej pół godziny jeszcze można, a następne wydanie zaczyna ją liczyć od nowa. Gdy gra, wersja testowa i serwer 1 będą już przeliczone, `slower-levels.js` można usunąć.
+16. **Testy** czytają dalej dane bez tempa (`PACE: 'data'` w `test/helpers/server.js`), chyba że same wskażą serwer, bo tak były pisane testy pozostałych modułów. Nowe zasady trzymają `test/pace.test.js` (zasada krzywej na każdym z 500 poziomów, żaden poziom nie szybszy niż dotąd i długość drogi), `test/pace-gates.test.js`, `test/pace-page.test.js`, `test/pace-old.test.js` (postać sprzed zmiany, przez API) i `test/slower-levels.test.js` (sam dzień zmiany na każdej z trzech baz: dawny kod po migracji, pół godziny czekania, kilka żądań naraz, nieudany zapis, zgubiona odpowiedź i milcząca baza).
 
 ## Opisy zgodne z przywilejami Dębu (26.12.2026, od 0.8.91)
 
@@ -24141,14 +24151,43 @@ Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te
 
 Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
 
-1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (także tego z Sali prób), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
-2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Dobrana tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
+1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (do 0.8.94 także tego z Sali prób; od 0.8.95 tylko otwartego poziomem klasy, zob. niżej), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
+2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Liczby z 0.8.94, zmienione w 0.8.95 (zob. „Łagodniejszy groźny list”), były dobrane tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
 3. **Nagroda:** dwa razy więcej złota niż za to miejsce i 20% żołędzia zamiast 10%. Punkty Czasu, relacja z sołtysem i materiał jak zwykle.
 4. **Szansa porażki** przed wyruszeniem liczy groźnego stwora tak samo jak zwykłego poszukiwanego. Gdy list jest w ręku, skrót obok zagrożenia mówi „z poszukiwanym” zamiast „z czempionem”.
 5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
 8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+
+## Łagodniejszy groźny list gończy (27.12.2026, od 0.8.95)
+
+Niecałe pół godziny po 0.8.94 gracz napisał, że groźne listy padają jego drużynie na głowę, a autor zapytał: „nie przesadziłeś z trudnością?”. Przesadziłem: siłę dobrałem tylko z liczby przegranych wypraw, a nikt nie zmierzył jednego ciosu.
+
+1. **Co było źle.** Środkowy cios groźnego stwora zabierał członkowi drużyny 45–66% HP od 100. poziomu, a od 200. 126–288%, czyli zabijał od razu. Listy prowadzące do miejsca otwartego przed czasem w Sali prób kończyły się porażką 8–10 razy na 10.
+2. **Miejsce.** Groźny list prowadzi do najwyższego miejsca, które otworzył poziom klasy, nigdy do tego z Sali prób. Zaczyna się od miejsca 31–35 (`wanted.harsh.from`), bo tuż przed nim zwykła postać nie radzi sobie nawet ze zwykłym poszukiwanym. Niżej są trzy zwykłe listy.
+3. **Siła.** Jeden cios zabiera zwykle około 1/3 HP, a stwór ma mniej HP niż w 0.8.94. Wyjątkiem są miejsca 201–210 i 311–315, gdzie już zwykła elita zabiera połowę i więcej: tam cios jest o 1/10 mocniejszy od ciosu elity. Zwykła postać z dwoma towarzyszami przegrywa 0–2 z 10 czterogodzinnych wypraw, a tuż przed ewolucją (47., 53., 60. i 70. poziom) około 3. Postać o ćwierć słabsza przegrywa 1–4 z 10, przed ewolucją do 6.
+4. **Zasada na przyszłość.** Każda zmiana trudności jest mierzona także środkowym ciosem w procentach HP i długością walki, a nie samymi porażkami. Pilnuje tego test w `test/wanted-harsh.test.js`.
+
+## Podbój: HP strażników z prawdziwej siły członków (3734, przyjęte 27.12.2026, od 0.8.95)
+
+Autor (27.12.2026): „3733 i 3734 wzmacniaj”. Przegląd skutków nowego balansu (0.8.91) pokazał, że strażnicy wolnych terytoriów padają od razu, i to już przed nim.
+
+1. **Policzone w grze** (24–27.12.2026, `tools/guards-census.mjs` na gałęzi roboczej, 93 zaczęte paski). Strażnik zwykłego terytorium padał w połowie przypadków od jednego ataku jednej osoby, choć w gildii było około 37 aktywnych, strażnik Skarbca i Obelisku od 3 ataków dwóch osób, a Kopalni, Kuźni i Ołtarza od 7 ataków trzech osób. Zasada 1425 A mówi o około 0,7, 1 i 1,3 ataku na aktywnego członka, czyli przy 37 osobach o 26, 37 i 48 atakach.
+2. **Dlaczego.** Pasek liczył się ze średniego poziomu gildii i z obrażeń sprzed wielu zmian balansu, a cios najmocniejszego członka z jego własnego poziomu.
+3. **Teraz jak w Leżu Bestii.** Każdy walczy ze strażnikiem na własnym poziomie (`gateFight`), więc członek z niskim poziomem zbija z paska tyle samo co równie dobrze ubrany z wysokim. Pasek to `kind.attacks` (0,7, 1 albo 1,3) prawdziwych ataków każdego aktywnego członka: ich siłę mierzy Leże przy przyjściu bossa (`gateStrength`), a kto nie ma pomiaru, liczy się jak zwykła postać na swoim poziomie. Klasa dnia i podcięcia wydłużają pasek jak w Leżu, zależnie od liczby osób (`crewHpGrowth`).
+4. Obrońcy zajętych terytoriów bez zmian: ich paski to HP z karty, a walki są jak na Arenie.
+5. Paski zaczęte przed wdrożeniem zostają ze swoim HP, więc te kilka strażników padnie jeszcze łatwo.
+
+## Samouczki: przegląd pod dzisiejszy układ ekranów (27.12.2026)
+
+Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” Sprawdzone wszystkie 164 kwestie narratora na ekranach gry (0.8.92).
+
+1. **13 kwestii mówiło coś nieprawdziwego.** Osiem ma przycięte nagrania (3738-1–8, przyjęte 27.12.2026), trzy o Targowisku dostają nowy tekst (3739-1–3, przyjęte), a kwestia o poważaniu u Jagny jest tylko z Terenem Bractw (3739-4, przyjęte). Trzynasta (`winter-quests`, „karp” zamiast ryby) do poprawienia przed grudniem 2027. Trzy z tych kwestii (Kuźnia, Garbarnia, Targowisko) mówiły o poważaniu w Bractwach, które wróci z Terenem Bractw: ich dawne nagrania są w historii repozytorium, w wersji 0.8.94.
+2. **Teksty bez głosu poprawione od razu:** dymki po „Pomiń objaśnienie” nie wymieniają już zakładek, których nie ma (Gildia, Przymierze, Obóz), Szybkie Polowanie jest „na ekranie każdego miejsca wypraw” (także w komunikacie Systemu na 2. poziomie), a pakiet kart otwiera się „w Salonie Gier, w Kartach”.
+3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
+4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
+5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
 
 ## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry na słowo autora po 0.8.96)
 
@@ -24173,7 +24212,7 @@ Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, nied
 9. **Droga w krótszym tygodniu:** od poniedziałku i wtorku 4 miejsca, od środy 3, od czwartku i piątku 2, od soboty i niedzieli 1. Dotyczy to gildii założonej w środku tygodnia i tygodnia, w którym drużyny wchodzą do gry.
 10. **Wielka skrzynia** jest tym pełniejsza, im więcej HP bossa zabraliście i im dłuższy był tydzień. Po wygranej czeka od razu, a gdy boss wytrzyma, w poniedziałek. Własną nagrodę losuje się z takimi szansami jak przedmiot z wielkiej skrzyni.
 11. **Sława:** 10 za każde miejsce drużyny i 60 za bossa, więc gildia zbiera w tygodniu mniej więcej tyle co na Mapie.
-12. **Szansa wygranej** to 80 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje około 0,3 s pracy serwera i widzi ją tylko dowódca.
+12. **Szansa wygranej** to 60 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje 0,1–0,3 s pracy serwera i widzi ją tylko dowódca.
 13. **Strażnikiem miejsca nie bywa** 12 stworów zbyt silnych dla każdej drużyny (`own` równe 0), a przy strażniku nie stoi nikt jego gatunku, bo wyglądałby tak samo, a byłby słabszy.
 14. **Rodzaj nazwy bossa** (`genders`): „Baba Jaga pokonana!”, „Serce Pnia pokonane!”.
 

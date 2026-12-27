@@ -621,6 +621,7 @@ describe('the teams through the API', () => {
         const home = await view('ada');
         assert.deepEqual([home.week.own.stop, home.week.own.done, home.chests.map((one) => one.name)], ['wentToday', 0, [open.name]]);
         assert.equal((await rows('SELECT 1 FROM guild_map_places WHERE done_at IS NOT NULL AND place = ?', open.id)).length, 1);
+        if (day === 0) assert.ok(ok(await as('ada', 'POST', '/api/guild/map/claim', { five: home.chests[0].five })).chest.gold > 0);
       } else {
         assert.deepEqual(people, [['Ada', ['Ada', 'Borys', 'Gaja', 'Cela']]]);
         assert.equal(waiting.length, 4);
@@ -628,6 +629,27 @@ describe('the teams through the API', () => {
       // Whoever was in no seat of theirs may join; and each is in one team.
       assert.equal((await rows('SELECT character_id FROM guild_team_members GROUP BY character_id HAVING COUNT(*) > 1')).length, 0);
     }
+  });
+
+  test('a week the Mapa won before the teams came keeps its great chest, one with that of the boss', async () => {
+    await member('borys');
+    // The Mapa was there the week before, the teams were not.
+    await run('UPDATE guild_maps SET road = NULL, road_at = NULL WHERE week < ?', week);
+    now = at(6, 14);
+    await active();
+    await mapa('ada', getGuildMap);
+    // All of its doors are down; then come the teams, for the Sunday alone.
+    const { id: mapId, map } = await first('SELECT id, map FROM guild_maps WHERE week = ?', week);
+    for (const door of JSON.parse(map).doors) await run('INSERT INTO guild_map_places (map_id, place, done_at, fame) VALUES (?, ?, ?, 30)', mapId, 100 + door.band, now);
+    await cron(now);
+    const seen = await view('ada');
+    assert.deepEqual([seen.week.places.length, seen.chests.map((one) => [one.great, one.week])], [1, [[true, week]]]);
+    ok(await as('ada', 'POST', '/api/guild/map/claim', { week }));
+    // Whatever becomes of the boss that evening, the week has one great chest.
+    now = at(6, 21);
+    await settledHere(EASY);
+    assert.deepEqual((await view('ada')).chests, []);
+    assert.equal((await view('borys')).chests.length, 1);
   });
 
   test('a guild founded in the middle of a week has a shorter road, and one with no teams has it at the first look', async () => {

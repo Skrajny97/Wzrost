@@ -538,12 +538,12 @@
     },
     "teams": {
       "words": {
-        "board.places.gate.line": "Your guild's teams and their expeditions",
+        "board.places.gate.line": "Your guild's expeditions",
         "fame.texts.how.1": "Expedition Gate: {mapPlace} for each place your team wins, and {mapHeart} for beating the boss in the Heart of the Map.",
         "members.how.1": "Expedition Gate: {mapPlace} for each place your team wins, and {mapHeart} for beating the boss in the Heart of the Map. The points are shared evenly among the people of the teams that did it."
       },
       "texts": {
-        "line": "Your guild's teams and their expeditions",
+        "line": "Your guild's expeditions",
         "heartWhen": "Sunday, {heartHour}",
         "midnight": "at midnight",
         "at": "at {until}",
@@ -605,7 +605,7 @@
         },
         "profile": "View profile",
         "dismiss": "Send away from the team",
-        "dismissSure": { "title": "Send away from the team?", "text": "The seat becomes free, and {name} can join another team.", "stay": "Keep" },
+        "dismissSure": { "title": "Send away from the team?", "text": "The seat becomes free, and {name} can join another team." },
         "dismissed": "{name} is no longer in the team.",
         "way": {
           "over": "On its way",
@@ -622,7 +622,7 @@
             "f": "The teams attack together. You do not have to be in the game then.",
             "n": "The teams attack together. You do not have to be in the game then."
           },
-          "weaker": "Already {percent}% less HP.",
+          "weaker": "The boss already has {percent}% less HP.",
           "prize": "If you win, you get a reward of your own: an item from {from} to {to}.",
           "missed": "Your team did not reach the Heart in time. A new map appears at midnight.",
           "teams": "Who attacks",
@@ -1536,7 +1536,7 @@
       "goods": {
         "pack": {
           "name": "Card pack",
-          "description": "Three System Deck cards, as at Szczęsny's. Open it in the Games Parlour, on the Cards tab."
+          "description": "Three System Deck cards, as at Szczęsny's. Open it in the Games Parlour, under Cards."
         },
         "ward-scroll": {
           "name": "Ward Scroll",
@@ -1566,7 +1566,7 @@
       "worn": "You wear: {item}",
       "empty": "Empty",
       "bought": {
-        "pack": "The card pack waits in the Games Parlour, on the Cards tab.",
+        "pack": "The card pack waits in the Games Parlour, under Cards.",
         "ward-scroll": "You have one more Ward Scroll. Use it on the Anvil.",
         "item": "{item} goes into your bag.",
         "title": "The title “{title}” is yours. Put it on in Achievements, on the Character tab.",
