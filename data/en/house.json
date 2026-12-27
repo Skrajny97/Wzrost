@@ -1,0 +1,91 @@
+{
+  "$comment": "English texts of data/house.json (src/engine/overlay.js): the rooms, the slots with their looks and the guests by their ids. The Chata is the House, Wystrój Decor, the Izba łowcy the Hunter's Room.",
+  "rooms": {
+    "main": {
+      "name": "Main Room",
+      "description": "Once a day somebody from the road looks in and asks for some wood or stone. In return they leave something of their own: herbs, a material, a potion or a dish. The finer the house, the more interesting the guests and the better the trade."
+    },
+    "cellar": {
+      "name": "Cellar",
+      "description": "You hide the loot of your explorations here, so an Invader takes less of it."
+    },
+    "hunter": {
+      "name": "Hunter's Room",
+      "description": "You hang five trophies of your choice on the wall here. Each one you win raises the Decor of your house for good, and the higher the room's level, the more it adds."
+    }
+  },
+  "slots": {
+    "main-stove": {
+      "name": "Stove",
+      "looks": {
+        "white": { "name": "Whitewashed" },
+        "flowers": { "name": "With flowers" },
+        "berries": { "name": "With berries" },
+        "tiled": { "name": "Tiled" }
+      }
+    },
+    "main-walls": { "name": "Walls" },
+    "main-floor": { "name": "Floor" },
+    "main-table": { "name": "Table" }
+  },
+  "guests": {
+    "merchant": {
+      "name": "Travelling Merchant",
+      "says": "My wheel cracked right in the middle of the road. Could you spare some wood for a new one?"
+    },
+    "gatherer": {
+      "name": "Herb Gatherer",
+      "says": "A downpour washed my hearth away, and I have nowhere to brew my herbs. Could you spare some stone?"
+    },
+    "shepherd": {
+      "name": "Shepherd",
+      "says": "Wolves broke my fence and the sheep ran off. Do you have some wood for a new one?"
+    },
+    "huntress": {
+      "name": "Huntress",
+      "says": "A boar turned my cart over and snapped the shaft. Could you spare some wood? I will mend it myself."
+    },
+    "innkeeper": {
+      "name": "Roadside Innkeeper",
+      "says": "My stove fell in, and the guests are waiting for their dinner. Could you help me out with some stone?"
+    },
+    "apothecary": {
+      "name": "Travelling Apothecary",
+      "says": "My mortar fell off the cart and smashed to pieces. Could you spare some stone for a new one?"
+    },
+    "bridge-builder": {
+      "name": "Bridge Builder",
+      "says": "The river took the bridge I spent all summer building. I will start again if you can spare some stone."
+    },
+    "envoy": {
+      "name": "Duke's Envoy",
+      "says": "Bandits burned our cart, and the castle is still three days away. A little wood would get us moving again."
+    }
+  },
+  "posters": {
+    "footer": "For defeating the wanted one you collect gold and Time Points from the headman. The creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. You can have one poster at a time, and new ones appear every day."
+  },
+  "texts": {
+    "errors": {
+      "locked": "You can build a House from character level {level}.",
+      "invalid_room": "There is no such room.",
+      "main_first": "Build the Main Room first.",
+      "building": "Something is already being built in your House. Wait until it is done.",
+      "max_level": "This room is already at its highest level.",
+      "not_building": "Nothing is being built in your House right now.",
+      "not_enough": "You do not have enough resources to build this.",
+      "not_enough_look": "You do not have enough resources for this look.",
+      "invalid_look": "There is no such look.",
+      "no_room": "Build this room first.",
+      "owned": "You already have this look.",
+      "not_owned": "You do not have this look yet.",
+      "invalid_wall": "You can hang at most {count} different trophies on the wall, and only ones you have.",
+      "invalid_answer": "Agree or refuse.",
+      "no_guest": "This guest is no longer here.",
+      "not_enough_guest": "The guest asks for more than you have.",
+      "no_house": "This character has no House yet.",
+      "own_house": "You can leave a Like only in somebody else's House.",
+      "liked": "You have already left a Like in this House today. You can leave the next one tomorrow."
+    }
+  }
+}

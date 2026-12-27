@@ -9,8 +9,9 @@
 // "trophy:<creature id>". The Encyklopedia's tab Trofea shows them land by
 // land, and the Warownia's Sala trofeów gives a bonus against the creatures
 // whose trophies the character holds (fortress.js). They come with the
-// Bractwa module (settlement.json, brotherhoodsModule.trophies): without
-// it the content has no trophies, so no creature leaves one.
+// Bractwa module (settlement.json, brotherhoodsModule.trophies) and with the
+// Chata, whose Wystrój they raise (house.js): without both the content has
+// no trophies, so no creature leaves one.
 
 import { regionDangers } from './hunt.js';
 import { say } from './text.js';

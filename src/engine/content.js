@@ -391,6 +391,9 @@ export function buildContent(raw) {
     // Najazdy (invasions.js): who may be invaded, the strengths, the Kara
     // Najeźdźcy, the rewards and the words.
     invasions: raw.invasions ?? null,
+    // The Chata (house.js): the rooms with their costs, the looks, the Wystrój
+    // and the guests from the road.
+    house: raw.house ?? null,
     // The points of the statistics given by the player (stat-points.js):
     // what the rule before gave, and what each stat does in one sentence.
     statPoints: raw['stat-points'] ?? null,

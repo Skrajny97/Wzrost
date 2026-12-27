@@ -1,0 +1,171 @@
+{
+  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: zasady, dane i serwer”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). rooms: izby, najpierw main, a po niej pozostałe w dowolnej kolejności. cost: koszt kolejnych poziomów każdego surowca, minutes: ile minut trwa budowa kolejnego poziomu, dla każdej izby tyle samo. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to część całego domu (dach, „roof”). looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat; lista pusta, dopóki nie ma rysunków. Wyglądy piwnicy, izby łowcy i dachu dojdą razem z rysunkami, jako kolejne slots. decor: Wystrój: level za każdy poziom izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego. Wystrój nigdy nie spada. guest: gość z traktu, jeden na dzień (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego może chcieć gość, od i do, według poziomu izby głównej; step: zaokrąglenie; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile za ten surowiec daje duch budowniczego; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą. guests: goście, każdy od from Wystroju, z tym, o co prosi (resource), z czego zostawia (kinds: herb, material, potion, dish) i ile razy tyle, ile daje duch budowniczego, to jest zwykle warte (worth). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty, czasy i poziom otwarcia czekają na odpowiedź autora (3682).",
+  "rooms": [
+    {
+      "id": "main",
+      "name": "Izba główna",
+      "description": "Raz dziennie zagląda tu ktoś z traktu i prosi o trochę drewna albo kamienia. W zamian zostawia coś swojego: zioła, materiał, miksturę albo potrawę. Im ładniejszy dom, tym ciekawsi goście i lepsza wymiana.",
+      "cost": {
+        "wood": [20000, 60000, 150000, 300000, 500000],
+        "stone": [20000, 60000, 150000, 300000, 500000],
+        "iron-ore": [0, 2000, 6000, 15000, 30000]
+      }
+    },
+    {
+      "id": "cellar",
+      "name": "Piwnica",
+      "description": "Chowasz tu łupy z wypraw, więc Najeźdźca zabiera Ci mniej.",
+      "cost": {
+        "wood": [80000, 150000, 250000, 400000, 600000],
+        "stone": [80000, 150000, 250000, 400000, 600000],
+        "iron-ore": [4000, 8000, 15000, 25000, 40000]
+      },
+      "toll": 0.02
+    },
+    {
+      "id": "hunter",
+      "name": "Izba łowcy",
+      "description": "Pięć wybranych trofeów wieszasz tu na ścianie. Każde zdobyte na stałe podnosi Wystrój domu, a im wyższy poziom izby, tym bardziej.",
+      "cost": {
+        "wood": [200000, 250000, 350000, 500000, 700000],
+        "stone": [200000, 250000, 350000, 500000, 700000],
+        "iron-ore": [10000, 15000, 20000, 30000, 50000]
+      },
+      "wall": 5
+    }
+  ],
+  "minutes": [60, 240, 720, 1440, 1440],
+  "slots": [
+    {
+      "id": "main-stove",
+      "room": "main",
+      "name": "Piec",
+      "looks": [
+        { "id": "white", "name": "Bielony" },
+        { "id": "flowers", "name": "W kwiaty", "cost": { "stone": 60000 } },
+        { "id": "berries", "name": "W jagody", "cost": { "stone": 90000 } },
+        { "id": "tiled", "name": "Kaflowy", "cost": { "wood": 30000, "stone": 150000 } }
+      ]
+    },
+    { "id": "main-walls", "room": "main", "name": "Ściany", "looks": [] },
+    { "id": "main-floor", "room": "main", "name": "Podłoga", "looks": [] },
+    { "id": "main-table", "room": "main", "name": "Stół", "looks": [] }
+  ],
+  "decor": {
+    "level": 20,
+    "look": { "least": 5, "most": 20, "from": 30000, "to": 300000 },
+    "trophy": [1, 1, 1.5, 2, 2.5, 3]
+  },
+  "guest": {
+    "gathered": [
+      { "level": 50, "amount": 8000 },
+      { "level": 100, "amount": 13000 },
+      { "level": 200, "amount": 30000 },
+      { "level": 250, "amount": 40000 }
+    ],
+    "share": [[0.03, 0.04], [0.04, 0.05], [0.05, 0.06], [0.06, 0.07], [0.07, 0.08]],
+    "step": 10,
+    "worth": { "least": 1.5, "most": 3 },
+    "newest": 3
+  },
+  "guests": [
+    {
+      "id": "merchant",
+      "from": 0,
+      "resource": "wood",
+      "kinds": ["herb", "material", "potion", "dish"],
+      "worth": 1.8,
+      "name": "Wędrowny kupiec",
+      "says": "Koło mi pękło na samym środku traktu. Dasz trochę drewna na nowe?"
+    },
+    {
+      "id": "gatherer",
+      "from": 0,
+      "resource": "stone",
+      "kinds": ["herb"],
+      "worth": 1.8,
+      "name": "Zbieraczka ziół",
+      "says": "Ulewa rozmyła mi palenisko i nie mam na czym warzyć ziół. Znajdzie się u Ciebie trochę kamienia?"
+    },
+    {
+      "id": "shepherd",
+      "from": 0,
+      "resource": "wood",
+      "kinds": ["dish"],
+      "worth": 1.8,
+      "name": "Pasterz",
+      "says": "Wilki połamały mi płot i owce się rozbiegły. Masz może trochę drewna na nowy?"
+    },
+    {
+      "id": "huntress",
+      "from": 100,
+      "resource": "wood",
+      "kinds": ["material"],
+      "worth": 2,
+      "name": "Łowczyni",
+      "says": "Dzik wywrócił mi wóz i złamał dyszel. Dasz trochę drewna? Naprawię go sama."
+    },
+    {
+      "id": "innkeeper",
+      "from": 100,
+      "resource": "stone",
+      "kinds": ["dish"],
+      "worth": 2,
+      "name": "Karczmarka z traktu",
+      "says": "Piec mi się zawalił, a goście czekają na obiad. Poratujesz mnie kamieniem?"
+    },
+    {
+      "id": "apothecary",
+      "from": 250,
+      "resource": "stone",
+      "kinds": ["potion"],
+      "worth": 2.2,
+      "name": "Wędrowny aptekarz",
+      "says": "Moździerz spadł mi z wozu i rozbił się w drobny mak. Dasz trochę kamienia na nowy?"
+    },
+    {
+      "id": "bridge-builder",
+      "from": 500,
+      "resource": "stone",
+      "kinds": ["material"],
+      "worth": 2.4,
+      "name": "Budowniczy mostów",
+      "says": "Rzeka zabrała mi most, który stawiałem całe lato. Zacznę od nowa, jeśli dasz trochę kamienia."
+    },
+    {
+      "id": "envoy",
+      "from": 1000,
+      "resource": "wood",
+      "kinds": ["herb", "material", "potion", "dish"],
+      "worth": 2.6,
+      "name": "Poseł księcia",
+      "says": "Zbójcy spalili nam wóz, a do grodu jeszcze trzy dni drogi. Wystarczy nam trochę drewna, żeby ruszyć dalej."
+    }
+  ],
+  "posters": {
+    "footer": "Za pokonanie poszukiwanego odbierzesz u sołtysa złoto i Punkty Czasu. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Możesz mieć jeden list naraz, a nowe pojawiają się codziennie."
+  },
+  "texts": {
+    "errors": {
+      "locked": "Chatę postawisz od {level}. poziomu postaci.",
+      "invalid_room": "Nie ma takiej izby.",
+      "main_first": "Najpierw postaw izbę główną.",
+      "building": "W Chacie trwa już jedna budowa. Poczekaj, aż się skończy.",
+      "max_level": "Ta izba ma już najwyższy poziom.",
+      "not_building": "W Chacie nic się teraz nie buduje.",
+      "not_enough": "Brakuje zasobów na tę budowę.",
+      "not_enough_look": "Brakuje zasobów na ten wygląd.",
+      "invalid_look": "Nie ma takiego wyglądu.",
+      "no_room": "Najpierw postaw tę izbę.",
+      "owned": "Masz już ten wygląd.",
+      "not_owned": "Nie masz jeszcze tego wyglądu.",
+      "invalid_wall": "Na ścianie powiesisz najwyżej {count} różnych trofeów i tylko takie, które masz.",
+      "invalid_answer": "Zgódź się albo odmów.",
+      "no_guest": "Tego gościa już tu nie ma.",
+      "not_enough_guest": "Gość prosi o więcej, niż masz.",
+      "no_house": "Ta postać nie ma jeszcze Chaty.",
+      "own_house": "„Podoba mi się” zostawisz tylko w cudzej Chacie.",
+      "liked": "W tej Chacie jest już dziś Twoje „Podoba mi się”. Następne zostawisz jutro."
+    }
+  }
+}

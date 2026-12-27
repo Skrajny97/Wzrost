@@ -21,10 +21,10 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power', 'invasions', 'pace',
+  'form-power', 'invasions', 'pace', 'house',
 ];
 // Unlocks the code refers to by id.
-const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
+const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak', 'house'];
 const POSITIONS = ['front', 'middle', 'back'];
 
 function readJson(path) {
@@ -1224,6 +1224,7 @@ function checkReferences(data) {
   errors.push(...checkOrbs(data));
   errors.push(...checkWorldBosses(data, { monsters }));
   errors.push(...checkInvasions(data, { rarities }));
+  errors.push(...checkHouse(data));
   return errors;
 }
 
@@ -1263,6 +1264,53 @@ function checkInvasions(data, { rarities }) {
     if (!rarities.has(chest[key])) errors.push(`invasions.json: nie ma rzadkości ${chest[key]} (chest.${key})`);
     else if (data.rarities.findIndex((rarity) => rarity.id === chest[key]) >= top) errors.push(`invasions.json: chest.${key} jest mityczna albo boska`);
   }
+  return errors;
+}
+
+// The Chata (house.json): the three rooms, each once, with as many costs of a
+// resource as there are levels and none of them free, the toll in the cellar
+// and the wall in the hunter's room alone; slots of ids of their own, whose
+// looks begin with the plain one and then cost what the Wystrój counts from
+// and to; a Wystrój that never falls with a level; the day's gathering by
+// rising levels, a share for each level of the main room; and the guests, one
+// there from the start, of what the builder's spirit buys, each no worse than
+// those before it and within what any of them may leave.
+function checkHouse(data) {
+  const errors = [];
+  const said = (text) => errors.push(`house.json: ${text}`);
+  const { rooms, minutes, slots, decor, guest, guests } = data.house;
+  const levels = minutes.length;
+  if (rooms.map((room) => room.id).sort().join() !== 'cellar,hunter,main') said('mają tam być izby main, cellar i hunter, każda raz');
+  for (const room of rooms) {
+    for (const [id, amounts] of Object.entries(room.cost)) if (amounts.length !== levels) said(`${room.id}: koszt ${id} na ${amounts.length} poziomy zamiast ${levels}`);
+    minutes.forEach((_, index) => {
+      if (Object.values(room.cost).every((amounts) => !amounts[index])) said(`${room.id}: ${index + 1}. poziom nic nie kosztuje`);
+    });
+    if ((room.toll !== undefined) !== (room.id === 'cellar')) said(`${room.id}: toll ma tylko piwnica`);
+    if ((room.wall !== undefined) !== (room.id === 'hunter')) said(`${room.id}: wall ma tylko izba łowcy`);
+    if ((room.toll ?? 0) * levels >= 1) said('piwnica zatrzymywałaby wszystko');
+  }
+  uniqueIds(errors, 'house', slots);
+  for (const { id, looks } of slots) {
+    uniqueIds(errors, `house (${id})`, looks);
+    looks.forEach((look, index) => {
+      if ((index === 0) !== (look.cost === undefined)) said(`${id}: ${look.id}: za darmo jest tylko pierwszy wygląd`);
+      const price = Object.values(look.cost ?? {}).reduce((sum, amount) => sum + amount, 0);
+      if (look.cost && (price < decor.look.from || price > decor.look.to)) said(`${id}: ${look.id}: cena ${price} jest poza ${decor.look.from}–${decor.look.to}`);
+    });
+  }
+  if (decor.look.most < decor.look.least || decor.look.to <= decor.look.from) said('decor.look: Wystrój i cena muszą rosnąć');
+  if (decor.trophy.length !== levels + 1 || decor.trophy.some((one, index) => index > 0 && one < decor.trophy[index - 1])) said(`decor.trophy: ma być ${levels + 1} liczb, od izby jeszcze niezbudowanej, żadna mniejsza od poprzedniej`);
+  if (guest.gathered.some((point, index) => index > 0 && point.level <= guest.gathered[index - 1].level)) said('guest.gathered musi iść po poziomach');
+  if (guest.share.length !== levels || guest.share.some(([from, to]) => from > to)) said(`guest.share: ma być ${levels} par od i do`);
+  if (guest.worth.least > guest.worth.most) said('guest.worth: least ponad most');
+  uniqueIds(errors, 'house (guests)', guests);
+  if (guests[0].from !== 0) said('pierwszy gość ma zaglądać od 0 Wystroju');
+  guests.forEach((one, index) => {
+    if (!data.camp.cornerstone.spirit.gold[one.resource]) said(`${one.id}: duch budowniczego nie kupuje ${one.resource}`);
+    if (one.worth < guest.worth.least || one.worth > guest.worth.most) said(`${one.id}: worth poza ${guest.worth.least}–${guest.worth.most}`);
+    if (index > 0 && (one.from < guests[index - 1].from || one.worth < guests[index - 1].worth)) said(`${one.id}: goście mają iść po Wystroju, a wymiana nie może być coraz gorsza`);
+  });
   return errors;
 }
 

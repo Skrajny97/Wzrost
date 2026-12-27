@@ -16,6 +16,7 @@
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { companionCombatant, companionPower } from './companions.js';
+import { cellarKeeps } from './house.js';
 import { faintForfeit, placeMaterial } from './hunt.js';
 import { randomItem } from './items.js';
 import { fightPotions } from './potions.js';
@@ -343,13 +344,15 @@ export function invasionWorth(ratio, winner, content) {
 export const invaderLoot = (ratio, content) => 1 - invaderPenalty(ratio, content);
 
 // The share of the explorer's gold and materials it takes with it: the toll
-// (10%) times that.
+// (10%) times that, and less by the cellar of the explorer's Chata (`cellar`,
+// its level; house.js): with one of the 3rd level 9.4% where it was 10%.
 /**
  * @param {number} ratio
  * @param {Content} content
+ * @param {number} [cellar]
  * @returns {number}
  */
-export const tollShare = (ratio, content) => Math.round(invasionRules(content).toll * invaderLoot(ratio, content) * 10000) / 10000;
+export const tollShare = (ratio, content, cellar = 0) => Math.round(invasionRules(content).toll * invaderLoot(ratio, content) * (1 - cellarKeeps(cellar, content)) * 10000) / 10000;
 
 // The Honor and the Odłamki Szczeliny a win of that worth brings, a
 // Najeźdźca's less by its Kara (invaderLoot).
@@ -407,10 +410,11 @@ export function invasionChest({ ratio, level, classId, classLevel, wornSlots = [
  * @param {Record<string, any> | null} hunt
  * @param {number} ratio
  * @param {Content} content
+ * @param {number} [cellar] The level of the explorer's cellar (tollShare).
  * @returns {Toll}
  */
-export function invasionToll(hunt, ratio, content) {
-  const share = tollShare(ratio, content);
+export function invasionToll(hunt, ratio, content, cellar = 0) {
+  const share = tollShare(ratio, content, cellar);
   const brought = hunt ? faintForfeit(hunt) : null;
   const rank = (/** @type {string} */ key) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === key.split(':')[1]);
   /** @type {[string, number][]} */

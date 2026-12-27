@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Chata: własny dom postaci w Obozie",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rooms", "minutes", "slots", "decor", "guest", "guests", "posters", "texts"],
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "resource": { "enum": ["wood", "stone", "iron-ore"] }
+  },
+  "properties": {
+    "$comment": { "type": "string" },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Izby. Pierwszą stawia się main, a pozostałe po niej, w dowolnej kolejności.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "cost"],
+        "properties": {
+          "id": { "enum": ["main", "cellar", "hunter"] },
+          "name": { "$ref": "#/definitions/text" },
+          "description": { "$ref": "#/definitions/text" },
+          "cost": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/definitions/resource" },
+            "additionalProperties": { "type": "array", "items": { "$ref": "#/definitions/count" } },
+            "description": "Koszt kolejnych poziomów, osobno każdego surowca; 0 to poziom bez niego."
+          },
+          "toll": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.2, "description": "Tylko piwnica: o jaką część mniej zabiera Najeźdźca za każdy jej poziom." },
+          "wall": { "type": "integer", "minimum": 1, "description": "Tylko izba łowcy: ile trofeów mieści ściana." }
+        }
+      }
+    },
+    "minutes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Ile minut trwa budowa kolejnych poziomów, w każdej izbie tyle samo. Tyle jest też poziomów." },
+    "slots": {
+      "type": "array",
+      "description": "To, czego wygląd się wybiera: w izbie głównej piec (main-stove), ściany (main-walls), podłoga (main-floor) i stół (main-table), w piwnicy i izbie łowcy ściany, podłoga i jeden sprzęt (cellar-walls, cellar-floor, cellar-piece, hunter-walls, hunter-floor, hunter-piece), a dla całego domu dach (roof, bez room).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "looks"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "room": { "enum": ["main", "cellar", "hunter"], "description": "Izba, w której to stoi. Bez niej część całego domu, jak dach." },
+          "name": { "$ref": "#/definitions/text" },
+          "looks": {
+            "type": "array",
+            "description": "Wyglądy po kolei: pierwszy zwykły i za darmo (bez cost), każdy następny kupowany raz. Pusta lista, dopóki nie ma rysunków.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name"],
+              "properties": {
+                "id": { "$ref": "#/definitions/id" },
+                "name": { "$ref": "#/definitions/text" },
+                "cost": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": false,
+                  "properties": { "wood": { "type": "integer", "minimum": 1 }, "stone": { "type": "integer", "minimum": 1 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "look", "trophy"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "description": "Wystrój za każdy poziom każdej izby." },
+        "look": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["least", "most", "from", "to"],
+          "description": "Wystrój za kupiony wygląd: od least przy cenie from do most przy cenie to, drewno i kamień razem.",
+          "properties": { "least": { "type": "integer", "minimum": 1 }, "most": { "type": "integer", "minimum": 1 }, "from": { "type": "integer", "minimum": 1 }, "to": { "type": "integer", "minimum": 1 } }
+        },
+        "trophy": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 }, "description": "Wystrój za każde zdobyte trofeum według poziomu izby łowcy, od zerowego, czyli gdy jej jeszcze nie ma. Suma zaokrąglona." }
+      }
+    },
+    "guest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gathered", "share", "step", "worth", "newest"],
+      "properties": {
+        "gathered": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie. Pomiędzy punktami po równo, a poza nimi jak na skraju.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["level", "amount"], "properties": { "level": { "type": "integer", "minimum": 1 }, "amount": { "type": "integer", "minimum": 1 } } }
+        },
+        "share": { "type": "array", "minItems": 1, "description": "O jaką część dnia zbierania prosi gość, od i do, według poziomu izby głównej od pierwszego.", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 } } },
+        "step": { "type": "integer", "minimum": 1, "description": "Do ilu sztuk zaokrągla się prośbę." },
+        "worth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["least", "most"],
+          "description": "Ile razy tyle, ile za ten surowiec daje duch budowniczego, warte jest to, co gość zostawia: najmniej i najwyżej.",
+          "properties": { "least": { "type": "number", "minimum": 1 }, "most": { "type": "number", "minimum": 1, "maximum": 3 } }
+        },
+        "newest": { "type": "integer", "minimum": 1, "description": "Z ilu najcenniejszych rzeczy, które się w tym mieszczą, gość wybiera." }
+      }
+    },
+    "guests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "resource", "kinds", "worth", "name", "says"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "from": { "$ref": "#/definitions/count", "description": "Od ilu Wystroju zagląda." },
+          "resource": { "enum": ["wood", "stone"], "description": "O co prosi." },
+          "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["herb", "material", "potion", "dish"] }, "description": "Z czego coś zostawia." },
+          "worth": { "type": "number", "minimum": 1, "maximum": 3, "description": "Ile razy tyle, ile daje duch budowniczego, warte jest zwykle to, co zostawia." },
+          "name": { "$ref": "#/definitions/text" },
+          "says": { "$ref": "#/definitions/text", "description": "Co mu się stało i o co prosi, zwykłymi słowami." }
+        }
+      }
+    },
+    "posters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["footer"],
+      "properties": { "footer": { "$ref": "#/definitions/text", "description": "Stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw." } }
+    },
+    "texts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["errors"],
+      "properties": {
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["locked", "invalid_room", "main_first", "building", "max_level", "not_building", "not_enough", "not_enough_look", "invalid_look", "no_room", "owned", "not_owned", "invalid_wall", "invalid_answer", "no_guest", "not_enough_guest", "no_house", "own_house", "liked"],
+          "properties": {
+            "locked": { "$ref": "#/definitions/text" },
+            "invalid_room": { "$ref": "#/definitions/text" },
+            "main_first": { "$ref": "#/definitions/text" },
+            "building": { "$ref": "#/definitions/text" },
+            "max_level": { "$ref": "#/definitions/text" },
+            "not_building": { "$ref": "#/definitions/text" },
+            "not_enough": { "$ref": "#/definitions/text" },
+            "not_enough_look": { "$ref": "#/definitions/text" },
+            "invalid_look": { "$ref": "#/definitions/text" },
+            "no_room": { "$ref": "#/definitions/text" },
+            "owned": { "$ref": "#/definitions/text" },
+            "not_owned": { "$ref": "#/definitions/text" },
+            "invalid_wall": { "$ref": "#/definitions/text" },
+            "invalid_answer": { "$ref": "#/definitions/text" },
+            "no_guest": { "$ref": "#/definitions/text" },
+            "not_enough_guest": { "$ref": "#/definitions/text" },
+            "no_house": { "$ref": "#/definitions/text" },
+            "own_house": { "$ref": "#/definitions/text" },
+            "liked": { "$ref": "#/definitions/text" }
+          }
+        }
+      }
+    }
+  }
+}

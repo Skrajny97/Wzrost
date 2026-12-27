@@ -65,6 +65,7 @@ let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
 let invasions = false;
+let house = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -115,6 +116,7 @@ export function readFeatures(env) {
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
   invasions = env.INVASIONS === 'on';
+  house = env.HOUSE === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -296,6 +298,17 @@ export const brotherhoodsOn = () => settlement && brotherhoods;
 // shows, its routes answer "not found" and an exploration asks the database
 // nothing more.
 export const invasionsOn = () => arena && invasions;
+// The Chata, a character's own house in the Obóz (house.js; DECISIONS.md,
+// „Chata: zasady, dane i serwer”), where HOUSE is "on": its rooms, looks and
+// guests, the visits and the Ranking's list of houses, and the creatures'
+// trophies with it. The test version has it; the game does not until the author
+// has accepted its screens. Off, nothing of it shows: its routes are not
+// there and every other answer is as before it. The dev server takes it on
+// with --var HOUSE:on.
+export const houseOn = () => house;
+// The creatures' trophies (#343, trophies.js in the engine) come with the
+// Bractwa module and with the Chata.
+export const trophiesOn = () => brotherhoodsOn() || house;
 // The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
 // Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of
 // the release that turns it on, whatever day it is (the author, 22.12.2026:
