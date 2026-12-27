@@ -43,7 +43,8 @@ test('its letters are see-through only where the browser fills them', () => {
   const [, filled] = styles.match(/@supports \(-webkit-background-clip: text\) or \(background-clip: text\) \{([^]*?)\n\}\n/);
   const see = (text) => (text.match(/color: transparent;/g) ?? []).length;
   const shine = styles.slice(styles.indexOf('/* The rarity that shines'));
-  const letters = shine.replace(/border-color: transparent;/g, '');
+  // Of a frame, or of the mark a phone makes under a finger, it is not.
+  const letters = shine.replace(/(?:border|tap-highlight)-color: transparent;/g, '');
   assert.ok(see(filled.replace(/border-color: transparent;/g, '')) >= 2);
   assert.equal(see(letters), see(filled.replace(/border-color: transparent;/g, '')));
 });

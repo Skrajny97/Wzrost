@@ -16,15 +16,19 @@ const EARNING = new RegExp(
     ...['camp/cancel', 'places/return', 'winter/refund', 'payments/play', 'payments/app-store'],
   ].join('|')})$`,
 );
+const earning = [EARNING];
+// [Bractwa]
 // Whatever is done on the Teren Bractw may bring its reward.
-const AT_THE_BROTHERHOODS = /\/brotherhoods\/place\//;
+earning.push(/\/brotherhoods\/place\//);
+// [/Bractwa]
 // What such an action brought shows for a moment after its answer.
 const WHILE = 900;
 let earnedAt = -Infinity;
 
 /** The answer to a request that changed something came (api.js). */
 export function noteAnswer(path) {
-  if (EARNING.test(path.split('?')[0]) || AT_THE_BROTHERHOODS.test(path)) earnedAt = performance.now();
+  const address = path.split('?')[0];
+  if (earning.some((one) => one.test(address))) earnedAt = performance.now();
 }
 
 /** Whether more gold now is the player's earning of this moment. */
