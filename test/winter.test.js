@@ -672,6 +672,21 @@ describe('the winter quests of Szczodre Gody (1044.4)', () => {
     }
   });
 
+  // The author, 27.12.2026: „dalej wyswietla sie okno dialogowe z narratotem
+  // odnosnie Szczodrych Godów mimo ze one minely”.
+  test('after Christmas Eve the quests go on to the end of the month, and say that the calendar is over', () => {
+    const row = { level: 60, professions: null, winter: null };
+    const on = (day) => winterQuestsPeriod(row, Date.UTC(2026, 11, day, 12));
+    const fish = (period) => period.quests.find((quest) => quest.kind === 'winter-fish').text;
+    assert.equal(on(24).calendar, true);
+    assert.equal(fish(on(24)), 'Złów rybę na Wigilię');
+    for (const day of [25, 27, 31]) {
+      assert.equal(on(day).calendar, false, `${day}.12`);
+      assert.equal(fish(on(day)), 'Złów dowolną rybę', `${day}.12`);
+    }
+    assert.equal(winterQuestsPeriod(row, Date.UTC(2027, 0, 1, 12)), null);
+  });
+
   test('an exploration brings a fir branch every ten minutes; rewards once, the chest a card pack', async () => {
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } })).status, 201);
     await call('POST', '/api/test/skip-time', { cookie });

@@ -378,8 +378,13 @@ export function winterQuestsPeriod(row, now) {
   const texts = words();
   const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
   const unlock = (id) => content().professionsById[id]?.unlockLevel ?? content().unlocksById.professions.level;
+  // Whether the calendar still runs: after Christmas Eve the quests go on, and
+  // nothing speaks of the days to it any more (the narrator's lines, narrator.js).
+  const calendar = winterNow(now) !== null;
+  const fish = calendar ? texts.questFish : texts.questFishLater;
   return {
     name: texts.questsTab,
+    calendar,
     fixed: true,
     endsAt: questPeriod('daily', now, content()).endsAt,
     note: texts.questsNote,
@@ -387,7 +392,7 @@ export function winterQuestsPeriod(row, now) {
       index,
       id: quest.id,
       kind: `winter-${quest.kind}`,
-      text: quest.kind === 'explore' ? fill(texts.questFir, { count: quest.count }) : quest.kind === 'fish' ? texts.questFish : texts.questDish,
+      text: quest.kind === 'explore' ? fill(texts.questFir, { count: quest.count }) : quest.kind === 'fish' ? fish : texts.questDish,
       hint: quest.kind === 'explore' ? fill(texts.questFirHint, { minutes: quest.minutesPerPiece }) : null,
       closed: quest.closed ? fill(texts.questLocked, { level: unlock(quest.kind === 'fish' ? 'fishing' : 'cooking') }) : null,
       count: quest.count,

@@ -313,6 +313,7 @@
         "questFir",
         "questFirHint",
         "questFish",
+        "questFishLater",
         "questDish",
         "questLocked",
         "questsChest",
@@ -482,6 +483,10 @@
         "questFirHint": {
           "type": "string",
           "pattern": "\\{minutes\\}"
+        },
+        "questFishLater": {
+          "type": "string",
+          "minLength": 1
         },
         "questFish": {
           "type": "string"

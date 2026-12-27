@@ -131,6 +131,7 @@
     "questFir": "Zbierz na wyprawach {count} gałązek jodły",
     "questFirHint": "Gałązka jodły co {minutes} minut wyprawy.",
     "questFish": "Złów rybę na Wigilię",
+    "questFishLater": "Złów dowolną rybę",
     "questDish": "Przygotuj potrawę w Systemowej Kuchni",
     "questLocked": "Od {level}. poziomu postaci",
     "questsChest": "Za wszystkie zimowe zadania dnia czeka pakiet kart.",

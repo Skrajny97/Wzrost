@@ -132,6 +132,8 @@ test('migration 0332: characters made before the narrator have heard all there w
   assert.ok(list.includes('ending') && list.length > 130);
   assert.deepEqual(part('brotherhoods').filter((id) => list.includes(id)), []);
   assert.equal(new Set(list).size, list.length);
-  for (const id of [...intro, ...part('settlement'), ...part('invasions')]) assert.ok(list.includes(id), id);
+  // The oak's line (0.8.92) is younger than the migration: new to everybody.
+  const settlement = part('settlement').filter((id) => id !== 'settlement-oak');
+  for (const id of [...intro, ...settlement, ...part('invasions')]) assert.ok(list.includes(id), id);
   assert.match(sql, /value NOT LIKE 'brotherhoods-%'/);
 });

@@ -123,6 +123,7 @@
     "questFir": "Gather {count} fir branches on explorations",
     "questFirHint": "A fir branch every {minutes} minutes of exploring.",
     "questFish": "Catch a fish for Christmas Eve",
+    "questFishLater": "Catch any fish",
     "questDish": "Cook a dish in the System Kitchen",
     "questLocked": "From character level {level}",
     "questsChest": "All the day's winter quests bring a card pack.",

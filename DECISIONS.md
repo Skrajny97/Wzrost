@@ -24059,3 +24059,13 @@ Najpierw makiety ekranów na stronę ocen, potem budowa.
 ## Groźny list gończy (3694, przyjęty 27.12.2026, przed budową)
 
 Jeden z trzech listów dnia na Tablicy jest groźny, z czerwoną pieczęcią. Stwór czeka w najwyższym otwartym miejscu postaci i jest dużo silniejszy od zwykłego celu, a za jego pokonanie jest 20% żołędzia i dwa razy więcej złota. Szansę porażki gra pokazuje przed wyruszeniem. Autor: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
+
+## Narrator po Wigilii i Szybkie Polowanie bez „A” (27.12.2026, od 0.8.92)
+
+Autor (27.12.2026): „we wprowadzeniu i na początku gry dalej wyświetla się okno dialogowe z narratorem odnośnie Szczodrych Godów, mimo że one minęły” i „jak odblokowuje się Szybkie Polowania, to nienaturalne jest drugie okno dialogowe »A gdy zabraknie Ci czasu«. Powinno być bez tego »A«”.
+
+1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą. Wcześniej zależały od samych zadań, a te trwają do 31 grudnia.
+2. **Zimowe zadania** zostają do końca grudnia, bo tak mówi ich opis. Po Wigilii zadanie z rybą brzmi „Złów dowolną rybę” zamiast „Złów rybę na Wigilię”.
+3. **Zimowy wygląd** stoi do 31 grudnia (`camp` w `data/winter.json`) i 1 stycznia znika sam. Zostaje tylko u tego, kto otworzył wszystkie okienka i włączył go w Ustawieniach.
+4. **Szybkie Polowanie.** Kwestia zaczyna się od „Gdy zabraknie Ci czasu…”, po angielsku od „When you lack…”. Do wyboru na stronie ocen (3719, 3720); do tego czasu gra odtwarza dotychczasowe polskie nagranie z uciętym pierwszym słowem i nowe angielskie.
+5. **Testy:** `test/winter.test.js` (25, 27 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
