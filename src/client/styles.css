@@ -15361,16 +15361,15 @@ button.farm-plot {
 /* Choosing the server (screens/servers.js; 3645 A): the crossroads in the
    forest behind it, and two cards, each with the server's picture, its name
    and the way in. On a computer the cards stand on both sides of the
-   signpost. */
+   signpost. The picture lies on the page itself, like the login's. */
 #view-servers {
-  position: relative;
   isolation: isolate;
 }
 
 #view-servers::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: 50vw;
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0) 0%, rgb(14 18 15 / 0.3) 55%, var(--bg) 100%),
@@ -41394,16 +41393,18 @@ button.core-socket:focus-visible {
 /* The login screen's background (proposal 932): the edge of the primeval
    forest at dusk with the System's runes, as the System's words say
    ("na skraju puszczy"). On a phone a band behind the emblem, fading into
-   the page; on a computer the whole screen, dimmed behind the form. */
+   the page; on a computer the whole screen, dimmed behind the form. The view
+   is not positioned, so that the picture lies on the page itself: at half of
+   100vw to each side it counted a computer's scroll bar in, and the page went
+   8 px sideways (27.12.2026). */
 #view-auth {
-  position: relative;
   isolation: isolate;
 }
 
 #view-auth::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: calc(100vw * 107 / 192);
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0.15) 0%, rgb(14 18 15 / 0.4) 60%, var(--bg) 100%),
