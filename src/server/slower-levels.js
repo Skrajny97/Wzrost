@@ -1,4 +1,4 @@
-// The day the levels take longer (0.8.93; DECISIONS.md, „Dwa razy wolniejsze
+// The day the levels take longer (0.8.94; DECISIONS.md, „Dwa razy wolniejsze
 // poziomy i ograniczenia poziomów na serwerze 0”): every character's bars are
 // counted anew by the new curve, once, by the code that reads them by it. The
 // migration 0351 only leaves a mark in server_settings, with what each level

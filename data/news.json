@@ -3645,8 +3645,13 @@
       "body": "- Duża porcja poprawek balansu: klasy i ich ewolucje mają teraz bardziej wyrównane szanse.\n- W całej grze obowiązują te same zasady walki: na wyprawach, na Arenie, w Najazdach i w Wieżach.\n- Każda ewolucja nadal wyraźnie wzmacnia Twoją postać."
     },
     {
-      "id": "0.8.93",
-      "title": "Wersja 0.8.93",
+      "id": "0.8.92",
+      "title": "Wersja 0.8.92",
+      "body": "- Najazdy: szanse obu stron są znowu wyrównane, także gdy walczą postacie na różnych poziomach.\n- Szczodre Gody dobiegły końca. Zimowe zadania znikną 27 grudnia o północy, więc odbierz dzisiejsze nagrody. Śnieg zostaje do końca grudnia.\n- Zaklinaczka w trybie uproszczonym pokazuje, czyja Moc zmieni się po nowym afiksie: Twojej postaci czy towarzysza.\n- Narrator opowie o Dębie Bractw, gdy otworzysz jego okno, i nie wspomina już o rzeczach, których nie ma w grze.\n- Powtórka walki w Bramie Wypraw nie pokaże już innego zakończenia niż prawdziwe."
+    },
+    {
+      "id": "0.8.94",
+      "title": "Wersja 0.8.94",
       "body": "- Poziomy postaci i klasy wbija się teraz wolniej, mniej więcej dwa razy dłużej niż dotąd, bo w grze przybyło wiele rzeczy, które je przyspieszają.\n- Każdy następny poziom wymaga trochę więcej doświadczenia niż poprzedni, bez skoków i bez ściany w okolicach 250. poziomu.\n- Niczego nie tracisz: Twoje poziomy, paski doświadczenia i wszystko, co masz już otwarte, zostają.\n- Osada otwiera się teraz po kolei: Tablica zleceń od 20. poziomu, Garbarnia, Chata zielarki i Kuźnia od 25., Karczma i Salon Gier od 30., Targowisko i Pracownia Zaklinaczki od 35., Arena od 40., Sala prób od 45., Stajnia od 50., a Chata Pustelnika od 50. poziomu klasy.\n- Trudne wyprawy są od 35. poziomu, Piekielne od 65., a wierzchowce od 50., 100. i 150. Wcześniej otworzysz za to Górnictwo i Jubilerstwo (od 15. poziomu), Rybołówstwo, Rolnictwo i Gotowanie (od 20.) i własną gildię (od 15.).\n- Poziomy Profesji wymagają dwa razy więcej pracy. Te, które masz, zostają."
     }
   ]

@@ -527,6 +527,7 @@
         "gone": "This team has already set out.",
         "counted": "The team is already back, so the vote can no longer be changed.",
         "noFive": "You are not in this team.",
+        "otherRules": "The rules of combat have changed since this expedition, so its fights can no longer be shown. Its result and chests stay as they were.",
         "noChest": "There is no chest for you here.",
         "claimed": "This chest is already open.",
         "bagFull": "Your bag is full. Make room and the chest will wait.",

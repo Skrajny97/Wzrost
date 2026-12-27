@@ -1556,6 +1556,19 @@ export function simulateHunt(
   };
 }
 
+// The HP with which one who went stands in a fight after the exploration (an
+// event's, a party event's): the share it had left then, `hpEnd` of `maxHp`,
+// of the most it has now. In points, a change of everyone's HP while the
+// exploration waited for its claim left them wounded (0.8.91: the companions
+// of the 200th level with 45% of their HP). Points alone, kept without their
+// most, stay points.
+/**
+ * @param {{ hpEnd: number, maxHp?: number }} end
+ * @param {{ maxHp: number }} unit
+ * @returns {number}
+ */
+export const hpKept = ({ hpEnd, maxHp }, unit) => Math.max(1, Math.min(unit.maxHp, maxHp ? Math.round((unit.maxHp * hpEnd) / maxHp) : hpEnd));
+
 // A faint loses the whole exploration (651 C; the author: „ma być 0
 // czegokolwiek + kara”): its XP, gold, resources, materials, items, herbs
 // and the Time Points of its finds, and a wanted poster's target beaten on

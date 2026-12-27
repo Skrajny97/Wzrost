@@ -348,6 +348,31 @@ test('the Skrzynia Konta is told on its first look', async () => {
   assert.equal(lights().length, 0);
 });
 
+// The Dąb Bractw (3692, 3703, 27.12.2026): what it is on the first look at its
+// window, once the character is at the level it wakes at; a card, as the window
+// stands over the page.
+const beforeOak = pastAll.filter((id) => id !== 'settlement-oak');
+test('the Dąb Bractw is told on the first look at its window, once it is awake', async () => {
+  const level = 100;
+  state.content = { ...state.content, unlocks: [{ id: 'oak', level }] };
+  state.character = character({ read: beforeOak, level });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0, 'the board says nothing of it');
+  place('dialog[open] .oak-window');
+  state.character = character({ read: beforeOak, level: level - 1 });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0, 'the oak still sleeps');
+  state.character = character({ read: beforeOak, level });
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 1);
+  assert.ok(cards()[0].textContent.includes(words('settlement-oak')));
+  button('narrator-next').click();
+  await settled();
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'settlement-oak' }]);
+  narrator.narrate('#/osada');
+  assert.equal(cards().length, 0);
+});
+
 // The Najazdy (3456, 24.12.2026): what the Szczelina is on the first look at
 // the module, before the character chooses; the last fight and the Odłamki as
 // soon as the Szczelina is open; each once, and never before the page has
@@ -566,7 +591,7 @@ test('while the narrator has the screen, the rows of tabs scroll with the page',
 
 test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre Gody's card after it", async () => {
   place(mark('quick-hunt'));
-  const fresh = () => character({ level: 2, features: ['stats', 'quick-hunts'], read: intro, quests: { winter: { quests: [] } } });
+  const fresh = () => character({ level: 2, features: ['stats', 'quick-hunts'], read: intro, quests: { winter: { calendar: true, quests: [] } } });
   state.character = fresh();
   globalThis.location.hash = '#/walka';
   narrator.narrate('#/walka');
@@ -586,6 +611,18 @@ test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre
   assert.equal(cards().length, 1);
   assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
   globalThis.location.hash = '#/walka';
+});
+
+test('after Christmas Eve nothing is told of Szczodre Gody, though the winter quests go on', () => {
+  const read = [...intro, 'quick-hunts-welcome', 'community-ending'];
+  const told = (quests) => {
+    state.character = character({ level: 2, features: ['stats', 'quick-hunts'], read, quests: { winter: quests } });
+    narrator.narrate('#/walka');
+    return cards().length;
+  };
+  assert.equal(told({ calendar: false, quests: [{ done: true }] }), 0);
+  assert.equal(told({ calendar: true, quests: [] }), 1);
+  assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
 });
 
 test("Szybkie Polowanie's card takes the player to it from any screen, as the introduction ends on the Encyklopedia", async () => {

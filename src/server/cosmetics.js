@@ -21,7 +21,7 @@ import { epicSkinOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
-import { winterBought, winterQuestsKey } from './winter.js';
+import { winterBought, winterSeason } from './winter.js';
 
 const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, invalid_pets: 400, not_owned: 403, chest_locked: 403 };
 
@@ -102,7 +102,7 @@ export async function buyCosmetic(context) {
   const stored = cosmeticsOfRow(row);
   const mount = settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null;
   // A season's cosmetic only in its season: the winter one in December, as the winter camp.
-  const season = winterQuestsKey(context.now) ? 'winter' : null;
+  const season = winterSeason(context.now) ? 'winter' : null;
   // The winter set and an item with days of its own only while on sale, at
   // that sale's price; a standing one cheaper today at its lowered price.
   const sale = limitedGood(body.id, context.now) ?? loweredGood(body.id, context.now);

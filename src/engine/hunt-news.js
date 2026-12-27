@@ -56,6 +56,18 @@ function foesOf(enemies) {
   return foes;
 }
 
+// The character's HP after a fight, in whole percent of its most in that very
+// fight (its card there): the exploration's own `maxHp` moves when everyone's
+// HP changes on the way (0.8.91: a character with 90% left was shown with 41).
+/**
+ * @param {Hunt} hunt
+ * @param {Record<string, any>} fight
+ */
+function hpAfter(hunt, fight) {
+  const most = fight.allies?.find((/** @type {{ id: string }} */ one) => one.id === 'a0')?.maxHp ?? hunt.maxHp;
+  return most > 0 ? Math.max(0, Math.min(100, Math.round((fight.hpAfter / most) * 100))) : 0;
+}
+
 // Every news of the exploration, at its moment, in order: its fights and its
 // finds, but the finds of nothing.
 /**
@@ -79,7 +91,7 @@ export function allNews(hunt, when) {
         of: Math.max(planned, fight.index + 1),
         foes: foesOf(fight.enemies),
         won: fight.won ?? null,
-        hp: hunt.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((fight.hpAfter / hunt.maxHp) * 100))) : 0,
+        hp: hpAfter(hunt, fight),
         // The last fight of one that ended sooner tells how it did.
         end: fight.index === last && fight.won !== true && hunt.result !== 'success' ? hunt.result : null,
         elite: fight.elite === true,

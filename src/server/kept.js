@@ -1,4 +1,4 @@
-// What stays open to the characters of before 0.8.93 (DECISIONS.md, „Dwa razy
+// What stays open to the characters of before 0.8.94 (DECISIONS.md, „Dwa razy
 // wolniejsze poziomy i ograniczenia poziomów na serwerze 0”). As their bars
 // were counted anew (slower-levels.js), the level each character had went into
 // its small settings (`prefs`), as `kept`. A thing whose level went up then has

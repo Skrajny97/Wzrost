@@ -345,12 +345,17 @@ export async function switchWinterLook(context) {
   return json({ character });
 }
 
-// The winter quests (1044.4; engine/winter.js): the day's key while the
-// winter camp stands (all of December; on test every day), else null.
+// The winter quests (1044.4; engine/winter.js): the day's key on their days
+// (data/winter.json; on test every day), else null. In 2026 they end on the
+// 27th of December, a few days before the winter camp does.
 export function winterQuestsKey(now) {
   const key = questPeriod('daily', now, content()).key;
-  return winterCampPeriod(key, winter().camp, winterTestOn()) ? key : null;
+  return winterCampPeriod(key, winter().quests.days, winterTestOn()) ? key : null;
 }
+
+// Whether the winter's goods of the Sklep Systemu are on sale: as long as
+// the winter camp stands, all of December, as the shop says (limited-goods.js).
+export const winterSeason = (now) => winterCampPeriod(questPeriod('daily', now, content()).key, winter().camp, winterTestOn()) !== null;
 
 // What closes the quests for the character: Rybołówstwo and Gotowanie open
 // (their character level).
@@ -380,6 +385,9 @@ export function winterQuestsPeriod(row, now) {
   const unlock = (id) => content().professionsById[id]?.unlockLevel ?? content().unlocksById.professions.level;
   return {
     name: texts.questsTab,
+    // Whether the calendar still runs: after Christmas Eve the narrator says
+    // no more of the days to it (narrator.js).
+    calendar: winterNow(now) !== null,
     fixed: true,
     endsAt: questPeriod('daily', now, content()).endsAt,
     note: texts.questsNote,

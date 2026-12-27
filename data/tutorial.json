@@ -578,7 +578,7 @@
       "kind": "point",
       "chapter": "quick-hunts",
       "text": [
-        "A gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
+        "Gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
       ],
       "voice": "audio/narration/community-ending.mp3"
     },
@@ -818,7 +818,7 @@
       "kind": "point",
       "chapter": "community",
       "text": [
-        "U góry przełączasz zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu."
+        "Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu."
       ],
       "voice": "audio/narration/community-tabs.mp3"
     },
@@ -947,6 +947,15 @@
         "Sołtys rozwiesza tu też listy gończe. Weź list i wyrusz tam, gdzie widziano cel. Jeśli go spotkasz i pokonasz, nagroda jest Twoja."
       ],
       "voice": "audio/narration/settlement-board-wanted.mp3"
+    },
+    {
+      "id": "settlement-oak",
+      "kind": "card",
+      "chapter": "settlement",
+      "text": [
+        "Dąb Bractw budzi się dla tych, którzy wiele już przeszli. Zlecenia, listy gończe i podarunki dla mieszkańców sprawiają, że dojrzewają na nim żołędzie. Za każdy wybierzesz jeden przywilej, który pomoże Ci w dalszych przygodach."
+      ],
+      "voice": "audio/narration/settlement-oak.mp3"
     },
     {
       "id": "brotherhoods-glade",

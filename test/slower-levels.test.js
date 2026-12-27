@@ -1,4 +1,4 @@
-// The day the levels take longer (0.8.93; DECISIONS.md, „Dwa razy wolniejsze
+// The day the levels take longer (0.8.94; DECISIONS.md, „Dwa razy wolniejsze
 // poziomy i ograniczenia poziomów na serwerze 0”; migrations/0351_slower_levels.sql,
 // src/server/slower-levels.js): the migration changes no bar, so the code of
 // before reads them as ever; the new code plays by the old levels for half an

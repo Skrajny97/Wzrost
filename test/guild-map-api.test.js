@@ -146,6 +146,12 @@ describe('the Mapa through the API', () => {
     const trip = ok(await as('borys', 'GET', '/api/guild/map/trip?five=1'));
     assert.deepEqual([trip.won, trip.fights.length, trip.crew.map((one) => one.role)], [true, 3, ['seat', 'seat']]);
     assert.ok(trip.fights.at(-1).events.length > 0);
+    // Fought again they win, but by the rules of its day this five fell: a line
+    // in place of an end that never was.
+    await run('UPDATE guild_fives SET won = 0 WHERE id = 1');
+    const other = await as('borys', 'GET', '/api/guild/map/trip?five=1');
+    assert.deepEqual([other.status, codeOf(other), other.data.error.message], [409, 'otherRules', rules.texts.errors.otherRules]);
+    await run('UPDATE guild_fives SET won = 1 WHERE id = 1');
 
     // Its chest, once, however many taps.
     assert.equal(home.chests.length, 1);

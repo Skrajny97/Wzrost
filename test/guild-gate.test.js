@@ -623,7 +623,7 @@ describe('the week of bosses through the API', () => {
     const chest = (await claim('tropiciel', 17)).data.chest;
     assert.ok(rarityIndex(chest.item.rarity) >= rarityIndex('legendary'));
     // The Sława: 20 a boss of the day and 70 for the boss of the week.
-    assert.match((await first("SELECT text FROM chat_messages WHERE chronicle LIKE '%gateLast%'")).text, /^Nemezis pokonana: .*! Ostatni cios: Tropiciel\.$/);
+    assert.match((await first("SELECT text FROM chat_messages WHERE chronicle LIKE '%gateLast%'")).text, /^Nemezis pokonane: .*! Ostatni cios: Tropiciel\.$/);
     assert.equal(weekly.chests.find((one) => one.boss === 7).title.split(':')[0], 'Nemezis');
     const fame = content.guilds.fame.expedition;
     const { rows } = (await as('lowczyni', 'GET', '/api/ranking/guilds?period=week')).data;
