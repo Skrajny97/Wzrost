@@ -7,8 +7,8 @@
       "levels": {
         "$comment": "Ile doświadczenia potrzeba na następny poziom postaci, poziom po poziomie, od 1. do 500. Klasa potrzebuje classXpFactor tego (0,6). Krzywa jest jedna i równa: każdy poziom kosztuje więcej niż poprzedni, a procent, o który rośnie, nigdy po drodze nie idzie w górę (pilnuje tego npm run validate). Pierwszy poziom mieści się w pierwszej wyprawie (276 XP), bo wprowadzenie prowadzi po niej do Statystyk, otwartych od 2. poziomu. Stwory, przedmioty, złoto, miejsca i walki czytają dalej progression.levelHours z balance.json, a omdlenie i Plac treningowy liczą się z tego, ile poziom kosztował przed 0.8.92. Zmiana tych liczb wymaga migracji, która przelicza zebrane doświadczenie (tools/level-curve.mjs).",
         "xp": [
-          250, 520, 660, 835, 1055, 1330, 1675, 2105, 2640, 3310,
-          4150, 5200, 6510, 8150, 10200, 12760, 15960, 19950, 24900, 31050,
+          250, 450, 580, 745, 950, 1210, 1540, 1955, 2480, 3140,
+          3960, 4990, 6280, 7900, 9930, 12480, 15680, 19700, 24750, 31050,
           36950, 43150, 50200, 58050, 66800, 76550, 87400, 99350, 112400, 126600,
           141900, 158300, 175700, 194200, 213500, 233800, 255100, 277100, 299900, 323200,
           347100, 372000, 397400, 423400, 449800, 477100, 504700, 532700, 560900, 589500,

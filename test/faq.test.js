@@ -321,7 +321,7 @@ describe('the numbers in the starting answers', () => {
   test('a defeat takes usually a third of a level at most, as its answer says, on the curve of the game', () => {
     const game = buildContent(withPace(loadData(), '0'));
     const shares = Array.from({ length: progression.maxLevel }, (_, index) => faintPenalty(index + 1, Infinity, game) / xpToNext(index + 1, game));
-    assert.ok(shares.slice(2).every((share) => share < 0.35) && Math.max(...shares) <= 0.5);
-    assert.ok(starter('defeat').answer.includes('zwykle najwyżej jedną trzecią tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most a third of what the next level needs'));
+    assert.ok(shares.slice(2).every((share) => share < 0.37) && Math.max(...shares) <= 0.5);
+    assert.ok(starter('defeat').answer.includes('zwykle najwyżej około jednej trzeciej tego, ile trzeba na następny poziom') && enFaq.entries.defeat.answer.includes('usually at most about a third of what the next level needs'));
   });
 });

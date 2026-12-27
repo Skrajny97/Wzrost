@@ -114,12 +114,12 @@ describe('server 0, the game: levels about twice as long, and the openings of se
     // Before, the levels 7 and 8 needed half as much again as the one behind them, and past the 200th the percent rose
     // to over five at the 250th: the wall.
     const most = (content, from, to) => Math.max(...LEVELS.slice(from - 1, to).map((level) => 100 * (e.xpToNext(level, content) / e.xpToNext(level - 1, content) - 1)));
-    assert.deepEqual([[3, 20], [100, 300]].map(([from, to]) => [before, server0].map((content) => Math.round(10 * most(content, from, to)) / 10)), [[50, 26.9], [5.3, 2.4]]);
+    assert.deepEqual([[3, 20], [100, 300]].map(([from, to]) => [before, server0].map((content) => Math.round(10 * most(content, from, to)) / 10)), [[50, 28.9], [5.3, 2.4]]);
   });
 
   test('no level is quicker than it was, and the way to a level takes about twice as long', () => {
     const times = (level) => hoursOf(level, server0) / hoursOf(level, before);
-    assert.ok(times(1) > 1 && LEVELS.slice(1).every((level) => times(level) > 1.29));
+    assert.ok(times(1) > 1 && LEVELS.slice(1).every((level) => times(level) > 1.12));
     const ways = [50, 100, 200, 250, 300, 400, 500].map((level) => Math.round((10 * wayTo(level, server0)) / wayTo(level, before)) / 10);
     assert.deepEqual(ways, [1.9, 2, 2.7, 3.1, 2.1, 1.8, 1.9]);
     // The levels before the wall took nearly as long one as another, so there an even curve is dearest: about four times.
@@ -137,10 +137,10 @@ describe('server 0, the game: levels about twice as long, and the openings of se
       const { result, xp } = e.simulateHunt({ character, equipped: [], hp: maxHp, name: 'Mira', areaId: area.id, minutes: 30, seed: `first:${classId}` }, server0);
       assert.ok(result === 'success' && xp >= e.xpToNext(1, server0) && xp < e.xpToNext(1, server0) + e.xpToNext(2, server0), `${classId}: ${xp} XP`);
     }
-    // Whoever looks in four times a day gathers on the first one some seven thousand XP, over half of them at the second place,
-    // open from the sixth level (the model of two players, DECISIONS.md): with these sums the skill comes after 15 hours.
+    // Whoever looks in four times a day gathers most of the first day's XP at the second place, open from the sixth level (the
+    // model of two players, DECISIONS.md): with these sums the skill comes after 15 hours, also with less haste than there.
     const sum = (need, to) => LEVELS.slice(0, to - 1).reduce((all, level) => all + need(level, server0), 0);
-    assert.ok(sum(e.xpToNext, 6) < 3500 && sum(e.classXpToNext, 10) < 6700, `${sum(e.xpToNext, 6)}, ${sum(e.classXpToNext, 10)}`);
+    assert.ok(sum(e.xpToNext, 6) <= 2975 && sum(e.classXpToNext, 10) <= 6096, `${sum(e.xpToNext, 6)}, ${sum(e.classXpToNext, 10)}`);
   });
 
   test('everything opens where it does on server 1 but the longer explorations, and what has gone up keeps the level it opened at', () => {
@@ -215,15 +215,15 @@ describe('server 1 is the accepted plan', () => {
     }
     // The hundredth level after 2589 hours of exploring in place of 596 (2573 in the plan): some four months for whoever
     // looks in four times a day, two for whoever plays all day (3563). On server 0 twice the 596.
-    assert.deepEqual([before, server0, server1].map((content) => Math.round(wayTo(100, content))), [596, 1179, 2589]);
+    assert.deepEqual([before, server0, server1].map((content) => Math.round(wayTo(100, content))), [596, 1178, 2589]);
   });
 
   test('the first twenty levels climb by one steady percent, so the second place opens on the first day', () => {
     const percents = LEVELS.slice(2, 20).map((level) => 100 * (e.xpToNext(level, server1) / e.xpToNext(level - 1, server1) - 1));
     assert.ok(Math.min(...percents) >= 42 && Math.max(...percents) < 44.3, percents.map((percent) => percent.toFixed(1)).join(' '));
-    // The second place opens at the sixth level: a quarter more XP than on server 0.
+    // The second place opens at the sixth level.
     const toSixth = [server0, server1].map((content) => LEVELS.slice(0, 5).reduce((sum, level) => sum + e.xpToNext(level, content), 0));
-    assert.deepEqual(toSixth, [3320, 4155]);
+    assert.deepEqual(toSixth, [2975, 4155]);
     // The class takes its usual share from the first level on.
     for (const level of LEVELS) assert.equal(e.classXpToNext(level, server1), e.xpToNext(level, server1) * 0.6, `class ${level}`);
   });
@@ -242,7 +242,7 @@ describe('server 1 is the accepted plan', () => {
     // And so does the building's own line, whatever level its owner's class is.
     const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, classLevel))[1];
     assert.deepEqual([before, server0, server1].map((content) => yard(content, 60)), ['10%', '5,2%', '2,4%']);
-    assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['6,6%', '5,2%', '2,4%', '7,6%']);
+    assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(server0, classLevel)), ['7%', '5,2%', '2,4%', '7,6%']);
   });
 
   test('an exploration is the same fight for the same reward as before, on both servers', () => {
