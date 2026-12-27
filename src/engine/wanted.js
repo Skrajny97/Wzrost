@@ -12,15 +12,15 @@
 import { monsterCombatant } from './combatant.js';
 import { stackKey } from './crafting.js';
 import { daySigns } from './day-signs.js';
-import { lateRewards } from './progression.js';
+import { curveAt, lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { areaOpenFor } from './trial-hall.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {import('./rng.js').Rng} Rng */
 /** @typedef {{ id: string, regionId: string, minLevel: number, maxLevel: number, elite?: string }} Area An inner region (data/areas.json). */
-/** @typedef {{ id: string, kind: string, areaId: string, monsterId: string, name: string, female: boolean, level: number, gold: number }} Poster */
-/** @typedef {{ kind: string, areaId: string, monsterId: string, name: string, female: boolean, level: number }} Target */
+/** @typedef {{ id: string, kind: string, areaId: string, monsterId: string, name: string, female: boolean, level: number, gold: number, harsh?: boolean }} Poster */
+/** @typedef {{ kind: string, areaId: string, monsterId: string, name: string, female: boolean, level: number, harsh?: boolean }} Target */
 
 /**
  * @param {Content} content
@@ -90,6 +90,25 @@ function poster(day, area, target, classLevel, content, paid = area) {
   };
 }
 
+// The day's harsh poster (3694, 27.12.2026): the variant of `area`, the
+// highest place open to the character, much stronger than the others
+// (wantedStrength) and paid the rules' `harsh.gold` times its place's bounty.
+// Null where the rules have none.
+/**
+ * @param {string} day
+ * @param {Area} area
+ * @param {number} classLevel
+ * @param {Content} content
+ * @returns {Poster | null}
+ */
+function harshPoster(day, area, classLevel, content) {
+  const { harsh, variants } = rulesOf(content);
+  const variant = harsh && variants.find((/** @type {{ area: string }} */ one) => one.area === area.id);
+  if (!variant) return null;
+  const plain = poster(day, area, variant, classLevel, content);
+  return { ...plain, gold: plain.gold * harsh.gold, harsh: true };
+}
+
 // The places of the day's posters among those open to a character
 // (`open`, the lowest first): the rules' `places` of them, the highest of
 // them some places below its highest, by the rules' `lower` tiers, by that
@@ -128,14 +147,15 @@ export function wantedPlaces(open, content) {
  * @param {Content} content
  * @param {string | null} early
  * @param {string | null} [place]
- * @returns {{ places: Area[], paid: (area: Area) => Area, own: boolean }}
+ * @returns {{ places: Area[], paid: (area: Area) => Area, own: boolean, highest: Area | undefined }}
  */
 function dayPlaces(classLevel, content, early, place = null) {
   const open = openAreas(classLevel, content, early);
   const chosen = place ? open.filter((area) => area.id === place || area.regionId === place) : [];
-  if (chosen.length > 0) return { places: chosen, paid: (area) => area, own: true };
+  const highest = open.at(-1);
+  if (chosen.length > 0) return { places: chosen, paid: (area) => area, own: true, highest };
   const { places, shift } = wantedPlaces(open, content);
-  return { places, paid: (area) => open[Math.min(open.indexOf(area) + shift, open.length - 1)], own: false };
+  return { places, paid: (area) => open[Math.min(open.indexOf(area) + shift, open.length - 1)], own: false, highest };
 }
 
 // The places open to a character, the lowest first.
@@ -189,8 +209,10 @@ export function wantedPlace(choice, places, now, content) {
 // character's own; `early`: the place the Sala prób opened for it, if any,
 // the highest it has): from the places of wantedPlaces, `creatures` of them
 // drawn, each with its variant, the highest first, then an outlaw drawn in
-// one of them. From a place the player chose come its variant and outlaws in
-// the stead of the creatures of the other places, as many posters in all.
+// one of them. One of the creatures is the harsh poster's, first of all, from
+// the highest place open (harshPoster). From a place the player chose come its
+// variant and outlaws in the stead of the creatures of the other places, as
+// many posters in all.
 // Each pays the bounty of the place `shift` places higher, as
 // the posters of the highest places did before 20.11.2026: the posters
 // went lower for the harder creatures, not for less gold (from 10.11.2026
@@ -208,8 +230,9 @@ export function wantedPlace(choice, places, now, content) {
 export function wantedPosters(classLevel, day, seed, content, early = null, place = null) {
   const rules = wantedOf(content);
   if (!rules) return [];
-  const { places, paid, own } = dayPlaces(classLevel, content, early, place);
-  if (places.length === 0) return [];
+  const { places, paid, own, highest } = dayPlaces(classLevel, content, early, place);
+  if (places.length === 0 || !highest) return [];
+  const harsh = harshPoster(day, highest, classLevel, content);
   const rng = createRng(`${seed}:${day}:wanted`);
   const order = [...places];
   for (let i = order.length - 1; i > 0; i--) {
@@ -217,18 +240,20 @@ export function wantedPosters(classLevel, day, seed, content, early = null, plac
     [order[i], order[j]] = [order[j], order[i]];
   }
   const creatures = order
-    .slice(0, rules.creatures)
+    .filter((area) => area.id !== harsh?.areaId)
+    .slice(0, rules.creatures - (harsh ? 1 : 0))
     .map((area) => /** @type {[Area, Record<string, any> | undefined]} */ ([area, rules.variants.find((/** @type {{ area: string }} */ variant) => variant.area === area.id)]))
     .filter(([, variant]) => variant)
     .sort(([a], [b]) => b.minLevel - a.minLevel)
     .map(([area, variant]) => poster(day, area, /** @type {Record<string, any>} */ (variant), classLevel, content, paid(area)));
   const free = [...rules.outlaws];
-  const outlaws = Array.from({ length: own ? rules.creatures + 1 - creatures.length : 1 }, () => {
+  const first = harsh ? [harsh, ...creatures] : creatures;
+  const outlaws = Array.from({ length: own ? rules.creatures + 1 - first.length : 1 }, () => {
     const [outlaw] = free.splice(free.indexOf(rng.pick(free)), 1);
     const hideout = rng.pick(places);
     return poster(day, hideout, content.monstersById[outlaw], classLevel, content, paid(hideout));
   });
-  return [...creatures, ...outlaws];
+  return [...first, ...outlaws];
 }
 
 // A target's mark among the day's posters: a creature's variant by its
@@ -278,7 +303,8 @@ export function swappedPosters(posters, rerolled) {
 // brings another creature's variant of those places, and where each of
 // them has had its poster (`places` is `creatures`), an outlaw hiding in
 // one of them, as the day's outlaw is; an outlaw's poster another outlaw,
-// and with no outlaw left, a creature. `count`: which of the day's rerolls
+// and with no outlaw left, a creature. The harsh poster drawn anew is an
+// ordinary one from then on. `count`: which of the day's rerolls
 // it is, for its seed. Null with no such target left.
 /**
  * @param {{ classLevel: number, day: string, seed: unknown, early?: string | null, place?: string | null }} basis
@@ -326,23 +352,25 @@ export function tripWanted(posters, seed) {
   /** @type {Map<string, { poster: Poster, count: number }>} */
   const held = new Map();
   for (const poster of /** @type {Poster[]} */ (posters.filter(Boolean))) {
-    const key = `${poster.areaId}:${poster.monsterId}`;
+    const key = `${poster.areaId}:${poster.monsterId}${poster.harsh ? ':harsh' : ''}`;
     held.set(key, { poster: held.get(key)?.poster ?? poster, count: (held.get(key)?.count ?? 0) + 1 });
   }
   if (held.size === 0) return null;
   const most = Math.max(...[...held.values()].map((one) => one.count));
   const top = [...held.values()].filter((one) => one.count === most);
   const { poster } = top.length === 1 ? top[0] : top[createRng(`${seed}:wanted-target`).int(0, top.length - 1)];
-  return { kind: poster.kind, areaId: poster.areaId, monsterId: poster.monsterId, name: poster.name, female: poster.female === true, level: poster.level };
+  return { kind: poster.kind, areaId: poster.areaId, monsterId: poster.monsterId, name: poster.name, female: poster.female === true, level: poster.level, ...(poster.harsh && { harsh: true }) };
 }
 
-// Whether a poster in hand is for the trip's wanted target (tripWanted).
+// Whether a poster in hand is for the trip's wanted target (tripWanted): the
+// harsh one for the harsh target only, an ordinary one for either, as the
+// harsh is the stronger of the two.
 /**
  * @param {Poster | null | undefined} poster
  * @param {Target | null | undefined} target
  * @returns {boolean}
  */
-export const wantedTarget = (poster, target) => Boolean(poster && target) && poster?.areaId === target?.areaId && poster?.monsterId === target?.monsterId;
+export const wantedTarget = (poster, target) => Boolean(poster && target) && poster?.areaId === target?.areaId && poster?.monsterId === target?.monsterId && (!poster?.harsh || target?.harsh === true);
 
 // The trophy a beaten variant leaves: a piece of the universal material in
 // its creature's species rarity (#295); null for a creature without a
@@ -375,7 +403,8 @@ export const wantedEncounter = (target) => ({
 
 // The [damage, HP] multipliers of the wanted on an exploration of `area`
 // whose creatures have `strength` (exploreStrength): its HP and damage are
-// those of the place's elite at its level, times the rules' strength.
+// those of the place's elite at its level, times the rules' strength, a harsh
+// poster's target's times that of its level (`harsh.damage`, `harsh.hp`).
 /**
  * @param {Area} area
  * @param {Target} target
@@ -384,7 +413,8 @@ export const wantedEncounter = (target) => ({
  * @returns {[number, number]}
  */
 export function wantedStrength(area, target, strength, content) {
-  const [damage, hp] = rulesOf(content).strength;
+  const { strength: usual, harsh } = rulesOf(content);
+  const [damage, hp] = target.harsh && harsh ? [curveAt(harsh.damage, target.level), curveAt(harsh.hp, target.level)] : usual;
   if (!area.elite) return [strength[0] * damage, strength[1] * hp];
   const elite = monsterCombatant(/** @type {any} */ ({ monsterId: area.elite, level: target.level, id: 'elite' }), content);
   const own = monsterCombatant(/** @type {any} */ ({ monsterId: target.monsterId, level: target.level, id: 'own' }), content);

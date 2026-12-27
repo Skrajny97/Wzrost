@@ -2313,7 +2313,7 @@ function wantedInHand(row) {
     kind: taken.kind,
     monsterId: taken.monsterId,
     name: wantedName(taken, content()),
-    label: words(taken.kind === 'outlaw' ? rules.texts.outlaw : rules.texts.wanted),
+    label: words(taken.kind === 'outlaw' ? rules.texts.outlaw : taken.harsh ? rules.texts.harsh : rules.texts.wanted),
     areaId: area.id,
     beaten: Boolean(taken.beaten),
     note: words(taken.beaten ? rules.texts.beaten : rules.texts.hunting.replaceAll('{area}', area.name)),

@@ -103,6 +103,19 @@ describe("the Pustelnik's hut on squares", () => {
     hut.mounted.unmount();
   });
 
+  // The author, 27.12.2026: „To pokazuj w grze obok pierwszej darmowej ile
+  // będzie kosztować kolejna zmiana też”.
+  test('the free first change of evolution says what the next one will cost', async () => {
+    const view = osada();
+    view.hermit.evolution = { price: 0, next: 13500000, current: 'Strażnik', choices: [{ id: 'gladiator', name: 'Gladiator' }] };
+    const doors = await hutAt('growth', null, view);
+    assert.match(doors.screen.textContent, /Pierwsza za darmo, kolejna 13,5\smln zł/);
+    doors.mounted.unmount();
+    const change = await hutAt('growth', 'evolution', view);
+    assert.match(change.screen.textContent, /Cena: za darmo, pierwszy raz\.Kolejna zmiana na Twoim poziomie: 13\s500\s000 złota\./);
+    change.mounted.unmount();
+  });
+
   test('his card table by its address opens under his card, not as a page of the hut', async () => {
     const hut = await hutAt('cards');
     assert.equal(sheet.replaced, null);

@@ -24067,7 +24067,7 @@ Autor (27.12.2026): „we wprowadzeniu i na początku gry dalej wyświetla się 
 1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach, także ta o pierwszym zimowym zadaniu, kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą.
 2. **Zimowe zadania** kończą się 27 grudnia o północy, więc każdy zdąży odebrać nagrody z tego dnia. Autor: „ogólnie Szczodre Gody się zakończyły i trzeba im zrobić out”. Mają własne dni (`quests.days` w `data/winter.json`), niezależne od zimowego Obozu. Dni na kolejny rok trzeba ustalić z autorem.
 3. **Zimowy wygląd** zostaje do 31 grudnia (`camp`) i 1 stycznia znika sam. Autor: „zimowy wygląd nie robi out mówiłeś do 31 grudnia” i „tylko Szczodre Gody przecież odeszły”. Potem ma go tylko ten, kto otworzył wszystkie okienka i włączył go w Ustawieniach. Zimowe towary w Sklepie Systemu też zostają do 31 grudnia, bo taki termin gracze mają pokazany.
-4. **Szybkie Polowanie.** Kwestia zaczyna się od „Gdy zabraknie Ci czasu…”, po angielsku od „When you lack…”. Do wyboru na stronie ocen (3719, 3720); do tego czasu gra odtwarza dotychczasowe polskie nagranie z uciętym pierwszym słowem i nowe angielskie.
+4. **Szybkie Polowanie.** Kwestia brzmi teraz: „Gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie.”, po angielsku „When you lack the time for a long exploration, reach for the Quick Hunt.”. Autor wybrał nagrania 3719-2 i 3720-2 i kazał usunąć z nich drugie zdanie („Czeka w Walce, pod »Wyrusz«”), bo ekran wygląda już inaczej. Przy okazji: „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” (27.12.2026), osobne zadanie.
 5. **Społeczność.** Od 15.12.2026 zamiast zakładek u góry są kafelki, a narrator dalej mówił „U góry przełączasz zakładki”. Kwestia zaczyna się teraz od nazw: „Znajomi, Ranking, Gildia, Przymierze i Sława”, z nagraniem uciętym w tym samym miejscu. Pełne zdanie do wyboru na stronie ocen (3721).
 6. **Testy:** `test/winter.test.js` (25, 27, 28 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
 
@@ -24095,6 +24095,60 @@ Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez wz
 1. **Walki drużyn na Mapie za Bramą** gra liczy od nowa z ziarna, gdy ktoś chce je zobaczyć. Po zmianie zasad walki powtórka mogła skończyć się inaczej niż naprawdę (w próbach u 7–20 drużyn na 100, w tym u 2–11 wygrana wyglądała na przegraną). Gdy wynik się nie zgadza, gra nie pokazuje walk, tylko mówi dlaczego (`otherRules` w `data/guilds.json`). Wynik i skrzynie zostają.
 2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
 3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.
+
+## Moc towarzysza bez HP z poziomu (27.12.2026, od 0.8.92)
+
+Błąd z 0.8.91, znaleziony w przeglądzie zmian balansu, o który prosił autor.
+
+1. **Co było źle.** Moc postaci nie liczy HP, które daje sam poziom (`statRule.hpGrowth`), a Moc towarzysza je liczyła. Była przez to za duża: na 100. poziomie 1,1 raza, na 150. 1,26, na 200. 1,5, na 250. 1,75, a na 300. dwa razy. Towarzysz miał na karcie więcej Mocy niż jego postać, a te same za duże liczby pokazywały Karczma, Kwatery, Zaklinaczka i porównania przedmiotów. Walki towarzyszy liczą się z ich prawdziwych liczb, więc w nich nic się nie zmienia.
+2. **Wieża Przymierzy** wzmacnia stwory według Mocy pomocników, więc z towarzyszami była za trudna: na 210. poziomie stwory były silniejsze 1,66 zamiast 1,45 raza, na 250. 1,89 zamiast 1,62, a na 300. 2 zamiast 1,8. Najwyższe piętro 15 postaci, po jednej z każdej linii, z dwoma towarzyszami: na 130. poziomie średnio o 3 niżej, na 210. o 10, na 250. o 15, na 300. o 14; na 90. i 170. bez zmian. Niczego nie trzeba zwracać: wejścia nie mają dziennego limitu, przegrana zabiera tylko jedną walkę działających mikstur i błogosławieństwa, a rekordy nie spadają.
+3. **Najazdy.** Strona z towarzyszami uchodziła za silniejszą, niż jest, więc Najeźdźca dostawał za małą karę: przed poprawką wygrywał z nią 56–60 razy na 100, a ze stroną z echami 41–49. Po poprawce 46–47 z towarzyszami i 46–53 z echami.
+4. **`strength` w Najazdach ma znowu liczby z 0.8.90** (`levels` 0,6 i `steep` 6,3), ustalone na prawdziwych walkach: 0,65 dobrałem przy za dużej Mocy towarzyszy. Na tych samych postaciach Najeźdźca wygrywa 44 razy na 100. Według jego poziomu do poziomu obrońcy (0,7 / 0,85 / 1 / 1,15 / 1,4 / 1,8 / 2,35): 23, 32, 34, 38, 46, 47 i 61, prawie jak w 0.8.90 (25, 30, 35, 42, 51, 50 i 61). Według poziomu obrońcy (60, 100, 150, 200, 250, 300): 41, 54, 47, 37, 44 i 41.
+5. **Testy:** `test/moc-rules.test.js` liczy Moc towarzysza każdej z 15 linii na sześciu poziomach i porównuje ją z Mocą postaci o tych samych liczbach. Różnić się mogą tylko wzmocnienie z poziomu klasy (`companionBoost`), siła przywołańców (`companionSummons`) i mikstury, których towarzysz nie pije. Drugi test pilnuje, że HP z samego poziomu nie zmienia Mocy postaci, towarzysza ani pomocnika w Wieży.
+6. **Opis Witalności** mówił, że poziom postaci daje każdej klasie tyle samo HP. Od 75. poziomu każdy następny podnosi całe maks. HP, więc teraz mówi to (`data/stats.json`, `test/hp-growth.test.js`).
+
+## Tablica zleceń: Bogumił i dwa kafelki (3725, 27.12.2026, przyjęte)
+
+Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na górze jest Bogumił i możliwość podarunków itp. pod nim 2 kafelki (trochę jak u Pustelnika) - Zlecenia i Poszukiwani i odpowiednio otwierają się wspomniane”. To zmienia układ z 3549, w którym zlecenia stały pierwsze, a Bogumił pod nimi.
+
+1. Pod kartą Bogumiła (relacja, podarunek, karty) stoją dwa kafelki. Kropka przy kafelku mówi, że coś jest tam do odebrania.
+2. Zlecenia mają własną stronę (`#/osada/board/orders`) z paskiem Dębu nad tablicą, a Poszukiwani dalej otwierają się pod `#/osada/board/wanted`, więc wejścia z Walki i z Dębu prowadzą tam gdzie dotąd. „Powrót” wraca do Bogumiła.
+3. Gdy listów gończych nie ma, zlecenia stoją od razu pod Bogumiłem.
+4. Narrator wskazuje przy listach gończych kafelek Poszukiwani.
+5. Obrazki kafelków narysował PixelLab w stylu pozostałych kafelków gry.
+
+## Pustelnik mówi, ile będzie kosztować kolejna zmiana ewolucji (27.12.2026, od 0.8.92)
+
+Autor: „To pokazuj w grze obok pierwszej darmowej ile będzie kosztować kolejna zmiana też”. Kafelek „Zmiana ewolucji” przy pierwszej, darmowej zmianie podaje w skrócie cenę następnej, a strona zmiany i okno potwierdzenia podają ją w całości. Cena jest liczona dla obecnego poziomu, dlatego tekst mówi „na Twoim poziomie”: rośnie razem z postacią, a każda następna zmiana kosztuje dwa razy więcej niż poprzednia. Same ceny się nie zmieniły.
+
+## Starsze iPhone’y: bez wzorców, których Safari nie umie przeczytać (27.12.2026, od 0.8.93)
+
+Od 0.8.91 (27.12.2026, 9:10 UTC) do 0.8.92 gra nie uruchamiała się na Safari starszym niż 16.4. Strona „Autorskiego Wglądu” miała wyrażenie regularne z lookbehind (`(?<=…)`). Gra wychodzi jako jeden połączony skrypt, więc takie miejsce na jednej stronie zatrzymuje całą. Wyrażenie jest napisane inaczej i daje te same napisy, a `test/old-safari.test.js` pilnuje, żeby takie wzorce i bloki `static { }` nie wróciły.
+
+## Leże Bestii: więcej HP bossów (27.12.2026, od 0.8.94)
+
+Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te Bestie, szczególnie Nemezis”, a po propozycji dłuższego stania bossów (3728): „weź to sprawdź po ilu osobach pada średnio aktualnie w grze rzeczywiście boss i zwiększ hp procentowo po prostu”.
+
+1. **Policzone w grze** (27.12.2026, 11:58; `tools/gate-census.mjs` na gałęzi roboczej, gildie z co najmniej 8 aktywnymi). Zwykły boss z 25 i 26.12 padał o 13:32, gdy zaatakowały go 24 z 33 osób w gildii (74%). Dzisiejsze Nemezis padło w czterech gildiach o 10:51 po atakach 22 z 35 osób (64%). Każda z nich zużyła prawie wszystkie trzy ataki.
+2. **Wszyscy bossowie mają o 10% więcej HP** (`gate.moreHp`). Zwykły boss potrzebuje teraz około 28 z 33 osób. Kto nie zdąży w jego dniu, kończy go po północy, bo ten czeka. Nemezis ma tylko niedzielę.
+   Więcej się nie da bez dłuższego czasu. W symulacji gildii z 20 aktywnymi osobami Nemezis z HP wyższym o 10% pada w 6 na 10 niedziel, gdy zaatakują wszyscy, a z HP wyższym o 20% już tylko w 1 na 10. Zwykły boss z HP wyższym o 15% nie padłby w swoim dniu w większości aktywnych gildii.
+   Dzisiejsze Nemezis padało szybciej także dlatego, że jego HP policzyło się o północy, przed wersją 0.8.91 (10:12). Ataki zrobione po niej były w danych z gry około 1,2 raza mocniejsze wobec policzonej siły niż te przed nią. Następni bossowie liczą się już z nowych ataków.
+3. **Małe gildie:** procent liczy się w całości od dziesięciu aktywnych osób, przy mniejszej liczbie odpowiednio mniej, a przy jednej wcale. Jedna osoba ma trzy ataki na dobę, a kilka osób ma mniej podcięć niż duża gildia, więc przy pełnym procencie nie pokonałyby Nemezis.
+4. Pasek liczy się, gdy boss przychodzi, więc zmiana działa od pierwszego bossa po wdrożeniu, a ci, którzy już stoją, zostają bez zmian.
+5. Po kilku dniach trzeba policzyć gildie jeszcze raz. Jeśli autor zechce mocniejszego Nemezis, potrzebuje ono więcej niż jednego dnia.
+
+## Groźny list gończy (3694, przyjęte 27.12.2026, od 0.8.94)
+
+Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
+
+1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (także tego z Sali prób), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
+2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Dobrana tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
+3. **Nagroda:** dwa razy więcej złota niż za to miejsce i 20% żołędzia zamiast 10%. Punkty Czasu, relacja z sołtysem i materiał jak zwykle.
+4. **Szansa porażki** przed wyruszeniem liczy groźnego stwora tak samo jak zwykłego poszukiwanego. Gdy list jest w ręku, skrót obok zagrożenia mówi „z poszukiwanym” zamiast „z czempionem”.
+5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
+6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
+7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
+8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
 
 ## Chata: poziom domu i siedem izb (27.12.2026, w grze wyłączona)
 

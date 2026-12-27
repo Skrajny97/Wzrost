@@ -878,8 +878,8 @@ export const SPRITES = {
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
     // (1646, version 2, the author's pick). The chest in a niche of the
     // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
-    // Najazdy (invasions.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor'],
+    // Najazdy (invasions.js). The seal of the harsh wanted poster (wanted.js).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -1054,6 +1054,9 @@ export const SPRITES = {
       // [/Bractwa]
       // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
       // squares behind them.
+      // The Tablica zleceń's two (settlement.js).
+      'board-orders',
+      'board-wanted',
       'hermit-growth',
       'hermit-time',
       'hermit-scroll',

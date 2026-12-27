@@ -695,7 +695,7 @@ const BEATS = {
   'settlement-tavern-hire': { place: mark('tavern-companions'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   'settlement-tavern-quarters': { place: mark('tavern-quarters'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   // The Tablica zleceń's Poszukiwani (644).
-  'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
+  'settlement-board-wanted': { place: mark('board-door-wanted'), when: onPlace('board') },
   // The oak of the Bractwa (its window, oak.js), on the first look at it once
   // it is awake: a card, which opens over the window.
   'settlement-oak': { when: onOak },

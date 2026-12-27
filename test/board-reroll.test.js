@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { areaUnlocked, drawOrder, orderRerolls, questPeriod, rerollOrder, rerollPoster, settleBoard, swappedPosters, wantedPlaces, wantedPosters, wantedRerolls } from '../src/engine/index.js';
+import { areaUnlocked, drawOrder, orderRerolls, questPeriod, rerollOrder, rerollPoster, settleBoard, swappedPosters, wantedGold, wantedPlaces, wantedPosters, wantedRerolls } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -76,37 +76,48 @@ describe('the dice in the engine', () => {
     assert.equal(orderRerolls(tomorrow, MIDNIGHT - 1, content).left, 0);
   });
 
-  test('a poster drawn anew: of the day\'s places, for a target the day has not had; a creature\'s for an outlaw once each place has its own, an outlaw\'s for another', () => {
+  test('a poster drawn anew: of the day\'s places, for a target the day has not had; a creature\'s for the creature of the place left over, an outlaw\'s for another; the harsh one for an ordinary one', () => {
     const day = '2026-11-24';
     const basis = { classLevel: 47, day, seed: 'postać' };
     const posters = wantedPosters(47, day, 'postać', content);
     const places = wantedPlaces(content.areas.filter((area) => areaUnlocked(area, 47, content)), content).places.map((area) => area.id);
-    const creature = posters.find((poster) => poster.kind === 'creature');
+    const creature = posters.find((poster) => poster.kind === 'creature' && !poster.harsh);
     const outlaw = posters.find((poster) => poster.kind === 'outlaw');
-    // Every place of the day has its creature's poster (places is creatures).
+    // One of the three places has no poster: the harsh one stands for it.
     assert.equal(rules.places, rules.creatures);
+    const [left] = places.filter((id) => !posters.some((poster) => poster.kind === 'creature' && poster.areaId === id));
     const forCreature = rerollPoster(basis, creature, posters, 1, content);
-    assert.equal(forCreature.kind, 'outlaw');
+    assert.deepEqual([forCreature.kind, forCreature.areaId], ['creature', left]);
+    // Once each has its own, an outlaw.
+    assert.equal(rerollPoster(basis, creature, [...posters, forCreature], 2, content).kind, 'outlaw');
+    // The harsh one's die brings an ordinary poster of the day's places.
+    const [harsh] = posters;
+    assert.equal(harsh.harsh, true);
+    const forHarsh = rerollPoster(basis, harsh, posters, 1, content);
+    assert.deepEqual([forHarsh.kind, forHarsh.areaId, forHarsh.harsh], ['creature', left, undefined]);
     const forOutlaw = rerollPoster(basis, outlaw, posters, 1, content);
     assert.equal(forOutlaw.kind, 'outlaw');
     assert.deepEqual(rerollPoster(basis, outlaw, posters, 1, content), forOutlaw);
-    for (const fresh of [forCreature, forOutlaw]) {
+    // The bounties of the day's places, each of the one as many places higher.
+    const { shift } = wantedPlaces(content.areas.filter((area) => areaUnlocked(area, 47, content)), content);
+    const open = content.areas.filter((area) => areaUnlocked(area, 47, content));
+    for (const fresh of [forCreature, forHarsh, forOutlaw]) {
       assert.ok(places.includes(fresh.areaId));
       assert.ok(!posters.some((poster) => target(poster) === target(fresh)));
       assert.ok(fresh.id.startsWith(`${day}:`));
       assert.equal(fresh.level, content.areasById[fresh.areaId].maxLevel + content.balance.hunt.eliteLevelBonus);
       // The bounty of its place, as the day's posters there pay.
-      assert.equal(fresh.gold, posters.find((poster) => poster.areaId === fresh.areaId).gold);
+      assert.equal(fresh.gold, wantedGold(open[open.findIndex((area) => area.id === fresh.areaId) + shift], content, 47));
     }
     // One place more than creatures: a creature's poster brings the other
     // place's creature.
     const wider = { ...content, settlement: { ...content.settlement, wanted: { ...rules, places: rules.creatures + 1 } } };
     const many = wantedPosters(47, day, 'postać', wider);
-    const another = rerollPoster(basis, many.find((poster) => poster.kind === 'creature'), many, 1, wider);
+    const another = rerollPoster(basis, many.find((poster) => poster.kind === 'creature' && !poster.harsh), many, 1, wider);
     assert.equal(another.kind, 'creature');
     assert.ok(!many.some((poster) => target(poster) === target(another)));
     // Every outlaw and creature of the day's places seen: nothing left.
-    const all = [...posters, ...rules.outlaws.map((id) => ({ kind: 'outlaw', areaId: places[0], monsterId: id }))];
+    const all = [...posters, forCreature, ...rules.outlaws.map((id) => ({ kind: 'outlaw', areaId: places[0], monsterId: id }))];
     assert.equal(rerollPoster(basis, outlaw, all, 1, content), null);
   });
 

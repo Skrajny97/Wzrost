@@ -176,6 +176,8 @@ const SCREENS = [
   '#/oboz/skrzynia-konta',
   '#/osada',
   '#/osada/board',
+  '#/osada/board/orders',
+  '#/osada/board/wanted',
   '#/osada/enchanter',
   '#/osada/forge',
   '#/osada/tannery',
@@ -299,6 +301,8 @@ const TRANSLATED = new Set([
   '#/oboz/skrzynia-konta',
   '#/osada',
   '#/osada/board',
+  '#/osada/board/orders',
+  '#/osada/board/wanted',
   '#/osada/enchanter',
   '#/osada/forge',
   '#/osada/tannery',
@@ -427,7 +431,6 @@ const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.boar
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
-  '#/osada/board': [said('Poszukiwani')],
   // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
   // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the
   // bottom; then the chip of the Spiżarnia, its Potrawy apart from the
