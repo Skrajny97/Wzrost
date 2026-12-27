@@ -24450,3 +24450,11 @@ Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie test
 12. **Do poprawienia kiedyś:** dwie elity stoją w miejscach o różnej sile, a mają jedną. Błędnica (1–15) musiała zostać taka jak dotąd, więc na 11–15 bije o połowę lżej niż zwykłe stwory. Licho (26–50) ma siłę dobraną do 26. poziomu, bo mocniejsze odbierałoby samotnej postaci walki, które dziś wygrywa, i na 36–50 też bije ponad połowę lżej niż zwykłe stwory. Pomogłyby osobne elity dla miejsc 11–15 i 36–50.
 13. **Dwie starsze reguły dalej patrzą na drużynę** i w 0.8.96 zostają bez zmian: `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`).
 14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.
+
+## Targowisko mówi, od którego poziomu zakłada się przedmiot (27.12.2026, od 0.8.97)
+
+Gracz napisał, że na liście ofert widać tylko poziom przedmiotu, a nie to, jaki poziom trzeba mieć, żeby go założyć. Autor przekazał to zrzutem.
+
+1. **Na liście** każdy przedmiot ma nad ceną „od poz. 300”, także ten, który postać może już założyć. Gdy więcej wymaga Ranga albo to ona zatrzymuje postać, stoi tam „od poz. klasy 250”. Napis jest czerwony, dopóki poziom postaci (albo towarzysza, dla którego się szuka) jest za niski. Przedmiot dla innej klasy mówi jedno i drugie.
+2. **W oknie oferty** oba wymagania stoją od razu pod nazwą: „Założysz go od 300. poziomu postaci albo klasy.” i „Jego Ranga wymaga 250. poziomu klasy.” To, które zatrzymuje, jest ostrzeżeniem.
+3. Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzona na 320, 384 i 1366 px i w trybie uproszczonym; test w `test/market-screens-page.test.js`.

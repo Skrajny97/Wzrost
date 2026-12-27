@@ -320,6 +320,22 @@ describe('the offers of items in a list', () => {
     assert.deepEqual([sent.some((one) => one.path === '/api/items/77/equip'), dialog.open, page.toastBox.textContent], [true, false, 'Założone: Pierścień Żmii.']);
   });
 
+  // A player, 27.12.2026: the market told only the item's own level.
+  test('every item says from which level it is worn, by its level or by its Ranga, and its window says both', async () => {
+    const worn = (id, item, more = {}) => offer(id, { kind: 'item', item: ringItem(null, 'Pierścień Rysia', 350, item) }, { buyNow: 100, power: null, ...more });
+    screenOf = () => ITEMS([worn(1, { wearLevel: 300, classLevel: 250 }), worn(2, { wearLevel: 300, classLevel: 250 }, { equipBlock: 'class_level', wearers: [] }), worn(3, { wearLevel: 300 }, { equipBlock: 'wrong_class', wearers: [] }), worn(4, { wearLevel: 20, classLevel: 100 })]);
+    await mount('items', 'ring');
+    const lines = rowsOf(container);
+    assert.match(lines[0], /od poz\. 300100$/);
+    assert.match(lines[1], /od poz\. klasy 250100$/);
+    assert.match(lines[2], /dla innej klasyod poz\. 300100$/);
+    assert.match(lines[3], /od poz\. klasy 100100$/);
+    by(container, 'data-row', 'offer:2').click();
+    assert.ok(says(dialog, 'Założysz go od 300. poziomu postaci albo klasy.') && says(dialog, 'Jego Ranga wymaga 250. poziomu klasy.') && !says(dialog, 'Twoja klasa nie może go używać.'));
+    by(container, 'data-row', 'offer:3').click();
+    assert.ok(says(dialog, 'Twoja klasa nie może go używać.') && says(dialog, 'Założysz go od 300. poziomu postaci albo klasy.'));
+  });
+
   test('a full bag says where the item waits; too little gold and what nobody can wear yet are said', async () => {
     screenOf = () => ITEMS(OFFERS);
     postOf = (path, body) => ({ screen: ITEMS([]), bought: { price: body.price, waits: true } });
@@ -333,7 +349,7 @@ describe('the offers of items in a list', () => {
     panel.unmount();
     await mount('items', 'ring');
     by(container, 'data-row', 'offer:3').click();
-    assert.ok(disabled(button(dialog, 'Kup za 5000 zł')) && says(dialog, 'Brakuje Ci 4000 zł.') && says(dialog, 'Założysz go od poziomu 60.'));
+    assert.ok(disabled(button(dialog, 'Kup za 5000 zł')) && says(dialog, 'Brakuje Ci 4000 zł.') && says(dialog, 'Założysz go od 60. poziomu postaci albo klasy.'));
   });
 
   test('a bid: at least so much, and what it means; the leading one waits', async () => {
