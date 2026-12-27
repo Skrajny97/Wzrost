@@ -24514,7 +24514,7 @@ Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% w
 
 **Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).
 
-## „Stary Obóz”: powrót do starych plansz (27.12.2026, od 0.8.97)
+## „Stary Obóz”: powrót do starych plansz (27.12.2026, od 0.8.98)
 
 Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych wersji, tylko wygeneruj i dodaj Chatę w tej starszej wersji. Daj tę starszą wersję Obozu ukrytą za paywallem w postaci 500 Punktów Systemu i nazwiemy ten Obóz "Stary Obóz"”.
 
@@ -24527,7 +24527,7 @@ Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych
 7. **Na komputerze** pas nie zwęża planszy: budynki są tej samej wielkości co dawniej, a jej dół przewija się ze stroną, jak w Warowni.
 8. **Testy:** `test/camp-board.test.js`, `test/osada-board.test.js` i `test/guild-court.test.js` (która postać widzi którą planszę), `test/client.test.js` (układ starej planszy z pasem i rysunki), `test/house-api.test.js` (zakup i ozdoby), a `tools/layout-check.cjs --look old` sprawdza stare plansze na wszystkich ekranach.
 
-## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, do gry po słowie autora)
+## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, od 0.8.98)
 
 Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rzędu, a każda kosztuje dużo złota, i zaproponował, żeby nieudana próba podnosiła szansę następnej. Autor przekazał to zrzutem.
 
