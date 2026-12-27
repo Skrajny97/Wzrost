@@ -1672,7 +1672,7 @@
       "growing": "Znaki przybywają od razu, z każdym punktem Sławy.",
       "markForms": ["Znak", "Znaki", "Znaków"],
       "goods": {
-        "pack": { "name": "Pakiet kart", "description": "Trzy karty Talii Systemu, jak u Szczęsnego. Otworzysz go w Salonie Gier, w zakładce Karty." },
+        "pack": { "name": "Pakiet kart", "description": "Trzy karty Talii Systemu, jak u Szczęsnego. Otworzysz go w Salonie Gier, w Kartach." },
         "ward-scroll": { "name": "Zwój ochronny", "description": "Chroni przedmiot przed rozpadem przy ulepszaniu na Kowadle od +7." },
         "item": { "name": "Przedmiot Twojej klasy", "description": "Na wybrane miejsce ekwipunku, na Twoim poziomie i w rzadkości jak ze skrzyni czempiona." },
         "title": { "name": "Tytuł „{title}”", "description": "Tytuł widać w Twoim profilu i w Rankingu. Założysz go w Osiągnięciach, w zakładce Postać." },
@@ -1689,7 +1689,7 @@
       "worn": "Nosisz: {item}",
       "empty": "Pusto",
       "bought": {
-        "pack": "Pakiet kart czeka w Salonie Gier, w zakładce Karty.",
+        "pack": "Pakiet kart czeka w Salonie Gier, w Kartach.",
         "ward-scroll": "Masz Zwój ochronny więcej. Użyjesz go na Kowadle.",
         "item": "{item} trafia do plecaka.",
         "title": "Tytuł „{title}” jest Twój. Założysz go w Osiągnięciach, w zakładce Postać.",

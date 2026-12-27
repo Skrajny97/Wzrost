@@ -24149,3 +24149,13 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
 8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+
+## Samouczki: przegląd pod dzisiejszy układ ekranów (27.12.2026)
+
+Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” Sprawdzone wszystkie 164 kwestie narratora na ekranach gry (0.8.92).
+
+1. **13 kwestii mówi coś nieprawdziwego.** Osiem jest przyciętych (3738), trzy dostają nowy tekst, a jedna u Jagny znika (3739): wszystkie czekają na ocenę autora. Trzynasta (`winter-quests`, „karp” zamiast ryby) do poprawienia przed grudniem 2027.
+2. **Teksty bez głosu poprawione od razu:** dymki po „Pomiń objaśnienie” nie wymieniają już zakładek, których nie ma (Gildia, Przymierze, Obóz), Szybkie Polowanie jest „na ekranie każdego miejsca wypraw” (także w komunikacie Systemu na 2. poziomie), a pakiet kart otwiera się „w Salonie Gier, w Kartach”.
+3. **FAQ:** porażka na wyprawie zabiera najwyżej połowę XP poziomu, a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
+4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
+5. Zostaje na później: żeńskie wersje `labyrinth-map` („Sam wybierasz”) i `guild-lab` („sam wybierzesz”), wersja na komputer dla `guild-court` („Stuknij”) i angielska nazwa Dębu Bractw w `settlement-oak`. Potrzebują nagrań, więc zrobią się razem z 3739.

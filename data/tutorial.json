@@ -22,7 +22,7 @@
       "title": "Szybkie Polowanie",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Szybkie Polowanie czeka w Walce, pod „Wyrusz”."
+      "skippedText": "Objaśnienie pominięte. Szybkie Polowanie znajdziesz na ekranie każdego miejsca wypraw."
     },
     "skills": {
       "title": "Umiejętności",
@@ -92,23 +92,23 @@
       "title": "Gildia",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia."
+      "skippedText": "Objaśnienie pominięte. Gildia czeka w Społeczności."
     },
     "fortress": {
       "title": "Warownia",
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Warownia czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Warownia czeka w Obozie."
     },
     "party": {
       "title": "Przymierze",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności, w zakładce Przymierze."
+      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności."
     },
     "cornerstone": {
       "title": "Kamień węgielny",
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Kamień węgielny czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Kamień węgielny czeka w Obozie."
     },
     "hard-hunt": {
       "title": "Trudna wyprawa",
@@ -120,7 +120,7 @@
       "title": "Skrzynia Konta",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Skrzynia Konta czeka w zakładce Obóz."
+      "skippedText": "Objaśnienie pominięte. Skrzynia Konta czeka w Obozie."
     },
     "invasions": {
       "title": "Najazdy",
