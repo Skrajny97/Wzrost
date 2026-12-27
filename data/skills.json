@@ -182,7 +182,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "heal",
     "mana": 140,
-    "cooldown": 6,
+    "cooldown": 8,
     "params": { "heal": [0.1, 0.16] }
   },
   {
