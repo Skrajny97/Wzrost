@@ -62,13 +62,15 @@ export function useServer(vars = {}) {
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so. And „Autorski Wgląd” (INSIGHT, insight-pass.test.js),
   // off in the game until the author says so: its card in the Sklep Systemu.
-  // The pace (PACE, pace-gates.test.js) stays wrangler.jsonc's "0", the game
-  // as it is: a test of another server's openings names it.
+  // And the pace of a server (PACE): the data's own numbers, as the other
+  // tests were written with them, for no server has the name "data". The
+  // game's ("0") and the other server's only where a test names them
+  // (pace-gates.test.js, pace-old.test.js).
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', PACE: 'data', ...vars },
       },
     ],
   });

@@ -28,7 +28,7 @@
 // reserve anew once a match, before its first move (duelRedrawReserve).
 // While a character's match runs, Szczęsny's waits (withoutDuel).
 
-import { cardLevel, casinoDay, classNameOf } from '../engine/index.js';
+import { cardLevel, casinoDay, classNameOf, reached } from '../engine/index.js';
 import { duelCatchUp, duelMove, duelPayout, duelPot, duelRedraw, duelRedrawBlock, duelStakes, duelTurnBlock, duelView, liveRules, newDuel, surrenderDuel } from '../engine/card-duel.js';
 import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
@@ -38,6 +38,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { rowLevels } from './kept.js';
 import { requireParlour } from './parlour.js';
 import { parlourClosed } from './platform.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -301,7 +302,10 @@ export async function readDuel(context) {
 
 // The stakes the two may play for: none in the iPhone app without the
 // Salon's games (parlour.js).
-const stakesOf = (row, other) => (parlourClosed() ? [0] : duelStakes([row.level, other.level], content()));
+// Whether a character plays for gold already: from its level, or as long as it
+// has (kept.js).
+const forGold = (row) => reached({ level: live().minLevel, before: live().before }, rowLevels(row));
+const stakesOf = (row, other) => (parlourClosed() ? [0] : duelStakes([row.level, other.level], content(), forGold(row) && forGold(other)));
 
 // Why a challenge from `row` to `other` cannot go now, or null, with its
 // code: the other in the game, both with a whole deck, neither in another

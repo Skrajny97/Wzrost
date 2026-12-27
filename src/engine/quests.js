@@ -388,7 +388,7 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
     // drawn or drawn anew.
     if (kind.activity) {
       if (!activities.includes(kind.activity)) return [];
-      if (content.unlocksById[kind.activity] && !isUnlocked(kind.activity, character.level ?? 1, content, character.classLevel ?? 0)) return [];
+      if (content.unlocksById[kind.activity] && !isUnlocked(kind.activity, character.level ?? 1, content, character.classLevel ?? 0, character.kept)) return [];
       const most = left?.[kind.limit ?? kind.activity]?.[periodId];
       if (most !== undefined && most < leastCount(kind, periodId, share, content)) return [];
     }

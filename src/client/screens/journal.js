@@ -186,9 +186,12 @@ export function mountJournal(container, { params }) {
                             ? t(RESULT_NAMES[report.result])
                             : report.result,
                     }),
-                    // After a faint the exploration brought nothing (651 C), and cost XP.
+                    // After a faint the exploration brought nothing (651 C), or with the
+                    // oak's Ocalone łupy a quarter, and cost XP.
                     report.forfeit
-                      ? t(' −{xp} XP · łupy przepadły', { xp: formatNumber(report.penalty ?? 0) })
+                      ? report.kept
+                        ? t(' −{xp} XP · +{gold} złota', { xp: formatNumber(report.penalty ?? 0), gold: formatNumber(report.gold) })
+                        : t(' −{xp} XP · łupy przepadły', { xp: formatNumber(report.penalty ?? 0) })
                       : report.portal
                         ? report.result === 'success'
                           ? ` ${report.portal.loot}`

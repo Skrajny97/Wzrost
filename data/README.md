@@ -4,7 +4,7 @@ Tu leży treść gry w plikach JSON: statystyki, żywioły, efekty, rzadkości, 
 
 Każdy plik ma schemat w `schemas/`. Polecenie `npm run validate` sprawdza schematy i odwołania między plikami, np. czy region wskazuje istniejące potwory. Workflow robi to przy każdym pushu, więc błędne dane nie trafią do gry.
 
-`pace.json` to tempo serwera: wszystko, co kolejny serwer ma inaczej niż dzisiejsza gra, czyli poziomy, otwarcia i liczby, które od nich zależą. Dzisiejsza gra (serwer 0) nie ma tam wpisu i czyta same pozostałe pliki. Który to serwer, mówi `PACE` w `wrangler.jsonc`, a jego liczby kładzie na dane `src/engine/pace.js`. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
+`pace.json` to tempo serwera: ile doświadczenia kosztują poziomy, od którego poziomu otwiera się każda część gry i liczby, które od tego zależą. Te liczby kładą się na pozostałe pliki, więc w grze (serwer 0) obowiązuje poziom z `pace.json`, a poziom z `unlocks.json` albo `balance.json` tylko tam, gdzie `pace.json` go nie zmienia. Serwer z `like` bierze od innego wszystko, czego sam nie ma. Który to serwer, mówi `PACE` w `wrangler.jsonc`, a jego liczby kładzie na dane `src/engine/pace.js`. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
 
 `servers.json` to serwery, między którymi wybiera gracz: nazwa, zdanie o każdym i obrazek karty. Kto widzi więcej niż jeden, mówi `SERVERS` w `wrangler.jsonc`.
 

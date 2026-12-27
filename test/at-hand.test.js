@@ -19,7 +19,7 @@ import { meanwhile, posted } from './helpers/meanwhile.js';
 import { useServer } from './helpers/server.js';
 
 const LEVEL = content.balance.account.chestLevel;
-const FLAGS = { PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' };
+const FLAGS = { PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' };
 // A potion of herbs alone and a dish of the first level.
 const POTION = content.potions.find((potion) => potion.level === 1 && !potion.ingredients);
 const [HERB, NEED] = Object.entries(POTION.herbs)[0];

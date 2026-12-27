@@ -19,7 +19,7 @@ import { lastSeen } from '../last-seen.js';
 import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
-import { call, serverNow, state, walletEntries } from '../state.js';
+import { call, isUnlocked, serverNow, state, walletEntries } from '../state.js';
 import { afterSheet, foldPart, framedName, howItWorks, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
 import { proposeTrade } from './trade.js';
 
@@ -214,8 +214,8 @@ export function mountFriends(container) {
   }
 
   // The Pojedynki towarzyskie (1586): open where the server gives the
-  // Znajomi their duels (friend-duels.js), from the Arena's level.
-  const duelsOpen = () => Boolean(view.duels) && state.character.level >= view.duels.unlockLevel;
+  // Znajomi their duels (friend-duels.js), to a character with the Arena.
+  const duelsOpen = () => Boolean(view.duels) && isUnlocked('arena');
   const duelWords = () => state.content.community.duels.texts;
 
   // A duel's action answered with the duels anew, its words in a toast.
@@ -225,13 +225,13 @@ export function mountFriends(container) {
     if (answer.text) toast(answer.text);
   };
 
-  // A friend's „Pojedynek”, a challenge to a duel, while the friend is of
-  // the Arena's level too and no challenge waits between the two:
+  // A friend's „Pojedynek”, a challenge to a duel, while the friend has the
+  // Arena too (`duels`) and no challenge waits between the two:
   // „Wyzwano” while the character's own waits, and „Odpowiedz” while the
   // friend's waits, which leads to it in the card Pojedynki towarzyskie
   // above, on its „Przyjmij”.
   function duelButton(person) {
-    if (!duelsOpen() || person.level < view.duels.unlockLevel) return null;
+    if (!duelsOpen() || !person.duels) return null;
     const words = duelWords();
     const same = (one) => one.characterId === person.characterId;
     const waiting = view.duels.incoming.find(same);

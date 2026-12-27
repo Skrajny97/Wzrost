@@ -15,6 +15,7 @@ import { classLevelFactor, combatantView, playerCombatant } from './combatant.js
 import { championItemRarityFrom } from './hunt.js';
 import { randomItem } from './items.js';
 import { explorationGold } from './mining.js';
+import { curveAt } from './progression.js';
 import { laterPeriod, questPeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
@@ -66,22 +67,6 @@ const rounded = (value) => Math.sign(value) * Math.round(Math.abs(value));
  */
 export function duelTempo(levelA, levelB, content) {
   return curveAt(arenaRules(content).duel.tempo, (levelA + levelB) / 2);
-}
-
-// A curve's value at a level: its points [level, value], straight between
-// two points, as the first point below it and as the last past it.
-/**
- * @param {Curve} curve
- * @param {number} level
- * @returns {number}
- */
-function curveAt(curve, level) {
-  const next = curve.findIndex(([at]) => at > level);
-  if (next === 0) return curve[0][1];
-  if (next === -1) return curve[curve.length - 1][1];
-  const [fromLevel, from] = curve[next - 1];
-  const [toLevel, to] = curve[next];
-  return from + ((to - from) * (level - fromLevel)) / (toLevel - fromLevel);
 }
 
 // One side of a duel: the character as it is saved, with its stats, gear,

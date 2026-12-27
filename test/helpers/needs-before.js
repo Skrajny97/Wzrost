@@ -1,10 +1,10 @@
-// What each level of a character needed in 0.8.85, from the first to the 500th
-// (DECISIONS.md, „Tempo serwera w jednym miejscu”): the game of then is server
-// 0, whose levels stay as they are. A change of balance.progression meant for
-// server 0 changes these numbers too, on purpose and with its reason written
-// down; anything else that moves one of them moved the present game by
-// accident.
-export const NEEDS_OF_SERVER_0 = [
+// What each level of a character needed in 0.8.85, from the first to the 500th,
+// and needs still in the data without a pace (test/pace.test.js): the levels
+// of the servers are counted from these (`times` in data/pace.json), and so
+// are a faint and the Plac treningowy. A change of balance.progression changes
+// these numbers too, on purpose and with its reason written down; anything
+// else that moves one of them did it by accident.
+export const NEEDS_BEFORE = [
   217, 400, 400, 400, 400, 500, 750, 1125, 1615, 2200,
   2855, 3570, 4325, 5175, 6196, 7397, 8782, 10353, 12106, 14033,
   16309, 19146, 22583, 26659, 31394, 36793, 42834, 49464, 56597, 64115,

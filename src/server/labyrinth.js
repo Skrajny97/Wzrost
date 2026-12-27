@@ -31,7 +31,6 @@ import {
   hpAfterHunt,
   huntKills,
   huntReport,
-  isUnlocked,
   labyrinthCharLevel,
   labyrinthDay,
   labyrinthFighters,
@@ -67,6 +66,7 @@ import { labyrinthOn } from './features.js';
 import { trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { rowUnlocked } from './kept.js';
 // With the companions who go into a Portal (companionsOf, 850 A).
 import { companionsOf } from './portals.js';
 import { trimReports } from './reports.js';
@@ -77,7 +77,7 @@ const rules = () => content().labyrinth;
 // Off, nothing of the Labirynt answers; below its level it says when it opens.
 function requireLabyrinth(row) {
   if (!labyrinthOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  if (!isUnlocked('labyrinth', row.level, content())) {
+  if (!rowUnlocked('labyrinth', row)) {
     throw new ApiError(403, 'locked', `Labirynt Systemu odblokujesz na poziomie postaci ${content().unlocksById.labyrinth.level}.`);
   }
 }

@@ -1221,7 +1221,7 @@ describe('the Warownia with another request at the same moment', () => {
     armour = (await insert('chest', 5, 7)).meta.last_row_id;
     spare = (await insert(null, 6, 0)).meta.last_row_id;
     // The handlers called here directly run with the Warownia on.
-    readFeatures({ SETTLEMENT: 'on', FORTRESS: 'on' });
+    readFeatures({ SETTLEMENT: 'on', FORTRESS: 'on', PACE: 'data' });
   });
   const view = async () => (await call('GET', '/api/character', { cookie })).data.character;
   const save = (index, name) => call('POST', '/api/fortress/sets', { cookie, body: { index, name } });

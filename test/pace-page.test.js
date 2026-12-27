@@ -1,10 +1,12 @@
-// The page of a server that opens the Osada in modules (data/pace.json;
-// DECISIONS.md, „Tempo serwera w jednym miejscu”, 3558-A), on just enough of a
-// page (helpers/narrator-page.js): the board and the computer's menu show the
-// open places and the one module that opens next, a closed place says from
+// The page of the game, whose Osada opens in modules (data/pace.json;
+// DECISIONS.md, „Tempo serwera w jednym miejscu”, 3558-A, and „Dwa razy
+// wolniejsze poziomy i ograniczenia poziomów na serwerze 0”), on just enough
+// of a page (helpers/narrator-page.js): the board and the computer's menu show
+// the open places and the one module that opens next, a closed place says from
 // which level it opens, the narrator speaks of what is open, and whatever
-// leads to a place waits for it. On server 0 all of it is as it was. The
-// names are synthetic.
+// leads to a place waits for it. Server 1 opens the same at the same levels
+// (test/pace.test.js). Where the data has no pace („data”) the whole Osada
+// opens at once, as it did until 26.12.2026. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, test } from 'node:test';
@@ -29,9 +31,9 @@ function contentOf(pace) {
     readFeatures(VARS);
   }
 }
-const CONTENT = { 0: contentOf('0'), 1: contentOf('1') };
-const ENGINE = { 0: e.buildContent(raw), 1: e.buildContent(e.withPace(raw, '1')) };
-const ALL = CONTENT[0].settlementPlaces.map((place) => place.id);
+const CONTENT = { data: contentOf('data'), 0: contentOf('0') };
+const ENGINE = { data: e.buildContent(raw), 0: e.buildContent(e.withPace(raw, '0')) };
+const ALL = CONTENT.data.settlementPlaces.map((place) => place.id);
 
 let state;
 let client;
@@ -54,8 +56,9 @@ before(async () => {
   globalThis.fetch = async (path, options) => (path === '/api/settlement' ? new Response(JSON.stringify({ settlement: answer }), { status: 200 }) : others(path, options));
   settlement = await import('../src/client/screens/settlement.js');
 });
-// A character of `level` and of its class's `classLevel` on the server of `pace`.
-function on(pace, level, classLevel = level, more = {}) {
+// A character of `level` and of its class's `classLevel` on the server of
+// `pace`; `kept`: the level it had on the day the openings went up.
+function on(pace, level, classLevel = level, { kept, ...more } = {}) {
   state.content = CONTENT[pace];
   state.character = {
     id: 1,
@@ -68,7 +71,7 @@ function on(pace, level, classLevel = level, more = {}) {
     gold: 0,
     activity: null,
     tutorial: [],
-    features: e.unlockedFeatures(level, ENGINE[pace], classLevel),
+    features: e.unlockedFeatures(level, ENGINE[pace], classLevel, kept),
     settlementOpen: level >= 20,
     skills: { pools: [] },
     quickHunts: null,
@@ -83,17 +86,17 @@ const byClass = (node, name) => node.find((one) => one.classList.contains(name))
 const lockOf = (place) => (place.lock ? `${place.id}: ${place.lock.level ?? `class ${place.lock.classLevel}`}` : place.id);
 
 describe('the places shown', () => {
-  test('on server 0 all of them, none closed, at every level of the Osada', () => {
+  test('without a pace all of them, none closed, at every level of the Osada', () => {
     for (const level of [20, 24, 25, 45, 99, 100, 300]) {
-      on('0', level);
-      assert.deepEqual(client.placesShown(), CONTENT[0].settlementPlaces);
+      on('data', level);
+      assert.deepEqual(client.placesShown(), CONTENT.data.settlementPlaces);
       assert.ok(ALL.every((id) => client.placeOpen(id)));
     }
-    on('0', 19);
+    on('data', 19);
     assert.ok(!ALL.some((id) => client.placeOpen(id)));
   });
 
-  test('on server 1 the open ones and the one module that opens next, with its level', () => {
+  test('the open ones and the one module that opens next, with its level', () => {
     const open = [];
     const steps = [
       [20, 22, ['board'], ['herbalist: 25', 'tannery: 25', 'forge: 25']],
@@ -108,20 +111,31 @@ describe('the places shown', () => {
       [100, 115, ['oak'], []],
     ];
     for (const [level, classLevel, opened, next] of steps) {
-      on('1', level, classLevel);
+      on('0', level, classLevel);
       open.push(...opened);
       assert.deepEqual(client.placesShown().map(lockOf).sort(), [...open, ...next].sort(), `level ${level}, class ${classLevel}`);
       assert.deepEqual(ALL.filter((id) => client.placeOpen(id)).sort(), [...open].sort(), `level ${level}, class ${classLevel}`);
     }
     // In the board's own order, so nothing on it changes places as one opens.
-    on('1', 20);
+    on('0', 20);
     assert.deepEqual(client.placesShown().map((place) => place.id), ALL.filter((id) => ['board', 'herbalist', 'tannery', 'forge'].includes(id)));
+  });
+
+  test('all of them to a character who had them before they opened one after another, and the oak next', () => {
+    for (const [level, kept] of [[28, 28], [29, 25], [60, 60], [99, 45]]) {
+      on('0', level, level, { kept });
+      assert.deepEqual(client.placesShown().map(lockOf), ALL.map((id) => (id === 'oak' ? 'oak: 100' : id)), `level ${level}, ${kept} on the day`);
+      assert.deepEqual(ALL.filter((id) => !client.placeOpen(id)), ['oak']);
+    }
+    // One that had the Osada but not the Arena yet waits for its fortieth level.
+    on('0', 24, 26, { kept: 22 });
+    assert.deepEqual(client.placesShown().map(lockOf), ALL.filter((id) => id !== 'oak').map((id) => (id === 'arena' ? 'arena: 40' : id)));
   });
 });
 
 describe('the board and a closed place', () => {
-  // The Osada as the server sends it: its places with where they stand and,
-  // on server 1, with what opens each; the smith has a reward to give.
+  // The Osada as the server sends it: its places with where they stand and
+  // with what opens each; the smith has a reward to give.
   function osada(pace) {
     const { places, residents } = ENGINE[pace].settlement;
     return {
@@ -134,7 +148,7 @@ describe('the board and a closed place', () => {
       hermit: { chamber: { items: [] } },
     };
   }
-  async function screenAt(params = {}, pace = '1') {
+  async function screenAt(params = {}, pace = '0') {
     answer = osada(pace);
     sheet.replaced = null;
     const screen = globalThis.document.createElement('main');
@@ -155,16 +169,16 @@ describe('the board and a closed place', () => {
       dot: byClass(place, 'settlement-place-dot').length > 0,
     }));
 
-  test('on server 0 every place is a link, as before', async () => {
-    on('0', 20);
-    const shown = places(await screenAt({}, '0'));
+  test('without a pace every place is a link', async () => {
+    on('data', 20);
+    const shown = places(await screenAt({}, 'data'));
     assert.deepEqual(shown.map(({ href }) => href), ALL.map((id) => `#/osada/${id}`));
     for (const place of shown) assert.deepEqual([place.tag, place.said, place.grey, place.padlock], ['A', place.name, false, false]);
     assert.deepEqual(shown.map(({ guide }) => guide), ALL.map((id) => `osada-${id}`));
   });
 
-  test('on server 1 the next module stands grey with its padlock and level, no link and no dot', async () => {
-    on('1', 22);
+  test('the next module stands grey with its padlock and level, no link and no dot', async () => {
+    on('0', 22);
     const shown = places(await screenAt());
     assert.deepEqual(shown.map(({ name }) => name), ['Tablica zleceń', 'Garbarniaod 25. poziomu', 'Chata zielarkiod 25. poziomu', 'Kuźniaod 25. poziomu']);
     const [board, ...next] = shown;
@@ -172,17 +186,17 @@ describe('the board and a closed place', () => {
     for (const place of next) assert.deepEqual([place.tag, place.href, place.guide, place.grey, place.padlock, place.dot], ['DIV', null, null, true, true, false]);
     assert.equal(next[2].said, 'Kuźnia, zablokowane (od 25. poziomu)');
     // Open, the same reward lights its dot.
-    on('1', 25);
+    on('0', 25);
     const later = places(await screenAt());
     assert.deepEqual(later.filter(({ dot }) => dot).map(({ name }) => name), ['Kuźnia']);
     assert.deepEqual(later.filter(({ grey }) => grey).map(({ name }) => name), ['Karczmaod 30. poziomu', 'Salon Gierod 30. poziomu']);
   });
 
   test('the Pustelnik waits for the class, and the oak, though asleep, still opens its window', async () => {
-    on('1', 41, 47);
+    on('0', 41, 47);
     const hut = places(await screenAt()).find(({ grey }) => grey);
     assert.deepEqual([hut.name, hut.said], ['Chata Pustelnikaod 50. poziomu klasy', 'Chata Pustelnika, zablokowane (od 50. poziomu klasy)']);
-    on('1', 60, 80);
+    on('0', 60, 80);
     const oak = places(await screenAt()).find(({ grey }) => grey);
     assert.deepEqual([oak.name, oak.tag, oak.href], ['Dąb Bractwod 100. poziomu', 'A', '#/osada/oak']);
   });
@@ -194,7 +208,7 @@ describe('the board and a closed place', () => {
       assert.equal(byClass(screen, 'back-button').length, 1);
       return [byClass(screen, 'page-title')[0].textContent, byClass(screen, 'system-panel').map((panel) => panel.textContent).join()];
     };
-    on('1', 22, 24);
+    on('0', 22, 24);
     for (const params of [{ place: 'casino' }, { place: 'casino', tab: 'cards', sub: 'play' }]) {
       const [title, words] = await said(params);
       assert.equal(title, 'Salon Gier');
@@ -223,11 +237,11 @@ test("the computer's menu lists the same places, a closed one with its level and
     return parts.children.map((item) => [byClass(item, 'nav-label')[0].textContent, item.getAttribute('href'), byClass(item, 'nav-hint')[0]?.textContent ?? null]);
   };
   try {
+    on('data', 20);
+    assert.deepEqual(menu(), CONTENT.data.settlementPlaces.map(({ id, name }) => [name, `#/osada/${id}`, null]));
     on('0', 20);
-    assert.deepEqual(menu(), CONTENT[0].settlementPlaces.map(({ id, name }) => [name, `#/osada/${id}`, null]));
-    on('1', 20);
     assert.deepEqual(menu(), [['Tablica zleceń', '#/osada/board', null], ['Garbarnia', null, 'poz. 25'], ['Chata zielarki', null, 'poz. 25'], ['Kuźnia', null, 'poz. 25']]);
-    on('1', 41, 47);
+    on('0', 41, 47);
     assert.deepEqual(menu().filter(([, href]) => href === null), [['Chata Pustelnika', null, 'poz. kl. 50']]);
   } finally {
     globalThis.localStorage = phone;
@@ -275,8 +289,8 @@ describe('the narrator', () => {
   const tab = '#nav-main > .nav-item[data-tab="osada"]';
   const residents = ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => `[data-guide="osada-${id}"]`).join(', ');
 
-  test('on server 0 the last line of the Osada follows the Tablica at once, as before', async () => {
-    on('0', 20, 20, { tutorial: upTo('settlement', 'settlement-board') });
+  test('the last line of the Osada follows the Tablica at once where the others are open too', async () => {
+    on('0', 22, 24, { kept: 22, tutorial: upTo('settlement', 'settlement-board') });
     draw('osada-board');
     page.places.set(residents, page.places.get('[data-guide="osada-board"]'));
     await at('#/osada');
@@ -285,8 +299,8 @@ describe('the narrator', () => {
     assert.ok(told().includes(words('settlement-ending')), told());
   });
 
-  test('on server 1 it waits for the first resident after the sołtys, holding nothing up, and then leads back there', async () => {
-    on('1', 20, 22, { tutorial: upTo('settlement', 'settlement-board') });
+  test('it waits for the first resident after the sołtys, holding nothing up, and then leads back there', async () => {
+    on('0', 20, 22, { tutorial: upTo('settlement', 'settlement-board') });
     draw('osada-board', 'board-wanted');
     page.places.set(residents, page.places.get('[data-guide="osada-board"]'));
     await at('#/osada');
@@ -303,7 +317,7 @@ describe('the narrator', () => {
     assert.equal(lights().length, 0);
     // Once the first of the others opens the narrator leads to the Osada again.
     const heard = state.character.tutorial;
-    on('1', 25, 27, { tutorial: heard });
+    on('0', 25, 27, { tutorial: heard });
     draw('tab');
     page.places.set(tab, page.places.get('[data-guide="tab"]'));
     await at('#/walka');
@@ -316,9 +330,9 @@ describe('the narrator', () => {
   });
 
   test('fishing, farming and cooking are not told of on the day of the Górnictwo where they open later', async () => {
-    for (const [pace, level, following] of [['0', 25, 'mining-more'], ['1', 15, 'mining-ending'], ['1', 20, 'mining-more']]) {
+    for (const [pace, level, following] of [['data', 25, 'mining-more'], ['0', 15, 'mining-ending'], ['0', 20, 'mining-more']]) {
       on(pace, level, level, { tutorial: upTo('mining', 'mining-setting').filter((id) => id !== 'settlement-ending'), professions: { avatar: null } });
-      // At level 25 of server 0 the Osada is behind the character too.
+      // At the 25th level of the data the Osada is behind the character too.
       state.character.tutorial.push('settlement-ending');
       draw('jewel-tab-set');
       await at('#/profesje/jubilerstwo');
@@ -331,7 +345,7 @@ describe('the narrator', () => {
   });
 });
 
-test('the Samouczki tell of the places that are open, and on server 0 of them all, as before', async () => {
+test('the Samouczki tell of the places that are open, and of them all where the Osada opens at once', async () => {
   const { mountTutorials } = await import('../src/client/screens/tutorials.js');
   const words = { board: 'Sołtys rozwiesza tu też listy gończe', others: 'Zajrzyj też do pozostałych mieszkańców', forge: 'Żelisław sprzedaje dwa rodzaje zwojów', tavern: 'Za kufel Zbylut', quarters: 'Tu mieszkają Twoi towarzysze', market: 'Na Targowisku gracze licytują', hermitage: 'Sambor pomoże Ci zacząć od nowa', works: 'Od dziś możesz też łowić ryby' };
   const told = (pace, level, classLevel = level) => {
@@ -341,8 +355,8 @@ test('the Samouczki tell of the places that are open, and on server 0 of them al
     return Object.keys(words).filter((id) => screen.textContent.includes(words[id]));
   };
   // Below the Osada too, whoever played before the narrator came.
-  for (const level of [19, 20, 100]) assert.deepEqual(told('0', level), Object.keys(words));
-  assert.deepEqual([told('1', 15), told('1', 20, 22), told('1', 25, 27), told('1', 30, 33), told('1', 35, 41), told('1', 43, 50)], [
+  for (const level of [19, 20, 100]) assert.deepEqual(told('data', level), Object.keys(words));
+  assert.deepEqual([told('0', 15), told('0', 20, 22), told('0', 25, 27), told('0', 30, 33), told('0', 35, 41), told('0', 43, 50)], [
     ['board'],
     ['board', 'works'],
     ['board', 'others', 'forge', 'works'],
@@ -355,11 +369,11 @@ test('the Samouczki tell of the places that are open, and on server 0 of them al
 describe('what leads to a place waits for it', () => {
   test('„Zagraj w karty” on another player’s card comes with the Salon Gier', async () => {
     const { duelButton } = await import('../src/client/card-duel.js');
-    const shown = (pace, level) => {
-      on(pace, level);
+    const shown = (pace, level, kept) => {
+      on(pace, level, level, { kept });
       return Boolean(duelButton({ id: 2, name: 'Bogna', cardDuel: true }));
     };
-    assert.deepEqual([shown('0', 19), shown('0', 20), shown('1', 29), shown('1', 30)], [false, true, false, true]);
+    assert.deepEqual([shown('data', 19), shown('data', 20), shown('0', 29), shown('0', 30), shown('0', 22, 22)], [false, true, false, true, true]);
   });
 
   test('the way from an item to the Zaklinaczka comes with her place', async () => {
@@ -368,7 +382,7 @@ describe('what leads to a place waits for it', () => {
       on(pace, level);
       return Boolean(enchanterLink({ id: 7, enchant: { reforge: true, imbue: true } }));
     };
-    assert.deepEqual([shown('0', 19), shown('0', 20), shown('1', 34), shown('1', 35)], [false, true, false, true]);
+    assert.deepEqual([shown('data', 19), shown('data', 20), shown('0', 34), shown('0', 35)], [false, true, false, true]);
   });
 
   test('the Kowadło sends to the smith for a scroll once the Kuźnia is open, and to the Warsztat before', async () => {
@@ -380,10 +394,10 @@ describe('what leads to a place waits for it', () => {
       return byClass(section, 'system-hint').map((hint) => hint.textContent.replace(/^.*Kowadle\. /, ''));
     };
     const smith = 'Kupisz go u kowala w Kuźni w Osadzie.';
-    assert.deepEqual([hints('0', 19), hints('0', 20), hints('1', 24), hints('1', 25)], [[], [smith, smith], [], [smith, smith]]);
+    assert.deepEqual([hints('data', 19), hints('data', 20), hints('0', 24), hints('0', 25)], [[], [smith, smith], [], [smith, smith]]);
     const both = ['Zrobisz go w Systemowym Warsztacie albo kupisz u kowala w Kuźni w Osadzie.', 'Zrobisz go w Systemowym Warsztacie albo kupisz u kowala w Kuźni w Osadzie.'];
     const made = ['Zrobisz go w Systemowym Warsztacie.', 'Zrobisz go w Systemowym Warsztacie.'];
-    assert.deepEqual([hints('0', 20, {}), hints('1', 24, {}), hints('1', 25, {})], [both, made, both]);
+    assert.deepEqual([hints('data', 20, {}), hints('0', 24, {}), hints('0', 25, {})], [both, made, both]);
   });
 
   test('the daily window says where its pack of cards waits, only while the Salon Gier is closed', async () => {
@@ -394,11 +408,11 @@ describe('what leads to a place waits for it', () => {
       openStreak({ day: 1, taken: false, fresh: false, days: [{ day: 1, gold: 100 }, { day: 7, packs: 1 }] }, async () => {});
       return sheet.node.textContent.includes('Pakiet kart poczeka w Salonie Gier, który otworzy się na 30. poziomie postaci.');
     };
-    assert.deepEqual([words('0', 1), words('0', 20), words('1', 1), words('1', 29), words('1', 30)], [false, false, true, true, false]);
+    assert.deepEqual([words('data', 1), words('data', 20), words('0', 1), words('0', 29), words('0', 30)], [false, false, true, true, false]);
   });
 });
 
-test('the points reset says till when it is free: the level of the character on server 0, of the class on server 1', async () => {
+test('the points reset says till when it is free: by the level of the class, and of the character where the data has no pace', async () => {
   const { mountStats } = await import('../src/client/screens/stats.js');
   const asked = async (pace, level, classLevel) => {
     on(pace, level, classLevel, {
@@ -414,6 +428,6 @@ test('the points reset says till when it is free: the level of the character on 
     await settled();
     return byClass(sheet.node, 'sheet-text').map((node) => node.textContent).join(' ');
   };
-  assert.equal(await asked('0', 12, 14), 'Wszystkie rozdane punkty wrócą do puli. Do poziomu 20 zerowanie jest darmowe.');
-  assert.equal(await asked('1', 41, 46), 'Wszystkie rozdane punkty wrócą do puli. Zerowanie jest darmowe, dopóki klasa nie osiągnie 50. poziomu.');
+  assert.equal(await asked('data', 12, 14), 'Wszystkie rozdane punkty wrócą do puli. Do poziomu 20 zerowanie jest darmowe.');
+  assert.equal(await asked('0', 41, 46), 'Wszystkie rozdane punkty wrócą do puli. Zerowanie jest darmowe, dopóki klasa nie osiągnie 50. poziomu.');
 });

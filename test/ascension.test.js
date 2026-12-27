@@ -220,7 +220,7 @@ describe('the stars through the API', () => {
     await (await db()).prepare('UPDATE characters SET level = 30, class_level = 30, gold = ?, parts = ? WHERE id = ?').bind(GOLD, JSON.stringify(PARTS), id).run();
     await relation(points('trusted'));
     // The handlers called straight run with the Osada on.
-    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' });
   });
 
   test('her Gwiazdki list the items at +10, worn first, with their stars and the next one\'s chance and price', async () => {

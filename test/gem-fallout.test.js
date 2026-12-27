@@ -83,7 +83,7 @@ describe('a gem falls out of an item lost, through the API', () => {
       .bind('$."iron-ore"', JSON.stringify({ 'wolf-pelt:common': 1000 }), id)
       .run();
     // The handlers called here directly run with the Osada on.
-    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', PACE: 'data' });
   });
 
   test('sold to the scrapper by hand, its gem goes back; by the handful such an item stays, as before', async () => {

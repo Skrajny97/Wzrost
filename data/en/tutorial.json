@@ -585,7 +585,7 @@
     },
     "hard-hunt": {
       "text": [
-        "From the tenth level you can tick the Hard exploration. The creatures are stronger then, but they give more experience and gold."
+        "You can tick the Hard exploration. The creatures are stronger then, but they give more experience and gold."
       ],
       "voice": "audio/narration/en/hard-hunt.mp3"
     },
@@ -1114,7 +1114,7 @@
     },
     "mining-welcome": {
       "text": [
-        "Your character's twenty-fifth level… The System has opened Mining and Jewelcrafting to you."
+        "The System has opened Mining and Jewelcrafting to you."
       ],
       "voice": "audio/narration/en/mining-welcome.mp3"
     },
@@ -1186,7 +1186,7 @@
     },
     "labyrinth-welcome": {
       "text": [
-        "Your character's thirtieth level… The System has opened the Labyrinth to you."
+        "The System has opened the Labyrinth to you."
       ],
       "voice": "audio/narration/en/labyrinth-welcome.mp3"
     },

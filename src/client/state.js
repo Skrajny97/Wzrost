@@ -334,9 +334,8 @@ export const isUnlocked = (id) => state.character.features.includes(id);
 export const unlockInfo = (id) => state.content.unlocks.find((unlock) => unlock.id === id);
 
 // Whether a place of the Osada (data/settlement.json) is still closed to a
-// character that has the Osada: only on a server that opens the places one
-// module after another (data/pace.json), where a place names the unlock of its
-// module (`opens`).
+// character that has the Osada: the places open one module after another
+// (data/pace.json), and each names the unlock of its module (`opens`).
 export const placeClosed = (place) => Boolean(place?.opens) && !isUnlocked(place.opens);
 
 export const placeNamed = (placeId) => state.content?.settlementPlaces?.find((place) => place.id === placeId);

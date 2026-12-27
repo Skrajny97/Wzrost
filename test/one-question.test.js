@@ -71,7 +71,7 @@ test('a character by its account or its id: once too, and null for none', async 
 });
 
 describe('the glade of the Teren Bractw', () => {
-  const FLAGS = { SETTLEMENT: 'on', BROTHERHOODS: 'on' };
+  const FLAGS = { SETTLEMENT: 'on', BROTHERHOODS: 'on', PACE: 'data' };
   const { call, db, signUp } = useServer(FLAGS);
 
   test('a look asks once, and once more only to keep a new day; an action asks twice', async () => {
@@ -131,7 +131,7 @@ describe('the glade of the Teren Bractw', () => {
 // their dot is read with the character, and the Najeźdźca at an
 // exploration's end with the exploration (the author's side, 24.12.2026).
 describe('with the Najazdy on', () => {
-  const FLAGS = { SETTLEMENT: 'on', ARENA: 'on' };
+  const FLAGS = { SETTLEMENT: 'on', ARENA: 'on', PACE: 'data' };
   const { call, db, signUp } = useServer({ ...FLAGS, INVASIONS: 'on', TEST_CLOCK: 'on' });
 
   // A database that answers all it was asked at once together, so each such

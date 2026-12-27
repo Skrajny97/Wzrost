@@ -38,7 +38,9 @@ function fightRow(item) {
   const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Odwrót.');
   const detail =
     item.end === 'fainted'
-      ? t('Postać mdleje, a łupy z tej wyprawy przepadają.')
+      ? state.character?.oak?.kept
+        ? t('Postać mdleje. Z łupów tej wyprawy ocaleje ćwierć.')
+        : t('Postać mdleje, a łupy z tej wyprawy przepadają.')
       : item.end === 'escaped'
         ? t('Postać wycofuje się i wraca do obozu.')
         : t('Zostało {hp}% HP.', { hp: item.hp });
