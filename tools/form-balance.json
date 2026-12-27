@@ -128,110 +128,69 @@
    "set": {}
   },
   {
-   "name": "s1",
+   "name": "u1",
    "on": "base",
    "own": {
+    "saint": {
+     "times": {
+      "skill:holy-light.partyHeal": 1.3
+     }
+    },
     "healer": {
      "set": {
-      "skill:miracle.hp": [
-       0.2,
-       0.26
+      "skill:renewal.heal": [
+       0.12,
+       0.15
       ]
      }
     },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 100
-     }
-    },
-    "saint": {
-     "set": {
-      "trait:saint.smite": 0.3
-     }
-    },
-    "high-priest": {
-     "times": {
-      "skill:choir.chorus": 1.15
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:eternal-legion.cooldown": 11
-     },
-     "times": {
-      "skill:eternal-legion.power": 0.92
-     }
-    },
     "lich": {
-     "times": {
-      "skill:death-touch.power": 0.95
+     "set": {
+      "skill:army-of-dead.cooldown": 14
      }
     },
-    "archdruid": {
+    "kingslayer": {
      "times": {
-      "skill:oak-awakening.power": 0.96,
-      "skill:bison-call.pack.0.power": 0.96,
-      "skill:bison-call.pack.0.charge": 0.96,
-      "skill:bison-call.pack.1.power": 0.96
+      "skill:beheading.power": 0.97
      }
     },
-    "winter-lord": {
-     "times": {
-      "skill:ice-star.power": 1.05
-     }
-    },
-    "gladiator": {
+    "godslayer": {
      "blow": {
-      "gladiator": 1.03
+      "godslayer": 1.03
      }
     }
    }
   },
   {
-   "name": "s2",
+   "name": "u2",
    "on": "base",
    "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 100
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "trait:miracle-worker.smite": 0.35
-     }
-    },
     "saint": {
      "blow": {
-      "saint": 0.88
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:eternal-legion.cooldown": 14
-     },
-     "times": {
-      "skill:eternal-legion.power": 1.17,
-      "skill:eternal-legion.hp": 1.17
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:army-of-dead.power": [
-       2.2,
-       3.2
-      ]
+      "saint": 0.93
      }
     }
    }
   },
   {
-   "name": "s3",
+   "name": "u3",
    "on": "base",
    "own": {
     "saint": {
      "times": {
-      "skill:holy-light.partyHeal": 0.6
+      "skill:miraculous-healing.heal": 0.88,
+      "skill:miraculous-healing.hot": 0.88
+     }
+    }
+   }
+  },
+  {
+   "name": "u4",
+   "on": "base",
+   "own": {
+    "saint": {
+     "set": {
+      "trait:saint.smite": 0.35
      }
     }
    }

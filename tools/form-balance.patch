@@ -30,18 +30,36 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..6788297b2 100644
+index c042a3456..29ff808ed 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
+@@ -34,7 +34,7 @@
+       "style": { "shines": ["teams"], "uphill": ["bosses"], "text": "Z każdym pokonanym wrogiem bijesz mocniej, więc im liczniejsi wrogowie, tym lepiej dla Ciebie. W Leżu Bestii walczysz z jednym bossem naraz, więc tam Ci to nie pomoże." },
+       "growth": { "strength": 3, "dexterity": 2 },
+       "hp": 1,
+-      "weaponDamage": 1.12,
++      "weaponDamage": 1.155,
+       "statDamage": 1,
+       "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
+       "statGives": { "dexterity": { "speed": 0.5, "dodge": 3, "crit": 2 } },
 @@ -156,7 +156,7 @@
        "hp": 1.08,
        "perClassLevel": { "hp": 5, "mana": 4 },
        "weaponDamage": 0.6,
 -      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.03 } },
-+      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.018 } },
++      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 1,8% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.018 } },
        "skills": ["mana-mirror", "elemental-summon"]
      },
      {
+@@ -278,7 +278,7 @@
+       "weak": "Słabiej radzi sobie z wielkimi bossami.",
+       "growth": { "strength": 4, "dexterity": 2 },
+       "hp": 1,
+-      "weaponDamage": 1.27,
++      "weaponDamage": 1.31,
+       "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +13% obrażeń do końca walki, najwyżej +55%, i leczy 8% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.13, "max": 0.55, "heal": 0.08 } },
+       "skills": ["steel-whirl", "duel"]
+     },
 @@ -322,7 +322,7 @@
        "weak": "Wolniej pokonuje jednego silnego wroga.",
        "growth": { "intellect": 4, "perception": 2 },
@@ -79,7 +97,7 @@ index c042a3456..6788297b2 100644
        "hp": 1.01,
        "weaponDamage": 1.58,
 -      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
-+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 25% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.25 } },
++      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 30% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.3 } },
        "skills": ["great-renewal", "life-aura"]
      },
      {
@@ -97,7 +115,7 @@ index c042a3456..6788297b2 100644
        "growth": { "strength": 4, "endurance": 3 },
        "hp": 1.4,
 -      "weaponDamage": 1.48,
-+      "weaponDamage": 1.54,
++      "weaponDamage": 1.585,
        "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a 35% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Stwory częściej biją w Kolosa niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
        "skills": ["unbroken", "earthquake"]
      },
@@ -130,7 +148,7 @@ index c042a3456..6788297b2 100644
 -      "weaponDamage": 1.66,
 -      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
 +      "weaponDamage": 2.179,
-+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
++      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
      {
@@ -150,7 +168,7 @@ index c042a3456..6788297b2 100644
 -      "weaponDamage": 1.92,
 -      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
 +      "weaponDamage": 2.52,
-+      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Leczy się o 8% zadanych obrażeń.", "brief": "Od początku walki błogosławi drużynę, a jego ciosy go leczą.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "steal": 0.075 } },
++      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Leczy się o 8% zadanych obrażeń.", "brief": "Od początku walki błogosławi drużynę, a jego ciosy go leczą.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "steal": 0.08 } },
        "skills": ["hymn", "vision"]
      },
      {
@@ -159,7 +177,7 @@ index c042a3456..6788297b2 100644
        "growth": { "strength": 5, "endurance": 3 },
        "hp": 1.68,
 -      "weaponDamage": 1.565,
-+      "weaponDamage": 1.62,
++      "weaponDamage": 1.67,
        "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika. Stwory częściej biją w Tytana niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
        "skills": ["mountain-wrath", "titan-shield"]
      },
@@ -215,7 +233,7 @@ index c042a3456..6788297b2 100644
 -      "weaponDamage": 1.745,
 -      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
 +      "weaponDamage": 2.618,
-+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "smite": 0.6 } },
++      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "smite": 0.6 } },
        "skills": ["divine-healing", "wings-of-light"]
      },
      {
@@ -239,12 +257,21 @@ index c042a3456..6788297b2 100644
        "skills": ["clairvoyance", "fate-reversal"]
      },
      {
+@@ -980,7 +979,7 @@
+       "weak": "Słabiej radzi sobie z wielkimi bossami.",
+       "growth": { "strength": 6, "dexterity": 3 },
+       "hp": 1,
+-      "weaponDamage": 2.18,
++      "weaponDamage": 2.245,
+       "trait": { "name": "Boska chwała", "text": "+22% obrażeń za każdego pokonanego wroga, najwyżej +110%, i 18% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.22, "max": 1.1, "heal": 0.18, "party": true, "undying": true, "undyingHeal": 0.35 } },
+       "skills": ["gods-hurricane", "triumph"]
+     },
 @@ -994,7 +993,7 @@
        "weak": "Bez drużyny zadaje dużo mniej obrażeń.",
        "growth": { "strength": 6, "endurance": 3 },
        "hp": 1.75,
 -      "weaponDamage": 1.76,
-+      "weaponDamage": 1.82,
++      "weaponDamage": 1.88,
        "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń. Stwory częściej biją w Tarczę Świata niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
        "skills": ["earth-wrath", "stronghold"]
      },
@@ -302,7 +329,7 @@ index c042a3456..6788297b2 100644
 -      "weaponDamage": 1.94,
 -      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
 +      "weaponDamage": 3.88,
-+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 50% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 75% przywróconego HP.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "smite": 0.75 } },
++      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 75% przywróconego HP.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "smite": 0.75 } },
        "skills": ["six-wings", "breath-of-life"]
      },
      {
@@ -344,7 +371,7 @@ index c042a3456..6788297b2 100644
        "kind": "miracle",
        "mana": 0,
 -      "params": { "hp": [0.3, 0.45] }
-+      "params": { "hp": [0.22, 0.3] }
++      "params": { "hp": [0.2, 0.27] }
      },
      {
        "id": "judgement",
@@ -520,7 +547,7 @@ index c042a3456..6788297b2 100644
 -      "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
 +      "cooldown": 11,
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [1, 1.35], "power": [3.85, 4.47], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [1, 1.35], "power": [3.72, 4.32], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
      },
      {
        "id": "bison-call",
@@ -531,7 +558,7 @@ index c042a3456..6788297b2 100644
 -      "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
 +      "cooldown": 11,
-+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.392, 0.561], "power": [0.653, 0.755], "charge": [2.145, 2.487], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.372, 0.527], "power": [4.99, 5.8] }] }
++      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.392, 0.561], "power": [0.632, 0.731], "charge": [2.075, 2.407], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.372, 0.527], "power": [4.83, 5.62] }] }
      },
      {
        "id": "miraculous-healing",
@@ -550,8 +577,8 @@ index c042a3456..6788297b2 100644
        "mana": 18,
 -      "cooldown": 3,
 -      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
-+      "cooldown": 7,
-+      "params": { "power": [4.5, 5.2], "single": [6.1, 7.1], "category": "magical", "element": "sacred", "partyHeal": [0.054, 0.055] }
++      "cooldown": 8,
++      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
      },
      {
        "id": "last-judgment",
@@ -607,7 +634,7 @@ index c042a3456..6788297b2 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [4.6, 5.4], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
-+      "params": { "power": [4.25, 4.97], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
++      "params": { "power": [4.05, 4.75], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
      },
      {
        "id": "shadow-storm",
@@ -743,15 +770,17 @@ index c042a3456..6788297b2 100644
      },
      {
        "id": "last-harvest",
-@@ -3169,7 +3167,7 @@
+@@ -3169,8 +3167,8 @@
        "brief": "Wstają dwaj upiorni rycerze: przyjmują ciosy, biją i zatruwają wrogów, a gdy padną, wracają.",
        "kind": "summon",
        "mana": 26,
 -      "cooldown": 11,
-+      "cooldown": 12,
-       "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [3.196, 4.906], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
+-      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [3.196, 4.906], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
++      "cooldown": 13,
++      "params": { "turns": 6, "count": 2, "hp": [0.43, 0.775], "power": [3.45, 5.3], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
      },
      {
+       "id": "pestilence",
 diff --git a/data/guilds.json b/data/guilds.json
 index 86164b114..88a230814 100644
 --- a/data/guilds.json
@@ -987,7 +1016,7 @@ index 6bf1c8b9a..f348caa9c 100644
          "ratingRules": "Ocena drużyny jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenioną drużyną zgarniesz więcej. Gdy ktoś wyzwie Twoją drużynę, jej ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}.",
          "tableRules": "W tabeli drużyn są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę drużyną. Do końca tygodnia każdą z tych postaci można wyzwać, także gdy nie ma już towarzyszy: broni się wtedy sama. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za podium ligi także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
 diff --git a/data/skills.json b/data/skills.json
-index 9f7fe0d8e..037f325ce 100644
+index 9f7fe0d8e..5f8a769a3 100644
 --- a/data/skills.json
 +++ b/data/skills.json
 @@ -68,7 +68,7 @@
@@ -1026,6 +1055,15 @@ index 9f7fe0d8e..037f325ce 100644
      "params": { "heal": [0.1, 0.16] }
    },
    {
+@@ -236,7 +236,7 @@
+     "kind": "strike",
+     "mana": 10,
+     "cooldown": 4,
+-    "params": { "power": [1.43, 1.98], "alwaysCrit": true, "target": "back" }
++    "params": { "power": [1.5, 2.08], "alwaysCrit": true, "target": "back" }
+   },
+   {
+     "id": "poisoned-blade",
 diff --git a/data/texts.json b/data/texts.json
 index 3bc173886..1e170e458 100644
 --- a/data/texts.json
