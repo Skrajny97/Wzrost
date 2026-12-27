@@ -1858,7 +1858,9 @@ function campView(player, levels, now) {
     },
     construction: running && {
       buildingId: running.buildingId,
-      name: content().buildingsById[running.buildingId].name,
+      // A build the next version began, as both answer for some minutes: this
+      // one does not know the building, and calls it by its id.
+      name: content().buildingsById[running.buildingId]?.name ?? running.buildingId,
       level: running.level,
       startedAt: running.startedAt,
       endsAt: running.endsAt,
