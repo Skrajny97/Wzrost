@@ -128,150 +128,34 @@
    "set": {}
   },
   {
-   "name": "n1",
+   "name": "q1",
    "on": "base",
    "own": {
     "healer": {
      "set": {
-      "skill:renewal.mana": 300
+      "skill:renewal.mana": 400
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:great-renewal.mana": 800
+      "skill:great-renewal.mana": 450
      }
     },
     "saint": {
      "set": {
-      "skill:great-renewal.mana": 400
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:vision.cooldown": 12
-     }
-    },
-    "necromancer": {
-     "set": {
-      "skill:black-venom.dotPower": [
-       0.65,
-       0.67
-      ]
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:army-of-dead.power": [
-       2.2,
-       3.2
-      ]
-     }
-    },
-    "archdruid": {
-     "set": {
-      "skill:oak-awakening.cooldown": 10,
-      "skill:bison-call.cooldown": 10
-     },
-     "times": {
-      "skill:oak-awakening.power": 0.9,
-      "skill:bison-call.pack.0.power": 0.9,
-      "skill:bison-call.pack.0.charge": 0.9,
-      "skill:bison-call.pack.1.power": 0.9
-     }
-    },
-    "elemental-avatar": {
-     "times": {
-      "skill:elemental-shield.ratio": 1.3
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "trait:beast-lord.damage": 1.1
-     }
-    },
-    "titan": {
-     "blow": {
-      "titan": 1.05
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:eternal-legion.cooldown": 13
-     },
-     "times": {
-      "skill:eternal-legion.power": 1.12
-     }
-    },
-    "winter-incarnate": {
-     "blow": {
-      "winter-incarnate": 1.05
-     }
-    },
-    "all-seeing": {
-     "times": {
-      "skill:book-of-fate.heal": 0.7
-     }
-    },
-    "druid": {
-     "set": {
-      "skill:ent-summon.cooldown": 10,
-      "skill:bear-summon.cooldown": 10
-     },
-     "times": {
-      "skill:ent-summon.power": 0.87,
-      "skill:bear-summon.power": 0.87
-     }
-    },
-    "ice-lord": {
-     "blow": {
-      "ice-lord": 1.03
-     }
-    },
-    "berserker": {
-     "blow": {
-      "berserker": 1.03
-     }
-    }
-   }
-  },
-  {
-   "name": "n2",
-   "on": "base",
-   "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 300,
-      "skill:renewal.heal": [
-       0.12,
-       0.18
+      "skill:holy-light.cooldown": 4,
+      "skill:holy-light.single": [
+       3.9,
+       4.5
       ],
-      "skill:renewal.hot": [
-       0.02,
-       0.03
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 800,
-      "skill:great-renewal.heal": [
-       0.14,
-       0.185
+      "skill:holy-light.power": [
+       3.4,
+       4
       ],
-      "skill:great-renewal.hot": [
-       0.028,
-       0.033
+      "skill:holy-light.partyHeal": [
+       0.04,
+       0.042
       ]
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:great-renewal.mana": 800
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:choir.mana": 300
      }
     },
     "necromancer": {
@@ -280,166 +164,132 @@
      }
     },
     "lich": {
+     "times": {
+      "trait:lich.raisePower": 1.3
+     }
+    },
+    "wild-lord": {
      "set": {
-      "skill:army-of-dead.cooldown": 14,
-      "skill:army-of-dead.power": [
-       2.2,
-       3.2
-      ],
-      "skill:death-touch.power": [
-       4.6,
-       5.4
+      "skill:pack-leader.howl": [
+       0.14,
+       0.25
       ]
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.howl": 1.3
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:white-pack.howl": 1.2
      }
     },
     "archdruid": {
      "times": {
-      "skill:oak-awakening.power": 1.04,
-      "skill:bison-call.pack.0.power": 1.04,
-      "skill:bison-call.pack.0.charge": 1.04,
-      "skill:bison-call.pack.1.power": 1.04
+      "skill:oak-awakening.root": 1.15
      }
     },
-    "elemental-avatar": {
+    "navia-emperor": {
      "times": {
-      "skill:elemental-shield.ratio": 1.6
+      "trait:navia-emperor.raisePower": 1.3
      }
     },
-    "beast-lord": {
+    "navia-king": {
+     "times": {
+      "trait:navia-king.raisePower": 1.3
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:earth-wrath.single": 1.05
+     }
+    },
+    "demon-slayer": {
      "set": {
-      "skill:pack-chief.cooldown": 13
-     },
-     "times": {
-      "skill:pack-chief.power": 1.2
+      "trait:demon-slayer.steal": 0.15
      }
     },
-    "titan": {
+    "berserker": {
+     "set": {
+      "trait:berserker.lifesteal": 0.25
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "trait:horde-slayer.lifesteal": 0.25
+     }
+    },
+    "winter-lord": {
      "times": {
-      "skill:mountain-wrath.single": 1.1
+      "skill:ice-armor.ratio": 1.15
      }
     }
    }
   },
   {
-   "name": "n3",
+   "name": "q2",
    "on": "base",
    "own": {
     "healer": {
      "set": {
-      "skill:renewal.mana": 450,
-      "skill:renewal.heal": [
-       0.12,
-       0.18
-      ],
-      "skill:renewal.hot": [
-       0.02,
-       0.03
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 800,
-      "skill:great-renewal.heal": [
-       0.14,
-       0.185
-      ],
-      "skill:great-renewal.hot": [
-       0.028,
-       0.033
-      ],
-      "skill:life-aura.cooldown": 12,
-      "skill:life-aura.mana": 500
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:great-renewal.mana": 1200
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:vision.cooldown": 12,
-      "skill:hymn.cooldown": 8
-     }
-    },
-    "beast-lord": {
-     "blow": {
-      "beast-lord": 1.05
-     }
-    }
-   }
-  },
-  {
-   "name": "n4",
-   "on": "base",
-   "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 600,
-      "skill:renewal.cooldown": 6,
-      "skill:renewal.heal": [
-       0.12,
-       0.18
-      ],
-      "skill:renewal.hot": [
-       0.02,
-       0.03
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.mana": 1200,
-      "skill:great-renewal.cooldown": 5,
-      "skill:great-renewal.heal": [
-       0.14,
-       0.185
-      ],
-      "skill:great-renewal.hot": [
-       0.028,
-       0.033
-      ],
-      "skill:life-aura.cooldown": 8,
-      "skill:life-aura.mana": 800
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:holy-light.cooldown": 4
-     },
-     "times": {
-      "skill:holy-light.single": 1.1,
-      "skill:holy-light.power": 1.1
-     }
-    }
-   }
-  },
-  {
-   "name": "n5",
-   "on": "base",
-   "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.mana": 600,
-      "skill:renewal.cooldown": 5,
-      "skill:renewal.heal": [
-       0.12,
-       0.18
-      ],
-      "skill:renewal.hot": [
-       0.02,
-       0.03
-      ],
       "skill:miracle.hp": [
-       0.3,
-       0.45
+       0.2,
+       0.27
       ]
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:renewal.mana": 300
+      "skill:life-aura.cooldown": 20
+     }
+    },
+    "saint": {
+     "set": {
+      "skill:great-renewal.mana": 450
+     }
+    },
+    "necromancer": {
+     "times": {
+      "trait:necromancer.raisePower": 1.3
+     }
+    },
+    "lich": {
+     "set": {
+      "skill:army-of-dead.cooldown": 12
+     }
+    }
+   }
+  },
+  {
+   "name": "q3",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 200
+     },
+     "times": {
+      "skill:renewal.heal": 0.9,
+      "skill:renewal.hot": 0.9
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.heal": [
+       0.13,
+       0.15
+      ],
+      "skill:great-renewal.hot": [
+       0.028,
+       0.03
+      ]
+     }
+    },
+    "saint": {
+     "blow": {
+      "saint": 0.93
      }
     }
    }
