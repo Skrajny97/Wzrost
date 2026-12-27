@@ -167,7 +167,7 @@ export async function authorPanel(context) {
          (SELECT COUNT(*) FROM characters o WHERE o.user_id = u.id AND o.${OWN_CHARACTERS}) AS character_count
        FROM users u LEFT JOIN characters c ON c.user_id = u.id AND c.role = 'player'
        WHERE u.created_at > ${BEFORE_ALL}
-       ORDER BY u.created_at DESC, u.id DESC
+       ORDER BY ${CAME} DESC, u.id DESC
        LIMIT 1000`,
     ),
     // The e-mail of every account that signs in with Google, once, for the

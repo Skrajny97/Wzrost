@@ -12,6 +12,8 @@ import { after, before, describe, test } from 'node:test';
 import news from '../data/news.json' with { type: 'json' };
 import servers from '../data/servers.json' with { type: 'json' };
 import enServers from '../data/en/servers.json' with { type: 'json' };
+import { readFeatures } from '../src/server/features.js';
+import { refuseHeld } from '../src/server/held-names.js';
 import { useTwoServers } from './helpers/two-servers.js';
 
 const DAY = 24 * 3600000;
@@ -226,6 +228,22 @@ describe('what both servers have together', () => {
       assert.equal((await ask('POST', '/api/s1/account/name', { cookie: local.cookie, body: { name: 'Żmudzin' } })).status, 200);
       // Those of server 1 hold nothing on server 0.
       assert.equal((await ask('POST', '/api/character', { cookie: guest.cookie, body: { ...HERO, name: 'Wolimir' } })).status, 201);
+    });
+
+    test('a new player does not wait for a server 0 that does not answer: the name is his', async () => {
+      readFeatures({ PACE: '1' });
+      const asked = [];
+      const silent = { fetch: async (address) => (asked.push(address), Promise.reject(new Error('away'))) };
+      const { error } = console;
+      console.error = () => {};
+      try {
+        assert.equal(await refuseHeld({ env: { S0: silent } }, 1, 'Sulimir'), undefined);
+        assert.equal(await refuseHeld({ env: {} }, 1, 'Sulimir'), undefined);
+      } finally {
+        console.error = error;
+        readFeatures({});
+      }
+      assert.deepEqual(asked, ['https://door/api/name']);
     });
 
     test('after it they are free', async () => {
