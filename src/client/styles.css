@@ -61055,6 +61055,10 @@ button.ranking-guild {
 
 .building-art > canvas {
   display: block;
+  /* Drawn for the screen it was opened on: a phone turned upright since, or a
+     folding one closed, has less room, and the page slid sideways. */
+  max-width: 100%;
+  height: auto !important;
   margin: 10px auto;
   image-rendering: pixelated;
 }
@@ -61718,31 +61722,33 @@ a.board-place:active > .board-place-name {
   color: #ffe7b3;
 }
 
-/* As high in every tab; how large its picture is drawn follows from it. */
+/* As high in every tab; how large its picture is drawn follows from it. On a
+   screen with one pixel to the page's, a large picture is higher at its smallest
+   already, and its name goes under it rather than over it. */
 .house-look-art {
   display: grid;
   place-items: center;
-  height: 80px;
+  min-height: 80px;
 }
 
 /* The whole window without scrolling on a phone 360 px wide and 800 high. */
 @media (max-width: 375px) {
   .house-look-art {
-    height: 75px;
+    min-height: 75px;
   }
 }
 
 :root[data-layout='desktop'] .house-look-art {
-  height: 96px;
+  min-height: 96px;
 }
 
 /* The pictures of the whole house are the largest. */
 .house-looks--house .house-look-art {
-  height: 88px;
+  min-height: 88px;
 }
 
 :root[data-layout='desktop'] .house-looks--house .house-look-art {
-  height: 118px;
+  min-height: 118px;
 }
 
 /* The price is the button that buys the look, and one that is the player's
@@ -62385,7 +62391,7 @@ a.board-place:active > .board-place-name {
   }
 
   :root[data-layout='desktop'] .house-look-art {
-    height: 140px;
+    min-height: 140px;
   }
 
   :root[data-layout='desktop'] .sheet:has(.house-deal) {

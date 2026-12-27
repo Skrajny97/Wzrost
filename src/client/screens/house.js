@@ -436,7 +436,9 @@ function mountOwn(container) {
       for (const tab of tabs.children) tab.setAttribute('aria-selected', String(tab.dataset.slot === id));
       list.className = `house-looks house-looks--${slot.looks.length} house-looks--${id}`;
       list.style.setProperty('--tiles', slot.looks.length);
-      const arts = slot.looks.map(() => h('canvas', { 'aria-hidden': 'true' }));
+      // Of no size until its picture comes: a canvas has 300 × 150 of its own, and
+      // the window slid sideways after them.
+      const arts = slot.looks.map(() => h('canvas', { width: 0, height: 0, 'aria-hidden': 'true' }));
       fill(
         list,
         slot.looks.map((look, at) =>
