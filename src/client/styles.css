@@ -707,6 +707,13 @@ a.combat-door:active .combat-door-scene {
   grid-template-columns: repeat(5, auto);
 }
 
+/* Their words take 256 px: with less beside "Sortuj:" they go under it, as in
+   the bag of a computer 1366 px wide with a scroll bar, where "Rodzaj" ran out
+   of its frame (27.12.2026). */
+:root[data-layout='desktop'] .bag-sort-options--5 {
+  flex-basis: 256px;
+}
+
 /* The name of a Tier over its items in a list sorted by it, across the whole
    width of a grid. */
 .bag-tier {
@@ -15361,16 +15368,15 @@ button.farm-plot {
 /* Choosing the server (screens/servers.js; 3645 A): the crossroads in the
    forest behind it, and two cards, each with the server's picture, its name
    and the way in. On a computer the cards stand on both sides of the
-   signpost. */
+   signpost. The picture lies on the page itself, like the login's. */
 #view-servers {
-  position: relative;
   isolation: isolate;
 }
 
 #view-servers::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: 50vw;
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0) 0%, rgb(14 18 15 / 0.3) 55%, var(--bg) 100%),
@@ -41394,16 +41400,18 @@ button.core-socket:focus-visible {
 /* The login screen's background (proposal 932): the edge of the primeval
    forest at dusk with the System's runes, as the System's words say
    ("na skraju puszczy"). On a phone a band behind the emblem, fading into
-   the page; on a computer the whole screen, dimmed behind the form. */
+   the page; on a computer the whole screen, dimmed behind the form. The view
+   is not positioned, so that the picture lies on the page itself: at half of
+   100vw to each side it counted a computer's scroll bar in, and the page went
+   8 px sideways (27.12.2026). */
 #view-auth {
-  position: relative;
   isolation: isolate;
 }
 
 #view-auth::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: calc(100vw * 107 / 192);
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0.15) 0%, rgb(14 18 15 / 0.4) 60%, var(--bg) 100%),
@@ -61776,6 +61784,33 @@ a.board-place:active > .board-place-name {
   grid-template-columns: 540px minmax(0, 1fr);
   column-gap: 32px;
 }
+
+/* On the narrowest screens with the chat still beside the game (a laptop of 1280 px,
+   1920 px at 150%) 89 px were left for the words. The title stands over the board
+   there, as on a phone; a screen scaled to 125-150% draws the board smaller (its
+   pixels are the screen's own), so there it keeps its place beside it. */
+@media (min-width: 1280px) and (max-width: 1355px) and (max-resolution: 1.19dppx), (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.6dppx) {
+  :root[data-layout='desktop'] .settlement-board-view--drawn {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  :root[data-layout='desktop'] .settlement-board-view--drawn > .settlement-board-side {
+    grid-column: 1;
+  }
+
+  :root[data-layout='desktop'] .settlement-board-view--drawn > .board-map {
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.2dppx) and (max-resolution: 1.59dppx) {
+  :root[data-layout='desktop'] .settlement-board-view--drawn {
+    grid-template-columns: 432px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}
 /* [/Nowa Osada] */
 /* [Nowy Gród] */
 :root[data-layout='desktop'] .guild-board-view--drawn {
@@ -61798,6 +61833,36 @@ a.board-place:active > .board-place-name {
 
   :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a screen of 1280 px as the Osada's: the guild's name broke letter by letter in
+   the 89 px beside the board. With the board under the name its places need no list,
+   as on a phone. */
+@media (min-width: 1280px) and (max-width: 1355px) and (max-resolution: 1.19dppx), (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.6dppx) {
+  :root[data-layout='desktop'] .guild-board-view--drawn {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn > .guild-board-side {
+    grid-column: 1;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn .guild-board-list {
+    display: none;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn > .board-map {
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.2dppx) and (max-resolution: 1.59dppx) {
+  :root[data-layout='desktop'] .guild-board-view--drawn {
+    grid-template-columns: 432px minmax(0, 1fr);
+    column-gap: 24px;
   }
 }
 
