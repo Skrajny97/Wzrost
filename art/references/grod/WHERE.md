@@ -41,8 +41,8 @@ The siege's field (`field` in `guild-siege.js`) stands on this castle where the 
 - The marks are drawn in the units of the old picture, 320 wide, so their strokes, dashes and corners keep the old numbers.
 - On it stand the ground and the Sala Narad alone, as today.
 - Dimmed under the marks, from the finished copies: the ground `saturate(0.75) brightness(0.8)` and the Sala Narad `saturate(0.75) brightness(0.85)`. Under the snow `saturate(0.8) brightness(0.55)` and `saturate(0.8) brightness(0.72)`, and there the closed sections need a lighter line, `--mark: #e4e6d6`.
-- Tried with the game's own styles at 258 (the order sheet), 288, 328, 382 and 480 px, in Polish and in English, also with every section open at once, 30 orders and 100% on each: no tag past the edge, none on another. Tried on a page of its own, not yet in the siege itself.
-- The author has seen the court, not the siege on it.
+- Tried with the game's own styles at 258 (the order sheet), 288, 328, 382 and 480 px, in Polish and in English, also with every section open at once, 30 orders and 100% on each: no tag past the edge, none on another. Tried on a page of its own, then in the siege itself.
+- The author has accepted the court (3750) and the siege on it (3755), both on 27.12.2026.
 
 ## To keep in mind
 
@@ -51,6 +51,6 @@ The siege's field (`field` in `guild-siege.js`) stands on this castle where the 
 - Names, drawings, trees, walls and tabs were measured with the game's letters at 320, 340, 360, 375, 384, 393, 412, 430, 1366 and 1920 px, in Polish and in English: none lies on another. Three spots have no room to spare, so measure again when a place moves or a name grows: „Notice Board” beside the telescope of the Laboratorium at 320 px (it all but touches it), „Laboratorium” beside the east wall at 320 px (2 px of the drawing), and the name of the Brama Wypraw beside the right tab at 360 px (3 px).
 - On a computer the board takes 540 px and the rest of the page stands beside it. At 1366 px only 190 px are left there, so below 340 px „Powrót” stands over the crest and the name, and the places stand one under another (`@container court-side`).
 - The narrator points at the board (`data-guide="guild-tabs"`) and at the places (`guild-place-<id>`); both marks are on the new board. Its words name no spot on the picture, so they still hold.
-- Today's pictures live on in two places: the gate on the map behind it (`guild-map.js`, `guild-gate` at 64 x 48) and the clips of the siege's tutorial (`src/client/video/siege-tutorial`), which show the old castle until `tools/siege-clips.cjs` records them again.
+- Of the old pictures only the gate on the map behind it lives on (`guild-map.js`, `guild-gate` at 64 x 48). The clips of the siege's tutorial (`src/client/video/siege-tutorial`) show the new castle: when it changes, record them again with `tools/siege-clips.cjs`.
 - `tools/validate-data.mjs` (`checkGuildBoard`) and `test/client.test.js` look for the old pictures by the `art` of `data/guilds.json`, so these stay as long as the names do.
 - `test/guild-court.test.js` holds the plan to the drawings and to the sections of the siege.
