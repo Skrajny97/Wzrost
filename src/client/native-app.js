@@ -88,6 +88,12 @@ export const screenShown = () => tell('shown');
 // The language the page shows, for the app's own words ("Brak połączenia").
 export const tellLanguage = (language) => tell('language', { language });
 
+// Which of the game's servers the page plays on (server.js): the news of another
+// one the app shows over the game, as the page tells only of its own. A build of
+// the app from before two servers does not know the message, and nothing comes
+// of it.
+export const tellServer = (server) => tell('server', { server });
+
 // Whether a newer version of the game waits to be loaded. The app compares
 // its files with the server's (client-manifest.json), fetches those that
 // changed and answers true once the whole new set is on the phone, so a

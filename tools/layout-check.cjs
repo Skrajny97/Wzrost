@@ -67,6 +67,13 @@
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
 // --view alternative: the Eksploracja in its long view (explore-compact.js).
+// --servers: in place of all these the ones only a game of two servers has
+// (DECISIONS.md, „Wybór serwera i strona dwóch serwerów”): the choice of the
+// server, „Nowa postać” with the server's line, its row in the Ustawienia, the
+// window with both and the question before the first crossing, the comments of
+// both under a change with the sheet of one from the other server, the hidden
+// ones in the Ustawienia czatu and the Panel autora. It starts both servers by
+// itself, so it needs no address, and a folder gets a picture of every place.
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
 // names of tabs and sheets it looks for are then their English
@@ -99,10 +106,13 @@ const sizesAt = args.indexOf('--sizes');
 const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const screensAt = args.indexOf('--screens');
 const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
+const serversAt = args.indexOf('--servers');
+const BOTH = serversAt >= 0 && args.splice(serversAt, 1).length > 0;
 const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
-const BASE = args[0] ?? 'http://localhost:8787';
-const OUT = args[1] ?? null;
+// Without an address where both servers start here, only the folder.
+const BASE = BOTH ? null : (args[0] ?? 'http://localhost:8787');
+const OUT = args[BOTH ? 0 : 1] ?? null;
 // The local D1 of the folder it runs from, as tools/first-steps.cjs. The game's
 // server and another check beside this one write to it too, so what found it
 // busy is written again after a while.
@@ -944,6 +954,161 @@ async function settle(view) {
   }
 }
 
+// Looks at what the page `view` shows at `size`, or at its sheet `frame`, and
+// tells what is wrong with it, by the name of the place (`screen`). `words`: in
+// English also the Polish left on it, but for the `names`.
+let problems = 0;
+const frameOf = (size) => ({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, isMobile: size.mobile, hasTouch: size.mobile, locale: LOCALE, timezoneId: 'Europe/Warsaw' });
+async function look({ view, size, names }, screen, frame, words = false) {
+  const found = await view.evaluate(audit, frame);
+  const bad = found.filter((one) => one.kind !== 'cut');
+  const cut = found.filter((one) => one.kind === 'cut');
+  // A number the page could not count (NaN) or a word it did not have.
+  const odd = await view.evaluate((where) => (document.querySelector(where)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], frame ?? 'main');
+  for (const text of odd) bad.push({ kind: 'zła wartość', where: frame ?? 'main', text });
+  if (bad.length > 0) {
+    problems += bad.length;
+    console.log(`✖ ${size.name} ${screen}`);
+    for (const one of bad) console.log(`    ${one.kind}: ${one.where} — ${one.text}`);
+    if (OUT) await view.screenshot({ path: path.join(OUT, `${size.width}-${screen.replace(/[^\p{L}\w]+/gu, '-').replace(/^-|-$/g, '')}.png`) });
+  }
+  for (const one of cut) console.log(`  … ${size.name} ${screen}: ${one.where} „${one.text}”`);
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+}
+
+// The places of a game of two servers (--servers), with characters of the
+// longest names and big numbers on both.
+async function bothServers() {
+  const { startServers } = await import('./two-servers.mjs');
+  const author = 'uklad_ekranu_autora_gry1';
+  const { base, databases, confirm, close } = await startServers({ ENGLISH: 'on', NEWS_COMMENTS: 'on', AUTHOR_LOGINS: author });
+  const browser = await chromium.launch();
+  const run = (server, text, ...binds) => databases[server].prepare(text).bind(...binds).run();
+  // An account signed in, by `ask` as its page asks; `on`: its characters'
+  // names by the server, each at a high level and past the introduction.
+  const account = async (login, on = {}) => {
+    const context = await browser.newContext({ locale: LOCALE });
+    const page = await context.newPage();
+    await page.goto(base);
+    const ask = (method, url, body) =>
+      page.evaluate(async ([method, url, body]) => {
+        const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+        if (!response.ok) throw new Error(`${method} ${url}: ${response.status} ${await response.text()}`);
+        return response.json();
+      }, [method, url, body]);
+    await ask('POST', '/api/auth/register', { login, email: `${login}@example.com`, password: 'pierwszekroki1', adult: true });
+    await confirm(login);
+    for (const [server, name] of Object.entries(on)) {
+      const at = server === '0' ? '/api' : `/api/s${server}`;
+      await ask('GET', `${at}/me`);
+      await ask('POST', `${at}/character`, { name, classId: 'warrior', appearance: 'female' });
+      await run(server, 'UPDATE characters SET level = 146, class_level = 99, gold = 987654, system_points = 12345, tutorial = NULL WHERE name = ?', name);
+      await run(server, 'UPDATE users SET chat_rules_at = 1 WHERE login = ?', login);
+    }
+    return { ask, storage: await context.storageState(), close: () => context.close() };
+  };
+  const names = [author, 'Bożydarłomiejaautora', 'Dobrogniewaautorkaa1', 'Wszechsławazserwera1', 'Najdłuższeimięukryte'];
+  const nobody = await account('uklad_nowego_gracza_gry1');
+  const both = await account(author, { 0: names[1], 1: names[2] });
+  const other = await account('uklad_gracza_serwera_gry', { 1: names[3] });
+  const hidden = await account('uklad_ukrytego_gracza_gr', { 0: names[4] });
+  await run(0, "UPDATE users SET google_sub = 'autor' WHERE login = ?", author);
+  const change = await both.ask('POST', '/api/s1/author/news', { title: 'Wersja 99.99.999', body: `- ${'Długi opis większej zmiany w grze. '.repeat(6)}`, big: { name: 'Najdłuższa nazwa większej zmiany w grze!', art: (await both.ask('GET', '/api/author/news')).arts[0], question: 'Pytanie?' } });
+  const { id } = change.entries[0];
+  const say = async (who, at, text) => (await who.ask('POST', `${at}/news/talk`, { channel: `news:${id}`, text })).message;
+  await say(both, '/api', 'BardzoDługiKomentarzBezSpacji'.repeat(5));
+  await say(other, '/api/s1', 'Na drugim serwerze też się podoba, choć mapa mogłaby być trochę większa.');
+  const { id: messageId } = await say(hidden, '/api', 'Mnie nie.');
+  await both.ask('POST', '/api/s1/news/talk/block', { messageId });
+  await other.ask('POST', '/api/s1/bug-reports', { text: 'Coś się nie zgadza na mapie Tańczących Moren.' });
+  for (const { close: done } of [nobody, both, other, hidden]) await done();
+
+  let places = 0;
+  for (const size of SIZES) {
+    const trail = [];
+    // `steps`: the ways to the places and the looks at them, on a page of the
+    // account on `server`.
+    const visit = async ({ storage }, server, steps) => {
+      const context = await browser.newContext({ ...frameOf(size), storageState: storage });
+      await context.addInitScript((here) => localStorage.setItem('insight-server', here), server);
+      const view = await context.newPage();
+      const errors = [];
+      view.on('pageerror', (error) => errors.push(error.message));
+      const check = async (place, frame, words = true) => {
+        trail.push(place);
+        places += 1;
+        await view.waitForTimeout(500);
+        await look({ view, size, names }, place, frame, words);
+        if (OUT) await view.screenshot({ path: path.join(OUT, `${size.width}-${LANG}-${place.replace(/[^\p{L}\w]+/gu, '-')}.png`), fullPage: !frame });
+      };
+      const go = async (hash, ready) => {
+        await view.goto(`${base}/${hash}`);
+        await view.locator(ready).first().waitFor({ timeout: 15000 });
+        await settle(view);
+      };
+      const open = async (tap, ready) => {
+        const button = view.locator(tap).first();
+        await button.click({ timeout: 3000 }).catch(() => button.evaluate((element) => element.click()));
+        await view.locator(ready).first().waitFor({ timeout: 10000 });
+      };
+      try {
+        await steps({ view, check, go, open });
+      } catch (error) {
+        problems += 1;
+        console.log(`✖ ${size.name} po „${trail.at(-1) ?? 'niczym'}”`);
+        console.log(`    ${error.message.split('\n')[0]}`);
+      }
+      if (errors.length > 0) {
+        problems += errors.length;
+        console.log(`✖ ${size.name}: błędy strony: ${errors.join(' | ')}`);
+      }
+      await context.close();
+    };
+    const settings = `button[aria-label^="${said('Ustawienia')}"]`;
+
+    await run(0, "UPDATE users SET server = NULL, servers = NULL WHERE login = 'uklad_nowego_gracza_gry1'");
+    await visit(nobody, '0', async ({ view, check, open }) => {
+      await view.goto(base);
+      await view.locator('#servers-screen .server-card').first().waitFor({ timeout: 15000 });
+      await check('wybór serwera');
+      await open('#servers-screen [data-server="1"]', '#view-create:not([hidden]) .server-line');
+      await check('nowa postać z linią serwera');
+    });
+    await visit(both, '1', async ({ check, go, open }) => {
+      await go('#/walka', '#view-game:not([hidden])');
+      await open(settings, '#sheet .server-line');
+      await check('Ustawienia z wierszem serwera', '#sheet');
+      await open('#sheet .server-line-change', '#sheet .server-card');
+      await check('okienko z serwerami', '#sheet');
+      await go(`#/co-nowego/${id}`, '.change-comment');
+      await check('komentarze obu serwerów');
+      await go('#/czat', '.chat-settings-button');
+      await open('.chat-settings-button', '#sheet .chat-blocked-list li button');
+      await check('ukryte w komentarzach', '#sheet');
+      await go('#/autor', '.author-funnel');
+      await check('Panel autora', null, false);
+    });
+    await visit(both, '0', async ({ check, go, open }) => {
+      await go(`#/co-nowego/${id}`, '.change-comment');
+      await open('.change-comment:not(.chat-message--own) .chat-head .quiet-button', '#sheet .chat-sheet-actions');
+      await check('komentarz z drugiego serwera', '#sheet');
+      await go('#/autor', '.author-funnel');
+      await check('Panel autora na Serwerze 0', null, false);
+    });
+    await visit(other, '1', async ({ check, go, open }) => {
+      await go('#/walka', '#view-game:not([hidden])');
+      await open(settings, '#sheet .server-line');
+      await open('#sheet .server-line-change', '#sheet .server-card');
+      await open('#sheet button.server-card', '#sheet .server-picture');
+      await check('pytanie przed pierwszym przejściem', '#sheet');
+    });
+  }
+  await browser.close();
+  await close();
+  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${places / SIZES.length} miejsc dwóch serwerów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  process.exit(problems === 0 ? 0 : 1);
+}
+
 async function main() {
   const browser = await chromium.launch();
   const stamp = Date.now().toString(36).slice(-5);
@@ -1602,29 +1767,13 @@ async function main() {
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
 
-  let problems = 0;
   for (const size of SIZES) {
     // The World Boss's attacks of today as seeded (two left), whatever the
     // size before took with its fight (SHEETS, '#/postrach').
     sql(`UPDATE world_boss_fighters SET day = '${day}', day_hits = 1 WHERE week = '${weekOf(0)}' AND character_id = ${own}`);
-    const options ={ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1, isMobile: size.mobile, hasTouch: size.mobile, locale: LOCALE, timezoneId: 'Europe/Warsaw' };
+    const options = frameOf(size);
     let view = null;
-    const check = async (screen, frame, words = false) => {
-      const found = await view.evaluate(audit, frame);
-      const bad = found.filter((one) => one.kind !== 'cut');
-      const cut = found.filter((one) => one.kind === 'cut');
-      // A number the page could not count (NaN) or a word it did not have.
-      const odd = await view.evaluate((where) => (document.querySelector(where)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], frame ?? 'main');
-      for (const text of odd) bad.push({ kind: 'zła wartość', where: frame ?? 'main', text });
-      if (bad.length > 0) {
-        problems += bad.length;
-        console.log(`✖ ${size.name} ${screen}`);
-        for (const one of bad) console.log(`    ${one.kind}: ${one.where} — ${one.text}`);
-        if (OUT) await view.screenshot({ path: path.join(OUT, `${size.width}-${screen.replace(/[^\p{L}\w]+/gu, '-').replace(/^-|-$/g, '')}.png`) });
-      }
-      for (const one of cut) console.log(`  … ${size.name} ${screen}: ${one.where} „${one.text}”`);
-      if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
-    };
+    const check = (screen, frame, words) => look({ view, size, names }, screen, frame, words);
 
     // Before the game: the login, the new account's form, the choice of a
     // character after signing in, and the creation of a new one from it.
@@ -1809,7 +1958,7 @@ async function main() {
   process.exit(problems === 0 ? 0 : 1);
 }
 
-main().catch((error) => {
+(BOTH ? bothServers : main)().catch((error) => {
   console.error(error);
   process.exit(1);
 });

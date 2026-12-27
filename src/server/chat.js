@@ -47,6 +47,7 @@ import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
 import { describedGuildSql, describes } from './descriptions.js';
+import { tell } from './door.js';
 import { chronicleShown } from './guild-chronicle.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { guildAsked, guildChannel, guildFrom, guildNews, guildOf } from './guilds.js';
@@ -1385,11 +1386,16 @@ export async function unmuteInChat(context) {
 }
 
 // POST /api/author/chat/moderator {login, moderator}: only the admin names
-// moderators and takes the role back.
+// moderators and takes the role back, for every server of the game (door.js).
+// Another one hears of it at once; if it does not, then as that account next
+// starts there, with the rest of its row.
 export async function setModerator(context) {
   const { db } = await requireAdmin(context);
-  const body = await readJson(context.request);
-  if (typeof body.login !== 'string' || typeof body.moderator !== 'boolean') throw new ApiError(400, 'invalid_login', 'Nie ma takiego konta.');
-  await db.prepare('UPDATE users SET chat_moderator = ? WHERE login = ?').bind(body.moderator ? 1 : 0, body.login).run();
+  const { env } = context;
+  const { login, moderator } = await readJson(context.request);
+  if (typeof login !== 'string' || typeof moderator !== 'boolean') throw new ApiError(400, 'invalid_login', 'Nie ma takiego konta.');
+  await moderatorNamed(env, { login, moderator });
+  if (thisServer() === '0' && env.SERVERS && env.S1) await tell(env.S1, 'moderator', { login, moderator }).catch((error) => console.error(error));
   return json({ ok: true });
 }
+export const moderatorNamed = async ({ DB: db }, { login, moderator }) => void (await db.prepare('UPDATE users SET chat_moderator = ? WHERE login = ?').bind(moderator ? 1 : 0, login).run());

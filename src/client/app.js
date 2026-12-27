@@ -61,6 +61,7 @@ import { renderSelect } from './screens/select.js';
 import { OWN_SERVER, forgetServer, playOn, serverHere } from './server.js';
 // [Serwery]
 import { openServers, renderServers, serverLine } from './screens/servers.js';
+import { tellServer } from './native-app.js';
 import { goToServer } from './server.js';
 // [/Serwery]
 import { mountJournal } from './screens/journal.js';
@@ -718,6 +719,7 @@ function openGame() {
   // [Serwery]
   // Where a new phone of the account opens the game.
   const { servers } = state.user;
+  if (servers) tellServer(serverHere());
   if (servers && servers.last !== serverHere()) {
     servers.last = serverHere();
     request('POST', '/api/me/server', { server: servers.last }).catch(() => {});

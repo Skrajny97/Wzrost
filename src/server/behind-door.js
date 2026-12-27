@@ -1,18 +1,21 @@
 // What the game's servers say to each other by themselves, and not for a
 // player's request passed on (door.js). To another server the game's own says
-// that an account comes in or is deleted: the account is server 0's, and there
-// is its copy, under the same number, for everything the account has on that
-// server to belong to. It asks there for the notices that came due, as the
-// phones are the account's too (push.js), and who plays there, for the choice of
-// the server (servers.js) and for the talks with the author, which are server
-// 0's for every server (insight-guests.js); of the talks it hears back what
-// changed and says what waits (insight-news.js), and whose a name is that
-// somebody takes there (held-names.js). And both say what they need to count
-// their money as one (money-together.js), and what the author's panel shows of
-// the other one (author.js).
+// that an account comes in, is named a moderator or is deleted: the account is
+// server 0's, and there is its copy, under the same number, for everything it
+// has on that server to belong to. It asks there for the notices that came due,
+// as the phones are the account's too (push.js), and who plays there, for the
+// choice of the server (servers.js) and for what is server 0's for every
+// server, "Co nowego?" and the talks with the author (insight-guests.js). Of
+// those it hears back whose name or looks changed, and it is asked what waits
+// in the talks (insight-news.js), whose a name is that somebody takes there
+// (held-names.js) and whether the iPhone app has the Salon Gier's games
+// (parlour.js). And both say what they need to count their money as one
+// (money-together.js), and what the author's panel shows of the other one
+// (author.js).
 
 import { removeAccount } from './accounts.js';
 import { panelThere } from './author.js';
+import { moderatorNamed } from './chat.js';
 import { COPIED, COPIED_ONCE } from './door.js';
 import { thisServer } from './features.js';
 import { heldThere } from './held-names.js';
@@ -20,6 +23,7 @@ import { ApiError, json } from './http.js';
 import { guestOf, guestsChanged } from './insight-guests.js';
 import { newsThere } from './insight-news.js';
 import { sumsSaid, tokenAsked } from './money-together.js';
+import { parlourThere } from './parlour.js';
 import { newsGiven, purchaseGiven, stopHere } from './payments.js';
 import { noticesThere } from './push.js';
 import { playedThere } from './servers.js';
@@ -38,11 +42,13 @@ const HEARD = {
     '/api/insight-news': newsThere,
     '/api/guests': guestsChanged,
     '/api/name': heldThere,
+    '/api/parlour': parlourThere,
     '/api/panel': panelThere,
   },
   other: {
     '/api/account': keepAccount,
     '/api/forget': forgetAccount,
+    '/api/moderator': moderatorNamed,
     '/api/played': playedThere,
     '/api/guest': guestOf,
     '/api/notices': noticesThere,

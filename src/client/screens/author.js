@@ -560,7 +560,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       // [Serwery]
       // What is one for both servers, and what is of the one the panel is on.
       state.user.servers &&
-        h('p', { class: 'muted author-server', text: `To Panel autora na ${state.user.servers.here.at}. Kody, nazwy do zmiany, moderatorzy i konta są tylko z tego serwera. Wspólne dla obu są „Co nowego?”, FAQ, rozmowy, głosowania i zgłoszenia błędów.` }),
+        h('p', { class: 'muted author-server', text: `To Panel autora na ${state.user.servers.here.at}. Kody, nazwy do zmiany i konta są tylko z tego serwera. Wspólne dla obu są „Co nowego?”, FAQ, rozmowy, głosowania, moderatorzy czatu, zgłoszenia błędów i Salon Gier na iPhonie.` }),
       // [/Serwery]
       error
         ? systemPanel(error)
@@ -627,6 +627,14 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     );
   }
 
+  // Where the one looked for is not, as each server has characters of its own.
+  const where = () => {
+    // [Serwery]
+    if (state.user.servers) return ` na ${state.user.servers.here.at}`;
+    // [/Serwery]
+    return '';
+  };
+
   // [Serwery]
   const serverName = (id) => `Serwer ${id}`;
   const silent = (id) => h('p', { class: 'muted', text: `${serverName(id)} teraz nie odpowiada. Odśwież za chwilę.` });
@@ -670,7 +678,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       { class: 'card stack author-search', 'aria-label': 'Szukaj gracza' },
       form,
       searchError && h('p', { class: 'muted', text: searchError }),
-      found && (found.accounts.length === 0 ? h('p', { class: 'muted', text: `Nikogo nie znaleziono: „${words}”.` }) : h('ol', { class: 'author-accounts author-found', 'aria-label': 'Znalezieni gracze' }, found.accounts.map(foundCard))),
+      found && (found.accounts.length === 0 ? h('p', { class: 'muted', text: `Nikogo nie znaleziono${where()}: „${words}”.` }) : h('ol', { class: 'author-accounts author-found', 'aria-label': 'Znalezieni gracze' }, found.accounts.map(foundCard))),
       found?.more && h('p', { class: 'muted small', text: 'Pokazano 20 kont, które ostatnio były w grze. Wpisz więcej liter, żeby zawęzić.' }),
     );
   }

@@ -10,7 +10,7 @@
 //
 // All of it is one for the game's servers, so the comments have addresses of
 // their own, /api/news/talk, beside those of the chat this page is on, and one
-// written on another server says so by its writer's level.
+// written on another server says so under its writer's name.
 
 import { chatLength, lengthState } from '../chat-length.js';
 import { wantConversation } from '../chat-news.js';
@@ -419,13 +419,6 @@ function mountTalk(id) {
     return [words, button];
   }
 
-  const levelOf = ({ level, server }) => {
-    // [Serwery]
-    if (server) return t('poz. {level} · Serwer {server}', { level, server });
-    // [/Serwery]
-    return t('poz. {level}', { level });
-  };
-
   const commentItem = (message) =>
     h(
       'li',
@@ -436,17 +429,20 @@ function mountTalk(id) {
         icon(CLASS_ICONS[message.classId] ?? 'person', { size: 14, className: 'chat-class' }),
         framedName(
           message.server
-            ? h('strong', { class: 'chat-name', text: message.name })
+            ? h('strong', { class: 'change-comment-name', text: message.name })
             : h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: message.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(message.name)), text: message.name }),
           message.nameColor,
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
         message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
-        h('span', { class: 'chat-level', text: levelOf(message) }),
+        h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: stamp(message.createdAt) }),
         h('button', { type: 'button', class: 'quiet-button', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),
       ),
+      // [Serwery]
+      message.server && h('p', { class: 'change-comment-server', text: t('Serwer {server}', { server: message.server }) }),
+      // [/Serwery]
       h('p', { class: 'chat-text' }, hasWay(message) ? withWays(message) : message.text),
       ...translation(message),
     );

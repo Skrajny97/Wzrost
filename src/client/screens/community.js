@@ -444,7 +444,7 @@ function hiddenRow(hidden, show) {
   // those hidden there: on another they stand here too, by a word that says so
   // (src/server/chat.js, hiddenInChat).
   const elsewhere = ({ blocked }) => {
-    others = blocked.map(({ id, name }) => row(t('{name} (w komentarzach)', { name }), async () => elsewhere(await call('POST', '/api/news/talk/hidden', { id }))));
+    others = blocked.map(({ id, name }) => row(t('{name} (w\u00a0komentarzach)', { name }), async () => elsewhere(await call('POST', '/api/news/talk/hidden', { id }))));
     draw();
   };
   if (serverHere() !== OWN_SERVER) call('GET', '/api/news/talk/hidden').then(elsewhere, () => {});

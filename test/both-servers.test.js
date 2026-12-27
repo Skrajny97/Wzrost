@@ -283,6 +283,32 @@ describe('what both servers have together', () => {
     });
   });
 
+  test('a moderator is named once, on either server, and is one on both', async () => {
+    const named = async (server) => (await one(server, "SELECT chat_moderator FROM users WHERE login = 'obcy'")).chat_moderator;
+    const name = (server, moderator) => ask('POST', `${at(server)}/author/chat/moderator`, { cookie: author.cookie, body: { login: 'obcy', moderator } });
+    assert.equal((await name('1', true)).status, 200);
+    assert.deepEqual([await named(0), await named(1)], [1, 1]);
+    assert.equal((await name('0', false)).status, 200);
+    assert.deepEqual([await named(0), await named(1)], [0, 0]);
+    // One who has not been there yet brings it along.
+    const fresh = await signUp('pomocnik');
+    await run(0, "UPDATE users SET chat_moderator = 1 WHERE login = 'pomocnik'");
+    await get('/api/s1/me', fresh.cookie);
+    assert.equal((await one(1, "SELECT chat_moderator FROM users WHERE login = 'pomocnik'")).chat_moderator, 1);
+  });
+
+  test('the Salon Gier of the iPhone app is turned off once for both servers', async () => {
+    const open = async (server) => (await get(`${at(server)}/author/ios-parlour`, author.cookie)).open;
+    assert.deepEqual([await open('0'), await open('1')], [true, true]);
+    assert.equal((await ask('POST', '/api/s1/author/ios-parlour', { cookie: author.cookie, body: { open: false } })).status, 200);
+    assert.deepEqual([await open('0'), await open('1')], [false, false]);
+    assert.equal((await one(1, "SELECT COUNT(*) AS count FROM server_settings WHERE key = 'ios_parlour'")).count, 0);
+    // The first request of the app that server 1 answers hears of it.
+    const said = await ask('POST', '/api/s1/settlement/casino/spin', { cookie: local.cookie, headers: { 'X-Insight-App': 'ios/1' }, body: {} });
+    assert.equal(said.status, 404, JSON.stringify(said.data));
+    await run(0, "UPDATE server_settings SET value = 'on' WHERE key = 'ios_parlour'");
+  });
+
   describe('while only the author gets to server 1', () => {
     before(() => turn({ SERVERS: 'authors' }));
     after(() => turn({ SERVERS: 'on' }));

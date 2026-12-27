@@ -45,6 +45,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             game?.pageShown()
         case "language":
             Texts.language = text("language")
+        case "server":
+            Notifications.shared.played = text("server")
         case "copy":
             UIPasteboard.general.string = text("text")
         case "share":

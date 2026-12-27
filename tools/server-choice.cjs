@@ -106,19 +106,8 @@ async function walk(page, words, { login, name, base, confirm, charactersOf, kno
 }
 
 (async () => {
-  const { createTestHarness } = await import('wrangler');
-  const { twoServers } = await import('./two-servers.mjs');
-  const workers = twoServers({ ENGLISH: 'on' });
-  const server = createTestHarness({ workers });
-  const { url } = await server.listen();
-  const base = `http://localhost:${url.port}`;
-  const databases = [];
-  for (const { config } of workers) {
-    const worker = server.getWorker(config.name);
-    await worker.applyD1Migrations('DB');
-    databases.push((await worker.getEnv()).DB);
-  }
-  const confirm = (login) => databases[0].prepare('UPDATE users SET email_confirmed_at = created_at WHERE login = ?').bind(login).run();
+  const { startServers } = await import('./two-servers.mjs');
+  const { base, databases, confirm, close } = await startServers({ ENGLISH: 'on' });
   const knows = (login) => databases[1].prepare('UPDATE characters SET tutorial = NULL WHERE user_id = (SELECT id FROM users WHERE login = ?)').bind(login).run();
   const charactersOf = (login) => Promise.all(databases.map((database) => database.prepare('SELECT COUNT(*) AS count FROM characters WHERE user_id = (SELECT id FROM users WHERE login = ?)').bind(login).first('count')));
 
@@ -151,6 +140,6 @@ async function walk(page, words, { login, name, base, confirm, charactersOf, kno
     }
   }
   await browser.close();
-  await server.close();
+  await close();
   process.exit(failed ? 1 : 0);
 })();

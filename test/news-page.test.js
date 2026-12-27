@@ -106,10 +106,10 @@ describe('Co nowego? na stronie', () => {
     answers['/api/news/talk'].messages = [COMMENT, { ...elsewhere, id: 9, name: 'Witomira', server: '1' }];
     const { all } = await open('12');
     const [theirs, ours] = all('change-comment');
-    assert.match(theirs.textContent, /Witomira.*poz\. 40 · Serwer 1/s);
+    assert.match(theirs.textContent, /Witomira.*poz\. 40.*Serwer 1.*Ładna\./s);
     assert.ok(!ours.textContent.includes('Serwer'));
-    const name = (node) => node.find((one) => one.classList.contains('chat-name'))[0].tagName;
-    assert.deepEqual([name(theirs), name(ours)], ['STRONG', 'BUTTON']);
+    const button = (node) => node.find((one) => one.classList.contains('chat-name')).length;
+    assert.deepEqual([button(theirs), button(ours)], [0, 1]);
     const sheet = globalThis.document.createElement('dialog');
     page.places.set('#sheet', [sheet]);
     const ways = async (node) => {

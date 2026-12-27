@@ -22,6 +22,10 @@ final class Notifications: NSObject, @preconcurrency UNUserNotificationCenterDel
     /// Where the phone's address goes (GameViewController).
     var server: GameServer?
 
+    /// The game's server the page plays on, as it says once the game is open
+    /// (src/client/server.js): "0" is the game's own.
+    var played = "0"
+
     /// The place of a notification that opened the app, before the page is there.
     private var waiting: String?
     private static let wanted = "notifications"
@@ -90,9 +94,19 @@ final class Notifications: NSObject, @preconcurrency UNUserNotificationCenterDel
         return hash
     }
 
-    /// With the game in front of the player, it shows the same news itself.
+    /// The game's server a place is on: "#/s1/walka" names it. Without a number,
+    /// as while the game has one server, none.
+    static func server(of place: String) -> String? {
+        place.firstMatch(of: #/^\#\/s([0-9])\//#).map { String($0.output.1) }
+    }
+
+    /// With the game in front of the player, it shows the same news itself; but
+    /// of the server it is on alone, so the news of another come over it.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.content.userInfo["always"] as? Bool == true ? [.banner, .sound] : []
+        let message = notification.request.content.userInfo
+        if message["always"] as? Bool == true { return [.banner, .sound] }
+        guard let place = Self.place(in: message), let from = Self.server(of: place), from != played else { return [] }
+        return [.banner, .sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {

@@ -996,7 +996,7 @@ export default {
     // iPhone app where it comes from it (platform.js), with the Salon
     // Gier's games as the author left them there (parlour.js).
     const ios = fromIosApp(request);
-    return runOnPlatform({ ios, parlour: !ios || (await parlourOpen(env.DB)) }, () =>
+    return runOnPlatform({ ios, parlour: !ios || (await parlourOpen(env)) }, () =>
       runInLanguage(requestLanguage(request), () => {
         if (!url.pathname.startsWith('/api/')) {
           return new Response(t('Nie znaleziono strony.'), {

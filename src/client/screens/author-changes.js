@@ -110,12 +110,12 @@ export function createChangeRatings({ read, write, render }) {
         icon(CLASS_ICONS[comment.classId] ?? 'person', { size: 14, className: 'chat-class' }),
         h('strong', { class: 'change-comment-name', text: comment.name }),
         h('span', { class: 'chat-level', text: `poz. ${comment.level}` }),
-        // [Serwery]
-        comment.server && h('span', { class: 'chat-level', text: `· Serwer ${comment.server}` }),
-        // [/Serwery]
         comment.vote && h('span', { class: `change-said change-said--${comment.vote}`, role: 'img', 'aria-label': comment.vote === 'up' ? 'łapka w górę' : 'łapka w dół' }, icon(comment.vote === 'up' ? 'thumbUp' : 'thumbDown', { size: 16 })),
         h('time', { class: 'chat-time', datetime: new Date(comment.createdAt).toISOString(), text: dateTimeFormat.format(new Date(comment.createdAt)) }),
       ),
+      // [Serwery]
+      comment.server && h('p', { class: 'change-comment-server', text: `Serwer ${comment.server}` }),
+      // [/Serwery]
       h('p', { class: 'chat-text', text: comment.text }),
       comment.reports > 0 && h('p', { class: 'change-note', text: `Zgłoszenia: ${comment.reports}${comment.hidden ? ', ukryty do Twojej decyzji' : ''}.` }),
       h(
