@@ -1,0 +1,27 @@
+{
+  "id": "rider6-skin-system-male-fine3",
+  "tool": "pixellab generate-image-v2",
+  "description": "A tall slim young knight of an ancient magical System, riding. Face first: clean and clear, seen exactly from the side: a handsome clean-shaven young man, light natural skin, one clear open eye with a bright turquoise iris and a white glint, a straight nose, a closed mouth, a softly shaded cheek and jaw, a firm chin. A close-fitting helmet plate of brushed steel lies flat on his forehead from the hair down to the eyebrow, follows the curve of the skull, and goes on as a narrow cheek guard in front of the ear down to the jaw; one thin upright line of glowing turquoise light runs down its front over the brow. Below it the eye, the nose, the cheek and the mouth are free. No peak, no cap. Short black hair shows above and behind it. A slim well-built figure with long limbs: a small head on a visible neck, a long back, a narrow waist, small rounded shoulder plates no wider than the shoulder, well below the chin. Close slim plate armour of dark graphite steel, every plate edged with one thin glowing turquoise line, a small round crystal of turquoise light on the chest, slender forearm plate, small dark gauntlet, small knee plate, slim greave. Behind the back one narrow folded wing of bright turquoise light hangs close along the back down to the saddle, long feathers in steps of light and shade; under it a dark torn cloak hangs calm in one narrow shape. Seen exactly from the side in strict profile, facing right, upright on a saddle that is not drawn, long straight back; both forearms forward, the hands together on short thin brown reins; only the near leg: the long slim upper leg level to the knee, the slim lower leg hanging straight down to one whole boot, toes to the right; no second foot. Everything hangs calm. The whole figure inside the image with room around it, exactly as big as in the first picture, not larger; no horse, no weapon, nothing flying about, no background. One whole figure, crisp dark outline, soft shading; the face in its own whole pixels.",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/insight9-sm-88.png",
+      "usage": "this same rider almost finished, drawn on these very pixels: keep everything exactly, the pose, the place, the size, the slim figure with its natural shoulders, the small head on its neck, the steel visor with its line of light, the open eye, the nose, the mouth, the narrow waist, the long slim leg, the folded wing, the cloak at rest, all colours; paint the whole rider once more, crisp and rich in detail, every plate and joint whole, with the face as clear as here"
+    },
+    {
+      "path": "art/inputs/riders/insight8-sm-head.png",
+      "usage": "the head of the same man, enlarged four times: exactly this eye under its dark lash, this nose, this mouth, this shaded cheek and jaw, this steel over the brow and along the cheek; not this size"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the character's look: this same man, the armour, the steel visor with its upright line of light, the hair, the cloak, the wings of light and all the colours, drawn the same way; not the standing pose, not the sword and nothing that is held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08080746369891696
+  },
+  "images": 4
+}
