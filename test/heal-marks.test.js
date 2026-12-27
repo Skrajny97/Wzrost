@@ -54,10 +54,11 @@ describe('the heals wait until they are not wasted (#508)', () => {
       assert.equal(firstUse(evolutionId, skillId, 1 - 0.6 * heal), null, `${skillId}: too little missing`);
       assert.ok(firstUse(evolutionId, skillId, 1 - 1.6 * heal), `${skillId}: enough missing`);
       assert.ok(firstUse(evolutionId, skillId, 0.2), `${skillId} at 20% HP`);
-      // A friend at a fifth of its HP is healed as long as it needs it.
+      // A friend at a fifth of its HP is healed as long as it needs it (in
+      // twenty heals or so, as they are small).
       const healer = form(evolutionId, { only: [skillId], id: 'a0' });
       const friend = form(evolutionId, { only: [], id: 'a1' });
-      const { events } = simulateFight({ allies: [healer, { ...friend, hp: Math.round(0.2 * friend.maxHp) }], enemies: [gentle(healer.level)], rng: createRng(`znowu:${skillId}`), content, record: true, maxActions: 60 });
+      const { events } = simulateFight({ allies: [healer, { ...friend, hp: Math.round(0.2 * friend.maxHp) }], enemies: [gentle(healer.level)], rng: createRng(`znowu:${skillId}`), content, record: true, maxActions: 100 });
       // No longer hurt enough for another at the end.
       const after = events.findLast((event) => event.target === 'a1' && event.hp !== undefined).hp / friend.maxHp;
       const given = healer.skills.find((one) => one.id === skillId).params.heal;

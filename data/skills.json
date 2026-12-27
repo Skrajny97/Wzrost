@@ -182,8 +182,8 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "heal",
     "mana": 140,
-    "cooldown": 8,
-    "params": { "heal": [0.1, 0.16] }
+    "cooldown": 6,
+    "params": { "heal": [0.08, 0.111] }
   },
   {
     "id": "exorcism",
