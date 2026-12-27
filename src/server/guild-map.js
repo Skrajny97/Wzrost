@@ -1063,7 +1063,10 @@ export async function getGuildMap(context) {
 
 // GET /api/guild/map/trip?five=12: the fights of a five that is home, for the
 // members of its guild and whoever sat in it: worked out again from its
-// copies and its seed, blow by blow.
+// copies and its seed, blow by blow, by today's rules. Where those end the
+// trip otherwise than it ended, as they changed since it set out, no fights:
+// a five that won would be seen falling (0.8.91, up to one in five of those
+// before it).
 export async function getFiveTrip(context) {
   const { player, db } = await requireMapPlayer(context);
   const { row } = player;
@@ -1083,6 +1086,7 @@ export async function getFiveTrip(context) {
   const place = five.place >= DOOR ? map.doors.find((door) => DOOR + door.band === five.place) : map.places.find((one) => one.id === five.place);
   const crew = JSON.parse(five.crew);
   const trip = fiveTrip({ fighters: crew, guard: place, strength: five.strength, seed: five.seed, record: true }, content());
+  if (trip.won !== (five.won === 1)) throw refused('otherRules');
   return json({
     five: id,
     won: trip.won,

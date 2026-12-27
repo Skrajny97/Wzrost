@@ -2877,6 +2877,10 @@
     "0.8.91": {
       "title": "Version 0.8.91",
       "body": "- A big round of balance changes: classes and their evolutions now stand on more even ground.\n- The same rules of fighting hold across the whole game: on explorations, in the Arena, in Invasions and in the Towers.\n- Every evolution still makes your character clearly stronger."
+    },
+    "0.8.92": {
+      "title": "Version 0.8.92",
+      "body": "- Invasions: both sides have even chances again, also when characters of different levels fight.\n- The Generous Feast is over. The winter quests end on December 27 at midnight, so claim today's rewards. The snow stays until the end of December.\n- In the simplified mode the Enchantress shows whose Power a new affix changes: your character's or a companion's.\n- The narrator tells you of the Brotherhood Oak when you open its window, and no longer mentions things that are gone from the game.\n- A replay of a fight at the Expedition Gate no longer shows another ending than the real one."
     }
   }
 }

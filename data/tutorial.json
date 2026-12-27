@@ -578,7 +578,7 @@
       "kind": "point",
       "chapter": "quick-hunts",
       "text": [
-        "A gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
+        "Gdy zabraknie Ci czasu na długą wyprawę, sięgnij po Szybkie Polowanie. Czeka w Walce, pod „Wyrusz”."
       ],
       "voice": "audio/narration/community-ending.mp3"
     },
@@ -818,7 +818,7 @@
       "kind": "point",
       "chapter": "community",
       "text": [
-        "U góry przełączasz zakładki: Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu."
+        "Znajomi, Ranking, Gildia, Przymierze i Sława. Przymierze założysz od 10. poziomu."
       ],
       "voice": "audio/narration/community-tabs.mp3"
     },

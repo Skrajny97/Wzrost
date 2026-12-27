@@ -591,7 +591,7 @@ test('while the narrator has the screen, the rows of tabs scroll with the page',
 
 test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre Gody's card after it", async () => {
   place(mark('quick-hunt'));
-  const fresh = () => character({ level: 2, features: ['stats', 'quick-hunts'], read: intro, quests: { winter: { quests: [] } } });
+  const fresh = () => character({ level: 2, features: ['stats', 'quick-hunts'], read: intro, quests: { winter: { calendar: true, quests: [] } } });
   state.character = fresh();
   globalThis.location.hash = '#/walka';
   narrator.narrate('#/walka');
@@ -611,6 +611,18 @@ test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre
   assert.equal(cards().length, 1);
   assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
   globalThis.location.hash = '#/walka';
+});
+
+test('after Christmas Eve nothing is told of Szczodre Gody, though the winter quests go on', () => {
+  const read = [...intro, 'quick-hunts-welcome', 'community-ending'];
+  const told = (quests) => {
+    state.character = character({ level: 2, features: ['stats', 'quick-hunts'], read, quests: { winter: quests } });
+    narrator.narrate('#/walka');
+    return cards().length;
+  };
+  assert.equal(told({ calendar: false, quests: [{ done: true }] }), 0);
+  assert.equal(told({ calendar: true, quests: [] }), 1);
+  assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
 });
 
 test("Szybkie Polowanie's card takes the player to it from any screen, as the introduction ends on the Encyklopedia", async () => {

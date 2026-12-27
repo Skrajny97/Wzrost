@@ -17,8 +17,9 @@
 // clearly stronger one, whom the Kara Najeźdźcy holds back.
 //
 // `fit`: the same fights with penalties drawn at random, and what the chance
-// hangs on: the strengths' ratio, the levels' and the penalty
-// (strength.even, steep and levels in data/invasions.json come from it).
+// hangs on: the strengths' ratio with the levels' HP in it (levelStrength),
+// the levels' and the penalty (strength.even, steep and levels in
+// data/invasions.json come from it).
 //
 // `season`: by the formulas alone, no fights: the players active in a week by
 // the game's census (sums only, 21.12.2026) and the Moc its characters of a
@@ -115,7 +116,7 @@ export function trials(level, count, content, { each = 8, penalties = null } = {
           }
           const penalty = penalties ? penalties(ratio, rng) : invasions.invaderPenalty(ratio, content);
           if (penalty === null) continue;
-          rows.push({ side: side.name, ratio, reach: null, penalty, levels: foe.level / level, raw: foe.power / ending.power, share: ending.share, classId: one.classId, foeClass: foe.classId, won: defence(ending, foe, penalty, `${level}:${one.index}:${at}:${index}`, content) });
+          rows.push({ side: side.name, ratio, reach: null, penalty, levels: foe.level / level, raw: (foe.power / ending.power) * invasions.levelStrength(foe.level, level, content), share: ending.share, classId: one.classId, foeClass: foe.classId, won: defence(ending, foe, penalty, `${level}:${one.index}:${at}:${index}`, content) });
         }
       }
     }

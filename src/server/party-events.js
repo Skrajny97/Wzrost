@@ -69,11 +69,14 @@ export async function tripEvent(db, { row, activity, trip, hunt, area, now }) {
   const leader = trip.roster[0];
   const partners = new Map((hunt.partners ?? []).map((one) => [one.id, one]));
   const members = trip.roster.map((one) => {
-    const manaEnd = one.id === row.id ? hunt.manaEnd : partners.get(one.id)?.manaEnd;
+    // The HP with its most then, so the event's fight takes the share left
+    // (hpKept), whatever the HP does before someone chooses.
+    const { hpEnd = one.hp, maxHp, manaEnd } = one.id === row.id ? hunt : (partners.get(one.id) ?? {});
     return {
       id: one.id,
       name: one.name,
-      hpEnd: one.id === row.id ? hunt.hpEnd : (partners.get(one.id)?.hpEnd ?? one.hp),
+      hpEnd,
+      ...(maxHp !== undefined && { maxHp }),
       ...(manaEnd !== undefined && { manaEnd }),
       ...(one.copy && { copy: true, character: one.character, equipped: one.equipped }),
     };
@@ -132,15 +135,17 @@ export function tripLine(eventRow) {
 
 // Those who went, as the event is resolved: each still there, as it is now,
 // with its HP and mana at the trip's end (an event kept before 1220 B has
-// no mana: full); a copy as it set out.
+// no mana: full; one kept before 0.8.92 no most of the HP then: the points);
+// a copy as it set out.
 async function membersNow(db, eventRow) {
   const listed = JSON.parse(eventRow.members);
   const loaded = await Promise.all(listed.map((one) => (one.copy ? null : loadCharacter(db, one.id))));
   return listed.flatMap((one, index) => {
-    const mana = one.manaEnd !== undefined ? { manaEnd: one.manaEnd } : {};
-    if (one.copy) return [{ id: one.id, name: one.name, hpEnd: one.hpEnd, ...mana, character: one.character, equipped: one.equipped }];
+    const { hpEnd, maxHp, manaEnd } = one;
+    const left = { hpEnd, ...(maxHp !== undefined && { maxHp }), ...(manaEnd !== undefined && { manaEnd }) };
+    if (one.copy) return [{ id: one.id, name: one.name, ...left, character: one.character, equipped: one.equipped }];
     const member = loaded[index];
-    return member ? [{ id: one.id, name: member.row.name, hpEnd: one.hpEnd, ...mana, character: engineCharacter(member.row), equipped: equippedItems(member) }] : [];
+    return member ? [{ id: one.id, name: member.row.name, ...left, character: engineCharacter(member.row), equipped: equippedItems(member) }] : [];
   });
 }
 
