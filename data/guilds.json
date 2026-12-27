@@ -403,7 +403,7 @@
       "nemesis": "Nemezis",
       "how": [
         "Codziennie o północy staje przed Bramą nowy boss, od poniedziałku do soboty.",
-        "Gdy pokonacie wszystkich sześciu, w niedzielę przyjdzie Nemezis. Jest najsilniejsza z nich i zostaje tylko do północy.",
+        "Gdy pokonacie wszystkich sześciu, w niedzielę przyjdzie Nemezis. To najsilniejszy boss tygodnia i zostaje tylko do północy.",
         "Masz {attacks} dziennie na wszystkich bossów Bramy razem, osobno od ataków na Bestię.",
         "Każdy walczy z bossem na swoim poziomie, a HP bossa zależy od liczby i siły członków, którzy grali w ostatnich {days} dniach.",
         "Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.",
@@ -876,7 +876,7 @@
       "guardianFell": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}.",
       "guardianLast": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}. Trasa tygodnia przebyta!",
       "gateFell": "Boss Bramy pokonany: {monster}. Ostatni cios: {name}.",
-      "gateLast": "Nemezis pokonana: {monster}! Ostatni cios: {name}.",
+      "gateLast": "Nemezis pokonane: {monster}! Ostatni cios: {name}.",
       "mapRoad": "{place}: zadanie wykonane, dalsza droga za Bramą jest otwarta!",
       "mapHeart": "Droga do Serca mapy jest otwarta! W niedzielę zaatakujecie jego drzwi.",
       "mapDoor": "Drzwi Serca mapy wyważone: {fallen} z {doors}.",
