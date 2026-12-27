@@ -170,8 +170,8 @@
       "id": "place-levels",
       "topic": "start",
       "screen": "combat",
-      "question": "Dlaczego ta sama wyprawa nie robi się łatwiejsza, gdy awansuję?",
-      "answer": "Dopóki Twój poziom mieści się w poziomach miejsca, stwory rosną razem z Tobą. Gdy je przekroczysz, przestają rosnąć i wyprawa robi się dużo łatwiejsza.\nPoziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+      "question": "Czy stwory rosną razem ze mną?",
+      "answer": "Nie. Ten sam stwór na tym samym poziomie ma zawsze tyle samo HP i bije tak samo mocno, kto by z nim nie walczył. Każdy awans i każdy lepszy przedmiot pomaga więc od razu, a im niższe miejsce wybierzesz, tym łatwiejsza wyprawa.\nSilniejsze stwory spotkasz tylko na Trudnej i na Piekielnej wyprawie. Poziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
     },
     {
       "id": "defeat",

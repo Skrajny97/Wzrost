@@ -48,14 +48,14 @@ import {
 } from '../src/engine/index.js';
 import { contentIn } from '../src/server/content.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.laboratory;
 const HOUR = 3600000;
 const technology = (id) => laboratoryTechnology(id, content);
-// The newest place's stronger creatures aside, as in guild-seat.test.js.
-const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, huntCurve: [], newestPlace: null } } };
+// The creatures as weak as outside the trips, as in guild-seat.test.js.
+const calm = easyCreatures(content);
 
 describe('the Laboratorium Gildii in the engine', () => {
   test("eight technologies: the Siedziba's four by their ids, with their rules, and four new ones", () => {

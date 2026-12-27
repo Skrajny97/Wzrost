@@ -6,12 +6,34 @@
 // stronger for whom it was the newest: „Nie chcemy takich sztucznych
 // mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co
 // robimy i co ruszymy w kwestiach balansu”. Only the difficulty the player
-// chooses and sees (Trudna, Piekielna) makes a creature stronger.
+// chooses and sees (Trudna, Piekielna) makes a creature stronger. Outside
+// the trips each module has a table of its own by the creature's level
+// (strengthByLevel) on the numbers the creature has there (outsideTrips), the
+// same for everyone too. Two rules of the modules still look at who fights,
+// and are older than this one: the Labirynt's `fit`, measured with the party
+// on the day's first fight, and towerHelp of the Wieża Przymierzy, by the
+// helpers' Moc.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { areaOpenFor, challengeStrength, combatantView, encounterCombatants, monsterCombatant, simulateHunt } from '../src/engine/index.js';
+import {
+  areaOpenFor,
+  beastLairs,
+  challengeStrength,
+  combatantView,
+  encounterCombatants,
+  guildBeastFight,
+  labyrinthStrength,
+  monsterCombatant,
+  outsideTrips,
+  portalFight,
+  simulateHunt,
+  strengthAt,
+  towerSides,
+  trialHallFights,
+  worldBossFight,
+} from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -109,5 +131,56 @@ describe('one creature, one strength', () => {
     }
     for (const rule of ['newestPlace', 'huntCurve', 'classLevelCurve', 'mythGame', 'perPlayer', 'soloGrowth']) assert.equal(content.balance.monsters[rule], undefined, rule);
     assert.equal(content.balance.challenge.strength, undefined);
+  });
+});
+
+describe('outside the trips: a table of the module by the creature\'s level', () => {
+  const HIGH = [60, 130, 249, 250, 400];
+  // One character at each of these class levels, all else the same.
+  const each = (level) => {
+    const { character, equipped } = player(level);
+    return HIGH.map((classLevel) => ({ character: { ...character, level, classLevel }, equipped, name: 'Próba' }));
+  };
+  const same = (seen, what) => {
+    assert.ok(seen.length > 1 && seen[0].length > 0, what);
+    for (const one of seen) assert.deepEqual(one, seen[0], what);
+  };
+  const stands = (views) => views.map((view) => `${view.monsterId ?? view.name} ${view.level}: ${view.maxHp} HP, ${view.damage}`);
+
+  test('the Portale, the Wieża Solo, the Sala prób, the Labirynt, the Leże and the Postrachy: the same creatures for class levels 60–400', () => {
+    for (const stage of [20, 180, 400]) same(each(180).map((one) => stands(portalFight({ ...one, portalId: 'gold', stage, seed: 'p' }, content).fights[0].enemiesView)), `portal ${stage}`);
+    for (const floor of [5, 120, 300]) same(each(180).map((one) => towerSides({ ...one, floor }, content).enemies.map((unit) => [unit.monsterId, unit.maxHp, unit.weapon.min, unit.weapon.max])), `floor ${floor}`);
+    for (const area of [content.areas[7], content.areas[30], content.areas[52]]) {
+      same(each(area.minLevel).map((one) => stands(trialHallFights({ ...one, area, seed: 's' }, content).fights[0].enemiesView)), `hall ${area.id}`);
+    }
+    const lair = beastLairs(content)[4];
+    for (const level of [80, 220]) same(each(180).map((one) => stands(guildBeastFight({ ...one, beast: { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 }, seed: 'b' }, content).replay.enemies)), `beast ${level}`);
+    const [boss] = content.worldBosses.bosses.slice(6);
+    same(each(180).map((one) => stands(worldBossFight({ ...one, boss: { id: boss.id, region: boss.region, level: 170, hp: 1e9, maxHp: 1e9 }, seed: 'w' }, content).replay.enemies)), 'world boss');
+    // The Labirynt's own part, before the fit measured with the party.
+    assert.deepEqual(
+      labyrinthStrength(1, 'fight', 140, content),
+      strengthAt(140, content.labyrinth.strengthByLevel).map((times, index) => times * content.labyrinth.levels[0].strength[index]),
+    );
+  });
+
+  test('on the numbers a creature has there: those of before for every creature whose trip numbers hold its place\'s strength', () => {
+    for (const monster of Object.values(content.monstersById)) {
+      const there = outsideTrips(monster);
+      if (!monster.outsideTrips) assert.deepEqual(there, { damageFactor: monster.attack.damageFactor, hpFactor: monster.hpFactor }, monster.id);
+      const [unit] = encounterCombatants({ members: [{ monsterId: monster.id, level: 100 }] }, content, { outside: true });
+      const plain = monsterCombatant({ monsterId: monster.id, monster: { ...monster, hpFactor: there.hpFactor, attack: { ...monster.attack, damageFactor: there.damageFactor }, shapes: undefined }, level: 100, id: 'e0' }, content);
+      assert.equal(unit.maxHp, plain.maxHp, monster.id);
+      assert.deepEqual([unit.weapon.min, unit.weapon.max], [plain.weapon.min, plain.weapon.max], monster.id);
+    }
+  });
+
+  test('strengthAt: as the first point before it, straight between two, as the last past it; one number for both', () => {
+    const points = [[10, 1, 2], [20, 3, 4]];
+    assert.deepEqual(strengthAt(5, points), [1, 2]);
+    assert.deepEqual(strengthAt(15, points), [2, 3]);
+    assert.deepEqual(strengthAt(20, points), [3, 4]);
+    assert.deepEqual(strengthAt(99, points), [3, 4]);
+    assert.deepEqual(strengthAt(15, [[10, 1], [20, 2]]), [1.5, 1.5]);
   });
 });

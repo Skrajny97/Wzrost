@@ -26,8 +26,8 @@
       "base": { "strength": 6, "dexterity": 2, "vitality": 5, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 2, "will": 3 },
       "growth": { "strength": 2.5, "dexterity": 0.5, "vitality": 3, "endurance": 2.5, "perception": 0.5, "will": 1 }
     },
-    "attack": { "name": "Szarża", "sound": "charge", "fx": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.814, "variance": 0.3 },
-    "hpFactor": 0.903,
+    "attack": { "name": "Szarża", "sound": "charge", "fx": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.715, "variance": 0.3 },
+    "hpFactor": 0.826,
     "outsideTrips": { "$comment": "Cios i HP stwora poza wyprawami, czyli jego liczby sprzed 27.12.2026, gdy siła jego miejsca weszła w attack.damageFactor i hpFactor. Czytają je Labirynt, Wieże, Portale, Sala prób, walki zdarzeń, Leże, strażnicy Podboju, Wyprawa Gildii, karty Talii Systemu i podgląd umiejętności (outsideTrips w src/engine/combatant.js), każdy moduł ze swoją tabelą siły według poziomu (strengthByLevel w jego danych). Wyprawy, szacowanie zagrożenia i Poszukiwani biorą attack.damageFactor i hpFactor.", "damageFactor": 0.55, "hpFactor": 0.7 },
     "armorFactor": 0.5,
     "reward": { "xp": 1.2, "gold": 0.8 }
@@ -43,8 +43,8 @@
       "base": { "strength": 2, "dexterity": 7, "vitality": 2, "endurance": 1, "intellect": 2, "wisdom": 2, "perception": 5, "will": 2 },
       "growth": { "strength": 1, "dexterity": 2.5, "vitality": 1.5, "endurance": 0.5, "perception": 1.5, "will": 0.5 }
     },
-    "attack": { "name": "Dziobnięcie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 0.72, "variance": 0.2 },
-    "hpFactor": 0.592,
+    "attack": { "name": "Dziobnięcie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 0.84, "variance": 0.2 },
+    "hpFactor": 0.664,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.4 },
     "armorFactor": 0.1,
     "reward": { "xp": 0.6, "gold": 0.4 }
@@ -64,11 +64,11 @@
       "name": "Ukąszenie", "sound": "bite", "fx": "venom-bite",
       "category": "physical",
       "scaling": "dexterity",
-      "damageFactor": 0.895,
+      "damageFactor": 0.765,
       "variance": 0.2,
       "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 }
     },
-    "hpFactor": 0.716,
+    "hpFactor": 0.639,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.45 },
     "armorFactor": 0.2,
     "magicResist": { "base": 1.25, "perLevel": 0.375 },
@@ -122,11 +122,11 @@
       "name": "Jadowite ukąszenie", "sound": "bite", "fx": "venom-bite",
       "category": "physical",
       "scaling": "dexterity",
-      "damageFactor": 0.968,
+      "damageFactor": 1.42,
       "variance": 0.2,
       "dot": { "effect": "poisoned", "chance": 0.5, "power": 0.4, "ticks": 3 }
     },
-    "hpFactor": 0.925,
+    "hpFactor": 1.22,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.5 },
     "armorFactor": 0.3,
     "magicResist": { "base": 1.875, "perLevel": 0.375 },
@@ -168,10 +168,10 @@
       "sound": "bite", "fx": "pounce",
       "category": "physical",
       "scaling": "dexterity",
-      "damageFactor": 1.21,
+      "damageFactor": 1.77,
       "variance": 0.25
     },
-    "hpFactor": 1.29,
+    "hpFactor": 1.71,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.7 },
     "armorFactor": 0.35,
     "magicResist": { "base": 1.25, "perLevel": 0.25 },
@@ -191,8 +191,8 @@
       "base": { "strength": 3, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 4, "will": 2 },
       "growth": { "strength": 1.6, "dexterity": 2.1, "vitality": 2.1, "endurance": 1.2, "perception": 1, "will": 0.5 }
     },
-    "attack": { "name": "Rój ukąszeń", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 1.09, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.11,
+    "attack": { "name": "Rój ukąszeń", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 1.59, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.46,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.2,
     "magicResist": { "base": 1.25, "perLevel": 0.25 },
@@ -235,7 +235,7 @@
       "sound": "bite", "fx": "venom-bite",
       "category": "physical",
       "scaling": "strength",
-      "damageFactor": 1.45,
+      "damageFactor": 2.12,
       "variance": 0.3,
       "dot": {
         "effect": "poisoned",
@@ -244,7 +244,7 @@
         "ticks": 3
       }
     },
-    "hpFactor": 2.04,
+    "hpFactor": 2.68,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 1.1 },
     "armorFactor": 0.4,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -297,8 +297,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 3, "endurance": 1, "intellect": 2, "wisdom": 3, "perception": 7, "will": 3 },
       "growth": { "strength": 1, "dexterity": 2, "vitality": 1.5, "endurance": 0.5, "perception": 2, "will": 0.5 }
     },
-    "attack": { "name": "Uderzenie szponów", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.81, "variance": 0.25 },
-    "hpFactor": 0.666,
+    "attack": { "name": "Uderzenie szponów", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.945, "variance": 0.25 },
+    "hpFactor": 0.747,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "reward": { "xp": 0.8, "gold": 0.5 }
@@ -384,8 +384,8 @@
       "base": { "strength": 6, "dexterity": 4, "vitality": 5, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 3, "will": 3 },
       "growth": { "strength": 2.5, "dexterity": 1, "vitality": 3, "endurance": 2, "perception": 0.5, "will": 1 }
     },
-    "attack": { "name": "Cios porożem", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.888, "variance": 0.25 },
-    "hpFactor": 0.903,
+    "attack": { "name": "Cios porożem", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 0.78, "variance": 0.25 },
+    "hpFactor": 0.826,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.7 },
     "armorFactor": 0.4,
     "reward": { "xp": 1.2, "gold": 0.8 }
@@ -417,8 +417,8 @@
       "base": { "strength": 2, "dexterity": 7, "vitality": 2, "endurance": 1, "intellect": 1, "wisdom": 1, "perception": 5, "will": 2 },
       "growth": { "strength": 1, "dexterity": 2.5, "vitality": 1.5, "endurance": 0.5, "perception": 1.5, "will": 0.5 }
     },
-    "attack": { "name": "Żądła", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.697, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 0.636,
+    "attack": { "name": "Żądła", "sound": "peck", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 0.595, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 0.568,
     "outsideTrips": { "damageFactor": 0.35, "hpFactor": 0.4 },
     "armorFactor": 0.05,
     "magicResist": { "base": 1.25, "perLevel": 0.375 },
@@ -436,8 +436,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 5, "endurance": 3, "intellect": 8, "wisdom": 6, "perception": 5, "will": 6 },
       "growth": { "dexterity": 1.5, "vitality": 3, "intellect": 3, "wisdom": 1, "will": 1.5 }
     },
-    "attack": { "name": "Piorun", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.888, "variance": 0.3 },
-    "hpFactor": 1.29,
+    "attack": { "name": "Piorun", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 0.78, "variance": 0.3 },
+    "hpFactor": 1.18,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 1.0 },
     "armorFactor": 0.25,
     "magicResist": { "base": 2.5, "perLevel": 0.5 },
@@ -455,8 +455,8 @@
       "base": { "strength": 10, "dexterity": 3, "vitality": 10, "endurance": 8, "intellect": 1, "wisdom": 2, "perception": 4, "will": 6 },
       "growth": { "strength": 3.5, "dexterity": 0.5, "vitality": 4, "endurance": 3, "perception": 0.5, "will": 1.5 }
     },
-    "attack": { "name": "Szarża odyńca", "sound": "charge", "fx": "charge", "category": "physical", "scaling": "strength", "damageFactor": 1.04, "variance": 0.3 },
-    "hpFactor": 2.06,
+    "attack": { "name": "Szarża odyńca", "sound": "charge", "fx": "charge", "category": "physical", "scaling": "strength", "damageFactor": 0.91, "variance": 0.3 },
+    "hpFactor": 1.89,
     "outsideTrips": { "damageFactor": 0.7, "hpFactor": 1.6 },
     "armorFactor": 0.7,
     "reward": { "xp": 1.0, "gold": 1.0 }
@@ -576,8 +576,8 @@
       "base": {"strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 2},
       "growth": {"strength": 2, "dexterity": 2.6, "vitality": 2.3, "endurance": 1.2, "perception": 1.2, "will": 0.5}
     },
-    "attack": {"name": "Ugryzienie wydry", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 1.76, "variance": 0.2},
-    "hpFactor": 1.43,
+    "attack": {"name": "Ugryzienie wydry", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 2.9, "variance": 0.2},
+    "hpFactor": 2.11,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.6 },
     "armorFactor": 0.25,
     "reward": {"xp": 1.0, "gold": 0.75}
@@ -594,7 +594,7 @@
       "growth": {"strength": 1, "dexterity": 2.5, "vitality": 1.6, "endurance": 0.5, "perception": 1.5, "will": 0.5}
     },
     "attack": {"name": "Kłujka", "sound": "peck", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 2.32, "variance": 0.2, "drain": 0.6},
-    "hpFactor": 1.48,
+    "hpFactor": 1.47,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.42 },
     "armorFactor": 0.08,
     "reward": {"xp": 0.86, "gold": 0.48}
@@ -629,7 +629,7 @@
       "growth": {"strength": 2.3, "dexterity": 0.8, "vitality": 2.8, "endurance": 2.8, "perception": 0.5, "will": 1}
     },
     "attack": {"name": "Siekacze", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "strength", "damageFactor": 2.64, "variance": 0.2},
-    "hpFactor": 2.26,
+    "hpFactor": 2.27,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.75 },
     "armorFactor": 0.7,
     "reward": {"xp": 1.25, "gold": 0.9}
@@ -698,8 +698,8 @@
       "base": {"strength": 4, "dexterity": 7, "vitality": 2, "endurance": 1, "intellect": 1, "wisdom": 1, "perception": 6, "will": 2},
       "growth": {"strength": 1.8, "dexterity": 2.4, "vitality": 1.3, "endurance": 0.4, "perception": 1.6, "will": 0.5}
     },
-    "attack": {"name": "Atak z nurkowania", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 2.11, "variance": 0.25},
-    "hpFactor": 0.761,
+    "attack": {"name": "Atak z nurkowania", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 2.08, "variance": 0.25},
+    "hpFactor": 0.862,
     "outsideTrips": { "damageFactor": 0.62, "hpFactor": 0.35 },
     "armorFactor": 0.1,
     "reward": {"xp": 0.71, "gold": 0.45}
@@ -715,8 +715,8 @@
       "base": {"strength": 7, "dexterity": 2, "vitality": 9, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 2, "will": 4},
       "growth": {"strength": 2.5, "dexterity": 0.5, "vitality": 3.8, "endurance": 2, "perception": 0.5, "will": 1}
     },
-    "attack": {"name": "Paszcza suma", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 3.3, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
-    "hpFactor": 2.18,
+    "attack": {"name": "Paszcza suma", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.65, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
+    "hpFactor": 2.46,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 1.0 },
     "armorFactor": 0.4,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -733,8 +733,8 @@
       "base": {"strength": 3, "dexterity": 4, "vitality": 5, "endurance": 3, "intellect": 6, "wisdom": 4, "perception": 3, "will": 4},
       "growth": {"strength": 1, "dexterity": 1.2, "vitality": 2.5, "endurance": 1.2, "intellect": 2.4, "wisdom": 1, "will": 1}
     },
-    "attack": {"name": "Jad ropuchy", "sound": "magic", "fx": "spit", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.37, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
-    "hpFactor": 1.31,
+    "attack": {"name": "Jad ropuchy", "sound": "magic", "fx": "spit", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.01, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
+    "hpFactor": 1.48,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.25,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -751,8 +751,8 @@
       "base": {"strength": 9, "dexterity": 3, "vitality": 8, "endurance": 8, "intellect": 1, "wisdom": 1, "perception": 3, "will": 4},
       "growth": {"strength": 3, "dexterity": 0.8, "vitality": 3.2, "endurance": 3, "perception": 0.6, "will": 1}
     },
-    "attack": {"name": "Szczęki krokodyla", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.75, "variance": 0.3},
-    "hpFactor": 1.96,
+    "attack": {"name": "Szczęki krokodyla", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.4, "variance": 0.3},
+    "hpFactor": 2.22,
     "outsideTrips": { "damageFactor": 0.65, "hpFactor": 0.9 },
     "armorFactor": 0.8,
     "reward": {"xp": 1.25, "gold": 0.89}
@@ -768,8 +768,8 @@
       "base": {"strength": 7, "dexterity": 2, "vitality": 8, "endurance": 8, "intellect": 3, "wisdom": 3, "perception": 2, "will": 5},
       "growth": {"strength": 2.5, "dexterity": 0.5, "vitality": 3.2, "endurance": 3, "perception": 0.5, "will": 1.5}
     },
-    "attack": {"name": "Smagnięcie witkami", "sound": "fist", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 3.2, "variance": 0.25},
-    "hpFactor": 2.33,
+    "attack": {"name": "Smagnięcie witkami", "sound": "fist", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 2.54, "variance": 0.25},
+    "hpFactor": 2.27,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.85 },
     "armorFactor": 0.75,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -786,8 +786,8 @@
       "base": {"strength": 2, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 7, "wisdom": 5, "perception": 5, "will": 6},
       "growth": {"strength": 0.5, "dexterity": 1.8, "vitality": 2.2, "endurance": 0.8, "intellect": 2.6, "wisdom": 1, "will": 1.4}
     },
-    "attack": {"name": "Lodowaty dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.52, "variance": 0.2, "drain": 0.4},
-    "hpFactor": 1.64,
+    "attack": {"name": "Lodowaty dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.07, "variance": 0.2, "drain": 0.4},
+    "hpFactor": 1.6,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.6 },
     "armorFactor": 0.15,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -804,8 +804,8 @@
       "base": {"strength": 1, "dexterity": 7, "vitality": 3, "endurance": 1, "intellect": 7, "wisdom": 4, "perception": 5, "will": 5},
       "growth": {"strength": 0.3, "dexterity": 2.2, "vitality": 1.6, "endurance": 0.4, "intellect": 2.6, "wisdom": 1, "will": 1.2}
     },
-    "attack": {"name": "Duszące opary", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.9, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
-    "hpFactor": 1.15,
+    "attack": {"name": "Duszące opary", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.61, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
+    "hpFactor": 1.12,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.42 },
     "armorFactor": 0.05,
     "magicResist": { "base": 3.75, "perLevel": 0.75 },
@@ -841,8 +841,8 @@
       "base": {"strength": 7, "dexterity": 4, "vitality": 5, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6},
       "growth": {"strength": 2.6, "dexterity": 1.2, "vitality": 2.4, "endurance": 2.4, "perception": 0.8, "will": 1.5}
     },
-    "attack": {"name": "Zardzewiały miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 2.43, "variance": 0.25},
-    "hpFactor": 1.31,
+    "attack": {"name": "Zardzewiały miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 2.09, "variance": 0.25},
+    "hpFactor": 1.14,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.65 },
     "armorFactor": 0.55,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -859,8 +859,8 @@
       "base": {"strength": 7, "dexterity": 4, "vitality": 7, "endurance": 5, "intellect": 2, "wisdom": 2, "perception": 3, "will": 5},
       "growth": {"strength": 2.5, "dexterity": 1, "vitality": 3, "endurance": 1.8, "perception": 0.6, "will": 1.2}
     },
-    "attack": {"name": "Wciągnięcie pod wodę", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 2.4, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
-    "hpFactor": 1.62,
+    "attack": {"name": "Wciągnięcie pod wodę", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 2.09, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
+    "hpFactor": 1.4,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.8 },
     "armorFactor": 0.35,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -877,8 +877,8 @@
       "base": {"strength": 6, "dexterity": 1, "vitality": 10, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 1, "will": 5},
       "growth": {"strength": 2.2, "dexterity": 0.3, "vitality": 4, "endurance": 1.5, "perception": 0.3, "will": 1.2}
     },
-    "attack": {"name": "Kwaśny szlam", "sound": "fist", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 2.92, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
-    "hpFactor": 2.12,
+    "attack": {"name": "Kwaśny szlam", "sound": "fist", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 2.34, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
+    "hpFactor": 1.84,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 1.05 },
     "armorFactor": 0.2,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -895,8 +895,8 @@
       "base": {"strength": 3, "dexterity": 7, "vitality": 3, "endurance": 2, "intellect": 2, "wisdom": 1, "perception": 7, "will": 2},
       "growth": {"strength": 1.2, "dexterity": 2.4, "vitality": 1.6, "endurance": 0.6, "perception": 2, "will": 0.5}
     },
-    "attack": {"name": "Rzut błotem", "sound": "fist", "fx": "toss", "category": "physical", "strike": "arrow", "scaling": "dexterity", "damageFactor": 1.83, "variance": 0.3},
-    "hpFactor": 0.909,
+    "attack": {"name": "Rzut błotem", "sound": "fist", "fx": "toss", "category": "physical", "strike": "arrow", "scaling": "dexterity", "damageFactor": 1.56, "variance": 0.3},
+    "hpFactor": 0.79,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.15,
     "reward": {"xp": 0.81, "gold": 0.72}
@@ -913,7 +913,7 @@
       "base": {"strength": 6, "dexterity": 4, "vitality": 10, "endurance": 8, "intellect": 9, "wisdom": 6, "perception": 5, "will": 8},
       "growth": {"strength": 2, "dexterity": 1, "vitality": 4.2, "endurance": 3, "intellect": 2.6, "wisdom": 1, "will": 2}
     },
-    "attack": {"name": "Topiel", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 3.28, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
+    "attack": {"name": "Topiel", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 3.05, "variance": 0.25, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
     "hpFactor": 3.84,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 1.75 },
     "armorFactor": 0.7,
@@ -931,8 +931,8 @@
       "base": {"strength": 3, "dexterity": 8, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 6, "will": 2},
       "growth": {"strength": 1.5, "dexterity": 2.7, "vitality": 1.8, "endurance": 0.5, "perception": 1.6, "will": 0.5}
     },
-    "attack": {"name": "Dziób żurawia", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 1.93, "variance": 0.2},
-    "hpFactor": 0.825,
+    "attack": {"name": "Dziób żurawia", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 1.6, "variance": 0.2},
+    "hpFactor": 0.814,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "reward": {"xp": 0.75, "gold": 0.48}
@@ -948,8 +948,8 @@
       "base": {"strength": 8, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 3, "will": 4},
       "growth": {"strength": 2.8, "dexterity": 0.8, "vitality": 3.6, "endurance": 2.2, "perception": 0.5, "will": 1}
     },
-    "attack": {"name": "Szarża łopatami", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 3.05, "variance": 0.3},
-    "hpFactor": 1.74,
+    "attack": {"name": "Szarża łopatami", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 2.38, "variance": 0.3},
+    "hpFactor": 1.72,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.95 },
     "armorFactor": 0.5,
     "reward": {"xp": 1.19, "gold": 0.84}
@@ -965,7 +965,7 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 5, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 4, "will": 3},
       "growth": {"strength": 1.2, "dexterity": 2, "vitality": 2.6, "endurance": 0.8, "perception": 1, "will": 0.8}
     },
-    "attack": {"name": "Wysysanie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 1.63, "variance": 0.2, "drain": 0.6},
+    "attack": {"name": "Wysysanie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 1.38, "variance": 0.2, "drain": 0.6},
     "hpFactor": 1.47,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.15,
@@ -982,8 +982,8 @@
       "base": {"strength": 3, "dexterity": 8, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 7, "will": 3},
       "growth": {"strength": 1.5, "dexterity": 2.6, "vitality": 1.8, "endurance": 0.5, "perception": 2, "will": 0.6}
     },
-    "attack": {"name": "Szpony z lotu", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.71, "variance": 0.25},
-    "hpFactor": 1.26,
+    "attack": {"name": "Szpony z lotu", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.42, "variance": 0.25},
+    "hpFactor": 0.879,
     "outsideTrips": { "damageFactor": 0.52, "hpFactor": 0.45 },
     "armorFactor": 0.12,
     "reward": {"xp": 0.87, "gold": 0.58}
@@ -999,8 +999,8 @@
       "base": {"strength": 6, "dexterity": 3, "vitality": 6, "endurance": 8, "intellect": 1, "wisdom": 1, "perception": 3, "will": 3},
       "growth": {"strength": 2.2, "dexterity": 0.8, "vitality": 2.6, "endurance": 3.2, "perception": 0.6, "will": 0.8}
     },
-    "attack": {"name": "Szczypce", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 2.55, "variance": 0.2},
-    "hpFactor": 1.96,
+    "attack": {"name": "Szczypce", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 2.11, "variance": 0.2},
+    "hpFactor": 1.37,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.7 },
     "armorFactor": 0.85,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1017,8 +1017,8 @@
       "base": {"strength": 5, "dexterity": 2, "vitality": 7, "endurance": 7, "intellect": 6, "wisdom": 3, "perception": 3, "will": 5},
       "growth": {"strength": 1.2, "dexterity": 0.4, "vitality": 3, "endurance": 2.8, "intellect": 2.2, "wisdom": 0.8, "will": 1.2}
     },
-    "attack": {"name": "Lepkie czułki", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 2.04, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
-    "hpFactor": 1.21,
+    "attack": {"name": "Lepkie czułki", "sound": "magic", "fx": "tentacles", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 1.56, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.4}},
+    "hpFactor": 0.923,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.8 },
     "armorFactor": 0.75,
     "magicResist": { "base": 5.625, "perLevel": 0.875 },
@@ -1035,8 +1035,8 @@
       "base": {"strength": 7, "dexterity": 1, "vitality": 8, "endurance": 9, "intellect": 1, "wisdom": 2, "perception": 2, "will": 5},
       "growth": {"strength": 2.6, "dexterity": 0.4, "vitality": 3.2, "endurance": 3.4, "perception": 0.5, "will": 1.4}
     },
-    "attack": {"name": "Torfowa pięść", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 2.7, "variance": 0.25},
-    "hpFactor": 1.29,
+    "attack": {"name": "Torfowa pięść", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 2.16, "variance": 0.25},
+    "hpFactor": 0.981,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.85 },
     "armorFactor": 0.8,
     "weaknesses": {"fire": 0.5},
@@ -1053,8 +1053,8 @@
       "base": {"strength": 1, "dexterity": 7, "vitality": 3, "endurance": 1, "intellect": 8, "wisdom": 4, "perception": 5, "will": 4},
       "growth": {"strength": 0.3, "dexterity": 2.2, "vitality": 1.6, "endurance": 0.4, "intellect": 2.8, "wisdom": 1, "will": 1}
     },
-    "attack": {"name": "Płomyczek", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.31, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3}},
-    "hpFactor": 0.843,
+    "attack": {"name": "Płomyczek", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.18, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3}},
+    "hpFactor": 0.623,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.4 },
     "armorFactor": 0.05,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1071,8 +1071,8 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 5, "endurance": 3, "intellect": 3, "wisdom": 2, "perception": 4, "will": 4},
       "growth": {"strength": 1.2, "dexterity": 2.1, "vitality": 2.5, "endurance": 1, "perception": 1, "will": 1}
     },
-    "attack": {"name": "Trujący śluz", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 1.76, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.5, "power": 0.4, "ticks": 3}},
-    "hpFactor": 1.27,
+    "attack": {"name": "Trujący śluz", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 1.39, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.5, "power": 0.4, "ticks": 3}},
+    "hpFactor": 0.934,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.25,
     "magicResist": { "base": 5.625, "perLevel": 0.875 },
@@ -1089,8 +1089,8 @@
       "base": {"strength": 8, "dexterity": 3, "vitality": 7, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6},
       "growth": {"strength": 2.8, "dexterity": 0.8, "vitality": 3, "endurance": 2.4, "perception": 0.6, "will": 1.5}
     },
-    "attack": {"name": "Cios szpadlem", "sound": "charge", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 1.94, "variance": 0.3},
-    "hpFactor": 1.16,
+    "attack": {"name": "Cios szpadlem", "sound": "charge", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 1.62, "variance": 0.3},
+    "hpFactor": 0.835,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.8 },
     "armorFactor": 0.5,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -1107,8 +1107,8 @@
       "base": {"strength": 5, "dexterity": 3, "vitality": 8, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 3, "will": 4},
       "growth": {"strength": 2, "dexterity": 0.8, "vitality": 3.4, "endurance": 1.5, "perception": 0.6, "will": 1}
     },
-    "attack": {"name": "Kwaśna ślina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "dexterity", "damageFactor": 1.71, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
-    "hpFactor": 1.23,
+    "attack": {"name": "Kwaśna ślina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "dexterity", "damageFactor": 1.33, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.45, "power": 0.4, "ticks": 3}},
+    "hpFactor": 0.887,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.85 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -1126,8 +1126,8 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 6, "endurance": 4, "intellect": 8, "wisdom": 6, "perception": 5, "will": 7},
       "growth": {"strength": 1, "dexterity": 1.5, "vitality": 3.5, "endurance": 2, "intellect": 2.8, "wisdom": 1, "will": 1.5}
     },
-    "attack": {"name": "Bagienne zaklęcie", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.86, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
-    "hpFactor": 2.52,
+    "attack": {"name": "Bagienne zaklęcie", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.67, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}, "slow": {"effect": "mired", "chance": 0.3, "slow": 0.4}},
+    "hpFactor": 2.14,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 1.1 },
     "armorFactor": 0.35,
     "magicResist": { "base": 6.25, "perLevel": 0.875 },
@@ -1145,8 +1145,8 @@
       "base": {"strength": 10, "dexterity": 2, "vitality": 11, "endurance": 9, "intellect": 1, "wisdom": 2, "perception": 3, "will": 7},
       "growth": {"strength": 3.5, "dexterity": 0.4, "vitality": 4.4, "endurance": 3.2, "perception": 0.5, "will": 1.6}
     },
-    "attack": {"name": "Bagienny uścisk", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 2.07, "variance": 0.3, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
-    "hpFactor": 3.66,
+    "attack": {"name": "Bagienny uścisk", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 1.69, "variance": 0.3, "slow": {"effect": "mired", "chance": 0.4, "slow": 0.45}},
+    "hpFactor": 3.05,
     "outsideTrips": { "damageFactor": 0.65, "hpFactor": 1.8 },
     "armorFactor": 0.75,
     "magicResist": { "base": 6.25, "perLevel": 1 },
@@ -1227,8 +1227,8 @@
       "base": {"strength": 5, "dexterity": 4, "vitality": 5, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 3, "will": 4},
       "growth": {"strength": 2, "dexterity": 1, "vitality": 2.5, "endurance": 1.5, "perception": 0.5, "will": 1}
     },
-    "attack": {"name": "Uderzenie skrzydłem", "sound": "charge", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 0.99, "variance": 0.25},
-    "hpFactor": 0.888,
+    "attack": {"name": "Uderzenie skrzydłem", "sound": "charge", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 1.16, "variance": 0.25},
+    "hpFactor": 0.996,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.6 },
     "armorFactor": 0.3,
     "reward": {"xp": 1.05, "gold": 0.7}
@@ -1244,8 +1244,8 @@
       "base": {"strength": 3, "dexterity": 8, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 6, "will": 2},
       "growth": {"strength": 1.5, "dexterity": 2.5, "vitality": 1.5, "endurance": 1, "perception": 2, "will": 0.5}
     },
-    "attack": {"name": "Szybkie kąśnięcie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 0.9, "variance": 0.2},
-    "hpFactor": 0.592,
+    "attack": {"name": "Szybkie kąśnięcie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.05, "variance": 0.2},
+    "hpFactor": 0.664,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.4 },
     "armorFactor": 0.15,
     "reward": {"xp": 0.85, "gold": 0.6}
@@ -1261,8 +1261,8 @@
       "base": {"strength": 6, "dexterity": 2, "vitality": 5, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 2, "will": 3},
       "growth": {"strength": 2, "dexterity": 0.5, "vitality": 2.5, "endurance": 3, "perception": 0.5, "will": 1}
     },
-    "attack": {"name": "Uścisk żuwaczek", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 1.09, "variance": 0.2},
-    "hpFactor": 0.954,
+    "attack": {"name": "Uścisk żuwaczek", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 0.935, "variance": 0.2},
+    "hpFactor": 0.852,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.6 },
     "armorFactor": 0.8,
     "reward": {"xp": 1.1, "gold": 0.7}
@@ -1278,8 +1278,8 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 7, "will": 3},
       "growth": {"strength": 1.5, "dexterity": 2, "vitality": 1.5, "endurance": 0.5, "perception": 2, "will": 0.5}
     },
-    "attack": {"name": "Atak z lotu", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.995, "variance": 0.25},
-    "hpFactor": 0.716,
+    "attack": {"name": "Atak z lotu", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 0.85, "variance": 0.25},
+    "hpFactor": 0.639,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1296,8 +1296,8 @@
       "base": {"strength": 4, "dexterity": 8, "vitality": 3, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3},
       "growth": {"strength": 2, "dexterity": 2.5, "vitality": 2, "endurance": 1, "perception": 2, "will": 0.5}
     },
-    "attack": {"name": "Pazury żbika", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 0.814, "variance": 0.25},
-    "hpFactor": 0.645,
+    "attack": {"name": "Pazury żbika", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 0.715, "variance": 0.25},
+    "hpFactor": 0.59,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.5 },
     "armorFactor": 0.2,
     "reward": {"xp": 1.15, "gold": 0.8}
@@ -1313,8 +1313,8 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 6, "will": 3},
       "growth": {"strength": 1.5, "dexterity": 2, "vitality": 2, "endurance": 0.5, "perception": 2, "will": 0.5}
     },
-    "attack": {"name": "Pchnięcie dziobem", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 0.74, "variance": 0.25},
-    "hpFactor": 0.645,
+    "attack": {"name": "Pchnięcie dziobem", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 0.65, "variance": 0.25},
+    "hpFactor": 0.59,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": {"xp": 1.1, "gold": 0.75}
@@ -1366,8 +1366,8 @@
       "base": {"strength": 3, "dexterity": 6, "vitality": 3, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 2},
       "growth": {"strength": 1.5, "dexterity": 2, "vitality": 2, "endurance": 1, "perception": 1.5, "will": 0.5}
     },
-    "attack": {"name": "Lepka sieć", "sound": "bite", "fx": "web", "category": "physical", "strike": "arrow", "scaling": "dexterity", "damageFactor": 0.968, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.35}},
-    "hpFactor": 0.925,
+    "attack": {"name": "Lepka sieć", "sound": "bite", "fx": "web", "category": "physical", "strike": "arrow", "scaling": "dexterity", "damageFactor": 1.42, "variance": 0.2, "slow": {"effect": "mired", "chance": 0.35, "slow": 0.35}},
+    "hpFactor": 1.22,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.5 },
     "armorFactor": 0.25,
     "magicResist": { "base": 1.875, "perLevel": 0.375 },
@@ -1401,8 +1401,8 @@
       "base": {"strength": 3, "dexterity": 9, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 8, "will": 3},
       "growth": {"strength": 1.5, "dexterity": 2.5, "vitality": 1.5, "endurance": 0.5, "perception": 2.5, "will": 0.5}
     },
-    "attack": {"name": "Lot nurkowy", "sound": "claw", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 1.82, "variance": 0.25},
-    "hpFactor": 1.05,
+    "attack": {"name": "Lot nurkowy", "sound": "claw", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 1.83, "variance": 0.25},
+    "hpFactor": 1.04,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "reward": {"xp": 0.95, "gold": 0.6}
@@ -1435,8 +1435,8 @@
       "base": {"strength": 2, "dexterity": 4, "vitality": 4, "endurance": 3, "intellect": 8, "wisdom": 6, "perception": 5, "will": 6},
       "growth": {"dexterity": 1, "vitality": 2, "endurance": 1, "intellect": 3, "wisdom": 1.5, "will": 1.5}
     },
-    "attack": {"name": "Mroźne wycie", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.44, "variance": 0.25, "dot": {"effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3}},
-    "hpFactor": 1.26,
+    "attack": {"name": "Mroźne wycie", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.45, "variance": 0.25, "dot": {"effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3}},
+    "hpFactor": 1.25,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.6 },
     "armorFactor": 0.2,
     "magicResist": { "base": 2.5, "perLevel": 0.5 },
@@ -1504,8 +1504,8 @@
       "base": {"strength": 1, "dexterity": 7, "vitality": 3, "endurance": 1, "intellect": 8, "wisdom": 4, "perception": 5, "will": 6},
       "growth": {"strength": 0.3, "dexterity": 2.1, "vitality": 1.6, "endurance": 0.4, "intellect": 2.7, "wisdom": 1, "will": 1.3}
     },
-    "attack": {"name": "Omamiający blask", "sound": "magic", "fx": "lull", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.98, "variance": 0.35},
-    "hpFactor": 1.23,
+    "attack": {"name": "Omamiający blask", "sound": "magic", "fx": "lull", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.9, "variance": 0.35},
+    "hpFactor": 1.2,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.05,
     "magicResist": { "base": 3.75, "perLevel": 0.75 },
@@ -1522,8 +1522,8 @@
       "base": {"strength": 5, "dexterity": 6, "vitality": 5, "endurance": 3, "intellect": 1, "wisdom": 2, "perception": 5, "will": 3},
       "growth": {"strength": 1.8, "dexterity": 2, "vitality": 2.4, "endurance": 1, "perception": 1.2, "will": 0.7}
     },
-    "attack": {"name": "Bitewny trzepot", "sound": "peck", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 1.99, "variance": 0.25},
-    "hpFactor": 1.1,
+    "attack": {"name": "Bitewny trzepot", "sound": "peck", "fx": "gust", "category": "physical", "scaling": "strength", "damageFactor": 1.42, "variance": 0.25},
+    "hpFactor": 1.09,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.6 },
     "armorFactor": 0.2,
     "reward": {"xp": 0.92, "gold": 0.6}
@@ -1539,8 +1539,8 @@
       "base": {"strength": 6, "dexterity": 4, "vitality": 6, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 3, "will": 3},
       "growth": {"strength": 2.2, "dexterity": 1.2, "vitality": 2.6, "endurance": 2.8, "perception": 0.6, "will": 0.8}
     },
-    "attack": {"name": "Chwyt żuwaczek", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 2.06, "variance": 0.2},
-    "hpFactor": 1.82,
+    "attack": {"name": "Chwyt żuwaczek", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 1.84, "variance": 0.2},
+    "hpFactor": 1.27,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.65 },
     "armorFactor": 0.75,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1557,8 +1557,8 @@
       "base": {"strength": 3, "dexterity": 8, "vitality": 3, "endurance": 2, "intellect": 2, "wisdom": 3, "perception": 7, "will": 3},
       "growth": {"strength": 1.5, "dexterity": 2.7, "vitality": 1.8, "endurance": 0.5, "perception": 1.9, "will": 0.6}
     },
-    "attack": {"name": "Bezszelestne szpony", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.68, "variance": 0.25},
-    "hpFactor": 0.68,
+    "attack": {"name": "Bezszelestne szpony", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.52, "variance": 0.25},
+    "hpFactor": 0.519,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "reward": {"xp": 0.86, "gold": 0.57}
@@ -1574,8 +1574,8 @@
       "base": {"strength": 8, "dexterity": 4, "vitality": 8, "endurance": 6, "intellect": 3, "wisdom": 2, "perception": 3, "will": 5},
       "growth": {"strength": 2.8, "dexterity": 1, "vitality": 3.2, "endurance": 2.4, "perception": 0.6, "will": 1.2}
     },
-    "attack": {"name": "Ognisty kęs", "sound": "bite", "fx": "fire-breath", "category": "physical", "scaling": "strength", "damageFactor": 2.24, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.35, "ticks": 3}},
-    "hpFactor": 1.9,
+    "attack": {"name": "Ognisty kęs", "sound": "bite", "fx": "fire-breath", "category": "physical", "scaling": "strength", "damageFactor": 1.8, "variance": 0.25, "dot": {"effect": "burning", "chance": 0.35, "power": 0.35, "ticks": 3}},
+    "hpFactor": 1.4,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.9 },
     "armorFactor": 0.6,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -1593,8 +1593,8 @@
       "base": {"strength": 2, "dexterity": 5, "vitality": 5, "endurance": 2, "intellect": 7, "wisdom": 4, "perception": 4, "will": 5},
       "growth": {"strength": 0.5, "dexterity": 1.6, "vitality": 2.4, "endurance": 0.8, "intellect": 2.5, "wisdom": 1, "will": 1.2}
     },
-    "attack": {"name": "Gryzący dym", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.55, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
-    "hpFactor": 1.27,
+    "attack": {"name": "Gryzący dym", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.39, "variance": 0.2, "dot": {"effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3}},
+    "hpFactor": 0.934,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.1,
     "magicResist": { "base": 5, "perLevel": 0.75 },
@@ -1611,8 +1611,8 @@
       "base": {"strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6},
       "growth": {"strength": 0.5, "dexterity": 1.6, "vitality": 2, "endurance": 0.6, "intellect": 2.8, "wisdom": 1.2, "will": 1.4}
     },
-    "attack": {"name": "Blask latarni", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.27, "variance": 0.2, "dot": {"effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 2}},
-    "hpFactor": 0.723,
+    "attack": {"name": "Blask latarni", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.08, "variance": 0.2, "dot": {"effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 2}},
+    "hpFactor": 0.522,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 5, "perLevel": 0.75 },
@@ -1629,8 +1629,8 @@
       "base": {"strength": 4, "dexterity": 6, "vitality": 5, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 4, "will": 3},
       "growth": {"strength": 1.6, "dexterity": 2, "vitality": 2.5, "endurance": 1, "perception": 1, "will": 0.8}
     },
-    "attack": {"name": "Zajadłe ugryzienie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.25, "variance": 0.25, "dot": {"effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3}},
-    "hpFactor": 0.868,
+    "attack": {"name": "Zajadłe ugryzienie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.02, "variance": 0.25, "dot": {"effect": "poisoned", "chance": 0.35, "power": 0.3, "ticks": 3}},
+    "hpFactor": 0.626,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.2,
     "magicResist": { "base": 1.875, "perLevel": 0.375 },
@@ -1647,8 +1647,8 @@
       "base": { "strength": 6, "dexterity": 3, "vitality": 7, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 3, "will": 4 },
       "growth": { "strength": 2.2, "dexterity": 0.7, "vitality": 2.8, "endurance": 3.4, "perception": 0.5, "will": 1 }
     },
-    "attack": { "name": "Zgryz żółwia", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.31, "variance": 0.2 },
-    "hpFactor": 2.8,
+    "attack": { "name": "Zgryz żółwia", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 3.06, "variance": 0.2 },
+    "hpFactor": 3.41,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.8 },
     "armorFactor": 0.95,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1665,8 +1665,8 @@
       "base": { "strength": 4, "dexterity": 7, "vitality": 5, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 3 },
       "growth": { "strength": 1.4, "dexterity": 2.2, "vitality": 2.4, "endurance": 0.9, "perception": 1.2, "will": 0.8 }
     },
-    "attack": { "name": "Szybkie ukąszenia", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.52, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.3, "ticks": 2 } },
-    "hpFactor": 1.92,
+    "attack": { "name": "Szybkie ukąszenia", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.84, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.3, "ticks": 2 } },
+    "hpFactor": 2.34,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.55 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.86, "gold": 0.62 }
@@ -1682,8 +1682,8 @@
       "base": { "strength": 3, "dexterity": 10, "vitality": 3, "endurance": 1, "intellect": 1, "wisdom": 1, "perception": 6, "will": 2 },
       "growth": { "strength": 1.3, "dexterity": 3, "vitality": 1.6, "endurance": 0.4, "perception": 1.6, "will": 0.5 }
     },
-    "attack": { "name": "Cięcie w locie", "sound": "claw", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 1.37, "variance": 0.25 },
-    "hpFactor": 1.21,
+    "attack": { "name": "Cięcie w locie", "sound": "claw", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 1.61, "variance": 0.25 },
+    "hpFactor": 1.33,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.4 },
     "armorFactor": 0.1,
     "reward": { "xp": 0.81, "gold": 0.56 }
@@ -1699,8 +1699,8 @@
       "base": { "strength": 8, "dexterity": 5, "vitality": 7, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 2.9, "dexterity": 1.3, "vitality": 2.8, "endurance": 1.8, "perception": 1.8, "will": 0.8 }
     },
-    "attack": { "name": "Szczupaczy zgryz", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.18, "variance": 0.3 },
-    "hpFactor": 2.42,
+    "attack": { "name": "Szczupaczy zgryz", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.68, "variance": 0.3 },
+    "hpFactor": 3.01,
     "outsideTrips": { "damageFactor": 0.65, "hpFactor": 0.75 },
     "armorFactor": 0.4,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1717,8 +1717,8 @@
       "base": { "strength": 4, "dexterity": 7, "vitality": 5, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 3 },
       "growth": { "strength": 1.4, "dexterity": 2.2, "vitality": 2.4, "endurance": 0.9, "perception": 1.2, "will": 0.8 }
     },
-    "attack": { "name": "Jad spod wody", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 1.55, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.93,
+    "attack": { "name": "Jad spod wody", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 1.88, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 2.4,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.3,
     "magicResist": { "base": 5, "perLevel": 0.75 },
@@ -1735,8 +1735,8 @@
       "base": { "strength": 3, "dexterity": 8, "vitality": 3, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 7, "will": 3 },
       "growth": { "strength": 1.5, "dexterity": 2.6, "vitality": 1.8, "endurance": 0.5, "perception": 2, "will": 0.6 }
     },
-    "attack": { "name": "Nurkujący dziób", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 1.67, "variance": 0.25 },
-    "hpFactor": 1.35,
+    "attack": { "name": "Nurkujący dziób", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 1.88, "variance": 0.25 },
+    "hpFactor": 1.68,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.42 },
     "armorFactor": 0.1,
     "reward": { "xp": 0.8, "gold": 0.56 }
@@ -1752,8 +1752,8 @@
       "base": { "strength": 7, "dexterity": 1, "vitality": 9, "endurance": 10, "intellect": 1, "wisdom": 3, "perception": 2, "will": 7 },
       "growth": { "strength": 2.6, "dexterity": 0.3, "vitality": 3.4, "endurance": 3.6, "perception": 0.4, "will": 1.6 }
     },
-    "attack": { "name": "Cios bożka", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.58, "variance": 0.25 },
-    "hpFactor": 2.13,
+    "attack": { "name": "Cios bożka", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.1, "variance": 0.25 },
+    "hpFactor": 2.55,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.95 },
     "armorFactor": 0.85,
     "magicResist": { "base": 6.25, "perLevel": 0.875 },
@@ -1771,8 +1771,8 @@
       "base": { "strength": 4, "dexterity": 5, "vitality": 7, "endurance": 4, "intellect": 7, "wisdom": 4, "perception": 4, "will": 5 },
       "growth": { "strength": 1.2, "dexterity": 1.5, "vitality": 3, "endurance": 1.4, "intellect": 2.6, "wisdom": 1, "will": 1.2 }
     },
-    "attack": { "name": "Wody Nawii", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 1.87, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 1.8,
+    "attack": { "name": "Wody Nawii", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 2.29, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 2.15,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.8 },
     "armorFactor": 0.45,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -1789,8 +1789,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Gniew Peruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 1.88, "variance": 0.25 },
-    "hpFactor": 1.12,
+    "attack": { "name": "Gniew Peruna", "sound": "magic", "fx": "thunderbolt", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 2.28, "variance": 0.25 },
+    "hpFactor": 1.34,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.5 },
     "armorFactor": 0.12,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -1807,8 +1807,8 @@
       "base": { "strength": 8, "dexterity": 4, "vitality": 8, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 4, "will": 4 },
       "growth": { "strength": 2.8, "dexterity": 1, "vitality": 3.2, "endurance": 2.2, "perception": 0.8, "will": 1 }
     },
-    "attack": { "name": "Bagienny chwyt", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 2.37, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
-    "hpFactor": 2.65,
+    "attack": { "name": "Bagienny chwyt", "sound": "charge", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 3.07, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
+    "hpFactor": 3.15,
     "outsideTrips": { "damageFactor": 0.58, "hpFactor": 0.9 },
     "armorFactor": 0.5,
     "magicResist": { "base": 5.625, "perLevel": 0.875 },
@@ -1825,8 +1825,8 @@
       "base": { "strength": 5, "dexterity": 5, "vitality": 6, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 1.6, "vitality": 2.6, "endurance": 2.8, "perception": 0.8, "will": 0.8 }
     },
-    "attack": { "name": "Wkłucie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 1.76, "variance": 0.2, "drain": 0.4, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.77,
+    "attack": { "name": "Wkłucie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 2, "variance": 0.2, "drain": 0.4, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.1,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.6 },
     "armorFactor": 0.6,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1843,8 +1843,8 @@
       "base": { "strength": 4, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 8, "will": 3 },
       "growth": { "strength": 1.6, "dexterity": 2.5, "vitality": 2, "endurance": 0.5, "perception": 2.2, "will": 0.6 }
     },
-    "attack": { "name": "Nocne dźgnięcie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 1.37, "variance": 0.25 },
-    "hpFactor": 1.41,
+    "attack": { "name": "Nocne dźgnięcie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 1.64, "variance": 0.25 },
+    "hpFactor": 1.68,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.48 },
     "armorFactor": 0.12,
     "reward": { "xp": 0.84, "gold": 0.58 }
@@ -1860,8 +1860,8 @@
       "base": { "strength": 10, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.3, "dexterity": 0.8, "vitality": 3.6, "endurance": 2.2, "perception": 0.7, "will": 1.4 }
     },
-    "attack": { "name": "Rogi biesa", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 2.27, "variance": 0.3 },
-    "hpFactor": 2.18,
+    "attack": { "name": "Rogi biesa", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 2.75, "variance": 0.3 },
+    "hpFactor": 2.66,
     "outsideTrips": { "damageFactor": 0.58, "hpFactor": 0.9 },
     "armorFactor": 0.55,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -1879,8 +1879,8 @@
       "base": { "strength": 8, "dexterity": 4, "vitality": 7, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 3, "will": 5 },
       "growth": { "strength": 2.7, "dexterity": 1, "vitality": 3, "endurance": 1.8, "perception": 0.6, "will": 1.2 }
     },
-    "attack": { "name": "Taran kozła", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.02, "variance": 0.3 },
-    "hpFactor": 1.81,
+    "attack": { "name": "Taran kozła", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.3, "variance": 0.3 },
+    "hpFactor": 2.22,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.75 },
     "armorFactor": 0.4,
     "weaknesses": { "sacred": 0.3 },
@@ -1897,8 +1897,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Ognisty ogon", "sound": "magic", "fx": "lash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.52, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.09,
+    "attack": { "name": "Ognisty ogon", "sound": "magic", "fx": "lash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.72, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.33,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -1956,8 +1956,8 @@
       "base": { "strength": 8, "dexterity": 4, "vitality": 8, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 4, "will": 5 },
       "growth": { "strength": 2.7, "dexterity": 1, "vitality": 3.2, "endurance": 2.2, "perception": 0.8, "will": 1.2 }
     },
-    "attack": { "name": "Zasypanie", "sound": "fist", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 2.38, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
-    "hpFactor": 2.13,
+    "attack": { "name": "Zasypanie", "sound": "fist", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 2.97, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.4 } },
+    "hpFactor": 2.46,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.9 },
     "armorFactor": 0.45,
     "magicResist": { "base": 5.625, "perLevel": 0.875 },
@@ -1974,8 +1974,8 @@
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Duszący sen", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 1.8, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 1.54,
+    "attack": { "name": "Duszący sen", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 2.19, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 1.78,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.65 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -1992,8 +1992,8 @@
       "base": { "strength": 4, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 8, "will": 3 },
       "growth": { "strength": 1.6, "dexterity": 2.5, "vitality": 2, "endurance": 0.5, "perception": 2.2, "will": 0.6 }
     },
-    "attack": { "name": "Nocny nalot", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.57, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.07,
+    "attack": { "name": "Nocny nalot", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "dexterity", "damageFactor": 1.84, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.23,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.45 },
     "armorFactor": 0.12,
     "reward": { "xp": 0.82, "gold": 0.59 }
@@ -2009,8 +2009,8 @@
       "base": { "strength": 7, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.4, "dexterity": 0.5, "vitality": 3.2, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Lepki uścisk", "sound": "fist", "fx": "splash", "fxTone": "gold", "category": "physical", "scaling": "strength", "damageFactor": 2.77, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 2.06,
+    "attack": { "name": "Lepki uścisk", "sound": "fist", "fx": "splash", "fxTone": "gold", "category": "physical", "scaling": "strength", "damageFactor": 3.15, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 2.32,
     "outsideTrips": { "damageFactor": 0.54, "hpFactor": 0.9 },
     "armorFactor": 0.95,
     "magicResist": { "base": 6.25, "perLevel": 0.875 },
@@ -2027,8 +2027,8 @@
       "base": { "strength": 4, "dexterity": 7, "vitality": 5, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 5, "will": 3 },
       "growth": { "strength": 1.4, "dexterity": 2.2, "vitality": 2.4, "endurance": 1.2, "perception": 1.2, "will": 0.8 }
     },
-    "attack": { "name": "Toczenie", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 2.07, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.37,
+    "attack": { "name": "Toczenie", "sound": "bite", "fx": "swarm", "category": "physical", "scaling": "dexterity", "damageFactor": 2.75, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 1.54,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.6 },
     "armorFactor": 0.35,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2045,8 +2045,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 4, "perception": 5, "will": 5 },
       "growth": { "strength": 0.5, "dexterity": 1.8, "vitality": 2, "endurance": 0.6, "intellect": 2.7, "wisdom": 1, "will": 1.2 }
     },
-    "attack": { "name": "Trujący pył", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 1.91, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.03,
+    "attack": { "name": "Trujący pył", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.42, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 1.16,
     "outsideTrips": { "damageFactor": 0.53, "hpFactor": 0.45 },
     "armorFactor": 0.08,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2063,8 +2063,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 8, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3, "dexterity": 1, "vitality": 3.4, "endurance": 2, "perception": 0.7, "will": 1.4 }
     },
-    "attack": { "name": "Wysuszenie", "sound": "claw", "fx": "drain", "category": "physical", "scaling": "strength", "damageFactor": 2.24, "variance": 0.25, "drain": 0.4 },
-    "hpFactor": 2.22,
+    "attack": { "name": "Wysuszenie", "sound": "claw", "fx": "drain", "category": "physical", "scaling": "strength", "damageFactor": 2.82, "variance": 0.25, "drain": 0.4 },
+    "hpFactor": 2.42,
     "outsideTrips": { "damageFactor": 0.57, "hpFactor": 0.85 },
     "armorFactor": 0.5,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2081,8 +2081,8 @@
       "base": { "strength": 7, "dexterity": 6, "vitality": 6, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 6, "will": 4 },
       "growth": { "strength": 2.4, "dexterity": 1.8, "vitality": 2.6, "endurance": 1.4, "perception": 1.6, "will": 1 }
     },
-    "attack": { "name": "Kamienne zęby", "sound": "bite", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 2.02, "variance": 0.6 },
-    "hpFactor": 1.83,
+    "attack": { "name": "Kamienne zęby", "sound": "bite", "fx": "sand", "category": "physical", "scaling": "strength", "damageFactor": 2.59, "variance": 0.6 },
+    "hpFactor": 1.99,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.7 },
     "armorFactor": 0.4,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2099,8 +2099,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Zew kurhanu", "sound": "magic", "fx": "grasp", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.83, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.3,
+    "attack": { "name": "Zew kurhanu", "sound": "magic", "fx": "grasp", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.26, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.42,
     "outsideTrips": { "damageFactor": 0.54, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2117,8 +2117,8 @@
       "base": { "strength": 6, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
       "growth": { "strength": 1.6, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.2, "intellect": 2.6, "wisdom": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Wrzący dziegieć", "sound": "magic", "fx": "splash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.38, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.56,
+    "attack": { "name": "Wrzący dziegieć", "sound": "magic", "fx": "splash", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.96, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 3.05,
     "outsideTrips": { "damageFactor": 0.32, "hpFactor": 0.85 },
     "armorFactor": 0.5,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2135,8 +2135,8 @@
       "base": { "strength": 5, "dexterity": 7, "vitality": 5, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 5, "will": 4 },
       "growth": { "strength": 1.6, "dexterity": 2.2, "vitality": 2.4, "endurance": 1.2, "perception": 1.2, "will": 1 }
     },
-    "attack": { "name": "Żarzący skok", "sound": "claw", "fx": "pounce", "fxTone": "fire", "category": "physical", "scaling": "dexterity", "damageFactor": 1.78, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.81,
+    "attack": { "name": "Żarzący skok", "sound": "claw", "fx": "pounce", "fxTone": "fire", "category": "physical", "scaling": "dexterity", "damageFactor": 1.94, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.35, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.15,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.6 },
     "armorFactor": 0.35,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2153,8 +2153,8 @@
       "base": { "strength": 4, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 8, "will": 4 },
       "growth": { "strength": 1.6, "dexterity": 2.5, "vitality": 2, "endurance": 0.5, "perception": 2.2, "will": 0.8 }
     },
-    "attack": { "name": "Szpony wichru", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.58, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.45,
+    "attack": { "name": "Szpony wichru", "sound": "claw", "fx": "talons", "category": "physical", "scaling": "dexterity", "damageFactor": 1.73, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.72,
     "outsideTrips": { "damageFactor": 0.52, "hpFactor": 0.48 },
     "armorFactor": 0.12,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2171,8 +2171,8 @@
       "base": { "strength": 9, "dexterity": 2, "vitality": 9, "endurance": 8, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6 },
       "growth": { "strength": 3, "dexterity": 0.5, "vitality": 3.6, "endurance": 2.8, "perception": 0.5, "will": 1.4 }
     },
-    "attack": { "name": "Zgniatający konar", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.92, "variance": 0.3 },
-    "hpFactor": 2.26,
+    "attack": { "name": "Zgniatający konar", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.63, "variance": 0.3 },
+    "hpFactor": 2.47,
     "outsideTrips": { "damageFactor": 0.55, "hpFactor": 0.95 },
     "armorFactor": 0.7,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2190,8 +2190,8 @@
       "base": { "strength": 5, "dexterity": 7, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 2, "perception": 6, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2.2, "vitality": 2.8, "endurance": 1, "perception": 1.6, "will": 1.2 }
     },
-    "attack": { "name": "Popiół w oczy", "sound": "claw", "fx": "sand", "category": "physical", "scaling": "dexterity", "damageFactor": 2.08, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 1.66,
+    "attack": { "name": "Popiół w oczy", "sound": "claw", "fx": "sand", "category": "physical", "scaling": "dexterity", "damageFactor": 2.58, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 1.82,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2208,8 +2208,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 4, "perception": 6, "will": 5 },
       "growth": { "strength": 0.5, "dexterity": 1.8, "vitality": 2, "endurance": 0.6, "intellect": 2.8, "wisdom": 1, "will": 1.2 }
     },
-    "attack": { "name": "Rój iskier", "sound": "magic", "fx": "swarm", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 1.83, "variance": 0.25, "target": "back", "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 0.998,
+    "attack": { "name": "Rój iskier", "sound": "magic", "fx": "swarm", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.19, "variance": 0.25, "target": "back", "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.09,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.42 },
     "armorFactor": 0.08,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2266,8 +2266,8 @@
       "base": { "strength": 8, "dexterity": 5, "vitality": 8, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 2.7, "dexterity": 1.2, "vitality": 3, "endurance": 2, "perception": 1, "will": 1.2 }
     },
-    "attack": { "name": "Igłowy skok", "sound": "claw", "fx": "pounce", "category": "physical", "scaling": "strength", "damageFactor": 2.09, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.2, "ticks": 2 } },
-    "hpFactor": 2.39,
+    "attack": { "name": "Igłowy skok", "sound": "claw", "fx": "pounce", "category": "physical", "scaling": "strength", "damageFactor": 2.3, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.2, "ticks": 2 } },
+    "hpFactor": 2.89,
     "outsideTrips": { "damageFactor": 0.38, "hpFactor": 0.85 },
     "armorFactor": 0.45,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2284,8 +2284,8 @@
       "base": { "strength": 5, "dexterity": 7, "vitality": 5, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 6, "will": 4 },
       "growth": { "strength": 1.6, "dexterity": 2.2, "vitality": 2.4, "endurance": 1.2, "perception": 1.4, "will": 1 }
     },
-    "attack": { "name": "Gniewne kąsanie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 2, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.2, "ticks": 2 } },
-    "hpFactor": 1.69,
+    "attack": { "name": "Gniewne kąsanie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 2.22, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.35, "power": 0.2, "ticks": 2 } },
+    "hpFactor": 2.04,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.6 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2303,8 +2303,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 4, "perception": 6, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.8, "vitality": 2, "endurance": 0.6, "intellect": 2.7, "wisdom": 1, "will": 1.4 }
     },
-    "attack": { "name": "Szept zza pleców", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.84, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.26,
+    "attack": { "name": "Szept zza pleców", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.01, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.53,
     "outsideTrips": { "damageFactor": 0.37, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2321,8 +2321,8 @@
       "base": { "strength": 7, "dexterity": 3, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 3, "will": 5 },
       "growth": { "strength": 2.3, "dexterity": 0.6, "vitality": 3.1, "endurance": 3.4, "perception": 0.5, "will": 1.2 }
     },
-    "attack": { "name": "Żrąca wydzielina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 2.81, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 2.1,
+    "attack": { "name": "Żrąca wydzielina", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 3.09, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 2.51,
     "outsideTrips": { "damageFactor": 0.46, "hpFactor": 0.85 },
     "armorFactor": 1,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2340,8 +2340,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 2, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.6, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Smagnięcie paproci", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 2.05, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 1.6,
+    "attack": { "name": "Smagnięcie paproci", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 2.22, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 1.92,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.65 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2359,8 +2359,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 8, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.5, "vitality": 2, "endurance": 0.6, "perception": 2.2, "will": 0.8 }
     },
-    "attack": { "name": "Ciernisty chwyt", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "dexterity", "damageFactor": 1.82, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.18,
+    "attack": { "name": "Ciernisty chwyt", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "dexterity", "damageFactor": 2.04, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.42,
     "outsideTrips": { "damageFactor": 0.46, "hpFactor": 0.48 },
     "armorFactor": 0.15,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2377,8 +2377,8 @@
       "base": { "strength": 9, "dexterity": 5, "vitality": 8, "endurance": 6, "intellect": 2, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 3, "dexterity": 1.2, "vitality": 3.2, "endurance": 2, "perception": 1, "will": 1.2 }
     },
-    "attack": { "name": "Psie kły", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "strength", "damageFactor": 2.6, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.3, "ticks": 2 } },
-    "hpFactor": 2.45,
+    "attack": { "name": "Psie kły", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "strength", "damageFactor": 3.08, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.3, "ticks": 2 } },
+    "hpFactor": 2.76,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.9 },
     "armorFactor": 0.45,
     "reward": { "xp": 1.08, "gold": 0.81 }
@@ -2394,8 +2394,8 @@
       "base": { "strength": 7, "dexterity": 6, "vitality": 6, "endurance": 4, "intellect": 1, "wisdom": 1, "perception": 6, "will": 5 },
       "growth": { "strength": 2.4, "dexterity": 1.8, "vitality": 2.6, "endurance": 1.4, "perception": 1.6, "will": 1.2 }
     },
-    "attack": { "name": "Smagnięcie bata", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 2.14, "variance": 0.6 },
-    "hpFactor": 1.91,
+    "attack": { "name": "Smagnięcie bata", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "strength", "damageFactor": 2.52, "variance": 0.6 },
+    "hpFactor": 2.14,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.7 },
     "armorFactor": 0.35,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2412,8 +2412,8 @@
       "base": { "strength": 4, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 2, "perception": 8, "will": 3 },
       "growth": { "strength": 1.6, "dexterity": 2.5, "vitality": 2, "endurance": 0.5, "perception": 2.2, "will": 0.6 }
     },
-    "attack": { "name": "Ukłucie z lotu", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 1.68, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.23,
+    "attack": { "name": "Ukłucie z lotu", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 1.88, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.38,
     "outsideTrips": { "damageFactor": 0.48, "hpFactor": 0.45 },
     "armorFactor": 0.12,
     "reward": { "xp": 0.85, "gold": 0.61 }
@@ -2430,8 +2430,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.2, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Miażdżące korzenie", "sound": "fist", "fx": "vines", "category": "physical", "scaling": "strength", "damageFactor": 3, "variance": 0.25 },
-    "hpFactor": 2.24,
+    "attack": { "name": "Miażdżące korzenie", "sound": "fist", "fx": "vines", "category": "physical", "scaling": "strength", "damageFactor": 3.3, "variance": 0.25 },
+    "hpFactor": 2.55,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.9 },
     "armorFactor": 1,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2450,8 +2450,8 @@
       "base": { "strength": 6, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 6 },
       "growth": { "strength": 2, "dexterity": 1.8, "vitality": 2.6, "endurance": 1, "perception": 1.4, "will": 1.4 }
     },
-    "attack": { "name": "Pochłonięcie", "sound": "bite", "fx": "shadow", "category": "physical", "scaling": "strength", "damageFactor": 2.47, "variance": 0.25, "drain": 0.4 },
-    "hpFactor": 1.62,
+    "attack": { "name": "Pochłonięcie", "sound": "bite", "fx": "shadow", "category": "physical", "scaling": "strength", "damageFactor": 2.73, "variance": 0.25, "drain": 0.4 },
+    "hpFactor": 1.84,
     "outsideTrips": { "damageFactor": 0.56, "hpFactor": 0.65 },
     "armorFactor": 0.2,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2469,8 +2469,8 @@
       "base": { "strength": 5, "dexterity": 7, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 6, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2.2, "vitality": 2, "endurance": 0.7, "perception": 1.6, "will": 1.2 }
     },
-    "attack": { "name": "Zaciskająca pętla", "sound": "claw", "fx": "coil", "fxTone": "tar", "category": "physical", "scaling": "dexterity", "damageFactor": 2.27, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.35 } },
-    "hpFactor": 1.24,
+    "attack": { "name": "Zaciskająca pętla", "sound": "claw", "fx": "coil", "fxTone": "tar", "category": "physical", "scaling": "dexterity", "damageFactor": 2.67, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.35 } },
+    "hpFactor": 1.42,
     "outsideTrips": { "damageFactor": 0.6, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2487,8 +2487,8 @@
       "base": { "strength": 9, "dexterity": 3, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 5 },
       "growth": { "strength": 3.1, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.4, "perception": 0.8, "will": 1.3 }
     },
-    "attack": { "name": "Miażdżący zgryz", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 2.92, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.2, "ticks": 2 } },
-    "hpFactor": 2.42,
+    "attack": { "name": "Miażdżący zgryz", "sound": "bite", "fx": "maw", "category": "physical", "scaling": "strength", "damageFactor": 3.76, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.2, "ticks": 2 } },
+    "hpFactor": 2.69,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.95 },
     "armorFactor": 0.6,
     "reward": { "xp": 1.07, "gold": 0.8 }
@@ -2504,8 +2504,8 @@
       "base": { "strength": 3, "dexterity": 4, "vitality": 7, "endurance": 4, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
       "growth": { "strength": 1, "dexterity": 1.2, "vitality": 2.8, "endurance": 1.4, "intellect": 2.7, "wisdom": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Trupi jad", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.04, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.91,
+    "attack": { "name": "Trupi jad", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.21, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 2.13,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.75 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2523,8 +2523,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 2, "intellect": 1, "wisdom": 1, "perception": 8, "will": 4 },
       "growth": { "strength": 1.8, "dexterity": 2.5, "vitality": 2.1, "endurance": 0.6, "perception": 2.2, "will": 0.8 }
     },
-    "attack": { "name": "Pogoń", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 1.49, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.22,
+    "attack": { "name": "Pogoń", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 1.59, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.36,
     "outsideTrips": { "damageFactor": 0.38, "hpFactor": 0.48 },
     "armorFactor": 0.12,
     "reward": { "xp": 0.85, "gold": 0.62 }
@@ -2579,8 +2579,8 @@
       "base": { "strength": 8, "dexterity": 3, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6 },
       "growth": { "strength": 2.7, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.4, "perception": 0.6, "will": 1.4 }
     },
-    "attack": { "name": "Mroźny uścisk", "sound": "fist", "fx": "icy-touch", "category": "physical", "scaling": "strength", "damageFactor": 2.88, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.39,
+    "attack": { "name": "Mroźny uścisk", "sound": "fist", "fx": "icy-touch", "category": "physical", "scaling": "strength", "damageFactor": 3.17, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.7,
     "outsideTrips": { "damageFactor": 0.44, "hpFactor": 0.95 },
     "armorFactor": 0.6,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2599,8 +2599,8 @@
       "base": { "strength": 5, "dexterity": 7, "vitality": 5, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 6, "will": 4 },
       "growth": { "strength": 1.7, "dexterity": 2.3, "vitality": 2.4, "endurance": 1, "perception": 1.4, "will": 1 }
     },
-    "attack": { "name": "Chwyt z dziupli", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 1.99, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 1.51,
+    "attack": { "name": "Chwyt z dziupli", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "dexterity", "damageFactor": 2.25, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 1.71,
     "outsideTrips": { "damageFactor": 0.4, "hpFactor": 0.6 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.93, "gold": 0.69 }
@@ -2616,8 +2616,8 @@
       "base": { "strength": 2, "dexterity": 6, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 4, "perception": 6, "will": 5 },
       "growth": { "strength": 0.5, "dexterity": 1.8, "vitality": 2, "endurance": 0.6, "intellect": 2.8, "wisdom": 1, "will": 1.2 }
     },
-    "attack": { "name": "Szum boru", "sound": "magic", "fx": "gust", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 1.83, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.06,
+    "attack": { "name": "Szum boru", "sound": "magic", "fx": "gust", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 2.07, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.19,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.42 },
     "armorFactor": 0.08,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2634,8 +2634,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Gnijący cios", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.2, "variance": 0.25 },
-    "hpFactor": 2.14,
+    "attack": { "name": "Gnijący cios", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.52, "variance": 0.25 },
+    "hpFactor": 2.43,
     "outsideTrips": { "damageFactor": 0.47, "hpFactor": 0.95 },
     "armorFactor": 1,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2653,8 +2653,8 @@
       "base": { "strength": 3, "dexterity": 4, "vitality": 7, "endurance": 4, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
       "growth": { "strength": 1, "dexterity": 1.2, "vitality": 2.8, "endurance": 1.4, "intellect": 2.7, "wisdom": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Chmura zarodników", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.01, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.67,
+    "attack": { "name": "Chmura zarodników", "sound": "magic", "fx": "fumes", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.2, "variance": 0.2, "dot": { "effect": "poisoned", "chance": 0.4, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 1.89,
     "outsideTrips": { "damageFactor": 0.38, "hpFactor": 0.74 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2672,8 +2672,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Cięcie szczypiec", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "dexterity", "damageFactor": 1.86, "variance": 0.25, "target": "back", "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 1.08,
+    "attack": { "name": "Cięcie szczypiec", "sound": "claw", "fx": "pincers", "category": "physical", "scaling": "dexterity", "damageFactor": 2.09, "variance": 0.25, "target": "back", "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 1.23,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.85, "gold": 0.62 }
@@ -2689,8 +2689,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 8, "endurance": 6, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6 },
       "growth": { "strength": 3, "dexterity": 1, "vitality": 3.2, "endurance": 2.2, "perception": 0.6, "will": 1.4 }
     },
-    "attack": { "name": "Cios na oślep", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 2.98, "variance": 0.6 },
-    "hpFactor": 2.23,
+    "attack": { "name": "Cios na oślep", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 3.18, "variance": 0.6 },
+    "hpFactor": 2.46,
     "outsideTrips": { "damageFactor": 0.5, "hpFactor": 0.9 },
     "armorFactor": 0.55,
     "magicResist": { "base": 2.5, "perLevel": 0.375 },
@@ -2708,8 +2708,8 @@
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Chocholi taniec", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 2.38, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 1.61,
+    "attack": { "name": "Chocholi taniec", "sound": "magic", "fx": "lull", "category": "magical", "element": "nature", "scaling": "intellect", "damageFactor": 2.63, "variance": 0.2, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 1.78,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.65 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2727,8 +2727,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Smętna pieśń", "sound": "magic", "fx": "song", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 2.34, "variance": 0.25, "drain": 0.4 },
-    "hpFactor": 1.24,
+    "attack": { "name": "Smętna pieśń", "sound": "magic", "fx": "song", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 2.78, "variance": 0.25, "drain": 0.4 },
+    "hpFactor": 1.37,
     "outsideTrips": { "damageFactor": 0.49, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.125, "perLevel": 0.5 },
@@ -2745,8 +2745,8 @@
       "base": { "strength": 9, "dexterity": 3, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 3, "will": 6 },
       "growth": { "strength": 3, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.4, "perception": 0.6, "will": 1.4 }
     },
-    "attack": { "name": "Grobowy chłód", "sound": "fist", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 3.03, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.66,
+    "attack": { "name": "Grobowy chłód", "sound": "fist", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 3.32, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.93,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.95 },
     "armorFactor": 0.55,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2765,8 +2765,8 @@
       "base": { "strength": 6, "dexterity": 5, "vitality": 6, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 4, "will": 4 },
       "growth": { "strength": 2, "dexterity": 1.5, "vitality": 2.6, "endurance": 1.8, "perception": 1, "will": 1 }
     },
-    "attack": { "name": "Podkop", "sound": "bite", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 2.38, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
-    "hpFactor": 1.82,
+    "attack": { "name": "Podkop", "sound": "bite", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 2.62, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.35, "power": 0.35, "ticks": 3 } },
+    "hpFactor": 2,
     "outsideTrips": { "damageFactor": 0.37, "hpFactor": 0.65 },
     "armorFactor": 0.45,
     "magicResist": { "base": 5.625, "perLevel": 0.875 },
@@ -2783,8 +2783,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.1, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Żałobny dzwon", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.66, "variance": 0.25, "target": "back", "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.26,
+    "attack": { "name": "Żałobny dzwon", "sound": "magic", "fx": "wail", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 1.9, "variance": 0.25, "target": "back", "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 1.39,
     "outsideTrips": { "damageFactor": 0.37, "hpFactor": 0.45 },
     "armorFactor": 0.1,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -2801,8 +2801,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Rozdarcie", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 3.03, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 2.45,
+    "attack": { "name": "Rozdarcie", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 3.38, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 2.68,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "reward": { "xp": 1.06, "gold": 0.79 }
@@ -2818,8 +2818,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Oplątanie", "sound": "claw", "fx": "tentacles", "fxTone": "tar", "category": "physical", "scaling": "dexterity", "damageFactor": 2.41, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.35 } },
-    "hpFactor": 1.81,
+    "attack": { "name": "Oplątanie", "sound": "claw", "fx": "tentacles", "fxTone": "tar", "category": "physical", "scaling": "dexterity", "damageFactor": 2.59, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.35 } },
+    "hpFactor": 1.98,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "weaknesses": { "fire": 0.4 },
@@ -2837,8 +2837,8 @@
       "base": { "strength": 6, "dexterity": 7, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 4 },
       "growth": { "strength": 2, "dexterity": 2.2, "vitality": 2.2, "endurance": 0.8, "perception": 2, "will": 1 }
     },
-    "attack": { "name": "Do worka!", "sound": "fist", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 1.6, "variance": 0.25, "target": "back" },
-    "hpFactor": 1.29,
+    "attack": { "name": "Do worka!", "sound": "fist", "fx": "grasp", "category": "physical", "scaling": "strength", "damageFactor": 1.84, "variance": 0.25, "target": "back" },
+    "hpFactor": 1.41,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.86, "gold": 0.63 }
@@ -2947,8 +2947,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Szarża z góry", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.17, "variance": 0.3 },
-    "hpFactor": 3.38,
+    "attack": { "name": "Szarża z góry", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.25, "variance": 0.3 },
+    "hpFactor": 3.52,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "reward": { "xp": 1.039, "gold": 0.79 }
@@ -2964,8 +2964,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Dziób z urwiska", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 1.97, "variance": 0.25 },
-    "hpFactor": 2.49,
+    "attack": { "name": "Dziób z urwiska", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.05, "variance": 0.25 },
+    "hpFactor": 2.59,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.911, "gold": 0.69 }
@@ -2981,8 +2981,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Sierpowe skrzydła", "sound": "claw", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 2.02, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 1.71,
+    "attack": { "name": "Sierpowe skrzydła", "sound": "claw", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 2.1, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 1.78,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.833, "gold": 0.62 }
@@ -2998,8 +2998,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Kamienny dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "strength", "damageFactor": 2.59, "variance": 0.25 },
-    "hpFactor": 3.88,
+    "attack": { "name": "Kamienny dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "strength", "damageFactor": 2.82, "variance": 0.25 },
+    "hpFactor": 4.3,
     "outsideTrips": { "damageFactor": 0.47, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3016,8 +3016,8 @@
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Przeszywające cykanie", "sound": "magic", "fx": "wail", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 2.31, "variance": 0.2 },
-    "hpFactor": 2.65,
+    "attack": { "name": "Przeszywające cykanie", "sound": "magic", "fx": "wail", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 2.52, "variance": 0.2 },
+    "hpFactor": 2.95,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.65 },
     "armorFactor": 0.3,
     "weaknesses": { "frost": 0.4 },
@@ -3034,8 +3034,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Smrodliwy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.31, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.96,
+    "attack": { "name": "Smrodliwy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.52, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.18,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.857, "gold": 0.623 }
@@ -3051,8 +3051,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Szpony rosomaka", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 2.53, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 3.98,
+    "attack": { "name": "Szpony rosomaka", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 2.63, "variance": 0.3, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 4.14,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "reward": { "xp": 1.06, "gold": 0.79 }
@@ -3068,8 +3068,8 @@
       "base": { "strength": 6, "dexterity": 5, "vitality": 6, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 4, "will": 4 },
       "growth": { "strength": 2, "dexterity": 1.5, "vitality": 2.6, "endurance": 1.8, "perception": 1, "will": 1 }
     },
-    "attack": { "name": "Rozszarpanie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "strength", "damageFactor": 2.08, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 2.72,
+    "attack": { "name": "Rozszarpanie", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "strength", "damageFactor": 2.16, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 2.83,
     "outsideTrips": { "damageFactor": 0.37, "hpFactor": 0.65 },
     "armorFactor": 0.45,
     "reward": { "xp": 0.95, "gold": 0.7 }
@@ -3085,8 +3085,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Dziób jak sztylet", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.36, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 2.01,
+    "attack": { "name": "Dziób jak sztylet", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.46, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 2.09,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.85, "gold": 0.62 }
@@ -3102,8 +3102,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Kamienny miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 2.87, "variance": 0.25 },
-    "hpFactor": 3.68,
+    "attack": { "name": "Kamienny miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 2.98, "variance": 0.25 },
+    "hpFactor": 3.83,
     "outsideTrips": { "damageFactor": 0.47, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3120,8 +3120,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Nocne ugryzienie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 2.5, "variance": 0.25 },
-    "hpFactor": 2.71,
+    "attack": { "name": "Nocne ugryzienie", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 2.6, "variance": 0.25 },
+    "hpFactor": 2.82,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.93, "gold": 0.69 }
@@ -3137,8 +3137,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Lot jak strzała", "sound": "peck", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 2.56, "variance": 0.25 },
-    "hpFactor": 1.86,
+    "attack": { "name": "Lot jak strzała", "sound": "peck", "fx": "dart", "category": "physical", "scaling": "dexterity", "damageFactor": 2.67, "variance": 0.25 },
+    "hpFactor": 1.93,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.85, "gold": 0.62 }
@@ -3174,7 +3174,7 @@
       "growth": { "strength": 3.2, "dexterity": 0.8, "vitality": 4.4, "endurance": 3, "perception": 0.8, "will": 2 }
     },
     "attack": { "name": "Rzut skałą", "sound": "fist", "fx": "toss", "category": "physical", "scaling": "strength", "damageFactor": 4.43, "variance": 0.25, "cleave": 0.6 },
-    "hpFactor": 5.05,
+    "hpFactor": 5.41,
     "outsideTrips": { "damageFactor": 1.3, "hpFactor": 1.45 },
     "armorFactor": 0.8,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -3191,8 +3191,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Kopyta tarpana", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 2.35, "variance": 0.3 },
-    "hpFactor": 3.78,
+    "attack": { "name": "Kopyta tarpana", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 2.45, "variance": 0.3 },
+    "hpFactor": 3.93,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "reward": { "xp": 1.037, "gold": 0.782 }
@@ -3209,8 +3209,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Wrzask sójki", "sound": "peck", "fx": "wail", "category": "physical", "scaling": "dexterity", "damageFactor": 2.14, "variance": 0.25 },
-    "hpFactor": 2.78,
+    "attack": { "name": "Wrzask sójki", "sound": "peck", "fx": "wail", "category": "physical", "scaling": "dexterity", "damageFactor": 2.23, "variance": 0.25 },
+    "hpFactor": 2.89,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.91, "gold": 0.683 }
@@ -3226,8 +3226,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Dłuto dzięcioła", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.2, "variance": 0.25 },
-    "hpFactor": 1.91,
+    "attack": { "name": "Dłuto dzięcioła", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.28, "variance": 0.25 },
+    "hpFactor": 1.98,
     "outsideTrips": { "damageFactor": 0.42, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.831, "gold": 0.614 }
@@ -3243,8 +3243,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Żrący kwas", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 2.37, "variance": 0.3, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 3.86,
+    "attack": { "name": "Żrący kwas", "sound": "bite", "fx": "spit", "category": "physical", "scaling": "strength", "damageFactor": 2.47, "variance": 0.3, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.01,
     "outsideTrips": { "damageFactor": 0.393, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3261,8 +3261,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Głodne ugryzienie", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 2.16, "variance": 0.25, "drain": 0.4 },
-    "hpFactor": 2.84,
+    "attack": { "name": "Głodne ugryzienie", "sound": "bite", "fx": "fangs", "category": "physical", "scaling": "dexterity", "damageFactor": 2.25, "variance": 0.25, "drain": 0.4 },
+    "hpFactor": 2.96,
     "outsideTrips": { "damageFactor": 0.358, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.897, "gold": 0.68 }
@@ -3278,8 +3278,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Trujące jagody", "sound": "magic", "fx": "toss", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.37, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.03,
+    "attack": { "name": "Trujące jagody", "sound": "magic", "fx": "toss", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.47, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.11,
     "outsideTrips": { "damageFactor": 0.393, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3297,8 +3297,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Lepki śluz", "sound": "bite", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 2.66, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 4.32,
+    "attack": { "name": "Lepki śluz", "sound": "bite", "fx": "splash", "category": "physical", "scaling": "strength", "damageFactor": 2.77, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 4.5,
     "outsideTrips": { "damageFactor": 0.436, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "weaknesses": { "fire": 0.4 },
@@ -3315,8 +3315,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Przyssanie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 2.43, "variance": 0.25, "drain": 0.5 },
-    "hpFactor": 3.19,
+    "attack": { "name": "Przyssanie", "sound": "bite", "fx": "drain", "category": "physical", "scaling": "dexterity", "damageFactor": 2.53, "variance": 0.25, "drain": 0.5 },
+    "hpFactor": 3.31,
     "outsideTrips": { "damageFactor": 0.398, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "weaknesses": { "fire": 0.4 },
@@ -3333,8 +3333,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Błękitna strzała", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 2.48, "variance": 0.25, "target": "back" },
-    "hpFactor": 2.19,
+    "attack": { "name": "Błękitna strzała", "sound": "peck", "fx": "plunge", "category": "physical", "scaling": "dexterity", "damageFactor": 2.58, "variance": 0.25, "target": "back" },
+    "hpFactor": 2.27,
     "outsideTrips": { "damageFactor": 0.407, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "reward": { "xp": 0.861, "gold": 0.626 }
@@ -3350,8 +3350,8 @@
       "base": { "strength": 6, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
       "growth": { "strength": 1.6, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.2, "intellect": 2.6, "wisdom": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Trujący wywar", "sound": "magic", "fx": "splash", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.6, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 3.37,
+    "attack": { "name": "Trujący wywar", "sound": "magic", "fx": "splash", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.7, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 3.5,
     "outsideTrips": { "damageFactor": 0.31, "hpFactor": 0.85 },
     "armorFactor": 0.5,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3368,8 +3368,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Smaganie witkami", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 3.33, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 2.77,
+    "attack": { "name": "Smaganie witkami", "sound": "claw", "fx": "lash", "category": "physical", "scaling": "dexterity", "damageFactor": 3.47, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 2.89,
     "outsideTrips": { "damageFactor": 0.398, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "weaknesses": { "fire": 0.4 },
@@ -3386,8 +3386,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Urok", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 3.65, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 1.98,
+    "attack": { "name": "Urok", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 3.8, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.06,
     "outsideTrips": { "damageFactor": 0.436, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.876, "gold": 0.657 }
@@ -3403,8 +3403,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Zaklęty miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 3.53, "variance": 0.25 },
-    "hpFactor": 3.87,
+    "attack": { "name": "Zaklęty miecz", "sound": "blade", "fx": "blade", "category": "physical", "scaling": "strength", "damageFactor": 3.67, "variance": 0.25 },
+    "hpFactor": 4.02,
     "outsideTrips": { "damageFactor": 0.378, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "weaknesses": { "lightning": 0.4 },
@@ -3421,8 +3421,8 @@
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Mroźne spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 3.15, "variance": 0.2, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.65,
+    "attack": { "name": "Mroźne spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 3.28, "variance": 0.2, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.75,
     "outsideTrips": { "damageFactor": 0.338, "hpFactor": 0.65 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3439,8 +3439,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Ogniste zaklęcie", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 3.38, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.04,
+    "attack": { "name": "Ogniste zaklęcie", "sound": "magic", "fx": "fireball", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 3.51, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.12,
     "outsideTrips": { "damageFactor": 0.362, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3495,8 +3495,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Ogniste toczenie", "sound": "charge", "fx": "roll", "fxTone": "fire", "category": "physical", "scaling": "strength", "damageFactor": 2.41, "variance": 0.3, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.76,
+    "attack": { "name": "Ogniste toczenie", "sound": "charge", "fx": "roll", "fxTone": "fire", "category": "physical", "scaling": "strength", "damageFactor": 2.5, "variance": 0.3, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.95,
     "outsideTrips": { "damageFactor": 0.348, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -3514,8 +3514,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Twardy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.19, "variance": 0.25 },
-    "hpFactor": 3.51,
+    "attack": { "name": "Twardy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.28, "variance": 0.25 },
+    "hpFactor": 3.65,
     "outsideTrips": { "damageFactor": 0.317, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.893, "gold": 0.673 }
@@ -3531,8 +3531,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Zła wróżba", "sound": "magic", "fx": "hex", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.41, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
-    "hpFactor": 2.51,
+    "attack": { "name": "Zła wróżba", "sound": "magic", "fx": "hex", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.5, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.3, "slow": 0.35 } },
+    "hpFactor": 2.61,
     "outsideTrips": { "damageFactor": 0.348, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.845, "gold": 0.643 }
@@ -3548,8 +3548,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Tłuczek", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.92, "variance": 0.25 },
-    "hpFactor": 4.47,
+    "attack": { "name": "Tłuczek", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.04, "variance": 0.25 },
+    "hpFactor": 4.65,
     "outsideTrips": { "damageFactor": 0.456, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "weaknesses": { "lightning": 0.4 },
@@ -3566,8 +3566,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Zajęcze zęby", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 2.55, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 3.3,
+    "attack": { "name": "Zajęcze zęby", "sound": "bite", "fx": "gnaw", "category": "physical", "scaling": "dexterity", "damageFactor": 2.65, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 3.43,
     "outsideTrips": { "damageFactor": 0.398, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.9, "gold": 0.673 }
@@ -3583,8 +3583,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Urok z miotły", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.8, "variance": 0.25, "target": "back", "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.35,
+    "attack": { "name": "Urok z miotły", "sound": "magic", "fx": "hex", "category": "magical", "element": "poison", "scaling": "intellect", "damageFactor": 2.91, "variance": 0.25, "target": "back", "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.45,
     "outsideTrips": { "damageFactor": 0.436, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.852, "gold": 0.643 }
@@ -3600,8 +3600,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Taneczny szał", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 3.01, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 4.66,
+    "attack": { "name": "Taneczny szał", "sound": "claw", "fx": "claws", "category": "physical", "scaling": "strength", "damageFactor": 3.13, "variance": 0.3, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 4.84,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "reward": { "xp": 1.06, "gold": 0.79 }
@@ -3617,8 +3617,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Sroczy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.74, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 3.43,
+    "attack": { "name": "Sroczy dziób", "sound": "peck", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.85, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 3.57,
     "outsideTrips": { "damageFactor": 0.41, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.93, "gold": 0.69 }
@@ -3634,8 +3634,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Przeklęta melodia", "sound": "magic", "fx": "song", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 3.01, "variance": 0.25 },
-    "hpFactor": 2.45,
+    "attack": { "name": "Przeklęta melodia", "sound": "magic", "fx": "song", "category": "magical", "element": "lightning", "scaling": "intellect", "damageFactor": 3.13, "variance": 0.25 },
+    "hpFactor": 2.55,
     "outsideTrips": { "damageFactor": 0.45, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.88, "gold": 0.66 }
@@ -3651,8 +3651,8 @@
       "base": { "strength": 6, "dexterity": 3, "vitality": 9, "endurance": 6, "intellect": 8, "wisdom": 3, "perception": 4, "will": 6 },
       "growth": { "strength": 1.6, "dexterity": 0.8, "vitality": 3.4, "endurance": 2.2, "intellect": 2.6, "wisdom": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Żar z paszczy", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.29, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.7,
+    "attack": { "name": "Żar z paszczy", "sound": "magic", "fx": "fire-breath", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.38, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.89,
     "outsideTrips": { "damageFactor": 0.31, "hpFactor": 0.85 },
     "armorFactor": 0.5,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -3670,8 +3670,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Szpilki", "sound": "blade", "fx": "shards", "category": "physical", "scaling": "dexterity", "damageFactor": 2.94, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 3.87,
+    "attack": { "name": "Szpilki", "sound": "blade", "fx": "shards", "category": "physical", "scaling": "dexterity", "damageFactor": 3.06, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 4.03,
     "outsideTrips": { "damageFactor": 0.398, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "weaknesses": { "fire": 0.5 },
@@ -3688,8 +3688,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Przecięta nić", "sound": "magic", "fx": "hex", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 3.22, "variance": 0.25 },
-    "hpFactor": 2.77,
+    "attack": { "name": "Przecięta nić", "sound": "magic", "fx": "hex", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 3.35, "variance": 0.25 },
+    "hpFactor": 2.88,
     "outsideTrips": { "damageFactor": 0.436, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "reward": { "xp": 0.876, "gold": 0.657 }
@@ -3705,8 +3705,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Kurza łapa", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 2.68, "variance": 0.3 },
-    "hpFactor": 5.44,
+    "attack": { "name": "Kurza łapa", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "strength", "damageFactor": 2.79, "variance": 0.3 },
+    "hpFactor": 5.66,
     "outsideTrips": { "damageFactor": 0.342, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "weaknesses": { "fire": 0.4 },
@@ -3723,8 +3723,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Szczypanie", "sound": "bite", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.44, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 4.01,
+    "attack": { "name": "Szczypanie", "sound": "bite", "fx": "peck", "category": "physical", "scaling": "dexterity", "damageFactor": 2.54, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 4.17,
     "outsideTrips": { "damageFactor": 0.312, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.921, "gold": 0.683 }
@@ -3740,8 +3740,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Płonące spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.68, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.86,
+    "attack": { "name": "Płonące spojrzenie", "sound": "magic", "fx": "ray", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.79, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.98,
     "outsideTrips": { "damageFactor": 0.342, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -3798,8 +3798,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Taran dziobem", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.43, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
-    "hpFactor": 5.19,
+    "attack": { "name": "Taran dziobem", "sound": "charge", "fx": "ram", "category": "physical", "scaling": "strength", "damageFactor": 2.53, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 5.4,
     "outsideTrips": { "damageFactor": 0.324, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "weaknesses": { "fire": 0.4 },
@@ -3817,8 +3817,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Kłujący ryjek", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 2.36, "variance": 0.25 },
-    "hpFactor": 3.83,
+    "attack": { "name": "Kłujący ryjek", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 2.45, "variance": 0.25 },
+    "hpFactor": 3.98,
     "outsideTrips": { "damageFactor": 0.314, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3835,8 +3835,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Zimny dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.7, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.73,
+    "attack": { "name": "Zimny dotyk", "sound": "magic", "fx": "icy-touch", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.81, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.84,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3854,8 +3854,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Zepchnięcie w błoto", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 2.7, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 5.09,
+    "attack": { "name": "Zepchnięcie w błoto", "sound": "fist", "fx": "punch", "category": "physical", "scaling": "strength", "damageFactor": 2.94, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 5.65,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "weaknesses": { "sacred": 0.4 },
@@ -3872,8 +3872,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Nogi jak kosy", "sound": "claw", "fx": "scythe", "category": "physical", "scaling": "dexterity", "damageFactor": 2.47, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 3.75,
+    "attack": { "name": "Nogi jak kosy", "sound": "claw", "fx": "scythe", "category": "physical", "scaling": "dexterity", "damageFactor": 2.69, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 4.16,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "reward": { "xp": 0.915, "gold": 0.679 }
@@ -3889,8 +3889,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Płomień gromnicy", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.7, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.68,
+    "attack": { "name": "Płomień gromnicy", "sound": "magic", "fx": "wisps", "category": "magical", "element": "fire", "scaling": "intellect", "damageFactor": 2.94, "variance": 0.25, "dot": { "effect": "burning", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 2.97,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 5, "perLevel": 0.625 },
@@ -3908,8 +3908,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Łapy jak łopaty", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 2.94, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 5.45,
+    "attack": { "name": "Łapy jak łopaty", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "strength", "damageFactor": 3.05, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 5.67,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3926,8 +3926,8 @@
       "base": { "strength": 6, "dexterity": 5, "vitality": 6, "endurance": 5, "intellect": 1, "wisdom": 1, "perception": 4, "will": 4 },
       "growth": { "strength": 2, "dexterity": 1.5, "vitality": 2.6, "endurance": 1.8, "perception": 1, "will": 1 }
     },
-    "attack": { "name": "Kostur praojca", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.42, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
-    "hpFactor": 3.73,
+    "attack": { "name": "Kostur praojca", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.52, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 3.88,
     "outsideTrips": { "damageFactor": 0.297, "hpFactor": 0.65 },
     "armorFactor": 0.45,
     "reward": { "xp": 0.913, "gold": 0.687 }
@@ -3943,8 +3943,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Atak spod ziemi", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "dexterity", "damageFactor": 2.94, "variance": 0.25, "target": "back" },
-    "hpFactor": 2.75,
+    "attack": { "name": "Atak spod ziemi", "sound": "claw", "fx": "burrow", "category": "physical", "scaling": "dexterity", "damageFactor": 3.05, "variance": 0.25, "target": "back" },
+    "hpFactor": 2.86,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3961,8 +3961,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Zatrzaśnięte wieko", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.61, "variance": 0.25, "stun": { "chance": 0.2, "label": "uwięziony" } },
-    "hpFactor": 5.45,
+    "attack": { "name": "Zatrzaśnięte wieko", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.85, "variance": 0.25, "stun": { "chance": 0.2, "label": "uwięziony" } },
+    "hpFactor": 6.05,
     "outsideTrips": { "damageFactor": 0.324, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "weaknesses": { "fire": 0.4 },
@@ -3979,8 +3979,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Podwójne ukąszenie", "sound": "bite", "fx": "heads", "category": "physical", "scaling": "dexterity", "damageFactor": 1.47, "variance": 0.25, "hits": 2, "dot": { "effect": "poisoned", "chance": 0.2, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.02,
+    "attack": { "name": "Podwójne ukąszenie", "sound": "bite", "fx": "heads", "category": "physical", "scaling": "dexterity", "damageFactor": 1.6, "variance": 0.25, "hits": 2, "dot": { "effect": "poisoned", "chance": 0.2, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.46,
     "outsideTrips": { "damageFactor": 0.182, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -3997,8 +3997,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Zgaszenie", "sound": "magic", "fx": "frost-breath", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 2.9, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 2.87,
+    "attack": { "name": "Zgaszenie", "sound": "magic", "fx": "frost-breath", "category": "magical", "element": "frost", "scaling": "intellect", "damageFactor": 3.16, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 3.19,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4016,8 +4016,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Pęk kluczy", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 2.99, "variance": 0.25 },
-    "hpFactor": 5.73,
+    "attack": { "name": "Pęk kluczy", "sound": "fist", "fx": "smash", "category": "physical", "scaling": "strength", "damageFactor": 3.26, "variance": 0.25 },
+    "hpFactor": 6.36,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "weaknesses": { "sacred": 0.4 },
@@ -4034,8 +4034,8 @@
       "base": { "strength": 3, "dexterity": 5, "vitality": 6, "endurance": 3, "intellect": 8, "wisdom": 5, "perception": 4, "will": 6 },
       "growth": { "strength": 0.8, "dexterity": 1.5, "vitality": 2.8, "endurance": 1.2, "intellect": 2.7, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Piasek czasu", "sound": "magic", "fx": "sand", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 2.74, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 3.92,
+    "attack": { "name": "Piasek czasu", "sound": "magic", "fx": "sand", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 2.98, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 4.35,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.65 },
     "armorFactor": 0.3,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4053,8 +4053,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Cios zza pleców", "sound": "claw", "fx": "ambush", "category": "physical", "scaling": "dexterity", "damageFactor": 2.99, "variance": 0.25, "target": "back" },
-    "hpFactor": 2.89,
+    "attack": { "name": "Cios zza pleców", "sound": "claw", "fx": "ambush", "category": "physical", "scaling": "dexterity", "damageFactor": 3.26, "variance": 0.25, "target": "back" },
+    "hpFactor": 3.21,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "weaknesses": { "sacred": 0.4 },
@@ -4110,8 +4110,8 @@
       "base": { "strength": 9, "dexterity": 4, "vitality": 9, "endurance": 7, "intellect": 1, "wisdom": 1, "perception": 4, "will": 6 },
       "growth": { "strength": 3.1, "dexterity": 1, "vitality": 3.6, "endurance": 2.6, "perception": 0.8, "will": 1.4 }
     },
-    "attack": { "name": "Szarża z rogiem", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 3.17, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
-    "hpFactor": 5.74,
+    "attack": { "name": "Szarża z rogiem", "sound": "charge", "fx": "gore", "category": "physical", "scaling": "strength", "damageFactor": 3.29, "variance": 0.25, "dot": { "effect": "bleeding", "chance": 0.3, "power": 0.25, "ticks": 2 } },
+    "hpFactor": 5.97,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.95 },
     "armorFactor": 0.65,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4128,8 +4128,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Żądło", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 2.9, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.23,
+    "attack": { "name": "Żądło", "sound": "bite", "fx": "sting", "category": "physical", "scaling": "dexterity", "damageFactor": 3.02, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.4,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "weaknesses": { "frost": 0.4 },
@@ -4146,8 +4146,8 @@
       "base": { "strength": 5, "dexterity": 8, "vitality": 4, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 7, "will": 3 },
       "growth": { "strength": 1.8, "dexterity": 2.4, "vitality": 2, "endurance": 0.8, "perception": 2, "will": 0.7 }
     },
-    "attack": { "name": "Tratujące kopyta", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "dexterity", "damageFactor": 2.53, "variance": 0.25, "trample": true },
-    "hpFactor": 2.9,
+    "attack": { "name": "Tratujące kopyta", "sound": "charge", "fx": "stomp", "category": "physical", "scaling": "dexterity", "damageFactor": 2.64, "variance": 0.25, "trample": true },
+    "hpFactor": 3.02,
     "outsideTrips": { "damageFactor": 0.288, "hpFactor": 0.48 },
     "armorFactor": 0.2,
     "weaknesses": { "sacred": 0.4 },
@@ -4164,8 +4164,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Żuwaczki", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 3.15, "variance": 0.25 },
-    "hpFactor": 5.71,
+    "attack": { "name": "Żuwaczki", "sound": "bite", "fx": "pincers", "category": "physical", "scaling": "strength", "damageFactor": 4.53, "variance": 0.25 },
+    "hpFactor": 8.22,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4182,8 +4182,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Duszące ukąszenie", "sound": "bite", "fx": "coil", "category": "physical", "scaling": "dexterity", "damageFactor": 2.88, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.21,
+    "attack": { "name": "Duszące ukąszenie", "sound": "bite", "fx": "coil", "category": "physical", "scaling": "dexterity", "damageFactor": 4.15, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 6.06,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4200,8 +4200,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Ciężar złota", "sound": "magic", "fx": "crush", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 3.15, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
-    "hpFactor": 3.01,
+    "attack": { "name": "Ciężar złota", "sound": "magic", "fx": "crush", "category": "magical", "element": "earth", "scaling": "intellect", "damageFactor": 4.53, "variance": 0.25, "slow": { "effect": "mired", "chance": 0.35, "slow": 0.4 } },
+    "hpFactor": 4.33,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "weaknesses": { "sacred": 0.4 },
@@ -4218,8 +4218,8 @@
       "base": { "strength": 8, "dexterity": 2, "vitality": 9, "endurance": 9, "intellect": 1, "wisdom": 1, "perception": 2, "will": 5 },
       "growth": { "strength": 2.6, "dexterity": 0.4, "vitality": 3.3, "endurance": 3.4, "perception": 0.4, "will": 1.2 }
     },
-    "attack": { "name": "Pancerna kula", "sound": "charge", "fx": "roll", "category": "physical", "scaling": "strength", "damageFactor": 2.84, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
-    "hpFactor": 5.78,
+    "attack": { "name": "Pancerna kula", "sound": "charge", "fx": "roll", "category": "physical", "scaling": "strength", "damageFactor": 4.1, "variance": 0.25, "stun": { "chance": 0.2, "label": "ogłuszony" } },
+    "hpFactor": 8.32,
     "outsideTrips": { "damageFactor": 0.324, "hpFactor": 0.95 },
     "armorFactor": 1.0,
     "magicResist": { "base": 3.75, "perLevel": 0.5 },
@@ -4236,8 +4236,8 @@
       "base": { "strength": 5, "dexterity": 6, "vitality": 6, "endurance": 3, "intellect": 1, "wisdom": 1, "perception": 5, "will": 5 },
       "growth": { "strength": 1.8, "dexterity": 2, "vitality": 2.8, "endurance": 1, "perception": 1.4, "will": 1.2 }
     },
-    "attack": { "name": "Jadowe ukąszenie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 2.9, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 4.26,
+    "attack": { "name": "Jadowe ukąszenie", "sound": "bite", "fx": "venom-bite", "category": "physical", "scaling": "dexterity", "damageFactor": 4.17, "variance": 0.25, "dot": { "effect": "poisoned", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 6.13,
     "outsideTrips": { "damageFactor": 0.33, "hpFactor": 0.7 },
     "armorFactor": 0.25,
     "magicResist": { "base": 7.5, "perLevel": 1 },
@@ -4255,8 +4255,8 @@
       "base": { "strength": 2, "dexterity": 5, "vitality": 4, "endurance": 2, "intellect": 8, "wisdom": 5, "perception": 5, "will": 6 },
       "growth": { "strength": 0.5, "dexterity": 1.6, "vitality": 2.2, "endurance": 0.7, "intellect": 2.8, "wisdom": 1.2, "will": 1.4 }
     },
-    "attack": { "name": "Martwy chłód", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 3.16, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
-    "hpFactor": 3.04,
+    "attack": { "name": "Martwy chłód", "sound": "magic", "fx": "wave", "category": "magical", "element": "water", "scaling": "intellect", "damageFactor": 4.55, "variance": 0.25, "dot": { "effect": "chilled", "chance": 0.3, "power": 0.3, "ticks": 3 } },
+    "hpFactor": 4.38,
     "outsideTrips": { "damageFactor": 0.36, "hpFactor": 0.5 },
     "armorFactor": 0.15,
     "magicResist": { "base": 5, "perLevel": 0.625 },
