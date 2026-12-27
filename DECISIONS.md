@@ -24149,3 +24149,13 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
 8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+
+## Podbój: HP strażników z prawdziwej siły członków (3734, przyjęte 27.12.2026, od 0.8.95)
+
+Autor (27.12.2026): „3733 i 3734 wzmacniaj”. Przegląd skutków nowego balansu (0.8.91) pokazał, że strażnicy wolnych terytoriów padają od razu, i to już przed nim.
+
+1. **Policzone w grze** (24–27.12.2026, `tools/guards-census.mjs` na gałęzi roboczej, 93 zaczęte paski). Strażnik zwykłego terytorium padał w połowie przypadków od jednego ataku jednej osoby, choć w gildii było około 37 aktywnych, strażnik Skarbca i Obelisku od 3 ataków dwóch osób, a Kopalni, Kuźni i Ołtarza od 7 ataków trzech osób. Zasada 1425 A mówi o około 0,7, 1 i 1,3 ataku na aktywnego członka, czyli przy 37 osobach o 26, 37 i 48 atakach.
+2. **Dlaczego.** Pasek liczył się ze średniego poziomu gildii i z obrażeń sprzed wielu zmian balansu, a cios najmocniejszego członka z jego własnego poziomu.
+3. **Teraz jak w Leżu Bestii.** Każdy walczy ze strażnikiem na własnym poziomie (`gateFight`), więc członek z niskim poziomem zbija z paska tyle samo co równie dobrze ubrany z wysokim. Pasek to `kind.attacks` (0,7, 1 albo 1,3) prawdziwych ataków każdego aktywnego członka: ich siłę mierzy Leże przy przyjściu bossa (`gateStrength`), a kto nie ma pomiaru, liczy się jak zwykła postać na swoim poziomie. Klasa dnia i podcięcia wydłużają pasek jak w Leżu, zależnie od liczby osób (`crewHpGrowth`).
+4. Obrońcy zajętych terytoriów bez zmian: ich paski to HP z karty, a walki są jak na Arenie.
+5. Paski zaczęte przed wdrożeniem zostają ze swoim HP, więc te kilka strażników padnie jeszcze łatwo.
