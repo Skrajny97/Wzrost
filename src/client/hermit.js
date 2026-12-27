@@ -13,7 +13,7 @@
 
 import { hermitArt, itemSprite, scrollArt, SPRITES, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
-import { formatHours, formatMinutes, formatNumber } from './format.js';
+import { formatHours, formatMinutes, formatNumber, formatShort } from './format.js';
 import { timePointsForm } from './hermit-time.js';
 import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
@@ -83,7 +83,8 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
 // The Przestrzeń Rozwoju's squares: the Zwój Niepamięci, with its price or
 // that the character holds one (below the free reset's level the reset is
 // free in the Statystyki, so the square is grey), and the change of
-// evolution, or of path before one.
+// evolution, or of path before one. The free first change says what the
+// next one will cost (the author, 27.12.2026).
 function growthDoors(hermit, { base, open }) {
   const { spaces, scroll, evolution, path } = hermit;
   const scrollDoor = scroll
@@ -91,7 +92,7 @@ function growthDoors(hermit, { base, open }) {
     : { lock: { words: t('Za darmo w Statystykach'), said: t('{name}: za darmo w Statystykach', { name: spaces.scroll.name }) } };
   const changeName = evolution ? spaces.evolution.name : spaces.path.name;
   const changeDoor = evolution
-    ? { note: evolution.price > 0 ? t('{gold} zł', { gold: formatNumber(evolution.price) }) : t('Pierwsza za darmo') }
+    ? { note: evolution.price > 0 ? t('{gold} zł', { gold: formatNumber(evolution.price) }) : t('Pierwsza za darmo, kolejna {gold} zł', { gold: formatShort(evolution.next) }) }
     : path !== null
       ? { note: t('{gold} zł', { gold: formatNumber(path) }) }
       : { lock: { words: t('Niedostępna'), said: t('{name}: niedostępna', { name: changeName }) } };
@@ -197,11 +198,13 @@ function evolutionPage(hermit, load) {
     );
   }
   const price = evolution.price > 0 ? t('{gold} złota', { gold: formatNumber(evolution.price) }) : t('za darmo, pierwszy raz');
+  const next = t('Kolejna zmiana na Twoim poziomie: {gold} złota.', { gold: formatNumber(evolution.next) });
   return h(
     'div',
     { class: 'card stack hermit-panel', 'data-guide': 'hermit-services' },
     h('p', { text: spaces.evolution.description }),
     h('p', { class: 'hermit-facts' }, t('Teraz: {current}.', { current: evolution.current }), ' ', h('strong', { text: t('Cena: {price}.', { price }) })),
+    h('p', { class: 'muted', text: next }),
     h(
       'div',
       { class: 'settlement-actions' },
@@ -213,7 +216,7 @@ function evolutionPage(hermit, load) {
           disabled: state.character.gold < evolution.price,
           onClick: async (event) => {
             const button = event.currentTarget;
-            if (!(await confirmAction({ title: t('Zmienić ewolucję na: {name}?', { name: choice.name }), text: t('Koszt: {price}.', { price }), confirmLabel: t('Zmień') }))) return;
+            if (!(await confirmAction({ title: t('Zmienić ewolucję na: {name}?', { name: choice.name }), text: `${t('Koszt: {price}.', { price })} ${next}`, confirmLabel: t('Zmień') }))) return;
             withButton(button, async () => {
               await call('POST', '/api/settlement/hermit', { service: 'evolution', evolutionId: choice.id });
               // With the Zwój Niepamięci every evolution brings.

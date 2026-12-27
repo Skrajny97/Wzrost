@@ -37,11 +37,12 @@ import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { tavernFood } from '../tavern-food.js';
 import { orderArt, orderReady, ordersBoard } from '../order-notes.js';
 import { wantedCard } from '../wanted.js';
-import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
+import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitHeading, hermitPage } from '../hermit.js';
 import { residentGifts } from '../resident-gifts.js';
 import { relationBlock, rewardGoods, rewardWaits, standingReward } from '../resident-relation.js';
 import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
+import { squareDoors } from '../square-doors.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
@@ -80,8 +81,9 @@ const CARDS_PAGES = ['play', 'packs', 'deck'];
 // the Arena's board (pvp-arena.js). With none named, the board; a page the
 // Arena does not have leads there.
 const ARENA_TABS = ['fights', 'teams', 'cards', 'table'];
-// The Tablica zleceń's tabs (boardTabs), the first without a name in the
-// address.
+// The Tablica zleceń's pages the address may name (#/osada/board/wanted): the
+// orders and Poszukiwani, each opened from its square under Bogumił's card
+// (boardDoors). With none named, his card and the squares.
 const BOARD_TABS = ['orders', 'wanted'];
 // A resident's card table (904 B, cards.js) the address may name
 // (#/osada/herbalist/cards): it opens with the place.
@@ -125,12 +127,13 @@ export function mountSettlement(container, { params = {} } = {}) {
   let herbalistTab = 'buy';
   // Wszebor's tab in the Garbarnia (tannery.js), as Jagna's.
   let tanneryTab = 'buy';
-  // The Tablica zleceń's tab: the sołtys's orders first, then Poszukiwani
-  // (the author: "Podziel tablicę zleceń na dwie zakładki - zlecenia i
-  // poszukiwani bo za dużo scrollowania"), kept while the screen redraws.
-  // The address may name it (the Walka screen's strip of a wanted poster
-  // leads to its bounty, #/osada/board/wanted) and follows the tab chosen.
-  let boardTab = BOARD_TABS.includes(params.tab) ? params.tab : BOARD_TABS[0];
+  // The Tablica zleceń's page: the orders or Poszukiwani, or none, its
+  // squares (the author, 27.12.2026: „na górze jest Bogumił i możliwość
+  // podarunków itp. pod nim 2 kafelki (trochę jak u Pustelnika) - Zlecenia i
+  // Poszukiwani i odpowiednio otwierają się wspomniane”). The Walka screen's
+  // strip of a wanted poster leads straight to its bounty
+  // (#/osada/board/wanted).
+  let boardAt = params.tab ?? null;
   // The Karczma's tab: the mug with the rumor first, then the companions
   // (the author: "zrób zakładki, bo też trzeba scrollować"), kept while the
   // screen redraws. The address may name it and follows the tab chosen, as
@@ -1558,46 +1561,23 @@ export function mountSettlement(container, { params = {} } = {}) {
   const bountyReady = () => [data.wanted?.earlier, ...(data.wanted?.posters ?? [])].some((poster) => poster?.state === 'beaten');
   const deliverable = () => ordersReady() || bountyReady();
 
-  // The Tablica's two tabs: the orders, under the line of the oak whose acorns
-  // they ripen (oak.js), and the wanted posters (619 B), each with a dot while
-  // something waits to be handed in there. Without the posters, the orders
-  // alone.
-  function boardTabs() {
-    const orders = () => [data.oak && oakLine(data, oakWindow, { short: true }), boardCard()];
-    const wanted = wantedCard(data.wanted, apply);
-    if (!wanted) return orders();
-    const tab = (id, label, waiting) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chat-tab',
-          role: 'tab',
-          'data-guide': `board-tab-${id}`,
-          'aria-selected': String(boardTab === id),
-          onClick: () => {
-            boardTab = id;
-            history.replaceState(history.state, '', id === BOARD_TABS[0] ? `${SETTLEMENT}/board` : `${SETTLEMENT}/board/${id}`);
-            render();
-          },
-        },
-        h('span', { class: 'chat-tab-name', text: label }),
-        waiting && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('do odebrania') }),
-      );
-    return h(
-      'div',
-      { class: 'stack' },
-      h(
-        'div',
-        { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Tablica zleceń') },
-        tab('orders', t('Zlecenia'), ordersReady()),
-        tab('wanted', t('Poszukiwani'), bountyReady()),
-      ),
-      boardTab === 'wanted' ? wanted : orders(),
+  // The Tablica's two squares under Bogumił's card, as the Pustelnik's
+  // (hermit.js): each with a dot while something waits to be handed in there.
+  const boardDoors = () =>
+    squareDoors(
+      [
+        { id: 'orders', art: 'board-orders', name: t('Zlecenia'), hash: `${SETTLEMENT}/board/orders`, dot: ordersReady() ? t('do odebrania') : null },
+        { id: 'wanted', art: 'board-wanted', name: t('Poszukiwani'), hash: `${SETTLEMENT}/board/wanted`, dot: bountyReady() ? t('do odebrania') : null },
+      ],
+      { label: t('Tablica zleceń'), guide: 'board-door', open: (event, hash) => openView(event, hash, HISTORY_KEY) },
     );
-  }
 
-  // The Sala prób's two tabs, as the Tablica's and the Salon Gier's: the
+  // What each of them opens: the orders, under the line of the oak whose
+  // acorns they ripen (oak.js), and the wanted posters (619 B). Without the
+  // posters the orders stand under Bogumił's card at once.
+  const ordersPage = () => [data.oak && oakLine(data, oakWindow, { short: true }), boardCard()];
+
+  // The Sala prób's two tabs, as the Karczma's: the
   // Labirynt Systemu and the trials that open a land's inner region early
   // (620 B). Without the Labirynt (below its level, or where the game does
   // not have it) the trials alone, as before.
@@ -1909,6 +1889,16 @@ export function mountSettlement(container, { params = {} } = {}) {
       );
       return;
     }
+    // A page of the Tablica's: its orders or Poszukiwani.
+    if (place.id === 'board' && !place.soon && data.wanted && BOARD_TABS.includes(boardAt)) {
+      const wanted = boardAt === 'wanted';
+      fill(
+        container,
+        hermitHeading(wanted ? t('Poszukiwani') : t('Zlecenia'), place.name, `${SETTLEMENT}/board`, (hash) => leaveView(hash, 1, HISTORY_KEY)),
+        h('div', { class: 'stack' }, wanted ? wantedCard(data.wanted, apply) : ordersPage()),
+      );
+      return;
+    }
     const resident = data.residents.find((one) => one.id === place.resident);
     // The Targowisko draws all of its screen itself, but at its resident's
     // card table (RESIDENT_CARDS), which stands under his card as everywhere.
@@ -1917,9 +1907,6 @@ export function mountSettlement(container, { params = {} } = {}) {
     // While a card match is on, its table alone under the heading: the
     // resident's at its place.
     const compact = plays && Boolean(residentCards?.playing());
-    // On the Tablica the orders come first, the sołtys and his cards under
-    // them (3549), unless the address leads straight to his card table.
-    const under = place.id === 'board' && !place.soon && params.tab !== RESIDENT_CARDS;
     // While Talia Systemu's match is on, its table instead (cards.js).
     const residentsCard = () => resident && !compact && residentCard(resident, place.backdrop, plays);
     // The resident's card table under its bust (904 B, mock-up 910.2).
@@ -1934,7 +1921,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       // „To powinno pojawić się w zakładce Osada jak się wejdzie do
       // Zaklinaczki w jakimś dodatkowym głównym oknie”).
       place.id === 'enchanter' && !place.soon && !compact && andrzejkiCard(state.character),
-      !under && residentsCard(),
+      residentsCard(),
       // The Salon Gier's board (#354): its games as squares, right under
       // Szczęsny's card (#380, the author, 16.12.2026: „W Salonie Gier
       // powinny się kafelki wyświetlać pod Szczęsnym nie nad nim”).
@@ -1942,11 +1929,11 @@ export function mountSettlement(container, { params = {} } = {}) {
       // The Pustelnik's two spaces as squares under his card (#548), not
       // over his card table while a match is on it.
       place.id === 'hermitage' && !place.soon && !compact && data.hermit?.spaces && hermitBoard(data.hermit, { base: `${SETTLEMENT}/${place.id}`, open: (event, hash) => openView(event, hash, HISTORY_KEY) }),
-      !under && residentsTable(),
+      // Bogumił's two squares (boardDoors), over his card table as the
+      // Pustelnik's; his orders alone where there are no posters.
+      place.id === 'board' && !place.soon && !compact && (data.wanted ? boardDoors() : ordersPage()),
+      residentsTable(),
       !place.soon && resident && !compact && services(resident),
-      // The sołtys's orders and Poszukiwani (619 B), each in its tab.
-      place.id === 'board' && !compact && boardTabs(),
-      under && [residentsCard(), residentsTable()],
       // The Stajnia's mounts (327 A), under Mirosław's card.
       place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, apply),
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
@@ -1988,7 +1975,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
     // The Salon's page and the Arena's as they follow the address (casinoAt,
     // arenaAt); a page deeper only the Karty have.
-    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : place?.id === 'market' ? marketAt : params;
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : place?.id === 'market' ? marketAt : place?.id === 'board' ? { tab: boardAt, sub: params.sub } : params;
     const market_ = place?.id === 'market' && marketPage(tab, sub);
     if (place && tab && !market_ && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
     const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub)) || market_;
@@ -2039,6 +2026,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       // Not to his card table's address or from it, which opens or closes
       // the table as the hut is mounted.
       else if (placeId === 'hermitage' && ![hermitAt.tab, next.tab].includes(RESIDENT_CARDS)) hermitAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      // The Tablica's the same way.
+      else if (placeId === 'board' && ![boardAt, next.tab].includes(RESIDENT_CARDS)) boardAt = next.tab ?? null;
       else return false;
       render();
       return true;
