@@ -13,16 +13,18 @@ const EARNING = new RegExp(
     ...['sell', 'herbalist', 'tannery', 'deliver', 'trade/confirm', 'gold/take', 'house/guest'],
     ...['orb', 'hunts/quick', 'sweep', 'sweep-all', 'portals/enter', 'towers/enter', 'labyrinth/room', 'trial-hall', 'arena/fight', 'teams/fight'],
     ...['cards/turn', 'cards/quick', 'cards/arena/turn', 'cards/arena/quick', 'cards/duel/turn', 'casino/spin', 'casino/bandit'],
-    ...['camp/cancel', 'places/return', 'winter/refund', 'payments/play', 'payments/app-store', 'brotherhoods/place/\\w+'],
+    ...['camp/cancel', 'places/return', 'winter/refund', 'payments/play', 'payments/app-store'],
   ].join('|')})$`,
 );
+// Whatever is done on the Teren Bractw may bring its reward.
+const AT_THE_BROTHERHOODS = /\/brotherhoods\/place\//;
 // What such an action brought shows for a moment after its answer.
 const WHILE = 900;
 let earnedAt = -Infinity;
 
 /** The answer to a request that changed something came (api.js). */
 export function noteAnswer(path) {
-  if (EARNING.test(path.split('?')[0])) earnedAt = performance.now();
+  if (EARNING.test(path.split('?')[0]) || AT_THE_BROTHERHOODS.test(path)) earnedAt = performance.now();
 }
 
 /** Whether more gold now is the player's earning of this moment. */
