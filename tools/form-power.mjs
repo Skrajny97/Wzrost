@@ -92,6 +92,9 @@ export function balanceMark(data) {
   return createHash('sha256').update(JSON.stringify(read, (key, value) => (key === 'words' || key === '$comment' ? undefined : value))).digest('hex').slice(0, 16);
 }
 
+// Bars that differ by no more than this are as good as even.
+const EVEN_BARS = 0.02;
+
 const stageOf = (form) => form?.stage ?? 0;
 const firstOf = (form, content) => (form.from ? firstOf(content.evolutionsById[form.from], content) : form);
 
@@ -145,8 +148,13 @@ function evenAt(player, rival, seed, content, other = content, [from, to] = [0.2
       for (const first of [true, false]) {
         const ally = first ? full('a0', 'ally') : against('a0', 'ally', times);
         const enemy = first ? against('e0', 'enemy', times) : full('e0', 'enemy');
-        const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`${seed}:${i}`), content, record: false });
-        const won = fight.won === null ? 0.5 : fight.won ? 1 : 0;
+        // No longer than an attack on a bar of many: a form stands against
+        // a copy of itself several times tougher, and to the end such a duel
+        // tells who runs out of mana. Then the longer HP bar is ahead, as in
+        // every duel until 27.12.2026, when these numbers were measured.
+        const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`${seed}:${i}`), content, record: false, maxActions: content.balance.combat.attackMoves });
+        const ahead = fight.won === null ? engine.hpLeft(fight, [ally]) - engine.hpLeft(fight, [enemy]) : fight.won ? 1 : -1;
+        const won = Math.abs(ahead) <= EVEN_BARS ? 0.5 : ahead > 0 ? 1 : 0;
         sum += first ? won : 1 - won;
       }
     }
