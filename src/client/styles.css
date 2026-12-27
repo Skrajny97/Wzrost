@@ -292,6 +292,12 @@ button {
   text-decoration: none;
 }
 
+/* A word longer than its room, with letters larger than their size says, breaks
+   rather than runs under "Powrót". */
+.page-heading--back .page-title {
+  overflow-wrap: anywhere;
+}
+
 /* On a page narrower still (a phone with larger letters) the title has the
    room and "Powrót" is smaller: "Eksploracja" and "Jubilerstwo" ran under it
    (27.12.2026). */
@@ -804,6 +810,14 @@ a.combat-door:active .combat-door-scene {
     margin: -1px 0 0 -1px;
     border: solid var(--system-line);
     border-width: 1px 0 0 1px;
+  }
+}
+
+/* The Kowadło's four in a row on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .bag-sort-options--7 .segmented-option {
+    padding: 0;
+    font-size: 11px;
   }
 }
 
@@ -8707,6 +8721,7 @@ a.camp-level-button {
    widens its tile, so it never runs into the next one. */
 .shop-tiles-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -8769,6 +8784,7 @@ a.camp-level-button {
    and "Kup za". */
 .shop-pick {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 10px 12px 12px;
   border: 1px solid var(--bark-line);
@@ -8782,6 +8798,14 @@ a.camp-level-button {
 
 .shop-pick .item-meta {
   margin: 0;
+}
+
+/* (The room at a head's right is for a window's ×, and the price needs it on a
+   page narrower than a phone.) */
+@media (max-width: 317px) {
+  .shop-pick .item-head {
+    padding-right: 0;
+  }
 }
 
 .shop-pick .store-hint {
@@ -15980,6 +16004,14 @@ button.farm-plot {
   max-width: 100%;
 }
 
+/* With large letters set in the phone the cell has no room for the crest too:
+   it ran under the next column. */
+@media (max-width: 317px) {
+  .ranking-who--parts .tag-and-crest > .crest {
+    display: none;
+  }
+}
+
 /* A guild: its crest stands in the padding, the name beside it and, when the
    line is short, the tag under the name. */
 .ranking-who--guild {
@@ -18585,6 +18617,13 @@ a.settlement-place:active .settlement-place-art-box {
 
 .order-goods--3 .order-name {
   font-size: 15px;
+}
+
+/* "materiałów" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .order-goods--3 .order-name {
+    font-size: 13.5px;
+  }
 }
 
 .order-goods--1 {
@@ -29210,6 +29249,13 @@ button.tcard-slot {
   overflow-wrap: anywhere;
 }
 
+/* "Kamieniołom" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .guild-help-title {
+    font-size: 15px;
+  }
+}
+
 .guild-help-facts {
   display: flex;
   flex-wrap: wrap;
@@ -31766,6 +31812,14 @@ p.gmap-sheet-line {
   flex-direction: row;
   align-items: flex-start;
   gap: 12px;
+}
+
+/* On a page narrower than a phone (larger letters) the words go under the
+   picture: beside it they were a column of fifteen lines. */
+@media (max-width: 317px) {
+  .shop-item {
+    flex-direction: column;
+  }
 }
 
 /* The mount's look over its words, as in the Stajnia. */
@@ -34759,6 +34813,14 @@ p.gmap-sheet-line {
   }
 }
 
+@media (max-width: 309px) {
+  .shop-tabs .segmented-option,
+  .encyclopedia-tabs .segmented-option {
+    padding: 0 1px;
+    font-size: 11px;
+  }
+}
+
 /* "Przerwij budowę" under the build under way, at its own width. */
 .build-stop {
   align-self: flex-start;
@@ -35405,6 +35467,7 @@ a.social-button {
 
 .pvp-arena-rival-text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -36419,6 +36482,16 @@ a.social-button {
 .market-pieces-row .trade-number {
   width: 132px;
   text-align: center;
+}
+
+@media (max-width: 309px) {
+  .market-pieces-row {
+    gap: 6px;
+  }
+
+  .market-pieces-row .trade-number {
+    width: 116px;
+  }
 }
 
 /* A favourite item: a gold star in the bottom left corner of its tile,
@@ -53442,6 +53515,28 @@ button.siege-tag {
   color: var(--system);
 }
 
+/* Five classes in a row on a page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .craft-step-tiles {
+    gap: 3px;
+  }
+
+  .craft-step-art:has(.sprite--class, .sprite--bust),
+  .craft-step-art .sprite.sprite--class {
+    width: 36px;
+    height: 36px;
+  }
+
+  .craft-step-art .sprite.sprite--bust {
+    width: 36px;
+    height: 48px;
+  }
+
+  .craft-step-name {
+    font-size: 9px;
+  }
+}
+
 .craft-items-note {
   margin: -2px 0 0;
   color: var(--text-muted);
@@ -56856,6 +56951,12 @@ button.rift-row:active {
   }
 }
 
+@media (max-width: 309px) {
+  .mk-grid--five .ex-square-name {
+    font-size: 10.5px;
+  }
+}
+
 .mk-square--good .ex-square-value {
   color: var(--leaf);
 }
@@ -57294,6 +57395,12 @@ button.rift-row:active {
   border-radius: 6px;
 }
 
+@media (max-width: 309px) {
+  .mk-folk .ex-square-name {
+    font-size: 11px;
+  }
+}
+
 /* The sheets: prices side by side, a name with a word under it by its field, and
    the lines that open more. */
 .mk-worth {
@@ -57366,6 +57473,12 @@ button.rift-row:active {
 
 .mk-count .trade-number {
   width: 96px;
+}
+
+@media (max-width: 309px) {
+  .mk-count .trade-number {
+    width: 84px;
+  }
 }
 
 .mk-field-name {
@@ -59416,6 +59529,13 @@ button.ranking-guild {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 309px) {
+  .points-forced-top,
+  .points-forced-links {
+    gap: 2px;
+  }
 }
 
 .points-forced-link {
