@@ -106,7 +106,7 @@ describe('the Znaki Gildii and the Kram Gildii through the API', () => {
     const before = await row('ala');
     const bought = await buy('ala', 'pack', { seen: 0 });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
-    assert.equal(bought.data.bought.text, 'Pakiet kart czeka w Salonie Gier, w zakładce Karty.');
+    assert.equal(bought.data.bought.text, 'Pakiet kart czeka w Salonie Gier, w Kartach.');
     assert.equal((await row('ala')).card_packs, before.card_packs + 1);
     view = bought.data.stall;
     assert.deepEqual([view.marks.left, view.marks.spent, view.marks.version, goodOf(view, 'pack').bought], [cap * perTrial - price.pack, price.pack, 1, 1]);

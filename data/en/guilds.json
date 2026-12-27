@@ -1387,7 +1387,7 @@
       "goods": {
         "pack": {
           "name": "Card pack",
-          "description": "Three System Deck cards, as at Szczęsny's. Open it in the Games Parlour, on the Cards tab."
+          "description": "Three System Deck cards, as at Szczęsny's. Open it in the Games Parlour, under Cards."
         },
         "ward-scroll": {
           "name": "Ward Scroll",
@@ -1417,7 +1417,7 @@
       "worn": "You wear: {item}",
       "empty": "Empty",
       "bought": {
-        "pack": "The card pack waits in the Games Parlour, on the Cards tab.",
+        "pack": "The card pack waits in the Games Parlour, under Cards.",
         "ward-scroll": "You have one more Ward Scroll. Use it on the Anvil.",
         "item": "{item} goes into your bag.",
         "title": "The title “{title}” is yours. Put it on in Achievements, on the Character tab.",

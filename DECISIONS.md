@@ -24178,3 +24178,13 @@ Autor (27.12.2026): „3733 i 3734 wzmacniaj”. Przegląd skutków nowego balan
 3. **Teraz jak w Leżu Bestii.** Każdy walczy ze strażnikiem na własnym poziomie (`gateFight`), więc członek z niskim poziomem zbija z paska tyle samo co równie dobrze ubrany z wysokim. Pasek to `kind.attacks` (0,7, 1 albo 1,3) prawdziwych ataków każdego aktywnego członka: ich siłę mierzy Leże przy przyjściu bossa (`gateStrength`), a kto nie ma pomiaru, liczy się jak zwykła postać na swoim poziomie. Klasa dnia i podcięcia wydłużają pasek jak w Leżu, zależnie od liczby osób (`crewHpGrowth`).
 4. Obrońcy zajętych terytoriów bez zmian: ich paski to HP z karty, a walki są jak na Arenie.
 5. Paski zaczęte przed wdrożeniem zostają ze swoim HP, więc te kilka strażników padnie jeszcze łatwo.
+
+## Samouczki: przegląd pod dzisiejszy układ ekranów (27.12.2026)
+
+Autor (uwaga do 3719-2, 27.12.2026): „W ogóle trzeba przejrzeć samouczki, w sensie teksty, pod względem zmiany położenia w layoucie itp.” Sprawdzone wszystkie 164 kwestie narratora na ekranach gry (0.8.92).
+
+1. **13 kwestii mówiło coś nieprawdziwego.** Osiem ma przycięte nagrania (3738-1–8, przyjęte 27.12.2026), trzy o Targowisku dostają nowy tekst (3739-1–3, przyjęte), a kwestia o poważaniu u Jagny jest tylko z Terenem Bractw (3739-4, przyjęte). Trzynasta (`winter-quests`, „karp” zamiast ryby) do poprawienia przed grudniem 2027. Trzy z tych kwestii (Kuźnia, Garbarnia, Targowisko) mówiły o poważaniu w Bractwach, które wróci z Terenem Bractw: ich dawne nagrania są w historii repozytorium, w wersji 0.8.94.
+2. **Teksty bez głosu poprawione od razu:** dymki po „Pomiń objaśnienie” nie wymieniają już zakładek, których nie ma (Gildia, Przymierze, Obóz), Szybkie Polowanie jest „na ekranie każdego miejsca wypraw” (także w komunikacie Systemu na 2. poziomie), a pakiet kart otwiera się „w Salonie Gier, w Kartach”.
+3. **FAQ:** porażka na wyprawie zabiera zwykle najwyżej około jednej trzeciej XP poziomu (tak wychodzi na wolniejszych poziomach z 0.8.95), a nie „zwykle najwyżej ćwierć” (do około 200. poziomu było to nieprawdą); w odpowiedzi o Arenie wracają zgubione słowa „poziomu postaci”.
+4. **Stajnia na telefonie:** narrator oświetla pierwszego wierzchowca, a nie całą listę, bo lista jest wyższa niż ekran i nic się nie świeciło.
+5. **Nagrane od nowa** (3745 po polsku i 3746 po angielsku, wybrane przez autora 27.12.2026): trzy kwestie o Targowisku, żeńskie wersje `labyrinth-map` („Sama wybierasz”) i `guild-lab` („sama wybierzesz”), wersja na komputer dla `guild-court` („Kliknij”) i `settlement-oak` z angielską nazwą Dębu taką jak w grze (Brotherhood Oak).
