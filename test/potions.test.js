@@ -78,6 +78,14 @@ describe('potions in fights', () => {
     assert.equal(drinks(fight('lecz', ally), 'heal').length, 0);
   });
 
+  test('potions give back what they say however long the fight: the healing one and the one on fainting, both drunk past its 20th move', () => {
+    const ally = { ...fighter('warrior', null, 0.6), potions: { heal, revive } };
+    const long = (maxActions) => simulateFight({ allies: [ally], enemies: [sturdy('boar', 12)], rng: createRng('lecz'), content, record: true, maxActions });
+    const amounts = (result) => ['heal', 'revive'].map((effect) => drinks(result, effect)[0]?.amount);
+    assert.deepEqual(amounts(long(200)), [Math.round(0.2 * (1 + (ally.potionBonus ?? 0)) * ally.maxHp), Math.round(0.3 * ally.maxHp)]);
+    assert.deepEqual(amounts(long(20)), [undefined, undefined]);
+  });
+
   test('Borowina, the trait of Czarne Bagno, makes healing give back 5% more HP', () => {
     const ally = fighter('warrior', null, 0.6);
     const trait = content.regionsById['black-bog'].trait;

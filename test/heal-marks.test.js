@@ -54,10 +54,11 @@ describe('the heals wait until they are not wasted (#508)', () => {
       assert.equal(firstUse(evolutionId, skillId, 1 - 0.6 * heal), null, `${skillId}: too little missing`);
       assert.ok(firstUse(evolutionId, skillId, 1 - 1.6 * heal), `${skillId}: enough missing`);
       assert.ok(firstUse(evolutionId, skillId, 0.2), `${skillId} at 20% HP`);
-      // A friend at a fifth of its HP is healed as long as it needs it.
+      // A friend at a fifth of its HP is healed as long as it needs it (in
+      // twenty heals or so, as they are small).
       const healer = form(evolutionId, { only: [skillId], id: 'a0' });
       const friend = form(evolutionId, { only: [], id: 'a1' });
-      const { events } = simulateFight({ allies: [healer, { ...friend, hp: Math.round(0.2 * friend.maxHp) }], enemies: [gentle(healer.level)], rng: createRng(`znowu:${skillId}`), content, record: true, maxActions: 60 });
+      const { events } = simulateFight({ allies: [healer, { ...friend, hp: Math.round(0.2 * friend.maxHp) }], enemies: [gentle(healer.level)], rng: createRng(`znowu:${skillId}`), content, record: true, maxActions: 100 });
       // No longer hurt enough for another at the end.
       const after = events.findLast((event) => event.target === 'a1' && event.hp !== undefined).hp / friend.maxHp;
       const given = healer.skills.find((one) => one.id === skillId).params.heal;
@@ -68,10 +69,12 @@ describe('the heals wait until they are not wasted (#508)', () => {
   test('the Aura życia waits for someone missing all it gives back, the number on its card', () => {
     const aura = skill('life-aura');
     const params = skillParams(aura, 100, content);
-    // The card's sum is its own per move times the moves: 3 × 21% = 63%.
-    const each = Math.round(params.heal * 100);
+    // The card's sum is its own per move times the moves: 3 × 2,5% = 7,5%
+    // (in tenths of a percent since 26.12.2026, as the heals are small).
+    const each = Math.round(params.heal * 1000) / 10;
+    const told = (percent) => String(Math.round(percent * 10) / 10).replace('.', ',');
     const text = skillText(aura.effect, aura, params, content);
-    assert.ok(text.startsWith(`Gdy komuś z drużyny brakuje co najmniej ${each * Math.round(params.turns)}% HP, przez 3 swoje ruchy leczy całą drużynę: co ruch każdy odzyskuje ${Math.round(params.heal * 100)}% swojego maks. HP.`), text);
+    assert.ok(text.startsWith(`Gdy komuś z drużyny brakuje co najmniej ${told(each * Math.round(params.turns))}% HP, przez 3 swoje ruchy leczy całą drużynę: co ruch każdy odzyskuje ${told(each)}% swojego maks. HP.`), text);
     // At the Cudotwórca's level 100 of the skill: missing a little less than
     // that, nothing; a little more, the aura.
     const missing = (share) => {

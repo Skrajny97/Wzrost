@@ -240,7 +240,7 @@ function needHours(content) {
 // A curve's value at a level: its points [level, value], straight between
 // two points, as the first point below it and as the last past it.
 /**
- * @param {[number, number][]} curve
+ * @param {number[][]} curve
  * @param {number} level
  * @returns {number}
  */

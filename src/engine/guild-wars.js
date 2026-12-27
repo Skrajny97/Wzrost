@@ -25,7 +25,7 @@ import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { championItemRarity } from './hunt.js';
 import { randomItem } from './items.js';
-import { duelRules, duelTempo, duelist, judgeShare } from './pvp-arena.js';
+import { duelist, judgeShare } from './pvp-arena.js';
 import { questPeriod, zoneTime } from './quests.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
@@ -295,12 +295,9 @@ export function matchFights({ duelsA, duelsB, triosA, triosB }, _content) {
 // the characters as they are saved), `sideA` at the bottom of its playback
 // and `sideB` at the top, from the server's `seed`: the same fighters and
 // seed, the same battle. Each fights as at the Arena (duelist): without
-// companions or potions, with its stats and HP as they are on its card, the
-// battle going as many times slower as a duel at the average level of all
-// of them (duelTempo, 1495 A; its blows that many times weaker since #469),
-// by the duels' own rules (duelRules, 1498 A).
+// companions or potions, with its stats and HP as they are on its card.
 // The side with someone still standing wins; one that goes on and on is
-// ended by the judge after battle.movesPerFighter moves for each fighter,
+// ended by the judge after as many moves as any fight (balance.combat),
 // the side with the bigger share of its fighters' HP bars left together
 // winning (judgeShare, as the Arena's judge, 1632 C; 1271 B counted what
 // each side dealt), or a draw when the shares differ by
@@ -315,15 +312,10 @@ export function matchFights({ duelsA, duelsB, triosA, triosB }, _content) {
  */
 export function warBattle({ sideA, sideB, seed }, content) {
   const { battle, texts } = warRules(content);
-  /** @param {Fighter[]} side */
-  const average = (side) => side.reduce((sum, one) => sum + one.character.level, 0) / side.length;
-  const level = (average(sideA) + average(sideB)) / 2;
-  const tempo = duelTempo(level, level, content);
-  const allies = sideA.map((one, index) => duelist(one, `a${index}`, 'ally', tempo, content));
-  const enemies = sideB.map((one, index) => duelist(one, `e${index}`, 'enemy', tempo, content));
-  const moves = battle.movesPerFighter * (allies.length + enemies.length);
+  const allies = sideA.map((one, index) => duelist(one, `a${index}`, 'ally', content));
+  const enemies = sideB.map((one, index) => duelist(one, `e${index}`, 'enemy', content));
   // combat.js is not checked yet.
-  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`guild-war:${seed}`), content, record: true, maxActions: moves, even: true, duel: duelRules(content) }));
+  const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`guild-war:${seed}`), content, record: true, even: true }));
   /** @type {Map<string, number>} */
   const hpOf = new Map(fight.units.map((/** @type {{ id: string, hp: number }} */ unit) => [unit.id, unit.hp]));
   // The share of the other side's HP together a side dealt.
@@ -347,8 +339,10 @@ export function warBattle({ sideA, sideB, seed }, content) {
     const [mine, theirs] = result === 'b' ? [shares.b, shares.a] : [shares.a, shares.b];
     /** @param {number} share */
     const percent = (share) => Math.max(0, Math.round(share * 100));
-    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves, mine: percent(mine), theirs: percent(theirs) }) });
+    events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: fight.actions, mine: percent(mine), theirs: percent(theirs) }) });
   }
+  /** @param {Fighter[]} side */
+  const average = (side) => side.reduce((sum, one) => sum + one.character.level, 0) / side.length;
   /** @param {Record<string, any>[]} units */
   const standing = (units) => units.flatMap((unit, index) => ((hpOf.get(unit.id) ?? 0) > 0 ? [index] : []));
   return {

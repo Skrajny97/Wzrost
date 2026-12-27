@@ -1,9 +1,10 @@
 // The Arena's duels checked (data/settlement.json, arena;
 // src/engine/pvp-arena.js): the realistic players of tools/difficulty-sim.mjs,
 // every pair of classes (with `--paths all`, of forms) at a few levels, with
-// every draw of their gear and several seeds. For the data's tempo (or one
-// factor at every level, `--tempo 2`, or another curve, `--tempo
-// 25:1.6,100:2.7`) and each move limit: how many moves a duel takes (the
+// every draw of their gear and several seeds. For how the data have the HP grow
+// with the level (balance.json statRule.hpGrowth; or one factor at every level,
+// `--growth 2`, or another table, `--growth 75:1,100:1.4`) and each move
+// limit: how many moves a duel takes (the
 // median and the 10th and 90th percentile; 1495 A wants about 30), how many
 // end in a few moves (`krótkie`: at most `--short` moves of both sides
 // together), how often the judge ends one (the move limit) and how often
@@ -16,8 +17,8 @@
 // it wins, and the five worst.
 //
 //   node tools/pvp-arena-sim.mjs                              the data's numbers
-//   node tools/pvp-arena-sim.mjs --tempo 2,3 --moves 60,80    one factor at every level
-//   node tools/pvp-arena-sim.mjs --tempo 25:1.6,100:2.7,300:7.5
+//   node tools/pvp-arena-sim.mjs --growth 2,3 --moves 60,80   one factor at every level
+//   node tools/pvp-arena-sim.mjs --growth 75:1,100:1.4,300:4
 //   node tools/pvp-arena-sim.mjs --levels 50,100,200,300,400,500 --seeds 3 --paths all
 //
 // No form has a strength of its own in duels: the forms are evened out by
@@ -31,10 +32,12 @@ import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 
 const LEVELS = [50, 100, 200, 300, 400, 500];
 
-// The content with the duel's numbers changed for the run.
-function contentWith(duel) {
+// The content with another growth of the HP and other most moves of a fight for
+// the run (balance.json statRule and combat).
+function contentWith({ growth, maxMoves }) {
   const raw = loadData();
-  raw.settlement.arena = { ...raw.settlement.arena, duel: { ...raw.settlement.arena.duel, ...duel } };
+  raw.balance.statRule = { ...raw.balance.statRule, hpGrowth: growth };
+  raw.balance.combat = { ...raw.balance.combat, maxActions: maxMoves };
   return engine.buildContent(raw);
 }
 
@@ -193,26 +196,27 @@ export function measureEdge({ level, seeds, weak = 'low', paths = false }, conte
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const base = loadData().settlement.arena.duel;
-  // The tempos tried: one factor each (--tempo 2,3), a curve (--tempo
-  // 25:1.6,100:2.7) or the data's.
-  const tempos =
-    typeof options.tempo === 'string'
-      ? options.tempo.includes(':')
-        ? [options.tempo.split(',').map((point) => point.split(':').map(Number))]
-        : options.tempo.split(',').map((factor) => [[1, Number(factor)]])
-      : [base.tempo];
+  const { balance, settlement } = loadData();
+  const base = { growth: balance.statRule.hpGrowth, maxMoves: balance.combat.maxActions, drawMargin: settlement.arena.duel.drawMargin };
+  // The growths tried: one factor each (--growth 2,3), a table (--growth
+  // 75:1,100:1.4) or the data's.
+  const growths =
+    typeof options.growth === 'string'
+      ? options.growth.includes(':')
+        ? [options.growth.split(',').map((point) => point.split(':').map(Number))]
+        : options.growth.split(',').map((factor) => [[1, Number(factor)]])
+      : [base.growth];
   const paths = options.paths === 'all';
   const limits = list(options.moves, [String(base.maxMoves)]).map(Number);
   const levels = list(options.levels, LEVELS.map(String)).map(Number);
   const seeds = Number(options.seeds ?? 3);
   const gap = Number(options.gap ?? 0);
   measure.short = Number(options.short ?? 8);
-  for (const tempo of tempos) {
+  for (const growth of growths) {
     for (const maxMoves of limits) {
-      const content = contentWith({ tempo, maxMoves });
+      const content = contentWith({ growth, maxMoves });
       const points = (curve) => curve.map(([level, value]) => (curve.length > 1 ? `${value} (poz. ${level})` : String(value))).join(', ');
-      console.log(`\nTempo × ${points(tempo)}, limit ${maxMoves} ruchów, remis do ${base.drawMargin * 100}% różnicy${gap ? `, obrońca +${gap} poz.` : ''}`);
+      console.log(`\nHP postaci × ${points(growth)}, limit ${maxMoves} ruchów, remis do ${base.drawMargin * 100}% różnicy${gap ? `, obrońca +${gap} poz.` : ''}`);
       for (const level of levels) {
         const r = measure({ level, gap, seeds, model: 'realistic', paths }, content);
         const shares = Object.entries(r.paths ?? r.wins)

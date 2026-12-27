@@ -6,7 +6,7 @@
 // changes: the need of every level before and now, of the character and of the
 // class.
 //   node tools/level-curve.mjs [--levels 1,2,10,100,250]
-//   node tools/level-curve.mjs --migration migrations/0335_twice_as_slow.sql
+//   node tools/level-curve.mjs --migration migrations/<number>_<name>.sql
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as e from '../src/engine/index.js';

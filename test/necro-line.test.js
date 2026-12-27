@@ -41,11 +41,12 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
       for (const key of ['power', 'hp', 'dotPower']) assert.ok(params[key][1] > params[key][0], `${id} ${key} grows with its levels`);
       if (index > 0) assert.ok(strikes(id) > strikes(line[index - 1]), `${id} strikes harder than ${line[index - 1]}`);
     }
-    // The knight comes every 10 of the Licz's moves and stands 5, as the
-    // Król Nawii's Legion since #539, so that he beats his previous form
-    // (8 and 6 until 22.12.2026); the skeleton stands 5 (6 until then).
-    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [10, 5]);
-    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [8, 5]);
+    // The knight comes every 13 of the Licz's moves and stands 5, as the
+    // Król Nawii's Legion, and strikes harder for it (every 10 from
+    // 22.12.2026 to 26.12.2026, every 8 before); the skeleton stands 5 of 9
+    // (5 of 8 until then).
+    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [13, 5]);
+    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [9, 5]);
   });
 
   test('the skills\' words give their numbers, in Polish and in English, at the first and the top level', () => {
@@ -72,7 +73,7 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     }
   });
 
-  test('in the Arena the Nekromanta at level 100 and the Licz at level 200 each win 1–95% of their duels: only a broken form fails (0.7.28, 1711 A; before 1277 A, by the old rules: 31% and 39%)', () => {
+  test('in the Arena the Nekromanta at level 100 and the Licz at level 200 each win 5–95% of their duels: only a broken form fails (0.7.28; before 1277 A, by the old rules: 31% and 39%)', () => {
     // tools/pvp-arena-sim.mjs as the evolution tests take it: every path
     // against every path, one seed, the realistic gear. On real stats
     // (1495 A, 8.12.2026) the Nekromanta wins 46% and the Licz 41%; with
@@ -89,15 +90,15 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // form, from 5% to 95%, as everywhere (test/pvp-arena.test.js): in real
     // duels the Licz is among the strongest forms (66.7% of 69 duels since
     // 0.6.74, 33.6% for the simulation's players in the same pairs). Then
-    // the Nekromanta won 37.5% here and the Licz 17.8%. Since 1711 A
-    // (12.12.2026) the summons of the summoners of stages 1–3 strike at 70%
-    // in the duels, and this model's short fights take far more from them
-    // than the real duels (test/pvp-arena.test.js): the Nekromanta wins
-    // 15.1% here and the Licz 2.6%. So their floor is 1%, as for the other
-    // summoners of those stages: it still catches one that never wins.
+    // the Nekromanta won 37.5% here and the Licz 17.8%. From 1711 A
+    // (12.12.2026) to 26.12.2026 the summons of the summoners of stages 1–3
+    // struck at 70% in the duels, and this model's short fights took far more
+    // from them than the real duels (test/pvp-arena.test.js), so their floor
+    // was 1%. Now a summon strikes there as anywhere, the Nekromanta wins some
+    // 36% here and the Licz 52%, and their floor is 5% again.
     const second = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(second.paths.necromancer >= 0.01 && second.paths.necromancer <= 0.95, `the Nekromanta wins ${second.paths.necromancer}`);
+    assert.ok(second.paths.necromancer >= 0.05 && second.paths.necromancer <= 0.95, `the Nekromanta wins ${second.paths.necromancer}`);
     const third = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
-    assert.ok(third.paths.lich >= 0.01 && third.paths.lich <= 0.95, `the Licz wins ${third.paths.lich}`);
+    assert.ok(third.paths.lich >= 0.05 && third.paths.lich <= 0.95, `the Licz wins ${third.paths.lich}`);
   });
 });

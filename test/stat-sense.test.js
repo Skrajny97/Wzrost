@@ -20,6 +20,7 @@ import {
   exactPower,
   formHpOf,
   gearKey,
+  hpGrowth,
   kValue,
   levelHp,
   ownStatsOf,
@@ -538,7 +539,8 @@ describe('nothing goes over the whole and nothing falls', () => {
       const bare = content.classes.map((cls) => {
         const character = { classId: cls.id, level, classLevel: 1, points: {}, professions: {}, skills: {}, appearance: 'mira', position: cls.position };
         const { totals } = computeStats(character, [], content);
-        return playerCombatant({ character, equipped: [], name: 'x' }, content).maxHp - cls.perClassLevel.hp - cls.statGives.vitality.hp * totals.vitality;
+        // (Before the HP grow with the level, all of them alike.)
+        return playerCombatant({ character, equipped: [], name: 'x' }, content).maxHp / hpGrowth(level, balance) - cls.perClassLevel.hp - cls.statGives.vitality.hp * totals.vitality;
       });
       assert.ok(Math.max(...bare) - Math.min(...bare) <= 1, `${level}: ${bare}`);
     }

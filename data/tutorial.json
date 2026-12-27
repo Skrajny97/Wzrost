@@ -1599,7 +1599,8 @@
       "chapter": "hard-hunt",
       "text": [
         "Możesz zaznaczyć Trudną wyprawę. Stwory są wtedy silniejsze, ale dają więcej doświadczenia i złota."
-      ]
+      ],
+      "voice": "audio/narration/hard-hunt.mp3"
     },
     {
       "id": "account-chest",

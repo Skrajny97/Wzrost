@@ -76,12 +76,12 @@ export function validateData(data = loadData()) {
 // and points of the growth by rising levels; a class that joins later than it
 // leaves the old need, and no level that needs less than the one before it.
 // The data with the numbers laid over it keeps the rules the data itself
-// does. And the game and its test version stay server 0 (PACE): another
-// server gets a deployment of its own, as a character's XP would mean other
-// levels there.
+// does. And the game and its test version stay server 0 (PACE "0", or "data"
+// till its slower levels come): another server gets a deployment of its own,
+// as a character's XP would mean other levels there.
 export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
-  for (const [where, { PACE }] of Object.entries(vars)) if (PACE !== '0') errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
+  for (const [where, { PACE }] of Object.entries(vars)) if (!['0', 'data'].includes(PACE)) errors.push(`wrangler.jsonc: PACE (${where}) to „${PACE}”, a obecny serwer zostaje serwerem 0`);
   const unlocks = new Map(data.unlocks.map((unlock) => [unlock.id, unlock]));
   const places = data.settlement.places.map((place) => place.id);
   const { maxLevel } = data.balance.progression;

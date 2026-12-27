@@ -131,14 +131,14 @@ const ownShares = (unit, { hp, maxHp }) => ({
 // rally, a Cios strengthened by a podcięcie or a podcięcie's half) makes
 // every blow of the character, its effects and its summons that many times
 // as strong (its damage scale), so the playback shows the blows as they
-// were. `soloBonus`: whether the Kleryk's Samotność counts (combat.js):
-// never on the Bestia Gildii (1407 B: „bez Bestii Gildii”); a guardian of
-// the Wyprawa Gildii, fought this way too, is no Bestia and gives true.
+// were. `boss`: whether it is a boss, no elite to whoever strikes elites
+// harder (combat.js, bigGame), as the Bestia Gildii; a guardian of the
+// Podbój, fought this way too, is none.
 /**
- * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, beast: Beast, seed: unknown, trophies?: Record<string, any>, power?: number, soloBonus?: boolean }} attack
+ * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, beast: Beast, seed: unknown, trophies?: Record<string, any>, power?: number, boss?: boolean }} attack
  * @param {Content} content
  */
-export function guildBeastFight({ character, equipped, name, beast, seed, trophies = {}, power = 1, soloBonus = false }, content) {
+export function guildBeastFight({ character, equipped, name, beast, seed, trophies = {}, power = 1, boss = true }, content) {
   const area = content.areasById[beast.areaId];
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name, area }), content);
   const strong = power === 1 ? player : { ...player, damageScale: player.damageScale * power };
@@ -146,8 +146,8 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
   // The character attacks alone: the beast hits with only a share of the
   // late and end game's growth, as in the Wieża Solo (438.3 A).
   const [unit] = encounterCombatants({ elite: false, champion: true, members: [{ monsterId: beast.monsterId, level: beast.level }] }, content, { growth: content.balance.monsters.soloGrowth });
-  const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast) };
-  const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait, soloBonus });
+  const foe = { ...unit, maxHp: beast.maxHp, hp: beast.hp, ...ownShares(unit, beast), ...(boss && { boss }) };
+  const fight = simulateFight({ allies: [ally], enemies: [foe], rng: createRng(`${seed}:beast`), content, record: true, trait: area.trait });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(beast.hp, Math.max(0, beast.hp - left));
   return {

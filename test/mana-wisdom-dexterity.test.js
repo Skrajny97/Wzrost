@@ -40,7 +40,7 @@ const unitOf = ({ character, equipped }, hpShare = 1) => {
   return { ...unit, hp: Math.round(unit.maxHp * hpShare) };
 };
 const sturdy = () => ({ ...monsterCombatant({ monsterId: 'boar', level: 12, id: 'e0', name: 'Wróg' }, content), hp: 5000, maxHp: 5000 });
-const fight = (seed, ally) => simulateFight({ allies: [ally], enemies: [sturdy()], rng: createRng(seed), content, record: true });
+const fight = (seed, ally, foe = sturdy()) => simulateFight({ allies: [ally], enemies: [foe], rng: createRng(seed), content, record: true });
 const drunk = (result, effect) => result.events.find((event) => event.kind === 'potion' && event.effect === effect);
 
 describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
@@ -108,7 +108,7 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const fireball = content.skillsById.fireball.mana;
     assert.equal(cost(fighter, 'fireball'), fireball + Math.round(fighter.maxMana * 0.06));
     assert.equal(cost(fighter, 'elemental-summon'), Math.round(fighter.maxMana * 0.5));
-    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', 3, content);
+    const inDuel = duelist({ character: arcanist, equipped, name: 'Mira' }, 'a0', 'ally', content);
     assert.equal(inDuel.maxMana, fighter.maxMana);
     assert.equal(cost(inDuel, 'fireball'), cost(fighter, 'fireball'));
     assert.equal(cost(inDuel, 'elemental-summon'), cost(fighter, 'elemental-summon'));

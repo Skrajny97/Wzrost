@@ -107,13 +107,9 @@ describe('Średnio w walce: two characters compared', () => {
     assert.ok(average(unit) > 1.05 * average(without), `${average(unit)} and ${average(without)}`);
   });
 
-  test('only a form with Samotność has a number alone, and a higher one', () => {
-    for (const player of players) {
-      const { average: beside, alone } = realDamage(fighter(player), content);
-      if (player.form.trait.params.alone) assert.ok(alone > beside * 1.1, `${player.form.id}: ${alone} alone, ${beside} beside a companion`);
-      else assert.equal(alone, null, player.form.id);
-    }
-    assert.equal(players.filter(({ form }) => form.trait.params.alone).length, 8);
+  test('one number, the same alone and beside others: no form strikes harder with nobody at its side (26.12.2026)', () => {
+    // The Klerycy's Samotność gave eight forms a second one, alone.
+    for (const player of players) assert.deepEqual(Object.keys(realDamage(fighter(player), content)), ['average'], player.form.id);
   });
 });
 
@@ -212,8 +208,8 @@ describe('Średnio w walce: the server', () => {
     const { mark } = (await view()).combat;
     assert.match(mark, /^[0-9a-z]+$/);
     const first = await asked();
-    assert.deepEqual(Object.keys(first), ['average', 'alone']);
-    assert.ok(first.average > 0 && first.alone > first.average, JSON.stringify(first));
+    assert.deepEqual(Object.keys(first), ['average']);
+    assert.ok(first.average > 0, JSON.stringify(first));
 
     // The gold and the HP it has now change neither.
     await set('gold = gold + 5000, hp = 10');
