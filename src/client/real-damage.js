@@ -23,7 +23,7 @@ const said = (text) => h('p', { class: 'sheet-text', text });
 const explain = () =>
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Średnio w walce') }),
-    said(t('Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy. Liczą się trafienia krytyczne, umiejętności i Twoja szybkość, a pancerz stwora jest już odjęty.')),
+    said(t('Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy. Liczą się trafienia krytyczne, umiejętności, ciosy Twoich przywołańców i Twoja szybkość, a pancerz stwora jest już odjęty.')),
     said(t('„Obrażenia” to tylko jeden zwykły cios, więc różne klasy porównuj po średniej. Leczenia ani wytrzymałości w niej nie ma.')),
   );
 

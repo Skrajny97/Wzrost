@@ -172,10 +172,10 @@ describe('a character of before the change', () => {
     const messages = (kept, from, to) => {
       const character = { classId: 'warrior', level: from, classLevel: 60, points: {}, skills: {}, professions: {}, ...(kept && { kept }) };
       const texts = e.levelUpMessages(character, { level: to, classLevel: 60 }, { ...now, features: ['settlement', 'arena', 'labyrinth', 'oak', 'crafting'] });
-      return Object.fromEntries(['Garbarnię i Kuźnię', 'Karczmę i Salon Gier', 'Targowisko', 'Odblokowano Arenę', 'Salę prób', 'Labirynt', 'Stajnię'].map((words) => [words, texts.some((text) => text.includes(words))]));
+      return Object.fromEntries(['Garbarnię i Kuźnię', 'Karczmę, Salon Gier i Targowisko', 'Pracownię Zaklinaczki', 'Odblokowano Arenę', 'Salę prób', 'Labirynt', 'Stajnię'].map((words) => [words, texts.some((text) => text.includes(words))]));
     };
     const told = (kept) => Object.entries(messages(kept, 20, 50)).filter(([, said]) => said).map(([words]) => words);
-    assert.deepEqual(told(null), ['Garbarnię i Kuźnię', 'Karczmę i Salon Gier', 'Targowisko', 'Odblokowano Arenę', 'Salę prób', 'Labirynt', 'Stajnię']);
+    assert.deepEqual(told(null), ['Garbarnię i Kuźnię', 'Karczmę, Salon Gier i Targowisko', 'Pracownię Zaklinaczki', 'Odblokowano Arenę', 'Salę prób', 'Labirynt', 'Stajnię']);
     assert.deepEqual([told(20), told(28), told(30)], [['Odblokowano Arenę', 'Labirynt'], ['Labirynt'], []]);
   });
 });

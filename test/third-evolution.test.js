@@ -344,7 +344,8 @@ describe('the third forms in fights', () => {
     const unit = foe(monsterId, id);
     return { ...unit, hp: 200000, maxHp: 200000, damageScale: unit.damageScale * 0.25, ...extra };
   };
-  const fight = (seed, allies, enemies) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true });
+  // Watched for 300 moves, while both sides still stand.
+  const fight = (seed, allies, enemies) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true, maxActions: 300 });
   const BLOWS = ['hit', 'crit'];
   const blowsOf = (result, actor) => result.events.filter((event) => event.actor === actor && BLOWS.includes(event.kind));
   const after = (result, find) => result.events.slice(result.events.findIndex(find) + 1);

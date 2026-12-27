@@ -1,0 +1,274 @@
+{
+  "$comment": "English texts of data/house.json (src/engine/overlay.js): the rooms, the slots with their looks and the guests by their ids, what they ask for by position. The Chata is the House, Wystrój Decor, the Izba łowcy the Hunter's Room, the Świetlica the Common Room, the Strych the Attic.",
+  "building": {
+    "name": "House",
+    "description": "In the Camp you raise the whole house, up to level 5. With every level it grows on the board, opens more rooms and gives you Time Points every day: 2 at level 1, 10 at level 5.",
+    "gives": "Time Points a day: {value}",
+    "adds": [
+      "A small house stands, with a Main Room and a Garden, and every day you collect 2 Time Points.",
+      "A Cellar is dug under the house, and every day you collect 4 Time Points.",
+      "The house grows by a floor with the Hunter's Room, and every day you collect 6 Time Points.",
+      "The house gets an annexe with the Guest Room, and every day you collect 8 Time Points.",
+      "The Common Room opens above the Guest Room, and the Attic under the roof. Every day you collect 10 Time Points."
+    ]
+  },
+  "rooms": {
+    "main": {
+      "name": "Main Room",
+      "description": "Every day somebody from the road looks in and asks for a little something: some wood, stone, herbs or food. In return they leave something of their own. The finer the house, the more interesting the guests and the better the trade.",
+      "gives": "trades with guests {value}% bigger"
+    },
+    "garden": {
+      "name": "Garden",
+      "description": "A fence, a path, garden beds, a well and a bench in front of the house. It gives nothing but Decor, but it has the most to arrange."
+    },
+    "cellar": {
+      "name": "Cellar",
+      "description": "You hide the loot of your explorations here, so lost Invasions hurt less.",
+      "gives": "{value}% less"
+    },
+    "hunter": {
+      "name": "Hunter's Room",
+      "description": "You hang five trophies of your choice on the wall here. Each one you win raises the Decor of your house for good, and the higher the room's level, the more it adds.",
+      "gives": "+{value} Decor for every trophy"
+    },
+    "guest": {
+      "name": "Guest Room",
+      "description": "A guest from the road stays the night, so none is lost when you miss a day. From level 3 of this room two guests come a day, and at level 5 three.",
+      "gives": "guests a day: {value}"
+    },
+    "common": {
+      "name": "Common Room",
+      "description": "Here you receive friends and people from your guild. Whoever visits you can sign the guest book, and for a visit you both get a Time Point. The higher the level, the more visits count a day: from one to five.",
+      "gives": "visits a day: {value}"
+    },
+    "attic": {
+      "name": "Attic",
+      "description": "Once a week you search it and find something forgotten: herbs, minerals, a potion, a dish or a card. The higher the level, the more precious the things, and at level 5 even a legendary item may turn up.",
+      "gives": "a find worth {value} h of exploring"
+    }
+  },
+  "slots": {
+    "house": {
+      "name": "Look of the house",
+      "worn": "Chosen",
+      "put": "Choose",
+      "looks": {
+        "shingle": { "name": "Shingles" },
+        "thatch": { "name": "Thatch" },
+        "red": { "name": "Red tiles" },
+        "white": { "name": "Whitewashed walls" }
+      }
+    },
+    "main-stove": {
+      "name": "Stove",
+      "worn": "In place",
+      "put": "Put in",
+      "looks": {
+        "stone": { "name": "Stone" },
+        "white": { "name": "Whitewashed" },
+        "flowers": { "name": "With flowers" },
+        "berries": { "name": "With berries" },
+        "tiled": { "name": "Tiled" }
+      }
+    },
+    "main-walls": {
+      "name": "Walls",
+      "worn": "In place",
+      "put": "Put up",
+      "looks": {
+        "logs": { "name": "Logs" },
+        "clay": { "name": "Clay" },
+        "white": { "name": "Whitewashed" }
+      }
+    },
+    "main-window": {
+      "name": "Window",
+      "worn": "In place",
+      "put": "Put in",
+      "looks": {
+        "plain": { "name": "Plain" },
+        "curtain": { "name": "With curtains" },
+        "flowers": { "name": "With flowers" },
+        "stained": { "name": "Stained glass" }
+      }
+    },
+    "main-table": {
+      "name": "Table",
+      "worn": "In place",
+      "put": "Set up",
+      "looks": {
+        "plain": { "name": "Plain" },
+        "napkin": { "name": "With a napkin" },
+        "cloth": { "name": "With a tablecloth" },
+        "festive": { "name": "Festive" }
+      }
+    },
+    "garden-path": {
+      "name": "Path",
+      "worn": "In place",
+      "put": "Lay",
+      "looks": {
+        "dirt": { "name": "Trodden" },
+        "planks": { "name": "Planks" },
+        "gravel": { "name": "Gravel" },
+        "slabs": { "name": "Flagstones" }
+      }
+    },
+    "garden-fence": {
+      "name": "Fence",
+      "worn": "In place",
+      "put": "Put up",
+      "looks": {
+        "rails": { "name": "Rails" },
+        "wattle": { "name": "Wattle" },
+        "pickets": { "name": "Pickets" },
+        "stone": { "name": "Stone wall" }
+      }
+    },
+    "garden-beds": {
+      "name": "Beds",
+      "worn": "Planted",
+      "put": "Plant",
+      "looks": {
+        "vegetables": { "name": "Vegetables" },
+        "herbs": { "name": "Herbs" },
+        "flowers": { "name": "Flowers" },
+        "sunflowers": { "name": "Sunflowers" }
+      }
+    },
+    "garden-well": {
+      "name": "Well",
+      "worn": "In place",
+      "put": "Put up",
+      "looks": {
+        "logs": { "name": "Logs" },
+        "stone": { "name": "Stone" },
+        "roofed": { "name": "With a roof" },
+        "sweep": { "name": "With a sweep" }
+      }
+    },
+    "garden-bench": {
+      "name": "Bench",
+      "worn": "In place",
+      "put": "Put up",
+      "looks": {
+        "log": { "name": "A log" },
+        "planks": { "name": "Planks" },
+        "carved": { "name": "Carved" },
+        "stone": { "name": "Stone" }
+      }
+    }
+  },
+  "guests": {
+    "merchant": {
+      "name": "Travelling Merchant",
+      "asks": [
+        { "says": "My wheel cracked right in the middle of the road. Could you spare some wood for a new one?" },
+        { "says": "I have eaten nothing since morning, and the market is still half a day away. Do you have something ready to eat?" },
+        { "says": "Everyone at the market asks for creature materials, and my cart is empty. Would you let me have some?" },
+        { "says": "The road runs through the forest, and I am out of potions. Could you give me something just in case?" }
+      ]
+    },
+    "gatherer": {
+      "name": "Herb Gatherer",
+      "asks": [
+        { "says": "A downpour washed my hearth away, and I have nowhere to brew my herbs. Could you spare some stone?" },
+        { "says": "The herbs I came for finished flowering a week ago. Do you have some of your own?" },
+        { "says": "I know my herbs, but nothing grows in my field. Could you spare some crops for a soup?" },
+        { "says": "Nothing beats fish soup for a cough, and I cannot fish. Would you share some of yours?" }
+      ]
+    },
+    "shepherd": {
+      "name": "Shepherd",
+      "asks": [
+        { "says": "Wolves broke my fence and the sheep ran off. Do you have some wood for a new one?" },
+        { "says": "A drought burned my pasture, and the sheep have nothing to eat. Could you spare some crops?" },
+        { "says": "My sheep have been coughing for a week, and I do not know what ails them. Could you give me some herbs?" },
+        { "says": "I have eaten nothing but cheese for three days. Do you have something warm?" }
+      ]
+    },
+    "huntress": {
+      "name": "Huntress",
+      "asks": [
+        { "says": "A boar turned my cart over and snapped the shaft. Could you spare some wood? I will mend it myself." },
+        { "says": "I am out of arrowheads. Could you spare some iron ore for new ones?" },
+        { "says": "I have followed one stag for three days, and my food has run out. Do you have anything to eat?" },
+        { "says": "I am tracking a creature that is too strong for me. With a potion I would have a chance. Do you have one?" }
+      ]
+    },
+    "innkeeper": {
+      "name": "Roadside Innkeeper",
+      "asks": [
+        { "says": "My stove fell in, and the guests are waiting for their dinner. Could you help me out with some stone?" },
+        { "says": "The fisherman never came, and everyone in the inn is asking for fish. Do you have any to spare?" },
+        { "says": "Half the neighbourhood is coming tonight, and my pantry is empty. Could you give me some crops?" },
+        { "says": "Without herbs my soup tastes like well water. Do you have some?" }
+      ]
+    },
+    "apothecary": {
+      "name": "Travelling Apothecary",
+      "asks": [
+        { "says": "My mortar fell off the cart and smashed to pieces. Could you spare some stone for a new one?" },
+        { "says": "Half the village is down with a fever, and I am out of herbs. Do you have any?" },
+        { "says": "For this remedy I need something from a creature, and I am too old to hunt. Do you have some material?" },
+        { "says": "I heal others and forget to eat myself. Would there be something warm?" }
+      ]
+    },
+    "bridge-builder": {
+      "name": "Bridge Builder",
+      "asks": [
+        { "says": "The river took the bridge I spent all summer building. I will start again if you can spare some stone." },
+        { "says": "The stone arch is up, and only the railing is missing. Could you spare some wood?" },
+        { "says": "Without iron clamps the bridge will not outlast the spring. Could you give me some iron ore?" },
+        { "says": "My crew has worked since dawn on dry bread. Do you have a proper meal for them?" }
+      ]
+    },
+    "envoy": {
+      "name": "Duke's Envoy",
+      "asks": [
+        { "says": "Bandits burned our cart, and the castle is still three days away. A little wood would get us moving again." },
+        { "says": "The duke collects curiosities from every land. Do you have something from a creature for him?" },
+        { "says": "The duke is off to hunt and fears he will come back with nothing. Would you give him potions for the way?" },
+        { "says": "The duke has invited guests for fish, and there is not one in his pond. Will you save the feast?" }
+      ]
+    }
+  },
+  "hall": {
+    "name": "Hall of the Bestiary",
+    "description": "A long hall of creature engravings and books about their ways. Creature families fully known in the Bestiary give a damage bonus against them."
+  },
+  "posters": {
+    "footer": "For defeating the wanted one you collect gold and Time Points from the headman. The creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. You can have one poster at a time, and new ones appear every day."
+  },
+  "texts": {
+    "errors": {
+      "locked": "You can build a House from character level {level}.",
+      "soon": "You can start building your House in {minutes} min.",
+      "invalid_room": "There is no such room.",
+      "no_room": "This room is not there yet. It comes with level {level} of the House.",
+      "house_level": "A room cannot outgrow the whole house. Raise the House to level {level} first.",
+      "building": "Something is already being built in your House. Wait until it is done.",
+      "max_level": "This room is already at its highest level.",
+      "not_building": "Nothing is being built in your House right now.",
+      "not_enough": "You do not have enough resources to build this.",
+      "not_enough_look": "You do not have enough resources for this look.",
+      "invalid_look": "There is no such look.",
+      "owned": "You already have this look.",
+      "not_owned": "You do not have this look yet.",
+      "invalid_wall": "You can hang at most {count} different trophies on the wall, and only ones you have.",
+      "invalid_answer": "Agree or refuse.",
+      "no_guest": "This guest is no longer here.",
+      "not_enough_guest": "The guest asks for more than you have.",
+      "points_taken": "You already have today's Time Points. You can collect the next ones tomorrow.",
+      "searched": "The Attic has already been searched. Look in again on Monday.",
+      "bag_full": "What lies in the Attic does not fit in your bag. Make room and search it once more.",
+      "no_house": "This character has no House yet.",
+      "own_house": "You can leave a Like only in somebody else's House.",
+      "liked": "You have already left a Like in this House today. You can leave the next one tomorrow.",
+      "no_book": "The guest book is for the host's friends and people from the host's guild.",
+      "signed": "You have already signed here today. You can add your next entry tomorrow.",
+      "no_entry": "This entry is no longer here."
+    }
+  }
+}

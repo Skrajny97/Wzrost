@@ -211,6 +211,30 @@ describe('the wanted posters', () => {
     assert.match(robbed.entries.find((entry) => entry.fight === fought.index).text, /Poszukiwany pokonany/);
   });
 
+  test('a long exploration always meets its target, in the last fight at the latest; a shorter one by the chance of each fight', () => {
+    // The author, 27.12.2026: „niech na wyprawie od 4 godzin w górę
+    // poszukiwany z listu trafiał się zawsze”, and that the game only says it
+    // is far likelier.
+    const [variant] = rules.variants.filter((one) => one.area === 'spider-gully');
+    const wanted = { id: 'x', kind: 'creature', areaId: 'spider-gully', monsterId: variant.monster, name: variant.name, female: variant.female === true, level: 35 };
+    const metOf = (minutes) => Array.from({ length: 60 }, (_, seed) => explore(calm, { minutes, seed: `długa:${seed}`, wanted })).map((hunt) => {
+      assert.equal(hunt.result, 'success');
+      const at = hunt.fights.findIndex((fight) => fight.wanted);
+      assert.equal(hunt.wanted.met, at >= 0);
+      assert.ok(hunt.fights.filter((fight) => fight.wanted).length <= 1);
+      return at < 0 ? null : at / (hunt.fights.length - 1);
+    });
+    assert.equal(rules.sureFrom, 240);
+    for (const minutes of [240, 480]) {
+      const met = metOf(minutes);
+      assert.ok(met.every((at) => at !== null), `${minutes}`);
+      // Not always at the end: the chance of each fight stays.
+      assert.ok(met.filter((at) => at < 1).length > 40, `${minutes}`);
+    }
+    const shorter = metOf(120);
+    assert.ok(shorter.some((at) => at === null) && shorter.some((at) => at !== null));
+  });
+
   test('the named outlaws of 5.11.2026 fight by their own names, Zamaskowana Diana in a woman\'s words', () => {
     const named = { arsonist: 'Wojsław Pożoga', highwaywoman: 'Zamaskowana Diana', 'grave-robber': 'Ścibor Kopacz' };
     for (const [monsterId, name] of Object.entries(named)) {

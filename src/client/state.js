@@ -42,6 +42,12 @@ export const state = {
   // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
   // open, for the dot of their square in the Walka.
   invasionNews: 0,
+  // [Chata]
+  // From when something waits in the character's Chata, for the dot on the Obóz
+  // ({ guest, points, attic }: 0 once it does, null for never), or null where the
+  // game has no houses (newsOf in src/server/house.js).
+  houseNews: null,
+  // [/Chata]
   // The module of the Najazdy while its page shows it (invasions.js): whether
   // the character's Szczelina is `open` (null before it has chosen), for the
   // narrator's lines there (narrator.js).
@@ -82,8 +88,8 @@ export function setCharacter(character) {
 // The content labels, asked for once in the page's language (i18n.js): the
 // start screen needs them for the music, the game for everything else. In
 // another language, as after the account's own was taken, or for another
-// server, whose levels are its own (server.js), they are asked for again, and
-// an answer for what was left behind, coming late, no longer replaces them.
+// server (server.js), they are asked for again, and an answer for what was
+// left behind, coming late, no longer replaces them.
 // The page that goes out says which version it is (tools/build-client.mjs);
 // the repository's own does not. With the version and the language in its
 // address the browser keeps the content until the next version.
@@ -187,6 +193,9 @@ export async function call(method, path, body, { hold = false, early = null } = 
   if (data && Object.hasOwn(data, 'daySigns')) state.daySigns = data.daySigns ?? null;
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
   if (data && Object.hasOwn(data, 'invasionNews')) state.invasionNews = data.invasionNews ?? 0;
+  // [Chata]
+  if (data && Object.hasOwn(data, 'houseNews')) state.houseNews = data.houseNews;
+  // [/Chata]
   // The achievements waiting, as the character: a read sent before an
   // action shown since (a claim) tells them as they were, so it is left,
   // and the dot never lights again for a reward just claimed.
@@ -272,6 +281,12 @@ export const fullStores = (character = state.character, now = serverNow()) =>
 // or undefined.
 export const trainedYard = (character = state.character, now = serverNow()) => character.camp.buildings.find((building) => building.training?.current && building.training.current.endsAt <= now);
 
+// [Chata]
+// Whether something waits in the Chata (screens/house.js): a guest, the day's
+// Punkty Czasu or the attic to search.
+export const houseWaits = (now = serverNow()) => Object.values(state.houseNews ?? {}).some((at) => at !== null && at <= now);
+
+// [/Chata]
 // A store the Zbieracz Systemu collects by now, as he collects as it goes
 // (collectorTakes in the engine, 753 A): a whole unit made, and his
 // everySeconds passed since it started filling; so too the Szklarnia's

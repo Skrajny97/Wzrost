@@ -12,7 +12,9 @@
 // the explorer's character is locked from its departure to its report, so
 // neither can dress up after the attack. The fight is fought once the
 // exploration has ended: by the minute's cron, or by whoever comes first,
-// the explorer's report (hunts.js) or a look at the module. The explorer's
+// the explorer's report (hunts.js) or a look at the module. The cellar of the
+// explorer's Chata (house.js) lowers what a lost defence costs: by its level
+// as the Najeźdźca attacked, kept with the invasion (`cellar`). The explorer's
 // part comes with its report, the Najeźdźca's waits here for „Odbierz”.
 
 import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, mountStage, questPeriod } from '../engine/index.js';
@@ -44,6 +46,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
 import { invasionsOn } from './features.js';
+import { cellarOf, houseSql } from './house.js';
 import { pack, unpack } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage } from './i18n.js';
@@ -155,7 +158,7 @@ function outcomeOf(invasion, player, hunt) {
   const fought = invasionFight({ ...side, invader, penalty, seed: `${invasion.seed}:${invasion.id}` }, content());
   const honor = invasionHonor(invasion.ratio, fought.winner, content());
   const lost = fought.winner === 'invader';
-  const toll = lost ? { ...invasionToll(hunt, invasion.ratio, content()), percent: tollPercent(invasion.ratio) } : null;
+  const toll = lost ? { ...invasionToll(hunt, invasion.ratio, content(), invasion.cellar), percent: tollPercent(invasion.ratio, invasion.cellar) } : null;
   const chest = lost
     ? null
     : invasionChest(
@@ -295,7 +298,7 @@ export async function invasionClaim(db, row, player, hunt, now) {
 
 const percent = (share) => Math.round(share * 100);
 // The toll of an invasion in per cent, to a tenth: 10, 5.5, 1.6.
-const tollPercent = (ratio) => Math.round(tollShare(ratio, content()) * 1000) / 10;
+const tollPercent = (ratio, cellar) => Math.round(tollShare(ratio, content(), cellar) * 1000) / 10;
 // And the one a settled invasion took, kept with it: the whole 10% before 0.8.76.
 const tollTaken = (prize) => prize?.toll?.percent ?? percent(rules().toll);
 // The class's name of one kept by its look, in the request's language.
@@ -324,13 +327,13 @@ async function read(db, row, now) {
   const [rift, trips, own] = await db.batch([
     db
       .prepare(
-        `SELECT r.*, ${counted('invader_id = ?')} AS made FROM (SELECT ? AS id) me LEFT JOIN rifts r ON r.character_id = me.id`,
+        `SELECT r.*, ${counted('invader_id = ?')} AS made, ${houseSql('me.id')} AS house FROM (SELECT ? AS id) me LEFT JOIN rifts r ON r.character_id = me.id`,
       )
       .bind(row.id, day, row.id),
     tripsStatement(db, row, now, { where: 't.level BETWEEN ? AND ?', binds: [from, to] }),
     db
       .prepare(
-        `SELECT i.id, i.target_id, i.invader_id, i.created_at, i.revenge, i.ratio, i.winner, i.settled_at, i.prize, i.invader_done_at, i.fight IS NOT NULL AS replay,
+        `SELECT i.id, i.target_id, i.invader_id, i.created_at, i.revenge, i.ratio, i.cellar, i.winner, i.settled_at, i.prize, i.invader_done_at, i.fight IS NOT NULL AS replay,
            json_extract(i.invader, '$.level') AS invader_level, json_extract(i.invader, '$.look') AS invader_look, json_extract(i.invader, '$.fighter.name') AS invader_name,
            a.ends_at, o.name, o.level, o.class_id, o.appearance, o.skin, o.evolution, o.cosmetics
          FROM invasions i LEFT JOIN activities a ON a.character_id = i.target_id AND a.seed = i.seed
@@ -364,7 +367,7 @@ function tripsStatement(db, row, now, { where, binds }) {
     .prepare(
       `SELECT * FROM (
          SELECT t.character_id AS id, t.seed, t.level AS trip_level, t.power, t.party, a.region_id, a.minutes, a.ends_at,
-           c.name, c.level, c.class_id, c.class_level, c.appearance, c.skin, c.evolution, c.cosmetics, ${revenge} AS revenge,
+           c.name, c.level, c.class_id, c.class_level, c.appearance, c.skin, c.evolution, c.cosmetics, ${houseSql('c.id')} AS house, ${revenge} AS revenge,
            (SELECT COUNT(*) FROM invasions d WHERE d.target_id = t.character_id AND d.day = ? AND d.revenge = 0 AND COALESCE(d.winner, '') <> 'none') AS received,
            EXISTS (SELECT 1 FROM invasions p WHERE p.day = ? AND ((p.target_id = t.character_id AND p.invader_id = ?) OR (p.target_id = ? AND p.invader_id = t.character_id)) AND COALESCE(p.winner, '') <> 'none') AS met
          FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed AND a.kind = 'hunt'
@@ -380,7 +383,7 @@ function tripsStatement(db, row, now, { where, binds }) {
 // One of those explorations as the list and its window show it, for a
 // Najeźdźca of `power` at `level`: with the chance, the threat, the penalty
 // and what a win brings; `reach` says why it cannot be invaded, if so.
-function targetView(trip, power, level) {
+function targetView(trip, power, level, now) {
   const ratio = invasionRatio({ power, level }, { power: trip.power, level: trip.trip_level }, content());
   const chance = invasionChance(ratio, content());
   const area = areaFor(trip.region_id, trip.level, content());
@@ -399,7 +402,7 @@ function targetView(trip, power, level) {
     threat: invasionThreat(chance, content()),
     penalty: percent(invaderPenalty(ratio, content())),
     ...invasionHonor(ratio, 'invader', content()),
-    toll: tollPercent(ratio),
+    toll: tollPercent(ratio, cellarOf(trip.house, now)),
     revenge: Boolean(trip.revenge),
   };
 }
@@ -421,7 +424,7 @@ function fightView(one, characterId, avenged) {
     at: one.settled_at ?? one.ends_at,
     revenge: Boolean(one.revenge),
     penalty: percent(invaderPenalty(one.ratio, content())),
-    toll: prize?.toll ? tollTaken(prize) : tollPercent(one.ratio),
+    toll: prize?.toll ? tollTaken(prize) : tollPercent(one.ratio, one.cellar),
     replay: Boolean(one.replay),
     ...(prize && prizeView(prize, won)),
     // The Najeźdźca's spoils wait for „Odbierz”; whoever lost has seen it
@@ -453,11 +456,11 @@ const hasMount = (row) => mountStage(JSON.parse(row.settlement ?? '{}'), content
 const named = (name, appearance) => (Array.isArray(name) ? name[appearance === 'female' ? 1 : 0] : name);
 
 // GET /api/invasions' answer, from the module's rows and the character.
-function view({ rift, trips, own }, player) {
+function view({ rift, trips, own }, player, now) {
   const { row } = player;
   const { target } = rules();
   const power = invasionPower(fighterOf(player), content());
-  const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, power, row.level)) : [];
+  const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, power, row.level, now)) : [];
   // The best chance first, and of an equal one the nearest in strength, so
   // the strong leave the weak to those who can reach no one else.
   const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || b.chance - a.chance || a.penalty - b.penalty || a.endsAt - b.endsAt);
@@ -465,7 +468,7 @@ function view({ rift, trips, own }, player) {
   const fights = own.map((one) => fightView(one, row.id, taken.some((later) => later.target_id === one.invader_id && later.created_at > one.settled_at)));
   const honor = rift.honor ?? 0;
   const { rank, next, share } = honorRank(honor, content());
-  const { limits, price, toll, penalty } = rules();
+  const { limits, price, penalty } = rules();
   return {
     open: rift.open === null ? null : rift.open === 1,
     price,
@@ -482,7 +485,8 @@ function view({ rift, trips, own }, player) {
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
     history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
-    numbers: { toll: percent(toll), most: percent(penalty.most), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
+    // The toll at most of this explorer, whatever the Najeźdźca's Kara.
+    numbers: { toll: tollPercent(0, cellarOf(rift.house, now)), most: percent(penalty.most), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
   };
 }
@@ -514,7 +518,7 @@ async function answer(db, row, player, now, extra = () => ({})) {
     await settleEnded(db, now, { of: row.id });
     rows = await read(db, row, now);
   }
-  const invasions = view(rows, loaded);
+  const invasions = view(rows, loaded, now);
   const seen = invasions.history.filter((one) => one.waiting && one.result !== 'won').map((one) => one.id);
   if (seen.length > 0) await db.prepare('UPDATE invasions SET invader_done_at = ? WHERE id IN (SELECT value FROM json_each(?))').bind(now, JSON.stringify(seen)).run();
   return json({ invasions, invasionNews: invasions.open === null ? 'choice' : invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra(loaded) });
@@ -615,8 +619,8 @@ export async function invade(context) {
         [id, trip.seed, now, id, revenge ? 1 : 0, row.id, day, limits.made, id, day, limits.received],
       ),
       db
-        .prepare('INSERT INTO invasions (target_id, seed, invader_id, day, created_at, revenge, ratio, invader) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, trip.seed, row.id, day, now, revenge ? 1 : 0, ratio, JSON.stringify({ fighter, look: lookOf(row), level: row.level })),
+        .prepare('INSERT INTO invasions (target_id, seed, invader_id, day, created_at, revenge, ratio, cellar, invader) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, trip.seed, row.id, day, now, revenge ? 1 : 0, ratio, cellarOf(trip.house, now), JSON.stringify({ fighter, look: lookOf(row), level: row.level })),
     ]);
   } catch (failure) {
     if (raced(failure)) throw error(409, 'goneError');

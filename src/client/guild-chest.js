@@ -32,7 +32,7 @@ import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite }
 import { checkGuildTodo } from './chat-news.js';
 import { materialIcon, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
-import { dateTimeFormat, formatCompact, formatNumber } from './format.js';
+import { dateTimeFormat, formatNumber, formatPocket } from './format.js';
 import { rewardGoodArt } from './goods.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
@@ -56,7 +56,7 @@ const SORTS = [
   { id: 'order', label: 'Kolejność' },
   { id: 'slot', label: 'Rodzaj' },
   { id: 'rarity', label: 'Rzadkość' },
-  { id: 'tier', label: 'Tier' },
+  { id: 'tier', label: 'Ranga' },
 ];
 const TOOLS_KEY = 'insight-guild-chest-sort';
 function keptTools() {
@@ -297,7 +297,7 @@ export function mountGuildChest(container) {
               },
             },
             h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art()),
-            h('span', { class: 'bag-pocket-count', text: kinds ? formatCompact(amount) : `${formatNumber(amount)}/${formatNumber(capacity)}` }),
+            h('span', { class: 'bag-pocket-count' }, kinds ? formatPocket(amount) : [`${formatNumber(amount)}/`, h('wbr'), formatNumber(capacity)]),
             inside.some((one) => one.forYou) && h('span', { class: 'guild-stash-pocket-dot', role: 'img', 'aria-label': t('czeka na Ciebie') }),
           );
         }),

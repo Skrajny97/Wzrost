@@ -58,7 +58,6 @@ import {
   gearPower,
   statAsOf,
   statWeightsOf,
-  affixOutside,
   anyMaterialStacks,
   DAILY,
   findOrder,
@@ -181,7 +180,6 @@ import { toHex } from './encoding.js';
 import { brotherhoodsOn, cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
-import { freeReforgeUntil } from './stat-points.js';
 import { wantedToKeep, wantedView } from './wanted.js';
 import { osadaOakView } from './settlement-oak.js';
 import { forgeView } from './forge.js';
@@ -592,11 +590,8 @@ export function settlementView(player, stored, board, now) {
     reforge: {
       items: serviceItems(player, stored)
         .filter(({ item }) => item.affixes?.length > 0)
-        .map((entry) => reforgeView(entry, stocks.materials, hintsOf(entry), freeReforgeUntil(now) !== null)),
+        .map((entry) => reforgeView(entry, stocks.materials, hintsOf(entry))),
       choices: choicesOf(stored),
-      // Until when the affixes of stats outside the wearer's class are
-      // changed free, each once (3338; stat-points.js), in those weeks.
-      ...(freeReforgeUntil(now) && { freeUntil: freeReforgeUntil(now) }),
       pending: pendingView(pendingOf(stored, player.items), player),
     },
     tavern: { ...tavernView(player.row, stored, now), food: foodView(player, stored, now) },
@@ -1231,18 +1226,12 @@ export function settingFollows(db, row, companionId, slot, before, after, saved)
   );
 }
 
-// A hired companion's class and form, as affixOutside asks for them.
-function companionWho(companion, row) {
-  const grown = companionAt(companion, ownerLevels(row), content());
-  return { classId: grown.classId, evolution: companionForm(grown, content())?.id ?? null };
-}
-
-// Whether the affix asked for is changed free now (reforgeAtEnchantress).
-const FREE = { gold: 0, materials: null };
-function freeReforge(item, body, who, now) {
-  const free = freeReforgeUntil(now) !== null && affixOutside(item, body.affix, who, content());
-  if (body.free === true && !free) throw new ApiError(409, 'not_free', 'Tego afiksu nie zmienisz już za darmo.');
-  return free;
+// The Zaklinaczka changed affixes of stats outside the class free, once
+// each (3338), from 0.8.69 till 0.8.96 (the author, 27.12.2026: „Usuń też te
+// darmowe zamienianie afiksów”). A page still open from then that asks for
+// one free gets this word, never a price it did not show.
+function requirePaid(body) {
+  if (body.free === true) throw new ApiError(409, 'not_free', 'Tego afiksu nie zmienisz już za darmo.');
 }
 
 // The key of the class whose stats the Zaklinaczka's hints on an item's
@@ -1254,7 +1243,6 @@ function hintsFor({ row, items }) {
   const own = {
     key: gearKey(row.class_id, row.evolution, content()),
     form: row.evolution ?? null,
-    who: { classId: row.class_id, evolution: row.evolution ?? null },
     gains: powerPerPoint((gear) => gearPower(engineCharacter(row), gear, content()), items.filter((one) => one.equippedSlot), content()),
   };
   const companions = new Map();
@@ -1263,7 +1251,6 @@ function hintsFor({ row, items }) {
     return {
       key: companionGearKey(grown, content()),
       form: companionForm(grown, content())?.id ?? null,
-      who: companionWho(companion, row),
       gains: powerPerPoint((gear) => companionPower(companion, ownerLevels(row), content(), gear), companion.gear ?? [], content()),
     };
   };
@@ -1313,9 +1300,8 @@ function bondView(companion, now) {
 // materials' rarity the character holds in all and those it would take
 // (rarityNeedView), and which affixes matter to its class and evolution
 // (`key`, gearKey; for an item a hired companion wears, the companion's,
-// hintsFor). `free`: in the weeks of the free changes, those of stats outside
-// the class are marked so (`who`, affixOutside). `entry`: one of serviceItems, with who wears the item.
-function reforgeView(entry, materials, { key, form, gains, who }, free = false) {
+// hintsFor). `entry`: one of serviceItems, with who wears the item.
+function reforgeView(entry, materials, { key, form, gains }) {
   const { item } = entry;
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
@@ -1331,7 +1317,7 @@ function reforgeView(entry, materials, { key, form, gains, who }, free = false) 
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
     hints: affixHints(shown.affixes, key, form, gains).map((hint, index) => {
       const as = counted[shown.affixes[index].stat];
-      return { ...hint, ...(as && { as: content().statsById[as].name }), ...(free && affixOutside(item, index, who, content()) && { free: true }) };
+      return { ...hint, ...(as && { as: content().statsById[as].name }) };
     }),
     gold: cost.gold,
     materials: need && { ...rarityNeedView(materials, need, content()), rarityName: content().raritiesById[need.rarity].name },
@@ -2429,12 +2415,6 @@ export async function rejectSettlementOrder(context) {
 // Kowadło; one in the bag is reforged also while it is away. With
 // { companionId, slot } in place of the item, the one a hired companion
 // wears (reforgeOnCompanion).
-//
-// For two weeks after the players began to give the points by hand
-// (stat-points.js, freeReforgeUntil) an affix of a stat outside the class is
-// changed free, once (3338): neither the price of the next one nor the
-// relation grows with it. `free` in the request: the page showed it so, and
-// it is refused if it is not any more.
 export async function reforgeAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -2447,13 +2427,13 @@ export async function reforgeAtEnchantress(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   requireUnworn(player, item, context.now);
   const times = item.reforged ?? 0;
-  const free = freeReforge(item, body, { classId: row.class_id, evolution: row.evolution ?? null }, context.now);
+  requirePaid(body);
   // The materials it lacks come from the Skrzynia Konta (at-hand.js).
   const db = context.env.DB;
-  const cost = free ? FREE : reforgeCost(item, times, content());
+  const cost = reforgeCost(item, times, content());
   const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
   const materials = JSON.parse(hand.player.row.materials ?? '{}');
-  const block = free ? null : reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
+  const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
@@ -2464,8 +2444,8 @@ export async function reforgeAtEnchantress(context) {
   const { pending: _, ...rest } = stored;
   const next = {
     ...rest,
-    ...(!free && { relations: grow(row, stored, content().settlement.reforge, context.now) }),
-    ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] } }),
+    relations: grow(row, stored, content().settlement.reforge, context.now),
+    ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] } }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
   // As at the Kowadło: the item changes only if it and the character are as
@@ -2473,11 +2453,11 @@ export async function reforgeAtEnchantress(context) {
   await hand.run([
     db
       .prepare(
-        `UPDATE items SET data = json_set(data, '$.affixes', json(?), '$.reforged', ?, '$.lastRoll', ?${free ? ", '$.freeReforged', json(?)" : ''})
+        `UPDATE items SET data = json_set(data, '$.affixes', json(?), '$.reforged', ?, '$.lastRoll', ?)
          WHERE id = ? AND character_id = ? AND COALESCE(json_extract(data, '$.reforged'), 0) = ?
            AND (SELECT version FROM characters WHERE id = ?) = ?`,
       )
-      .bind(JSON.stringify(affixes), times + (free ? 0 : 1), roll, ...(free ? [JSON.stringify([...(item.freeReforged ?? []), body.affix])] : []), item.id, row.id, times, row.id, row.version),
+      .bind(JSON.stringify(affixes), times + 1, roll, item.id, row.id, times, row.id, row.version),
     db
       .prepare(
         `UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1
@@ -2517,24 +2497,24 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   const { companion, slot, item, id } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
   const times = item.reforged ?? 0;
-  const free = freeReforge(item, body, companionWho(companion, row), context.now);
+  requirePaid(body);
   // The materials it lacks come from the Skrzynia Konta (at-hand.js).
   const db = context.env.DB;
-  const cost = free ? FREE : reforgeCost(item, times, content());
+  const cost = reforgeCost(item, times, content());
   const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
   const materials = JSON.parse(hand.player.row.materials ?? '{}');
-  const block = free ? null : reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
+  const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
   // The first new affix goes on the item at once, as on the character's.
-  const reforged = { ...(options.length > 0 ? withAffix(item, body.affix, options[0]) : item), reforged: times + (free ? 0 : 1), lastRoll: roll, ...(free && { freeReforged: [...(item.freeReforged ?? []), body.affix] }) };
+  const reforged = { ...(options.length > 0 ? withAffix(item, body.affix, options[0]) : item), reforged: times + 1, lastRoll: roll };
   const { pending: _, ...rest } = companionChanged(stored, companion, slot, reforged);
   const next = {
     ...rest,
-    ...(!free && { relations: grow(row, stored, content().settlement.reforge, context.now) }),
+    relations: grow(row, stored, content().settlement.reforge, context.now),
     ...(options.length > 1 && {
-      pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] },
+      pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] },
     }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});

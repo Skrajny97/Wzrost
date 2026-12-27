@@ -98,6 +98,20 @@ function sortArtifacts(artifacts) {
   return [...artifacts].sort(coreSort === 'rarity' ? byRarity : (a, b) => element(a) - element(b) || byRarity(a, b));
 }
 
+// The Artefakty of the Rdzeń's sockets: one element after another, as the
+// game lists them, the rarest first in each, then the bigger, then the one
+// upgraded higher (a moderator, 27.12.2026: „wszystkie ogniste potem
+// trucizny itd”, „wkurza to jak są tak losowo rozstawione”).
+function inSockets(artifacts) {
+  const rarity = (artifact) => (state.content.rarities ?? []).findIndex((one) => one.id === artifact.rarity);
+  const elements = state.content.elements ?? [];
+  const element = (artifact) => {
+    const at = elements.findIndex((one) => one.id === artifact.element);
+    return at < 0 ? elements.length : at;
+  };
+  return [...artifacts].sort((a, b) => element(a) - element(b) || rarity(b) - rarity(a) || b.sockets - a.sockets || b.upgrade - a.upgrade);
+}
+
 // A change of the Moc the Rdzeń brings, as the page shows it: whole from ten
 // on, to the tenth from one, to the hundredth below it (an Artefakt adds less
 // than a whole Moc, a level of upgrade a tenth of that; the server gives it
@@ -199,7 +213,7 @@ export function mountCore(container, options) {
   function coreCard(simple = false) {
     // Each in its rarity's frame with its upgrade on a badge (#510): which
     // to swap shows at a glance.
-    const taken = view.absorbed.map((artifact) => {
+    const taken = inSockets(view.absorbed).map((artifact) => {
       const name = `${artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name} (${artifact.rarityName})`;
       const chip = h(
         'button',

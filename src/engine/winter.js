@@ -356,22 +356,30 @@ export function winterDecorationsOwned(stored, content) {
 // not turned off, the first in the data's order; the others of its place
 // show as off. Turning one on (campDecorationSwitched) or buying one
 // (campDecorationBought) turns off the rest of its place.
+// On the camp's new board (`apart`; the author, 27.12.2026: „trzeba pamiętać
+// tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób”) each has a
+// place of its own, so all of them may stand at once. One that another had
+// sent off a place they shared stands there from the start; only what the
+// player has turned off on that board since (`apart` stored) stays off.
 /**
  * @param {unknown} stored
  * @param {Content} content
+ * @param {boolean} [apart]
  * @returns {{ id: string, day: number | null, spot: string | null, on: boolean }[]}
  */
-export function campDecorations(stored, content) {
-  const { off } = stateOf(stored);
-  const hidden = Array.isArray(off) ? off : [];
+export function campDecorations(stored, content, apart = false) {
+  const state = stateOf(stored);
+  const hidden = Array.isArray(state.off) ? state.off : [];
   const { days, first } = content.winter.calendar;
+  const owned = winterDecorationsOwned(stored, content);
+  const sentOff = (/** @type {string} */ id) => !state.apart && spotMates(id, content).some((mate) => owned.includes(mate) && !hidden.includes(mate));
   /** @type {Set<string>} */
   const taken = new Set();
-  return winterDecorationsOwned(stored, content).map((id) => {
+  return owned.map((id) => {
     const index = days.findIndex((/** @type {Record<string, any>} */ rule) => rule.decoration === id);
     const spot = content.winter.decorations[id]?.spot ?? null;
     const free = !spot || !taken.has(spot);
-    const on = !hidden.includes(id) && free;
+    const on = apart ? !hidden.includes(id) || sentOff(id) : !hidden.includes(id) && free;
     if (on && spot) taken.add(spot);
     return { id, day: index < 0 ? null : first + index, spot, on };
   });
@@ -390,15 +398,22 @@ const spotMates = (id, content) => {
 };
 
 // The state stored with the decoration `id` turned on or off; turned on, the
-// others of its place go off, so that it is the one standing there.
+// others of its place go off, so that it is the one standing there, but on the
+// new board, where each has its own (`apart`, campDecorations).
 /**
  * @param {unknown} stored
  * @param {string} id
  * @param {boolean} on
  * @param {Content} content
+ * @param {boolean} [apart]
  */
-export function campDecorationSwitched(stored, id, on, content) {
-  const state = stateOf(stored);
+export function campDecorationSwitched(stored, id, on, content, apart = false) {
+  const state = { ...stateOf(stored) };
+  if (apart) {
+    const shown = campDecorations(stored, content, true);
+    return { ...state, apart: true, off: shown.filter((one) => (one.id === id ? !on : !one.on)).map((one) => one.id) };
+  }
+  delete state.apart;
   const mates = on ? spotMates(id, content) : [];
   const off = (Array.isArray(state.off) ? state.off : []).filter((one) => one !== id && !mates.includes(one));
   return { ...state, off: on ? [...off, ...mates] : [...off, id] };
@@ -432,11 +447,12 @@ export function campDecorationBlock(stored, id, systemPoints, content) {
  * @param {unknown} stored
  * @param {string} id
  * @param {Content} content
+ * @param {boolean} [apart]
  */
-export function campDecorationBought(stored, id, content) {
+export function campDecorationBought(stored, id, content, apart = false) {
   const state = stateOf(stored);
   const kept = Array.isArray(state.decorations) ? state.decorations : [];
-  return campDecorationSwitched({ ...state, decorations: [...kept.filter((one) => one !== id), id] }, id, true, content);
+  return campDecorationSwitched({ ...state, decorations: [...kept.filter((one) => one !== id), id] }, id, true, content, apart);
 }
 
 // Whether the character earned the winter look: stored once a calendar was

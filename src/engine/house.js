@@ -1,0 +1,310 @@
+// @ts-check
+// The Chata, a character's own house in the Obóz (the author, 26.12.2026:
+// „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne
+// dodatkowe korzyści, ale za to duże możliwości personalizacyjne”;
+// data/house.json, src/server/house.js; DECISIONS.md, „Chata: poziom domu i
+// siedem izb”). The whole house has a level, raised in the Obóz like its
+// buildings (camp.js); with it come the rooms, each at its first level, and the
+// day's Punkty Czasu. Here are the rooms' own levels, the looks, the trophies'
+// wall and the Wystrój, one number for all of it; the guests are in
+// house-guests.js, what lies in the attic in house-attic.js. Pure: the time and
+// whose house it is come from the server.
+
+/** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
+/** @typedef {Record<string, number>} Cost What something takes, by resource. */
+/** @typedef {{ room: string, level: number, startedAt: number, endsAt: number, cost: Cost }} Build The room being raised, the level it will have, and what was paid for it. */
+/** @typedef {import('./house-guests.js').Guest} Guest */
+/** @typedef {{ week: string, kind: string, key?: string, name?: string, count?: number }} Find What the attic held in the week it was last searched. */
+/**
+ * @typedef {{
+ *   level: number,
+ *   rooms: Record<string, number>,
+ *   build: Build | null,
+ *   looks: Record<string, string>,
+ *   owned: Record<string, string[]>,
+ *   wall: (string | null)[],
+ *   guests: Guest[],
+ *   points: string | null,
+ *   attic: Find | null,
+ * }} House A house: the level of the whole of it, which the camp keeps with its buildings, and what it keeps itself: the rooms' levels, the build under way, the look chosen in each slot and those bought, the creatures whose trophies hang on the wall, place by place (null for an empty one), the guests of today and yesterday, the last day its Punkty Czasu were taken and the attic's last find.
+ */
+/** @typedef {{ id: string, name: string, cost?: Cost }} Look A look of a slot; the plain one has no cost. */
+/** @typedef {{ id: string, room?: string, name: string, looks: Look[] }} Slot What has looks to choose from. */
+/** @typedef {{ id: string, from: number, name: string, cost?: Record<string, number[]> } & Record<string, any>} Room A room of the data; one without a cost has no levels of its own. */
+/** @typedef {{ code: string, level?: number }} Block Why something cannot be done: the name of the refusal (texts.errors) and the level it speaks of. */
+
+/**
+ * A house at `now` from what it keeps (`state`, null before it kept anything)
+ * and the level the camp has for the whole of it: with the build whose time
+ * has passed counted in.
+ * @param {Partial<House> | null} state
+ * @param {number} level
+ * @param {number} now
+ * @returns {House}
+ */
+export function houseFrom(state, level, now) {
+  /** @type {House} */
+  const house = { rooms: {}, build: null, looks: {}, owned: {}, wall: [], guests: [], points: null, attic: null, ...state, level };
+  const { build } = house;
+  if (!build || build.endsAt > now) return house;
+  return { ...house, rooms: { ...house.rooms, [build.room]: build.level }, build: null };
+}
+
+/**
+ * What a house keeps of itself.
+ * @param {House} house
+ */
+export function houseState({ level: _, ...state }) {
+  return state;
+}
+
+/**
+ * @param {unknown} roomId
+ * @param {Content} content
+ * @returns {Room | undefined}
+ */
+export const roomOf = (roomId, content) => content.house?.rooms.find((/** @type {Room} */ room) => room.id === roomId);
+
+/**
+ * The rooms a house has at its level, in the order they came.
+ * @param {House} house
+ * @param {Content} content
+ * @returns {Room[]}
+ */
+export const roomsOf = (house, content) => content.house.rooms.filter((/** @type {Room} */ room) => room.from <= house.level);
+
+/**
+ * A room's level: 0 before the house has grown to it, then at least the first,
+ * with which it comes.
+ * @param {House} house
+ * @param {string} roomId
+ * @param {Content} content
+ * @returns {number}
+ */
+export function levelOf(house, roomId, content) {
+  const room = roomOf(roomId, content);
+  return room && room.from <= house.level ? Math.max(1, house.rooms[roomId] ?? 1) : 0;
+}
+
+/**
+ * The highest level of the house and of its rooms.
+ * @param {Content} content
+ * @returns {number}
+ */
+export const topLevel = (content) => content.house.building.maxLevel;
+
+/**
+ * What a level of a room costs, from the second on, as the first comes with the
+ * house; without the resources it does not take.
+ * @param {string} roomId
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Cost}
+ */
+export function roomCost(roomId, level, content) {
+  /** @type {[string, number[]][]} */
+  const costs = Object.entries(roomOf(roomId, content)?.cost ?? {});
+  return Object.fromEntries(costs.map(([id, amounts]) => /** @type {const} */ ([id, amounts[level - 2]])).filter(([, amount]) => amount > 0));
+}
+
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const roomMinutes = (level, content) => content.house.minutes[level - 2];
+
+/**
+ * Why the next level of a room cannot be begun, or null. One room is raised at
+ * a time, and none above the level of the whole house.
+ * @param {House} house
+ * @param {unknown} roomId
+ * @param {Content} content
+ * @returns {Block | null}
+ */
+export function buildBlock(house, roomId, content) {
+  const room = roomOf(roomId, content);
+  if (!room?.cost) return { code: 'invalid_room' };
+  const level = levelOf(house, room.id, content);
+  if (level < 1) return { code: 'no_room', level: room.from };
+  if (house.build) return { code: 'building' };
+  if (level >= topLevel(content)) return { code: 'max_level' };
+  return level >= house.level ? { code: 'house_level', level: level + 1 } : null;
+}
+
+/**
+ * The house with the next level of a room begun. What it cost is kept with it,
+ * so calling it off gives back exactly that.
+ * @param {House} house
+ * @param {string} roomId
+ * @param {number} now
+ * @param {Content} content
+ * @returns {House & { build: Build }}
+ */
+export function beginBuild(house, roomId, now, content) {
+  const level = levelOf(house, roomId, content) + 1;
+  return { ...house, build: { room: roomId, level, startedAt: now, endsAt: now + roomMinutes(level, content) * 60000, cost: roomCost(roomId, level, content) } };
+}
+
+/**
+ * The Punkty Czasu a house of this level gives in a day.
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const dayPoints = (level, content) => content.house.points[level - 1] ?? 0;
+
+/**
+ * How many visits a day count in the Świetlica, 0 without one.
+ * @param {House} house
+ * @param {Content} content
+ * @returns {number}
+ */
+export const visitsCounted = (house, content) => roomOf('common', content)?.visits[levelOf(house, 'common', content) - 1] ?? 0;
+
+/**
+ * A slot and one of its looks by their ids, or null for ones there are not.
+ * @param {unknown} slotId
+ * @param {unknown} lookId
+ * @param {Content} content
+ * @returns {{ slot: Slot, look: Look } | null}
+ */
+export function lookOf(slotId, lookId, content) {
+  /** @type {Slot | undefined} */
+  const slot = content.house.slots.find((/** @type {Slot} */ one) => one.id === slotId);
+  const look = slot?.looks.find((one) => one.id === lookId);
+  return slot && look ? { slot, look } : null;
+}
+
+/**
+ * Whether the look is the player's: the plain one always, any other once bought.
+ * @param {House} house
+ * @param {Slot} slot
+ * @param {Look} look
+ */
+export const hasLook = (house, slot, look) => !look.cost || (house.owned[slot.id] ?? []).includes(look.id);
+
+/**
+ * The look a slot shows: the one chosen, else the plain one, null while the
+ * slot has no looks yet.
+ * @param {House} house
+ * @param {Slot} slot
+ * @returns {string | null}
+ */
+export const lookShown = (house, slot) => (slot.looks.find((look) => look.id === house.looks[slot.id]) ?? slot.looks[0])?.id ?? null;
+
+/**
+ * The slots of a house as it stands: those of its rooms and of the whole of it.
+ * @param {House} house
+ * @param {Content} content
+ * @returns {Slot[]}
+ */
+export const slotsOf = (house, content) => content.house.slots.filter((/** @type {Slot} */ slot) => (slot.room ? levelOf(house, slot.room, content) > 0 : house.level > 0));
+
+/**
+ * Why a look cannot be bought (`buying`) or chosen, or null: what is not there
+ * yet has none.
+ * @param {House} house
+ * @param {unknown} slotId
+ * @param {unknown} lookId
+ * @param {boolean} buying
+ * @param {Content} content
+ * @returns {Block | null}
+ */
+export function lookBlock(house, slotId, lookId, buying, content) {
+  const found = lookOf(slotId, lookId, content);
+  if (!found) return { code: 'invalid_look' };
+  if (!slotsOf(house, content).includes(found.slot)) return { code: 'no_room', level: roomOf(found.slot.room, content)?.from ?? 1 };
+  const has = hasLook(house, found.slot, found.look);
+  if (buying) return has ? { code: 'owned' } : null;
+  return has ? null : { code: 'not_owned' };
+}
+
+/**
+ * @param {House} house
+ * @param {string} slotId
+ * @param {string} lookId
+ * @returns {House}
+ */
+export const withLook = (house, slotId, lookId) => ({ ...house, looks: { ...house.looks, [slotId]: lookId } });
+
+/**
+ * The house with a look bought, for good, and put on.
+ * @param {House} house
+ * @param {string} slotId
+ * @param {string} lookId
+ * @returns {House}
+ */
+export const withLookBought = (house, slotId, lookId) => withLook({ ...house, owned: { ...house.owned, [slotId]: [...(house.owned[slotId] ?? []), lookId] } }, slotId, lookId);
+
+/**
+ * The Wystrój a bought look adds, by its price; the plain one adds none.
+ * @param {Look} look
+ * @param {Content} content
+ * @returns {number}
+ */
+export function lookDecor(look, content) {
+  if (!look.cost) return 0;
+  const { least, most, from, to } = content.house.decor.look;
+  const price = Object.values(look.cost).reduce((sum, amount) => sum + amount, 0);
+  return Math.round(least + (most - least) * Math.min(1, Math.max(0, (price - from) / (to - from))));
+}
+
+/**
+ * The Wystrój each trophy adds at a level of the hunter's room, from 0
+ * (without it) up.
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const trophyDecor = (level, content) => content.house.decor.trophy[Math.min(level, content.house.decor.trophy.length - 1)];
+
+/**
+ * The Wystrój of a house as it is now, with so many `trophies` held: its own
+ * levels and its rooms', the looks bought and the trophies. Nothing before the
+ * house stands. The server never lets it fall below what it has been.
+ * @param {House} house
+ * @param {number} trophies
+ * @param {Content} content
+ * @returns {number}
+ */
+export function houseDecor(house, trophies, content) {
+  if (house.level < 1) return 0;
+  const { slots, decor } = content.house;
+  const levels = roomsOf(house, content).filter((room) => room.cost).reduce((sum, room) => sum + levelOf(house, room.id, content), house.level);
+  const looks = slots.flatMap((/** @type {Slot} */ slot) => slot.looks.filter((look) => hasLook(house, slot, look))).reduce((/** @type {number} */ sum, /** @type {Look} */ look) => sum + lookDecor(look, content), 0);
+  return decor.level * levels + looks + Math.round(trophies * trophyDecor(levelOf(house, 'hunter', content), content));
+}
+
+/**
+ * The share less a Najeźdźca takes of a lost defence (tollShare in
+ * invasions.js) with a cellar of `level`; none where the game has no houses.
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number} 0.06 for 6% less.
+ */
+export const cellarKeeps = (level, content) => Math.round((roomOf('cellar', content)?.toll ?? 0) * level * 10000) / 10000;
+
+/**
+ * How many trophies the wall of the hunter's room takes.
+ * @param {Content} content
+ * @returns {number}
+ */
+export const wallPlaces = (content) => roomOf('hunter', content)?.wall ?? 0;
+
+/**
+ * Why these trophies cannot hang on the wall, or null: a trophy for a place at
+ * most (null leaves it empty), each once, of those the character holds (`held`,
+ * heldTrophies in trophies.js), once the house has the hunter's room.
+ * @param {House} house
+ * @param {unknown} trophies The creatures they are of, place by place.
+ * @param {string[]} held
+ * @param {Content} content
+ * @returns {Block | null}
+ */
+export function wallBlock(house, trophies, held, content) {
+  if (levelOf(house, 'hunter', content) < 1) return { code: 'no_room', level: roomOf('hunter', content)?.from ?? 1 };
+  if (!Array.isArray(trophies) || trophies.length > wallPlaces(content)) return { code: 'invalid_wall' };
+  const hung = trophies.filter((id) => id !== null);
+  return new Set(hung).size === hung.length && hung.every((id) => held.includes(id)) ? null : { code: 'invalid_wall' };
+}

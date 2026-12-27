@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
+import { drawnPage } from './helpers/drawn-page.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -130,5 +131,22 @@ describe("Andrzejki's fortune evening at the Zaklinaczka's", () => {
     const none = await osadaAt(null, null);
     assert.equal(dotAt(none.screen, 'enchanter'), 0);
     none.mounted.unmount();
+  });
+
+  test('and so has she on the drawn board (OSADA_BOARD)', async () => {
+    const canvas = drawnPage();
+    state.content.osadaBoard = true;
+    try {
+      const dots = async (view) => {
+        const { screen, mounted } = await osadaAt(null, view);
+        globalThis.document.body.append(screen);
+        mounted.unmount();
+        return withClass(screen, 'board-place').filter((link) => withClass(link, 'board-place-dot')[0].getAttribute('hidden') === null).map((link) => link.getAttribute('href'));
+      };
+      assert.deepEqual([await dots(evening()), await dots(evening(told(andrzejki.fortunes[0]))), await dots(null)], [['#/osada/enchanter'], [], []]);
+    } finally {
+      delete state.content.osadaBoard;
+      canvas.takeBack();
+    }
   });
 });

@@ -122,11 +122,11 @@ export function openDescription(kind, about, saved, draft = about?.text ?? '') {
 }
 
 // The chat's rules, accepted once before the first words anyone else reads;
-// then `go()`.
-function chatRules(go) {
+// then `go()`. `lead`: what they are for, the descriptions here.
+export function chatRules(go, lead = t('W opisach obowiązują te same zasady co na czacie.')) {
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Zasady czatu') }),
-    h('p', { class: 'sheet-text', text: t('W opisach obowiązują te same zasady co na czacie.') }),
+    h('p', { class: 'sheet-text', text: lead }),
     h('div', { class: 'description-rules' }, state.content.chat.rules.map((line) => h('p', { text: line }))),
     h('button', {
       type: 'button',

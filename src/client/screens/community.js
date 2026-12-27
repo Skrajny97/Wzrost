@@ -1690,6 +1690,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     report.application && t('zgłoszenie do gildii'),
                     // On a guild's or a character's card (descriptions.js).
                     report.describes === 'guild' ? t('opis gildii {name}', { name: report.guildName ?? '' }) : report.describes && t('opis postaci'),
+                    // [Chata]
+                    // An entry in the guest book of a Chata (house-common.js).
+                    report.book && t('księga gości'),
+                    // [/Chata]
                     // Taken down by its writer since it was reported: it
                     // stays down, so there is nothing to keep (deleteChat).
                     report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),

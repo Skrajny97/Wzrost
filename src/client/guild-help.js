@@ -17,6 +17,9 @@
 
 import { campArt, guildHelpArt, professionSprite } from './art.js';
 import { buildingTier } from './camp-art.js';
+// [Nowy Obóz]
+import { buildingFile } from './camp-board.js';
+// [/Nowy Obóz]
 import { checkGuildTodo, guildHelpGiven, guildHelpWaiting, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber } from './format.js';
@@ -45,6 +48,14 @@ const left = (endsAt) => {
   return ms < 60000 ? formatCountdown(ms) : minutes(ms);
 };
 
+// A building as the camp's board has it at the level it reaches.
+function buildPicture({ buildingId, level }) {
+  // [Nowy Obóz]
+  if (state.content.campBoard) return buildingFile(buildingId, level ?? 1);
+  // [/Nowy Obóz]
+  return campArt(buildingId, buildingTier(level ?? 1));
+}
+
 export function guildHelpCard() {
   let view = null;
   const card = h('section', { class: 'card guild-help', 'aria-labelledby': 'guild-help-title' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
@@ -52,7 +63,7 @@ export function guildHelpCard() {
   // A build's picture (its camp look at the level it reaches) or a work's
   // profession square, else a line icon.
   const picture = (entry) => {
-    const src = entry.kind === 'build' ? campArt(entry.buildingId, buildingTier(entry.level ?? 1)) : null;
+    const src = entry.kind === 'build' ? buildPicture(entry) : null;
     const art = src ? h('img', { src, alt: '', class: 'sprite guild-help-building', decoding: 'async', draggable: 'false' }) : entry.profession ? professionSprite(entry.profession) : null;
     return h('span', { class: 'guild-help-art', 'aria-hidden': 'true' }, art ?? icon(entry.kind === 'build' ? 'hammer' : 'leaf', { size: 22 }));
   };

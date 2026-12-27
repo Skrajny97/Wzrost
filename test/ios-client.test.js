@@ -19,7 +19,7 @@ import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
 import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
-const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: 'on' };
+const OFF = { BROTHERHOODS: '', EPIC_SKINS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', INSIGHT: 'on' };
 // Whether the game itself has the module (wrangler.jsonc): the app gets it with the players.
 const IN_THE_GAME = varsOf().BROTHERHOODS === 'on';
 const app = iosClient('1.2.3 (abc)', OFF);
@@ -29,11 +29,13 @@ const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 // server's words, and from its data the glade, the Łowisko and the masters. The four Bractwa of the Osada, whose orders hang on the
 // Tablica and for whom its residents speak, are in the game for everyone and stay.
 const { glade, huntingGround, masters } = settlement.brotherhoodsModule;
+// The creatures' trophies come with it or with the Chata, whichever the game has.
+const TROPHIES = /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/;
 const NAMES = [
-  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
+  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, TROPHIES, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
   ...[glade.name, huntingGround.name, 'hunting-ground', ...masters.flatMap(({ id, name }) => [id, name])].map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
 ];
-const named = (text) => text.split('\n').flatMap((line, at) => NAMES.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+const named = (text, names = NAMES) => text.split('\n').flatMap((line, at) => names.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
 describe('without the Bractwa module', () => {
   test('nothing of it is in the app’s code, nor its pictures and sounds in the app’s list', () => {
@@ -114,6 +116,67 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
   for (const text of there) assert.notDeepEqual(pass(text), []);
 });
 
+// The Chata: its screen, the pictures it is drawn from and what it is called
+// from, the camp, the cards, the Ranking and the dot; and with it the trophies,
+// which the game has once it has either of the two modules (NAMES above).
+const HOUSE = [/screens\/house|house-(art|common|plan|scene|wall)\b|\/art\/house\//, /\b(mountHouse|visitHouse|enterHouse|houseWay|houseNews|houseWaits|content\.house|camp\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|czeka w Chacie|do Chaty/, /\.house-|class: 'house/];
+const house = (text) => text.split('\n').flatMap((line, at) => HOUSE.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the Chata nothing of it is in the app’s code, nor its pictures in its list; the trophies come with either module', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => house(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => house(path).length > 0), []);
+  const there = ['/app.js', '/state.js', '/layout.js', '/profile.js', '/styles.css', '/screens/camp.js', '/screens/ranking.js', '/screens/house.js'].map(read);
+  for (const text of there) assert.notDeepEqual(house(text), []);
+  const [chata, bractwa] = [{ HOUSE: 'on' }, { BROTHERHOODS: 'on' }].map((vars) => iosClient('1', { ...OFF, ...vars }));
+  assert.ok('/screens/house.js' in chata.manifest.code && '/art/house/ground.png' in chata.manifest.media && !('/screens/brotherhoods.js' in chata.manifest.code));
+  for (const { files } of [chata, bractwa]) assert.match(files.get('/screens/encyclopedia.js'), /trophiesTab/);
+});
+
+// The new board of the Obóz and the Warownia (camp-board.js), on the camp's
+// screen, in „Ozdoby Obozu”, in "Poproś gildię" and with the Chata.
+const BOARD = [/camp-board(-plan)?\.js|\/art\/camp-board\//, /\b(campScene|buildingAlone|houseInCamp|mountBeside|decorationFile|buildingFile|styleFile|content\.campBoard)\b/, /\.camp-(site|signs|beside|hearth)\b/];
+const newBoard = (text) => text.split('\n').flatMap((line, at) => BOARD.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the camp’s new board nothing of it is in the app’s code, nor its pictures in its list', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => newBoard(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => newBoard(path).length > 0), []);
+  for (const text of ['/screens/camp.js', '/screens/house.js', '/camp-decorations.js', '/guild-help.js', '/styles.css'].map(read)) assert.notDeepEqual(newBoard(text), []);
+  // With it, all of it, with the Chata on it or without.
+  for (const HOUSE of ['', 'on']) {
+    const { files, manifest } = iosClient('1', { ...OFF, CAMP_BOARD: 'on', HOUSE });
+    assert.ok('/camp-board.js' in manifest.code && '/art/camp-board/ground-camp.png' in manifest.media);
+    if (!HOUSE) assert.deepEqual([...files].flatMap(([path, text]) => house(text).map((name) => `${path}:${name}`)), []);
+  }
+});
+
+// The new board of the Osada: the board of places, its plan and its pictures.
+const PLACES = [/place-board\b/, /\b(placeBoard|placeOver)\b/, /\.board-(map|place|torch)\b/];
+const OSADA = [...PLACES, /osada-board-plan|\/art\/osada-board\//, /\bcontent\.osadaBoard\b|settlement-board-view--drawn/];
+const newOsada = (text) => text.split('\n').flatMap((line, at) => OSADA.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the Osada’s new board nothing of it is in the app’s code, nor its pictures in its list', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => newOsada(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => newOsada(path).length > 0), []);
+  for (const text of ['/screens/settlement.js', '/styles.css'].map(read)) assert.notDeepEqual(newOsada(text), []);
+  const { manifest } = iosClient('1', { ...OFF, OSADA_BOARD: 'on' });
+  assert.ok('/place-board.js' in manifest.code && '/art/osada-board/ground.png' in manifest.media);
+});
+
+// The new board of the guild's gród, drawn the same way, and the siege on its castle.
+const COURT = [...PLACES, /guild-court-plan|\/art\/guild-court\//, /\bcontent\.courtBoard\b|guild-board-view--drawn|siege-field--(drawn|snow)|\bDRAWN_FIELD\b/];
+const newCourt = (text) => text.split('\n').flatMap((line, at) => COURT.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the gród’s new board nothing of it is in the app’s code, nor its pictures in its list; with it the styles of a board of places come too', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => newCourt(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => newCourt(path).length > 0), []);
+  for (const text of ['/guild-board.js', '/guild-board-art.js', '/guild-siege.js', '/styles.css'].map(read)) assert.notDeepEqual(newCourt(text), []);
+  for (const on of [{ COURT_BOARD: 'on' }, { OSADA_BOARD: 'on' }]) {
+    const { files, manifest } = iosClient('1', { ...OFF, ...on });
+    assert.equal('/art/guild-court/ground.png' in manifest.media, Boolean(on.COURT_BOARD));
+    assert.match(files.get('/styles.css'), /\.board-place-name/);
+  }
+});
+
 // The choice of the server: its screen, its sheet, its line, their words and
 // their styles. Which server the page is on (server.js) stays: always the game's.
 const SERVERS = [/screens\/servers|\b(openServers|renderServers|serverLine|serverRow|serverAsked|goToServer)\(|\bserver-(card|line|scene|mark|name|own|go|picture|title)|servers-(screen|hero|note)|view-servers/, /[Ww]ybierz serwer|Serwer(ze)? [01{]|drugim serwerze/];
@@ -149,7 +212,7 @@ test('while the other server is not open to everyone, nothing of the choice is i
 });
 
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', SERVERS: 'on' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test', INSIGHT_IOS: 'on', HOUSE: 'on', CAMP_BOARD: 'on', OSADA_BOARD: 'on', COURT_BOARD: 'on', SERVERS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
@@ -158,7 +221,7 @@ test('with the modules on, the app has the browser’s code whole, but for the m
   const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
   for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki']), 'Autorski Wgląd', ...(varsOf().CAMP_BOARD === 'on' ? [] : ['Nowy Obóz']), ...(varsOf().OSADA_BOARD === 'on' ? [] : ['Nowa Osada']), ...(varsOf().COURT_BOARD === 'on' ? [] : ['Nowy Gród']), ...([varsOf().OSADA_BOARD, varsOf().COURT_BOARD].includes('on') ? [] : ['Plansze miejsc']), ...(varsOf().HOUSE === 'on' ? [] : ['Chata']), ...(varsOf().HOUSE === 'on' || IN_THE_GAME ? [] : ['Trofea']), ...(varsOf().SERVERS === 'on' ? [] : ['Serwery'])]);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
@@ -201,6 +264,7 @@ describe('the app’s package', () => {
     assert.deepEqual(files.filter((path) => !media.includes(path)).sort(), [...Object.keys(manifest.code), '/client-manifest.json'].sort());
     assert.ok(media.length > 500 && media.every((path) => path in manifest.media));
     for (const [path, sum] of Object.entries(manifest.code)) assert.equal(createHash('sha256').update(readFileSync(join(folder, path))).digest('hex'), sum, path);
-    if (!IN_THE_GAME) assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8')).map((name) => `${path}:${name}`)), []);
+    const names = varsOf().HOUSE === 'on' ? NAMES.filter((name) => name !== TROPHIES) : NAMES;
+    if (!IN_THE_GAME) assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8'), names).map((name) => `${path}:${name}`)), []);
   });
 });

@@ -26,7 +26,7 @@ import { state } from './state.js';
 import { columnsOf, stripOf } from './strip.js';
 import { bandPrint, isBand, livingBand, prepareBands } from './trail-bands.js';
 import { clearLine, clearWidth, walkLine } from './walk-line.js';
-import { zoomLevel } from './zoom.js';
+import { zoomDrawn } from './zoom.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
 // scale at that), the path at three times.
@@ -236,7 +236,7 @@ function seeFromAfar(stage, land, line = null) {
 // counted in (zoom.js); 1 where the browser cannot draw a part of the page
 // smaller pixel for pixel (a Firefox before 126), so that it is not.
 const canZoom = () => typeof CSS === 'object' && Boolean(CSS.supports?.('zoom', '0.5'));
-const screenRatio = () => (canZoom() ? ((window.devicePixelRatio || 1) * zoomLevel()) / 100 : 1);
+const screenRatio = () => (canZoom() ? ((window.devicePixelRatio || 1) * zoomDrawn()) / 100 : 1);
 
 // The scene laid out for its width: once it has one, and again when it
 // changes, never in between. First the line of a Drużyna or the companions

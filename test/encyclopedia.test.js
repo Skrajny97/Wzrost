@@ -112,8 +112,8 @@ describe('the Encyklopedia in the engine', () => {
   test('Tier VI: its items from class level 100 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 130, classLevel: 100, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const sixth = view.items.tiers.find((tier) => tier.name === 'Tier VI');
-    assert.deepEqual([sixth.name, sixth.range, sixth.current, sixth.entries.length], ['Tier VI', 'od 100. poziomu klasy', true, 22]);
+    const sixth = view.items.tiers.find((tier) => tier.name === 'Ranga VI');
+    assert.deepEqual([sixth.name, sixth.range, sixth.current, sixth.entries.length], ['Ranga VI', 'od 100. poziomu klasy', true, 22]);
     assert.deepEqual(
       sixth.sets.map((set) => [set.name, set.bases]),
       [
@@ -151,8 +151,8 @@ describe('the Encyklopedia in the engine', () => {
   test('Tier VII: its items from class level 125 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 160, classLevel: 125, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const seventh = view.items.tiers.find((tier) => tier.name === 'Tier VII');
-    assert.deepEqual([seventh.name, seventh.range, seventh.current, seventh.entries.length], ['Tier VII', 'od 125. poziomu klasy', true, 22]);
+    const seventh = view.items.tiers.find((tier) => tier.name === 'Ranga VII');
+    assert.deepEqual([seventh.name, seventh.range, seventh.current, seventh.entries.length], ['Ranga VII', 'od 125. poziomu klasy', true, 22]);
     assert.deepEqual(
       seventh.sets.map((set) => [set.name, set.bases]),
       [
@@ -196,8 +196,8 @@ describe('the Encyklopedia in the engine', () => {
   test('Tier VIII: its items from class level 150 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 180, classLevel: 150, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const eighth = view.items.tiers.find((tier) => tier.name === 'Tier VIII');
-    assert.deepEqual([eighth.name, eighth.range, eighth.current, eighth.entries.length], ['Tier VIII', 'od 150. poziomu klasy', true, 22]);
+    const eighth = view.items.tiers.find((tier) => tier.name === 'Ranga VIII');
+    assert.deepEqual([eighth.name, eighth.range, eighth.current, eighth.entries.length], ['Ranga VIII', 'od 150. poziomu klasy', true, 22]);
     assert.deepEqual(
       eighth.sets.map((set) => [set.name, set.bases]),
       [
@@ -236,8 +236,8 @@ describe('the Encyklopedia in the engine', () => {
   test('Tier IX: its items from class level 175 with a set for every class and the accessories, and its chest', () => {
     const levels = { level: 210, classLevel: 175, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const ninth = view.items.tiers.find((tier) => tier.name === 'Tier IX');
-    assert.deepEqual([ninth.name, ninth.range, ninth.current, ninth.entries.length], ['Tier IX', 'od 175. poziomu klasy', true, 22]);
+    const ninth = view.items.tiers.find((tier) => tier.name === 'Ranga IX');
+    assert.deepEqual([ninth.name, ninth.range, ninth.current, ninth.entries.length], ['Ranga IX', 'od 175. poziomu klasy', true, 22]);
     assert.deepEqual(
       ninth.sets.map((set) => [set.name, set.bases]),
       [
@@ -271,8 +271,8 @@ describe('the Encyklopedia in the engine', () => {
   test('Tier X: its items from class level 200 with a set for every class and the accessories, its chest and its patterns', () => {
     const levels = { level: 230, classLevel: 200, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const tenth = view.items.tiers.find((tier) => tier.name === 'Tier X');
-    assert.deepEqual([tenth.name, tenth.range, tenth.current, tenth.entries.length], ['Tier X', 'od 200. poziomu klasy', true, 22]);
+    const tenth = view.items.tiers.find((tier) => tier.name === 'Ranga X');
+    assert.deepEqual([tenth.name, tenth.range, tenth.current, tenth.entries.length], ['Ranga X', 'od 200. poziomu klasy', true, 22]);
     assert.deepEqual(
       tenth.sets.map((set) => [set.name, set.bases]),
       [
@@ -306,9 +306,9 @@ describe('the Encyklopedia in the engine', () => {
   test('Tiers XI and XII: their items from class levels 225 and 250 with a set for every class and the accessories, their chests and their patterns at the professions\' last level since the World Tree\'s lands (1246 A)', () => {
     const levels = { level: 360, classLevel: 250, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
-    const [eleventh, twelfth] = ['Tier XI', 'Tier XII'].map((name) => view.items.tiers.find((tier) => tier.name === name));
-    assert.deepEqual([eleventh.name, eleventh.range, eleventh.current, eleventh.entries.length], ['Tier XI', 'od 225. poziomu klasy', false, 22]);
-    assert.deepEqual([twelfth.name, twelfth.range, twelfth.current, twelfth.entries.length], ['Tier XII', 'od 250. poziomu klasy', true, 22]);
+    const [eleventh, twelfth] = ['Ranga XI', 'Ranga XII'].map((name) => view.items.tiers.find((tier) => tier.name === name));
+    assert.deepEqual([eleventh.name, eleventh.range, eleventh.current, eleventh.entries.length], ['Ranga XI', 'od 225. poziomu klasy', false, 22]);
+    assert.deepEqual([twelfth.name, twelfth.range, twelfth.current, twelfth.entries.length], ['Ranga XII', 'od 250. poziomu klasy', true, 22]);
     assert.deepEqual(
       eleventh.sets.map((set) => [set.name, set.bases]),
       [
@@ -366,8 +366,8 @@ describe('the Encyklopedia in the engine', () => {
     const levels = { level: 500, classLevel: 500, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const [twelfth, thirteenth] = view.items.tiers.slice(-2);
-    assert.deepEqual([twelfth.name, twelfth.current], ['Tier XII', false]);
-    assert.deepEqual([thirteenth.name, thirteenth.range, thirteenth.current, thirteenth.entries.length], ['Tier XIII', 'od 500. poziomu klasy', true, 22]);
+    assert.deepEqual([twelfth.name, twelfth.current], ['Ranga XII', false]);
+    assert.deepEqual([thirteenth.name, thirteenth.range, thirteenth.current, thirteenth.entries.length], ['Ranga XIII', 'od 500. poziomu klasy', true, 22]);
     const below = encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 499, classLevel: 499, professions: {} } }, content).items.tiers.slice(-2);
     assert.deepEqual(below.map((tier) => tier.current), [true, false]);
     assert.deepEqual(
@@ -399,7 +399,7 @@ describe('the Encyklopedia in the engine', () => {
     assert.ok(thirteenth.entries.every((entry) => !entry.craft && !entry.sources.some((line) => /^(Warsztat|Szlifiernia)/.test(line))));
     // Tier XII still drops from its place: Zaklęty Dwór (246–250).
     assert.equal(twelfth.entries.find((entry) => entry.id === 'arkona-sword').sources[0], 'Wyprawy: wypada od regionu Zaklęty Dwór (poz. 246–250).');
-    for (const tab of [view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Tier XIII'));
+    for (const tab of [view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Ranga XIII'));
   });
 
   test('a full set opens the chest of its tier, a count of discoveries its own chest in turn, each once', () => {

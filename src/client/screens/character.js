@@ -19,7 +19,7 @@ import { fill, h, icon } from '../dom.js';
 import { fxAnvil } from '../game-fx.js';
 import { anvilEffect } from '../game-fx-plan.js';
 import { askGuildButton } from '../guild-requests.js';
-import { countOf, formatCompact, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
+import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPocket, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
@@ -359,7 +359,7 @@ const POCKET_GOODS = { materials: 'material', parts: 'part', herbs: 'herb', poti
 const ITEM_SORTS = [
   { id: 'order', label: 'Najnowsze' },
   { id: 'rarity', label: 'Rzadkość' },
-  { id: 'tier', label: 'Tier' },
+  { id: 'tier', label: 'Ranga' },
   { id: 'level', label: 'Poziom' },
   { id: 'slot', label: 'Rodzaj' },
 ];
@@ -842,7 +842,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           },
         },
         h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art),
-        h('span', { class: 'bag-pocket-count', text: id === 'items' ? `${formatNumber(amount)}/${formatNumber(capacity)}` : formatCompact(amount) }),
+        h('span', { class: 'bag-pocket-count' }, id === 'items' ? [`${formatNumber(amount)}/`, h('wbr'), formatNumber(capacity)] : formatPocket(amount)),
       );
     return h(
       'section',
@@ -3098,7 +3098,7 @@ export function classLines(item) {
 // whichever is higher (wearLevelFor in items.js).
 export function requirementLines(item) {
   return [
-    item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Tier wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
+    item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Rangę wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
     item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
     // Raised by the Kowal, once per item (the author, 12.11.2026).
     item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),

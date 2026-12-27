@@ -47,6 +47,7 @@ import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
 import { describedGuildSql, describes } from './descriptions.js';
+import { inBook } from './house-visits.js';
 import { tell } from './door.js';
 import { chronicleShown } from './guild-chronicle.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
@@ -1337,6 +1338,8 @@ export async function chatReports(context) {
       ...(ofTalk(row.channel) && { topic: row.topic, opening: row.opening === 1 }),
       // A guild's description, with its name, or a character's.
       ...(describes(row.channel) && { describes: describes(row.channel), guildName: row.guild_name ?? undefined }),
+      // An entry in the guest book of a Chata (house-visits.js).
+      ...(inBook(row.channel) && { book: true }),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,

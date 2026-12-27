@@ -12,19 +12,19 @@
     { "id": "cards", "name": "Karty" }
   ],
   "tiers": [
-    { "name": "Tier I", "classLevel": 1, "upTo": 25 },
-    { "name": "Tier II", "classLevel": 10, "upTo": 50 },
-    { "name": "Tier III", "classLevel": 25, "upTo": 75 },
-    { "name": "Tier IV", "classLevel": 50, "upTo": 100 },
-    { "name": "Tier V", "classLevel": 75, "upTo": 125 },
-    { "name": "Tier VI", "classLevel": 100, "upTo": 150 },
-    { "name": "Tier VII", "classLevel": 125, "upTo": 175 },
-    { "name": "Tier VIII", "classLevel": 150, "upTo": 200 },
-    { "name": "Tier IX", "classLevel": 175, "upTo": 275 },
-    { "name": "Tier X", "classLevel": 200, "upTo": 350 },
-    { "name": "Tier XI", "classLevel": 225, "upTo": 425 },
-    { "name": "Tier XII", "classLevel": 250, "upTo": 500 },
-    { "name": "Tier XIII", "classLevel": 500, "upTo": 575 }
+    { "name": "Ranga I", "classLevel": 1, "upTo": 25 },
+    { "name": "Ranga II", "classLevel": 10, "upTo": 50 },
+    { "name": "Ranga III", "classLevel": 25, "upTo": 75 },
+    { "name": "Ranga IV", "classLevel": 50, "upTo": 100 },
+    { "name": "Ranga V", "classLevel": 75, "upTo": 125 },
+    { "name": "Ranga VI", "classLevel": 100, "upTo": 150 },
+    { "name": "Ranga VII", "classLevel": 125, "upTo": 175 },
+    { "name": "Ranga VIII", "classLevel": 150, "upTo": 200 },
+    { "name": "Ranga IX", "classLevel": 175, "upTo": 275 },
+    { "name": "Ranga X", "classLevel": 200, "upTo": 350 },
+    { "name": "Ranga XI", "classLevel": 225, "upTo": 425 },
+    { "name": "Ranga XII", "classLevel": 250, "upTo": 500 },
+    { "name": "Ranga XIII", "classLevel": 500, "upTo": 575 }
   ],
   "chests": [
     { "gold": 50, "timePoints": 5, "systemPoints": 2 },
