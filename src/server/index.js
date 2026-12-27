@@ -88,7 +88,7 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
-import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, likeHouse, settleHouses, visitHouse } from './house.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, likeHouse, settleHouses, visitHouse } from './house.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { getGuildRanking } from './guild-members.js';
@@ -538,6 +538,7 @@ const routes = [
   ['POST', '/api/house/cancel', cancelBuild, houseOn],
   ['POST', '/api/house/look', chooseLook, houseOn],
   ['POST', '/api/house/look/buy', buyLook, houseOn],
+  ['GET', '/api/house/trophies', getTrophies, houseOn],
   ['POST', '/api/house/wall', hangTrophies, houseOn],
   ['POST', '/api/house/guest', answerGuest, houseOn],
   ['GET', '/api/house/visit/:name', visitHouse, houseOn],

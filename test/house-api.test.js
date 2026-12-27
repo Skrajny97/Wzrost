@@ -94,8 +94,9 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(await code(call('GET', '/api/house', { now: NOON })), [401, 'unauthorized']);
 
     const house = await look(ala);
-    assert.deepEqual([house.decor, house.likes, house.build, house.guest, house.nextGuestAt], [0, 0, null, null, null]);
-    assert.deepEqual(house.rooms.map((one) => [one.id, one.name, one.level, one.open, one.next.level]), [['main', 'Izba główna', 0, true, 1], ['cellar', 'Piwnica', 0, false, 1], ['hunter', 'Izba łowcy', 0, false, 1]]);
+    assert.deepEqual([house.decor, house.likes, house.build, house.guests, house.nextGuestAt], [0, 0, null, [], null]);
+    const { main_first: shut } = rules.texts.errors;
+    assert.deepEqual(house.rooms.map((one) => [one.id, one.name, one.level, one.shut, one.effect, one.next.level, one.next.decor]), [['main', 'Izba główna', 0, null, null, 1, 20], ['cellar', 'Piwnica', 0, shut, null, 1, 20], ['hunter', 'Izba łowcy', 0, shut, null, 1, 20]]);
     assert.deepEqual([room(house, 'main').next.cost, room(house, 'main').next.minutes], [roomCost('main', 1, content), rules.minutes[0]]);
     assert.equal(await first('SELECT 1 FROM houses'), null);
     // The page is told there are houses, and from which level.
@@ -139,8 +140,8 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(await resources(ala), RICH);
     await stand(ala, { main: 1, hunter: 1 });
     await run('UPDATE characters SET discovered = ? WHERE id = ?', discoveries(trophies.slice(0, 2)), ala.id);
-    const guest = (await look(ala)).guest;
-    await race(answerGuest, 'guest', { day: guest.day, accept: true });
+    const [guest] = (await look(ala)).guests;
+    await race(answerGuest, 'guest', { key: guest.key, accept: true });
     assert.equal((await resources(ala))[guest.asks.resource], RICH[guest.asks.resource] - guest.asks.amount);
     const before = await resources(ala);
     await race(buyLook, 'look/buy', { slot: 'main-stove', look: 'flowers' });
@@ -159,11 +160,11 @@ describe('the Chata, where HOUSE is on', () => {
 
     const { endsAt } = (await send(ala, 'build', { room: 'main' }, NOON + 2000)).data.house.build;
     const before = await look(ala, endsAt - 1);
-    assert.deepEqual([room(before, 'main').level, before.build.room, before.decor, before.guest], [0, 'main', 0, null]);
+    assert.deepEqual([room(before, 'main').level, before.build.room, before.decor, before.guests], [0, 'main', 0, []]);
     const built = await look(ala, endsAt);
     assert.deepEqual([room(built, 'main').level, built.build, built.decor], [1, null, rules.decor.level]);
-    assert.ok(built.guest);
-    assert.deepEqual(built.rooms.map((one) => one.open), [true, true, true]);
+    assert.equal(built.guests.length, 1);
+    assert.deepEqual(built.rooms.map((one) => one.shut), [null, null, null]);
     assert.deepEqual(await code(send(ala, 'cancel', {}, endsAt)), [409, 'not_building']);
     // On to the next level, and to the cellar once that one is done.
     const second = await send(ala, 'build', { room: 'main' }, endsAt);
@@ -225,8 +226,9 @@ describe('the Chata, where HOUSE is on', () => {
 
   test('the guest is the same all day whatever changes, is answered once, and another comes tomorrow', async () => {
     await stand(ala, { main: 1 });
-    const { guest, nextGuestAt } = await look(ala);
-    assert.equal(guest.day, dayOf(NOON));
+    const { guests, nextGuestAt } = await look(ala);
+    const [guest] = guests;
+    assert.deepEqual([guests.length, guest.key], [1, dayOf(NOON)]);
     assert.equal(dayOf(nextGuestAt), dayOf(NOON + DAY));
     const who = rules.guests.find((one) => one.id === guest.id);
     assert.deepEqual([guest.name, guest.says, guest.asks.resource], [who.name, who.says, who.resource]);
@@ -234,9 +236,9 @@ describe('the Chata, where HOUSE is on', () => {
     await run('UPDATE characters SET level = 200, class_level = 200 WHERE id = ?', ala.id);
     const kept = JSON.parse((await first('SELECT state FROM houses')).state);
     await stand(ala, { main: 5, cellar: 5, hunter: 5 }, { guest: kept.guest, decor: 1200 });
-    assert.deepEqual((await look(ala, NOON + 3 * HOUR)).guest, guest);
+    assert.deepEqual((await look(ala, NOON + 3 * HOUR)).guests, [guest]);
 
-    const answer = (accept, day = guest.day, now = NOON) => send(ala, 'guest', { day, accept }, now);
+    const answer = (accept, key = guest.key, now = NOON) => send(ala, 'guest', { key, accept }, now);
     assert.deepEqual(await code(answer('tak')), [400, 'invalid_answer']);
     // Of the day before, from a page left open.
     assert.deepEqual(await code(answer(true, dayOf(NOON - DAY))), [409, 'no_guest']);
@@ -256,23 +258,37 @@ describe('the Chata, where HOUSE is on', () => {
     assert.equal((await resources(ala))[guest.asks.resource], RICH[guest.asks.resource] - given * guest.asks.amount);
     assert.ok(spiritGold(guest.asks.resource, guest.asks.amount, content) > 0);
     // Gone until the next Polish midnight, and then another is at the door.
-    assert.equal((await look(ala, nextGuestAt - 1)).guest, null);
+    assert.deepEqual((await look(ala, nextGuestAt - 1)).guests, []);
     assert.deepEqual(await code(answer(true)), [409, 'no_guest']);
-    const next = (await look(ala, nextGuestAt)).guest;
-    assert.equal(next.day, dayOf(NOON + DAY));
+    const [next] = (await look(ala, nextGuestAt)).guests;
+    assert.equal(next.key, dayOf(NOON + DAY));
     // Refused: nothing changes hands.
     const before = await first('SELECT resources, herbs, materials, potions, pantry FROM characters WHERE id = ?', ala.id);
-    const refusal = await answer(false, next.day, nextGuestAt);
-    assert.deepEqual([refusal.status, refusal.data.house.guest, refusal.data.left], [200, null, undefined]);
+    const refusal = await answer(false, next.key, nextGuestAt);
+    assert.deepEqual([refusal.status, refusal.data.house.guests, refusal.data.left], [200, [], undefined]);
     assert.deepEqual(await first('SELECT resources, herbs, materials, potions, pantry FROM characters WHERE id = ?', ala.id), before);
+  });
+
+  test('the dot of the guest at the door comes with the character: from the main room’s end, till the answer and again at midnight', async () => {
+    const news = async (now = NOON) => (await call('GET', '/api/character', { cookie: ala.cookie, now })).data.houseNews;
+    assert.deepEqual(await news(), { guestAt: null });
+    const begun = (await send(ala, 'build', { room: 'main' })).data;
+    const { endsAt } = begun.house.build;
+    assert.deepEqual([begun.houseNews, await news(), await news(endsAt)], [{ guestAt: endsAt }, { guestAt: endsAt }, { guestAt: 0 }]);
+    // Whether the player has looked in or not.
+    const seen = (await call('GET', '/api/house', { cookie: ala.cookie, now: endsAt })).data;
+    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guestAt: 0 }, { guestAt: 0 }]);
+    const { data } = await send(ala, 'guest', { key: seen.house.guests[0].key, accept: false }, endsAt);
+    const midnight = { guestAt: seen.house.nextGuestAt };
+    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight.guestAt)], [midnight, midnight, { guestAt: 0 }]);
   });
 
   test('what a guest gets and leaves, said yes to', async () => {
     await stand(ala, { main: 3 });
-    const { guest } = await look(ala);
-    const { data } = await send(ala, 'guest', { day: guest.day, accept: true });
+    const [guest] = (await look(ala)).guests;
+    const { data } = await send(ala, 'guest', { key: guest.key, accept: true });
     assert.deepEqual(data.left, guest.leaves);
-    assert.equal(data.house.guest, null);
+    assert.deepEqual(data.house.guests, []);
     const { [guest.asks.resource]: left, ...others } = await resources(ala);
     const { [guest.asks.resource]: had, ...same } = RICH;
     assert.deepEqual([left, others], [had - guest.asks.amount, same]);
@@ -287,12 +303,18 @@ describe('the Chata, where HOUSE is on', () => {
     await stand(ala, { main: 1, hunter: 2 });
     const house = await look(ala);
     assert.equal(house.decor, 3 * rules.decor.level + Math.round(held.length * rules.decor.trophy[2]));
-    assert.deepEqual([house.trophies.held, house.trophies.next, house.trophies.places, house.trophies.wall], [7, { count: 10, left: 3 }, 5, []]);
-    assert.deepEqual([room(house, 'hunter').effect, room(house, 'hunter').next.effect], [rules.decor.trophy[2], rules.decor.trophy[3]]);
+    assert.deepEqual([house.trophies.held, house.trophies.next, house.trophies.wall], [7, { count: 10, left: 3 }, [null, null, null, null, null]]);
+    assert.deepEqual([room(house, 'hunter').effect, room(house, 'hunter').next.effect], ['+1,5 Wystroju za każde trofeum', '+2 Wystroju za każde trofeum']);
     for (const wrong of [held.slice(0, 6), [held[0], held[0]], [trophies[0]], 'wolf']) assert.deepEqual(await code(send(ala, 'wall', { trophies: wrong })), [400, 'invalid_wall']);
-    const order = [held[4], held[0], held[2]];
+    // Each keeps its place, and a place may stay empty.
+    const order = [held[4], null, held[0], held[2]];
     const hung = await send(ala, 'wall', { trophies: order });
-    assert.deepEqual(hung.data.house.trophies.wall.map((one) => [one.monster, one.id, one.name]), order.map((id) => [id, content.trophyByMonster[id].id, content.trophyByMonster[id].name]));
+    assert.deepEqual(hung.data.house.trophies.wall.map((one) => one && [one.monster, one.id, one.name]), [...order, null].map((id) => id && [id, content.trophyByMonster[id].id, content.trophyByMonster[id].name]));
+    // To choose from: the last won first, each with its land.
+    const { data } = await call('GET', '/api/house/trophies', { cookie: ala.cookie, now: NOON });
+    assert.deepEqual(data.trophies.map((one) => one.monster), [...held].reverse());
+    assert.deepEqual(data.trophies.at(-1), { id: content.trophyByMonster[held[0]].id, monster: held[0], name: content.trophyByMonster[held[0]].name, rarity: content.monstersById[held[0]].rarity, land: 'windfalls' });
+    assert.deepEqual(data.lands, content.regions.slice(0, 2).map(({ id, name }) => ({ id, name })));
     // It never falls, whatever the numbers say.
     await stand(ala, { main: 1 }, { decor: 777 });
     assert.equal((await look(ala)).decor, 777);
@@ -334,7 +356,7 @@ describe('the Chata, where HOUSE is on', () => {
     // Not before its first room is ready.
     await send(ala, 'build', { room: 'main' });
     assert.deepEqual(await code(visit(bolek, 'Ala')), [404, 'no_house']);
-    await stand(ala, { main: 3, hunter: 1 }, { decor: 131, likes: 128, looks: { 'main-stove': 'tiled' }, owned: { 'main-stove': ['tiled'] }, wall: [trophies[1], trophies[0]] });
+    await stand(ala, { main: 3, hunter: 1 }, { decor: 131, likes: 128, looks: { 'main-stove': 'tiled' }, owned: { 'main-stove': ['tiled'] }, wall: [trophies[1], null, trophies[0]] });
     await stand(bolek, { main: 1 }, { decor: 200 });
     const { status, data } = await visit(bolek, 'ala');
     assert.equal(status, 200, JSON.stringify(data));
@@ -347,7 +369,7 @@ describe('the Chata, where HOUSE is on', () => {
       liked: false,
       rooms: [{ id: 'main', name: 'Izba główna', level: 3 }, { id: 'cellar', name: 'Piwnica', level: 0 }, { id: 'hunter', name: 'Izba łowcy', level: 1 }],
       looks: { 'main-stove': 'tiled', 'main-walls': 'logs', 'main-window': 'plain', 'main-table': 'plain' },
-      wall: [trophies[1], trophies[0]].map((id) => ({ id: content.trophyByMonster[id].id, monster: id, name: content.trophyByMonster[id].name, rarity: content.monstersById[id].rarity })),
+      wall: [trophies[1], null, trophies[0], null, null].map((id) => id && ({ id: content.trophyByMonster[id].id, monster: id, name: content.trophyByMonster[id].name, rarity: content.monstersById[id].rarity })),
     });
     // Nothing of its guest, its builds or its trophies at home.
     assert.ok(!/guest|build|held/.test(JSON.stringify(data)));
@@ -468,8 +490,9 @@ describe('the Chata, where HOUSE is on', () => {
     const { house } = await inEnglish('GET', '/api/house');
     const { house: polish } = { house: await look(ala) };
     assert.deepEqual(house.rooms.map((one) => one.name), ['Main Room', 'Cellar', "Hunter's Room"]);
-    assert.deepEqual([house.guest.id, house.guest.asks, house.guest.leaves.key], [polish.guest.id, polish.guest.asks, polish.guest.leaves.key]);
-    assert.notEqual(house.guest.says, polish.guest.says);
+    const [[guest], [same]] = [house.guests, polish.guests];
+    assert.deepEqual([guest.id, guest.asks, guest.leaves.key], [same.id, same.asks, same.leaves.key]);
+    assert.notEqual(guest.says, same.says);
     assert.equal((await inEnglish('POST', '/api/house/cancel', {})).error.message, 'Nothing is being built in your House right now.');
   });
 
@@ -549,7 +572,8 @@ describe('the Chata, where HOUSE is off', () => {
       ['POST', '/api/house/look', { slot: 'main-stove', look: 'stone' }],
       ['POST', '/api/house/look/buy', { slot: 'main-stove', look: 'flowers' }],
       ['POST', '/api/house/wall', { trophies: [] }],
-      ['POST', '/api/house/guest', { day: dayOf(NOON), accept: true }],
+      ['GET', '/api/house/trophies'],
+      ['POST', '/api/house/guest', { key: dayOf(NOON), accept: true }],
       ['GET', '/api/house/visit/Bolek'],
       ['POST', '/api/house/like', { name: 'Bolek' }],
     ]) assert.deepEqual(await raw(method, path, body), nowhere, `${method} ${path}`);

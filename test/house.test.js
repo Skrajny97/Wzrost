@@ -138,8 +138,9 @@ describe('the wall', () => {
     const house = standing({ main: 1, hunter: 1 });
     assert.equal(wallBlock(house, held.slice(0, wall), held, content), null);
     assert.equal(wallBlock(house, [], held, content), null);
+    assert.equal(wallBlock(house, [null, held[0], null], held, content), null);
     assert.equal(wallBlock(standing({ main: 1 }), [], held, content), 'no_room');
-    for (const wrong of [held.slice(0, wall + 1), [held[0], held[0]], ['wolf-of-nobody'], held[0], undefined, [7]]) assert.equal(wallBlock(house, wrong, held, content), 'invalid_wall', JSON.stringify(wrong));
+    for (const wrong of [held.slice(0, wall + 1), [held[0], held[0]], ['wolf-of-nobody'], held[0], undefined, [7], [undefined]]) assert.equal(wallBlock(house, wrong, held, content), 'invalid_wall', JSON.stringify(wrong));
   });
 });
 

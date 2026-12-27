@@ -1,5 +1,5 @@
 {
-  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: zasady, dane i serwer”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). rooms: izby, najpierw main, a po niej pozostałe w dowolnej kolejności. cost: koszt kolejnych poziomów każdego surowca, minutes: ile minut trwa budowa kolejnego poziomu, dla każdej izby tyle samo. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to część całego domu (dach, „roof”). looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat; lista pusta, dopóki nie ma rysunków. Wyglądy piwnicy, izby łowcy i dachu dojdą razem z rysunkami, jako kolejne slots. decor: Wystrój: level za każdy poziom izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego. Wystrój nigdy nie spada. guest: gość z traktu, jeden na dzień (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego może chcieć gość, od i do, według poziomu izby głównej; step: zaokrąglenie; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile za ten surowiec daje duch budowniczego; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą. guests: goście, każdy od from Wystroju, z tym, o co prosi (resource), z czego zostawia (kinds: herb, material, potion, dish) i ile razy tyle, ile daje duch budowniczego, to jest zwykle warte (worth). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty, czasy i poziom otwarcia czekają na odpowiedź autora (3682).",
+  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: zasady, dane i serwer”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). rooms: izby, najpierw main, a po niej pozostałe w dowolnej kolejności. cost: koszt kolejnych poziomów każdego surowca, minutes: ile minut trwa budowa kolejnego poziomu, dla każdej izby tyle samo. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. gives: co daje poziom izby, z liczbą w miejscu {value} (bez gives: nic, co dałoby się tak powiedzieć). toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to część całego domu (dach, „roof”); worn: napis pod wyglądem, który jest założony. looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat; lista pusta, dopóki nie ma rysunków. Wyglądy piwnicy, izby łowcy i dachu dojdą razem z rysunkami, jako kolejne slots. decor: Wystrój: level za każdy poziom izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego. Wystrój nigdy nie spada. guest: gość z traktu, jeden na dzień (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego może chcieć gość, od i do, według poziomu izby głównej; step: zaokrąglenie; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile za ten surowiec daje duch budowniczego; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą. guests: goście, każdy od from Wystroju, z tym, o co prosi (resource), z czego zostawia (kinds: herb, material, potion, dish) i ile razy tyle, ile daje duch budowniczego, to jest zwykle warte (worth). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty izb i poziom otwarcia przyjął autor (3682-A, 27.12.2026).",
   "rooms": [
     {
       "id": "main",
@@ -14,7 +14,8 @@
     {
       "id": "cellar",
       "name": "Piwnica",
-      "description": "Chowasz tu łupy z wypraw, więc Najeźdźca zabiera Ci mniej.",
+      "description": "Chowasz tu łupy z wypraw, dzięki czemu przegrane Najazdy nie są tak bolesne.",
+      "gives": "o {value}% mniej",
       "cost": {
         "wood": [80000, 150000, 250000, 400000, 600000],
         "stone": [80000, 150000, 250000, 400000, 600000],
@@ -26,6 +27,7 @@
       "id": "hunter",
       "name": "Izba łowcy",
       "description": "Pięć wybranych trofeów wieszasz tu na ścianie. Każde zdobyte na stałe podnosi Wystrój domu, a im wyższy poziom izby, tym bardziej.",
+      "gives": "+{value} Wystroju za każde trofeum",
       "cost": {
         "wood": [200000, 250000, 350000, 500000, 700000],
         "stone": [200000, 250000, 350000, 500000, 700000],
@@ -40,6 +42,7 @@
       "id": "main-stove",
       "room": "main",
       "name": "Piec",
+      "worn": "Założony",
       "looks": [
         { "id": "stone", "name": "Kamienny" },
         { "id": "white", "name": "Bielony", "cost": { "stone": 30000 } },
@@ -52,6 +55,7 @@
       "id": "main-walls",
       "room": "main",
       "name": "Ściany",
+      "worn": "Założone",
       "looks": [
         { "id": "logs", "name": "Z bali" },
         { "id": "clay", "name": "Gliniane", "cost": { "stone": 40000 } },
@@ -62,6 +66,7 @@
       "id": "main-window",
       "room": "main",
       "name": "Okno",
+      "worn": "Założone",
       "looks": [
         { "id": "plain", "name": "Proste" },
         { "id": "curtain", "name": "Z firanką", "cost": { "wood": 40000 } },
@@ -73,6 +78,7 @@
       "id": "main-table",
       "room": "main",
       "name": "Stół",
+      "worn": "Założony",
       "looks": [
         { "id": "plain", "name": "Prosty" },
         { "id": "napkin", "name": "Z serwetą", "cost": { "wood": 30000 } },

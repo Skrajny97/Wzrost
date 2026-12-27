@@ -207,7 +207,7 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
-import { houseAsked, houseRecount } from './house.js';
+import { houseAsked, houseNews, houseNewsSql, houseRecount } from './house.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
@@ -429,8 +429,9 @@ function playerStatements(db, whose, value) {
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js). The standings its gifts from the Bractwa are for,
-    // till it takes them (giftsLeft in fresh-start.js). And what lights the
-    // dot of the Najazdy, where they are (invasions.js).
+    // till it takes them (giftsLeft in fresh-start.js). What lights the
+    // dot of the Najazdy, where they are (invasions.js), and that of the
+    // Chata, where HOUSE is on (house.js).
     `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${tagAndCrestSql('one.id')} AS tag_and_crest,
        (SELECT json_object('members', COUNT(*), 'players', COUNT(DISTINCT c.user_id),
             'whole', EXISTS (SELECT 1 FROM parties WHERE id = mine.party_id) AND (COUNT(*) > 1 OR EXISTS (SELECT 1 FROM party_invites WHERE party_id = mine.party_id)))
@@ -447,7 +448,7 @@ function playerStatements(db, whose, value) {
        (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
        (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
        (SELECT json_object('level', level, 'reputation', json(reputation)) FROM standing_gifts WHERE character_id = one.id) AS standing_gifts,
-       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}
+       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}${houseNewsSql('one.id')}
      FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
@@ -520,6 +521,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
     invasionNews: invasionNews(row, parcels.results[0]),
+    // Its Chata as kept, for the dot of the guest at its door (house.js).
+    house: parcels.results[0]?.house ?? null,
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
     // bagCapacityOf) and the Dłuższa kolejka budowy (queueSizeOf), and its
     // account the Większa Skrzynia Konta (1633 A; chestSlots).
@@ -2892,7 +2895,7 @@ export async function getCharacter(context) {
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(houseOn() && { houseNews: houseNews(player.house, context.now) }) });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the

@@ -1298,20 +1298,23 @@ function checkInvasions(data, { rarities }) {
   return errors;
 }
 
-// The Chata (house.json): the three rooms, each once, with as many costs of a
-// resource as there are levels and none of them free, the toll in the cellar
-// and the wall in the hunter's room alone; slots of ids of their own, whose
-// looks begin with the plain one and then cost what the Wystrój counts from
-// and to; a Wystrój that never falls with a level; the day's gathering by
-// rising levels, a share for each level of the main room; and the guests, one
-// there from the start, of what the builder's spirit buys, each no worse than
-// those before it and within what any of them may leave.
+// The Chata (house.json): the rooms, each once and the main one first, with as
+// many costs of a resource as there are levels and none of them free, the toll
+// in the cellar and the wall in the hunter's room alone; slots of ids of their
+// own in rooms there are, whose looks begin with the plain one and then cost
+// what the Wystrój counts from and to; a Wystrój that never falls with a
+// level; the day's gathering by rising levels, a share for each level of the
+// main room; and the guests, one there from the start, of what the builder's
+// spirit buys, each no worse than those before it and within what any of them
+// may leave.
 function checkHouse(data) {
   const errors = [];
   const said = (text) => errors.push(`house.json: ${text}`);
   const { rooms, minutes, slots, decor, guest, guests } = data.house;
   const levels = minutes.length;
-  if (rooms.map((room) => room.id).sort().join() !== 'cellar,hunter,main') said('mają tam być izby main, cellar i hunter, każda raz');
+  uniqueIds(errors, 'house (rooms)', rooms);
+  if (rooms[0].id !== 'main') said('pierwsza izba to main');
+  for (const id of ['cellar', 'hunter']) if (!rooms.some((room) => room.id === id)) said(`brakuje izby ${id}`);
   for (const room of rooms) {
     for (const [id, amounts] of Object.entries(room.cost)) if (amounts.length !== levels) said(`${room.id}: koszt ${id} na ${amounts.length} poziomy zamiast ${levels}`);
     minutes.forEach((_, index) => {
@@ -1322,7 +1325,8 @@ function checkHouse(data) {
     if ((room.toll ?? 0) * levels >= 1) said('piwnica zatrzymywałaby wszystko');
   }
   uniqueIds(errors, 'house', slots);
-  for (const { id, looks } of slots) {
+  for (const { id, room, looks } of slots) {
+    if (room !== undefined && !rooms.some((one) => one.id === room)) said(`${id}: nie ma izby ${room}`);
     uniqueIds(errors, `house (${id})`, looks);
     looks.forEach((look, index) => {
       if ((index === 0) !== (look.cost === undefined)) said(`${id}: ${look.id}: za darmo jest tylko pierwszy wygląd`);

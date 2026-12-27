@@ -24,9 +24,9 @@ import { goodPrice } from './settlement.js';
  *   build: Build | null,
  *   looks: Record<string, string>,
  *   owned: Record<string, string[]>,
- *   wall: string[],
+ *   wall: (string | null)[],
  *   guest: Guest | null,
- * }} House A house as it is kept: the rooms' levels, the build under way, the look chosen in each slot and those bought, the creatures whose trophies hang on the wall, and the guest of the last day somebody looked.
+ * }} House A house as it is kept: the rooms' levels, the build under way, the look chosen in each slot and those bought, the creatures whose trophies hang on the wall, place by place (null for an empty one), and the guest of the last day somebody looked.
  */
 /** @typedef {{ id: string, name: string, cost?: Cost }} Look A look of a slot; the plain one has no cost. */
 /** @typedef {{ id: string, room?: string, name: string, looks: Look[] }} Slot What has looks to choose from. */
@@ -235,19 +235,28 @@ export function houseDecor(house, trophies, content) {
 export const cellarKeeps = (level, content) => Math.round((roomOf('cellar', content)?.toll ?? 0) * level * 10000) / 10000;
 
 /**
+ * How many trophies the wall of the hunter's room takes.
+ * @param {Content} content
+ * @returns {number}
+ */
+export const wallPlaces = (content) => roomOf('hunter', content)?.wall ?? 0;
+
+/**
  * Why these trophies cannot hang on the wall, by the name of the refusal, or
- * null: as many as it takes, each once, of those the character holds (`held`,
- * heldTrophies in trophies.js), once the hunter's room stands.
+ * null: a trophy for a place at most (null leaves it empty), each once, of
+ * those the character holds (`held`, heldTrophies in trophies.js), once the
+ * hunter's room stands.
  * @param {House} house
- * @param {unknown} trophies The creatures they are of.
+ * @param {unknown} trophies The creatures they are of, place by place.
  * @param {string[]} held
  * @param {Content} content
  * @returns {string | null}
  */
 export function wallBlock(house, trophies, held, content) {
   if (levelOf(house, 'hunter') < 1) return 'no_room';
-  const fits = Array.isArray(trophies) && trophies.length <= roomOf('hunter', content)?.wall && new Set(trophies).size === trophies.length && trophies.every((id) => held.includes(id));
-  return fits ? null : 'invalid_wall';
+  if (!Array.isArray(trophies) || trophies.length > wallPlaces(content)) return 'invalid_wall';
+  const hung = trophies.filter((id) => id !== null);
+  return new Set(hung).size === hung.length && hung.every((id) => held.includes(id)) ? null : 'invalid_wall';
 }
 
 /**

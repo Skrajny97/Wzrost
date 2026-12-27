@@ -7,16 +7,19 @@
     },
     "cellar": {
       "name": "Cellar",
-      "description": "You hide the loot of your explorations here, so an Invader takes less of it."
+      "description": "You hide the loot of your explorations here, so lost Invasions hurt less.",
+      "gives": "{value}% less"
     },
     "hunter": {
       "name": "Hunter's Room",
-      "description": "You hang five trophies of your choice on the wall here. Each one you win raises the Decor of your house for good, and the higher the room's level, the more it adds."
+      "description": "You hang five trophies of your choice on the wall here. Each one you win raises the Decor of your house for good, and the higher the room's level, the more it adds.",
+      "gives": "+{value} Decor for every trophy"
     }
   },
   "slots": {
     "main-stove": {
       "name": "Stove",
+      "worn": "In place",
       "looks": {
         "stone": { "name": "Stone" },
         "white": { "name": "Whitewashed" },
@@ -27,6 +30,7 @@
     },
     "main-walls": {
       "name": "Walls",
+      "worn": "In place",
       "looks": {
         "logs": { "name": "Logs" },
         "clay": { "name": "Clay" },
@@ -35,6 +39,7 @@
     },
     "main-window": {
       "name": "Window",
+      "worn": "In place",
       "looks": {
         "plain": { "name": "Plain" },
         "curtain": { "name": "With curtains" },
@@ -44,6 +49,7 @@
     },
     "main-table": {
       "name": "Table",
+      "worn": "In place",
       "looks": {
         "plain": { "name": "Plain" },
         "napkin": { "name": "With a napkin" },

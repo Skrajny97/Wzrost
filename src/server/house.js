@@ -33,10 +33,12 @@ import {
   topLevel,
   trophyDecor,
   wallBlock,
+  wallPlaces,
   withLook,
   withLookBought,
 } from '../engine/house.js';
-import { heldTrophies, missingFor, parseStack, questPeriod, samePeriod, wantsOf } from '../engine/index.js';
+import { heldTrophies, missingFor, newestTrophies, parseStack, questPeriod, samePeriod, wantsOf } from '../engine/index.js';
+import { decimalText } from '../engine/text.js';
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, keptAndLoaded, loadPlayer, requirePlayer, walletOf } from './characters.js';
@@ -122,28 +124,34 @@ function resourcesMoved(db, id, amounts, sign, goods = { sql: '', binds: [] }) {
 
 const percent = (share) => Math.round(share * 1000) / 10;
 
-// What a level of a room gives, in one number: the cellar, how many per cent
-// less a Najeźdźca takes; the hunter's room, the Wystrój of each trophy; the
-// main room has its guest instead.
-const EFFECTS = {
-  main: () => null,
+// What a level of a room gives, as the number in its words (`gives` in the
+// data): the cellar, how many per cent less a Najeźdźca takes; the hunter's
+// room, the Wystrój of each trophy. A room without words of its own says it
+// all in its description.
+const VALUES = {
   cellar: (level) => percent(cellarKeeps(level, content())),
   hunter: (level) => trophyDecor(level, content()),
 };
+const given = ({ id, gives }, level) => (gives && VALUES[id] ? gives.replace('{value}', decimalText(VALUES[id](level), content())) : null);
 
-function roomView(house, { id, name, description }) {
+function roomView(house, room) {
+  const { id, name, description } = room;
   const level = levelOf(house, id);
   const next = level < topLevel(content()) ? level + 1 : null;
+  const [now, then] = [given(room, level), next && given(room, next)];
   return {
     id,
     name,
     description,
     level,
     maxLevel: topLevel(content()),
-    effect: EFFECTS[id](level),
-    // Whether it may be built at all: the main room first.
-    open: id === 'main' || levelOf(house, 'main') > 0,
-    next: next && { level: next, effect: EFFECTS[id](next), cost: roomCost(id, next, content()), minutes: roomMinutes(next, content()) },
+    effect: level > 0 ? now : null,
+    // Why it cannot be built yet, in words, null where it can: the main room
+    // comes first.
+    shut: id === 'main' || levelOf(house, 'main') > 0 ? null : rules().texts.errors.main_first,
+    // `effect` only where the next level gives more than this one, and the
+    // Wystrój that any level adds.
+    next: next && { level: next, effect: then === now ? null : then, decor: rules().decor.level, cost: roomCost(id, next, content()), minutes: roomMinutes(next, content()) },
   };
 }
 
@@ -155,26 +163,33 @@ const slotView = (house) => (slot) => ({
   id: slot.id,
   room: slot.room ?? null,
   name: slot.name,
+  worn: slot.worn,
   looks: slot.looks.map((look) => ({ id: look.id, name: look.name, cost: look.cost ?? null, decor: lookDecor(look, content()), owned: hasLook(house, slot, look), worn: lookShown(house, slot) === look.id })),
 });
 
-// The guest at the door, null before the main room stands and once answered.
-function guestView(guest) {
-  const who = guest && !guest.answer && rules().guests.find((one) => one.id === guest.id);
-  if (!who) return null;
-  return { id: who.id, day: guest.day, name: who.name, says: who.says, asks: { resource: who.resource, amount: guest.amount }, leaves: goodView(guest) };
-}
+// Those at the door, none before the main room stands and once answered. The
+// page answers one by its `key`, so that a page left open since yesterday
+// answers nobody of today.
+const guestsView = (house) =>
+  [house.guest].filter((guest) => guest && !guest.answer).flatMap((guest) => {
+    const who = rules().guests.find((one) => one.id === guest.id);
+    return who ? [{ key: guest.day, id: who.id, name: who.name, says: who.says, asks: { resource: who.resource, amount: guest.amount }, leaves: goodView(guest) }] : [];
+  });
 const goodView = ({ kind, key, count }) => ({ kind, key, name: goodLabel({ kind, key }), count, ...(kind === 'material' && { rarity: parseStack(key).rarityId }) });
 
-// The trophies on the wall, those of creatures the game still has.
+// The trophies on the wall, place by place, null for an empty one and for that
+// of a creature the game no longer has.
 const wallView = (house) =>
-  house.wall.map((monster) => content().trophyByMonster[monster]).filter(Boolean).map(({ id, monster, name }) => ({ id, monster, name, rarity: content().monstersById[monster].rarity }));
+  Array.from({ length: wallPlaces(content()) }, (_, place) => {
+    const trophy = content().trophyByMonster[house.wall[place]];
+    return trophy ? { id: trophy.id, monster: trophy.monster, name: trophy.name, rarity: content().monstersById[trophy.monster].rarity } : null;
+  });
 
 // The trophies the character holds, how many more open the next chest of the
 // Encyklopedia's tab Trofea (null once all are open), and the wall.
 function trophiesView(house, held) {
   const next = content().encyclopedia.milestones.trophies.find((count) => count > held) ?? null;
-  return { held, next: next && { count: next, left: next - held }, places: rules().rooms.find((room) => room.id === 'hunter').wall, wall: wallView(house) };
+  return { held, next: next && { count: next, left: next - held }, wall: wallView(house) };
 }
 
 // The player's own house. `nextGuestAt`: when somebody else will look in, the
@@ -187,11 +202,28 @@ function houseView(row, { house, decor, likes }, now) {
     build: house.build,
     looks: looksOf(house),
     slots: slotsShown().map(slotView(house)),
-    guest: guestView(house.guest),
+    guests: guestsView(house),
     nextGuestAt: levelOf(house, 'main') > 0 ? today(now).endsAt : null,
     trophies: trophiesView(house, trophiesOf(row).length),
   };
 }
+
+// From when somebody waits at the door, for the dot on the Obóz's tab
+// (`houseNews`): 0 while a guest does, or will as soon as the player looks in;
+// else the moment it begins, the next midnight or the end of the main room's
+// build; null while there is no room to look into.
+function guestAt(house, now) {
+  const { key, endsAt } = today(now);
+  if (levelOf(house, 'main') < 1) return house.build?.room === 'main' ? house.build.endsAt : null;
+  return samePeriod(house.guest?.day, key) && house.guest.answer ? endsAt : 0;
+}
+// The same with every answer about the character (playerStatements in
+// characters.js), in the one question of a request, only where HOUSE is on.
+export const houseNewsSql = (id) => (houseOn() ? `, (SELECT state FROM houses WHERE character_id = ${id}) AS house` : '');
+export const houseNews = (state, now) => ({ guestAt: state ? guestAt(houseAt(JSON.parse(state), now), now) : null });
+
+// What every answer of the house says of it.
+const told = (row, read, now) => ({ house: houseView(row, read, now), houseNews: { guestAt: guestAt(read.house, now) } });
 
 // ---- The player's own house ----
 
@@ -207,12 +239,12 @@ export async function getHouse(context) {
       if (!(error instanceof ApiError)) throw error;
     }
   }
-  return json({ house: houseView(row, read, context.now) });
+  return json(told(row, read, context.now));
 }
 
 // The answer to a change that cost or gave something: the house and the
 // character as they are after it.
-const both = (after, next, now, extra) => json({ ...extra, house: houseView(after.row, next, now), character: characterView(after, now) });
+const both = (after, next, now, extra) => json({ ...extra, ...told(after.row, next, now), character: characterView(after, now) });
 
 // A change of the house paid in the camp's resources, those the character
 // lacks from the Skrzynia Konta. `lacking`: the refusal without enough.
@@ -228,7 +260,7 @@ async function paid(context, { db, session, player, row, read }, house, cost, la
 async function changed(context, { db, row, read }, house) {
   const next = withHouse(read, house, row);
   await atomically(db, houseWrites(db, row, next));
-  return json({ house: houseView(row, next, context.now) });
+  return json(told(row, next, context.now));
 }
 
 // POST /api/house/build { room }: the next level of a room begun, one at a
@@ -270,27 +302,36 @@ export async function chooseLook(context) {
   return changed(context, at, withLook(at.read.house, slot, look));
 }
 
-// POST /api/house/wall { trophies }: the trophies on the wall, in their
-// order, by the creatures they are of.
+// GET /api/house/trophies: the trophies to choose from, the one won last
+// first, and the lands they come from, in the order of the Encyklopedia.
+export async function getTrophies(context) {
+  const { row } = await atHouse(context);
+  const trophies = newestTrophies(JSON.parse(row.discovered ?? '{}'), content());
+  const from = new Set(trophies.map((trophy) => trophy.land));
+  return json({ trophies, lands: content().regions.filter((region) => from.has(region.id)).map(({ id, name }) => ({ id, name })) });
+}
+
+// POST /api/house/wall { trophies }: the trophies on the wall, place by place,
+// by the creatures they are of, null for a place left empty.
 export async function hangTrophies(context) {
   const at = await atHouse(context);
   const { trophies } = await readJson(context.request);
   const block = wallBlock(at.read.house, trophies, trophiesOf(at.row), content());
-  if (block) throw refused(block, { count: rules().rooms.find((room) => room.id === 'hunter').wall });
+  if (block) throw refused(block, { count: wallPlaces(content()) });
   return changed(context, at, { ...at.read.house, wall: trophies });
 }
 
-// POST /api/house/guest { day, accept }: the guest of `day`, as the page
+// POST /api/house/guest { key, accept }: the guest of that key, as the page
 // shows it, gets what it asks for and leaves its good, or is refused; gone
 // either way until tomorrow. It takes the character's own resources alone,
 // as everything given away does.
 export async function answerGuest(context) {
   const at = await atHouse(context);
   const { db, row, read } = at;
-  const { day, accept } = await readJson(context.request);
+  const { key: asked, accept } = await readJson(context.request);
   if (typeof accept !== 'boolean') throw refused('invalid_answer');
-  const guest = guestView(read.house.guest);
-  if (!guest || guest.day !== day) throw refused('no_guest');
+  const guest = guestsView(read.house).find((one) => one.key === asked);
+  if (!guest) throw refused('no_guest');
   const house = { ...read.house, guest: { ...read.house.guest, answer: accept ? 'given' : 'refused' } };
   if (!accept) return changed(context, at, house);
   const cost = { [guest.asks.resource]: guest.asks.amount };

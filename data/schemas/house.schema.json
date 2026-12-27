@@ -21,9 +21,10 @@
         "additionalProperties": false,
         "required": ["id", "name", "description", "cost"],
         "properties": {
-          "id": { "enum": ["main", "cellar", "hunter"] },
+          "id": { "$ref": "#/definitions/id" },
           "name": { "$ref": "#/definitions/text" },
           "description": { "$ref": "#/definitions/text" },
+          "gives": { "type": "string", "pattern": "\\{value\\}", "description": "Co daje poziom izby, z liczbą w miejscu {value}; liczy ją src/server/house.js (VALUES). Bez tego strona nic takiego nie pokazuje." },
           "cost": {
             "type": "object",
             "minProperties": 1,
@@ -43,11 +44,12 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "looks"],
+        "required": ["id", "name", "worn", "looks"],
         "properties": {
           "id": { "$ref": "#/definitions/id" },
-          "room": { "enum": ["main", "cellar", "hunter"], "description": "Izba, w której to stoi. Bez niej część całego domu, jak dach." },
+          "room": { "$ref": "#/definitions/id", "description": "Izba, w której to stoi. Bez niej część całego domu, jak dach." },
           "name": { "$ref": "#/definitions/text" },
+          "worn": { "$ref": "#/definitions/text", "description": "Napis pod wyglądem, który jest założony, w rodzaju tego miejsca." },
           "looks": {
             "type": "array",
             "description": "Wyglądy po kolei: pierwszy zwykły i za darmo (bez cost), każdy następny kupowany raz. Pusta lista, dopóki nie ma rysunków.",
