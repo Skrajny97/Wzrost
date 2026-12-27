@@ -15,7 +15,6 @@ import {
   createRng,
   eliteEncounter,
   encounterCombatants,
-  exploreStrength,
   monsterCombatant,
   playerCombatant,
   simulateFight,
@@ -249,10 +248,8 @@ describe('the champion of Kamienny Tron against the elite of Gołoborza', () => 
   const LEVEL = 196;
 
   test('the Stolem strikes nearly as hard as the Gryf, and still has twice its HP', () => {
-    const { classLevel } = playerOf('realistic', 'warrior', LEVEL, content).character;
-    const strength = exploreStrength(place, LEVEL, content, false, { classLevel, players: 1 });
-    const [gryf] = encounterCombatants(eliteEncounter(place, content), content, { strength, classLevel });
-    const [stolem] = encounterCombatants(championEncounter(place, content), content, { strength, classLevel });
+    const [gryf] = encounterCombatants(eliteEncounter(place, content), content);
+    const [stolem] = encounterCombatants(championEncounter(place, content), content);
     assert.deepEqual([gryf.monsterId, stolem.monsterId], ['griffin', 'stolem']);
     const blow = (unit) => ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale;
     // Before: half the Gryf's blow and 3.45 times its HP.

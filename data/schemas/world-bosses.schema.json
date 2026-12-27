@@ -4,7 +4,7 @@
   "description": "Cotygodniowi bossowie przedziałów poziomów (1222–1226 A; src/engine/world-boss.js). Walka bossa ma kształt stwora z monsters.json (tools/validate-data.mjs sprawdza ją schematem stworów), a HP bierze z paska.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["attacksPerDay", "activeDays", "cycle", "power", "hp", "damage", "goldRound", "chests", "unbeaten", "lastBlow", "title", "bosses", "texts"],
+  "required": ["attacksPerDay", "activeDays", "cycle", "power", "strengthByLevel", "hp", "damage", "goldRound", "chests", "unbeaten", "lastBlow", "title", "bosses", "texts"],
   "definitions": {
     "text": { "type": "string", "minLength": 1 }
   },
@@ -14,6 +14,16 @@
       "description": "Ataki postaci na dobę, od północy czasu polskiego.",
       "type": "integer",
       "minimum": 1
+    },
+    "strengthByLevel": {
+      "type": "object",
+      "description": "Ile razy mocniej bije boss według swojego poziomu, osobno, gdy postać atakuje sama i z towarzyszami: punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+      "additionalProperties": false,
+      "required": ["alone", "together"],
+      "properties": {
+        "alone": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } },
+        "together": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } } }
+      }
     },
     "power": {
       "description": "Ciosy bossa są tyle razy mocniejsze niż stwora jego poziomu, żeby walka z nim nie ciągnęła się do końca.",

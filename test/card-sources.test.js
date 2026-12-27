@@ -34,7 +34,7 @@ import {
 } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { strongClimber } from './helpers/climb.js';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 
 const rules = content.cards;
 const homes = cardHomes(content);
@@ -229,14 +229,13 @@ describe('Talia Systemu: the pack of the day at Szczęsny\'s, like a booster (90
 
 describe('Talia Systemu: a card of a lower land on an exploration (902 B)', () => {
   const { character, equipped } = playerOf('realistic', 'warrior', 60, content);
-  // Without the newest place's strength of 19.11.2026
-  // (balance.monsters.newestPlace), and with all the mana back after each
-  // fight, as before 1220 B (balance.hunt.manaRecoveryAfterFight): these
+  // With the creatures as weak as outside the trips (easyCreatures), and
+  // with all the mana back after each fight, as before 1220 B (balance.hunt.manaRecoveryAfterFight): these
   // explorations count the cards of many won fights, and the character goes
   // without companions and mana potions.
   const calm = (data) => ({
-    ...data,
-    balance: { ...data.balance, monsters: { ...data.balance.monsters, newestPlace: null }, hunt: { ...data.balance.hunt, manaRecoveryAfterFight: 1 } },
+    ...easyCreatures(data, 1.1),
+    balance: { ...data.balance, hunt: { ...data.balance.hunt, manaRecoveryAfterFight: 1 } },
   });
   const always = calm(withDrops({ lower: 1 }));
   const hunt = (cards, data = always, areaId = 'beaver-dams', seed = 'nizsze') => simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId, minutes: 240, seed, cards }, data);

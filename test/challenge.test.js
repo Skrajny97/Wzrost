@@ -1,8 +1,7 @@
 // Harder explorations from the 10th level of the character (balance.challenge;
 // the author, 5.11.2026: 628 B, 629 A and "od 10-ego poziomu postaci wchodzą
-// te duże zmiany trudności"): less HP back after each won fight, from the
-// level of its strength stronger creatures in every place, and the Trudna
-// wyprawa, a box at "Wyrusz" for creatures stronger still and more XP and
+// te duże zmiany trudności"): less HP back after each won fight, and the
+// Trudna wyprawa, a box at "Wyrusz" for stronger creatures and more XP and
 // gold. The numbers come from the data, so the tests hold whatever they are,
 // but those of the Piekielna wyprawa, the box under it, which the author set
 // against the Trudna's (19.11.2026: „2 razy trudniejsza niz Trudna wyprawa
@@ -13,11 +12,10 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   challengeAt,
+  challengeStrength,
   explorationPace,
-  exploreStrength,
   faintChances,
   huntReport,
-  huntStrength,
   applyHunt,
   playerCombatant,
   simulateHunt,
@@ -28,43 +26,20 @@ import { useServer } from './helpers/server.js';
 
 const challenge = content.balance.challenge;
 const from = challenge.fromLevel;
-const strongFrom = challenge.strength.fromLevel;
-const place = (id) => content.areasById[id];
-const curveAt = (level) => huntStrength(level, content.balance.monsters.huntCurve);
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} vs ${expected}`);
 
 describe('the challenge in the engine', () => {
   test('it begins at its level: before it the explorations are as they were', () => {
     assert.equal(challengeAt(from - 1, content), null);
     assert.equal(challengeAt(from, content), challenge);
-    assert.ok(strongFrom >= from);
-    // A lower place, below the challenge: its creatures as ever.
-    assert.deepEqual(exploreStrength(place('windfalls-edge'), from - 1, content), [1, 1]);
-    assert.deepEqual(exploreStrength(place('windfalls-edge'), from - 1, content, true), [1, 1]);
+    for (const hard of [false, true, 'hell']) assert.deepEqual(challengeStrength(hard, from - 1, content), [1, 1], `${hard}`);
   });
 
-  test('from its strength\'s level every place\'s creatures are stronger, the newest place\'s on top of the curve', () => {
-    const level = Math.max(strongFrom, 31);
-    const { damage, hp } = challenge.strength;
-    // A lower place: the challenge alone.
-    const [lowerDamage, lowerHp] = exploreStrength(place('windfalls-edge'), level, content);
-    close(lowerDamage, damage);
-    close(lowerHp, hp);
-    // The place that holds the level: the curve and the challenge.
-    const newest = content.areas.find((area) => area.minLevel <= level && area.maxLevel >= level);
-    const [newDamage, newHp] = exploreStrength(newest, level, content);
-    close(newDamage, curveAt(level)[0] * damage);
-    close(newHp, curveAt(level)[1] * hp);
-    // Below the strength's level the creatures keep their curve alone.
-    if (strongFrom > from) assert.deepEqual(exploreStrength(place('windfalls-edge'), strongFrom - 1, content), [1, 1]);
-  });
-
-  test('a Trudna wyprawa\'s creatures are stronger still by the hard numbers', () => {
-    const level = Math.max(strongFrom, 31);
-    const [plainDamage, plainHp] = exploreStrength(place('windfalls-edge'), level, content);
-    const [hardDamage, hardHp] = exploreStrength(place('windfalls-edge'), level, content, true);
-    close(hardDamage, plainDamage * challenge.hard.damage);
-    close(hardHp, plainHp * challenge.hard.hp);
+  test('a plain exploration\'s creatures are what they are; a Trudna wyprawa\'s stronger by the hard numbers, at every level alike', () => {
+    for (const level of [from, 31, 130, 300]) {
+      assert.deepEqual(challengeStrength(false, level, content), [1, 1]);
+      assert.deepEqual(challengeStrength(true, level, content), [challenge.hard.damage, challenge.hard.hp]);
+    }
   });
 
   test('less HP back after each won fight, and less rest on a long exploration, from the challenge\'s level', () => {
@@ -141,21 +116,9 @@ describe('the Piekielna wyprawa in the engine', () => {
     close(1 + hell.drop, 1.5);
   });
 
-  test('its creatures are stronger still by the hell numbers, from the challenge\'s level', () => {
-    const level = Math.max(strongFrom, 31);
-    const [plainDamage, plainHp] = exploreStrength(place('windfalls-edge'), level, content);
-    const [hellDamage, hellHp] = exploreStrength(place('windfalls-edge'), level, content, 'hell');
-    close(hellDamage, plainDamage * hell.damage);
-    close(hellHp, plainHp * hell.hp);
-    close(hellDamage / plainDamage, 3);
-    close(hellHp / plainHp, 3);
-    // The newest place's: its curve, the challenge's strength and the hell's.
-    const newest = content.areas.find((area) => area.minLevel <= level && area.maxLevel >= level);
-    const [newDamage, newHp] = exploreStrength(newest, level, content, 'hell');
-    close(newDamage, curveAt(level)[0] * challenge.strength.damage * hell.damage);
-    close(newHp, curveAt(level)[1] * challenge.strength.hp * hell.hp);
-    // Before the challenge's level, a plain exploration's.
-    assert.deepEqual(exploreStrength(place('windfalls-edge'), from - 1, content, 'hell'), [1, 1]);
+  test('its creatures are three times as strong, from the challenge\'s level, at every level alike', () => {
+    for (const level of [from, 31, 130, 300]) assert.deepEqual(challengeStrength('hell', level, content), [hell.damage, hell.hp]);
+    assert.deepEqual([hell.damage, hell.hp], [3, 3]);
   });
 
   test('the threat estimate counts its creatures, stronger than the Trudna\'s', () => {

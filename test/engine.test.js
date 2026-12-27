@@ -180,18 +180,13 @@ import {
   wheelPrizes,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content, newCharacter } from './helpers/content.js';
+import { calm, content, newCharacter } from './helpers/content.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
 // The game's rules without a young character's extra chests
 // (rewards.youngChests): the finds as they come from character level 25 on.
 const plainChests = { ...content, balance: { ...content.balance, rewards: { ...content.balance.rewards, youngChests: undefined } } };
 
-// The newest place's stronger creatures (balance.monsters.huntCurve and
-// newestPlace, hunt-strength.test.js and newest-place.test.js) and the
-// harder explorations from the 10th level (balance.challenge) aside: these
-// fights test something else.
-const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, huntCurve: [], newestPlace: null }, challenge: { ...content.balance.challenge, fromLevel: Infinity } } };
 
 // A few level 1 common items of a class, like the first gear a character finds.
 const KITS = {
@@ -1497,9 +1492,7 @@ describe('progression', () => {
     const late = content.areas.find((one) => one.minLevel >= 250);
     assert.equal(wantedGoldOf(late, content, 250), wantedGoldOf(late, content, 249));
     // An exploration's fights and finds: the same gold and chests at class
-    // levels 249 and 250 (the myth game off, so the creatures are as
-    // strong).
-    const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, mythGame: { ...content.balance.monsters.mythGame, damage: 0, hp: 0 } } } };
+    // levels 249 and 250.
     const hunts = (classLevel) => {
       let gold = 0;
       let chests = 0;

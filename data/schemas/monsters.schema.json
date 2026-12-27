@@ -144,6 +144,18 @@
         "then": { "required": ["element"] }
       },
       "hpFactor": { "type": "number", "exclusiveMinimum": 0 },
+      "outsideTrips": {
+        "type": "object",
+        "description": "Cios (damageFactor) i HP (hpFactor) stwora poza wyprawami: liczby sprzed 27.12.2026, gdy siła jego miejsca weszła w attack.damageFactor i hpFactor. Tymi liczbami mierzą stwora Labirynt, Wieże, Portale, Sala prób, walki zdarzeń, Leże, strażnicy Podboju, Wyprawa Gildii, karty Talii Systemu i podgląd umiejętności; każdy z tych modułów ma w swoich danych własną tabelę siły według poziomu (strengthByLevel). Wyprawy, szacowanie zagrożenia i Poszukiwani czytają attack.damageFactor i hpFactor. Stwór bez tego pola ma wszędzie te same liczby. shapes: cios postaci stwora (Weles) według ich id.",
+        "additionalProperties": false,
+        "required": ["damageFactor", "hpFactor"],
+        "properties": {
+          "$comment": { "type": "string" },
+          "damageFactor": { "type": "number", "exclusiveMinimum": 0 },
+          "hpFactor": { "type": "number", "exclusiveMinimum": 0 },
+          "shapes": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+        }
+      },
       "armorFactor": { "type": "number", "minimum": 0 },
       "magicResist": {
         "type": "object",

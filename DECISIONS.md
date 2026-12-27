@@ -13632,6 +13632,8 @@ Autor: „nie może tak być, chyba że na niskim zagrożeniu i nizszych od aktu
 
 ## Najnowsze miejsce znów groźne (19.11.2026)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.newestPlace` zniknęło, a siła miejsca stoi w liczbach jego stworów.*
+
 Autor (19.11.2026), po pomiarze, z którego wyszło, że „Na zwykłych wyprawach i postać z towarzyszami, i drużyna mdleją prawie nigdy, przed zmianą i po niej” (realistyczny gracz na 100.–300. poziomie klasy, wyprawa 4 h): „nie może tak być, chyba że na niskim zagrożeniu i nizszych od aktualnego levelu krainach.” Prawie zerowe omdlenia zostają więc tylko przy niskim „Zagrożeniu” i w miejscach niższych niż poziom postaci, a zwykła wyprawa w najnowsze miejsce znów niesie prawdziwe ryzyko. Tak zapowiadały to wpisy „Co nowego?” z 0.1.51 („Od 11. poziomu stwory w najnowszym miejscu są silniejsze. Długa wyprawa w najnowsze miejsce może się skończyć omdleniem.”) i z 0.1.52 („Od 30. poziomu najnowsze miejsce jest trudniejsze także z towarzyszami. Najdłuższa wyprawa czasem kończy się omdleniem.”), czyli `huntCurve` z „Trudniejszych wypraw” (611 między B a C, 612 C, 613 C, 614 C; od 30. poziomu średnio ok. 9% omdleń gracza okazjonalnego i zaangażowanego z towarzyszami). Ta krzywa kończy się jednak na 96. poziomie, a od tamtej pory gracze dostali ewolucje, kolejne Tiery, mocniejsze mikstury i silniejszych towarzyszy, więc realistyczny gracz przestał mdleć także niżej.
 
 **Wybór autora: B (ok. 20%).** Do wyboru były trzy cele dla zwykłej wyprawy 4 h w najnowsze miejsce, postać z dwoma towarzyszami: A ok. 10% (wyprawa godzinna 2–3%), B ok. 20%, C ok. 5%. W każdym o miejsce niżej najwyżej 1–2%, o dwa miejsca niżej ok. 0%, poziomy 1–29 bez zmian, Trudna i Piekielna wyprawa ze swoimi mnożnikami na dokładkę, a drużyna trzech graczy z podobnym ryzykiem jak postać z towarzyszami.
@@ -14015,6 +14017,8 @@ Ten sam gracz (poz. 33) na czacie gry: „guzik powrotu na górę zakładki. Nie
 
 ## Wersja 0.4.64 (19.11.2026): trudniej od 100. poziomu klasy i silniejsi towarzysze (1207 A)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.classLevelCurve` zniknęło. Krzywa towarzyszy (`companions.classLevelCurve`) zostaje.*
+
 Autor: „trzeba też w obliczu zmian wzmocnić towarzyszy jakoś, bo po zmianach - bez drużyny ciezko bedzie walczyć”, a potem: „Ale od 100ego też zwiekszyc mielismy poziom trudnosci tylko słabiej (nie wiem czy zwiekszyles) to wypadaloby też wzmocnić towarzyszy od 100ego”. Od 100. poziomu dotąd zwalniały tylko poziomy (0.4.46), a stwory rosły w siłę dopiero od 250. poziomu klasy (0.4.57, 0.4.60). Na stronie ocen autor wybrał 1207 A: od 100. poziomu klasy stwory rosną równo do dwa razy silniejszych tuż przed 250., a od 250. zostają trzy razy silniejsze, jak dotąd.
 
 1. **Stwory od 100. poziomu klasy (1207 A).** Stwór rośnie z poziomem klasy postaci, która z nim walczy: na 100. poziomie klasy jest taki jak dotąd, na 249. dwa razy silniejszy (cios i HP po ×1,4142, czyli √2), a pomiędzy równo (na 175. cios i HP po ×1,21). Od 250. jest trzy razy silniejszy, jak dotąd (`mythGame`), a 25% za każdego gracza Drużyny poza pierwszym dalej dochodzi dopiero od 250.
@@ -14173,6 +14177,8 @@ Zgłoszenie gracza (wersja 0.4.56): „W labiryncie przy walce z bossem poziomu 
 
 ## Wersja 0.4.60 (19.11.2026): od 250. poziomu klasy, nie stwora
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.mythGame` zniknęło.*
+
 Autor (19.11.2026), o wersji 0.4.57: „to miało byc od 250 poziomu klasy, mam nadzieje ze tak zrobiles”, a potem: „wszystkie te obwarowania trudnosci sa od poziomu klasy co podałem”.
 
 1. **Trzy razy silniejsze stwory od 250. poziomu klasy postaci, która walczy.** W 0.4.57 liczył się poziom stwora. Teraz postać od 250. poziomu klasy spotyka każdy stwór trzy razy silniejszy (cios i HP ×1,7321), gdziekolwiek walczy, także w niższych miejscach. Postać poniżej 250. poziomu klasy spotyka stwory takie jak dawniej, także te od 250. poziomu. W danych jest `monsters.mythGame.fromClassLevel` (250) zamiast `fromLevel` i `toLevel`. W walce postaci samej dalej połowa (`soloGrowth`). *Od 1207 A stwory rosną już od 100. poziomu klasy, do dwa razy silniejszych na 249., a towarzysze od 100. poziomu klasy są silniejsi: zob. „Trudniej od 100. poziomu klasy i silniejsi towarzysze”.*
@@ -14231,6 +14237,8 @@ Autor: „Dodaj też opcje Piekielnej wyprawy - 2 razy trudniejsza niz Trudna wy
    - Przykład z szacunku zagrożenia: typowy Wojownik bez towarzyszy w Omszałych Głazach (26–30), wyprawa godzinna, szansa omdlenia: zwykła / Trudna / Piekielna. Na 40. poziomie: 0% / 3% / 91,5%. Na 60. poziomie: 0% / 0% / 3,7%.
 
 ## Wersja 0.4.57 (19.11.2026): od 250. poziomu co najmniej trzy razy trudniej, drużyna jeszcze bardziej
+
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.mythGame` i `monsters.perPlayer` zniknęły.*
 
 Autor (19.11.2026): „grę od 250tego trzeba zrobić też jeszcze trudniejszą, tam wchodzą juz potezne przedmioty i wszystko, tak z 2 razy trudniej, szczególnie z drużyną”, a potem: „trudność jest za niska dla wysoko lvlowych postaci. Od 250ego wzrost 3-krotny minimum, bo to jest żart co się dzieje, jak szybko lecą z lvlami, na nic te Twoje symulacje”.
 
@@ -18358,6 +18366,8 @@ Autor: „615 A”, „616 A - akcept, ale muszą być zwijalne budynki i ludzie
 
 ## Trudniejsze wyprawy (4.11.2026, w grze od 0.1.51, z towarzyszami od 0.1.52)
 
+*Od 0.8.96 ta reguła nie obowiązuje (zob. „Ten sam stwór jest tak samo silny dla każdego”): `monsters.huntCurve` i `challenge.strength` zniknęły. Odpoczynek po walce, Trudna i Piekielna zostają.*
+
 Autor: „utrudniamy, nie przesadzamy, ale utrudniamy”, „robimy mid-high dla casuali trudność od zera przeglądając i mid dla graczy”, „Chcemy tez utrudnić niżej poniżej 30 lvlu”, a na pytania: „611 miedzy B a C, 612 C (musi byc motywacja do drużyny/towarzyszy) 613 C” i „614 C”.
 
 1. **Jak było.** W symulacji 4-godzinna wyprawa (10 walk) w najnowszym miejscu na poziomach 10–60 prawie nigdy nie kończyła się omdleniem (0–1%), także na pierwszym poziomie miejsca. Gracz na 33. poziomie nie przegrał żadnej walki.
@@ -20270,6 +20280,8 @@ Autor: „Jeśli zadna proba jest niewzieta z Prob gildii niech podswietla sie i
     - Kropki Gildii sprawdzono w przeglądarce na telefonie: zakładka Społeczność i część „Bestia” strony Gildii.
 
 ## Trudność po 50. poziomie: odpowiedzi autora 438 (2.11.2026)
+
+*Od 0.8.96 nie ma już połowy wzrostu w walce w pojedynkę (438.3 A, `monsters.soloGrowth`): Wieża Solo i zdarzenia mają własne tabele siły według poziomu stwora (zob. „Ten sam stwór jest tak samo silny dla każdego”).*
 
 Autor (432 A): „na pierwszych poziomach do 50ego może być łatwiej, ale pozniej curve trudnosci musi troche rosnac i od 100ego być mid”. Odpowiedzi: „438.1 B / 438.2 A / 438.3 A”.
 
@@ -24178,7 +24190,7 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
 6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
 7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
-8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
+8. Od 0.8.96 każdy groźny stwór ma w swoim miejscu własny cios i własne HP (`wanted.variants` w `data/settlement.json`), więc nie mnoży się już przez siłę miejsca. Gdy zmieni się siła postaci, te liczby trzeba dobrać od nowa.
 
 ## Łagodniejszy groźny list gończy (27.12.2026, od 0.8.95)
 
@@ -24386,3 +24398,31 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 3. **Na stronie węższej niż telefon** (do 309 px) marginesy gry są o połowę węższe, a napisy w dolnych paskach mniejsze zamiast uciętych. Nowe ekrany sprawdzaj też na 277 px.
 4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px.
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
+
+## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
+
+Autor (27.12.2026) o Piekielnych wyprawach w najwyższym miejscu: „trudność jest chyba trochę za niska”. A o tym, jak ją podnieść: „Nie można zwiększać trudności jakimiś współczynnikami, musiałbyś działać na bazie stworów samych w sobie” i „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.”
+
+1. **Zasada.** Ten sam stwór na tym samym poziomie ma tyle samo HP i bije tak samo mocno, kto by z nim nie walczył. Nie liczy się poziom postaci ani klasy, towarzysze, Drużyna ani to, czy miejsce jest dla kogoś najwyższe. Silniejszy jest tylko na Trudnej i Piekielnej wyprawie, bo tę trudność gracz wybiera i widzi. Trudność zmienia się liczbami stworów, nigdy regułą, która patrzy na gracza. Pilnuje tego `test/one-strength.test.js`.
+2. **Zniknęło siedem reguł** z `data/balance.json` razem z kodem: `monsters.huntCurve` i `monsters.newestPlace` (silniejsze stwory w miejscu, do którego postać właśnie dorosła), `classLevelCurve` i `mythGame` (silniejsze od 100. i od 250. poziomu klasy postaci), `perPlayer` (silniejsze z każdym graczem Drużyny), `soloGrowth` (słabsze, gdy ktoś walczy sam) i `challenge.strength` (o 1/10 silniejsze od 30. poziomu). Zostaje to, co wynika z samego stwora: jego poziom (`midGame`, `coop`, `lateGame`, `endGame`, `weaker`, `hpGrowth`) i liczba stworów w grupie (`groupFactor`).
+3. **Siła miejsca jest w jego stworach** (`attack.damageFactor` i `hpFactor` w `data/monsters.json`): nowe liczby ma 351 z 360. Miejsca 1–10 są bez zmian. W miejscach 61–200 każdy stwór bije według swojej natury (szybki lżej, powolny i ciężki mocniej), a HP jest dobrane tak, żeby kolejne miejsca były coraz silniejsze bez uskoków. Środkowy cios elity zabiera 16–23% HP w miejscach 61–200 i 23–28% w miejscach 201–300, a czempiona 22–27%.
+4. **Jak trudne są wyprawy.** Przegrane 4-godzinne wyprawy ze 100 w najwyższym miejscu, zwykła postać z dwoma towarzyszami (`tools/usual-characters.mjs`), w 0.8.95 → teraz, od najłatwiejszego do najtrudniejszego miejsca w przedziale:
+
+   | Miejsca | Zwykła | Trudna | Piekielna |
+   | --- | --- | --- | --- |
+   | 61–100 | 0 → 0–2 | 2–38 → 16–37 | 83–98 → 93–98 |
+   | 101–200 | 0 → 0–2 | 0 → 0–29 (średnio 11) | 0–48 → 91–100 |
+   | 201–220 | 0 → 0 | 0–2 → 0–4 | 7–68 → 39–86 |
+   | 221–305 | 0 → 0 | 0–2 → 0–3 | 2–37 → 32–53 |
+   | 306–320 | 0 → 0 | 0 → 0 | 2–25 → 17–39 |
+   | 321–400 | 0 → 0 | – | 0–11 → 0–42 (średnio 8) |
+
+   Od 101. poziomu Trudna rzadko kończy się porażką. Stwory są na niej 1,5 raza silniejsze, a na Piekielnej 3 razy, więc gdyby Trudna była tam naprawdę groźna, Piekielnej nie dałoby się już przejść. Powyżej ok. 250. poziomu jest za mało prawdziwych postaci, żeby policzyć z nich zwykłą, więc miejsca od 321 są tylko trochę trudniejsze niż dotąd.
+5. **Poziomy 11–60** mają iść tak szybko jak dotąd. Siła tych miejsc jest dobrana najlepszym doświadczeniem na godzinę, jakie zdobędzie tam nowa postać. Średnio w pięciu poziomach wychodzi od ×0,89 do ×1,11 dzisiejszego tempa, tylko na 21–25 zwykła postać idzie o 1/5 szybciej, a słabsza o ćwierć o 1/5 wolniej. Lepiej się nie da: dotąd miejsce słabło, gdy postać z niego wyrosła, więc obie szły na Trudną albo Piekielną w miejscu niżej, a teraz to miejsce zostaje tak samo silne i jedna liczba nie pasuje obu.
+6. **Poza wyprawami trudność jest taka jak była.** Każdy stwór ma tam swoje dawne liczby (`outsideTrips`), a każdy moduł własną tabelę siły według poziomu stwora (`strengthByLevel`): Labirynt, Portale, Wieża Solo i Wieża Przymierzy, Sala prób, zdarzenia, Leże Bestii, strażnicy Podboju i Postrachy Krainy. Karty i Wyprawa Gildii biorą dawne liczby bez tabeli. Z 1950 walk, porównanych w obu wersjach, trzy skończyły się inaczej. Łatwiej jest tylko w Portalach i na piętrach Wieży Przymierzy daleko poniżej tego, dokąd postać zwykle dochodzi.
+7. **Poszukiwani** mają w każdym miejscu własny cios i własne HP (`wanted.variants`), osobno na zwykłym i na groźnym liście. Wyniki są jak w 0.8.95: groźny list kończy się porażką 0–2 razy na 10, tuż przed ewolucją około 3, a jego cios zabiera zwykle 1/3 HP.
+8. **Co się nie zmienia:** Moc postaci, doświadczenie, złoto i łupy z wygranej wyprawy.
+9. **Co gracz zauważy.** Trudna i Piekielna wyprawa w miejscu, z którego dopiero co wyrósł, nie robi się nagle łatwa. Drużynie trzech i pięciu osób jest do ok. 80. poziomu łatwiej niż dotąd, bo stwory nie rosną już z liczbą graczy.
+10. **Do poprawienia kiedyś:** dwie elity stoją w miejscach o różnej sile, a mają jedną. Błędnica (1–15) musiała zostać taka jak dotąd, więc na 11–15 bije o połowę lżej niż zwykłe stwory. Licho (26–50) ma siłę dobraną do 26. poziomu, bo mocniejsze odbierałoby samotnej postaci walki, które dziś wygrywa, i na 36–50 też bije ponad połowę lżej niż zwykłe stwory. Pomogłyby osobne elity dla miejsc 11–15 i 36–50.
+11. **Dwie starsze reguły dalej patrzą na drużynę:** `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`). Do decyzji autora.
+12. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.

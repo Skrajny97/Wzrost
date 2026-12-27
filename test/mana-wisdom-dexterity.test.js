@@ -79,8 +79,8 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
 
   test('the threat counts the healing potions as strong as Mądrość makes them', () => {
     const { character, equipped } = wise(800);
-    // The place above its level: in its own none is lost either way.
-    const areaId = 'viper-heaps';
+    // Two places above its level: nearer ones it wins either way.
+    const areaId = 'boar-thicket';
     const healing = { count: 3, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 3 } };
     const input = { character, equipped, areaId, healing };
     // The same character with stronger potions (`potionPower`).

@@ -15,7 +15,6 @@ import {
   canUse,
   createRng,
   encounterCombatants,
-  exploreStrength,
   gendered,
   generateItem,
   materialView,
@@ -30,7 +29,6 @@ import {
   wantedName,
   wantedPlaces,
   wantedPosters,
-  wantedStrength,
   wantedTrophy,
 } from '../src/engine/index.js';
 import { wantedAfterHunt } from '../src/server/wanted.js';
@@ -115,19 +113,32 @@ describe('the wanted posters', () => {
     assert.equal(wantedTrophy('bandit-chief', content), null);
   });
 
-  test('the target is the place\'s elite\'s match in HP and damage, by the rules\' strength more, under its own name', () => {
-    const area = content.areasById['wolf-circles'];
-    const target = { monsterId: 'alpha-wolf', level: 46, name: 'Stary Basior' };
-    const strength = exploreStrength(area, 46, content);
-    const [enemy] = encounterCombatants(wantedEncounter(target), content, { strength: wantedStrength(area, target, strength, content) });
-    const elite = monsterCombatant({ monsterId: area.elite, level: 46, id: 'e', strength }, content);
-    assert.equal(enemy.name, 'Stary Basior');
-    assert.equal(enemy.monsterId, 'alpha-wolf');
-    assert.ok(Math.abs(enemy.maxHp / elite.maxHp - rules.strength[1]) < 0.01, `${enemy.maxHp} / ${elite.maxHp}`);
-    const hit = (unit) => unit.weapon.min + unit.weapon.max;
-    assert.ok(Math.abs(hit(enemy) / hit(elite) - rules.strength[0]) < 0.05, `${hit(enemy)} / ${hit(elite)}`);
+  test('the target has its own blow and HP, those of the variant of its place, under its own name; an outlaw strikes and lasts as the variant where he hides', () => {
+    const variant = rules.variants.find((one) => one.area === 'wolf-circles');
+    const target = { areaId: 'wolf-circles', monsterId: variant.monster, level: 46, name: variant.name };
+    const middle = (unit) => ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale;
+    const own = (one, strength) => encounterCombatants(wantedEncounter(one, content), content, strength ? { strength } : {})[0];
+    const enemy = own(target);
+    assert.deepEqual([enemy.name, enemy.monsterId, enemy.maxHp, enemy.hp], [variant.name, 'alpha-wolf', variant.hp, variant.hp]);
+    assert.ok(Math.abs(middle(enemy) / variant.blow - 1) < 1e-9);
+    const outlaw = own({ ...target, monsterId: 'bandit-chief', name: 'Herszt' });
+    assert.equal(outlaw.maxHp, variant.hp);
+    assert.ok(Math.abs(middle(outlaw) / variant.blow - 1) < 1e-9);
+    // Only the difficulty the player chose adds to them.
+    const hard = own(target, [1.5, 1.5]);
+    assert.equal(hard.maxHp, Math.round(variant.hp * 1.5));
+    assert.ok(Math.abs(middle(hard) / variant.blow - 1.5) < 1e-9);
   });
 
+  test('from place 61 on an ordinary target is about as strong as the elite of its place, a little more', () => {
+    for (const area of content.areas.filter((one) => one.minLevel >= 61)) {
+      const { blow, hp } = rules.variants.find((one) => one.area === area.id);
+      const elite = monsterCombatant({ monsterId: area.elite, level: area.maxLevel + content.balance.hunt.eliteLevelBonus, id: 'e' }, content);
+      assert.ok(hp / elite.maxHp > 1.1 && hp / elite.maxHp < 1.3, `${area.id}: ${hp} / ${elite.maxHp}`);
+      const times = blow / (((elite.weapon.min + elite.weapon.max) / 2) * elite.damageScale);
+      assert.ok(times > 0.4 && times < 1.35, `${area.id}: ${times}`);
+    }
+  });
   // Found on 22.12.2026: the wanted bore no mark in the fight, so a Mistrz
   // Łuku's „Strzała przeznaczenia” struck it as an ordinary creature, and it
   // stood twice as long as the elite it matches. The mark is its own, not
@@ -138,7 +149,7 @@ describe('the wanted posters', () => {
   test('„Strzała przeznaczenia” strikes the target as hard as an elite, and its mark changes nothing for any other form', () => {
     const area = content.areasById['stone-altars'];
     const target = { ...rules.variants.find((one) => one.area === area.id), level: area.maxLevel + 1 };
-    const [marked] = encounterCombatants(wantedEncounter({ monsterId: target.monster, level: target.level, name: target.name }), content);
+    const [marked] = encounterCombatants(wantedEncounter({ ...target, areaId: target.area, monsterId: target.monster }, content), content);
     assert.equal(marked.wanted, true);
     assert.ok(!marked.elite && !marked.champion);
     const { wanted: _, ...plain } = marked;

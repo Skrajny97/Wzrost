@@ -194,14 +194,17 @@ function around(top, count) {
   }
   return found;
 }
-// The game with the creatures of the newest place `k` steps of a tenth
-// stronger (balance.challenge.strength).
+// The game with every creature `k` steps of a tenth stronger, by its own
+// numbers (data/monsters.json).
 const harder = new Map();
 function stronger(k) {
   if (!harder.has(k)) {
     const data = loadData();
     const by = 0.3 * 1.1 ** k;
-    data.balance.challenge.strength = { ...data.balance.challenge.strength, fromLevel: 30, damage: by, hp: by };
+    for (const monster of data.monsters) {
+      monster.hpFactor *= by;
+      for (const one of [monster, ...(monster.shapes ?? [])]) if (one.attack) one.attack.damageFactor *= by;
+    }
     if (harder.size > 40) harder.clear();
     harder.set(k, engine.buildContent(data));
   }

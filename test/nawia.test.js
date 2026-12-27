@@ -279,13 +279,11 @@ describe('Nawia', () => {
     const looks = result.events.filter((event) => event.actor === 'e0' && event.kind === 'skill').map((event) => event.fx);
     assert.deepEqual(looks.slice(0, 4), ['venom-bite', 'claws', 'vines', 'venom-bite']);
 
-    // Three plain Wojownicy fell him twice just within the 300 moves of a
-    // fight (284) while their skills cost half as much; since 20.11.2026
-    // (mana ×2) they strike half as many skills, so the fight may go on
-    // longer: it is his rising that counts here.
+    // Three plain Wojownicy fell him twice: it is his rising that counts
+    // here.
     const koschei = monsterCombatant({ monsterId: 'koschei', level: 352, id: 'e0' }, content);
     const allies = [member('warrior', 'a0', 350), member('warrior', 'a1', 350), member('warrior', 'a2', 350)];
-    const fall = simulateFight({ allies, enemies: [koschei], rng: createRng('kosciej-dane'), content, record: true, maxActions: 600 });
+    const fall = simulateFight({ allies, enemies: [koschei], rng: createRng('kosciej-dane'), content, record: true });
     assert.equal(fall.won, true);
     assert.deepEqual(fall.events.filter((event) => event.kind === 'drain' && event.actor === 'e0').map((event) => event.amount), [Math.round(koschei.maxHp * 0.5)]);
   });
