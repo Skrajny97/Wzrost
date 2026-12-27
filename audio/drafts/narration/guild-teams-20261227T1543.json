@@ -1,0 +1,17 @@
+{
+  "id": "guild-teams",
+  "payload": {
+    "text": "Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/guild-teams-20261227T1543-0.mp3",
+    "audio/drafts/narration/guild-teams-20261227T1543-1.mp3"
+  ],
+  "credits": 320
+}
