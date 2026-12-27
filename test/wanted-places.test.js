@@ -13,7 +13,8 @@
 // gold each). A day drawn before is drawn anew from its first look („Albo
 // generuj nowych poszukiwanych”), with the poster in hand kept as it was
 // taken. Since 27.12.2026 one of the day's three creatures is the harsh
-// poster's, of the highest open place (3694, wanted-harsh.test.js), so two of
+// poster's, of the highest place the class level opened, from level 31 on
+// (3694, wanted-harsh.test.js), so two of
 // the three places have an ordinary one.
 
 import assert from 'node:assert/strict';
@@ -31,9 +32,10 @@ const placesOf = (classLevel, early = null) => new Set(['a', 'b', 'c', 'd', 'e']
 const sorted = (ids) => [...ids].sort();
 // A day's ordinary posters for the creatures, the highest first.
 const creaturesOf = (classLevel, seed = 'a', early = null) => wantedPosters(classLevel, '2026-11-20', seed, content, early).filter((poster) => poster.kind === 'creature' && !poster.harsh);
-// They are two of `places`, the highest first, each for its place's gold.
-function drawnFrom(creatures, places, gold, note = '') {
-  assert.equal(creatures.length, Math.min(rules.creatures - 1, places.length), note);
+// They are two of `places` (`count`: three before the first harsh poster),
+// the highest first, each for its place's gold.
+function drawnFrom(creatures, places, gold, note = '', count = rules.creatures - 1) {
+  assert.equal(creatures.length, Math.min(count, places.length), note);
   const at = creatures.map((poster) => places.indexOf(poster.areaId));
   assert.ok(at.every((index, i) => index >= 0 && (i === 0 || index > at[i - 1])), `${note}: ${creatures.map((poster) => poster.areaId)}`);
   assert.deepEqual(creatures.map((poster) => poster.gold), at.map((index) => gold[index]), note);
@@ -77,11 +79,13 @@ describe('the wanted posters come from places one, two or three places below the
       assert.deepEqual(wantedPlaces(all, content), { places: window, shift: all.length - end });
       for (const seed of ['a', 'b']) {
         const posters = wantedPosters(classLevel, '2026-11-20', seed, content);
-        // The highest place's creature is the harsh poster's, where the window
-        // reaches it (with three places open or fewer).
+        // The highest place's creature is the harsh poster's, from its first
+        // level on; before it all three are ordinary.
+        const harsh = all.at(-1).minLevel >= rules.harsh.from;
+        assert.equal(posters.some((poster) => poster.harsh), harsh, `class level ${classLevel}`);
         const gold = before(classLevel);
-        const rest = [...window].reverse().map((area, i) => ({ id: area.id, gold: gold[i] })).filter(({ id }) => id !== all.at(-1).id);
-        drawnFrom(creaturesOf(classLevel, seed), rest.map(({ id }) => id), rest.map((one) => one.gold), `class level ${classLevel}`);
+        const rest = [...window].reverse().map((area, i) => ({ id: area.id, gold: gold[i] })).filter(({ id }) => !harsh || id !== all.at(-1).id);
+        drawnFrom(creaturesOf(classLevel, seed), rest.map(({ id }) => id), rest.map((one) => one.gold), `class level ${classLevel}`, rules.creatures - (harsh ? 1 : 0));
         const outlaws = posters.filter((poster) => poster.kind === 'outlaw');
         assert.equal(outlaws.length, 1);
         const at = all.findIndex((area) => area.id === outlaws[0].areaId);
@@ -158,19 +162,19 @@ describe('the wanted posters come from places one, two or three places below the
   test('fewer than four places open: those there are, as before; with four, one place down, the lowest three', () => {
     assert.deepEqual([...placesOf(1)], ['windfalls-edge']);
     assert.deepEqual(sorted(placesOf(5)), sorted(['windfalls-edge', 'fox-ravines']));
-    // Of two places, the harsh poster of the higher, an ordinary one of the
-    // lower and the outlaw.
+    // Of two places, an ordinary poster of each and the outlaw: the harsh one
+    // comes from the place of level 31 on (wanted-harsh.test.js).
     const posters = wantedPosters(5, '2026-11-20', 'a', content);
-    assert.deepEqual(posters.map((poster) => [poster.kind, poster.harsh === true]), [['creature', true], ['creature', false], ['outlaw', false]]);
-    assert.deepEqual(creaturesOf(5).map((poster) => [poster.areaId, poster.gold]), [['windfalls-edge', 100]]);
-    // Three places: all three, each for its own gold, the highest harsh.
+    assert.deepEqual(posters.map((poster) => [poster.kind, poster.harsh === true]), [['creature', false], ['creature', false], ['outlaw', false]]);
+    assert.deepEqual(creaturesOf(5).map((poster) => [poster.areaId, poster.gold]), [['fox-ravines', 400], ['windfalls-edge', 100]]);
+    // Three places: all three, each for its own gold.
     assert.equal(openTo(10).length, 3);
-    assert.deepEqual(creaturesOf(10).map((poster) => [poster.areaId, poster.gold]), [['fox-ravines', 400], ['windfalls-edge', 100]]);
+    assert.deepEqual(creaturesOf(10).map((poster) => [poster.areaId, poster.gold]), [['raven-hollows', 700], ['fox-ravines', 400], ['windfalls-edge', 100]]);
     // Four places, the highest the Żmijowe Zwalisko (16–20): the same three,
     // one place down, for the gold of the highest three.
     assert.equal(openTo(15).length, 4);
     assert.deepEqual(before(15), [1000, 700, 400]);
-    drawnFrom(creaturesOf(15), ['raven-hollows', 'fox-ravines', 'windfalls-edge'], before(15));
+    drawnFrom(creaturesOf(15), ['raven-hollows', 'fox-ravines', 'windfalls-edge'], before(15), 'class level 15', 3);
   });
 
   test('the place the Sala prób opened counts as the highest open one', () => {

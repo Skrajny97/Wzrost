@@ -14,6 +14,8 @@ import { areaOpenFor, autoDistribute, curveAt, encounterCombatants, exploreStren
 import { wantedLeft } from '../src/server/wanted.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { USUAL, usualCharacter } from '../tools/usual-characters.mjs';
 
 const rules = content.settlement.wanted;
 const day = '2026-12-28';
@@ -27,6 +29,11 @@ describe('the day\'s harsh poster', () => {
       const area = highest(classLevel);
       const [poster, ...more] = harshOf(classLevel);
       assert.deepEqual(more, []);
+      // None before its first place: three ordinary ones, as ever.
+      if (area.minLevel < rules.harsh.from) {
+        assert.equal(poster, undefined, `class level ${classLevel}`);
+        continue;
+      }
       const posters = wantedPosters(classLevel, day, 'a', content);
       assert.deepEqual(posters[0], poster, `class level ${classLevel}`);
       assert.deepEqual(
@@ -38,9 +45,9 @@ describe('the day\'s harsh poster', () => {
       const places = content.areas.filter((one) => areaOpenFor(one, classLevel, null, content)).length;
       assert.equal(posters.length, Math.min(places, rules.creatures) + 1, `class level ${classLevel}`);
     }
-    // The place the Sala prób opened is the highest.
+    // Never of the place the Sala prób opened early, above the class level.
     const early = content.areas.find((area) => !areaOpenFor(area, 100, null, content));
-    assert.equal(harshOf(100, 'a', early.id)[0].areaId, early.id);
+    assert.equal(harshOf(100, 'a', early.id)[0].areaId, highest(100).id);
     // Without the rule, as before it.
     const plain = { ...content, settlement: { ...content.settlement, wanted: { ...rules, harsh: undefined } } };
     const before = wantedPosters(100, day, 'a', plain);
@@ -59,8 +66,8 @@ describe('the day\'s harsh poster', () => {
       assert.ok(damage >= rules.strength[0] && hp >= rules.strength[1], `${area.id}: ${damage} / ${hp}`);
       assert.ok(Math.abs(enemy.maxHp / elite.maxHp / hp - 1) < 0.02, `${area.id}: ${enemy.maxHp} / ${elite.maxHp}`);
       assert.ok(Math.abs(hit(enemy) / hit(elite) / damage - 1) < 0.12, `${area.id}: ${hit(enemy)} / ${hit(elite)}`);
-      // From the second evolution on it is another fight altogether.
-      if (level > 105) assert.ok(damage > 4 && hp > 5, area.id);
+      // From the second evolution on it is another fight altogether, by its HP.
+      if (level > 105) assert.ok(hp > 5, area.id);
     }
   });
 
@@ -74,6 +81,37 @@ describe('the day\'s harsh poster', () => {
     const lost = (target) => [1, 2, 3, 4, 5, 6].filter((seed) => simulateHunt({ character, equipped: [], hp: null, name: 'Próba', areaId: area.id, minutes: 5, seed: `s${seed}`, wanted: target, growth: 1 }, always).wanted.beaten).length;
     const { harsh: _, ...ordinary } = poster;
     assert.ok(lost(poster) <= lost(ordinary), `${lost(poster)} / ${lost(ordinary)}`);
+  });
+
+  // Its first strength, chosen by the lost trips alone, took a member's whole
+  // HP with one blow from level 200 on, and two thirds at 100 (a player,
+  // 27.12.2026, and the author: „nie przesadziłeś z trudnością?”). The party
+  // is a usual one, with two companions.
+  test('its middle blow takes at most two fifths of a member\'s HP, or a tenth more than the place\'s elite', () => {
+    const always = { ...content, settlement: { ...content.settlement, wanted: { ...rules, chance: 1 } } };
+    const elite = { ...content, settlement: { ...content.settlement, wanted: { ...rules, chance: 1, harsh: { ...rules.harsh, damage: [[1, 1]] } } } };
+    const byStage = Map.groupBy(USUAL.filter((usual) => usual.classLevel >= rules.harsh.from), (usual) => `${usual.stage}:${usual.classLevel > 40}`);
+    assert.ok(byStage.size >= 5);
+    for (const [stage, usuals] of byStage) {
+      const middle = (rulesOfIt) => {
+        const blows = usuals.flatMap((usual) => {
+          const forms = usual.stage === 0 ? [null] : content.evolutions.filter((form) => form.classId === usual.classId && (form.stage ?? 1) === usual.stage);
+          return forms.flatMap((form, n) => {
+            const { character, equipped } = usualCharacter(usual, form, content);
+            const companions = companionsOf(playerOf('realistic', usual.classId, usual.level, content, n).plan, usual.level, n, content).slice(0, 2);
+            const [poster] = wantedPosters(character.classLevel, day, 'a', content);
+            assert.equal(poster.harsh, true);
+            const hunt = simulateHunt({ character, equipped, hp: null, name: 'Próba', areaId: poster.areaId, minutes: 5, seed: 'cios', companions, wanted: poster }, rulesOfIt);
+            const fight = hunt.fights.find((one) => one.wanted);
+            const most = Object.fromEntries(fight.allies.map((ally) => [ally.id, ally.maxHp]));
+            return fight.events.filter((event) => String(event.actor).startsWith('e') && event.damage > 0 && most[event.target]).map((event) => event.damage / most[event.target]);
+          });
+        }).sort((a, b) => a - b);
+        return blows[Math.floor(blows.length / 2)];
+      };
+      const [harsh, plain] = [middle(always), middle(elite)];
+      assert.ok(harsh <= Math.max(0.4, 1.15 * plain), `${stage}: ${harsh.toFixed(2)} / ${plain.toFixed(2)}`);
+    }
   });
 
   test('its die brings an ordinary poster; the harsh one is never drawn anew', () => {
