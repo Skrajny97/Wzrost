@@ -123,6 +123,7 @@ import {
 } from './characters.js';
 import { publicContent } from './content.js';
 import { gladeSince } from './fresh-start.js';
+import { levelsReady } from './slower-levels.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
@@ -133,7 +134,7 @@ import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { chooseServer, listServers } from './servers.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn, thisServer } from './features.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -1114,6 +1115,8 @@ export default {
     ];
     for (const job of jobs) {
       try {
+        // No job reads a bar by the wrong levels (slower-levels.js).
+        await levelsReady(env.DB, Date.now());
         await job();
       } catch (error) {
         console.error(error);
@@ -1127,6 +1130,8 @@ export default {
 // (insight-guests.js), for what is answered here for every server.
 async function answer(request, env, url, guest = null) {
   try {
+    // Before anything reads a bar (slower-levels.js).
+    await levelsReady(env.DB, clock(request, env));
     // Another server of the game, or this one by its number (door.js); or
     // that other server itself, with words of its own (behind-door.js).
     if (url.hostname === DOOR) return await behindDoor(request, env, url);
@@ -1153,10 +1158,7 @@ async function answer(request, env, url, guest = null) {
     // The server clock is the only source of truth about time: the moment
     // the whole request has come (bodyCome).
     await bodyCome(request);
-    // The tests' clock (TEST_CLOCK, only where a test turns it on: the
-    // league's tests in guild-wars.test.js): a request may give its moment
-    // in X-Test-Now, so a test of a week runs the same on any day.
-    const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
+    const now = clock(request, env);
     await fridaysReady(env.DB, now);
     await statsByHandSince(env.DB, now);
     await gladeSince(env.DB, now);
@@ -1169,6 +1171,11 @@ async function answer(request, env, url, guest = null) {
     );
   }
 }
+
+// The server's clock, or the tests' (TEST_CLOCK, only where a test turns it on:
+// the league's tests in guild-wars.test.js): a request may give its moment in
+// X-Test-Now, so a test of a week runs the same on any day.
+const clock = (request, env) => (env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now());
 
 // The most of a body read before the clock: as much as the biggest that a
 // route takes, a bug report's picture (bugs.js). A bigger one is the
@@ -1221,17 +1228,20 @@ async function health({ request, env, now }) {
   if (asks > 0 && thisServer() !== '0') checks.together = await compareSums(env, now).then(() => true, () => false);
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
-  // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn(), ...checks });
+  // whether the page offers English beside Polish (only the test version);
+  // `levels`: "waiting" as long as the game plays by the levels of before
+  // (slower-levels.js).
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn(), ...(serverPace() !== ownPace() && { levels: 'waiting' }), ...checks });
 }
 
 // The content is one for a version of the game in a language, so a page that
 // names both in the address (src/client/state.js) keeps it until the next
 // version. The iPhone app's follows the Salon Gier's switch too (parlour.js)
-// and is asked for each time.
+// and is asked for each time, and so is anybody's as long as the game plays by
+// the levels of before (slower-levels.js).
 function contentKept(request, env) {
   const asked = new URL(request.url).searchParams;
-  const same = asked.get('v') === env.APP_VERSION && asked.get('lang') === language() && !iosApp();
+  const same = asked.get('v') === env.APP_VERSION && asked.get('lang') === language() && !iosApp() && serverPace() === ownPace();
   return same ? { 'Cache-Control': 'private, max-age=31536000, immutable' } : {};
 }
 

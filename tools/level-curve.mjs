@@ -1,15 +1,13 @@
 // What a level takes on each server beside what it took before 0.8.93
 // (data/pace.json; DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
 // poziomów na serwerze 0”): in hours of exploring, by how many percent more XP
-// than the level before it, and in XP. And the lists by which a migration
-// recounts the XP gathered so far when a curve changes: --migration fills those
-// of the file that are called now_<server> and class_now_<server> with what
-// every level needs from now on. What it needed before stands under the same
-// names in the migration of the change before.
+// than the level before it, and in XP. --needs says what every level of a
+// server needs now, as the mark of a change has it
+// (migrations/0351_slower_levels.sql): for the next change of a curve it is
+// what they needed before.
 //   node tools/level-curve.mjs [--levels 1,2,10,100,250]
-//   node tools/level-curve.mjs --migration migrations/0351_slower_levels.sql
+//   node tools/level-curve.mjs --needs 0
 
-import { readFileSync, writeFileSync } from 'node:fs';
 import * as e from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
 
@@ -19,15 +17,10 @@ const servers = Object.fromEntries(Object.keys(raw.pace.servers).map((id) => [id
 const LEVELS = Array.from({ length: before.balance.progression.maxLevel }, (_, index) => index + 1);
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 
-const file = option('--migration');
-if (file) {
-  let sql = readFileSync(file, 'utf8');
-  for (const [id, content] of Object.entries(servers)) {
-    for (const [name, need] of [[`now_${id}`, e.xpToNext], [`class_now_${id}`, e.classXpToNext]]) {
-      sql = sql.replace(new RegExp(`'\\[[\\d,]*\\]' AS ${name}\\b`, 'g'), `'${JSON.stringify(LEVELS.map((level) => need(level, content)))}' AS ${name}`);
-    }
-  }
-  writeFileSync(file, sql);
+const asked = option('--needs');
+if (asked) {
+  const needs = (need) => LEVELS.map((level) => need(level, servers[asked]));
+  console.log(JSON.stringify({ was: needs(e.xpToNext), classWas: needs(e.classXpToNext) }));
 } else {
   const shown = (level, content) => {
     const xp = e.xpToNext(level, content);

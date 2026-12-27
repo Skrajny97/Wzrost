@@ -1,52 +1,30 @@
 // The characters of before the levels took longer and some parts of the game
 // opened later (DECISIONS.md, „Dwa razy wolniejsze poziomy i ograniczenia
-// poziomów na serwerze 0”; migrations/0351_slower_levels.sql, src/server/kept.js),
-// over the API of server 0: each keeps its level, the share of its XP bars and
-// whatever was open to it on that day, and what it had not reached opens at the
-// new level. And the same migration on the other databases it runs on, the test
-// version's and server 1's. The names are synthetic.
+// poziomów na serwerze 0”; src/server/slower-levels.js, kept.js), over the API
+// of server 0: each keeps its level, the share of its XP bars and whatever was
+// open to it on that day, and what it had not reached opens at the new level.
+// How that day goes, on every database, is in test/slower-levels.test.js. The
+// names are synthetic.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import * as e from '../src/engine/index.js';
 import { loadData } from '../tools/validate-data.mjs';
 import { useServer } from './helpers/server.js';
+import { slowerDay } from './helpers/slower-day.js';
 
 const raw = loadData();
 const before = e.buildContent(raw);
-const [now, server1] = ['0', '1'].map((id) => e.buildContent(e.withPace(raw, id)));
-// Its three parts, each of which knows its own database.
-const SWITCH = readFileSync(new URL('../migrations/0351_slower_levels.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '').split(/;\s*\n/).map((part) => part.trim()).filter(Boolean);
-// The lists of the needs by name, from the 1st level to the 500th, as often as they stand there.
-const lists = (name) => SWITCH.flatMap((part) => [...part.matchAll(new RegExp(`'(\\[[\\d,]*\\])' AS ${name}\\b`, 'g'))].map(([, list]) => JSON.parse(list)));
-const LEVELS = Array.from({ length: 500 }, (_, index) => index + 1);
+const now = e.buildContent(e.withPace(raw, '0'));
 const VARS = { PACE: '0', SETTLEMENT: 'on', ARENA: 'on', LABYRINTH: 'on', CARDS: 'on', TEAM_ARENA: 'on', INVASIONS: 'on', FRIEND_DUELS: 'on', FORTRESS: 'on', STATS_BY_HAND: 'on' };
-
-test('the migration has the need of every level before and now, as the engine counts them', () => {
-  const needs = (need, content) => LEVELS.map((level) => need(level, content));
-  for (const [name, need, content, times] of [
-    ['was_0', e.xpToNext, before, 1], ['now_0', e.xpToNext, now, 2], ['class_was_0', e.classXpToNext, before, 1], ['class_now_0', e.classXpToNext, now, 2],
-    ['now_1', e.xpToNext, server1, 1], ['class_now_1', e.classXpToNext, server1, 1],
-  ]) {
-    assert.deepEqual(lists(name), Array.from({ length: times }, () => needs(need, content)), `${name}: node tools/level-curve.mjs --migration migrations/0351_slower_levels.sql`);
-  }
-  // The two curves nothing else in the game has any more, by their hours: the test version's first, rejected one, and server 1's own.
-  const hours = (name, levels) => levels.map((level) => Number((lists(name)[0][level - 1] / e.xpPerHour(level, before)).toFixed(1)));
-  assert.deepEqual([hours('was_test', [20, 50, 100, 200, 250, 300, 500]), hours('was_1', [10, 20, 50, 100, 150, 250, 300, 500])], [[1.6, 12.8, 26.1, 72.5, 120.7, 201, 789.9], [8, 16.2, 28.8, 41, 54, 143.5, 239, 939.4]]);
-  assert.deepEqual(['was_test', 'class_was_test', 'was_1', 'class_was_1'].map((name) => lists(name)[0].length), [500, 500, 500, 500]);
-});
 
 describe('a character of before the change', () => {
   const { call, db, signUp } = useServer(VARS);
   let cookie;
   let friend;
   const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
-  const change = async () => {
-    const base = await db();
-    await base.batch(SWITCH.map((part) => base.prepare(part)));
-  };
+  const change = async () => slowerDay(await db());
   const row = async (name = 'Dobrawa') => (await db()).prepare('SELECT * FROM characters WHERE name = ?').bind(name).first();
   const me = async () => (await call('GET', '/api/character', { cookie })).data.character;
   const post = (path, body = {}) => call('POST', path, { cookie, body });
@@ -67,7 +45,7 @@ describe('a character of before the change', () => {
     await run('UPDATE characters SET tutorial = NULL');
   });
 
-  test('keeps its levels, the share of its bars and its professions, and a second run of the migration changes nothing', async () => {
+  test('keeps its levels, the share of its bars and its professions', async () => {
     const wrong = [];
     for (const [level, classLevel] of [[1, 1], [2, 2], [5, 11], [9, 17], [20, 22], [28, 31], [100, 118], [190, 208], [214, 231], [249, 250], [268, 290], [300, 322], [480, 499]]) {
       for (const share of [0, 0.01, 0.5, 0.999]) {
@@ -80,36 +58,8 @@ describe('a character of before the change', () => {
     }
     assert.deepEqual(wrong, []);
     await old(60, 70, { xp: 0.4, classXp: 0.6, professions: { herbalism: { level: 12, xp: 60 }, mining: { level: 200, xp: 0 }, cooking: { level: 1, xp: 9 } } });
-    const once = await row();
-    await change();
-    assert.deepEqual(await row(), once);
     const list = Object.fromEntries((await me()).professions.list.map((one) => [one.id, [one.level, one.xp, one.xpToNext]]));
     assert.deepEqual([list.herbalism, list.mining, list.cooking], [[12, 120, 240], [200, 0, 0], [1, 18, 20]]);
-  });
-
-  test('goes from the numbers of its own database: on the test version and on server 1 only the bars change, and keep their share', async () => {
-    const TEST = "INSERT INTO d1_migrations (name) VALUES ('0335_twice_as_slow.sql')";
-    const ONE = "INSERT INTO server_settings (key, value) VALUES ('server', '1')";
-    const rest = { professions: '{"mining":{"level":4,"xp":7}}', prefs: '{"simple":false}' };
-    for (const [marks, was, server] of [[[TEST], 'test', '0'], [[ONE], '1', '1'], [[TEST, ONE], '1', '1']]) {
-      await run("DELETE FROM d1_migrations WHERE name = '0335_twice_as_slow.sql'");
-      await run("DELETE FROM server_settings WHERE key = 'server'");
-      for (const mark of marks) await run(mark);
-      const needs = ([kind]) => [`${kind}was_${was}`, `${kind}now_${server}`].map((name) => lists(name)[0]);
-      const [own, ofClass] = [needs(['']), needs(['class_'])];
-      for (const [level, classLevel] of [[1, 1], [3, 6], [9, 17], [28, 31], [120, 140], [214, 231], [300, 322]]) {
-        for (const share of [0, 0.5, 0.999]) {
-          const had = [Math.floor(own[0][level - 1] * share), Math.floor(ofClass[0][classLevel - 1] * share)];
-          await run("UPDATE characters SET level = ?, class_level = ?, xp = ?, class_xp = ?, professions = ?, prefs = ? WHERE name = 'Dobrawa'", level, classLevel, ...had, rest.professions, rest.prefs);
-          await change();
-          const { level: stays, class_level: classStays, xp, class_xp: classXp, professions, prefs } = await row();
-          assert.deepEqual([stays, classStays, { professions, prefs }], [level, classLevel, rest]);
-          for (const [has, [wasNeed, nowNeed], at, before_] of [[xp, own, level, had[0]], [classXp, ofClass, classLevel, had[1]]]) {
-            assert.ok(has < nowNeed[at - 1] && Math.abs(has / nowNeed[at - 1] - before_ / wasNeed[at - 1]) < 0.01, `${was}, ${at}: ${before_}/${wasNeed[at - 1]} → ${has}/${nowNeed[at - 1]}`);
-          }
-        }
-      }
-    }
   });
 
   // What the page and the server's gates say is open: the places of the Osada, the Arena, the Labirynt, the two
