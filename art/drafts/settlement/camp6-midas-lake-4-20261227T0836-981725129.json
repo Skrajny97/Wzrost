@@ -1,0 +1,14 @@
+{
+  "id": "camp6-midas-lake-4",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted colours, light and crisp dark outlines as in the rest of the picture, seamless: over the pond an arched footbridge built of grey dressed stone slabs with low stone parapets and dark joints; two short square pillars of grey stone, each with a small glowing lantern under a little stone cap; at the pond's right front rim one open wooden chest bound with iron, filled with dull gold coins, and a small heap of dull gold coins beside it; everything else stays exactly as it is; no people, no animals, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/midas-lake-4.png",
+  "mask": "art/inputs/camp6/midas-lake-4-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "camp6-lights",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted colours, light and crisp dark outlines as in the rest of the picture, seamless: two stout round wooden poles of dark brown wood, each with a small cap of white snow on its top, and between them one thin dark rope hanging in a gentle bow with eleven small glowing glass lamps in a row, warm yellow, red, green and blue in turn, each a tiny bright bulb with a dark cap; nothing else between the poles; everything else stays exactly as it is; no people, no animals, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/lights.png",
+  "mask": "art/inputs/camp6/lights-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

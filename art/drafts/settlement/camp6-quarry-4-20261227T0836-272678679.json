@@ -1,0 +1,23 @@
+{
+  "id": "camp6-quarry-4",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest that has grown into a small stronghold, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no loose crumbs or specks around it, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great quarry of the stronghold: the same tall stepped cliff of pale grey stone, cut into clean high terraces with straight edges, up its middle a broad stairway built of dressed grey blocks, on its top one big timber crane with two arms and a hanging squared block, against its left side stout timber scaffolding in three floors with a ladder, at its right foot a low stonecutters' lodge of grey stone with a shingled lean-to roof and a warm lantern, in front two large neat stacks of squared pale blocks and a small handcart; wider and higher than now; no wheel, no water, no earth or grass drawn under it",
+  "style": "art/references/camp4/style/quarry.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/camp4/quarry-3.png",
+      "usage": "this very place as it stands now: draw the same place grown to its last and grandest stage as described in the text, with the same materials, the same colours, the same light, the same fineness of detail and every tool, cart, stone and lantern exactly as large as here"
+    },
+    {
+      "path": "art/references/camp5/armory-2.png",
+      "usage": "another place of the very same stronghold, already accepted: take from it only how its grey dressed stone, its logs and its outlines are drawn; do not copy its shape"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08040438601705763
+  },
+  "images": 4
+}
