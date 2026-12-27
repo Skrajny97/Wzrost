@@ -13891,9 +13891,23 @@ button.farm-plot {
 }
 
 /* The Warsztat: the slots in two rows of three, and the rarities, each in
-   its colour, lit when chosen. */
+   its colour, lit when chosen. The tabs of the Warsztat and of the Szlifiernia
+   go two by two with a line between the rows, a third one over the whole
+   second row. */
 .workshop-tabs {
   margin: 2px 0 4px;
+}
+
+.workshop-tabs .segmented-option:nth-child(2n + 1) {
+  border-left: 0;
+}
+
+.workshop-tabs .segmented-option:nth-child(n + 3) {
+  border-top: 1px solid var(--system-line);
+}
+
+.workshop-tabs .segmented-option:nth-child(3):last-child {
+  grid-column: 1 / -1;
 }
 
 .workshop-slots {
