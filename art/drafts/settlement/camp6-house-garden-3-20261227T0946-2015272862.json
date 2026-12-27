@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-garden-3",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for the garden of a small log cottage at the edge of an old slavic forest, for a fantasy game, seen from the front and a little from above, each thing alone on one plain flat olive green background, of exactly the same make as the well, the bench and the bed of marigolds on the left, which stay: the same size of pixels, the same muted natural colours, crisp dark outlines, clear light and shade, soft light from the upper left; each just where and as large as it is sketched. From the left: an upright strip of a path of fine pale grey-beige gravel with a few bigger pebbles and slightly ragged edges. Upper row: a piece of a simple rustic fence of three long rough round poles laid across two posts, the same all along; a little gate of thin poles standing open between two round posts; a square well built of notched round logs, the cut ends showing at the corners, a plain wooden frame over it with a bucket on a rope over dark water; a round well of grey field stones without any roof, a wooden bucket standing on its rim; a rustic bench, half a split tree trunk with bark laid on two stumps. Lower row, five garden beds of dark earth edged with a brown board: a long one of green leeks and orange carrots, a short one with three round orange pumpkins and green leaves, a long and a short one of tall bright sunflowers with brown middles and green leaves, a long one of red poppies and blue cornflowers. Nothing else: no grass, no shadows under the things, no people, no animals, no letters, no signs; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-garden-3.png",
+  "mask": "art/inputs/camp6/house-garden-3-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
