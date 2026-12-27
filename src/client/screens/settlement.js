@@ -583,7 +583,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         fill(
           body,
           h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
-          h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
+          h('div', { class: 'settlement-reforge-item' }, itemHead(item), wornChip(item)),
           // The cost first, seen at once.
           free ? h('p', { class: 'settlement-free-cost', text: t('Ten afiks zmienisz za darmo, raz.') }) : cost.element,
           freeNote(),
@@ -644,14 +644,24 @@ export function mountSettlement(container, { params = {} } = {}) {
 
     // The affixes she drew: the one tapped goes on the item.
     function choose(pending, again = {}) {
+      // In the simplified mode, how each changes the item's Moc against the
+      // affix it replaces (the server's `powers`), and for whom: for the one
+      // who wears the item, or for each who can put on one from the bag
+      // (`others`), by name (a player, 27.12.2026: an archer shown the
+      // numbers of another one of the team).
       const powers = simpleMode() && pending.powers ? pending.powers : null;
+      const others = simpleMode() ? (pending.others ?? []) : [];
+      const wearers = others.length > 0 ? [...(powers ? [{ name: t('Twoja postać'), powers }] : []), ...others] : null;
+      const whose = wearers
+        ? t('Liczby mówią, o ile zmieni się Moc przedmiotu u każdego, kto może go założyć.')
+        : pending.companion || pending.equipped
+          ? t('Liczba przy afiksie mówi, o ile zmieni się Moc przedmiotu u tego, kto go nosi.')
+          : t('Liczba przy afiksie mówi, o ile zmieni się Moc przedmiotu u Twojej postaci.');
       fill(
         body,
-        h('div', { class: 'settlement-reforge-item' }, itemHead({ id: pending.itemId, name: pending.name })),
+        h('div', { class: 'settlement-reforge-item' }, itemHead({ id: pending.itemId, name: pending.name }), wornChip(pending)),
         h('p', { class: 'sheet-text', text: t('Zaklinaczka wylosowała {count} afiksy. Wybierz ten, który zastąpi „{old}”.', { count: pending.options.length, old: pending.old }) }),
-        // In the simplified mode, how each changes the item's Moc against
-        // the affix it replaces (the server's `powers`).
-        powers && h('p', { class: 'muted', text: t('Liczba przy afiksie mówi, o ile zmieni się Moc przedmiotu.') }),
+        (powers || wearers) && h('p', { class: 'muted', text: whose }),
         h(
           'div',
           { class: 'settlement-picks' },
@@ -668,8 +678,14 @@ export function mountSettlement(container, { params = {} } = {}) {
                     showResult(answer.result, again);
                   }),
               },
-              h('span', { class: 'settlement-pick-text' }, label, countedAs(pending.as?.[option])),
-              powers && powerChange(powers[option]),
+              h(
+                'span',
+                { class: 'settlement-pick-text' },
+                label,
+                countedAs(pending.as?.[option]),
+                wearers?.map((one) => h('span', { class: 'settlement-pick-for' }, h('span', { class: 'settlement-pick-who', text: one.name }), powerChange(one.powers[option]))),
+              ),
+              powers && !wearers && powerChange(powers[option]),
               icon('chevron', { size: 18 }),
             ),
           ),
@@ -705,11 +721,12 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // The affixes a reforging drew, waiting in the Osada for the one the
   // player keeps: the sheet picks up there.
-  const choiceCard = ({ name, old }) =>
+  const choiceCard = (pending) =>
     h(
       'div',
       { class: 'settlement-choice' },
-      h('p', {}, h('strong', { text: name }), `: ${t('Zaklinaczka czeka, aż wybierzesz afiks w miejsce „{old}”.', { old })}`),
+      h('p', {}, h('strong', { text: pending.name }), `: ${t('Zaklinaczka czeka, aż wybierzesz afiks w miejsce „{old}”.', { old: pending.old })}`),
+      wornChip(pending),
       h('button', { type: 'button', class: 'button button--world', text: t('Wybierz afiks'), onClick: reforgeSheet }),
     );
 

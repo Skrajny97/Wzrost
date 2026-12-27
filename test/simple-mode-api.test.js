@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { createRng, generateItem, questPeriod, reforgeCost } from '../src/engine/index.js';
+import { companionPowers } from '../src/engine/companions.js';
+import { companionsOf, realisticPlan } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -328,5 +330,53 @@ describe('the simplified mode', () => {
     const chosen = options.length - 1;
     assert.equal((await call('POST', '/api/settlement/reforge/choose', { cookie: cookies.prosta, body: { option: chosen } })).status, 200);
     assert.equal(await own(), before + powers[chosen]);
+  });
+
+  // A player, 27.12.2026, of an archer: Mądrość +4800 and Zręczność −250, the
+  // numbers of another one of the team, and nothing said whose they were.
+  test("the Zaklinaczka's numbers say whose they are: the wearer's, or of each who can put on an item from the bag", async () => {
+    const plan = { ...realisticPlan(30, 'realistic'), companions: 2, companionGear: 'rare', companionUpgrade: 0 };
+    const companions = companionsOf(plan, 30, 2, content);
+    const trusted = content.settlement.standings.find((standing) => standing.id === 'trusted').points;
+    await run(
+      'UPDATE characters SET tutorial = NULL, gold = 100000000, settlement = ?, materials = ? WHERE name = ?',
+      JSON.stringify({ relations: { [content.settlement.reforge.resident]: trusted }, companions }),
+      JSON.stringify(Object.fromEntries(content.rarities.filter((one) => one.id !== 'divine').map((one) => [`wolf-pelt:${one.id}`, 9000]))),
+      'Prosta',
+    );
+    await simple(true);
+    const reforge = async (body) => {
+      const { status, data } = await call('POST', '/api/settlement/reforge', { cookie: cookies.prosta, body });
+      assert.equal(status, 200, JSON.stringify(data));
+      return data.pending;
+    };
+    const choose = async () => assert.equal((await call('POST', '/api/settlement/reforge/choose', { cookie: cookies.prosta, body: { option: 1 } })).status, 200);
+    // From the bag: the character's, and beside them each companion's by name.
+    const ring = item('ring', 20, 'rare', 'whose-ring');
+    const itemId = await give(ring);
+    const bag = await reforge({ itemId, affix: 0 });
+    assert.equal(bag.equipped, false);
+    assert.equal(bag.companion, undefined);
+    assert.equal(bag.powers.length, bag.options.length);
+    assert.deepEqual(bag.others.map((one) => one.name), companions.map((one) => one.name));
+    await choose();
+    const after = JSON.parse((await first('SELECT data FROM items WHERE id = ?', itemId)).data);
+    for (const [index, companion] of companions.entries()) {
+      const powers = companionPowers(companion, { level: 30, classLevel: 25 }, content);
+      assert.equal(bag.others[index].powers[1], powers.of(after).item - powers.of(ring).item, companion.classId);
+    }
+    // Worn by the character: its own alone.
+    await run("UPDATE items SET slot = 'ring' WHERE id = ?", itemId);
+    const worn = await reforge({ itemId, affix: 0 });
+    assert.equal(worn.equipped, true);
+    assert.equal(worn.others, undefined);
+    assert.equal(worn.powers.length, worn.options.length);
+    await choose();
+    // Worn by a companion: the companion's, and it is named.
+    const [hired] = companions;
+    const theirs = await reforge({ companionId: hired.id, slot: 'ring', affix: 0 });
+    assert.equal(theirs.companion.name, hired.name);
+    assert.equal(theirs.others, undefined);
+    assert.equal(theirs.powers.length, theirs.options.length);
   });
 });

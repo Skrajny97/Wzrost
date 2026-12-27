@@ -33,7 +33,7 @@ import {
   winterTakenState,
   winterToday,
 } from '../src/engine/winter.js';
-import { answerWinterRefund, winterGainSql, winterQuestsPeriod } from '../src/server/winter.js';
+import { answerWinterRefund, campLooksView, winterGainSql, winterQuestsPeriod, winterSeason } from '../src/server/winter.js';
 import { content } from './helpers/content.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
 import { useServer } from './helpers/server.js';
@@ -674,17 +674,19 @@ describe('the winter quests of Szczodre Gody (1044.4)', () => {
 
   // The author, 27.12.2026: „dalej wyswietla sie okno dialogowe z narratotem
   // odnosnie Szczodrych Godów mimo ze one minely”.
-  test('after Christmas Eve the quests go on to the end of the month, and say that the calendar is over', () => {
+  // and „tylko Szczodre Gody przecież odeszły”: the winter look stays.
+  test('the quests end on their last day, and after Christmas Eve they say that the calendar is over; the camp stays under snow', () => {
     const row = { level: 60, professions: null, winter: null };
-    const on = (day) => winterQuestsPeriod(row, Date.UTC(2026, 11, day, 12));
-    const fish = (period) => period.quests.find((quest) => quest.kind === 'winter-fish').text;
-    assert.equal(on(24).calendar, true);
-    assert.equal(fish(on(24)), 'Złów rybę na Wigilię');
-    for (const day of [25, 27, 31]) {
-      assert.equal(on(day).calendar, false, `${day}.12`);
-      assert.equal(fish(on(day)), 'Złów dowolną rybę', `${day}.12`);
+    const at = (day) => Date.UTC(2026, 11, day, 12);
+    const { last } = content.winter.quests.days;
+    assert.equal(winterQuestsPeriod(row, at(24)).calendar, true);
+    for (const day of [25, last]) assert.equal(winterQuestsPeriod(row, at(day)).calendar, false, `${day}.12`);
+    for (const day of [last + 1, 31]) {
+      assert.equal(winterQuestsPeriod(row, at(day)), null, `${day}.12`);
+      assert.equal(campLooksView(row, at(day)).winterLook, true, `${day}.12`);
+      assert.equal(winterSeason(at(day)), true, `${day}.12`);
     }
-    assert.equal(winterQuestsPeriod(row, Date.UTC(2027, 0, 1, 12)), null);
+    assert.equal(campLooksView(row, Date.UTC(2027, 0, 1, 12)).winterLook, false);
   });
 
   test('an exploration brings a fir branch every ten minutes; rewards once, the chest a card pack', async () => {

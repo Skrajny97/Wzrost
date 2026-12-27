@@ -127,6 +127,7 @@ import {
   takeOffCompanion,
   upgradedOnCompanion,
   wantsOf,
+  wearFromOf,
   wearOnCompanion,
   withAffix,
   saleGold,
@@ -193,7 +194,7 @@ import { addTo } from './professions.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { anvilDiscountWith } from './guild-lab.js';
-import { counted, foreign, takenOff, testMarket } from './market.js';
+import { counted, foreign, takenOff, teamOf, testMarket } from './market.js';
 import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
 import { tanneryView } from './tannery.js';
@@ -1377,43 +1378,56 @@ export function affixHints(affixes, key, form = null, gains = null) {
 function pendingView(pending, player = null) {
   if (!pending) return null;
   const { item, affix, options } = pending;
-  const powers = optionPowers(pending, player);
   // What each counts as for the player's own form (`as`), as in reforgeView.
   const counted = pending.companion || !player ? {} : statAsOf(gearKey(player.row.class_id, player.row.evolution, content()), content());
   const as = options.map((option) => (counted[option.stat] ? content().statsById[counted[option.stat]].name : null));
   return {
     itemId: item.id,
     name: itemName(item, content()),
-    ...(pending.companion && wearView(pending)),
+    ...wearView(pending),
     old: affixLabel(beforeReforge(pending), affix),
     options: options.map((option) => affixLabel(withAffix(item, affix, option), affix)),
     ...(as.some(Boolean) && { as }),
-    ...(powers && { powers }),
+    ...optionPowers(pending, player),
   };
 }
 
 // In the simplified mode, what each affix drawn gives the item: the change
 // of its own Moc against the affix it replaces (`powers`, in the order of
-// the options), for an item of the character's that it can wear
-// (powerJudge) or for one a hired companion wears (companionPowers); none
-// otherwise (the author, 12.12.2026: „I pewnie wiele innych spraw, poszukaj
-// ich”).
+// the options), for the one who wears it: the character (powerJudge) or a
+// hired companion (companionPowers). For an item out of the bag, for the
+// character where it can wear it, and beside it (`others`: the name and the
+// same numbers) for each companion who can put it on now (the author,
+// 12.12.2026: „I pewnie wiele innych spraw, poszukaj ich”). A player,
+// 27.12.2026, about an archer: Mądrość +4800 and Zręczność −250, the numbers
+// of another one of the team, and nothing said whose they were.
 function optionPowers(pending, player) {
-  if (!player || !simpleOn(player.row)) return null;
+  if (!player || !simpleOn(player.row)) return {};
   const { item, affix, options } = pending;
   const { row } = player;
-  /** @type {(one: any) => number} */
-  let own;
-  if (pending.companion) {
-    const powers = companionPowers(pending.companion, { level: row.level, classLevel: row.class_level }, content());
-    own = (one) => powers.of(one).item;
-  } else {
-    if (!canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) || content().slotsById[item.slot].locked) return null;
+  const owner = { level: row.level, classLevel: row.class_level };
+  /** @param {(one: any) => number} own */
+  const changes = (own) => {
+    const before = own(beforeReforge(pending));
+    return options.map((option) => own(withAffix(item, affix, option)) - before);
+  };
+  const companionChanges = (companion) => {
+    const powers = companionPowers(companion, owner, content());
+    return changes((one) => powers.of(one).item);
+  };
+  if (pending.companion) return { powers: companionChanges(pending.companion) };
+  const own = {};
+  if (canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked) {
     const judge = powerJudge(engineCharacter(row), player.items.filter((one) => one.equippedSlot), content());
-    own = (one) => judge.of(one).item;
+    own.powers = changes((one) => judge.of(one).item);
   }
-  const before = own(beforeReforge(pending));
-  return options.map((option) => own(withAffix(item, affix, option)) - before);
+  if (item.equippedSlot) return own;
+  const team = teamOf(row);
+  const cannot = wearFromOf(item, team, content());
+  const others = team.companions
+    .filter((companion) => !cannot.some((from) => from.id === companion.id))
+    .map((companion) => ({ id: companion.id, name: companion.name, powers: companionChanges(companion) }));
+  return { ...own, ...(others.length > 0 && { others }) };
 }
 
 // The reward waiting for a brotherhood's new standings (593 A and B), as
