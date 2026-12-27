@@ -128,111 +128,51 @@
    "set": {}
   },
   {
-   "name": "r1",
+   "name": "s1",
    "on": "base",
    "own": {
     "healer": {
      "set": {
-      "skill:renewal.mana": 400
+      "skill:miracle.hp": [
+       0.2,
+       0.26
+      ]
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:great-renewal.heal": [
-       0.14,
-       0.185
-      ],
-      "skill:great-renewal.hot": [
-       0.028,
-       0.033
-      ]
+      "skill:great-renewal.mana": 100
      }
     },
     "saint": {
      "set": {
-      "skill:holy-light.power": [
-       4.4,
-       5.1
-      ]
+      "trait:saint.smite": 0.3
      }
     },
-    "winter-lord": {
-     "set": {
-      "skill:ice-armor.most": [
-       0.28,
-       0.35
-      ]
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:elemental-shield.most": [
-       0.27,
-       0.34
-      ]
-     }
-    },
-    "beast-lord": {
+    "high-priest": {
      "times": {
-      "skill:pack-chief.howl": 1.2
+      "skill:choir.chorus": 1.15
+     }
+    },
+    "navia-emperor": {
+     "set": {
+      "skill:eternal-legion.cooldown": 11
+     },
+     "times": {
+      "skill:eternal-legion.power": 0.92
+     }
+    },
+    "lich": {
+     "times": {
+      "skill:death-touch.power": 0.95
      }
     },
     "archdruid": {
      "times": {
-      "skill:oak-awakening.root": 1.1
-     }
-    },
-    "elder-druid": {
-     "times": {
-      "skill:oak-of-ages.root": 1.2,
-      "skill:oak-of-ages.power": 0.93,
-      "skill:ancient-herd.pack.0.power": 0.93,
-      "skill:ancient-herd.pack.0.charge": 0.93,
-      "skill:ancient-herd.pack.1.power": 0.93
-     }
-    },
-    "druid": {
-     "times": {
-      "skill:ent-summon.hp": 1.3,
-      "skill:bear-summon.hp": 1.3
-     }
-    },
-    "kingslayer": {
-     "times": {
-      "skill:beheading.power": 0.96
-     }
-    },
-    "arena-champion": {
-     "blow": {
-      "arena-champion": 1.03
-     }
-    }
-   }
-  },
-  {
-   "name": "r2",
-   "on": "base",
-   "own": {
-    "healer": {
-     "set": {
-      "skill:renewal.heal": [
-       0.12,
-       0.18
-      ],
-      "skill:renewal.hot": [
-       0.02,
-       0.03
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "trait:miracle-worker.smite": 0.3
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:great-renewal.mana": 300
+      "skill:oak-awakening.power": 0.96,
+      "skill:bison-call.pack.0.power": 0.96,
+      "skill:bison-call.pack.0.charge": 0.96,
+      "skill:bison-call.pack.1.power": 0.96
      }
     },
     "winter-lord": {
@@ -240,32 +180,58 @@
       "skill:ice-star.power": 1.05
      }
     },
-    "elemental-avatar": {
-     "times": {
-      "skill:cataclysm.single": 1.05
+    "gladiator": {
+     "blow": {
+      "gladiator": 1.03
      }
     }
    }
   },
   {
-   "name": "r3",
+   "name": "s2",
    "on": "base",
    "own": {
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 100
+     }
+    },
     "miracle-worker": {
      "set": {
-      "skill:life-aura.cooldown": 12
+      "trait:miracle-worker.smite": 0.35
      }
     },
     "saint": {
+     "blow": {
+      "saint": 0.88
+     }
+    },
+    "navia-emperor": {
      "set": {
-      "skill:great-renewal.heal": [
-       0.14,
-       0.185
-      ],
-      "skill:great-renewal.hot": [
-       0.028,
-       0.033
+      "skill:eternal-legion.cooldown": 14
+     },
+     "times": {
+      "skill:eternal-legion.power": 1.17,
+      "skill:eternal-legion.hp": 1.17
+     }
+    },
+    "lich": {
+     "set": {
+      "skill:army-of-dead.power": [
+       2.2,
+       3.2
       ]
+     }
+    }
+   }
+  },
+  {
+   "name": "s3",
+   "on": "base",
+   "own": {
+    "saint": {
+     "times": {
+      "skill:holy-light.partyHeal": 0.6
      }
     }
    }
