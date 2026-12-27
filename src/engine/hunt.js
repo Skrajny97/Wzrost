@@ -13,8 +13,8 @@
 // and XP from monsters far below the character's level drops as the character
 // levels up during the exploration. HP carries over between fights and
 // recovers only partly. A lost fight ends the exploration with fainting (or,
-// against the local elite or the champion in a safe region, with a wounded
-// retreat). The champion, the strongest creature of a region, waits in one
+// against the local elite or the champion in a safe region, with a lucky
+// escape), a draw does not. The champion, the strongest creature of a region, waits in one
 // inner region: it almost always leaves its material, the rarest of the
 // region, and sometimes a chest with an epic or rarer item. A character sent
 // out to avoid them (avoidRare) meets neither the elite nor the champion, one
@@ -23,7 +23,7 @@
 // easy for it, the elite and the champion it has not met yet come far more
 // often, until it meets them (rareCatchUp).
 
-import { challengeAt, challengeMode, classLevelFactor, combatantView, exploreStrength, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
+import { challengeAt, challengeMode, challengeStrength, classLevelFactor, combatantView, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, cardsDrop, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
@@ -45,7 +45,7 @@ import { classUnlockMessages, unlockMessages } from './unlocks.js';
 import { classNameOf } from './evolutions.js';
 import { evolutionBlock, skillPoints } from './skills.js';
 import { companionCombatant, gendered, trackerMaterials } from './companions.js';
-import { wantedEncounter, wantedLootRarity, wantedName, wantedOf, wantedStrength } from './wanted.js';
+import { wantedEncounter, wantedLootRarity, wantedName, wantedOf } from './wanted.js';
 import { omenLines, raisedOutcome, weekChance, weekFactor, weekFighter, weekLine } from './weeks.js';
 import { laboratoryLine } from './guild-laboratory.js';
 import { bannerLine } from './guild-lands.js';
@@ -749,14 +749,6 @@ export function championItemRarityFrom(least, level, rng, content) {
   return weights.length > 0 ? rng.weighted(weights, ([, weight]) => weight)[0] : least;
 }
 
-// Repeated monsters get numbers: "Wilk 1", "Wilk 2". `growth`: the share of
-// the late, end and myth game's growth (monsterCombatant), less in a fight
-// where the character stands alone. `strength`: the [damage, HP]
-// multipliers of the creatures of the newest place (exploreStrength in
-// combatant.js). `classLevel`: the class level of those who fight them
-// (fightingClassLevel in combatant.js), for the myth game; 0 for none.
-// `players`: the players of a Drużyna who fight them together
-// (partyStrength in combatant.js).
 // The mana a fighter of an exploration takes into its next fight after a
 // won one (1220 B, the author, 21.11.2026: „Po każdej wygranej walce wraca
 // 30% brakującej many, tak jak HP”): what the fight left it and
@@ -813,16 +805,32 @@ export function fightingPlayer({ unit, character, equipped, name, area, hp, mana
   };
 }
 
+// A creature with a blow and HP of its own (the wanted: wantedOwn), the
+// difficulty's `strength` times: `blow` the middle of what it strikes with
+// before the other's armour, as a fight's record shows it.
+/**
+ * @param {Record<string, any>} unit
+ * @param {{ blow: number, hp: number }} own
+ * @param {number[]} strength
+ */
+function ownNumbers(unit, { blow, hp }, [damage, toughness]) {
+  const { min, max } = unit.weapon;
+  const times = (blow * damage) / (((min + max) / 2) * unit.damageScale);
+  const most = Math.max(1, Math.round(hp * toughness));
+  return { ...unit, maxHp: most, hp: most, weapon: { ...unit.weapon, min: min * times, max: max * times } };
+}
+
 // The creatures of an encounter as they fight, each weakened by the group
 // factor of their number (balance.hunt.groupFactors), or by `groupFactor`
 // where the fight has its own measure (a floor of the Wieże:
-// towerGroupFactor in towers.js).
+// towerGroupFactor in towers.js). Repeated ones get numbers: "Wilk 1",
+// "Wilk 2". `strength` and `outside`: monsterCombatant's.
 /**
  * @param {Encounter} encounter
  * @param {Content} content
- * @param {{ growth?: any, strength?: any, classLevel?: number, players?: number, groupFactor?: number }} [options2]
+ * @param {{ strength?: any, groupFactor?: number, outside?: boolean }} [options2]
  */
-export function encounterCombatants(encounter, content, { growth = 1, strength = [1, 1], classLevel = 0, players = 1, groupFactor: own } = {}) {
+export function encounterCombatants(encounter, content, { strength = [1, 1], groupFactor: own, outside = false } = {}) {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const member of encounter.members) counts[member.monsterId] = (counts[member.monsterId] ?? 0) + 1;
@@ -831,11 +839,12 @@ export function encounterCombatants(encounter, content, { growth = 1, strength =
   const groupFactor = own ?? content.balance.hunt.groupFactors[encounter.members.length - 1];
   return encounter.members.map((/** @type {any} */ member, /** @type {number} */ index) => {
     seen[member.monsterId] = (seen[member.monsterId] ?? 0) + 1;
-    // A wanted creature of the Osada's posters (wanted.js) has its own name.
+    // A wanted creature of the Osada's posters (wanted.js) has its own name,
+    // blow and HP (`own`).
     const baseName = member.name ?? content.monstersById[member.monsterId].name;
     const name = counts[member.monsterId] > 1 ? `${baseName} ${seen[member.monsterId]}` : baseName;
-    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
-    return member.wanted ? { ...unit, wanted: true } : unit;
+    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, strength, outside }, content);
+    return member.wanted ? { ...(member.own ? ownNumbers(unit, member.own, strength) : unit), wanted: true } : unit;
   });
 }
 
@@ -979,19 +988,12 @@ export function simulateHunt(
   // The trip's encounters follow its leader (its level and the creatures it
   // has met), the same for everyone.
   const lead = fighters[0].character;
-  // A trip's players all fight, the copies of the others too, and the
-  // creatures grow for them (partyStrength in combatant.js), by the highest
-  // class level among them as they set out (fightingClassLevel), so nobody
-  // hides behind a lower leader; the companions are no players, nor the
-  // mercenary an exploration from before 1.12.2026 took along (`partners`).
-  const playerCount = roster ? fighters.length : 1;
-  const classLevel = fightingClassLevel(fighters.map((/** @type {Record<string, any>} */ fighter) => fighter.character));
-  // The newest place's creatures, stronger by the leader's level and by
-  // that class level and those players (newestStrength), and those of a
-  // Trudna or a Piekielna wyprawa stronger still, for more XP and gold,
-  // and on a Piekielna for more chests and materials (`drop`).
+  // The creatures of a Trudna or a Piekielna wyprawa are stronger
+  // (challengeStrength), for more XP and gold, and on a Piekielna for more
+  // chests and materials (`drop`); otherwise a creature is the same for
+  // everyone, alone, with companions or in a Drużyna.
   const harder = challengeMode(hard, lead.level, content);
-  const strength = exploreStrength(area, lead.level, content, harder ? hard : false, { classLevel, players: playerCount });
+  const strength = challengeStrength(hard, lead.level, content);
   const hardXp = 1 + (harder?.xp ?? 0);
   const hardGold = 1 + (harder?.gold ?? 0);
   const hardDrop = 1 + (harder?.drop ?? 0);
@@ -1168,7 +1170,8 @@ export function simulateHunt(
   const blessedBy = (/** @type {string} */ kind, /** @type {number} */ fightsDone) => (blessedWith(kind, fightsDone) ? 1 + blessing.bonus : 1);
 
   // The Osada's wanted poster (wanted.js): in its place, each fight is the
-  // fight with its target by the rules' chance, once. Its own seed draws it,
+  // fight with its target by the rules' chance, once, and on a long
+  // exploration one of them is for sure (`sureFrom`). Its own seed draws it,
   // so an exploration that does not meet it goes as it would without it.
   // On a Drużyna's trip (since 10.11.2026) the target is the trip's
   // (tripWanted), drawn from the trip's seed, so it comes in the same fight
@@ -1265,21 +1268,23 @@ export function simulateHunt(
       continue;
     }
 
-    const meeting = Boolean(sought) && !sighting.met && wantedRng.chance(rules.chance);
+    // Met by the chance of each fight, and on a long exploration (`sureFrom`)
+    // in its last fight at the latest.
+    const meeting = Boolean(sought) && !sighting.met && (wantedRng.chance(rules.chance) || (minutes >= rules.sureFrom && fights.length === fightCount - 1));
     if (meeting) sighting.met = true;
     /** @type {Encounter} */
     // On the Łowisko's hunt (`quarry`) every fight is with its creature.
     const encounter = quarry
       ? quarryEncounter(area, quarry, rng, content, lead.level)
       : meeting
-        ? wantedEncounter(sought)
+        ? wantedEncounter(sought, content)
         : rollEncounter(area, rng, content, lead.level, pace, tracked, unknown, scouted);
     if (catchUp && (encounter.elite || encounter.champion)) {
       catchUp = { elite: catchUp.elite && !encounter.elite, champion: catchUp.champion && !encounter.champion };
       if (!catchUp.elite && !catchUp.champion) catchUp = null;
       pace = odds();
     }
-    const enemies = encounterCombatants(encounter, content, { strength: meeting ? wantedStrength(area, sought, strength, content) : strength, classLevel, players: playerCount });
+    const enemies = encounterCombatants(encounter, content, { strength });
     // Each player as it fights now: its strengthening potions still working
     // (in their number of the first fights; a window kept in time, of an
     // exploration started before 0.1.26, while its time lasts), the potions
@@ -1358,7 +1363,7 @@ export function simulateHunt(
     // the wanted's, the champion, an elite fight, then a demanding one,
     // otherwise the toughest group.
     const score =
-      fight.won !== true
+      fight.won === false
         ? 4e9
         : (meeting ? 3.5e9 : encounter.champion ? 3e9 : encounter.elite ? 2e9 : encounter.tough ? 1e9 : 0) + enemies.reduce((/** @type {number} */ sum, /** @type {Record<string, any>} */ e) => sum + e.maxHp, 0);
     if (!key || score > key.score) key = { score, index: summary.index };
@@ -1370,6 +1375,19 @@ export function simulateHunt(
       mate.out = true;
       lines.push(say(texts, 'companionDown', step, { name: mate.unit.name }));
     }
+
+    // The rest after a fight the exploration goes on from: a share of the
+    // missing HP back, and a player's of the missing mana (restedMana, up to
+    // the most it fought with).
+    const rest = () => {
+      fighters.forEach((/** @type {Record<string, any>} */ fighter, /** @type {number} */ index) => {
+        const back = Math.round((fighter.unit.maxHp - fighter.hp) * Math.min(1, fighter.unit.recovery + pace.restBonus));
+        if (fighter === me) summary.recovered = back;
+        fighter.hp += back;
+        fighter.mana = restedMana(fighter.mana, players[index].maxMana ?? 0, content, area.trait);
+      });
+      for (const mate of fighting.filter((one) => !one.out)) mate.hp += Math.round((mate.unit.maxHp - mate.hp) * Math.min(1, mate.unit.recovery + pace.restBonus));
+    };
 
     if (fight.won === true) {
       let fightXp = 0;
@@ -1437,15 +1455,7 @@ export function simulateHunt(
       xp += summary.xp;
       reached = gainXp(reached.level, reached.xp, summary.xp, (level) => xpToNext(level, content), maxLevel);
       gold += summary.gold;
-      // The rest: a share of the missing HP back, and a player's of the
-      // missing mana (restedMana, up to the most it fought with).
-      fighters.forEach((/** @type {Record<string, any>} */ fighter, /** @type {number} */ index) => {
-        const back = Math.round((fighter.unit.maxHp - fighter.hp) * Math.min(1, fighter.unit.recovery + pace.restBonus));
-        if (fighter === me) summary.recovered = back;
-        fighter.hp += back;
-        fighter.mana = restedMana(fighter.mana, players[index].maxMana ?? 0, content, area.trait);
-      });
-      for (const mate of fighting.filter((one) => !one.out)) mate.hp += Math.round((mate.unit.maxHp - mate.hp) * Math.min(1, mate.unit.recovery + pace.restBonus));
+      rest();
 
       lines.push(say(texts, 'victory', step), word(content, 'HP: {before} → {after}. +{xp} XP, +{gold} złota.', { before: hpBefore, after: summary.hpAfter, xp: summary.xp, gold: summary.gold }));
       if (Object.keys(summary.materials).length > 0) {
@@ -1465,17 +1475,21 @@ export function simulateHunt(
       continue;
     }
 
-    if (fight.won === false) {
-      result = (encounter.elite || encounter.champion || meeting) && area.safe ? 'escaped' : 'fainted';
-      for (const fighter of fighters) fighter.hp = Math.max(1, Math.round(fighter.unit.maxHp * tuning.hpAfterFaint));
-      lines.push(say(texts, result === 'fainted' ? 'defeat' : 'escape', step, { target: me.unit.name }));
-      endedAt = event.t;
-    } else {
-      result = 'escaped';
-      for (const fighter of fighters) fighter.hp = Math.max(1, fighter.hp);
+    // A draw, as nobody could finish the fight (combat.js, standstill):
+    // nothing for it, and after a rest the exploration goes on. Until
+    // 27.12.2026 a fight ended after 300 moves and the party went home.
+    if (fight.won === null) {
+      rest();
       lines.push(say(texts, 'draw', step, { target: me.unit.name }));
-      endedAt = event.t;
+      if (summary.recovered > 0) lines.push(say(texts, 'recover', step, { hp: summary.recovered }));
+      entries.push({ t: event.t, type: 'fight', fight: summary.index, text: lines.join(' ') });
+      continue;
     }
+
+    result = (encounter.elite || encounter.champion || meeting) && area.safe ? 'escaped' : 'fainted';
+    for (const fighter of fighters) fighter.hp = Math.max(1, Math.round(fighter.unit.maxHp * tuning.hpAfterFaint));
+    lines.push(say(texts, result === 'fainted' ? 'defeat' : 'escape', step, { target: me.unit.name }));
+    endedAt = event.t;
     summary.hpAfter = me.hp;
     entries.push({ t: event.t, type: 'fight', fight: summary.index, text: lines.join(' ') });
     break;
@@ -1524,7 +1538,7 @@ export function simulateHunt(
     hpStart,
     hpEnd: me.hp,
     maxHp: me.unit.maxHp,
-    // The fights it was to have, a faint or a retreat ending it sooner, for
+    // The fights it was to have, a lost one ending it sooner, for
     // the Wieści z wyprawy (hunt-news.js): „walka 3 z 6” tells nothing of
     // how it ends.
     plannedFights: fightCount,

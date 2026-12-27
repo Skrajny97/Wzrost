@@ -64,6 +64,13 @@ describe('camp', () => {
     }
   }
 
+  // As a new version comes out, it and the one before answer side by side.
+  test('a build of a building this version does not know is told by its id', async () => {
+    await (await db()).prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at, cost) SELECT id, 'of-tomorrow', 1, 0, ?, '{\"wood\":5}' FROM characters").bind(Date.now() + 3600000).run();
+    const { construction } = (await character()).camp;
+    assert.deepEqual([construction.buildingId, construction.name, construction.level, construction.cost], ['of-tomorrow', 'of-tomorrow', 1, { wood: 5 }]);
+  });
+
   test("starts with nine buildings at level 0, the abandoned camp's supply and a bag of 30", async () => {
     const start = await character();
     assert.deepEqual(

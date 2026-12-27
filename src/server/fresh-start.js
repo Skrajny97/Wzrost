@@ -11,8 +11,8 @@
 // The perks of before go on for some days from the moment the glade opened
 // (`start.days` in data/brotherhood-place.json), to the end of the Polish day,
 // or till the new standing gives more. That moment is written down with the
-// first request that finds the switch on (server_settings, as statsByHandSince
-// in stat-points.js) and never moves again.
+// first request that finds the switch on (server_settings) and never moves
+// again.
 
 import { bestOf, guildPoints, questPeriod, relationsWith, standingOf, startGifts } from '../engine/index.js';
 import { content } from './content.js';

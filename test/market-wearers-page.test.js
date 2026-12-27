@@ -36,7 +36,7 @@ const OFFER = {
   slot: 'offhand',
   slotName: 'Druga ręka',
   level: 271,
-  tier: 'Tier VI',
+  tier: 'Ranga VI',
   rarity: 'legendary',
   rarityName: 'legendarny',
   color: '#e8a33d',

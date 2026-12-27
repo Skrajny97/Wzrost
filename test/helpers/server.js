@@ -60,18 +60,22 @@ export function useServer(vars = {}) {
   // stats-by-hand.test.js): the numbers of every other test are the old
   // rule's. And Najazdy (INVASIONS, invasions.test.js), off in the game until
   // the author accepts its mock-ups: the Najeźdźca at an exploration's end.
+  // And the Chata (HOUSE, house-api.test.js), in the game from 0.8.96: the
+  // creatures' trophies and its unlock. And the camp's new board
+  // (CAMP_BOARD), from the same version, where each decoration has a place,
+  // the Osada's (OSADA_BOARD) and the guild's gród's (COURT_BOARD), which only
+  // their pages draw.
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so. And „Autorski Wgląd” (INSIGHT, insight-pass.test.js),
   // off in the game until the author says so: its card in the Sklep Systemu.
-  // And the pace of a server (PACE): the data's own numbers, as the other
-  // tests were written with them, for no server has the name "data". The
-  // game's ("0") and the other server's only where a test names them
+  // And the pace of the game (PACE): the data's own numbers, as the other
+  // tests were written with them. The game's ("0") only where a test names it
   // (pace-gates.test.js, pace-old.test.js).
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', PACE: 'data', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
       },
     ],
   });

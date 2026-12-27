@@ -292,6 +292,18 @@ button {
   text-decoration: none;
 }
 
+/* On a page narrower still (a phone with larger letters) the title has the
+   room and "Powrót" is smaller: "Eksploracja" and "Jubilerstwo" ran under it
+   (27.12.2026). */
+@media (max-width: 317px) {
+  .page-heading--back .back-button {
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 10px 0 6px;
+    font-size: 14px;
+  }
+}
+
 .page-title {
   margin: 0;
   font-size: 28px;
@@ -323,6 +335,19 @@ button {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
+}
+
+/* The icon before a title's words, clear of them: at the Przymierze, the
+   Ogłoszenia, the Kram and the Oblężenie it touched them (27.12.2026). Titles
+   laid out with a gap of their own need no more of it. */
+.card-title > svg:first-child {
+  margin-right: 8px;
+  vertical-align: -4px;
+}
+
+:is(.friends-gifts, .friends-duels, .trial-hall-target, .fame-own, .fame-reward, .world-boss) .card-title > svg:first-child,
+.expedition-title > svg:first-child {
+  margin-right: 0;
 }
 
 .status-list {
@@ -545,6 +570,29 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* The Skraj Wszechświata (data/edge.json): one wide scene under the squares,
+   as wide as their rows, in its own colours in the dusk of its lock, as it
+   will wait there for long. */
+.combat-door--wide {
+  width: min(314px, 100%);
+}
+
+.combat-door--wide .combat-door-scene {
+  aspect-ratio: 2.4;
+}
+
+.combat-door--wide .combat-door-art {
+  object-position: 100% 50%;
+}
+
+.combat-door--wide.combat-door--locked .combat-door-art {
+  filter: brightness(0.72);
+}
+
+.combat-door--wide .combat-door-lock svg {
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #000);
+}
+
 /* Where the board is 540 px wide (a tablet, a computer), three over two,
    larger. */
 @container combat-doors (min-width: 540px) {
@@ -554,6 +602,14 @@ a.combat-door:active .combat-door-scene {
 
   .combat-door {
     width: min(200px, calc((100% - 40px) / 3));
+  }
+
+  .combat-door--wide {
+    width: min(640px, 100%);
+  }
+
+  .combat-door--wide .combat-door-scene {
+    aspect-ratio: 3;
   }
 
   /* Four squares (the Salon Gier's board, casino.js, #354): two over two,
@@ -638,7 +694,7 @@ a.combat-door:active .combat-door-scene {
 }
 
 /* The five orders of the bag's items in one row: each as wide as its word
-   and an equal part of what is left, so that "Najnowsze" fits beside "Tier"
+   and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
    on the narrowest phone. */
 .bag-sort-options--5 {
   grid-template-columns: repeat(5, auto);
@@ -732,6 +788,25 @@ a.combat-door:active .combat-door-scene {
   text-transform: none;
 }
 
+/* Where the five orders are too wide for one row all the same (larger letters
+   on a phone, 27.12.2026), the last of them go to a second one: each has its
+   lines on the left and over it, and those by the frame lie under it. */
+@media (max-width: 480px) {
+  .bag-sort-options--5 {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: clip;
+  }
+
+  .bag-sort-options--5 .segmented-option {
+    flex: 1 0 auto;
+    min-height: 35px;
+    margin: -1px 0 0 -1px;
+    border: solid var(--system-line);
+    border-width: 1px 0 0 1px;
+  }
+}
+
 /* The Bestiariusz on an inner region's card, with its chest beside it (the
    quests' chest, styled for the dark card), and its list. */
 .bestiary-row {
@@ -788,6 +863,9 @@ a.combat-door:active .combat-door-scene {
   align-items: center;
   gap: 12px;
   min-height: 60px;
+  /* A row of four lines ended on the line under it, the kinds of damage over
+     the next creature's name. */
+  padding: 6px 0;
 }
 
 .danger-row + .danger-row {
@@ -823,9 +901,10 @@ a.combat-door:active .combat-door-scene {
   flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
-/* [Bractwa] */
+/* [Trofea] */
 /* A creature's trophy beside it (#343): a shadow until won. */
 .danger-trophy {
   display: flex;
@@ -847,7 +926,7 @@ a.combat-door:active .combat-door-scene {
   filter: brightness(0);
   opacity: 0.35;
 }
-/* [/Bractwa] */
+/* [/Trofea] */
 
 /* The chance of meeting the creature in a fight, at the row's end. */
 .danger-chance {
@@ -902,8 +981,12 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+/* A box of its own, so that the next may go to a new line: between two pieces
+   of text that never break the browser finds no place for it, and beside a
+   trophy the row was wider than a 320 px phone's window (27.12.2026). */
 .danger-less {
-  white-space: nowrap;
+  display: inline-block;
+  white-space: pre;
 }
 
 .danger-note {
@@ -1162,6 +1245,16 @@ a.combat-door:active .combat-door-scene {
   border-bottom: 1px solid var(--line);
 }
 
+/* A phone on its side (or one with its keyboard up) is lower than the bars
+   and a screen need: of 360 px the top bar took 170 and the bottom one 68.
+   There the top bar goes up with the page (27.12.2026), and with it the
+   Społeczność's row under it (.community-picker). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .topbar {
+    position: relative;
+  }
+}
+
 .topbar-row {
   display: flex;
   justify-content: space-between;
@@ -1330,7 +1423,10 @@ a.combat-door:active .combat-door-scene {
    only spills over its box's edges, which stay. */
 .timer-digit {
   display: inline-block;
-  width: 0.66em;
+  /* 1.025ch is as much in the System's letters, and grows where only the
+     letters are larger than their size says (an app's own browser on a phone
+     with larger letters): there the digits lay on each other. */
+  width: max(0.66em, 1.025ch);
   text-align: center;
 }
 
@@ -3102,18 +3198,8 @@ a.segmented-option {
 }
 
 .item-row > .verdict,
-.item-row > .chip,
-.item-row > .item-row-chips {
+.item-row > .chip {
   margin-left: auto;
-}
-
-/* Two tags of one item, one under the other. */
-.item-row-chips {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
 }
 
 /* The Kowadło part of the item card. */
@@ -8562,6 +8648,15 @@ a.camp-level-button {
   gap: 4px;
 }
 
+/* The resource's picture over its name where the two do not fit beside each
+   other ("Drewno" at 320 px). */
+@media (max-width: 359px) {
+  .exchange-option-name {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
 .exchange-option small {
   font-size: 12px;
   font-weight: 500;
@@ -10745,6 +10840,20 @@ a.camp-level-button {
   gap: 6px;
   min-width: 0;
   font-size: 13px;
+}
+
+/* A message's name keeps at least eight signs or so: with a crest, a guild's
+   tag, a role, the level and the time after it, a moderator's long name was
+   one letter and "…" on a 320 px phone. What does not fit beside it goes to a
+   second line (27.12.2026). */
+.chat-message > .chat-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.chat-message > .chat-head > .chat-name {
+  flex: 1 1 110px;
+  max-width: max-content;
 }
 
 .chat-class {
@@ -14031,6 +14140,14 @@ button.farm-plot {
   background: var(--place-art) center / cover no-repeat;
   image-rendering: pixelated;
 }
+
+/* On a page narrower than a phone (larger letters) a tenth smaller, inside its
+   card. */
+@media (max-width: 317px) {
+  .scene > .scene-stage {
+    zoom: 0.9;
+  }
+}
 .scene-walk {
   position: relative;
   isolation: isolate;
@@ -15623,6 +15740,13 @@ button.farm-plot {
   position: static;
 }
 
+/* On a phone on its side it goes with the top bar (.topbar). */
+@media (max-height: 480px) {
+  :root:not([data-layout='desktop']) .community-picker {
+    position: static;
+  }
+}
+
 /* The parts as tabs in a row scrolling sideways (321 A). */
 .community-tabs {
   display: flex;
@@ -16966,6 +17090,17 @@ button.farm-plot {
   box-shadow: 0 0 0 1px var(--system);
 }
 
+/* A sum of nine digits and more does not fit in 104 px: its field grows with
+   it, where the browser can (27.12.2026). */
+@supports (field-sizing: content) {
+  .trade-field > .trade-number:not(.trade-number--short) {
+    field-sizing: content;
+    width: auto;
+    min-width: 104px;
+    max-width: 168px;
+  }
+}
+
 .trade-field-most {
   flex: none;
   min-width: 48px;
@@ -17265,7 +17400,7 @@ button.farm-plot {
   border-left: 0;
 }
 
-/* [Bractwa] */
+/* [Trofea] */
 /* Ten tabs with the Spiżarnia's (3048) and the trophies': three, three and four. */
 .encyclopedia-tabs--ten .segmented-option {
   grid-column: span 4;
@@ -17278,7 +17413,7 @@ button.farm-plot {
 .encyclopedia-tabs--ten .segmented-option:nth-child(7) {
   border-left: 0;
 }
-/* [/Bractwa] */
+/* [/Trofea] */
 
 .encyclopedia-cards-head {
   display: flex;
@@ -17648,6 +17783,19 @@ a.settlement-place:active .settlement-place-art-box {
   border-radius: 4px;
   background: #151d12;
   overflow: hidden;
+}
+
+/* On a page narrower than a phone (larger letters) the words go round the
+   portrait: beside it they were a column of sixteen lines. */
+@media (max-width: 309px) {
+  .settlement-resident-head {
+    display: flow-root;
+  }
+
+  .settlement-resident-bust {
+    float: left;
+    margin: 0 10px 4px 0;
+  }
 }
 
 .settlement-resident-bust .resident-bust,
@@ -18752,11 +18900,12 @@ a.settlement-place:active .settlement-place-art-box {
   gap: 5px;
 }
 
+/* The goods' own 32 px: in 28 they were squeezed from the sides alone. */
 .standing-gifts-goods li > span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
 }
 
 .standing-gifts-goods img {
@@ -23008,6 +23157,7 @@ button.tale-seal-face {
 
 .oak-words {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 14px;
   min-width: 0;
@@ -23294,7 +23444,7 @@ button.tale-seal-face {
 }
 
 .oak-tab b {
-  font-size: clamp(12.5px, 4.1vw, 16px);
+  font-size: clamp(11.3px, 4.1vw, 16px);
 }
 
 .oak-tab small {
@@ -23479,6 +23629,13 @@ button.tale-seal-face {
   display: flex;
   flex: none;
   gap: 8px;
+}
+
+/* On a page narrower than a phone (larger letters) the tiles go under it. */
+@media (max-width: 309px) {
+  .oak-soon {
+    flex-wrap: wrap;
+  }
 }
 
 .oak-soon-tile {
@@ -34476,6 +34633,14 @@ p.gmap-sheet-line {
    "I.."); the buttons on the right give way instead. Last in the file, so
    these win over the buttons' own rules above. */
 @media (max-width: 480px) {
+  /* Where the row would run past the screen's edge all the same (letters
+     larger than their size says, in an app's own browser), and take the whole
+     page wider with it, its buttons go to a line of their own (layout.js,
+     rowInSight; 27.12.2026). */
+  .topbar-row--two {
+    flex-wrap: wrap;
+  }
+
   .topbar-badges {
     flex: none;
   }
@@ -34498,7 +34663,9 @@ p.gmap-sheet-line {
   }
 }
 
-@media (max-width: 374px) {
+/* Up to 389 px since 27.12.2026: at 375 px (many iPhones), with a countdown by
+   the tent, the row ran through its margin to the very edge of the screen. */
+@media (max-width: 389px) {
   .topbar-row {
     gap: 6px;
   }
@@ -34522,20 +34689,21 @@ p.gmap-sheet-line {
 
 /* The narrowest phones: the tent without its word. */
 @media (max-width: 340px) {
-  .topbar-row {
-    gap: 4px;
-  }
-
-  .gold {
-    font-size: 12px;
-  }
-
   .camp-label {
     display: none;
   }
 
   .camp-button {
     min-width: 28px;
+  }
+}
+
+/* The rest of the row up to 359 px since 27.12.2026: on the outer screen of a
+   folding phone (344 px) the row of the narrow phones above, with a purse near
+   a million, was 14 px wider than the screen, and the page slid sideways. */
+@media (max-width: 359px) {
+  .gold {
+    font-size: 12px;
   }
 
   .topbar-right .icon-button {
@@ -34595,17 +34763,63 @@ p.gmap-sheet-line {
 
 /* The bottom bars on narrow phones (tools/layout-check.cjs, 5.11.2026): a
    long label ("Społeczność", "Umiejętności" at 320 px) gets the room it
-   needs instead of being cut, and the other tabs share the rest; below
-   310 px they cut again rather than push the page wider. */
+   needs instead of being cut, and the other tabs share the rest. */
 .nav--main,
 .nav--character {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
+/* A page narrower than any phone (27.12.2026): the letters set large in an
+   Android phone make Chrome, and with it the game's app, lay the page out
+   narrower (a 360 px phone at 130%: 277 px), as the game's own "Widok" at
+   125% does; zoom.js lets none be narrower than 276 px. There the page
+   keeps half its margins, and the bars' words are smaller, not cut. */
 @media (max-width: 309px) {
-  .nav--main,
-  .nav--character {
-    grid-auto-columns: minmax(0, 1fr);
+  :root {
+    --gutter: 8px;
+  }
+
+  /* The top row in one line, with 999 999 of gold. */
+  .topbar-middle {
+    gap: 1px;
+  }
+
+  .quest-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .system-shop {
+    width: 28px;
+    height: 28px;
+  }
+
+  .gold {
+    padding: 0;
+  }
+
+  .camp-button {
+    min-width: 26px;
+  }
+
+  .topbar-right .icon-button {
+    width: 25px;
+  }
+
+  .nav--main .nav-item,
+  .nav--character .nav-item {
+    padding: 0;
+    font-size: 10.5px;
+  }
+
+  .segmented-option {
+    padding: 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .camp-material strong {
+    font-size: 12px;
   }
 }
 
@@ -38179,6 +38393,23 @@ a.social-button {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+/* The Artefakty of a whole „Idź dalej sam”, over its rooms (walkSheet). */
+.labyrinth-finds {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.labyrinth-finds > * {
+  margin: 0;
+}
+
+.labyrinth-finds-title {
+  font-size: 16px;
 }
 
 .sheet-title--art {
@@ -45106,6 +45337,7 @@ button.core-socket:focus-visible {
 }
 
 .streak-pack {
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -46479,6 +46711,14 @@ button.core-socket:focus-visible {
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+}
+
+/* Under the picture on a page narrower than a phone (larger letters): beside
+   it the description was a column of eleven lines. */
+@media (max-width: 309px) {
+  .world-boss-head {
+    flex-direction: column;
+  }
 }
 
 .world-boss-name {
@@ -48586,6 +48826,13 @@ button.core-socket:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* "Dziedziniec" whole on a page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .siege-ring {
+    font-size: 12px;
+  }
+}
+
 .siege-ring--now {
   border-color: var(--time);
   background: rgba(227, 155, 91, 0.12);
@@ -48690,7 +48937,8 @@ button.core-socket:focus-visible {
 .siege-field {
   position: relative;
   width: 100%;
-  aspect-ratio: 320 / 424;
+  /* The shape of the rows it shows of its court. */
+  aspect-ratio: var(--field-shape, 0.755);
   overflow: hidden;
   container-type: inline-size;
   border: 1px solid var(--bark-line);
@@ -49802,7 +50050,7 @@ button.siege-tag {
 
 /* The field's column stays in sight under the top bar while the orders,
    the results and the machines scroll by beside it, the field as big as
-   the screen's height leaves room for (its shape is 320 : 424). */
+   the screen's height leaves room for. */
 :root[data-layout='desktop'] .siege-field-card {
   position: sticky;
   top: calc(var(--topbar-height, 72px) + 12px);
@@ -49811,7 +50059,7 @@ button.siege-tag {
 }
 
 :root[data-layout='desktop'] .siege-field-card .siege-field {
-  max-width: calc((100vh - var(--topbar-height, 72px) - 84px) * 320 / 424);
+  max-width: calc((100vh - var(--topbar-height, 72px) - 84px) * var(--field-shape, 0.755));
   margin: 0 auto;
 }
 
@@ -50818,6 +51066,17 @@ button.siege-tag {
   overflow-wrap: anywhere;
 }
 
+/* On a page narrower than a phone (larger letters) the button goes under. */
+@media (max-width: 309px) {
+  .conquest-chest {
+    flex-wrap: wrap;
+  }
+
+  .conquest-chest-body {
+    flex: 1 1 140px;
+  }
+}
+
 .conquest-chest-bonus {
   margin: 0;
   color: var(--gold);
@@ -51563,6 +51822,7 @@ button.siege-tag {
 .fx-c-splat,
 .fx-c-web,
 .fx-c-icicle,
+.fx-c-spike,
 .fx-c-horns {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
 }
@@ -52957,7 +53217,7 @@ button.siege-tag {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 3px;
   min-width: 0;
   padding: 6px 2px 5px;
@@ -52993,11 +53253,16 @@ button.siege-tag {
   image-rendering: pixelated;
 }
 
+/* "36,5 tys." does not fit a phone's pocket on one line, 44 px in 42 of a
+   390 px phone and in 33 of a 320 px one: the unit goes under the number,
+   the pictures of the row stay level (27.12.2026). */
 .bag-pocket-count {
+  max-width: 100%;
   font-family: 'Chakra Petch', sans-serif;
   font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.1;
+  padding-block: 0.175em;
 }
 
 /* The chosen pocket's name under the pockets. */
@@ -53772,6 +54037,21 @@ button.siege-tag {
   line-height: 1.2;
   overflow-wrap: break-word;
   hyphens: auto;
+}
+
+/* The longest name of one word ("Niepowstrzymana") inside its path on a
+   narrow phone. */
+@media (max-width: 359px) {
+  .evo-node-name {
+    font-size: 11px;
+    letter-spacing: -0.2px;
+  }
+}
+
+@media (max-width: 309px) {
+  .evo-node-name {
+    font-size: 10.5px;
+  }
 }
 
 .evo-node-level {
@@ -54661,6 +54941,13 @@ button.siege-tag {
   font-size: 14px;
   line-height: 1.1;
   text-shadow: none;
+}
+
+/* "Wiatrołomów" inside its plate on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .ex-node .area-tile-name {
+    font-size: 12.5px;
+  }
 }
 
 .ex-node .area-levels,
@@ -56555,6 +56842,15 @@ button.rift-row:active {
 .mk-grid--five .ex-square-name {
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* "Druga ręka" inside its square on a 360 px phone: the letters a hair
+   smaller and closer. */
+@media (max-width: 389px) {
+  .mk-grid--five .ex-square-name {
+    font-size: 11.5px;
+    letter-spacing: -0.2px;
+  }
 }
 
 .mk-square--good .ex-square-value {
@@ -58660,6 +58956,13 @@ button.ranking-guild {
   line-height: 1.2;
 }
 
+/* "Wytrzymałość" beside its number on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .points-name {
+    font-size: 16px;
+  }
+}
+
 .points-sum {
   display: inline-flex;
   align-items: center;
@@ -59220,19 +59523,6 @@ button.ranking-guild {
   display: none;
 }
 
-/* The Zaklinaczka's free changes of affixes (3338). */
-.settlement-free-cost {
-  margin: 0;
-  color: var(--system);
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.chip--free {
-  border-color: var(--system);
-  color: var(--system);
-}
-
 /* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
    takes its colour), so a divine thing is never taken for a legendary one (a
    player, 24.12.2026: „za łatwo jest je pomylić z legendarnymi”): white, its
@@ -59467,6 +59757,23 @@ button.ranking-guild {
 
 .insight-about > .insight-hero {
   border-bottom: 1px solid rgba(217, 180, 90, 0.25);
+}
+
+/* The author's welcome after the first purchase, signed at its end. */
+.insight-hello:focus {
+  outline: none;
+}
+
+.insight-welcome > .button {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.insight .insight-signature {
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .insight-rows {
@@ -60848,6 +61155,1547 @@ button.ranking-guild {
 .ui-fx:not(.calm) :is(.button, .order-button, .quiet-button, .chat-tab, .slot, .icon-button) {
   transition: scale 90ms ease-out;
 }
+
+/* A drawing in whole pixels of the screen, from edge to edge of a phone, with
+   what lies over it (pixel-scene.js). */
+.pixel-scene {
+  position: relative;
+  justify-self: start;
+  width: var(--w);
+  height: var(--h);
+  margin-left: var(--left);
+  overflow: hidden;
+}
+
+.pixel-scene--framed {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.6);
+}
+
+.pixel-scene > canvas {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  image-rendering: pixelated;
+}
+
+/* Drawn a step larger than there is room for and shrunk to it. */
+.pixel-scene--soft > canvas {
+  image-rendering: auto;
+}
+
+.pixel-over {
+  position: absolute;
+  inset: 0;
+}
+
+/* [Nowy Obóz] */
+/* The camp's new board (camp-board.js): its names and what is tapped on it stand
+   where the drawing's pixels fall. The light of the hour as on the old one. */
+.camp-scene {
+  justify-self: center;
+  /* The letters of the corner button count in its width (cqw). */
+  container-type: inline-size;
+  background: #22391f;
+}
+
+:root:not([data-layout='desktop']) .camp-scene {
+  justify-self: start;
+}
+
+.camp-scene.camp-board--dawn > canvas {
+  filter: brightness(1.04) sepia(0.18) saturate(1.1);
+}
+
+.camp-scene.camp-board--dusk > canvas {
+  filter: brightness(0.82) sepia(0.3) saturate(1.15);
+}
+
+.camp-scene.camp-board--night > canvas {
+  filter: brightness(0.62) saturate(0.75);
+}
+
+.camp-scene-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.camp-hearth {
+  --fire-y: 50%;
+  --glow: 100%;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  pointer-events: none;
+}
+
+.camp-hearth .camp-smoke {
+  top: 34%;
+  width: 7%;
+}
+
+/* Clear of the tab on the screen's left edge (.edge-tabs), as the board reaches
+   it on a phone. */
+:root:not([data-layout='desktop']) .camp-scene a.camp-level-button {
+  left: 28px;
+  border-radius: 0 0 6px 6px;
+}
+
+:root:not([data-layout='desktop']) .camp-scene.pixel-scene--framed a.camp-level-button {
+  left: 14px;
+}
+
+/* A building's place: its drawing's own box, and its name two pixels of the
+   drawing under its foot. */
+.camp-site {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+
+.camp-scene .camp-plot {
+  width: 100%;
+  height: 100%;
+}
+
+/* A small drawing takes no smaller a tap than a finger needs. */
+.camp-scene .camp-plot::before {
+  position: absolute;
+  inset: min(0px, calc((var(--h) - 44px) / 2)) min(0px, calc((var(--w) - 44px) / 2));
+  content: '';
+}
+
+.camp-scene .camp-plot-label {
+  top: calc(100% + 2 * var(--px));
+  /* The longest names in a row stand apart on the narrowest board too. The
+     board's width by --across: Safari before 16 knows no cqw. */
+  font-size: clamp(10px, calc(0.0315 * var(--across)), 12px);
+  gap: 0.35em;
+  padding: 0 clamp(3px, calc(0.016 * var(--across)), 6px);
+  border-color: rgba(217, 180, 90, 0.4);
+  border-radius: 4px;
+  background: rgba(14, 18, 14, 0.9);
+  line-height: 1.5;
+  /* Under the middle of its drawing, but never past the board's edge. */
+  --middle: calc(var(--x) + var(--w) / 2);
+  transform: translateX(clamp(1px - var(--middle), -50%, var(--across) - 100% - 1px - var(--middle)));
+}
+
+.camp-scene .camp-plot--empty .camp-plot-label {
+  background: rgba(14, 18, 14, 0.7);
+  color: #c4bda6;
+}
+
+.camp-scene .camp-plot:active .camp-plot-label {
+  border-color: var(--gold);
+}
+
+/* The one whose screen stands beside the board. */
+.camp-scene .camp-plot--open .camp-plot-label {
+  border-color: var(--gold);
+  background: #3a2f16;
+}
+
+/* The board at the left and the rest of the camp's page beside it (mountBeside,
+   screens/camp.js). */
+.camp-beside {
+  display: grid;
+  grid-template-columns: 540px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.camp-beside-board {
+  display: grid;
+}
+
+.camp-beside-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.camp-beside) {
+  max-width: 1112px;
+}
+
+.building-art > canvas {
+  display: block;
+  /* Drawn for the screen it was opened on: a phone turned upright since, or a
+     folding one closed, has less room, and the page slid sideways. */
+  max-width: 100%;
+  height: auto !important;
+  margin: 10px auto;
+  image-rendering: pixelated;
+}
+
+/* What will stand on an empty place. */
+.building-art--ahead > canvas {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.camp-decor-art--drawn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* What shows on a building for a while, one under another: it begins as far over
+   the drawing as the name above lets it (raisedOver, camp-board.js). */
+.camp-signs {
+  position: absolute;
+  z-index: 3;
+  top: calc(-1 * var(--raised));
+  left: 50%;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  width: max-content;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.camp-signs > .camp-plot-timer,
+.camp-signs > .camp-bubble {
+  position: static;
+  transform: none;
+}
+
+.camp-signs > .camp-bubble {
+  order: -1;
+  pointer-events: auto;
+}
+
+.camp-collector--drawn {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.camp-collector--drawn canvas {
+  display: block;
+}
+
+.camp-scene:not(.pixel-scene--soft) .camp-collector--drawn canvas {
+  image-rendering: pixelated;
+}
+
+/* The gold dot of the game's tabs over the Chata while something waits in it. */
+.camp-house-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #14100c;
+  pointer-events: none;
+}
+
+.camp-house-dot[hidden] {
+  display: none;
+}
+/* [/Nowy Obóz] */
+/* [Plansze miejsc] */
+/* A board of places (place-board.js): its names and what is tapped on it stand where
+   the drawing's pixels fall. The light of the hour as on the camp's. */
+.place-board {
+  background: #22391f;
+}
+
+.place-board--dawn > canvas {
+  filter: brightness(1.04) sepia(0.18) saturate(1.1);
+}
+
+.place-board--dusk > canvas {
+  filter: brightness(0.82) sepia(0.3) saturate(1.15);
+}
+
+.place-board--night > canvas {
+  filter: brightness(0.62) saturate(0.75);
+}
+
+.board-place,
+.board-torch {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+
+.board-place {
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board-place:focus-visible {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+/* A small drawing takes no smaller a tap than a finger needs. */
+.board-place::before {
+  position: absolute;
+  inset: min(0px, calc((var(--h) - 44px) / 2)) min(0px, calc((var(--w) - 44px) / 2));
+  content: '';
+}
+
+.board-place-name {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 2 * var(--px));
+  left: 50%;
+  padding: 0 clamp(3px, calc(0.016 * var(--across)), 6px);
+  border: 1px solid rgba(217, 180, 90, 0.4);
+  border-radius: 4px;
+  background: rgba(14, 18, 14, 0.9);
+  font-family: var(--font-system);
+  font-size: clamp(9.4px, calc(0.0315 * var(--across)), 12px);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  /* Under the middle of its drawing, but clear of the tabs on a phone's edges and
+     never past the board's. */
+  --middle: calc(var(--x) + var(--w) / 2);
+  transform: translateX(clamp(var(--clear-left) - var(--middle), -50%, var(--across) - 100% - var(--clear-right) - var(--middle)));
+}
+
+/* One that has not opened yet: a second line under its name, with the padlock. */
+.board-place--shut > .board-place-name {
+  background: rgba(14, 18, 14, 0.82);
+  color: #c4bda6;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.board-place-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #151d12;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%, -50%);
+}
+
+.board-place-dot[hidden] {
+  display: none;
+}
+
+/* What a finger presses gives way under it: the name, as the drawings share one
+   canvas. */
+a.board-place:active > .board-place-name {
+  border-color: var(--gold);
+}
+
+.ui-fx:not(.calm) .board-place > .board-place-name {
+  transition: scale 90ms ease-out;
+}
+
+.ui-fx:not(.calm) a.board-place:active > .board-place-name {
+  scale: 0.94;
+}
+
+/* A burning torch: the glow around its flame, and the flame's own quick flicker
+   over the drawing's. Taps go through it to the places. */
+.board-torch {
+  pointer-events: none;
+}
+
+.board-torch-glow,
+.board-torch-flame {
+  position: absolute;
+  left: 50%;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+}
+
+.board-torch-glow {
+  top: 15%;
+  width: 560%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 176 72 / 0.7), rgb(255 120 40 / 0.28) 45%, transparent 72%);
+  animation: settlement-torch-glow 1.7s ease-in-out infinite alternate;
+}
+
+.board-torch-flame {
+  top: 13%;
+  width: 90%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(ellipse at 50% 65%, rgb(255 236 150 / 0.75), rgb(255 150 50 / 0.35) 50%, transparent 72%);
+  transform-origin: 50% 80%;
+  animation: settlement-torch-flame 0.42s steps(3, end) infinite alternate;
+}
+
+/* By dawn the glow is weaker, as the day comes. */
+.place-board--dawn .board-torch-glow {
+  width: 420%;
+  background: radial-gradient(circle, rgb(255 176 72 / 0.42), rgb(255 120 40 / 0.14) 45%, transparent 70%);
+}
+
+.calm :is(.board-torch-glow, .board-torch-flame) {
+  animation: none;
+}
+
+/* On a computer at the left, the title and what goes with it beside it, as the
+   camp's. */
+.board-map {
+  display: grid;
+}
+
+:root[data-layout='desktop'] .board-map {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.board-map) {
+  max-width: 1112px;
+}
+/* [/Plansze miejsc] */
+/* [Nowa Osada] */
+:root[data-layout='desktop'] .settlement-board-view--drawn {
+  grid-template-columns: 540px minmax(0, 1fr);
+  column-gap: 32px;
+}
+/* [/Nowa Osada] */
+/* [Nowy Gród] */
+:root[data-layout='desktop'] .guild-board-view--drawn {
+  grid-template-columns: 540px minmax(0, 1fr);
+  column-gap: 32px;
+}
+
+/* On a laptop's screen little room is left beside the board: „Powrót” stands over the
+   guild's crest and name, and the places one under another. */
+:root[data-layout='desktop'] .guild-board-view--drawn > .guild-board-side {
+  container: court-side / inline-size;
+}
+
+@container court-side (max-width: 340px) {
+  .guild-board-heading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A siege on the castle of the new board (guild-siege.js): its colours are calm
+   already, so it is only dimmed under the marks, more under the snow, where the marks
+   of the rings still closed are light. */
+.siege-field--drawn > .siege-field-ground {
+  filter: saturate(0.75) brightness(0.8);
+}
+
+.siege-field--drawn > .siege-field-hall {
+  filter: saturate(0.75) brightness(0.85);
+}
+
+.siege-field--snow > .siege-field-ground {
+  filter: saturate(0.8) brightness(0.55);
+}
+
+.siege-field--snow > .siege-field-hall {
+  filter: saturate(0.8) brightness(0.72);
+}
+
+.siege-field--snow .siege-mark--locked {
+  --mark: #e4e6d6;
+}
+/* [/Nowy Gród] */
+/* [Chata] */
+/* Four tabs of the Ranking all in sight on a phone, without their icons. */
+@media (max-width: 460px) {
+  .ranking-tabs--four .community-tab {
+    padding-inline: 6px;
+  }
+
+  .ranking-tabs--four .community-icon {
+    display: none;
+  }
+}
+
+/* The Chata (screens/house.js, house-scene.js, house-wall.js): the house cut
+   open in whole pixels of the screen, on a phone from edge to edge of it. */
+.house {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.house p {
+  margin: 0;
+}
+
+/* The way to the house under a board of the camp with no place for it, with a
+   dot while something waits there. */
+.house-way .fold-part-dot {
+  flex: none;
+}
+
+.house-badge {
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid rgba(217, 180, 90, 0.55);
+  border-radius: 4px;
+  background: rgba(217, 180, 90, 0.1);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.house-badge strong,
+.house-like strong {
+  color: var(--gold);
+}
+
+.house-likes {
+  white-space: nowrap;
+}
+
+.page-subtitle:has(.house-likes) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.house-likes svg {
+  margin-right: 4px;
+  color: #e08a78;
+  vertical-align: -2px;
+}
+
+.house-scene {
+  background: #1c2a1c;
+}
+
+/* A room under the finger: nothing is drawn over it but its edge while it is
+   pressed or chosen from a keyboard. */
+.house-room {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.house-room:active,
+.house-room:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* A guest or the attic's chest waits: the gold dot of the game's tabs over it. */
+.house-room--waits::after {
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 6px);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #14100c;
+  content: '';
+}
+
+/* The day's Punkty Czasu, over the forest beside the house till they are taken. */
+.house-points {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 12px 0 9px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.92);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.35);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* Clear of the tab on a phone's right edge (.edge-tabs). */
+:root:not([data-layout='desktop']) .house-points {
+  right: 40px;
+}
+
+/* What raises the whole house, and its look. */
+.house-raise {
+  display: grid;
+  gap: 12px;
+}
+
+.house-raise:empty {
+  display: none;
+}
+
+/* The names lie in the middle of the beams under the rooms, smaller in a
+   narrow house as the names of the camp's places are. */
+.house-plate {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding: 0 clamp(4px, 1.6vw, 7px);
+  border: 1px solid rgba(217, 180, 90, 0.4);
+  border-radius: 4px;
+  background: rgba(14, 18, 14, 0.9);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: clamp(11px, 3.35vw, 13px);
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.house-plate strong {
+  color: var(--gold);
+}
+
+.house-plate--building {
+  border-color: var(--system-line);
+}
+
+.house-plate-time {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--system);
+  font-weight: 600;
+}
+
+/* A piece of the house over the words of a window, in the game's gold frame. */
+.house-picture {
+  position: relative;
+  align-self: center;
+  width: fit-content;
+  overflow: hidden;
+  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  background: #17120e;
+}
+
+.house-picture > canvas,
+.house-look-art > canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.house-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.house-head .sheet-title {
+  padding-right: 0;
+}
+
+.house-level {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.house-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.45);
+  list-style: none;
+}
+
+.house-steps li {
+  padding: 9px 12px;
+}
+
+.house-steps li + li {
+  border-top: 1px solid var(--bark-line);
+}
+
+.house-steps .is-next strong {
+  color: #ffd978;
+}
+
+.house-build {
+  display: grid;
+  gap: 14px;
+}
+
+.house-build p {
+  margin: 0;
+}
+
+.house-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.house-amount {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-family: var(--font-system);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* The cost and its time in one row from 360 px up. */
+.house-cost .house-amount {
+  font-size: clamp(13px, 3.7vw, 15px);
+}
+
+.house-amount--missing strong {
+  color: #e8a08c;
+}
+
+.house-amount--time {
+  color: var(--text-muted);
+}
+
+/* What is missing takes a line of its own over the other button. */
+.house-actions--long {
+  grid-auto-flow: row;
+}
+
+/* Up to five names in one row on every phone, smaller on a narrow one. */
+.house-tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(3px, 1.5vw, 8px);
+}
+
+.house-tab {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.6);
+  color: var(--text-muted);
+  font-family: var(--font-world);
+  font-size: clamp(14px, 4.2vw, 17px);
+  font-weight: 600;
+}
+
+.house-tab:nth-child(5),
+.house-tab:has(~ :nth-child(5)) {
+  font-size: clamp(12.5px, 3.75vw, 17px);
+}
+
+.house-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: rgba(217, 180, 90, 0.16);
+  color: #ffe9ae;
+}
+
+.house-looks {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: clamp(4px, 2vw, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two rows in every tab of a phone, so that the window keeps its height and
+   the tabs stay under the finger: three over two, two over one, two over two. */
+:root:not([data-layout='desktop']) .house-looks {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+:root:not([data-layout='desktop']) .house-looks > li {
+  grid-column: span 6;
+}
+
+:root:not([data-layout='desktop']) .house-looks--3 > li:nth-child(3) {
+  grid-column: 4 / span 6;
+}
+
+:root:not([data-layout='desktop']) .house-looks--5 > li {
+  grid-column: span 4;
+}
+
+:root:not([data-layout='desktop']) .house-looks--5 > li:nth-child(4) {
+  grid-column: 3 / span 4;
+}
+
+.house-look {
+  display: grid;
+  grid-template-rows: auto minmax(clamp(51px, 13vw, 56px), 1fr);
+  min-width: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+  text-align: center;
+}
+
+.house-look.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.12);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.house-look-choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.house-look-choose strong {
+  font-size: clamp(13px, 4vw, 16px);
+  line-height: 1.15;
+}
+
+.house-look.is-on strong {
+  color: #ffe7b3;
+}
+
+/* As high in every tab; how large its picture is drawn follows from it. On a
+   screen with one pixel to the page's, a large picture is higher at its smallest
+   already, and its name goes under it rather than over it. */
+.house-look-art {
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+}
+
+/* The whole window without scrolling on a phone 360 px wide and 800 high. */
+@media (max-width: 375px) {
+  .house-look-art {
+    min-height: 75px;
+  }
+}
+
+:root[data-layout='desktop'] .house-look-art {
+  min-height: 96px;
+}
+
+/* The pictures of the whole house are the largest. */
+.house-looks--house .house-look-art {
+  min-height: 88px;
+}
+
+:root[data-layout='desktop'] .house-looks--house .house-look-art {
+  min-height: 118px;
+}
+
+/* The price is the button that buys the look, and one that is the player's
+   already is put on at a tap. */
+.house-look-price,
+.house-look-put {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  justify-items: center;
+  margin: 0 5px 5px;
+  padding: 3px 0;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: rgba(143, 227, 239, 0.1);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.house-look-put {
+  border-color: var(--bark-line);
+  background: rgba(43, 34, 25, 0.75);
+  font-family: var(--font-world);
+  font-size: clamp(13px, 3.8vw, 15px);
+}
+
+.house-look-price .house-amount {
+  gap: 2px;
+  font-size: clamp(10px, 3.1vw, 14px);
+  letter-spacing: -0.02em;
+}
+
+.house-look-price .house-amount :is(img, svg) {
+  width: clamp(12px, 3.9vw, 18px);
+  height: clamp(12px, 3.9vw, 18px);
+}
+
+.house-look-own {
+  align-self: center;
+  margin-bottom: 5px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+
+.house-note {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* The guest's own words, from himself: he stands in the middle of the
+   picture over them. */
+.house-says {
+  position: relative;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #efe3c6;
+  color: #2a1d14;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.house-says::before {
+  position: absolute;
+  bottom: 100%;
+  left: calc(48% - 8px);
+  border: 8px solid transparent;
+  border-bottom-color: #efe3c6;
+  content: '';
+}
+
+.house-deal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.house-deal > div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px 6px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.house-deal small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.house-deal > div > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.house-deal strong {
+  min-width: 0;
+  font-size: clamp(14px, 4.2vw, 17px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The goods' picture over their words on a page narrower than a phone (larger
+   letters): "3200 kamienia" beside it broke in the middle of the word. */
+@media (max-width: 317px) {
+  .house-deal > div > span {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* How much of what he asks for there is, and what the oak gets of it. */
+.house-deal-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Those who wait in the guest room, each leading to his window. */
+.house-guests,
+.house-day,
+.house-book ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house-guest {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.house-guest-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.house-guest-name small {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.house-guest-deal {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+/* The attic: its search, and what the week's one has found. */
+.house-search {
+  width: 100%;
+}
+
+.house-find {
+  display: grid;
+  gap: 8px;
+}
+
+.house-find > div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  border-radius: 8px;
+  background: rgba(217, 180, 90, 0.08);
+}
+
+.house-find small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.house-find > div > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.house-find p {
+  margin: 0;
+  text-align: center;
+}
+
+.house-found-card,
+.house-found-item img {
+  image-rendering: pixelated;
+}
+
+/* The Świetlica: the day's visits, where one may still go, and the book. */
+.house-common,
+.house-visit-common,
+.house-book,
+.house-sign {
+  display: grid;
+  gap: 12px;
+}
+
+.house-day li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.house-day strong {
+  color: var(--gold);
+  font-family: var(--font-system);
+}
+
+.house-part-title {
+  margin: 4px 0 0;
+  color: #ffe7b3;
+  font-size: 18px;
+}
+
+.house-hosts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+
+.house-host {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(43, 34, 25, 0.75);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.house-host span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.house-host small {
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.house-entry {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.house-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.house-entry-head time {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.house-entry p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.house-entry-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.house-entry-field {
+  height: 76px;
+}
+
+/* The five places on the hunter's wall; the one to be changed shines. */
+.house-spot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 1px solid rgba(217, 180, 90, 0.5);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.house-spot.is-on {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 10px 1px rgba(255, 222, 130, 0.65), inset 0 0 10px rgba(255, 222, 130, 0.25);
+}
+
+.house-count {
+  display: grid;
+  gap: 2px;
+}
+
+.house-count strong {
+  color: #ffe7b3;
+  font-size: 18px;
+}
+
+.house-count p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* The same places in a row, with what hangs at the one chosen: in sight over
+   the list however far down it the player is. */
+.house-stand {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--bark-line);
+  background: var(--surface);
+}
+
+.house-places {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.house-place {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 4px 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.45);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.house-place--empty {
+  border-style: dashed;
+}
+
+.house-place.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.12);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.house-place-said {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+}
+
+.house-place-name {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.house-narrow {
+  display: grid;
+  gap: 10px;
+}
+
+.house-narrow:empty {
+  display: none;
+}
+
+/* The search with the list of the lands beside it; the list's own label is for
+   a reader of the screen alone. */
+.house-seek--land {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.house-seek .bag-sort-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.house-seek input {
+  width: 100%;
+}
+
+.house-seek .pick-list-button {
+  min-height: 48px;
+}
+
+@media (max-width: 340px) {
+  .house-seek .potion-kind-name {
+    font-size: 15px;
+  }
+}
+
+/* The rarities in one row under a finger, as the parts of the Społeczność. */
+.house-chips {
+  display: flex;
+  gap: 6px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.house-chips::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-layout='desktop'] .house-chips {
+  flex-wrap: wrap;
+}
+
+.house-chip {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 11px;
+  border: 1px solid var(--bark-line);
+  border-radius: 18px;
+  background: rgba(13, 17, 11, 0.6);
+  color: var(--rarity, var(--text));
+  font-family: var(--font-world);
+  font-size: 15px;
+}
+
+.house-chip[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.16);
+}
+
+.house-found {
+  display: grid;
+  gap: 12px;
+}
+
+/* As many beside each other as let the longest word of a name stand whole. */
+.house-trophies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house-trophies > li {
+  display: grid;
+}
+
+/* Hung on the wall: ticked on its corner, clear of the drawing. */
+.house-trophy {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  padding: 7px 2px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.45);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: clamp(12px, 3.6vw, 13px);
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.house-trophy > span {
+  max-width: 100%;
+  color: var(--rarity);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 309px) {
+  .house-trophy {
+    font-size: 11.3px;
+  }
+}
+
+@media (min-width: 428px) {
+  .house-trophies {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.house-trophy.is-hung {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.12);
+}
+
+.house-trophy i {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: #1a140c;
+}
+
+.house-trophy-art {
+  image-rendering: pixelated;
+}
+
+/* The heart in somebody else's house: under its name on a phone, beside it on
+   a computer, so that the house stands higher. */
+.house-visit-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.house-visit-head .page-heading-text {
+  min-width: 0;
+}
+
+/* A name of twenty letters beside „Powrót” on a narrow phone. */
+.house-visit-head .page-title {
+  overflow-wrap: anywhere;
+}
+
+:root[data-layout='desktop'] .house-visit-head {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+:root[data-layout='desktop'] .house-visit-head > .page-heading {
+  display: contents;
+}
+
+:root[data-layout='desktop'] .house-visit-head > .house-like {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+:root[data-layout='desktop'] .house-visit-head .back-button {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.house-like {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.house-like--own {
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.house-like .button {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.house-like strong {
+  min-width: 48px;
+  font-family: var(--font-system);
+  font-size: 20px;
+}
+
+.house-like.is-liked svg {
+  fill: currentColor;
+}
+
+/* The guest's window stands whole on a low screen of a computer. */
+:root[data-layout='desktop'] .sheet-body:has(.house-deal) {
+  gap: 12px;
+  padding-block: 16px;
+}
+
+/* On a computer the window is as wide as the picture of its room. */
+:root[data-layout='desktop'] .sheet:has(.house-looks, .house-stand) {
+  width: min(640px, calc(100vw - 64px));
+  max-width: 640px;
+}
+
+:root[data-layout='desktop'] .house-trophies {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .house-plate {
+  font-size: 12px;
+}
+
+@media (min-width: 1700px) and (min-height: 1000px) {
+  :root[data-layout='desktop'] .sheet:has(.house-looks, .house-stand) {
+    width: 840px;
+    max-width: 840px;
+  }
+
+  :root[data-layout='desktop'] .house-look-art {
+    min-height: 140px;
+  }
+
+  :root[data-layout='desktop'] .sheet:has(.house-deal) {
+    width: 672px;
+    max-width: 672px;
+  }
+}
+
+/* A wide screen: the whole clearing round the house. */
+@media (min-width: 1700px) {
+  :root[data-layout='desktop'] .screen--game:has(.house) {
+    max-width: 1100px;
+  }
+}
+/* [/Chata] */
 
 /* The Brama Wypraw with teams, roles and a leader (guild-teams.js): the map's
    board (.gmap-*) as a strip across the top, its road from the left

@@ -63,34 +63,26 @@ export function duelist({ character, equipped, name }, id, side, content) {
   return playerCombatant(/** @type {any} */ ({ character, equipped, name, id, side }), content);
 }
 
-// The judge's measure of a side (1632 C, the author, 10.12.2026: „Sędzia
-// patrzy tylko na paski HP”): the share of its HP it has left on its bars.
-// Healing and shields count, as they kept its HP; the blows its summons took
-// do not (1496 A counted them as if they hit the summoner, so that a
-// summoner with the longer HP bar could lose). The summoners are weaker by
-// their own skills instead (DECISIONS.md, „Sędzia patrzy tylko na paski HP”).
+// The share of its HP a side has left on its bars, for the simulations
+// (tools/). Until 27.12.2026 a judge ended a duel by it (1632 C).
 /**
  * @param {Record<string, any>} fight simulateFight's result
  * @param {Record<string, any>[]} side the side's units as they went in
  * @returns {number}
  */
-export function judgeShare(fight, side) {
+export function hpLeft(fight, side) {
   const left = side.reduce((sum, unit) => sum + Math.max(0, fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)?.hp ?? 0), 0);
   return left / side.reduce((sum, unit) => sum + unit.maxHp, 0);
 }
 
 // A duel of the attacker's character (`attacker`: { character, equipped,
 // name }) with the rival's (`defender`), from the server's `seed`: the same
-// characters and seed give the same fight. A fight may end one-sided or go
-// on and on: after as many moves as end any fight (balance.combat
-// maxActions) the judge ends it, and the
-// one with the bigger share of its HP bar left wins (judgeShare, 1632 C;
-// 1271 B counted what each dealt instead, so that a healer who held out
-// lost nearly every such duel), or it is a draw when the shares differ by
-// duel.drawMargin at most; the log then ends with the judge's words.
-// `result` is the attacker's: 'win', 'loss' or 'draw'; `shares`, each
-// side's judge's share, and `dealt`, the share of the other's HP each
-// dealt; `fight` is for the playback (src/client/arena.js), as a report's
+// characters and seed give the same fight. It goes on till one of them falls
+// (the author, 27.12.2026: „powinni ogólnie wszyscy walczyć do końca”), and
+// one nobody can finish (combat.js, standstill: `limit`) is a draw, which the
+// log's last words tell. `result` is the attacker's: 'win', 'loss' or 'draw';
+// `shares`, the share of its HP each side has left, and `dealt`, the share of
+// the other's HP each dealt; `fight` is for the playback (src/client/arena.js), as a report's
 // fight. `record: false` skips the log (the simulation).
 /**
  * @param {{ attacker: Fighter, defender: Fighter, seed: string | number }} duelists
@@ -98,31 +90,19 @@ export function judgeShare(fight, side) {
  * @param {{ record?: boolean }} [options]
  */
 export function arenaDuel({ attacker, defender, seed }, content, { record = true } = {}) {
-  const { duel, texts } = arenaRules(content);
+  const { texts } = arenaRules(content);
   const ally = duelist(attacker, 'a0', 'ally', content);
   const enemy = duelist(defender, 'e0', 'enemy', content);
   // combat.js is not checked yet.
   const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [enemy], rng: createRng(`arena:${seed}`), content, record }));
-  const shares = { attacker: judgeShare(fight, [ally]), defender: judgeShare(fight, [enemy]) };
+  const shares = { attacker: hpLeft(fight, [ally]), defender: hpLeft(fight, [enemy]) };
   const dealt = { attacker: (fight.dealt[ally.id] ?? 0) / enemy.maxHp, defender: (fight.dealt[enemy.id] ?? 0) / ally.maxHp };
   const limit = fight.won === null;
   /** @type {Result} */
-  let result;
-  if (!limit) result = fight.won ? 'win' : 'loss';
-  else if (Math.abs(shares.attacker - shares.defender) <= duel.drawMargin) result = 'draw';
-  else result = shares.attacker > shares.defender ? 'win' : 'loss';
+  const result = limit ? 'draw' : fight.won ? 'win' : 'loss';
   /** @type {Record<string, any>[]} */
   const events = [...fight.events];
-  if (limit && record) {
-    const [ahead, mine, theirs] = result === 'win' ? [ally, shares.attacker, shares.defender] : [enemy, shares.defender, shares.attacker];
-    /** @param {number} share */
-    const percent = (share) => Math.max(0, Math.round(share * 100));
-    events.push({
-      t: (events.at(-1)?.t ?? 0) + 1,
-      kind: 'limit',
-      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: fight.actions, name: ahead.name, mine: percent(mine), theirs: percent(theirs) }),
-    });
-  }
+  if (limit && record) events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, 'standstill', 0) });
   return {
     result,
     limit,

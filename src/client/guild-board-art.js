@@ -13,6 +13,10 @@
 // widze ze stół rozbiórki stoi na drzewach"). The Brama Wypraw stands
 // outside the gate, on the road the expeditions leave by.
 
+// [Nowy Gród]
+import { COURT } from './guild-court-plan.js';
+// [/Nowy Gród]
+
 export const BOARD_WIDTH = 360;
 export const BOARD_HEIGHT = 576;
 export const COURT_WIDTH = 320;
@@ -125,14 +129,9 @@ export const SIEGE_SECTIONS = {
   hall: { hall: true, label: [128, 142] },
 };
 
-// The share of the field's height at a row of the court's picture, and of
-// its width at a column.
-export const fieldX = (x) => `${((x / COURT_WIDTH) * 100).toFixed(3)}%`;
-export const fieldY = (y) => `${(((y - FIELD_TOP) / (FIELD_BOTTOM - FIELD_TOP)) * 100).toFixed(3)}%`;
-
 // The Sala Narad's picture on the field, in the court's pixels: its box on
 // the board (PLACE_SPOTS.hall) taken back to the picture's size.
-export function hallOnField() {
+function hallOnField() {
   const spot = PLACE_SPOTS.hall;
   const ratio = COURT_WIDTH / BOARD_WIDTH;
   const width = PLOT_WIDTH * spot.scale * ratio;
@@ -140,3 +139,13 @@ export function hallOnField() {
   const top = (spot.y - (PLOT_HEIGHT * spot.scale) / 2 + 2.6 * spot.scale) * ratio;
   return { x: spot.x * ratio - width / 2, y: top, width, height };
 }
+
+// The court as the field shows it (guild-siege.js): the size of its picture and the
+// rows in sight, how many of its pixels a unit of the marks takes, whose lines
+// styles.css draws in the units of this picture, the Sala Narad's box and the sections.
+export const COURT_FIELD = { width: COURT_WIDTH, height: COURT_HEIGHT, top: FIELD_TOP, bottom: FIELD_BOTTOM, unit: 1, hall: hallOnField(), sections: SIEGE_SECTIONS };
+// [Nowy Gród]
+// And that of the new board, on its own castle.
+const [x, y, width, height] = COURT.places.hall.box;
+export const DRAWN_FIELD = { width: COURT.width, height: COURT.height, ...COURT.siege, unit: COURT.width / COURT_WIDTH, hall: { x, y, width, height } };
+// [/Nowy Gród]

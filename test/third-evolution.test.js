@@ -43,7 +43,7 @@ import { measureClass } from '../tools/class-balance-sim.mjs';
 import { measure } from '../tools/pvp-arena-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { loadData } from '../tools/validate-data.mjs';
-import { content } from './helpers/content.js';
+import { content, easyCreatures } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const FORMS = [
@@ -344,7 +344,8 @@ describe('the third forms in fights', () => {
     const unit = foe(monsterId, id);
     return { ...unit, hp: 200000, maxHp: 200000, damageScale: unit.damageScale * 0.25, ...extra };
   };
-  const fight = (seed, allies, enemies) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true });
+  // Watched for 300 moves, while both sides still stand.
+  const fight = (seed, allies, enemies) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true, maxActions: 300 });
   const BLOWS = ['hit', 'crit'];
   const blowsOf = (result, actor) => result.events.filter((event) => event.actor === actor && BLOWS.includes(event.kind));
   const after = (result, find) => result.events.slice(result.events.findIndex(find) + 1);
@@ -864,21 +865,19 @@ describe('the third forms in fights', () => {
   });
 });
 
-// Since 19.11.2026 the creatures grow from class level 100 by the
-// fighter's class level (balance.monsters.classLevelCurve, 1207 A), and the
-// newest place's are stronger again (balance.monsters.newestPlace): the
-// forms are compared against the creatures they were tuned with, as the
-// fourth evolution's tests do. Since 20.11.2026 Siła and Intelekt a
+// The trips' creatures grew stronger on 19.11.2026 and hold it in their own
+// numbers since 27.12.2026: the forms are compared against the creatures
+// they were tuned with (easyCreatures), as the fourth evolution's tests do.
+// Since 20.11.2026 Siła and Intelekt a
 // form's weapon does not use give HP and resistance (side stats, 1218),
 // second and third forms alike, and lift the weakest second form, the
 // Widmo, the most: the forms are compared without them too, as tuned.
 // Since 21.11.2026 the mana goes on from one fight of an exploration to the
 // next (1220 B): the forms were tuned with all of it back after each fight.
 const untuned = (data) => ({
-  ...data,
+  ...easyCreatures(data, 1.1),
   balance: {
     ...data.balance,
-    monsters: { ...data.balance.monsters, classLevelCurve: [], newestPlace: null },
     sideStats: { ...data.balance.sideStats, strengthHp: 0, intellectResist: 0, step: 0 },
     hunt: { ...data.balance.hunt, manaRecoveryAfterFight: 1 },
   },

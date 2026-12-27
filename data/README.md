@@ -4,13 +4,15 @@ Tu leży treść gry w plikach JSON: statystyki, żywioły, efekty, rzadkości, 
 
 Każdy plik ma schemat w `schemas/`. Polecenie `npm run validate` sprawdza schematy i odwołania między plikami, np. czy region wskazuje istniejące potwory. Workflow robi to przy każdym pushu, więc błędne dane nie trafią do gry.
 
-`pace.json` to tempo serwera: ile doświadczenia kosztują poziomy, od którego poziomu otwiera się każda część gry i liczby, które od tego zależą. Te liczby kładą się na pozostałe pliki, więc w grze (serwer 0) obowiązuje poziom z `pace.json`, a poziom z `unlocks.json` albo `balance.json` tylko tam, gdzie `pace.json` go nie zmienia. Serwer z `like` bierze od innego wszystko, czego sam nie ma. Który to serwer, mówi `PACE` w `wrangler.jsonc`, a jego liczby kładzie na dane `src/engine/pace.js`. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
+`pace.json` to tempo gry, na każdym serwerze to samo: ile doświadczenia kosztują poziomy, od którego poziomu otwiera się każda część gry i liczby, które od tego zależą. Te liczby kładą się na pozostałe pliki (`src/engine/pace.js`), więc w grze obowiązuje poziom z `pace.json`, a poziom z `unlocks.json` albo `balance.json` tylko tam, gdzie `pace.json` go nie zmienia. Tekst, który podaje poziom otwarcia, bierze go z danych: pisz w nim np. `{arenaLevel}` albo `{labyrinthLevel}` zamiast liczby (pełna lista: `namedLevels` w `src/engine/pace.js`).
 
 `servers.json` to serwery, między którymi wybiera gracz: nazwa, zdanie o każdym i obrazek karty. Kto widzi więcej niż jeden, mówi `SERVERS` w `wrangler.jsonc`.
 
 Teksty w `texts.json` mają po kilka wariantów, bo raporty czyta się setki razy. Wariant wybiera silnik, a w nawiasach klamrowych są wstawiane wartości, np. `{target}` albo `{damage}`.
 
 Teksty zadań w `quests.json` mają `{count}` (ile) i `{noun}` (rzeczownik w formie do tej liczby: 1, 2–4, 5 i więcej). Stwór w zadaniu bierze formy ze swojego `counted` w `monsters.json`, np. „wilka”, „wilki”, „wilków”.
+
+Stwór ma w `monsters.json` dwie liczby siły: `attack.damageFactor` (cios) i `hpFactor` (HP). Jest w nich razem jego natura i siła jego miejsca, więc na wyprawie jest taki sam dla każdego, kto z nim walczy. Silniejszy robi go tylko Trudna albo Piekielna wyprawa (`challenge` w `balance.json`). `outsideTrips` to jego liczby wszędzie indziej: w Labiryncie, Wieżach, Portalach, Sali prób, zdarzeniach, Leżach, Podboju, Wyprawie Gildii i na kartach. Każdy z tych modułów ma w swoich danych własną tabelę siły według poziomu stwora (`strengthByLevel`). Poszukiwani mają cios i HP przy swojej odmianie (`wanted.variants` w `settlement.json`). Trudność zmieniaj tymi liczbami, nigdy regułą, która patrzy na gracza. Pilnuje tego `test/one-strength.test.js`.
 
 Region ma swoją elitę (`elite` w `regions.json`), a region wewnętrzny może mieć własną elitę i czempiona (`champion`). Elita i czempion to potwory z `elite: true` albo `champion: true` w `monsters.json`. Walidator pilnuje, żeby czempion mieszkał najwyżej w jednym regionie wewnętrznym każdego regionu i nie trafiał do zwykłych spotkań.
 

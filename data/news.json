@@ -43,7 +43,8 @@
     "art/events/treasure-hunter",
     "art/cosmetics/collection-slavic",
     "art/maps/black-bog",
-    "art/invasions/rift"
+    "art/invasions/rift",
+    "art/camp-board/house-5"
   ],
   "drafts": [
     {
@@ -3663,6 +3664,16 @@
       "id": "0.8.95",
       "title": "Wersja 0.8.95",
       "body": "- Poziomy postaci i klasy wbija się teraz wolniej, mniej więcej dwa razy dłużej niż dotąd, bo w grze przybyło wiele rzeczy, które je przyspieszają.\n- Każdy następny poziom wymaga trochę więcej doświadczenia niż poprzedni, bez skoków i bez ściany w okolicach 250. poziomu.\n- Niczego nie tracisz: Twoje poziomy, paski doświadczenia i wszystko, co masz już otwarte, zostają.\n- Osada otwiera się teraz po kolei: Tablica zleceń od 20. poziomu, Garbarnia, Chata zielarki i Kuźnia od 25., Karczma i Salon Gier od 30., Targowisko i Pracownia Zaklinaczki od 35., Arena od 40., Sala prób od 45., Stajnia od 50., a Chata Pustelnika od 50. poziomu klasy.\n- Trudne wyprawy są od 35. poziomu, Piekielne od 65., a wierzchowce od 50., 100. i 150. Wcześniej otworzysz za to Górnictwo i Jubilerstwo (od 15. poziomu), Rybołówstwo, Rolnictwo i Gotowanie (od 20.) i własną gildię (od 15.).\n- Poziomy Profesji wymagają dwa razy więcej pracy. Te, które masz, zostają.\n- Groźne listy gończe: stwory biją dużo lżej i mają mniej HP, a list nie prowadzi już do miejsca otwartego przed czasem w Sali prób. Groźne listy wiszą od 30. poziomu klasy.\n- Podbój: HP strażników liczy się z prawdziwej siły członków gildii, tak jak w Leżu Bestii, więc nie padają już od jednego ataku. Każdy członek pomaga tak samo, bez względu na poziom.\n- Narrator nie mówi już o miejscach i przyciskach, których nie ma."
+    },
+    {
+      "id": "0.8.96",
+      "title": "Wersja 0.8.96",
+      "body": "- Chata: od 50. poziomu postaci możesz postawić w Obozie własny dom. Zbudujesz go z drewna, kamienia i rudy żelaza.\n- Z każdym poziomem Chata rośnie, a na obrazku widać jej nowe izby: Piwnicę, Izbę łowcy, Izbę gościnną, Świetlicę i Strych. Co dzień odbierzesz w niej też Punkty Czasu.\n- Stwory z eksploracji zostawiają czasem trofea, a wybrane powiesisz na ścianie Izby łowcy.\n- Co dzień zajrzy do Ciebie gość z traktu. Poprosi o drobną rzecz, a w zamian zostawi coś swojego.\n- Dom, izby i ogród urządzisz po swojemu, a znajomi i ludzie z gildii mogą Cię odwiedzać.\n- Obóz, Warownia, Osada i gród gildii mają nowy wygląd, a każda ozdoba Obozu stoi teraz na swoim miejscu.\n- Każda walka toczy się do końca: bez odwrotu na wyprawach i bez sędziego na Arenie. Remis zdarza się tylko wtedy, gdy nikt nie potrafi wygrać.\n- Długa wyprawa mocno zwiększa szansę na spotkanie poszukiwanego z listu gończego.\n- Targowisko otwiera się od 30. poziomu. Tier nazywa się teraz Ranga, a darmowe zmiany afiksów u Zaklinaczki się skończyły.\n- Po „Idź dalej sam” w Labiryncie zobaczysz, jakie Artefakty wypadły, a założone stoją w Rdzeniu żywiołami.\n- W Walce czeka zamknięty jeszcze Skraj Wszechświata.",
+      "big": {
+        "name": "Chata",
+        "art": "art/camp-board/house-5",
+        "question": "Jak Ci się podoba Chata?"
+      }
     }
   ]
 }

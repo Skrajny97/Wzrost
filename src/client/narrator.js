@@ -596,7 +596,7 @@ const BEATS = {
   },
   // The resources over the board, on a computer in the top bar (505 A).
   camp: { place: `${mark('camp-stock')}, .gold-stock--wood, .gold-stock--stone, .gold-stock--iron-ore`, when: onBoard },
-  'camp-sawmill': { place: mark('plot-sawmill'), survey: '.camp-board', when: (hash) => onBoard(hash) && !campStarted() },
+  'camp-sawmill': { place: mark('plot-sawmill'), survey: '.camp-board, .camp-scene', when: (hash) => onBoard(hash) && !campStarted() },
   'camp-quarry': { place: `${mark('plot-quarry')}, ${mark('plot-mine')}`, when: (hash) => onBoard(hash) && !campStarted() },
   'camp-lake': { place: mark('plot-midas-lake'), when: (hash) => onBoard(hash) && !campStarted() },
   'camp-anvil': { place: mark('plot-anvil'), when: (hash) => onBoard(hash) && !campStarted() },

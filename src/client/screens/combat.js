@@ -9,9 +9,9 @@
 
 import { areaArt } from '../area-art.js';
 import { landArt, materialSprite, monsterSprite, oakArt } from '../art.js';
-// [Bractwa]
+// [Trofea]
 import { trophySprite } from '../art.js';
-// [/Bractwa]
+// [/Trofea]
 import { bonusList } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
@@ -313,11 +313,11 @@ function elementLine(label, kind, entries) {
 // counted from the two (25.12.2026).
 function dangersSheet(place, land = false, lead = null) {
   const met = new Set(state.character.met ?? []);
-  // [Bractwa]
+  // [Trofea]
   // The creatures whose trophies the character has (#343): beside each its
   // trophy, a shadow until won.
   const trophies = new Set(state.character.trophies ?? []);
-  // [/Bractwa]
+  // [/Trofea]
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
@@ -350,12 +350,12 @@ function dangersSheet(place, land = false, lead = null) {
         // damage of the element it adds to each blow (#342), the percent left
         // out where it adds none yet.
         const deals = known ? (danger.deals ?? []) : [];
-        // [Bractwa]
+        // [Trofea]
         const trophy = danger.trophy && trophies.has(danger.monsterId);
         const won = trophy ? `, ${t('trofeum zdobyte')}` : '';
-        // [Bractwa: else]
+        // [Trofea: else]
         // const won = '';
-        // [/Bractwa]
+        // [/Trofea]
         if (weak.length || less.length) explained = true;
         if (deals.length) dealing = true;
         return h(
@@ -382,9 +382,9 @@ function dangersSheet(place, land = false, lead = null) {
               ),
             known && kindsLine(t('Zadaje'), deals, danger.attack),
           ),
-          // [Bractwa]
+          // [Trofea]
           danger.trophy && h('span', { class: `danger-trophy${trophy ? '' : ' danger-trophy--missing'}`, 'aria-hidden': 'true' }, trophySprite(danger.trophy)),
-          // [/Bractwa]
+          // [/Trofea]
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
       }),

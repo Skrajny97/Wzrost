@@ -17,13 +17,13 @@
 
 import { h } from './dom.js';
 import { state } from './state.js';
-import { zoomLevel } from './zoom.js';
+import { zoomDrawn } from './zoom.js';
 
 const rules = () => state.content?.guildCrest ?? null;
 
 // How many pixels of the screen a CSS pixel takes: the phone's or the
 // computer's, with the browser's zoom, and the game's own (zoom.js).
-export const screenPixels = () => ((globalThis.window?.devicePixelRatio || 1) * zoomLevel()) / 100;
+export const screenPixels = () => ((globalThis.window?.devicePixelRatio || 1) * zoomDrawn()) / 100;
 
 // A crest ("oak-green") by its places in the lists: { id, sign, colour, dark },
 // the last the row of its sign in signs.png (0 the gold one). No crest, or one

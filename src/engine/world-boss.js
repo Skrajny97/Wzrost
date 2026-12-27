@@ -25,7 +25,7 @@
 // the seeds and the database's state come from the server.
 
 import { simulateFight } from './combat.js';
-import { combatantView, monsterCombatant, playerCombatant } from './combatant.js';
+import { combatantView, monsterCombatant, playerCombatant, strengthAt } from './combatant.js';
 import { companionCombatant } from './companions.js';
 import { materialPiece, rarityUpChances, trophiesAt } from './crafting.js';
 import { championItemRarity, landMaterial } from './hunt.js';
@@ -230,9 +230,7 @@ export function worldBossArea(region, content) {
  * One attack: the character (at full HP, no potions) and its companions
  * against the boss (`boss`: its id in the data, its band's land, the level
  * it fights at, its HP left and its most HP), the land's trait counting.
- * Alone, the boss has only soloGrowth of the late game's growth, as an
- * event's foe; it keeps its own measure otherwise (no class level curve,
- * as the Bestia Gildii). The fight ends when a side is down or after the
+ * The fight ends when a side is down or after the
  * most actions a fight has. The damage is what the boss lost, never more
  * than it had. No XP, gold or loot. Returns the damage, the HP left,
  * whether it fell, the fight's lines and its playback.
@@ -250,16 +248,14 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
       monster: worldBossCreature(definition),
       level: boss.level,
       id: 'e0',
-      growth: mates.length > 0 ? 1 : content.balance.monsters.soloGrowth,
-      strength: [rules(content).power, 1],
-      classLevel: character.classLevel ?? 0,
+      strength: [rules(content).power * strengthAt(boss.level, rules(content).strengthByLevel[mates.length > 0 ? 'together' : 'alone'])[0], 1],
     },
     content,
   );
   // No elite to whoever strikes elites harder (`boss`, combat.js bigGame).
   const foe = { ...unit, maxHp: boss.maxHp, hp: boss.hp, boss: true };
   const allies = [player, ...mates];
-  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait });
+  const fight = simulateFight({ allies, enemies: [foe], rng: createRng(`${seed}:world-boss`), content, record: true, trait: area.trait, maxActions: content.balance.combat.attackMoves });
   const left = /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === foe.id)).hp;
   const damage = Math.min(boss.hp, Math.max(0, boss.hp - left));
   return {
@@ -271,6 +267,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
     log: fight.events.map((event) => event.text),
     replay: {
       won: fight.won,
+      ...(fight.won === null && { over: true }),
       allies: allies.map((ally) => combatantView(ally, boss.level, content)),
       enemies: [combatantView(foe, player, content)],
       events: fight.events,

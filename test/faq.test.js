@@ -10,6 +10,7 @@ import balance from '../data/balance.json' with { type: 'json' };
 import rawEnFaq from '../data/en/faq.json' with { type: 'json' };
 import rawFaq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
+import house from '../data/house.json' with { type: 'json' };
 import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
@@ -271,26 +272,20 @@ describe('FAQ with the teams of the Brama Wypraw', () => {
   });
 });
 
-// „Czym różnią się serwery?” (SERVERS "on"): its numbers are worked out from the
-// paces of both, the levels before which it speaks of are its own.
+// „Czym różnią się serwery?” (SERVERS "on"): the pace is one for both, and how
+// many characters an account has on each is put in.
 describe('FAQ with the servers open', () => {
   const { server, signUp } = useServer({ SERVERS: 'on', ENGLISH: 'on' });
-  test('the question on the servers names the levels and the experience of each', async () => {
+  test('the question on the servers says what is of each its own and what is the same', async () => {
     const { cookie } = await signUp('gracz');
     const asked = async (lang) => {
       const { entries } = await (await server.fetch('/api/faq', { headers: { Cookie: cookie, 'X-Lang': lang } })).json();
       return entries.find(({ question }) => question === (lang === 'en' ? enFaq.entries.servers : starter('servers')).question).answer;
     };
-    const [first, second] = ['0', '1'].map((id) => buildContent(withPace(loadData(), id)));
-    const upTo = (level, game) => Array.from({ length: level - 1 }, (_, before) => xpToNext(before + 1, game)).reduce((sum, xp) => sum + xp, 0);
-    const times = (level) => Math.round(upTo(level, second) / upTo(level, first));
-    const longest = (game) => game.unlocksById['hunts-8h'].level;
-    assert.ok(times(20) > times(100) && times(100) >= 2 && longest(second) < longest(first));
     const { characters } = balance.account;
-    const polish = await asked('pl');
-    for (const words of [`do 20. poziomu potrzebujesz około ${times(20)} razy tyle`, `a do 100. już tylko około ${times(100)} razy tyle`, `na ${longest(second)}. poziomie, a nie na ${longest(first)}.`, `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
-    const english = await asked('en');
-    for (const words of [`level 20 takes about ${times(20)} times`, `level 100 only about ${times(100)} times`, `at level ${longest(second)}, not ${longest(first)}.`, `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
+    const [polish, english] = [await asked('pl'), await asked('en')];
+    for (const words of ['Poziomy, odblokowania i zasady są tam takie same jak na Serwerze 0', `do ${characters} postaci`]) assert.ok(polish.includes(words), `${words}: ${polish}`);
+    for (const words of ['Its levels, unlocks and rules are the same as on Server 0', `up to ${characters} characters`]) assert.ok(english.includes(words), `${words}: ${english}`);
   });
 });
 
@@ -300,7 +295,7 @@ describe('the numbers in the starting answers', () => {
   const { timePoints, parties, progression } = balance;
   const chests = ['daily', 'weekly', 'monthly'].map((period) => quests.periods[period].chest.systemPoints);
   const numbers = {
-    'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily],
+    'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily, house.points[0], house.points.at(-1)],
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
@@ -323,6 +318,8 @@ describe('the numbers in the starting answers', () => {
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
     invaded: [invasions.toll * 100, invasions.limits.revengeHours],
     oak: [level('oak'), 30, settlement.oak.bonus[1], settlement.oak.bonus.at(-1)],
+    // Wood and stone cost the same at every level (house.test.js).
+    house: [level('house'), house.building.costs[0].levels[0], house.building.costs[0].levels.at(-1), house.points[0], house.points.at(-1)],
   };
   const starter = (id) => faq.entries.find((entry) => entry.id === id);
   for (const [id, wanted] of Object.entries(numbers)) {

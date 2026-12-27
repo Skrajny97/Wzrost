@@ -25,7 +25,7 @@ import { forgetPayment, rememberPayment, takeLeftPayment } from '../payment-wait
 import { buyInPlay, forgetPlayOrder, inPlayApp, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
-import { confirmAction, pageHeading, toast, wayRow, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, pageHeading, toast, wayRow, withButton } from '../ui.js';
 
 const SHOP = '#/sklep';
 const PAGE = '#/sklep/wglad';
@@ -67,7 +67,44 @@ async function readGooglePrice() {
 }
 const priceText = (view) => googlePrice ?? formatMoney(view.price, view.currency);
 
-export const passCame = () => toast(tied(t('Autorski Wgląd już działa.')));
+// It has just been bought and works. After the account's first purchase the
+// author's own welcome opens over the page, once, in his words (27.12.2026:
+// „wiadomość powitalną do tych co kupią Autorski Wgląd”); after a later one
+// only a short line. `pass`: the page as the server tells it, asked for where
+// the purchase was finished outside of it.
+/** @param {any} [pass] */
+export async function passCame(pass) {
+  toast(tied(t('Autorski Wgląd już działa.')));
+  const view = pass ?? (await call('GET', '/api/insight/pass').catch(() => null))?.pass;
+  if (view?.firstBuy) openWelcome(view.pointsPerDay);
+}
+
+const AUTHOR = 'Skrajny';
+function openWelcome(points) {
+  // A dash never starts a line.
+  const line = (text) => h('p', { text: tied(text).replaceAll(' –', '\u00a0–') });
+  const gains = [
+    ['core', t('{points} Punktów Systemu na każdy dzień', { points }), t('Nie musisz się spieszyć, nieodebrane poczekają.')],
+    ['gift', t('Co miesiąc wyjątkowy przedmiot, którego nie ma w Sklepie'), t('Zostaje z Tobą na zawsze.')],
+    ['quill', t('Rozmowy z autorem'), t('Piszesz tam prosto do mnie, a pomysły stamtąd czytam w pierwszej kolejności.')],
+    ['ballot', t('Głosowania'), t('Zanim powstanie nowy moduł, wybierasz, jaki ma być.')],
+  ];
+  openSheet(
+    // It opens by itself, so it is read from its title, without a frame on the cross.
+    h('h2', { class: 'sheet-title insight-hello', tabindex: '-1', autofocus: true, text: t('Cześć!') }),
+    h(
+      'div',
+      { class: 'insight insight-welcome' },
+      line(t('Dziękuję za zakup Autorskiego Wglądu. To duże wsparcie i bardzo je doceniam, bo dzięki niemu Insight może dalej rosnąć.')),
+      line(t('Od dziś masz:')),
+      h('ul', { class: 'insight-rows' }, gains.map(([name, title, text]) => h('li', { class: 'insight-row' }, mark(name), h('div', { class: 'insight-row-text' }, h('strong', { text: tied(title) }), h('p', { class: 'muted', text: tied(text) }))))),
+      line(t('Na początek, jeśli masz już jakieś ciekawe pomysły – zachęcam do podrzucenia ich w Rozmowach.')),
+      line(t('Do zobaczenia w grze!')),
+      h('p', { class: 'insight-signature', text: AUTHOR }),
+      h('a', { class: 'button button--world', href: TALKS, text: t('Przejdź do Rozmów'), onClick: closeSheet }),
+    ),
+  );
+}
 
 // --- Its card in the Sklep Systemu -------------------------------------------
 
@@ -172,7 +209,7 @@ export function mountInsightPass(container) {
       keep(doorOf(pass));
       if (waited && pass.state === 'active') {
         forgetPayment();
-        passCame();
+        passCame(pass);
       }
     } catch (error) {
       if (turn !== asked) return;
@@ -364,7 +401,7 @@ export function mountInsightPass(container) {
       await response.complete('success').catch(() => {});
       forgetPlayOrder();
       show(done);
-      if (done.state === 'paid') passCame();
+      if (done.state === 'paid') passCame(done.pass);
       else toast(tied(t('Płatność czeka na potwierdzenie Google Play. Autorski Wgląd włączy się sam.')));
     } catch (error) {
       // Paid in Google Play, not taken yet: kept, and given to the server
@@ -616,7 +653,7 @@ export function mountInsightPass(container) {
     // The page tells of one it waited for itself.
     const waited = Boolean(pass?.waiting);
     await load();
-    if (!waited) passCame();
+    if (!waited) passCame(pass);
   }
 
   // Back from Google Play's page or the bank's, where he may have changed it;

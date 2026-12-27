@@ -6,9 +6,9 @@
 
 import { createArena } from '../arena.js';
 import { eventFigure, goldArt, itemSprite, materialSprite, monsterSprite, resourceArt } from '../art.js';
-// [Bractwa]
+// [Trofea]
 import { trophySprite } from '../art.js';
-// [/Bractwa]
+// [/Trofea]
 import { fill, h, icon } from '../dom.js';
 import { fightManaLine } from '../fight-mana.js';
 import { countOf, dateTimeFormat, formatMinutes, formatNumber, formatOffset } from '../format.js';
@@ -96,7 +96,7 @@ function pointsBox(report) {
   return box;
 }
 // Shown through t(), as the page loads its English after this module.
-const FIGHT_RESULTS = { true: 'wygrana', false: 'przegrana', null: 'odwrót' };
+const FIGHT_RESULTS = { true: 'wygrana', false: 'przegrana', null: 'remis' };
 const fightResult = (won) => t(FIGHT_RESULTS[String(won)]);
 const SWIPE_DISTANCE = 60;
 // The failed work cracks once the hammer's blows have rung out, and a gem
@@ -389,10 +389,10 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       h(open ? 'button' : 'span', { ...(open && { type: 'button', onClick: open }), class: 'ex-find', title: label, 'aria-label': label, vars: color ? { '--rarity': color } : {} }, art, many && h('span', { class: 'ex-find-count', text: many }));
     const place = state.content.regions.flatMap((region) => region.areas).find((one) => one.id === report.areaId);
     const finds = [
-      // [Bractwa]
-      // The trophies won first: on the Łowisko (#366) the hunt was for one.
+      // [Trofea]
+      // The trophies won first, as a hunt may be for one (#366).
       ...(report.trophies ?? []).map((trophy) => tile(trophySprite(trophy.id), { label: t('Trofeum: {trophy}', { trophy: trophy.name }) })),
-      // [/Bractwa]
+      // [/Trofea]
       ...report.items.map((item) => tile(itemSprite(item) ?? icon('chest', { size: 28 }), { label: item.name, color: item.color, open: () => findSheet(item) })),
       ...(summary.materials ?? []).map((material) => tile(materialIcon(material, 32), { label: capitalized(material.label), color: material.color, many: `×${formatNumber(material.count)}` })),
       ...(summary.firstMet ?? []).map((id) => tile(monsterSprite(id) ?? icon('beast', { size: 28 }), { label: `${t('Nowe w Bestiariuszu')}: ${place?.dangers?.find((danger) => danger.monsterId === id)?.name ?? ''}`, many: t('nowy') })),

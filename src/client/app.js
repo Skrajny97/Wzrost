@@ -72,6 +72,9 @@ import { mountGrounds, mountWorld, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
 import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
+// [Chata]
+import { mountHouse } from './screens/house.js';
+// [/Chata]
 import { mountShop } from './screens/shop.js';
 // [Autorski Wgląd]
 import { mountInsightPass, passCame } from './screens/insight-pass.js';
@@ -93,7 +96,7 @@ import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
 import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
-import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
+import { ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomMost, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
 import { askAboutChange } from './news-ask.js';
@@ -224,6 +227,11 @@ const ROUTES = [
   // menu): the board, or one building. The camp is a tab of its own
   // (`lit`), but not one to come back to with "Powrót".
   { pattern: /^#\/oboz(?:\/(?<building>[a-z0-9-]+))?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountCamp },
+  // [Chata]
+  // The Chata, the character's own house in the Obóz, a view below its board,
+  // or somebody else's by the name of its character (screens/house.js).
+  { pattern: /^#\/chata(?:\/(?<name>[^/]+))?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountHouse },
+  // [/Chata]
   // A hired companion's own page (companion-page.js, 1287 B; the author:
   // „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt”), from
   // its card in the camp's Kwatery, a view below them.
@@ -1272,7 +1280,7 @@ function zoomRow() {
   const show = () => {
     output.textContent = `${zoomLevel()}%`;
     farther.disabled = zoomLevel() <= ZOOM_MIN;
-    closer.disabled = zoomLevel() >= ZOOM_MAX;
+    closer.disabled = zoomLevel() >= zoomMost();
   };
   show();
   return h(

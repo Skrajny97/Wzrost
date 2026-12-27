@@ -265,6 +265,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "strengthByLevel",
         "attacksPerDay",
         "memberAttacks",
         "damage",
@@ -272,6 +273,12 @@
         "texts"
       ],
       "properties": {
+        "strengthByLevel": {
+          "type": "array",
+          "description": "Siła bestii, Leży i strażników Podboju według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+        },
         "$comment": {
           "type": "string"
         },
@@ -2469,12 +2476,31 @@
         "creatures": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["places", "guard", "boss", "own"],
+          "required": ["strengthByLevel", "guard", "own", "champions"],
           "properties": {
-            "places": { "$ref": "#/definitions/creatureNumbers" },
-            "guard": { "type": "object", "additionalProperties": false, "required": ["damage", "hp"], "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } } },
-            "boss": { "$ref": "#/definitions/creatureNumbers" },
-            "own": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+            "strengthByLevel": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["places", "boss"],
+              "properties": { "places": { "$ref": "#/definitions/creatureNumbers" }, "boss": { "$ref": "#/definitions/creatureNumbers" } }
+            },
+            "guard": {
+              "description": "Ile razy mocniejszy od innych stworów miejsca jest jego strażnik.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["damage", "hp"],
+              "properties": { "damage": { "type": "number", "exclusiveMinimum": 0 }, "hp": { "type": "number", "exclusiveMinimum": 0 } }
+            },
+            "own": {
+              "description": "Ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna (1 pominięte); 0: za mocny na strażnika.",
+              "type": "object",
+              "additionalProperties": { "type": "number", "minimum": 0 }
+            },
+            "champions": {
+              "description": "Własne ciosy i HP każdego bossa w Sercu na tle innych ([ciosy, HP]), żeby każdy był tak samo trudny.",
+              "type": "object",
+              "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
+            }
           }
         },
         "aims": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }, "heart": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } } },
@@ -2482,10 +2508,9 @@
         "heart": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["hour", "company", "deed", "weaker"],
+          "required": ["hour", "deed", "weaker"],
           "properties": {
             "hour": { "type": "integer", "minimum": 1, "maximum": 23 },
-            "company": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0, "maximum": 4 } },
             "deed": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
             "weaker": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
           }
@@ -2500,7 +2525,7 @@
       }
     },
     "creatureNumbers": {
-      "description": "Wiersze [poziom, ciosy, HP]: ile razy mocniejsze od zwykłego stwora tego poziomu są stwory Bramy, w linii prostej między wierszami.",
+      "description": "Siła stworów Bramy według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): wiersze [poziom stwora, ciosy, HP], między wierszami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
       "type": "array",
       "minItems": 1,
       "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
@@ -4956,7 +4981,6 @@
         "maxTeams",
         "battleHour",
         "league",
-        "battle",
         "reward",
         "chest",
         "backdrop",
@@ -5014,21 +5038,6 @@
                   }
                 }
               }
-            }
-          }
-        },
-        "battle": {
-          "description": "Bitwa drużyn (798 A): sędzia kończy ją po tylu ruchach co każdą walkę (balance.json combat.maxActions); wygrywa strona, której zostało razem więcej własnego HP (1496 A; obrażenia przyjęte przez przywołańce liczą się, jakby trafiły w postacie), a przy różnicy najwyżej drawMargin jest remis.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "drawMargin"
-          ],
-          "properties": {
-            "drawMargin": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
             }
           }
         },
@@ -5142,8 +5151,7 @@
             "noneNext",
             "noGuild",
             "how",
-            "limitWin",
-            "limitDraw",
+            "standstill",
             "errors",
             "rivalLabel",
             "teamsFor",
@@ -5517,16 +5525,7 @@
                 "minLength": 1
               }
             },
-            "limitWin": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 50,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "limitDraw": {
+            "standstill": {
               "type": "array",
               "minItems": 1,
               "maxItems": 50,

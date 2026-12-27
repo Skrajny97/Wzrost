@@ -12,7 +12,7 @@ import { cultivationRowMeta } from '../cultivation.js';
 
 // The names below are shown through t(), as the page loads its English
 // after this module.
-const RESULT_NAMES = { success: 'sukces', fainted: 'porażka', escaped: 'odwrót' };
+const RESULT_NAMES = { success: 'sukces', fainted: 'porażka', escaped: 'porażka' };
 // A profession's work, by the kind of its report, and its chip.
 const WORK_CHIPS = { herbs: 'zbieranie', potions: 'warzenie', items: 'wyrób', minerals: 'kopanie', jewels: 'szlifiernia', fish: 'połów', crops: 'uprawa', dishes: 'gotowanie' };
 

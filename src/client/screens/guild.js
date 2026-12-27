@@ -83,7 +83,7 @@ const TAB_KEY = 'insight-guild-tab';
 const MEMBER_SORT_KEY = 'insight-guild-member-sort';
 const RANKS = ['leader', 'deputy', 'member', 'novice'];
 const MEMBER_SORTS = [
-  { id: 'rank', label: 'Ranga', by: (a, b) => RANKS.indexOf(a.rank ?? a.role) - RANKS.indexOf(b.rank ?? b.role) },
+  { id: 'rank', label: 'Funkcja', by: (a, b) => RANKS.indexOf(a.rank ?? a.role) - RANKS.indexOf(b.rank ?? b.role) },
   { id: 'seen', label: 'Ostatnio online', by: (a, b) => Number(b.online) - Number(a.online) || (b.lastSeen ?? -1) - (a.lastSeen ?? -1) },
   { id: 'fame', label: 'Sława', by: (a, b) => (b.weekFame ?? 0) - (a.weekFame ?? 0) },
 ];

@@ -113,7 +113,7 @@ test('the Polityka says what the game does: no words of the chat to Apple', () =
 const PASS = ['autorski-wglad', 'authors-insight'];
 const withPass = (more = {}, today = '2027-01-10', insight = files.insight) => legalPages({ vars: { INSIGHT: 'on', ...more }, today, ...files, insight });
 
-test('„Autorski Wgląd”: its terms are there only where it is on, a draft still, with the numbers it is sold by', () => {
+test('„Autorski Wgląd”: its terms are there only where it is on, accepted by the author, with the numbers it is sold by', () => {
   assert.ok(PASS.every((name) => !on('2027-02-01', { INSIGHT: '' }).has(name)));
   const pages = withPass();
   const { rules, limits } = files.insight;
@@ -126,7 +126,7 @@ test('„Autorski Wgląd”: its terms are there only where it is on, a draft st
     assert.ok(!/[{}]/.test(html), name);
     assert.ok(html.includes(`<html lang="${lang}">`) && html.includes(`href="/${other}"`) && html.includes('noindex'));
     assert.equal(html.match(/<!--/g).length, 1);
-    assert.match(html, /<!-- A DRAFT awaiting the author's word/);
+    assert.match(html, /<!-- Accepted by the author on 27\.12\.2026/);
     // The version accepted with a purchase is the date on the page.
     const date = new Date(`${rules.termsVersion}T00:00:00Z`).toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
     assert.ok(text.includes(date), date);

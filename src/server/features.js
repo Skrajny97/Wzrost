@@ -67,6 +67,10 @@ let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
 let invasions = false;
+let house = false;
+let campBoard = false;
+let osadaBoard = false;
+let courtBoard = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -77,6 +81,7 @@ let statsByHand = false;
 let servers = false;
 let pace = '0';
 let heldPace = null;
+let server = '0';
 /** @type {string | undefined} */
 let epicSkins;
 
@@ -122,6 +127,10 @@ export function readFeatures(env) {
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
   invasions = env.INVASIONS === 'on';
+  house = env.HOUSE === 'on';
+  campBoard = env.CAMP_BOARD === 'on';
+  osadaBoard = env.OSADA_BOARD === 'on';
+  courtBoard = env.COURT_BOARD === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -132,6 +141,7 @@ export function readFeatures(env) {
   epicSkins = env.EPIC_SKINS;
   servers = env.SERVERS === 'on';
   pace = env.PACE || '0';
+  server = /^[1-9]$/.test(env.THIS_SERVER ?? '') ? env.THIS_SERVER : '0';
 }
 
 export const professionsOn = () => professions;
@@ -314,6 +324,30 @@ export const brotherhoodsOn = () => settlement && brotherhoods;
 // shows, its routes answer "not found" and an exploration asks the database
 // nothing more.
 export const invasionsOn = () => arena && invasions;
+// The Chata, a character's own house in the Obóz (house.js; DECISIONS.md,
+// „Chata: zasady, dane i serwer”), where HOUSE is "on": its rooms, looks and
+// guests, the visits and the Ranking's list of houses, and the creatures'
+// trophies with it; in the game from 0.8.96. Off, nothing of it shows: its
+// routes are not there and every other answer is as before it.
+export const houseOn = () => house;
+// The camp's and the Warownia's new board (src/client/camp-board.js;
+// DECISIONS.md, „Nowa plansza Obozu i Warowni”), where CAMP_BOARD is "on": in
+// place of the old one, with the Chata on it where HOUSE is on too, and with a
+// place of its own for each decoration; in the game from 0.8.96. Off, the camp
+// has its old board.
+export const campBoardOn = () => campBoard;
+// The Osada's new board (src/client/place-board.js, osada-board-plan.js;
+// DECISIONS.md, „Nowa plansza Osady”), where OSADA_BOARD is "on", in place of
+// the old one; in the game from 0.8.96.
+export const osadaBoardOn = () => osadaBoard;
+// The new board of the guild's gród (src/client/guild-board.js,
+// guild-court-plan.js; DECISIONS.md, „Nowa plansza grodu gildii”) and the siege on its
+// castle, where COURT_BOARD is "on" and GUILD_BOARD too, in place of the old one; in
+// the game from 0.8.96.
+export const courtBoardOn = () => guildBoard && courtBoard;
+// The creatures' trophies (#343, trophies.js in the engine) come with the
+// Bractwa module and with the Chata.
+export const trophiesOn = () => brotherhoodsOn() || house;
 // The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
 // Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of
 // the release that turns it on, whatever day it is (the author, 22.12.2026:
@@ -380,17 +414,12 @@ export const statsByHandOn = () => statsByHand;
 /** @param {{ since?: string, unfinished?: string[] }} item */
 export const epicSkinOn = (item) => epicSkinShown(item, epicSkins);
 export const epicSkinsState = () => epicSkins;
-// The server's pace (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
-// „Tempo serwera w jednym miejscu”): the number of a server with an entry
-// there, which says what its levels cost and from which level each part of
-// the game opens; "0" is the game. It travels as the switches above do:
-// content.js lays its numbers over the data once, the page gets them with the
-// content, and so does the iPhone app, whose code needs no mark for it. A
-// deployment never changes its PACE: its characters' XP would mean other
-// levels. When the numbers of an entry change, the characters' bars go along
-// once (slower-levels.js). The dev server takes another with --var
-// PACE:1, and a name without an entry ("data") plays the data's own numbers,
-// as most tests do.
+// The pace of the game (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
+// „Tempo serwera w jednym miejscu”): "0" on every server. content.js lays its
+// numbers over the data once, the page gets them with the content, and so does
+// the iPhone app, whose code needs no mark for it. When those numbers change,
+// the characters' bars go along once (slower-levels.js). Any other name
+// ("data") plays the data's own numbers, as most tests do.
 export const serverPace = () => heldPace ?? pace;
 // The pace of the deployment itself, and another one to play by until its
 // levels have come (slower-levels.js), or null.
@@ -399,9 +428,9 @@ export const ownPace = () => pace;
 export const holdPace = (id) => {
   heldPace = id;
 };
-// Which of the game's servers this is (door.js): "0", the game's own, or another
-// by its number. A pace may also have a name that is no server's.
-export const thisServer = () => (/^[1-9]$/.test(pace) ? pace : '0');
+// Which of the game's servers this is (THIS_SERVER, tools/servers.mjs; door.js):
+// "0", the game's own, or another by its number.
+export const thisServer = () => server;
 // Whether the game's servers are open to everybody, and so spoken of: SERVERS
 // is "on". For one account it is the door that says it (door.js, opensTo).
 export const serversOpen = () => servers;

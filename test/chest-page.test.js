@@ -165,19 +165,19 @@ test('„Przedmioty”: the chest and the bag in the bag\'s tiles; an item of th
 
 test('„Sortuj:” over both panes is one choice; by Tier, each Tier under its name, the rarest first within it', async () => {
   const kept = { chest: [...CHEST_ITEMS], bag: page.state.character.bag };
-  CHEST_ITEMS.push(item(13, 'Amulet lisa', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Tier II', classLevel: 10 }), item(14, 'Amulet wilka', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Tier III', classLevel: 25, rarity: 'common' }));
-  page.state.character.bag = [item(21, 'Amulet dzika', { tier: 'Tier I', classLevel: null }), item(22, 'Amulet łosia', { tier: 'Tier X', classLevel: 200, rarity: 'common' }), item(23, 'Amulet żubra', { tier: 'Tier X', classLevel: 200 })];
+  CHEST_ITEMS.push(item(13, 'Amulet lisa', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Ranga II', classLevel: 10 }), item(14, 'Amulet wilka', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Ranga III', classLevel: 25, rarity: 'common' }));
+  page.state.character.bag = [item(21, 'Amulet dzika', { tier: 'Ranga I', classLevel: null }), item(22, 'Amulet łosia', { tier: 'Ranga X', classLevel: 200, rarity: 'common' }), item(23, 'Amulet żubra', { tier: 'Ranga X', classLevel: 200 })];
   mountChest(holder, () => {});
   await settled();
   await tap(chip('items'));
   const row = () => withClass('bag-sort-options');
-  assert.deepEqual(row().map((one) => one.children.map((option) => option.textContent).join(' ')), Array(2).fill('Najnowsze Rzadkość Tier Poziom Rodzaj'));
+  assert.deepEqual(row().map((one) => one.children.map((option) => option.textContent).join(' ')), Array(2).fill('Najnowsze Rzadkość Ranga Poziom Rodzaj'));
   await tap(row()[0].children[2]);
   assert.deepEqual(row().map((one) => one.children[2].getAttribute('aria-pressed')), ['true', 'true']);
   const shown = (pane) => withClass('bag-grid', pane)[0].children.map((place) => (place.classList.contains('bag-tier') ? place.textContent : place.children[0].getAttribute('aria-label').split(',')[0]));
   const [inChest, inBag] = withClass('chest-pane');
-  assert.deepEqual(shown(inChest), ['Tier III', 'Amulet wilka', 'Tier II', 'Amulet lisa', 'Amulet kruka', 'Amulet sowy']);
-  assert.deepEqual(shown(inBag), ['Tier X', 'Amulet żubra', 'Amulet łosia', 'Tier I', 'Amulet dzika']);
+  assert.deepEqual(shown(inChest), ['Ranga III', 'Amulet wilka', 'Ranga II', 'Amulet lisa', 'Amulet kruka', 'Amulet sowy']);
+  assert.deepEqual(shown(inBag), ['Ranga X', 'Amulet żubra', 'Amulet łosia', 'Ranga I', 'Amulet dzika']);
   // Back as they were, for the tests after this one.
   await tap(row()[0].children[0]);
   CHEST_ITEMS.splice(0, CHEST_ITEMS.length, ...kept.chest);

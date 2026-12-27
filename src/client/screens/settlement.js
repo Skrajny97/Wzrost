@@ -47,6 +47,10 @@ import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { comeIn, sayWords, swell, uiMoving } from '../ui-fx.js';
+// [Nowa Osada]
+import { OSADA } from '../osada-board-plan.js';
+import { placeBoard, placeOver } from '../place-board.js';
+// [/Nowa Osada]
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
@@ -91,6 +95,12 @@ const RESIDENT_CARDS = 'cards';
 // Whether the Sala prób holds the Labirynt: where the game has it on and
 // the character has reached it (data/unlocks.json, 855 A).
 const labyrinthHere = () => Boolean(unlockInfo('labyrinth')) && isUnlocked('labyrinth');
+// Whether the Osada has its new board, where OSADA_BOARD is on.
+// [Nowa Osada]
+const drawnAnew = () => Boolean(state.content.osadaBoard);
+// [Nowa Osada: else]
+// const drawnAnew = () => false;
+// [/Nowa Osada]
 // The board's ground, in its pixels: a place's picture keeps its own size on it.
 const BOARD_WIDTH = 384;
 // Its shape, as styles.css draws it (.settlement-map, aspect-ratio 384 / 768).
@@ -396,14 +406,6 @@ export function mountSettlement(container, { params = {} } = {}) {
   // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
   const wornChip = (item) =>
     item.companion ? h('span', { class: 'chip', text: t('Nosi {name}', { name: item.companion.name }) }) : item.equipped && h('span', { class: 'chip', text: t('Założony') });
-  // In the Zaklinaczka's list, over it „Za darmo” for one with an affix she
-  // changes free (3338): one under the other, as both side by side pushed
-  // the window wider than a small phone (23.12.2026).
-  const affixChips = (item) => {
-    const free = item.hints?.some((hint) => hint.free) && h('span', { class: 'chip chip--free', text: t('Za darmo') });
-    const worn = wornChip(item);
-    return free && worn ? h('span', { class: 'item-row-chips' }, free, worn) : free || worn;
-  };
   // What a service's request names: the character's item by its id, or the
   // companion and the slot of one a companion wears.
   const itemTarget = (item) => (item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id });
@@ -534,13 +536,6 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
-  // The free changes of affixes of stats outside the wearer's class, for two
-  // weeks after the players began to give the points by hand (3338; the
-  // server's `freeUntil`): until when, on her card and over her work.
-  const freeNote = () =>
-    data.reforge.freeUntil &&
-    h('p', { class: 'system-hint settlement-free', text: t('Do {date} afiksy statystyk spoza Twojej klasy zmienisz za darmo. Każdy afiks raz.', { date: dayFormat.format(new Date(data.reforge.freeUntil - 1)) }) });
-
   // The words after an affix of a stat the player's form counts as another,
   // as after a line of an item's card (countedNote in character.js).
   const countedAs = (stat) => stat && h('span', { class: 'item-counted', text: `, ${t('u Ciebie jako {stat}', { stat })}` });
@@ -561,8 +556,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? h('p', { class: 'muted', text: t('Nie masz przedmiotów z afiksami do zaklęcia.') })
           : [
               h('p', { class: 'sheet-text', text: t('Wybierz przedmiot. Zaklinaczka zaklnie jeden jego afiks: wylosuje go od nowa.') }),
-              freeNote(),
-              servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item))),
+              servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), wornChip(item))),
             ],
       );
     }
@@ -580,16 +574,13 @@ export function mountSettlement(container, { params = {} } = {}) {
           takes: 'Zaklęcie weźmie: {pieces}.',
           rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
-        // One of a stat outside the class, in the weeks of the free changes.
-        const free = chosen !== null && item.hints?.[chosen]?.free === true;
-        const ready = chosen !== null && (free || (cost.goldShort === 0 && cost.materialReady));
+        const ready = chosen !== null && cost.goldShort === 0 && cost.materialReady;
         fill(
           body,
           h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item), wornChip(item)),
           // The cost first, seen at once.
-          free ? h('p', { class: 'settlement-free-cost', text: t('Ten afiks zmienisz za darmo, raz.') }) : cost.element,
-          freeNote(),
+          cost.element,
           h('p', { class: 'field-label', text: t('Afiks do zaklęcia') }),
           h(
             'div',
@@ -604,7 +595,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   type: 'button',
                   class: 'item-row trade-pick settlement-pick',
                   'aria-pressed': String(index === chosen),
-                  'aria-label': [label, hint.as && t('u Ciebie jako {stat}', { stat: hint.as }), hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć'), hint.free && t('za darmo')].filter(Boolean).join(', '),
+                  'aria-label': [label, hint.as && t('u Ciebie jako {stat}', { stat: hint.as }), hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć')].filter(Boolean).join(', '),
                   onClick: () => {
                     chosen = index;
                     draw();
@@ -617,7 +608,6 @@ export function mountSettlement(container, { params = {} } = {}) {
                   label,
                   countedAs(hint.as),
                   hint.worth && h('span', { class: 'affix-worth', text: t('Warto zakląć') }),
-                  hint.free && h('span', { class: 'affix-worth', text: t('Za darmo') }),
                 ),
                 pickMark(),
               );
@@ -627,11 +617,11 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('button', {
             type: 'button',
             class: 'button button--world',
-            text: chosen === null ? t('Wybierz afiks') : free ? t('Zaklnij za darmo') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
+            text: chosen === null ? t('Wybierz afiks') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
             disabled: !ready,
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen, ...(free && { free: true }) });
+                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen });
                 await load();
                 if (answer.pending) choose(answer.pending, { affix: chosen });
                 else showResult(answer.result, { affix: chosen });
@@ -1482,7 +1472,6 @@ export function mountSettlement(container, { params = {} } = {}) {
               itemHead(cardItem(data.reforge.items) ?? cardItem(data.imbue.items)),
             ),
           data.reforge.pending ? choiceCard(data.reforge.pending) : h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij afiks'), onClick: reforgeSheet }),
-          freeNote(),
           data.imbue && h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij żywioł'), onClick: imbueSheet }),
         ),
         withChest(['part'], starsCard),
@@ -1678,50 +1667,62 @@ export function mountSettlement(container, { params = {} } = {}) {
     return torch;
   }
 
-  // A place on the board: its picture at its own size on the ground, its
-  // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, on the oak when an acorn does, wherever the reward for
-  // a new standing waits with the resident, and on the Zaklinaczka's workshop
-  // when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026). One of
-  // the module that opens next (`lock`, placesShown) stands there grey, a
-  // padlock and its level under its name, and nothing waits in it (3558-A).
-  // It is no link, as a closed part of the Walka's board is none
-  // (combat-modes.js), but for the oak, whose window tells what will be there.
-  function placeLink(place) {
+  // Whether something waits at a place, a gold dot over it on the board: an
+  // order at the Tablica, a parcel at the Targowisko, an acorn on the oak,
+  // wherever the reward for a new standing waits with the resident, and at the
+  // Zaklinaczka's workshop tonight's Andrzejki fortune (andrzejki.js, 24.11.2026).
+  const placeWaits = (place) =>
+    !place.lock &&
+    ((place.id === 'board' && deliverable()) ||
+      (place.id === OAK && oakWaits(data)) ||
+      (place.id === 'market' && data.market?.waiting > 0) ||
+      (!place.soon && rewardWaits(place.resident, data)) ||
+      (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
+      (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit)));
+
+  // The way to a place from the board, as its link takes it. One of the module
+  // that opens next (`lock`, placesShown) stands there grey, a padlock and its
+  // level under its name (lockLine), and nothing waits in it (3558-A). It is no
+  // link, as a closed part of the Walka's board is none (combat-modes.js), but
+  // for the oak, whose window tells what will be there.
+  function placeWay(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
+    const shut = Boolean(place.lock) && place.id !== OAK;
+    return {
+      href: shut ? null : hash,
+      role: shut ? 'img' : null,
+      'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.lock ? t('{label}, zablokowane ({lock})', { label: place.name, lock: fromLevel(place.lock) }) : place.name,
+      // Where the narrator's Osada chapter points (narrator.js).
+      'data-guide': place.lock ? null : `osada-${place.id}`,
+      onClick: shut
+        ? null
+        : (event) => {
+            if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
+            event.preventDefault();
+            return oakWindow();
+          },
+    };
+  }
+  const lockLine = (place) => place.lock && h('span', { class: 'settlement-place-lock' }, icon('lock', { size: 12 }), fromLevel(place.lock));
+
+  // A place on the board: its picture at its own size on the ground, its name
+  // and its dot.
+  function placeLink(place) {
     // Under snow in the winter look (December, 1063, or the switch in the
     // Ustawienia earned by all the windows of Szczodre Gody).
     const art = settlementPlaceArt(place.id, Boolean(state.character?.winterLook));
-    const shut = Boolean(place.lock) && place.id !== OAK;
+    const way = placeWay(place);
     const link = h(
-      shut ? 'div' : 'a',
+      way.href ? 'a' : 'div',
       {
+        ...way,
         // `flip`: the building's picture mirrored, its front to the main road.
         class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.lock ? ' settlement-place--locked' : ''}${place.flip ? ' settlement-place--flip' : ''}${place.id === OAK ? ' settlement-place--oak' : ''}`,
-        href: shut ? null : hash,
-        role: shut ? 'img' : null,
         style: { left: `${place.x}%`, top: `${place.y}%` },
-        'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.lock ? t('{label}, zablokowane ({lock})', { label: place.name, lock: fromLevel(place.lock) }) : place.name,
-        // Where the narrator's Osada chapter points (narrator.js).
-        'data-guide': place.lock ? null : `osada-${place.id}`,
-        onClick: shut
-          ? null
-          : (event) => {
-              if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
-              event.preventDefault();
-              return oakWindow();
-            },
       },
       art ? h('span', { class: 'settlement-place-art-box' }, art) : h('span', { class: 'settlement-place-empty' }),
-      h('span', { class: 'settlement-place-label' }, place.name, place.lock && h('span', { class: 'settlement-place-lock' }, icon('lock', { size: 12 }), fromLevel(place.lock))),
-      !place.lock &&
-        ((place.id === 'board' && deliverable()) ||
-          (place.id === OAK && oakWaits(data)) ||
-          (place.id === 'market' && data.market?.waiting > 0) ||
-          (!place.soon && rewardWaits(place.resident, data)) ||
-          (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
-          (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
-        h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'settlement-place-label' }, place.name, lockLine(place)),
+      placeWaits(place) && h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
     if (art) {
       const size = () => (link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`);
@@ -1734,14 +1735,55 @@ export function mountSettlement(container, { params = {} } = {}) {
   // The board (question 73 A): the ground of Rozstaje, twice as tall as the
   // camp's (the author: "Ja to bym dał nawet z 2 razy większą tę Osadę"),
   // scrolling with the page, and its places.
-  function boardView() {
+  function groundWithPlaces() {
     const ground = settlementGround(Boolean(state.character?.winterLook));
     const part = dayPart();
+    return h(
+      'div',
+      // The camp's light of the hour in Poland (scenes.js), as on its board.
+      { class: `settlement-map settlement-map--${part}`, role: 'group', 'aria-label': t('Plansza Osady') },
+      ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
+      (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
+      placesShown(data.places).map(placeLink),
+      // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+      boardFireworks(),
+    );
+  }
+
+  // [Nowa Osada]
+  // The new one (place-board.js), from edge to edge of a phone, on a computer
+  // beside the title and what goes with it. It stays the same through every
+  // render, so that its drawings never blink.
+  let scene = null;
+  const placesNow = () => placesShown(data.places).filter(({ id }) => OSADA.places[id]);
+  const namedPlace = (place, at) =>
+    placeOver(at, OSADA.places[place.id], { ...placeWay(place), name: place.name, below: lockLine(place), shut: Boolean(place.lock), waits: placeWaits(place) });
+  function drawBoard() {
+    if (!scene || placeId) return;
+    scene.draw({ winter: Boolean(state.character?.winterLook), hour: dayPart(), places: placesNow().map(({ id, lock }) => ({ id, shut: Boolean(lock) })) }).catch(() => {});
+  }
+  function drawnBoard() {
+    scene ??= placeBoard({
+      plan: OSADA,
+      label: t('Plansza Osady'),
+      // Fireworks as on the old one.
+      over: (at) => [placesNow().map((place) => namedPlace(place, at)), boardFireworks()],
+      again: drawBoard,
+    });
+    return h('div', { class: 'board-map' }, scene.element);
+  }
+  // [/Nowa Osada]
+
+  function boardView() {
     fill(
       container,
       h(
         'div',
-        { class: 'settlement-board-view' },
+        // [Nowa Osada]
+        { class: `settlement-board-view${drawnAnew() ? ' settlement-board-view--drawn' : ''}` },
+        // [Nowa Osada: else]
+        // { class: 'settlement-board-view' },
+        // [/Nowa Osada]
         // [Bractwa]
         // On a computer the title and the oak's line stand beside the board
         // (styles.css), on a phone the title above it. With the Bractwa module
@@ -1761,19 +1803,13 @@ export function mountSettlement(container, { params = {} } = {}) {
           giftsCard(),
           standingsPanel(),
         ),
-        h(
-          'div',
-          // The camp's light of the hour in Poland (scenes.js), as on its board.
-          { class: `settlement-map settlement-map--${part}`, role: 'group', 'aria-label': t('Plansza Osady') },
-          ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
-          (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
-          placesShown(data.places).map(placeLink),
-          // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
-          boardFireworks(),
-        ),
+        // [Nowa Osada]
+        drawnAnew() && drawnBoard(),
+        // [/Nowa Osada]
+        !drawnAnew() && groundWithPlaces(),
       ),
     );
-    fitMap();
+    layBoard();
   }
 
   // On a computer the board fits the screen's height, shrunk evenly, as the
@@ -1824,10 +1860,16 @@ export function mountSettlement(container, { params = {} } = {}) {
       name.style.setProperty('--name-shift', `${Math.round((parseFloat(name.style.getPropertyValue('--name-shift')) || 0) + aside)}px`);
     }
   }
-  window.addEventListener('resize', fitMap);
-  const stopLayout = onLayoutChange(fitMap);
+  function layBoard() {
+    // [Nowa Osada]
+    drawBoard();
+    // [/Nowa Osada]
+    fitMap();
+  }
+  window.addEventListener('resize', layBoard);
+  const stopLayout = onLayoutChange(layBoard);
   // The page's letters, loaded after the first look, may move the board.
-  document.fonts?.ready.then(() => !gone && fitMap());
+  document.fonts?.ready.then(() => !gone && layBoard());
 
   // A place's heading, with the way back to the board, or to where else it was
   // opened from (`back`).
@@ -2035,7 +2077,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     unmount() {
       gone = true;
       clearTimeout(timer);
-      window.removeEventListener('resize', fitMap);
+      window.removeEventListener('resize', layBoard);
       stopLayout();
       market?.unmount();
       casino?.unmount();

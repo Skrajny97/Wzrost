@@ -22,7 +22,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPart, portalPieceOdds, portalPlaces, portalSeries, portalStage, portalSweep } from '../src/engine/index.js';
+import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPart, portalPieceOdds, portalPlaces, portalSeries, portalStage, strengthAt, portalSweep } from '../src/engine/index.js';
 import { say } from '../src/engine/text.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -75,12 +75,17 @@ describe('the Portale Systemu', () => {
     }
   });
 
-  test('a stage\'s creatures are stronger than an exploration\'s of their level (the author: "z trudniejszymi stworami niż w Eksploracji")', () => {
+  // Stronger than a creature's own numbers outside the trips (the author:
+  // „z trudniejszymi stworami niż w Eksploracji”). Since 27.12.2026 a trip's
+  // creatures hold their place's strength in numbers of their own, and the
+  // Portale stayed as hard as they were.
+  test('a stage\'s creatures are as strong as the Portale have them at its level (strengthByLevel)', () => {
     const plan = portalStage(40, 'strong', content);
-    const explored = encounterCombatants(plan.encounter, content);
+    const strength = strengthAt(40, rules.strengthByLevel);
+    const expected = encounterCombatants(plan.encounter, content, { strength, outside: true });
     const portal = portalFight({ character: newCharacter('warrior', { level: 40, classLevel: 40 }), equipped: [], name: 'Wędrowiec', portalId: 'gold', stage: 40, seed: 'strong' }, content).fights[0].enemiesView;
-    assert.ok(rules.strength.every((factor) => factor > 1));
-    portal.forEach((enemy, index) => assert.ok(enemy.maxHp > explored[index].maxHp, `${enemy.maxHp} vs ${explored[index].maxHp}`));
+    assert.ok(strength.every((factor) => factor > 1));
+    assert.deepEqual(portal.map((enemy) => enemy.maxHp), expected.map((enemy) => enemy.maxHp));
   });
 
   test('a stage holds the creatures of the land whose levels hold it, at its level', () => {

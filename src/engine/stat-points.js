@@ -113,23 +113,3 @@ export function statSentence(stat, character, content) {
   if (words.ownSkills && gives.skills > 0) return words.ownSkills;
   return words[character.classId] ?? words.own ?? words.side;
 }
-
-// Whether an affix of an item is of a stat outside the class of who wears it
-// (`character`: its classId and evolution, or a companion's), and was not
-// changed free yet (`freeReforged`: the places of the affixes that were):
-// such a one the Zaklinaczka changes free once for two weeks after the change
-// (3338). Not the armour's and the magic resistance's, which help everyone.
-/**
- * @param {Record<string, any>} item
- * @param {number} index
- * @param {Character} character
- * @param {Content} content
- * @returns {boolean}
- */
-export function affixOutside(item, index, character, content) {
-  if (!Number.isInteger(index)) return false;
-  const stat = item.affixes?.[index]?.stat;
-  if (!content.statIds.includes(stat) || (item.freeReforged ?? []).includes(index)) return false;
-  const as = statAsOf(gearKey(character.classId, character.evolution, content), content);
-  return !ownStatsOf(character, content).includes(as[stat] ?? stat);
-}

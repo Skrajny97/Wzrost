@@ -451,7 +451,7 @@ export function fiveTrip({ fighters, guard, strength, seed, record = false }, co
   let won = true;
   for (const { kind } of plan) {
     const members = groupOf(kind, { guard, fighters: units.length, level }, rng, content);
-    const enemies = encounterCombatants(/** @type {any} */ ({ members }), content, { strength: [forFighters.damage[count] * strength ** blow, forFighters.hp[count] * strength ** (1 - blow)] });
+    const enemies = encounterCombatants(/** @type {any} */ ({ members }), content, { strength: [forFighters.damage[count] * strength ** blow, forFighters.hp[count] * strength ** (1 - blow)], outside: true });
     const allies = units.map((unit, index) => ({ ...unit, hp: hp[index] }));
     const fight = simulateFight({ allies, enemies, rng, content, record, trait: area.trait });
     const left = units.map((unit) => Math.max(0, /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)).hp));

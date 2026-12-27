@@ -105,14 +105,14 @@ describe('the teams through the API', () => {
   // then `more` with it.
   async function settledHere(strength, more = () => null) {
     readFeatures(FLAGS);
-    const { creatures } = gameContent().guilds.map.teams;
-    const kept = creatures.boss;
-    creatures.boss = [[1, strength, strength]];
+    const { strengthByLevel } = gameContent().guilds.map.teams.creatures;
+    const kept = strengthByLevel.boss;
+    strengthByLevel.boss = [[1, strength, strength]];
     try {
       await settleMaps(await db(), now);
       return await more();
     } finally {
-      creatures.boss = kept;
+      strengthByLevel.boss = kept;
     }
   }
   const EASY = 1e-6;

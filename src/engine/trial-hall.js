@@ -4,15 +4,15 @@
 // przejście odblokowuje dostęp do wyższej instancji niż dopuszczalna” and
 // „620 B, ale taniej wejście albo i za darmo raz dziennie”. Its trial is for
 // the next place the class level has not opened yet: two of the place's
-// encounters and its elite, one after another, at the place's first level
-// and as strong as on an exploration there (exploreStrength). The HP does
+// encounters and its elite, one after another, at the place's first level,
+// as strong as the hall has them there (strengthByLevel). The HP does
 // not come back between the fights; the healing potions of the bag work as
 // on an exploration, and the companions ready to go fight beside the
 // character. Passing all three opens the place for the character for good,
 // one place before its class level does (`early`). Pure: the seed is the
 // server's.
 
-import { combatantView, exploreStrength, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
 import { addCounts, materialDrops, materialsText } from './crafting.js';
@@ -106,7 +106,7 @@ export function trialHallFights({ character, equipped, name, area, seed, potions
   const pace = explorationPace(hall.rewardMinutes, content);
   const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
   const partyXp = 1 - companions.length * content.settlement.companions.xpCost;
-  const strength = exploreStrength(area, character.level, content);
+  const strength = strengthAt(area.minLevel, hall.strengthByLevel);
   const player = playerCombatant(/** @type {any} */ ({ character, equipped, name, area }), content);
   /** @type {Record<string, number>} */
   const left = { ...potions };
@@ -129,8 +129,7 @@ export function trialHallFights({ character, equipped, name, area, seed, potions
   let won = true;
   for (const [index, encounter] of trialEncounters(area, seed, content).entries()) {
     /** @type {Record<string, any>[]} */
-    // From the character's class level 250 stronger (the myth game).
-    const enemies = encounterCombatants(encounter, content, /** @type {any} */ ({ strength, classLevel: character.classLevel ?? 0 }));
+    const enemies = encounterCombatants(encounter, content, { strength, outside: true });
     const kit = fightPotions(left, healBelow ?? content.potionUse?.healBelow, content);
     const ally = {
       ...player,

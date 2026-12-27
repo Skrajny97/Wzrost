@@ -14,13 +14,14 @@
 // place won opening the next. A trip is its fights one after another, the
 // place's guard with some of its own last (teamTrip).
 //
-// The creatures have the team's level (teamLevel), said beside the guard,
-// and at that level the numbers that are theirs in the data (`creatures`),
-// the same for whoever meets them: nothing about them comes from the class,
-// the number, the forms or the gear of who came (the author, 27.12.2026:
-// „Nie chcemy takich sztucznych mnożników, serio”). The numbers are set by
-// tools/guild-teams-sim.mjs so that a usual team wins as often as `aims`
-// says.
+// The creatures have the team's level (teamLevel), said beside the guard. As
+// in every place outside the trips each has its own numbers from there
+// (outsideTrips in combatant.js) and the Brama's table by its level
+// (`creatures.strengthByLevel`), the same for whoever meets it: nothing about
+// it comes from the class, the number, the forms or the gear of who came
+// (the author, 27.12.2026: „Nie chcemy takich sztucznych mnożników,
+// serio”). The numbers are set by tools/guild-teams-sim.mjs so that a usual
+// team wins as often as `aims` says.
 //
 // On Sunday all the teams that have passed their road strike the boss at once
 // (heartFight), each at its own level: there is one of him for every team, the
@@ -32,13 +33,12 @@
 // Pure: the time, the members and the seeds are the server's.
 
 import { simulateFight } from './combat.js';
-import { combatantView, playerCombatant } from './combatant.js';
+import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { ownShares } from './guild-beast.js';
 import { gateRarities } from './guild-gate.js';
 import { fiveLevel, landGuards } from './guild-map.js';
 import { encounterCombatants } from './hunt.js';
 import { randomItem } from './items.js';
-import { curveAt } from './progression.js';
 import { createRng, shuffled } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -50,7 +50,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ seats: { role: Role, classId?: string }[], places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { places: number[][], guard: { damage: number, hp: number }, boss: number[][], own: Record<string, number> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, company: number[], deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
+ * @returns {{ seats: { role: Role, classId?: string }[], places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
  */
 const rules = (content) => content.guilds.map.teams;
 
@@ -189,43 +189,44 @@ const unitsOf = (fighters, area, content) =>
 /** @param {{ level: number }[]} people */
 export const teamLevel = (people) => fiveLevel(people.map((character) => ({ character })));
 
-// How many times the blows and the HP of a plain creature of the level those
-// of the Brama have, from their row of numbers in the data (`table`: [level,
-// blows, HP], straight between two of them); a guard and a boss with a number
-// of its own (`creatures.own`: how much harder it is, or easier, than the
-// others) has that in its HP.
+// How many times the blows and the HP of a creature of the level those of the
+// Brama have: by the table of its places, all on the trip to a guard as many
+// times more as it has in `creatures.own` (some places' creatures are harder
+// than others' of the same level, and this makes every trip as hard), and the
+// guard itself as many times those as `creatures.guard` says; or the boss in
+// the Serce, by a table of his own, each of the champions with his own blows
+// and HP on top (`champions`).
 /**
- * @param {number[][]} table
- * @param {number} level
+ * @param {{ level: number, guard?: string | null }} place
  * @param {Content} content
- * @param {string | null} [monsterId]
  * @returns {number[]}
  */
-function numbersAt(table, level, content, monsterId = null) {
-  const own = monsterId === null ? 1 : (rules(content).creatures.own[monsterId] ?? 1);
-  return [curveAt(table.map(([at, damage]) => [at, damage]), level), curveAt(table.map(([at, , hp]) => [at, hp]), level) * own];
-}
-
-// The place's guard with `count` of the place's others beside it, or a group of
-// those alone; each with its numbers at the level, however many there are. None
-// beside the guard is of its kind, as it is stronger than those.
+const placeStrength = ({ level, guard = null }, content) => strengthAt(level, rules(content).creatures.strengthByLevel.places).map((one) => one * (guard === null ? 1 : (rules(content).creatures.own[guard] ?? 1)));
 /**
- * @param {{ chief?: Warden | null, champion?: boolean, areaId: string, level: number, count: number, table: number[][] }} fight
+ * @param {{ level: number, monsterId: string }} boss
+ * @param {Content} content
+ * @returns {number[]}
+ */
+const bossStrength = ({ level, monsterId }, content) => strengthAt(level, rules(content).creatures.strengthByLevel.boss).map((one, index) => one * (rules(content).creatures.champions[monsterId]?.[index] ?? 1));
+
+// The chief of a fight with `count` of the place's others beside it, or a group of
+// those alone; each with its numbers at the level (`others`, `strength` of the
+// chief), however many there are. None beside the chief is of its kind, as it
+// is stronger than those.
+/**
+ * @param {{ chief?: string | null, champion?: boolean, strength?: number[], others: number[], areaId: string, level: number, count: number }} fight
  * @param {ReturnType<typeof createRng>} rng
  * @param {Content} content
  * @returns {Record<string, any>[]}
  */
-function foesOf({ chief = null, champion = false, areaId, level, count, table }, rng, content) {
-  const { places, guard } = rules(content).creatures;
+function foesOf({ chief = null, champion = false, strength = [1, 1], others, areaId, level, count }, rng, content) {
   /** @type {string[][]} */
-  const groups = content.areasById[areaId].encounters.map((/** @type {{ monsters: string[] }} */ one) => one.monsters.filter((id) => id !== chief?.monsterId)).filter((/** @type {string[]} */ one) => one.length > 0);
+  const groups = content.areasById[areaId].encounters.map((/** @type {{ monsters: string[] }} */ one) => one.monsters.filter((id) => id !== chief)).filter((/** @type {string[]} */ one) => one.length > 0);
   const own = count > 0 && groups.length > 0 ? rng.pick(groups) : [];
   const members = Array.from({ length: own.length > 0 ? count : 0 }, (_, index) => ({ monsterId: own[index % own.length], level }));
-  const [damage, hp] = chief ? numbersAt(table, level, content, chief.monsterId) : [1, 1];
-  const strength = champion ? [damage, hp] : [damage * guard.damage, hp * guard.hp];
   return [
-    ...(chief ? encounterCombatants(/** @type {any} */ ({ ...(champion && { champion }), members: [{ monsterId: chief.monsterId, level }] }), content, { strength, groupFactor: 1 }) : []),
-    ...(members.length > 0 ? encounterCombatants(/** @type {any} */ ({ members }), content, { strength: numbersAt(places, level, content), groupFactor: 1 }) : []),
+    ...(chief ? encounterCombatants(/** @type {any} */ ({ ...(champion && { champion }), members: [{ monsterId: chief, level }] }), content, { strength, groupFactor: 1, outside: true }) : []),
+    ...(members.length > 0 ? encounterCombatants(/** @type {any} */ ({ members }), content, { strength: others, groupFactor: 1, outside: true }) : []),
   ].map((unit, index) => ({ ...unit, id: `e${index}` }));
 }
 
@@ -243,6 +244,8 @@ export function teamTrip({ fighters, guard, seed, record = false }, content) {
   const area = content.areasById[guard.areaId];
   const level = teamLevel(fighters.map(({ character }) => /** @type {any} */ (character)));
   const units = unitsOf(fighters, area, content);
+  const others = placeStrength({ level, guard: guard.monsterId }, content);
+  const strength = [others[0] * creatures.guard.damage, others[1] * creatures.guard.hp];
   // Fewer of them for fewer who go.
   const count = (/** @type {number[]} */ most) => most[Math.min(units.length, most.length) - 1];
   /** @type {number[]} */
@@ -251,7 +254,7 @@ export function teamTrip({ fighters, guard, seed, record = false }, content) {
   const fights = [];
   let won = true;
   for (const part of plan) {
-    const enemies = foesOf({ ...(part.kind === 'guard' && { chief: guard }), areaId: guard.areaId, level, count: count(part.kind === 'guard' ? company : groups), table: creatures.places }, rng, content);
+    const enemies = foesOf({ ...(part.kind === 'guard' && { chief: guard.monsterId, strength }), others, areaId: guard.areaId, level, count: count(part.kind === 'guard' ? company : groups) }, rng, content);
     const allies = units.map((unit, index) => ({ ...unit, hp: hp[index] }));
     const fight = simulateFight({ allies, enemies, rng, content, record, trait: area.trait });
     const left = units.map((unit) => Math.max(0, /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)).hp));
@@ -299,13 +302,14 @@ export const heartWeakened = ({ deeds, teams }, content) => Math.min(rules(conte
 
 // The boss as a team of a level meets him, with `count` of his own.
 /** @param {{ boss: Warden, level: number, count: number }} strike @param {ReturnType<typeof createRng>} rng @param {Content} content */
-const bossOf = ({ boss, level, count }, rng, content) => foesOf({ chief: boss, champion: true, areaId: boss.areaId, level, count, table: rules(content).creatures.boss }, rng, content);
+const bossOf = ({ boss, level, count }, rng, content) => foesOf({ chief: boss.monsterId, champion: true, strength: bossStrength({ level, monsterId: boss.monsterId }, content), others: placeStrength({ level }, content), areaId: boss.areaId, level, count }, rng, content);
 /** @param {{ boss: Warden, level: number }} strike @param {Content} content @returns {number} */
 export const bossHp = ({ boss, level }, content) => bossOf({ boss, level, count: 0 }, createRng(''), content)[0].maxHp;
 
 // One team's fight with the boss at the team's level: the bar holds the HP of
 // one of him for each of `teams`, less `weaker`, and the team strikes it as
-// long as it stands, so one that has beaten its own goes on for the others.
+// long as it stands and an attack on a common bar lasts (`attackMoves`), so
+// one that has beaten its own goes on for the others.
 // What he does with a share of his HP he does with that of one of him, not of
 // the bar (ownShares, guild-beast.js). `took`: the part of the bar the team
 // took.
@@ -314,7 +318,7 @@ export const bossHp = ({ boss, level }, content) => bossOf({ boss, level, count:
  * @param {Content} content
  */
 export function heartFight({ fighters, boss, teams, weaker, seed, record = false }, content) {
-  const { company } = rules(content).heart;
+  const { company } = rules(content);
   const rng = createRng(`${seed}:heart`);
   const area = content.areasById[boss.areaId];
   const level = teamLevel(fighters.map(({ character }) => /** @type {any} */ (character)));
@@ -323,7 +327,7 @@ export function heartFight({ fighters, boss, teams, weaker, seed, record = false
   const hp = Math.max(1, Math.round(chief.maxHp * teams * (1 - weaker)));
   const foe = { ...chief, maxHp: hp, hp, ...ownShares(/** @type {any} */ (chief), { hp, maxHp: hp }), boss: true };
   const enemies = [foe, ...own];
-  const fight = simulateFight({ allies, enemies, rng, content, record, trait: area.trait });
+  const fight = simulateFight({ allies, enemies, rng, content, record, trait: area.trait, maxActions: content.balance.combat.attackMoves });
   const left = Math.max(0, /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ one) => one.id === chief.id)).hp);
   return {
     took: (hp - Math.min(hp, left)) / hp,
@@ -331,6 +335,8 @@ export function heartFight({ fighters, boss, teams, weaker, seed, record = false
     fight: {
       kind: 'heart',
       won: fight.won === true,
+      // The attack's time was up, with both sides on their feet.
+      ...(fight.won === null && { over: true }),
       ...(record && { allies: allies.map((unit) => combatantView(unit, level, content)), enemies: enemies.map((unit) => combatantView(unit, level, content)), events: fight.events }),
     },
   };

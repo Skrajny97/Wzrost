@@ -49,7 +49,6 @@ import {
 import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
-import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -88,6 +87,8 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takePoints } from './house.js';
+import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { answerAsking, askTeam, dismissFromTeam, foundTeam, getTeamChance, getTeamTrips, leaveTeam, sendTeam, withdrawAsking } from './guild-teams.js';
@@ -135,7 +136,7 @@ import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { chooseServer, listServers } from './servers.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, thisServer } from './features.js';
+import { conquestOn, englishOn, guildBoardOn, guildWarsOn, houseOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -216,6 +217,9 @@ import { replayTutorial, seeTutorial, setTutorialSettings } from './tutorial.js'
 import { countPlayMinute } from './play-time.js';
 import { exchangeParts, startCrafting } from './workshop.js';
 
+// Each route by its method and address, with what answers it, and one of a
+// part of the game that may be off with its switch: off, there is no such
+// address.
 const routes = [
   ['GET', '/api/health', health],
   ['POST', '/api/auth/register', register],
@@ -529,6 +533,24 @@ const routes = [
   ['POST', '/api/camp/sell', sellToSpirit],
   // The Zbieracz Systemu by the Skrzynia Konta (camp.js).
   ['POST', '/api/camp/collector', buyCollector],
+  // The Chata, a house of one's own in the Obóz (house.js), and what others
+  // see of it and leave in it (house-visits.js).
+  ['GET', '/api/house', getHouse, houseOn],
+  ['POST', '/api/house/build', buildRoom, houseOn],
+  ['POST', '/api/house/cancel', cancelBuild, houseOn],
+  ['POST', '/api/house/look', chooseLook, houseOn],
+  ['POST', '/api/house/look/buy', buyLook, houseOn],
+  ['GET', '/api/house/trophies', getTrophies, houseOn],
+  ['POST', '/api/house/wall', hangTrophies, houseOn],
+  ['POST', '/api/house/guest', answerGuest, houseOn],
+  ['POST', '/api/house/points', takePoints, houseOn],
+  ['POST', '/api/house/attic', searchAttic, houseOn],
+  ['GET', '/api/house/common', getCommon, houseOn],
+  ['GET', '/api/house/visit/:name', visitHouse, houseOn],
+  ['POST', '/api/house/visit', countVisit, houseOn],
+  ['POST', '/api/house/like', likeHouse, houseOn],
+  ['POST', '/api/house/book', signBook, houseOn],
+  ['POST', '/api/house/book/delete', tearEntry, houseOn],
   // „Ozdoby Obozu”: a decoration owned turned on or off (winter.js).
   ['POST', '/api/camp/decorations', switchCampDecoration],
   ['POST', '/api/camp/decorations/buy', buyCampDecoration],
@@ -980,7 +1002,7 @@ const routes = [
   ['POST', '/api/test/events', chooseTestEvent],
   ['POST', '/api/test/introduction', testIntroduction],
   ['POST', '/api/test/back', backFromTest],
-].map(([method, pattern, handler]) => ({ method, parts: pattern.split('/'), handler }));
+].map(([method, pattern, handler, on = () => true]) => ({ method, parts: pattern.split('/'), handler, on }));
 
 // Returns the :params of a matching pattern, or null. A parameter that is
 // not a valid escape ("%E0%A4%A") matches nothing, so the address is not
@@ -1047,6 +1069,9 @@ export default {
       // The last fights of the invaded explorations that ended (invasions.js),
       // before the notices of them, where INVASIONS is on.
       () => settleInvasions(env.DB, controller.scheduledTime),
+      // The houses whose room was finished or whose trophies have grown, for
+      // the Ranking by their Wystrój (house.js), where HOUSE is on.
+      () => settleHouses(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),
@@ -1156,7 +1181,7 @@ async function answer(request, env, url, guest = null) {
     }
     const matching = routes
       .map((route) => ({ route, params: match(route.parts, url.pathname) }))
-      .filter(({ params }) => params);
+      .filter(({ route, params }) => params && route.on());
     if (matching.length === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
     const found = matching.find(({ route }) => route.method === request.method);
     if (!found) {
@@ -1178,7 +1203,6 @@ async function answer(request, env, url, guest = null) {
     // Before anything here reads a bar (slower-levels.js).
     await levelsReady(env, now);
     await fridaysReady(env.DB, now);
-    await statsByHandSince(env.DB, now);
     await gladeSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params, ...(guest && { guest }) });
   } catch (error) {

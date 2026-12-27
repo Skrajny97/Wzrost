@@ -110,7 +110,12 @@ test('a summon whose skill draws no blow of its own strikes as its creature, its
   assert.equal(summonKind({ summon: 'ancient-herd', figure: 'aurochs' }, { skill: 'ancient-herd' }, 0), 'charge');
   assert.equal(summonKind({ summon: 'ancient-herd', figure: 'aurochs' }, { skill: 'ancient-herd' }, 1), 'gore');
   const elemental = { summon: 'elemental-summon', figure: 'elemental' };
-  assert.deepEqual(['fire', 'frost', 'lightning'].map((of) => summonKind(elemental, { skill: 'elemental-summon', of })), ['fireball', 'frost-breath', 'shock']);
+  assert.deepEqual(['fire', 'frost', 'lightning'].map((of) => summonKind(elemental, { skill: 'elemental-summon', of })), ['fireball', 'icicles', 'shock']);
+  // Ice, not a stream that looks like water (the author, 27.12.2026), and
+  // the target lights up in the element's tone; no creature strikes so.
+  const palettes = { ...TONES, ...Object.fromEntries(KINDS.map((kind) => [kind, {}])) };
+  assert.deepEqual(['fireball', 'icicles', 'shock'].map((kind) => creatureTone(elemental, kind, palettes)), ['fire', 'frost', 'lightning']);
+  assert.equal(CREATURE_BLOWS.icicles, undefined);
   // Not a summon: none, and a creature's or a character's own sound.
   assert.equal(summonKind({ monsterId: 'bear', figure: 'bear' }, { skill: 'bear-summon' }), null);
   assert.equal(summonSound({ monsterId: 'wolf', sound: 'bite' }), 'bite');

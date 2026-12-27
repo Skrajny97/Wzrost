@@ -1,10 +1,11 @@
 // The Brama Wypraw with teams (src/engine/guild-teams.js, data/guilds.json
-// `map.teams`): the numbers its creatures have at each level (`creatures`),
+// `map.teams`): the numbers its creatures have at each level
+// (`creatures.strengthByLevel`, on the numbers they have outside the trips),
 // found on teams of the live game's usual characters (tools/usual-characters.mjs,
 // sums of the whole game alone), and how often teams of every make then win.
-// The numbers belong to a level, and to a guard or a boss (`own`), never to
-// who comes: the same creature is the same for everybody (the author,
-// 27.12.2026).
+// The numbers belong to a level, to a guard's place (`own`) and to a boss
+// (`champions`), never to who comes: the same creature is the same for
+// everybody (the author, 27.12.2026).
 //
 // A member is its class's usual character of the level, as one of the forms
 // of its stage, drawn as often as the live game's characters have each
@@ -13,12 +14,12 @@
 // the healer's, anybody in the others.
 //
 //   node tools/guild-teams-sim.mjs                      how often each make of a team, and one of 4, 3 and 2, wins
-//   node tools/guild-teams-sim.mjs --fit                 the rows of `creatures.places`
-//   node tools/guild-teams-sim.mjs --fit-boss            those of `creatures.boss`, for one team alone
-//   node tools/guild-teams-sim.mjs --every-guard > each  how strong a guard may be at levels 70, 155 and 235 for a team to
-//                                                        win against each (a quarter of an hour)
-//   … --every-boss > bosses                              the same of the champions in the Serce
-//   node tools/guild-teams-sim.mjs --own each            `creatures.own` from either: how much easier or harder each is
+//   node tools/guild-teams-sim.mjs --fit                 the rows of `strengthByLevel.places`
+//   node tools/guild-teams-sim.mjs --fit-boss            those of `strengthByLevel.boss`
+//   node tools/guild-teams-sim.mjs --every-guard > each  how strong the creatures on the trip to each guard may be at levels
+//                                                        70, 155 and 235 for a team to win (a quarter of an hour)
+//   node tools/guild-teams-sim.mjs --own each            `creatures.own` from it: how many times stronger than on the others
+//   … --every-boss > bosses, then --own bosses           `creatures.champions`, the same of those in the Serce
 //   node tools/guild-teams-sim.mjs --nights              how often 1, 2, 3 and 6 teams beat the boss, with nothing, 18% and 36% off
 //   … --levels 60,225 --guards 6 --trips 150 --set rest=0.4
 
@@ -130,27 +131,23 @@ const withRules = (content, more) => ({ ...content, guilds: { ...content.guilds,
 // How a strength found (`met`) stands in a row of the data: that many times
 // PLAIN's blows and HP, more of it in the blows, so the fights at every level
 // are about as long.
-const PLAIN = { places: [3.1, 6], boss: [5, 5] };
+const PLAIN = [3.1, 6];
 const BLOW = 0.7;
-const rowOf = (kind, level, met) => [level, Number((PLAIN[kind][0] * met ** BLOW).toPrecision(3)), Number((PLAIN[kind][1] * met ** (1 - BLOW)).toPrecision(3))];
-const HALF = 0.18;
+const rowOf = (level, met) => [level, Number((PLAIN[0] * met ** BLOW).toPrecision(3)), Number((PLAIN[1] * met ** (1 - BLOW)).toPrecision(3))];
 
 // The strength at which `aim` of the usual teams of the roster win at `level`,
 // against each of `guards` in turn: up a little after a trip won, down after
-// one lost, the average of the later two thirds. `kind`: of the places, or of
-// the boss in the Serce against one team alone that did half of its deeds for
-// the guild (HALF); `own`: of the guard or the boss itself, in its HP.
-export function strengthAt({ level, guards, aim, trips, roster, seed = 'fit', first = 1, kind = 'places', own = false }, content) {
-  const rng = engine.createRng(`${seed}:${level}:${kind}`);
+// one lost, the average of the later two thirds. `own`: of the creatures on
+// the trip to that guard, against those on the others.
+export function strengthFor({ level, guards, aim, trips, roster, seed = 'fit', first = 1, own = false }, content) {
+  const rng = engine.createRng(`${seed}:${level}:places`);
   const { creatures } = content.guilds.map.teams;
   let at = Math.log(first);
   let [sum, of] = [0, 0];
   for (let trip = 0; trip < trips; trip++) {
     const guard = guards[trip % guards.length];
-    const game = withRules(content, { creatures: own ? { ...creatures, own: { [guard.monsterId]: Math.exp(at) } } : { ...creatures, [kind]: [rowOf(kind, 1, Math.exp(at))] } });
-    const fighters = teamOf(rng, roster);
-    const tried = `${seed}:${level}:${trip}`;
-    const won = kind === 'boss' ? engine.heartFight({ fighters, boss: guard, teams: 1, weaker: HALF, seed: tried }, game).took >= 1 : engine.teamTrip({ fighters, guard, seed: tried }, game).won;
+    const game = withRules(content, { creatures: own ? { ...creatures, own: { [guard.monsterId]: Math.exp(at) } } : { ...creatures, strengthByLevel: { ...creatures.strengthByLevel, places: [rowOf(1, Math.exp(at))] } } });
+    const { won } = engine.teamTrip({ fighters: teamOf(rng, roster), guard, seed: `${seed}:${level}:${trip}` }, game);
     const by = 0.05 * Math.max(1, 12 * (1 - (5 * trip) / trips));
     at += won ? by * (1 - aim) * 2 : -by * aim * 2;
     if (trip >= trips / 3) [sum, of] = [sum + at, of + 1];
@@ -158,24 +155,90 @@ export function strengthAt({ level, guards, aim, trips, roster, seed = 'fit', fi
   return Math.exp(sum / of);
 }
 
-// What each guard or champion could be, a line of JSON each.
-function everyOne(levels, trips, content, kind) {
+// The boss in the Serce. How much a team does to him before it falls or its
+// attack is over does not come from his HP, so it is counted once on a bar
+// without an end (`MANY` of him), for `trips` teams against each of `bosses`
+// in turn: `did`, in the HP of the data's row, and the part of them that
+// stood to the end (`stood`).
+const MANY = 60;
+const HALF = 0.18;
+function attacks({ level, bosses, row, trips, roster }, content) {
+  const { creatures } = content.guilds.map.teams;
+  const game = withRules(content, { creatures: { ...creatures, strengthByLevel: { ...creatures.strengthByLevel, boss: [[1, ...row]] } } });
+  const rng = engine.createRng(`boss:${level}`);
+  const tried = Array.from({ length: trips }, (_, trip) => engine.heartFight({ fighters: teamOf(rng, roster), boss: bosses[trip % bosses.length], teams: MANY, weaker: 0, seed: `boss:${level}:${trip}` }, game));
+  return { did: tried.map(({ took }) => took * MANY * row[1]), stood: tried.filter(({ fight }) => fight.over).length / trips };
+}
+// The HP of one of him at which `teams` like these, with half of their deeds
+// done for the guild (HALF), take all of their bar `aim` of the times.
+function hpFor(did, aim, teams = 3) {
+  const rng = engine.createRng('nights');
+  const nights = Array.from({ length: 4000 }, () => Array.from({ length: teams }, () => rng.pick(did)).reduce((sum, one) => sum + one, 0) / teams).sort((a, b) => b - a);
+  return nights[Math.round(aim * nights.length)] / (1 - HALF);
+}
+// His blows and HP at a level: he strikes so hard that half of the usual teams
+// fall before their attack is over, and has the HP at which three of them win
+// as often as `aims.heart` says. So it matters who guards and heals, and one
+// team stands before him about as well as six.
+export function bossRow({ level, bosses, trips, roster }, content) {
   const { aims } = content.guilds.map.teams;
+  let row = [1, 5];
+  let [low, high] = [Math.log(0.05), Math.log(500)];
+  for (let turn = 0; turn < 9; turn++) {
+    const blows = Math.exp((low + high) / 2);
+    // What he heals goes by his HP, so that follows with half a step.
+    const { did, stood } = attacks({ level, bosses, row: [blows, row[1]], trips, roster }, content);
+    row = [blows, Math.max(0.05, Math.sqrt(row[1] * Math.max(row[1] / 20, hpFor(did, aims.heart))))];
+    if (stood > 0.5) low = Math.log(blows);
+    else high = Math.log(blows);
+  }
+  return row;
+}
+const row3 = (level, row) => [level, ...row.map((one) => Number(one.toPrecision(3)))];
+
+// How much stronger the creatures on the trip to each guard could be, and what
+// row of its own each champion would have, a line of JSON each.
+function everyOne(levels, trips, content, kind) {
+  const { aims, creatures } = content.guilds.map.teams;
+  const bare = withRules(content, { creatures: { ...creatures, champions: {} } });
   for (const level of levels) {
     const roster = rosterAt(level, content);
-    for (const guard of kind === 'boss' ? allChampions(content) : allGuards(content)) console.log(JSON.stringify({ level, ...guard, times: Number(strengthAt({ level, guards: [guard], aim: kind === 'boss' ? aims.heart : aims.place, trips, roster, kind, own: true }, content).toPrecision(3)) }));
+    for (const guard of kind === 'boss' ? allChampions(content) : allGuards(content)) {
+      const found = kind === 'boss' ? { row: row3(level, bossRow({ level, bosses: [guard], trips, roster }, bare)) } : { times: Number(strengthFor({ level, guards: [guard], aim: aims.place, trips, roster, own: true }, content).toPrecision(3)) };
+      console.log(JSON.stringify({ level, ...guard, ...found }));
+    }
   }
 }
 
-// `creatures.own` from those lines, evened over the levels: 1 (left out) near
-// it, and for a guard 0 where it would have to be a third of the others or
-// less for a usual team to win (LEGENDS): it guards nothing.
-const LEGENDS = 0.35;
-export function ownTable(lines, champions) {
+// `creatures.own` from the guards' lines: how many times stronger the creatures
+// on the trip to each could be than on the others, evened over the levels; 1
+// (left out) near it, and 0 for a creature of legend, which a usual team beats
+// only where all of them are a third weaker or more (LEGENDS): it guards
+// nothing.
+const LEGENDS = 0.65;
+const mean = (list) => list.reduce((sum, one) => sum + one, 0) / list.length;
+const byName = ([a], [b]) => a.localeCompare(b);
+const grouped = (lines, of) => {
   const all = new Map();
-  for (const { monsterId, times } of lines) all.set(monsterId, [...(all.get(monsterId) ?? []), Math.log(times)]);
-  const table = [...all].map(([id, own]) => [id, Math.exp(own.reduce((sum, one) => sum + one, 0) / own.length)]);
-  return Object.fromEntries(table.filter(([, times]) => Math.abs(times - 1) > 0.15).map(([id, times]) => [id, !champions.has(id) && times < LEGENDS ? 0 : Number(times.toPrecision(2))]).sort(([a], [b]) => a.localeCompare(b)));
+  for (const line of lines) all.set(line.monsterId, [...(all.get(line.monsterId) ?? []), of(line)]);
+  return [...all];
+};
+export function ownTable(lines) {
+  const found = grouped(lines, ({ times }) => Math.log(times)).map(([id, own]) => [id, mean(own)]);
+  const legend = ([, own]) => Math.exp(own) < LEGENDS;
+  const usual = mean(found.filter((one) => !legend(one)).map(([, own]) => own));
+  return Object.fromEntries(
+    found
+      .map((one) => [one[0], legend(one) ? 0 : Number(Math.exp(one[1] - usual).toPrecision(2))])
+      .filter(([, times]) => Math.abs(times - 1) > 0.03)
+      .sort(byName),
+  );
+}
+// `creatures.champions` from theirs: how many times the blows and the HP of all
+// of them at a level each has, evened over the levels.
+export function championTable(lines) {
+  const usual = new Map(grouped(lines.map((line) => ({ ...line, monsterId: line.level })), ({ row }) => row).map(([level, rows]) => [level, [1, 2].map((at) => mean(rows.map((row) => Math.log(row[at]))))]));
+  return Object.fromEntries(grouped(lines, ({ level, row }) => [1, 2].map((at) => Math.log(row[at]) - usual.get(level)[at - 1])).map(([id, own]) => [id, [0, 1].map((at) => Number(Math.exp(mean(own.map((one) => one[at]))).toPrecision(2)))]).sort(byName));
 }
 
 const option = (args, name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
@@ -192,11 +255,11 @@ function main(args) {
   }
   const content = engine.buildContent(data);
   const few = option(args, 'levels', '70,155,235').split(',').map(Number);
-  if (args.includes('--every-boss')) return everyOne(few, Number(option(args, 'trips', 600)), content, 'boss');
+  if (args.includes('--every-boss')) return everyOne(few, Number(option(args, 'trips', 200)), content, 'boss');
   if (args.includes('--every-guard')) return everyOne(few, Number(option(args, 'trips', 240)), content, 'places');
   if (args.includes('--own')) {
     const lines = readFileSync(option(args, 'own'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
-    return console.log(JSON.stringify(ownTable(lines, new Set(allChampions(content).map((one) => one.monsterId)))));
+    return console.log(JSON.stringify(lines[0].row ? championTable(lines) : ownTable(lines)));
   }
   const levels = option(args, 'levels', LEVELS.join()).split(',').map(Number);
   const trips = Number(option(args, 'trips', 300));
@@ -206,10 +269,13 @@ function main(args) {
   for (const level of levels) {
     const roster = rosterAt(level, content);
     const from = process.cpuUsage().user;
-    if (args.includes('--fit') || args.includes('--fit-boss')) {
-      const kind = args.includes('--fit') ? 'places' : 'boss';
-      const met = strengthAt({ level, guards: kind === 'boss' ? champions : guards, aim: kind === 'boss' ? aims.heart : aims.place, trips: 4 * trips, roster, kind }, content);
-      console.log(`${JSON.stringify(rowOf(kind, level, met))} siła ${met.toPrecision(3)}, ${((process.cpuUsage().user - from) / 4e3 / trips).toFixed(1)} ms`);
+    if (args.includes('--fit-boss')) {
+      console.log(JSON.stringify(row3(level, bossRow({ level, bosses: champions, trips, roster }, content))));
+      continue;
+    }
+    if (args.includes('--fit')) {
+      const met = strengthFor({ level, guards, aim: aims.place, trips: 4 * trips, roster }, content);
+      console.log(`${JSON.stringify(rowOf(level, met))} siła ${met.toPrecision(3)}, ${((process.cpuUsage().user - from) / 4e3 / trips).toFixed(1)} ms`);
       continue;
     }
     if (args.includes('--nights')) {

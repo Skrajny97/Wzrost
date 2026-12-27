@@ -26,6 +26,9 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
+// [Chata]
+import { houseWaits } from './state.js';
+// [/Chata]
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
 import { NEWS_HASH, newsWaiting } from './news.js';
@@ -272,6 +275,25 @@ export function buildTopbar(onSettings) {
     bonusDrop,
   };
   updateTopbar();
+  rowInSight($('.topbar-row', element));
+}
+
+// Of the row's three parts none gives way: on a 360 px phone a long countdown
+// by the tent takes a few pixels of the bar's margin. Letters larger than their
+// size says (an app's own browser on a phone with its letters set large) would
+// take the row past the screen's edge, and the whole page would slide sideways
+// after it: there the last part goes to a line of its own (styles.css,
+// .topbar-row--two).
+let rowWatch = null;
+function rowInSight(row) {
+  rowWatch?.disconnect();
+  if (!row || typeof ResizeObserver !== 'function') return;
+  rowWatch = new ResizeObserver(() => {
+    const gaps = (parseFloat(getComputedStyle(row).columnGap) || 0) * (row.children.length - 1);
+    const end = [...row.children].reduce((sum, part) => sum + part.offsetWidth, row.getBoundingClientRect().left + gaps);
+    row.classList.toggle('topbar-row--two', end > document.documentElement.clientWidth);
+  });
+  for (const part of [row, ...row.children]) rowWatch.observe(part);
 }
 
 // Gold, Punkty Systemu and Punkty Czasu first, then the materials, all in
@@ -648,7 +670,13 @@ const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).so
 function campNow(now = serverNow()) {
   const building = state.character.camp.construction;
   const busy = Boolean(building) && now < building.endsAt;
-  const waits = [fullStores(state.character, now).length > 0 && t('pełny magazyn'), trainedYard(state.character, now) && t('trening do odebrania')].filter(Boolean);
+  const waits = [
+    fullStores(state.character, now).length > 0 && t('pełny magazyn'),
+    trainedYard(state.character, now) && t('trening do odebrania'),
+    // [Chata]
+    houseWaits(now) && t('coś czeka w Chacie'),
+    // [/Chata]
+  ].filter(Boolean);
   return { building, busy, ready: waits.length > 0, waits, said: [t(CAMP_TAB.label), busy && t('budowa: {name}', { name: building.name }), ...waits].filter(Boolean).join(', ') };
 }
 const WAITING = {

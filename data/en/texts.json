@@ -260,8 +260,8 @@
   "classWaitsEvolution": ["{className}: the class waits at level {level}, on the threshold of evolution. It will grow further once you choose an evolution in the Evolution tab. The class XP gained is not lost."],
   "victory": ["Victory.", "The fight is won."],
   "defeat": ["{target} loses consciousness.", "Darkness. {target} loses consciousness."],
-  "escape": ["{target} barely escapes alive.", "{target} withdraws before it is too late."],
-  "draw": ["The fight drags on. {target} withdraws."],
+  "escape": ["{target} loses and barely escapes alive.", "{target} loses, but this time it ends with a scare."],
+  "draw": ["Nobody can win this fight, so it ends in a draw."],
   "recover": ["Rest: +{hp} HP.", "A short breather: +{hp} HP."],
   "companionDown": ["{name} collapses, spent, and stays back for the rest of the exploration.", "{name} does not get up after the last blow. You go on without support."],
   "findGold": ["A pouch lies in the grass: {gold} gold.", "Found {gold} gold.", "Coins glint under a stone: {gold} gold."],
@@ -338,7 +338,7 @@
   "result": {
     "success": "Exploration complete.",
     "fainted": "Defeat.",
-    "escaped": "Retreat."
+    "escaped": "Defeat."
   },
   "page": {
     "toTop": "Back to top"

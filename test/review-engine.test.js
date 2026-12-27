@@ -495,7 +495,7 @@ describe('sound', () => {
       if (rng.chance(0.3)) allies[0] = { ...allies[0], potions: engine.fightPotions({ healing: 1, mana: 1, antidote: 1, 'burn-brew': 1, 'fern-brew': 1 }, 0.5, content) };
       const encounter = rng.pick([...area.encounters, ...(area.tough ?? [])]);
       const level = area.minLevel + rng.int(0, area.maxLevel - area.minLevel);
-      const enemies = encounterCombatants({ members: encounter.monsters.map((monsterId) => ({ monsterId, level })) }, content, { strength: engine.exploreStrength(area, party[0].character.level, content, rng.chance(0.2)) });
+      const enemies = encounterCombatants({ members: encounter.monsters.map((monsterId) => ({ monsterId, level })) }, content, { strength: engine.challengeStrength(rng.chance(0.2), party[0].character.level, content) });
       deepFreeze(allies);
       deepFreeze(enemies);
       const fight = simulateFight({ allies, enemies, rng: createRng(`pve-fight:${index}`), content, record: true, trait: area.trait });
