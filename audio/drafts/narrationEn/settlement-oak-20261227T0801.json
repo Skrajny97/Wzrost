@@ -1,0 +1,17 @@
+{
+  "id": "settlement-oak",
+  "payload": {
+    "text": "The Brotherhoods' Oak wakes for those who have already come a long way. Orders, wanted posters and gifts for the residents make acorns ripen on it. For each of them you will choose one privilege that will help you on your further adventures. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/settlement-oak-20261227T0801-0.mp3",
+    "audio/drafts/narrationEn/settlement-oak-20261227T0801-1.mp3"
+  ],
+  "credits": 552
+}
