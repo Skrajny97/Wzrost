@@ -84,6 +84,7 @@
     "voidInvasionText": "{name} nie kończy tej wyprawy, więc walki nie było. Odzyskujesz ten Najazd.",
     "wonDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name}. Wygrywasz tę walkę.",
     "lostDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name} i wygrywa. Zabiera {toll}% złota i materiałów z tej wyprawy.",
+    "standstill": "Najeźdźca nie potrafi pokonać tej drużyny, więc odchodzi z niczym.",
     "withPenalty": "Kara Najeźdźcy: −{penalty}% HP, siły ciosów i łupów.",
     "taken": "Zabrane z wyprawy",
     "chest": "Skrzynia Szczeliny",

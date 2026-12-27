@@ -13,7 +13,7 @@
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
 import { companionCombatant, companionsGoingMost, companionStays } from './companions.js';
-import { arenaReward, arenaRewardTiers, arenaRules, duelist, judgeShare } from './pvp-arena.js';
+import { arenaReward, arenaRewardTiers, arenaRules, duelist, hpLeft } from './pvp-arena.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 
@@ -77,12 +77,10 @@ function teamMate(companion, owner, id, side, content) {
 // the same teams and seed give the same battle. The characters fight as at
 // the duels (duelist), the companions beside them (teamMate), the fighters
 // picking their targets as players do (`even`). The team with someone still
-// standing wins; a battle that goes on and on is ended by the judge after
-// as many moves as any fight (balance.combat maxActions), the team with the bigger
-// share of its fighters' HP bars left together winning (judgeShare), or a
-// draw when the shares differ by battle.drawMargin at most, the judge's
-// words closing the log. `result` is the attacker's: 'win', 'loss' or
-// 'draw'; `shares`, each team's judge's share; `fight`, for the playback
+// standing wins, and a battle nobody can finish (combat.js, standstill:
+// `limit`) is a draw, as at the duels (arenaDuel). `result` is the
+// attacker's: 'win', 'loss' or 'draw'; `shares`, the share of its HP each
+// team has left; `fight`, for the playback
 // (src/client/arena.js), the attacker's team at the bottom. `record:
 // false` skips the log (the simulation).
 /**
@@ -91,7 +89,7 @@ function teamMate(companion, owner, id, side, content) {
  * @param {{ record?: boolean }} [options]
  */
 export function teamBattle({ attacker, defender, seed }, content, { record = true } = {}) {
-  const { battle, texts } = /** @type {Record<string, any>} */ (teamArenaRules(content));
+  const { texts } = /** @type {Record<string, any>} */ (teamArenaRules(content));
   /**
    * @param {TeamFighter} team
    * @param {string} prefix
@@ -105,25 +103,13 @@ export function teamBattle({ attacker, defender, seed }, content, { record = tru
   const enemies = fighters(defender, 'e', 'enemy');
   // combat.js is not checked yet.
   const fight = simulateFight(/** @type {any} */ ({ allies, enemies, rng: createRng(`team-arena:${seed}`), content, record, even: true }));
-  const shares = { attacker: judgeShare(fight, allies), defender: judgeShare(fight, enemies) };
+  const shares = { attacker: hpLeft(fight, allies), defender: hpLeft(fight, enemies) };
   const limit = fight.won === null;
   /** @type {import('./pvp-arena.js').Result} */
-  let result;
-  if (!limit) result = fight.won ? 'win' : 'loss';
-  else if (Math.abs(shares.attacker - shares.defender) <= battle.drawMargin) result = 'draw';
-  else result = shares.attacker > shares.defender ? 'win' : 'loss';
+  const result = limit ? 'draw' : fight.won ? 'win' : 'loss';
   /** @type {Record<string, any>[]} */
   const events = [...fight.events];
-  if (limit && record) {
-    const [ahead, mine, theirs] = result === 'win' ? [attacker.name, shares.attacker, shares.defender] : [defender.name, shares.defender, shares.attacker];
-    /** @param {number} share */
-    const percent = (share) => Math.max(0, Math.round(share * 100));
-    events.push({
-      t: (events.at(-1)?.t ?? 0) + 1,
-      kind: 'limit',
-      text: say(texts, result === 'draw' ? 'limitDraw' : 'limitWin', 0, { moves: fight.actions, name: ahead, mine: percent(mine), theirs: percent(theirs) }),
-    });
-  }
+  if (limit && record) events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: say(texts, 'standstill', 0) });
   return {
     result,
     limit,

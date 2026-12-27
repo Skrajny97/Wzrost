@@ -297,24 +297,17 @@ describe("the guild wars' rules", () => {
     const uneven = warBattle({ sideA: strong, sideB: weak, seed: 'war-2' }, content);
     assert.equal(uneven.result, 'a');
     assert.equal(uneven.fight.allies.length, 3);
-    // The judge ends a battle that goes on: the side with the bigger share of
-    // its own HP left wins (1496 A; 1271 B counted the share dealt), as much
-    // is a draw.
-    // After as many moves as any fight (balance.json combat.maxActions;
-    // 40 for each fighter until 26.12.2026).
-    assert.deepEqual(war.battle, { drawMargin: 0.02 });
-    const judgedBy = (maxActions) => warBattle({ sideA: ours, sideB: theirs, seed: 'war-1' }, { ...content, balance: { ...content.balance, combat: { ...content.balance.combat, maxActions } } });
-    const judged = judgedBy(0);
-    assert.equal(judged.limit, true);
-    assert.equal(judged.result, 'draw');
-    assert.deepEqual(judged.dealt, { a: 0, b: 0 });
-    assert.equal(judged.fight.events.at(-1).kind, 'limit');
-    const short = judgedBy(10);
-    assert.equal(short.limit, true);
-    const lead = short.shares.a - short.shares.b;
-    assert.equal(short.result, Math.abs(lead) <= 0.02 ? 'draw' : lead > 0 ? 'a' : 'b');
+    // A battle goes on to the end, and one nobody can finish is a draw (the
+    // author, 27.12.2026; until then a judge looked at the HP left).
+    assert.equal(battle.limit, false);
+    const drawnAfter = (maxActions) => warBattle({ sideA: ours, sideB: theirs, seed: 'war-1' }, { ...content, balance: { ...content.balance, combat: { ...content.balance.combat, maxActions } } });
+    const drawn = drawnAfter(0);
+    assert.deepEqual([drawn.limit, drawn.result, drawn.dealt], [true, 'draw', { a: 0, b: 0 }]);
+    const short = drawnAfter(10);
+    assert.deepEqual([short.limit, short.result, short.fight.draw], [true, 'draw', true]);
     assert.ok(short.dealt.a > 0 && short.dealt.b > 0);
-    if (short.result !== 'draw') assert.match(short.fight.events.at(-1).text, /wygrywa drużyna, której zostało więcej HP \(\d+% wobec \d+%\)/);
+    assert.equal(short.fight.events.at(-1).kind, 'limit');
+    assert.equal(short.fight.events.at(-1).text, 'Żadna z drużyn nie potrafi pokonać drugiej, więc jest remis.');
     // Watched from side B: its team at the bottom, its result its own.
     const turned = warFightFor(battle.fight, 'b');
     assert.deepEqual(turned.allies.map((unit) => unit.name), theirs.map((one) => one.name));

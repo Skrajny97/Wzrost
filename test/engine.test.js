@@ -2886,7 +2886,7 @@ describe('champions', () => {
     assert.ok(shares.at(-1) < 0.5, `${shares}`);
   });
 
-  test('losing to the champion of a safe region is a retreat, elsewhere a faint', () => {
+  test('losing to the champion of a safe region is a lucky escape, elsewhere a faint', () => {
     const game = always();
     const weak = geared('mage', 12);
     const windfalls = simulateHunt({ ...weak, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 30, seed: 'ucieczka' }, game);

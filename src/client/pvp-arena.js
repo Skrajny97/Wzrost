@@ -754,7 +754,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.goldRule, { minutes: numbers.winMinutes }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),

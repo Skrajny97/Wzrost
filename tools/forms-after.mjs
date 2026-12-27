@@ -165,11 +165,9 @@ function duel(one, two, seed, change, { engine, content }) {
   // The same fight with `change` made to the second one's unit (arenaDuel).
   const units = [engine.duelist(one, 'a0', 'ally', content), engine.duelist(two, 'e0', 'enemy', content)];
   Object.assign(units[1], change);
-  const rules = engine.arenaRules(content).duel;
   const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false });
   if (fight.won !== null) return fight.won ? 1 : 0;
-  const gap = engine.judgeShare(fight, [units[0]]) - engine.judgeShare(fight, [units[1]]);
-  return Math.abs(gap) <= rules.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
+  return fight.won === null ? 0.5 : fight.won ? 1 : 0;
 }
 const CHANGES = { plain: null, rany: { wound: 0.35 }, przebicie: { coreArmorPierce: 0.25, coreMagicPierce: 0.25 } };
 

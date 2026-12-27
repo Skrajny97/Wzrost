@@ -37,7 +37,7 @@ import {
   expectedScore,
   exploringHourGold,
   fightOdds,
-  judgeShare,
+  hpLeft,
   leagueShare,
   monsterCombatant,
   playerCombatant,
@@ -56,10 +56,8 @@ import { useServer } from './helpers/server.js';
 
 const rules = content.settlement.arena;
 const fighter = (classId, level, name, set = 0, path = null) => ({ ...playerOf('realistic', classId, level, content, set, path), name });
-// The content with other numbers of every fight (balance.json combat), and of
-// the duels' judge alone (settlement.json arena.duel).
+// The content with other numbers of every fight (balance.json combat).
 const withCombat = (combat) => ({ ...content, balance: { ...content.balance, combat: { ...content.balance.combat, ...combat } } });
-const withJudge = (combat, drawMargin) => ({ ...withCombat(combat), settlement: { ...content.settlement, arena: { ...rules, duel: { ...rules.duel, drawMargin } } } });
 // A unit that only strikes, and cannot fall.
 const plainUnit = (unit) => ({ ...unit, skills: [], feat: undefined, maxHp: 1e9, hp: 1e9 });
 
@@ -116,12 +114,12 @@ describe("the Arena's rules", () => {
 
   test("a duel has no rules of its own: the same fight, blow for blow, as the two characters would have anywhere (26.12.2026)", () => {
     // The author: „Nie może być tak, że Arena ma jakieś specjalne zasady,
-    // wszystko musi być takie samo wszędzie”. The data keep only the judge's
-    // draw margin. Gone with the rest: the tempo of the blows, the 100 moves,
+    // wszystko musi być takie samo wszędzie”. The data keep nothing of the
+    // duels' own (the judge's draw margin till 27.12.2026). Gone with the rest: the tempo of the blows, the 100 moves,
     // the fading heals, the summons of the first three forms at 70%, a
     // quarter of the Klerycy's traits, and long before them the magic up to
     // 1.38 times stronger (0.6.77, taken back in 0.6.79).
-    assert.deepEqual(rules.duel, { drawMargin: 0.02 });
+    assert.equal(rules.duel, undefined);
     // A caster, a summoner, healers and those who strike with weapons, up to
     // the forms of the third stage.
     for (const [one, two] of [
@@ -140,85 +138,47 @@ describe("the Arena's rules", () => {
           record: true,
         });
         assert.equal(duel.moves, anywhere.actions);
-        // The judge's words alone may come after the fight's.
+        // Only the words of a draw may come after the fight's.
         assert.deepEqual(duel.fight.events.filter((event) => event.kind !== 'limit'), anywhere.events);
       }
     }
   });
 
-  test("after the move limit the judge ends the duel: the bigger share of its own HP left wins, about as much is a draw (1496 A, 1632 C)", () => {
+  test('a duel goes on to the end, and one nobody can finish is a draw, with its words closing the log (27.12.2026)', () => {
+    // The author: „powinni ogólnie wszyscy walczyć do końca chyba, że wychodzi
+    // to na remis i niemożliwość dociągnięcia do końca”. Until then a judge
+    // ended a duel after 300 moves and the longer HP bar won.
     const attacker = fighter('warrior', 100, 'Ala');
     const defender = fighter('cleric', 100, 'Bolek');
-    // No move at all: both whole, a draw, and the judge's words close the log.
+    // No move at all: both whole and a draw.
     const none = arenaDuel({ attacker, defender, seed: 'limit' }, withCombat({ maxActions: 0 }));
     assert.equal(none.limit, true);
     assert.deepEqual(none.shares, { attacker: 1, defender: 1 });
-    assert.equal(none.result, 'draw');
-    assert.equal(none.fight.draw, true);
-    assert.equal(none.fight.won, null);
-    assert.equal(none.fight.events.at(-1).kind, 'limit');
-    assert.match(none.fight.events.at(-1).text, /prawie tyle samo HP/);
-    // A few moves: whoever has the bigger share of its own HP left wins,
-    // and the judge's words give both shares.
-    let judged = 0;
-    for (const seed of ['a', 'b', 'c', 'd']) {
-      const duel = arenaDuel({ attacker, defender, seed }, withJudge({ maxActions: 3 }, 0));
-      if (!duel.limit) continue;
-      judged += 1;
-      assert.equal(duel.moves, 3);
-      const { attacker: mine, defender: theirs } = duel.shares;
-      assert.equal(duel.result, mine === theirs ? 'draw' : mine > theirs ? 'win' : 'loss');
-      if (duel.result === 'draw') continue;
-      const percent = (share) => Math.max(0, Math.round(share * 100));
-      const [ahead, more, less] = duel.result === 'win' ? ['Ala', mine, theirs] : ['Bolek', theirs, mine];
-      assert.equal(duel.fight.events.at(-1).text, `Po 3 ruchach walkę kończy sędzia: postaci ${ahead} zostało więcej HP (${percent(more)}% wobec ${percent(less)}%).`);
+    // A few moves: a draw too, whoever has more HP left.
+    const few = ['a', 'b', 'c', 'd'].map((seed) => arenaDuel({ attacker, defender, seed }, withCombat({ maxActions: 6 })));
+    assert.ok(few.some((duel) => duel.limit && Math.abs(duel.shares.attacker - duel.shares.defender) > 0.02));
+    for (const duel of [none, ...few.filter((one) => one.limit)]) {
+      assert.equal(duel.result, 'draw');
+      assert.equal(duel.fight.draw, true);
+      assert.equal(duel.fight.won, null);
+      assert.equal(duel.fight.events.at(-1).kind, 'limit');
+      assert.equal(duel.fight.events.at(-1).text, 'Żadna z postaci nie potrafi pokonać drugiej, więc jest remis.');
     }
-    assert.ok(judged > 0);
-    // Within drawMargin it is a draw.
-    const wide = arenaDuel({ attacker, defender, seed: 'a' }, withJudge({ maxActions: 3 }, 1));
-    assert.equal(wide.result, 'draw');
-    // The moves are every fight's (balance.json combat.maxActions; 100 of
-    // the duels' own until 26.12.2026).
-    assert.equal(content.balance.combat.maxActions, 300);
+    // As the game has it, someone falls.
+    for (const seed of ['a', 'b', 'c', 'd']) {
+      const duel = arenaDuel({ attacker, defender, seed }, content);
+      assert.equal(duel.limit, false);
+      assert.equal(duel.shares[duel.result === 'win' ? 'defender' : 'attacker'], 0);
+    }
   });
 
-  test("the judge looks only at the HP bars: what a side's summons took does not count (1632 C)", () => {
-    // Its HP left of its whole HP.
+  test("the share of its HP a side has left (the simulations' measure)", () => {
     const fight = { units: [{ id: 'a0', hp: 600 }, { id: 'e0', hp: 300 }] };
-    assert.equal(judgeShare(fight, [{ id: 'a0', maxHp: 1000 }]), 0.6);
-    assert.equal(judgeShare(fight, [{ id: 'e0', maxHp: 1000 }]), 0.3);
+    assert.equal(hpLeft(fight, [{ id: 'a0', maxHp: 1000 }]), 0.6);
     // A side of several: their HP left together of their HP together.
-    assert.equal(judgeShare({ units: [{ id: 'a0', hp: 100 }, { id: 'a1', hp: 500 }] }, [{ id: 'a0', maxHp: 1000 }, { id: 'a1', maxHp: 1000 }]), 0.3);
+    assert.equal(hpLeft({ units: [{ id: 'a0', hp: 100 }, { id: 'a1', hp: 500 }] }, [{ id: 'a0', maxHp: 1000 }, { id: 'a1', maxHp: 1000 }]), 0.3);
     // A fallen side has nothing left.
-    assert.equal(judgeShare({ units: [{ id: 'a0', hp: -5 }] }, [{ id: 'a0', maxHp: 1000 }]), 0);
-    // A Licz (Armia umarłych) against a boar that cannot fall: its summons
-    // take blows, and the judge still counts only its own HP bar.
-    const one = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
-    const unit = duelist(one, 'a0', 'ally', content);
-    const boar = { ...monsterCombatant({ monsterId: 'boar', level: 246, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
-    const result = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('summon-took'), content, record: true, maxActions: 40 });
-    assert.ok(result.events.some((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0'));
-    const left = result.units.find((/** @type {{ id: string }} */ each) => each.id === 'a0').hp;
-    assert.equal(judgeShare(result, [unit]), Math.max(0, left) / unit.maxHp);
-    // In a duel the judge's words give the shares of the bars and name no summons.
-    const licz = fighter('shadow', 246, 'Licz', 0, 'poisoned-blade');
-    const percent = (/** @type {number} */ share) => Math.max(0, Math.round(share * 100));
-    let judged = 0;
-    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
-      const duel = arenaDuel({ attacker: licz, defender: fighter('warrior', 246, 'Bolek'), seed }, withCombat({ maxActions: 30 }));
-      if (!duel.limit) continue;
-      judged += 1;
-      const words = duel.fight.events.at(-1).text;
-      assert.doesNotMatch(words, /przywoła/);
-      if (duel.result === 'draw') {
-        assert.equal(words, 'Po 30 ruchach walkę kończy sędzia: obu postaciom zostało prawie tyle samo HP, więc jest remis.');
-        continue;
-      }
-      const { attacker: mine, defender: theirs } = duel.shares;
-      const [ahead, more, less] = duel.result === 'win' ? ['Licz', mine, theirs] : ['Bolek', theirs, mine];
-      assert.equal(words, `Po 30 ruchach walkę kończy sędzia: postaci ${ahead} zostało więcej HP (${percent(more)}% wobec ${percent(less)}%).`);
-    }
-    assert.ok(judged > 0);
+    assert.equal(hpLeft({ units: [{ id: 'a0', hp: -5 }] }, [{ id: 'a0', maxHp: 1000 }]), 0);
   });
 
   test('a heal gives back as much late in a long fight as at its start, a duel or not (26.12.2026)', () => {
@@ -687,15 +647,15 @@ describe('the Arena through the API', () => {
     const settlement = (await call('GET', '/api/settlement', { cookie: ala.cookie })).data.settlement;
     assert.ok(settlement.places.some((place) => place.id === 'arena'));
     // The rules tell of one set of rules everywhere and name the fights of a
-    // day and the moves after which the judge ends a fight, any fight's
-    // (26.12.2026). They named the duel's tempo, the moves the heals fade
+    // day (till 27.12.2026 also the moves after which a judge ended it). They
+    // named the duel's tempo, the moves the heals fade
     // over, the reflection's cap and how much weaker the summons strike as
     // long as the duels had rules of their own (1495 A, 1498 A, 1711 A).
     const { numbers, texts } = open.data.arena;
-    assert.deepEqual(Object.keys(numbers).sort(), ['moves', 'perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
-    assert.equal(numbers.moves, content.balance.combat.maxActions);
+    assert.deepEqual(Object.keys(numbers).sort(), ['perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
     assert.match(texts.rules, /Zasady walki są takie same jak wszędzie w grze/);
-    assert.deepEqual(texts.rules.match(/\{\w+\}/g), ['{perDay}', '{moves}']);
+    assert.match(texts.rules, /Walczycie do końca/);
+    assert.deepEqual(texts.rules.match(/\{\w+\}/g), ['{perDay}']);
     assert.equal(texts.weaker, undefined);
     // The same numbers at any level, but the gold of a win.
     await run('UPDATE characters SET level = 100 WHERE id = ?', ala.id);

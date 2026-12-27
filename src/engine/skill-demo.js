@@ -153,7 +153,7 @@ export function skillDemo(skillId, content) {
   let fallback = null;
   for (let attempt = 0; attempt < 30; attempt++) {
     enemies = foesFor(skill, content, level, evolution?.stage ?? 1);
-    result = simulateFight({ allies: [player], enemies, rng: createRng(`demo:${skillId}:${attempt}`), content, record: true });
+    result = simulateFight({ allies: [player], enemies, rng: createRng(`demo:${skillId}:${attempt}`), content, record: true, maxActions: content.balance.combat.attackMoves });
     if (whole(result)) break;
     if (!fallback && used(result.events)) fallback = { result, enemies };
     if (attempt === 29 && fallback) ({ result, enemies } = fallback);
