@@ -101,7 +101,7 @@ function guildOf(size, rng) {
   return Array.from({ length: size }, (_, index) => ({ classId: CLASSES[(index + first) % CLASSES.length], strength: STRENGTH.middle * Math.exp(STRENGTH.spread * normal(rng)) }));
 }
 const noisy = (rng) => Math.exp(NOISE * normal(rng));
-const barOf = (stage, measured, content) => engine.gateTuning(stage, content).attacks * engine.gateHpGrowth(measured.length, content) * measured.reduce((sum, [strength, before]) => sum + engine.gateStrength(strength, before, content), 0);
+const barOf = (stage, measured, content) => engine.gateTuning(stage, content).attacks * engine.gateHpGrowth(measured.length, content, stage) * measured.reduce((sum, [strength, before]) => sum + engine.gateStrength(strength, before, content), 0);
 const attacksOf = (rng) => (rng.chance(THREE) ? 3 : rng.int(1, 2));
 const blowOf = (member, at, tactics, rng, content) => member.strength * noisy(rng) * (engine.classOfDay(member.classId, at, content) ? content.guilds.classDay.power ** POWER : 1) * tactics;
 

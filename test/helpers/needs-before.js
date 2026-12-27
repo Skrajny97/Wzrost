@@ -1,4 +1,4 @@
-// What each level of a character needed until 0.8.93, from the first to the
+// What each level of a character needed until 0.8.95, from the first to the
 // 500th, and needs still in the data without a pace (test/pace.test.js): a
 // faint and the Plac treningowy are counted from these on every server. A
 // change of balance.progression changes these numbers too, on purpose and with

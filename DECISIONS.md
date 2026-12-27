@@ -23421,7 +23421,7 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 
 Autor: „Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu”. To podwaliny pod serwer 1 według planu z poprzedniego rozdziału. Na obecnym serwerze nic się od nich nie zmienia, a serwera 1 jeszcze nie ma: brakuje osobnej bazy i wyboru serwera. Kod: `src/engine/pace.js`, liczby: `data/pace.json`.
 
-Tego samego dnia autor zdecydował, że serwer 0 też dostaje wolniejsze poziomy i ograniczenia: rozdział „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”. Niżej „serwer 0”, „dziś” i „jak dotąd” znaczą grę sprzed tamtej zmiany. Od 0.8.93 inaczej jest też z samą krzywą serwera 1, opisaną w punktach 3 i 4: dostał równą, tą samą zasadą co serwer 0, a jej liczby są w tamtym rozdziale.
+Tego samego dnia autor zdecydował, że serwer 0 też dostaje wolniejsze poziomy i ograniczenia: rozdział „Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0”. Niżej „serwer 0”, „dziś” i „jak dotąd” znaczą grę sprzed tamtej zmiany. Od 0.8.95 inaczej jest też z samą krzywą serwera 1, opisaną w punktach 3 i 4: dostał równą, tą samą zasadą co serwer 0, a jej liczby są w tamtym rozdziale.
 
 1. **Jedno miejsce na wszystko, co serwer ma inaczej.** `data/pace.json` ma wpis dla każdego serwera poza zerowym. Serwer 0 wpisu nie ma, więc gra na samych danych, tak jak dotąd. Liczby serwera 1 kładą się na dane, zanim cokolwiek je przeczyta, więc reszta gry nie pyta, na którym jest serwerze.
 2. **Który to serwer, mówi `PACE` w `wrangler.jsonc`:** „0” w grze, na wersji testowej i lokalnie. Zmienna idzie tą samą drogą co inne przełączniki (`src/server/features.js`), a strona i aplikacja na iPhone’a dostają gotowe dane z serwera, więc niczego nie trzeba w nich wycinać. Walidator nie przepuści innej wartości w grze ani na wersji testowej, bo zmiana tempa pod postaciami, które już grają, zmieniłaby im poziomy.
@@ -23923,7 +23923,7 @@ Gracz: „kupowałem żurek po 500, a kupiłem po 2k (…) a najlepiej jakby by�
 1. **Obóz (3617–3628) odrzucony.** Autor: „To nie jest kompletnie ten styl, potrzebujemy takiego samego jak w grze jest, wcześniej używałeś PixelLab(ale nie musisz), co Ty to robisz xD poprzednia opcja była dobra, tylko zbyt podobne do siebie budynki oraz nie dałeś przykładów rozwoju budynków”. Wracamy do stylu z 3602: ciemne bale, omszałe gonty, szary kamień, ciepłe światła i ta sama polana. Budynki mają różnić się kształtem i wysokością, a nie kolorem, i każdy ma trzy wyglądy.
 2. **Skórki.** Portrety kobiet przyjęte (3629 Płaszcz Narratora, 3632 Zbroja Systemu). Chody i jazda odrzucone: „dziwne, tragiczne twarze”, „za duże głowy w stosunku do ciał”, a o jeździe Narratorki: „postać i jej rozwiane włosy się nie ruszają - jeśli są już tak rozwiane to nie może tak być”. Najpierw powstają nowe chody, a jazda dopiero z przyjętych. Włosy i płaszcz jeźdźca leżą spokojnie, bo jeździec jest nieruchomym rysunkiem na poruszającym się wierzchowcu.
 
-## Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0 (3661-A, 3662, 3663-A i 3664, przyjęte 26.12.2026; krzywa 3695, przyjęta 27.12.2026; od 0.8.93)
+## Dwa razy wolniejsze poziomy i ograniczenia poziomów na serwerze 0 (3661-A, 3662, 3663-A i 3664, przyjęte 26.12.2026; krzywa 3695, przyjęta 27.12.2026; od 0.8.95)
 
 Autor, 26.12.2026: „musimy powoli szykować podział na serwery i wprowadzac też na serwer 0 czyli aktualną wersję ograniczenia lvlowe i wolniejszy lvl curve bo duzo boostów doszło”, „tak mysle z 2 razy wolniej na kazdym etapie rozgrywki byloby okey”, „wystarczyłoby chyba 2-3 razy zwiekszyc wymagana ilość xp klasy i postaci”, a potem: „Też musimy jakoś krzywą wzrostu wymaganego xpa zmodyfikować by nie była tak bijąca po twarzy w okolicach tego 250 poziomu, tylko była stale rosnąca po prostu i to co mówiłem - pierwsze poziomy też wolniej wbijane”.
 
@@ -24130,3 +24130,19 @@ Autor (27.12.2026): „Tablica Zleceń powinna mieć też taki wygląd, że na g
 ## Pustelnik mówi, ile będzie kosztować kolejna zmiana ewolucji (27.12.2026, od 0.8.92)
 
 Autor: „To pokazuj w grze obok pierwszej darmowej ile będzie kosztować kolejna zmiana też”. Kafelek „Zmiana ewolucji” przy pierwszej, darmowej zmianie podaje w skrócie cenę następnej, a strona zmiany i okno potwierdzenia podają ją w całości. Cena jest liczona dla obecnego poziomu, dlatego tekst mówi „na Twoim poziomie”: rośnie razem z postacią, a każda następna zmiana kosztuje dwa razy więcej niż poprzednia. Same ceny się nie zmieniły.
+
+## Starsze iPhone’y: bez wzorców, których Safari nie umie przeczytać (27.12.2026, od 0.8.93)
+
+Od 0.8.91 (27.12.2026, 9:10 UTC) do 0.8.92 gra nie uruchamiała się na Safari starszym niż 16.4. Strona „Autorskiego Wglądu” miała wyrażenie regularne z lookbehind (`(?<=…)`). Gra wychodzi jako jeden połączony skrypt, więc takie miejsce na jednej stronie zatrzymuje całą. Wyrażenie jest napisane inaczej i daje te same napisy, a `test/old-safari.test.js` pilnuje, żeby takie wzorce i bloki `static { }` nie wróciły.
+
+## Leże Bestii: więcej HP bossów (27.12.2026, od 0.8.94)
+
+Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te Bestie, szczególnie Nemezis”, a po propozycji dłuższego stania bossów (3728): „weź to sprawdź po ilu osobach pada średnio aktualnie w grze rzeczywiście boss i zwiększ hp procentowo po prostu”.
+
+1. **Policzone w grze** (27.12.2026, 11:58; `tools/gate-census.mjs` na gałęzi roboczej, gildie z co najmniej 8 aktywnymi). Zwykły boss z 25 i 26.12 padał o 13:32, gdy zaatakowały go 24 z 33 osób w gildii (74%). Dzisiejsze Nemezis padło w czterech gildiach o 10:51 po atakach 22 z 35 osób (64%). Każda z nich zużyła prawie wszystkie trzy ataki.
+2. **Wszyscy bossowie mają o 10% więcej HP** (`gate.moreHp`). Zwykły boss potrzebuje teraz około 28 z 33 osób. Kto nie zdąży w jego dniu, kończy go po północy, bo ten czeka. Nemezis ma tylko niedzielę.
+   Więcej się nie da bez dłuższego czasu. W symulacji gildii z 20 aktywnymi osobami Nemezis z HP wyższym o 10% pada w 6 na 10 niedziel, gdy zaatakują wszyscy, a z HP wyższym o 20% już tylko w 1 na 10. Zwykły boss z HP wyższym o 15% nie padłby w swoim dniu w większości aktywnych gildii.
+   Dzisiejsze Nemezis padało szybciej także dlatego, że jego HP policzyło się o północy, a od 10:12 ataki są przez nowy balans (0.8.91) około 1,2 raza mocniejsze. Następni bossowie liczą się już z nowych ataków.
+3. **Małe gildie:** procent liczy się w całości od dziesięciu aktywnych osób, przy mniejszej liczbie odpowiednio mniej, a przy jednej wcale. Jedna osoba ma trzy ataki na dobę, a kilka osób ma mniej podcięć niż duża gildia, więc przy pełnym procencie nie pokonałyby Nemezis.
+4. Pasek liczy się, gdy boss przychodzi, więc zmiana działa od pierwszego bossa po wdrożeniu, a ci, którzy już stoją, zostają bez zmian.
+5. Po kilku dniach trzeba policzyć gildie jeszcze raz. Jeśli autor zechce mocniejszego Nemezis, potrzebuje ono więcej niż jednego dnia.

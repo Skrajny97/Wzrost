@@ -52836,6 +52836,14 @@ button.siege-tag {
   overflow-wrap: anywhere;
 }
 
+/* HP of six digits on one line on the narrowest phones: at 320 px „300 198”
+   broke after its fifth digit once the HP grew with the level (0.8.91). */
+@media (max-width: 340px) {
+  .hero-value-number {
+    font-size: 13px;
+  }
+}
+
 .hero-value-label {
   order: 2;
   color: var(--text-muted);

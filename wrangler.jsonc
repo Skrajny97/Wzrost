@@ -170,7 +170,7 @@
     "EPIC_SKINS": "on",
     // Which server this is (data/pace.json, src/engine/pace.js; DECISIONS.md,
     // „Tempo serwera w jednym miejscu”): "0", the game, whose levels take longer
-    // since 0.8.93 („Dwa razy wolniejsze poziomy i ograniczenia poziomów na
+    // since 0.8.95 („Dwa razy wolniejsze poziomy i ograniczenia poziomów na
     // serwerze 0”); "1", the slower server. The game and the test version stay
     // server 0; another server gets a deployment and a database of its own.
     // Locally: --var PACE:1, on a database of its own too.

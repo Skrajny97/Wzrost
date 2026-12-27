@@ -1,4 +1,4 @@
-// The day the levels take longer (0.8.93; DECISIONS.md, „Dwa razy wolniejsze
+// The day the levels take longer (0.8.95; DECISIONS.md, „Dwa razy wolniejsze
 // poziomy i ograniczenia poziomów na serwerze 0”; migrations/0351_slower_levels.sql,
 // src/server/slower-levels.js): the migration changes no bar, so the code of
 // before reads them as ever; the new code plays by the old levels for half an
@@ -251,10 +251,10 @@ describe('the count itself', () => {
     const rows = await rowsOf(base);
     const [first, second] = [await freshIsolate(), await freshIsolate()];
     const { WAIT } = first;
-    await first.levelsReady({ DB: base, APP_VERSION: '0.8.93 (a)' }, T0);
-    await second.levelsReady({ DB: base, APP_VERSION: '0.8.93 (b)' }, T0 + WAIT + 5000);
+    await first.levelsReady({ DB: base, APP_VERSION: '0.8.95 (a)' }, T0);
+    await second.levelsReady({ DB: base, APP_VERSION: '0.8.95 (b)' }, T0 + WAIT + 5000);
     assert.deepEqual([(await markOf(base)).since, serverPace(), await rowsOf(base)], [T0 + WAIT + 5000, 'data', rows]);
-    await second.levelsReady({ DB: base, APP_VERSION: '0.8.93 (b)' }, T0 + 2 * WAIT + 10000);
+    await second.levelsReady({ DB: base, APP_VERSION: '0.8.95 (b)' }, T0 + 2 * WAIT + 10000);
     assert.deepEqual([await markOf(base), serverPace()], [null, '0']);
   });
 
