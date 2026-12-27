@@ -201,6 +201,7 @@ import { questContentHere } from './parlour.js';
 import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
+import { refuseHeld } from './held-names.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
 import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } from './refused-names.js';
 import { championOf } from './guild-fame.js';
@@ -3149,6 +3150,7 @@ export async function createCharacter(context) {
   if (played.results.length > 0 && parked.results.length > 0) throw new ApiError(409, 'parked', PARKED_TEXT);
 
   await refuseLookAlike(db, name);
+  await refuseHeld(context, session.userId, name);
   const character = { classId: cls.id, level: 1, classLevel: 1, points: {}, position: cls.position };
   const hp = playerCombatant({ character, equipped: [], name }, content()).maxHp;
   const now = context.now;
@@ -3318,6 +3320,7 @@ export async function renameCharacter(context) {
   await refuseOrdered(db, ['character', 'account'], { userId: session.userId }, name);
   await refuseLookAlike(db, name, row.id);
   if (await accountNameTaken(db, name, session.userId)) throw accountNameError();
+  await refuseHeld(context, session.userId, name);
   const pay = price > 0 ? ', system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?))' : '';
   try {
     await atomically(db, [

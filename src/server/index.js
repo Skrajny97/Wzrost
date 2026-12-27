@@ -30,7 +30,7 @@ import {
   startTraining,
   wearGearSet,
 } from './fortress.js';
-import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, hiddenInChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 // The talks with the author and the votes of „Autorski Wgląd”.
 import {
   acceptTalkRules,
@@ -38,7 +38,6 @@ import {
   closeTopic,
   deletePost,
   editPost,
-  hiddenWriters,
   hideWriter,
   listTopics,
   moderatePost,
@@ -289,6 +288,19 @@ const routes = [
   ['GET', '/api/news/entry', newsEntry],
   ['POST', '/api/news/vote', voteNews],
   ['POST', '/api/news/asked', askedNews],
+  // The comments under a bigger change are messages of the chat (chat.js), at
+  // addresses of their own: on another server of the game the chat's are its
+  // own chat's, and these lead here by the door (door.js).
+  ['GET', '/api/news/talk', readChat],
+  ['POST', '/api/news/talk', sendChat],
+  ['POST', '/api/news/talk/rules', acceptChatRules],
+  ['POST', '/api/news/talk/delete', deleteChat],
+  ['POST', '/api/news/talk/report', reportChat],
+  ['POST', '/api/news/talk/block', blockInChat],
+  ['GET', '/api/news/talk/hidden', hiddenInChat],
+  ['POST', '/api/news/talk/hidden', unblockInChat],
+  ['POST', '/api/news/talk/translate', translateChat],
+  ['POST', '/api/news/talk/moderate', moderateChat],
   // The FAQ, and the author's hand on it (faq.js).
   ['GET', '/api/faq', listFaq],
   ['GET', '/api/author/faq', authorFaq],
@@ -900,8 +912,6 @@ const routes = [
   ['POST', '/api/insight/posts/hide', hideWriter],
   ['POST', '/api/insight/posts/translate', translatePost],
   ['POST', '/api/insight/posts/moderate', moderatePost],
-  ['GET', '/api/insight/hidden', hiddenWriters],
-  ['POST', '/api/insight/hidden', hiddenWriters],
   ['POST', '/api/insight/rules', acceptTalkRules],
   ['GET', '/api/insight/votes', listVotes],
   ['GET', '/api/insight/vote', readVote],

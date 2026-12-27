@@ -557,6 +557,11 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
+      // [Serwery]
+      // What is one for both servers, and what is of the one the panel is on.
+      state.user.servers &&
+        h('p', { class: 'muted author-server', text: `To Panel autora na ${state.user.servers.here.at}. Kody, nazwy do zmiany, moderatorzy i konta są tylko z tego serwera. Wspólne dla obu są „Co nowego?”, FAQ, rozmowy, głosowania i zgłoszenia błędów.` }),
+      // [/Serwery]
       error
         ? systemPanel(error)
         : panel === null
@@ -566,7 +571,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
               // [Autorski Wgląd]
               [insight.toggle(), insight.part()],
               // [/Autorski Wgląd]
-              [namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+              [namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), numbers(), search(), funnel(panel.funnel, panel.servers), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
             ],
       h('button', {
         type: 'button',
@@ -610,16 +615,33 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     );
   }
 
-  function counts(numbers) {
+  function counts(numbers, label = 'Liczby') {
     const tile = (label, value, note) =>
       h('li', { class: 'author-count' }, h('span', { class: 'author-count-label', text: label }), h('strong', { text: formatNumber(value) }), note && h('span', { class: 'author-count-note', text: note }));
     return h(
       'ul',
-      { class: 'author-counts', 'aria-label': 'Liczby' },
+      { class: 'author-counts', 'aria-label': label },
       tile('Konta', numbers.accounts, `nowe w 24 h: ${formatNumber(numbers.newAccounts)}`),
       tile('Postacie', numbers.characters, `nowe w 24 h: ${formatNumber(numbers.newCharacters)}`),
-      tile('Z Google', numbers.google),
+      numbers.online === undefined ? tile('Z Google', numbers.google) : tile('Gra teraz', numbers.online),
     );
+  }
+
+  // [Serwery]
+  const serverName = (id) => `Serwer ${id}`;
+  const silent = (id) => h('p', { class: 'muted', text: `${serverName(id)} teraz nie odpowiada. Odśwież za chwilę.` });
+  // [/Serwery]
+  function numbers() {
+    // [Serwery]
+    // Of each of the game's servers, with how many play on it now.
+    if (panel.servers) {
+      return [
+        panel.servers.map((one) => [h('h2', { class: 'author-news-head', text: serverName(one.id) }), one.away ? silent(one.id) : counts(one.counts, serverName(one.id))]),
+        h('p', { class: 'muted small', text: 'Konto jest jedno na oba serwery. Przy Serwerze 0 liczą się wszystkie konta w grze, a przy Serwerze 1 te, które choć raz na niego weszły.' }),
+      ];
+    }
+    // [/Serwery]
+    return counts(panel.counts);
   }
 
   // A player by name (1027; the author: „opcje wyszukania konkretnego
@@ -692,10 +714,13 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   // many made a character, came back from a first expedition (in the middle
   // of the introduction), read the introduction to its end, and were in the
   // game again a day and a week
-  // after making the account (of the accounts old enough for it).
-  function funnel(list) {
+  // after making the account (of the accounts old enough for it). In a game of
+  // two servers (`servers`) how many of them chose a server, and then the same of
+  // each server's own, from the day they came there.
+  function funnel(list, servers) {
     if (!list?.length) return null;
-    const period = list.find((one) => one.days === funnelDays) ?? list[0];
+    const of = (all) => all.find((one) => one.days === funnelDays) ?? all[0];
+    const period = of(list);
     const share = (part, whole) => (whole > 0 ? part / whole : 0);
     const step = (label, part, whole, note) =>
       h(
@@ -705,6 +730,31 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('strong', { class: 'author-funnel-value', text: whole > 0 ? `${formatNumber(part)} · ${Math.round(share(part, whole) * 100)}%` : '–' }),
         note && h('span', { class: 'author-funnel-note', text: note }),
       );
+    const steps = (path, first) =>
+      h(
+        'ol',
+        { class: 'author-funnel-steps' },
+        step(first, path.accounts, path.accounts),
+        step('Utworzyli postać', path.characters, path.accounts),
+        step('Wrócili z pierwszej wyprawy', path.trip, path.accounts),
+        step('Przeszli całe wprowadzenie', path.intro, path.accounts),
+        step('Wrócili po dniu', path.dayBack, path.dayOld, `z ${formatNumber(path.dayOld)} kont starszych niż doba`),
+        step('Wrócili po tygodniu', path.weekBack, path.weekOld, `z ${formatNumber(path.weekOld)} kont starszych niż tydzień`),
+      );
+    let paths = [
+      steps(period, 'Założone konta'),
+      h('p', { class: 'muted small', text: 'Procent z kont założonych w tym okresie. „Wrócili po dniu” i „po tygodniu”: konto było w grze co najmniej dobę albo tydzień po założeniu.' }),
+    ];
+    // [Serwery]
+    if (servers) {
+      const made = servers.find((one) => one.funnel?.[0].made !== undefined)?.funnel;
+      paths = [
+        made && h('ol', { class: 'author-funnel-steps' }, step('Założone konta', of(made).made, of(made).made), step('Wybrali serwer', of(made).chose, of(made).made)),
+        servers.map((one) => [h('h3', { class: 'author-news-head', text: serverName(one.id) }), one.away ? silent(one.id) : steps(of(one.funnel), 'Zaczęli tutaj')]),
+        h('p', { class: 'muted small', text: 'Procent z kont, które w tym okresie zaczęły na danym serwerze. Na Serwerze 1 liczą się też starzy gracze, od dnia, w którym tam weszli. „Wrócili po dniu” i „po tygodniu”: konto było na tym serwerze co najmniej dobę albo tydzień po tym, jak na nim zaczęło.' }),
+      ];
+    }
+    // [/Serwery]
     return h(
       'section',
       { class: 'card stack author-funnel', 'aria-label': 'Nowi gracze' },
@@ -725,17 +775,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
           }),
         ),
       ),
-      h(
-        'ol',
-        { class: 'author-funnel-steps' },
-        step('Założone konta', period.accounts, period.accounts),
-        step('Utworzyli postać', period.characters, period.accounts),
-        step('Wrócili z pierwszej wyprawy', period.trip, period.accounts),
-        step('Przeszli całe wprowadzenie', period.intro, period.accounts),
-        step('Wrócili po dniu', period.dayBack, period.dayOld, `z ${formatNumber(period.dayOld)} kont starszych niż doba`),
-        step('Wrócili po tygodniu', period.weekBack, period.weekOld, `z ${formatNumber(period.weekOld)} kont starszych niż tydzień`),
-      ),
-      h('p', { class: 'muted small', text: 'Procent z kont założonych w tym okresie. „Wrócili po dniu” i „po tygodniu”: konto było w grze co najmniej dobę albo tydzień po założeniu.' }),
+      paths,
     );
   }
 
@@ -861,12 +901,18 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
           h(
             'p',
             { class: 'author-account-character' },
+            // [Serwery]
+            account.there && 'Serwer 0: ',
+            // [/Serwery]
             account.character
               ? `${account.character.name} · ${account.character.className}, poziom ${account.character.level}, klasa ${account.character.classLevel}${account.characters > 1 ? ` · postaci na koncie: ${account.characters}` : ''}`
               : account.characters > 0
                 ? `postaci na koncie: ${account.characters}, żadna wybrana`
                 : 'bez postaci',
           ),
+          // [Serwery]
+          account.there && h('p', { class: 'author-account-character', text: `Serwer 1: ${account.there.name} · ${account.there.className}, poziom ${account.there.level}, klasa ${account.there.classLevel}` }),
+          // [/Serwery]
           h('p', { class: 'author-account-date', text: `Konto od ${dateTimeFormat.format(new Date(account.createdAt))}` }),
           chatRow(account),
         ),

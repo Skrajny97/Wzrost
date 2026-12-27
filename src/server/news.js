@@ -17,6 +17,11 @@
 // goes out only to one who voted (3171 A). Once, the day after it came, the
 // game asks about it (`question`, latestNews). The author reads the votes by
 // the players' levels, takes comments down and pins an answer over them.
+//
+// Every server of the game has these same entries: all of it is on server 0,
+// and a page on another server gets there by the door (door.js), with the one
+// vote and the marks of what was seen its account has anyway, and with its
+// character there for the vote and the comments (insight-guests.js).
 
 import news from '../../data/news.json' with { type: 'json' };
 import { questPeriod } from '../engine/index.js';
@@ -26,7 +31,8 @@ import { content, OVERLAYS } from './content.js';
 import { englishOn, insightOn, newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
-import { shopDot, waitsAsked } from './insight-news.js';
+import { serverOfGuest } from './insight-guests.js';
+import { insightDot, waitsAsked } from './insight-news.js';
 import { forIos, iosApp, titleForIos } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
@@ -233,7 +239,8 @@ export async function newsEntry(context) {
 // bigger change that came before today (Polish time) and at most
 // tuning.askDays ago, after the account was made, not asked yet and not
 // rated, the oldest first, one a day. With it what waits in „Autorski Wgląd”
-// (`insight`, insight-news.js), for the dot of the Sklep Systemu, or null.
+// (`insight`, insight-news.js), for the dot of the Sklep Systemu, or null; on
+// another server the subscription may be of that one.
 export async function latestNews(context) {
   const session = await requireSession(context);
   const db = context.env.DB;
@@ -263,7 +270,7 @@ export async function latestNews(context) {
     seen: session.newsSeen ?? 0,
     since: session.user.createdAt,
     ask: ask ? { id: entry.id, question: ask, talk: newsCommentsOn() } : null,
-    ...(talks && { insight: await shopDot(context.env, session.userId, context.now, isAuthor(context.env, session.user), talks.results[0]) }),
+    ...(talks && { insight: insightDot(talks.results[0], isAuthor(context.env, session.user), context.guest?.insight) }),
   });
 }
 
@@ -511,15 +518,16 @@ export async function answerNews(context) {
 // GET /api/author/news/comments?id=: the comments under a bigger change,
 // newest first, each with its writer's vote (null without one) and its
 // reports not decided yet; those taken down only while they wait for the
-// decision. The decisions are the chat's (POST /api/chat/moderate).
+// decision; one written on another server says on which (`server`). The
+// decisions are the chat's (moderateChat).
 export async function newsComments(context) {
   await requireAuthor(context);
   const asked = new URL(context.request.url).searchParams.get('id') ?? '';
   const id = entryId({ id: /^\d{1,9}$/.test(asked) ? Number(asked) : 0 });
   const { results } = await context.env.DB.prepare(
-    `SELECT m.id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.created_at, m.hidden_at, v.vote,
+    `SELECT m.id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.created_at, m.hidden_at, v.vote,
        (SELECT COUNT(*) FROM chat_reports r WHERE r.message_id = m.id AND r.closed_at IS NULL) AS reports
-     FROM chat_messages m LEFT JOIN characters c ON c.id = m.character_id LEFT JOIN news_votes v ON v.news_id = ? AND v.user_id = m.user_id
+     FROM chat_messages m LEFT JOIN characters c ON c.id = m.character_id AND m.guest IS NULL LEFT JOIN news_votes v ON v.news_id = ? AND v.user_id = m.user_id
      WHERE m.channel = ? AND m.deleted_at IS NULL AND (m.hidden_at IS NULL OR EXISTS (SELECT 1 FROM chat_reports r WHERE r.message_id = m.id AND r.closed_at IS NULL))
      ORDER BY m.id DESC LIMIT ?`,
   )
@@ -529,6 +537,7 @@ export async function newsComments(context) {
     comments: results.map((row) => ({
       id: row.id,
       name: row.name,
+      ...(row.guest && { server: serverOfGuest(row.guest) }),
       level: row.level,
       classId: row.class_id,
       text: row.text,

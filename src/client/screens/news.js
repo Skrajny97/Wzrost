@@ -7,6 +7,10 @@
 // the comments, which are a channel of the chat of their own (src/server/
 // chat.js, newsChannel) with the chat's rules, reports, hidden players,
 // silences and moderation. The numbers show only after one's own vote.
+//
+// All of it is one for the game's servers, so the comments have addresses of
+// their own, /api/news/talk, beside those of the chat this page is on, and one
+// written on another server says so by its writer's level.
 
 import { chatLength, lengthState } from '../chat-length.js';
 import { wantConversation } from '../chat-news.js';
@@ -226,6 +230,7 @@ function mountChange(container, id) {
 // first. They are asked for once, as the change opens, and after one's own.
 function mountTalk(id) {
   const channel = `news:${id}`;
+  const comment = '/api/news/talk';
   const { chat } = state.content;
   let account = null;
   let comments = [];
@@ -267,7 +272,7 @@ function mountTalk(id) {
         event.preventDefault();
         withButton(send, async () => {
           if (!text.value.trim()) return;
-          const { message } = await call('POST', '/api/chat', { channel, text: text.value });
+          const { message } = await call('POST', comment, { channel, text: text.value });
           text.value = '';
           countSigns();
           comments = [message, ...comments.filter((one) => one.id !== message.id)];
@@ -309,7 +314,7 @@ function mountTalk(id) {
                 text: t('Akceptuję zasady czatu'),
                 onClick: (event) =>
                   withButton(event.currentTarget, async () => {
-                    await call('POST', '/api/chat/rules');
+                    await call('POST', `${comment}/rules`);
                     account.rulesAccepted = true;
                     drawFooter();
                     text.focus();
@@ -331,7 +336,7 @@ function mountTalk(id) {
     const sure = await confirmAction({ title: t('Usunąć komentarz?'), text: t('Komentarz zniknie u wszystkich. Tego nie da się cofnąć.'), confirmLabel: t('Usuń'), danger: true });
     if (!sure) return;
     try {
-      await call('POST', '/api/chat/delete', { messageId: message.id });
+      await call('POST', `${comment}/delete`, { messageId: message.id });
     } finally {
       // Gone already, it goes from this page too.
       await load();
@@ -339,11 +344,12 @@ function mountTalk(id) {
     toast(t('Komentarz usunięty.'));
   }
 
-  // The sheet of someone else's comment, as of a message of the chat.
+  // The sheet of someone else's comment, as of a message of the chat. One who
+  // plays on another server cannot be looked at from here, nor written to.
   function openComment(message) {
     const moderates = account.role === 'admin' || (account.role === 'moderator' && !message.role);
     const decide = (action, words) => async () => {
-      await call('POST', '/api/chat/moderate', { messageId: message.id, action });
+      await call('POST', `${comment}/moderate`, { messageId: message.id, action });
       closeSheet();
       toast(words);
       if (action === 'hide') drop((one) => one.id === message.id);
@@ -351,25 +357,30 @@ function mountTalk(id) {
     openSheet(
       h('h2', { class: 'sheet-title chat-sheet', text: message.name }),
       h('p', { class: 'sheet-text chat-sheet-text' }, withWays(message)),
+      // [Serwery]
+      message.server && h('p', { class: 'sheet-text muted', text: t('Ta postać gra na Serwerze {server}.', { server: message.server }) }),
+      // [/Serwery]
       h(
         'div',
         { class: 'chat-sheet-actions' },
-        act(t('Zobacz postać'), () => openProfile(message.name)),
-        act(t('Prywatna wiadomość'), () => {
-          closeSheet();
-          if (!wantConversation({ id: message.characterId, name: message.name })) location.hash = '#/czat';
-        }),
+        !message.server && [
+          act(t('Zobacz postać'), () => openProfile(message.name)),
+          act(t('Prywatna wiadomość'), () => {
+            closeSheet();
+            if (!wantConversation({ id: message.characterId, name: message.name })) location.hash = '#/czat';
+          }),
+        ],
         act(
           t('Zgłoś'),
           async () => {
-            const { text: done } = await call('POST', '/api/chat/report', { messageId: message.id });
+            const { text: done } = await call('POST', `${comment}/report`, { messageId: message.id });
             closeSheet();
             toast(done);
           },
           'danger',
         ),
         act(t('Ukryj wiadomości tej postaci'), async () => {
-          await call('POST', '/api/chat/block', { messageId: message.id });
+          await call('POST', `${comment}/block`, { messageId: message.id });
           closeSheet();
           drop((one) => one.name === message.name && !one.own);
           toast(t('Wiadomości postaci {name} są ukryte. Pokażesz je znowu w ustawieniach czatu, pod zębatką przy tytule.', { name: message.name }));
@@ -396,7 +407,7 @@ function mountTalk(id) {
       onClick: () =>
         withButton(button, async () => {
           if (!made) {
-            const translated = await askTranslation(message.id);
+            const translated = await askTranslation(message.id, `${comment}/translate`);
             if (translated === null) return;
             fill(words, h('p', { class: 'chat-translation-text', text: translated }), h('small', { class: 'chat-translation-note', text: t('Tłumaczenie maszynowe') }));
             made = true;
@@ -408,6 +419,13 @@ function mountTalk(id) {
     return [words, button];
   }
 
+  const levelOf = ({ level, server }) => {
+    // [Serwery]
+    if (server) return t('poz. {level} · Serwer {server}', { level, server });
+    // [/Serwery]
+    return t('poz. {level}', { level });
+  };
+
   const commentItem = (message) =>
     h(
       'li',
@@ -417,13 +435,15 @@ function mountTalk(id) {
         { class: 'chat-head' },
         icon(CLASS_ICONS[message.classId] ?? 'person', { size: 14, className: 'chat-class' }),
         framedName(
-          h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: message.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(message.name)), text: message.name }),
+          message.server
+            ? h('strong', { class: 'chat-name', text: message.name })
+            : h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: message.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(message.name)), text: message.name }),
           message.nameColor,
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
         message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
-        h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
+        h('span', { class: 'chat-level', text: levelOf(message) }),
         h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: stamp(message.createdAt) }),
         h('button', { type: 'button', class: 'quiet-button', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),
       ),
@@ -440,7 +460,7 @@ function mountTalk(id) {
   }
 
   async function load() {
-    const answer = await call('GET', `/api/chat?channel=${channel}`);
+    const answer = await call('GET', `${comment}?channel=${channel}`);
     if (gone) return;
     account = { role: answer.role, rulesAccepted: answer.rulesAccepted, mutedUntil: answer.mutedUntil };
     comments = answer.messages.reverse();

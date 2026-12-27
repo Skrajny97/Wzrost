@@ -1,17 +1,20 @@
-// The players of the game's other servers in what the author answers in one
-// place for all of them, on server 0: the talks with him, the votes and the
-// reports of errors (DECISIONS.md, „Wybór serwera i strona dwóch serwerów”).
-// Such a player comes by the door as a guest (door.js): with his account, which
-// is the same, and in the name of the character he plays there.
+// The players of the game's other servers in what is in one place for all of
+// them, on server 0: "Co nowego?" with its votes and comments, the talks with
+// the author, his votes and the reports of errors (DECISIONS.md, „Wybór serwera
+// i strona dwóch serwerów” and „Jedno „Co nowego?” na oba serwery”). Such a
+// player comes by the door as a guest (door.js): with his account, which is the
+// same, and in the name of the character he plays there.
 //
-// A message of the chat hangs on a character of its own database, so a guest's
-// posts hang all on one row, of an account nobody can sign in to, and say in
-// `guest` whose they are. Their name stands in them as in every message, the
-// looks of the bust in insight_guests. The other server keeps the same list of
-// its own who have written here, looks at it every minute and says what is not
-// as it told last: a new name, also one the game refused, new looks, or that
-// the character is gone, and its posts go too.
+// A message of the chat hangs on a character of its own database, so what
+// guests write hangs all on one row, of an account nobody can sign in to, and
+// says in `guest` whose it is. Their name stands in it as in every message, the
+// looks of the bust and the name's frame in insight_guests. The other server
+// keeps the same list of its own who have written here, looks at it every minute
+// and says what is not as it told last: a new name, also one the game refused,
+// new looks, or that the character is gone, and what it wrote goes too.
 
+import { isUnlocked } from '../engine/index.js';
+import { content } from './content.js';
 import { tell } from './door.js';
 import { thisServer } from './features.js';
 import { NO_PASSWORD } from './google.js';
@@ -30,16 +33,17 @@ const TOLD_AT_ONCE = 20;
 // --- On the guest's own server -------------------------------------------------
 
 // Who asks, for the door: the character the account plays here, whole enough
-// for a post and for a report of an error, whether its „Autorski Wgląd” works
-// here, as its days stay where they were bought, and what it has to do here
-// before anything else (sessions.js, playable). `writes`: it is about to write
-// in the talks, and is told of from now on.
+// for a post and for a report of an error, whether it has the Społeczność by
+// this server's levels, whether its „Autorski Wgląd” works here, as its days
+// stay where they were bought, what holds of it in the chat here (alsoThere) and
+// what it has to do here before anything else (sessions.js, playable). `writes`:
+// it is about to write there, and is told of from now on.
 export async function guestOf({ DB: db }, { id, writes }, now) {
   const [row, insight] = await Promise.all([
     db
       .prepare(
         `SELECT c.id, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution, c.cosmetics, c.id || ':' || c.created_at AS guest,
-           ${waitingNamesSql('u.id')} AS renames, ${waitingPointsSql('u.id')} AS points_wait
+           u.chat_rules_at, u.chat_muted_until, ${waitingNamesSql('u.id')} AS renames, ${waitingPointsSql('u.id')} AS points_wait
          FROM users u JOIN characters c ON c.user_id = u.id AND c.role = 'player' WHERE u.id = ?`,
       )
       .bind(id)
@@ -47,14 +51,14 @@ export async function guestOf({ DB: db }, { id, writes }, now) {
     insightOf(db, id, now),
   ]);
   if (!row) return { character: null, insight, renames: [], pointsWait: null };
-  const { renames, points_wait: pointsWait, guest, ...character } = row;
+  const { renames, points_wait: pointsWait, chat_rules_at: rulesAt, chat_muted_until: mutedUntil, guest, ...character } = row;
   if (writes) {
     await db
       .prepare('INSERT OR IGNORE INTO insight_guests (id, user_id, name, appearance, skin, evolution, cosmetics) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(guest, id, row.name, row.appearance, row.skin, row.evolution, row.cosmetics)
       .run();
   }
-  return { guest, character, insight, renames: JSON.parse(renames), pointsWait };
+  return { guest, character, community: isUnlocked('community', row.level, content()), insight, rulesAt, mutedUntil, renames: JSON.parse(renames), pointsWait };
 }
 
 // Every minute (index.js): what changed of those who have written in the talks.
@@ -82,7 +86,21 @@ const looksOf = (db, { id, name, appearance, skin, evolution, cosmetics }) =>
 
 // --- On server 0 -----------------------------------------------------------------
 
-// Before a guest's post is written: its looks, and the row its messages hang
+// A guest's account (`row`, of the users here) with what holds of it on its own
+// server: the chat's rules are the same, so a yes to them on either is enough,
+// and a silence of either holds here.
+export const alsoThere = (row, { rulesAt, mutedUntil }) => ({ ...row, chat_rules_at: row.chat_rules_at ?? rulesAt, chat_muted_until: Math.max(row.chat_muted_until ?? 0, mutedUntil ?? 0) });
+
+// Who wrote a message `m`, in SQL: the character `c` of this server, or the
+// guest `g`.
+export const OF_WRITER = 'LEFT JOIN characters c ON c.id = m.character_id AND m.guest IS NULL LEFT JOIN insight_guests g ON g.id = m.guest';
+
+// The number of a guest's character on its own server, and that server, whose
+// characters are numbered from a million of its own (characters.js).
+export const characterOfGuest = (guest) => Number.parseInt(guest, 10);
+export const serverOfGuest = (guest) => String(Math.trunc(characterOfGuest(guest) / 1000000));
+
+// Before a guest's word is written: its looks, and the row its messages hang
 // on, made with the first of them all. Answers with that row's number.
 export async function guestWrites(db, { userId, guest, character: { name, class_id: classId, appearance, skin, evolution, cosmetics } }) {
   const done = await db.batch([

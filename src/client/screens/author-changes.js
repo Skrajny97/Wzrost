@@ -93,7 +93,7 @@ export function createChangeRatings({ read, write, render }) {
 
   const moderate = (comment, action, words) => async () => {
     if (action === 'hide' && !(await confirmAction({ title: 'Usunąć komentarz?', text: `„${comment.text}” zniknie u wszystkich.`, confirmLabel: 'Usuń', danger: true }))) return;
-    await call('POST', '/api/chat/moderate', { messageId: comment.id, action });
+    await call('POST', '/api/news/talk/moderate', { messageId: comment.id, action });
     toast(words);
     await load();
     await unfold(unfolded);
@@ -110,6 +110,9 @@ export function createChangeRatings({ read, write, render }) {
         icon(CLASS_ICONS[comment.classId] ?? 'person', { size: 14, className: 'chat-class' }),
         h('strong', { class: 'change-comment-name', text: comment.name }),
         h('span', { class: 'chat-level', text: `poz. ${comment.level}` }),
+        // [Serwery]
+        comment.server && h('span', { class: 'chat-level', text: `· Serwer ${comment.server}` }),
+        // [/Serwery]
         comment.vote && h('span', { class: `change-said change-said--${comment.vote}`, role: 'img', 'aria-label': comment.vote === 'up' ? 'łapka w górę' : 'łapka w dół' }, icon(comment.vote === 'up' ? 'thumbUp' : 'thumbDown', { size: 16 })),
         h('time', { class: 'chat-time', datetime: new Date(comment.createdAt).toISOString(), text: dateTimeFormat.format(new Date(comment.createdAt)) }),
       ),

@@ -42,7 +42,7 @@ describe('Co nowego? na stronie', () => {
       '/api/news/vote': { mine: 'up', up: 3, down: 1 },
       '/api/news/entry': { entry: { ...CHANGE, mine: null, talk: true, answer: 'Dzięki!', answeredAt: Date.now() } },
       '/api/news': { entries: [{ id: 13, title: 'Wersja 9.9.10', body: '- Drobiazg.\n- Drugi.', publishedAt: Date.now() }, { ...CHANGE, mine: null, comments: 2 }], big: [{ ...CHANGE, mine: null, comments: 2 }], seen: 13, since: 1 },
-      '/api/chat': { messages: [COMMENT], hidden: [], role: null, rulesAccepted: true, mutedUntil: null },
+      '/api/news/talk': { messages: [COMMENT], hidden: [], role: null, rulesAccepted: true, mutedUntil: null },
     };
   });
   const open = async (at) => {
@@ -86,19 +86,39 @@ describe('Co nowego? na stronie', () => {
 
   test("a change: its text, the author's answer, and the comments of its own channel, one's own on top", async () => {
     const { screen, all } = await open('12');
-    assert.deepEqual(sent.map(([, path]) => path), ['/api/news/entry?id=12', '/api/chat?channel=news:12']);
+    assert.deepEqual(sent.map(([, path]) => path), ['/api/news/entry?id=12', '/api/news/talk?channel=news:12']);
     assert.match(all('change-answer')[0].textContent, /Odpowiedź autora.*Dzięki!/s);
     assert.match(all('change-rate')[0].textContent, /Wynik zobaczysz po oddaniu głosu/);
     assert.deepEqual(all('change-comment').map((node) => /Radomira.*poz\. 40.*Zgłoś.*Ładna\./s.test(node.textContent)), [true]);
     const field = screen.find((node) => node.getAttribute('id') === 'news-comment')[0];
     field.value = 'Też tak myślę.';
-    answers['/api/chat'] = { message: { ...COMMENT, id: 8, name: 'Mirogniew', own: true, text: 'Też tak myślę.' } };
+    answers['/api/news/talk'] = { message: { ...COMMENT, id: 8, name: 'Mirogniew', own: true, text: 'Też tak myślę.' } };
     const [form] = screen.find((node) => node.tagName === 'FORM');
     for (const listener of [form.listeners.submit].flat()) listener({ preventDefault() {}, currentTarget: form });
     await settled();
-    assert.deepEqual(sent.at(-1), ['POST', '/api/chat', { channel: 'news:12', text: 'Też tak myślę.' }]);
+    assert.deepEqual(sent.at(-1), ['POST', '/api/news/talk', { channel: 'news:12', text: 'Też tak myślę.' }]);
     assert.match(all('change-comment')[0].textContent, /Mirogniew.*Usuń.*Też tak myślę\./s);
     assert.equal(all('change-comment').length, 2);
+  });
+
+  test('of one who plays on another server the comment says which, and leads neither to the character nor to a private message', async () => {
+    const { characterId, ...elsewhere } = COMMENT;
+    answers['/api/news/talk'].messages = [COMMENT, { ...elsewhere, id: 9, name: 'Witomira', server: '1' }];
+    const { all } = await open('12');
+    const [theirs, ours] = all('change-comment');
+    assert.match(theirs.textContent, /Witomira.*poz\. 40 · Serwer 1/s);
+    assert.ok(!ours.textContent.includes('Serwer'));
+    const name = (node) => node.find((one) => one.classList.contains('chat-name'))[0].tagName;
+    assert.deepEqual([name(theirs), name(ours)], ['STRONG', 'BUTTON']);
+    const sheet = globalThis.document.createElement('dialog');
+    page.places.set('#sheet', [sheet]);
+    const ways = async (node) => {
+      await tap(node.find((one) => one.textContent === 'Zgłoś')[0]);
+      return sheet.textContent;
+    };
+    const there = await ways(theirs);
+    assert.ok(/Ta postać gra na Serwerze 1\./.test(there) && /Ukryj wiadomości tej postaci/.test(there) && !/Zobacz postać|Prywatna wiadomość/.test(there), there);
+    assert.match(await ways(ours), /Zobacz postać.*Prywatna wiadomość/s);
   });
 
   test('without comments (NEWS_COMMENTS off) and below the level: the change is there to read', async () => {

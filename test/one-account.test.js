@@ -57,7 +57,7 @@ describe('one account on two servers', () => {
     const [zero] = await bases();
     // A new one waits here for a word on which it is.
     const own = [
-      'id', 'servers', 'server', 'points_there', 'email_rewarded_at', 'system_points_waiting', 'discord_rewarded_at', 'apple_token', 'seen_at', 'chat_rules_at', 'chat_muted_until', 'chat_moderator', 'trade_off',
+      'id', 'servers', 'server', 'points_there', 'came_at', 'email_rewarded_at', 'system_points_waiting', 'discord_rewarded_at', 'apple_token', 'seen_at', 'chat_rules_at', 'chat_muted_until', 'chat_moderator', 'trade_off',
       'account_name', 'account_name_key', 'account_name_at', 'account_name_hint', 'translate_consent_at', 'translations_day', 'translations_used', 'translations_returned',
       'news_seen', 'news_asked', 'news_asked_at', 'streak_day', 'streak_at', 'streak_done', 'chest_gold', 'chest_space',
     ];

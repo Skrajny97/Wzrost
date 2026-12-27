@@ -6,12 +6,16 @@
 // phones are the account's too (push.js), and who plays there, for the choice of
 // the server (servers.js) and for the talks with the author, which are server
 // 0's for every server (insight-guests.js); of the talks it hears back what
-// changed and says what waits (insight-news.js). And both say what they need to
-// count their money as one (money-together.js).
+// changed and says what waits (insight-news.js), and whose a name is that
+// somebody takes there (held-names.js). And both say what they need to count
+// their money as one (money-together.js), and what the author's panel shows of
+// the other one (author.js).
 
 import { removeAccount } from './accounts.js';
+import { panelThere } from './author.js';
 import { COPIED, COPIED_ONCE } from './door.js';
 import { thisServer } from './features.js';
+import { heldThere } from './held-names.js';
 import { ApiError, json } from './http.js';
 import { guestOf, guestsChanged } from './insight-guests.js';
 import { newsThere } from './insight-news.js';
@@ -26,7 +30,16 @@ const ONE_ACCOUNTS = ['email', 'google_sub', 'apple_sub', 'referral_code'];
 // By the address: what the game's own server hears of another, and what another
 // hears of it. Never one in place of the other, whoever asks.
 const HEARD = {
-  own: { '/api/taken': sumsSaid, '/api/token': tokenAsked, '/api/purchase': purchaseGiven, '/api/stop': stopHere, '/api/insight-news': newsThere, '/api/guests': guestsChanged },
+  own: {
+    '/api/taken': sumsSaid,
+    '/api/token': tokenAsked,
+    '/api/purchase': purchaseGiven,
+    '/api/stop': stopHere,
+    '/api/insight-news': newsThere,
+    '/api/guests': guestsChanged,
+    '/api/name': heldThere,
+    '/api/panel': panelThere,
+  },
   other: {
     '/api/account': keepAccount,
     '/api/forget': forgetAccount,
@@ -36,6 +49,7 @@ const HEARD = {
     '/api/payment-news': newsGiven,
     '/api/purchase': purchaseGiven,
     '/api/stop': stopHere,
+    '/api/panel': panelThere,
   },
 };
 
@@ -67,8 +81,8 @@ async function keepAccount({ DB: db }, { account, session, points = 0 }, now) {
     // copy: that one is out of date, and is made anew at its next start.
     ...ONE_ACCOUNTS.filter((column) => (account[column] ?? null) !== null).map((column) => db.prepare(`UPDATE users SET ${column} = NULL WHERE ${column} = ? AND id != ?`).bind(account[column], account.id)),
     db
-      .prepare(`INSERT INTO users (${all.join(', ')}) VALUES (${all.map(() => '?').join(', ')}) ON CONFLICT (id) DO UPDATE SET ${kept.map((column) => `${column} = excluded.${column}`).join(', ')}`)
-      .bind(...all.map((column) => account[column])),
+      .prepare(`INSERT INTO users (${all.join(', ')}, came_at) VALUES (${all.map(() => '?').join(', ')}, ?) ON CONFLICT (id) DO UPDATE SET ${kept.map((column) => `${column} = excluded.${column}`).join(', ')}`)
+      .bind(...all.map((column) => account[column]), now),
     db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
     db
       .prepare('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET user_id = excluded.user_id, expires_at = excluded.expires_at')

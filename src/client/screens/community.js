@@ -102,7 +102,9 @@ import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
 // [Autorski Wgląd]
+// [Serwery]
 import { OWN_SERVER, serverHere } from '../server.js';
+// [/Serwery]
 // [/Autorski Wgląd]
 import { call, isUnlocked, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
@@ -437,17 +439,16 @@ function hiddenRow(hidden, show) {
       others,
     );
   draw();
-  // [Autorski Wgląd]
-  // The talks with the author are the game's own server's, and so are those
-  // hidden there: on another they stand here too, by a word that says so
-  // (src/server/insight-talks.js, hiddenWriters). One without the subscription
-  // has hidden nobody.
-  const talks = (answer) => {
-    others = answer.hidden.map(({ id, name }) => row(t('{name} (rozmowy z autorem)', { name }), async () => talks(await call('POST', '/api/insight/hidden', { id }))));
+  // [Serwery]
+  // The comments under "Co nowego?" are the game's own server's, and so are
+  // those hidden there: on another they stand here too, by a word that says so
+  // (src/server/chat.js, hiddenInChat).
+  const elsewhere = ({ blocked }) => {
+    others = blocked.map(({ id, name }) => row(t('{name} (w komentarzach)', { name }), async () => elsewhere(await call('POST', '/api/news/talk/hidden', { id }))));
     draw();
   };
-  if (serverHere() !== OWN_SERVER) call('GET', '/api/insight/hidden').then(talks, () => {});
-  // [/Autorski Wgląd]
+  if (serverHere() !== OWN_SERVER) call('GET', '/api/news/talk/hidden').then(elsewhere, () => {});
+  // [/Serwery]
   return h(
     'div',
     { class: 'status-row status-row--hinted chat-settings-hidden' },

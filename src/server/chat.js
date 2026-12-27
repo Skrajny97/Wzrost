@@ -34,6 +34,11 @@
 // of a channel for each topic, "insight:<id>": read and written there alone,
 // under the same words refused, silences, reports, hidden players and
 // moderation.
+//
+// The game's servers have each a chat of its own. Only the comments under "Co
+// nowego?" are one for all of them, on server 0: a player of another server
+// comes to them by the door (door.js) as a guest, to addresses of their own
+// (/api/news/talk), and to nothing else of this chat.
 
 import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
 import { atOnce } from './at-once.js';
@@ -54,9 +59,10 @@ import { liveTrades, tradeNews } from './trades.js';
 import { ofTalk, readsTopic, topicBack, topicDown, topicIdSql } from './insight-topics.js';
 import { duelNews, duelsAsked } from './card-duel.js';
 import { duelNews as friendDuelNews } from './friend-duels.js';
-import { newsCommentsOn } from './features.js';
+import { newsCommentsOn, thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
+import { OF_WRITER, alsoThere, characterOfGuest, guestWrites, serverOfGuest } from './insight-guests.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { OF_SESSION, requirePlayableWith, requireSession } from './sessions.js';
 import { guessLanguage, translateText, translationOn } from './translate.js';
@@ -199,6 +205,10 @@ async function newsChannelFor(db, asked) {
   const there = newsCommentsOn() && id > 0 && (await db.prepare(`SELECT ${TAKES_COMMENTS} AS there`).bind(id).first()).there === 1;
   if (!there) throw new ApiError(404, 'no_entry', 'Tu nie można już pisać komentarzy.');
   return newsChannel(id);
+}
+// A guest reads and writes nothing here but the comments.
+function commentsOnly({ guest }, channel) {
+  if (guest && !ofNews(channel)) throw new ApiError(404, 'no_channel', 'Nie ma takiego kanału.');
 }
 // The channel of the character's own group (`groups`, groupsFrom) a request
 // names: its guild's (GUILD_KINDS), its party's or the moderation's (`role`,
@@ -390,9 +400,9 @@ export function shownText(text) {
 // casino.js; the Kronika's lines in a guild's channel, guild-chronicle.js,
 // in the reader's language) shows as the System's: its words and time
 // only. `readerId`: the character that reads, whom the message may tag
-// (mentions.js).
-const messageView = (row, userId, env, readerId) =>
-  row.system ? { id: row.id, system: true, text: chronicleShown(row), createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId);
+// (mentions.js); `from`: the server it plays on.
+const messageView = (row, userId, env, readerId, from) =>
+  row.system ? { id: row.id, system: true, text: chronicleShown(row), createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId, from);
 
 // Whether the page shows the message's addresses as links (links.js): the
 // admin's anywhere, and any in a guild's channels, where nobody but its
@@ -400,9 +410,17 @@ const messageView = (row, userId, env, readerId) =>
 // #360). `row.channel` is the message's channel.
 const linksShown = (row, role) => (role === 'admin' || (typeof row.channel === 'string' && ofGuild(row.channel))) && /https?:\/\//i.test(row.text);
 
-const playerMessageView = (row, userId, env, readerId) => ({
+// Who wrote it, for a reader on the server `from`: the number of the character
+// there, by which the page opens a private conversation; one who plays on
+// another server is met nowhere but here, so of him only which one it is.
+export function writerOf({ character_id: id, guest }, from = thisServer()) {
+  const server = guest ? serverOfGuest(guest) : thisServer();
+  return server === from ? { characterId: guest ? characterOfGuest(guest) : id } : { server };
+}
+
+const playerMessageView = (row, userId, env, readerId, from) => ({
   id: row.id,
-  characterId: row.character_id,
+  ...writerOf(row, from),
   name: row.name,
   // The writer's account's name now, before the character's, "Wędrowiec
   // (Radomira)" (832 A, names.js), or null.
@@ -526,13 +544,15 @@ async function offeredStacks(db, channel, characterId, asked) {
   return stacks;
 }
 
-export const blockedList = (db, userId) => db.prepare('SELECT id, name FROM chat_blocks WHERE user_id = ? ORDER BY id').bind(userId);
+const blockedList = (db, userId) => db.prepare('SELECT id, name FROM chat_blocks WHERE user_id = ? ORDER BY id').bind(userId);
 
 // The account and its character as the chat needs them, once the character
 // reaches the chat's level, read in one go with the session
 // (requirePlayableWith). `beside(id)`: more questions the request has, by the
-// session's id (OF_SESSION), whose results come as `read`.
+// session's id (OF_SESSION), whose results come as `read`. Of a guest, the
+// character he plays on his own server, which marks him as seen itself.
 export async function requireChatter(context, beside = () => []) {
+  const { guest = null } = context;
   const db = context.env.DB;
   const {
     session,
@@ -542,15 +562,15 @@ export async function requireChatter(context, beside = () => []) {
     db.prepare(`SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
     ...beside(id),
   ]);
-  const character = characters.results[0];
+  const character = guest ? guest.character : characters.results[0];
   if (!character) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
-  if (!isUnlocked('community', character.level, content())) {
+  if (!(guest ? guest.community : isUnlocked('community', character.level, content()))) {
     throw new ApiError(403, 'locked', `Społeczność odblokujesz na poziomie postaci ${content().unlocksById.community.level}.`);
   }
-  const account = accounts.results[0];
+  const account = guest ? alsoThere(accounts.results[0], guest) : accounts.results[0];
   // The account and the character in play are seen (the character's own
   // time: a guild's leader away for days hands the guild over, guilds.js).
-  if (!(context.now - (account.seen_at ?? 0) < SEEN_EVERY)) {
+  if (!guest && !(context.now - (account.seen_at ?? 0) < SEEN_EVERY)) {
     await db.batch([
       db.prepare('UPDATE users SET seen_at = ? WHERE id = ?').bind(context.now, session.userId),
       db.prepare('UPDATE characters SET seen_at = ? WHERE id = ?').bind(context.now, character.id),
@@ -596,9 +616,10 @@ export async function readChat(context) {
     db,
     read: [inGuildRow, inPartyRow, partner],
   } = await requireChatter(context, (id) => [...groupsAsked(DB, id), ...(withId ? [partnerAsked(DB, withId)] : [])]);
+  const asked = url.searchParams.get('channel') ?? 'global';
+  commentsOnly(context, withId ? PRIVATE : asked);
   const other = withId ? partnerFrom(partner.results[0], character, session.userId) : null;
   const groups = await groupsFrom(db, [inGuildRow, inPartyRow]);
-  const asked = url.searchParams.get('channel') ?? 'global';
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
   const group = other ? null : await groupChannelFor(db, groups, asked, false, role);
@@ -618,9 +639,9 @@ export async function readChat(context) {
   const [messages, hidden, blocked, reports, conversations, pin] = await db.batch([
     db
       .prepare(
-        `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
-                c.cosmetics, ${tagAndCrestSql('m.character_id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
-         FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
+        `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
+                COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
+         FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
       )
@@ -635,7 +656,7 @@ export async function readChat(context) {
   return json({
     channel: other ? PRIVATE : group ? asked : channel.id,
     with: other && { id: other.id, name: other.name },
-    messages: messages.results.reverse().map((row) => messageView(row, userId, context.env, character.id)),
+    messages: messages.results.reverse().map((row) => messageView(row, userId, context.env, character.id, context.guest?.server)),
     hidden: hidden.results.map((row) => row.id),
     conversations: conversations.results.map((row) => conversationView(row, character.id)),
     rulesAccepted: Boolean(account.chat_rules_at),
@@ -866,6 +887,8 @@ export async function sendChat(context) {
   // message's own checks decide (cleanText): who is to know only once the
   // request names its channel.
   const body = await readJson(context.request, content().chat.rules.linkMaxLength * 6 + 1024);
+  const { guest } = context;
+  commentsOnly(context, Number.isInteger(body.with) ? PRIVATE : body.channel);
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
@@ -892,13 +915,14 @@ export async function sendChat(context) {
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
   // The entry a comment is written under: still there at the write, too.
   const entry = group && ofNews(group) ? whole(group.slice(NEWS.length + 1)) : 0;
+  const writer = guest ? await guestWrites(db, { userId, guest: guest.guest, character }) : character.id;
   const [sent, , tagged] = await db.batch([
     db
       .prepare(
-        `INSERT INTO chat_messages (channel, user_id, character_id, recipient_id, name, level, class_id, text, items, stacks, created_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)${entry ? ` AND ${TAKES_COMMENTS}` : ''}`,
+        `INSERT INTO chat_messages (channel, user_id, character_id, guest, recipient_id, name, level, class_id, text, items, stacks, created_at)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)${entry ? ` AND ${TAKES_COMMENTS}` : ''}`,
       )
-      .bind(other ? PRIVATE : (group ?? channel.id), userId, character.id, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000, ...(entry ? [entry] : [])),
+      .bind(other ? PRIVATE : (group ?? channel.id), userId, writer, guest?.guest ?? null, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000, ...(entry ? [entry] : [])),
     db
       .prepare(
         `DELETE FROM chat_messages WHERE id IN (SELECT m.id FROM chat_messages m WHERE ${where}
@@ -930,6 +954,7 @@ export async function sendChat(context) {
     channel: other ? PRIVATE : (group ?? channel.id),
     user_id: userId,
     character_id: character.id,
+    guest: guest?.guest ?? null,
     name: character.name,
     level: character.level,
     class_id: character.class_id,
@@ -942,7 +967,7 @@ export async function sendChat(context) {
     writer_language: account.language,
     mentions: JSON.stringify(kept.map((tag) => ({ id: tag.characterId, text: tag.written }))),
   };
-  return json({ message: messageView(row, userId, context.env, character.id) }, 201);
+  return json({ message: messageView(row, userId, context.env, character.id, guest?.server) }, 201);
 }
 
 // Whether the character reads the message: in a channel of this server, in
@@ -999,6 +1024,7 @@ export async function translateChat(context) {
         .bind(id)
         .first()
     : null;
+  if (row) commentsOnly(context, row.channel);
   if (!(await readable(db, character, session.userId, row, role))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
   return json(await translated(context, session.userId, row));
 }
@@ -1077,8 +1103,9 @@ export async function chatPeople(context) {
 // account. A private one only its two characters see, and the moderation;
 // `character` is the one who asks, none for the moderation. A post of the
 // talks with the author is no message of the chat's to a player: the talks
-// have ways of their own to it (insight-talks.js).
-async function namedMessage(db, body, character = null) {
+// have ways of their own to it (insight-talks.js); and none but a comment is
+// one to a guest.
+async function namedMessage(db, body, character = null, guest = null) {
   const message = Number.isInteger(body.messageId)
     ? await db
         .prepare(
@@ -1095,6 +1122,7 @@ async function namedMessage(db, body, character = null) {
     message &&
     character &&
     (ofTalk(message.channel) ||
+      (guest && !ofNews(message.channel)) ||
       (ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel)) ||
       (ofParty(message.channel) && message.channel !== (await partyChannelOf(db, character.id))));
   if (!message || unseen || outside) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
@@ -1106,7 +1134,7 @@ async function namedMessage(db, body, character = null) {
 // moderation decides, and off the pin of its guild's channel.
 export async function reportChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character);
+  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie zgłosisz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Własnej wiadomości nie zgłosisz.');
   await reported(db, message.id, session.userId, context.now);
@@ -1132,7 +1160,7 @@ export const reported = (db, messageId, userId, now) =>
 // the one who wrote it, also of their later characters.
 export async function blockInChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character);
+  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie ukryjesz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Siebie nie ukryjesz.');
   await writerHidden(db, message, session.userId, context.now);
@@ -1143,6 +1171,14 @@ export async function blockInChat(context) {
 // account hides, in the chat and in the talks with the author alike.
 export const writerHidden = (db, message, userId, now) =>
   db.prepare('INSERT OR IGNORE INTO chat_blocks (user_id, blocked_id, name, created_at) VALUES (?, ?, ?, ?)').bind(userId, message.user_id, message.name, now).run();
+
+// GET /api/news/talk/hidden: the players the account hides on this server, for
+// the Ustawienia czatu of another one, whose own list has not those it hid
+// under a comment or in the talks with the author.
+export async function hiddenInChat(context) {
+  const { session, db } = await requireChatter(context);
+  return json({ blocked: (await blockedList(db, session.userId).all()).results });
+}
 
 // POST /api/chat/unblock {id}: the messages of a hidden player show again.
 export async function unblockInChat(context) {
@@ -1165,7 +1201,7 @@ export async function unblockInChat(context) {
 // and the moderation's "keep" does not bring it back.
 export async function deleteChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character);
+  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie usuniesz.');
   if (message.user_id !== session.userId) throw new ApiError(403, 'not_own', 'Usunąć możesz tylko własną wiadomość.');
   if (message.hidden_at !== null) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');

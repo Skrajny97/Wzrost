@@ -24,6 +24,7 @@ import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
 import { isAuthor, openBugReports } from './author.js';
 import { content } from './content.js';
+import { refuseHeld } from './held-names.js';
 import { ACCOUNT_NAMES, OTHER_CHARACTERS, accountNameView, checkedName, looksLike, looksTaken, nameKey, withPoints } from './names.js';
 import { endWait, refuseOrdered } from './refused-names.js';
 import { assertion, atomically } from './atomic.js';
@@ -439,6 +440,7 @@ export async function setAccountName(context) {
   // the same letters but for some of another alphabet (names.js looksTaken,
   // as for the characters' names since the code review of 12.11.2026).
   if ((await looksTaken(db, OTHER_CHARACTERS, name, [session.userId])) || (await looksTaken(db, ACCOUNT_NAMES, name, [session.userId]))) throw taken();
+  await refuseHeld(context, session.userId, name);
   const changed = () => new ApiError(409, 'account_changed', 'Konto zmieniło się w międzyczasie. Spróbuj jeszcze raz.');
   const rename = db
     .prepare('UPDATE users SET account_name = ?, account_name_key = ?, account_name_at = ?, account_name_hint = 1 WHERE id = ? AND account_name_at IS ?')

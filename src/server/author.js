@@ -9,6 +9,8 @@
 
 import { skillDemo } from '../engine/index.js';
 import { content } from './content.js';
+import { tell } from './door.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { BEFORE_ALL } from './insight-guests.js';
 import { nameKey } from './names.js';
@@ -33,27 +35,34 @@ export function isAuthor(env, user) {
 // week after the account was made (users.seen_at, the page's heartbeat in
 // online.js: the last time, so "a day after" means at least a day after).
 // Those two count only the accounts old enough for them.
+//
+// Where the game has another server (`apart`), each has a path of its own, of
+// those who began there: on that one of the accounts from the day they came
+// (came_at), an old player's too, and on the game's own of the ones that chose
+// it or have a character on it. How many were `made` in the time and how many of
+// them `chose` a server says the game's own, where every account is made.
 const FUNNEL_DAYS = [7, 30, 0];
+const CAME = 'COALESCE(u.came_at, u.created_at)';
 const ownOf = (alias) => `${alias}.${OWN_CHARACTERS}`;
-function funnelQuery(db, since, now) {
+const isHome = () => thisServer() === '0';
+function funnelQuery(db, since, now, apart) {
+  const count = (what) => `COUNT(*) FILTER (WHERE here AND ${what})`;
   return db
     .prepare(
-      `SELECT COUNT(*) AS accounts,
-         COALESCE(SUM(has_character), 0) AS characters,
-         COALESCE(SUM(intro), 0) AS intro,
-         COALESCE(SUM(trip), 0) AS trip,
-         COALESCE(SUM(created_at <= ?2), 0) AS day_old,
-         COALESCE(SUM(created_at <= ?2 AND seen_at >= created_at + ?4), 0) AS day_back,
-         COALESCE(SUM(created_at <= ?3), 0) AS week_old,
-         COALESCE(SUM(created_at <= ?3 AND seen_at >= created_at + ?5), 0) AS week_back
+      `SELECT COUNT(*) AS made, COUNT(*) FILTER (WHERE has_character OR server IS NOT NULL OR servers IS NOT NULL) AS chose,
+         ${count('1')} AS accounts, ${count('has_character')} AS characters, ${count('intro')} AS intro, ${count('trip')} AS trip,
+         ${count('came_at <= ?2')} AS day_old, ${count('came_at <= ?2 AND seen_at >= came_at + ?4')} AS day_back,
+         ${count('came_at <= ?3')} AS week_old, ${count('came_at <= ?3 AND seen_at >= came_at + ?5')} AS week_back
        FROM (
-         SELECT u.created_at, u.seen_at,
-           EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')}) AS has_character,
-           EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')}
-             AND (c.tutorial IS NULL OR EXISTS (SELECT 1 FROM json_each(c.tutorial) t WHERE t.value = 'ending'))) AS intro,
-           EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')} AND (c.level > 1 OR c.xp > 0)) AS trip
-         FROM users u
-         WHERE u.created_at >= ?1
+         SELECT *, ${apart && isHome() ? "has_character OR server IS '0'" : '1'} AS here FROM (
+           SELECT ${CAME} AS came_at, u.seen_at, u.server, u.servers,
+             EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')}) AS has_character,
+             EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')}
+               AND (c.tutorial IS NULL OR EXISTS (SELECT 1 FROM json_each(c.tutorial) t WHERE t.value = 'ending'))) AS intro,
+             EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')} AND (c.level > 1 OR c.xp > 0)) AS trip
+           FROM users u
+           WHERE ${CAME} >= ?1
+         )
        )`,
     )
     .bind(since, now - DAY, now - 7 * DAY, DAY, 7 * DAY);
@@ -70,40 +79,96 @@ const funnelView = (days, row) => ({
   weekOld: row.week_old,
 });
 
+// The numbers of this server: the questions, and the answers as the panel shows
+// them, with those only a game of two servers asks for in `apart`.
+const numbersAsked = (db, now, apart) => [
+  db
+    .prepare(
+      `SELECT COUNT(*) AS accounts, COUNT(u.google_sub) AS google, COUNT(*) FILTER (WHERE ${CAME} >= ?1) AS new_accounts, COUNT(*) FILTER (WHERE u.seen_at >= ?2) AS online,
+         (SELECT COUNT(*) FROM characters WHERE ${OWN_CHARACTERS}) AS characters,
+         (SELECT COUNT(*) FROM characters WHERE ${OWN_CHARACTERS} AND created_at >= ?1) AS new_characters
+       FROM users u WHERE u.created_at > ${BEFORE_ALL}`,
+    )
+    .bind(now - DAY, now - content().community.trade.onlineSeconds * 1000),
+  ...FUNNEL_DAYS.map((days) => funnelQuery(db, days > 0 ? now - days * DAY : 0, now, apart)),
+];
+function numbersFrom([counted, ...funnels]) {
+  const total = counted.results[0];
+  const counts = { accounts: total.accounts, google: total.google, newAccounts: total.new_accounts, characters: total.characters, newCharacters: total.new_characters };
+  const rows = funnels.map(({ results }) => results[0]);
+  const funnel = rows.map((row, index) => funnelView(FUNNEL_DAYS[index], row));
+  return {
+    counts,
+    funnel,
+    apart: { id: thisServer(), counts: { ...counts, online: total.online }, funnel: isHome() ? funnel.map((one, index) => ({ ...one, made: rows[index].made, chose: rows[index].chose })) : funnel },
+  };
+}
+
+// The players' bug reports (bugs.js), which wait on the game's own server for
+// every one of them: the open ones first, newest first, each with whether a
+// screenshot came with it (only that: the picture comes by itself,
+// bugReportImage), and how many are open, also beyond the list's 200 (the code
+// review).
+const bugsAsked = (db) => [
+  db.prepare(
+    `SELECT b.*, u.login, EXISTS (SELECT 1 FROM bug_report_images i WHERE i.report_id = b.id) AS image
+     FROM bug_reports b LEFT JOIN users u ON u.id = b.user_id
+     ORDER BY b.resolved_at IS NOT NULL, b.created_at DESC, b.id DESC
+     LIMIT 200`,
+  ),
+  db.prepare('SELECT COUNT(*) AS count FROM bug_reports WHERE resolved_at IS NULL'),
+];
+const bugsFrom = ([bugs, open]) => ({
+  openBugs: open.results[0].count,
+  bugs: bugs.results.map((bug) => ({
+    id: bug.id,
+    login: bug.login ?? null,
+    character: bug.character,
+    text: bug.text,
+    screen: bug.screen,
+    version: bug.version,
+    device: bug.device,
+    details: bug.details ?? null,
+    createdAt: bug.created_at,
+    resolvedAt: bug.resolved_at,
+    image: bug.image === 1,
+  })),
+});
+
+const playedView = (row) => ({ name: row.name, className: content().classesById[row.class_id]?.name ?? row.class_id, level: row.level, classLevel: row.class_level });
+
+// What the panel on the game's other server shows of this one (behind-door.js):
+// its numbers; of the game's own, the reports of errors too, and of another, the
+// characters its players play there, of the accounts `ids`, by the account.
+const WAIT_MS = 5000;
+const otherServer = (env) => (isHome() ? (env.SERVERS && env.S1) || null : (env.S0 ?? null));
+export async function panelThere({ DB: db }, { ids }, now) {
+  const home = isHome();
+  const played = db.prepare("SELECT user_id, name, class_id, level, class_level FROM characters WHERE role = 'player' AND user_id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids));
+  const beside = home ? bugsAsked(db) : [played];
+  const results = await db.batch([...beside, ...numbersAsked(db, now, true)]);
+  const { apart } = numbersFrom(results.slice(beside.length));
+  return { ...apart, ...(home ? bugsFrom(results) : { played: Object.fromEntries(results[0].results.map((row) => [row.user_id, playedView(row)])) }) };
+}
+
+// GET /api/author. In a game of two servers also `servers`, the numbers of each,
+// told apart ({ id, away: true } of one that does not answer now), and by an
+// account of the game's own list the character it plays on the other (`there`).
 export async function authorPanel(context) {
   const session = await requireSession(context);
   if (!isAuthor(context.env, session.user)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const db = context.env.DB;
-  const since = context.now - DAY;
-  const [counts, rows, bugs, mails, ...funnels] = await db.batch([
-    db
-      .prepare(
-        `SELECT
-           (SELECT COUNT(*) FROM users WHERE created_at > ${BEFORE_ALL}) AS accounts,
-           (SELECT COUNT(*) FROM users WHERE google_sub IS NOT NULL) AS google,
-           (SELECT COUNT(*) FROM users WHERE created_at >= ?) AS new_accounts,
-           (SELECT COUNT(*) FROM characters WHERE ${OWN_CHARACTERS}) AS characters,
-           (SELECT COUNT(*) FROM characters WHERE ${OWN_CHARACTERS} AND created_at >= ?) AS new_characters,
-           (SELECT COUNT(*) FROM bug_reports WHERE resolved_at IS NULL) AS open_bugs`,
-      )
-      .bind(since, since),
+  const { env, now } = context;
+  const db = env.DB;
+  const other = otherServer(env);
+  const [rows, mails, bugs, open, ...numbers] = await db.batch([
     db.prepare(
-      `SELECT u.login, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed, u.created_at, u.chat_muted_until, u.chat_moderator,
+      `SELECT u.id, u.login, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed, u.created_at, u.chat_muted_until, u.chat_moderator,
          c.name, c.class_id, c.level, c.class_level, c.created_at AS character_created_at,
          (SELECT COUNT(*) FROM characters o WHERE o.user_id = u.id AND o.${OWN_CHARACTERS}) AS character_count
        FROM users u LEFT JOIN characters c ON c.user_id = u.id AND c.role = 'player'
        WHERE u.created_at > ${BEFORE_ALL}
        ORDER BY u.created_at DESC, u.id DESC
        LIMIT 1000`,
-    ),
-    // The players' bug reports (bugs.js): the open ones first, newest first,
-    // each with whether a screenshot came with it (only that: the picture
-    // comes by itself, bugReportImage).
-    db.prepare(
-      `SELECT b.*, u.login, EXISTS (SELECT 1 FROM bug_report_images i WHERE i.report_id = b.id) AS image
-       FROM bug_reports b LEFT JOIN users u ON u.id = b.user_id
-       ORDER BY b.resolved_at IS NOT NULL, b.created_at DESC, b.id DESC
-       LIMIT 200`,
     ),
     // The e-mail of every account that signs in with Google, once, for the
     // list of testers of the Google Play test (the author, 14.11.2026:
@@ -115,21 +180,24 @@ export async function authorPanel(context) {
        WHERE google_sub IS NOT NULL AND email IS NOT NULL AND trim(email) != ''
        ORDER BY 1`,
     ),
-    ...FUNNEL_DAYS.map((days) => funnelQuery(db, days > 0 ? context.now - days * DAY : 0, context.now)),
+    ...bugsAsked(db),
+    ...numbersAsked(db, now, Boolean(other)),
   ]);
-  const total = counts.results[0];
+  const { counts, funnel, apart } = numbersFrom(numbers);
+  const there =
+    other &&
+    (await tell(other, 'panel', { ids: isHome() ? rows.results.map((row) => row.id) : [] }, WAIT_MS).catch((error) => {
+      console.error(error);
+      return { id: isHome() ? '1' : '0', away: true };
+    }));
+  const { played = {}, bugs: theirs, openBugs, ...numbersThere } = there ?? {};
+  // The reports and the testers' addresses are the game's own server's.
+  const reports = isHome() ? bugsFrom([bugs, open]) : { bugs: theirs ?? [], openBugs: openBugs ?? 0 };
   return json({
-    counts: {
-      // All the open ones, also beyond the list's 200 (the code review).
-      bugs: total.open_bugs,
-      accounts: total.accounts,
-      google: total.google,
-      newAccounts: total.new_accounts,
-      characters: total.characters,
-      newCharacters: total.new_characters,
-    },
-    emails: mails.results.map((row) => row.email),
-    funnel: FUNNEL_DAYS.map((days, index) => funnelView(days, funnels[index].results[0])),
+    counts: { bugs: reports.openBugs, ...counts },
+    emails: isHome() ? mails.results.map((row) => row.email) : [],
+    funnel,
+    ...(there && { servers: [apart, numbersThere].sort((one, next) => one.id - next.id) }),
     accounts: rows.results.map((row) => ({
       login: row.login,
       email: row.email,
@@ -139,31 +207,14 @@ export async function authorPanel(context) {
       createdAt: row.created_at,
       // The character the account plays now, and how many it has.
       characters: row.character_count,
-      character: row.name && {
-        name: row.name,
-        className: content().classesById[row.class_id]?.name ?? row.class_id,
-        level: row.level,
-        classLevel: row.class_level,
-        createdAt: row.character_created_at,
-      },
+      character: row.name && { ...playedView(row), createdAt: row.character_created_at },
+      ...(played[row.id] && { there: played[row.id] }),
       // The chat (chat.js): until when the account may not write, and
       // whether it moderates.
-      chatMutedUntil: row.chat_muted_until > context.now ? row.chat_muted_until : null,
+      chatMutedUntil: row.chat_muted_until > now ? row.chat_muted_until : null,
       chatModerator: row.chat_moderator === 1,
     })),
-    bugs: bugs.results.map((bug) => ({
-      id: bug.id,
-      login: bug.login ?? null,
-      character: bug.character,
-      text: bug.text,
-      screen: bug.screen,
-      version: bug.version,
-      device: bug.device,
-      details: bug.details ?? null,
-      createdAt: bug.created_at,
-      resolvedAt: bug.resolved_at,
-      image: bug.image === 1,
-    })),
+    bugs: reports.bugs,
   });
 }
 
