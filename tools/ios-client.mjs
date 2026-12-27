@@ -53,6 +53,12 @@ export const MODULES = [
     on: (vars) => vars.INSIGHT_IOS === 'on',
   },
   {
+    // The new board of the Obóz and the Warownia (camp-board.js).
+    mark: 'Nowy Obóz',
+    on: (vars) => vars.CAMP_BOARD === 'on',
+    media: /^\/art\/camp-board\//,
+  },
+  {
     // The Chata, a character's own house in the Obóz (screens/house.js).
     mark: 'Chata',
     on: (vars) => vars.HOUSE === 'on',

@@ -1768,9 +1768,11 @@ async function main() {
         `INSERT OR REPLACE INTO houses (character_id, state, decor, likes, level) VALUES (${of(who)}, '${JSON.stringify({ looks: last, owned: Object.fromEntries(Object.entries(last).map(([slot, look]) => [slot, [look]])), wall, build: null, guests: [], points: null, attic: null, ...state })}', ${decor}, 9876, ${level})`,
       ].join('; ');
     const signed = (who, host, words) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'book:' || CAST(${of(host)} AS TEXT), user_id, id, name, level, class_id, '${words}', ${Date.now() - 90000} FROM characters WHERE name = '${who}'`;
-    const long = 'Wszechstronnieutalentowanegospodarstwo z najpiękniejszym piecem w całej krainie. '.repeat(3).slice(0, HOUSE.common.length);
+    // The book's own words, as somebody would write them in the page's language.
+    const [short, longer] = LANG === 'en' ? ['Nice place!', 'Extraordinarilywellarrangedhousehold with the most beautiful stove of all the lands. '] : ['Ładnie tu!', 'Wszechstronnieutalentowanegospodarstwo z najpiękniejszym piecem w całej krainie. '];
+    const long = longer.repeat(3).slice(0, HOUSE.common.length);
     const held = JSON.stringify(Object.fromEntries(trophies.slice(0, 200).map((one) => [`trophy:${one.monster}`, 1])));
-    sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], top, { rooms: levels(top) }, 98765)}; ${signed(mates[1], mates[0], long)}; ${signed(mates[0], name, long)}; ${signed(mates[1], name, 'Ładnie tu!')}`);
+    sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], top, { rooms: levels(top) }, 98765)}; ${signed(mates[1], mates[0], long)}; ${signed(mates[0], name, long)}; ${signed(mates[1], name, short)}`);
     houseNow = (growing) =>
       sql(
         growing
@@ -1789,7 +1791,7 @@ async function main() {
       ...HOUSE.slots.filter((slot) => slot.room === id).map((slot, index) => ({ name: slot.id, tap: index === 0 ? '#sheet .house-furnish, #sheet [data-slot]' : `#sheet [data-slot="${slot.id}"]`, script: true, ready: '.house-look', words: true })),
     ];
     SHEETS['#/chata'] = [
-      ...HOUSE.rooms.map((room) => inRoom(room.id, { name: room.name })),
+      ...HOUSE.rooms.map((room, index) => inRoom(room.id, { name: room.name, anew: index > 0 })),
       { name: 'gość', anew: true, tap: '[data-spot="guest"]', script: true, ready: '.house-deal', words: true },
       inRoom('guest', { name: 'lista gości' }),
       { name: 'gość z wczoraj', tap: '#sheet .house-guest', script: true, ready: '.house-deal', words: true },

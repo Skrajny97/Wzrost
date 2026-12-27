@@ -3193,6 +3193,7 @@ function checkWinter(data) {
     if (!size) errors.push(`winter.json: ${id}: brak obrazka src/client/art/winter/${decoration.art}.png ani src/client/art/camp-decor/${decoration.art}.png`);
     else if (size.width !== 76 || size.height !== 76) errors.push(`winter.json: ${id}: obrazek ma ${size.width} × ${size.height}, a nie 76 × 76`);
     if (!decorationSpots[decoration.spot]) errors.push(`winter.json: ${id}: nie ma miejsca ${decoration.spot} w decorationSpots`);
+    if (!data.camp.board.places[id]) errors.push(`camp.json: board.places: brak miejsca ozdoby ${id}`);
     if (!categories.has(decoration.category)) errors.push(`winter.json: ${id}: nie ma kategorii ${decoration.category} w decorationCategories`);
     if (decoration.price !== undefined && !decoration.description) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu`);
     // A decoration on sale says what it is in each look of the whole camp,
@@ -3204,6 +3205,7 @@ function checkWinter(data) {
       for (const look of campLooks) if (!decoration.descriptionByLook?.[look]) errors.push(`winter.json: ${id}: ozdoba na sprzedaż bez opisu w wyglądzie Obozu ${look}`);
     }
   }
+  for (const id of Object.keys(data.camp.board.places)) if (!decorations[id]) errors.push(`camp.json: board.places: nie ma ozdoby ${id}`);
   // A look's own names of the places name places there are (#292).
   for (const [look, names] of Object.entries(decorationSpotsByLook)) {
     for (const spot of Object.keys(names)) if (!decorationSpots[spot]) errors.push(`winter.json: decorationSpotsByLook.${look}: nie ma miejsca ${spot} w decorationSpots`);

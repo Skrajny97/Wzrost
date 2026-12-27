@@ -7,12 +7,12 @@
 // week. Each pixel of a drawing takes the same whole number of the screen's
 // pixels.
 
-import { screenPixels } from './crest.js';
 import { HOUSE } from './house-plan.js';
+import { once, paintAlone, paintPieces, pictureFrom } from './pixel-scene.js';
 
 export { HOUSE };
 
-const pictureOf = (name) => `/art/house/${name}.png`;
+const pictureOf = (name) => pictureFrom(`/art/house/${name}.png`);
 export const trophyPicture = (id) => `/art/materials/${id}.png`;
 
 // How much of the scene a house shows at its level, as it grows: the first row
@@ -20,23 +20,6 @@ export const trophyPicture = (id) => `/art/materials/${id}.png`;
 export function shapeOf({ level }) {
   const top = HOUSE.tops[Math.min(HOUSE.tops.length, Math.max(1, level)) - 1];
   return { top, height: HOUSE.height - top, places: level < HOUSE.sleeps ? 1 : HOUSE.guests.length };
-}
-
-async function load(src) {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-}
-// Each picture once, and asked for anew after it failed to come.
-const kept = new Map();
-function once(key, make) {
-  if (!kept.has(key)) {
-    const made = make();
-    kept.set(key, made);
-    made.catch(() => kept.delete(key));
-  }
-  return kept.get(key);
 }
 
 // A picture the game draws elsewhere (a trophy) in the tone of the rooms, as
@@ -77,7 +60,7 @@ function drawnBox(data, { width, height }) {
   }
   return box;
 }
-const trophy = (id) => once(`trophy:${id}`, () => load(trophyPicture(id)).then(toned));
+const trophy = (id) => once(`trophy:${id}`, () => pictureFrom(trophyPicture(id)).then(toned));
 
 // Whether a layer of the plan shows in this house.
 export const layerShown = ({ from = 1, to = Infinity, room, since = 1, slot, look, searched }, house) =>
@@ -87,7 +70,7 @@ export const layerShown = ({ from = 1, to = Infinity, room, since = 1, slot, loo
 // when he is narrower than it.
 const standing = (guest, at) => {
   const place = HOUSE.guests[at];
-  return guest && place ? [once(`guest-${guest.id}`, () => load(pictureOf(`guest-${guest.id}`))).then((image) => [image, place.x + Math.max(0, Math.floor((place.box[2] - 4 - image.naturalWidth) / 2)), place.foot - image.naturalHeight])] : [];
+  return guest && place ? [pictureOf(`guest-${guest.id}`).then((image) => [image, place.x + Math.max(0, Math.floor((place.box[2] - 4 - image.naturalWidth) / 2)), place.foot - image.naturalHeight])] : [];
 };
 // A trophy hangs with the middle of what is drawn on it over its place.
 const hanging = (hung, at) => {
@@ -102,38 +85,10 @@ const PLACES = {
 
 // What to draw, from the back to the front: [picture, its first column and row].
 const piecesOf = (house) =>
-  HOUSE.layers.filter((layer) => layerShown(layer, house)).flatMap(({ place, art, x, y }) => (place ? PLACES[place](house) : [once(art, () => load(pictureOf(art))).then((image) => [image, x, y])]));
+  HOUSE.layers.filter((layer) => layerShown(layer, house)).flatMap(({ place, art, x, y }) => (place ? PLACES[place](house) : [pictureOf(art).then((image) => [image, x, y])]));
 
-/**
- * A piece of the house on a canvas already as large as it needs, each pixel of
- * a drawing `times` of the screen's; `left` and `top`: the piece's first column
- * and row in the scene. Resolves once it is painted, or at once when another
- * house was asked for on the same canvas meanwhile.
- */
-export async function paintHouse(canvas, house, { left = 0, top = 0, times }) {
-  const turn = (canvas.turn = (canvas.turn ?? 0) + 1);
-  // A picture that does not come leaves its place empty.
-  const pieces = (await Promise.allSettled(piecesOf(house))).filter((one) => one.status === 'fulfilled').map((one) => one.value);
-  if (canvas.turn !== turn) return;
-  const paint = canvas.getContext('2d');
-  paint.imageSmoothingEnabled = false;
-  paint.clearRect(0, 0, canvas.width, canvas.height);
-  for (const [picture, x, y] of pieces) {
-    const [width, height] = [picture.naturalWidth ?? picture.width, picture.naturalHeight ?? picture.height];
-    paint.drawImage(picture, (x - left) * times, (y - top) * times, width * times, height * times);
-  }
-  canvas.dataset.painted = 'yes';
-}
+// The house on a canvas (pixel-scene.js, paintPieces).
+export const paintHouse = (canvas, house, place) => paintPieces(canvas, piecesOf(house), place);
 
-// A small picture alone, `times` of the screen's pixels to one of its own.
-async function paintAlone(canvas, picture, times) {
-  const image = await picture;
-  const [width, height] = [image.naturalWidth * times, image.naturalHeight * times];
-  Object.assign(canvas, { width, height });
-  Object.assign(canvas.style, { width: `${width / screenPixels()}px`, height: `${height / screenPixels()}px` });
-  const paint = canvas.getContext('2d');
-  paint.imageSmoothingEnabled = false;
-  paint.drawImage(image, 0, 0, width, height);
-}
 // A look of a slot, for its tile.
-export const paintLook = (canvas, slot, look, times) => paintAlone(canvas, once(`${slot}-${look}-tile`, () => load(pictureOf(`${slot}-${look}-tile`))), times);
+export const paintLook = (canvas, slot, look, times) => paintAlone(canvas, pictureOf(`${slot}-${look}-tile`), times);

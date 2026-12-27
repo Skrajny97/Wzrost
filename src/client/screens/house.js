@@ -15,6 +15,9 @@
 // button under the house.
 
 import { materialSprite, resourceArt, timePointsArt } from '../art.js';
+// [Nowy Obóz]
+import { houseInCamp } from '../camp-board.js';
+// [/Nowy Obóz]
 import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
 import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
 import { materialIcon } from '../craft-table.js';
@@ -252,6 +255,31 @@ function mountOwn(container) {
     return { element: piece.element, draw };
   }
 
+  // What a look changes: its room or, for one of the whole house, the house where
+  // it stands in the camp (camp-board.js), without the snow that would cover its
+  // roof, and without that board the whole of it cut open.
+  function pictureOfLook(roomId) {
+    // [Nowy Obóz]
+    if (!roomId && state.content.campBoard) return pictureInCamp();
+    // [/Nowy Obóz]
+    return pictureOf(roomId ? { id: roomId } : {}, { most: 0.4 });
+  }
+  // [Nowy Obóz]
+  function pictureInCamp() {
+    const element = h('div', { class: 'house-picture' });
+    let over = {};
+    function draw(next = over) {
+      over = next;
+      const frame = element.parentElement;
+      if (!frame) return;
+      const { paddingLeft, paddingRight } = getComputedStyle(frame);
+      fill(element, houseInCamp({ level: state.character.camp.level.level }, { level: house.level, outside: drawn(over).looks[WHOLE] }, frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)));
+    }
+    pictures.push({ element, draw: () => draw() });
+    return { element, draw };
+  }
+  // [/Nowy Obóz]
+
   // ---- a room ----
 
   // The garden has nothing but its looks.
@@ -365,7 +393,7 @@ function mountOwn(container) {
     let slotId = startAt ?? slotsNow()[0].id;
     const slotNow = () => slotsNow().find((slot) => slot.id === slotId);
     const tried = { ...house.looks };
-    const piece = pictureOf(roomId ? { id: roomId } : {}, roomId ? {} : { most: 0.4 });
+    const piece = roomId ? pictureOf({ id: roomId }) : pictureOfLook(null);
     const tabs = h('div', { class: 'house-tabs', role: 'tablist' });
     const list = h('ul', { class: 'house-looks' });
     let kept = Promise.resolve();
@@ -430,7 +458,16 @@ function mountOwn(container) {
     }
     const several = slotsNow().length > 1;
     fill(tabs, several && slotsNow().map((slot) => h('button', { type: 'button', role: 'tab', class: 'house-tab', dataset: { slot: slot.id }, text: slot.name, onClick: () => slot.id !== slotId && showSlot(slot.id) })));
-    openSheet(title(roomId ? roomOf(roomId).name : slotNow().name), piece.element, several && tabs, list, h('p', { class: 'house-note', text: t('Każdy nowy wygląd na stałe podnosi Wystrój.') }));
+    openSheet(
+      title(roomId ? roomOf(roomId).name : slotNow().name),
+      piece.element,
+      several && tabs,
+      list,
+      // [Nowy Obóz]
+      !roomId && state.content.campBoard && state.character.campStyle && h('p', { class: 'house-note', text: t('Twój Obóz ma teraz inny wygląd i Chata na planszy do niego pasuje. Ten wybrany tutaj zobaczysz w zwykłym Obozie.') }),
+      // [/Nowy Obóz]
+      h('p', { class: 'house-note', text: t('Każdy nowy wygląd na stałe podnosi Wystrój.') }),
+    );
     showSlot(slotId);
   }
 
@@ -440,7 +477,7 @@ function mountOwn(container) {
     if (lacking.length > 0) return toast(missingText(lacking));
     const price = Object.entries(look.cost).map(([id, count]) => `${formatNumber(count)} ${resourceNamed(id)?.genitive ?? id}`).join(t(' i '));
     const fromChest = costUse(look.cost);
-    const piece = pictureOf(roomId ? { id: roomId } : {}, { most: 0.4 });
+    const piece = pictureOfLook(roomId);
     const answer = confirmAction({
       title: t('Kupić ten wygląd?'),
       text: t('{slot}: {look} za {price}. Ten wygląd zostaje Twój na zawsze, a Wystrój rośnie o {decor}.', { slot: slot.name, look: look.name, price, decor: look.decor }),

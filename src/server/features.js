@@ -68,6 +68,7 @@ let teamArena = false;
 let brotherhoods = false;
 let invasions = false;
 let house = false;
+let campBoard = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -122,6 +123,7 @@ export function readFeatures(env) {
   brotherhoods = env.BROTHERHOODS === 'on';
   invasions = env.INVASIONS === 'on';
   house = env.HOUSE === 'on';
+  campBoard = env.CAMP_BOARD === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -321,6 +323,12 @@ export const invasionsOn = () => arena && invasions;
 // there and every other answer is as before it. The dev server takes it on
 // with --var HOUSE:on.
 export const houseOn = () => house;
+// The camp's and the Warownia's new board (src/client/camp-board.js;
+// DECISIONS.md, „Nowa plansza Obozu i Warowni”), where CAMP_BOARD is "on": in
+// place of the old one, with the Chata on it where HOUSE is on too, and with a
+// place of its own for each decoration. Off, the camp has its old board; the dev
+// server takes the new one on with --var CAMP_BOARD:on.
+export const campBoardOn = () => campBoard;
 // The creatures' trophies (#343, trophies.js in the engine) come with the
 // Bractwa module and with the Chata.
 export const trophiesOn = () => brotherhoodsOn() || house;

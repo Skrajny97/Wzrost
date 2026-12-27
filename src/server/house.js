@@ -216,6 +216,8 @@ function roomView(house, room) {
   };
 }
 
+// The slot of the whole house's look, which stands in no room.
+const wholeSlot = () => rules().slots.find((slot) => !slot.room);
 // The look each slot of the house shows, by its id, for its drawing.
 export const looksOf = (house) => Object.fromEntries(slotsOf(house, content()).map((slot) => [slot.id, lookShown(house, slot)]));
 const slotView = (house) => (slot) => ({
@@ -274,15 +276,18 @@ function findView({ kind, key, count }) {
 // From when there is something to do in the house (`houseNews`), for the dot on
 // the Obóz's tab: { guest, points, attic }, each 0 while it waits, else the
 // moment it does, or null for never. Before the house stands, nothing; one that
-// is being built has its guest and its Punkty Czasu from the build's end on.
+// is being built has its guest and its Punkty Czasu from the build's end on. With
+// them the look of the whole house (`look`), for the camp's board.
 function newsOf(house, built, now) {
-  if (house.level < 1) return built ? { guest: built.endsAt, points: built.endsAt, attic: null } : { guest: null, points: null, attic: null };
+  const look = lookShown(house, wholeSlot());
+  if (house.level < 1) return { guest: built?.endsAt ?? null, points: built?.endsAt ?? null, attic: null, look };
   const [day, week] = [today(now), thisWeek(now)];
   const come = house.guests.some((guest) => guest.day === day.key || laterPeriod(guest.day, day.key));
   return {
     guest: !come || waitingGuests(house).length > 0 ? 0 : day.endsAt,
     points: samePeriod(house.points, day.key) ? day.endsAt : 0,
     attic: levelOf(house, 'attic', content()) < 1 ? null : samePeriod(house.attic?.week, week.key) ? week.endsAt : 0,
+    look,
   };
 }
 // The same with every answer about the character (playerStatements in

@@ -25,6 +25,10 @@
 // and the board draws itself anew with the character it gives back.
 
 import { decorationArt } from './art.js';
+// [Nowy Obóz]
+import { decorationFile, styleFile } from './camp-board.js';
+// [/Nowy Obóz]
+import { screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -67,8 +71,16 @@ export function campDecorationsPart() {
   return h(
     'section',
     { class: 'card camp-decor', 'aria-labelledby': 'camp-decor-title' },
-    foldPart({ key: 'camp-decorations', title: words.decorTitle, line: words.decorLine, card: true, id: 'camp-decor-title', open: false }, tabs, body),
+    foldPart({ key: 'camp-decorations', title: words.decorTitle, line: lineOver(words), card: true, id: 'camp-decor-title', open: false }, tabs, body),
   );
+}
+
+// The words over the decorations.
+function lineOver(words) {
+  // [Nowy Obóz]
+  if (state.content.campBoard) return state.content.campBoard.line;
+  // [/Nowy Obóz]
+  return words.decorLine;
 }
 
 // The decorations of the category chosen: owned ones in the data's order
@@ -123,17 +135,16 @@ function decorationRow(decoration, character, winter, words) {
   const own = decoration.own;
   const on = own?.on ?? false;
   const nameId = `camp-decor-${decoration.id}`;
-  const spot = spotName(winter, decoration.spot, character);
+  const spot = spotName(winter, decoration, character);
   // The picture as the board draws it, in the look of the whole camp worn,
   // and what it is in that look when the look draws it anew
   // (data/winter.json descriptionByLook, #292).
   const look = character.campStyle ?? null;
-  const src = decorationArt(decoration.art, look);
   const description = (look && decoration.descriptionByLook?.[look]) || decoration.description;
   return h(
     'li',
     { class: `camp-decor-item${own && !on ? ' camp-decor-item--off' : ''}${own ? '' : ' camp-decor-item--sale'}` },
-    src ? h('img', { class: 'camp-decor-art', src, alt: '', width: ART, height: ART, decoding: 'async', draggable: 'false' }) : h('span', { class: 'camp-decor-art' }),
+    decorationPicture(decoration.art, character),
     h(
       'span',
       { class: 'camp-decor-text' },
@@ -150,11 +161,29 @@ function decorationRow(decoration, character, winter, words) {
   );
 }
 
+function decorationPicture(art, { campStyle: style = null, winterLook }) {
+  // [Nowy Obóz]
+  // As the new board draws it, each of its pixels as many whole ones of the screen
+  // as the frame lets it (camp-board.js).
+  const drawn = state.content.campBoard && decorationFile({ style, winter: Boolean(winterLook) }, art);
+  if (drawn) {
+    const px = Math.max(1, Math.floor((ART * screenPixels()) / Math.max(drawn.columns, drawn.rows))) / screenPixels();
+    return h('span', { class: 'camp-decor-art camp-decor-art--drawn' }, h('img', { src: drawn.src, alt: '', style: { width: `${drawn.columns * px}px`, height: `${drawn.rows * px}px` }, decoding: 'async', draggable: 'false' }));
+  }
+  // [/Nowy Obóz]
+  const src = decorationArt(art, style);
+  return src ? h('img', { class: 'camp-decor-art', src, alt: '', width: ART, height: ART, decoding: 'async', draggable: 'false' }) : h('span', { class: 'camp-decor-art' });
+}
+
 // The name of a decoration's place: in a look of the whole camp worn that
 // sets it elsewhere, that look's (data/winter.json decorationSpotsByLook;
 // `<look>-fortress` where it differs on the Warownia's board), else the
 // camp's own.
-function spotName(winter, spot, character) {
+function spotName(winter, { id, spot }, character) {
+  // [Nowy Obóz]
+  // On the new board each has a place of its own, the same in every look of it.
+  if (state.content.campBoard) return state.content.campBoard.places[id];
+  // [/Nowy Obóz]
   const look = character.campStyle ?? null;
   const byLook = winter.decorationSpotsByLook ?? {};
   const fortress = Boolean(character.camp?.cornerstone?.fortress?.stands);
@@ -226,11 +255,19 @@ export function campStyleCard(style, character) {
   return styleCard({ ...style, price: sale?.price ?? style.price, sale }, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, state.content.winter.texts);
 }
 
+// A piece of the camp's board in a look of the whole of it.
+function stylePicture(look) {
+  // [Nowy Obóz]
+  if (state.content.campBoard) return styleFile(look);
+  // [/Nowy Obóz]
+  return `/art/camp-styles/${look}.png`;
+}
+
 function styleCard(style, { worn, owned }, character, words) {
   return h(
     'li',
     { class: `camp-style${worn ? ' camp-style--worn' : ''}` },
-    h('img', { class: 'camp-style-art', src: `/art/camp-styles/${style.look}.png`, alt: '', width: 96, height: 144, decoding: 'async', draggable: 'false' }),
+    h('img', { class: 'camp-style-art', src: stylePicture(style.look), alt: '', width: 96, height: 144, decoding: 'async', draggable: 'false' }),
     h(
       'span',
       { class: 'camp-style-text' },

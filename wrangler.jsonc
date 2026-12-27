@@ -134,6 +134,11 @@
     // creatures' trophies. Off in the game until the author has accepted its
     // screens and said so.
     "HOUSE": "",
+    // "on": the new board of the Obóz and the Warownia (src/client/
+    // camp-board.js; DECISIONS.md, „Nowa plansza Obozu i Warowni”), with the
+    // Chata on it. Off in the game until the author has accepted the last of
+    // its drawings and said so.
+    "CAMP_BOARD": "",
     // "on": the Teren Bractw (brotherhood-place.js; #366): the glade with its
     // four huts, the oak, the wagon and the Łowisko, the trophies and the
     // Brotherhoods' events on the explorations. It was in the game for about
@@ -396,6 +401,8 @@
         "INVASIONS": "on",
         // The Chata, on the test version alone until its screens are accepted.
         "HOUSE": "on",
+        // The camp's new board, on the test version alone until then.
+        "CAMP_BOARD": "on",
         // The Teren Bractw, on the test version alone (25.12.2026).
         "BROTHERHOODS": "on",
         "INSIGHT": "on",

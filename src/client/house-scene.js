@@ -1,13 +1,13 @@
 // The Chata cut open laid out on the page (house-plan.js, house-art.js): the
 // whole house with its forest and garden, in the shape of its level, and a piece
-// of it over the words of a window. Both stand on whole pixels of the screen, and
-// what lies over them (the names, the places to tap) is told where the drawing's
-// pixels fall.
+// of it over the words of a window. Both stand on whole pixels of the screen
+// (pixel-scene.js), and what lies over them (the names, the places to tap) is told
+// where the drawing's pixels fall.
 
 import { screenPixels } from './crest.js';
 import { fill, h } from './dom.js';
 import { HOUSE, paintHouse, shapeOf } from './house-art.js';
-import { desktopLayout } from './layout-mode.js';
+import { pixelScene, sized } from './pixel-scene.js';
 
 // How many of the screen's pixels one pixel of a drawing takes: as many as let
 // the house (`narrow`: its columns that must be seen) stand between the screen's
@@ -22,45 +22,24 @@ export function timesFor(width, height, rows, { phone, whole = false }) {
   return whole && across > 3 ? Math.max(across - 1, Math.min(across, down)) : across;
 }
 
-// A canvas of so many of the screen's pixels; resizing one clears it, so only
-// when it has to change.
-function sized(canvas, width, height) {
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-}
-
 /**
- * The house with its forest, on a phone from edge to edge of the screen: its
- * element and `draw(house)`, which lays it out for the width there is and
- * resolves once it is painted. `over(house, { at, box })` makes what lies on
- * it, with the places of a point [x, y] and of a box [x, y, width, height] of
- * the drawing as CSS variables.
+ * The house with its forest (pixel-scene.js): its element and `draw(house)`.
+ * `over(house, { at, box })` makes what lies on it.
  */
 export function houseScene({ label, whole = false, over = () => [] }) {
-  const canvas = h('canvas', { role: 'img', 'aria-label': label });
-  const above = h('div', { class: 'house-over' });
-  const element = h('div', { class: 'house-scene' }, canvas, above);
+  let shown = null;
+  const { element, draw: lay } = pixelScene({ kind: 'house-scene', label, again: () => draw(shown) });
   function draw(house) {
-    const { top: first, height } = shapeOf(house);
-    const phone = !desktopLayout();
-    const ratio = screenPixels();
-    const frame = element.parentElement;
-    if (!frame) return Promise.resolve();
-    // On a phone from the screen's own edge, past the page's margin.
-    const edge = phone ? -frame.getBoundingClientRect().left : 0;
-    const own = Math.round((phone ? document.documentElement.clientWidth : frame.clientWidth) * ratio);
-    const bars = phone ? (document.getElementById('nav-main')?.offsetHeight ?? 0) : 24;
-    const top = element.getBoundingClientRect().top + window.scrollY;
-    const times = timesFor(own, (window.innerHeight - top - bars) * ratio, height, { phone, whole });
-    const px = times / ratio;
-    // An even number of columns, as many as fit, the house in their middle.
-    const seen = Math.min(HOUSE.width, 2 * Math.floor(own / times / 2));
-    const left = (HOUSE.width - seen) / 2;
-    for (const [name, value] of Object.entries({ '--w': seen * px, '--h': height * px, '--left': edge + Math.floor((own - seen * times) / 2) / ratio })) element.style.setProperty(name, `${value}px`);
-    element.classList.toggle('house-scene--framed', !phone || own - seen * times >= 2 * times);
-    sized(canvas, seen * times, height * times);
-    const at = ([x, y]) => ({ '--x': `${(x - left) * px}px`, '--y': `${(y - first) * px}px` });
-    fill(above, over(house, { at, box: ([x, y, wide, high]) => ({ ...at([x, y]), '--w': `${wide * px}px`, '--h': `${high * px}px` }) }));
-    return paintHouse(canvas, house, { left, top: first, times });
+    shown = house;
+    const { top, height } = shapeOf(house);
+    return lay({
+      width: HOUSE.width,
+      first: top,
+      rows: height,
+      fit: (own, room, phone) => ({ times: timesFor(own, room, height, { phone, whole }) }),
+      over: (places) => over(house, places),
+      paint: (canvas, place) => paintHouse(canvas, house, place),
+    });
   }
   return { element, draw };
 }
@@ -86,15 +65,15 @@ function viewOf(house, { id, at = null }) {
 
 /**
  * A piece of the scene as wide as its window: `of`, a room ({ id }), a guest
- * ({ at }) or the whole house ({}). It goes on at both sides of what has to be seen, but not by a few
- * columns past a wall of the house, which would be a strip of the forest at the
- * edge. `over(house, { at, px })` as in the whole scene; `px`: how many CSS pixels
- * a pixel of the drawing takes. `most`: the share of the screen's height it may
- * take, where a list under it has to be seen as well.
+ * ({ at }) or the whole house ({}). It goes on at both sides of what has to be
+ * seen, but not by a few columns past a wall of the house, which would be a strip
+ * of the forest at the edge. `over(house, { at, px })` as in the whole scene.
+ * `most`: the share of the screen's height it may take, where a list under it has
+ * to be seen as well.
  */
 export function housePicture(of, { over = () => [], most = 1 } = {}) {
   const canvas = h('canvas', { 'aria-hidden': 'true' });
-  const above = h('div', { class: 'house-over' });
+  const above = h('div', { class: 'pixel-over' });
   const element = h('div', { class: 'house-picture' }, canvas, above);
   function draw(house) {
     const view = viewOf(house, of);

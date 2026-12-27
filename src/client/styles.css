@@ -60803,6 +60803,238 @@ button.ranking-guild {
   transition: scale 90ms ease-out;
 }
 
+/* A drawing in whole pixels of the screen, from edge to edge of a phone, with
+   what lies over it (pixel-scene.js). */
+.pixel-scene {
+  position: relative;
+  justify-self: start;
+  width: var(--w);
+  height: var(--h);
+  margin-left: var(--left);
+  overflow: hidden;
+}
+
+.pixel-scene--framed {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.6);
+}
+
+.pixel-scene > canvas {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  image-rendering: pixelated;
+}
+
+/* Drawn a step larger than there is room for and shrunk to it. */
+.pixel-scene--soft > canvas {
+  image-rendering: auto;
+}
+
+.pixel-over {
+  position: absolute;
+  inset: 0;
+}
+
+/* [Nowy Obóz] */
+/* The camp's new board (camp-board.js): its names and what is tapped on it stand
+   where the drawing's pixels fall. The light of the hour as on the old one. */
+.camp-scene {
+  justify-self: center;
+  /* The letters of its names and of the corner button count in its width (cqw). */
+  container-type: inline-size;
+  background: #22391f;
+}
+
+:root:not([data-layout='desktop']) .camp-scene {
+  justify-self: start;
+}
+
+.camp-scene.camp-board--dawn > canvas {
+  filter: brightness(1.04) sepia(0.18) saturate(1.1);
+}
+
+.camp-scene.camp-board--dusk > canvas {
+  filter: brightness(0.82) sepia(0.3) saturate(1.15);
+}
+
+.camp-scene.camp-board--night > canvas {
+  filter: brightness(0.62) saturate(0.75);
+}
+
+.camp-scene-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.camp-hearth {
+  --fire-y: 50%;
+  --glow: 100%;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  pointer-events: none;
+}
+
+.camp-hearth .camp-smoke {
+  top: 34%;
+  width: 7%;
+}
+
+/* A building's place: its drawing's own box, and its name two pixels of the
+   drawing under its foot. */
+.camp-site {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+
+.camp-scene .camp-plot {
+  width: 100%;
+  height: 100%;
+}
+
+/* A small drawing takes no smaller a tap than a finger needs. */
+.camp-scene .camp-plot::before {
+  position: absolute;
+  inset: min(0px, calc((var(--h) - 44px) / 2)) min(0px, calc((var(--w) - 44px) / 2));
+  content: '';
+}
+
+.camp-scene .camp-plot-label {
+  top: calc(100% + 2 * var(--px));
+  /* The longest names in a row stand apart on the narrowest board too. */
+  font-size: clamp(10px, 3.15cqw, 12px);
+  gap: 0.35em;
+  padding: 0 clamp(3px, 1.6cqw, 6px);
+  border-color: rgba(217, 180, 90, 0.4);
+  border-radius: 4px;
+  background: rgba(14, 18, 14, 0.9);
+  line-height: 1.5;
+  /* Under the middle of its drawing, but never past the board's edge. */
+  --middle: calc(var(--x) + var(--w) / 2);
+  transform: translateX(clamp(1px - var(--middle), -50%, 100cqw - 100% - 1px - var(--middle)));
+}
+
+.camp-scene .camp-plot--empty .camp-plot-label {
+  background: rgba(14, 18, 14, 0.7);
+  color: #c4bda6;
+}
+
+.camp-scene .camp-plot:active .camp-plot-label {
+  border-color: var(--gold);
+}
+
+/* The one whose screen stands beside the board. */
+.camp-scene .camp-plot--open .camp-plot-label {
+  border-color: var(--gold);
+  background: #3a2f16;
+}
+
+/* The board at the left and the rest of the camp's page beside it (mountBeside,
+   screens/camp.js). */
+.camp-beside {
+  display: grid;
+  grid-template-columns: 540px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.camp-beside-board {
+  display: grid;
+}
+
+.camp-beside-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.camp-beside) {
+  max-width: 1112px;
+}
+
+.building-art > canvas {
+  display: block;
+  margin: 10px auto;
+  image-rendering: pixelated;
+}
+
+/* What will stand on an empty place. */
+.building-art--ahead > canvas {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.camp-decor-art--drawn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* What shows on a building for a while, one under another: it begins as far over
+   the drawing as the name above lets it (raisedOver, camp-board.js). */
+.camp-signs {
+  position: absolute;
+  z-index: 3;
+  top: calc(-1 * var(--raised));
+  left: 50%;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  width: max-content;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.camp-signs > .camp-plot-timer,
+.camp-signs > .camp-bubble {
+  position: static;
+  transform: none;
+}
+
+.camp-signs > .camp-bubble {
+  order: -1;
+  pointer-events: auto;
+}
+
+.camp-collector--drawn {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.camp-collector--drawn canvas {
+  display: block;
+}
+
+.camp-scene:not(.pixel-scene--soft) .camp-collector--drawn canvas {
+  image-rendering: pixelated;
+}
+
+/* The gold dot of the game's tabs over the Chata while something waits in it. */
+.camp-house-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #14100c;
+  pointer-events: none;
+}
+
+.camp-house-dot[hidden] {
+  display: none;
+}
+/* [/Nowy Obóz] */
 /* [Chata] */
 /* Four tabs of the Ranking all in sight on a phone, without their icons. */
 @media (max-width: 460px) {
@@ -60870,30 +61102,7 @@ button.ranking-guild {
 }
 
 .house-scene {
-  position: relative;
-  justify-self: start;
-  width: var(--w);
-  height: var(--h);
-  margin-left: var(--left);
-  overflow: hidden;
   background: #1c2a1c;
-}
-
-.house-scene--framed {
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.6);
-}
-
-.house-scene > canvas {
-  display: block;
-  width: var(--w);
-  height: var(--h);
-  image-rendering: pixelated;
-}
-
-.house-over {
-  position: absolute;
-  inset: 0;
 }
 
 /* A room under the finger: nothing is drawn over it but its edge while it is

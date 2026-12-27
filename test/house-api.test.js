@@ -38,7 +38,7 @@ const room = (house, id) => house.rooms.find((one) => one.id === id);
 const plain = (text) => text?.replaceAll('\u00a0', ' ') ?? null;
 
 describe('the Chata, where HOUSE is on', () => {
-  const server = useServer({ ...FLAGS, HOUSE: 'on', TEST_CLOCK: 'on' });
+  const server = useServer({ ...FLAGS, HOUSE: 'on', CAMP_BOARD: 'on', TEST_CLOCK: 'on' });
   const { call, db } = server;
   const { run, first, raise, player, stand, held } = setting(server);
   let ala;
@@ -424,19 +424,32 @@ describe('the Chata, where HOUSE is on', () => {
     }
   });
 
+  test('the camp’s new board, where CAMP_BOARD is on: the page is told of each decoration’s own place, and those that shared one stand both', async () => {
+    assert.deepEqual((await call('GET', '/api/content', { now: NOON })).data.campBoard, content.camp.board);
+    await run('UPDATE characters SET winter = ? WHERE id = ?', JSON.stringify({ decorations: ['decor-well', 'decor-crystal'], off: ['decor-well'] }), ala.id);
+    const standing = (one) => one.campDecorations.filter(({ on }) => on).map(({ id }) => id);
+    assert.deepEqual(standing((await character(ala)).character), ['decor-well', 'decor-crystal']);
+    const { data } = await call('POST', '/api/camp/decorations', { cookie: ala.cookie, now: NOON, body: { id: 'decor-crystal', on: false } });
+    assert.deepEqual(standing(data.character), ['decor-well']);
+    // The look bought for the house goes to the board with it.
+    await stand(ala, 1, {}, { looks: { house: 'red' }, owned: { house: ['red'] } });
+    assert.equal((await character(ala)).houseNews.look, 'red');
+  });
+
   test('the dot of what waits in the house comes with the character: from the end of its first build', async () => {
+    const look = 'shingle';
     const news = async (now = NOON) => (await character(ala, now)).houseNews;
-    assert.deepEqual(await news(), { guest: null, points: null, attic: null });
+    assert.deepEqual(await news(), { guest: null, points: null, attic: null, look });
     const { endsAt } = (await inCamp(ala, 'build', { buildingId: 'house' })).data.character.camp.construction;
-    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null }, { guest: 0, points: 0, attic: null }]);
+    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null, look }, { guest: 0, points: 0, attic: null, look }]);
     // Whether the player has looked in or not.
     const seen = (await call('GET', '/api/house', { cookie: ala.cookie, now: endsAt })).data;
-    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null }, { guest: 0, points: 0, attic: null }]);
+    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null, look }, { guest: 0, points: 0, attic: null, look }]);
     await send(ala, 'points', {}, endsAt);
     const { data } = await send(ala, 'guest', { key: seen.house.guests[0].key, accept: false }, endsAt);
     const midnight = questPeriod('daily', endsAt, content).endsAt;
-    const later = { guest: midnight, points: midnight, attic: null };
-    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null }]);
+    const later = { guest: midnight, points: midnight, attic: null, look };
+    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null, look }]);
     await stand(ala, TOP);
     assert.equal((await news()).attic, 0);
     await send(ala, 'attic', {});
@@ -669,7 +682,7 @@ describe('the Chata, where HOUSE is off', () => {
     assert.equal((await raw('POST', '/api/camp/build', { buildingId: 'house' }))[0], 400);
 
     const [, , game] = await raw('GET', '/api/content');
-    assert.ok(!/"house"|Izba łowcy|Podoba mi się/.test(game));
+    assert.ok(!/"house"|"campBoard"|Izba łowcy|Podoba mi się/.test(game));
     const parsed = JSON.parse(game);
     assert.deepEqual([parsed.trophies, parsed.unlocks.some((unlock) => unlock.id === 'house')], [[], false]);
     const answers = {};

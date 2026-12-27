@@ -43,6 +43,9 @@ import { mountChest } from './chest.js';
 import { enterHouse } from './house.js';
 import { houseWaits } from '../state.js';
 // [/Chata]
+// [Nowy Obóz]
+import { boxOf, buildingAlone, campScene, raisedOver, thingOn } from '../camp-board.js';
+// [/Nowy Obóz]
 import { mountQuarters } from '../companions.js';
 import { dayPart } from '../scenes.js';
 
@@ -68,6 +71,12 @@ const COLLECTOR_GAP = 36;
 // The Kamień węgielny Warowni on the board with the Osada, in its band across
 // the road from the Kwatery (the author's "435 A").
 const CORNERSTONE_SPOT = { x: 266, y: 418 };
+// [Nowy Obóz]
+// The same three on the new board, which stand there but are no buildings.
+const CHEST_THING = { id: 'chest' };
+const COLLECTOR_THING = { id: 'collector' };
+const STONE_THING = { id: 'cornerstone' };
+// [/Nowy Obóz]
 // The pieces last picked on the fire spirit's slider, while its building's
 // screen stays open: a newly opened screen starts at one piece (the author:
 // "suwak był ustawiony na najniższą wartość").
@@ -91,16 +100,56 @@ try {
 }
 
 export function mountCamp(container, { params, backHash = '#/walka' }) {
-  const id = params.building;
-  if (id === CHEST) return mountChest(container, () => leaveView(CAMP, 1, HISTORY_KEY));
   // An unknown building in the address leads back to the board. The camp's
   // own level has a screen like a building's.
-  if (id && !buildingOf(id)) {
+  const { building: id } = params;
+  if (id && id !== CHEST && !buildingOf(id)) {
     location.replace(CAMP);
     return {};
   }
-  return id ? mountBuilding(container, id) : mountBoard(container, backHash);
+  // [Nowy Obóz]
+  if (drawnAnew() && desktopLayout() && window.matchMedia(BESIDE).matches) return mountBeside(container, id, backHash);
+  // [/Nowy Obóz]
+  return id ? mountPlace(container, id) : mountBoard(container, backHash);
 }
+// The screen of a building, or of the Skrzynia Konta.
+const mountPlace = (container, id) => (id === CHEST ? mountChest(container, () => leaveView(CAMP, 1, HISTORY_KEY)) : mountBuilding(container, id));
+
+// [Nowy Obóz]
+// On a computer with room for both the new board stays at the left, and beside it
+// is what the camp's page has over and under it, or the screen of the building
+// tapped on it (the author's 3672).
+const BESIDE = '(min-width: 1700px)';
+function mountBeside(container, id, backHash) {
+  const [board, side] = [h('div', { class: 'camp-beside-board' }), h('div', { class: 'camp-beside-side' })];
+  fill(container, h('div', { class: 'camp-beside' }, board, side));
+  const camp = mountBoard(side, backHash, board);
+  let place = null;
+  function follow({ building = null }) {
+    if (building && building !== CHEST && !buildingOf(building)) return false;
+    place?.unmount?.();
+    camp.beside(building);
+    place = building ? mountPlace(side, building) : null;
+    return true;
+  }
+  follow({ building: id });
+  return {
+    follow,
+    update() {
+      camp.update();
+      place?.update?.();
+    },
+    tick(now) {
+      camp.tick(now);
+      place?.tick?.(now);
+    },
+    unmount() {
+      camp.unmount();
+      place?.unmount?.();
+    },
+  };
+}
+// [/Nowy Obóz]
 
 // The camp's own level, which grows like a building but stands on no plot.
 const campOf = () => state.character.camp.level;
@@ -121,6 +170,12 @@ const tall = () => (state.character.camp.cornerstone?.fortress?.stands ? 'fortre
 // The look of the whole camp the character wears (#292), drawn over every
 // board and every look of the buildings (camp-art.js), or none.
 const campStyle = () => state.character.campStyle ?? null;
+// Whether the camp has its new board, where CAMP_BOARD is on.
+// [Nowy Obóz]
+const drawnAnew = () => Boolean(state.content.campBoard);
+// [Nowy Obóz: else]
+// const drawnAnew = () => false;
+// [/Nowy Obóz]
 
 // The Kamień węgielny Warowni's window: what it is and how many buildings
 // stand at their highest level, and the camp's level, out of all; below,
@@ -304,9 +359,15 @@ function testTools(building) {
 // The board: the glade with a plot for each building. A plot shows the
 // building at its level, or an empty plot; scaffolding and a timer while it
 // is being built, and a bubble to collect a production building's store.
-function mountBoard(container, backHash) {
+// `apart`: where the new board stands by itself, beside the rest of the page.
+function mountBoard(container, backHash, apart = null) {
   let ticks = [];
   let shownBuild = null;
+  // The building whose screen stands beside the new board, in place of the rest.
+  let open = null;
+  // [Nowy Obóz]
+  let scene = null;
+  // [/Nowy Obóz]
 
   function render() {
     const character = state.character;
@@ -314,6 +375,14 @@ function mountBoard(container, backHash) {
     shownBuild = running?.endsAt ?? null;
     ticks = [];
     const nothingBuilt = !running && character.camp.buildings.every((building) => building.level === 0);
+    // [Nowy Obóz]
+    if (drawnAnew()) scene ??= campScene({ label: tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'), over: overScene, again: render });
+    if (apart && !scene.element.isConnected) fill(apart, scene.element);
+    if (open) {
+      scene.draw(campNow(running));
+      return tick(serverNow());
+    }
+    // [/Nowy Obóz]
     fill(
       container,
       heading(
@@ -324,20 +393,62 @@ function mountBoard(container, backHash) {
       ),
       testTools(running),
       guided(materials(), 'camp-stock'),
-      campBoard(character, running),
+      // [Nowy Obóz]
+      !apart && scene?.element,
+      // [/Nowy Obóz]
+      !drawnAnew() && campBoard(character, running),
       nothingBuilt &&
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
       // [Chata]
-      state.character.camp.house && houseWay(running),
+      state.character.camp.house && !drawnAnew() && houseWay(running),
       // [/Chata]
       running && constructionPanel(running, ticks),
       queuePanel(),
       // „Ozdoby Obozu”, once the character owns a decoration (camp-decorations.js).
       campDecorationsPart(),
     );
+    // [Nowy Obóz]
+    scene?.draw(campNow(running));
+    // [/Nowy Obóz]
     fitBoard();
     tick(serverNow());
   }
+
+  // [Nowy Obóz]
+  // The camp as its new board shows it (camp-board.js): all that stands on it, the
+  // Chata at its level and in the look bought for it, and the decorations kept on.
+  function campNow(running) {
+    const { camp, winterLook, campDecorations = [] } = state.character;
+    const standing = [...camp.buildings];
+    // [Chata]
+    if (camp.house) standing.push(houseOutside(camp.house));
+    // [/Chata]
+    return {
+      level: campOf().level,
+      fortress: tall() === 'fortress',
+      winter: Boolean(winterLook),
+      style: campStyle(),
+      hour: dayPart(),
+      buildings: [...standing.map((building) => ({ ...building, underway: running?.buildingId === building.id })), CHEST_THING, ...(tall() ? [STONE_THING] : [])],
+      decorations: campDecorations.filter((decoration) => decoration.on).map(({ art }) => art),
+    };
+  }
+
+  // What is read and tapped on it, each thing at its own drawing.
+  function overScene(camp, { box, px, times }) {
+    const running = runningBuild();
+    const site = (building, ...content) => h('div', { class: 'camp-site', vars: { ...box(boxOf(camp, building)), '--raised': `${raisedOver(camp, building) * px}px` } }, content);
+    const collector = state.character.camp.collector;
+    return [
+      camp.buildings.filter(({ name }) => name).map((building) => site(building, plotLink(building, running), h('div', { class: 'camp-signs' }, plotSigns(building, running)))),
+      site(CHEST_THING, chestLink({ drawn: true })),
+      collector && !collector.owned && site(COLLECTOR_THING, collectorLink({ drawn: thingOn(camp, COLLECTOR_THING, { times, px }) })),
+      tall() && site(STONE_THING, cornerstoneButton()),
+      campLevelButton(running),
+      boardFireworks(),
+    ];
+  }
+  // [/Nowy Obóz]
 
   // The glade in the light of the hour in Poland, its palisade growing with
   // the camp's level, taller once the character has the Osada, with walls
@@ -436,30 +547,32 @@ function mountBoard(container, backHash) {
   // The Skrzynia Konta: the chest's picture with its name, like a plot.
   // Below the level it opens at (`chestLock`, the author: „miec kłódkę i
   // być zablokowana do 20 poziomu postaci”, 843) it has a padlock, and a
-  // tap only says when it opens.
-  function chestLink(range = null) {
+  // tap only says when it opens. `drawn`: on the new board, which has its
+  // picture and its place.
+  function chestLink({ drawn = false } = {}) {
     const hash = `${CAMP}/${CHEST}`;
-    const [from, to] = range ?? [0, boardHeight(tall())];
     const lock = state.character.chestLock ?? null;
     const lockText = lock && t('Skrzynia Konta otworzy się na {level}. poziomie postaci.', { level: lock.level });
     return h(
       'a',
       {
-        class: ['camp-chest', lock && 'camp-chest--locked'].filter(Boolean).join(' '),
+        class: [drawn ? 'camp-plot' : 'camp-chest', lock && 'camp-chest--locked', open === CHEST && 'camp-plot--open'].filter(Boolean).join(' '),
         href: hash,
         'aria-label': lock ? t('Skrzynia Konta, zablokowana do {level}. poziomu postaci', { level: lock.level }) : t('Skrzynia Konta'),
         // Beside the Magazyn on either board, at the top of the taller one's band.
-        style: {
-          left: `${((tall() === 'fortress' ? FORTRESS_CHEST_SPOT : CHEST_SPOT).x / BOARD_WIDTH) * 100}%`,
-          top: `${(((tall() === 'fortress' ? FORTRESS_CHEST_SPOT.y : stretchY(CHEST_SPOT.y, tall())) - from) / (to - from)) * 100}%`,
-        },
+        style: drawn
+          ? {}
+          : {
+              left: `${((tall() === 'fortress' ? FORTRESS_CHEST_SPOT : CHEST_SPOT).x / BOARD_WIDTH) * 100}%`,
+              top: `${((tall() === 'fortress' ? FORTRESS_CHEST_SPOT.y : stretchY(CHEST_SPOT.y, tall())) / boardHeight(tall())) * 100}%`,
+            },
         onClick: (event) => {
           if (!lock) return openView(event, hash, HISTORY_KEY);
           event.preventDefault();
           toast(lockText);
         },
       },
-      h('span', { class: 'camp-chest-art' }, materialSprite('chest')),
+      !drawn && h('span', { class: 'camp-chest-art' }, materialSprite('chest')),
       lock && h('span', { class: 'camp-chest-lock', 'aria-hidden': 'true' }, icon('lock', { size: 15 })),
       h('span', { class: 'camp-plot-label' }, h('span', { text: t('Skrzynia Konta') })),
     );
@@ -467,38 +580,41 @@ function mountBoard(container, backHash) {
 
   // The Zbieracz Systemu right beside the Skrzynia Konta, as big as the
   // chest and with no name under it (the author: „bez opisu”), until he is
-  // bought: a tap shows his offer.
-  function collectorLink(range = null) {
+  // bought: a tap shows his offer. `drawn`: his picture of the new board, which
+  // has his place.
+  function collectorLink({ drawn = null } = {}) {
     const collector = state.character.camp.collector;
     if (!collector || collector.owned) return null;
-    const [from, to] = range ?? [0, boardHeight(tall())];
     const chest = tall() === 'fortress' ? FORTRESS_CHEST_SPOT : { x: CHEST_SPOT.x, y: stretchY(CHEST_SPOT.y, tall()) };
     return h(
       'button',
       {
         type: 'button',
-        class: 'camp-collector',
+        class: `camp-collector${drawn ? ' camp-collector--drawn' : ''}`,
         'aria-label': collector.name,
-        style: {
-          left: `${((chest.x - COLLECTOR_GAP) / BOARD_WIDTH) * 100}%`,
-          top: `${((chest.y - from) / (to - from)) * 100}%`,
-        },
+        style: drawn ? {} : { left: `${((chest.x - COLLECTOR_GAP) / BOARD_WIDTH) * 100}%`, top: `${(chest.y / boardHeight(tall())) * 100}%` },
         onClick: () => collectorSheet(),
       },
-      h('span', { class: 'camp-collector-art' }, campIcon(collector.art)),
+      h('span', { class: 'camp-collector-art' }, drawn ?? campIcon(collector.art)),
     );
   }
 
   // [Chata]
+  // Shown while something waits in the Chata.
+  function houseDot(kind = 'camp-house-dot') {
+    const dot = h('span', { class: kind, role: 'img', 'aria-label': t('coś czeka w Chacie') });
+    ticks.push((now) => {
+      dot.hidden = !houseWaits(now);
+    });
+    return dot;
+  }
+
   // The Chata (screens/house.js) under a board with no place for it: the way into
   // it once it stands, with a dot while something waits there, else to where it is
   // raised as the camp's buildings are; and the time its build has left.
   function houseWay(running) {
     const { level, name } = state.character.camp.house;
-    const dot = h('span', { class: 'fold-part-dot', role: 'img', 'aria-label': t('coś czeka w Chacie') });
-    ticks.push((now) => {
-      dot.hidden = !houseWaits(now);
-    });
+    const dot = houseDot('fold-part-dot');
     const hash = level > 0 ? '#/chata' : `${CAMP}/house`;
     return h('a', { class: 'way-row house-way', href: hash, onClick: (event) => openView(event, hash, HISTORY_KEY) }, h('span', {}, name, level > 0 && h('strong', { class: 'camp-plot-level', text: String(level) })), running?.buildingId === 'house' && timer(running), dot, icon('chevron', { size: 18 }));
   }
@@ -506,51 +622,77 @@ function mountBoard(container, backHash) {
   // [/Chata]
   // The Kamień węgielny Warowni, like a plot: a tap shows how far the camp
   // is from the Warownia.
-  function cornerstone(range = null) {
-    const stone = state.character.camp.cornerstone;
-    const [from, to] = range ?? [0, boardHeight(tall())];
+  function cornerstone() {
     return h(
       'div',
       {
         class: 'camp-plot-wrap',
         style: {
           left: `${((CORNERSTONE_SPOT.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
-          top: `${((CORNERSTONE_SPOT.y - from - PLOT_HEIGHT / 2) / (to - from)) * 100}%`,
+          top: `${((CORNERSTONE_SPOT.y - PLOT_HEIGHT / 2) / boardHeight(tall())) * 100}%`,
           width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
         },
       },
-      h(
-        'button',
-        { type: 'button', class: 'camp-plot camp-cornerstone', 'data-guide': 'plot-cornerstone', 'aria-label': stone.name, onClick: () => cornerstoneSheet() },
-        cornerstoneArt(campStyle()),
-        h('span', { class: 'camp-plot-label' }, h('span', { text: stone.label })),
-      ),
+      cornerstoneButton(cornerstoneArt(campStyle())),
+    );
+  }
+  function cornerstoneButton(art = null) {
+    const stone = state.character.camp.cornerstone;
+    return h(
+      'button',
+      { type: 'button', class: 'camp-plot camp-cornerstone', 'data-guide': 'plot-cornerstone', 'aria-label': stone.name, onClick: () => cornerstoneSheet() },
+      art,
+      h('span', { class: 'camp-plot-label' }, h('span', { text: stone.label })),
     );
   }
 
   // A plot's place on the board in its units.
   const spotOf = (id) => campPlots(tall())[id] ?? { x: BOARD_WIDTH / 2, y: boardHeight(tall()) / 2 };
 
-  // A plot on the board, or in the part of it `range` holds.
-  function plot(building, running, range = null) {
-    const [from, to] = range ?? [0, boardHeight(tall())];
+  function plot(building, running) {
     const spot = spotOf(building.id);
     const underway = running?.buildingId === building.id;
-    const waiting = !underway && building.queued.length > 0;
     const empty = building.level === 0;
-    const hash = `${CAMP}/${building.id}`;
+    return h(
+      'div',
+      {
+        class: 'camp-plot-wrap',
+        style: {
+          left: `${((spot.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
+          top: `${((spot.y - PLOT_HEIGHT / 2) / boardHeight(tall())) * 100}%`,
+          width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
+        },
+      },
+      plotLink(building, running, [
+        plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle() }),
+        building.id === 'campfire' && !empty && campfireLight(buildingTier(building.level)),
+      ]),
+      plotSigns(building, running, spot.bubble),
+    );
+  }
+
+  // The way to a building's own screen, with its name and level: on the old board
+  // with its picture (`art`), on the new one over it.
+  function plotLink(building, running, art = null) {
+    const empty = building.level === 0;
+    const underway = running?.buildingId === building.id;
+    const waiting = !underway && building.queued.length > 0;
+    let hash = `${CAMP}/${building.id}`;
+    // [Chata]
+    // A house that stands opens itself.
+    if (building.id === 'house' && !empty) hash = '#/chata';
+    // [/Chata]
     const said = [empty ? t('Pusty plac: {name}', { name: building.name }) : levelOf(building.name, building.level), underway && t('trwa budowa'), waiting && t('w kolejce')];
-    const link = h(
+    return h(
       'a',
       {
-        class: `camp-plot${empty ? ' camp-plot--empty' : ''}`,
+        class: ['camp-plot', empty && 'camp-plot--empty', building.id === open && 'camp-plot--open'].filter(Boolean).join(' '),
         href: hash,
         'data-guide': `plot-${building.id}`,
         'aria-label': said.filter(Boolean).join(', '),
         onClick: (event) => openView(event, hash, HISTORY_KEY),
       },
-      plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle() }),
-      building.id === 'campfire' && !empty && campfireLight(buildingTier(building.level)),
+      art,
       h(
         'span',
         { class: 'camp-plot-label' },
@@ -558,22 +700,21 @@ function mountBoard(container, backHash) {
         !empty && h('strong', { class: 'camp-plot-level', text: String(building.level) }),
       ),
     );
-    return h(
-      'div',
-      {
-        class: 'camp-plot-wrap',
-        style: {
-          left: `${((spot.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
-          top: `${((spot.y - from - PLOT_HEIGHT / 2) / (to - from)) * 100}%`,
-          width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
-        },
-      },
-      link,
+  }
+
+  // Over a building: the time its build has left, or that it waits in the queue,
+  // and the bubble of its store or of a training that has ended.
+  function plotSigns(building, running, place = null) {
+    const underway = running?.buildingId === building.id;
+    return [
       underway && timer(running),
-      waiting && h('span', { class: 'camp-plot-timer camp-plot-timer--queued', 'aria-hidden': 'true' }, icon('hourglass', { size: 12 }), t('w kolejce')),
-      building.production && !building.production.paused && !state.character.camp.collector?.owned && bubble(building, spot.bubble),
-      building.training?.current && trainedBubble(building.training.current, spot.bubble),
-    );
+      !underway && building.queued.length > 0 && h('span', { class: 'camp-plot-timer camp-plot-timer--queued', 'aria-hidden': 'true' }, icon('hourglass', { size: 12 }), t('w kolejce')),
+      building.production && !building.production.paused && !state.character.camp.collector?.owned && bubble(building, place),
+      building.training?.current && trainedBubble(building.training.current, place),
+      // [Chata]
+      building.id === 'house' && houseDot(),
+      // [/Chata]
+    ];
   }
 
   // The campfire's flickering glow and its smoke over its picture, at the
@@ -657,12 +798,34 @@ function mountBoard(container, backHash) {
   return {
     update: render,
     tick,
+    // [Nowy Obóz]
+    beside(id) {
+      open = id;
+      render();
+    },
+    // [/Nowy Obóz]
     unmount() {
       window.removeEventListener('resize', fitBoard);
       stopLayout();
     },
   };
 }
+
+// [Nowy Obóz]
+// A building on its own screen as the new board draws it, one not built yet as it
+// will stand first, faint.
+function asDrawn(building, underway) {
+  let shown = building;
+  // [Chata]
+  if (building.id === 'house') shown = houseOutside(building);
+  // [/Chata]
+  return buildingAlone({ style: campStyle(), winter: Boolean(state.character.winterLook) }, { ...shown, level: Math.max(1, building.level), underway });
+}
+// [Chata]
+// The Chata from outside, in the look bought for it.
+const houseOutside = (house) => ({ ...house, outside: state.houseNews?.look });
+// [/Chata]
+// [/Nowy Obóz]
 
 // A building's screen. Building comes first, at the top, so nobody scrolls
 // down for it (the author's wish): the build under way, the levels waiting
@@ -729,7 +892,10 @@ function mountBuilding(container, id) {
       h(
         'article',
         { class: 'card building-view', 'aria-label': building.name },
-        !own && id !== 'house' && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
+        // [Nowy Obóz]
+        !own && drawnAnew() && h('div', { class: `building-art${building.level < 1 ? ' building-art--ahead' : ''}` }, asDrawn(building, underway)),
+        // [/Nowy Obóz]
+        !own && !drawnAnew() && id !== 'house' && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).

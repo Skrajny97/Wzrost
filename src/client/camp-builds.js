@@ -1,8 +1,8 @@
 // What the camp builds, on the page: the build under way with its time and the
 // ways to skip and stop it, the levels waiting in the queue with "Anuluj", and
 // the next level of a building with its cost and the button that begins it. On
-// the board, on a building's screen (screens/camp.js) and on the Chata's own
-// (screens/house.js), which the camp raises as one of its buildings.
+// the board, on a building's screen (screens/camp.js) and wherever else something
+// the camp raises has a screen of its own.
 
 import { resourceArt } from './art.js';
 import { atHand, costUse } from './chest-goods.js';

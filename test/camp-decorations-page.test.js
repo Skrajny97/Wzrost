@@ -195,6 +195,30 @@ describe('„Ozdoby Obozu”', () => {
     assert.equal(rowsOf(part).length, 7);
   });
 
+  // Where CAMP_BOARD is on (camp-board.js; the author's 3713).
+  test("with the camp's new board they are drawn as it draws them, each in a place of its own, and the looks are pieces of it", () => {
+    const { board } = JSON.parse(readFileSync(new URL('../data/camp.json', import.meta.url), 'utf8'));
+    state.content.campBoard = board;
+    try {
+      const seen = (character) => {
+        state.character = { id: 1, name: 'Próbna', systemPoints: 0, campDecorations: [decoration('snopek', 19, true)], cosmetics: { owned: [], campStyle: null }, ...character };
+        const part = campDecorationsPart();
+        const rows = rowsOf(part);
+        buttonNamed(part, 'Wygląd Obozu').click();
+        const styles = part.find((node) => node.classList.contains('camp-style-art')).map((node) => node.getAttribute('src'));
+        buttonNamed(part, 'Ozdoby').click();
+        return [part.find((node) => node.classList.contains('fold-part-line'))[0].textContent, look(rows[0]).slice(0, 3), look(rows[2]).slice(0, 3), styles];
+      };
+      const styles = ['/art/camp-board/style-plain.png', '/art/camp-board/style-future.png'];
+      assert.deepEqual(seen({}), [board.line, ['/art/camp-board/snopek.png', 'Snopek', 'Miejsce: Przy Ognisku'], ['/art/camp-board/decor-well.png', 'Studnia', `Miejsce: ${board.places['decor-well']}`], styles]);
+      assert.equal(seen({ winterLook: true })[1][0], '/art/camp-board/snopek-snow.png');
+      // The camp of the future has no other places on it.
+      assert.deepEqual(seen({ campStyle: 'future', winterLook: true })[2], ['/art/camp-board/future-decor-well.png', 'Studnia', `Miejsce: ${board.places['decor-well']}`]);
+    } finally {
+      delete state.content.campBoard;
+    }
+  });
+
   test("„Wygląd Obozu”: the camp's own look first; a look not owned bought and worn, one owned on „Włącz”", async () => {
     state.character = { id: 1, name: 'Próbna', systemPoints: 2500, campDecorations: [], cosmetics: { owned: [], campStyle: null } };
     const part = campDecorationsPart();
