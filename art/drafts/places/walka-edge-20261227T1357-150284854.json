@@ -1,0 +1,14 @@
+{
+  "id": "walka-edge",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, very wide panoramic scene for a wide menu tile, the edge of the universe: a broken floating ledge of dark old rock in the lower foreground with a few dead roots and one tiny lone traveller in a hooded cloak seen from behind for scale, beyond it endless deep space with a huge slowly turning spiral galaxy, a dark sun with a thin ring of light and scattered stars, a row of colossal ancient stone gates floating one behind another toward that light, each farther and smaller, thin ice-blue glowing runes along their arches, the enormous dark silhouette of a guardian standing beside the nearest gate, thin luminous ice-blue lines joining the gates like a road, the nearest gate and the galaxy in the middle third of the picture as a clear focal point, awe-inspiring and epic, clear shapes readable at a small size, the scene fills the whole canvas edge to edge, muted dark palette of deep greens, greys and blues with violet and ice-blue accents, no text, no letters, no border, no white bars, no animals",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
