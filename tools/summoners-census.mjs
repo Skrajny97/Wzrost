@@ -191,8 +191,7 @@ const periodOf = ({ created, settled }) => (created < AT.even ? 0 : created >= A
 const PENALTIES = [['bez kary', 0, 0.005], ['do 25%', 0.005, 0.255], ['26–50%', 0.255, 0.505], ['51–75%', 0.505, 0.755], ['76–90%', 0.755, 1]];
 const LEVELS = [['25–99', 0, 99], ['100–199', 100, 199], ['od 200', 200, 9999]];
 
-async function read() {
-  const select = await openDatabase();
+async function read(select) {
   const rows = [];
   for (let last = 0; ; ) {
     const some = await select(
@@ -229,7 +228,8 @@ async function read() {
 }
 
 async function census() {
-  const every = await read();
+  const select = await openDatabase();
+  const every = await read(select);
   const now = every.filter((row) => row.period > 0);
   const latest = every.filter((row) => row.period === 4);
   console.log(`== Najazdy rozstrzygnięte, z zapisaną walką: ${every.length} (stan na ${new Date(Date.now() + 3600000).toISOString().slice(0, 16).replace('T', ' ')})`);
@@ -239,10 +239,12 @@ async function census() {
   for (const [name, from, to] of [['poniżej 0,8', 0, 0.8], ['0,8–0,94, bez kary', 0.8, 0.945], ['0,94–1,25', 0.945, 1.25], ['1,25–2', 1.25, 2], ['2–4', 2, 4], ['od 4', 4, 99]]) {
     console.log(`  ${name}: ${told(now.filter((row) => row.ratio >= from && row.ratio < to), 'invader')}; od 0.8.92: ${told(latest.filter((row) => row.ratio >= from && row.ratio < to), 'invader')}`);
   }
-  console.log('== Ile wygrywa Najeźdźca, według poziomu i liczby broniących się (od 0.8.80)');
-  for (const [name, from, to] of LEVELS) {
-    const some = now.filter((row) => row.target.level >= from && row.target.level <= to);
-    console.log(`  obrońca na poziomie ${name}: ${told(some, 'invader')}; sam: ${told(some.filter((row) => row.size === 1), 'invader')}; dwoje: ${told(some.filter((row) => row.size === 2), 'invader')}; troje i więcej: ${told(some.filter((row) => row.size > 2), 'invader')}`);
+  for (const [title, rows] of [['od 0.8.80', now], ['od 0.8.91', now.filter((row) => row.period > 2)], ['od 0.8.92', latest]]) {
+    console.log(`== Ile wygrywa Najeźdźca, według poziomu i liczby broniących się, ${title}`);
+    for (const [name, from, to] of LEVELS) {
+      const some = rows.filter((row) => row.target.level >= from && row.target.level <= to);
+      console.log(`  obrońca na poziomie ${name}: ${told(some, 'invader')}; sam: ${told(some.filter((row) => row.size === 1), 'invader')}; dwoje: ${told(some.filter((row) => row.size === 2), 'invader')}; troje i więcej: ${told(some.filter((row) => row.size > 2), 'invader')}`);
+    }
   }
 
   for (const [title, rows] of [['od 0.8.80', now], ['0.8.80–0.8.90', now.filter((row) => row.period === 1)], ['od 0.8.91', now.filter((row) => row.period > 2)], ['od 0.8.92', latest]]) {
@@ -349,6 +351,27 @@ async function census() {
       return n > 0 && n < PEOPLE ? `<${PEOPLE}` : `${n}`;
     };
     console.log(`  ${name}: ${all.length} postaci, z co najmniej trzema Najazdami ${many.length}; z nich ani razu nie wygrało ${count((one) => one === 0)}, najwyżej co trzeci raz ${count((one) => one > 0 && one <= 1 / 3)}, do dwóch na trzy ${count((one) => one > 1 / 3 && one <= 2 / 3)}, częściej ${count((one) => one > 2 / 3 && one < 1)}, zawsze ${count((one) => one === 1)}`);
+  }
+
+  // The duels and the battles of the Arena since the rules of 0.8.91: a
+  // summoner against another evolved form as if both were of one level (the
+  // rivals are drawn by their rating, so the plain shares lean to a half).
+  for (const [name, table] of [['Arena', 'arena_fights'], ['Arena drużynowa', 'team_arena_fights']]) {
+    const fights = (
+      await select(
+        `SELECT f.attacker_id, f.defender_id, f.result, a.class_id AS a_class, a.evolution AS a_form, a.level AS a_level, d.class_id AS d_class, d.evolution AS d_form, d.level AS d_level
+         FROM ${table} f JOIN characters a ON a.id = f.attacker_id JOIN characters d ON d.id = f.defender_id WHERE f.created_at >= ?`,
+        [AT.grown],
+      )
+    ).map((row) => ({ y: { win: 1, draw: 0.5, loss: 0 }[row.result], attacker: { id: row.attacker_id, cls: row.a_class, form: row.a_form ?? null, level: row.a_level }, defender: { id: row.defender_id, cls: row.d_class, form: row.d_form ?? null, level: row.d_level } }));
+    console.log(`== ${name}, prawdziwe walki od 0.8.91: ${fights.length}`);
+    const both = fights.flatMap((row) => [{ me: row.attacker, rival: row.defender, won: { me: row.y }, chance: null }, { me: row.defender, rival: row.attacker, won: { me: 1 - row.y }, chance: null }]);
+    for (const kind of KINDS) console.log(`  ${kind}: ${told(both.filter((row) => kindOf(row.me) === kind), 'me')}; z rywalem o poziom najwyżej o 10% inny: ${told(both.filter((row) => kindOf(row.me) === kind && Math.abs(Math.log(row.me.level / row.rival.level)) <= Math.log(1.1)), 'me')}`);
+    if (fights.length < 100) continue;
+    const edge = (kind) => (row) => Number(kindOf(row.attacker) === kind) - Number(kindOf(row.defender) === kind);
+    const weights = fit(fights, [() => 1, (row) => Math.log(row.attacker.level / row.defender.level), edge(KINDS[0]), edge(KINDS[2])], 0.02);
+    const even = (index) => `${pct(1 / (1 + Math.exp(-weights[index].value)))} (od ${pct(1 / (1 + Math.exp(-weights[index].value + weights[index].error)))} do ${pct(1 / (1 + Math.exp(-weights[index].value - weights[index].error)))})`;
+    console.log(`  przy równym poziomie z formą bez przywołańców wygrywa: forma z przywołańcami ${even(2)}, postać bez ewolucji ${even(3)}`);
   }
 }
 
