@@ -316,14 +316,18 @@ export function settlementOf(row) {
 }
 
 // The change of evolution at the Pustelnik's, where the evolutions are on
-// and the character has one: its price and the evolutions it can go to,
+// and the character has one: its price, what the one after it will cost at
+// this level (the author, 27.12.2026: „pokazuj w grze obok pierwszej darmowej
+// ile będzie kosztować kolejna zmiana też”) and the evolutions it can go to,
 // by the names the character's look gives them. With a second form the
 // change goes to another path's second form.
 function evolutionChangeView(row, stored) {
   const character = engineCharacter(row);
   if (!evolutionsOn() || !character.evolution) return null;
+  const changes = stored.evolutionChanges ?? 0;
   return {
-    price: evolutionChangePrice(stored.evolutionChanges ?? 0, character, content()),
+    price: evolutionChangePrice(changes, character, content()),
+    next: evolutionChangePrice(changes + 1, character, content()),
     current: classNameOf(character, content()),
     choices: evolutionChanges(character, content()).map((evolution) => ({ id: evolution.id, name: evolutionName(evolution, character.appearance) })),
   };

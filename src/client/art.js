@@ -1054,6 +1054,9 @@ export const SPRITES = {
       // [/Bractwa]
       // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
       // squares behind them.
+      // The Tablica zleceń's two (settlement.js).
+      'board-orders',
+      'board-wanted',
       'hermit-growth',
       'hermit-time',
       'hermit-scroll',

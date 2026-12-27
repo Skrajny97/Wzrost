@@ -14,15 +14,21 @@ import {
   buildContent,
   combatValues,
   companionAt,
+  companionBoost,
+  companionCharacter,
   companionForm,
   companionPower,
   corePowers,
   exactPower,
   gearKey,
   gearPower,
+  manaShield,
+  playerCombatant,
   powerGear,
   statAsOf,
   statGivesOf,
+  summonBlows,
+  summonGuard,
   towerHelp,
   weaponStatsOf,
 } from '../src/engine/index.js';
@@ -188,6 +194,69 @@ describe("a companion's Moc counts what its character's does", () => {
     const healers = lines.filter(({ classId, path }) => valuesOf(model(classId, LEVEL, path)).healing > 0);
     assert.ok(healers.length >= 1, `${healers.length}`);
     for (const { classId, path } of healers) alike(pair(classId, path, 'wisdom'));
+  });
+});
+
+describe("a companion's Moc is the Moc of the character it fights as", () => {
+  const firsts = content.evolutions.filter((form) => !form.from);
+  const LEVELS = [60, 90, 150, 250, 300, 420];
+  // A companion of a line at a level: no traits, no relation, a character's
+  // gear of its class, its form's by companionAt.
+  const mateOf = (first, level) => {
+    const { character, equipped } = model(first.classId, level, first.path);
+    const other = classSkills(first.classId).find((id) => id !== first.path);
+    return {
+      companion: { id: 'c1', name: 'Bratomir', appearance: 'male', classId: first.classId, level, traits: [], skills: [first.path, other], profession: 'gathering', story: 0, gear: equipped, relation: 0 },
+      owner: { level, classLevel: character.classLevel },
+    };
+  };
+
+  // The two are counted in two places (companionPower and combatValues), so
+  // in 0.8.91 the companion's went on counting the HP its level multiplies,
+  // which the character's leaves out: twice its Moc at the 300th level.
+  // Everything that may differ is named here and nothing else does: how many
+  // times stronger its owner's class level makes its blows and its HP
+  // (companionBoost), its summons (`companionSummons` of its form), and the
+  // potions, of which it drinks none.
+  test('the same by every number, but the boost, its summons and the potions', () => {
+    for (const first of firsts) {
+      for (const level of LEVELS) {
+        const { companion, owner } = mateOf(first, level);
+        const at = companionAt(companion, owner, content);
+        const form = companionForm(at, content);
+        const character = companionCharacter(at, content);
+        const gear = powerGear(at.gear, content);
+        const unit = playerCombatant({ character, equipped: gear, name: '' }, content);
+        const values = combatValues(character, gear, content);
+        const boost = companionBoost(owner.classLevel, content);
+        const its = { ...unit, maxHp: Math.round(unit.maxHp * boost), summonForce: (1 + (unit.summonForce ?? 0)) * (form?.companionSummons ?? 1) - 1 };
+        const expected = exactPower({ ...values, damage: values.damage * boost, maxHp: its.maxHp, potions: 0, shield: manaShield(its), guard: summonGuard(its), calls: summonBlows(its, content) }, content);
+        const found = companionPower(companion, owner, content);
+        assert.ok(Math.abs(found - expected) <= 1 + expected * 1e-4, `${form?.id ?? first.classId} ${level}: ${found}, its character's ${expected.toFixed(1)}`);
+        if (boost === 1 && !form?.companionSummons) assert.ok(Math.abs(found - exactPower({ ...values, potions: 0 }, content)) <= 1, `${form?.id ?? first.classId} ${level}`);
+      }
+    }
+  });
+
+  test('the HP a level alone multiplies is no strength, of a character, of a companion or of a helper in the Wieża Przymierzy', () => {
+    const raw = loadData();
+    raw.balance.statRule.hpGrowth = [[1, 1]];
+    const flat = buildContent(raw);
+    const near = (now, then, told) => assert.ok(Math.abs(now / then - 1) < 0.002, `${told}: ${then} -> ${now}`);
+    for (const first of firsts) {
+      for (const level of [150, 300]) {
+        const { companion, owner } = mateOf(first, level);
+        const player = model(first.classId, level, first.path);
+        assert.ok(valuesOf(player).maxHp > valuesOf(player, flat).maxHp * 1.5);
+        // (Lodowa zbroja and the like hold up to a share of that HP, so those
+        // who have one are asked by their numbers alone.)
+        const bare = { bare: true };
+        near(gearPower(player.character, player.equipped, content, bare), gearPower(player.character, player.equipped, flat, bare), `${first.id} ${level}`);
+        near(companionPower(companion, owner, content, null, bare), companionPower(companion, owner, flat, null, bare), `a companion ${first.id} ${level}`);
+        const help = (game) => towerHelp({ ...player, companions: [companion] }, game).times;
+        near(help(content), help(flat), `beside ${first.id} ${level}`);
+      }
+    }
   });
 });
 
