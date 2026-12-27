@@ -1,0 +1,14 @@
+{
+  "id": "osada-ground-top",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees and the same light brown trodden earth as in the rest of the picture, seamless: along the top, behind the wooden palisade, which stays, stands the dark old forest: the tops of many dark blue-green firs close together, with a few rounder green crowns among them, and the light brown road goes on between them out of the picture; below the palisade, between the brown trodden clearings and roads, which stay exactly as they are, there is only the soft olive green grass of a village green, darker towards the forest at both sides, with a few ferns, small grey stones, low round bushes, tufts of grass and tiny white and yellow flowers, wide and calm; no more roads, no more clearings, no water, no buildings, no fences, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/osada/ground-top.png",
+  "mask": "art/inputs/osada/ground-top-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
