@@ -22,10 +22,12 @@
 // `--part why`: what the strengths' formula misses (why, below); `--part
 // fixes`: the strengths reckoned other ways on the same pairs (fixes); `--part
 // evens`: the formula on pairs not chosen by it, and the cures side by side;
-// `--part chances`: the chance the page shows against the true one.
+// `--part chances`: the chance the page shows against the true one; `--part
+// release`: a draft of the module (tools/drafts) beside today's.
 //
 //   node tools/summoners-fights.mjs
 
+import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
@@ -33,6 +35,7 @@ import * as engine from '../src/engine/index.js';
 import * as invasions from '../src/engine/invasions.js';
 import { engineCharacter } from '../src/server/characters.js';
 import { evolvedSkills } from './evolution-sim.mjs';
+import * as draft from './drafts/invasions.js';
 import { content, fit, KINDS, kindOf, mean, nameOf, OF_MANA, openDatabase, pct, share, stageOf, SUMMONERS, told } from './summoners-census.mjs';
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
@@ -276,6 +279,32 @@ function answer({ kind, me, rivals, form }, { people, explorers }) {
       ];
     });
   }
+  if (kind === 'need' || kind === 'release') {
+    // The draft's trial fights (tools/drafts): `need` with limits far apart,
+    // to see how much each pair would take; `release` with its own, and how
+    // the last fight then ends, beside today's rule on the same pair.
+    const { game, wide } = workerData.drafts;
+    return rivals.map((j) => {
+      const foe = people[me];
+      const one = explorers[j];
+      const side = sideOf(one);
+      const last = { ...side, invader: foe, seed: `${me}:${j}` };
+      const reckoned = draft.invasionRatio({ power: foe.power, level: foe.character.level }, { power: one.drafted, level: one.fighter.character.level }, game);
+      const wins = (penalty) => mean(Array.from({ length: 12 }, (_, seed) => Number(draft.invasionFight({ ...last, penalty, seed: `release:${me}:${j}:${seed}` }, game, { record: false }).winner === 'invader')));
+      if (kind === 'need') return [j, reckoned, draft.invasionTrials({ ...last, reckoned }, wide)];
+      const old = ratioOf(foe, one);
+      const before = invasions.invasionReach(old, content) ? null : [invasions.invaderPenalty(old, content), wins(invasions.invaderPenalty(old, content))];
+      if (draft.invasionReach(reckoned, game)) return [j, reckoned, before, null];
+      const tried = [game, ...workerData.drafts.others].map((rules) => {
+        const start = performance.now();
+        const ratio = draft.invasionTrials({ ...last, reckoned }, rules);
+        const time = performance.now() - start;
+        const penalty = draft.invaderPenalty(ratio, rules);
+        return [ratio, penalty, wins(penalty), time];
+      });
+      return [j, reckoned, before, tried];
+    });
+  }
   if (kind === 'duels') {
     // The character, as it is or as another form of its evolution, against
     // others of nearly its level, both ways, and how their Moc stand.
@@ -333,7 +362,7 @@ async function read(now) {
   for (let last = 0; ; ) {
     const some = await select(
       `SELECT a.character_id AS id, a.minutes, a.options, json_extract(r.hunt, '$.result') AS result, json_extract(r.hunt, '$.hpEnd') AS hpEnd, json_extract(r.hunt, '$.maxHp') AS maxHp, json_extract(r.hunt, '$.manaEnd') AS manaEnd,
-         json_extract(r.hunt, '$.companions') AS companions, json_extract(r.hunt, '$.partners') AS partners, json_extract(r.hunt, '$.potionsUsed') AS potionsUsed
+         json_extract(r.hunt, '$.gold') AS gold, json_extract(r.hunt, '$.companions') AS companions, json_extract(r.hunt, '$.partners') AS partners, json_extract(r.hunt, '$.potionsUsed') AS potionsUsed
        FROM activities a JOIN hunt_runs r ON r.character_id = a.character_id AND r.seed = a.seed WHERE a.kind = 'hunt' AND a.character_id > ? ORDER BY a.character_id LIMIT 40`,
       [last],
     );
@@ -369,6 +398,7 @@ function explorersOf({ people, at, trips }, rng) {
       potions: party ? (party.roster[0].potions ?? {}) : (options.potions ?? {}),
       healBelow: party ? party.roster[0].healBelow : options.healBelow,
       hunt,
+      gold: Math.max(0, trip.gold ?? 0),
     };
     const mana = engine.playerCombatant(fighter, content).maxMana;
     one.manaShare = trip.manaEnd === null || !(mana > 0) ? null : Math.min(1, trip.manaEnd / mana);
@@ -447,6 +477,7 @@ async function main() {
   if (option('part', null) === 'fixes') return fixes({ people, explorers, rng, pick, seconds });
   if (option('part', null) === 'evens') return evens({ people, explorers, rng, pick, seconds });
   if (option('part', null) === 'chances') return chances({ people, explorers, rng, pick, seconds });
+  if (option('part', null) === 'release') return release({ people, explorers, rng, pick, seconds });
 
   // ---- The fights ----
   const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
@@ -988,6 +1019,108 @@ async function chances({ people, explorers, rng, pick, seconds }) {
     const forms = [...new Set(by.map((some) => some[0].invader.form).filter(Boolean))].map((form) => ({ form, list: by.filter((some) => some[0].invader.form === form) })).filter(({ list }) => list.length >= 3);
     const could = (list) => mean(list.map((some) => mean(some.map((row) => row.real))));
     console.log(`  prawdziwa szansa według formy Najeźdźcy (gra pokazuje średnio ${pct(mean(rows.map((row) => row.shown)))}): ${forms.sort((a, b) => could(b.list) - could(a.list)).map(({ form, list }) => `${SUMMONERS.has(form) ? '● ' : ''}${nameOf({ form })} ${pct(could(list))}`).join(', ')}`);
+  }
+  console.log(`(${seconds()} od startu)`);
+}
+
+// ---- The penalty by trial fights, before it goes in (`--part release`) ----
+
+async function release({ people, explorers, rng, pick, seconds }) {
+  const numbers = JSON.parse(readFileSync(new URL('./drafts/invasions.json', import.meta.url), 'utf8'));
+  const game = { ...content, invasions: { ...content.invasions, ...numbers } };
+  const wide = { ...game, invasions: { ...game.invasions, penalty: { ...numbers.penalty, most: 0.97, boost: 4 }, trials: { ...numbers.trials, fights: 60 } } };
+  const others = [24, 60].map((fights) => ({ ...game, invasions: { ...game.invasions, trials: { ...numbers.trials, fights } } }));
+  const bare = (rules) => ({ ...content, invasions: rules.invasions });
+  const levelOf = (j) => explorers[j].fighter.character.level;
+  const inBand = (level, [, from, to]) => level >= from && level <= to;
+  for (const one of explorers) one.drafted = draft.explorerPower(one.hunt, one, game);
+  const real = [...explorers.keys()].filter((j) => explorers[j].real && explorers[j].stands);
+  const may = (i, j) => people[i].user !== people[explorers[j].own].user && invasions.invasionLevels(people[i].character.level, levelOf(j), content);
+  const reckoned = (i, j) => draft.invasionRatio({ power: people[i].power, level: people[i].character.level }, { power: explorers[j].drafted, level: levelOf(j) }, game);
+  const jobs = [];
+  const counts = { before: [], after: [] };
+  for (const me of people.keys()) {
+    const near = real.filter((j) => may(me, j));
+    const [before, after] = [near.filter((j) => !invasions.invasionReach(ratioOf(people[me], explorers[j]), content)), near.filter((j) => !draft.invasionReach(reckoned(me, j), game))];
+    counts.before.push({ me, n: before.length });
+    counts.after.push({ me, n: after.length });
+    const either = [...new Set([...before, ...after])];
+    const some = [...new Set([...pick(either, 6), ...pick(either.filter((j) => levelOf(j) >= 150), 5)])];
+    if (some.length > 0) jobs.push({ kind: 'release', me, rivals: some });
+    const weak = near.filter((j) => reckoned(me, j) >= 0.25 && reckoned(me, j) < 1.1);
+    if (weak.length > 0) jobs.push({ kind: 'need', me, rivals: pick(weak, 5) });
+  }
+  const { release: found = [], need = [] } = await shared(jobs, { people, explorers, drafts: { game: bare(game), wide: bare(wide), others: others.map(bare) } });
+  const about = (index) => ({ id: index, cls: people[index].character.classId, form: people[index].character.evolution ?? null, level: people[index].character.level });
+  const at = (list, share) => [...list].sort((a, b) => a - b)[Math.floor(share * (list.length - 1))];
+  const short = (list, side) => {
+    const one = share(list, side);
+    return one ? `${pct(one.p)} ± ${(100 * one.error).toFixed(0)} (${one.n})` : 'za mało';
+  };
+
+  console.log(`== 15. Ile wzmocnienia trzeba słabszemu Najeźdźcy, żeby walka była równa (walki próbne z granicą +400%, prawdziwe wyprawy; ${seconds()} od startu)`);
+  const needs = need.flatMap(({ me, rows }) => rows.map(([j, ratio, measured]) => ({ me, j, ratio, keep: (1 - draft.invaderPenalty(measured, wide)) })));
+  for (const [from, to] of [[0.25, 0.35], [0.35, 0.4], [0.4, 0.45], [0.45, 0.5], [0.5, 0.58], [0.58, 0.7], [0.7, 0.85], [0.85, 1.1]]) {
+    const some = needs.filter((row) => row.ratio >= from && row.ratio < to).map((row) => row.keep);
+    if (some.length < 20) continue;
+    const over = (limit) => pct(some.filter((keep) => keep > 1 + limit).length / some.length);
+    const said = (share) => { const more = Math.round(100 * (at(some, share) - 1)); return `${more >= 0 ? '+' : ''}${more}%`; };
+    console.log(`  siła ${from}–${to} (${some.length}): środek ${said(0.5)}, trzy czwarte do ${said(0.75)}, dziewięć dziesiątych do ${said(0.9)}, 95 na 100 do ${said(0.95)}; ponad +50% ${over(0.5)}, ponad +75% ${over(0.75)}, ponad +100% ${over(1)}, ponad +150% ${over(1.5)}`);
+  }
+
+  const rows = found.flatMap(({ me, rows: list }) => list.map(([j, ratio, before, tried]) => ({ me, j, ratio, before, tried, level: levelOf(j), invader: about(me), target: about(explorers[j].own), chance: null })));
+  const asBefore = rows.filter((row) => row.before).map((row) => ({ ...row, penalty: row.before[0], won: { invader: row.before[1], target: 1 - row.before[1] } }));
+  const asAfter = (index) => rows.filter((row) => row.tried).map((row) => ({ ...row, measured: row.tried[index][0], penalty: row.tried[index][1], time: row.tried[index][3], won: { invader: row.tried[index][2], target: 1 - row.tried[index][2] } }));
+  const after = asAfter(0);
+  console.log(`== 16. Wygrane Najeźdźcy na wyprawach w zasięgu, dziś i z karą z walk próbnych (${numbers.trials.fights} walk; ${asBefore.length} i ${after.length} par po 12 walk; ${seconds()} od startu)`);
+  const both = (name, test, side) => console.log(`  ${name}: ${short(asBefore.filter(test), side)} → ${short(after.filter(test), side)}`);
+  both('wszystkie', () => true, 'invader');
+  for (const band of BANDS) both(`obrońca ${band[0]}`, (row) => inBand(row.level, band), 'invader');
+  for (const band of BANDS) both(`Najeźdźca ${band[0]}`, (row) => inBand(row.invader.level, band), 'invader');
+  for (const [name, from, to] of [['poniżej 0,58', 0, 0.58], ['0,58–0,8', 0.58, 0.8], ['0,8–0,94', 0.8, 0.94], ['0,94–1,25', 0.94, 1.25], ['1,25–2', 1.25, 2], ['2–4', 2, 4], ['od 4', 4, 99]]) both(`siła Najeźdźcy ${name}`, (row) => row.ratio >= from && row.ratio < to, 'invader');
+  for (const kind of KINDS) {
+    both(`Najeźdźca ${kind}`, (row) => kindOf(row.invader) === kind, 'invader');
+    both(`obrońca ${kind} (wygrane obrony)`, (row) => kindOf(row.target) === kind, 'target');
+  }
+  for (const [side, title] of [['invader', 'jako Najeźdźca'], ['target', 'jako obrońca (wygrane obrony)']]) {
+    const keys = [...new Set(rows.map((row) => `${row[side].cls}|${row[side].form ?? ''}`))];
+    const line = (list) => keys.map((key) => ({ key, one: share(list.filter((row) => `${row[side].cls}|${row[side].form ?? ''}` === key), side) }));
+    const [then, now] = [line(asBefore), line(after)];
+    console.log(`  formy ${title}, dziś → po zmianie: ${keys.map((key, index) => ({ key, a: then[index].one, b: now[index].one })).filter(({ a, b }) => a && b).sort((x, y) => y.a.p - x.a.p).map(({ key, a, b }) => { const [cls, form] = key.split('|'); return `${SUMMONERS.has(form) ? '● ' : ''}${nameOf({ cls, form: form || null })} ${pct(a.p)} → ${pct(b.p)}`; }).join(', ')}`);
+    const spread = (list) => { const shares = line(list).map(({ one }) => one).filter((one) => one && one.n >= 15).map((one) => one.p); const middle = mean(shares); return (100 * Math.sqrt(mean(shares.map((p) => (p - middle) ** 2)))).toFixed(1); };
+    console.log(`  rozrzut form ${title}: ${spread(asBefore)} → ${spread(after)} punktów procentowych`);
+  }
+
+  console.log('== 17. Jak równo i jak długo');
+  for (const [index, fights] of [numbers.trials.fights, 24, 60].entries()) {
+    const some = asAfter(index);
+    const free = some.filter((row) => row.penalty > -numbers.penalty.boost + 0.005 && row.penalty < numbers.penalty.most - 0.005);
+    const near = (width) => pct(mean(free.map((row) => Number(Math.abs(row.won.invader - 0.5) <= width))));
+    console.log(`  ${fights} walk próbnych: Najeźdźca wygrywa ${short(some, 'invader')}; poza granicami ${pct(1 - free.length / some.length)}; pary, w których wygrywa 25–75% walk: ${near(0.25)}`);
+    for (const band of [['wszystkie', 0, 9999], ...BANDS]) {
+      const times = some.filter((row) => inBand(row.level, band)).map((row) => row.time);
+      if (times.length >= 20) console.log(`    obrońca ${band[0]}: średnio ${mean(times).toFixed(0)} ms, 95 na 100 do ${at(times, 0.95).toFixed(0)} ms, najdłużej ${Math.max(...times).toFixed(0)} ms`);
+    }
+  }
+  const limited = after.filter((row) => row.penalty <= -numbers.penalty.boost + 0.005);
+  console.log(`  na granicy wzmocnienia (+${Math.round(100 * numbers.penalty.boost)}%): ${pct(limited.length / after.length)} par, Najeźdźca wygrywa tam ${short(limited, 'invader')}, gra mówi ${limited.length > 0 ? pct(mean(limited.map((row) => draft.invasionChance(row.measured, game)))) : '-'}`);
+
+  console.log('== 18. Kara i wzmocnienie, które zobaczy gracz, i słowo na liście');
+  const spreadOf = (list) => [0.1, 0.25, 0.5, 0.75, 0.9].map((share) => `${Math.round(-100 * at(list, share))}%`).join(' / ');
+  if (after.length > 0) console.log(`  zmiana siły Najeźdźcy (dziesiąta część, ćwierć, połowa, trzy czwarte, dziewięć dziesiątych): ${spreadOf(after.map((row) => row.penalty))}; wzmocnionych ${pct(mean(after.map((row) => Number(row.penalty < 0))))}`);
+  for (const word of ['weaker', 'similar', 'stronger']) {
+    const some = after.filter((row) => draft.invasionSideWord(row.ratio, game) === word);
+    if (some.length < 20) continue;
+    console.log(`  „${{ weaker: 'słabsza', similar: 'podobna', stronger: 'silniejsza' }[word]}” (${pct(some.length / after.length)} par): kara powyżej 5% ${pct(mean(some.map((row) => Number(row.penalty > 0.05))))}, blisko zera ${pct(mean(some.map((row) => Number(Math.abs(row.penalty) <= 0.05))))}, wzmocnienie powyżej 5% ${pct(mean(some.map((row) => Number(row.penalty < -0.05))))}, powyżej 20% ${pct(mean(some.map((row) => Number(row.penalty < -0.2))))}; kara powyżej 20% ${pct(mean(some.map((row) => Number(row.penalty > 0.2))))}`);
+  }
+  console.log(`  wypraw w zasięgu (średnio): ${BANDS.map((band) => { const of = (list) => list.filter(({ me }) => inBand(people[me].character.level, band)).map(({ n }) => n); return of(counts.before).length >= 5 ? `Najeźdźca ${band[0]} ${mean(of(counts.before)).toFixed(0)} → ${mean(of(counts.after)).toFixed(0)}` : ''; }).filter(Boolean).join(', ')}`);
+
+  // What a won Najazd takes, in hours of the Najeźdźca's own exploring.
+  console.log('== 19. Złoto z wygranego Najazdu, w godzinach własnych wypraw Najeźdźcy (środek / 95 na 100 / najwięcej)');
+  const hours = (row, loot) => (explorers[row.j].gold * content.invasions.toll * loot) / Math.max(1, engine.exploringHourGold(row.invader.level, content));
+  for (const [name, test] of [['wszyscy', () => true], ['słabsi (poniżej 0,8)', (row) => row.ratio < 0.8], ['równi (0,8–1,25)', (row) => row.ratio >= 0.8 && row.ratio < 1.25], ['silniejsi (od 1,25)', (row) => row.ratio >= 1.25]]) {
+    const said = (list) => (list.length >= 20 ? `${at(list, 0.5).toFixed(2)} / ${at(list, 0.95).toFixed(2)} / ${Math.max(...list).toFixed(2)} (${list.length})` : 'za mało');
+    console.log(`  ${name}: ${said(asBefore.filter(test).map((row) => hours(row, 1 - Math.max(0, row.penalty))))} → ${said(after.filter(test).map((row) => hours(row, draft.invaderLoot(row.measured, game))))}`);
   }
   console.log(`(${seconds()} od startu)`);
 }
