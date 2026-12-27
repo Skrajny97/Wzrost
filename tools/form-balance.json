@@ -131,43 +131,17 @@
    "name": "w1",
    "on": "base",
    "own": {
-    "class:warrior": {
-     "times": {
-      "skill:power-strike.power": 0.95,
-      "skill:wide-sweep.single": 0.95
-     }
-    },
-    "class:archer": {
-     "times": {
-      "skill:aimed-shot.power": 1.08,
-      "skill:arrow-rain.single": 1.08,
-      "skill:pinning-shot.power": 1.08
-     }
-    },
-    "class:cleric": {
-     "times": {
-      "skill:exorcism.single": 1.12,
-      "skill:exorcism.power": 1.12
-     }
-    },
-    "class:shadow": {
-     "times": {
-      "skill:backstab.power": 1.06
-     }
-    },
     "healer": {
-     "times": {
-      "skill:miracle.hp": 0.67
+     "set": {
+      "skill:miracle.hp": [
+       0.2,
+       0.25
+      ]
      }
     },
     "priest": {
-     "set": {
-      "skill:psalm.cooldown": 7
-     }
-    },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.022
+     "blow": {
+      "priest": 1.03
      }
     },
     "poisoner": {
@@ -175,163 +149,74 @@
       "skill:black-venom.dotPower": 1.1
      }
     },
-    "inquisitor": {
-     "blow": {
-      "inquisitor": 1.05
-     }
-    },
     "miracle-worker": {
      "set": {
-      "trait:miracle-worker.smite": 0.15
+      "trait:miracle-worker.smite": 0.25
      }
     },
-    "master-hunter": {
-     "set": {
-      "skill:wolf-call.cooldown": 11
-     }
-    },
-    "druid": {
+    "kingslayer": {
      "times": {
-      "skill:ent-summon.power": 0.95,
-      "skill:bear-summon.power": 0.95
+      "skill:beheading.power": 0.95
      }
     },
     "necromancer": {
      "times": {
-      "skill:raise-dead.power": 1.1
-     }
-    },
-    "winter-lord": {
-     "blow": {
-      "winter-lord": 1.05
+      "skill:curse-of-decay.dotPower": 1.2
      }
     },
     "thunder-lord": {
      "blow": {
-      "thunder-lord": 1.05
+      "thunder-lord": 1.03
      }
     },
-    "arena-champion": {
+    "winter-lord": {
      "times": {
-      "skill:duel.guard": 1.1
-     }
-    },
-    "archmage": {
-     "blow": {
-      "archmage": 1.05
-     }
-    },
-    "high-priest": {
-     "times": {
-      "skill:choir.heal": 0.9
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:pack-leader.cooldown": 12
+      "skill:ice-star.power": 1.05
      }
     },
     "lich": {
      "set": {
-      "skill:army-of-dead.cooldown": 12
+      "skill:army-of-dead.cooldown": 14
      }
     },
-    "archdruid": {
+    "saint": {
      "set": {
-      "skill:oak-awakening.cooldown": 12,
-      "skill:bison-call.cooldown": 12
+      "skill:miraculous-healing.cooldown": 7
      }
     },
-    "frost-monarch": {
-     "blow": {
-      "frost-monarch": 1.05
-     }
-    },
-    "perun-chosen": {
-     "blow": {
-      "perun-chosen": 1.05
-     }
-    },
-    "demon-slayer": {
-     "blow": {
-      "demon-slayer": 1.05
-     }
-    },
-    "elemental-avatar": {
-     "blow": {
-      "elemental-avatar": 1.05
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:hymn.cooldown": 8
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.power": 0.95
      }
     },
     "beast-lord": {
      "set": {
-      "skill:pack-chief.cooldown": 11,
-      "skill:bear-call.cooldown": 16
+      "skill:bear-call.cooldown": 15
      }
     },
     "archangel": {
      "set": {
-      "trait:archangel.smite": 0.5
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:clairvoyance.cooldown": 8
-     }
-    },
-    "frost-god": {
-     "blow": {
-      "frost-god": 1.05
-     }
-    },
-    "thunderer": {
-     "blow": {
-      "thunderer": 1.05
+      "skill:divine-healing.cooldown": 7
      }
     },
     "primordial": {
      "blow": {
-      "primordial": 1.07
-     }
-    },
-    "heaven-avenger": {
-     "blow": {
-      "heaven-avenger": 1.05
+      "primordial": 1.05
      }
     },
     "hunt-god": {
      "set": {
-      "skill:white-pack.cooldown": 11,
-      "skill:aurochs-call.cooldown": 15
+      "skill:white-pack.cooldown": 10
+     }
+    },
+    "all-seeing": {
+     "times": {
+      "skill:book-of-fate.heal": 0.7
      }
     },
     "seraph": {
      "set": {
-      "trait:seraph.smite": 0.5
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "skill:book-of-fate.cooldown": 9
-     }
-    },
-    "winter-incarnate": {
-     "blow": {
-      "winter-incarnate": 1.1
-     }
-    },
-    "perun-son": {
-     "blow": {
-      "perun-son": 1.1
-     }
-    },
-    "demiurge": {
-     "blow": {
-      "demiurge": 1.1
+      "skill:breath-of-life.cooldown": 7
      }
     }
    }
@@ -342,82 +227,25 @@
    "own": {
     "healer": {
      "set": {
-      "skill:renewal.heal": [
-       0.12,
-       0.12
-      ]
-     }
-    },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.015
+      "skill:renewal.mana": 140
      }
     },
     "miracle-worker": {
-     "times": {
-      "skill:great-renewal.heal": 0.8,
-      "skill:great-renewal.hot": 0.7
-     }
-    },
-    "necromancer": {
-     "times": {
-      "skill:curse-of-decay.dotPower": 1.2
-     }
-    },
-    "winter-lord": {
-     "times": {
-      "skill:ice-star.power": 1.1
-     }
-    },
-    "arena-champion": {
-     "blow": {
-      "arena-champion": 1.05
+     "set": {
+      "skill:great-renewal.heal": [
+       0.135,
+       0.17
+      ]
      }
     },
     "lich": {
-     "set": {
-      "skill:death-touch.cooldown": 4
-     }
-    },
-    "prophet": {
-     "blow": {
-      "prophet": 0.9
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "skill:pack-chief.cooldown": 13,
-      "skill:bear-call.cooldown": 18
-     }
-    },
-    "archangel": {
      "times": {
-      "skill:divine-healing.heal": 0.85,
-      "skill:divine-healing.hot": 0.85
+      "skill:death-touch.power": 0.92
      }
     },
-    "seer": {
+    "saint": {
      "blow": {
-      "seer": 0.9
-     }
-    },
-    "seraph": {
-     "times": {
-      "skill:breath-of-life.heal": 0.85,
-      "skill:breath-of-life.hot": 0.85
-     }
-    },
-    "all-seeing": {
-     "blow": {
-      "all-seeing": 0.85
-     },
-     "times": {
-      "skill:book-of-fate.heal": 0.5
-     }
-    },
-    "winter-incarnate": {
-     "blow": {
-      "winter-incarnate": 1.2
+      "saint": 1.05
      }
     }
    }
@@ -428,17 +256,27 @@
    "own": {
     "healer": {
      "set": {
-      "skill:renewal.mana": 140
+      "skill:miracle.hp": [
+       0.25,
+       0.35
+      ],
+      "skill:renewal.heal": [
+       0.12,
+       0.13
+      ]
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:life-aura.cooldown": 16
+      "skill:life-aura.cooldown": 12
      }
     },
     "lich": {
-     "times": {
-      "skill:death-touch.power": 0.9
+     "set": {
+      "skill:army-of-dead.power": [
+       1.988,
+       2.892
+      ]
      }
     }
    }
@@ -447,9 +285,9 @@
    "name": "w4",
    "on": "base",
    "own": {
-    "lich": {
-     "times": {
-      "skill:army-of-dead.dotPower": 0.7
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.1
      }
     }
    }
@@ -458,6 +296,7 @@
  "places": [
   "duels",
   "team",
-  "echo"
+  "echo",
+  "prev"
  ]
 }
