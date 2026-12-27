@@ -124,8 +124,364 @@
  ],
  "variants": [
   {
-   "name": "draft",
+   "name": "base",
    "set": {}
+  },
+  {
+   "name": "A",
+   "set": {
+    "skill:renewal.cooldown": 8,
+    "skill:renewal.mana": 200,
+    "skill:renewal.heal": [
+     0.12,
+     0.15
+    ],
+    "skill:renewal.hot": [
+     0.02,
+     0.025
+    ],
+    "skill:psalm.cooldown": 7,
+    "skill:psalm.heal": [
+     0.015,
+     0.02
+    ],
+    "skill:great-renewal.cooldown": 8,
+    "skill:great-renewal.mana": 200,
+    "skill:great-renewal.heal": [
+     0.13,
+     0.155
+    ],
+    "skill:great-renewal.hot": [
+     0.0265,
+     0.028
+    ],
+    "skill:life-aura.cooldown": 16,
+    "skill:life-aura.heal": [
+     0.085,
+     0.1
+    ],
+    "skill:choir.cooldown": 6,
+    "skill:choir.heal": [
+     0.031,
+     0.044
+    ],
+    "skill:miraculous-healing.cooldown": 8,
+    "skill:miraculous-healing.heal": [
+     0.165,
+     0.2
+    ],
+    "skill:miraculous-healing.hot": [
+     0.03,
+     0.037
+    ],
+    "skill:hymn.cooldown": 8,
+    "skill:hymn.heal": [
+     0.046,
+     0.06
+    ],
+    "skill:divine-healing.cooldown": 8,
+    "skill:divine-healing.heal": [
+     0.17,
+     0.225
+    ],
+    "skill:divine-healing.hot": [
+     0.034,
+     0.046
+    ],
+    "skill:clairvoyance.cooldown": 7,
+    "skill:clairvoyance.heal": [
+     0.012,
+     0.016
+    ],
+    "skill:breath-of-life.cooldown": 8,
+    "skill:breath-of-life.heal": [
+     0.2,
+     0.25
+    ],
+    "skill:breath-of-life.hot": [
+     0.042,
+     0.055
+    ],
+    "skill:prayer-of-health.cooldown": 8,
+    "skill:prayer-of-health.heal": [
+     0.1,
+     0.16
+    ]
+   }
+  },
+  {
+   "name": "a1",
+   "on": "base",
+   "own": {
+    "class:cleric": {
+     "times": {
+      "skill:prayer-of-health.heal": 0.9
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 16
+     }
+    },
+    "priest": {
+     "times": {
+      "skill:psalm.heal": 1.15
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 20
+     }
+    },
+    "high-priest": {
+     "times": {
+      "skill:choir.heal": 1.12
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.heal": 0.9,
+      "skill:miraculous-healing.hot": 0.9
+     }
+    },
+    "prophet": {
+     "times": {
+      "skill:hymn.heal": 1.12
+     }
+    },
+    "archangel": {
+     "times": {
+      "skill:divine-healing.heal": 0.9,
+      "skill:divine-healing.hot": 0.9
+     }
+    },
+    "seer": {
+     "times": {
+      "skill:clairvoyance.heal": 1.25
+     }
+    },
+    "seraph": {
+     "times": {
+      "skill:breath-of-life.heal": 0.9,
+      "skill:breath-of-life.hot": 0.9
+     }
+    }
+   }
+  },
+  {
+   "name": "a2",
+   "on": "base",
+   "own": {
+    "class:cleric": {
+     "times": {
+      "skill:prayer-of-health.heal": 1.12
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 16
+     },
+     "times": {
+      "skill:renewal.heal": 0.9,
+      "skill:renewal.hot": 0.9
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 0.6
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.heal": 1.12,
+      "skill:miraculous-healing.hot": 1.12
+     }
+    },
+    "archangel": {
+     "times": {
+      "skill:divine-healing.heal": 1.12,
+      "skill:divine-healing.hot": 1.12
+     }
+    },
+    "seraph": {
+     "times": {
+      "skill:breath-of-life.heal": 1.12,
+      "skill:breath-of-life.hot": 1.12
+     }
+    }
+   }
+  },
+  {
+   "name": "a3",
+   "on": "base",
+   "own": {
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 0.9,
+      "skill:renewal.hot": 0.9
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 1
+     }
+    },
+    "saint": {
+     "set": {
+      "trait:saint.smite": 0.8
+     }
+    }
+   }
+  },
+  {
+   "name": "a4",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:miracle.hp": [
+       0.25,
+       0.35
+      ]
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "trait:miracle-worker.smite": 1
+     },
+     "times": {
+      "skill:great-renewal.heal": 0.85,
+      "skill:great-renewal.hot": 0.85,
+      "skill:life-aura.heal": 0.85
+     }
+    }
+   }
+  },
+  {
+   "name": "a5",
+   "on": "base",
+   "own": {
+    "healer": {
+     "set": {
+      "skill:miracle.hp": [
+       0.3,
+       0.45
+      ]
+     },
+     "times": {
+      "skill:renewal.heal": 0.85,
+      "skill:renewal.hot": 0.85
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:great-renewal.heal": 0.85,
+      "skill:great-renewal.hot": 0.85,
+      "skill:life-aura.heal": 1.3
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax1",
+   "on": "A",
+   "own": {
+    "saint": {
+     "set": {
+      "skill:great-renewal.mana": 250
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 250
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax2",
+   "on": "A",
+   "own": {
+    "saint": {
+     "set": {
+      "skill:great-renewal.mana": 300
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 300
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax3",
+   "on": "A",
+   "own": {
+    "saint": {
+     "blow": {
+      "saint": 1.06
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax4",
+   "on": "A",
+   "own": {
+    "saint": {
+     "set": {
+      "skill:miraculous-healing.cooldown": 7
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax5",
+   "on": "A",
+   "own": {
+    "saint": {
+     "times": {
+      "skill:holy-light.single": 1.1
+     }
+    }
+   }
+  },
+  {
+   "name": "Ax6",
+   "on": "A",
+   "own": {
+    "saint": {
+     "set": {
+      "skill:great-renewal.heal": [
+       0.13,
+       0.15
+      ],
+      "skill:great-renewal.hot": [
+       0.0265,
+       0.0275
+      ]
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.heal": [
+       0.13,
+       0.15
+      ],
+      "skill:great-renewal.hot": [
+       0.0265,
+       0.0275
+      ]
+     }
+    }
+   }
   }
+ ],
+ "places": [
+  "duels",
+  "team",
+  "echo",
+  "prev"
  ]
 }

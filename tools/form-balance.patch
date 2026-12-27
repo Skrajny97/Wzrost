@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..fa95f8759 100644
+index c042a3456..cd9f9237d 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -407,16 +407,14 @@ index c042a3456..fa95f8759 100644
        "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.122, 3.581], "summon": "elemental", "summonName": "Żywiołak" }
      },
      {
-@@ -1440,9 +1438,9 @@
-       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+@@ -1441,8 +1439,8 @@
        "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
        "kind": "heal",
--      "cooldown": 5,
+       "cooldown": 5,
 -      "mana": 16,
 -      "params": { "heal": [0.12, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
-+      "cooldown": 8,
-+      "mana": 200,
-+      "params": { "heal": [0.12, 0.15], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
++      "mana": 100,
++      "params": { "heal": [0.088, 0.105], "party": true, "hot": [0.014, 0.017], "hotTurns": 3 }
      },
      {
        "id": "miracle",
@@ -429,15 +427,15 @@ index c042a3456..fa95f8759 100644
      },
      {
        "id": "judgement",
-@@ -1506,7 +1504,7 @@
-       "brief": "Na kilka ruchów śpiewa psalm, który co ruch leczy całą drużynę.",
+@@ -1507,7 +1505,7 @@
        "kind": "stance",
        "mana": 14,
--      "cooldown": 6,
-+      "cooldown": 7,
-       "params": { "turns": 3, "regen": true, "heal": [0.015, 0.02] }
+       "cooldown": 6,
+-      "params": { "turns": 3, "regen": true, "heal": [0.015, 0.02] }
++      "params": { "turns": 3, "regen": true, "heal": [0.014, 0.0185] }
      },
      {
+       "id": "execution",
 @@ -1547,7 +1545,7 @@
        "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
        "kind": "coat",
@@ -503,39 +501,35 @@ index c042a3456..fa95f8759 100644
      },
      {
        "id": "great-renewal",
-@@ -1840,9 +1838,9 @@
-       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+@@ -1841,8 +1839,8 @@
        "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
        "kind": "heal",
--      "cooldown": 5,
+       "cooldown": 5,
 -      "mana": 20,
 -      "params": { "heal": [0.14, 0.185], "party": true, "hot": [0.028, 0.033], "hotTurns": 4 }
-+      "cooldown": 8,
-+      "mana": 200,
-+      "params": { "heal": [0.13, 0.155], "party": true, "hot": [0.0265, 0.028], "hotTurns": 4 }
++      "mana": 100,
++      "params": { "heal": [0.095, 0.108], "party": true, "hot": [0.0172, 0.019], "hotTurns": 4 }
      },
      {
        "id": "life-aura",
-@@ -1854,8 +1852,8 @@
-       "brief": "Na kilka ruchów ciepłe światło co ruch leczy całą drużynę, a raz na walkę podnosi poległego.",
+@@ -1855,7 +1853,7 @@
        "kind": "stance",
        "mana": 16,
--      "cooldown": 4,
+       "cooldown": 4,
 -      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.25, 0.35], "words": "stanceAura" }
-+      "cooldown": 16,
-+      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.17, 0.25], "words": "stanceAura" }
++      "params": { "turns": 3, "regen": true, "heal": [0.023, 0.0275], "miracle": [0.17, 0.25], "words": "stanceAura" }
      },
      {
        "id": "final-verdict",
-@@ -1895,7 +1893,7 @@
-       "brief": "Na kilka ruchów chór co ruch leczy całą drużynę i wzmacnia jej ciosy.",
+@@ -1896,7 +1894,7 @@
        "kind": "stance",
        "mana": 18,
--      "cooldown": 5,
-+      "cooldown": 6,
-       "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
+       "cooldown": 5,
+-      "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
++      "params": { "turns": 4, "regen": true, "heal": [0.0248, 0.035], "chorus": [0.13, 0.28], "words": "stanceChoir" }
      },
      {
+       "id": "divine-shield",
 @@ -1948,8 +1946,8 @@
        "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
        "kind": "summon",
@@ -612,15 +606,15 @@ index c042a3456..fa95f8759 100644
      },
      {
        "id": "miraculous-healing",
-@@ -2245,7 +2243,7 @@
-       "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
-       "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
+@@ -2247,7 +2245,7 @@
        "kind": "heal",
--      "cooldown": 5,
-+      "cooldown": 8,
+       "cooldown": 5,
        "mana": 22,
-       "params": { "heal": [0.165, 0.2], "party": true, "cleanse": true, "hot": [0.03, 0.037], "hotTurns": 4 }
+-      "params": { "heal": [0.165, 0.2], "party": true, "cleanse": true, "hot": [0.03, 0.037], "hotTurns": 4 }
++      "params": { "heal": [0.11, 0.138], "party": true, "cleanse": true, "hot": [0.0205, 0.0255], "hotTurns": 4 }
      },
+     {
+       "id": "holy-light",
 @@ -2259,8 +2257,8 @@
        "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
        "kind": "sweep",
@@ -650,15 +644,15 @@ index c042a3456..fa95f8759 100644
      },
      {
        "id": "hymn",
-@@ -2300,7 +2298,7 @@
-       "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
+@@ -2301,7 +2299,7 @@
        "kind": "stance",
        "mana": 20,
--      "cooldown": 7,
-+      "cooldown": 8,
-       "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
+       "cooldown": 7,
+-      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
++      "params": { "turns": 5, "regen": true, "heal": [0.0368, 0.048], "chorus": [0.28, 0.38], "words": "stanceChoir" }
      },
      {
+       "id": "vision",
 @@ -2313,7 +2311,7 @@
        "brief": "Na kilka ruchów cała drużyna częściej unika ciosów.",
        "kind": "stance",
@@ -732,24 +726,24 @@ index c042a3456..fa95f8759 100644
      },
      {
        "id": "divine-healing",
-@@ -2654,7 +2652,7 @@
-       "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
+@@ -2655,7 +2653,7 @@
        "kind": "heal",
        "mana": 24,
--      "cooldown": 5,
-+      "cooldown": 8,
-       "params": { "heal": [0.17, 0.225], "party": true, "cleanse": true, "hot": [0.034, 0.046], "hotTurns": 4 }
+       "cooldown": 5,
+-      "params": { "heal": [0.17, 0.225], "party": true, "cleanse": true, "hot": [0.034, 0.046], "hotTurns": 4 }
++      "params": { "heal": [0.12, 0.155], "party": true, "cleanse": true, "hot": [0.025, 0.032], "hotTurns": 4 }
      },
      {
-@@ -2708,7 +2706,7 @@
-       "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, po uniku kontratakuje i odzyskuje HP.",
+       "id": "wings-of-light",
+@@ -2709,7 +2707,7 @@
        "kind": "stance",
        "mana": 18,
--      "cooldown": 6,
-+      "cooldown": 7,
-       "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [0.87, 0.97], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.012, 0.016] }
+       "cooldown": 6,
+-      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [0.87, 0.97], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.012, 0.016] }
++      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [0.87, 0.97], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.0084, 0.0112] }
      },
      {
+       "id": "fate-reversal",
 @@ -2762,7 +2760,7 @@
        "brief": "Na kilka ruchów wstają dwa upiory Nawii: przyjmują ciosy, biją i zatruwają wrogów.",
        "kind": "summon",
@@ -799,15 +793,15 @@ index c042a3456..fa95f8759 100644
        "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.205, 0.425], "power": [0.4849, 1.038], "charge": [1.573, 3.474], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.147, 0.297], "power": [2.989, 6.316] }, { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.2086, 0.4398], "charge": [0.6654, 1.46], "stunLabel": "ogłuszony" }] }
      },
      {
-@@ -3075,7 +3073,7 @@
-       "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę i zdejmuje z niej złe efekty.",
+@@ -3076,7 +3074,7 @@
        "kind": "heal",
        "mana": 24,
--      "cooldown": 5,
-+      "cooldown": 8,
-       "params": { "party": true, "heal": [0.2, 0.25], "cleanse": true, "hot": [0.042, 0.055], "hotTurns": 4 }
+       "cooldown": 5,
+-      "params": { "party": true, "heal": [0.2, 0.25], "cleanse": true, "hot": [0.042, 0.055], "hotTurns": 4 }
++      "params": { "party": true, "heal": [0.14, 0.172], "cleanse": true, "hot": [0.03, 0.038], "hotTurns": 4 }
      },
      {
+       "id": "fiery-sword",
 @@ -3102,7 +3100,7 @@
        "brief": "Przywołuje dwóch świetlistych rycerzy: przyjmują ciosy wrogów i tną ich świętym ogniem.",
        "kind": "summon",
@@ -1240,7 +1234,7 @@ index 6bf1c8b9a..f348caa9c 100644
          "ratingRules": "Ocena drużyny jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenioną drużyną zgarniesz więcej. Gdy ktoś wyzwie Twoją drużynę, jej ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}.",
          "tableRules": "W tabeli drużyn są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę drużyną. Do końca tygodnia każdą z tych postaci można wyzwać, także gdy nie ma już towarzyszy: broni się wtedy sama. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za podium ligi także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
 diff --git a/data/skills.json b/data/skills.json
-index 9f7fe0d8e..5f8a769a3 100644
+index 9f7fe0d8e..b2b62a131 100644
 --- a/data/skills.json
 +++ b/data/skills.json
 @@ -68,7 +68,7 @@
@@ -1270,15 +1264,15 @@ index 9f7fe0d8e..5f8a769a3 100644
    },
    {
      "id": "fireball",
-@@ -182,7 +182,7 @@
-     "weak": "Nie zadaje obrażeń.",
+@@ -183,7 +183,7 @@
      "kind": "heal",
      "mana": 140,
--    "cooldown": 6,
-+    "cooldown": 8,
-     "params": { "heal": [0.1, 0.16] }
+     "cooldown": 6,
+-    "params": { "heal": [0.1, 0.16] }
++    "params": { "heal": [0.078, 0.125] }
    },
    {
+     "id": "exorcism",
 @@ -236,7 +236,7 @@
      "kind": "strike",
      "mana": 10,
@@ -2664,10 +2658,10 @@ index c0e81dd86..6c0c92c51 100644
    const damage = Math.min(boss.hp, Math.max(0, boss.hp - left));
    return {
 diff --git a/src/server/characters.js b/src/server/characters.js
-index 36ff11f11..a607a3758 100644
+index 5f338cc1b..f34cc3caa 100644
 --- a/src/server/characters.js
 +++ b/src/server/characters.js
-@@ -3669,9 +3669,8 @@ const fighterOf = (player) => playerCombatant({ character: engineCharacter(playe
+@@ -3672,9 +3672,8 @@ const fighterOf = (player) => playerCombatant({ character: engineCharacter(playe
  const damageMark = (combatant) => createRng(realDamageKey(combatant)).int(0, 2 ** 30).toString(36);
  
  // GET /api/character/real-damage: „Średnio w walce” of the Statystyki, what the
