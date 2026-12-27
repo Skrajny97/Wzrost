@@ -60886,6 +60886,17 @@ button.ranking-guild {
   width: 7%;
 }
 
+/* Clear of the tab on the screen's left edge (.edge-tabs), as the board reaches
+   it on a phone. */
+:root:not([data-layout='desktop']) .camp-scene a.camp-level-button {
+  left: 28px;
+  border-radius: 0 0 6px 6px;
+}
+
+:root:not([data-layout='desktop']) .camp-scene.pixel-scene--framed a.camp-level-button {
+  left: 14px;
+}
+
 /* A building's place: its drawing's own box, and its name two pixels of the
    drawing under its foot. */
 .camp-site {
@@ -61158,6 +61169,11 @@ button.ranking-guild {
   font-family: var(--font-system);
   font-size: 17px;
   cursor: pointer;
+}
+
+/* Clear of the tab on a phone's right edge (.edge-tabs). */
+:root:not([data-layout='desktop']) .house-points {
+  right: 40px;
 }
 
 /* What raises the whole house, and its look. */
