@@ -177,12 +177,7 @@ describe('the code review: the Warsztat and the Próby Gildii', () => {
     await database.prepare(`UPDATE characters SET level = 30, class_level = 25, gold = 5000, pantry = '{"turnip":60}', minerals = '{"quartz":5,"silver-ore":60}'`).run();
     assert.equal((await as('POST', '/api/guild/found', { name: 'Majstrowie', tag: 'MJ' })).status, 200);
     await as('GET', '/api/guild/trials');
-    const kinds = ['mineAny', 'jewelAny', 'fishAny', 'farmAny', 'cookAny'];
-    await database.prepare('UPDATE guild_trial_boards SET trials = ?, opened = 0').bind(JSON.stringify(kinds.map((kind) => ({ kind, size: 1, roll: 1 })))).run();
-    await database.prepare("DELETE FROM guild_trials WHERE state = 'active'").run();
-    await as('GET', '/api/guild/trials');
     const progress = async () => Object.fromEntries((await database.prepare('SELECT kind, progress FROM guild_trials WHERE week = ?').bind(questPeriod('weekly', Date.now(), content).key).all()).results.map((one) => [one.kind, one.progress]));
-    assert.deepEqual(await progress(), Object.fromEntries(kinds.map((kind) => [kind, 0])));
     const works = [
       ['mineAny', '/api/professions/mine', { minutes: 60 }, (report) => report.minerals],
       ['jewelAny', '/api/professions/jewel', { baseId: 'ring', rarity: 'common', count: 2, level: 1 }, (report) => report.items.map(() => ({ count: 1 }))],
@@ -190,7 +185,17 @@ describe('the code review: the Warsztat and the Próby Gildii', () => {
       ['farmAny', '/api/professions/farm', { plots: ['turnip', 'turnip', 'turnip', 'turnip'], minutes: 60 }, (report) => report.crops],
       ['cookAny', '/api/professions/cook', { recipe: 'baked-turnip', count: 3 }, (report) => [{ count: report.dish.count }]],
     ];
-    for (const [kind, path, body, made] of works) {
+    // On a Monday the week opens with fewer trials than these five (opens.first
+    // of the data), so as many as it has go up at a time.
+    const first = content.guilds.trials.opens.first;
+    for (const [index, [kind, path, body, made]] of works.entries()) {
+      if (index % first === 0) {
+        const kinds = works.slice(index, index + first).map((work) => work[0]);
+        await database.prepare('UPDATE guild_trial_boards SET trials = ?, opened = 0').bind(JSON.stringify(kinds.map((one) => ({ kind: one, size: 1, roll: 1 })))).run();
+        await database.prepare('DELETE FROM guild_trials').run();
+        await as('GET', '/api/guild/trials');
+        assert.deepEqual(await progress(), Object.fromEntries(kinds.map((one) => [one, 0])));
+      }
       const before = await progress();
       const begun = await as('POST', path, body);
       assert.equal(begun.status, 201, `${kind}: ${JSON.stringify(begun.data).slice(0, 200)}`);
