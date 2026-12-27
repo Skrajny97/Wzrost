@@ -140,6 +140,10 @@
     // "on": the new board of the Osada (src/client/place-board.js;
     // DECISIONS.md, „Nowa plansza Osady”). In the game from version 0.8.96.
     "OSADA_BOARD": "on",
+    // "on": the new board of the guild's gród, with the siege on its castle
+    // (src/client/guild-board.js; DECISIONS.md, „Nowa plansza grodu gildii”).
+    // In the game from version 0.8.96.
+    "COURT_BOARD": "on",
     // "on": the Teren Bractw (brotherhood-place.js; #366): the glade with its
     // four huts, the oak, the wagon and the Łowisko, the trophies and the
     // Brotherhoods' events on the explorations. It was in the game for about
@@ -398,10 +402,12 @@
         "GUILD_MAP": "on",
         // Najazdy, as in the game (3448).
         "INVASIONS": "on",
-        // The Chata and the new boards of the camp and the Osada, as in the game.
+        // The Chata and the new boards of the camp, the Osada and the guild's
+        // gród, as in the game.
         "HOUSE": "on",
         "CAMP_BOARD": "on",
         "OSADA_BOARD": "on",
+        "COURT_BOARD": "on",
         // The Teren Bractw, on the test version alone (25.12.2026).
         "BROTHERHOODS": "on",
         "INSIGHT": "on",

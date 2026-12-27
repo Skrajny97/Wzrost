@@ -48679,7 +48679,8 @@ button.core-socket:focus-visible {
 .siege-field {
   position: relative;
   width: 100%;
-  aspect-ratio: 320 / 424;
+  /* The shape of the rows it shows of its court. */
+  aspect-ratio: var(--field-shape, 0.755);
   overflow: hidden;
   container-type: inline-size;
   border: 1px solid var(--bark-line);
@@ -49791,7 +49792,7 @@ button.siege-tag {
 
 /* The field's column stays in sight under the top bar while the orders,
    the results and the machines scroll by beside it, the field as big as
-   the screen's height leaves room for (its shape is 320 : 424). */
+   the screen's height leaves room for. */
 :root[data-layout='desktop'] .siege-field-card {
   position: sticky;
   top: calc(var(--topbar-height, 72px) + 12px);
@@ -49800,7 +49801,7 @@ button.siege-tag {
 }
 
 :root[data-layout='desktop'] .siege-field-card .siege-field {
-  max-width: calc((100vh - var(--topbar-height, 72px) - 84px) * 320 / 424);
+  max-width: calc((100vh - var(--topbar-height, 72px) - 84px) * var(--field-shape, 0.755));
   margin: 0 auto;
 }
 
@@ -61082,7 +61083,7 @@ button.ranking-guild {
   display: none;
 }
 /* [/Nowy Obóz] */
-/* [Nowa Osada] */
+/* [Plansze miejsc] */
 /* A board of places (place-board.js): its names and what is tapped on it stand where
    the drawing's pixels fall. The light of the hour as on the camp's. */
 .place-board {
@@ -61227,26 +61228,74 @@ a.board-place:active > .board-place-name {
   animation: none;
 }
 
-/* The Osada's: on a computer at the left, the title and what goes with it beside it,
-   as the camp's. */
-.settlement-board-map {
+/* On a computer at the left, the title and what goes with it beside it, as the
+   camp's. */
+.board-map {
   display: grid;
 }
 
-:root[data-layout='desktop'] .settlement-board-view--drawn {
-  grid-template-columns: 540px minmax(0, 1fr);
-  column-gap: 32px;
-}
-
-:root[data-layout='desktop'] .settlement-board-map {
+:root[data-layout='desktop'] .board-map {
   grid-column: 1;
   grid-row: 1;
 }
 
-:root[data-layout='desktop'] .screen--game:has(.settlement-board-view--drawn) {
+:root[data-layout='desktop'] .screen--game:has(.board-map) {
   max-width: 1112px;
 }
+/* [/Plansze miejsc] */
+/* [Nowa Osada] */
+:root[data-layout='desktop'] .settlement-board-view--drawn {
+  grid-template-columns: 540px minmax(0, 1fr);
+  column-gap: 32px;
+}
 /* [/Nowa Osada] */
+/* [Nowy Gród] */
+:root[data-layout='desktop'] .guild-board-view--drawn {
+  grid-template-columns: 540px minmax(0, 1fr);
+  column-gap: 32px;
+}
+
+/* On a laptop's screen little room is left beside the board: „Powrót” stands over the
+   guild's crest and name, and the places one under another. */
+:root[data-layout='desktop'] .guild-board-view--drawn > .guild-board-side {
+  container: court-side / inline-size;
+}
+
+@container court-side (max-width: 340px) {
+  .guild-board-heading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A siege on the castle of the new board (guild-siege.js): its colours are calm
+   already, so it is only dimmed under the marks, more under the snow, where the marks
+   of the rings still closed are light. */
+.siege-field--drawn > .siege-field-ground {
+  filter: saturate(0.75) brightness(0.8);
+}
+
+.siege-field--drawn > .siege-field-hall {
+  filter: saturate(0.75) brightness(0.85);
+}
+
+.siege-field--snow > .siege-field-ground {
+  filter: saturate(0.8) brightness(0.55);
+}
+
+.siege-field--snow > .siege-field-hall {
+  filter: saturate(0.8) brightness(0.72);
+}
+
+.siege-field--snow .siege-mark--locked {
+  --mark: #e4e6d6;
+}
+/* [/Nowy Gród] */
 /* [Chata] */
 /* Four tabs of the Ranking all in sight on a phone, without their icons. */
 @media (max-width: 460px) {
