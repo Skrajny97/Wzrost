@@ -5,10 +5,12 @@
 // bedzie sie to cofać nic jak przy Kowadle”, and his answers 1180 B–1184 A;
 // data/settlement.json `ascension`). An item of any rarity upgraded to the
 // Kowadło's highest level (+10) takes up to five stars, one for each try that
-// comes off. Each try has its own small chance (15%, 12.5%, 10%, 7.5% and 5%
-// for the first to the fifth star), whatever the tries before it did. A try
-// costs gold and parts of legendary rarity or rarer, and one that fails takes
-// them and nothing else: the item keeps its stars, its upgrade and itself. She
+// comes off. The chance is small (15%, 12.5%, 10%, 7.5% and 5% for the first to
+// the fifth star), and grows with each try at the same star that fails, by
+// `growth` of the one it began with (`starTries` on the item, till the star
+// comes off; a player's idea the author passed on, 27.12.2026). A try costs
+// gold and parts of legendary rarity or rarer, and one that fails takes them
+// and nothing else: the item keeps its stars, its upgrade and itself. She
 // sets them from the standing Zaufany with her. What a star adds to the
 // item's numbers (each 10% of its base, beside the Kowadło's 6% a level) and
 // what its try costs are items.js's (upgradeNumbers, starCost); the stars
@@ -31,13 +33,15 @@ const tuning = (content) => content.settlement.ascension;
  */
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, /** @type {string} */ name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
-// The chance of the try at the `star`-th star (1181 A).
+// The chance of the try at the `star`-th star (1181 A) after `failed` tries at
+// it that did not come off.
 /**
  * @param {number} star
  * @param {Content} content
+ * @param {number} [failed]
  * @returns {number}
  */
-export const starChance = (star, content) => tuning(content).chances[star - 1];
+export const starChance = (star, content, failed = 0) => Math.min(1, tuning(content).chances[star - 1] * (1 + tuning(content).growth * failed));
 
 // The standing she sets stars from (1183 A: Zaufany), and with the relation
 // with her (`points`) whether it is reached and the points still to it.
@@ -64,7 +68,7 @@ export function starStanding(points, content) {
 export function nextStar(item, content) {
   const stars = item.stars ?? 0;
   if ((item.upgrade ?? 0) < maxUpgrade(content) || stars >= maxStars(content)) return null;
-  return { star: stars + 1, chance: starChance(stars + 1, content), ...starCost(item, stars + 1, content) };
+  return { star: stars + 1, chance: starChance(stars + 1, content, item.starTries), ...starCost(item, stars + 1, content) };
 }
 
 // Why the item cannot take its next star now, or null: below +10, with all
@@ -93,14 +97,15 @@ export function starBlock(item, { gold, parts, relation }, content) {
 
 // One try at the next star, with the server's random numbers (1181 A): a
 // success sets the star, and a failure leaves the item as it was, its
-// stars too.
+// stars too, and is counted for the next try's chance (`tries`).
 /**
  * @param {Item} item
  * @param {Rng} rng
  * @param {Content} content
- * @returns {{ result: 'success' | 'failure', stars: number }}
+ * @returns {{ result: 'success' | 'failure', stars: number, tries: number }}
  */
 export function rollStar(item, rng, content) {
   const stars = item.stars ?? 0;
-  return rng.chance(starChance(stars + 1, content)) ? { result: 'success', stars: stars + 1 } : { result: 'failure', stars };
+  const tries = item.starTries ?? 0;
+  return rng.chance(starChance(stars + 1, content, tries)) ? { result: 'success', stars: stars + 1, tries: 0 } : { result: 'failure', stars, tries: tries + 1 };
 }

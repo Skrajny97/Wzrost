@@ -24526,3 +24526,13 @@ Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych
 6. **Ozdoby** stoją tam, gdzie stały, i znów jedna w danym miejscu naraz. Po zdjęciu wyglądu każda wraca na swoje miejsce na nowej planszy.
 7. **Na komputerze** pas nie zwęża planszy: budynki są tej samej wielkości co dawniej, a jej dół przewija się ze stroną, jak w Warowni.
 8. **Testy:** `test/camp-board.test.js`, `test/osada-board.test.js` i `test/guild-court.test.js` (która postać widzi którą planszę), `test/client.test.js` (układ starej planszy z pasem i rysunki), `test/house-api.test.js` (zakup i ozdoby), a `tools/layout-check.cjs --look old` sprawdza stare plansze na wszystkich ekranach.
+
+## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, do gry po słowie autora)
+
+Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rzędu, a każda kosztuje dużo złota, i zaproponował, żeby nieudana próba podnosiła szansę następnej. Autor przekazał to zrzutem.
+
+1. **Każda nieudana próba** o tę samą gwiazdkę podnosi szansę następnej o jedną dziesiątą początkowej (`growth` w `data/settlement.json`): przy pierwszej 15%, 16,5%, 18% i tak dalej, przy piątej 5%, 5,5%, 6%.
+2. **Szansa zostaje przy przedmiocie** (`starTries`), także po sprzedaży, w skrzyniach i u towarzysza. Po udanej próbie następna gwiazdka zaczyna od swojej szansy.
+3. **Ile to zmienia:** pierwsza gwiazdka wchodzi średnio po 5 próbach zamiast 6,7, a 95 na 100 osób ma ją po 12 zamiast po 19. Piąta wchodzi średnio po 11,3 próbach zamiast 20. Komplet pięciu gwiazdek kosztuje średnio około 38% mniej złota (przedmiot z 272. poziomu: 16,8 zamiast 27,3 mln).
+4. Próby sprzed tej wersji się nie liczą, bo gra ich nie zapisywała.
+5. **Testy:** `test/ascension.test.js` (szansa pokazana i losowana, nowe liczenie po udanej próbie) i `test/companion-enchant.test.js` (przedmiot towarzysza).

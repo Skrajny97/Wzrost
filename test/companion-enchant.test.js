@@ -26,6 +26,7 @@ import {
   raiseOffer,
   reforgeCost,
   rollStar,
+  starChance,
   starCost,
 } from '../src/engine/index.js';
 import { ascendAtEnchantress } from '../src/server/ascension.js';
@@ -345,6 +346,9 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     character = await row();
     assert.deepEqual([character.gold, JSON.parse(character.parts)], [GOLD - one.gold - starCost(ring(), 2, content).gold, { amber: 13 }]);
     assert.deepEqual([(await worn('ring')).stars, (await worn('ring')).upgrade], [1, 10]);
+    // The failed try stays on the item, and the next one has a higher chance.
+    assert.equal((await worn('ring')).starTries, 1);
+    assert.equal(second.settlement.ascension.items[0].next.chance, starChance(2, content, 1));
 
     // A tap on a page that showed other stars, and an item below +10.
     const stale = await post('stars', on('ring', { stars: 0 }));

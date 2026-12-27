@@ -3,7 +3,7 @@
 // a hired companion (since 1.12.2026) or in the bag, with their stars and
 // what the next one takes, and one try at it. The try is rolled with the
 // server's fresh seed; a success sets the star, a failure takes the payment
-// only. Each try grows the relation with her, as her zaklęcia do.
+// only, and the next try has a higher chance. Each try grows the relation with her, as her zaklęcia do.
 
 import { createRng, itemLines, itemName, maxStars, maxUpgrade, nextStar, rollStar, starBlock, starCost, starStanding, wantsOf } from '../engine/index.js';
 import { goodsAtHand } from './at-hand.js';
@@ -89,12 +89,12 @@ export async function ascendAtEnchantress(context) {
   const [saved] = await hand.run([
     db
       .prepare(
-        `UPDATE items SET data = json_set(data, '$.stars', ?, '$.lastRoll', ?)
+        `UPDATE items SET data = json_set(data, '$.stars', ?, '$.starTries', ?, '$.lastRoll', ?)
          WHERE id = ? AND character_id = ?
            AND COALESCE(json_extract(data, '$.stars'), 0) = ? AND COALESCE(json_extract(data, '$.lastRoll'), '') = ?
            AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough})`,
       )
-      .bind(outcome.stars, roll, item.id, row.id, stars, item.lastRoll ?? '', row.id, row.version, cost.gold, ...pay.enoughBinds),
+      .bind(outcome.stars, outcome.tries, roll, item.id, row.id, stars, item.lastRoll ?? '', row.id, row.version, cost.gold, ...pay.enoughBinds),
     db
       .prepare(`UPDATE characters SET gold = gold - ?, parts = ${pay.sql}, settlement = ?, version = version + 1 WHERE id = ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)`)
       .bind(cost.gold, ...pay.binds, JSON.stringify(next), row.id, item.id, roll),
@@ -133,7 +133,7 @@ async function ascendOnCompanion(context, session, player, body) {
   const cost = starCost(item, stars + 1, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const outcome = rollStar(item, createRng(roll), content());
-  const starred = { ...item, stars: outcome.stars, lastRoll: roll };
+  const starred = { ...item, stars: outcome.stars, starTries: outcome.tries, lastRoll: roll };
   const next = { ...companionChanged(stored, companion, slot, starred), relations: withRelation(row, stored, { [resident]: relationGain }, context.now).relations };
   const pay = takenOff('parts', { [cost.part]: cost.count });
   const saved = JSON.stringify(next);
