@@ -45,7 +45,7 @@ import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatHours, formatNumber, timeFormat } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { language, t } from './i18n.js';
-import { desktopLayout } from './layout-mode.js';
+import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { goldOf, winGoldLine, withGold } from './pvp-arena.js';
@@ -1231,6 +1231,8 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
 
   render();
   load();
+  // The bar with "Walcz" holds more on a computer (matchCard).
+  const stopLayout = onLayoutChange(() => view?.match && render());
   return {
     holder,
     // Which part to show: the page "Karty" ("play") or the week's card table
@@ -1245,6 +1247,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     },
     unmount() {
       gone = true;
+      stopLayout();
       clearTimeout(timer);
       fx.stop();
     },
