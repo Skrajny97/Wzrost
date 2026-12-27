@@ -1,0 +1,14 @@
+{
+  "id": "camp6-dummies",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art sprites of an old slavic hunters' camp for a fantasy village builder game, all on one plain flat olive green background, of exactly the same make as the striking post, the straw target and the weapon stand beside them, which stay: the same size of pixels, the same muted warm browns, crisp dark outlines, soft light from the upper left. In the middle four practice dummies in a row, each for warriors to strike at, each on one thick dark post: a broad chest of tightly bound hay with visible straw strands, a rope belt, below it a short ragged skirt of loose straw ends, a straight wooden crossbar wrapped in bound straw for the arms, its wooden ends showing, a round head stuffed under coarse sackcloth and tied at the neck with cord, and a round wooden shield in dull red and cream quarters with an iron rim and boss before the chest; the second and the fourth wear an old dented iron helmet with a brim. Dull hay colours with darker shade on the right, no face, no eyes, no hands. Nothing else: no sticks, no stones, no grass, no earth, no shadows on the ground, no people, no letters; between them only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/dummies.png",
+  "mask": "art/inputs/camp6/dummies-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
