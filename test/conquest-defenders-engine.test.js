@@ -80,7 +80,10 @@ describe("Podbój: the defenders' bars", () => {
       hp = fight.left;
     }
     assert.equal(hp, 0);
-    assert.ok(attacks >= 3, `${attacks}`);
+    // (The first of them, a Wojownik, takes over four fifths of a healer's bar,
+    // which stays at the lowest its HP fell: 0.81 and four more attacks until
+    // 26.12.2026, 0.86 and one more since.)
+    assert.ok(attacks >= 2, `${attacks}`);
     assert.ok(most < 1);
   });
 
