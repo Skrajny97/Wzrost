@@ -20,7 +20,8 @@
 // Run by .github/workflows/rift-census.yml (what: summoner-fights); `--file
 // <sqlite>` on a local database. `--each`: the explorations each invades.
 // `--part why`: what the strengths' formula misses (why, below); `--part
-// fixes`: the strengths reckoned other ways on the same pairs (fixes).
+// fixes`: the strengths reckoned other ways on the same pairs (fixes); `--part
+// evens`: the formula on pairs not chosen by it, and the cures side by side.
 //
 //   node tools/summoners-fights.mjs
 
@@ -80,7 +81,8 @@ function lastFight({ explorer, mates, invader, penalty, seed }, change, explorer
   ];
   const whole = engine.duelist(invader, 'e0', 'enemy', content);
   const maxHp = Math.max(1, Math.round(whole.maxHp * (1 - penalty)));
-  let foe = penalty > 0 ? { ...whole, maxHp, hp: maxHp, damageScale: whole.damageScale * (1 - penalty) } : whole;
+  // (Below nothing only in the trials of `evens`: a Najeźdźca made stronger.)
+  let foe = penalty !== 0 ? { ...whole, maxHp, hp: maxHp, damageScale: whole.damageScale * (1 - penalty) } : whole;
   if (change && penalty > 0) foe = change(1 - penalty)(foe);
   const fight = engine.simulateFight({ allies, enemies: [foe], rng: engine.createRng(`invasion:${seed}`), content, record: false, even: true });
   return fight.won === false ? 1 : 0;
@@ -221,6 +223,52 @@ function answer({ kind, me, rivals, form }, { people, explorers }) {
         workerData.sets.map(({ name, how }) => {
           const ratio = invasions.invasionRatio({ power: foe.powers[name], level: foe.character.level }, { power: one.powers[name], level: one.fighter.character.level }, content);
           return [ratio, invasions.invasionReach(ratio, content) ? null : wins(invasions.invaderPenalty(ratio, content), how)];
+        }),
+      ];
+    });
+  }
+  if (kind === 'evens') {
+    // Any pair of the band of levels, the Najeźdźca made as strong as the
+    // side by the formula, give or take, up or down; with the explorer's
+    // potions and without them.
+    return rivals.map(([i, size, off]) => {
+      const one = cutTo(explorers[me], size);
+      const side = sideOf(one);
+      const keep = Math.min(5, Math.exp(off) / ratioOf(people[i], one));
+      const fight = (explorer) => lastFight({ ...side, explorer, invader: people[i], penalty: 1 - keep, seed: `evens:${me}:${i}:${size}` }, null);
+      return [i, size, keep, one.power, fight(side.explorer), fight({ ...side.explorer, potions: {} })];
+    });
+  }
+  if (kind === 'cures') {
+    // The penalty by each reckoning (`sets`: a formula's numbers, or `tries`:
+    // the one trial fights of the very pair find) and how the fights end.
+    return rivals.map((j) => {
+      const foe = people[me];
+      const one = explorers[j];
+      const side = sideOf(one);
+      const wins = (penalty, count, name) => mean(Array.from({ length: count }, (_, seed) => lastFight({ ...side, invader: foe, penalty, seed: `${name}:${me}:${j}:${seed}` }, null)));
+      return [
+        j,
+        workerData.sets.map((set) => {
+          let penalty = 0;
+          if (set.tries) {
+            if (wins(0, set.tries, 'try') > 0.5) {
+              let [low, high] = [0, 0.96];
+              for (let step = 0; step < 6; step += 1) {
+                const middle = (low + high) / 2;
+                if (wins(middle, set.tries, 'try') > 0.5) low = middle;
+                else high = middle;
+              }
+              penalty = Math.round(50 * (low + high)) / 100;
+            }
+            if (penalty > content.invasions.penalty.most) return null;
+          } else {
+            const game = { ...content, invasions: { ...content.invasions, strength: { ...content.invasions.strength, ...set.strength }, penalty: { ...content.invasions.penalty, ...set.penalty } } };
+            const ratio = invasions.invasionRatio({ power: foe.power, level: foe.character.level }, { power: set.potions ? one.brewed : one.power, level: one.fighter.character.level }, game);
+            if (invasions.invasionReach(ratio, game)) return null;
+            penalty = invasions.invaderPenalty(ratio, game);
+          }
+          return [penalty, wins(penalty, SEEDS * 2, 'cure')];
         }),
       ];
     });
@@ -394,6 +442,7 @@ async function main() {
   };
   if (option('part', null) === 'why') return why({ people, explorers, rng, pick, seconds });
   if (option('part', null) === 'fixes') return fixes({ people, explorers, rng, pick, seconds });
+  if (option('part', null) === 'evens') return evens({ people, explorers, rng, pick, seconds });
 
   // ---- The fights ----
   const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, explorers[j].fighter.character.level, content);
@@ -745,6 +794,106 @@ async function fixes({ people, explorers, rng, pick, seconds }) {
       return `${title}: równa przy ${Math.exp(-start.value / steepness.value).toFixed(2)}, stromość ${steepness.value.toFixed(1)}, poziom ${(levels.value / steepness.value).toFixed(2)}`;
     });
     console.log(`  ${name} (${some.length}): ${parts.join(' | ')}`);
+  }
+  console.log(`(${seconds()} od startu)`);
+}
+
+// ---- The formula against the fights themselves (`--part evens`) ----
+
+// The share of its maximum HP more that the explorer's potions give it in
+// the last fight: a healing one, drunk once below its mark (half of the
+// mark left on average), and one that raises it, once.
+function brewOf(one) {
+  const kit = engine.fightPotions(invasions.potionsAfter(one.hunt, one.potions), one.healBelow ?? content.potionUse?.healBelow, content);
+  const more = 1 + (engine.playerCombatant(one.fighter, content).potionBonus ?? 0);
+  return (kit.heal ? Math.min(kit.heal.amount * more, 1 - kit.heal.below / 2) : 0) + (kit.revive?.amount ?? 0);
+}
+
+async function evens({ people, explorers, rng, pick, seconds }) {
+  const levelOf = (j) => explorers[j].fighter.character.level;
+  const inBand = (level, [, from, to]) => level >= from && level <= to;
+  const may = (i, j) => people[i].user !== people[explorers[j].own].user && explorers[j].stands && invasions.invasionLevels(people[i].character.level, levelOf(j), content);
+  // The explorer's own strength with and without its potions as HP, and the
+  // side's with them.
+  for (const one of explorers) {
+    const share = Math.min(1, Math.max(0, one.hunt.hpEnd / one.hunt.maxHp));
+    one.brew = brewOf(one);
+    one.brewedMore = invasions.invasionPower(one.fighter, content) * (Math.sqrt(share + one.brew) - Math.sqrt(share));
+    one.brewed = one.power + one.brewedMore;
+  }
+  const real = [...explorers.keys()].filter((j) => explorers[j].real && explorers[j].stands);
+  const jobs = [];
+  for (const me of real) {
+    const foes = [...people.keys()].filter((i) => may(i, me));
+    const most = levelOf(me) >= 150 ? 60 : levelOf(me) >= 60 ? 24 : 12;
+    const sizes = Array.from({ length: explorers[me].size }, (_, size) => size);
+    if (foes.length > 0) jobs.push({ kind: 'evens', me, rivals: sizes.flatMap((size) => pick(foes, Math.ceil(most / sizes.length)).map((i) => [i, size, (rng.next() - 0.5) * 0.7])) });
+  }
+  const { evens: found = [] } = await shared(jobs, { people, explorers });
+  const rows = found.flatMap(({ me, rows: list }) => list.map(([i, size, keep, power, wet, dry]) => ({ me, i, size, level: levelOf(me), wet, dry, foe: Math.log(people[i].power * invasions.levelStrength(people[i].character.level, levelOf(me), content) * keep), power, brewed: power + explorers[me].brewedMore, levels: Math.log(people[i].character.level / levelOf(me)) })));
+  console.log(`== 12. Wzór siły bez doboru par: Najeźdźca zrównany w górę albo w dół (${rows.length} par; ${seconds()} od startu)`);
+  console.log('   (przy jakim stosunku sił walka jest równa, stromość, potęga poziomu; z miksturami: siła bez nich i siła, która je liczy; bez mikstur: obrońca ich nie pije)');
+  const fitted = (some, key, strength) => fit(some.map((row) => ({ ...row, y: row[key] })), [() => 1, (row) => row.foe - Math.log(row[strength]), (row) => row.levels], 0.01);
+  const said = (some, key, strength) => {
+    const [start, slope, levels] = fitted(some, key, strength);
+    return `${Math.exp(-start.value / slope.value).toFixed(2)} (${slope.value.toFixed(1)}; ${(levels.value / slope.value).toFixed(2)} ± ${(levels.error / slope.value).toFixed(2)})`;
+  };
+  const table = (name, some) => {
+    if (some.length < 150 || new Set(some.map((row) => row.me)).size < 5) return console.log(`  ${name}: za mało`);
+    return console.log(`  ${name} (${some.length}): z miksturami ${said(some, 'wet', 'power')}, liczone w sile ${said(some, 'wet', 'brewed')}, bez mikstur ${said(some, 'dry', 'power')}`);
+  };
+  table('wszystkie', rows);
+  for (const band of BANDS) {
+    const some = rows.filter((row) => inBand(row.level, band));
+    table(`obrońca ${band[0]}`, some);
+    for (const size of [0, 1, 2]) table(`  ${['sam', 'z jednym', 'z dwojgiem'][size]}`, some.filter((row) => row.size === size));
+  }
+
+  // --- Cures ---
+  const all = fitted(rows, 'wet', 'brewed');
+  const strength = { even: Math.round(100 * Math.exp(-all[0].value / all[1].value)) / 100, steep: Math.round(10 * all[1].value) / 10, levels: Math.round((100 * all[2].value) / all[1].value) / 100 };
+  const SETS = [
+    { title: 'dziś' },
+    { title: 'siła liczy mikstury', potions: true },
+    { title: `i nowe liczby (even ${strength.even}, steep ${strength.steep}, levels ${strength.levels}, edge ${(strength.even + 0.01).toFixed(2)})`, potions: true, strength, penalty: { edge: strength.even + 0.01 } },
+    { title: 'kara z walk próbnych', tries: 10 },
+  ];
+  const cures = [];
+  for (const me of people.keys()) {
+    const within = real.filter((j) => may(me, j) && !invasions.invasionReach(ratioOf(people[me], explorers[j]), content));
+    const high = within.filter((j) => levelOf(j) >= 150);
+    const rivals = [...new Set([...pick(within, 5), ...pick(high, 8)])];
+    if (rivals.length > 0) cures.push({ kind: 'cures', me, rivals });
+  }
+  const { cures: cured = [] } = await shared(cures, { people, explorers, sets: SETS });
+  const about = (index) => ({ id: index, cls: people[index].character.classId, form: people[index].character.evolution ?? null });
+  const fights = cured.flatMap(({ me, rows: list }) => list.flatMap(([j, by]) => by.flatMap((one, index) => (one ? [{ set: index, me, j, penalty: one[0], level: levelOf(j), invader: about(me), target: about(explorers[j].own), chance: null, won: { invader: one[1], target: 1 - one[1] } }] : []))));
+  const short = (list, side) => {
+    const one = share(list, side);
+    return one ? `${pct(one.p)} ± ${(100 * one.error).toFixed(0)}` : 'za mało';
+  };
+  const line = (name, test, side) => console.log(`  ${name}: ${SETS.map(({ title }, index) => `${index === 0 ? 'dziś' : index === 1 ? 'mikstury' : index === 2 ? 'nowe liczby' : 'próbne'} ${short(fights.filter((row) => row.set === index && row.penalty > 0 && test(row)), side)}`).join('; ')}`);
+  console.log(`== 13. Cztery sposoby na Karę, wygrane Najeźdźcy w walkach z karą (${seconds()} od startu): ${SETS.map(({ title }) => title).join('; ')}`);
+  line('wszystkie', () => true, 'invader');
+  for (const band of BANDS) line(`obrońca ${band[0]}`, (row) => inBand(row.level, band), 'invader');
+  for (const kind of KINDS) {
+    line(`Najeźdźca ${kind}`, (row) => kindOf(row.invader) === kind, 'invader');
+    line(`obrońca ${kind} (wygrane obrony)`, (row) => kindOf(row.target) === kind, 'target');
+  }
+  for (const [side, title] of [['invader', 'Najeźdźca'], ['target', 'obrońca, wygrane obrony']]) {
+    const forms = [...new Set(fights.map((row) => row[side].form).filter(Boolean))].filter((form) => share(fights.filter((row) => row.set === 0 && row[side].form === form), side));
+    for (const form of forms.sort((a, b) => stageOf(a) - stageOf(b))) line(`${SUMMONERS.has(form) ? '● ' : ''}${nameOf({ form })} (${title})`, (row) => row[side].form === form, side);
+    const spread = SETS.map((_, index) => {
+      const shares = [...new Set(fights.map((row) => row[side].form ?? `class:${row[side].cls}`))].map((form) => share(fights.filter((row) => row.set === index && row.penalty > 0 && (row[side].form ?? `class:${row[side].cls}`) === form), side)).filter((one) => one && one.n >= 20);
+      const middle = mean(shares.map((one) => one.p));
+      return (100 * Math.sqrt(mean(shares.map((one) => (one.p - middle) ** 2)))).toFixed(1);
+    });
+    console.log(`  rozrzut form, ${title}: ${spread.join('; ')} punktów procentowych`);
+  }
+  for (const [index, { title }] of SETS.entries()) {
+    const some = fights.filter((row) => row.set === index);
+    const penalties = some.map((row) => row.penalty).filter((one) => one > 0).sort((a, b) => a - b);
+    if (penalties.length >= 20) console.log(`  ${title}: kara w ${pct(penalties.length / some.length)} walk, w połowie z nich do ${pct(penalties[Math.floor(penalties.length / 2)])}`);
   }
   console.log(`(${seconds()} od startu)`);
 }
