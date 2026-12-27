@@ -235,9 +235,7 @@
   }
  ],
  "places": [
-  "duels",
-  "team",
-  "echo",
-  "prev"
+  "solo",
+  "party"
  ]
 }

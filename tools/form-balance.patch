@@ -830,14 +830,14 @@ index c042a3456..37b4bb751 100644
      {
        "id": "pestilence",
 diff --git a/data/form-power.json b/data/form-power.json
-index 789950fd9..f67045e72 100644
+index 789950fd9..c77b26270 100644
 --- a/data/form-power.json
 +++ b/data/form-power.json
 @@ -1,23 +1,23 @@
  {
    "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
 -  "measured": "bad53724618969ae",
-+  "measured": "ed5a9e1ec0d0b7ad",
++  "measured": "f179c6e7d8acdbdd",
    "plain": 0.32,
    "calls": {
 -    "arcanist": 0.56,
@@ -887,7 +887,7 @@ index 789950fd9..f67045e72 100644
 -    "arcanist": 1.64,
 -    "healer": 1.39,
 +    "arcanist": 1.65,
-+    "healer": 1.49,
++    "healer": 1.47,
      "inquisitor": 1.56,
      "priest": 1.47,
      "assassin": 1.67,
