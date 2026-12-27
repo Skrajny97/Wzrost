@@ -1,0 +1,14 @@
+{
+  "id": "grod-mend",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, eight narrow pieces of it side by side, each going on only within itself; exactly the same fine pixel art, the same dark blue-green firs, olive green grass, grey-brown rocks and grey stone castle walls as in the rest of the picture, seamless: in the open places the dark fir forest, the steep grey-brown cliffs and the grass between the cliffs and the castle wall simply go on from what is above, below and beside them, whole firs with their trunks, whole boulders with crisp dark edges, tufts of grass, no straight cuts. The castle walls and towers stay exactly as they are. No new walls, no new towers, no water, no roads, no buildings, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/grod/mend.png",
+  "mask": "art/inputs/grod/mend-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
