@@ -1,0 +1,14 @@
+{
+  "id": "camp6-house-gables",
+  "tool": "pixellab inpaint-v3",
+  "description": "front view pixel art of an old slavic log house for a fantasy game, exactly the same fine pixel art, the same size of pixels, the same warm dark browns and the same outlines as the roofs and the beams in the picture, seamless, just as it is sketched: on the left the closed front of the gable under its roof, boarded with narrow brown planks laid slanting to the middle in a herringbone, every plank with its own grain, a light upper edge and a thin dark joint; a plain carved board up the middle; a small square window with four dark panes in a carved light wooden frame; a carved beam along the foot; the soft shadow of the roof on the planks. On the right the low front under the sloping roof, boarded with upright brown planks with their grain and thin dark joints, the soft shadow of the roof on them. Everything else stays exactly as it is; no people, no animals, no text, no signs, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/house-gables.png",
+  "mask": "art/inputs/camp6/house-gables-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
