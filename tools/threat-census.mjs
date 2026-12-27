@@ -158,7 +158,7 @@ async function main() {
     if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
     return query(sql, params);
   };
-  const since = Number(option('since', Date.parse('2026-12-26T18:49:05Z')));
+  const since = Number(option('since', Date.parse('2026-12-27T17:45:00Z')));
   const under = await select(
     `SELECT a.character_id, a.region_id, a.minutes, a.started_at, a.seed, a.hp_at_start, a.avoid_rare, a.seek_rare, a.tracked, a.options, r.faint_at, (r.hunt LIKE '%"elite":true%' OR r.hunt LIKE '%"champion":true%') AS rare
      FROM activities a JOIN hunt_runs r ON r.character_id = a.character_id AND r.seed = a.seed WHERE a.kind = 'hunt' AND a.started_at > ?`,
@@ -222,7 +222,7 @@ async function main() {
     const [lost, runs] = [list.reduce((sum, one) => sum + one.lost, 0), list.reduce((sum, one) => sum + one.runs, 0)];
     console.log(`  ${name}: ${list.length < LEAST ? 'za mało' : `${list.length} wypraw, przegranych ${lost} z ${runs} rozegranych`}`);
   }
-  table('od 0.8.89', results.filter((one) => one.version === 'now'));
+  table('od 0.8.96', results.filter((one) => one.version === 'now'));
   if (folder) {
     const both = results.filter((one) => one.then);
     console.log(`  te same wyprawy na zasadach wersji „${folder}”: ${both.length}`);
