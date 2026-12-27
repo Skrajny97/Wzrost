@@ -1,0 +1,17 @@
+{
+  "id": "guild-lab-female",
+  "payload": {
+    "text": "Każda technologia w Laboratorium daje premię wszystkim członkom gildii, a z każdym poziomem większą. Wpłacasz złoto i zasoby na tę, którą sama wybierzesz. Wpłaty nie wracają. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/guild-lab-female-20261227T1215-0.mp3",
+    "audio/drafts/narration/guild-lab-female-20261227T1215-1.mp3"
+  ],
+  "credits": 366
+}
