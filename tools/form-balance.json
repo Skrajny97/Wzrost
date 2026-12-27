@@ -124,14 +124,8 @@
  ],
  "variants": [
   {
-   "name": "base",
+   "name": "draft",
    "set": {}
   }
- ],
- "places": [
-  "duels",
-  "team",
-  "echo",
-  "prev"
  ]
 }

@@ -30,7 +30,7 @@ index 0369ed10f..024e0de1a 100644
      "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
    },
 diff --git a/data/evolutions.json b/data/evolutions.json
-index c042a3456..304b9b175 100644
+index c042a3456..fa95f8759 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -34,7 +34,7 @@
@@ -51,6 +51,15 @@ index c042a3456..304b9b175 100644
        "skills": ["mana-mirror", "elemental-summon"]
      },
      {
+@@ -263,7 +263,7 @@
+       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+       "growth": { "strength": 4, "endurance": 2 },
+       "hp": 1.01,
+-      "weaponDamage": 1.3,
++      "weaponDamage": 1.339,
+       "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
+       "skills": ["shattering-blow", "berserker-roar"]
+     },
 @@ -278,7 +278,7 @@
        "weak": "Słabiej radzi sobie z wielkimi bossami.",
        "growth": { "strength": 4, "dexterity": 2 },
@@ -69,6 +78,15 @@ index c042a3456..304b9b175 100644
        "trait": { "name": "Gromowe groty", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości.", "brief": "Strzały czasem razią piorunem, który spowalnia wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3 } },
        "skills": ["sky-thunder", "thunder-orb"]
      },
+@@ -339,7 +339,7 @@
+       "statDamage": 1.05,
+       "hp": 1.23,
+       "weaponDamage": 0.62,
+-      "statGives": { "perception": { "summons": 0.75 } },
++      "statGives": { "perception": { "summons": 0.62 } },
+       "companionSummons": 1.17,
+       "trait": { "name": "Pan puszczy", "text": "+50% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird"], "materials": 0.2 } },
+       "skills": ["harpoon", "wolf-call"]
 @@ -355,7 +355,7 @@
        "weak": "Nie ma czym się osłonić.",
        "growth": { "intellect": 4, "wisdom": 2 },
@@ -110,12 +128,30 @@ index c042a3456..304b9b175 100644
        "skills": ["choir", "divine-shield"]
      },
      {
+@@ -471,7 +471,7 @@
+       "weaponDamage": 0.48,
+       "as": { "dexterity": "intellect" },
+       "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
+-      "statGives": { "perception": { "summons": 0.75 } },
++      "statGives": { "perception": { "summons": 0.62 } },
+       "companionSummons": 1.29,
+       "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6946, "raiseName": "Szkielet", "resist": 0.2 } },
+       "skills": ["raise-dead", "curse-of-decay"]
+@@ -501,7 +501,7 @@
+       "weak": "Nie chroni ani nie wspiera drużyny.",
+       "growth": { "strength": 4, "endurance": 3 },
+       "hp": 1.01,
+-      "weaponDamage": 1.52,
++      "weaponDamage": 1.565,
+       "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 50% HP; poniżej 30% HP leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.5, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
+       "skills": ["smashing-blow", "slaughter"]
+     },
 @@ -529,7 +529,7 @@
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "strength": 4, "endurance": 3 },
        "hp": 1.4,
 -      "weaponDamage": 1.48,
-+      "weaponDamage": 1.585,
++      "weaponDamage": 1.63,
        "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a 35% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Stwory częściej biją w Kolosa niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
        "skills": ["unbroken", "earthquake"]
      },
@@ -124,7 +160,7 @@ index c042a3456..304b9b175 100644
        "growth": { "intellect": 4, "perception": 3 },
        "hp": 1.28,
 -      "weaponDamage": 1.39,
-+      "weaponDamage": 1.46,
++      "weaponDamage": 1.49,
        "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
        "skills": ["perun-wrath", "thunder-sign"]
      },
@@ -147,7 +183,7 @@ index c042a3456..304b9b175 100644
        "hp": 1.01,
 -      "weaponDamage": 1.66,
 -      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
-+      "weaponDamage": 2.179,
++      "weaponDamage": 2.29,
 +      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 50% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "smite": 0.5 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
@@ -172,12 +208,21 @@ index c042a3456..304b9b175 100644
        "skills": ["hymn", "vision"]
      },
      {
+@@ -683,7 +683,7 @@
+       "weak": "Stawia na atak i słabo się broni.",
+       "growth": { "dexterity": 4, "perception": 3 },
+       "hp": 1.37,
+-      "weaponDamage": 1.175,
++      "weaponDamage": 1.21,
+       "trait": { "name": "Ostatni cios", "text": "Krytyki zadają o 60% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są bardzo mocne, a po zabiciu wroga od razu rusza się jeszcze raz.", "kind": "precision", "params": { "critDamage": 0.6, "poisoned": 0.15, "extraMove": true } },
+       "skills": ["final-blow", "blood-mark"]
+     },
 @@ -760,7 +760,7 @@
        "weak": "Zadaje mniej obrażeń, zwłaszcza w pojedynkę.",
        "growth": { "strength": 5, "endurance": 3 },
        "hp": 1.68,
 -      "weaponDamage": 1.565,
-+      "weaponDamage": 1.67,
++      "weaponDamage": 1.72,
        "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika. Stwory częściej biją w Tytana niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
        "skills": ["mountain-wrath", "titan-shield"]
      },
@@ -271,7 +316,7 @@ index c042a3456..304b9b175 100644
        "growth": { "strength": 6, "endurance": 3 },
        "hp": 1.75,
 -      "weaponDamage": 1.76,
-+      "weaponDamage": 1.88,
++      "weaponDamage": 1.935,
        "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń. Stwory częściej biją w Tarczę Świata niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
        "skills": ["earth-wrath", "stronghold"]
      },
@@ -344,12 +389,21 @@ index c042a3456..304b9b175 100644
        "skills": ["destiny", "book-of-fate"]
      },
      {
+@@ -1150,7 +1148,7 @@
+       "weak": "Słabiej radzi sobie z czempionami, których nie dobija od razu.",
+       "growth": { "dexterity": 6, "perception": 3 },
+       "hp": 1.63,
+-      "weaponDamage": 1.72,
++      "weaponDamage": 1.772,
+       "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12 } },
+       "skills": ["last-harvest", "soul-lament"]
+     },
 @@ -1427,7 +1425,7 @@
        "kind": "summon",
        "mana": 18,
        "manaShare": 0.25,
 -      "cooldown": 8,
-+      "cooldown": 9,
++      "cooldown": 10,
        "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.122, 3.581], "summon": "elemental", "summonName": "Żywiołak" }
      },
      {
@@ -362,7 +416,7 @@ index c042a3456..304b9b175 100644
 -      "params": { "heal": [0.12, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
 +      "cooldown": 8,
 +      "mana": 200,
-+      "params": { "heal": [0.12, 0.14], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
++      "params": { "heal": [0.12, 0.15], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
      },
      {
        "id": "miracle",
@@ -389,7 +443,7 @@ index c042a3456..304b9b175 100644
        "kind": "coat",
        "mana": 14,
 -      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.59, 0.61], "dotTicks": 3, "weaken": [0.07, 0.1] }
-+      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.7375, 0.7625], "dotTicks": 3, "weaken": [0.07, 0.1] }
++      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.8, 0.83], "dotTicks": 3, "weaken": [0.07, 0.1] }
      },
      {
        "id": "toxic-slime",
@@ -402,15 +456,17 @@ index c042a3456..304b9b175 100644
      },
      {
        "id": "unbending",
-@@ -1746,7 +1744,7 @@
+@@ -1746,8 +1744,8 @@
        "brief": "Przywołuje wilka, który przyjmuje ciosy i co ruch gryzie losowego wroga.",
        "kind": "summon",
        "mana": 18,
 -      "cooldown": 7,
+-      "params": { "turns": 6, "hp": [0.23, 0.32], "power": [1.167, 2.362], "physical": true, "summon": "wolf", "summonName": "Wilk" }
 +      "cooldown": 10,
-       "params": { "turns": 6, "hp": [0.23, 0.32], "power": [1.167, 2.362], "physical": true, "summon": "wolf", "summonName": "Wilk" }
++      "params": { "turns": 6, "hp": [0.23, 0.32], "power": [1.214, 2.456], "physical": true, "summon": "wolf", "summonName": "Wilk" }
      },
      {
+       "id": "meteor-shower",
 @@ -1787,7 +1785,7 @@
        "kind": "strike",
        "mana": 16,
@@ -429,25 +485,21 @@ index c042a3456..304b9b175 100644
      },
      {
        "id": "ent-summon",
-@@ -1813,8 +1811,8 @@
-       "kind": "summon",
+@@ -1814,7 +1812,7 @@
        "mana": 20,
        "manaShare": 0.125,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.901, 3.22], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
-+      "cooldown": 11,
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.995, 1.18], "power": [1.901, 3.22], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.521, 2.576], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
      },
      {
        "id": "bear-summon",
-@@ -1827,8 +1825,8 @@
-       "kind": "summon",
+@@ -1828,7 +1826,7 @@
        "mana": 20,
        "manaShare": 0.125,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.638, 4.19], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
-+      "cooldown": 11,
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.288, 0.409], "power": [2.638, 4.19], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.11, 3.352], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
      },
      {
        "id": "great-renewal",
@@ -484,21 +536,23 @@ index c042a3456..304b9b175 100644
        "params": { "turns": 4, "regen": true, "heal": [0.031, 0.044], "chorus": [0.13, 0.28], "words": "stanceChoir" }
      },
      {
-@@ -1948,7 +1946,7 @@
+@@ -1948,8 +1946,8 @@
        "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
        "kind": "summon",
        "mana": 20,
 -      "cooldown": 8,
+-      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
 +      "cooldown": 9,
-       "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.28, 0.42], "power": [1.009, 1.851], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
      },
      {
+       "id": "curse-of-decay",
 @@ -1962,7 +1960,7 @@
        "kind": "sweep",
        "mana": 16,
        "cooldown": 5,
 -      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.87, 1.4], "dotTicks": 4, "decay": [0.03, 0.06] }
-+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.4, 2.25], "dotTicks": 4, "decay": [0.03, 0.06] }
++      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.6, 2.5], "dotTicks": 4, "decay": [0.03, 0.06] }
      },
      {
        "id": "blade-storm",
@@ -507,7 +561,7 @@ index c042a3456..304b9b175 100644
        "mana": 18,
        "cooldown": 4,
 -      "params": { "power": [4.06, 4.58], "single": [5.04, 5.36], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
-+      "params": { "power": [4.06, 4.58], "single": [5.5, 5.85], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
++      "params": { "power": [4.06, 4.58], "single": [5.7, 6.1], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
      },
      {
        "id": "master-shot",
@@ -518,7 +572,7 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 7,
 -      "params": { "turns": 6, "hp": [0.29, 0.37], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
 +      "cooldown": 12,
-+      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.23] }
++      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [2.056, 3.317], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.23] }
      },
      {
        "id": "eagle-talon",
@@ -527,7 +581,7 @@ index c042a3456..304b9b175 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [3.2, 4.4], "single": [3.5, 4.75], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
-+      "params": { "power": [3.2, 4.4], "single": [3.64, 4.94], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
++      "params": { "power": [3.2, 4.4], "single": [3.75, 5.09], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.39, 0.53], "dotTicks": 3, "chill": true, "chillWeaken": [0.115, 0.23], "stunChance": [0.115, 0.23], "stunLabel": "porażony" }
      },
      {
        "id": "elemental-shield",
@@ -536,29 +590,25 @@ index c042a3456..304b9b175 100644
        "kind": "shield",
        "mana": 0,
 -      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.4, 0.5] }
-+      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.22, 0.28] }
++      "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.18, 0.22] }
      },
      {
        "id": "ice-storm",
-@@ -2217,8 +2215,8 @@
-       "kind": "summon",
+@@ -2218,7 +2216,7 @@
        "mana": 22,
        "manaShare": 0.125,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
-+      "cooldown": 12,
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [1.08, 1.42], "power": [4.137, 4.802], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.33, 0.55] }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.31, 3.842], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.315, 0.525] }
      },
      {
        "id": "bison-call",
-@@ -2232,8 +2230,8 @@
-       "kind": "summon",
+@@ -2233,7 +2231,7 @@
        "mana": 22,
        "manaShare": 0.25,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.365, 6.24] }] }
-+      "cooldown": 12,
-+      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.425, 0.59], "power": [0.7021, 0.812], "charge": [2.306, 2.674], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.4, 0.555], "power": [5.365, 6.24] }] }
++      "params": { "hpFrom": "mana", "turns": 5, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [0.5617, 0.6496], "charge": [1.845, 2.139], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [4.292, 4.992] }] }
      },
      {
        "id": "miraculous-healing",
@@ -578,7 +628,7 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 3,
 -      "params": { "power": [2.6, 3], "single": [2.9, 3.4], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
 +      "cooldown": 8,
-+      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.046, 0.047] }
++      "params": { "power": [5.1, 5.9], "single": [7, 8.1], "category": "magical", "element": "sacred", "partyHeal": [0.0305, 0.0315] }
      },
      {
        "id": "last-judgment",
@@ -587,7 +637,7 @@ index c042a3456..304b9b175 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [4.18, 5.66], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
-+      "params": { "power": [4.4, 5.95], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
++      "params": { "power": [4.6, 6.22], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
      },
      {
        "id": "holy-seal",
@@ -625,7 +675,7 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 10,
 -      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [1.988, 2.892], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
 +      "cooldown": 13,
-+      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.29, 3.33], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.51, 0.66], "power": [2.068, 3.008], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
      },
      {
        "id": "death-touch",
@@ -634,7 +684,7 @@ index c042a3456..304b9b175 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [4.6, 5.4], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
-+      "params": { "power": [4.05, 4.75], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
++      "params": { "power": [4.37, 5.13], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
      },
      {
        "id": "shadow-storm",
@@ -645,19 +695,21 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 7,
 -      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
 +      "cooldown": 12,
-+      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.234, 0.44], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.192, 3.399], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.255, 0.485], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
      },
      {
        "id": "bear-call",
-@@ -2556,7 +2554,7 @@
+@@ -2556,8 +2554,8 @@
        "brief": "Przywołuje niedźwiedzia, który przyjmuje ciosy i łapą może ogłuszyć wroga z przodu.",
        "kind": "summon",
        "mana": 22,
 -      "cooldown": 10,
+-      "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7027, 1.124], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
 +      "cooldown": 17,
-       "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7027, 1.124], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
++      "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7308, 1.169], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
      },
      {
+       "id": "primal-chaos",
 @@ -2625,8 +2623,8 @@
        "kind": "summon",
        "mana": 24,
@@ -665,19 +717,21 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [3.411, 3.88], "physical": true, "tank": true, "root": [0.2061, 0.3187], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
 +      "cooldown": 12,
-+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.28, 0.78], "power": [3.411, 3.88], "physical": true, "tank": true, "root": [0.24, 0.37], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
++      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.15, 0.64], "power": [3.138, 3.57], "physical": true, "tank": true, "root": [0.24, 0.37], "partyHeal": [0.003, 0.018], "pack": [{ "summon": "oak", "summonName": "Dąb wieków" }, { "summon": "oak", "summonName": "Dąb wieków" }] }
      },
      {
        "id": "ancient-herd",
-@@ -2640,7 +2638,7 @@
+@@ -2640,8 +2638,8 @@
        "kind": "summon",
        "mana": 24,
        "manaShare": 0.25,
 -      "cooldown": 10,
+-      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.8224, 0.9359], "charge": [2.723, 3.074], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.991, 5.303] }] }
 +      "cooldown": 12,
-       "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.8224, 0.9359], "charge": [2.723, 3.074], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.991, 5.303] }] }
++      "params": { "hpFrom": "mana", "turns": 6, "physical": true, "pack": [{ "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [0.7566, 0.861], "charge": [2.505, 2.828], "stunLabel": "ogłuszony" }, { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.592, 4.879] }] }
      },
      {
+       "id": "divine-healing",
 @@ -2654,7 +2652,7 @@
        "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
        "kind": "heal",
@@ -712,19 +766,21 @@ index c042a3456..304b9b175 100644
 -      "cooldown": 7,
 -      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8446, 1.614], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
 +      "cooldown": 11,
-+      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8446, 1.614], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.23, 0.5], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
++      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8784, 1.679], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.3, 0.535], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
      },
      {
        "id": "aurochs-call",
-@@ -2964,7 +2962,7 @@
+@@ -2964,8 +2962,8 @@
        "brief": "Przywołuje tura, który przyjmuje ciosy, szarżą ogłusza wroga z przodu, a potem go bodzie.",
        "kind": "summon",
        "mana": 24,
 -      "cooldown": 10,
+-      "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.644, 2.952], "charge": [1.121, 2.467], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
 +      "cooldown": 14,
-       "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.644, 2.952], "charge": [1.121, 2.467], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
++      "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.71, 3.07], "charge": [1.121, 2.467], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
      },
      {
+       "id": "world-genesis",
 @@ -3033,7 +3031,7 @@
        "kind": "summon",
        "mana": 26,
@@ -783,6 +839,172 @@ index c042a3456..304b9b175 100644
      },
      {
        "id": "pestilence",
+diff --git a/data/form-power.json b/data/form-power.json
+index 789950fd9..99bf5ecb4 100644
+--- a/data/form-power.json
++++ b/data/form-power.json
+@@ -1,23 +1,23 @@
+ {
+   "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
+-  "measured": "bad53724618969ae",
++  "measured": "e0b9838d58f11c5d",
+   "plain": 0.32,
+   "calls": {
+-    "arcanist": 0.56,
+-    "master-hunter": 0.24,
+-    "druid": 0.68,
+-    "necromancer": 0.21,
+-    "wild-lord": 0.23,
+-    "archdruid": 0.91,
+-    "lich": 0.1,
+-    "beast-lord": 0.4,
++    "arcanist": 0.53,
++    "master-hunter": 0.35,
++    "druid": 0.7,
++    "necromancer": 0.26,
++    "wild-lord": 0.48,
++    "archdruid": 1,
++    "lich": 0.46,
++    "beast-lord": 0.77,
+     "primordial": 0.25,
+-    "elder-druid": 0.72,
+-    "navia-king": 0.13,
+-    "hunt-god": 0.38,
+-    "wilds-father": 0.61,
+-    "heaven-sword": 0.12,
+-    "navia-emperor": 0.26
++    "elder-druid": 0.63,
++    "navia-king": 0.12,
++    "hunt-god": 0.92,
++    "wilds-father": 0.41,
++    "heaven-sword": 0.22,
++    "navia-emperor": 0.36
+   },
+   "classes": {
+     "warrior": 1.24,
+@@ -28,79 +28,79 @@
+   },
+   "forms": {
+     "barbarian": 1.51,
+-    "gladiator": 1.35,
++    "gladiator": 1.33,
+     "guardian": 1.45,
+     "sniper": 1.66,
+     "storm-archer": 1.48,
+     "hunter": 1.54,
+     "elementalist": 1.68,
+     "ice-lord": 1.73,
+-    "arcanist": 1.64,
+-    "healer": 1.39,
++    "arcanist": 1.65,
++    "healer": 1.46,
+     "inquisitor": 1.56,
+     "priest": 1.47,
+     "assassin": 1.67,
+     "poisoner": 2.21,
+     "night-dancer": 1.61,
+-    "berserker": 2.22,
+-    "arena-champion": 1.83,
++    "berserker": 2.19,
++    "arena-champion": 1.8,
+     "bastion": 1.94,
+     "marksman": 2.2,
+-    "thunder-lord": 2.11,
+-    "master-hunter": 2.78,
+-    "archmage": 2.2,
+-    "winter-lord": 1.88,
+-    "druid": 1.79,
+-    "miracle-worker": 2.07,
++    "thunder-lord": 2.08,
++    "master-hunter": 2.75,
++    "archmage": 2.16,
++    "winter-lord": 1.96,
++    "druid": 1.8,
++    "miracle-worker": 1.93,
+     "grand-inquisitor": 2.53,
+     "high-priest": 1.78,
+     "kingslayer": 2.64,
+-    "necromancer": 2.44,
++    "necromancer": 2.6,
+     "phantom": 2.29,
+-    "horde-slayer": 3.12,
++    "horde-slayer": 3.07,
+     "arena-legend": 2.63,
+-    "colossus": 2.11,
++    "colossus": 2.01,
+     "bow-master": 2.92,
+-    "perun-chosen": 2.87,
+-    "wild-lord": 3.07,
+-    "elemental-avatar": 2.35,
++    "perun-chosen": 2.77,
++    "wild-lord": 3.13,
++    "elemental-avatar": 2.63,
+     "frost-monarch": 3.15,
+-    "archdruid": 2.08,
+-    "saint": 2.54,
++    "archdruid": 2.1,
++    "saint": 2.16,
+     "demon-slayer": 3.14,
+-    "prophet": 2.27,
+-    "godslayer": 3.1,
+-    "lich": 3.21,
++    "prophet": 1.98,
++    "godslayer": 3.05,
++    "lich": 2.92,
+     "shadow-lord": 2.87,
+     "ravager": 4.45,
+     "immortal": 3.95,
+-    "titan": 3.02,
++    "titan": 2.88,
+     "celestial-archer": 4.06,
+-    "thunderer": 3.78,
+-    "beast-lord": 4.81,
+-    "primordial": 4.97,
++    "thunderer": 3.89,
++    "beast-lord": 4.61,
++    "primordial": 5.01,
+     "frost-god": 4.52,
+-    "elder-druid": 2.96,
+-    "archangel": 3.26,
++    "elder-druid": 2.91,
++    "archangel": 2.99,
+     "heaven-avenger": 4.25,
+-    "seer": 3.32,
++    "seer": 3.15,
+     "soul-reaper": 4.58,
+-    "navia-king": 4.72,
++    "navia-king": 4.75,
+     "dark-prince": 3.89,
+     "unstoppable": 8.32,
+-    "gods-champion": 5.83,
+-    "world-shield": 4.64,
+-    "star-lord": 5.36,
+-    "perun-son": 5.67,
+-    "hunt-god": 6.88,
+-    "demiurge": 6.21,
+-    "winter-incarnate": 6.83,
+-    "wilds-father": 4.3,
+-    "seraph": 5.07,
+-    "heaven-sword": 7,
+-    "all-seeing": 5.45,
+-    "soul-lord": 6.01,
+-    "navia-emperor": 7.83,
++    "gods-champion": 5.74,
++    "world-shield": 4.43,
++    "star-lord": 5.64,
++    "perun-son": 5.33,
++    "hunt-god": 6.52,
++    "demiurge": 5.87,
++    "winter-incarnate": 6.5,
++    "wilds-father": 4.78,
++    "seraph": 4.13,
++    "heaven-sword": 7.43,
++    "all-seeing": 5.77,
++    "soul-lord": 5.92,
++    "navia-emperor": 7.1,
+     "dark-king": 5.19
+   }
+ }
 diff --git a/data/guilds.json b/data/guilds.json
 index 86164b114..88a230814 100644
 --- a/data/guilds.json
@@ -1067,7 +1289,7 @@ index 9f7fe0d8e..5f8a769a3 100644
    {
      "id": "poisoned-blade",
 diff --git a/data/texts.json b/data/texts.json
-index 3bc173886..1e170e458 100644
+index 3e09e75f8..57d05743c 100644
 --- a/data/texts.json
 +++ b/data/texts.json
 @@ -237,12 +237,6 @@
@@ -1084,13 +1306,14 @@ index 3bc173886..1e170e458 100644
    "extraMove": ["{actor}: {trait}! Od razu rusza się jeszcze raz."],
    "lastStand": ["{actor}: {trait}! Śmierć musi poczekać: zostaje 1 HP, a przez {turns|ruch|ruchy|ruchów} nic nie powali ani nie zatrzyma postaci."],
 diff --git a/data/towers.json b/data/towers.json
-index 1a4097153..9aa4e0bdd 100644
+index 1a4097153..4516c7382 100644
 --- a/data/towers.json
 +++ b/data/towers.json
-@@ -33,15 +33,16 @@
+@@ -32,16 +32,17 @@
+   "levelCap": 500,
    "strength": {
      "points": [
-       [1, 3.49],
+-      [1, 3.49],
 -      [51, 3.49],
 -      [101, 3.97],
 -      [143, 4.8],
@@ -1100,15 +1323,16 @@ index 1a4097153..9aa4e0bdd 100644
 -      [263, 11.51],
 -      [301, 11.95],
 -      [338, 11.95]
-+      [51, 3.55],
-+      [101, 3.55],
-+      [143, 3.95],
-+      [181, 3.95],
-+      [213, 5.75],
-+      [241, 6.3],
-+      [263, 8.85],
-+      [301, 9.6],
-+      [338, 10.1],
++      [1, 3.3],
++      [51, 3.3],
++      [101, 3.45],
++      [143, 3.8],
++      [181, 3.8],
++      [213, 5.5],
++      [241, 6],
++      [263, 8.4],
++      [301, 9.1],
++      [338, 9.9],
 +      [450, 18.5]
      ],
      "tail": 0.005
