@@ -1,0 +1,14 @@
+{
+  "id": "elemental-frost",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small ice elemental spirit, the frozen twin of the little fire spirit: a hooded ghost-like little figure made entirely of sharp pale blue and white ice crystals, its head a pointed hood of jagged ice spikes with one tall icicle on top, inside the hood a dark round face with only two small glowing pale cyan eyes and no mouth, two short stubby arms of ice at its sides, a short body that tapers into hanging icicles, no legs, floating, a little cold white mist at its lower edge, hard faceted shining ice with dark navy outlines, clearly ice and not water, front view, the whole figure inside the picture, small in the middle with empty space on every side, the creature alone, no rocks, no ground, no background",
+  "style": "art/references/summons/elemental-fire.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023719260572221543
+  },
+  "images": 1
+}
