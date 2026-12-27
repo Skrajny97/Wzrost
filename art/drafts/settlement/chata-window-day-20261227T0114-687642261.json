@@ -1,0 +1,14 @@
+{
+  "id": "chata-window-day",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, on a plain olive green background, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: a round window in a heavy round wooden frame with a wooden cross; through its four small panes one sees soft bright daylight outside: a pale blue-grey sky with a little warm light in the two upper panes, the dark green tops of a few firs and a bit of sunlit green meadow in the two lower panes; no stars, no night; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/window-day.png",
+  "mask": "art/inputs/chata/window-day-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "chata-window-stained",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a part of one room of a log dwelling seen straight from the front, on a plain olive green background, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: the round window in its heavy round wooden frame is glazed with stained glass: pieces of coloured glass between thin dark lead lines, in the middle a small golden sun like a flower, round it petals of deep red, blue, green and amber glass, all shining softly with the daylight behind them, a few pieces lighter than the others; a simple regular folk pattern, no figures; everything else stays exactly as it is; no people, no animals, no letters, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/window-stained.png",
+  "mask": "art/inputs/chata/window-stained-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
