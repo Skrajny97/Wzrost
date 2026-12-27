@@ -1779,7 +1779,7 @@ async function main() {
     houseNow = (growing) =>
       sql(
         growing
-          ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 400000, stone: 400000 } } }, 87654)
+          ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
           : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
       );
     const visit = `#/chata/${encodeURIComponent(mates[0])}`;

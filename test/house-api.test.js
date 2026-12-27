@@ -20,7 +20,7 @@ import { contentIn } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, searchAttic, takePoints } from '../src/server/house.js';
 import { content, newCharacter } from './helpers/content.js';
-import { DAY, FLAGS, HOUR, NOON, RICH, code, dayOf, discoveries, setting } from './helpers/house.js';
+import { DAY, FLAGS, HOUR, NOON, RICH, code, dayOf, discoveries, hadAll, setting } from './helpers/house.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
 import { rounds } from './helpers/rounds.js';
 import { useServer } from './helpers/server.js';
@@ -167,7 +167,8 @@ describe('the Chata, where HOUSE is on', () => {
     await race(searchAttic, 'attic', {});
     const before = await held(ala);
     await race(buyLook, 'look/buy', { slot: 'main-stove', look: 'flowers' });
-    assert.equal((await held(ala)).stone, before.stone - 60_000);
+    const { cost } = rules.slots.find((slot) => slot.id === 'main-stove').looks.find((one) => one.id === 'flowers');
+    assert.deepEqual(await held(ala), less(before, cost));
     await race(chooseLook, 'look', { slot: 'main-stove', look: 'stone' });
     await race(hangTrophies, 'wall', { trophies: trophies.slice(0, 2) });
     const [guest] = (await look(ala)).guests;
@@ -298,6 +299,7 @@ describe('the Chata, where HOUSE is on', () => {
 
   test('what an exchange moves: the good given, the last piece of it too, the one left, no find of the character’s own, and drops for the oak once it is awake', async () => {
     const seen = new Set();
+    await run('UPDATE characters SET discovered = ? WHERE id = ?', JSON.stringify(hadAll()), ala.id);
     const oak = async () => JSON.parse((await first('SELECT settlement FROM characters WHERE id = ?', ala.id)).settlement ?? '{}').oak?.drops ?? 0;
     for (let day = 0; day < 12; day += 1) {
       const now = NOON + day * DAY;

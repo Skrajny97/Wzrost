@@ -39,6 +39,7 @@ import { invasionToll, invaderLoot, invasionRules, tollShare } from '../src/engi
 import enHouse from '../data/en/house.json' with { type: 'json' };
 import { loadData, validateData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
+import { hadAll } from './helpers/house.js';
 
 const rules = content.house;
 const MINUTE = 60_000;
@@ -55,7 +56,7 @@ describe('the whole house', () => {
     assert.equal(content.buildingsById.house, building);
     // Not one of those the Kamień węgielny counts.
     assert.ok(!content.buildings.some((one) => one.id === 'house'));
-    assert.deepEqual(upgradeCost(building, 1), { wood: 20000, stone: 20000 });
+    assert.deepEqual(upgradeCost(building, 1), { wood: 1500, stone: 1500 });
     for (let level = 1; level <= TOP; level += 1) {
       const cost = upgradeCost(building, level);
       assert.equal(cost.wood, cost.stone);
@@ -116,6 +117,24 @@ describe('the rooms', () => {
     assert.deepEqual([levelOf(at(endsAt - 1), 'main', content), levelOf(at(endsAt), 'main', content), at(endsAt).build], [1, 2, null]);
     assert.deepEqual(buildBlock(at(endsAt), 'main', content), { code: 'house_level', level: 3 });
     assert.equal(code(buildBlock(standing(TOP, { attic: TOP }), 'attic', content)), 'max_level');
+  });
+
+  // The author, 27.12.2026 (3735): „zdecydowanie za dużo tych zasobów to wymaga
+  // szczególnie że Chata jest dostępna z tego co rozmawialiśmy od 50 poziomu”,
+  // then (3741): „koszty zmniejsz 15 razy około”.
+  test('the house and all in it take months of gathering where the Chata opens, not years, and nothing is built longer than its wood is gathered', () => {
+    const opening = content.unlocksById.house.level;
+    assert.equal(opening, 50);
+    const levels = Array.from({ length: TOP }, (_, index) => index + 1);
+    const builds = [
+      ...levels.map((level) => ({ wood: upgradeCost(rules.building, level).wood, minutes: buildMinutes(rules.building, level, 1, content) })),
+      ...rules.rooms.filter((room) => room.cost).flatMap(({ id }) => levels.slice(1).map((level) => ({ wood: roomCost(id, level, content).wood, minutes: roomMinutes(level, content) }))),
+    ];
+    const days = (level, of) => of.reduce((sum, { wood }) => sum + wood, 0) / gatheredInDay(level, content);
+    assert.deepEqual([[opening, builds], [opening, builds.slice(0, TOP)], [200, builds]].map(([level, of]) => Math.round(days(level, of))), [106, 18, 28]);
+    for (const build of builds) assert.ok(build.minutes <= days(content.balance.maxLevel ?? 500, [build]) * 1440, JSON.stringify(build));
+    // Every look is two days' gathering at the most.
+    for (const { looks } of rules.slots) for (const { cost = {} } of looks) assert.ok(Object.values(cost).reduce((sum, amount) => sum + amount, 0) <= 2 * gatheredInDay(opening, content));
   });
 
   test('each level takes as much wood as stone, more than the one before, and iron ore too', () => {
@@ -238,7 +257,9 @@ const knowing = (level) => ({
   met: Object.keys(content.monstersById).slice(0, 200),
   patterns: [],
 });
-const hosts = new Map([50, 100, 120, 175, 250, 400].map((level) => [level, { id: 7, level, classLevel: level, decor: 0, knows: knownGoods(knowing(level), content) }]));
+// The Encyklopedia of one who has had every good there is.
+const HAD = hadAll();
+const hosts = new Map([50, 100, 120, 175, 250, 400].map((level) => [level, { id: 7, level, classLevel: level, decor: 0, knows: knownGoods(knowing(level), HAD, content) }]));
 
 describe('the guests', () => {
   const whose = hosts.get(120);
@@ -250,6 +271,15 @@ describe('the guests', () => {
       return { ...guest, who: rules.guests.find((one) => one.id === guest.id), pay: goodGold(guest.ask, content), worth: goodGold(guest.leave, content) };
     });
   const first = (host, day = '2026-12-27', all = content) => guestOf(host, { day, n: 1, taken: [], room: 2 }, all);
+
+  // Of a character that has never fished, however high its other professions.
+  test('ask only for what the character has had already, and one who has had nothing for wood, stone and ore', () => {
+    const kinds = (knows) => [...new Set(many({ knows, decor: 1000 }).map((guest) => guest.ask.kind))].sort();
+    assert.deepEqual(kinds(), ['crop', 'dish', 'fish', 'herb', 'material', 'potion', 'resource']);
+    const herbs = Object.fromEntries(content.herbs.map((herb) => [`herb:${herb.id}`, 3]));
+    assert.deepEqual(kinds(knownGoods(knowing(120), herbs, content)), ['herb', 'resource']);
+    assert.deepEqual(kinds(knownGoods(knowing(120), {}, content)), ['resource']);
+  });
 
   test('the same for a character and a day, another for another', () => {
     assert.deepEqual(first(whose), first({ ...whose }));
@@ -411,8 +441,8 @@ test('the data’s own rules are checked before every deployment', () => {
   rooms[3].toll = 0.02;
   rooms[4].from = 2;
   rooms[5].visits[4] = 1;
-  slots[1].looks[0].cost = { stone: 60_000 };
-  slots[1].looks[1].cost.stone = 1000;
+  slots[1].looks[0].cost = { stone: 6_000 };
+  slots[1].looks[1].cost.stone = 100;
   decor.trophy = [1, 2];
   guest.share.pop();
   guests[1].kinds = ['herb'];
@@ -426,7 +456,7 @@ test('the data’s own rules are checked before every deployment', () => {
     'house.json: guest: izby mają iść po poziomach domu',
     'house.json: common: visits ma mieć 5 liczb, żadna mniejsza od poprzedniej',
     'house.json: main-stove: stone: za darmo jest tylko pierwszy wygląd',
-    'house.json: main-stove: white: cena 1000 jest poza 30000–300000',
+    'house.json: main-stove: white: cena 100 jest poza 2000–20000',
     'house.json: decor.trophy: ma być 6 liczb, od domu jeszcze bez izby łowcy, żadna mniejsza od poprzedniej',
     'house.json: guest.share: ma być 5 par od i do',
     'house.json: gatherer: na prośbę o herb nie ma czego innego zostawić',

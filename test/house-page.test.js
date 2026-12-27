@@ -311,7 +311,7 @@ describe('the screen of the Chata', () => {
     answers['/api/house/look/buy'] = { house: houseOf() };
     byClass(tiles()[2], 'house-look-price')[0].click();
     await settled();
-    assert.match(words(sheet), /Kupić ten wygląd\?.*Ściany: Bielone za 120 000 kamienia/);
+    assert.match(words(sheet), /Kupić ten wygląd\?.*Ściany: Bielone za 8000 kamienia/);
     await press(sheet, 'Kup');
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/look/buy', body: { slot: 'main-walls', look: 'white' } });
     assert.equal(tiles().length, 3);

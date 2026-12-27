@@ -24154,35 +24154,37 @@ Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawd�
 
 Treść (`data/house.json`, po angielsku `data/en/house.json`), zasady (`src/engine/house.js`, `house-guests.js`, `house-attic.js`), baza (migracja 0350) i API (`src/server/house.js` dla własnego domu, `src/server/house-visits.js` dla cudzego). W grze przełącznik `HOUSE` jest pusty, a włączony tylko na wersji testowej. Pomysł jest w rozdziale „Chata: przyjęty pomysł”, a ekran w rozdziale „Chata: ekran”.
 
-**Przyjęte przez autora:** 26.12.2026 Izba główna z gościem (3603), Piwnica (3606), Izba łowcy z trofeami (3607) i Wystrój z odwiedzinami, „Podoba mi się” i listą w Rankingu (3609). 27.12.2026 otwarcie na 50. poziomie i koszty (3682-A), a po uwadze „Trzeba więcej izb wymyślić, a do tego coś rozbudowywanie Chaty musi dawać (w sensie z pozycji Obozu, podnoszenie poziomu)” także poziom całego domu (3697-1), Izba gościnna (3697-2), Ogród (3697-6), Strych i Świetlica (3706) oraz układ całego domu (3712). Opisy izb i domu stoją w danych słowo w słowo tak, jak je przyjął. **Odrzucone:** kuchnia, łaźnia, sypialnia, stajnia, warsztat, galeria, stolarnia, poddasze z lunetą, chowańce, które coś dają, i nowe zasady walki.
+**Przyjęte przez autora:** 26.12.2026 Izba główna z gościem (3603), Piwnica (3606), Izba łowcy z trofeami (3607) i Wystrój z odwiedzinami, „Podoba mi się” i listą w Rankingu (3609). 27.12.2026 otwarcie na 50. poziomie (3682-A), a po uwadze „Trzeba więcej izb wymyślić, a do tego coś rozbudowywanie Chaty musi dawać (w sensie z pozycji Obozu, podnoszenie poziomu)” także poziom całego domu (3697-1), Izba gościnna (3697-2), Ogród (3697-6), Strych i Świetlica (3706) oraz układ całego domu (3712). Opisy izb i domu stoją w danych słowo w słowo tak, jak je przyjął. **Odrzucone:** kuchnia, łaźnia, sypialnia, stajnia, warsztat, galeria, stolarnia, poddasze z lunetą, chowańce, które coś dają, i nowe zasady walki.
 
 1. **Poziom domu.** Chata jest budynkiem Obozu: rozbudowuje się ją w jego kolejce, z przyspieszeniem od poziomu Obozu, pomijaniem czasu i zwrotem całego kosztu po przerwaniu. Do Kamienia węgielnego i do premii Obozu się nie liczy. Duch budowniczego wlicza ją do tego, czego jeszcze trzeba na budowy.
 
    | poziom domu | 1. | 2. | 3. | 4. | 5. |
    |---|---|---|---|---|---|
    | co dochodzi | Izba główna, Ogród | Piwnica | piętro z Izbą łowcy | przybudówka z Izbą gościnną | Świetlica, Strych |
-   | drewno i tyle samo kamienia | 20 tys. | 140 tys. | 350 tys. | 550 tys. | 1,1 mln |
-   | ruda żelaza | 0 | 6 tys. | 16 tys. | 27 tys. | 60 tys. |
-   | czas w Obozie 1. poziomu | 1 h | 4 h | 12 h | 24 h | 24 h |
+   | drewno i tyle samo kamienia | 1500 | 9500 | 23 tys. | 37 tys. | 73 tys. |
+   | ruda żelaza | 0 | 400 | 1100 | 1800 | 4000 |
+   | czas w Obozie 1. poziomu | 45 min | 4 h | 10 h | 20 h | 24 h |
    | Punkty Czasu co dzień | 2 | 4 | 6 | 8 | 10 |
 
-2. **Izby pojawiają się same.** Autor (3712): „Tylko te izby powinny się dosłownie pojawiać wraz z poziomem, a nie być zablokowane na przykład albo od razu wszystkie dostępne. Powinna się dosłownie Chata zmieniać, rosnąć i rozszerzać.” Izba przychodzi więc z poziomem domu od razu na swoim 1. poziomie. Dlatego koszt poziomu domu to koszt tego samego poziomu Izby głównej z 3682-A (20, 60, 150, 300, 500 tys.) razem z pierwszym poziomem izb, które z nim dochodzą (Piwnica 80, Izba łowcy 200, Izba gościnna 250, Świetlica i Strych po 300 tys.). Kolejność: najpierw izba, bez której nie ma gości, i Ogród, który nic nie daje, potem coraz droższe, a na końcu dwie, które coś dają co tydzień i ze znajomymi.
+2. **Izby pojawiają się same.** Autor (3712): „Tylko te izby powinny się dosłownie pojawiać wraz z poziomem, a nie być zablokowane na przykład albo od razu wszystkie dostępne. Powinna się dosłownie Chata zmieniać, rosnąć i rozszerzać.” Izba przychodzi więc z poziomem domu od razu na swoim 1. poziomie, a koszt poziomu domu to koszt tego samego poziomu Izby głównej razem z pierwszym poziomem izb, które z nim dochodzą. Kolejność: najpierw izba, bez której nie ma gości, i Ogród, który nic nie daje, potem coraz droższe, a na końcu dwie, które coś dają co tydzień i ze znajomymi.
 3. **Poziomy izb** od 2. do 5. idą osobno, jedna budowa naraz, obok budów Obozu, nigdy ponad poziom domu. Przerwana oddaje wszystko. Brakujące surowce dokłada Skrzynia Konta. Każda kolejna izba zaczyna o 50–100 tys. drożej, w skali przyjętych trzech.
 
    | w tysiącach, od 2. do 5. poziomu | drewno i tyle samo kamienia | ruda żelaza |
    |---|---|---|
-   | Izba główna | 60, 150, 300, 500 | 2, 6, 15, 30 |
-   | Piwnica | 150, 250, 400, 600 | 8, 15, 25, 40 |
-   | Izba łowcy | 250, 350, 500, 700 | 15, 20, 30, 50 |
-   | Izba gościnna | 300, 400, 550, 750 | 18, 25, 35, 55 |
-   | Świetlica i Strych, każde | 350, 450, 600, 800 | 20, 30, 40, 60 |
+   | Izba główna | 4, 10, 20, 33 | 0,15, 0,4, 1, 2 |
+   | Piwnica | 10, 17, 27, 40 | 0,55, 1, 1,7, 2,7 |
+   | Izba łowcy | 17, 23, 33, 47 | 1, 1,3, 2, 3,3 |
+   | Izba gościnna | 20, 27, 37, 50 | 1,2, 1,7, 2,3, 3,7 |
+   | Świetlica i Strych, każde | 23, 30, 40, 53 | 1,3, 2, 2,7, 4 |
 
-   Czas: 4, 12, 24 i 24 h. Cała Chata z izbami to 12,77 mln drewna, tyle samo kamienia i około 800 tys. rudy, czyli po tyle samo na izbę co w przyjętych trzech (4,51 mln).
-4. **Wyglądy.** Każde miejsce ma zwykły wygląd za darmo. Pozostałe kupuje się raz, a potem zmienia bez opłat. Izba główna ma ich szesnaście (3684, przyjęte), Ogród dwadzieścia (ścieżka, płot, grządki, studnia i ławka, po cztery), a cały dom cztery: gont, strzecha, czerwona dachówka i bielone ściany. Ceny nowych dobrano w skali przyjętych, od 30 do 200 tys.
-5. **Wystrój.** Daje go każdy poziom domu i izby (20), kupiony wygląd (od 5 za 30 tys. drewna i kamienia razem do 20 za 300 tys., równo z ceną) i każde zdobyte trofeum: 1, a z Izbą łowcy od 2. poziomu 1,5, 2, 2,5 i 3, z zaokrągloną sumą. Wystrój nigdy nie spada, nawet gdyby zmieniły się te liczby.
+   Czas: 1, 4, 10 i 18 h.
+
+   **Koszty są około piętnastu razy niższe od pierwszych.** Autor po obejrzeniu gotowej Chaty (3735, 27.12.2026): „Teraz tak patrzę to zdecydowanie za dużo tych zasobów to wymaga szczególnie że Chata jest dostępna z tego co rozmawialiśmy od 50 poziomu”, a potem (3741): „koszty zmniejsz 15 razy około”. Postać na 50. poziomie zbiera przez dzień około 8 tys. drewna i tyle samo kamienia, więc pierwsze koszty (3682-A i te w ich skali, razem 12,77 mln) to było ponad cztery lata. Teraz cała Chata z izbami to 851 tys. drewna, tyle samo kamienia i 53 tys. rudy: 106 dni zbierania na 50. poziomie, a 28 na 200. Sam dom to 144 tys., czyli 18 dni na 50. poziomie. Budowy są krótsze, żeby żadna nie trwała dłużej, niż zbiera się na nią drewno, także na najwyższych poziomach. Jednego i drugiego pilnuje test.
+4. **Wyglądy.** Każde miejsce ma zwykły wygląd za darmo. Pozostałe kupuje się raz, a potem zmienia bez opłat. Izba główna ma ich szesnaście (3684, przyjęte), Ogród dwadzieścia (ścieżka, płot, grządki, studnia i ławka, po cztery), a cały dom cztery: gont, strzecha, czerwona dachówka i bielone ściany. Ceny też są około piętnastu razy niższe niż w przyjętych makietach (3741): od 2 do 13 tys.
+5. **Wystrój.** Daje go każdy poziom domu i izby (20), kupiony wygląd (od 5 za 2 tys. drewna i kamienia razem do 20 za 20 tys., równo z ceną) i każde zdobyte trofeum: 1, a z Izbą łowcy od 2. poziomu 1,5, 2, 2,5 i 3, z zaokrągloną sumą. Wystrój nigdy nie spada, nawet gdyby zmieniły się te liczby.
 6. **Punkty Czasu** odbiera się stuknięciem, raz na dzień (czas polski). Dzień bez zajrzenia przepada.
 7. **Goście** (3685): „Tylko dobrze by było, żeby on nie chciał zawsze drewna czy kamienia, a też inne rzeczy i by ta wymiana coś dawała też, może na przykład 1 czy 2 procent do Dębu Bractw?”
-   - **Prosi** o drewno, kamień, rudę żelaza, zioła, plony, ryby, potrawy, mikstury albo materiały, każdy gość o cztery różne rzeczy własnymi słowami. Rzeczy są tylko z tych, które postać już umie zdobyć, tak jak w zleceniach z Tablicy (`orderGoods`), więc kto nie łowi, nie usłyszy o rybach.
+   - **Prosi** o drewno, kamień, rudę żelaza, zioła, plony, ryby, potrawy, mikstury albo materiały, każdy gość o cztery różne rzeczy własnymi słowami. Rzeczy są tylko z tych, które postać umie zdobyć, tak jak w zleceniach z Tablicy (`orderGoods`), i które już kiedyś miała, według jej Encyklopedii. Kto nigdy nie łowił, nie usłyszy więc o rybach, a do kogoś, kto dopiero zaczyna, gość przychodzi po drewno, kamień albo rudę.
    - **Ile:** drewna 3–4% tego, co postać zbiera przez dzień, przy 1. poziomie Izby głównej i o punkt procentowy więcej na każdym kolejnym, aż do 7–8% (dzień to 8 tys. na 50. poziomie, 13 tys. na 100., 30 tys. na 200. i 40 tys. od 250.). Kamienia tyle samo, rudy 30% tego, a innych rzeczy za tyle samo złota co to drewno, najwyżej 40 sztuk. Bierze tylko to, co ma sama postać. Okno Izby głównej mówi, o ile większe są wymiany na jej poziomie niż na 1. (29, 57, 86 i 114%).
    - **Zostawia** rzecz innego rodzaju, zioło, miksturę, potrawę albo materiał z krain postaci, wartą od 1,5 do 3 razy tyle, ile wziął, średnio dwa razy. Do „odkrytych” w Encyklopedii się nie liczy, tak jak prezenty mieszkańców.
    - **Dąb Bractw** dostaje za wymianę od 1 do 2% żołędzia (10, 12, 15, 17 i 20 kropli według poziomu Izby głównej). Zanim Dąb się obudzi, nic się o nim nie mówi i nic nie przybywa.
@@ -24205,6 +24207,7 @@ Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 
 - 3684, urządzanie: „Tylko trzeba zadbać o to, żeby elementy wystroju dobrze działały, bo widzę bielone ściany na przykład nie zmieniają wyglądu drzwi i tego co tam jest nad nimi”.
 - 3686, trofea: „Tylko trzeba wybór, listę jakoś dobrze zrobić, bo tych trofeów jest mnóstwo”.
+- 3735–3736, gotowy ekran w grze: przyjęty z jedną uwagą, do kosztów (poprzedni rozdział, punkt 3).
 - 3712, układ całego domu: „Tylko te izby powinny się dosłownie pojawiać wraz z poziomem, a nie być zablokowane na przykład albo od razu wszystkie dostępne. Powinna się dosłownie Chata zmieniać, rosnąć i rozszerzać.”
 
 1. **Dom w przekroju** (`src/client/screens/house.js`, `#/chata`) zajmuje całą szerokość telefonu, a na komputerze stoi w ramce. Rysunek pokazuje dom takim, jaki jest na swoim poziomie: bez kłódek, szarych zarysów i słowa o izbach, których jeszcze nie ma. Co dojdzie, mówi dopiero zdanie nad przyciskiem rozbudowy pod domem. Przycisk i odliczanie są te same co w budynkach Obozu (`src/client/camp-builds.js`).
@@ -24222,7 +24225,7 @@ Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 
 ## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, w grze wyłączona)
 
-Autor przyjął rano nowe plansze Obozu i Warowni, potem ich zimę, środkowy Obóz i wyglądy od 20. poziomu, a na końcu ozdoby, nowy Tartak i Chatę w czterech wyglądach. Przy zimie napisał (3699): „No i trzeba pamiętać tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób.” Na ocenę czekają jeszcze „Obóz przyszłości” na nowych planszach (3726) i rusztowania (3727).
+Autor przyjął rano nowe plansze Obozu i Warowni, potem ich zimę, środkowy Obóz i wyglądy od 20. poziomu, a na końcu ozdoby, nowy Tartak i Chatę w czterech wyglądach. Przy zimie napisał (3699): „No i trzeba pamiętać tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób.” Osobno na ocenę poszły „Obóz przyszłości” na nowych planszach (3726) i rusztowania (3727), a całą planszę zbudowaną w grze, z Chatą i rusztowaniem, przyjął tego samego dnia (3737).
 
 1. **Przełącznik `CAMP_BOARD`** stawia nową planszę w miejsce starej. W grze jest pusty, a włączony tylko na wersji testowej, tak jak `HOUSE`. Każdy z nich działa bez drugiego: nowa plansza bez Chaty ma w tym miejscu trawę, a stara z Chatą wiersz, który do niej prowadzi.
 2. **Wszystko, co stało na starej planszy, stoi i na nowej, i robi to samo:** budynki z nazwą i poziomem, puste place, odliczanie, „w kolejce”, zbieranie magazynów, „Odbierz” nad Placem treningowym, Skrzynia Konta z kłódką, Zbieracz Systemu, Kamień węgielny, „Rozwiń poziom obozu”, dym i blask Ogniska, światło pory dnia i fajerwerki. Ekrany budynków się nie zmieniły, mają tylko nowe rysunki.

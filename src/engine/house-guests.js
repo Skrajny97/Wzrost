@@ -25,16 +25,22 @@ import { goodPrice, orderGoods } from './settlement.js';
 /** @typedef {{ id: number | string, level: number, classLevel: number, decor: number, knows: { kind: string, key: string }[] }} Host Whose house it is: `knows`, the goods the character can get (knownGoods). */
 
 /**
- * The goods a guest may ask a character for, besides the camp's resources: what
- * the Osada's orders may (orderGoods: the herbs, potions, fish, crops and dishes
- * its professions know, the materials of the creatures it has met), a material
- * by its own key.
+ * The goods a guest may ask a character for, besides the camp's resources: of
+ * what the Osada's orders may (orderGoods: the herbs, potions, fish, crops and
+ * dishes its professions know, the materials of the creatures it has met), a
+ * material by its own key, those it has had already, as its Encyklopedia keeps
+ * them (`discovered`). So one who has never fished is not asked for fish.
  * @param {Record<string, any>} character
+ * @param {Record<string, number>} discovered
  * @param {Content} content
  * @returns {{ kind: string, key: string }[]}
  */
-export const knownGoods = (character, content) =>
-  orderGoods(/** @type {any} */ (character), content).map(({ kind, key }) => ({ kind, key: kind === 'material' ? stackKey(content.materials[0].id, parseStack(key).rarityId) : key }));
+export function knownGoods(character, discovered, content) {
+  const kept = (/** @type {string} */ kind) => (['fish', 'crop', 'dish'].includes(kind) ? 'pantry' : kind);
+  return orderGoods(/** @type {any} */ (character), content)
+    .map(({ kind, key }) => ({ kind, key: kind === 'material' ? stackKey(content.materials[0].id, parseStack(key).rarityId) : key }))
+    .filter(({ kind, key }) => discovered[`${kept(kind)}:${key}`]);
+}
 
 /**
  * How many guests come to a house in a day.

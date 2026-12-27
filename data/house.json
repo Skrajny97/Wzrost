@@ -1,16 +1,16 @@
 {
-  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: poziom domu i siedem izb”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). building: cały dom, rozbudowywany w Obozie jak jego budynki, w tej samej kolejce (camp.js): costs.levels i minutes.levels to kolejne poziomy, a adds mówi przy każdym, co z nim dojdzie. points: Punkty Czasu do odebrania raz dziennie, według poziomu domu. rooms: izby w kolejności, w jakiej się pojawiają; from: z którym poziomem domu izba staje, od razu na swoim 1. poziomie, więc w cost i minutes są dopiero poziomy od 2., a poziom izby nigdy nie wyprzedza domu. Ogród poziomów nie ma, tylko wyglądy. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. gives: co daje poziom izby, z liczbą w miejscu {value} (bez gives: nic, co dałoby się tak powiedzieć). toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. guests w izbie gościnnej: ilu gości przychodzi dziennie; dopóki jej nie ma, jeden. visits w Świetlicy: ile odwiedzin dziennie się liczy. hours na Strychu: ile godzin wyprawy jest warte znalezisko. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to cały dom; worn: napis pod wyglądem, który jest założony; put: przycisk przy takim, który już się ma. looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat. decor: Wystrój: level za każdy poziom domu i izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego, czyli gdy jej jeszcze nie ma. Wystrój nigdy nie spada. guest: goście z traktu (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego warta jest prośba, od i do, według poziomu izby głównej; scale: ile sztuk każdego surowca to tyle samo co jedna sztuka drewna; step: zaokrąglenie surowców; most: najwięcej sztuk innej rzeczy; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile warta jest prośba; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą; acorn: ile kropli dostaje za wymianę Dąb Bractw, według poziomu izby głównej (1000 to żołądź). guests: goście, każdy od from Wystroju. asks: o co prosi (kind i key surowca albo sam rodzaj rzeczy, które postać już umie zdobyć) i swoimi słowami, po co (says); kinds: z czego coś zostawia; worth: ile razy tyle, ile warta jest prośba, to zwykle warte. attic: kinds: czego można szukać na Strychu raz w tygodniu, newest: z ilu najcenniejszych rzeczy losuje, legendary: od którego poziomu izby i jak często zamiast tego trafia się przedmiot. common: Świetlica: perVisitor to ile odwiedzin dziennie liczy się odwiedzającemu, points: po ile Punktów Czasu dostają oboje, entries: ile ostatnich wpisów trzyma księga gości, length: ile znaków ma wpis. hall: jak z Chatą nazywa się budynek Warowni, który daje premię przeciw poznanym rodzinom stworów, bo trofea wiszą wtedy tylko w Chacie (autor, 3696-A). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Koszty izb i poziom otwarcia przyjął autor (3682-A, 27.12.2026), a koszty domu i nowych izb idą w tej samej skali.",
+  "$comment": "Chata, własny dom postaci w Obozie (autor, 26.12.2026: „mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne”; DECISIONS.md, „Chata: poziom domu i siedem izb”; src/engine/house.js, src/server/house.js). Tylko tam, gdzie HOUSE jest włączone, od poziomu z unlocks.json (house). building: cały dom, rozbudowywany w Obozie jak jego budynki, w tej samej kolejce (camp.js): costs.levels i minutes.levels to kolejne poziomy, a adds mówi przy każdym, co z nim dojdzie. points: Punkty Czasu do odebrania raz dziennie, według poziomu domu. rooms: izby w kolejności, w jakiej się pojawiają; from: z którym poziomem domu izba staje, od razu na swoim 1. poziomie, więc w cost i minutes są dopiero poziomy od 2., a poziom izby nigdy nie wyprzedza domu. Ogród poziomów nie ma, tylko wyglądy. Buduje się jedna izba naraz, obok budów Obozu, a przerwana budowa oddaje wszystko. gives: co daje poziom izby, z liczbą w miejscu {value} (bez gives: nic, co dałoby się tak powiedzieć). toll w piwnicy: o jaką część mniej zabiera Najeźdźca za każdy jej poziom. wall w izbie łowcy: ile trofeów mieści ściana. guests w izbie gościnnej: ilu gości przychodzi dziennie; dopóki jej nie ma, jeden. visits w Świetlicy: ile odwiedzin dziennie się liczy. hours na Strychu: ile godzin wyprawy jest warte znalezisko. slots: to, czego wygląd się wybiera; room to izba, w której stoi, a bez room to cały dom; worn: napis pod wyglądem, który jest założony; put: przycisk przy takim, który już się ma. looks: wyglądy po kolei, pierwszy za darmo, pozostałe kupowane raz za cost i potem zmieniane bez opłat. decor: Wystrój: level za każdy poziom domu i izby, look za kupiony wygląd, od least przy cenie from do most przy cenie to (drewno i kamień razem), trophy za każde zdobyte trofeum, według poziomu izby łowcy od zerowego, czyli gdy jej jeszcze nie ma. Wystrój nigdy nie spada. guest: goście z traktu (czas polski). gathered: ile drewna, i tyle samo kamienia, postać zbiera przez dzień na danym poziomie; share: jaką część tego warta jest prośba, od i do, według poziomu izby głównej; scale: ile sztuk każdego surowca to tyle samo co jedna sztuka drewna; step: zaokrąglenie surowców; most: najwięcej sztuk innej rzeczy; worth: zostawia coś wartego najmniej least i najwyżej most razy tyle, ile warta jest prośba; newest: wybiera z tylu najcenniejszych rzeczy, które się w tym mieszczą; acorn: ile kropli dostaje za wymianę Dąb Bractw, według poziomu izby głównej (1000 to żołądź). guests: goście, każdy od from Wystroju. asks: o co prosi (kind i key surowca albo sam rodzaj rzeczy, które postać już umie zdobyć) i swoimi słowami, po co (says); kinds: z czego coś zostawia; worth: ile razy tyle, ile warta jest prośba, to zwykle warte. attic: kinds: czego można szukać na Strychu raz w tygodniu, newest: z ilu najcenniejszych rzeczy losuje, legendary: od którego poziomu izby i jak często zamiast tego trafia się przedmiot. common: Świetlica: perVisitor to ile odwiedzin dziennie liczy się odwiedzającemu, points: po ile Punktów Czasu dostają oboje, entries: ile ostatnich wpisów trzyma księga gości, length: ile znaków ma wpis. hall: jak z Chatą nazywa się budynek Warowni, który daje premię przeciw poznanym rodzinom stworów, bo trofea wiszą wtedy tylko w Chacie (autor, 3696-A). posters: stopka listów gończych tam, gdzie trofea przychodzą z Chatą, a nie z modułem Bractw (tamta, w settlement.json, mówi też o reputacji). texts.errors: odmowy serwera. Poziom otwarcia przyjął autor (3682-A, 27.12.2026), a wszystkie koszty są około piętnastu razy niższe od pierwszych (3735: „zdecydowanie za dużo tych zasobów to wymaga szczególnie że Chata jest dostępna z tego co rozmawialiśmy od 50 poziomu”, 3741: „koszty zmniejsz 15 razy około”). Żadna budowa nie trwa dłużej, niż zbiera się na nią drewno.",
   "building": {
     "id": "house",
     "name": "Chata",
     "description": "W Obozie rozbudowujesz cały dom, do 5. poziomu. Z każdym poziomem rośnie na planszy, otwiera następne izby i co dzień daje Punkty Czasu: 2 na 1. poziomie, 10 na 5.",
     "maxLevel": 5,
     "costs": [
-      { "resource": "wood", "levels": [20000, 140000, 350000, 550000, 1100000] },
-      { "resource": "stone", "levels": [20000, 140000, 350000, 550000, 1100000] },
-      { "resource": "iron-ore", "fromLevel": 2, "levels": [6000, 16000, 27000, 60000] }
+      { "resource": "wood", "levels": [1500, 9500, 23000, 37000, 73000] },
+      { "resource": "stone", "levels": [1500, 9500, 23000, 37000, 73000] },
+      { "resource": "iron-ore", "fromLevel": 2, "levels": [400, 1100, 1800, 4000] }
     ],
-    "minutes": { "levels": [60, 240, 720, 1440, 1440] },
+    "minutes": { "levels": [45, 240, 600, 1200, 1440] },
     "gives": "Punktów Czasu dziennie: {value}",
     "adds": [
       "Stanie mały dom z Izbą główną i Ogrodem, a co dzień odbierzesz 2 Punkty Czasu.",
@@ -29,9 +29,9 @@
       "description": "Co dzień zagląda tu ktoś z traktu i prosi o drobną rzecz: trochę drewna, kamienia, ziół albo jedzenia. W zamian zostawia coś swojego. Im ładniejszy dom, tym ciekawsi goście i lepsza wymiana.",
       "gives": "wymiany z gośćmi większe o {value}%",
       "cost": {
-        "wood": [60000, 150000, 300000, 500000],
-        "stone": [60000, 150000, 300000, 500000],
-        "iron-ore": [2000, 6000, 15000, 30000]
+        "wood": [4000, 10000, 20000, 33000],
+        "stone": [4000, 10000, 20000, 33000],
+        "iron-ore": [150, 400, 1000, 2000]
       }
     },
     {
@@ -47,9 +47,9 @@
       "description": "Chowasz tu łupy z wypraw, dzięki czemu przegrane Najazdy nie są tak bolesne.",
       "gives": "o {value}% mniej",
       "cost": {
-        "wood": [150000, 250000, 400000, 600000],
-        "stone": [150000, 250000, 400000, 600000],
-        "iron-ore": [8000, 15000, 25000, 40000]
+        "wood": [10000, 17000, 27000, 40000],
+        "stone": [10000, 17000, 27000, 40000],
+        "iron-ore": [550, 1000, 1700, 2700]
       },
       "toll": 0.02
     },
@@ -60,9 +60,9 @@
       "description": "Pięć wybranych trofeów wieszasz tu na ścianie. Każde zdobyte na stałe podnosi Wystrój domu, a im wyższy poziom izby, tym bardziej.",
       "gives": "+{value} Wystroju za każde trofeum",
       "cost": {
-        "wood": [250000, 350000, 500000, 700000],
-        "stone": [250000, 350000, 500000, 700000],
-        "iron-ore": [15000, 20000, 30000, 50000]
+        "wood": [17000, 23000, 33000, 47000],
+        "stone": [17000, 23000, 33000, 47000],
+        "iron-ore": [1000, 1300, 2000, 3300]
       },
       "wall": 5
     },
@@ -73,9 +73,9 @@
       "description": "Gość z traktu zostaje na noc, więc nie przepada, gdy jednego dnia nie zajrzysz. Od 3. poziomu izby przychodzi dwóch gości dziennie, a na 5. trzech.",
       "gives": "gości dziennie: {value}",
       "cost": {
-        "wood": [300000, 400000, 550000, 750000],
-        "stone": [300000, 400000, 550000, 750000],
-        "iron-ore": [18000, 25000, 35000, 55000]
+        "wood": [20000, 27000, 37000, 50000],
+        "stone": [20000, 27000, 37000, 50000],
+        "iron-ore": [1200, 1700, 2300, 3700]
       },
       "guests": [1, 1, 2, 2, 3]
     },
@@ -86,9 +86,9 @@
       "description": "Tu przyjmujesz znajomych i ludzi z gildii. Kto Cię odwiedzi, może wpisać się do księgi gości, a za odwiedziny oboje dostajecie Punkt Czasu. Im wyższy poziom, tym więcej odwiedzin dziennie się liczy: od jednych do pięciu.",
       "gives": "odwiedzin dziennie: {value}",
       "cost": {
-        "wood": [350000, 450000, 600000, 800000],
-        "stone": [350000, 450000, 600000, 800000],
-        "iron-ore": [20000, 30000, 40000, 60000]
+        "wood": [23000, 30000, 40000, 53000],
+        "stone": [23000, 30000, 40000, 53000],
+        "iron-ore": [1300, 2000, 2700, 4000]
       },
       "visits": [1, 2, 3, 4, 5]
     },
@@ -99,14 +99,14 @@
       "description": "Raz w tygodniu przeszukujesz go i znajdujesz coś zapomnianego: zioła, minerały, miksturę, potrawę albo kartę. Im wyższy poziom, tym cenniejsze rzeczy, a na 5. trafia się nawet legendarny przedmiot.",
       "gives": "znalezisko warte {value} h wyprawy",
       "cost": {
-        "wood": [350000, 450000, 600000, 800000],
-        "stone": [350000, 450000, 600000, 800000],
-        "iron-ore": [20000, 30000, 40000, 60000]
+        "wood": [23000, 30000, 40000, 53000],
+        "stone": [23000, 30000, 40000, 53000],
+        "iron-ore": [1300, 2000, 2700, 4000]
       },
       "hours": [1, 2, 3, 4, 5]
     }
   ],
-  "minutes": [240, 720, 1440, 1440],
+  "minutes": [60, 240, 600, 1080],
   "slots": [
     {
       "id": "house",
@@ -115,9 +115,9 @@
       "put": "Wybierz",
       "looks": [
         { "id": "shingle", "name": "Gont" },
-        { "id": "thatch", "name": "Strzecha", "cost": { "wood": 60000 } },
-        { "id": "red", "name": "Czerwona dachówka", "cost": { "wood": 40000, "stone": 160000 } },
-        { "id": "white", "name": "Bielone ściany", "cost": { "stone": 200000 } }
+        { "id": "thatch", "name": "Strzecha", "cost": { "wood": 4000 } },
+        { "id": "red", "name": "Czerwona dachówka", "cost": { "wood": 2700, "stone": 10500 } },
+        { "id": "white", "name": "Bielone ściany", "cost": { "stone": 13000 } }
       ]
     },
     {
@@ -128,10 +128,10 @@
       "put": "Załóż",
       "looks": [
         { "id": "stone", "name": "Kamienny" },
-        { "id": "white", "name": "Bielony", "cost": { "stone": 30000 } },
-        { "id": "flowers", "name": "W kwiaty", "cost": { "stone": 60000 } },
-        { "id": "berries", "name": "W jagody", "cost": { "stone": 90000 } },
-        { "id": "tiled", "name": "Kaflowy", "cost": { "wood": 30000, "stone": 150000 } }
+        { "id": "white", "name": "Bielony", "cost": { "stone": 2000 } },
+        { "id": "flowers", "name": "W kwiaty", "cost": { "stone": 4000 } },
+        { "id": "berries", "name": "W jagody", "cost": { "stone": 6000 } },
+        { "id": "tiled", "name": "Kaflowy", "cost": { "wood": 2000, "stone": 10000 } }
       ]
     },
     {
@@ -142,8 +142,8 @@
       "put": "Załóż",
       "looks": [
         { "id": "logs", "name": "Z bali" },
-        { "id": "clay", "name": "Gliniane", "cost": { "stone": 40000 } },
-        { "id": "white", "name": "Bielone", "cost": { "stone": 120000 } }
+        { "id": "clay", "name": "Gliniane", "cost": { "stone": 2700 } },
+        { "id": "white", "name": "Bielone", "cost": { "stone": 8000 } }
       ]
     },
     {
@@ -154,9 +154,9 @@
       "put": "Załóż",
       "looks": [
         { "id": "plain", "name": "Proste" },
-        { "id": "curtain", "name": "Z firanką", "cost": { "wood": 40000 } },
-        { "id": "flowers", "name": "Z kwiatami", "cost": { "wood": 80000 } },
-        { "id": "stained", "name": "Witraż", "cost": { "stone": 120000 } }
+        { "id": "curtain", "name": "Z firanką", "cost": { "wood": 2700 } },
+        { "id": "flowers", "name": "Z kwiatami", "cost": { "wood": 5300 } },
+        { "id": "stained", "name": "Witraż", "cost": { "stone": 8000 } }
       ]
     },
     {
@@ -167,9 +167,9 @@
       "put": "Załóż",
       "looks": [
         { "id": "plain", "name": "Prosty" },
-        { "id": "napkin", "name": "Z serwetą", "cost": { "wood": 30000 } },
-        { "id": "cloth", "name": "Z obrusem", "cost": { "wood": 50000 } },
-        { "id": "festive", "name": "Świąteczny", "cost": { "wood": 100000 } }
+        { "id": "napkin", "name": "Z serwetą", "cost": { "wood": 2000 } },
+        { "id": "cloth", "name": "Z obrusem", "cost": { "wood": 3300 } },
+        { "id": "festive", "name": "Świąteczny", "cost": { "wood": 6700 } }
       ]
     },
     {
@@ -180,9 +180,9 @@
       "put": "Ułóż",
       "looks": [
         { "id": "dirt", "name": "Udeptana" },
-        { "id": "planks", "name": "Z desek", "cost": { "wood": 40000 } },
-        { "id": "gravel", "name": "Żwirowa", "cost": { "stone": 60000 } },
-        { "id": "slabs", "name": "Z płaskich kamieni", "cost": { "stone": 110000 } }
+        { "id": "planks", "name": "Z desek", "cost": { "wood": 2700 } },
+        { "id": "gravel", "name": "Żwirowa", "cost": { "stone": 4000 } },
+        { "id": "slabs", "name": "Z płaskich kamieni", "cost": { "stone": 7300 } }
       ]
     },
     {
@@ -193,9 +193,9 @@
       "put": "Postaw",
       "looks": [
         { "id": "rails", "name": "Z żerdzi" },
-        { "id": "wattle", "name": "Pleciony", "cost": { "wood": 40000 } },
-        { "id": "pickets", "name": "Ze sztachet", "cost": { "wood": 80000 } },
-        { "id": "stone", "name": "Kamienny murek", "cost": { "stone": 130000 } }
+        { "id": "wattle", "name": "Pleciony", "cost": { "wood": 2700 } },
+        { "id": "pickets", "name": "Ze sztachet", "cost": { "wood": 5300 } },
+        { "id": "stone", "name": "Kamienny murek", "cost": { "stone": 8700 } }
       ]
     },
     {
@@ -206,9 +206,9 @@
       "put": "Obsiej",
       "looks": [
         { "id": "vegetables", "name": "Warzywa" },
-        { "id": "herbs", "name": "Zioła", "cost": { "wood": 30000 } },
-        { "id": "flowers", "name": "Kwiaty", "cost": { "wood": 60000 } },
-        { "id": "sunflowers", "name": "Słoneczniki", "cost": { "wood": 100000 } }
+        { "id": "herbs", "name": "Zioła", "cost": { "wood": 2000 } },
+        { "id": "flowers", "name": "Kwiaty", "cost": { "wood": 4000 } },
+        { "id": "sunflowers", "name": "Słoneczniki", "cost": { "wood": 6700 } }
       ]
     },
     {
@@ -219,9 +219,9 @@
       "put": "Postaw",
       "looks": [
         { "id": "logs", "name": "Z bali" },
-        { "id": "stone", "name": "Kamienna", "cost": { "stone": 70000 } },
-        { "id": "roofed", "name": "Z daszkiem", "cost": { "wood": 50000, "stone": 70000 } },
-        { "id": "sweep", "name": "Z żurawiem", "cost": { "wood": 130000 } }
+        { "id": "stone", "name": "Kamienna", "cost": { "stone": 4700 } },
+        { "id": "roofed", "name": "Z daszkiem", "cost": { "wood": 3300, "stone": 4700 } },
+        { "id": "sweep", "name": "Z żurawiem", "cost": { "wood": 8700 } }
       ]
     },
     {
@@ -232,15 +232,15 @@
       "put": "Postaw",
       "looks": [
         { "id": "log", "name": "Z pnia" },
-        { "id": "planks", "name": "Z desek", "cost": { "wood": 30000 } },
-        { "id": "carved", "name": "Rzeźbiona", "cost": { "wood": 80000 } },
-        { "id": "stone", "name": "Kamienna", "cost": { "stone": 90000 } }
+        { "id": "planks", "name": "Z desek", "cost": { "wood": 2000 } },
+        { "id": "carved", "name": "Rzeźbiona", "cost": { "wood": 5300 } },
+        { "id": "stone", "name": "Kamienna", "cost": { "stone": 6000 } }
       ]
     }
   ],
   "decor": {
     "level": 20,
-    "look": { "least": 5, "most": 20, "from": 30000, "to": 300000 },
+    "look": { "least": 5, "most": 20, "from": 2000, "to": 20000 },
     "trophy": [1, 1, 1.5, 2, 2.5, 3]
   },
   "guest": {

@@ -124,7 +124,7 @@ function guestsIn(house, { row }, decor, now) {
     classLevel: row.class_level,
     decor,
     get knows() {
-      return (known ??= knownGoods(knowingCharacter(row), content()));
+      return (known ??= knownGoods(knowingCharacter(row), JSON.parse(row.discovered ?? '{}'), content()));
     },
   };
   return withGuests(house, host, { today: key, before: today(startsAt - 1).key }, content());

@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 
-import { questPeriod, trophyKey } from '../../src/engine/index.js';
+import { questPeriod, stackKey, trophyKey } from '../../src/engine/index.js';
 import { houseFrom, houseState } from '../../src/engine/house.js';
 import { content } from './content.js';
 
@@ -17,6 +17,14 @@ export const NOON = Math.floor(Date.now() / DAY) * DAY + DAY + 11 * HOUR;
 export const RICH = { wood: 5_000_000, stone: 5_000_000, 'iron-ore': 500_000 };
 export const FLAGS = { SETTLEMENT: 'on', FORTRESS: 'on', ARENA: 'on', INVASIONS: 'on', ENGLISH: 'on', PACE: 'data', CARDS: 'on' };
 export const dayOf = (now) => questPeriod('daily', now, content).key;
+// The Encyklopedia's record of a character that has had every good there is.
+export const hadAll = () =>
+  Object.fromEntries([
+    ...content.herbs.map((herb) => `herb:${herb.id}`),
+    ...content.potions.map((potion) => `potion:${potion.id}`),
+    ...content.pantry.map((good) => `pantry:${good.id}`),
+    ...content.rarities.map((rarity) => `material:${stackKey(content.materials[0].id, rarity.id)}`),
+  ].map((key) => [key, 1]));
 export const discoveries = (monsters) => JSON.stringify(Object.fromEntries(monsters.map((id) => [trophyKey(id), 1])));
 
 export function setting({ call, db, signUp }) {
