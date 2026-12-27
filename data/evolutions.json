@@ -263,7 +263,7 @@
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "strength": 4, "endurance": 2 },
       "hp": 1.01,
-      "weaponDamage": 1.3,
+      "weaponDamage": 1.339,
       "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
       "skills": ["shattering-blow", "berserker-roar"]
     },
@@ -683,7 +683,7 @@
       "weak": "Stawia na atak i słabo się broni.",
       "growth": { "dexterity": 4, "perception": 3 },
       "hp": 1.37,
-      "weaponDamage": 1.175,
+      "weaponDamage": 1.21,
       "trait": { "name": "Ostatni cios", "text": "Krytyki zadają o 60% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są bardzo mocne, a po zabiciu wroga od razu rusza się jeszcze raz.", "kind": "precision", "params": { "critDamage": 0.6, "poisoned": 0.15, "extraMove": true } },
       "skills": ["final-blow", "blood-mark"]
     },
@@ -1148,7 +1148,7 @@
       "weak": "Słabiej radzi sobie z czempionami, których nie dobija od razu.",
       "growth": { "dexterity": 6, "perception": 3 },
       "hp": 1.63,
-      "weaponDamage": 1.72,
+      "weaponDamage": 1.772,
       "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12 } },
       "skills": ["last-harvest", "soul-lament"]
     },
@@ -1545,7 +1545,7 @@
       "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
       "kind": "coat",
       "mana": 14,
-      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.7375, 0.7625], "dotTicks": 3, "weaken": [0.07, 0.1] }
+      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [0.8, 0.83], "dotTicks": 3, "weaken": [0.07, 0.1] }
     },
     {
       "id": "toxic-slime",
@@ -1745,7 +1745,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 10,
-      "params": { "turns": 6, "hp": [0.23, 0.32], "power": [1.167, 2.362], "physical": true, "summon": "wolf", "summonName": "Wilk" }
+      "params": { "turns": 6, "hp": [0.23, 0.32], "power": [1.214, 2.456], "physical": true, "summon": "wolf", "summonName": "Wilk" }
     },
     {
       "id": "meteor-shower",
@@ -1960,7 +1960,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 5,
-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.65, 2.65], "dotTicks": 4, "decay": [0.03, 0.06] }
+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.6, 2.5], "dotTicks": 4, "decay": [0.03, 0.06] }
     },
     {
       "id": "blade-storm",
@@ -2135,7 +2135,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 12,
-      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [1.977, 3.189], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.23] }
+      "params": { "turns": 6, "hp": [0.363, 0.4], "power": [2.056, 3.317], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.14, 0.23] }
     },
     {
       "id": "eagle-talon",
@@ -2366,7 +2366,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [4.6, 5.4], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
+      "params": { "power": [4.37, 5.13], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
     },
     {
       "id": "shadow-storm",
@@ -2542,7 +2542,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 12,
-      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.108, 3.268], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.255, 0.485], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
+      "params": { "turns": 6, "hp": [0.466, 0.5], "power": [2.192, 3.399], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.255, 0.485], "dotEffect": "bleeding", "dotPower": [0.19, 0.3], "dotTicks": 3 }
     },
     {
       "id": "bear-call",
@@ -2555,7 +2555,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 17,
-      "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7027, 1.124], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
+      "params": { "turns": 5, "hp": [0.2, 0.3], "power": [0.7308, 1.169], "physical": true, "tank": true, "summon": "bear", "summonName": "Niedźwiedź brunatny", "front": true, "stunChance": [0.1, 0.19], "stunLabel": "ogłuszony" }
     },
     {
       "id": "primal-chaos",
@@ -2950,7 +2950,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8446, 1.614], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.3, 0.535], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
+      "params": { "turns": 6, "count": 3, "hp": [0.14, 0.27], "power": [0.8784, 1.679], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.3, 0.535], "dotEffect": "bleeding", "dotPower": [0.19, 0.33], "dotTicks": 3 }
     },
     {
       "id": "aurochs-call",
@@ -2963,7 +2963,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 14,
-      "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.644, 2.952], "charge": [1.121, 2.467], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+      "params": { "turns": 6, "hp": [0.34, 0.6], "power": [1.71, 3.07], "charge": [1.121, 2.467], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
     },
     {
       "id": "world-genesis",

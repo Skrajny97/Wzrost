@@ -22,6 +22,7 @@ const INSTEAD = {
   // A heal gives its first part a little smaller and goes on for a few
   // moves: together never less (the sum is checked below).
   'renewal heal': 'the first part of a heal that goes on',
+  'great-renewal heal': 'the first part of a heal that goes on',
   'steel-whirl armorShred': 'the struck bleed instead, more with every form',
   'meteor-shower splash': 'the meteors strike every foe in full',
   'raise-dead turns': 'a skeleton that strikes stands in place of a slime that only poisons',
