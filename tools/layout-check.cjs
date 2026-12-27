@@ -105,6 +105,10 @@ const LOCALE = { pl: 'pl-PL', en: 'en-US' }[LANG];
 const onlyAt = args.indexOf('--only');
 const WORDS = onlyAt >= 0 ? args.splice(onlyAt, 2)[1].split(',') : null;
 const ENGLISH = LANG === 'en' ? JSON.parse(fs.readFileSync(path.join(__dirname, '../data/en/strings.json'), 'utf8')) : {};
+// The Polish texts that read otherwise in English: one of them on an English page
+// has been left out of t(), Polish letters or not (27.12.2026: „Ranga”).
+const inEnglish = new Set(Object.values(ENGLISH));
+const UNSAID = Object.keys(ENGLISH).filter((polish) => ENGLISH[polish] && polish.length > 2 && !polish.includes('{') && !inEnglish.has(polish));
 // A text of the page as it shows in the language checked.
 const said = (polish) => ENGLISH[polish] || polish;
 // A pocket of the bag on the Postać tab (1878 A): a button with a picture
@@ -716,8 +720,10 @@ const SHEETS = {
 
 // The Polish words on the screen, or in the sheet `frame`, for a look at
 // what is left to translate: each text with a Polish letter, but the names
-// the check gave (`names`).
-function polishWords({ frame, names }) {
+// the check gave (`names`), and each that is word for word one of the game's
+// Polish texts (`polish`).
+function polishWords({ frame, names, polish }) {
+  const known = new Set(polish);
   const root = frame ? document.querySelector(frame) : document.body;
   const found = new Set();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -726,7 +732,7 @@ function polishWords({ frame, names }) {
     if (!element || element.closest('[hidden], [aria-hidden="true"]') || getComputedStyle(element).display === 'none') continue;
     let text = node.textContent.trim();
     for (const name of names) text = text.replaceAll(name, '');
-    if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text)) found.add(node.textContent.trim().slice(0, 60));
+    if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text) || known.has(node.textContent.trim().replace(/\s+/g, ' '))) found.add(node.textContent.trim().slice(0, 60));
   }
   return [...found];
 }
@@ -1066,7 +1072,7 @@ async function sweep({ view, size, names }, screen, frame, words) {
     console.log(`✖ ${size.name} ${screen}`);
     for (const { kind, where, text, at } of bad) console.log(`    ${kind}: ${where} — ${text} [${at.size === size.settings.length ? 'wszędzie' : [...at].join('; ')}]`);
   }
-  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names, polish: UNSAID })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
 }
 async function closeSheets(view) {
   for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
@@ -1088,7 +1094,7 @@ async function look({ view, size, names }, screen, frame, words = false) {
     if (OUT) await view.screenshot({ path: pictureOf(size.width, screen) });
   }
   for (const one of cut) console.log(`  … ${size.name} ${screen}: ${one.where} „${one.text}”`);
-  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names, polish: UNSAID })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
 }
 
 // The places of a game of two servers (--servers), with characters of the
