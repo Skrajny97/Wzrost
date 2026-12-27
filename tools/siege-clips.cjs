@@ -21,13 +21,16 @@
 //             last turn's duels
 //   rewards   a siege won: the whole fort taken, its Sława, chests and the
 //             enemy's banner
-// The snow of December is hidden, and the tutorial itself counts as seen, so
-// that it does not open over the clips.
+// The snow of December is hidden, on the castle too, as the clips outlive it, and
+// the tutorial itself counts as seen, so that it does not open over the clips.
 //
-//   NODE_PATH=$(npm root -g) node tools/siege-clips.cjs [base URL] [folder] [--only order,hall] [--lang pl,en] [--frames folder] [--keep] [--probe]
+//   NODE_PATH=$(npm root -g) node tools/siege-clips.cjs [base URL] [folder] [--only order,hall] [--lang pl,en] [--frames folder] [--slow 3] [--keep] [--probe]
 // The folder defaults to src/client/video/siege-tutorial, the frames' to
 // one in the system's temporary folder; --keep leaves the frames there for a
 // look, --probe only takes a picture of each clip's screen before it plays.
+// --slow 3: on a busy computer, which paints too few frames in a second, the
+// page lives three times slower while it is filmed, its clock, its timers and
+// its animations alike, and the clip is as quick and as long as ever.
 
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -44,6 +47,7 @@ const option = (name) => {
 const ONLY = option('--only')?.split(',') ?? null;
 const LANGS = option('--lang')?.split(',') ?? ['pl', 'en'];
 const FRAMES = option('--frames') ?? path.join(os.tmpdir(), 'insight-siege-frames');
+const SLOW = Math.max(1, Number(option('--slow')) || 1);
 const flag = (name) => (args.includes(name) ? (args.splice(args.indexOf(name), 1), true) : false);
 const KEEP = flag('--keep');
 // Only a picture of each clip's screen before it plays, in the frames' folder.
@@ -107,6 +111,33 @@ async function setUp(browser, stamp, base = BASE) {
   return { storage, language, close: () => context.close() };
 }
 
+// A pause of the clip's time.
+const rest = (page, ms) => page.waitForTimeout(ms * SLOW);
+
+// The page's clock, its timers and its animations `SLOW` times slower.
+async function slowDown(context) {
+  if (SLOW === 1) return;
+  await context.addInitScript((slow) => {
+    const { performance, setTimeout, setInterval, requestAnimationFrame } = window;
+    const own = Date;
+    const [from, day] = [performance.now(), Date.now()];
+    const real = performance.now.bind(performance);
+    const passed = (now) => from + (now - from) / slow;
+    performance.now = () => passed(real());
+    window.Date = class extends own {
+      constructor(...when) {
+        super(...(when.length > 0 ? when : [window.Date.now()]));
+      }
+      static now() {
+        return Math.round(day + (real() - from) / slow);
+      }
+    };
+    window.setTimeout = (task, ms = 0, ...more) => setTimeout(task, ms * slow, ...more);
+    window.setInterval = (task, ms = 0, ...more) => setInterval(task, ms * slow, ...more);
+    window.requestAnimationFrame = (task) => requestAnimationFrame((now) => task(passed(now)));
+  }, SLOW);
+}
+
 // A light ring where a finger taps (in the top layer, over an open window),
 // then the tap.
 async function tap(page, target) {
@@ -144,29 +175,38 @@ async function tap(page, target) {
       { duration: 650, easing: 'ease-out' },
     ).finished.then(() => ring.remove());
   }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-  await page.waitForTimeout(170);
+  await rest(page, 170);
   await locator.click();
 }
 
 // Where the page shows under the top bar on the phone, in CSS pixels.
 const UNDER_BAR = 186;
 
-// Scrolled smoothly: the page, or the open window (#sheet), so that
-// `selector` stands `at` CSS pixels from the screen's top (by default just
-// under the top bar).
+// Scrolled smoothly, in SCROLL milliseconds of the page's clock: the page, or the
+// open window (#sheet), so that `selector` stands `at` CSS pixels from the
+// screen's top (by default just under the top bar).
+const SCROLL = 600;
 async function scrollTo(page, selector, at = UNDER_BAR) {
   await page.evaluate(
-    ({ selector, at }) => {
+    ({ selector, at, SCROLL }) => {
       const element = document.querySelector(selector);
-      if (!element) return;
-      const sheet = element.closest('#sheet');
-      const scroller = sheet ?? document.scrollingElement;
-      const top = element.getBoundingClientRect().top;
-      scroller.scrollBy({ top: top - at, behavior: 'smooth' });
+      if (!element) return null;
+      const scroller = element.closest('#sheet') ?? document.scrollingElement;
+      const from = scroller.scrollTop;
+      const by = element.getBoundingClientRect().top - at;
+      const start = performance.now();
+      return new Promise((done) => {
+        const step = () => {
+          const part = Math.min(1, (performance.now() - start) / SCROLL);
+          scroller.scrollTo({ top: from + by * part * part * (3 - 2 * part), behavior: 'instant' });
+          if (part < 1) requestAnimationFrame(step);
+          else done();
+        };
+        step();
+      });
     },
-    { selector, at },
+    { selector, at, SCROLL },
   );
-  await page.waitForTimeout(600);
 }
 
 // The frame's top (CSS pixels) that shows `selector` `margin` pixels under
@@ -186,6 +226,20 @@ async function frameEnd(page, selector, margin = 16) {
   return onScreen(bottom + margin - CLIP.height);
 }
 
+// Where `selector` will stand once it is scrolled to `at`: short of it if the
+// page (or the open window) ends before.
+const reach = (page, selector, at) =>
+  page.evaluate(
+    ({ selector, at }) => {
+      const element = document.querySelector(selector);
+      const scroller = element.closest('#sheet') ?? document.scrollingElement;
+      const { top } = element.getBoundingClientRect();
+      const left = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+      return top - Math.max(-scroller.scrollTop, Math.min(left, top - at));
+    },
+    { selector, at },
+  );
+
 // The browser's frames while `steps` plays: each kept as a PNG with when it
 // was painted; `cam(top)` moves the clip's frame to `top` from then on.
 async function film(page, folder, steps) {
@@ -201,32 +255,38 @@ async function film(page, folder, steps) {
   });
   const marks = [];
   const now = () => Date.now() / 1000;
+  if (SLOW > 1) {
+    await cdp.send('Animation.enable');
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / SLOW });
+  }
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
-  await page.waitForTimeout(300);
+  await rest(page, 300);
   const start = now();
-  await steps({ cam: async (top) => marks.push({ at: now() - start, top }) });
+  await steps({ cam: async (top) => marks.push({ at: (now() - start) / SLOW, top }) });
   const end = now();
   await cdp.send('Page.stopScreencast');
   await cdp.detach();
-  return { frames, marks, start, end };
+  // In the clip's own time.
+  const timed = frames.map(({ file, at }) => ({ file, at: start + (at - start) / SLOW }));
+  return { frames: timed, marks, start, end: start + (end - start) / SLOW };
 }
 
-// The clip from the frames: each shown until the next one was painted, at
-// FPS, cut to CLIP at the frame's top as `cam` moved it (smoothly, over PAN
-// seconds), faded in and out, as H.264.
+// The clip from the frames: at FPS, for each moment the last one painted by
+// then, cut to CLIP at the frame's top as `cam` moved it (smoothly, over PAN
+// seconds), faded in and out, as H.264. The moments are picked here, as
+// ffmpeg's own list of pictures knows only 25 of them in a second, and every
+// sixth frame of a scroll stood still.
 function encode({ frames, marks, start, end }, folder, file) {
   const kept = frames.filter((frame) => frame.at <= end);
   const first = kept.findLastIndex((frame) => frame.at <= start);
   const used = kept.slice(Math.max(0, first));
   const duration = end - start;
-  const list = ['ffconcat version 1.0'];
-  used.forEach((frame, index) => {
-    const from = Math.max(start, frame.at);
-    const until = index + 1 < used.length ? Math.max(start, used[index + 1].at) : end;
-    list.push(`file '${path.basename(frame.file)}'`, `duration ${Math.max(0.001, until - from).toFixed(4)}`);
-  });
-  list.push(`file '${path.basename(used.at(-1).file)}'`);
-  fs.writeFileSync(path.join(folder, 'frames.txt'), `${list.join('\n')}\n`);
+  for (let count = 0, shown = 0; count < Math.round(duration * FPS); count += 1) {
+    while (shown + 1 < used.length && used[shown + 1].at <= start + count / FPS) shown += 1;
+    const moment = path.join(folder, `m${String(count).padStart(5, '0')}.png`);
+    fs.rmSync(moment, { force: true });
+    fs.symlinkSync(path.basename(used[shown].file), moment);
+  }
   const scale = PHONE.scale;
   const [base, ...moves] = marks.length > 0 ? marks : [{ at: 0, top: 0 }];
   const ease = (at) => {
@@ -240,7 +300,6 @@ function encode({ frames, marks, start, end }, folder, file) {
     last = move.top;
   }
   const filter = [
-    `fps=${FPS}`,
     `scale=${PHONE.width * scale}:${PHONE.height * scale}:flags=neighbor`,
     `crop=${CLIP.width * scale}:${CLIP.height * scale}:0:'${y}'`,
     `fade=t=in:st=0:d=0.25`,
@@ -251,7 +310,7 @@ function encode({ frames, marks, start, end }, folder, file) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   execFileSync(
     'ffmpeg',
-    ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(folder, 'frames.txt'), '-filter_script:v', path.join(folder, 'filter.txt'), '-t', duration.toFixed(3), '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file],
+    ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(folder, 'm%05d.png'), '-filter_script:v', path.join(folder, 'filter.txt'), '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file],
     { stdio: ['ignore', 'inherit', 'inherit'] },
   );
 }
@@ -264,19 +323,18 @@ const me = `(SELECT id FROM characters WHERE name = '${NAME}')`;
 const lay = (stamp, options = {}, more = []) => sql([...siegeSql({ leader: NAME, members: MEMBERS, stamp, now: Date.now(), ...options }), ...more].join('; '));
 const weak = (tag) => `UPDATE characters SET level = 40 WHERE name IN (${RIVALS[tag].members.map(([name]) => quote(name)).join(', ')})`;
 
-// Each clip: how its sieges are laid, the side shown and its steps.
 // The frame moved to where `selector` will stand once the page (or the open
 // window) has scrolled it to `at`, by default just under the top bar, while
-// it scrolls; then set right if the scroll stopped short (at the page's
-// end).
+// it scrolls; then set right if the page has changed on the way.
 async function bring(page, cam, selector, at = UNDER_BAR, margin = 16) {
-  const planned = onScreen(at - margin);
+  const planned = onScreen((await reach(page, selector, at)) - margin);
   await cam(planned);
   await scrollTo(page, selector, at);
   const found = await frameOn(page, selector, margin);
   if (Math.abs(found - planned) > 4) await cam(found);
 }
 
+// Each clip: how its sieges are laid, the side shown and its steps.
 const CLIPS = {
   // The attack on its fifth turn, the character's own order of it taken
   // back: "Wydaj rozkaz", the Brama on the field, "Szturm", "Wydaj rozkaz",
@@ -284,28 +342,28 @@ const CLIPS = {
   order: {
     lay: (stamp) => lay(stamp, {}, [`DELETE FROM guild_siege_orders WHERE character_id = ${me} AND turn = 5`]),
     side: 'attack',
-    before: (page) => scrollTo(page, '.siege-head'),
+    before: (page) => scrollTo(page, '.siege-order', 330),
     async play(page, cam) {
       await cam(await frameEnd(page, '.siege-order'));
-      await page.waitForTimeout(1100);
+      await rest(page, 1100);
       await tap(page, '.siege-give');
-      await page.waitForTimeout(600);
+      await rest(page, 600);
       await cam(await frameOn(page, '#sheet .siege-sheet-field', 70));
-      await page.waitForTimeout(700);
+      await rest(page, 700);
       await tap(page, '#sheet .siege-field--pick [data-section="gate"]');
-      await page.waitForTimeout(600);
+      await rest(page, 600);
       await bring(page, cam, '#sheet .siege-ways', 300, 40);
-      await page.waitForTimeout(400);
+      await rest(page, 400);
       await tap(page, '#sheet .siege-way[data-way="storm"]');
-      await page.waitForTimeout(400);
+      await rest(page, 400);
       await bring(page, cam, '#sheet .siege-sheet-summary', 520, 200);
-      await page.waitForTimeout(1000);
+      await rest(page, 1000);
       await tap(page, '#sheet .siege-send');
-      await page.waitForTimeout(300);
+      await rest(page, 300);
       await cam(0);
-      await page.waitForTimeout(1100);
+      await rest(page, 1100);
       await bring(page, cam, '.siege-order');
-      await page.waitForTimeout(1400);
+      await rest(page, 1400);
     },
   },
   // The same attack: the guild's orders on the field and by section, the
@@ -315,22 +373,29 @@ const CLIPS = {
     side: 'attack',
     before: (page) => scrollTo(page, '.siege-field-card'),
     async play(page, cam) {
+      // The castle is taller than the clip: its upper part, then down to the Brama,
+      // where the frame stays as the orders come up under it.
       await cam(await frameOn(page, '.siege-field-card'));
-      await page.waitForTimeout(1500);
-      await bring(page, cam, '.siege-orders');
-      await page.waitForTimeout(1300);
-      await bring(page, cam, '.siege-results');
-      await page.waitForTimeout(900);
+      await rest(page, 700);
+      const low = await frameEnd(page, '.siege-field-card');
+      await cam(low);
+      await rest(page, 1000);
+      await bring(page, cam, '.siege-orders', low + 16);
+      await rest(page, 1100);
+      await bring(page, cam, '.siege-results', low + 16);
+      await rest(page, 700);
       await tap(page, '.siege-clashes > summary');
-      await page.waitForTimeout(400);
+      await rest(page, 300);
       await tap(page, '.siege-clashes > .siege-clash > summary');
-      await page.waitForTimeout(300);
+      await rest(page, 200);
       await bring(page, cam, '.siege-clashes');
-      await page.waitForTimeout(700);
+      await rest(page, 500);
       await tap(page, '.siege-clashes .siege-pair button');
-      await page.waitForTimeout(500);
+      // As soon as the window has come up.
+      await page.locator('#sheet .sheet-title').waitFor();
+      await rest(page, 260);
       await cam(await frameOn(page, '#sheet .sheet-title', 20));
-      await page.waitForTimeout(3500);
+      await rest(page, 3500);
     },
   },
   // The attack's machines: "Wpłać" on the Katapulta, "Do końca" for both
@@ -341,25 +406,24 @@ const CLIPS = {
     before: (page) => scrollTo(page, '.siege-machines'),
     async play(page, cam) {
       await cam(await frameOn(page, '.siege-machines'));
-      await page.waitForTimeout(1300);
+      await rest(page, 1300);
       await tap(page, '.siege-machine-donate');
-      await page.waitForTimeout(500);
+      await rest(page, 500);
       await cam(await frameOn(page, '#sheet .sheet-title', 20));
-      await page.waitForTimeout(600);
-      for (const rest of await page.locator('#sheet .guild-seat-quick--rest').all()) {
-        await tap(page, rest);
-        await page.waitForTimeout(400);
+      await rest(page, 600);
+      for (const button of await page.locator('#sheet .guild-seat-quick--rest').all()) {
+        await tap(page, button);
+        await rest(page, 600);
       }
-      await bring(page, cam, '#sheet .siege-donate-send', 560, 300);
-      await page.waitForTimeout(200);
+      await rest(page, 500);
       await tap(page, '#sheet .siege-donate-send');
-      await page.waitForTimeout(500);
+      await rest(page, 500);
       await cam(await frameOn(page, '#sheet .sheet-title', 20));
-      await page.waitForTimeout(900);
+      await rest(page, 900);
       await tap(page, '#sheet .sheet-actions .button--system');
-      await page.waitForTimeout(200);
+      await rest(page, 200);
       await bring(page, cam, '.siege-machines');
-      await page.waitForTimeout(1900);
+      await rest(page, 1900);
     },
   },
   // The attack at the Sala Narad, its turn before fought by the champions
@@ -371,25 +435,25 @@ const CLIPS = {
     before: (page) => scrollTo(page, '.siege-hall'),
     async play(page, cam) {
       await cam(await frameOn(page, '.siege-hall'));
-      await page.waitForTimeout(1500);
+      await rest(page, 1400);
       await tap(page, '.siege-champions-set');
-      await page.waitForTimeout(500);
+      await rest(page, 500);
       await cam(await frameOn(page, '#sheet .sheet-title', 20));
-      await page.waitForTimeout(600);
+      await rest(page, 600);
       await bring(page, cam, '#sheet .siege-members', 360, 220);
       for (const member of (await page.locator('#sheet .siege-member').all()).slice(0, 5)) {
         await tap(page, member);
-        await page.waitForTimeout(330);
+        await rest(page, 330);
       }
-      await page.waitForTimeout(300);
+      await rest(page, 300);
       await bring(page, cam, '#sheet .siege-champions-save', 560, 320);
-      await page.waitForTimeout(300);
+      await rest(page, 300);
       await tap(page, '#sheet .siege-champions-save');
-      await page.waitForTimeout(200);
+      await rest(page, 200);
       await bring(page, cam, '.siege-hall');
-      await page.waitForTimeout(1300);
+      await rest(page, 1100);
       await bring(page, cam, '.siege-hall .siege-fights', 300, 130);
-      await page.waitForTimeout(1800);
+      await rest(page, 1700);
     },
   },
   // The attack at the Sala Narad against a fort of weak defenders: its
@@ -401,13 +465,13 @@ const CLIPS = {
     before: (page) => scrollTo(page, '.siege-head'),
     async play(page, cam) {
       await cam(await frameOn(page, '.siege-head'));
-      await page.waitForTimeout(2000);
+      await rest(page, 2000);
       await bring(page, cam, '.siege-end');
-      await page.waitForTimeout(2400);
+      await rest(page, 2400);
       await bring(page, cam, '.siege-hall-outcome', 420, 250);
-      await page.waitForTimeout(1500);
+      await rest(page, 1500);
       await bring(page, cam, '.siege-banner', 420, 250);
-      await page.waitForTimeout(2100);
+      await rest(page, 2100);
     },
   },
 };
@@ -439,6 +503,12 @@ async function main() {
         localStorage.setItem('insight.language', lang);
         for (const key of Object.keys(localStorage)) if (key.startsWith('insight-fold-siege-')) localStorage.removeItem(key);
       }, lang);
+      await slowDown(context);
+      // No winter look, whatever the day.
+      await context.route('**/api/**', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replaceAll('"winterLook":true', '"winterLook":false') });
+      });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -447,17 +517,23 @@ async function main() {
         await page.goto(`${BASE}/?siege=${clip.side}#/gildia/siege`);
         await page.locator('.siege-field').first().waitFor({ timeout: 20000 });
         // December's snow and the tabs at the screen's edges (the winter
-        // calendar's), and the chat's bubble, which floats over the page:
-        // none of them is the siege's.
-        await page.addStyleTag({ content: '.snowfall, .edge-tabs, .chat-bubble, .chat-bubble-bin { display: none !important; }' });
-        await page.waitForTimeout(1500);
+        // calendar's), the chat's bubble and the way back to the top, which
+        // float over the page, and the bar at the screen's bottom, which the
+        // clip would show for a blink as a window closes: none of them is the
+        // siege's. The page keeps its length too, which grows as the way back
+        // to the top shows, in the middle of a scroll.
+        await page.addStyleTag({
+          content:
+            '.snowfall, .edge-tabs, .chat-bubble, .chat-bubble-bin, .top-button, #nav-main { display: none !important; } .screen--game { padding-bottom: calc(var(--nav-height) + 28px) !important; }',
+        });
+        await rest(page, 1500);
         // Where the clip starts, scrolled to before it is filmed.
         await clip.before(page);
         if (PROBE) {
           // What each move of the clip's frame shows, without the clip.
           let shot = 0;
           const cam = async (top) => {
-            await page.waitForTimeout(350);
+            await rest(page, 350);
             await page.screenshot({ path: path.join(FRAMES, `probe-${lang}-${id}-${shot++}.png`), clip: { x: 0, y: top, width: CLIP.width, height: CLIP.height } });
           };
           await clip.play(page, cam);
