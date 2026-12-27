@@ -1440,7 +1440,7 @@
       "kind": "heal",
       "cooldown": 8,
       "mana": 200,
-      "params": { "heal": [0.12, 0.16], "party": true, "hot": [0.02, 0.027], "hotTurns": 3 }
+      "params": { "heal": [0.12, 0.14], "party": true, "hot": [0.02, 0.025], "hotTurns": 3 }
     },
     {
       "id": "miracle",

@@ -187,10 +187,12 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
 
 describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
   const cesarz = fighter('shadow', 400, 0, 'poisoned-blade', 'Cesarz');
-  // A rival whose blows fell a knight before its time: since 26.12.2026 the
-  // knights stand more of them in a duel (a Niepowstrzymany felled one in 32).
   const foe = fighter('shadow', 400, 1, 'shadow-dance', 'Rywal');
   const legion = content.skillsById['eternal-legion'];
+  // The knights with a fifth of their HP: since 26.12.2026, when the HP grew
+  // with the level and theirs with it, they stand every blow of a duel their
+  // six moves long, and here they are to fall.
+  const brittle = { ...content, skillsById: { ...content.skillsById, 'eternal-legion': { ...legion, params: { ...legion.params, hp: legion.params.hp.map((share) => share / 5) } } } };
 
   test('a knight that falls rises again at the Cesarz\'s next move with half of its HP while its 6 moves run, and its card keeps its full HP', () => {
     assert.equal(cesarz.character.evolution, 'navia-emperor');
@@ -198,7 +200,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
     let returns = 0;
     let late = 0;
     for (let seed = 0; seed < 32 || (late === 0 && seed < 400); seed++) {
-      const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, content).fight;
+      const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, brittle).fight;
       const moves = movesOf(events, 'a0');
       const times = moves.map((move) => move.t);
       let called = null;
