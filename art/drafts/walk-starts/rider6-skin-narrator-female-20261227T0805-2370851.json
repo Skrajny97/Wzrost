@@ -1,0 +1,31 @@
+{
+  "id": "rider6-skin-narrator-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "The Narrator, a young woman, riding, the same woman as on the portrait at first sight. Her face is open and light, clear and sharp, in soft daylight: a fair forehead, a fine brown brow, one clear green-turquoise eye with a little white in it under a dark lash line, a light smooth cheek, a small straight nose, red lips, a soft round chin, light natural skin. A soft hood of dark indigo cloth sits far back on her small head; under its thin even golden brim her golden hair shows over the brow. Two long wavy golden locks fall out of the hood: the near one from the temple past the cheek and down over her breast to the waist, of the far one a part shows behind the chin. Between them at the throat sits a round golden clasp. The hood goes over into a long indigo cloak over her near shoulder that hangs calm behind the saddle to the height of the boot, with one thin golden border, open inside as a deep blue night sky with small silver stars and one thin golden constellation. A close charcoal coat with silver embroidery on the breast, a small waist, the skirt of the coat with a thin silver edge over the thigh, a slim sleeve with a silver cuff, a slender bare closed hand; a small old brown leather book with golden corners at her hip. Slim dark trousers, a high slim charcoal boot. She sits upright, with a straight back, on a saddle that is not drawn, seen exactly from the side in strict profile, facing right. The near forearm reaches level forward, the hand holds short thin brown reins that end just in front of it. One leg only: the thigh lies level forward to the bent knee, from it the lower leg hangs straight down to one whole foot, toes to the right; no second foot. Everything hangs calm. The whole figure inside the image with room around it, nothing cut off; no horse, no saddle, no weapon, no background. One whole figure painted in one go, a crisp dark outline, the face in its own whole pixels, no blur.",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/insight6-nw.png",
+      "usage": "this same rider almost finished, drawn on these very pixels: keep everything exactly as it is, the pose, the place, the size, the open hood with its even golden brim, the face, the two golden locks, the clasp, the coat, the slim arm with the hand on the reins, the book, the one leg with its boot, the cloak at rest with its stars, all colours; paint the whole rider once more, crisp, every joint natural and whole, with the face as clear as here"
+    },
+    {
+      "path": "art/inputs/riders/insight6-nw-head.png",
+      "usage": "her head from the side, accepted, enlarged four times: exactly this open light face, this brow, this green-turquoise eye with its white and dark lashes, this nose, these red lips, this hair under the brim; not this size"
+    },
+    {
+      "path": "art/inputs/riders/insight6-walk-nw.png",
+      "usage": "the same woman walking, accepted: exactly this head, hair, clothes and colours; not the walking legs, not the hanging arm"
+    },
+    {
+      "path": "art/inputs/walks/skin2-narrator-female-look.png",
+      "usage": "the same woman from the front: the look in detail; not the standing pose, not the front view, nothing held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804477477868398
+  },
+  "images": 4
+}
