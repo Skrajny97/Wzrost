@@ -198,7 +198,12 @@ for (const [title, filter] of [
   ['błędy w logu', { key: '$metadata.level', operation: 'eq', type: 'string', value: 'error' }],
 ]) {
   const { status, rows } = await byAddress(`errors-${filter.key.split('.').at(-1)}`, [['razy', 'count']], [filter]);
-  console.log(`${title} w ${SPAN} godzin: ${status}, razem ${rows.reduce((sum, [, row]) => sum + (row.razy ?? 0), 0)}`);
+  // No sum of what the key may not read: it would say there were none.
+  if (!status.startsWith('200')) {
+    console.log(`${title}: nie do odczytania (${status}), liczby błędów z całego dnia są wyżej`);
+    continue;
+  }
+  console.log(`${title} w ${SPAN} godzin: razem ${rows.reduce((sum, [, row]) => sum + (row.razy ?? 0), 0)}`);
   for (const [place, row] of rows.slice(0, 20)) console.log(`${title} | ${Math.round(row.razy)} razy | ${place}`);
 }
 
