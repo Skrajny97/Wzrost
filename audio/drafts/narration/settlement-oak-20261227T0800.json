@@ -1,0 +1,17 @@
+{
+  "id": "settlement-oak",
+  "payload": {
+    "text": "Dąb Bractw budzi się dla tych, którzy wiele już przeszli. Zlecenia, listy gończe i podarunki dla mieszkańców sprawiają, że dojrzewają na nim żołędzie. Za każdy wybierzesz jeden przywilej, który pomoże Ci w dalszych przygodach. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/settlement-oak-20261227T0800-0.mp3",
+    "audio/drafts/narration/settlement-oak-20261227T0800-1.mp3"
+  ],
+  "credits": 470
+}
