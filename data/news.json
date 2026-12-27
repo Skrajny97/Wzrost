@@ -3653,6 +3653,11 @@
       "id": "0.8.93",
       "title": "Wersja 0.8.93",
       "body": "- Gra znowu uruchamia się na iPhone’ach i iPadach z systemem starszym niż 16.4. Nie działała na nich od rana, od wersji 0.8.91. Przepraszamy.\n- Na najwęższych telefonach duże HP mieści się w jednej linii."
+    },
+    {
+      "id": "0.8.94",
+      "title": "Wersja 0.8.94",
+      "body": "- Leże Bestii: bossowie, także Nemezis, mają o 10% więcej HP. Zmiana działa od najbliższego bossa, który przyjdzie."
     }
   ]
 }

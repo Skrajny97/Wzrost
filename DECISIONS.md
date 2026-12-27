@@ -24124,3 +24124,15 @@ Autor: „To pokazuj w grze obok pierwszej darmowej ile będzie kosztować kolej
 ## Starsze iPhone’y: bez wzorców, których Safari nie umie przeczytać (27.12.2026, od 0.8.93)
 
 Od 0.8.91 (27.12.2026, 9:10 UTC) do 0.8.92 gra nie uruchamiała się na Safari starszym niż 16.4. Strona „Autorskiego Wglądu” miała wyrażenie regularne z lookbehind (`(?<=…)`). Gra wychodzi jako jeden połączony skrypt, więc takie miejsce na jednej stronie zatrzymuje całą. Wyrażenie jest napisane inaczej i daje te same napisy, a `test/old-safari.test.js` pilnuje, żeby takie wzorce i bloki `static { }` nie wróciły.
+
+## Leże Bestii: więcej HP bossów (27.12.2026, od 0.8.94)
+
+Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te Bestie, szczególnie Nemezis”, a po propozycji dłuższego stania bossów (3728): „weź to sprawdź po ilu osobach pada średnio aktualnie w grze rzeczywiście boss i zwiększ hp procentowo po prostu”.
+
+1. **Policzone w grze** (27.12.2026, 11:58; `tools/gate-census.mjs` na gałęzi roboczej, gildie z co najmniej 8 aktywnymi). Zwykły boss z 25 i 26.12 padał o 13:32, gdy zaatakowały go 24 z 33 osób w gildii (74%). Dzisiejsze Nemezis padło w czterech gildiach o 10:51 po atakach 22 z 35 osób (64%). Każda z nich zużyła prawie wszystkie trzy ataki.
+2. **Wszyscy bossowie mają o 10% więcej HP** (`gate.moreHp`). Zwykły boss potrzebuje teraz około 28 z 33 osób. Kto nie zdąży w jego dniu, kończy go po północy, bo ten czeka. Nemezis ma tylko niedzielę.
+   Więcej się nie da bez dłuższego czasu. W symulacji gildii z 20 aktywnymi osobami Nemezis z HP wyższym o 10% pada w 6 na 10 niedziel, gdy zaatakują wszyscy, a z HP wyższym o 20% już tylko w 1 na 10. Zwykły boss z HP wyższym o 15% nie padłby w swoim dniu w większości aktywnych gildii.
+   Dzisiejsze Nemezis padało szybciej także dlatego, że jego HP policzyło się o północy, a od 10:12 ataki są przez nowy balans (0.8.91) około 1,2 raza mocniejsze. Następni bossowie liczą się już z nowych ataków.
+3. **Małe gildie:** procent liczy się w całości od dziesięciu aktywnych osób, przy mniejszej liczbie odpowiednio mniej, a przy jednej wcale. Jedna osoba ma trzy ataki na dobę, a kilka osób ma mniej podcięć niż duża gildia, więc przy pełnym procencie nie pokonałyby Nemezis.
+4. Pasek liczy się, gdy boss przychodzi, więc zmiana działa od pierwszego bossa po wdrożeniu, a ci, którzy już stoją, zostają bez zmian.
+5. Po kilku dniach trzeba policzyć gildie jeszcze raz. Jeśli autor zechce mocniejszego Nemezis, potrzebuje ono więcej niż jednego dnia.

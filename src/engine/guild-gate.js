@@ -48,7 +48,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, fullCrew: number, days: GateTuning[], week: GateTuning, pool: GatePool, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
+ * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, fullCrew: number, moreHp: { crew: number, day: number, week: number }, days: GateTuning[], week: GateTuning, pool: GatePool, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
  */
 const rules = (content) => content.guilds.gate;
 
@@ -210,14 +210,22 @@ export function gateStrength(measured, before, content) {
 // of another player's member (strikePower), so a member counted alone never
 // has one, and two or three have fewer than the bar of a big guild takes
 // for granted: with the whole of it, a guild of two needed more than the six
-// attacks it has in a day, the podcięcia played perfectly.
+// attacks it has in a day, the podcięcia played perfectly. On top of it the
+// percent every boss got on 27.12.2026 (`moreHp`, the days' and the week's by
+// the boss's `stage`; the author: „zwiększ hp procentowo po prostu”), in whole
+// from its own `crew` on, and for fewer by as much less in the same way.
 /**
  * @param {number} counted
  * @param {Content} content
+ * @param {number} [stage]
  * @returns {number}
  */
-export const gateHpGrowth = (counted, content) =>
-  1 + (strikeHpGrowth(content) - 1) * Math.min(1, Math.max(0, (counted - 1) / Math.max(1, rules(content).fullCrew - 1)));
+export function gateHpGrowth(counted, content, stage = 1) {
+  const { fullCrew, moreHp } = rules(content);
+  const part = (/** @type {number} */ crew) => Math.min(1, Math.max(0, (counted - 1) / Math.max(1, crew - 1)));
+  const more = gateWeekly(stage, content) ? moreHp.week : moreHp.day;
+  return (1 + (strikeHpGrowth(content) - 1) * part(fullCrew)) * (1 + (more - 1) * part(moreHp.crew));
+}
 
 // The bar of the boss of `stage` for the members counted (`strengths`,
 // gateStrength) at the guild's `level`: the stage's attacks of each, times
@@ -229,7 +237,7 @@ export const gateHpGrowth = (counted, content) =>
  */
 export function gateMaxHp({ stage, level, strengths }, content) {
   const sum = strengths.reduce((total, one) => total + one, 0);
-  return Math.max(1, Math.round(gateTuning(stage, content).attacks * sum * gateTypical(level, content) * gateHpGrowth(strengths.length, content)));
+  return Math.max(1, Math.round(gateTuning(stage, content).attacks * sum * gateTypical(level, content) * gateHpGrowth(strengths.length, content, stage)));
 }
 
 // Where each boss of the week stands on the day `day` (0 Monday to 6

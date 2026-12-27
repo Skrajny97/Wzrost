@@ -2885,6 +2885,10 @@
     "0.8.93": {
       "title": "Version 0.8.93",
       "body": "- The game starts again on iPhones and iPads with a system older than 16.4. It had not worked there since this morning, since version 0.8.91. We are sorry.\n- On the narrowest phones a large HP fits on one line."
+    },
+    "0.8.94": {
+      "title": "Version 0.8.94",
+      "body": "- Beast's Lair: the bosses, Nemesis too, have 10% more HP. It works from the next boss that comes."
     }
   }
 }
