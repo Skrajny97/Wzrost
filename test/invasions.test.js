@@ -1,7 +1,7 @@
 // Najazdy (src/engine/invasions.js, src/server/invasions.js; DECISIONS.md,
 // „Najazdy”): in the engine, who may be invaded, how strong each side is, the
-// Kara Najeźdźcy, the chance and what a win brings, with a few real fights
-// to see that they are fair; through the API, the free first choice and its
+// Kara Najeźdźcy and its Wzmocnienie by trial fights, the chance and what a
+// win brings, with a few real fights to see that they are fair; through the API, the free first choice and its
 // paid change, the list, the attack and its limits, the last fight on the
 // explorer's report, the toll or the Skrzynia Szczeliny, the Najeźdźca's
 // spoils, the rewards, the rewanż, the exploration that ends without a
@@ -14,6 +14,7 @@ import { companionPower, createRng, questPeriod, simulateHunt } from '../src/eng
 import { hpGrowth } from '../src/engine/formulas.js';
 import {
   explorerPower,
+  foreseenSide,
   honorRank,
   invaderPenalty,
   invasionBand,
@@ -27,10 +28,12 @@ import {
   invasionReach,
   invasionRules,
   invasionSide,
+  invasionSideWord,
   invasionsLeft,
   invasionThreat,
   invasionTime,
   invasionToll,
+  invasionTrials,
   levelStrength,
   tollShare,
   invasionWorth,
@@ -161,25 +164,25 @@ describe('how strong each side is', () => {
 });
 
 describe('the Kara Najeźdźcy and the chance', () => {
-  const { edge } = rules.penalty;
+  const { edge, most, boost } = rules.penalty;
 
-  test('none for one weaker, next to none for an equal, and to one stronger it leaves the same strength', () => {
-    for (const ratio of [0.3, 0.8, edge]) assert.equal(invaderPenalty(ratio, content), 0);
-    assert.ok(invaderPenalty(1, content) <= 0.06);
-    for (const ratio of [1, 1.3, 1.7, 2.4, 5]) {
+  // Below zero it strengthens (the author, 27.12.2026: „Niech kara może być
+  // też ujemna, jeśli Najeźdźca jest słabszy niż Obrońca”).
+  test('it leaves both with the same strength: less for one stronger, more for one weaker, as far as its limits', () => {
+    assert.equal(invaderPenalty(edge, content), 0);
+    for (const ratio of [0.5, 0.6, 0.8, 1, 1.3, 1.7, 2.4, 5]) {
       const penalty = invaderPenalty(ratio, content);
-      assert.ok(Math.abs(ratio * (1 - penalty) - edge) < ratio * 0.006, `${ratio}: −${penalty}`);
+      assert.equal(Math.sign(penalty), Math.sign(ratio - edge), `${ratio}: ${penalty}`);
+      assert.ok(Math.abs(ratio * (1 - penalty) - edge) < ratio * 0.006, `${ratio}: ${penalty}`);
     }
+    assert.equal(invaderPenalty(0.01, content), -boost);
+    assert.equal(invaderPenalty(1000, content), most);
   });
 
-  test('the chance grows with the strength up to that edge and no further', () => {
-    const chances = [0.6, 0.75, 0.85, rules.strength.even, edge, 2, 9].map((ratio) => invasionChance(ratio, content));
-    for (let index = 1; index < 5; index += 1) assert.ok(chances[index] > chances[index - 1]);
-    assert.ok(Math.abs(chances[3] - 0.5) < 1e-9);
-    assert.equal(chances[4], chances[6]);
-    // So the defence always has about one chance in two (two in five up to
-    // 25.12.2026).
-    assert.ok(chances[6] > 0.5 && chances[6] < 0.55);
+  test('so the chance is one in two, but past those limits', () => {
+    for (const ratio of [edge / (1 + boost), 0.6, 0.85, edge, 2, 9]) assert.ok(Math.abs(invasionChance(ratio, content) - 0.5) < 1e-9, `${ratio}`);
+    const past = [0.1, 0.3, edge / (1 + boost), edge / (1 - most), 12, 20].map((ratio) => invasionChance(ratio, content));
+    assert.ok(past[0] < past[1] && past[1] < past[2] && past[3] < past[4] && past[4] < past[5], `${past}`);
     assert.deepEqual([0.58, 0.55, 0.5, 0.4, 0.3, 0.2, 0.1].map((chance) => invasionThreat(chance, content)), ['low', 'low', 'moderate', 'moderate', 'high', 'high', 'very-high']);
   });
 
@@ -188,6 +191,58 @@ describe('the Kara Najeźdźcy and the chance', () => {
     assert.equal(invasionReach(rules.strength.least, content), null);
     assert.equal(invasionReach(edge / (1 - rules.penalty.most), content), null);
     assert.equal(invasionReach((edge / (1 - rules.penalty.most)) * 1.1, content), 'weak');
+  });
+
+  test('the list says of a side whether it is weaker, similar or stronger', () => {
+    assert.deepEqual([0.6, 0.7, 0.9, 1.1, 1.3, 5].map((ratio) => invasionSideWord(ratio, content)), ['stronger', 'stronger', 'similar', 'similar', 'weaker', 'weaker']);
+  });
+});
+
+describe('the trial fights', () => {
+  const explorer = { ...fighter('warrior', 60), share: 1 };
+  const last = { explorer, mates: companions(60, 1).map((companion) => ({ companion, share: 1 })), invader: fighter('mage', 60, 'Bolek'), seed: 'trip:7' };
+  const tried = (more, reckoned = 1) => invasionTrials({ ...last, ...more, reckoned }, content);
+  const won = (more, penalty) => average(Array.from({ length: 60 }, (_, seed) => Number(invasionFight({ ...last, ...more, penalty, seed }, content, { record: false }).winner === 'invader')));
+
+  test('the same look finds the same, and about the same from a wrong first guess', () => {
+    const ratio = tried({});
+    assert.equal(tried({}), ratio);
+    for (const guess of [0.6, 1.7, 3]) assert.ok(Math.abs(Math.log(tried({}, guess) / ratio)) < 0.15, `${guess}: ${tried({}, guess)} and ${ratio}`);
+  });
+
+  test('with the penalty or the strengthening they find, either side wins as often', () => {
+    const strong = { invader: fighter('warrior', 70, 'Bolek', 'best'), mates: [] };
+    const weak = { invader: fighter('archer', 60, 'Bolek', 'low') };
+    const penalties = [strong, weak].map((more) => invaderPenalty(tried(more), content));
+    assert.ok(penalties[0] > 0.1 && penalties[1] < -0.1, `${penalties}`);
+    for (const [index, more] of [strong, weak].entries()) {
+      const share = won(more, penalties[index]);
+      assert.ok(share > 0.2 && share < 0.8, `${penalties[index]}: ${share}`);
+    }
+  });
+
+  // The author, 27.12.2026: „Dolicz mikstury obrońcy do jego siły”.
+  test('the potions left and those who went along make the side stronger', () => {
+    const potions = { [content.potions.filter((one) => one.effect.heal).at(-1).id]: 1, [content.potions.filter((one) => one.effect.revive).at(-1).id]: 1 };
+    const ratio = tried({});
+    assert.ok(tried({ explorer: { ...explorer, potions, healBelow: 0.4 } }) < ratio * 0.95);
+    assert.ok(tried({ mates: [] }) > ratio * 1.05);
+  });
+
+  test('where the strengthening goes no further, the ratio says how seldom the Najeźdźca wins', () => {
+    const ratio = tried({ mates: companions(60, 2).map((companion) => ({ companion, share: 1 })), invader: fighter('cleric', 40, 'Bolek', 'casual') });
+    assert.equal(invaderPenalty(ratio, content), -rules.penalty.boost);
+    assert.ok(invasionChance(ratio, content) < 0.2, `${invasionChance(ratio, content)}`);
+  });
+
+  test('an exploration that ends in a faint is tried as one worn as usual', () => {
+    const own = fighter('archer', 60);
+    const party = { fighter: own, companions: companions(60, 2), potions: { healing: 2 }, healBelow: 0.5 };
+    const side = foreseenSide(hunt([0, 0, 0], { result: 'fainted', manaEnd: 0 }), party, content);
+    const { usualShare } = rules.target;
+    assert.deepEqual([side.explorer.share, side.explorer.mana, side.explorer.potions, side.explorer.healBelow], [usualShare, null, { healing: 2 }, 0.5]);
+    assert.deepEqual(side.mates.map((mate) => mate.share), [usualShare, usualShare]);
+    assert.deepEqual(foreseenSide(hunt([0.5, 1, 1]), party, content), invasionSide(hunt([0.5, 1, 1]), party));
   });
 });
 
@@ -214,40 +269,39 @@ describe('the last fight', () => {
     assert.ok(won(0.5) < won(0));
   });
 
-  test('fair: about half against an equal, about two in five against a stronger one', () => {
-    const rows = [60, 200].flatMap((level) => trials(level, 30, content, { each: 4 })).filter((row) => !row.reach);
-    const of = (from, to) => average(rows.filter((row) => row.ratio >= from && row.ratio < to).map((row) => row.won));
-    const equal = of(rules.strength.even * 0.92, rules.strength.even * 1.08);
-    const stronger = of(rules.penalty.edge, Infinity);
-    const weaker = of(0, 0.9);
-    // (Some hundred such fights here; of two hundred the defence wins six in ten.)
-    assert.ok(equal > 0.35 && equal < 0.7, `equal ${equal}`);
-    assert.ok(stronger > 0.28 && stronger < 0.58, `stronger ${stronger}`);
-    assert.ok(weaker > 0.75, `weaker ${weaker}`);
-    const alone = average(rows.filter((row) => row.side === 'alone' && row.ratio >= rules.penalty.edge).map((row) => row.won));
-    assert.ok(alone > 0.22, `alone ${alone}`);
-  });
-
-  // In 0.8.91, whose strengths left the levels' HP out, the defence won 23 of
-  // 100 of these, and 42 before it.
-  test('as fair against a Najeźdźca of a much higher level', () => {
-    const rows = [110, 170].flatMap((level) => trials(level, 15, content, { each: 4 })).filter((row) => !row.reach && row.ratio >= rules.penalty.edge && row.levels > 1.25);
-    const kept = average(rows.map((row) => row.won));
-    assert.ok(rows.length > 200, `${rows.length} fights`);
-    assert.ok(kept > 0.35 && kept < 0.6, `defended ${kept}`);
+  // Until 0.8.96 the penalty came from the strengths alone: on the live
+  // game's characters the defence then won 61 of 100, from 9 to 91 by the
+  // form that defended (tools/summoners-fights.mjs).
+  test('fair: about half, whoever is the stronger, alone or in company, against a much higher level too', () => {
+    const rows = [60, 170].flatMap((level) => trials(level, 10, content, { each: 2 })).filter((row) => !row.reach);
+    for (const [name, test, least] of [
+      ['all', () => true, 150],
+      ['a stronger one', (row) => row.ratio >= rules.penalty.edge, 60],
+      ['a weaker one', (row) => row.ratio < rules.penalty.edge * 0.9, 15],
+      ['alone', (row) => row.side === 'alone', 20],
+      ['a much higher level', (row) => row.levels > 1.25, 40],
+    ]) {
+      const some = rows.filter(test);
+      const kept = average(some.map((row) => row.won));
+      assert.ok(some.length >= least, `${name}: ${some.length} fights`);
+      assert.ok(kept > 0.33 && kept < 0.67, `${name}: defended ${kept} of ${some.length}`);
+    }
   });
 });
 
 describe('what it brings', () => {
-  test('a win is worth more against a stronger rival, for either side', () => {
+  test('an even win is worth the same whoever is the stronger, and to a Najeźdźca never more than an equal’s', () => {
     const { even } = rules.strength;
-    assert.equal(invasionWorth(even, 'target', content), 1);
-    assert.equal(invasionWorth(even, 'invader', content), 1);
-    assert.ok(invasionWorth(0.8, 'target', content) < 1 && invasionWorth(0.8, 'invader', content) > 1);
-    // However strong the Najeźdźca is, it is worth no more than its edge.
-    assert.equal(invasionWorth(9, 'target', content), invasionWorth(rules.penalty.edge, 'target', content));
+    for (const ratio of [0.5, 0.7, even, 2, 9]) for (const side of ['target', 'invader']) assert.ok(Math.abs(invasionWorth(ratio, side, content) - 1) < 1e-9, `${ratio}, ${side}`);
     assert.deepEqual(invasionHonor(even, 'target', content), { honor: rules.prize.honor, shards: rules.prize.shards.target });
     assert.deepEqual(invasionHonor(even, 'invader', content), { honor: rules.prize.honor, shards: rules.prize.shards.invader });
+    // Strengthened as far as it goes and still the weaker: its rival's win is
+    // worth less, and its own no more.
+    assert.ok(invasionWorth(0.2, 'target', content) < 1);
+    for (const ratio of [0.1, 0.3, 0.6]) {
+      assert.deepEqual(invasionHonor(ratio, 'invader', content), invasionHonor(even, 'invader', content));
+      assert.equal(tollShare(ratio, content), tollShare(even, content));
+    }
     assert.ok(invasionHonor(0.01, 'target', content).shards >= 1);
   });
 
@@ -265,7 +319,8 @@ describe('what it brings', () => {
     }
     assert.ok(items > 6 && items < 40, `${items} items in 400`);
     assert.deepEqual(invasionChest({ ...won, seed: 'x' }, content), invasionChest({ ...won, seed: 'x' }, content));
-    assert.ok(invasionChest({ ...won, ratio: rules.strength.even * 0.6, seed: 'x' }, content).gold < invasionChest({ ...won, seed: 'x' }, content).gold / 2);
+    // Against one too weak however strengthened, less.
+    assert.ok(invasionChest({ ...won, ratio: rules.strength.even * 0.3, seed: 'x' }, content).gold < invasionChest({ ...won, seed: 'x' }, content).gold / 2);
   });
 
   test('a lost defence costs a tenth of the gold and of the materials, the commonest first', () => {
@@ -286,7 +341,7 @@ describe('what it brings', () => {
     const at = (penalty) => edge / (1 - penalty);
     assert.deepEqual([0.7, 0.9, edge, 1, at(0.4), at(most)].map((ratio) => Math.round(tollShare(ratio, content) * 1000)), [100, 100, 100, 94, 60, 10]);
     assert.deepEqual([edge, at(0.4), at(most)].map((ratio) => invasionToll(ended, ratio, content).gold), [500, 300, 50]);
-    const prizes = [edge, 1.5, 2, 3, 6, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
+    const prizes = [edge, 1.5, 2, 3, 5, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
     for (let index = 1; index < prizes.length; index += 1) assert.ok(prizes[index].honor < prizes[index - 1].honor && prizes[index].shards <= prizes[index - 1].shards, JSON.stringify(prizes));
     assert.deepEqual(prizes.at(-1), { honor: 1, shards: 1 });
     // The one who defends against it loses nothing of its own prize.
@@ -350,7 +405,8 @@ describe('through the API', () => {
   }
   const gate = (who, open, now = NOON) => call('POST', '/api/invasions/gate', { cookie: who.cookie, body: { open }, now });
   const look = async (who, now = NOON) => (await call('GET', '/api/invasions', { cookie: who.cookie, now })).data.invasions;
-  const attack = (who, target, now = NOON) => call('POST', '/api/invasions/attack', { cookie: who.cookie, body: { id: target.id }, now });
+  const attack = (who, target, now = NOON, more = {}) => call('POST', '/api/invasions/attack', { cookie: who.cookie, body: { id: target.id, ...more }, now });
+  const card = (who, target, now = NOON) => call('GET', `/api/invasions/targets/${target.id}`, { cookie: who.cookie, now });
   // An exploration of a place well below the character's level, so that it
   // ends as planned.
   async function explore(who, now = NOON, minutes = 60) {
@@ -367,14 +423,14 @@ describe('through the API', () => {
     await run('UPDATE hunt_runs SET hunt = ? WHERE character_id = ?', JSON.stringify(changed), who.id);
     return changed;
   }
-  // The Najeźdźca's fighter made far too strong or too weak, so that a test
-  // knows who wins.
+  // The Najeźdźca's fighter made far too strong or too weak, and neither
+  // penalised nor strengthened, so that a test knows who wins and what.
   async function sure(target, winner) {
     const { id, invader } = await first('SELECT id, invader FROM invasions WHERE target_id = ? AND settled_at IS NULL', target.id);
     const kept = JSON.parse(invader);
     const strong = playerOf('realistic', 'warrior', winner === 'invader' ? 300 : 25, content);
     kept.fighter = { ...kept.fighter, character: { ...strong.character, level: kept.fighter.character.level }, equipped: winner === 'invader' ? strong.equipped : [] };
-    await run('UPDATE invasions SET invader = ? WHERE id = ?', JSON.stringify(kept), id);
+    await run('UPDATE invasions SET invader = ?, ratio = ? WHERE id = ?', JSON.stringify(kept), rules.penalty.edge, id);
     return id;
   }
 
@@ -424,8 +480,9 @@ describe('through the API', () => {
     await explore(bolek);
     const [target] = (await look(ala)).targets;
     assert.deepEqual([target.id, target.name, target.level, target.party, target.revenge], [bolek.id, 'Bolek', 60, [], false]);
-    assert.ok(target.chance > 5 && target.chance < 60);
-    assert.equal(target.threat, invasionThreat(target.chance / 100, content));
+    // How strong its side is by the strengths alone.
+    const [own, { power }] = [invasionPower(fighter('warrior', 60), content), await first('SELECT power FROM rift_trips')];
+    assert.equal(target.side, invasionSideWord(own / power, content));
     assert.equal(target.endsAt, NOON + HOUR);
     assert.ok(target.area.name);
     // Nothing of what the exploration will bring or how it ends.
@@ -446,6 +503,51 @@ describe('through the API', () => {
     }
     assert.equal((await look(ala, NOON + HOUR - 30_000)).targets.length, 0);
     assert.equal((await look(ala)).targets.length, 1);
+  });
+
+  // The penalty of the card is the trial fights' of the two very sides, the
+  // same at every look, and the one the last fight goes by.
+  test('the card tries the two sides against each other, and the attack goes by what it showed', async () => {
+    for (const who of [ala, bolek]) await gate(who, true);
+    await explore(bolek);
+    const { status, data } = await card(ala, bolek);
+    assert.equal(status, 200, JSON.stringify(data));
+    const { target } = data;
+    assert.deepEqual((await card(ala, bolek)).data.target, target);
+    assert.deepEqual([target.id, target.name, target.party, target.chance], [bolek.id, 'Bolek', [], null]);
+    assert.ok(target.penalty >= -100 && target.penalty <= 90, `${target.penalty}`);
+    assert.equal(target.toll, Math.round(1000 * rules.toll * (1 - Math.max(0, target.penalty) / 100)) / 10);
+    // Nothing of what the exploration will bring or how it ends.
+    assert.ok(!JSON.stringify(target).includes('hp'));
+    // Weaker than it was: another number, so the attack waits for a new look.
+    await run("UPDATE items SET slot = NULL WHERE character_id = ? AND slot IN ('head', 'hands')", ala.id);
+    const weaker = (await card(ala, bolek)).data.target;
+    assert.ok(weaker.penalty < target.penalty, `${weaker.penalty} and ${target.penalty}`);
+    const refused = await attack(ala, bolek, NOON, { penalty: target.penalty });
+    assert.deepEqual([refused.status, refused.data.error.code], [409, 'changedError']);
+    const sent = await attack(ala, bolek, NOON, { penalty: weaker.penalty });
+    assert.equal(sent.status, 200, JSON.stringify(sent.data));
+    const [coming] = sent.data.invasions.underway;
+    assert.equal(coming.penalty, weaker.penalty);
+    const { ratio } = await first('SELECT ratio FROM invasions');
+    assert.equal(Math.round(100 * invaderPenalty(ratio, content)), weaker.penalty);
+    // On the report, and in the results of both, in the words of what it was.
+    await run('UPDATE invasions SET ratio = 0.6');
+    const report = await claim(bolek, NOON + HOUR + 1000);
+    assert.equal(report.invasion.texts.penalty, 'Wzmocnienie Najeźdźcy: +57% HP i siły ciosów.');
+    for (const who of [ala, bolek]) assert.equal((await look(who, NOON + HOUR + 2000)).history[0].penalty, -57);
+  });
+
+  test('a card of an exploration nobody may invade any more says so', async () => {
+    for (const who of [ala, bolek]) await gate(who, true);
+    assert.deepEqual([(await card(ala, bolek)).status, (await card(ala, { id: 'x' })).status], [409, 409]);
+    await explore(bolek);
+    assert.equal((await card(ala, bolek, NOON + HOUR - 30_000)).data.error.code, 'goneError');
+    // One that will end in a faint has a card as any other.
+    await ended(bolek, { result: 'fainted' });
+    const { target } = (await card(ala, bolek)).data;
+    assert.ok(target.penalty >= -100 && target.penalty <= 90);
+    await gate(await player('najcela', 'Cela', 'mage', 60), false);
   });
 
   test('an exploration already under way comes onto the list as its Szczelina first opens (24.12.2026)', async () => {
@@ -538,6 +640,7 @@ describe('through the API', () => {
     await ended(bolek, { gold: 1000, materials: {}, items: [] });
     await attack(ala, bolek);
     await sure(bolek, 'target');
+    await run('UPDATE invasions SET ratio = 2');
     // The cron settles it before anyone looks.
     await server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(NOON + HOUR + 30_000) });
     const settled = await first('SELECT winner, settled_at, prize FROM invasions');
@@ -545,6 +648,7 @@ describe('through the API', () => {
     const report = await claim(bolek, NOON + 2 * HOUR);
     const { invasion } = report;
     assert.equal(invasion.won, true);
+    assert.equal(invasion.texts.penalty, 'Kara Najeźdźcy: −53% HP, siły ciosów i łupów.');
     assert.ok(invasion.gold > 0 && invasion.honor > 0 && invasion.shards > 0);
     assert.equal(invasion.materials.reduce((sum, one) => sum + one.count, 0), rules.chest.pieces);
     assert.equal(report.summary.gold, 1000 + invasion.gold);
@@ -823,6 +927,7 @@ describe('without INVASIONS', () => {
       ['POST', '/api/invasions/claim', { id: 1 }],
       ['POST', '/api/invasions/buy', { id: 'title-invader' }],
       ['GET', '/api/invasions/fights/1'],
+      ['GET', '/api/invasions/targets/1'],
     ]) assert.equal((await call(method, path, { cookie, body })).status, 404, path);
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 60 } })).status, 201);
     assert.equal((await (await db()).prepare('SELECT COUNT(*) AS count FROM rift_trips').first()).count, 0);

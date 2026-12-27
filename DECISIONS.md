@@ -23121,6 +23121,8 @@ Pomysł gracza przysłany przez autora 24.12.2026: „Żeby można było edytowa
 
 Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Flaga jest włączona od 0.8.74, w grze i na wersji testowej. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
 
+*Od 0.8.96 karę Najeźdźcy ustalają walki próbne i może być ujemna (zob. „Najazdy: kara i wzmocnienie z walk próbnych”).*
+
 Decyzje autora:
 
 1. **Zgoda.** Postać raz wybiera, czy jej Szczelina jest otwarta. Potem zmienia to tylko za Punkty Systemu. Zakłócać cudze wyprawy może tylko ta, której Szczelina jest otwarta, i sama musi wybrać, czyją.
@@ -24355,6 +24357,23 @@ Autor przyjął makietę na telefon (3747) i na komputer (3748) z jedną uwagą:
 8. **Starsze iPhone'y:** Safari sprzed 16 nie zna szerokości kontenera (`cqw`), od której zależało miejsce nazw, więc malarz podaje szerokość planszy sam (`--across`). To samo dostała plansza Obozu. Okno węższe niż plansza przy jednym pikselu na punkt (wąskie okno na komputerze) pokazuje ją całą, zmniejszoną, zamiast obciętej po bokach.
 9. **Aplikacja na iPhone'a** ma nową planszę, gdy ma ją gra: jej części stoją między znacznikami `[Nowa Osada]`.
 10. **Testy:** `test/osada-board.test.js` (rysunki, plan, ekran), a otwieranie miejsc i kropki te same testy sprawdzają na obu planszach (`test/pace-page.test.js`, `test/resident-relation-page.test.js`, `test/andrzejki-page.test.js`). `tools/layout-check.cjs` pilnuje na każdym ekranie, żeby nazwy na narysowanych planszach nie zachodziły na siebie ani nie wychodziły poza planszę.
+
+## Najazdy: kara i wzmocnienie z walk próbnych (27.12.2026, od 0.8.96)
+
+Gracze pisali, że summonerzy są najsilniejsi, a w Najazdach trudno kogokolwiek pokonać. Autor po pomiarach: „Dolicz mikstury obrońcy do jego siły jeszcze w 0.8.96, a też te formy, które jako obrońcy wygrywają najczęściej niech powodują mniejszą karę u Najeźdźcy. Niech kara może być też ujemna, jeśli Najeźdźca jest słabszy niż Obrońca i wzmacnia wspomnianego.” Wynik poznał słowami i przyjął razem z całym wydaniem: „Jak będzie wszystko gotowe i przejdzie testy to wpuszczaj te stwory i wszystko, wdrażaj 0.8.96”.
+
+1. **Co było źle.** Policzone na 548 prawdziwych postaciach i 338 prawdziwych wyprawach (`tools/summoners-census.mjs` i `tools/summoners-fights.mjs` na gałęzi roboczej). Formy z przywołańcami jako całość nie wygrywały częściej od innych. Najlepiej broniły się Arcydruid, Wybraniec Peruna i Druid, w około 9 walkach na 10. Najeźdźca wygrywał 39 walk na 100, z obrońcami z poziomów 200–249 19, a od 250. poziomu 5, bo siła obrony nie liczyła mikstur, a te oddają tam obrońcy około 85% HP.
+2. **Jedna reguła zamiast liczb dla form.** Gra toczy 40 walk próbnych tych samych dwóch stron, dokładnie takich jak ostatnia walka: z HP, które zostanie po wyprawie, z miksturami i z tymi, którzy poszli (`invasionTrials` w `src/engine/invasions.js`, liczby w `trials` w `data/invasions.json`). Po każdej wygranej Najeźdźca robi się trochę słabszy, po każdej przegranej trochę silniejszy, coraz mniejszymi krokami. Siła, przy której obie strony wygrywają tak samo często, to jego kara albo wzmocnienie. Liczą się więc mikstury, przywołańcy, leczenie i wszystko, czego nie widzi Moc, a po zmianie balansu niczego nie trzeba dobierać od nowa.
+3. **Granice.** Kara zostaje najwyżej −90%, wzmocnienie sięga +100% HP i siły ciosów (`penalty.boost`). Najsłabszym, których wpuszcza lista, wystarcza zwykle +42%, a więcej niż +100% potrzebowałoby 6 na 100 z nich. Na granicy stoi jedna para na 100 i tylko tam okno mówi, jaka jest szansa. W walkach to 15 na 100 i tyle samo mówi gra. Poza tym teksty nigdzie nie obiecują równych szans.
+4. **Lista mówi słowem, okno liczbą.** Lista liczy tylko z siły, już z miksturami, i nie toczy walk: drużyna jest „słabsza”, „podobna” albo „silniejsza” (`strength.similar`), a najbliższe siłą stoją najwyżej. Karę albo wzmocnienie podaje dopiero okno wyprawy (`GET /api/invasions/targets/:id`). Jedno nie przeczy drugiemu: przy „słabszej” wzmocnienie ponad 5% trafia się raz na 100, a przy „silniejszej” kara ponad 5% trzy razy na 100.
+5. **Atak idzie z liczbą, którą pokazało okno.** Ziarno walk próbnych to wyprawa i Najeźdźca, więc każde spojrzenie daje to samo. Gdy postać zmieni się między spojrzeniem a atakiem, gra prosi, żeby zajrzeć jeszcze raz, i nie zabiera Najazdu. Zmierzona siła zostaje w `invasions.ratio`, a z niej biorą się kara, Honor, Odłamki i łupy.
+6. **Łupy.** Wzmocniony Najeźdźca zgarnia tyle co równy, czyli najwyżej 10% złota i materiałów i zwykły Honor z Odłamkami, nigdy więcej. Na prawdziwych wyprawach jego wygrana to zwykle złoto z 0,34 godziny jego własnych wypraw (dotąd 0,43), więc na najsilniejszych się nie zarabia.
+7. **Nic nie zdradza końca wyprawy.** Taka, która skończy się omdleniem albo odwrotem, staje do walk próbnych zużyta jak zwykle, w komplecie i z miksturami (`foreseenSide`).
+8. **Wynik** (prawie 3500 par po 12 walk na tych samych postaciach). Najeźdźca wygrywa 50 walk na 100. Według poziomu obrońcy (25–59, 60–99, 100–149, 150–199, 200–249, od 250): 50, 51, 51, 52, 50 i 36, przedtem 39, 41, 54, 40, 19 i 5 (od 250. poziomu to tylko 44 pary i częściej działa granica). Najeźdźca wyraźnie słabszy: 48 zamiast 8. Formy z przywołańcami wygrywają jako Najeźdźca 50, a jako obrońca 51, inne 51 i 49. Rozrzut form spadł z 13 do 4 punktów w ataku i z 18 do 4 w obronie: Druid broni się w 51 walkach na 100, Arcydruid w 66, a Wielki Inkwizytor wygrywa jako Najeźdźca 53 zamiast 11.
+9. **Czas.** 40 walk próbnych to średnio około 20 ms pracy serwera, a w najdłuższych parach na wysokich poziomach do 0,6 s. Toczą się raz, gdy gracz otwiera okno, i raz przy ataku.
+10. **Najazdy wysłane wcześniej** zostają takie, jak je widział Najeźdźca: kara bez zmian, a kto był słabszy, nie dostaje wzmocnienia (migracja `0354_even_invasions.sql`).
+11. **Teksty** po polsku i po angielsku: „Kara Najeźdźcy” i „Wzmocnienie Najeźdźcy” w oknie, w wyniku, w raporcie, w Zasadach i w FAQ. Kwestie narratora się nie zmieniły i dalej są prawdziwe.
+12. **Testy:** `test/invasions.test.js`, `test/invasions-page.test.js`, `test/house-api.test.js`. `tools/invasions-sim.mjs` liczy karę tak samo jak gra.
 
 ## Poszukiwany na długiej wyprawie (27.12.2026, od 0.8.96)
 
