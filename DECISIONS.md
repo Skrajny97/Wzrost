@@ -24064,8 +24064,34 @@ Jeden z trzech listów dnia na Tablicy jest groźny, z czerwoną pieczęcią. St
 
 Autor (27.12.2026): „we wprowadzeniu i na początku gry dalej wyświetla się okno dialogowe z narratorem odnośnie Szczodrych Godów, mimo że one minęły” i „jak odblokowuje się Szybkie Polowania, to nienaturalne jest drugie okno dialogowe »A gdy zabraknie Ci czasu«. Powinno być bez tego »A«”.
 
-1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą. Wcześniej zależały od samych zadań, a te trwają do 31 grudnia.
-2. **Zimowe zadania** zostają do końca grudnia, bo tak mówi ich opis. Po Wigilii zadanie z rybą brzmi „Złów dowolną rybę” zamiast „Złów rybę na Wigilię”.
-3. **Zimowy wygląd** stoi do 31 grudnia (`camp` w `data/winter.json`) i 1 stycznia znika sam. Zostaje tylko u tego, kto otworzył wszystkie okienka i włączył go w Ustawieniach.
+1. **Szczodre Gody.** Kwestie narratora o Szczodrych Godach, także ta o pierwszym zimowym zadaniu, kończą się razem z kalendarzem, 24 grudnia. Widok zimowych zadań podaje stronie `calendar` (czy kalendarz jeszcze trwa) i od tego zależą.
+2. **Zimowe zadania** kończą się 27 grudnia o północy, więc każdy zdąży odebrać nagrody z tego dnia. Autor: „ogólnie Szczodre Gody się zakończyły i trzeba im zrobić out”. Mają własne dni (`quests.days` w `data/winter.json`), niezależne od zimowego Obozu. Dni na kolejny rok trzeba ustalić z autorem.
+3. **Zimowy wygląd** zostaje do 31 grudnia (`camp`) i 1 stycznia znika sam. Autor: „zimowy wygląd nie robi out mówiłeś do 31 grudnia” i „tylko Szczodre Gody przecież odeszły”. Potem ma go tylko ten, kto otworzył wszystkie okienka i włączył go w Ustawieniach. Zimowe towary w Sklepie Systemu też zostają do 31 grudnia, bo taki termin gracze mają pokazany.
 4. **Szybkie Polowanie.** Kwestia zaczyna się od „Gdy zabraknie Ci czasu…”, po angielsku od „When you lack…”. Do wyboru na stronie ocen (3719, 3720); do tego czasu gra odtwarza dotychczasowe polskie nagranie z uciętym pierwszym słowem i nowe angielskie.
-5. **Testy:** `test/winter.test.js` (25, 27 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
+5. **Społeczność.** Od 15.12.2026 zamiast zakładek u góry są kafelki, a narrator dalej mówił „U góry przełączasz zakładki”. Kwestia zaczyna się teraz od nazw: „Znajomi, Ranking, Gildia, Przymierze i Sława”, z nagraniem uciętym w tym samym miejscu. Pełne zdanie do wyboru na stronie ocen (3721).
+6. **Testy:** `test/winter.test.js` (25, 27, 28 i 31 grudnia oraz 1 stycznia) i `test/narrator-places.test.js`.
+
+## Zaklinaczka: czyja jest Moc przy nowych afiksach (zgłoszenie #0012, 27.12.2026, od 0.8.92)
+
+Gracz (tryb uproszczony): „na łucznika pokazuje mi że mądrość i inteligencja są lepsze od zręczności percepcji lub witalności”, +4800 za Mądrość i −250 za Zręczność.
+
+1. **Pomiar.** Moc Łucznika liczy się dobrze. W 1603 próbach na linii Snajpera (od 60. do 410. poziomu) Mądrość ani razu nie dała więcej niż Zręczność, a przez API gry Mistrz Łuku na 230. poziomie dostał za Percepcję +4755 i za Mądrość −1059. Takie liczby jak u gracza wychodzą tylko dla Kleryka albo Maga: gdy przedmiot nosi taki towarzysz albo gdy postać tej klasy zaklina przedmiot z plecaka przeznaczony dla łucznika. Okno nie mówiło, dla kogo liczy.
+2. **Poprawka.** Przy przedmiocie stoi teraz „Założony” albo „Nosi …”, także w oknie wyboru afiksu i przy wyborze, który czeka. Przy przedmiocie z plecaka każdy nowy afiks ma osobną liczbę dla postaci i dla każdego towarzysza, który może go założyć (`others`).
+3. **Testy:** `test/simple-mode-api.test.js`.
+
+## Najazdy liczą HP z poziomu (27.12.2026, od 0.8.92)
+
+Autor przyjął w 0.8.80, że Najeźdźca i obrońca mają podobne szanse bez względu na różnicę poziomów. Od 0.8.91 HP rośnie z poziomem, a Moc tego nie liczy, więc Kara Najeźdźcy nie widziała, o ile więcej HP ma postać z wyższego poziomu. Autor o poprawce: „wdrażaj poprawkę Najazdów i powtórek jak testy przejdą”.
+
+1. **Co było źle.** W walkach próbnych na poziomach 60–300 Najeźdźca co najmniej tak silny jak obrona wygrywał 57 razy na 100 (w 0.8.90 47), a z poziomu 2,35 raza wyższego 77 razy na 100. Broniącym się z poziomów 100–200 udawała się co trzecia obrona, a przy dużej różnicy poziomów co dziesiąta.
+2. **Siła strony liczy też HP z poziomu** (`levelStrength` w `src/engine/invasions.js`): Moc razy pierwiastek z tego, ile razy więcej HP daje sam poziom (`statRule.hpGrowth`), bo tak Moc liczy HP. Echo z innego poziomu liczy się według swojego. Moc na karcie zostaje bez zmian, a w samej walce nic się nie zmienia.
+3. **Osobny dodatek za poziom jest mniejszy** (`strength.levels` 0,65 zamiast 0,85), bo największą część różnicy liczy już HP. Kara, szansa, zagrożenie, Honor, Odłamki i łupy biorą się z tej samej siły, więc zmieniają się razem z nią.
+4. **Wynik na tych samych postaciach** (`tools/invasions-sim.mjs`, po około 11 tysięcy par): Najeźdźca wygrywa 47 razy na 100, jak w 0.8.90. Według jego poziomu do poziomu obrońcy (0,7 / 0,85 / 1 / 1,15 / 1,4 / 1,8 / 2,35): 32, 39, 37, 43, 52, 47 i 57, w 0.8.90 25, 30, 35, 42, 51, 50 i 61, a w 0.8.91 22, 35, 37, 48, 62, 64 i 77. Według poziomu obrońcy (60, 100, 150, 200, 250, 300): 37, 52, 51, 44, 53 i 48. To walki postaci modelowych: prawdziwe pokaże `tools/evening-census.mjs`.
+5. **Skutek uboczny.** Wypraw, przy których kara musiałaby przekroczyć 90%, jest trochę więcej, więc Najeźdźca z poziomu prawie dwa razy wyższego zobaczy na liście 79 zamiast 86 na 100 z nich, a z 2,35 raza wyższego 62 zamiast 76.
+6. **Najazdy wysłane przed poprawką** zachowują karę, którą Najeźdźca wtedy widział (`ratio` w tabeli `invasions`).
+
+## Powtórka nie pokazuje innego końca, a rany są ułamkiem HP (27.12.2026, od 0.8.92)
+
+1. **Walki drużyn na Mapie za Bramą** gra liczy od nowa z ziarna, gdy ktoś chce je zobaczyć. Po zmianie zasad walki powtórka mogła skończyć się inaczej niż naprawdę (w próbach u 7–20 drużyn na 100, w tym u 2–11 wygrana wyglądała na przegraną). Gdy wynik się nie zgadza, gra nie pokazuje walk, tylko mówi dlaczego (`otherRules` w `data/guilds.json`). Wynik i skrzynie zostają.
+2. **Towarzysze i echa w zdarzeniu na końcu wyprawy** wchodzą do walki z taką częścią maks. HP, jaką mieli po wyprawie, a nie z zapisaną liczbą punktów (`hpKept` w `src/engine/hunt.js`). Przymierze zapisuje w tym celu także maks. HP z chwili powrotu.
+3. **Wieści z wyprawy** pokazują HP jako część maks. HP z tej samej walki. Po 0.8.91 postać, która miała 90%, na 200. poziomie widziała 41%.

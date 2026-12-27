@@ -21,7 +21,7 @@ import { simulateFight } from './combat.js';
 import { combatantView, fightingClassLevel, playerCombatant } from './combatant.js';
 import { materialPiece, materialsText, rarityUpChances } from './crafting.js';
 import { eventChance } from './events.js';
-import { encounterCombatants } from './hunt.js';
+import { encounterCombatants, hpKept } from './hunt.js';
 import { countList, knownHerbs, professionOpen, professionState } from './professions.js';
 import { lateRewards, monsterXp } from './progression.js';
 import { createRng } from './rng.js';
@@ -33,7 +33,7 @@ import { say, word } from './text.js';
 /** @typedef {Record<string, any>} Area An inner region (content.areas). */
 /** @typedef {Record<string, any>} PartyResult A resolved party event (resolvePartyEvent). */
 /** @typedef {Record<string, any>} FightView The party's fight as its reports show it (partyFight). */
-/** @typedef {{ id: number, name: string, hpEnd: number, manaEnd?: number, character: Record<string, any>, equipped: Record<string, any>[] }} PartyMember One who went, as the event is resolved: its character and gear now, its HP and mana at the trip's end (no manaEnd: full). */
+/** @typedef {{ id: number, name: string, hpEnd: number, maxHp?: number, manaEnd?: number, character: Record<string, any>, equipped: Record<string, any>[] }} PartyMember One who went, as the event is resolved: its character and gear now, its HP (with its most then) and mana at the trip's end (no manaEnd: full). */
 /** @typedef {{ gold: number, xp: number, part?: string, herbs?: Record<string, number>, herbsGold?: boolean, potions?: Record<string, number>, materials?: Record<string, number>, minerals?: Record<string, number>, reputation?: Record<string, number>, relation?: Record<string, number>, hpLoss?: number, faint?: boolean }} Share What one member gets of a result. */
 /** @typedef {import('./rng.js').Rng} Rng */
 
@@ -279,7 +279,8 @@ function rewardOf(gives, member, area, rng, content) {
  */
 export function partyFight({ outcome, members, area, level, seed }, content) {
   const allies = members.map((member, index) => {
-    const unit = playerCombatant({ character: member.character, equipped: member.equipped, hp: Math.max(1, member.hpEnd), name: member.name, area, id: index === 0 ? 'a0' : `p${index}` }, content);
+    const full = playerCombatant({ character: member.character, equipped: member.equipped, name: member.name, area, id: index === 0 ? 'a0' : `p${index}` }, content);
+    const unit = { ...full, hp: hpKept(member, full) };
     return member.manaEnd === undefined ? unit : { ...unit, mana: member.manaEnd };
   });
   // From class level 250 of the highest of the players they are stronger

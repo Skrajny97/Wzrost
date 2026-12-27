@@ -798,6 +798,7 @@
         "gone": "Ta drużyna już wyruszyła.",
         "counted": "Drużyna już wróciła, więc głosu nie można zmienić.",
         "noFive": "Nie ma Cię w tej drużynie.",
+        "otherRules": "Od tej wyprawy zmieniły się zasady walki, więc jej walk nie da się już pokazać. Wynik i skrzynie zostają bez zmian.",
         "noChest": "Nie ma tu dla Ciebie skrzyni.",
         "claimed": "Ta skrzynia jest już otwarta.",
         "bagFull": "Plecak jest pełny. Zrób miejsce, a skrzynia poczeka.",

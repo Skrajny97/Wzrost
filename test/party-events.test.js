@@ -184,6 +184,17 @@ describe('the fight of the whole party', () => {
     }
   });
 
+  // Since 0.8.92 with its most then: everyone's HP may change before the one
+  // who set out chooses (hpKept in hunt.js).
+  test('each stands in it with the share of HP the trip left it; kept without its most, with the points', () => {
+    const fought = (hp) => resolve('smugglers-camp', 'attack', 'fight', party.map((one) => ({ ...one, ...hp }))).fight.allies;
+    const full = fought({ hpEnd: 1000, maxHp: 1000 });
+    for (const one of full) assert.equal(one.hp, one.maxHp);
+    fought({ hpEnd: 650, maxHp: 1000 }).forEach((one) => assert.equal(one.hp, Math.round(one.maxHp * 0.65)));
+    for (const one of fought({ hpEnd: 40 })) assert.equal(one.hp, 40);
+    for (const one of fought({ hpEnd: 0, maxHp: 1000 })) assert.equal(one.hp, 1);
+  });
+
   test('lost, everyone faints, and loses no XP nor gold; ambushed, the foes move first', () => {
     const weak = [member(21, 'Testowy Słaby', 30, { strong: false }), member(22, 'Testowa Słaba', 30, { strong: false })];
     const result = resolve('smugglers-camp', 'sneak', seedOf('smugglers-camp', 'sneak', 'wake'), weak);
