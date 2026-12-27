@@ -283,7 +283,10 @@ describe('the fourth forms in fights', () => {
   const withFeat = (unit, key, value) => ({ ...unit, feat: { ...unit.feat, [key]: value } });
   const paramOf = (unit, skillId, key) => unit.skills.find((skill) => skill.id === skillId).params[key];
   const LEVEL = 268;
-  const foe = (monsterId, id, extra = {}) => ({ ...monsterCombatant({ monsterId, level: LEVEL, id }, content), ...extra });
+  // The creatures as weak as outside the trips: these fights are about the
+  // forms' skills.
+  const soft = easyCreatures(content);
+  const foe = (monsterId, id, extra = {}) => ({ ...monsterCombatant({ monsterId, level: LEVEL, id }, soft), ...extra });
   // A sturdy foe lasts a long fight and strikes softly.
   const sturdy = (monsterId, id, extra = {}) => {
     const unit = foe(monsterId, id);

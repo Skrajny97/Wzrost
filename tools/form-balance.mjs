@@ -223,7 +223,7 @@ function explore(one, k, seed, companions) {
   return engine.simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'x', areaId: area.id, minutes: 240, seed: `${SALT}${seed}`, companions }, place).result !== 'fainted';
 }
 // The same with two allies' echoes at its side (a Drużyna's trip, `roster`),
-// where the creatures grow for every player.
+// against the same creatures.
 function exploreWith(one, k, seed, allies) {
   const game = stronger(k);
   const area = areaForLevel(one.character.level, game);

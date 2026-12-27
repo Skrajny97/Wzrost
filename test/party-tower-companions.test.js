@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { companionPower, gearPower, towerFight, towerFloor, towerGroupFactor, towerHelp, towerStrength } from '../src/engine/index.js';
+import { companionPower, gearPower, strengthAt, towerFight, towerFloor, towerGroupFactor, towerHelp, towerStrength } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -34,7 +34,7 @@ describe('the Wieża Drużyn\'s rules in the data', () => {
     const strength = towerStrength(3, content);
     const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
     const times = (extra) => towerHelp({ character: climber, equipped: [], ...extra }, content).times;
-    const expected = (extra) => encounterCombatants(plan.encounter, content, { strength: [strength * times(extra), strength * times(extra)], classLevel: 50, groupFactor })[0].maxHp;
+    const expected = (extra) => encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, content.towers.strengthByLevel.party).map((own) => own * strength * times(extra)), outside: true, groupFactor })[0].maxHp;
     const partner = { character: newCharacter('cleric', { level: 60, classLevel: 50 }), equipped: [], name: 'Druh' };
     const ways = [{ companions: [companion('c1', 'Bratomir')] }, { companions: [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')] }, { partners: [partner], companions: [companion('c1', 'Bratomir')] }];
     for (const extra of ways) assert.equal(enemy(extra), expected(extra));

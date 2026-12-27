@@ -64,7 +64,7 @@ describe('the day\'s harsh poster', () => {
       const [enemy] = encounterCombatants(wantedEncounter(target, content), content);
       assert.equal(enemy.maxHp, variant.harsh.hp, area.id);
       assert.ok(Math.abs((hit(enemy) * enemy.damageScale) / 2 / variant.harsh.blow - 1) < 1e-9, area.id);
-      assert.ok(variant.harsh.hp >= variant.hp, `${area.id}: ${variant.harsh.hp} / ${variant.hp}`);
+      assert.ok(variant.harsh.hp >= variant.hp && variant.harsh.blow >= variant.blow, `${area.id}: ${JSON.stringify(variant)}`);
       if (area.minLevel > 100) assert.ok(variant.harsh.hp > 2 * variant.hp, area.id);
     }
   });

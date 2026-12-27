@@ -101,7 +101,7 @@
     },
     "place-levels": {
       "question": "Do the creatures grow along with me?",
-      "answer": "No. The same creature at the same level always has the same HP and strikes just as hard, whoever fights it. So every level and every better item helps you at once, and the lower the place you choose, the easier the exploration.\nYou will meet stronger creatures only on a Hard or a Hellish exploration. The levels of a place stand by its name, e.g. “lvl 21–25”."
+      "answer": "No. On explorations the same creature at the same level always has the same HP and strikes just as hard, whoever fights it. So every level and every better item helps you at once, and the lower the place you choose, the easier the exploration.\nYou will meet stronger creatures only on a Hard or a Hellish exploration. The levels of a place stand by its name, e.g. “lvl 21–25”."
     },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",

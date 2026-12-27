@@ -14,11 +14,12 @@
 // one who set out (partyHunt): its XP, gold and loot, its quests, Fame and
 // guild progress are its own; each copy takes parties.xpCost of its XP, as
 // a player beside it in the Wieża Drużyn (1284 A: 0.045; 0 since 1.12.2026,
-// the author: „usuń z gry karę doświadczenia za grę w przymierzu”), and the creatures grow
-// for every player as before. Its report, its time skip and a full bag go
-// as on an exploration of one's own, and the others do not see it. Before,
-// a leader sent the members free at that moment along, each on an
-// exploration of its own with one shared timer and one shared report.
+// the author: „usuń z gry karę doświadczenia za grę w przymierzu”), and the
+// creatures are the same as for one player (27.12.2026). Its report, its
+// time skip and a full bag go as on an exploration of one's own, and the
+// others do not see it. Before, a leader sent the members free at that
+// moment along, each on an exploration of its own with one shared timer and
+// one shared report.
 //
 // Two characters fit together when their class levels differ by at most
 // parties.classSpread, or highClassSpread above its level (engine
