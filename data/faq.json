@@ -237,7 +237,7 @@
       "topic": "character",
       "switch": "stats",
       "question": "Dlaczego gra prosi mnie o rozdanie punktów na nowo?",
-      "answer": "Statystyki działają teraz inaczej: klasa daje tylko dwie główne, a o reszcie decydujesz Ty. Dlatego każda postać rozdaje wszystkie swoje punkty jeszcze raz. Nic nie przepada: kto miałby teraz mniej punktów niż przedtem, dostał różnicę.\n- Reszta gry poczeka, aż rozdasz wszystkie punkty.\n- Wyprawa, która trwa, skończy się po staremu. Gra zapyta o punkty dopiero po niej.\n- Nie wiesz, co wybrać? „Rozdaj według klasy” zrobi to za Ciebie, a punkty możesz potem zmienić.\nPrzez dwa tygodnie od zmiany Zaklinaczka za darmo zmieni afiksy statystyk spoza Twojej klasy, każdy raz."
+      "answer": "Statystyki działają teraz inaczej: klasa daje tylko dwie główne, a o reszcie decydujesz Ty. Dlatego każda postać rozdaje wszystkie swoje punkty jeszcze raz. Nic nie przepada: kto miałby teraz mniej punktów niż przedtem, dostał różnicę.\n- Reszta gry poczeka, aż rozdasz wszystkie punkty.\n- Wyprawa, która trwa, skończy się po staremu. Gra zapyta o punkty dopiero po niej.\n- Nie wiesz, co wybrać? „Rozdaj według klasy” zrobi to za Ciebie, a punkty możesz potem zmienić."
     },
     {
       "id": "skin",
