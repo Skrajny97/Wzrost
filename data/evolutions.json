@@ -2869,7 +2869,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
-      "params": { "power": [9.57, 11.02], "single": [10.5, 12.38], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
+      "params": { "power": [9.57, 11.02], "single": [11, 13], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
     },
     {
       "id": "stronghold",
