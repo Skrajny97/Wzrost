@@ -23811,7 +23811,7 @@ Piąty krok podziału, za tym samym przełącznikiem `SERVERS`. Kod: `src/server
 
 1. **Telefony należą do konta, więc ma je tylko serwer 0.** Co minutę wysyła swoje powiadomienia, a potem pyta serwer 1, co wypadło tam u kont, które mają telefon i już na nim były, i wysyła to także. Nie ma drugiej listy telefonów ani drugiego klucza. Nowe hasło, wyłączone powiadomienia i usunięte konto działają więc od razu dla obu serwerów.
 2. **Powiadomienie z serwera 1 mówi, skąd jest:** „Koniec wyprawy · Serwer 1”, po angielsku „Exploration over · Server 1”. Powiadomienia serwera 0 zostają bez zmian. Na telefonie jedne nie zastępują drugich.
-3. **Stuknięcie prowadzi na ten serwer** (`#/s1/walka`, a z serwera 0 `#/s0/walka`, gdy drzwi są otwarte). Aplikacja na iPhone’a już przyjmuje taki adres.
+3. **Stuknięcie prowadzi na ten serwer** (`#/s1/walka`, a z serwera 0 `#/s0/walka`, ale tylko u kont, które były już na drugim serwerze). U wszystkich innych adres zostaje bez numeru (27.12.2026): strona sprzed podziału, jak w niezaktualizowanej aplikacji na iPhone’a, nie zna adresu z numerem i otworzyłaby pierwszy ekran gry zamiast właściwego.
 4. **Gdy serwer 1 nie odpowiada**, powiadomienia serwera 0 idą jak zawsze, a tamte minutę później, najwyżej z ostatniego kwadransa.
 5. Przy otwartej grze telefon milczy, bo gra sama pokazuje wieści. Wieść z drugiego serwera mówi wtedy komunikat w grze (rozdział niżej).
 

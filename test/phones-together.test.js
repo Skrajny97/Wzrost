@@ -44,17 +44,18 @@ describe('the phones of an account hear of both servers', () => {
     now += 60 * MINUTE;
   });
 
-  // An account with a character on each server and, as asked, an iPhone and a
-  // browser, both told to server 1's address, as a page on it does.
-  async function player(login, { phones = true } = {}) {
+  // An account with a character on each server ("on", the ways to them) and, as
+  // asked, an iPhone and a browser, both told to the last one's address, as a
+  // page on it does.
+  async function player(login, { phones = true, on = ['', '/s1'] } = {}) {
     const { cookie, id } = await signUp(login);
-    await ask('GET', '/api/s1/me', { cookie });
-    for (const at of ['', '/s1']) assert.equal((await ask('POST', `/api${at}/character`, { cookie, body: { name: `${login[0].toUpperCase()}${login.slice(1)}`, classId: 'mage', appearance: 'female' } })).status, 201);
+    await ask('GET', `/api${on.at(-1)}/me`, { cookie });
+    for (const at of on) assert.equal((await ask('POST', `/api${at}/character`, { cookie, body: { name: `${login[0].toUpperCase()}${login.slice(1)}`, classId: 'mage', appearance: 'female' } })).status, 201);
     if (phones) {
       const token = randomBytes(32).toString('hex');
-      assert.equal((await ask('POST', '/api/s1/push/apns', { cookie, headers: APP, body: { token, sandbox: false } })).status, 200);
+      assert.equal((await ask('POST', `/api${on.at(-1)}/push/apns`, { cookie, headers: APP, body: { token, sandbox: false } })).status, 200);
       const keys = { p256dh: createECDH('prime256v1').generateKeys('base64url'), auth: randomBytes(16).toString('base64url') };
-      assert.equal((await ask('POST', '/api/s1/push/subscribe', { cookie, body: { endpoint: `${address}/push/${login}`, keys } })).status, 200);
+      assert.equal((await ask('POST', `/api${on.at(-1)}/push/subscribe`, { cookie, body: { endpoint: `${address}/push/${login}`, keys } })).status, 200);
     }
     return { cookie, id };
   }
@@ -87,6 +88,16 @@ describe('the phones of an account hear of both servers', () => {
     assert.deepEqual(topics(), ['build', 's1-build']);
     for (const minute of [1, 2]) await cron(zero(), now + 20000 + minute * MINUTE);
     assert.equal(received.length, 4);
+  });
+
+  // A page from before the servers, as an iPhone app not yet brought up to date
+  // has, knows no address with a server (27.12.2026).
+  test('for an account that has never been to server 1 they lead where they always have', async () => {
+    const who = await player('domowa', { on: [''] });
+    await builds(0, who, now);
+    await cron(zero(), now + 20000);
+    assert.deepEqual(told(), [['Koniec budowy', '#/oboz', 'build']]);
+    assert.deepEqual(topics(), ['build']);
   });
 
   test("in the account's language, and to nobody without a phone", async () => {
