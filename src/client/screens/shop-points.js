@@ -107,9 +107,12 @@ export function mountShopPoints(container) {
   // What it could not confirm, the points that came, or Google still waiting
   // for its money: told once, after the round.
   async function finishPlay() {
-    const { paid, points, waiting, failed } = await settlePlayPurchases();
+    const { paid, points, waiting, failed, elsewhere } = await settlePlayPurchases();
     if (failed) toast(`${t('Zakup jest w Google Play, ale gra jeszcze go nie potwierdziła. Punkty dojdą, gdy otworzysz tę stronę ponownie.')} (${/** @type {any} */ (failed).message})`);
     else if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
+    // [Serwery]
+    else if (elsewhere) toast(t('Punkty z tego zakupu dostała Twoja postać na drugim serwerze.'));
+    // [/Serwery]
     else if (waiting) toast(t('Płatność czeka na potwierdzenie Google Play. Punkty dojdą same.'));
     if (paid > 0) {
       await call('GET', '/api/character').catch(() => {});

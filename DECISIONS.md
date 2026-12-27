@@ -23762,7 +23762,7 @@ Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry,
 
 ## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
 
-Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, i czwarty, pieniądze, są w następnych rozdziałach. Powiadomienia i wybór serwera przyjdą później.
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, czwarty, pieniądze, i piąty, powiadomienia, są w następnych rozdziałach. Wybór serwera przyjdzie później.
 
 1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
 2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
@@ -23780,7 +23780,7 @@ Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i d
 
 Trzeci krok podziału. Działa za tym samym przełącznikiem `SERVERS`, więc w grze nic się nie zmienia, a na stronie nie ma jeszcze niczego do wyboru. Kod: `src/server/door.js` (strona gry) i `src/server/behind-door.js` (strona serwera 1).
 
-1. **Konto należy do serwera 0.** Tylko tam ktoś się rejestruje, loguje (także przez Google i Apple), zmienia hasło, e-mail i język. Strona może pytać o to pod adresem `/api/s1/…`, a drzwi i tak oddają takie pytanie serwerowi 0, więc nie musi pamiętać, które czyje. Tak samo jest na razie z powiadomieniami na telefon i Discordem.
+1. **Konto należy do serwera 0.** Tylko tam ktoś się rejestruje, loguje (także przez Google i Apple), zmienia hasło, e-mail i język. Strona może pytać o to pod adresem `/api/s1/…`, a drzwi i tak oddają takie pytanie serwerowi 0, więc nie musi pamiętać, które czyje. Tak samo jest z powiadomieniami na telefon i Discordem.
 2. **Serwer 1 trzyma kopię konta pod tym samym numerem.** Dostaje ją przy każdym starcie gry na nim (`GET /api/s1/me`) i po każdej zmianie konta. Kopiują się: login, e-mail, Google i Apple, język, odpowiedzi o wieku, blokada zakupów, kod zaproszenia i kto zaprosił, pytanie o ocenę w sklepie. Hasła nie ma tam nigdy, nawet zaszyfrowanego.
 3. **Osobne na każdym serwerze** zostają: nazwa konta na czacie, regulamin czatu, wyciszenie, moderator, dni z rzędu, Skrzynia Konta, przeczytane nowości. „Pomijaj objaśnienia narratora” przechodzi na serwer 1 raz, przy pierwszym wejściu, a potem każdy serwer ma swoje.
 4. **Sesję sprawdza serwer 0 przy każdym żądaniu do serwera 1.** Wylogowanie, nowe hasło i każdy inny koniec sesji działają więc od razu na obu, także wtedy, gdy serwer 1 akurat nie odpowiada. Kosztuje to jedno pytanie do bazy więcej, około 10 ms. Skutek uboczny: gdy nie odpowiada baza serwera 0, stoi też serwer 1.
@@ -23806,6 +23806,31 @@ Czwarty krok podziału, za tym samym przełącznikiem `SERVERS`, więc w grze ni
 9. **Serwer 1 sprzedaje to samo co gra**, a jego Worker dostaje przy wdrożeniu te same klucze płatności. Dopóki drzwi są zamknięte, nikt tam nie kupi. Serwery rozmawiają w obie strony: `S1` prowadzi od gry do serwera 1, a `S0` z powrotem (`tools/servers.mjs`).
 10. **Po pierwszej sprzedaży na serwerze 1 drzwi zamyka słowo „authors”, a nie puste `SERVERS`.** Puste odcina grę od serwera 1, więc wiadomość o zwrocie za zakup stamtąd by przepadła. Sumy liczą się dalej w obu przypadkach.
 11. **Sprawdzenie po wdrożeniu** pyta serwer 1, czy słyszy grę („Liczy pieniądze razem z grą: tak”). Bez tego niczego by nie sprzedał, a na wersji testowej, gdzie nic się nie sprzedaje, nikt by tego nie zauważył.
+
+## Telefony słyszą oba serwery (26.12.2026)
+
+Piąty krok podziału, za tym samym przełącznikiem `SERVERS`. Kod: `src/server/push.js`.
+
+1. **Telefony należą do konta, więc ma je tylko serwer 0.** Co minutę wysyła swoje powiadomienia, a potem pyta serwer 1, co wypadło tam u kont, które mają telefon i już na nim były, i wysyła to także. Nie ma drugiej listy telefonów ani drugiego klucza. Nowe hasło, wyłączone powiadomienia i usunięte konto działają więc od razu dla obu serwerów.
+2. **Powiadomienie z serwera 1 mówi, skąd jest:** „Koniec wyprawy · Serwer 1”, po angielsku „Exploration over · Server 1”. Powiadomienia serwera 0 zostają bez zmian. Na telefonie jedne nie zastępują drugich.
+3. **Stuknięcie prowadzi na ten serwer** (`#/s1/walka`, a z serwera 0 `#/s0/walka`, gdy drzwi są otwarte). Aplikacja na iPhone’a już przyjmuje taki adres.
+4. **Gdy serwer 1 nie odpowiada**, powiadomienia serwera 0 idą jak zawsze, a tamte minutę później, najwyżej z ostatniego kwadransa.
+5. Przy otwartej grze telefon milczy, bo gra sama pokazuje wieści. Wieść z drugiego serwera mówi wtedy komunikat w grze (rozdział niżej).
+
+## Wybór serwera i strona dwóch serwerów (3614-B, 3645-A, 26.12.2026)
+
+Autor: 3614-B (nowy gracz sam wybiera serwer, „z poleceniem wybrania serwera”) i 3645-A (osobny ekran na początku). Szósty krok podziału, za tym samym przełącznikiem `SERVERS`: gdy jest pusty, gracz nic z tego nie widzi, a gra odpowiada co do bajtu tak samo. Serwery i ich zdania są w `data/servers.json`. Kod: `src/server/servers.js`, `src/server/insight-guests.js`, `src/server/door.js`, `src/client/server.js`, `src/client/screens/servers.js`.
+
+1. **Kto widzi wybór.** Tylko konto, które nie ma postaci na żadnym serwerze i jeszcze nie wybrało: raz, przed pierwszą postacią. Serwer 1 jest pierwszy, z dopiskiem „Polecany nowym graczom”. Kto przyszedł z zaproszenia, widzi najpierw serwer osoby, która go zaprosiła, z jej twarzą. Gdy serwer 1 nie odpowie w 2 sekundy, pytania nie ma i gra zaczyna się na serwerze 0: początek nigdy na niego nie czeka.
+2. **Zmiana później.** Linia z nazwą serwera i „Zmień” stoi nad „Nową postacią”, nad „Wybierz postać” i w Ustawieniach pod „Zmień postać”. Okienko pokazuje, kogo gracz ma na każdym serwerze. Tam, gdzie ma postać, przechodzi od razu, a gdzie jeszcze nie ma, gra najpierw pyta.
+3. **Gdzie otwiera się gra.** Każda karta przeglądarki pamięta swój serwer, urządzenie ostatni, a konto (`users.server`) ten, na którym grało ostatnio: tam trafia gracz po zalogowaniu na nowym telefonie. Wylogowanie kasuje pamięć urządzenia.
+4. **Punkty Systemu, które czekały na pierwszą postać** (za e-mail i z zaproszenia), idą z nią na ten serwer, na którym powstała, i to raz: serwer 0 podaje zawsze całą sumę wysłaną do tej pory, a serwer 1 dopisuje tylko różnicę.
+5. **Rozmowy z autorem, głosowania i zgłoszenia błędów są jedne, na serwerze 0,** żeby autor odpowiadał w jednym miejscu. Gracz z serwera 1 pisze tam jako swoja postać z serwera 1, a wystarczy mu Autorski Wgląd na dowolnym z nich. Głos jest jeden na konto. Nowe imię i wygląd widać przy wpisach po minucie, a usunięta postać zabiera swoje wpisy. Zgłoszenie błędu mówi w Panelu Autora, skąd jest: „Serwer 1 · Radomira · Mag, poziom 12, klasa 3”. Osoby ukryte w rozmowach stoją w Ustawieniach czatu serwera 1 z dopiskiem „(rozmowy z autorem)”.
+6. **Wieści przy otwartej grze.** Gra sama pokazuje tylko wieści swojego serwera, więc o drugim mówi komunikat na górze: „Koniec wyprawy · Serwer 1. …”. Stuknięte powiadomienie przenosi na swój serwer. W aplikacji na iPhone’a komunikat przy otwartej grze pojawi się dopiero z nową wersją aplikacji, a reszta działa w obecnej.
+7. **Gdy serwer 1 milczy,** strona mówi to po imieniu i daje przycisk „Przejdź na Serwer 0”. Gdy drzwi się zamkną, odsyła tam sama.
+8. **Aplikacja na iPhone’a** dostaje kod wyboru dopiero wtedy, gdy `SERVERS` będzie „on” (znacznik `[Serwery]`), żeby w paczce dla Apple nie leżało nic uśpionego. Do tego czasu jej strona jest zawsze na serwerze 0, także u autora w czasie jego próby.
+9. **Sprawdzanie:** `node tools/server-choice.cjs` uruchamia oba serwery na komputerze i przechodzi w przeglądarce od założenia konta przez wybór, pierwszą postać, przejście na drugi serwer i powrót, na telefonie i na komputerze, po polsku i po angielsku. Z `--stay` zostawia oba włączone do obejrzenia.
+10. **Zostało na później:** zamknięcie serwera dla nowych graczy („Pełny”), trzymanie imion przez miesiąc (3616-A), jedno „Co nowego?” na oba serwery i „Lejek nowych graczy”, który liczy dziś tylko postacie serwera 0.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 

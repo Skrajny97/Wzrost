@@ -16,6 +16,7 @@ import { createInsightPart } from './author-insight.js';
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
 import { copyText } from '../native-app.js';
+import { addressHere } from '../server.js';
 import { call, state } from '../state.js';
 import { confirmAction, systemPanel, toast, withButton } from '../ui.js';
 
@@ -808,7 +809,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         'aria-expanded': 'false',
         onClick: (event) => event.currentTarget.setAttribute('aria-expanded', String(event.currentTarget.getAttribute('aria-expanded') !== 'true')),
       },
-      h('img', { src: `/api/author/bugs/image?id=${bug.id}`, alt: 'Zrzut ekranu od gracza', loading: 'lazy', decoding: 'async' }),
+      h('img', { src: addressHere(`/api/author/bugs/image?id=${bug.id}`), alt: 'Zrzut ekranu od gracza', loading: 'lazy', decoding: 'async' }),
     );
 
   // The players' bug reports ("Zgłoś błąd", bugs.js): the open ones, newest

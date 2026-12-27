@@ -351,7 +351,7 @@ function topicPage(page, id) {
     let made = false;
     const turn = async () => {
       if (!made) {
-        const translated = await askTranslation(post.id);
+        const translated = await askTranslation(post.id, '/api/insight/posts/translate');
         if (translated === null) return;
         fill(words, h('p', { class: 'chat-translation-text', text: translated }), h('small', { class: 'chat-translation-note', text: t('Tłumaczenie maszynowe') }));
         made = true;
@@ -389,7 +389,7 @@ function topicPage(page, id) {
   function postMenu(post) {
     const moderates = !post.own && (me.moderates === 'admin' || (me.moderates === 'moderator' && !post.role));
     const decide = (action, words) => async () => {
-      await call('POST', '/api/chat/moderate', { messageId: post.id, action });
+      await call('POST', '/api/insight/posts/moderate', { messageId: post.id, action });
       closeSheet();
       toast(words);
       if (action === 'hide') await removed(post, opens(post));

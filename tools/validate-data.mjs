@@ -22,7 +22,7 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power', 'invasions', 'pace', 'insight', 'insight-talks',
+  'form-power', 'invasions', 'pace', 'insight', 'insight-talks', 'servers',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
@@ -146,6 +146,13 @@ function checkInsightTalks(errors, { 'insight-talks': { talks, votes } }) {
 // where there is a server 1, a pace for it.
 export function checkServers(data, vars = { gra: varsOf(), 'wersja testowa': varsOf('test') }) {
   const errors = [];
+  // The cards of the servers (servers.json): the game's own and each other one
+  // once, with a picture, and one of them for new players.
+  const { servers } = data.servers;
+  uniqueIds(errors, 'servers.json', servers);
+  for (const id of ['0', SERVER]) if (!servers.some((server) => server.id === id)) errors.push(`servers.json: brak serwera ${id}`);
+  if (servers.filter((server) => server.recommended).length !== 1) errors.push('servers.json: recommended ma mieć dokładnie jeden serwer');
+  for (const { id, art } of servers) if (!['event-scenes', 'lands', 'areas'].some((kind) => existsSync(new URL(`art/${kind}/${art}.png`, CLIENT_DIR)))) errors.push(`servers.json: ${id}: brak obrazka „${art}”`);
   for (const [where, { SERVERS }] of Object.entries(vars)) {
     if (!SERVERS_WORDS.includes(SERVERS)) errors.push(`wrangler.jsonc: SERVERS (${where}) to „${SERVERS}”, a może być tylko „”, „authors” albo „on”`);
     else if (SERVERS && !Object.hasOwn(data.pace.servers, SERVER)) errors.push(`wrangler.jsonc: SERVERS (${where}) włącza serwer ${SERVER}, a pace.json nie ma jego tempa`);

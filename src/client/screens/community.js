@@ -101,6 +101,9 @@ import { askTranslation, translationWords } from '../translation.js';
 import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
+// [Autorski Wgląd]
+import { OWN_SERVER, serverHere } from '../server.js';
+// [/Autorski Wgląd]
 import { call, isUnlocked, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { bagSortRow, itemDetails, itemSummary, sortedTiles } from './character.js';
@@ -407,26 +410,44 @@ function everyoneRow() {
 // brings their messages back in their places. Over the chat until #356.
 function hiddenRow(hidden, show) {
   const list = h('ul', { class: 'chat-blocked-list', 'aria-labelledby': 'chat-hidden-label' });
-  const draw = (entries) =>
+  // Rows of another list, under the chat's.
+  let others = [];
+  let chat = hidden;
+  const row = (name, bring) =>
+    h(
+      'li',
+      {},
+      h('span', { text: name }),
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        text: t('Pokaż'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            await bring();
+            draw();
+          }),
+      }),
+    );
+  const draw = () =>
     fill(
       list,
-      entries.length === 0
-        ? h('li', { class: 'muted', text: t('Nie ukrywasz żadnej postaci.') })
-        : entries.map((entry) =>
-            h(
-              'li',
-              {},
-              h('span', { text: entry.name }),
-              h('button', {
-                type: 'button',
-                class: 'button button--world button--small',
-                text: t('Pokaż'),
-                onClick: (event) => withButton(event.currentTarget, async () => draw(await show(entry.id))),
-              }),
-            ),
-          ),
+      chat.length + others.length === 0 && h('li', { class: 'muted', text: t('Nie ukrywasz żadnej postaci.') }),
+      chat.map(({ id, name }) => row(name, async () => (chat = await show(id)))),
+      others,
     );
-  draw(hidden);
+  draw();
+  // [Autorski Wgląd]
+  // The talks with the author are the game's own server's, and so are those
+  // hidden there: on another they stand here too, by a word that says so
+  // (src/server/insight-talks.js, hiddenWriters). One without the subscription
+  // has hidden nobody.
+  const talks = (answer) => {
+    others = answer.hidden.map(({ id, name }) => row(t('{name} (rozmowy z autorem)', { name }), async () => talks(await call('POST', '/api/insight/hidden', { id }))));
+    draw();
+  };
+  if (serverHere() !== OWN_SERVER) call('GET', '/api/insight/hidden').then(talks, () => {});
+  // [/Autorski Wgląd]
   return h(
     'div',
     { class: 'status-row status-row--hinted chat-settings-hidden' },

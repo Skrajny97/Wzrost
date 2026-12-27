@@ -40,7 +40,8 @@ function showMissing(element) {
 const inGame = (count) => (count > 0 ? t('W grze: {count} tej klasy', { count: countOf(count, 'postać', 'postacie', 'postaci') }) : t('Nikt jeszcze nie gra tą klasą.'));
 
 // `counts`: the game's characters of each class (GET /api/characters).
-export function renderCreate(container, onCreated, counts = null) {
+// `server`: the line that says on which server it is made, or null.
+export function renderCreate(container, onCreated, counts = null, server = null) {
   let selected = null;
   let look = null;
   let skin = state.content.skins.default;
@@ -257,6 +258,7 @@ export function renderCreate(container, onCreated, counts = null) {
       h('h1', { class: 'hero-title', tabindex: '-1', text: t('Nowa postać') }),
       h('p', { class: 'hero-tagline', text: t('Skraj Puszczy. Tu wszystko się zaczyna.') }),
     ),
+    server,
     tree,
     systemPanel(t('Wykryto nową istotę na skraju puszczy. Wybierz wygląd, ścieżkę klasy i podaj imię.')),
     form,

@@ -5,7 +5,8 @@
 // (`details`: src/client/smoothness-words.js, pushDiagnosis in
 // src/client/push.js) and the character as it is now. The report waits in the author's
 // panel (author.js) until marked done. A few a day per account, so that
-// no one floods the panel.
+// no one floods the panel. Of every server of the game the reports are server
+// 0's (door.js), and one of another says which and of its character there.
 
 import { contentIn } from './content.js';
 import { ApiError, json, readForm, readJson } from './http.js';
@@ -67,10 +68,12 @@ export async function reportBug(context) {
   const tooMany = () => new ApiError(429, 'too_many', `Na dziś to już ${BUG_REPORTS.daily} zgłoszeń. Kolejne można wysłać jutro.`);
   const sent = await db.prepare('SELECT COUNT(*) AS count FROM bug_reports WHERE user_id = ? AND created_at > ?').bind(session.userId, context.now - DAY).first();
   if (sent.count >= BUG_REPORTS.daily) throw tooMany();
-  const character = await db
-    .prepare("SELECT id, name, class_id, level, class_level FROM characters WHERE user_id = ? AND role = 'player'")
-    .bind(session.userId)
-    .first();
+  const { guest } = context;
+  const character = guest
+    ? guest.character
+    : await db.prepare("SELECT id, name, class_id, level, class_level FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId).first();
+  // For the author's panel, in Polish whatever the player's language.
+  const plays = character ? `${character.name} · ${contentIn('pl').classesById[character.class_id]?.name ?? character.class_id}, poziom ${character.level}, klasa ${character.class_level}` : null;
   const screen = typeof body.screen === 'string' ? body.screen.slice(0, 120) : null;
   const device = (context.request.headers.get('user-agent') ?? '').slice(0, 300) || null;
   const details = typeof body.details === 'string' ? body.details.slice(0, 800) || null : null;
@@ -84,9 +87,9 @@ export async function reportBug(context) {
     )
     .bind(
       session.userId,
-      character?.id ?? null,
-      // For the author's panel, in Polish whatever the player's language.
-      character ? `${character.name} · ${contentIn('pl').classesById[character.class_id]?.name ?? character.class_id}, poziom ${character.level}, klasa ${character.class_level}` : null,
+      // A number of this server's characters, and none of another's.
+      (!guest && character?.id) || null,
+      guest ? [`Serwer ${guest.server}`, plays].filter(Boolean).join(' · ') : plays,
       text,
       screen,
       String(context.env.APP_VERSION ?? 'dev'),

@@ -526,7 +526,7 @@ async function offeredStacks(db, channel, characterId, asked) {
   return stacks;
 }
 
-const blockedList = (db, userId) => db.prepare('SELECT id, name FROM chat_blocks WHERE user_id = ? ORDER BY id').bind(userId);
+export const blockedList = (db, userId) => db.prepare('SELECT id, name FROM chat_blocks WHERE user_id = ? ORDER BY id').bind(userId);
 
 // The account and its character as the chat needs them, once the character
 // reaches the chat's level, read in one go with the session
@@ -1000,12 +1000,20 @@ export async function translateChat(context) {
         .first()
     : null;
   if (!(await readable(db, character, session.userId, row, role))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
+  return json(await translated(context, session.userId, row));
+}
+
+// A message the account `userId` reads (`row`: its id, its text and the
+// language of its writer), in its language.
+export async function translated({ env, now }, userId, row) {
+  const db = env.DB;
+  const { id } = row;
   const target = language();
   const text = shownText(row.text);
   const source = guessLanguage(text, row.writer_language);
-  if (source === target) return json({ id, text });
+  if (source === target) return { id, text };
   const kept = await db.prepare('SELECT text FROM chat_translations WHERE message_id = ? AND language = ?').bind(id, target).first();
-  if (kept) return json({ id, text: kept.text });
+  if (kept) return { id, text: kept.text };
   const most = content().chat.rules.translations;
   const day = questPeriod('daily', now, content()).key;
   // One more of the day's, only while some are left; SQLite reads the old
@@ -1018,11 +1026,11 @@ export async function translateChat(context) {
          translations_returned = CASE WHEN translations_day = ? THEN translations_returned ELSE 0 END, translations_day = ?
        WHERE id = ? AND (translations_day IS NULL OR translations_day < ? OR (translations_day = ? AND translations_used < ?))`,
     )
-    .bind(day, day, day, session.userId, day, day, most)
+    .bind(day, day, day, userId, day, day, most)
     .run();
   if (counted.meta.changes !== 1) throw new ApiError(429, 'translations_used', `Dzisiejsze tłumaczenia (${most}) są już wykorzystane. Nowe od północy.`);
-  const translated = await translateText(env, text, source, target);
-  if (!translated) {
+  const words = await translateText(env, text, source, target);
+  if (!words) {
     // A failed one goes back to the day's, at most as many times a day as
     // the day has (review of 12.11.2026: a text the translator answers with
     // nothing could be sent to it without end).
@@ -1031,12 +1039,12 @@ export async function translateChat(context) {
         `UPDATE users SET translations_used = translations_used - 1, translations_returned = translations_returned + 1
          WHERE id = ? AND translations_day = ? AND translations_used > 0 AND translations_returned < ?`,
       )
-      .bind(session.userId, day, most)
+      .bind(userId, day, most)
       .run();
     throw new ApiError(502, 'translate_failed', 'Tłumaczenie się nie udało. Spróbuj za chwilę.');
   }
-  await db.prepare('INSERT OR IGNORE INTO chat_translations (message_id, language, text, created_at) VALUES (?, ?, ?, ?)').bind(id, target, translated, now).run();
-  return json({ id, text: translated });
+  await db.prepare('INSERT OR IGNORE INTO chat_translations (message_id, language, text, created_at) VALUES (?, ?, ?, ?)').bind(id, target, words, now).run();
+  return { id, text: words };
 }
 
 // POST /api/chat/close {with: character id}: the private conversation

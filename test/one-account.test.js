@@ -30,7 +30,10 @@ describe('one account on two servers', () => {
     assert.deepEqual(await users(one), []);
     const here = await ask('GET', '/api/me', { cookie });
     const there = await ask('GET', '/api/s1/me', { cookie });
-    // The very same account for the page, also that it has a password.
+    // The very same account for the page, also that it has a password; only the
+    // server it is on is another (servers.js).
+    assert.deepEqual([here.data.user.servers.here.id, there.data.user.servers.here.id], ['0', '1']);
+    here.data.user.servers.here = there.data.user.servers.here;
     assert.deepEqual([there.status, there.data], [200, here.data]);
     assert.equal(there.data.user.password, true);
     const [row, copy] = [await rowOf(zero, id), await rowOf(one, id)];
@@ -54,7 +57,7 @@ describe('one account on two servers', () => {
     const [zero] = await bases();
     // A new one waits here for a word on which it is.
     const own = [
-      'id', 'servers', 'email_rewarded_at', 'system_points_waiting', 'discord_rewarded_at', 'apple_token', 'seen_at', 'chat_rules_at', 'chat_muted_until', 'chat_moderator', 'trade_off',
+      'id', 'servers', 'server', 'points_there', 'email_rewarded_at', 'system_points_waiting', 'discord_rewarded_at', 'apple_token', 'seen_at', 'chat_rules_at', 'chat_muted_until', 'chat_moderator', 'trade_off',
       'account_name', 'account_name_key', 'account_name_at', 'account_name_hint', 'translate_consent_at', 'translations_day', 'translations_used', 'translations_returned',
       'news_seen', 'news_asked', 'news_asked_at', 'streak_day', 'streak_at', 'streak_done', 'chest_gold', 'chest_space',
     ];

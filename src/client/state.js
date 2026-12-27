@@ -5,6 +5,7 @@ import { answerTimes, ApiError, request } from './api.js';
 import { shineOn } from './dom.js';
 import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
+import { OWN_SERVER, serverHere } from './server.js';
 
 export const state = {
   user: null,
@@ -80,28 +81,34 @@ export function setCharacter(character) {
 
 // The content labels, asked for once in the page's language (i18n.js): the
 // start screen needs them for the music, the game for everything else. In
-// another language, as after the account's own was taken, they are asked
-// for again, and an answer in the language left behind, coming late, no
-// longer replaces them.
+// another language, as after the account's own was taken, or for another
+// server, whose levels are its own (server.js), they are asked for again, and
+// an answer for what was left behind, coming late, no longer replaces them.
 // The page that goes out says which version it is (tools/build-client.mjs);
 // the repository's own does not. With the version and the language in its
 // address the browser keeps the content until the next version.
 export const pageVersion = () => document.documentElement.dataset.pageVersion ?? null;
 const contentPath = () => (pageVersion() === null ? '/api/content' : `/api/content?v=${encodeURIComponent(pageVersion())}&lang=${language()}`);
+// That of another server, asked for from the game's own, into the browser's
+// store: a new player may be there in a moment.
+export function contentAhead(server) {
+  if (server !== OWN_SERVER && serverHere() === OWN_SERVER) request('GET', contentPath().replace('/api/', `/api/s${server}/`)).catch(() => {});
+}
 let contentRequest = null;
-let contentLanguage = null;
+let contentFor = null;
+const contentHere = () => `${serverHere()} ${language()}`;
 export function loadContent() {
-  if (contentLanguage !== language()) contentRequest = null;
-  const asked = language();
-  contentLanguage = asked;
+  if (contentFor !== contentHere()) contentRequest = null;
+  const asked = contentHere();
+  contentFor = asked;
   contentRequest ??= request('GET', contentPath()).then(
     (content) => {
-      if (asked === language()) state.content = content;
+      if (asked === contentHere()) state.content = content;
       shineOn(content.rarities?.find((rarity) => rarity.shine)?.color);
       return content;
     },
     (error) => {
-      if (contentLanguage === asked) contentRequest = null;
+      if (contentFor === asked) contentRequest = null;
       throw error;
     },
   );

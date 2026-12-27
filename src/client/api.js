@@ -1,9 +1,11 @@
 // Thin wrapper over fetch for the game API. Errors carry a message in the
 // page's language that can be shown to the player as is: each request tells
-// the server the language (X-Lang, where the server offers English, i18n.js).
+// the server the language (X-Lang, where the server offers English, i18n.js),
+// and goes to the one of the game's servers the page plays on (server.js).
 
 import { englishOffered, language, t } from './i18n.js';
 import { apiFetch } from './native-app.js';
+import { addressHere } from './server.js';
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -32,7 +34,7 @@ export async function request(method, path, body) {
   const sentAt = Date.now();
   let response;
   try {
-    response = await apiFetch(path, options);
+    response = await apiFetch(addressHere(path), options);
   } catch {
     throw new ApiError(0, 'network', t('Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.'));
   }

@@ -169,8 +169,11 @@ function playable(context, session) {
     throw new ApiError(403, 'email_unconfirmed', 'Najpierw potwierdź adres e-mail: link czeka w skrzynce.');
   }
   if (session.user.ageRequired) throw new ApiError(403, 'age_unconfirmed', iosApp() ? 'Najpierw potwierdź, że masz co najmniej 18 lat.' : 'Najpierw potwierdź, że masz co najmniej 16 lat.');
-  renameFirst(context, session.renames);
-  pointsFirst(context, session.pointsWait);
+  // Of a player of another server, what waits for his character there
+  // (insight-guests.js).
+  const { renames, pointsWait } = context.guest ?? session;
+  renameFirst(context, renames);
+  pointsFirst(context, pointsWait);
   return session;
 }
 

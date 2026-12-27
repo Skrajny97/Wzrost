@@ -10,12 +10,18 @@
 // cron runs outside any request, so each player's are written in the
 // language of its account (users.language, i18n.js); a test notification
 // in the language of the page that asks for it.
+//
+// The phones are the account's, so the game's own server has them all (door.js).
+// What comes due on another server of the game it asks of that one every
+// minute, and sends it too, with that server's name in its title.
 
 import { notificationsDue } from '../engine/index.js';
 import { PHONES, sendToIphones } from './apns.js';
 import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
+import { tell } from './door.js';
 import { fromBase64Url } from './encoding.js';
+import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
@@ -142,14 +148,55 @@ export async function testPush(context) {
 // The cron run at `now`: the notifications that came due since the last run
 // go to the phones of their players. A run takes its stretch of time first,
 // so two runs never send the same news. Returns how many messages the push
-// services took and how many subscriptions they no longer know.
+// services took and how many subscriptions they no longer know. Another
+// server of the game has no phones, and leaves its stretch to noticesThere.
 export async function sendNotifications(env, now) {
   const db = env.DB;
-  const from = await claimWindow(db, now);
+  const from = thisServer() === '0' ? await claimWindow(db, now) : null;
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
   if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
+  // The game's own first, so they never wait for the other server. While there
+  // is one, each notice leads to its own server, whichever the page plays on.
+  const own = await noticesDue(db, from, now);
+  const here = await deliver(env, subscriptions, env.SERVERS ? new Map([...own].map(([userId, notices]) => [userId, notices.map((one) => ({ ...one, url: placeOn(thisServer(), one.url) }))])) : own, now);
+  const there = await deliver(env, subscriptions, await noticesElsewhere(env, now), now);
+  return { sent: here.sent + there.sent, gone: here.gone + there.gone };
+}
 
+// A place of the game (#/walka) on one of its servers (src/client/server.js).
+const placeOn = (server, url) => url.replace('#/', `#/s${server}/`);
+
+// What came due on the game's other server, asked of it for the accounts that
+// have been there and have a phone; while there are none, or no such server,
+// nobody is asked.
+async function noticesElsewhere(env, now) {
+  if (!env.S1) return new Map();
+  const { results } = await env.DB.prepare(`SELECT id FROM users WHERE servers IS NOT NULL AND id IN (${PHONES})`).all();
+  return new Map(results.length > 0 ? await tell(env.S1, 'notices', { now, phones: results.map(({ id }) => id) }) : []);
+}
+
+// That server's side of it (behind-door.js), for the accounts `phones`: what
+// came due since it was last asked. Each notice says in its title which server
+// it is from, leads to its place there, and has a tag of its own, so it never
+// takes the place of the other server's.
+export async function noticesThere({ DB: db }, { now, phones }) {
+  const from = await claimWindow(db, now);
+  if (from === null) return [];
+  // Whose news is worth looking for (PHONES).
+  await db.prepare("INSERT INTO server_settings (key, value) VALUES ('phones', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value WHERE value != excluded.value").bind(JSON.stringify(phones)).run();
+  const due = await noticesDue(db, from, now);
+  const { results } = await db.prepare('SELECT id, language FROM users WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify([...due.keys()])).all();
+  const languages = new Map(results.map(({ id, language }) => [id, accountLanguage(language)]));
+  const server = thisServer();
+  return [...due].map(([userId, notices]) => {
+    const { texts } = contentIn(languages.get(userId));
+    return [userId, notices.map((one) => ({ ...one, title: say(texts, 'pushServer', 0, { title: one.title, server }), tag: `s${server}-${one.tag}`, url: placeOn(server, one.url) }))];
+  });
+}
+
+// Everything that came due between `from` and `now`: Map of user id → notices.
+async function noticesDue(db, from, now) {
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
   // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js) and the
@@ -162,6 +209,13 @@ export async function sendNotifications(env, now) {
   for (const [userId, notices] of await invasionNotices(db, from, now)) {
     due.set(userId, [...(due.get(userId) ?? []).filter((one) => !notices.some((notice) => notice.tag === one.tag)), ...notices]);
   }
+  return due;
+}
+
+// The notices of `due` sent to their players' phones and browsers.
+async function deliver(env, subscriptions, due, now) {
+  if (due.size === 0) return { sent: 0, gone: 0 };
+  const db = env.DB;
   const keys = await vapidKeys(db);
   // One signature for each push service in a run.
   const signatures = new Map();

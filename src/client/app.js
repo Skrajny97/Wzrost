@@ -58,6 +58,11 @@ import { checkOnline, mountOnline } from './online.js';
 import { enableHold } from './hold.js';
 import { renderCreate } from './screens/create.js';
 import { renderSelect } from './screens/select.js';
+import { OWN_SERVER, forgetServer, playOn, serverHere } from './server.js';
+// [Serwery]
+import { openServers, renderServers, serverLine } from './screens/servers.js';
+import { goToServer } from './server.js';
+// [/Serwery]
 import { mountJournal } from './screens/journal.js';
 import { mountTutorials } from './screens/tutorials.js';
 import { mountSettlement } from './screens/settlement.js';
@@ -95,7 +100,7 @@ import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
-import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
+import { call, contentAhead, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
@@ -111,6 +116,9 @@ import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openShe
 const views = {
   loading: $('#view-loading'),
   auth: $('#view-auth'),
+  // [Serwery]
+  servers: $('#view-servers'),
+  // [/Serwery]
   create: $('#view-create'),
   select: $('#view-select'),
   confirm: $('#view-confirm'),
@@ -381,11 +389,50 @@ function askAhead() {
   } catch {
     // The same.
   }
-  asked = played ? { language: language(), character: request('GET', '/api/character') } : null;
+  asked = played ? { language: language(), server: serverHere(), character: request('GET', '/api/character') } : null;
   if (!asked) return;
   asked.character.catch(() => {});
   loadContent().catch(() => {});
 }
+
+// The account, asked on the server the page plays on (server.js). One closed
+// to it, or no more, sends it back to the game's own.
+async function accountHere() {
+  try {
+    return (await request('GET', '/api/me')).user;
+  } catch (error) {
+    if (error.status !== 404 || serverHere() === OWN_SERVER) throw error;
+    playOn(OWN_SERVER);
+    return (await request('GET', '/api/me')).user;
+  }
+}
+
+// The game goes on with this account: in its language, or in the one picked
+// before the sign-in for it, and after a sign-in (`fresh`) on the server it
+// played on last, wherever that was. Asked anew where either was another when
+// it was asked: it says which server it is of, in the page's language.
+async function takeAccount(user, { fresh = false } = {}) {
+  const turned = await followAccount(user);
+  const { servers } = user;
+  // [Serwery]
+  if (fresh && servers?.last) playOn(servers.last);
+  // [/Serwery]
+  state.user = servers && (turned || servers.here.id !== serverHere()) ? await accountHere() : user;
+}
+
+// The music and the recorded sounds, from the content.
+const takeSounds = () =>
+  loadContent()
+    .then((content) => {
+      // Szczodre Gody's music while the character's winter camp stands (December).
+      setMusicWinterCheck(() => Boolean(state.character?.winterCamp));
+      setMusicConfig(content.music);
+      setRecordings(content.sounds);
+    })
+    .catch(() => {});
+
+// Signed in a moment ago with Google or Apple, until the game has the account.
+let signedIn = false;
 
 async function start() {
   askAhead();
@@ -398,6 +445,7 @@ async function start() {
   takeDiscordLink();
   // An account made with Google from such a link has it.
   if (googleResult === 'created' || appleResult === 'created') forgetReferral();
+  if ([googleResult, appleResult].some((result) => result === 'signed' || result === 'created')) signedIn = true;
   // The version this page runs, to notice a newer one later, and the page's
   // language (i18n.js): whether the server offers English, and the English
   // of the page's texts.
@@ -413,23 +461,19 @@ async function start() {
     });
   // The music plays from the start screen on, after the first touch, and
   // the recorded fight sounds load then too.
-  languageReady
-    .then(() => loadContent())
-    .then((content) => {
-      // Szczodre Gody's music while the character's winter camp stands (December).
-      setMusicWinterCheck(() => Boolean(state.character?.winterCamp));
-      setMusicConfig(content.music);
-      setRecordings(content.sounds);
-    })
-    .catch(() => {});
+  languageReady.then(takeSounds);
   preloadPortraits();
   show('loading');
   $('#loading-text').textContent = t('Nawiązywanie połączenia…');
   $('#retry-button').hidden = true;
+  // [Serwery]
+  $('#own-server-button')?.remove();
+  // [/Serwery]
   let user = null;
   let failure = null;
+  const began = serverHere();
   try {
-    ({ user } = await request('GET', '/api/me'));
+    user = await accountHere();
   } catch (error) {
     failure = error;
   }
@@ -443,9 +487,10 @@ async function start() {
   const openReset = () => openResetPassword(resetToken, (note) => (state.user ? leaveGame(note, { ok: true }) : enterAuth(note, { ok: true })));
   try {
     if (failure) throw failure;
-    // The account's language, or one picked before the sign-in for it.
-    await followAccount(user);
-    state.user = user;
+    await takeAccount(user, { fresh: signedIn });
+    signedIn = false;
+    // Of the server it began on they may not have come.
+    if (serverHere() !== began) takeSounds();
     await enterGame({ choose: googleResult === 'signed' || appleResult === 'signed' });
     if (googleResult && GOOGLE_NOTES[googleResult]) toast(googleNote(googleResult, user));
     if (appleResult && APPLE_NOTES[appleResult]) toast(withPoints(t(APPLE_NOTES[appleResult]), appleResult));
@@ -459,6 +504,9 @@ async function start() {
     }
     $('#loading-text').textContent = error.message;
     $('#retry-button').hidden = false;
+    // [Serwery]
+    if (error.status >= 500 && serverHere() !== OWN_SERVER) offerOwnServer();
+    // [/Serwery]
     screenShown();
   }
 }
@@ -467,7 +515,7 @@ async function start() {
 // one chooses the one to play first (screens/select.js). One that plays none
 // of them chooses too, and one without any creates its first.
 async function enterGame({ choose = false } = {}) {
-  const early = !choose && asked?.language === language() ? asked.character : null;
+  const early = !choose && asked?.language === language() && asked.server === serverHere() ? asked.character : null;
   asked = null;
   await loadContent();
   // A new account made with Google answers once that its player is 16 or
@@ -508,6 +556,9 @@ async function enterGame({ choose = false } = {}) {
       // The test version's introduction makes a new character while the
       // player's own waits parked (offerBack).
       if (list.characters.length > 0 && !list.parked) showChoice(list);
+      // [Serwery]
+      else if (await serverAsked(list)) return;
+      // [/Serwery]
       else showCreate(list);
       return;
     }
@@ -530,6 +581,9 @@ function showCreate(list) {
       openGame();
     },
     list.classes,
+    // [Serwery]
+    list.parked ? null : serverRow(),
+    // [/Serwery]
   );
   if (list.parked) {
     if (state.user.tutorialTests) offerBack(container);
@@ -542,8 +596,74 @@ function showCreate(list) {
 function showChoice(list) {
   setMusicPlace([]);
   show('select');
-  renderSelect($('#select-screen'), list, { onChoose: chooseCharacter, onCreate: () => showCreate(list), onLogout: () => signOut(true) });
+  renderSelect($('#select-screen'), list, {
+    onChoose: chooseCharacter,
+    onCreate: () => showCreate(list),
+    onLogout: () => signOut(true),
+    // [Serwery]
+    server: serverRow(),
+    // [/Serwery]
+  });
 }
+
+// [Serwery]
+// The game's servers (screens/servers.js; src/server/servers.js), for an
+// account that has more than one to go to (`servers` of GET /api/me).
+
+// A new account chooses one before its first character (3645 A), once; one that
+// chose, or has a character anywhere, is where it is. While another server does
+// not answer nobody waits for it: the game begins here.
+async function serverAsked(list) {
+  if (list.parked || state.user.servers?.last !== null) return false;
+  const answer = await call('GET', '/api/servers').catch(() => null);
+  if (!answer || answer.servers.some((server) => server.own || server.away)) return false;
+  showServers(answer);
+  return true;
+}
+
+function showServers(answer) {
+  setMusicPlace([]);
+  show('servers');
+  // The new server's content meanwhile, so that „Nowa postać” comes at once.
+  contentAhead(answer.servers.find((server) => server.recommended).id);
+  renderServers($('#servers-screen'), answer, async ({ id }) => {
+    await request('POST', '/api/me/server', { server: id });
+    await beginOn(id);
+  });
+}
+
+// On to the first character on that server, with nothing loaded anew: of the
+// game itself nothing is open yet.
+async function beginOn(id) {
+  const before = serverHere();
+  playOn(id);
+  try {
+    state.user = await accountHere();
+  } catch (error) {
+    playOn(before);
+    throw error;
+  }
+  await enterGame();
+}
+
+// The line of the server the page is on, with „Zmień”.
+const serverRow = () => state.user?.servers && serverLine(state.user.servers.here, changeServer);
+
+// An account without a character anywhere sees the whole choice again; one with
+// a character, what it has on each.
+async function changeServer() {
+  const answer = await call('GET', '/api/servers');
+  if (!state.character && !answer.servers.some((server) => server.own || server.away)) showServers(answer);
+  else openServers(answer, { here: serverHere(), playing: Boolean(state.character), onGo: async (id) => goToServer(id) });
+}
+
+// Another server that does not answer, as the page starts: the way to the
+// game's own.
+function offerOwnServer() {
+  $('#loading-text').textContent = t('Serwer {server} teraz nie odpowiada. Spróbuj ponownie za chwilę.', { server: serverHere() });
+  $('#retry-button').after(h('button', { type: 'button', class: 'button button--world server-title', id: 'own-server-button', onClick: () => goToServer(OWN_SERVER), text: t('Przejdź na Serwer 0') }));
+}
+// [/Serwery]
 
 // The account plays that character from now on: the game starts again with
 // it, from the Walka tab.
@@ -595,6 +715,14 @@ function showConfirm() {
 
 function openGame() {
   notePlayed(true);
+  // [Serwery]
+  // Where a new phone of the account opens the game.
+  const { servers } = state.user;
+  if (servers && servers.last !== serverHere()) {
+    servers.last = serverHere();
+    request('POST', '/api/me/server', { server: servers.last }).catch(() => {});
+  }
+  // [/Serwery]
   // The players online first: the way back to a hidden chat button stands
   // under them (chat-bubble.js), which showing the game already asks for.
   mountOnline($('#view-game'));
@@ -711,8 +839,11 @@ async function checkPlayPurchases() {
   if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
   playLookedAt = Date.now();
   // In the iPhone app Apple's, the same way (apple-billing.js).
-  const { points, pass } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
+  const { points, pass, elsewhere } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
   if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
+  // [Serwery]
+  else if (elsewhere) toast(t('Punkty z tego zakupu dostała Twoja postać na drugim serwerze.'));
+  // [/Serwery]
   // [Autorski Wgląd]
   if (pass) passCame();
   // [/Autorski Wgląd]
@@ -1444,6 +1575,9 @@ function openSettings() {
     // 7.11.2026: "Daj przycisk Zmień postać nad Zgłoś błąd zamiast na samym
     // dole").
     h('button', { type: 'button', class: 'button button--world', onClick: changeCharacter, text: t('Zmień postać') }),
+    // [Serwery]
+    serverRow(),
+    // [/Serwery]
     h('button', { type: 'button', class: 'button button--world', onClick: openBugReport, text: t('Zgłoś błąd') }),
     h(
       'dl',
@@ -2312,6 +2446,7 @@ handleSessionLost(() => {
 // warning.
 function enterAuth(note = null, { ok = false } = {}) {
   notePlayed(false);
+  forgetServer();
   const googleNote = $('#google-note');
   googleNote.textContent = note ?? '';
   googleNote.hidden = !note;
@@ -2437,9 +2572,7 @@ function bindForm(form, submit) {
     try {
       const { user } = await submit(Object.fromEntries(new FormData(form)));
       form.reset();
-      // The account's language, or the one picked on this screen for it.
-      await followAccount(user);
-      state.user = user;
+      await takeAccount(user, { fresh: true });
       await enterGame({ choose: true });
     } catch (error) {
       errorBox.textContent = error.message;

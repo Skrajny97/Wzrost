@@ -17,6 +17,7 @@ import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
 import { deleteEverywhere } from './door.js';
+import { serversWith } from './servers.js';
 import { detachRenewals } from './insight.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
@@ -227,6 +228,7 @@ export async function login({ request, env, now }) {
         author: isAuthor(env, { login: user.login, google: user.google_sub !== null }),
         // Its Discord account and its Punkty Systemu for linking one (discord.js).
         ...(await accountDiscord(db, user.id, now)),
+        ...(await serversWith(env, { login: user.login, google: user.google_sub !== null }, user.id)),
       },
     },
     200,
@@ -290,6 +292,7 @@ export async function removeAccount(db, session, now) {
     // with its messages; its marks there go with the account, and its votes
     // are taken off the counts.
     ...talksRemoval(db, 'user_id', id),
+    db.prepare('DELETE FROM insight_guests WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM insight_ballots WHERE user_id = ?').bind(id),
     db
       .prepare(`DELETE FROM chat_reports WHERE user_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE user_id = ? OR recipient_id IN (${characters}))`)
@@ -371,6 +374,7 @@ export async function me(context) {
     // the Ustawienia, and the Punkty Systemu for linking one, given here to
     // an account linked without them (discord.js).
     ...(await accountDiscord(context.env.DB, session.userId, context.now)),
+    ...(await serversWith(context.env, session.user, session.userId)),
   };
   // The author sees on the settings that players' bug reports wait.
   if (user.author) user.bugReports = await openBugReports(context.env.DB);

@@ -57,6 +57,15 @@ test('the order kept goes with its product’s purchase and is forgotten once pa
   assert.equal(stored.has('insight-play-order'), false);
 });
 
+test("a purchase made on the game's other server is told, and brings nothing here", async () => {
+  const { settlePlayPurchases } = await import('../src/client/play-billing.js');
+  stored.set('insight-play-order', JSON.stringify({ orderId: 'o-tam', sku: 'ps_250' }));
+  purchases = [{ itemId: 'ps_250', purchaseToken: 'token-tam' }];
+  answers = { 'token-tam': { status: 200, body: { state: 'paid', credited: false, elsewhere: true, purchase: null } } };
+  assert.deepEqual(await settlePlayPurchases(), { paid: 1, credited: 0, points: 0, waiting: false, failed: null, elsewhere: true });
+  assert.equal(stored.has('insight-play-order'), false);
+});
+
 test('a purchase Google waits for and one the server could not confirm are told; a second ask while a round runs gets it', async () => {
   const { settlePlayPurchases } = await import('../src/client/play-billing.js');
   stored.set('insight-play-order', JSON.stringify({ orderId: 'o-8', sku: 'ps_1000' }));

@@ -26,7 +26,7 @@ import { content, OVERLAYS } from './content.js';
 import { englishOn, insightOn, newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
-import { insightDot, waitsAsked } from './insight-news.js';
+import { shopDot, waitsAsked } from './insight-news.js';
 import { forIos, iosApp, titleForIos } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
@@ -263,7 +263,7 @@ export async function latestNews(context) {
     seen: session.newsSeen ?? 0,
     since: session.user.createdAt,
     ask: ask ? { id: entry.id, question: ask, talk: newsCommentsOn() } : null,
-    ...(talks && { insight: insightDot(talks.results[0], isAuthor(context.env, session.user)) }),
+    ...(talks && { insight: await shopDot(context.env, session.userId, context.now, isAuthor(context.env, session.user), talks.results[0]) }),
   });
 }
 

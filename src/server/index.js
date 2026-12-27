@@ -32,7 +32,21 @@ import {
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 // The talks with the author and the votes of „Autorski Wgląd”.
-import { acceptTalkRules, answerTopic, closeTopic, deletePost, editPost, hideWriter, listTopics, openTopic, readTopic, reportPost } from './insight-talks.js';
+import {
+  acceptTalkRules,
+  answerTopic,
+  closeTopic,
+  deletePost,
+  editPost,
+  hiddenWriters,
+  hideWriter,
+  listTopics,
+  moderatePost,
+  openTopic,
+  readTopic,
+  reportPost,
+  translatePost,
+} from './insight-talks.js';
 import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
@@ -116,8 +130,10 @@ import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { behindDoor } from './behind-door.js';
+import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
+import { chooseServer, listServers } from './servers.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
@@ -221,6 +237,9 @@ const routes = [
   ['POST', '/api/me/adult', answerAdult],
   // The account's language, PL or EN, where English is on (i18n.js).
   ['POST', '/api/me/language', setLanguage],
+  // The game's servers to choose from (servers.js), where SERVERS opens them.
+  ['GET', '/api/servers', listServers],
+  ['POST', '/api/me/server', chooseServer],
   ['POST', '/api/account/name', setAccountName],
   // A guild's new name in place of one the game does not allow (guild-name.js).
   ['POST', '/api/guild/name', renameGuild],
@@ -879,6 +898,10 @@ const routes = [
   ['POST', '/api/insight/posts/delete', deletePost],
   ['POST', '/api/insight/posts/report', reportPost],
   ['POST', '/api/insight/posts/hide', hideWriter],
+  ['POST', '/api/insight/posts/translate', translatePost],
+  ['POST', '/api/insight/posts/moderate', moderatePost],
+  ['GET', '/api/insight/hidden', hiddenWriters],
+  ['POST', '/api/insight/hidden', hiddenWriters],
   ['POST', '/api/insight/rules', acceptTalkRules],
   ['GET', '/api/insight/votes', listVotes],
   ['GET', '/api/insight/vote', readVote],
@@ -1044,6 +1067,9 @@ export default {
       // On another server of the game: what was paid there said to the game's
       // own, whose sums come back (money-together.js), every ten minutes.
       () => Math.floor(controller.scheduledTime / 60000) % 10 === 3 && compareSums(env, controller.scheduledTime),
+      // And what changed of its characters who have written in the talks with
+      // the author, which are there (insight-guests.js).
+      () => tellGuests(env),
       // The Google Play purchases not yet settled, and the ones Google voided
       // (payments.js), where the game sells through Google Play.
       () => playMaintenance(env, controller.scheduledTime),
@@ -1087,7 +1113,9 @@ export default {
 };
 
 // A request to the API, in its language: the route's answer, or its error.
-async function answer(request, env, url) {
+// `guest`: the character a player of another server asks in the name of
+// (insight-guests.js), for what is answered here for every server.
+async function answer(request, env, url, guest = null) {
   try {
     // Another server of the game, or this one by its number (door.js); or
     // that other server itself, with words of its own (behind-door.js).
@@ -1095,7 +1123,7 @@ async function answer(request, env, url) {
     const server = serverNamed(url.pathname);
     if (server === thisServer()) request = withoutServer(request, url);
     else if (server) {
-      const answered = await throughDoor(server, request, env, url, (own) => answer(own, env, url));
+      const answered = await throughDoor(server, request, env, url, (own, from) => answer(own, env, url, from));
       if (answered) return answered;
     }
     const matching = routes
@@ -1122,7 +1150,7 @@ async function answer(request, env, url) {
     await fridaysReady(env.DB, now);
     await statsByHandSince(env.DB, now);
     await gladeSince(env.DB, now);
-    return await found.route.handler({ request, env, now, params: found.params });
+    return await found.route.handler({ request, env, now, params: found.params, ...(guest && { guest }) });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);
     console.error(error);

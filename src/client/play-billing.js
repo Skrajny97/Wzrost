@@ -151,8 +151,9 @@ export function forgetPlayOrder() {
 // runs gets the same round. Answers what came of them: `paid` the purchases
 // the server has as paid, `credited` and `points` those paid by this round,
 // `waiting` whether Google still waits for some money, `failed` the last
-// refusal (the server could not confirm one yet), and `pass` is there when
-// days of the subscription came.
+// refusal (the server could not confirm one yet), `pass` is there when days of
+// the subscription came, and `elsewhere` when one was of the game's other
+// server, which has given its points there.
 let round = null;
 export function settlePlayPurchases() {
   round ??= settleRound().finally(() => {
@@ -180,6 +181,7 @@ async function settleRound() {
           result.credited += 1;
           result.points += done.purchase?.points ?? 0;
         }
+        if (done.elsewhere) result.elsewhere = true;
       } else if (done.state === 'pending') result.waiting = true;
     } catch (error) {
       result.failed = error;
