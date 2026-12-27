@@ -2065,8 +2065,9 @@ async function main() {
       if (FOLDS[screen]) {
         // Each one opened leaves the selector, so always the first closed one;
         // one under the bars fixed over a short phone's page is tapped as a
-        // script would, as the tabs are.
-        for (let left = await view.locator(FOLDS[screen]).count(); left > 0; left -= 1) {
+        // script would, as the tabs are. (The page may be drawn anew meanwhile
+        // and have fewer of them.)
+        for (let left = await view.locator(FOLDS[screen]).count(); left > 0 && (await view.locator(FOLDS[screen]).count()) > 0; left -= 1) {
           const fold = view.locator(FOLDS[screen]).first();
           await fold.click({ timeout: 3000 }).catch(() => fold.evaluate((element) => element.click()));
         }
