@@ -128,7 +128,8 @@ async function lookCloser({ frame, reach, insets }) {
     const sides = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(style[side]), 0);
     const room = el.offsetWidth - sides;
     const wide = pen.measureText(written).width;
-    if (wide > room + 1.5) add('field', el, `„${written.slice(0, 46)}”: ${Math.round(wide)} px w polu na ${Math.round(room)}`);
+    // (A field's own hint may end in "…".)
+    if (wide > room + 1.5) add(!el.value && style.textOverflow === 'ellipsis' ? 'cut' : 'field', el, `„${written.slice(0, 46)}”: ${Math.round(wide)} px w polu na ${Math.round(room)}`);
   }
 
   for (const el of top.querySelectorAll('img')) {

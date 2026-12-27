@@ -122,6 +122,9 @@ const sweepAt = args.indexOf('--sweep');
 const SWEEP = sweepAt >= 0 ? args.splice(sweepAt, 2)[1].split(',') : null;
 const unknown = SWEEP?.find((kind) => !SWEEPS[kind]);
 if (unknown) throw new Error(`Nie ma takich ekranów: ${unknown}. Są: ${Object.keys(SWEEPS).join(', ')}.`);
+// The sweep's computers with a scroll bar beside the page, as on Windows: it takes
+// 15 px of the width, and Playwright hides it.
+const LAUNCH = SWEEP ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {};
 const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
 // Without an address where both servers start here, only the folder.
@@ -1089,7 +1092,7 @@ async function bothServers() {
   const { startServers } = await import('./two-servers.mjs');
   const author = 'uklad_ekranu_autora_gry1';
   const { base, databases, confirm, close } = await startServers({ ENGLISH: 'on', NEWS_COMMENTS: 'on', AUTHOR_LOGINS: author });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(LAUNCH);
   const run = (server, text, ...binds) => databases[server].prepare(text).bind(...binds).run();
   // An account signed in, by `ask` as its page asks; `on`: its characters'
   // names by the server, each at a high level and past the introduction.
@@ -1218,9 +1221,7 @@ async function bothServers() {
 }
 
 async function main() {
-  // The sweep's computers with a scroll bar beside the page, as on Windows: it
-  // takes 15 px of the width, and Playwright hides it.
-  const browser = await chromium.launch(SWEEP ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
+  const browser = await chromium.launch(LAUNCH);
   const stamp = Date.now().toString(36).slice(-5);
   // The longest login, 24 characters, for the Ustawienia's Konto and E-mail.
   const login = `uklad${stamp}_ekranu_gracza`;
