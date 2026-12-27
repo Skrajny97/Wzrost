@@ -1,7 +1,7 @@
 // Poszukiwani in the Osada (src/engine/wanted.js, src/server/wanted.js; the
-// author's 619 B): the sołtys's posters of the day, a named variant of the
-// creatures of each of three open places a few below the highest and an
-// outlaw; the poster taken brings its target into its place's
+// author's 619 B): the sołtys's posters of the day, named variants of the
+// creatures of open places a few below the highest, a harsh one of the highest
+// (3694, wanted-harsh.test.js) and an outlaw; the poster taken brings its target into its place's
 // explorations, as strong as the place's elite and a little more; beaten,
 // it leaves the material its poster names or a rarer item, and the sołtys
 // pays the bounty.
@@ -61,7 +61,7 @@ describe('the wanted posters', () => {
     for (const id of rules.outlaws) assert.ok(content.eventFoesById[id], id);
   });
 
-  test('the day\'s posters: variants of three open places, the highest first, and an outlaw among them', () => {
+  test('the day\'s posters: variants of three open places, the highest first with the harsh one, and an outlaw', () => {
     const posters = wantedPosters(47, '2026-11-05', 'postać', content);
     assert.deepEqual(wantedPosters(47, '2026-11-05', 'postać', content), posters);
     assert.notDeepEqual(wantedPosters(47, '2026-11-06', 'postać', content), posters);
@@ -72,7 +72,9 @@ describe('the wanted posters', () => {
     const creatures = posters.filter((poster) => poster.kind === 'creature');
     assert.equal(creatures.length, rules.creatures);
     assert.equal(new Set(creatures.map((poster) => poster.areaId)).size, rules.creatures);
-    assert.ok(posters.every((poster) => open.includes(poster.areaId) && poster.id.startsWith('2026-11-05:')));
+    assert.deepEqual(creatures.map((poster) => poster.harsh === true), [true, false, false]);
+    assert.equal(creatures[0].areaId, 'glade-heart');
+    assert.ok(posters.every((poster) => (poster.harsh || open.includes(poster.areaId)) && poster.id.startsWith('2026-11-05:')));
     const levels = creatures.map((poster) => content.areasById[poster.areaId].minLevel);
     assert.deepEqual(levels, [...levels].sort((a, b) => b - a));
     const [outlaw, ...more] = posters.filter((poster) => poster.kind === 'outlaw');
@@ -91,7 +93,7 @@ describe('the wanted posters', () => {
     const early = content.areas.find((area) => !areaUnlocked(area, 100, content));
     const places = wantedPlaces([...content.areas.filter((area) => areaUnlocked(area, 100, content)), early], content).places.map((area) => area.id);
     assert.deepEqual(places, ['leech-pools', 'sundew-field', 'smoldering-peat']);
-    assert.ok(wantedPosters(100, '2026-11-05', 'postać', content, early.id).every((poster) => places.includes(poster.areaId)));
+    assert.ok(wantedPosters(100, '2026-11-05', 'postać', content, early.id).every((poster) => (poster.harsh ? poster.areaId === early.id : places.includes(poster.areaId))));
   });
 
   test('a poster\'s target is named as the data names it now, its own name kept where the data has none', () => {

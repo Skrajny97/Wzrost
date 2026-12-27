@@ -26,7 +26,8 @@ function dearestGift(folk, gold) {
 
 // What brings the next acorn nearest now, at most three, one of each: of the
 // Tablica's usual orders and the day's the best, of the week's the one still
-// to do and a wanted poster; a gift, which brings least of all, only in the
+// to do and a wanted poster, the harsh one only where no other is left or once
+// it is in hand; a gift, which brings least of all, only in the
 // place of one of these that is not there. First what can be done at once,
 // then what brings most. Each with how much of an acorn it is and what its
 // picture is of: the good asked for, the creature or the resident.
@@ -45,11 +46,14 @@ function nearest({ board, stocks, posters, folk, gold }) {
     });
   const week = [board.weekly, board.weeklyMore].map((one) => (one && !one.done ? one.order : null));
   const states = ['beaten', 'taken', 'open'];
-  const poster = posters.filter((one) => states.includes(one.state)).sort((one, other) => states.indexOf(one.state) - states.indexOf(other.state))[0];
+  const poster = posters
+    .filter((one) => states.includes(one.state))
+    .sort((one, other) => states.indexOf(one.state) - states.indexOf(other.state) || Number(one.harsh === true) - Number(other.harsh === true))[0];
+  const { reputation, harsh } = content().settlement.wanted;
   const deeds = [
     ordered('order', [board.daily?.done ? null : board.daily?.order, ...board.slots.map((slot) => slot.order)]).sort(byDrops)[0],
     ordered('weekly', week).sort(byDrops)[0],
-    poster && { kind: 'wanted', ready: poster.state === 'beaten', drops: worthDrops(content().settlement.wanted.reputation, content()), name: poster.name, monsterId: poster.monsterId },
+    poster && { kind: 'wanted', ready: poster.state === 'beaten', drops: worthDrops(poster.harsh ? harsh.reputation : reputation, content()), name: poster.name, monsterId: poster.monsterId },
   ].filter(Boolean);
   const gift = deeds.length < 3 ? dearestGift(folk, gold) : null;
   if (gift) deeds.push({ kind: 'gift', ready: true, drops: relationDrops(gift.points, content()), name: gift.name, resident: gift.id });

@@ -340,6 +340,8 @@ test('every sprite on the list has its file at its size, and every class has its
       // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
       'rift-shard',
       'rift-honor',
+      // The seal of the harsh wanted poster (wanted.js).
+      'poster-seal',
       'fir-branch',
       data('orbs').art,
       'rally-horn',

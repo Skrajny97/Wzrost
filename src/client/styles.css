@@ -34341,6 +34341,33 @@ p.gmap-sheet-line {
   opacity: 0.75;
 }
 
+/* The day's harsh poster (3694): darker parchment, a red line round it and its
+   wax seal over the corner of the picture. */
+.wanted-poster--harsh {
+  border: 2px solid #8c2f1f;
+  background: #e2c994;
+}
+
+.wanted-poster--harsh .wanted-poster-art {
+  position: relative;
+  background: #d3b982;
+}
+
+.wanted-poster--harsh .wanted-poster-label {
+  font-weight: 700;
+}
+
+.wanted-poster-seal {
+  position: absolute;
+  right: -30px;
+  bottom: -6px;
+}
+
+.wanted-poster-art .wanted-poster-seal {
+  width: 64px;
+  height: 64px;
+}
+
 .wanted-poster--beaten {
   border-color: #2d6a1f;
 }

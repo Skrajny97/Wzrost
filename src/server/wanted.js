@@ -94,20 +94,26 @@ export function wantedToKeep(row, stored, now) {
 // How many of the day's posters still have their target standing (neither
 // done nor beaten), and how many posters a day hangs, for the narrator's
 // quests of wanted targets (activitiesLeft in characters.js); null where
-// the game has no posters.
+// the game has no posters. Without the harsh one, which a quest never asks
+// for: it may well be too strong for the character that day.
 export function wantedLeft(row, now) {
   if (!wantedOf(content())) return null;
   const record = recordOf(row, settlementOf(row), now);
-  const posters = postersOf(row, record);
+  const posters = postersOf(row, record).filter((poster) => !poster.harsh);
   const standing = posters.filter((poster) => !record.done.includes(poster.id) && !(record.taken?.beaten && record.taken.id === poster.id));
   return { left: standing.length, perDay: posters.length };
 }
 
+// What a poster is worth to the oak and the brotherhoods: the rules'
+// reputation, the harsh one's its own.
+const reputationOf = (poster, rules) => (poster.harsh ? rules.harsh.reputation : rules.reputation);
+
 // A poster's name in the request's language (wantedName in the engine).
 const posterName = (poster) => wantedName(poster, content());
 
-// A poster for the page, with its place's name and levels.
-function posterView(poster, state) {
+// A poster for the page, with its place's name and levels; the harsh one with
+// how much of the oak's acorn its own bounty brings, in percent.
+function posterView(row, poster, state) {
   const area = content().areasById[poster.areaId];
   return {
     id: poster.id,
@@ -118,6 +124,7 @@ function posterView(poster, state) {
     monsterId: poster.monsterId,
     name: posterName(poster),
     female: poster.female,
+    ...(poster.harsh && { harsh: true, acorn: worthAcorn(row, reputationOf(poster, wantedOf(content()))) }),
     gold: poster.gold,
     // The material its creature leaves (wantedTrophy); an outlaw leaves loot.
     material: poster.kind === 'creature' && wantedTrophy(poster.monsterId, content()) ? materialView(wantedTrophy(poster.monsterId, content()), 1, content()).label : null,
@@ -138,8 +145,8 @@ export function wantedView(row, stored, now) {
   if (!rules) return null;
   const record = recordOf(row, stored, now);
   const { done, taken } = record;
-  const posters = postersOf(row, record).map((poster) => posterView(taken?.id === poster.id ? taken : poster, stateOf(poster, done, taken)));
-  const apart = taken && !posters.some((poster) => poster.id === taken.id) ? posterView(taken, taken.beaten ? 'beaten' : 'taken') : null;
+  const posters = postersOf(row, record).map((poster) => posterView(row, taken?.id === poster.id ? taken : poster, stateOf(poster, done, taken)));
+  const apart = taken && !posters.some((poster) => poster.id === taken.id) ? posterView(row, taken, taken.beaten ? 'beaten' : 'taken') : null;
   const ofDay = Boolean(apart) && taken.id.startsWith(`${record.day}:`);
   const { meet: _a, won: _b, trophy: _c, loot: _d, ...texts } = rules.texts;
   return {
@@ -191,7 +198,7 @@ export function wantedGoing(row, stored, area) {
   const taken = stored.wanted?.taken;
   if (!wantedOf(content()) || !taken || taken.beaten || taken.areaId !== area.id) return null;
   const trophy = taken.kind === 'creature' ? wantedTrophy(taken.monsterId, content()) : null;
-  return { id: taken.id, kind: taken.kind, areaId: taken.areaId, monsterId: taken.monsterId, name: posterName(taken), female: taken.female, level: taken.level, ...(trophy && { trophy }) };
+  return { id: taken.id, kind: taken.kind, areaId: taken.areaId, monsterId: taken.monsterId, name: posterName(taken), female: taken.female, level: taken.level, ...(taken.harsh && { harsh: true }), ...(trophy && { trophy }) };
 }
 
 // The wanted target of a Drużyna's trip for one member's claim (hunts.js:
@@ -321,9 +328,10 @@ export async function claimWanted(context) {
   const { day, done, taken } = record;
   if (!taken?.beaten) throw new ApiError(409, 'not_beaten', rules.texts.notBeaten);
   // With the glade the brotherhood's reputation, with the week's share (weeks.js).
-  const reputation = weekCount(rules.reputation, weekFactorFor(row, context.now, 'reputation'), `wanted:${taken.id}`);
+  const worth = reputationOf(taken, rules);
+  const reputation = weekCount(worth, weekFactorFor(row, context.now, 'reputation'), `wanted:${taken.id}`);
   const next = {
-    ...withRelation(row, afterOrder(row, stored, rules.reputation, { [rules.brotherhood]: reputation }), { [rules.resident]: rules.relationGain }, context.now),
+    ...withRelation(row, afterOrder(row, stored, worth, { [rules.brotherhood]: reputation }), { [rules.resident]: rules.relationGain }, context.now),
     wanted: { ...record, done: taken.id.startsWith(`${day}:`) ? [...done, taken.id] : done, taken: null },
   };
   const { gold } = taken;

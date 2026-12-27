@@ -24136,3 +24136,16 @@ Autor (27.12.2026): „W Gildii w Leżu Bestii zdecydowanie za szybko padają te
 3. **Małe gildie:** procent liczy się w całości od dziesięciu aktywnych osób, przy mniejszej liczbie odpowiednio mniej, a przy jednej wcale. Jedna osoba ma trzy ataki na dobę, a kilka osób ma mniej podcięć niż duża gildia, więc przy pełnym procencie nie pokonałyby Nemezis.
 4. Pasek liczy się, gdy boss przychodzi, więc zmiana działa od pierwszego bossa po wdrożeniu, a ci, którzy już stoją, zostają bez zmian.
 5. Po kilku dniach trzeba policzyć gildie jeszcze raz. Jeśli autor zechce mocniejszego Nemezis, potrzebuje ono więcej niż jednego dnia.
+
+## Groźny list gończy (3694, przyjęte 27.12.2026, od 0.8.94)
+
+Autor przyjął propozycję z uwagą: „Okey, ale ten stwór musi być naprawdę wyraźnie silniejszy, bo gra zrobiła się naprawdę łatwa.”
+
+1. **Jeden z trzech listów dnia za stworami jest groźny** i ma czerwoną pieczęć. Prowadzi do najwyższego otwartego miejsca postaci (także tego z Sali prób), a dwa pozostałe jak dotąd trochę niżej. Listów dnia jest dalej cztery, razem z wyjętym spod prawa. Groźny wisi pierwszy.
+2. **Siła** (`wanted.harsh.damage` i `hp` w `data/settlement.json`) liczy się od elity miejsca według poziomu. Dobrana tak, żeby zwykła postać z dwoma towarzyszami przegrywała około 4 z 10 czterogodzinnych wypraw w to miejsce; postać o ćwierć słabsza przegrywa ich 5–8, a dobrze ubrana 2–4. Do pierwszej ewolucji stwór ma od 1,1 do 2,4 raza większe obrażenia i podobnie HP, potem do 3 razy, a od 100. poziomu klasy 4,4 raza większe obrażenia i 5,5–20 razy więcej HP. Liczby idą w górę i w dół, bo po ewolucji postać jest dużo mocniejsza względem miejsca, a tuż przed następną słabsza. Zwykłe listy zostają przy 1,1 i 1,2.
+3. **Nagroda:** dwa razy więcej złota niż za to miejsce i 20% żołędzia zamiast 10%. Punkty Czasu, relacja z sołtysem i materiał jak zwykle.
+4. **Szansa porażki** przed wyruszeniem liczy groźnego stwora tak samo jak zwykłego poszukiwanego. Gdy list jest w ręku, skrót obok zagrożenia mówi „z poszukiwanym” zamiast „z czempionem”.
+5. **Kostka** zmienia groźny list na zwykły. Groźnego nie da się wylosować ponownie.
+6. **Zadania narratora** za poszukiwanych go nie liczą, a Dąb podpowiada go dopiero wtedy, gdy nie ma innego listu albo gdy postać trzyma go w ręku.
+7. Na wyprawie z przymierzem groźny stwór jest osobnym celem. Zwykły list za tym samym stworem też się nim wypełnia, odwrotnie nie.
+8. Jeśli zmieni się trudność najnowszych miejsc (`balance.monsters.newestPlace`), te liczby trzeba dobrać od nowa, bo mnożą się przez siłę miejsca.
