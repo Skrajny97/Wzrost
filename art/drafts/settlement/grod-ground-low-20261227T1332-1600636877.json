@@ -1,0 +1,14 @@
+{
+  "id": "grod-ground-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs, the same grey-brown rocks, the same blue river and the same light brown trodden earth as in the rest of the picture, seamless: the lower half of a grey stone castle on a rocky hill. Its walls and round towers, the gatehouse with the moat and the drawbridge, the oaks and birches, the brown roads and clearings stay exactly as they are. Inside the court, between the brown clearings, there is only soft olive green grass, wide and calm, a little darker along the walls, with a few ferns, small grey stones, tufts of grass and tiny white and yellow flowers. Outside the long side walls, between the wall and the cliffs, steep dark grass with small rocks and bushes. Below the front wall a grassy hillside with a few grey stones, low bushes, ferns and tiny flowers on both sides of the road; at the lower left the row of tall grey-brown rocks and the blue river below it go on down to the lower edge of the picture, dark forest beyond the river; at the right edge dark firs. No more buildings, no more towers, no more roads, no more clearings, no fences, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/grod/ground-low.png",
+  "mask": "art/inputs/grod/ground-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
