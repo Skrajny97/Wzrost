@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
+import { guildDenOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -638,6 +638,8 @@ export function publicContent() {
     guildDen: guildDenOn(),
     // And whether the Brama has the Mapa in their place (GUILD_MAP).
     guildMap: guildMapOn(),
+    // The mock-ups of that Brama with teams and roles (GUILD_TEAMS).
+    guildTeams: guildTeamsOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars
