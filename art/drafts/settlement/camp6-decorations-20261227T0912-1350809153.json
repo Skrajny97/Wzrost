@@ -1,0 +1,14 @@
+{
+  "id": "camp6-decorations",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a fantasy village builder game, all on one plain flat olive green background, the decorations of an old slavic hunters' camp, of exactly the same make as the straw dummy, the post and the target on the left, which stay, with the same muted natural colours: the same size of pixels, crisp dark closed outlines, clear light and shade, soft light from the upper left; every thing small but simple and clearly readable, just where and as large as it is sketched. Upper row from the left: a hanging bunch of dark fir twigs with its point down and a cord at the top, hung with small red ribbons and straw stars; a sheaf of ripe rye bound with a dull red ribbon; a thick wooden post with a short arm from which one big iron lantern hangs, lit warm yellow; a round well of grey field stones under a small brown shingled roof on two posts, a bucket on its rope; a scarecrow of straw in a wide straw hat and a patched brown coat, arms stretched out, on one post; a carved oak pillar of an old four-faced god: a round cap, a stern bearded face in front, a profile on each side, folded arms and a belt below. Lower row from the left: a dull red wooden sleigh with curled golden runners, loaded with a brown sack and two small gifts; a low round flower bed of red poppies, blue cornflowers and white daisies in a ring of grey stones; a domed beehive of coiled straw with a small dark entrance on a low wooden stand; a slender blue crystal floating upright over a low round dark stone with glowing blue runes; nothing else: no ground, no grass, no snow, no shadows under the things, no people, no animals, no letters; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp6/decorations.png",
+  "mask": "art/inputs/camp6/decorations-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
