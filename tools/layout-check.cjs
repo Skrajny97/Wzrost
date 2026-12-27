@@ -1026,8 +1026,13 @@ async function setTo(view, size, { w = size.width, h = size.height, text = 100, 
   if (!consoles.has(view)) consoles.set(view, await view.context().newCDPSession(view));
   const browser = consoles.get(view);
   await view.setViewportSize({ width: w, height: h });
-  // (A window of Playwright's keeps to the pixels it was opened with.)
-  if (!size.mobile) await browser.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: pixels, mobile: false });
+  // (A window of Playwright's keeps to the pixels it was opened with; and what is
+  // drawn in whole pixels of the screen, as the boards, is laid out anew only for
+  // another width, so a pixel wider first.)
+  for (const width of [w + 1, w]) {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height: h, deviceScaleFactor: pixels, mobile: size.mobile });
+    await view.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }
   // A phone's browser draws a page wider than its screen smaller, and would keep
   // it so at the next size.
   if (size.mobile) await browser.send('Emulation.resetPageScaleFactor');
