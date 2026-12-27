@@ -3690,6 +3690,7 @@
   "Przycisk „Co najpierw?” obok pozwala wybrać komnaty, na których Ci zależy, np. najpierw elity, a potem skarby. Drużyna idzie wtedy drogą, na której jest ich najwięcej.": "The button “What first?” next to it lets you pick the rooms you care about, for example elites first, then treasures. The party then takes the path with the most of them.",
   "Idź dalej sam: od {level}. poziomu postaci": "Go on automatically: from character level {level}",
   "Przebyte komnaty": "Chambers passed",
+  "Zdobyte Artefakty": "Artifacts found",
   "Razem: +{xp} XP, +{gold} złota.": "In total: +{xp} XP, +{gold} gold.",
   "Odłamki Rdzenia: +{count}.": "Core Shards: +{count}.",
   "Drużyna staje: czeka kupiec.": "The party stops: the merchant is waiting.",

@@ -38191,6 +38191,23 @@ a.social-button {
   gap: 6px;
 }
 
+/* The Artefakty of a whole „Idź dalej sam”, over its rooms (walkSheet). */
+.labyrinth-finds {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.labyrinth-finds > * {
+  margin: 0;
+}
+
+.labyrinth-finds-title {
+  font-size: 16px;
+}
+
 .sheet-title--art {
   display: flex;
   align-items: center;
