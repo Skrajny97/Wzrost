@@ -271,7 +271,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 35% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
+        "text": "Chilled enemies deal 45% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
         "brief": "Every frost spell chills, and chilled enemies deal less damage."
       }
     },
@@ -450,7 +450,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Eternal Ice",
-        "text": "Chilled enemies deal 35% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+        "text": "Chilled enemies deal 45% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
         "brief": "Chilled enemies deal less damage and sometimes freeze, losing a move.",
         "params": {
           "freezeLabel": "frozen"
@@ -635,7 +635,7 @@
       "weak": "Deals less damage when there are many enemies.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start of a fight enemies hit less hard and may freeze.",
         "params": {
           "freezeLabel": "frozen"
@@ -818,7 +818,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Everlasting Winter",
-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 60% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start, enemies hit less hard, may freeze and lose HP every move.",
         "params": {
           "freezeLabel": "frozen"
