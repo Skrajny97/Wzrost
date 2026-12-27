@@ -24,7 +24,7 @@ const NAMED = {
   'power.js': [11, 'the cards of Moc themselves, for those who asked for the mode'],
   'screens/character.js': [8, 'simpleMode(), and "Załóż najlepsze" there only then'],
   'screens/core.js': [16, 'view.power and an Artefakt\'s own, from the server in the mode alone'],
-  'screens/settlement.js': [2, 'simpleMode()'],
+  'screens/settlement.js': [4, 'simpleMode(), which the Zaklinaczka\'s two of the wearers ask for too'],
   'screens/stats.js': [1, 'simpleMode()'],
   'setting-form.js': [4, 'simpleMode()'],
 };
