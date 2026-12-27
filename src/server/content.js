@@ -899,8 +899,9 @@ export function publicContent() {
     // (`sprite`), also in a fight's playback.
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
-    // the Time Points the narrator gives.
-    tutorial: { ...data.tutorial, ...(parlourClosed() && { lines: data.tutorial.lines.filter(lineHere) }), $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    // the Time Points the narrator gives; without the line of the Brama's teams
+    // where they are off.
+    tutorial: { ...data.tutorial, lines: data.tutorial.lines.filter((line) => lineHere(line) && (line.id !== 'guild-teams' || guildTeamsOn())), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the

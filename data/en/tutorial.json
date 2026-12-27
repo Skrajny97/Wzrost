@@ -576,6 +576,9 @@
       "text": ["Beyond the Gate a new map awaits every week. Once a day, join a team, and your echo will set out. Open the road, and on Sunday you will attack the Heart of the Map."],
       "voice": "audio/narration/en/guild-map.mp3"
     },
+    "guild-teams": {
+      "text": ["Beyond the Gate a new map awaits every week. Join a team or create your own, and every day you will set out for the next place. On Sunday you will attack the Heart of the Map."]
+    },
     "guild-siege": {
       "text": [
         "Every week your guild besieges another fort once and defends its own once. A turn lasts four hours, and in each one you can give one order. For every ring you take or hold, you will get Fame and chests."

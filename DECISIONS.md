@@ -24220,6 +24220,6 @@ Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, nied
 
 **Ekrany ponad przyjęte obrazki:** pierwsza drużyna w gildii, drużyna, która dziś już wyruszyła albo ostatnio przegrała, droga przebyta przed niedzielą (boss z „Walka w niedzielę o 20:00”), „Nikt nie dotarł do Serca”, skrzynie do otwarcia nad stroną, krótkie linie innych drużyn pod własną i mały przycisk „Twoja drużyna” pod listą w niedzielę (skład i wyjście z drużyny).
 
-**Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach. Nowe kwestie czekają na zgodę autora.
+**Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach, a w jej miejscu jest jedna nowa (`guild-teams`, 3754, przyjęta 27.12.2026) dla każdego, kto wchodzi tam pierwszy raz: „Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy.” Trzy osobne kwestie (bez drużyny, dla członka i dla dowódcy) autor odrzucił: „Nie rozumiem w ogóle po co i dla kogo to rozdzielenie i jak ktos mialby miec na starcie od nowa tego modułu drużynę”. Nagranie wybiera autor ze słuchu; do tego czasu kwestia jest w grze bez głosu.
 
 **Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).

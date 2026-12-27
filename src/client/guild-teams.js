@@ -194,7 +194,7 @@ export function mountGuildTeams(container) {
       );
     return h(
       'div',
-      { class: 'gmap-land gteam-land', vars: { '--land': `url("${mapArt(week.land.id)}")` } },
+      { class: 'gmap-land gteam-land', vars: { '--land': `url("${mapArt(week.land.id)}")` }, 'data-guide': 'guild-teams-week' },
       h(
         'div',
         { class: 'gmap-layer' },
@@ -473,7 +473,7 @@ export function mountGuildTeams(container) {
     const { week } = view;
     return h(
       'div',
-      { class: 'gteam-scene', vars: { '--back': `url("${landArt(week.land.id)}")` } },
+      { class: 'gteam-scene', vars: { '--back': `url("${landArt(week.land.id)}")` }, 'data-guide': 'guild-teams-week' },
       sharp(fell ? h('img', { class: 'gteam-chest', src: gateArt(drawn ? 'fame-open' : 'fame-closed'), alt: '', width: 104, height: 116, draggable: 'false' }) : monsterSprite(week.boss.id)),
     );
   }
