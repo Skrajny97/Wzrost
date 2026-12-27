@@ -31,9 +31,29 @@ export const WAIT = 30 * 60000;
 const REST = 2000;
 let done = false;
 
-/** Whoever comes in waits here first, so nothing reads a bar by the wrong levels. Free once the levels are the server's own. */
-export async function levelsReady({ DB: db, APP_VERSION: release = '' }, now) {
+/**
+ * Whoever is to read a bar comes here first; free once the levels are the
+ * server's own. It never stops anybody: where the question or the count fails,
+ * the request goes on, and the next one asks again.
+ * @param {{ DB: any, APP_VERSION?: string }} env
+ * @param {number} now
+ */
+export async function levelsReady(env, now) {
   if (done) return;
+  let by = null;
+  try {
+    by = await levelsOf(env, now);
+  } catch (error) {
+    console.error(error);
+  }
+  // Another request here may have switched over while this one asked.
+  holdPace(done ? null : by);
+}
+
+// The pace to play by until the bars are counted, or null for the server's own
+// levels: they have come, or nobody can tell. Then the new ones are the safe
+// ones, as by them a bar of before gives nobody a level.
+async function levelsOf({ DB: db, APP_VERSION: release = '' }, now) {
   let mark = await readMark(db);
   if (mark?.plays && mark.release !== release) {
     await db
@@ -43,28 +63,20 @@ export async function levelsReady({ DB: db, APP_VERSION: release = '' }, now) {
     mark = await readMark(db);
   }
   if (mark?.plays) {
-    if (now < mark.since + WAIT) return playBy(mark.plays);
+    if (now < mark.since + WAIT) return mark.plays;
     await new Promise((go) => setTimeout(go, Math.max(0, mark.since + WAIT + REST - now)));
   }
   if (mark) {
-    try {
-      await count(db, mark);
-    } catch (error) {
-      if (!mark.plays) throw error;
-      console.error(error);
-      return playBy(mark.plays);
-    }
+    await count(db, mark).catch((error) => console.error(error));
+    // Whether it is done says the database, as an answer may get lost.
+    mark = await readMark(db);
   }
+  if (mark) return mark.plays ?? null;
   done = true;
-  holdPace(null);
+  return null;
 }
 
 const readMark = async (db) => JSON.parse((await db.prepare('SELECT value FROM server_settings WHERE key = ?').bind(KEY).first('value')) ?? 'null');
-
-// Another request here may have switched over while this one asked.
-const playBy = (pace) => {
-  if (!done) holdPace(pace);
-};
 
 // The XP toward the next level changes as many times as the need of that level
 // does, so every bar stays filled by the same share. In the game the minutes
@@ -73,7 +85,7 @@ const playBy = (pace) => {
 // small settings (`prefs`), so that whatever is open to it stays open for good
 // (kept.js). With `version`, so that a request which had read the character
 // before writes nothing over this.
-function count(db, { plays, was, classWas }) {
+async function count(db, { plays, was, classWas }) {
   const levels = contentIn('pl', ownPace());
   const list = (need) => JSON.stringify(was.map((_, index) => need(index + 1, levels)));
   const at = (name, level) => `COALESCE(json_extract(need.${name}, '$[' || (${level} - 1) || ']'), 1)`;
