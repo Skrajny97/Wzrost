@@ -127,17 +127,20 @@ describe('asked at once', () => {
     assert.deepEqual([profile.name, profile.guild.tag, profile.guild.crest, profile.guildInvite, profile.relation, profile.tradeBlocked], ['Ada', 'TO', 'oak-green', null, null, false]);
 
     // An exploration sets out after the character and what its fights count,
-    // and is saved and shown; its report is claimed after the same.
+    // and is saved and shown; its report is claimed after the same. One that
+    // brought an effect card, about 2 in 100, asks for the player's own first
+    // (droppedEffect in cards.js).
     const act = async (path, way, body, at, most) => {
       const { DB, count } = rounds(base);
       const headers = { Cookie: cookies.borys, 'Content-Type': 'application/json' };
       const answer = await way({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { method: 'POST', headers, body: JSON.stringify(body) }), now: at });
-      assert.ok(count() <= most, `${path}: ${count()} in a row`);
-      return JSON.parse(await answer.text());
+      const data = JSON.parse(await answer.text());
+      assert.ok(count() <= most(data), `${path}: ${count()} in a row`);
+      return data;
     };
-    const set = await act('/api/hunts', startHunt, { areaId: content().areas[0].id, minutes: 60 }, later, 4);
+    const set = await act('/api/hunts', startHunt, { areaId: content().areas[0].id, minutes: 60 }, later, () => 4);
     assert.equal(set.character.activity.kind, 'hunt');
-    const claimed = await act('/api/hunts/claim', claimHunt, {}, later + 2 * HOUR, 5);
+    const claimed = await act('/api/hunts/claim', claimHunt, {}, later + 2 * HOUR, ({ report }) => (report.cards?.some((card) => card.effect) ? 6 : 5));
     assert.ok(claimed.report.entries.length > 0);
     assert.equal(claimed.character.activity, null);
   });
