@@ -75,6 +75,7 @@ let newsComments = false;
 let statsByHand = false;
 let servers = false;
 let pace = '0';
+let heldPace = null;
 /** @type {string | undefined} */
 let epicSkins;
 
@@ -374,16 +375,22 @@ export const epicSkinsState = () => epicSkins;
 // The server's pace (PACE; data/pace.json, src/engine/pace.js; DECISIONS.md,
 // „Tempo serwera w jednym miejscu”): the number of a server with an entry
 // there, which says what its levels cost and from which level each part of
-// the game opens; "0" is the game, which plays the data's own numbers
-// ("data", a name without an entry, as most tests do) till its curve comes
-// with its migration. It travels as the switches above do:
+// the game opens; "0" is the game. It travels as the switches above do:
 // content.js lays its numbers over the data once, the page gets them with the
 // content, and so does the iPhone app, whose code needs no mark for it. A
 // deployment never changes its PACE: its characters' XP would mean other
-// levels. When the numbers of an entry change, the characters go along by a
-// migration (tools/level-curve.mjs --migration). The dev server takes another
-// with --var PACE:1.
-export const serverPace = () => pace;
+// levels. When the numbers of an entry change, the characters' bars go along
+// once (slower-levels.js). The dev server takes another with --var
+// PACE:1, and a name without an entry ("data") plays the data's own numbers,
+// as most tests do.
+export const serverPace = () => heldPace ?? pace;
+// The pace of the deployment itself, and another one to play by until its
+// levels have come (slower-levels.js), or null.
+export const ownPace = () => pace;
+/** @param {string | null} id */
+export const holdPace = (id) => {
+  heldPace = id;
+};
 // Which of the game's servers this is (door.js): "0", the game's own, or another
 // by its number. A pace may also have a name that is no server's.
 export const thisServer = () => (/^[1-9]$/.test(pace) ? pace : '0');

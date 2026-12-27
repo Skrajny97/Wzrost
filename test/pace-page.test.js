@@ -6,7 +6,7 @@
 // which level it opens, the narrator speaks of what is open, and whatever
 // leads to a place waits for it. Server 1 opens the same at the same levels
 // (test/pace.test.js). Where the data has no pace („data”) the whole Osada
-// opens at once, as it did until 26.12.2026. The names are synthetic.
+// opens at once, as it did until 0.8.93. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, test } from 'node:test';

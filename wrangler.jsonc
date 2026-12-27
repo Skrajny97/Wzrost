@@ -168,15 +168,13 @@
     // „Epickie skórki”), those whose day the author has named (`since` in
     // data/cosmetics.json); one without it waits.
     "EPIC_SKINS": "on",
-    // What the levels cost and what opens when (data/pace.json, src/engine/
-    // pace.js; DECISIONS.md, „Tempo serwera w jednym miejscu”): "data", the
-    // data's own numbers, as the game has had them. "0", the slower levels of
-    // server 0 („Dwa razy wolniejsze poziomy i ograniczenia poziomów na
-    // serwerze 0”), comes with the migration that counts the characters' XP
-    // anew, once the author has accepted their curve; "1" is the slower server
-    // to come, with a deployment and a database of its own. Locally:
-    // --var PACE:1, on a database of its own too.
-    "PACE": "data",
+    // Which server this is (data/pace.json, src/engine/pace.js; DECISIONS.md,
+    // „Tempo serwera w jednym miejscu”): "0", the game, whose levels take longer
+    // since 0.8.93 („Dwa razy wolniejsze poziomy i ograniczenia poziomów na
+    // serwerze 0”); "1", the slower server. The game and the test version stay
+    // server 0; another server gets a deployment and a database of its own.
+    // Locally: --var PACE:1, on a database of its own too.
+    "PACE": "0",
     // The other servers (tools/servers.mjs; src/server/door.js; DECISIONS.md,
     // „Serwer 1: własna baza i własny Worker za drzwiami”), each a Worker and
     // a database of its own, with no address: this Worker is their door, at

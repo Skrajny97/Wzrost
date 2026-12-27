@@ -105,7 +105,7 @@
     },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
-      "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level, usually at most a quarter of what the next level needs.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+      "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level, usually at most about a third of what the next level needs.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
     },
     "work-queue": {
       "question": "How do I set up several works in the Professions one after another?",
@@ -213,7 +213,7 @@
     },
     "servers": {
       "question": "How do the servers differ?",
-      "answer": "Each server is a game of its own: you have a different character there, different gold and items, different friends and a different guild. Nothing can be moved from one to the other, not even System Points and outfits you have bought.\n- Server 0 is the first server. Many players already have high levels on it.\n- Server 1 started later, and everyone on it began from zero. Levels take longer there, above all at the start: level 15 takes about {slower:15} times the experience it takes on Server 0, but level 100 only about {slower:100} times. Longer explorations open sooner, though: those of up to 8 hours at level {hunts-8h@1}, not {hunts-8h@0}.\n- You have one account for both servers. On each you can have up to {characters} characters, and you can play on both at once. You change the server in the Settings."
+      "answer": "Each server is a game of its own: you have a different character there, different gold and items, different friends and a different guild. Nothing can be moved from one to the other, not even System Points and outfits you have bought.\n- Server 0 is the first server. Many players already have high levels on it.\n- Server 1 started later, and everyone on it began from zero. Levels take longer there, above all at the start: level 20 takes about {slower:20} times the experience it takes on Server 0, but level 100 only about {slower:100} times. Longer explorations open sooner, though: those of up to 8 hours at level {hunts-8h@1}, not {hunts-8h@0}.\n- You have one account for both servers. On each you can have up to {characters} characters, and you can play on both at once. You change the server in the Settings."
     },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
