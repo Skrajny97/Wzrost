@@ -1,0 +1,14 @@
+{
+  "id": "board-wanted",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, close view of a weathered log wall of a slavic village at night: one large aged parchment poster nailed to the wall with the head of a snarling horned beast drawn on it in dark ink and a big red wax seal at its bottom, a hunting axe stuck in the logs beside it, a small open pouch of gold coins on a ledge under the poster, an iron lantern lighting it from the side, the poster in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents and one deep red accent, no readable text, no letters, no border, no white bars, no people",
+  "style": "src/client/art/squares/market-sell.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

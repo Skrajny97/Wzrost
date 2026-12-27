@@ -1,0 +1,14 @@
+{
+  "id": "board-orders",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, the edge of a slavic village in a dark forest at night: a wooden notice board under a small shingled roof with five parchment order notes pinned to it with iron nails, in front of it a wooden crate with bundles of herbs and a small sack tied with rope ready to be handed over, an iron lantern hanging from the post of the board, log houses with lit windows far behind, the board with its parchments in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/market-sell.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
