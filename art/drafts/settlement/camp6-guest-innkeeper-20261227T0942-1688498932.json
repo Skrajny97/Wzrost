@@ -1,0 +1,14 @@
+{
+  "id": "camp6-guest-innkeeper",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a stout cheerful innkeeper woman with rosy cheeks and dark hair in a bun under a blue kerchief, rolled-up sleeves, a wide white apron over a wine-red dress, a wooden ladle in one hand and a foaming mug in the other",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023746534519619413
+  },
+  "images": 1
+}

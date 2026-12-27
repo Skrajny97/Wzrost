@@ -1,0 +1,14 @@
+{
+  "id": "camp6-guest-apothecary",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a thin old travelling apothecary with a pointed white beard and a small black cap, a long dark-violet coat, an open wooden box of little coloured glass bottles hanging on a strap before him",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023603496455510457
+  },
+  "images": 1
+}
