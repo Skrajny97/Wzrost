@@ -158,9 +158,9 @@ describe('the count itself', () => {
           readFeatures({ PACE });
           const isolates = await Promise.all([freshIsolate(), freshIsolate()]);
           const { WAIT } = isolates[0];
-          await isolates[0].levelsReady(base, T0);
+          await isolates[0].levelsReady({ DB: base }, T0);
           assert.equal((await markOf(base))?.since, mark.plays && T0);
-          await Promise.all(isolates.map(({ levelsReady }) => levelsReady(base, T0 + WAIT + 5000)));
+          await Promise.all(isolates.map(({ levelsReady }) => levelsReady({ DB: base }, T0 + WAIT + 5000)));
           const [row] = await rowsOf(base);
           const all = { ...was, ...moved(was, mark, content), ...(mark.plays && { professions: '{"mining":{"level":4,"xp":14},"cooking":{"level":1,"xp":0}}', prefs: JSON.stringify({ simple: false, kept: level }) }) };
           assert.deepEqual(row, all, `${PACE} ${marks.length}, ${level}/${classLevel}, ${share}`);
@@ -176,14 +176,14 @@ describe('the count itself', () => {
     await base.prepare(MARK).run();
     const rows = await rowsOf(base);
     const { levelsReady, WAIT } = await freshIsolate();
-    await levelsReady(base, T0);
+    await levelsReady({ DB: base }, T0);
     assert.equal(serverPace(), 'data');
     await quiet(async (errors) => {
-      await levelsReady(broken(), T0 + WAIT + 5000);
+      await levelsReady({ DB: broken() }, T0 + WAIT + 5000);
       assert.equal(errors.mock.callCount(), 1);
     });
     assert.deepEqual([await rowsOf(base), serverPace(), (await markOf(base)).since], [rows, 'data', T0]);
-    await levelsReady(base, T0 + WAIT + 6000);
+    await levelsReady({ DB: base }, T0 + WAIT + 6000);
     const [row] = await rowsOf(base);
     assert.deepEqual([row.xp, serverPace(), await markOf(base)], [moved(rows[0], needs(before), server0).xp, '0', null]);
   });
@@ -196,18 +196,30 @@ describe('the count itself', () => {
     await put(base, mark, 12, 14, [0.6, 0.35]);
     const rows = await rowsOf(base);
     const { levelsReady } = await freshIsolate();
-    await assert.rejects(levelsReady(broken(), T0));
+    await assert.rejects(levelsReady({ DB: broken() }, T0));
     assert.deepEqual([await rowsOf(base), await markOf(base)], [rows, mark]);
-    await levelsReady(base, T0 + 1000);
+    await levelsReady({ DB: base }, T0 + 1000);
     assert.equal((await rowsOf(base))[0].xp, moved(rows[0], mark, server1).xp);
+  });
+
+  test('each release waits the half an hour anew, so one taken back in it and sent out again does too', async () => {
+    await base.prepare(MARK).run();
+    const rows = await rowsOf(base);
+    const [first, second] = [await freshIsolate(), await freshIsolate()];
+    const { WAIT } = first;
+    await first.levelsReady({ DB: base, APP_VERSION: '0.8.94 (a)' }, T0);
+    await second.levelsReady({ DB: base, APP_VERSION: '0.8.94 (b)' }, T0 + WAIT + 5000);
+    assert.deepEqual([(await markOf(base)).since, serverPace(), await rowsOf(base)], [T0 + WAIT + 5000, 'data', rows]);
+    await second.levelsReady({ DB: base, APP_VERSION: '0.8.94 (b)' }, T0 + 2 * WAIT + 10000);
+    assert.deepEqual([await markOf(base), serverPace()], [null, '0']);
   });
 
   test('the requests begun by the old levels have two seconds to finish in', async () => {
     await base.prepare(MARK).run();
     const { levelsReady, WAIT } = await freshIsolate();
-    await levelsReady(base, T0);
+    await levelsReady({ DB: base }, T0);
     const from = performance.now();
-    await levelsReady(base, T0 + WAIT + 1600);
+    await levelsReady({ DB: base }, T0 + WAIT + 1600);
     assert.ok(performance.now() - from >= 390);
     assert.equal(await markOf(base), null);
   });

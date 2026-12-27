@@ -17,6 +17,6 @@ export async function slowerDay(database, { PACE = '0', now = Date.UTC(2026, 11,
   await database.prepare(MARK).run();
   readFeatures({ PACE });
   const { levelsReady, WAIT } = await freshIsolate();
-  await levelsReady(database, now);
-  await levelsReady(database, now + WAIT + 5000);
+  await levelsReady({ DB: database }, now);
+  await levelsReady({ DB: database }, now + WAIT + 5000);
 }

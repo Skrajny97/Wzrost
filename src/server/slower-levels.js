@@ -10,8 +10,9 @@
 // old levels (`plays`). The new version plays by it for half an hour from its
 // first request, as Cloudflare may serve both side by side for minutes
 // (tools/smoke-test.mjs: once for half an hour), and only then counts and
-// switches over. The test version and server 1, whose old curves are nowhere
-// else any more, count at once.
+// switches over. Each release begins the half an hour anew (`release`), so one
+// taken back in it and sent out again waits as well. The test version and
+// server 1, whose old curves are nowhere else any more, count at once.
 //
 // All of it in one batch, guarded by the mark it takes away: of two requests
 // at once, wherever they are, the second finds no mark and changes nothing,
@@ -31,11 +32,14 @@ const REST = 2000;
 let done = false;
 
 /** Whoever comes in waits here first, so nothing reads a bar by the wrong levels. Free once the levels are the server's own. */
-export async function levelsReady(db, now) {
+export async function levelsReady({ DB: db, APP_VERSION: release = '' }, now) {
   if (done) return;
   let mark = await readMark(db);
-  if (mark?.plays && mark.since === undefined) {
-    await db.prepare("UPDATE server_settings SET value = json_set(value, '$.since', ?1) WHERE key = ?2 AND json_extract(value, '$.since') IS NULL").bind(now, KEY).run();
+  if (mark?.plays && mark.release !== release) {
+    await db
+      .prepare("UPDATE server_settings SET value = json_set(value, '$.since', ?1, '$.release', ?2) WHERE key = ?3 AND json_extract(value, '$.release') IS NOT ?2")
+      .bind(now, release, KEY)
+      .run();
     mark = await readMark(db);
   }
   if (mark?.plays) {

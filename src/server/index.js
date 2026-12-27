@@ -1116,7 +1116,7 @@ export default {
     for (const job of jobs) {
       try {
         // No job reads a bar by the wrong levels (slower-levels.js).
-        await levelsReady(env.DB, Date.now());
+        await levelsReady(env, Date.now());
         await job();
       } catch (error) {
         console.error(error);
@@ -1131,7 +1131,7 @@ export default {
 async function answer(request, env, url, guest = null) {
   try {
     // Before anything reads a bar (slower-levels.js).
-    await levelsReady(env.DB, clock(request, env));
+    await levelsReady(env, clock(request, env));
     // Another server of the game, or this one by its number (door.js); or
     // that other server itself, with words of its own (behind-door.js).
     if (url.hostname === DOOR) return await behindDoor(request, env, url);
