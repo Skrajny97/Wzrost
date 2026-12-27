@@ -707,6 +707,13 @@ a.combat-door:active .combat-door-scene {
   grid-template-columns: repeat(5, auto);
 }
 
+/* Their words take 256 px: with less beside "Sortuj:" they go under it, as in
+   the bag of a computer 1366 px wide with a scroll bar, where "Rodzaj" ran out
+   of its frame (27.12.2026). */
+:root[data-layout='desktop'] .bag-sort-options--5 {
+  flex-basis: 256px;
+}
+
 /* The name of a Tier over its items in a list sorted by it, across the whole
    width of a grid. */
 .bag-tier {
