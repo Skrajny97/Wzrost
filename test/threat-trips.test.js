@@ -193,10 +193,12 @@ describe('the estimate\'s explorations', () => {
     }
     const longest = content.balance.hunt.maxMinutes;
     assert.ok(chances({ wanted, avoidRare: true }, listed)[longest] >= chances({ avoidRare: true })[longest]);
-    // A Wojownik on his own, for whom it is a danger.
-    const lone = realistic('warrior', 300, 0, { model: 'low', alone: true });
-    const lost = (extra) => faintChances(inputOf(lone, { avoidRare: true, ...extra }), lone.local)[longest];
-    assert.ok(lost({ wanted: posterFor(lone.area) }) > lost({}));
+    // A Wojownik on his own, for whom it is a danger: at the first of these
+    // levels where he loses some of the explorations and not all of them.
+    const lost = (who, extra = {}) => faintChances(inputOf(who, { avoidRare: true, ...extra }), who.local)[longest];
+    const lone = [300, 340, 200, 140, 110].map((level) => realistic('warrior', level, 0, { model: 'low', alone: true })).find((who) => lost(who) > 0.1 && lost(who) < 0.9);
+    assert.ok(lone, 'a level where he loses some of them');
+    assert.ok(lost(lone, { wanted: posterFor(lone.area) }) > lost(lone));
     assert.ok(chances({ wanted }, listed)[longest] >= chances()[longest]);
     assert.deepEqual(threatSamples(inputOf(one, { wanted: { ...wanted, areaId: 'spider-gully' }, whole: true }), one.local), samples);
   });

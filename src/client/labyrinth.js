@@ -344,9 +344,11 @@ function mountView(container, { navigate, board }) {
     // In the entrance's compact row the names stay for screen readers only.
     const cell = (art, label, value, whole = value) =>
       h('span', { class: 'labyrinth-gain', title: `${label}: ${whole}` }, art, h('span', { class: 'labyrinth-gain-value', text: value }), h('span', { class: `labyrinth-gain-label${compact ? ' visually-hidden' : ''}`, text: label }));
+    // Millions need more than a phone's quarter of a window (styles.css).
+    const long = !compact && Math.max(xp, gold, shards) >= 1e6;
     return h(
       'div',
-      { class: 'labyrinth-gains-row' },
+      { class: `labyrinth-gains-row${long ? ' labyrinth-gains-row--long' : ''}` },
       cell(icon('star', { size: 18 }), t('XP postaci'), `+${number(xp)}`, `+${formatNumber(xp)}`),
       cell(goldArt(18), t('Złoto'), `+${number(gold)}`, `+${formatNumber(gold)}`),
       cell(labyrinthArt('shards', 18, icon('core', { size: 18 })), t('Odłamki Rdzenia'), `+${formatNumber(shards)}`),

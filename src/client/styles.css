@@ -292,6 +292,12 @@ button {
   text-decoration: none;
 }
 
+/* A word longer than its room, with letters larger than their size says, breaks
+   rather than runs under "Powrót". */
+.page-heading--back .page-title {
+  overflow-wrap: anywhere;
+}
+
 /* On a page narrower still (a phone with larger letters) the title has the
    room and "Powrót" is smaller: "Eksploracja" and "Jubilerstwo" ran under it
    (27.12.2026). */
@@ -338,8 +344,9 @@ button {
 }
 
 /* The icon before a title's words, clear of them: at the Przymierze, the
-   Ogłoszenia, the Kram and the Oblężenie it touched them (27.12.2026). Titles
-   laid out with a gap of their own need no more of it. */
+   Ogłoszenia, the Kram, the Oblężenie and the Krainy it touched them
+   (27.12.2026). Titles laid out with a gap of their own need no more of it. */
+.guild-lands > .card-title > .sprite:first-child,
 .card-title > svg:first-child {
   margin-right: 8px;
   vertical-align: -4px;
@@ -700,6 +707,13 @@ a.combat-door:active .combat-door-scene {
   grid-template-columns: repeat(5, auto);
 }
 
+/* Their words take 256 px: with less beside "Sortuj:" they go under it, as in
+   the bag of a computer 1366 px wide with a scroll bar, where "Rodzaj" ran out
+   of its frame (27.12.2026). */
+:root[data-layout='desktop'] .bag-sort-options--5 {
+  flex-basis: 256px;
+}
+
 /* The name of a Tier over its items in a list sorted by it, across the whole
    width of a grid. */
 .bag-tier {
@@ -804,6 +818,14 @@ a.combat-door:active .combat-door-scene {
     margin: -1px 0 0 -1px;
     border: solid var(--system-line);
     border-width: 1px 0 0 1px;
+  }
+}
+
+/* The Kowadło's four in a row on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .bag-sort-options--7 .segmented-option {
+    padding: 0;
+    font-size: 11px;
   }
 }
 
@@ -8352,6 +8374,13 @@ a.camp-level-button {
   background: var(--surface);
 }
 
+/* The words under the picture on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .camp-style {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .camp-style--worn {
   border-color: var(--system-line);
   box-shadow: 0 0 10px rgba(143, 227, 239, 0.25);
@@ -8707,6 +8736,7 @@ a.camp-level-button {
    widens its tile, so it never runs into the next one. */
 .shop-tiles-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -8769,6 +8799,7 @@ a.camp-level-button {
    and "Kup za". */
 .shop-pick {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 10px 12px 12px;
   border: 1px solid var(--bark-line);
@@ -8782,6 +8813,14 @@ a.camp-level-button {
 
 .shop-pick .item-meta {
   margin: 0;
+}
+
+/* (The room at a head's right is for a window's ×, and the price needs it on a
+   page narrower than a phone.) */
+@media (max-width: 317px) {
+  .shop-pick .item-head {
+    padding-right: 0;
+  }
 }
 
 .shop-pick .store-hint {
@@ -10032,31 +10071,6 @@ a.camp-level-button {
   gap: 10px;
   max-height: calc(100dvh - 120px - env(safe-area-inset-top));
   padding: 12px 16px 14px;
-}
-
-/* On a narrow phone the three tabs and the chest fit beside each other, so
-   the parchment no longer grows past the screen and cuts the rewards and
-   "Idź" off at its right edge (the code review, #783). */
-@media (max-width: 389px) {
-  .quests-head {
-    gap: 8px;
-  }
-
-  .quests-tab {
-    padding: 0 3px;
-    font-size: 14px;
-  }
-
-  .quest-chest {
-    width: 48px;
-  }
-}
-
-@media (max-width: 345px) {
-  .quests-tab {
-    padding: 0 2px;
-    font-size: 13px;
-  }
 }
 
 /* The tabs on top, the chest in the top right corner. */
@@ -13891,9 +13905,23 @@ button.farm-plot {
 }
 
 /* The Warsztat: the slots in two rows of three, and the rarities, each in
-   its colour, lit when chosen. */
+   its colour, lit when chosen. The tabs of the Warsztat and of the Szlifiernia
+   go two by two with a line between the rows, a third one over the whole
+   second row. */
 .workshop-tabs {
   margin: 2px 0 4px;
+}
+
+.workshop-tabs .segmented-option:nth-child(2n + 1) {
+  border-left: 0;
+}
+
+.workshop-tabs .segmented-option:nth-child(n + 3) {
+  border-top: 1px solid var(--system-line);
+}
+
+.workshop-tabs .segmented-option:nth-child(3):last-child {
+  grid-column: 1 / -1;
 }
 
 .workshop-slots {
@@ -15340,16 +15368,15 @@ button.farm-plot {
 /* Choosing the server (screens/servers.js; 3645 A): the crossroads in the
    forest behind it, and two cards, each with the server's picture, its name
    and the way in. On a computer the cards stand on both sides of the
-   signpost. */
+   signpost. The picture lies on the page itself, like the login's. */
 #view-servers {
-  position: relative;
   isolation: isolate;
 }
 
 #view-servers::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: 50vw;
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0) 0%, rgb(14 18 15 / 0.3) 55%, var(--bg) 100%),
@@ -15964,6 +15991,14 @@ button.farm-plot {
 
 .ranking-who--parts > .chat-name {
   max-width: 100%;
+}
+
+/* With large letters set in the phone the cell has no room for the crest too:
+   it ran under the next column. */
+@media (max-width: 317px) {
+  .ranking-who--parts .tag-and-crest > .crest {
+    display: none;
+  }
 }
 
 /* A guild: its crest stands in the padding, the name beside it and, when the
@@ -18571,6 +18606,13 @@ a.settlement-place:active .settlement-place-art-box {
 
 .order-goods--3 .order-name {
   font-size: 15px;
+}
+
+/* "materiałów" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .order-goods--3 .order-name {
+    font-size: 13.5px;
+  }
 }
 
 .order-goods--1 {
@@ -28880,7 +28922,7 @@ button.tcard-slot {
 
 .guild-seat-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -28923,6 +28965,17 @@ button.tcard-slot {
   font-family: var(--font-system);
   font-size: 13px;
   line-height: 1.15;
+}
+
+@media (max-width: 309px) {
+  .guild-seat-quicks {
+    gap: 4px;
+  }
+
+  .guild-seat-quicks .guild-seat-quick {
+    padding: 6px 0;
+    font-size: 12px;
+  }
 }
 
 .guild-seat-quicks .guild-seat-quick--rest {
@@ -29194,6 +29247,13 @@ button.tcard-slot {
 .guild-help-title {
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* "Kamieniołom" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .guild-help-title {
+    font-size: 15px;
+  }
 }
 
 .guild-help-facts {
@@ -31765,6 +31825,14 @@ p.gmap-sheet-line {
   gap: 12px;
 }
 
+/* On a page narrower than a phone (larger letters) the words go under the
+   picture: beside it they were a column of fifteen lines. */
+@media (max-width: 317px) {
+  .shop-item {
+    flex-direction: column;
+  }
+}
+
 /* The mount's look over its words, as in the Stajnia. */
 .shop-item--mount {
   flex-direction: column;
@@ -33608,10 +33676,6 @@ p.gmap-sheet-line {
     padding-right: 24px;
     padding-left: 24px;
   }
-
-  :root[data-layout='desktop'] .character-columns {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
 }
 
 /* Narrower still, the side column gives way to the game: the quests unroll
@@ -33660,6 +33724,15 @@ p.gmap-sheet-line {
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
+}
+
+/* The narrowest screen with the side column still beside the game (1920 px at
+   150%, a laptop of 1280): the figure gives way to the bag, whose sorting ran
+   out of its frame there. */
+@media (min-width: 1280px) and (max-width: 1340px) {
+  :root[data-layout='desktop'] .character-columns {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
 }
 
 :root[data-layout='desktop'] .character-figure {
@@ -34756,6 +34829,14 @@ p.gmap-sheet-line {
   }
 }
 
+@media (max-width: 309px) {
+  .shop-tabs .segmented-option,
+  .encyclopedia-tabs .segmented-option {
+    padding: 0 1px;
+    font-size: 11px;
+  }
+}
+
 /* "Przerwij budowę" under the build under way, at its own width. */
 .build-stop {
   align-self: flex-start;
@@ -35402,6 +35483,7 @@ a.social-button {
 
 .pvp-arena-rival-text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -36416,6 +36498,16 @@ a.social-button {
 .market-pieces-row .trade-number {
   width: 132px;
   text-align: center;
+}
+
+@media (max-width: 309px) {
+  .market-pieces-row {
+    gap: 6px;
+  }
+
+  .market-pieces-row .trade-number {
+    width: 116px;
+  }
 }
 
 /* A favourite item: a gold star in the bottom left corner of its tile,
@@ -39221,6 +39313,21 @@ button.core-socket:focus-visible {
   white-space: normal;
 }
 
+/* Its long numbers go two in a row there, as on a computer's panel, instead of
+   losing their end ("+9 876…"): millions on any phone, all of them on one
+   narrower than 346 px. */
+@media (max-width: 440px) {
+  .sheet .labyrinth-gains-row--long {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 345px) {
+  .sheet .labyrinth-gains-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* The board (labyrinth.js, #/labirynt): a screen over the whole page, its
    bar at the top, the floor of the level's hall in the middle and, on a
    phone, the party and its buttons at the bottom; on a computer the
@@ -41304,16 +41411,18 @@ button.core-socket:focus-visible {
 /* The login screen's background (proposal 932): the edge of the primeval
    forest at dusk with the System's runes, as the System's words say
    ("na skraju puszczy"). On a phone a band behind the emblem, fading into
-   the page; on a computer the whole screen, dimmed behind the form. */
+   the page; on a computer the whole screen, dimmed behind the form. The view
+   is not positioned, so that the picture lies on the page itself: at half of
+   100vw to each side it counted a computer's scroll bar in, and the page went
+   8 px sideways (27.12.2026). */
 #view-auth {
-  position: relative;
   isolation: isolate;
 }
 
 #view-auth::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw) auto;
+  inset: 0 0 auto;
   height: calc(100vw * 107 / 192);
   background:
     linear-gradient(to bottom, rgb(14 18 15 / 0.15) 0%, rgb(14 18 15 / 0.4) 60%, var(--bg) 100%),
@@ -45801,6 +45910,45 @@ button.core-socket:focus-visible {
   border-top: 1px solid #a88c5c;
 }
 
+/* Three in a row beside the chest on a narrow phone, all three whole (the
+   code review, #783). These rules stood above those they change and changed
+   nothing: "Miesięczne" was cut on a phone 360 px wide, unseen as long as the
+   winter's fourth tab put them in two rows (27.12.2026). */
+@media (max-width: 389px) {
+  .quests-tabs:not(.quests-tabs--four) .quests-tab {
+    padding: 0 3px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 345px) {
+  .quests-tabs:not(.quests-tabs--four) .quests-tab {
+    padding: 0 2px;
+    font-size: 13px;
+  }
+}
+
+/* A page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .quests-head {
+    gap: 8px;
+  }
+
+  .quest-chest {
+    width: 48px;
+  }
+
+  .quests-tabs--four .quests-tab {
+    padding: 0 2px;
+    font-size: 13px;
+  }
+
+  .quests-tabs:not(.quests-tabs--four) .quests-tab {
+    padding: 0;
+    font-size: 11.5px;
+  }
+}
+
 /* Szczodre Gody's falling snow (snowfall.js, 1065): over the whole game,
    under the messages, the narrator and the windows, and every tap passes
    through it. */
@@ -46401,6 +46549,17 @@ button.core-socket:focus-visible {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* "Gołoborza" whole on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .lands-thumb {
+    width: 40px;
+  }
+
+  .lands-row {
+    gap: 7px;
+  }
 }
 
 .lands-name {
@@ -53439,6 +53598,28 @@ button.siege-tag {
   color: var(--system);
 }
 
+/* Five classes in a row on a page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .craft-step-tiles {
+    gap: 3px;
+  }
+
+  .craft-step-art:has(.sprite--class, .sprite--bust),
+  .craft-step-art .sprite.sprite--class {
+    width: 36px;
+    height: 36px;
+  }
+
+  .craft-step-art .sprite.sprite--bust {
+    width: 36px;
+    height: 48px;
+  }
+
+  .craft-step-name {
+    font-size: 9px;
+  }
+}
+
 .craft-items-note {
   margin: -2px 0 0;
   color: var(--text-muted);
@@ -55419,9 +55600,9 @@ button.rift-row:active {
   height: 32px;
 }
 
-/* Who goes along and the threat, side by side; on the narrowest phones one
-   under the other, so that the name and the time the exploration ends are
-   whole. */
+/* Who goes along and how strong the side is, side by side; on a phone, and
+   beside the picture on a computer, one under the other, so that the name
+   and the time the exploration ends are whole. */
 .rift-row-side {
   display: flex;
   flex: none;
@@ -55429,7 +55610,7 @@ button.rift-row:active {
   gap: 9px;
 }
 
-@media (max-width: 379px) {
+@media (max-width: 430px) {
   .rift-row-side {
     flex-direction: column-reverse;
     align-items: flex-end;
@@ -55437,6 +55618,18 @@ button.rift-row:active {
   }
 
   .rift-row-side .rift-mate {
+    zoom: 0.75;
+  }
+}
+
+@container (min-width: 620px) {
+  .rift-split .rift-row-side {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .rift-split .rift-row-side .rift-mate {
     zoom: 0.75;
   }
 }
@@ -55573,12 +55766,20 @@ button.rift-row:active {
   margin: 0;
 }
 
+/* The numbers on one line, though a name takes two. */
 .rift-odds > div {
+  display: grid;
+  align-content: space-between;
   padding: 8px 6px;
   border: 1px solid var(--bark-line);
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.5);
   text-align: center;
+}
+
+/* The penalty without a chance beside it. */
+.rift-odds > div:only-child {
+  grid-column: 1 / -1;
 }
 
 .rift-odds dt {
@@ -56853,6 +57054,12 @@ button.rift-row:active {
   }
 }
 
+@media (max-width: 309px) {
+  .mk-grid--five .ex-square-name {
+    font-size: 10.5px;
+  }
+}
+
 .mk-square--good .ex-square-value {
   color: var(--leaf);
 }
@@ -57291,6 +57498,12 @@ button.rift-row:active {
   border-radius: 6px;
 }
 
+@media (max-width: 309px) {
+  .mk-folk .ex-square-name {
+    font-size: 11px;
+  }
+}
+
 /* The sheets: prices side by side, a name with a word under it by its field, and
    the lines that open more. */
 .mk-worth {
@@ -57363,6 +57576,12 @@ button.rift-row:active {
 
 .mk-count .trade-number {
   width: 96px;
+}
+
+@media (max-width: 309px) {
+  .mk-count .trade-number {
+    width: 84px;
+  }
 }
 
 .mk-field-name {
@@ -59413,6 +59632,13 @@ button.ranking-guild {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 309px) {
+  .points-forced-top,
+  .points-forced-links {
+    gap: 2px;
+  }
 }
 
 .points-forced-link {
@@ -61569,6 +61795,33 @@ a.board-place:active > .board-place-name {
   grid-template-columns: 540px minmax(0, 1fr);
   column-gap: 32px;
 }
+
+/* On the narrowest screens with the chat still beside the game (a laptop of 1280 px,
+   1920 px at 150%) 89 px were left for the words. The title stands over the board
+   there, as on a phone; a screen scaled to 125-150% draws the board smaller (its
+   pixels are the screen's own), so there it keeps its place beside it. */
+@media (min-width: 1280px) and (max-width: 1355px) and (max-resolution: 1.19dppx), (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.6dppx) {
+  :root[data-layout='desktop'] .settlement-board-view--drawn {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  :root[data-layout='desktop'] .settlement-board-view--drawn > .settlement-board-side {
+    grid-column: 1;
+  }
+
+  :root[data-layout='desktop'] .settlement-board-view--drawn > .board-map {
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.2dppx) and (max-resolution: 1.59dppx) {
+  :root[data-layout='desktop'] .settlement-board-view--drawn {
+    grid-template-columns: 432px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}
 /* [/Nowa Osada] */
 /* [Nowy Gród] */
 :root[data-layout='desktop'] .guild-board-view--drawn {
@@ -61591,6 +61844,36 @@ a.board-place:active > .board-place-name {
 
   :root[data-layout='desktop'] .guild-board-side .guild-board-list ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a screen of 1280 px as the Osada's: the guild's name broke letter by letter in
+   the 89 px beside the board. With the board under the name its places need no list,
+   as on a phone. */
+@media (min-width: 1280px) and (max-width: 1355px) and (max-resolution: 1.19dppx), (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.6dppx) {
+  :root[data-layout='desktop'] .guild-board-view--drawn {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn > .guild-board-side {
+    grid-column: 1;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn .guild-board-list {
+    display: none;
+  }
+
+  :root[data-layout='desktop'] .guild-board-view--drawn > .board-map {
+    grid-row: 2;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1355px) and (min-resolution: 1.2dppx) and (max-resolution: 1.59dppx) {
+  :root[data-layout='desktop'] .guild-board-view--drawn {
+    grid-template-columns: 432px minmax(0, 1fr);
+    column-gap: 24px;
   }
 }
 

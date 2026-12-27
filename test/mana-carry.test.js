@@ -32,7 +32,7 @@ import {
 } from '../src/engine/index.js';
 import { companionsOf, newestArea, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
-import { content, newCharacter } from './helpers/content.js';
+import { content, easyCreatures, newCharacter } from './helpers/content.js';
 
 // The content with another share of the missing mana back.
 const recovering = (share) => ({ ...content, balance: { ...content.balance, hunt: { ...content.balance.hunt, manaRecoveryAfterFight: share } } });
@@ -165,8 +165,11 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     // else the threat is that of an exploration that meets one for sure
     // (22.12.2026), not of any. A Piekielna one since the statistics of
     // 22.12.2026: at this level a character stands more, and hardly ever
-    // faints on a Trudna one.
+    // faints on a Trudna one. The creatures 1.9 times as strong as outside
+    // the trips: with those, whatever the place's own numbers, some of the
+    // trips are lost and the mana potions save a good part of them.
     const hard = 'hell';
+    const game = easyCreatures(content, 1.9);
     let estimate = 0;
     let real = 0;
     let without = 0;
@@ -177,8 +180,8 @@ describe('mana between the fights of an exploration (1220 B)', () => {
       ['shadow', 1],
     ];
     for (const [classId, build] of builds) {
-      const area = newestArea(level, content);
-      const local = withArea(area, content);
+      const area = newestArea(level, game);
+      const local = withArea(area, game);
       const one = playerOf('realistic', classId, level, local, build);
       const companions = companionsOf({ ...one.plan, companionGear: 'starting', companionUpgrade: 0 }, level, build, local);
       const kit = roadKit(one.plan, area, 240, local);
