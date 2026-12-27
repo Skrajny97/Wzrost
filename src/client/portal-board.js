@@ -391,7 +391,9 @@ export function mountPortalBoard(container, { navigate, heading }) {
 
   // --- The board's size ---------------------------------------------------
 
-  // Twice the pixels in a big computer window, else once. On a computer the
+  // Twice the pixels in a big computer window, else once; on a phone whose page
+  // is narrower than the picture (letters set large, zoom.js), as much as it
+  // has room for, edge to edge (27.12.2026). On a computer the
   // board as tall as the room under the top bar, at most the picture's
   // height, scrolled to the portals' band where it is lower, once for each
   // size it takes.
@@ -399,7 +401,8 @@ export function mountPortalBoard(container, { navigate, heading }) {
     if (gone) return;
     const desktop = desktopLayout();
     // The picture's pixels to the screen's.
-    const scale = desktop && window.innerWidth >= 1600 && window.innerHeight >= 900 ? 2 : 1;
+    const large = desktop && window.innerWidth >= 1600 && window.innerHeight >= 900;
+    const scale = large ? 2 : desktop ? 1 : Math.min(1, document.documentElement.clientWidth / look.width);
     board.style.setProperty('--portal-scale', String(scale));
     board.style.setProperty('--portal-map-width', `${look.width * scale}px`);
     board.style.setProperty('--portal-map-height', `${look.height * scale}px`);

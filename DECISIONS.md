@@ -24376,3 +24376,13 @@ Autor, gdy Obóz i Osada miały już nowe plansze: „Zapomniałeś o nowej plan
 6. **Zostają na starych rysunkach:** mała brama na mapie za Bramą Wypraw i filmiki w samouczku oblężenia, które pokazują stary zamek. Filmiki trzeba kiedyś nagrać od nowa (`tools/siege-clips.cjs`).
 7. **Aplikacja na iPhone'a:** części nowego grodu stoją między znacznikami `[Nowy Gród]`, a style wspólne z Osadą między `[Plansze miejsc]`.
 8. **Testy:** `test/guild-court.test.js` (rysunki, plan, odcinki oblężenia na starym i nowym zamku, ekran).
+
+## Układ na każdym ekranie i przy większych literach (27.12.2026, od 0.8.96)
+
+Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, rozdzielczościach i skalowaniach wszystkiego czy nic się nie rozjeżdża na przykład”.
+
+1. **Skąd biorą się większe litery.** Aplikację ze Sklepu Play pokazuje Chrome, a nie WebView. Nowszy Chrome na Androidzie układa stronę na tyle węziej, na ile większe są litery ustawione w telefonie: ekran 360 px ma 313 px przy 115% i 277 px przy 130%. Tak samo działa „Widok” powyżej 100% w Ustawieniach gry. Same litery (bez szerokości) powiększają tylko przeglądarki wbudowane w inne aplikacje. Aplikacja na iPhone’a nie bierze wielkości liter z telefonu. (To, jak Chrome układa stronę, wiemy z ogólnej wiedzy o nim, a nie ze sprawdzenia na prawdziwym telefonie. Sprawdzone są same skutki: strony węższe i strony z samymi większymi literami w przeglądarce testowej.)
+2. **Najwęższa strona ma 276 px** (`NARROWEST` w `src/client/zoom.js`). Poniżej gra układa się na 276 px i jest rysowana trochę mniejsza, i tak większa niż bez ustawień. „+” przy „Widoku” kończy się tam, gdzie zabrakłoby miejsca (na ekranie 320 px na 115%).
+3. **Na stronie węższej niż telefon** (do 309 px) marginesy gry są o połowę węższe, a napisy w dolnych paskach mniejsze zamiast uciętych. Nowe ekrany sprawdzaj też na 277 px.
+4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px.
+5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.

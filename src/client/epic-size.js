@@ -12,7 +12,7 @@
 // phone with 2.8125 of the screen's pixels to one of the page's.
 
 import { enlarge, follow, sharp } from './sharp.js';
-import { zoomLevel } from './zoom.js';
+import { zoomDrawn } from './zoom.js';
 
 /** @typedef {{ width: number, height: number }} Size */
 
@@ -53,7 +53,7 @@ export function evenPlace(ratio, box, wanted) {
 }
 
 // (The game's own size counted in, zoom.js.)
-const ratioNow = () => ((window.devicePixelRatio || 1) * zoomLevel()) / 100;
+const ratioNow = () => ((window.devicePixelRatio || 1) * zoomDrawn()) / 100;
 
 /**
  * Keeps `figure` even on its portrait, whatever becomes of its box and of the

@@ -292,6 +292,18 @@ button {
   text-decoration: none;
 }
 
+/* On a page narrower still (a phone with larger letters) the title has the
+   room and "Powrót" is smaller: "Eksploracja" and "Jubilerstwo" ran under it
+   (27.12.2026). */
+@media (max-width: 317px) {
+  .page-heading--back .back-button {
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 10px 0 6px;
+    font-size: 14px;
+  }
+}
+
 .page-title {
   margin: 0;
   font-size: 28px;
@@ -682,7 +694,7 @@ a.combat-door:active .combat-door-scene {
 }
 
 /* The five orders of the bag's items in one row: each as wide as its word
-   and an equal part of what is left, so that "Najnowsze" fits beside "Tier"
+   and an equal part of what is left, so that "Najnowsze" fits beside "Ranga"
    on the narrowest phone. */
 .bag-sort-options--5 {
   grid-template-columns: repeat(5, auto);
@@ -774,6 +786,25 @@ a.combat-door:active .combat-door-scene {
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* Where the five orders are too wide for one row all the same (larger letters
+   on a phone, 27.12.2026), the last of them go to a second one: each has its
+   lines on the left and over it, and those by the frame lie under it. */
+@media (max-width: 480px) {
+  .bag-sort-options--5 {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: clip;
+  }
+
+  .bag-sort-options--5 .segmented-option {
+    flex: 1 0 auto;
+    min-height: 35px;
+    margin: -1px 0 0 -1px;
+    border: solid var(--system-line);
+    border-width: 1px 0 0 1px;
+  }
 }
 
 /* The Bestiariusz on an inner region's card, with its chest beside it (the
@@ -14109,6 +14140,14 @@ button.farm-plot {
   background: var(--place-art) center / cover no-repeat;
   image-rendering: pixelated;
 }
+
+/* On a page narrower than a phone (larger letters) a tenth smaller, inside its
+   card. */
+@media (max-width: 317px) {
+  .scene > .scene-stage {
+    zoom: 0.9;
+  }
+}
 .scene-walk {
   position: relative;
   isolation: isolate;
@@ -17744,6 +17783,19 @@ a.settlement-place:active .settlement-place-art-box {
   border-radius: 4px;
   background: #151d12;
   overflow: hidden;
+}
+
+/* On a page narrower than a phone (larger letters) the words go round the
+   portrait: beside it they were a column of sixteen lines. */
+@media (max-width: 309px) {
+  .settlement-resident-head {
+    display: flow-root;
+  }
+
+  .settlement-resident-bust {
+    float: left;
+    margin: 0 10px 4px 0;
+  }
 }
 
 .settlement-resident-bust .resident-bust,
@@ -23105,6 +23157,7 @@ button.tale-seal-face {
 
 .oak-words {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 14px;
   min-width: 0;
@@ -23391,7 +23444,7 @@ button.tale-seal-face {
 }
 
 .oak-tab b {
-  font-size: clamp(12.5px, 4.1vw, 16px);
+  font-size: clamp(11.3px, 4.1vw, 16px);
 }
 
 .oak-tab small {
@@ -23576,6 +23629,13 @@ button.tale-seal-face {
   display: flex;
   flex: none;
   gap: 8px;
+}
+
+/* On a page narrower than a phone (larger letters) the tiles go under it. */
+@media (max-width: 309px) {
+  .oak-soon {
+    flex-wrap: wrap;
+  }
 }
 
 .oak-soon-tile {
@@ -34692,17 +34752,63 @@ p.gmap-sheet-line {
 
 /* The bottom bars on narrow phones (tools/layout-check.cjs, 5.11.2026): a
    long label ("Społeczność", "Umiejętności" at 320 px) gets the room it
-   needs instead of being cut, and the other tabs share the rest; below
-   310 px they cut again rather than push the page wider. */
+   needs instead of being cut, and the other tabs share the rest. */
 .nav--main,
 .nav--character {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
+/* A page narrower than any phone (27.12.2026): the letters set large in an
+   Android phone make Chrome, and with it the game's app, lay the page out
+   narrower (a 360 px phone at 130%: 277 px), as the game's own "Widok" at
+   125% does; zoom.js lets none be narrower than 276 px. There the page
+   keeps half its margins, and the bars' words are smaller, not cut. */
 @media (max-width: 309px) {
-  .nav--main,
-  .nav--character {
-    grid-auto-columns: minmax(0, 1fr);
+  :root {
+    --gutter: 8px;
+  }
+
+  /* The top row in one line, with 999 999 of gold. */
+  .topbar-middle {
+    gap: 1px;
+  }
+
+  .quest-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .system-shop {
+    width: 28px;
+    height: 28px;
+  }
+
+  .gold {
+    padding: 0;
+  }
+
+  .camp-button {
+    min-width: 26px;
+  }
+
+  .topbar-right .icon-button {
+    width: 25px;
+  }
+
+  .nav--main .nav-item,
+  .nav--character .nav-item {
+    padding: 0;
+    font-size: 10.5px;
+  }
+
+  .segmented-option {
+    padding: 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .camp-material strong {
+    font-size: 12px;
   }
 }
 
@@ -46596,6 +46702,14 @@ button.core-socket:focus-visible {
   min-width: 0;
 }
 
+/* Under the picture on a page narrower than a phone (larger letters): beside
+   it the description was a column of eleven lines. */
+@media (max-width: 309px) {
+  .world-boss-head {
+    flex-direction: column;
+  }
+}
+
 .world-boss-name {
   color: var(--champion-gold);
   font-family: var(--font-world);
@@ -48699,6 +48813,13 @@ button.core-socket:focus-visible {
 .siege-ring-name {
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+
+/* "Dziedziniec" whole on a page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .siege-ring {
+    font-size: 12px;
+  }
 }
 
 .siege-ring--now {
@@ -50932,6 +51053,17 @@ button.siege-tag {
   margin: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* On a page narrower than a phone (larger letters) the button goes under. */
+@media (max-width: 309px) {
+  .conquest-chest {
+    flex-wrap: wrap;
+  }
+
+  .conquest-chest-body {
+    flex: 1 1 140px;
+  }
 }
 
 .conquest-chest-bonus {
@@ -54798,6 +54930,13 @@ button.siege-tag {
   font-size: 14px;
   line-height: 1.1;
   text-shadow: none;
+}
+
+/* "Wiatrołomów" inside its plate on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .ex-node .area-tile-name {
+    font-size: 12.5px;
+  }
 }
 
 .ex-node .area-levels,
@@ -58806,6 +58945,13 @@ button.ranking-guild {
   line-height: 1.2;
 }
 
+/* "Wytrzymałość" beside its number on a page narrower than a phone. */
+@media (max-width: 309px) {
+  .points-name {
+    font-size: 16px;
+  }
+}
+
 .points-sum {
   display: inline-flex;
   align-items: center;
@@ -61303,7 +61449,7 @@ button.ranking-guild {
   border-radius: 4px;
   background: rgba(14, 18, 14, 0.9);
   font-family: var(--font-system);
-  font-size: clamp(10px, calc(0.0315 * var(--across)), 12px);
+  font-size: clamp(9.4px, calc(0.0315 * var(--across)), 12px);
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
@@ -61976,6 +62122,15 @@ a.board-place:active > .board-place-name {
   overflow-wrap: anywhere;
 }
 
+/* The goods' picture over their words on a page narrower than a phone (larger
+   letters): "3200 kamienia" beside it broke in the middle of the word. */
+@media (max-width: 317px) {
+  .house-deal > div > span {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
 /* How much of what he asks for there is, and what the oak gets of it. */
 .house-deal-note {
   display: flex;
@@ -62385,6 +62540,12 @@ a.board-place:active > .board-place-name {
   max-width: 100%;
   color: var(--rarity);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 309px) {
+  .house-trophy {
+    font-size: 11.3px;
+  }
 }
 
 @media (min-width: 428px) {
