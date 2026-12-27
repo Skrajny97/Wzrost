@@ -1,0 +1,14 @@
+{
+  "id": "chata-ground",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art game map of a clearing in a dark slavic forest, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs, round green trees, ferns and grey stones, light and dark outlines as in the rest of the picture, seamless: at the left side two tall dark blue-green firs, at the right side one big old oak with a round green crown and a thick brown trunk with roots, all of them large and whole, behind them along the top a dark dense fir forest; in front of the trees soft olive green grass, darker under the trees, with a few ferns, one round bush, small grey stones, tufts of grass and tiny white flowers; along the whole lower part the ground is cut open in one straight level line like a slice of earth seen exactly from the front: on its upper edge a thin uneven fringe of hanging grass, under it dark brown earth, a little lighter at the top and darker towards the bottom, with some round grey field stones, thin pale roots and small pebbles in it, calm and plain in the middle; no holes, no tunnels, no house, no buildings, no path, no water, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/ground.png",
+  "mask": "art/inputs/chata/ground-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

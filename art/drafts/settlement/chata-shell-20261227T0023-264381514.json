@@ -1,0 +1,14 @@
+{
+  "id": "chata-shell",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art of one old slavic log house cut open from the front like a doll's house, seen exactly straight from the front, natural muted warm colours, crisp dark outlines, fine detail, exactly the same make, the same dark brown wood, grey stone and soft light as in the parts that are already there, on a plain olive green background: over the two floors a gable roof cut across, its two straight slopes thick edges of overlapping grey-brown mossy wooden shingles lying on one heavy dark rafter each, with wide eaves at both sides, the two gable boards crossing at the very top with short plain carved ends; behind the right slope one short square chimney of grey field stones with a thin curl of pale smoke; under the roof the back wall of the attic of dark brown round logs one above another up to the rafters, quite bare and empty above and beside the bear hide, nothing hangs there; at the outer left and the outer right side of the house the round cut ends of the wall's logs stacked one above another; at the right of the big room, behind the post, a small entrance with a wall of dark round logs and one heavy closed plank door with two black iron hinges and an iron ring, a small iron horseshoe over it; under the floor of the big room a low footing of grey field stones; everything straight and level; around the house only the plain olive green background, no grass, no trees, no people, no animals, no other windows, no shelves, no antlers, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/shell.png",
+  "mask": "art/inputs/chata/shell-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

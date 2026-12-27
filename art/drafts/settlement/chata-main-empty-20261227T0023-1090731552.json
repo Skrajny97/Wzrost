@@ -1,0 +1,14 @@
+{
+  "id": "chata-main-empty",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, one room of a log dwelling cut open from the side like a doll's house, seen straight from the front, exactly the same fine pixel art, the same colours, light and dark outlines as in the rest of the picture, seamless: the room is empty: at the left and in the middle there is only the bare back wall of warm brown rammed clay, the same as beside the round window, softly lit by the lanterns, darker in the left corner and near the floor, with one slanting timber brace in the upper left corner like the one in the upper right corner; at the right the carved wooden sideboard goes on down to the floor with its two lower lattice doors; no hearth, no stove, no fire, no table, no stools, no bench, no pots, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/main-empty.png",
+  "mask": "art/inputs/chata/main-empty-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
