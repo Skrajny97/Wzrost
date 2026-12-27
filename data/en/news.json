@@ -2901,6 +2901,10 @@
         "name": "The House",
         "question": "How do you like the House?"
       }
+    },
+    "0.8.97": {
+      "title": "Version 0.8.97",
+      "body": "- Expedition Gate: instead of gathering anew every day, you now form lasting teams. In each one a Warrior defends, a Cleric heals, and three people of any class attack.\n- The leader accepts requests, sees the chance of winning and gives the sign to set out. Every day you go to the next place, and if you win, you get a chest.\n- On Sunday evening all the teams of the guild attack the boss in the Heart of the Map together. You can weaken him on the way, and whoever helps to beat him draws a reward of their own, from epic to divine.\n- Marketplace: every item now shows from which level it is worn.\n- Small fixes to how the game looks on small and large screens."
     }
   }
 }

@@ -127,9 +127,9 @@
     "GUILD_DEN": "on",
     "GUILD_MAP": "on",
     // "on": the Brama Wypraw with teams, roles and a leader (guild-teams.js;
-    // 3705, 3729–3732), in the Mapa's place, on any day of a week. Off in the
-    // game until the author says so.
-    "GUILD_TEAMS": "",
+    // 3705, 3729–3732), in the Mapa's place, on any day of a week. In the game
+    // from 0.8.97 (3742 A: right after its tests).
+    "GUILD_TEAMS": "on",
     // "on": Najazdy, the sixth square of the Walka (invasions.js; the
     // author's 3448), in the game from version 0.8.74.
     "INVASIONS": "on",
