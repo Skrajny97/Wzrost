@@ -69,4 +69,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/summoners-fights.mjs ${{ inputs.what == 'summoner-why' && '--part why' || inputs.what == 'summoner-fixes' && '--part fixes' || inputs.what == 'summoner-evens' && '--part evens' || inputs.what == 'summoner-chances' && '--part chances --seeds 12' || '' }}
+        run: node tools/summoners-fights.mjs --salt ${{ github.run_number }} ${{ inputs.what == 'summoner-why' && '--part why' || inputs.what == 'summoner-fixes' && '--part fixes' || inputs.what == 'summoner-evens' && '--part evens' || inputs.what == 'summoner-chances' && '--part chances --seeds 12' || '' }}

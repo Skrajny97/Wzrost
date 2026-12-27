@@ -37,6 +37,8 @@ import { content, fit, KINDS, kindOf, mean, nameOf, OF_MANA, openDatabase, pct, 
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const FROM_LEVEL = 25;
+// Another draw of the pairs (`--salt`), for the noise.
+const SALT = option('salt', '');
 const DAY = 24 * 3600000;
 const EACH = Number(option('each', 24));
 const SEEDS = Number(option('seeds', 2));
@@ -427,7 +429,7 @@ async function main() {
   const started = performance.now();
   const seconds = () => `${((performance.now() - started) / 1000).toFixed(0)} s`;
   const now = Date.now();
-  const rng = engine.createRng('summoners-fights');
+  const rng = engine.createRng(`summoners-fights${SALT}`);
   const found = await read(now);
   const { people } = found;
   const { explorers, wear } = explorersOf(found, rng);
@@ -805,11 +807,15 @@ async function fixes({ people, explorers, rng, pick, seconds }) {
 // The share of its maximum HP more that the explorer's potions give it in
 // the last fight: a healing one, drunk once below its mark (half of the
 // mark left on average), and one that raises it, once.
-function brewOf(one) {
+function brewsOf(one) {
   const kit = engine.fightPotions(invasions.potionsAfter(one.hunt, one.potions), one.healBelow ?? content.potionUse?.healBelow, content);
   const more = 1 + (engine.playerCombatant(one.fighter, content).potionBonus ?? 0);
-  return (kit.heal ? Math.min(kit.heal.amount * more, 1 - kit.heal.below / 2) : 0) + (kit.revive?.amount ?? 0);
+  return { heal: kit.heal ? Math.min(kit.heal.amount * more, 1 - kit.heal.below / 2) : 0, rise: kit.revive?.amount ?? 0, mana: kit.mana ? Math.min(1, kit.mana.amount * more) : 0 };
 }
+const brewOf = (one) => {
+  const { heal, rise } = brewsOf(one);
+  return heal + rise;
+};
 
 async function evens({ people, explorers, rng, pick, seconds }) {
   const levelOf = (j) => explorers[j].fighter.character.level;
@@ -849,6 +855,43 @@ async function evens({ people, explorers, rng, pick, seconds }) {
     const some = rows.filter((row) => inBand(row.level, band));
     table(`obrońca ${band[0]}`, some);
     for (const size of [0, 1, 2]) table(`  ${['sam', 'z jednym', 'z dwojgiem'][size]}`, some.filter((row) => row.size === size));
+  }
+
+  // How much a potion counts for: the weights under which the formula tells
+  // the fights best (the log-likelihood of a fight), each fitted anew.
+  const worth = new Map(real.map((me) => [me, { ...brewsOf(explorers[me]), own: invasions.invasionPower(explorers[me].fighter, content), share: Math.min(1, Math.max(0, explorers[me].hunt.hpEnd / explorers[me].hunt.maxHp)) }]));
+  const weighed = (heal, rise, mana) => {
+    const some = rows.map((row) => {
+      const { own, share: left, ...brews } = worth.get(row.me);
+      const side = row.power + own * (Math.sqrt(left + heal * brews.heal + rise * brews.rise + mana * brews.mana) - Math.sqrt(left));
+      return { ...row, y: row.wet, x: row.foe - Math.log(side) };
+    });
+    const [start, slope, levels] = fit(some, [() => 1, (row) => row.x, (row) => row.levels], 0.01);
+    const likely = mean(some.map((row) => {
+      const p = 1 / (1 + Math.exp(-(start.value + slope.value * row.x + levels.value * row.levels)));
+      return Math.log(Math.max(1e-9, row.y ? p : 1 - p));
+    }));
+    return { likely, even: Math.exp(-start.value / slope.value), steep: slope.value, levels: levels.value / slope.value };
+  };
+  console.log(`  ile warta jest mikstura (waga leczenia, podniesienia, many: log-wiarygodność; równa przy, stromość, poziom):`);
+  for (const weights of [[0, 0, 0], [0.5, 0.5, 0], [0.75, 0.75, 0], [1, 1, 0], [1.25, 1.25, 0], [1.5, 1.5, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0.1], [1, 1, 0.2], [1, 1, 0.4], [0.75, 1.25, 0], [1.25, 0.75, 0]]) {
+    const one = weighed(...weights);
+    console.log(`    ${weights.join(', ')}: ${one.likely.toFixed(4)}; ${one.even.toFixed(2)}, ${one.steep.toFixed(1)}, ${one.levels.toFixed(2)}`);
+  }
+
+  // How many explorations each finds within its reach, today and with the
+  // potions counted, by its level.
+  const reach = (me, next) => {
+    const game = next ? { ...content, invasions: { ...content.invasions, strength: { ...content.invasions.strength, ...NEW.strength }, penalty: { ...content.invasions.penalty, ...NEW.penalty } } } : content;
+    return real.filter((j) => may(me, j) && !invasions.invasionReach(invasions.invasionRatio({ power: people[me].power, level: people[me].character.level }, { power: next ? explorers[j].brewed : explorers[j].power, level: levelOf(j) }, game), game)).length;
+  };
+  console.log('  ile wypraw ma w zasięgu Najeźdźca (średnio, dziś i z miksturami w sile; bez żadnej):');
+  for (const band of BANDS) {
+    const some = [...people.keys()].filter((me) => inBand(people[me].character.level, band));
+    if (some.length < 5) continue;
+    const [before, after] = [some.map((me) => reach(me, false)), some.map((me) => reach(me, true))];
+    const none = (list) => { const n = list.filter((one) => one === 0).length; return n > 0 && n < 3 ? '<3' : `${n}`; };
+    console.log(`    Najeźdźca ${band[0]} (${some.length}): ${mean(before).toFixed(0)} i ${mean(after).toFixed(0)}; bez żadnej ${none(before)} i ${none(after)}`);
   }
 
   // --- Cures ---
