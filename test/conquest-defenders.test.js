@@ -169,7 +169,8 @@ describe("Podbój: the defenders' bars", () => {
     assert.equal(sowa.status, 200, JSON.stringify(sowa.data).slice(0, 300));
     assert.equal((await strike('wodz', forge.id, ids[1])).data.error.code, 'own');
     assert.equal((await strike('wrona', forge.id, 999999)).data.error.code, 'no_defender');
-    await run('UPDATE conquest_defender_bars SET hp = 1');
+    // With one HP at the most: a defender who moves first would else heal out of the blow's reach.
+    await run('UPDATE conquest_defender_bars SET hp = 1, max_hp = 1');
     for (const [index, id] of ids.entries()) {
       const done = await strike('wrona', forge.id, id);
       assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
