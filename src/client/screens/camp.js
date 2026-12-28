@@ -16,7 +16,7 @@
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
-import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, courtyardY, plotArt, stretchY, withHome } from '../camp-art.js';
+import { BOARD_WIDTH, CORNERSTONE_SPOT, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, chestSpot, cornerstoneArt, plotArt, withHome } from '../camp-art.js';
 import { cancelButton, constructionPanel, levelOf, moment, nextLevel, resourceName, runningBuild, underWay, waitingNote } from '../camp-builds.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { costUse, haveText, inChest, withChest } from '../chest-goods.js';
@@ -29,7 +29,7 @@ import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
-import { oldBoards } from '../old-boards.js';
+import { fitOldBoard, oldBoards } from '../old-boards.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { systemPoints } from '../quests.js';
@@ -52,26 +52,14 @@ import { dayPart } from '../scenes.js';
 
 const CAMP = '#/oboz';
 const HISTORY_KEY = 'oboz'; // a building's screen lies one view below the board
-// The Skrzynia Konta stands on the board by the road out, across it from the
-// Stół rozbiórki, with a screen of its own like a building's
-// (screens/chest.js). On the taller board it moves down with the plots below
-// the Osada's band. It stands on the open grass at the end of its path in
-// every look of the ground: further right, the forest of the first look
-// reaches the glade (the author: "Tu gdzie Skrzynia Konta jest to brzydko
-// wygląda jeszcze").
+// The Skrzynia Konta stands on the board, with a screen of its own like a
+// building's (screens/chest.js).
 const CHEST = 'skrzynia-konta';
-const CHEST_SPOT = { x: 238, y: 406 };
-// In the Warownia (camp-art.js) the Kapliczka stands there, so the chest
-// stands by the road between it and the Strażnica, in the board's units.
-const FORTRESS_CHEST_SPOT = { x: 206, y: 662 };
 // The Zbieracz Systemu, until he is bought, stands right beside the chest,
 // as big as it, on its left, between it and the road, on every board: on
 // the Warownia's the names of the Szklarnia and of the chest leave no room
 // on its right. In the board's units.
 const COLLECTOR_GAP = 36;
-// The Kamień węgielny Warowni on the board with the Osada, in its band across
-// the road from the Kwatery (the author's "435 A").
-const CORNERSTONE_SPOT = { x: 266, y: 418 };
 // [Nowy Obóz]
 // The same three on the new board, which stand there but are no buildings.
 const CHEST_THING = { id: 'chest' };
@@ -456,7 +444,7 @@ function mountBoard(container, backHash, apart = null) {
     const { camp, winterLook, campDecorations = [] } = state.character;
     const standing = [...camp.buildings];
     // [Chata]
-    if (camp.house) standing.push(houseOutside(camp.house));
+    if (camp.house) standing.push(asSeen(camp.house));
     // [/Chata]
     return {
       level: campOf().level,
@@ -494,7 +482,7 @@ function mountBoard(container, backHash, apart = null) {
     const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map(({ spot, art }) => ({ spot, art }));
     const standing = [...character.camp.buildings];
     // [Chata]
-    if (shape() !== tall()) standing.push(character.camp.house);
+    if (shape() !== tall()) standing.push(asSeen(character.camp.house));
     // [/Chata]
     return h(
       'div',
@@ -515,25 +503,10 @@ function mountBoard(container, backHash, apart = null) {
     );
   }
 
-  // On a computer the board fits the screen's height, shrunk evenly (506 A;
-  // the player: "muszę scrollować widok obozu po 20 lvl, jak się
-  // wydłużył"): as wide as its shape allows in the room from its top down
-  // to the screen's bottom, past the page's own margin there. styles.css
-  // keeps it between the narrowest phone's board and its usual width. The
-  // Warownia's board is one, its lower part scrolling with the page (#467;
-  // the author: „Nie powinno tak być to już lepiej scrollować Warownię”),
-  // where until 0.8.12 it stood in two parts side by side: as wide as each
-  // of those parts was, so its buildings keep their size, with the top
-  // FORTRESS_FIT units of its height on the screen. The Chata's band makes no
-  // board narrower either.
-  const FORTRESS_FIT = 474;
+  // The old board as large as a computer's screen lets it.
   function fitBoard() {
     const board = container.querySelector('.camp-board');
-    if (!board || !desktopLayout()) return;
-    const page = container.closest('.screen--game');
-    const below = page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0;
-    const room = window.innerHeight - (board.getBoundingClientRect().top + window.scrollY) - below;
-    board.style.setProperty('--board-fit', `${Math.floor((room * BOARD_WIDTH) / (tall() === 'fortress' ? FORTRESS_FIT : boardHeight(tall())))}px`);
+    if (board) fitOldBoard(board, tall());
   }
   window.addEventListener('resize', fitBoard);
   const stopLayout = onLayoutChange(fitBoard);
@@ -584,10 +557,6 @@ function mountBoard(container, backHash, apart = null) {
     );
   }
 
-  // Where the Skrzynia Konta stands on the old board, in its units.
-  const chestSpot = () =>
-    tall() === 'fortress' ? { x: FORTRESS_CHEST_SPOT.x, y: courtyardY(FORTRESS_CHEST_SPOT.y, shape()) } : { x: CHEST_SPOT.x, y: stretchY(CHEST_SPOT.y, shape()) };
-
   // The Skrzynia Konta: the chest's picture with its name, like a plot.
   // Below the level it opens at (`chestLock`, the author: „miec kłódkę i
   // być zablokowana do 20 poziomu postaci”, 843) it has a padlock, and a
@@ -607,8 +576,8 @@ function mountBoard(container, backHash, apart = null) {
         style: drawn
           ? {}
           : {
-              left: `${(chestSpot().x / BOARD_WIDTH) * 100}%`,
-              top: `${(chestSpot().y / boardHeight(shape())) * 100}%`,
+              left: `${(chestSpot(shape()).x / BOARD_WIDTH) * 100}%`,
+              top: `${(chestSpot(shape()).y / boardHeight(shape())) * 100}%`,
             },
         onClick: (event) => {
           if (!lock) return openView(event, hash, HISTORY_KEY);
@@ -629,7 +598,7 @@ function mountBoard(container, backHash, apart = null) {
   function collectorLink({ drawn = null } = {}) {
     const collector = state.character.camp.collector;
     if (!collector || collector.owned) return null;
-    const chest = chestSpot();
+    const chest = chestSpot(shape());
     return h(
       'button',
       {
@@ -709,7 +678,7 @@ function mountBoard(container, backHash, apart = null) {
         },
       },
       plotLink(building, running, [
-        plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle() }),
+        plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: building.outside }),
         building.id === 'campfire' && !empty && campfireLight(buildingTier(building.level)),
       ]),
       plotSigns(building, running, spot.bubble),
@@ -872,20 +841,20 @@ function mountBoard(container, backHash, apart = null) {
   };
 }
 
+// A building as it is seen in the camp, on every board of it and on its own screen:
+// the Chata in the look it has from outside.
+function asSeen(building) {
+  // [Chata]
+  if (building.id === 'house') return { ...building, outside: state.houseNews?.look };
+  // [/Chata]
+  return building;
+}
+
 // [Nowy Obóz]
 // A building on its own screen as the new board draws it, one not built yet as it
 // will stand first, faint.
-function asDrawn(building, underway) {
-  let shown = building;
-  // [Chata]
-  if (building.id === 'house') shown = houseOutside(building);
-  // [/Chata]
-  return buildingAlone({ style: campStyle(), winter: Boolean(state.character.winterLook) }, { ...shown, level: Math.max(1, building.level), underway });
-}
-// [Chata]
-// The Chata from outside, in the look bought for it.
-const houseOutside = (house) => ({ ...house, outside: state.houseNews?.look });
-// [/Chata]
+const asDrawn = (building, underway) =>
+  buildingAlone({ style: campStyle(), winter: Boolean(state.character.winterLook) }, { ...asSeen(building), level: Math.max(1, building.level), underway });
 // [/Nowy Obóz]
 
 // A building's screen. Building comes first, at the top, so nobody scrolls
@@ -956,7 +925,7 @@ function mountBuilding(container, id) {
         // [Nowy Obóz]
         !own && drawnAnew() && h('div', { class: `building-art${building.level < 1 ? ' building-art--ahead' : ''}` }, asDrawn(building, underway)),
         // [/Nowy Obóz]
-        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
+        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: asSeen(building).outside })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).

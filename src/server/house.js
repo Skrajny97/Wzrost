@@ -8,8 +8,8 @@
 // Konta's too (at-hand.js); a build called off gives everything back. A look is
 // bought once and then changed freely. The guests are kept as the first look of
 // a day drew them, so nothing changes them, and each is answered once. What
-// others see of a house, and the Świetlica, is in house-visits.js. The Wystrój
-// brings more Punkty Czasu a day, and at its steps better guests and gifts, each
+// others see of a house, and the Świetlica, is in house-visits.js, and who of them
+// has looked in, in house-visitors.js. The Wystrój brings more Punkty Czasu a day, and at its steps better guests and gifts, each
 // taken once (data/house.json, decor; the author, 28.12.2026).
 //
 // A house has a row of its own (`houses`) from the first look at it once it
@@ -59,6 +59,7 @@ import { bagCapacityOf, bagPlaces, buildQueue, characterView, equippedItems, kep
 import { content } from './content.js';
 import { cosmeticsOfRow } from './cosmetics.js';
 import { houseOn } from './features.js';
+import { visitorsAsked, visitorsSeen, visitorsView } from './house-visitors.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
 import { counted, foreign } from './market.js';
@@ -133,7 +134,7 @@ function readHouse(kept, player, now) {
   const decor = Math.max(kept?.decor ?? 0, decorOf(built, row));
   const house = guestsIn(built, player, decor, now);
   const moved = built.level > 0 && (!kept || kept.decor !== decor || JSON.stringify(houseState(house)) !== JSON.stringify(houseState(houseFrom(state, built.level, 0))));
-  return { house, decor, likes: kept?.likes ?? 0, version: kept?.version ?? null, moved };
+  return { house, decor, likes: kept?.likes ?? 0, version: kept?.version ?? null, visited: kept?.visited_at ?? null, moved };
 }
 
 // With the guests of today, and of the night before where they stay for it.
@@ -154,15 +155,16 @@ function guestsIn(house, { row }, decor, now) {
 }
 
 // The character of the request with its house, read together. `standing`: only
-// one that stands.
-async function atHouse(context, standing = true) {
+// one that stands; `beside(id)`: what else is asked in the same go, by the session's
+// id, as `more`.
+async function atHouse(context, { standing = true, beside = () => [] } = {}) {
   const db = context.env.DB;
-  const { session, player, read } = await requirePlayer(context, (id) => [db.prepare(`SELECT state, decor, likes, version FROM houses WHERE character_id = ${OF_SESSION.id}`).bind(id)]);
+  const { session, player, read } = await requirePlayer(context, (id) => [db.prepare(`SELECT state, decor, likes, version, visited_at FROM houses WHERE character_id = ${OF_SESSION.id}`).bind(id), ...beside(id)]);
   const { row } = player;
   if (!rowUnlocked(HOUSE, row)) throw refused('locked', { level: content().unlocksById.house.level });
   const found = readHouse(read[0].results[0], player, context.now);
   if (standing && found.house.level < 1) throw refused('no_house');
-  return { db, session, player, row, read: found };
+  return { db, session, player, row, read: found, more: read.slice(1) };
 }
 
 // What was read with the house changed.
@@ -317,15 +319,16 @@ function givesView(house, decor, row) {
 }
 
 // From when there is something to do in the house (`houseNews`), for the dot on
-// the Obóz's tab: { guest, points, attic, gifts }, each 0 while it waits, else the
+// the Obóz's tab: { guest, points, attic, gifts, visitors }, each 0 while it waits, else the
 // moment it does, or null for never (the next gift comes with the Wystrój, not
 // with the time). Before the house stands, nothing; one that is being built has
 // its guest and its Punkty Czasu from the build's end on. With them the look of
-// the whole house (`look`), for the camp's board.
-function newsOf(house, decor, { row, buildings }, now) {
+// the whole house (`look`), for the camp's board. `visited`: since when somebody
+// has looked in whom the host has not seen (house-visitors.js), which waits too.
+function newsOf(house, decor, visited, { row, buildings }, now) {
   const look = lookShown(house, wholeSlot());
   const { endsAt = null } = buildings[HOUSE] ?? {};
-  if (house.level < 1) return { guest: endsAt, points: endsAt, attic: null, gifts: null, look };
+  if (house.level < 1) return { guest: endsAt, points: endsAt, attic: null, gifts: null, visitors: null, look };
   const [day, week] = [today(now), thisWeek(now)];
   const come = house.guests.some((guest) => guest.day === day.key || laterPeriod(guest.day, day.key));
   return {
@@ -333,22 +336,23 @@ function newsOf(house, decor, { row, buildings }, now) {
     points: samePeriod(house.points, day.key) ? day.endsAt : 0,
     attic: levelOf(house, 'attic', content()) < 1 ? null : samePeriod(house.attic?.week, week.key) ? week.endsAt : 0,
     gifts: giftsNow(house, decor, row).some((gift) => gift.waits) ? 0 : null,
+    visitors: visited ? 0 : null,
     look,
   };
 }
 // The same with every answer about the character (playerStatements in
 // characters.js), in the one question of a request, only where HOUSE is on: its
 // house as kept (`player.house`).
-export const houseNewsSql = (id) => (houseOn() ? `, (SELECT json_object('state', state, 'decor', decor) FROM houses WHERE character_id = ${id}) AS house` : '');
+export const houseNewsSql = (id) => (houseOn() ? `, (SELECT json_object('state', state, 'decor', decor, 'visited', visited_at) FROM houses WHERE character_id = ${id}) AS house` : '');
 const keptOf = ({ house }) => (house ? JSON.parse(house) : { state: null, decor: 0 });
 export function houseNews(player, now) {
-  const { state, decor } = keptOf(player);
-  return newsOf(houseFrom(state && JSON.parse(state), buildingLevel(player.buildings[HOUSE], now), now), decor, player, now);
+  const { state, decor, visited } = keptOf(player);
+  return newsOf(houseFrom(state && JSON.parse(state), buildingLevel(player.buildings[HOUSE], now), now), decor, visited, player, now);
 }
 
 // The player's own house: what of it stands, and what waits in it.
 function houseView(player, { house, decor, likes }, now) {
-  const { points, attic } = newsOf(house, decor, player, now);
+  const { points, attic } = newsOf(house, decor, null, player, now);
   return {
     level: house.level,
     decor,
@@ -367,7 +371,7 @@ function houseView(player, { house, decor, likes }, now) {
 }
 
 // What every answer of the house says of it.
-const told = (player, read, now) => ({ house: houseView(player, read, now), houseNews: newsOf(read.house, read.decor, player, now) });
+const told = (player, read, now) => ({ house: houseView(player, read, now), houseNews: newsOf(read.house, read.decor, read.visited, player, now) });
 
 // The whole house among the buildings of the camp, as the camp's own screen has
 // them (campView in characters.js), or null where the character has none yet:
@@ -393,19 +397,22 @@ export function houseBuilding(player, now) {
 
 // ---- The player's own house ----
 
-// GET /api/house: the house, with today's guests. What time has brought is kept
-// at the first look at it.
+// GET /api/house: the house, with today's guests and, as `visitors`, who has looked
+// into it (house-visitors.js). What time has brought is kept at the first look at
+// it, and those visitors are seen then.
 export async function getHouse(context) {
-  const { db, player, row, read } = await atHouse(context, false);
-  if (read.moved) {
+  const { db, player, row, read, more } = await atHouse(context, { standing: false, beside: (id) => [visitorsAsked(context.env.DB, id)] });
+  const writes = [...(read.moved ? houseWrites(db, row, read) : []), ...(read.visited === null ? [] : [visitorsSeen(db, row.id)])];
+  if (writes.length > 0) {
     try {
-      await atomically(db, houseWrites(db, row, read));
+      await atomically(db, writes);
     } catch (error) {
       // Another request kept it a moment ago: this one only shows it.
       if (!(error instanceof ApiError)) throw error;
     }
   }
-  return json(told(player, read, context.now));
+  const { house, houseNews: news } = told(player, { ...read, visited: null }, context.now);
+  return json({ house: { ...house, visitors: visitorsView(more[0].results, read.visited, context.now) }, houseNews: news });
 }
 
 // The answer to a change that cost or gave something: the house and the
@@ -581,9 +588,23 @@ export async function takeGift(context) {
 
 // ---- For the rest of the game ----
 
-// What a character's card tells of its house (characterProfile in
-// characters.js), for the way there: null without one.
-export const houseAsked = (db, whose, value) => db.prepare(`SELECT decor, likes FROM houses WHERE character_id = ${whose} AND decor > 0`).bind(value);
+// A house stands from the moment the camp has built it. Its own row comes only with
+// its owner's first look or with the cron, a minute later at the most: until then its
+// Wystrój is counted as it is asked for, and whoever leaves something there begins
+// the row.
+export const decorShown = (decor, house, row) => decor || decorOf(house, row);
+export const houseBegun = (db, id, house, row) =>
+  db.prepare('INSERT INTO houses (character_id, state, decor, level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(id, JSON.stringify(houseState(house)), decorOf(house, row), house.level);
+
+// The Chata on a character's card (characterProfile in characters.js), null without
+// one; and whether a friend has one (community.js), by the camp's building in SQL.
+export function houseOnCard(player, now) {
+  const level = buildingLevel(player.buildings[HOUSE], now);
+  const { state, decor } = keptOf(player);
+  return level < 1 ? null : { decor: decorShown(decor, houseFrom(state && JSON.parse(state), level, now), player.row) };
+}
+export const houseBuilt = (whose) => (houseOn() ? `(SELECT json_object('level', level, 'endsAt', ends_at) FROM buildings WHERE character_id = ${whose} AND building_id = '${HOUSE}')` : 'NULL');
+export const houseStands = (built, now) => Boolean(built) && buildingLevel(JSON.parse(built), now) > 0;
 
 // Trophies won (trophiesWon in characters.js) raise the Wystrój: the write,
 // for their own batch, that has it counted anew.
@@ -614,7 +635,7 @@ export async function settleHouses(db, now) {
   await db.batch(
     due.map(({ house, version, ...one }) =>
       version === null
-        ? db.prepare('INSERT INTO houses (character_id, state, decor, level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(one.id, JSON.stringify(houseState(house)), decorOf(house, one), house.level)
+        ? houseBegun(db, one.id, house, one)
         : db.prepare('UPDATE houses SET decor = MAX(decor, ?), level = ?, recount_at = ? WHERE character_id = ? AND version = ?').bind(decorOf(house, one), house.level, house.build?.endsAt ?? null, one.id, version),
     ),
   );

@@ -122,8 +122,8 @@ describe('the pinned message of a guild\'s chat', () => {
     const read = (await as('mistrz', 'GET', '/api/chat?channel=global')).data;
     assert.deepEqual([read.pin, read.canPin], [undefined, undefined]);
     assert.equal((await as('mistrz', 'GET', '/api/chat?channel=lead')).data.pin, undefined);
-    // The Kronika's line of a member who joined is the System's.
-    const system = (await guildChat('mistrz')).messages.find((message) => message.system);
+    // The Kronika's line of a member who joined is the System's, read in the Kronika.
+    const [system] = (await as('mistrz', 'GET', '/api/guild/chronicle')).data.lines;
     assert.equal((await as('mistrz', 'POST', '/api/chat/pin', { messageId: system.id })).data.error.code, 'system');
     // A silenced leader pins nothing, as it writes nothing; unpins still.
     const message = await say('druh', 'Do przypięcia.');

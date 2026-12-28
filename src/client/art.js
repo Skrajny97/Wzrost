@@ -855,6 +855,8 @@ export const SPRITES = {
       'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
       'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
       'house-1', 'house-2', 'house-3', 'house-4', 'house-5',
+      'house-1-thatch', 'house-2-thatch', 'house-3-thatch', 'house-4-thatch', 'house-5-thatch', 'house-1-red', 'house-2-red', 'house-3-red', 'house-4-red', 'house-5-red',
+      'house-1-white', 'house-2-white', 'house-3-white', 'house-4-white', 'house-5-white', 'house-1-carved', 'house-2-carved', 'house-3-carved', 'house-4-carved', 'house-5-carved',
       'collector-spirit',
     ],
   },
@@ -918,7 +920,8 @@ export const SPRITES = {
     // (1646, version 2, the author's pick). The chest in a niche of the
     // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
     // Najazdy (invasions.js). The seal of the harsh wanted poster (wanted.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal'],
+    // The Chata on „Odwiedź” (houseArt).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal', 'house'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -1795,6 +1798,8 @@ export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/land
 // `style`: the look of the whole camp the character wears (#292, e.g.
 // future), whose own board and buildings stand in place of the camp's,
 // snow or not, where it has them. `tall`: the board's shape (camp-art.js).
+// `outside`: the look the Chata has from outside (data/house.json), whose
+// picture stands in place of the plain one of its level.
 const BOARD_SHAPES = { home: 'board-home', fortress: 'board-fortress', 'fortress-home': 'board-fortress-home' };
 export const boardGround = (tier, tall = false, winter = false, style = null) => {
   const kind = tall ? (BOARD_SHAPES[tall] ?? 'board-tall') : 'board';
@@ -1804,12 +1809,11 @@ export const boardGround = (tier, tall = false, winter = false, style = null) =>
   if (winter && available[`${kind}-winter`].has(id)) return `/art/${kind}-winter/${id}.png`;
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;
 };
-export const campArt = (buildingId, tier, style = null) =>
-  style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)
-    ? `/art/camp-${style}/${buildingId}-${tier}.png`
-    : available.camp.has(`${buildingId}-${tier}`)
-      ? `/art/camp/${buildingId}-${tier}.png`
-      : null;
+export const campArt = (buildingId, tier, style = null, outside = null) => {
+  if (style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)) return `/art/camp-${style}/${buildingId}-${tier}.png`;
+  const name = [`${buildingId}-${tier}-${outside}`, `${buildingId}-${tier}`].find((one) => available.camp.has(one));
+  return name ? `/art/camp/${name}.png` : null;
+};
 // A decoration of the camp by its picture (data/winter.json, decorations,
 // art): one of the winter camp's or one sold for Punkty Systemu (#292), or
 // null without it. `style`: the look of the whole camp worn (#292), whose
@@ -1865,7 +1869,7 @@ export function resourceArt(id, size) {
 }
 // The coin of gold and the hourglass of Punkty Czasu at just `size`, by a
 // number in a line of text, or their line icons while they have no sprite.
-function iconArt(id, size, fallback) {
+export function iconArt(id, size, fallback) {
   const art = sprite('icons', id, 'sprite--resource');
   if (!art) return icon(fallback, { size });
   art.width = size;
@@ -1881,6 +1885,10 @@ export const encyclopediaArt = (size) => iconArt('encyclopedia', size, 'book');
 // A scroll by its id: the Kowadło's (ward-scroll, steady-scroll) and the
 // Zwój Niepamięci (oblivion-scroll, 989).
 export const scrollArt = (id, size) => iconArt(id, size, 'scroll');
+// [Chata]
+// The Chata on „Odwiedź” (screens/house.js), its pixels all of one size.
+export const houseArt = (size) => sharp(iconArt('house', size, 'house'));
+// [/Chata]
 // The fir branch of Szczodre Gody's winter quest (1044.7 D).
 export const firBranchArt = (size) => iconArt('fir-branch', size, 'leaf');
 // The Rdzeń in its slot of the equipment (1646): drawn as an item is, so
@@ -1983,6 +1991,15 @@ export const guildBoardArt = (id) => (available['guild-board'].has(id) ? `/art/g
 export const technologySprite = (id) => sprite('laboratory', id, 'sprite--technology');
 // The address of Podbój's map (1423 A), or null while there is none.
 export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/${id}.png` : null);
+// A piece of a larger picture about its point `at`, 48 of its pixels each way, as
+// the smallest pictures are drawn: by a line of the Kronika (guild-chronicle.js) a
+// place of Podbój off its map, one of the Mapa za Bramą, and a god's face.
+const PIECE = 48;
+const pieceOf = (src, [x, y]) =>
+  h('img', { src, alt: '', width: PIECE, height: PIECE, class: 'sprite sprite--piece', style: { objectPosition: `${PIECE / 2 - x}px ${PIECE / 2 - y}px` }, decoding: 'async', draggable: 'false' });
+export const conquestPiece = (id, at) => (conquestArt(id) ? pieceOf(conquestArt(id), at) : null);
+export const mapPlacePiece = (kind) => pieceOf(`/art/map-places/${kind}.png`, [64, 64]);
+export const godFace = (godId) => (available['guild/gods'].has(godId) ? pieceOf(`/art/guild/gods/${godId}.png`, [48, 44]) : null);
 // The figure of an event and the address of its scene, or null while there
 // is none. A scene is a picture of its own, or a land's, or a place's, whose
 // square picture shows its middle (.event-scene).

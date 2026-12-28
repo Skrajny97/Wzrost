@@ -263,6 +263,7 @@ const SCREENS = [
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -401,6 +402,7 @@ const TRANSLATED = new Set([
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -1792,6 +1794,15 @@ async function main() {
       if (!topic.id || (await api('POST', '/api/guild/forum/topics/pin', { topic: topic.id })) >= 400) throw new Error(`Nie powstał temat na Forum: ${JSON.stringify(topic)}`);
       const answer = (who, text) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'forum:${topic.id}', user_id, id, name, level, class_id, '${text}', ${Date.now() - 86400000} FROM characters WHERE name = '${who}'`;
       sql([answer(marked, written.answers[0]), answer(`Rezerwowy${stamp}0`, written.answers[1]), `UPDATE guild_topics SET answers = 1234, last_id = (SELECT MAX(id) FROM chat_messages WHERE channel = 'forum:${topic.id}'), last_at = ${Date.now()} WHERE id = ${topic.id}`].join('; '));
+      // The newest announcement, by the member of the longest name, on the card over the
+      // gród (guild-notice.js): read already, so its window does not open over the page.
+      sql(
+        [
+          `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'notice:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '${guide.text}', ${Date.now() - 86400000} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`,
+          `INSERT INTO guild_topics (guild_id, kind, title, user_id, created_at, first_id, last_id, last_at) SELECT m.guild_id, 'notice', '${guide.title}', w.user_id, w.created_at, w.id, w.id, w.created_at FROM chat_messages w JOIN guild_members m ON w.channel = 'notice:' || m.guild_id AND m.character_id = w.character_id JOIN characters c ON c.id = m.character_id WHERE c.name = '${marked}'`,
+          `UPDATE characters SET chat_seen = json_set(COALESCE(chat_seen, '{}'), '$.notice', (SELECT MAX(id) FROM chat_messages)) WHERE name = '${name}'`,
+        ].join('; '),
+      );
       const [list, open] = ['#/gildia/forum', `#/gildia/forum/${topic.id}`];
       SCREENS.splice(SCREENS.indexOf('#/gildia/guild') + 1, 0, list, open);
       for (const screen of [list, open]) TRANSLATED.add(screen);
@@ -1805,6 +1816,11 @@ async function main() {
         { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
       ];
     }
+    // Its Kronika (guild-chronicle.js), lines of several days, two of them with the
+    // member of the longest name.
+    const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
+    const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
+    sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name
@@ -1918,9 +1934,12 @@ async function main() {
   // the attic searched, and at the one before it, its cellar being built and
   // the camp ready to raise it. Looks of its own, guests waiting with the
   // longest words, five of its two hundred trophies on the wall, a Wystrój in
-  // five digits, hearts in four and a guest book of the longest entries. And
+  // five digits, hearts in four and a guest book of the longest entries. A dozen
+  // characters have looked into it, two of the longest names since its host did,
+  // who walk about it with these over their heads. And
   // the house of the guild's member of the longest name, from the Ranking's
-  // list of them, which receives the character in its Świetlica.
+  // list of them, which receives the character in its Świetlica. In the Znajomi
+  // two friends, one with a Chata to visit and one without, and their cards.
   let houseNow = null;
   if (content.house) {
     const HOUSE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/house.json'), 'utf8'));
@@ -1949,12 +1968,27 @@ async function main() {
     const long = longer.repeat(3).slice(0, HOUSE.common.length);
     const held = JSON.stringify(Object.fromEntries(trophies.slice(0, 200).map((one) => [`trophy:${one.monster}`, 1])));
     sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], top, { rooms: levels(top) }, 98765)}; ${signed(mates[1], mates[0], long)}; ${signed(mates[0], name, long)}; ${signed(mates[1], name, short)}`);
-    houseNow = (growing) =>
-      sql(
-        growing
-          ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
-          : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
-      );
+    const lookedIn = () =>
+      [
+        `DELETE FROM house_visitors WHERE house_id = ${of(name)}`,
+        `INSERT INTO house_visitors (house_id, character_id, came_at) SELECT ${of(name)}, id, ${Date.now()} - 5000000 * (id % 90 + 1) FROM (SELECT id FROM characters WHERE name LIKE 'Rezerwowy${stamp}%' LIMIT 10)`,
+        ...mates.map((mate, index) => `INSERT INTO house_visitors (house_id, character_id, came_at) VALUES (${of(name)}, ${of(mate)}, ${Date.now() - 60000 * (index + 1)})`),
+        `UPDATE houses SET visited_at = ${Date.now() - 3600000} WHERE character_id = ${of(name)}`,
+      ].join('; ');
+    houseNow = (growing) => {
+      const house = growing
+        ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
+        : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654);
+      sql(`${house}; ${lookedIn()}`);
+    };
+    const friends = [0, 1].map((index) => `Rezerwowy${stamp}${index}`);
+    sql(
+      [
+        ...friends.map((friend) => `INSERT INTO friends (character_id, friend_id, created_at, accepted_at) VALUES (${of(name)}, ${of(friend)}, 1, 1)`),
+        `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${of(friends[0])}, '${HOUSE.building.id}', 1, 0, 1)`,
+      ].join('; '),
+    );
+    SHEETS['#/spolecznosc/znajomi'] = friends.map((friend, index) => ({ name: index === 0 ? 'karta z Chatą' : 'karta bez Chaty', anew: index > 0, tap: `.friend .chat-name:text-is("${friend}")`, script: true, ready: '.profile-friend', words: true }));
     const visit = `#/chata/${encodeURIComponent(mates[0])}`;
     SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
     TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);
@@ -1979,9 +2013,10 @@ async function main() {
       { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
       ...furnish('garden').slice(1).map((step, index) => (index === 0 ? { ...step, anew: true, tap: '[data-room="garden"]' } : step)),
       { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
+      { name: 'Odwiedzili Cię', anew: true, tap: '.house-visitors', script: true, ready: '.house-visitor', words: true },
       // What its Wystrój gives: first a gift that waits, then the longest of them.
       { name: 'Wystrój', anew: true, tap: '.house-badge--open', script: true, ready: '.great-tile', words: true },
-      { name: 'ramka za Wystrój', tap: '#sheet .great-tile:nth-child(9)', script: true, ready: '#sheet .great-next .button', words: true },
+      { name: 'ramka za Wystrój', tap: '#sheet .great-tile:nth-child(9)', script: true, ready: '.great-next .button', words: true },
     ];
   }
   if (SWEEP) SCREENS.push(...MORE);

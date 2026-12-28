@@ -3,58 +3,39 @@
  "narrow": 520,
  "tones": {
   "ground": {
-   "saturation": 0.85,
-   "light": 0.71,
+   "saturation": 0.82,
+   "light": 0.67,
    "floor": 0,
-   "balance": [
-    0.8,
-    1,
-    1.03
-   ]
+   "balance": [0.86, 1, 1]
   },
   "building": {
-   "saturation": 0.9,
-   "light": 1.189,
-   "floor": 0.26,
-   "colour": [
-    0.26,
-    0.29,
-    0.22
-   ],
-   "balance": [
-    0.97,
-    1,
-    1
-   ]
+   "saturation": 0.92,
+   "light": 1.14,
+   "floor": 0.22,
+   "colour": [0.25, 0.26, 0.2],
+   "balance": [1, 0.99, 0.96],
+   "dim": { "knee": 130, "slope": 0.6, "tint": [1, 0.98, 0.94] }
   }
  },
+ "shines": ["house", "sawmill", "anvil", "loot-shed", "shrine", "watchtower", "system-altar", "armory", "quarters", "trophy-hall", "training-yard", "greenhouse"],
+ "fires": ["campfire"],
  "winter": {
   "suffix": "-snow",
   "tones": {
    "ground": {
-    "saturation": 0.82,
-    "light": 0.88,
+    "saturation": 0.95,
+    "light": 0.86,
     "floor": 0,
-    "balance": [
-     0.96,
-     1,
-     1.03
-    ]
+    "balance": [0.95, 1, 1.04],
+    "dim": { "knee": 112, "slope": 0.56, "tint": [0.97, 1, 1.03] }
    },
    "building": {
-    "saturation": 0.9,
-    "light": 1.13,
-    "floor": 0.2,
-    "colour": [
-     0.26,
-     0.29,
-     0.31
-    ],
-    "balance": [
-     0.97,
-     1,
-     1
-    ]
+    "saturation": 0.98,
+    "light": 1.12,
+    "floor": 0.16,
+    "colour": [0.24, 0.25, 0.26],
+    "balance": [0.99, 0.99, 0.99],
+    "dim": { "knee": 120, "slope": 0.55, "tint": [0.97, 1, 1.03] }
    }
   },
   "lights": {
@@ -8679,29 +8660,19 @@
    "folder": "future/",
    "tones": {
     "ground": {
-     "saturation": 0.6,
-     "light": 0.82,
+     "saturation": 0.8,
+     "light": 0.78,
      "floor": 0,
-     "balance": [
-      1,
-      1,
-      1
-     ]
+     "balance": [0.96, 1, 1.04],
+     "dim": { "knee": 108, "slope": 0.52, "tint": [0.97, 1, 1.03] }
     },
     "building": {
-     "saturation": 0.62,
+     "saturation": 0.75,
      "light": 0.94,
      "floor": 0.08,
-     "colour": [
-      0.16,
-      0.2,
-      0.22
-     ],
-     "balance": [
-      1,
-      1,
-      1
-     ]
+     "colour": [0.17, 0.2, 0.22],
+     "balance": [1, 1, 1],
+     "dim": { "knee": 120, "slope": 0.6, "tint": [0.98, 0.99, 1.02] }
     }
    },
    "moved": {

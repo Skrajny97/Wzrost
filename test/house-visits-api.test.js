@@ -68,6 +68,7 @@ describe('a visit to a Chata', () => {
       // Those it has, and nothing of those to come.
       rooms: [{ id: 'main', name: 'Izba główna', level: 3 }, { id: 'garden', name: 'Ogród', level: null }, { id: 'cellar', name: 'Piwnica', level: 1 }, { id: 'hunter', name: 'Izba łowcy', level: 1 }],
       wall: [trophies[1], null, trophies[0], null, null].map((id) => id && ({ id: content.trophyByMonster[id].id, monster: id, name: content.trophyByMonster[id].name, rarity: content.monstersById[id].rarity })),
+      fortress: false,
       common: null,
     });
     assert.deepEqual([looks['main-stove'], looks.house, looks['main-walls'], looks['garden-fence']], ['tiled', 'red', 'logs', 'rails']);
@@ -76,7 +77,7 @@ describe('a visit to a Chata', () => {
     assert.equal((await seen(ala, 'Ala')).own, true);
     // The card leads there.
     const card = async (name) => (await call('GET', `/api/profile/${name}`, { cookie: bolek.cookie, now: NOON })).data.profile;
-    assert.deepEqual((await card('Ala')).house, { decor: 131, likes: 128 });
+    assert.deepEqual((await card('Ala')).house, { decor: 131 });
     const cela = await player('Cela');
     assert.equal((await card('Cela')).house, null);
     assert.deepEqual(await code(visit(bolek, 'Cela')), [404, 'no_house']);
@@ -97,6 +98,31 @@ describe('a visit to a Chata', () => {
     await (await db()).batch(characterRemoval(await db(), ala.id, NOON));
     assert.deepEqual(await code(visit(bolek, 'Ala')), [404, 'no_character']);
     for (const left of ['houses WHERE character_id = ?1', 'house_likes WHERE house_id = ?1', 'house_visits WHERE house_id = ?1', "chat_messages WHERE channel = 'book:' || ?1"]) assert.equal(await first(`SELECT 1 FROM ${left}`, ala.id), null, left);
+  });
+
+  // The author, 28.12.2026: „nie na wszystkich kartach wyświetlało do tej pory Chate”.
+  test('a house has its „Odwiedź” from the end of its build, on the card and among the friends, before anybody has looked at it or the cron has counted it', async () => {
+    const cela = await player('Cela');
+    for (const other of [ala, cela]) await friends(bolek, other);
+    await run('UPDATE characters SET discovered = ? WHERE id = ?', discoveries(trophies.slice(0, 3)), ala.id);
+    const card = async (now) => (await call('GET', '/api/profile/Ala', { cookie: bolek.cookie, now })).data.profile.house;
+    const among = async (now) => Object.fromEntries((await call('GET', '/api/friends', { cookie: bolek.cookie, now })).data.friends.map((one) => [one.name, one.house]));
+    await raise(ala, 1, NOON + HOUR);
+    assert.deepEqual([await card(NOON), await among(NOON)], [null, { Ala: false, Cela: false }]);
+    const after = NOON + HOUR;
+    assert.equal(await first('SELECT 1 FROM houses WHERE character_id = ?', ala.id), null);
+    // The Wystrój the cron will count: a level of the house, one of its room and three trophies.
+    const { level, trophy } = rules.decor;
+    const decor = 2 * level + 3 * trophy[0];
+    assert.deepEqual([await card(after), await among(after)], [{ decor }, { Ala: true, Cela: false }]);
+    const { place, likes, ...there } = await seen(bolek, 'Ala', after);
+    assert.deepEqual([there.level, there.decor, place, likes], [1, decor, null, 0]);
+    // A heart left there begins the house's own row.
+    assert.deepEqual((await send(bolek, 'like', { name: 'Ala' }, after)).data, { likes: 1, liked: true });
+    assert.deepEqual(await first('SELECT decor, likes, level FROM houses WHERE character_id = ?', ala.id), { decor, likes: 1, level: 1 });
+    // The next level under way takes nothing away.
+    await raise(ala, 2, after + HOUR);
+    assert.deepEqual([await card(after), (await among(after)).Ala], [{ decor }, true]);
   });
 
   test('„Podoba mi się” once a day for each player and house, never in one’s own, and it gives nothing but the number', async () => {
@@ -304,7 +330,8 @@ describe('a visit to a Chata', () => {
       await visitHouse({ env: { DB }, request: new Request('https://insightrpg.com/api/house/visit/Ala', { headers: { Cookie: bolek.cookie } }), now: NOON, params: { name: 'Ala' } });
       return count();
     };
-    assert.equal(await asked(), 1);
+    // With the first look of a day one write more, which notes it (house-visitors-api.test.js).
+    assert.deepEqual([await asked(), await asked()], [2, 1]);
     await stand(ala, TOP);
     await friends(ala, bolek);
     await speaks(bolek);

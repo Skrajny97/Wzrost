@@ -569,17 +569,17 @@ describe('the Chata, where HOUSE is on', () => {
   test('the dot of what waits in the house comes with the character: from the end of its first build', async () => {
     const look = 'shingle';
     const news = async (now = NOON) => (await character(ala, now)).houseNews;
-    assert.deepEqual(await news(), { guest: null, points: null, attic: null, gifts: null, look });
+    assert.deepEqual(await news(), { guest: null, points: null, attic: null, gifts: null, visitors: null, look });
     const { endsAt } = (await inCamp(ala, 'build', { buildingId: 'house' })).data.character.camp.construction;
-    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null, gifts: null, look }, { guest: 0, points: 0, attic: null, gifts: null, look }]);
+    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null, gifts: null, visitors: null, look }, { guest: 0, points: 0, attic: null, gifts: null, visitors: null, look }]);
     // Whether the player has looked in or not.
     const seen = (await call('GET', '/api/house', { cookie: ala.cookie, now: endsAt })).data;
-    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null, gifts: null, look }, { guest: 0, points: 0, attic: null, gifts: null, look }]);
+    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null, gifts: null, visitors: null, look }, { guest: 0, points: 0, attic: null, gifts: null, visitors: null, look }]);
     await send(ala, 'points', {}, endsAt);
     const { data } = await send(ala, 'guest', { key: seen.house.guests[0].key, accept: false }, endsAt);
     const midnight = questPeriod('daily', endsAt, content).endsAt;
-    const later = { guest: midnight, points: midnight, attic: null, gifts: null, look };
-    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null, gifts: null, look }]);
+    const later = { guest: midnight, points: midnight, attic: null, gifts: null, visitors: null, look };
+    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null, gifts: null, visitors: null, look }]);
     await stand(ala, TOP);
     assert.equal((await news()).attic, 0);
     await send(ala, 'attic', {});

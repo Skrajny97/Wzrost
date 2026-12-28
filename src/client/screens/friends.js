@@ -1,13 +1,13 @@
 // The Znajomi in the Społeczność (src/server/community.js): the Upominki
 // waiting to be collected, the invitations to accept, the Pojedynki
 // towarzyskie where they are on (1586, src/server/friend-duels.js), the
-// friends with a Wymiana to propose (trade.js), today's Upominek to send
-// and a duel to challenge to, a name to invite, the characters the System
-// suggests to invite and the invitations sent. The friends stand by their
-// level, the highest first, each with when it was last online (the author,
-// 10.11.2026: „Sortowanie listy znajomych po poziomach oraz wskazywanie u
-// każdego kiedy ostatnio był online.”). A tap on a name shows that
-// character (profile.js), where a friendship also ends.
+// friends with a Wymiana to propose (trade.js), today's Upominek to send, a
+// duel to challenge to and the Chata to look into, a name to invite, the
+// characters the System suggests to invite and the invitations sent. The
+// friends stand by their level, the highest first, each with when it was last
+// online (the author, 10.11.2026: „Sortowanie listy znajomych po poziomach
+// oraz wskazywanie u każdego kiedy ostatnio był online.”). A tap on a name
+// shows that character (profile.js), where a friendship also ends.
 
 import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
@@ -21,6 +21,9 @@ import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, isUnlocked, serverNow, state, walletEntries } from '../state.js';
 import { afterSheet, foldPart, framedName, howItWorks, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
+// [Chata]
+import { visitButton } from './house.js';
+// [/Chata]
 import { proposeTrade } from './trade.js';
 
 const resourceName = (id) => walletEntries().find((entry) => entry.id === id)?.name ?? id;
@@ -33,12 +36,18 @@ const SEEN = { now: 'teraz', minutes: '{count} min temu', hours: '{count} godz. 
 // A text of the data with its {…} filled.
 const say = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
 
+// How long ago something was, in words: "teraz" for what lasts (`online`),
+// nothing for what never was.
+export function agoText(at, now, online = false) {
+  const seen = lastSeen(at, now, online);
+  return seen && t(SEEN[seen.unit], { count: formatNumber(seen.count) });
+}
 // A character's last time online, beside its level: "teraz" while online,
 // else how long ago; nothing for one never seen. Also beside the Gildia's
 // members (guild.js).
 export function seenTag(seenAt, online) {
-  const seen = lastSeen(seenAt, serverNow(), online);
-  return seen && h('span', { class: 'friend-seen', title: t('Ostatnio online'), text: t(SEEN[seen.unit], { count: formatNumber(seen.count) }) });
+  const text = agoText(seenAt, serverNow(), online);
+  return text && h('span', { class: 'friend-seen', title: t('Ostatnio online'), text });
 }
 
 // A friend's: "teraz" while its dot is green or yellow; a character the
@@ -395,6 +404,8 @@ export function mountFriends(container) {
   }
 
   function friendsCard() {
+    // How many buttons a friend may have, each kind in a column of its own.
+    const buttons = 2 + (duelsOpen() ? 1 : 0) + (view.friends.some((person) => person.house) ? 1 : 0);
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'friends-title' },
@@ -406,7 +417,7 @@ export function mountFriends(container) {
           })
         : h(
             'ul',
-            { class: duelsOpen() ? 'friends-list friends-list--duels' : 'friends-list' },
+            { class: `friends-list${buttons > 2 ? ' friends-list--columns' : ''}${buttons > 3 ? ' friends-list--four' : ''}`, vars: { '--buttons': buttons } },
             view.friends.map((person) =>
               h(
                 'li',
@@ -440,6 +451,9 @@ export function mountFriends(container) {
                         t('Wyślij'),
                       ),
                   duelButton(person),
+                  // [Chata]
+                  person.house && visitButton(person.name, 'friend-gift'),
+                  // [/Chata]
                 ),
               ),
             ),

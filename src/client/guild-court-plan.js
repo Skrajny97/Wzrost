@@ -25,6 +25,22 @@ export const COURT = {
     { art: 'well', box: [275, 408, 43, 46] },
     { art: 'fire', box: [279, 459, 40, 30] },
   ],
+  // The windows, the lamps and the fires of a picture, for the light on the board
+  // (board-light.js): [column, row, how many pixels, 1 for a fire].
+  shines: {
+    'laboratory': [[74, 87, 34], [72, 100, 9]],
+    'laboratory-snow': [[14, 22, 15], [74, 87, 34], [72, 100, 9]],
+    'shrine': [[95, 83, 90], [75, 92, 16], [107, 93, 13], [99, 100, 21]],
+    'shrine-snow': [[95, 83, 89], [75, 93, 15], [107, 94, 5], [99, 100, 12]],
+    'den': [[125, 50, 68], [63, 66, 68], [90, 97, 5]],
+    'den-snow': [[125, 52, 46], [63, 66, 68], [90, 97, 5]],
+    'tent': [[66, 25, 4], [94, 80, 38]],
+    'tent-snow': [[94, 80, 38]],
+    'gate': [[100, 44, 18], [96, 46, 18], [65, 62, 14], [100, 62, 36], [60, 64, 14], [36, 74, 18], [32, 76, 18], [36, 91, 35]],
+    'gate-snow': [[100, 44, 18], [96, 46, 18], [65, 62, 14], [100, 62, 36], [60, 64, 14], [36, 74, 18], [32, 76, 18], [36, 91, 35]],
+    'fire': [[20, 12, 153, 1]],
+    'fire-snow': [[20, 13, 124, 1]],
+  },
   // A siege on it (guild-siege.js): the rows of the board its field shows, and each
   // section, a wall's line, a ring's ground, the gatehouse's box or the hall where it
   // stands, with the place of its name.

@@ -11,7 +11,8 @@ levels ("shapes"), whole in itself, with its layers from the back to the front
 look is worn; `room` and `since`: only from that level of the room; `when`: the
 attic's chest shut or open; `place`: the trophies, the guest by the door, those
 in the guest room), the boxes of its rooms, the places of the guests and of the
-trophies; the `tones` and the `tiles`, the small pictures of the looks.
+trophies; the `tones`, the `tiles`, the small pictures of the looks, and the
+`doors`, the leaf of the door in each look of the main room's walls.
 
 The five shapes are cuts of one scene, higher as the house grows, so the plan the
 game reads has every layer once, in the rows of the whole scene, with the levels
@@ -22,7 +23,7 @@ import json
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -78,6 +79,23 @@ def one_order(shapes, height):
     return [(dict(one), seen[one][0], seen[one][-1]) for one in order]
 
 
+# A door standing open, for whoever comes in or leaves (house-walk.js): how much of
+# its leaf is seen from the edge, how dark, and the first column of the ground behind.
+EDGE, DIMMED, OUTSIDE = 6, 0.62, 20
+
+
+def open_door(folder, look, wall, box):
+    """The door of a look of the walls standing open, made of the pictures the game has already: its own leaf at its hinges and the ground outside. `wall`: the layer of the entrance it is on."""
+    x, y, wide, high = box
+    picture = lambda name, *at: Image.open(os.path.join(folder, f'{name}.png')).convert('RGBA').crop(at)
+    door = picture('ground', OUTSIDE, y, OUTSIDE + wide, y + high)
+    left, top = x - wall['x'], y - wall['y']
+    leaf = picture(wall['art'], left, top, left + wide, top + high).resize((EDGE, high), Image.NEAREST)
+    door.paste(ImageEnhance.Brightness(leaf).enhance(DIMMED), (0, 0))
+    door.paste((20, 13, 9, 255), (EDGE, 0, EDGE + 1, high))
+    return {'art': f'door-open-{look}', 'x': x, 'y': y, 'slot': wall['slot'], 'look': look, 'open': True}, door
+
+
 def shared(shapes, height, read):
     """What `read` gives for each thing of a shape, by its id, the same in every shape that has it."""
     found = {}
@@ -112,6 +130,11 @@ def main():
         if last < top:
             layer['to'] = last
         layers.append(layer)
+    # An open door stands on the wall, behind the guest who waits by it.
+    for look, box in plan['doors'].items():
+        layer, door = open_door(art.path, look, next(one for one in layers if one.get('art') == f'entrance-{look}'), box)
+        art.keep(door, None, layer['art'])
+        layers.insert(next(at for at, one in enumerate(layers) if one.get('place') == 'door'), layer)
 
     tiles = {}
     for slot, (short, other) in TILES.items():
@@ -152,7 +175,8 @@ def main():
         '  // From the back to the front, each picture (`art`) with its first column and row.',
         '  // `from` and `to`: the levels of the house it shows at; `slot` and `look`: only',
         '  // while that look is on; `room` and `since`: only from that level of the room;',
-        '  // `searched`: only once the attic has been searched this week, or only before.',
+        '  // `searched`: only once the attic has been searched this week, or only before;',
+        '  // `open`: only while somebody comes in or leaves (house-walk.js).',
         '  // `place`: where the trophies hang, the guest by the door stands, and those who',
         '  // stayed for the night.',
         '  layers: [',

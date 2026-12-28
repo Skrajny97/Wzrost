@@ -35,7 +35,7 @@ import { duelButton } from './card-duel.js';
 import { openGuildCard } from './guild-apply.js';
 import { heroBadges } from './guild-heroes.js';
 // [Chata]
-import { visitHouse } from './screens/house.js';
+import { visitButton } from './screens/house.js';
 // [/Chata]
 
 // Shown in the page's language (t(), i18n.js).
@@ -86,9 +86,7 @@ export async function openProfile(name, { onChange, mention } = {}) {
             ),
           ),
         // [Chata]
-        // Its Chata, which a tap opens for a look (screens/house.js).
-        profile.house &&
-          h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'name-button', text: t('Chata: Wystrój {decor}', { decor: formatNumber(profile.house.decor) }), onClick: () => visitHouse(profile.name) })),
+        houseLine(profile),
         // [/Chata]
       ),
     ),
@@ -188,6 +186,19 @@ export async function openProfile(name, { onChange, mention } = {}) {
         ),
   );
 }
+
+// [Chata]
+// The way to its Chata (screens/house.js) with its Wystrój, or that it has none
+// yet, so that no card looks as if something were missing (the author, 28.12.2026:
+// „nie na wszystkich kartach wyświetlało do tej pory Chate”). Nothing where the
+// game has no houses.
+function houseLine({ name, house }) {
+  if (house === undefined) return null;
+  if (!house) return h('p', { class: 'profile-levels', text: t('Nie ma jeszcze Chaty.') });
+  const decor = { decor: formatNumber(house.decor) };
+  return h('p', { class: 'profile-levels profile-house' }, visitButton(name), h('span', { text: name === state.character.name ? t('Wystrój {decor}', decor) : t('Chata: Wystrój {decor}', decor) }));
+}
+// [/Chata]
 
 // The player's other characters (#388), as a row of the Znajomi names one
 // (screens/friends.js): its class, its name in its colour and its level. A

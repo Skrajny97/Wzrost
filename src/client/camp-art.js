@@ -130,6 +130,18 @@ export const campPlots = (tall) =>
       }
     : CAMP_PLOTS;
 
+// What stands there and is no building, in the board's units. The Skrzynia Konta by
+// the road out, across it from the Stół rozbiórki; on the taller board it moves down
+// with the plots below the Osada's band. It stands on the open grass at the end of
+// its path in every look of the ground: further right, the forest of the first look
+// reaches the glade (the author: "Tu gdzie Skrzynia Konta jest to brzydko wygląda
+// jeszcze"). In the Warownia the Kapliczka stands there, so the chest stands by the
+// road between it and the Strażnica.
+export const chestSpot = (tall) => (walled(tall) ? { x: 206, y: courtyardY(662, tall) } : { x: 238, y: stretchY(406, tall) });
+// The Kamień węgielny Warowni on the board with the Osada, in its band across the
+// road from the Kwatery (the author's "435 A").
+export const CORNERSTONE_SPOT = { x: 266, y: 418 };
+
 // The size of a building's drawing at a level.
 // The fourth look at level 20, which only the resource buildings reach, in
 // the Warownia (the author: „z jedną jeszcze przemianą na 20tym”, 618).
@@ -902,9 +914,10 @@ export const mirrored = (buildingId, tier) => Boolean(MIRRORED[buildingId]?.incl
 // A building's look: its picture, standing on the bottom of the plot over its
 // soft shadow, or its vector stand-in. The picture's address is one of the fixed
 // ones in art.js. A mirrored look turns about the plot's middle; a look of
-// the whole camp (`style`, #292) is drawn as it stands.
-function look(buildingId, tier, grey = false, own = null, style = null) {
-  const src = campArt(buildingId, tier, style);
+// the whole camp (`style`, #292) is drawn as it stands. `outside`: the look the
+// Chata has from outside, each picture of it in the box of the plain one.
+function look(buildingId, tier, grey = false, own = null, style = null, outside = null) {
+  const src = campArt(buildingId, tier, style, outside);
   if (!src) return (BUILDINGS[buildingId] ?? BUILDINGS.campfire)[Math.min(tier, 3) - 1]();
   const [size, shade = size] = buildingId === 'house' ? HOUSE_SIZES[tier - 1] : [own ?? ART_SIZES[tier - 1]];
   const width = 100 * size;
@@ -922,8 +935,8 @@ function look(buildingId, tier, grey = false, own = null, style = null) {
 // grey picture of what will stand there, or either behind scaffolding. A
 // picture stands on its shadow; a vector drawing on the trodden earth. A
 // building with looks of its own (the Kwatery) names its look (`tier`).
-// `style`: the look of the whole camp worn (#292).
-export function plotMarkup(buildingId, { level, building = false, tier: own, style = null }) {
+// `style`: the look of the whole camp worn (#292); `outside`: the Chata's own.
+export function plotMarkup(buildingId, { level, building = false, tier: own, style = null, outside = null }) {
   const styled = (style && STYLE_PLOTS[style]) || null;
   const frame = building ? (styled?.scaffold ?? SCAFFOLD) : '';
   if (level <= 0) {
@@ -931,7 +944,7 @@ export function plotMarkup(buildingId, { level, building = false, tier: own, sty
     return `${styled?.empty ?? EMPTY_PLOT}<g opacity="${faint}">${look(buildingId, own ?? 1, true, undefined, style)}</g>${frame}`;
   }
   const tier = own ?? buildingLook(buildingId, level);
-  return `${campArt(buildingId, tier, style) ? '' : GROUND}${look(buildingId, tier, false, undefined, style)}${frame}`;
+  return `${campArt(buildingId, tier, style) ? '' : GROUND}${look(buildingId, tier, false, undefined, style, outside)}${frame}`;
 }
 
 // `range` [from, to] shows only that part of the board's height (until
@@ -954,6 +967,21 @@ export function campTouchesArt(tall, decorations = [], range = null, winter = fa
 }
 
 export const plotArt = (buildingId, state) => svgElement('0 0 100 80', 'camp-plot-art', plotMarkup(buildingId, state));
+
+// [Chata]
+/** The Chata where it stands on its glade, `house` its level and its look from outside: for the window that picks that look, as houseInCamp (camp-board.js) shows it on the new board. */
+const HOME_YARD = [186, 464, 138, 110];
+export function houseOnGlade(campLevel, house, { across, down }) {
+  const [left, top, columns, rows] = HOME_YARD;
+  const { x, y, scale } = HOME_PLOTS.house;
+  const [width, height] = [PLOT_WIDTH * scale, PLOT_HEIGHT * scale];
+  const plot = `<svg x="${x - width / 2}" y="${y - height / 2}" width="${width}" height="${height}" viewBox="0 0 100 80">${plotMarkup('house', house)}</svg>`;
+  const piece = svgElement(`${left} ${top} ${columns} ${rows}`, 'house-on-glade', `${board(campLevel, 'home')}${plot}`);
+  const wide = Math.floor(Math.min(across, (down * columns) / rows));
+  Object.assign(piece.style, { width: `${wide}px`, height: `${Math.floor((wide * rows) / columns)}px` });
+  return piece;
+}
+// [/Chata]
 
 // The Kamień węgielny Warowni on the board with the Osada, as big as a
 // building's middle look.

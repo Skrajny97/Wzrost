@@ -10,7 +10,8 @@ the artist's plan: the size of the board without the Warownia and with it, the
 middle and the foot of each building (`places`), how many rows higher its first
 looks stand (`lift`, but not for those in `flat`) and a few of them moved
 (`moved`), the looks (`looks`), the scaffold before each of them (`scaffolds`), the
-decorations' places, where a picture shines (`glows`), the tones of the ground and
+decorations' places, where a picture shines (`glows`), which buildings have windows,
+lamps and fires (`shines`, `fires`: scene_art.py finds them), the tones of the ground and
 of what stands on it, those of winter with its string of lights, and the looks of
 the whole camp (`skins`), each a folder of its own with its own tones.
 
@@ -27,7 +28,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from scene_art import Folder, js, line, toned  # noqa: E402
+from scene_art import Folder, js, line, lit_up, shining, toned  # noqa: E402
 
 ROOT = os.path.join(HERE, '..')
 SOURCE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'art/references/camp5/board')
@@ -50,6 +51,7 @@ def drawn_in(plan, art, skin):
     own = dict(folder='', tones=plan['tones'], moved=plan['moved'], scaffolds=plan['scaffolds']) if plain else plan['skins'][skin]
     prefix = '' if plain else f'{skin}-'
     winter = plan['winter']
+    shines = {}
 
     def save(name, tone='building'):
         """The picture in its tone. Winter lays snow over the camp's own look, a twin of each picture; over another look only its lights."""
@@ -63,6 +65,15 @@ def drawn_in(plan, art, skin):
                 raise SystemExit(f'{name}: no drawing under the snow of the same size')
             art.keep(twin, winter['tones'][tone], f'{name}-snow', f'winter {tone}')
         return image
+
+    def shine(name, image):
+        """What shines in a building's picture. The camp of the future glows warm in one place and blue in another, and has all of its own drawn so."""
+        if plain:
+            for key, drawn in ((name, image), (f'{name}-snow', opened(name + winter['suffix']))):
+                shines[key] = lit_up(drawn, name, plan)
+        else:
+            shines[prefix + name] = shining(image)
+            shines[f'{prefix}{name} cold'] = lit_up(image, name, plan, cold=True, every=True)
 
     def box(name, image, middle, foot, up=0):
         across, down = own['moved'].get(name, [0, 0])
@@ -85,13 +96,16 @@ def drawn_in(plan, art, skin):
         for at, look in enumerate(of, 1):
             name = look['src']
             image = save(name)
+            shine(name, image)
             boxes.append(box(name, image, middle, foot, 0 if name in plan['flat'] else plan['lift'][at]))
             if look['level'] > 0:
                 boxes[-1].append(before(name))
-            if plain and building == plan['outside']['building']:
+            if building == plan['outside']['building']:
                 for other in plan['outside']['looks']:
+                    if not plain and opened(f"{own['folder']}{name}-{other}") is None:
+                        raise SystemExit(f"no drawing of {own['folder']}{name}-{other}: what changes on a building from outside shows in every look of the camp")
                     if save(f'{name}-{other}').size != image.size:
-                        raise SystemExit(f'{name}-{other}: another size than the plain one')
+                        raise SystemExit(f"{own['folder']}{name}-{other}: another size than the plain one")
             if building == 'campfire':
                 fires.append(glow(name, boxes[-1]))
         looks[building] = boxes
@@ -124,7 +138,7 @@ def drawn_in(plan, art, skin):
         image = opened(source)
         art.keep(image, tones['building'], prefix + name, name)
         strings[name] = [*at, image.width, image.height]
-    return dict(looks=looks, scaffolds=frames, decorations=decorations, fires=fires, glows=glows, **strings)
+    return dict(looks=looks, scaffolds=frames, decorations=decorations, fires=fires, glows=glows, shines={name: of for name, of in shines.items() if of}, **strings)
 
 
 def piece_of(plan, name):
@@ -161,7 +175,7 @@ def main():
         f"  heights: {line(dict(camp=plan['heights']['camp'], fortress=plan['heights']['stronghold']))},",
         "  // The ground at each look of the camp's level, the Warownia's last.",
         f'  grounds: {js(GROUNDS)},',
-        '  // The looks of the house from outside, but the plain one.',
+        '  // The looks of the house from outside, but the plain one, each in every look of the camp.',
         f"  outside: {js(plan['outside']['looks'])},",
         "  // The lamps on winter's string: the middle of each and its colour.",
         f'  lamps: {js(lamps)},',
@@ -173,7 +187,10 @@ def main():
         '  // `decorations`: the pictures of each, with their boxes. `fires`: what burns in',
         '  // each look of the campfire, `glows`: what shines in a decoration at night:',
         '  // [column, row, radius, colour]. `string`: what the podłaźniczka hangs on;',
-        "  // `lights`: winter's, in its place, behind the fire.",
+        "  // `lights`: winter's, in its place, behind the fire. `shines`: the windows, the lamps",
+        "  // and the fires of a building's picture, for the light on the board (board-light.js):",
+        '  // [column, row, how many pixels, 1 for a fire]; under a name with „cold” what glows',
+        '  // blue.',
         '  skins: {',
     ]
     for skin, of in skins.items():
@@ -181,7 +198,7 @@ def main():
         out += [f'        {named(name)}: {js(boxes)},' for name, boxes in of['looks'].items()]
         out += ['      },', f"      scaffolds: {js(of['scaffolds'])},", '      decorations: {']
         out += [f'        {named(name)}: {js(parts)},' for name, parts in of['decorations'].items()]
-        out += ['      },', f"      fires: {js(of['fires'])},", f"      glows: {line(of['glows'])},", f"      string: {js(of['string'])},", f"      lights: {js(of['lights'])},", '    },']
+        out += ['      },', f"      fires: {js(of['fires'])},", f"      glows: {line(of['glows'])},", '      shines: {', *(f'        {js(name)}: {js(spots)},' for name, spots in of['shines'].items()), '      },', f"      string: {js(of['string'])},", f"      lights: {js(of['lights'])},", '    },']
     out += ['  },', '};', '']
     with open(os.path.join(CLIENT, 'camp-board-plan.js'), 'w', encoding='utf8') as file:
         file.write('\n'.join(out))

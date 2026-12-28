@@ -44,7 +44,8 @@
     "art/cosmetics/collection-slavic",
     "art/maps/black-bog",
     "art/invasions/rift",
-    "art/camp-board/house-5"
+    "art/camp-board/house-5",
+    "art/camp-board/house-5-carved"
   ],
   "drafts": [
     {
@@ -3688,7 +3689,8 @@
     {
       "id": "0.8.100",
       "title": "Wersja 0.8.100",
-      "body": "- Kowal przekuje Twój przedmiot do Twojego poziomu, raz na przedmiot.\n- Chata: stuknij „Wystrój”, a zobaczysz, co daje. Co dzień więcej Punktów Czasu, a na kolejnych progach prezenty.\n- Skrzynia Konta i Skrzynia Gildii: przy każdej potrawie, miksturze i innej rzeczy zobaczysz, co daje, zanim ją wyjmiesz albo włożysz.\n- Labirynt i Wieża Przymierzy nie dopasowują już stworów do siły Twojej drużyny: w Labiryncie liczy się poziom klasy, a w Wieży piętro.\n- Labirynt: „Wyjdź” zawsze prowadzi do Sali prób, a zdobyte Artefakty same trafiają do Rdzenia.\n- Najazdy: w Nagrodach czekają Punkty Czasu za kolejne progi Honoru i rangi, a szansę wygranej widać zawsze obok Kary Najeźdźcy.\n- Brama Wypraw: uzdrowicielem drużyny może być tylko Kleryk, który leczy. Inkwizytor i jego dalsze formy atakują.\n- Garbarnia: przeszywanie materiału jest półtora raza tańsze.\n- Błogosławieństwo z Ołtarza Systemu widać wśród aktywnych bonusów."
+      "body": "- Odwiedziny: przycisk „Odwiedź” na karcie postaci i w Znajomych prowadzi do czyjejś Chaty. Twoja postać chodzi tam po izbach, a gospodarz zobaczy, kto u niego był. Z Chaty zajrzysz też do Obozu albo Warowni.\n- Chata: stuknij „Wystrój”, a zobaczysz, co daje. Co dzień więcej Punktów Czasu, a na kolejnych progach prezenty.\n- Kowal przekuje Twój przedmiot do Twojego poziomu, raz na przedmiot.\n- Skrzynia Konta i Skrzynia Gildii: przy każdej potrawie, miksturze i innej rzeczy zobaczysz, co daje, zanim ją wyjmiesz albo włożysz.\n- Podarunki w Osadzie: dasz też to, co leży w Skrzyni Konta, bez wyjmowania.\n- Gildia: najnowsze ogłoszenie otwiera się samo, gdy wchodzisz do grodu, a wpisy Systemu mają własną Kronikę w Sali Narad i nie zajmują już czatu.\n- Labirynt i Wieża Przymierzy nie dopasowują już stworów do siły Twojej drużyny: w Labiryncie liczy się poziom klasy, a w Wieży piętro.\n- Labirynt: „Wyjdź” zawsze prowadzi do Sali prób, a zdobyte Artefakty same trafiają do Rdzenia.\n- Najazdy: w Nagrodach czekają Punkty Czasu za kolejne progi Honoru i rangi, a szansę wygranej widać zawsze obok Kary Najeźdźcy.\n- Brama Wypraw: uzdrowicielem drużyny może być tylko Kleryk, który leczy. Inkwizytor i jego dalsze formy atakują.\n- Garbarnia: przeszywanie materiału jest półtora raza tańsze.\n- Obóz, Osada i gród Gildii mają spokojniejsze światło, a wygląd Chaty z zewnątrz widać w każdym wyglądzie Obozu.\n- Błogosławieństwo z Ołtarza Systemu widać wśród aktywnych bonusów.",
+      "big": { "name": "Odwiedziny w Chatach", "art": "art/camp-board/house-5-carved", "question": "Jak Ci się podobają odwiedziny w Chatach?" }
     }
   ]
 }

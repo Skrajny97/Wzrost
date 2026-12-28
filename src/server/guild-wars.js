@@ -227,7 +227,7 @@ function fightRows(db, matchId, day, at, fights) {
 // in English too (the same fight: its texts take no draws). Every fight won
 // brings its fighters gold, and every character who fought for the guild
 // that won the match its Punkty Systemu, once (799 A). The Kronika tells
-// each guild's chat of the evening's result (1195 A, guild-chronicle.js).
+// each guild of the evening's result (1195 A, guild-chronicle.js).
 // Characters of one account on both sides fight each other too (the
 // author, 16.11.2026:
 // „jeśli ktoś ma postać w gildii przeciwnej to niech walczą ze sobą”; till
@@ -320,7 +320,7 @@ async function fightMatch(db, league, match, at, now) {
     db
       .prepare('UPDATE guild_wars SET days_done = 1, wins_a = ?, wins_b = ?, losses_a = ?, losses_b = ?, walkovers_a = ?, walkovers_b = ?, draws = ?, result = ?, ended_at = ? WHERE id = ?')
       .bind(tally.winsA, tally.winsB, tally.lossesA, tally.lossesB, tally.walkoversA, tally.walkoversB, tally.draws, result, now, match.id),
-    // The Kronika's line in each guild's chat, for a match fought by both.
+    // The line in each guild's Kronika, for a match fought by both.
     ...(a && b && ['a', 'b', 'draw'].includes(result)
       ? [
           [match.guild_a, 'a', match.tag_b, match.name_b, tally.winsA, tally.lossesA],

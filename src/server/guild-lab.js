@@ -16,7 +16,7 @@
 // an assertion at its head, as the Siedziba's: the gold and the pieces leave
 // the character only while it holds them and is in the guild, and a
 // technology takes no more than its top level needs. A level reached is
-// told in the guild's chat by the Kronika (guild-chronicle.js), once.
+// told by the guild's Kronika (guild-chronicle.js), once.
 //
 // The bonuses come with the character (characters.js: guildPerks): where the
 // board is on, the Laboratorium's; else the Siedziba's, as before. An
@@ -224,8 +224,8 @@ function amountOf(value) {
 // picks, at least one of them, no more than it holds and than the
 // technology can still take below its top level. The level follows from all
 // the donations to it, the surplus of a level carried over to the next; a
-// level reached is told in the answer's words, and by the Kronika in the
-// guild's chat, once a level, after the donation.
+// level reached is told in the answer's words, and by the guild's
+// Kronika, once a level, after the donation.
 export async function donateToLaboratory(context) {
   requireBoard();
   const { session, player, guild, db } = await requireMember(context, errors());

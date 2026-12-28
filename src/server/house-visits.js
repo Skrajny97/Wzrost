@@ -18,10 +18,12 @@
 
 import { levelOf, roomOf, roomsOf, visitsCounted } from '../engine/house.js';
 import { assertion, atomically } from './atomic.js';
+import { fortressRead, fortressSql } from './camp-visit.js';
 import { characterView, loadPlayer } from './characters.js';
 import { cleanText, mutedText, requireChatter } from './chat.js';
 import { content } from './content.js';
-import { houseRead, houseSql, looksOf, refused, rules, today, wallView } from './house.js';
+import { decorShown, houseBegun, houseRead, houseSql, looksOf, refused, rules, today, wallView } from './house.js';
+import { CAME, noteVisit } from './house-visitors.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { nameKey } from './names.js';
@@ -46,11 +48,16 @@ const receives = (me, account) => `(c.user_id <> ${account}
 // aside, as the Ranking and the cards show characters (one removed, or kept
 // aside by the test version, has none), for the session ?1 on the day ?3: who
 // asks (`me`), whether the house receives them, and the day's visits: all of the
-// house's (`today`), and of the visitor there (`here`) and anywhere (`made`).
+// house's (`today`), and of the visitor there (`here`) and anywhere (`made`). With
+// them when the character that asks last came there (`came`, house-visitors.js),
+// whether the camp around it is a Warownia, for the way there (camp-visit.js), and,
+// only for a house with no row of its own yet, what its Wystrój is counted from.
+const NEW_HOUSE = 'CASE WHEN h.character_id IS NULL THEN c.discovered END AS discovered';
 const askedOf = (db, id, key, day) =>
   db
     .prepare(
-      `SELECT c.id, c.user_id, c.name, h.version, COALESCE(h.decor, 0) AS decor, COALESCE(h.likes, 0) AS likes, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me,
+      `SELECT c.id, c.user_id, c.name, h.version, h.decor, COALESCE(h.likes, 0) AS likes, ${NEW_HOUSE}, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me, ${CAME} AS came,
+         ${fortressSql('c.id')} AS fortress,
          ${receives(OF_SESSION.id, OF_SESSION.account)} AS received,
          (SELECT COUNT(*) FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3) AS today,
          EXISTS (SELECT 1 FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3 AND v.user_id = ${OF_SESSION.account}) AS here,
@@ -117,19 +124,24 @@ export async function visitHouse(context) {
   const found = requireStanding(named, now);
   const { house } = found;
   const own = found.user_id === session.userId;
+  const [common] = await Promise.all([
+    visitsCounted(house, content()) > 0 ? commonOf(db, session.userId, { ...found, own }, startsAt) : null,
+    noteVisit(db, found, session.userId, startsAt, now),
+  ]);
   return json({
     visit: {
       name: found.name,
       own,
       level: house.level,
-      decor: found.decor,
+      decor: decorShown(found.decor, house, found),
       place: ranked?.place ?? null,
       likes: found.likes,
       liked: Boolean(liked),
       rooms: roomsOf(house, content()).map(({ id, name, cost }) => ({ id, name, level: cost ? levelOf(house, id, content()) : null })),
       looks: looksOf(house),
       wall: wallView(house),
-      common: visitsCounted(house, content()) > 0 ? await commonOf(db, session.userId, { ...found, own }, startsAt) : null,
+      fortress: fortressRead(found.fortress, now),
+      common,
     },
   });
 }
@@ -178,20 +190,24 @@ export async function likeHouse(context) {
   const session = await requirePlayable(context);
   const { name } = await readJson(context.request);
   const db = context.env.DB;
-  const asked = db.prepare(`SELECT c.id, c.user_id, ${houseSql('c.id')} AS house FROM characters c WHERE c.name_key = ? AND c.${OWN_CHARACTERS}`).bind(keyOf(name));
-  const { id, user_id: owner } = requireStanding(await asked.first(), context.now);
+  const asked = db
+    .prepare(`SELECT c.id, c.user_id, h.version, ${NEW_HOUSE}, ${houseSql('c.id')} AS house FROM characters c LEFT JOIN houses h ON h.character_id = c.id WHERE c.name_key = ? AND c.${OWN_CHARACTERS}`)
+    .bind(keyOf(name));
+  const found = requireStanding(await asked.first(), context.now);
+  const { id, user_id: owner, house } = found;
   if (owner === session.userId) throw refused('own_house');
   const day = today(context.now).key;
-  const [, , counted] = await atomically(
+  const written = await atomically(
     db,
     [
+      ...(found.version === null ? [houseBegun(db, id, house, found)] : []),
       assertion(db, 'NOT EXISTS (SELECT 1 FROM house_likes WHERE house_id = ? AND user_id = ? AND day >= ?)', [id, session.userId, day]),
       db.prepare('INSERT INTO house_likes (house_id, user_id, day) VALUES (?, ?, ?) ON CONFLICT (house_id, user_id) DO UPDATE SET day = excluded.day').bind(id, session.userId, day),
       db.prepare('UPDATE houses SET likes = likes + 1 WHERE character_id = ? RETURNING likes').bind(id),
     ],
     () => refused('liked'),
   );
-  return json({ likes: counted.results[0].likes, liked: true });
+  return json({ likes: written.at(-1).results[0].likes, liked: true });
 }
 
 // ---- The Świetlica of one's own ----

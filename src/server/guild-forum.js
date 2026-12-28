@@ -236,6 +236,30 @@ const postsView = ({ results }, hides, who) => {
     earlier: results.length > postsShown ? page.at(-1).id : null,
   };
 };
+
+// The newest announcement of the guild that `userId` does not hide, for the page of the
+// guild's gród (guild-fame-chest.js), to ask with others at once; and what its row says
+// there: the post with its topic, its title or, without one, its first line
+// (`beginning`), and whether it is new to a reader who has read the announcements up to
+// `seen`, on any device (chat.js, seenOf).
+export const newestNoticeAsked = (db, guildId, userId) =>
+  db
+    .prepare(
+      `${POST}, t.id AS topic_id, t.title, t.answers, t.closed_at FROM chat_messages m JOIN guild_topics t ON t.first_id = m.id ${OF_POST}
+       WHERE m.channel = ?1 AND m.system = 0 AND m.hidden_at IS NULL AND t.hidden_at IS NULL AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?2)
+       ORDER BY m.id DESC LIMIT 1`,
+    )
+    .bind(noticeChannel(guildId), userId);
+export const newestNoticeView = (row, { env, userId, seen }) =>
+  row
+    ? {
+        ...postView(row, { env, userId, moderates: null }),
+        ...(row.title !== null ? { title: row.title } : { beginning: firstLine(row.text) }),
+        topic: { id: row.topic_id, answers: row.answers, ...(row.closed_at !== null && { closed: true }) },
+        ...(row.user_id !== userId && row.id > seen && { unread: true }),
+      }
+    : null;
+
 const hidesAsked = (db, value, account = '?1') => db.prepare(`SELECT blocked_id FROM chat_blocks WHERE user_id = ${account}`).bind(value);
 
 // GET /api/guild/forum/topic?id=<id>&before=<earlier>: the opening post and the newest

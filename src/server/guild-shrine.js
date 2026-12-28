@@ -55,7 +55,7 @@ const patronRow = (db, guildId, week) => db.prepare('SELECT god_id FROM guild_pa
 // that reached as many first (patronWinner). Of two requests at once the
 // first one's stays. Counting a week takes the votes and the patrons of the
 // weeks before the last one away, of every guild. `kept`: the row of this
-// week already read (todo). The count is told in the guild's chat by the
+// week already read (todo). The count is told by the guild's
 // Kronika (1195 A, guild-chronicle.js), in the same batch and only by the
 // count that wrote the week's row (its settled_at), once: the patron with
 // its bonus, or that nobody voted. The latter only where the Kącina counted

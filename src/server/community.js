@@ -17,6 +17,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { duelsOf, duelsOn } from './friend-duels.js';
 import { houseOn } from './features.js';
+import { houseBuilt, houseStands } from './house.js';
 import { HOUSE_RANKING } from './house-visits.js';
 import { rowUnlocked } from './kept.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
@@ -205,7 +206,8 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
                 EXISTS (SELECT 1 FROM activities a WHERE a.character_id = o.id) AS away,
                 EXISTS (SELECT 1 FROM trades t WHERE o.id IN (t.from_id, t.to_id)
                           AND ((t.state = 'proposed' AND t.created_at > ?) OR (t.state IN ('open', 'locked') AND t.updated_at > ?))) AS trading,
-                EXISTS (SELECT 1 FROM trade_blocks b WHERE (b.user_id = o.user_id AND b.blocked_id = ${viewer}) OR (b.blocked_id = o.user_id AND b.user_id = ${viewer})) AS blocked
+                EXISTS (SELECT 1 FROM trade_blocks b WHERE (b.user_id = o.user_id AND b.blocked_id = ${viewer}) OR (b.blocked_id = o.user_id AND b.user_id = ${viewer})) AS blocked,
+                ${houseBuilt('o.id')} AS house
          FROM friends f JOIN characters o ON o.id = CASE WHEN f.character_id = ? THEN f.friend_id ELSE f.character_id END
          JOIN users u ON u.id = o.user_id
          WHERE (f.character_id = ? OR f.friend_id = ?) AND o.${OWN_CHARACTERS}
@@ -229,10 +231,11 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
     // 10.11.2026: „Sortowanie listy znajomych po poziomach oraz wskazywanie
     // u każdego kiedy ostatnio był online.”): the account's seen_at, which
     // its dot follows too, null for one never seen since it was kept. And
-    // whether it has the Arena, for a Pojedynek towarzyski (`duels`).
+    // whether it has the Arena, for a Pojedynek towarzyski (`duels`), and a
+    // Chata to look into (`house`).
     friends: rows.results
       .filter((row) => row.accepted_at !== null)
-      .map((row) => ({ ...person(row), status: friendStatus(row, now), lastSeen: row.seen_at ?? null, sentToday: sentTo.has(row.other), waiting: from.get(row.other) ?? 0, ...(duelsOn() && { duels: rowUnlocked('arena', row) }) })),
+      .map((row) => ({ ...person(row), status: friendStatus(row, now), lastSeen: row.seen_at ?? null, sentToday: sentTo.has(row.other), waiting: from.get(row.other) ?? 0, ...(duelsOn() && { duels: rowUnlocked('arena', row) }), ...(houseOn() && { house: houseStands(row.house, now) }) })),
     incoming: pending.filter((row) => row.friend_id === id).map(person),
     outgoing: pending.filter((row) => row.character_id === id).map(person),
     gifts: {

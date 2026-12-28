@@ -3,7 +3,7 @@
   "title": "Chata: własny dom postaci w Obozie",
   "type": "object",
   "additionalProperties": false,
-  "required": ["building", "points", "rooms", "minutes", "slots", "decor", "guest", "guests", "attic", "common", "hall", "posters", "texts"],
+  "required": ["building", "points", "rooms", "minutes", "slots", "decor", "guest", "guests", "attic", "common", "visitors", "hall", "posters", "texts"],
   "definitions": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "text": { "type": "string", "minLength": 1 },
@@ -327,6 +327,12 @@
         "entries": { "type": "integer", "minimum": 1, "description": "Ile ostatnich wpisów trzyma księga gości." },
         "length": { "type": "integer", "minimum": 1, "description": "Ile znaków może mieć wpis." }
       }
+    },
+    "visitors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kept"],
+      "properties": { "kept": { "type": "integer", "minimum": 1, "description": "Ilu ostatnich gości pamięta lista „Odwiedzili Cię”." } }
     },
     "hall": {
       "type": "object",

@@ -4381,7 +4381,7 @@ Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiał
    - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
    - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
 3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
-4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz). *Od 0.8.100 podarunki dla mieszkańców Osady też biorą ze Skrzyni Konta: zob. „Podarunki w Osadzie także ze Skrzyni Konta”.*
 5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
 6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
 7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
@@ -4729,6 +4729,7 @@ Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę k
 11. **Odcienie skóry.** Kolor skóry zmienia tylko skóra. Obok szyi Wojownika odcień łapał też brzeg kołnierza, a u innych pojedyncze piksele włosów, rękawów i rąbka: to, co w chodzie rusza się z ubraniem, zostaje teraz w kolorze ubrania.
 12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
 13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
+14. **Jeździec Welesa od nowa (28.12.2026).** Autor: „Jeździec jeśli chodzi o płatną skórkę "Szaty Welesa" wygląda źle. Chodzi głównie o jego twarz. Trzeba koniecznie poprawić.” Dotychczasowy miał głowę z chodu, zmniejszoną przez wycinanie rzędów, z twarzą poprawianą ręcznie. Nowego PixelLab narysował w całości z portretu i makiety jeźdźca (`rider6-skin-gods-mage-male-6`), od razu w wielkości jeźdźców, więc głowa ma wszystkie swoje piksele. Pod szyją doszły trzy rzędy, żeby był tak duży jak pozostali, a skóra ma kolor z chodu. Autor wybrał wersję A z dwóch (3769).
 
 ## Turoń i Bies: wierzchowce ze słowiańskich podań (3264, 3265, 22.12.2026)
 
@@ -13741,7 +13742,7 @@ Autor przyjął na stronie ocen 19.11.2026, bez uwag, makiety 1209–1216 dziewi
 
 Autor przyjął na stronie ocen 19.11.2026 propozycję 1195 w wariancie A: „linijki Systemu w kanale Gildia na czacie”. Z propozycji: „System pisałby w kanale Gildia krótkie linijki [ SYSTEM ] o dużych chwilach: upadek Bestii i strażnika z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku, wynik wieczoru ligi i nowy członek. To dwie, trzy linijki dziennie. Gracz niczego nie stuka”.
 
-1. **Gdzie i jak.** Linijki pisze System w kanale Gildia na czacie, pod nagłówkiem [ SYSTEM ], tak jak wynik Loterii w kanale Globalnym: w chłodnym panelu Systemu, bez imienia autora, bez zgłaszania i ukrywania. Nowa linijka zapala kropkę kanału Gildia, jak każda wiadomość.
+1. **Gdzie i jak.** Linijki pisze System w kanale Gildia na czacie, pod nagłówkiem [ SYSTEM ], tak jak wynik Loterii w kanale Globalnym: w chłodnym panelu Systemu, bez imienia autora, bez zgłaszania i ukrywania. Nowa linijka zapala kropkę kanału Gildia, jak każda wiadomość. *Od 0.8.100 linijek nie ma na czacie i nie zapalają kropki: czyta się je w Sali Narad, zob. „Kronika w Sali Narad”.*
 2. **Wydarzenia i słowa** (`chronicle.texts` w `data/guilds.json`, po angielsku w `data/en/guilds.json`):
     - upadek Bestii: „Bestia padła: Raróg. Ostatni cios: Radomira.”;
     - upadek strażnika Wyprawy: „Strażnik etapu 3 Wyprawy padł: Niedźwiedź. Ostatni cios: Radomira.”, a przy ostatnim strażniku na końcu „Trasa tygodnia przebyta!”;
@@ -24339,10 +24340,31 @@ Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 6. **Trofea.** Nad listą zostaje pasek z pięcioma miejscami, zawsze na widoku. Pod nim jest szukanie (bez polskich znaków też znajduje), kraina i rzadkość, a lista zaczyna się od trofeum zdobytego ostatnio i idzie po 24. Jedno stuknięcie wiesza trofeum na wybranym miejscu, a następne trafia na kolejne puste. Listę oddaje osobny adres (`GET /api/house/trophies`), dopiero gdy gracz ją otworzy.
 7. **Goście.** Dzisiejszy stoi w Izbie głównej przy drzwiach, a ci, którzy zostali na noc, i kolejni w Izbie gościnnej, każdy z kropką. Okno Izby gościnnej wymienia wszystkich. W oknie gościa stoi, ile z tego, o co prosi, ma postać, i ile dostanie Dąb.
 8. **Punkty Czasu** wiszą nad domem, dopóki się ich nie odbierze, a skrzynia na Strychu świeci, dopóki czeka znalezisko. Kropka przy Obozie pali się, gdy czeka gość, Punkty Czasu albo Strych.
-9. **Odwiedziny** (`#/chata/<imię>`) otwiera karta gracza („Chata: Wystrój 340”) i zakładka Rankingu „Chaty”. „Powrót” wraca tam, skąd się przyszło. Księga gości stoi pod domem. Własna Świetlica pokazuje też, do kogo dziś jeszcze warto zajrzeć: do znajomych i ludzi z gildii, u których odwiedziny się jeszcze liczą.
+9. **Odwiedziny** (`#/chata/<imię>`) otwiera „Odwiedź” na karcie postaci i w Znajomych (rozdział „„Odwiedź” na karcie postaci i w Znajomych”) i zakładka Rankingu „Chaty”. „Powrót” wraca tam, skąd się przyszło. Księga gości stoi pod domem. Własna Świetlica pokazuje też, do kogo dziś jeszcze warto zajrzeć: do znajomych i ludzi z gildii, u których odwiedziny się jeszcze liczą.
 10. **Do Chaty** wchodzi się z nowej planszy Obozu, na której stoi sama (następny rozdział), a ze starej wierszem pod nią. Zanim stanie, jedno i drugie prowadzi do jej budowy (`#/oboz/house`).
 11. **Aplikacja na iPhone'a** ma ekran, gdy ma go gra: części Chaty stoją między znacznikami `[Chata]`, a trofeów, które daje też moduł Bractw, między `[Trofea]` (`tools/ios-client.mjs`).
 12. **Testy:** `test/house-page.test.js` (rysunek i ekran), `test/ios-client.test.js`, a w `tools/layout-check.cjs` dom ze wszystkimi oknami, cudzy dom i lista w Rankingu na każdym rozmiarze ekranu.
+
+## Czyjś Obóz z jego Chaty (28.12.2026, od 0.8.100)
+
+Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwolić podejrzeć Obóz/Warownię osobnym przyciskiem na tym samym ekranie, który będzie wyświetlał Obóz wraz z levelami, ozdobami i stylem takim jak dany gracz posiada, ale tylko do obejrzenia sobie, bez możliwości ingerencji oczywiście”.
+
+1. **Przycisk** leży w rogu obrazka cudzej Chaty, tam gdzie u siebie ma się Punkty Czasu do odebrania: „Obóz” albo „Warownia”, z obrazkiem namiotów z menu. Prowadzi do widoku `#/chata/<imię>/oboz`, a „Powrót” wraca do Chaty.
+2. **Plansza** jest ta, którą wybrał jej gracz: zwykła, Obóz przyszłości albo Stary Obóz, bez względu na to, co nosi oglądający. Budynki mają nazwy i poziomy, na budowanym stoi rusztowanie, a Chata ma swój wygląd z zewnątrz. Pusty plac nie ma podpisu. Śnieg leży tam, gdzie widzi go jej gracz.
+3. **Nic nie da się stuknąć** poza „Powrót”: nie ma przycisków, dymków z surowcami, skrzyni ani listy budów.
+4. **Serwer** (`src/server/camp-visit.js`, `GET /api/house/camp/<imię>`) mówi tylko o tym, co widać na planszy. Nie podaje surowców, kosztów, czasu budowy ani kolejki. Obóz ogląda się z Chaty, więc bez stojącej Chaty odpowiedzi nie ma, a wszystko idzie jednym zapytaniem do bazy.
+5. Miejsca skrzyni i Kamienia węgielnego oraz szerokość starej planszy na komputerze są wspólne dla własnego i cudzego Obozu (`camp-art.js`, `old-boards.js`).
+
+## Klimatyczny dzień na planszach (3773, przyjęty 28.12.2026, od 0.8.100)
+
+Autor: „Trzeba też zmniejszyć jasność/ekspozycję aktualnych Obozu i Osady, bo są strasznie oczojebne, za mało w nich klimatyczności”, „Tylko weź nie zrób nocy z tego, to ma być klimatyczny dzień a nie noc” i „planszę grodu też przygaś, w sensie zrób klimatyczną bardziej tak samo”. Przyjął porównanie „dziś” i „po zmianie” dla Obozu z Warownią, Osady i Obozu przyszłości; gród Gildii z Oblężeniem dostaje to samo.
+
+1. **Śnieg nie razi.** Rysunki są te same, zmieniły się tony w planach plansz (`art/references/{camp5,osada,grod}/board/board.json`). Nowe pole `dim` (`tools/scene_art.py`) ścisza tylko to, co jaśniejsze od progu, więc śnieg ciemnieje, a budynki zostają czytelne. Jasny śnieg ma teraz około 160 zamiast 200 na 255.
+2. **Dzień** maluje się na planszy razem z rysunkiem (`src/client/board-light.js`): trochę słońca od lewej góry, chłodny cień po przeciwnej stronie, miękkie cienie chmur (`tools/board-light.py`) i ciemniejsze brzegi. Nic się nie rusza. Światło maluje się raz, przy otwarciu planszy: na procesorze spowolnionym czterokrotnie i bez karty graficznej zajmuje to około 0,2 s. Plansza, na której nic się nie zmieniło, nie maluje się drugi raz (`says` w `paintPieces`).
+3. **Okna, lampy i ogniska** mają o każdej porze delikatny blask w pikselach rysunku. Gdzie świecą, znajduje samo narzędzie w rysunkach wymienionych w planie (`shines`, `fires`).
+4. **Pory dnia zostają** („system dnia i nocy funkcjonuje przecież w grze”): świt, zmierzch i noc nakładają się jak dotąd, a pochodnie zapalają się o zmierzchu. Filtry tych pór są trochę jaśniejsze (noc 0,78 zamiast 0,62), żeby po ściszeniu rysunków noc wyglądała jak przedtem. W nocy nie ma słońca ani chmur.
+5. **Oblężenie** na grodzie zostaje tak jasne, jak było: samo ścisza planszę pod znakami odcinków, więc po ściszeniu rysunków ścisza ją mniej.
+6. **Stary Obóz** zostaje bez zmian, bo to dawne plansze.
 
 ## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, od 0.8.96)
 
@@ -24520,7 +24542,7 @@ Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych
 
 1. **Drugi „Wygląd Obozu”** w Sklepie Systemu, obok „Obozu przyszłości”: 500 Punktów Systemu, na zawsze dla tej postaci, włączany i wyłączany w każdej chwili (`camp-style-old` w `data/cosmetics.json`). Sprzedaje się tylko tam, gdzie działa nowa plansza Obozu (`switch: campBoard`), bo bez niej niczego nie zmienia.
 2. **Wracają wszystkie plansze przerysowane w 0.8.96:** Obóz, Warownia, Osada i gród gildii, a z grodem pole oblężenia, żeby gildia nie miała dwóch zamków. Widzi je tylko ta postać, która nosi „Stary Obóz”. O to, którą planszę pokazać, wszystkie ekrany pytają w jednym miejscu: `src/client/old-boards.js`.
-3. **Chata w dawnym stylu** ma pięć rysunków, po jednym na poziom. Narysował je PixelLab w stylu Kwater, z Chatą z nowej planszy jako wzorem (`art/prompts.json`, `fortress`, `house-1` do `house-5`; szkice w `art/references/fortress`). `tools/old-camp-art.py` poprawia je i tnie do obrysu: zapala ciemne okna trzeciego poziomu, dodaje dym nad piątym i rozjaśnia wszystkie, bo stara plansza przygasza budynki. Kupiony wygląd domu (strzecha, dachówka, bielone ściany) widać tylko na nowej planszy, tak jak przy Obozie przyszłości.
+3. **Chata w dawnym stylu** ma pięć rysunków, po jednym na poziom. Narysował je PixelLab w stylu Kwater, z Chatą z nowej planszy jako wzorem (`art/prompts.json`, `fortress`, `house-1` do `house-5`; szkice w `art/references/fortress`). `tools/old-camp-art.py` poprawia je i tnie do obrysu: zapala ciemne okna trzeciego poziomu, dodaje dym nad piątym i rozjaśnia wszystkie, bo stara plansza przygasza budynki. Od 0.8.100 widać na nich też wygląd domu z zewnątrz (zob. „Zmiana budynku z zewnątrz: na każdej planszy Obozu”).
 4. **Miejsce na Chatę:** na starych planszach nie zmieściłby się już żaden budynek, więc pod Kwaterami i Kamieniem węgielnym jest dodatkowy pas polany (`HOME_BAND` w `src/client/camp-art.js`), tak jak kiedyś doszedł pas Osady. Wszystko inne zostaje w dawnym układzie. Pas pojawia się razem z Chatą, od 50. poziomu postaci, a wcześniej plansza jest taka sama jak przed 0.8.96. To kawałek tego samego obrazka, wszyty tam, gdzie szwu nie widać, na każdej z ośmiu plansz: trzy wyglądy Obozu i Warownia, latem i zimą.
 5. **Zimą** bieleje sama ziemia, jak dawniej. Stare budynki nigdy nie miały śniegu, więc Chata też go nie ma.
 6. **Ozdoby** stoją tam, gdzie stały, i znów jedna w danym miejscu naraz. Po zdjęciu wyglądu każda wraca na swoje miejsce na nowej planszy.
@@ -24580,7 +24602,7 @@ Autor: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera, 
 1. **Teraz** miejsce uzdrowiciela zajmuje Kleryk bez ewolucji, z linii Uzdrowiciela albo Kapłana. Inkwizytor i jego dalsze formy (Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios) siadają wśród atakujących. Mówi o tym `except` przy miejscu w `data/guilds.json` (`map.teams.seats`): pierwsza forma linii, która tego miejsca nie zajmie (`canTakeSeat` w `src/engine/guild-teams.js`).
 2. **Kto zmieni ścieżkę w pełnej drużynie,** zostaje w niej, ale drużyna czeka na uzdrowiciela, dopóki ktoś nie zrobi miejsca.
 3. **W grze 28.12.2026 rano** (`tools/roles-census.mjs`): 45 drużyn i 93 osoby, 6 drużyn z obrońcą i uzdrowicielem. W żadnej z nich uzdrowicielem nie był sam Inkwizytor, więc zmiana żadnej gotowej drużyny nie zatrzymuje. Był nim w 4 niepełnych.
-4. **Obrońcą dalej może być każdy Wojownik,** choć Barbarzyńca i Gladiator głównie biją. Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny. Do decyzji autora.
+4. **Obrońcą dalej może być każdy Wojownik,** także Barbarzyńca i Gladiator, choć głównie biją (autor 28.12.2026: „Każdy Wojownik ma być”). Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny.
 
 ## Labirynt bez „Odbierz Artefakty” (28.12.2026, od 0.8.100)
 
@@ -24687,10 +24709,80 @@ Autor: „Co dają też Punkty Wystroju? Musimy sprawić by coś dawały”. Do 
    - **Wygląd** trafia między inne wyglądy i sam się nie zakłada. Na liście stoi przy nim „Za 350 Wystroju” zamiast ceny, a sam Wystroju nie dodaje.
    - **Przedmiot** losuje się przy odbiorze: z klasy, poziomu i miejsca, które postać nosi, najpierw z pustych. Gdy plecak jest pełny, prezent czeka.
    - **Ramka i tytuł** idą tą samą drogą co z wielkich skrzyń Bramy: ramkę zakłada się w Sklepie Systemu, a tytuł w Osiągnięciach. „Gospodarz” jest też osiągnięciem z licznikiem Wystroju, a odebrany w jednym miejscu jest odebrany w obu.
-5. **Rysunki** są z PixelLab (zamówienia w `art/prompts.json` na gałęzi roboczej: `house-carved-5b`, `house-carved-rest-a`, `house-carved-cut`, `stove-painted` i `frame-carved-beam`), poprawione ręcznie. Rzeźbiona Chata ma pięć poziomów latem i pod śniegiem na nowej planszy oraz własny szczyt, dach i przybudówkę w przekroju (`art/references/camp5/board`, `art/references/chata/levels`). Na „Starym Obozie” i w Obozie przyszłości Chata wygląda po ich swojemu, jak przy każdym innym wyglądzie domu, a okno wyboru o tym mówi.
+5. **Rysunki** są z PixelLab (zamówienia w `art/prompts.json` na gałęzi roboczej: `house-carved-5b`, `house-carved-rest-a`, `house-carved-cut`, `stove-painted` i `frame-carved-beam`), poprawione ręcznie. Rzeźbiona Chata ma pięć poziomów latem i pod śniegiem na nowej planszy oraz własny szczyt, dach i przybudówkę w przekroju (`art/references/camp5/board`, `art/references/chata/levels`). Na „Starym Obozie” i w Obozie przyszłości ma rysunki w ich stylu (następny rozdział).
 6. **Testy:** `test/house.test.js` (progi, liczby 17 i 30, wygląd z prezentu), `test/house-api.test.js` (każdy prezent raz, pełny plecak, tytuł z Osiągnięć, kropka), `test/house-page.test.js` (okno, kropki, lista wyglądów). `tools/validate-data.mjs` pilnuje, że progi rosną, a każdy prezent to jedna rzecz, która istnieje.
+
+## Zmiana budynku z zewnątrz: na każdej planszy Obozu (3770 i 3771, przyjęte 28.12.2026, od 0.8.100)
+
+Autor: „Na starym wyglądzie i obozie przyszłości ogólnie te zewnętrzne zmiany jeśli chodzi o chatę nie działają, a muszą”, a przy Rzeźbionej Chacie: „Tylko jeszcze wersja pod Obóz przyszłości i Stary Obóz są potrzebne i trzeba te zasadę dopisać pod każdy budynek Obozu jak coś się z zewnątrz ma zmieniać”.
+
+1. **Zasada dla każdego budynku Obozu.** Gdy budynek może zmienić się z zewnątrz, ta zmiana ma rysunek na każdej planszy: na nowej (latem i pod śniegiem), w Obozie przyszłości i na „Starym Obozie”, na każdym poziomie budynku. Na wszystkich wchodzi do gry w tym samym wdrożeniu, a nowy „Wygląd Obozu” w Sklepie Systemu od razu dostaje takie rysunki. Pilnuje tego test w `test/camp-board.test.js`, a `tools/camp-board-art.py` i `tools/old-camp-art.py` stają, gdy któregoś brakuje.
+2. **Chata** pokazuje strzechę, czerwoną dachówkę, bielone ściany i rzeźbienia wszędzie, na każdej planszy po jej swojemu. W Obozie przyszłości to ten sam nowoczesny dom z dachem ze złotego włókna, z czerwonymi panelami, z białym tynkiem i drewnianymi słupami albo z rzeźbionymi deskami pełnymi światełek. Na „Starym Obozie” to stary dom z bali. Śniegu na domu na tych dwóch planszach nie ma, jak dotąd.
+3. **Gdzie to widać:** na planszy Obozu i Warowni, na ekranie samego budynku i w oknie wyboru, które przymierza wygląd na tej planszy, którą postać ma (`houseInCamp` w `src/client/camp-board.js`, `houseOnGlade` w `src/client/camp-art.js`). Gość ogląda Chatę w przekroju, a ten jest jeden dla wszystkich Obozów, z dachem i ścianami gospodarza.
+4. **Rysunki.** Rzeźbioną Chatę i strzechę na obu planszach oraz bielone ściany na starej narysował PixelLab (`house-carved-future`, `house-carved-old`, `house-thatch-future`, `house-thatch-old`, `house-white-old` w `art/prompts.json` na gałęzi roboczej), każdą na szkicu po domu z tej planszy, więc na każdym poziomie to nadal ten sam dom. Czerwone dachy oraz tynk w Obozie przyszłości to ten sam dom przemalowany. Źródła leżą w `art/references/camp5/board/future` i `art/references/fortress`, a każdy rysunek ma wymiary zwykłego domu z tego poziomu.
 
 ## Rozmowy z autorem: wygląd trzech zakładek (3761, przyjęte 28.12.2026, od 0.8.100)
 
 1. **Karta nad listą.** Pomysły, Zapowiedzi i Głosowania mają na górze kartę z obrazkiem i jednym zdaniem, do czego służą, w wyglądzie strony Autorskiego Wglądu, a pod nim zakładki. Pusta lista mówi, na co czeka.
 2. **Kto co zaczyna.** Autor: „Tylko zrób tak ażeby gracze mogli tylko w Pomysłach tworzyć tematy, w Zapowiedziach i Głosowaniach nie.” Serwer nie pozwalał na to już wcześniej, a na stronie przyciski „Nowa zapowiedź” i „Nowe głosowanie” ma tylko autor. Pilnuje tego `test/insight-page.test.js`.
+
+## „Odwiedź” na karcie postaci i w Znajomych (28.12.2026, od 0.8.100)
+
+Autor: „wejście do Chaty czyjejś powinno być też bardziej intuicyjne - przycisk "Odwiedź" z ikonką Chaty na karcie postaci i taki sam w "Znajomych"”. A potem, o karcie kogoś bez Chaty: „Na Iphonie to w ogole nie na wszystkich kartach wyświetlało do tej pory Chate”.
+
+1. **Jeden przycisk** (`visitButton` w `src/client/screens/house.js`) stoi na karcie postaci, w miejscu dawnego napisu i z Wystrojem obok, i w wierszu znajomego. Na karcie postaci, którą się gra, nazywa się „Twoja Chata” i prowadzi do własnego domu, a nie do oglądania go z zewnątrz.
+2. **Kto nie ma Chaty,** ma na karcie „Nie ma jeszcze Chaty.”, więc karta nigdy nie wygląda, jakby czegoś na niej brakowało. W Znajomych nie ma wtedy przycisku.
+3. **Od końca budowy.** O tym, czy ktoś ma Chatę, decyduje budynek w jego Obozie (`houseOnCard` i `houseStands` w `src/server/house.js`), a nie wiersz w `houses`, który powstaje przy pierwszym spojrzeniu właściciela albo do minuty później. Do tego czasu Wystrój liczy się na bieżąco, a serduszko zostawione w takiej Chacie samo zakłada jej wiersz (dotąd kończyło się błędem). Karta pyta bazę o jedną rzecz mniej niż dotąd, a lista znajomych o tyle samo.
+4. **Wiersz znajomego** ma teraz do czterech przycisków. Na telefonie i tablecie stoją w jednym rzędzie, ikona nad słowem, na najwęższych telefonach (do 359 px) dwa na dwa, a na komputerze obok imienia, w tej samej szerokości co dotąd trzy.
+5. **Ikona** (`src/client/art/icons/house.png`, 32 × 32) jest z PixelLab (zamówienie `chata` w rodzaju `ui` w `art/prompts.json` na gałęzi roboczej), poprawiona ręcznie o cztery odstające piksele. Autor wybrał ją z dwóch wersji (3774 B, 28.12.2026).
+6. **Testy:** `test/house-visits-api.test.js` (Chata świeżo skończona, na karcie, w Znajomych, w odwiedzinach i przy serduszku), `test/house-page.test.js` (przycisk w obu miejscach, własna karta, karta bez Chaty). `tools/layout-check.cjs` ogląda znajomego z Chatą i bez niej oraz karty obu.
+
+## Kto zajrzał do Chaty (3775–3777, przyjęte 28.12.2026, od 0.8.100)
+
+Autor: „też jakoś powinna ta obecność być odnotowywana, można by zrobić, że postać odwiedzająca chodzi po tym domu, jej skin w trakcie oglądania go, a później też jak posiadacz sprawdza Chatę to widzi jak przechodzi raz po domu ten właśnie skin i może zobaczyć też w jakimś miejscu osobnym kto go odwiedził”.
+
+1. **Gość chodzi po domu** (3775). Kto ogląda czyjąś Chatę, widzi w niej własną postać w wyglądzie, który nosi. Wchodzi drzwiami Izby głównej, idzie przez izby, przystaje, odwraca się i chodzi tak, dopóki ogląda. Obchód domu na 5. poziomie trwa około 33 s.
+2. **Gospodarz widzi, kto był** (3776). Gdy wraca do swojej Chaty, ci, którzy zajrzeli od jego ostatniego spojrzenia, przechodzą przez nią raz, jeden po drugim, z imieniem nad głową i w wyglądzie, który noszą teraz. Potem są już tylko na liście.
+3. **„Odwiedzili Cię”** (3777). Obok domu, pod Punktami Czasu, stoją twarze trzech ostatnich gości, a pod nimi jest okno z listą: wygląd, imię, które otwiera kartę postaci, klasa i poziom, kiedy ktoś był, i „Odwiedź”, jeśli sam ma Chatę. Złota kropka świeci na Obozie, dopóki gospodarz nie zajrzy do domu, a na twarzach, dopóki nie otworzy listy.
+4. **Liczby, które widział autor:** trzech gości na jeden powrót, co 6,5 s, 30 ostatnich na liście (`visitors.kept` w `data/house.json`), zapis raz na dobę. Gdy było ich więcej niż trzech, idą trzej ostatni. Postać jest na liście raz, z ostatnimi odwiedzinami, a doba liczy się według polskiego dnia.
+5. **Kogo lista nie pokazuje:** nikogo, kogo gospodarz ukrył na czacie (o kimś takim nie mówi też kropka), ani postaci usuniętych. Własnych postaci gospodarza gra w jego domu nie zapisuje.
+6. **Droga** jest policzona z góry na podłogach izb (`src/client/house-way.js`): przez Izbę główną, Izbę gościnną, Świetlicę i Izbę łowcy, te, które dom już ma. Piwnica i Strych są za niskie i pełne rzeczy. Schodów na rysunku nie ma, więc postać zmienia piętro za zewnętrzną ścianą: znika za nią na jednym piętrze, a po pół sekundy wychodzi na drugim. Klatka chodu wynika z przebytej drogi, więc stopy się nie ślizgają, a postać staje zawsze na obu nogach.
+7. **Piksele.** Piksel postaci to pół piksela domu, dzięki czemu postać pasuje wzrostem do drzwi i łóżek, a wszystkie jej piksele są równe na każdym ekranie.
+8. **Drzwi** otwierają się przed gościem i zamykają za nim. Otwarte drzwi (`door-open-logs`, `door-open-clay` i `door-open-white` w `src/client/art/house/`, po jednych na każdy wygląd ścian) składa `tools/house-art.py` z rysunków samego domu, więc do PixelLab nic nowego nie poszło.
+9. **Bez animacji** (Ustawienia) nikt nie chodzi: postać stoi w Izbie głównej, a u gospodarza stoi tam ostatni z nowych gości.
+10. **Serwer:** `src/server/house-visitors.js` i migracja 0358 (tabela `house_visitors`, a w `houses` kolumna `visited_at`, od kiedy są goście, których gospodarz nie widział). Odwiedziny zapisuje sama odpowiedź, która pokazuje dom, więc strona nie wysyła nic więcej. Pierwsze spojrzenie danego dnia to jeden zapis, kolejne żaden, a gospodarz dostaje listę razem z domem, bez nowego pytania. Gdy zapis się nie uda, dom i tak się pokaże.
+11. **Testy:** `test/house-way.test.js` (droga na każdym poziomie domu), `test/house-visitors-api.test.js` i `test/house-page.test.js`. `tools/layout-check.cjs` ogląda listę i chodzących gości z imionami po 20 liter.
+
+## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.
+
+1. **Zasada** jest ta sama co w „Skrzynia Konta pod ręką”: najpierw idzie sztuka, którą ma postać, a gdy jej nie ma, sztuka ze skrzyni. Działa od poziomu Skrzyni Konta. Co wolno podarować, ile daje to relacji i że raz dziennie: bez zmian.
+2. **Okienko podarunku** pokazuje razem wszystko, co mieszkaniec lubi: „Żywokost × 13, w tym 8 ze Skrzyni Konta” albo „Pokrzywa × 5 w Skrzyni Konta”. Przy tym, co leży tylko w skrzyni, przycisk mówi „Weź i podaruj”, a po podarunku gra dodaje „Ze Skrzyni Konta: 1 × Pokrzywa.”.
+3. **Brakujący szczegół: bez osobnego pytania** „Wziąć ze Skrzyni Konta?”, które stoi przy zleceniach i Prośbach Gildii. Podarunek to jedna sztuka wybrana w okienku, które od razu mówi, skąd ją bierze.
+4. **Serwer:** `goodsAtHand` w `giveToResident` (`src/server/resident-gifts.js`), wszystko w jednej transakcji, więc ta sama sztuka nie pójdzie dwa razy. Strona dostaje zawartość skrzyni (`giftChest`) z tego samego odczytu, który robi dla zleceń, bez nowego zapytania.
+5. **Testy:** `test/resident-gifts.test.js` i `test/resident-gifts-page.test.js`.
+
+## Najnowsze ogłoszenie na stronie gildii (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „zdecydowana mniejszość graczy klika w "sale narad" przez co nie widzą ogłoszeń. Stąd propozycja aby najnowsze ogłoszenie znajdowało się w jakimś widocznym panelu, który otwierałby się w momencie wejścia w okno gildii.”
+
+1. **Okienko.** Kto wchodzi na stronę gildii (`#/gildia`) i nie czytał najnowszego ogłoszenia, temu otwiera się ono samo: tytuł, kto napisał (z „Lider” albo „Zastępca”), kiedy, cała treść, „Zamknij” i przycisk do tematu na Forum. Przy długiej treści oba przyciski zostają na widoku.
+2. **Raz na ogłoszenie, na każdym urządzeniu.** Zamknięte jest przeczytane, tak samo jak po spojrzeniu na tablicę ogłoszeń (`chat_seen.notice`). Własne się nie otwiera. Gdy nowych jest kilka, otwiera się tylko najnowsze, a po jego zamknięciu starsze też nie są już nowe, bo gra pamięta tylko numer ostatniego przeczytanego.
+3. **Nie wchodzi w drogę innym okienkom.** Czeka, aż zamknie się to, które już jest otwarte (np. Nagroda za kolejne dni), aż skończy narrator, zniknie komunikat gry i gracz skończy pisać na czacie obok. Tamte okienka też czekają na nie. Kto w tym czasie wyjdzie ze strony gildii, zobaczy je następnym razem.
+4. **Karta nad grodem** zostaje potem na stałe: tytuł (bez tytułu pierwszy wiersz), kto i kiedy. Stuknięcie otwiera temat na Forum. Bez ogłoszenia nie ma karty.
+5. **Bez nowych zapytań:** ogłoszenie przychodzi z tym, o co strona grodu i tak pyta przy wejściu (`GET /api/guild/fame-chest`, `notice`). Działa tam, gdzie Forum (GUILD_FORUM).
+6. **Kod:** `newestNoticeAsked` w `src/server/guild-forum.js` i `src/client/guild-notice.js`. **Testy:** `test/guild-notice.test.js` i `test/guild-notice-page.test.js`.
+
+## Kronika w Sali Narad (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „wiadomości systemowe na chacie gildii. Pojawianie się każdej jednej informacji o rozwinięciu technologii, straceniu terytorium w podboju itp. sprawia że bardzo ciężko rozmawia się z kimś na chacie (…) Cudownie by było gdyby usunąć lub przenieść te informacje systemowe w inne miejsce.”
+
+1. **Czat gildii** pokazuje tylko to, co piszą gracze. Linijka Systemu nie zapala na nim kropki i nie liczy się jako nowa wiadomość.
+2. **Kronika** to nowa część Sali Narad, między Forum a Kramem. Są w niej te same linijki, także dawne, od najnowszej i po dniach („Dziś”, „Wczoraj”, „Sobota, 26 grudnia”), każda z godziną i obrazkiem tego, o czym mówi. Najpierw 40 ostatnich, starsze na przycisk. Kronika nie zapala żadnej kropki, bo nic w niej na gracza nie czeka.
+3. **Linijki zostają w bazie tam, gdzie były,** oznaczone jako Systemu. Czat je pomija (`ofChannel` w `src/server/chat.js`), a Kronika czyta tylko je (`GET /api/guild/chronicle`). Dawne są więc w niej od razu, a powrót do starszej wersji gry niczego nie gubi.
+4. **Migracja 0356** dodaje sam indeks, bez ruszania wiadomości. Bez niego każde spojrzenie na czat, co 15 sekund, czytałoby też wszystkie linijki Systemu od ostatniej wiadomości gracza (zmierzone: 330 wierszy zamiast 30 przy 300 linijkach).
+5. **Po 300 ostatnich osobno:** linijki Systemu nie wypychają już wiadomości graczy ani odwrotnie. Najstarsze linijki usuwa cron raz na dobę.
+6. **Sprawdzone, że nic innego ich z czatu nie bierze:** czat na telefonie i w kolumnie na komputerze, kropki, powiadomienia na telefon, przypinanie, zgłoszenia, ukrywanie, tłumaczenie i moderacja. Na Discorda nie idzie nic z kanałów gildii.
+7. **Obrazki** to grafiki, które gra już ma: stwór, technologia, budynek, bóg, miejsce za Bramą, wycinek mapy Podboju, a dla reszty ikona (`chronicle.icons` w `data/guilds.json`). Kolejna linijka potrzebuje więc tylko słów i czasem ikony, a `tools/validate-data.mjs` o nią zawoła.
+8. **Kod:** `readChronicle` i `trimChronicles` w `src/server/guild-chronicle.js`, strona w `src/client/guild-chronicle.js`. **Testy:** `test/guild-chronicle.test.js` i `test/guild-chronicle-page.test.js`.

@@ -19,9 +19,9 @@ For whoever builds it in the game. Drawn on 27.12.2026 in the hand of the accept
 
 ## Colours
 
-The files in `src/client/art/osada-board/` are finished: nothing is toned as the game runs. `tools/place-board-art.py` makes them from `board/` in this order:
+The files in `src/client/art/osada-board/` are finished: nothing is toned as the game runs. What the game paints over them is the light of the day and the glow of the windows and fires (`src/client/board-light.js`), found in the drawings that `shines` and `fires` name. `tools/place-board-art.py` makes them from `board/` in this order:
 
-1. The tone of `tones` or `winter.tones`, as `toned()` in `tools/scene_art.py` lays it. The ground needs no more: it keeps the camp's green.
+1. The tone of `tones` or `winter.tones`, as `toned()` in `tools/scene_art.py` lays it. The ground needs no more: it keeps the camp's green. `dim` takes the glare off whatever is brighter than its `knee`, the snow above all (3773, 28.12.2026; the numbers below are from before it).
 2. `calm`, on everything that stands on the ground, in summer and in winter. For each pixel, with channels from 0 to 1, `c` is the largest channel less the smallest and `Y` is 0.299 R + 0.587 G + 0.114 B. The new `c` is `below` x `c` up to `knee`, and `below` x `knee` + `above` x (`c` - `knee`) over it; each channel becomes `light` x `Y` + (channel - `Y`) x new `c` / `c`. Only the flame of the burning torch, its first 14 rows, stays as it was.
 3. `grey`, for `<id>-grey.png` and `<id>-grey-snow.png`, a place not open yet: every channel is `light` x (0.3 R + 0.59 G + 0.11 B) + `add`, of 255, on the calmed picture.
 
