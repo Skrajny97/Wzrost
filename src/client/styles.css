@@ -28363,6 +28363,12 @@ button.tcard-slot {
   gap: 8px;
 }
 
+/* Beside the figure on a computer the bag's bar is no wider than a phone. */
+:root[data-layout='desktop'] .character-columns .mark-bar-buttons .button {
+  padding-inline: 10px;
+  letter-spacing: 0.05em;
+}
+
 /* On a narrow phone the main button's words still in one line. */
 @media (max-width: 359px) {
   .mark-bar-buttons .button {
@@ -54082,17 +54088,6 @@ button.siege-tag {
 .ornate > * {
   position: relative;
   z-index: 1;
-}
-
-/* The bag's sale bar keeps to the bottom of the screen in the framed pack
-   too (.sale-bar): made relative by the rule above, its `bottom` lifted it
-   by the menu's height over the last row of the tiles, and with a few items
-   over all of them (#408; the author, 16.12.2026: „kliknięcie zaznacz do
-   sprzedaży w plecaku nie pozwala wybrać przedmiotów - są one zasłaniane
-   komunikatem”). */
-.ornate > .sale-bar {
-  position: sticky;
-  z-index: 4;
 }
 
 /* The figure's card: a dark green frame with a gold glow at the top. */

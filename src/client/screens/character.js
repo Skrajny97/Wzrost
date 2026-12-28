@@ -28,7 +28,7 @@ import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpe
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
-import { barFrame, nameList } from '../marking.js';
+import { barFrame, markBar, markRoom, nameList, showMarked } from '../marking.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { bust } from './select.js';
 import { bagListing } from '../market-sell.js';
@@ -939,6 +939,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           onClick: () => {
             selling = new Set();
             render();
+            showMarked(container.querySelector('.bag--sale'));
           },
         }),
       salvage && h('button', { type: 'button', class: 'button button--world button--small', text: t('Rozbierz kilka'), onClick: () => salvageManySheet() }),
@@ -951,10 +952,10 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // tap marks one for the scrapper or takes its mark off, in the look of
   // "Rozbierz kilka" (a frame with a glow and a tick). A favourite stays dim
   // with its star, and a tap on it says why. The bar at the bottom of the
-  // screen, over the tabs, says how many are marked and sells them for the
-  // gold of their cards, with the Skup złomu's bonus, once the player
-  // confirms; "Anuluj" leaves the mode, and so does the sale. The words are
-  // the Skup złomu's (data/buildings.json: `pick`).
+  // screen (marking.js) says how many are marked and which, and sells them for
+  // the gold of their cards, with the Skup złomu's bonus, once the player
+  // confirms; "Anuluj" leaves the mode, and so does the sale. The words of the
+  // sale are the Skup złomu's (data/buildings.json: `pick`).
   function saleSection(bag, count) {
     const pick = state.content.scrapperPick;
     // The marks of items no longer in the bag (sold, worn or put away
@@ -962,15 +963,12 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const open = new Set(bag.filter((item) => !item.favorite).map((item) => item.id));
     for (const id of selling) if (!open.has(id)) selling.delete(id);
     const marked = () => bag.filter((item) => selling.has(item.id));
-    const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
-    const sell = h('button', { type: 'button', class: 'button button--world sale-bar-sell', onClick: (event) => sellMarked(event.currentTarget, marked()) });
-    const update = () => {
-      const items = marked();
-      const gold = items.reduce((total, item) => total + item.price, 0);
-      sum.textContent = items.length > 0 ? filled(pick.marked, { count: formatNumber(items.length) }) : pick.none;
-      sell.textContent = items.length > 0 ? filled(pick.sell, { count: formatNumber(items.length), gold: formatNumber(gold) }) : pick.sellNone;
-      sell.disabled = items.length === 0;
-    };
+    const bar = markBar({
+      names: () => marked().map(itemTitle),
+      go: h('button', { type: 'button', class: 'button button--system', 'data-bag-sale': 'sell', onClick: (event) => sellMarked(event.currentTarget, marked()) }),
+      goText: (count) => (count > 0 ? filled(pick.sell, { gold: formatNumber(marked().reduce((total, item) => total + item.price, 0)) }) : pick.sellNone),
+      onCancel: leaveSale,
+    });
     const tile = (item) => {
       const favorite = Boolean(item.favorite);
       const button = h(
@@ -999,7 +997,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
             if (selling.has(item.id)) selling.delete(item.id);
             else selling.add(item.id);
             button.setAttribute('aria-pressed', String(selling.has(item.id)));
-            update();
+            bar.update();
           },
         },
         itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
@@ -1010,21 +1008,17 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       );
       return h('li', {}, itemTip(button, item));
     };
-    update();
-    return h(
-      'section',
-      { class: 'bag bag--sale bag--pack ornate', 'aria-labelledby': 'bag-title' },
-      h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
-      h('p', { class: 'bag-note', text: pick.hint }),
-      bag.length > 1 && sortRow('items'),
-      bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortedTiles('items', bag, tile)),
-      bag.some((item) => item.favorite) && h('p', { class: 'muted', text: pick.favorites }),
+    return markRoom(
       h(
-        'div',
-        { class: 'sale-bar' },
-        h('div', { class: 'sale-bar-head' }, sum, h('button', { type: 'button', class: 'button button--world button--small', text: pick.cancel, onClick: leaveSale })),
-        sell,
+        'section',
+        { class: 'bag bag--sale bag--pack ornate', 'aria-labelledby': 'bag-title' },
+        h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
+        h('p', { class: 'bag-note', text: pick.hint }),
+        bag.length > 1 && sortRow('items'),
+        bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortedTiles('items', bag, tile)),
+        bag.some((item) => item.favorite) && h('p', { class: 'muted', text: pick.favorites }),
       ),
+      bar.node,
     );
   }
 

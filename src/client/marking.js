@@ -1,13 +1,13 @@
-// Many things marked at once on their tiles, as "Zaznacz do sprzedaży" in the bag: a tap
-// puts the mark on a tile or takes it off, and the bar at the bottom of the screen says how
-// many are marked and, as a tile has no room for a name, which, with "Anuluj" and what is
-// done with them (accepted by the author on the Skrzynia Konta as 3785, 28.12.2026).
+// Many things marked at once on their tiles: a tap puts the mark on a tile or takes it off,
+// and the bar at the bottom of the screen says how many are marked and, as a tile has no
+// room for a name, which, with "Anuluj" and what is done with them (accepted by the author
+// on the Skrzynia Konta as 3785, 28.12.2026).
 //
 // The screens that use it:
 // - the Skrzynia Konta (screens/chest.js): "Wyjmij zaznaczone" and "Włóż zaznaczone";
 // - the Stół rozbiórki (craft-table.js): "Przerób zaznaczone" of the materials, and the
-//   bar's frame alone around "Rozbierz kilka" (salvagePicker, screens/character.js).
-// The bag's own sale (screens/character.js) has a bar of its own, in the same look.
+//   bar's frame alone around "Rozbierz kilka" (salvagePicker, screens/character.js);
+// - the Plecak (screens/character.js): "Zaznacz do sprzedaży", with the gold on the button.
 //
 // The words of the bar stand in its middle and its two buttons in one row under them (the
 // author, 28.12.2026, on 3791: „Jakoś niewyśrodkowane wydaje się to zaznaczanie jeśli chodzi

@@ -556,7 +556,7 @@ const TABS = {
     pocket('Spiżarnia'),
     { name: 'Zaznacz do sprzedaży', tap: '[data-guide="bag-pick"]' },
     { name: 'Zaznacz do sprzedaży › zaznaczony', tap: '.bag--sale .salvage-pick:not(.salvage-pick--favorite)' },
-    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
+    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.mark-bar-buttons .button--world' },
     pocket('Przedmioty'),
   ],
   // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first

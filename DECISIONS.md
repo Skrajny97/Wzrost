@@ -14323,7 +14323,7 @@ Gracz: „Można by dodać sortowanie itemów np. w kowadle i dodatkowo możliwo
    - Pierwsza i domyślna jest „Założone”, czyli dotychczasowa kolejność: najpierw to, co postać nosi, potem plecak od najnowszych. Kto nie ruszy sortowania, widzi Kowadło jak dotąd.
    - W pozostałych kolejnościach założone przedmioty stoją między przedmiotami z plecaka i mają dalej znaczek „założony”. Przy równych wartościach zostaje kolejność gry.
    - Sześć przycisków stoi w dwóch rzędach po trzy, a w jednym rzędzie tam, gdzie karta Kowadła jest szeroka, czyli na komputerze. Liczy się szerokość karty, a nie ekranu, bo na tablecie karta jest tak wąska jak na telefonie, a w jednym rzędzie napisy wychodziły poza przyciski.
-2. **„Zaznacz do sprzedaży” w plecaku**, obok „Sprzedaj zbędne”. Sprzedaż do rzadkości zostaje bez zmian. Brakujące szczegóły:
+2. **„Zaznacz do sprzedaży” w plecaku**, obok „Sprzedaj zbędne”. (Od 28.12.2026 z paskiem wspólnym ze Skrzynią Konta i Stołem rozbiórki, zob. „Plecak: »Zaznacz do sprzedaży« ze wspólnym paskiem”.) Sprzedaż do rzadkości zostaje bez zmian. Brakujące szczegóły:
    - Po stuknięciu plecak pokazuje same przedmioty, bez zakładek, ziół i mikstur, z tym samym „Sortuj:” co zwykle. Stuknięcie zaznacza przedmiot albo zdejmuje zaznaczenie, a zaznaczony wygląda jak w „Rozbierz kilka”: jasna ramka, poświata i ptaszek.
    - Ulubionego przedmiotu nie da się zaznaczyć: jest przyciemniony, z gwiazdką, a stuknięcie mówi to samo co karta przedmiotu („Ulubiony przedmiot: zdejmij gwiazdkę, żeby go sprzedać.”). Pod przedmiotami stoi dopisek o gwiazdce.
    - Na telefonie tuż nad dolnym paskiem stoi pasek na całą szerokość ekranu, jak pasek rozdanych punktów w Statystykach, a na komputerze ramka na dole kolumny plecaka. Są na nim „Zaznaczone: N”, „Anuluj” i „Sprzedaj za X złota”. Złoto to suma cen z kart przedmiotów, z premią Skupu złomu. Przycisk jest krótszy niż proponowane „Sprzedaj zaznaczone (N) za X złota”, bo na telefonie 360 px, obok kółka czatu, łamał się na dwie linijki. Liczba zaznaczonych stoi linijkę wyżej, a prawy koniec paska zostaje wolny dla kółka czatu, jak przy przyciskach w kartach.
@@ -24837,6 +24837,15 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 9. **Bez przełącznika.** Nowy wygląd zastępuje stary. Serwer i jego odpowiedzi są bez zmian.
 10. **Kod.** Ekran: `src/client/craft-table.js`. Kieszenie z nazwą w środku to opcja `named` wspólnego rzędu (`pocketRow` w `src/client/pockets.js`), dla następnych ekranów z niewieloma kieszeniami. „Rozbierz kilka” z Plecaka i ze stołu to dalej jeden kod (`salvagePicker` w `src/client/screens/character.js`), tak samo karta części (`partSheet`).
 11. **Testy i sprawdzenie.** Strona: `test/craft-table-page.test.js`; testy serwera stołu przechodzą bez zmian. Każda czynność z dawnego ekranu sprawdzona ręcznie na lokalnej grze, na telefonie i na komputerze. Szerokości od 277 do 1920 px po polsku i po angielsku: konto z długimi nazwami, milionami sztuk i pełną kolejką oraz zwykłe, a po polsku także stół 1. poziomu, konto bez stołu i tryb uproszczony. `tools/layout-check.cjs` przechodzi przez kieszenie, oba zaznaczania i kartę materiału.
+
+## Plecak: „Zaznacz do sprzedaży” ze wspólnym paskiem (3796, 28.12.2026)
+
+Autor przyjął wyśrodkowany pasek zaznaczania (3796) dla Skrzyni Konta i Stołu rozbiórki. „Zaznacz do sprzedaży” w Plecaku miało własny pasek z tą samą wadą (wszystko uciekało w lewo), więc bierze ten sam (`src/client/marking.js`).
+
+1. **Co się zmienia.** Napisy stoją na środku, pasek wypisuje nazwy zaznaczonych, a „Anuluj” i „Sprzedaj za … złota” są obok siebie. Pasek stoi poza ramką Plecaka: na telefonie zaraz nad dolnym menu, a na komputerze zaraz pod nią, dopóki mieści się na ekranie. Kółko czatu chowa się na czas zaznaczania. Po wejściu w zaznaczanie ekran przewija się do Plecaka.
+2. **Co zostaje.** Złoto za zaznaczone na przycisku, pytanie przed sprzedażą z ulepszonymi i kamieniami, ulubione z gwiazdką, których złomiarz nie kupi, „Sortuj:” i koniec zaznaczania po sprzedaży.
+3. **Słowa.** „Nic jeszcze nie zaznaczono.”, „Zaznaczone: …” i „Anuluj” są teraz słowami wspólnego paska, więc zniknęły z `pick` w `data/buildings.json`.
+4. **Testy:** `test/bag-sale-page.test.js`, a sprzedaż na serwerze dalej `test/bag-sale.test.js`. Szerokości od 277 do 1920 px, po polsku i po angielsku. Synteza Artefaktów i wymiana z graczem mają swoje paski bez zmian.
 
 ## Prośby Gildii: tylko to, co zna Twoja Profesja (3781, 28.12.2026)
 
