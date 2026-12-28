@@ -470,7 +470,7 @@ async function closeQuests() {
 }
 
 // An open parchment follows the character: progress, rewards taken.
-onCharacterChange(() => {
+onCharacterChange((character, { stores }) => {
   if (!state.character?.quests) return;
-  if (open && !open.closing) draw();
+  if (open && !open.closing && !stores) draw();
 });

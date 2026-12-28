@@ -113,11 +113,25 @@ async function place(pantry, meal) {
   globalThis.document.body.append(screen);
   const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
   await settled();
-  const [picker] = screen.find((node) => node.classList.contains('meal-picker'));
-  assert.ok(picker, 'the meal picker');
+  let picker;
+  let row;
+  const drawn = () => {
+    [picker] = screen.find((node) => node.classList.contains('meal-picker'));
+    assert.ok(picker, 'the meal picker');
+    [row] = picker.find((node) => node.classList.contains('potion-pick'));
+  };
+  drawn();
   const labelled = (label) => picker.find((node) => node.getAttribute('aria-label') === label)[0];
-  const row = picker.find((node) => node.classList.contains('potion-pick'))[0];
   return {
+    // An answer of the server draws the screen anew (app.js).
+    again: async () => {
+      view.update();
+      await settled();
+      drawn();
+    },
+    // The list of the dishes, unfolded by its row.
+    unfold: () => labelled('Posiłek').click(),
+    unfolded: () => labelled('Posiłek').getAttribute('aria-expanded'),
     // What the picker shows: the meal picked, and its portions' row.
     meal: () => picker.find((node) => node.classList.contains('potion-kind-current'))[0].textContent,
     portions: () => (row.hidden ? null : row.find((node) => node.tagName === 'OUTPUT')[0].textContent),
@@ -212,6 +226,42 @@ describe('the meal in "Opcje wyprawy"', () => {
     assert.equal(stored.has(PORTIONS_KEY), false);
     const body = await shown.setOut();
     assert.deepEqual([body?.meal, body?.mealPortions, body?.mealReplaces], ['zurek', 1, { dish: 'zurek', portions: 1 }]);
+    shown.unmount();
+  });
+
+  // A player, 27.12.2026: „Wybieram inne danie, zatwierdzam okienko o zmianie,
+  // ale po kilku sekundach system przywraca mi poprzednie danie” and „lista
+  // zwija się sama po kilku sekundach po rozwinięciu”: with the Zbieracz Systemu
+  // the page asked for the character every minute and drew the screen anew.
+  test('another dish in place of the meal at work and the unfolded list stay when the screen is drawn anew, and not when it is opened again', async () => {
+    const sheet = globalThis.document.createElement('dialog');
+    sheet.dataset = {};
+    page.places.set('#sheet', [sheet]);
+    globalThis.HTMLElement ??= globalThis.Node;
+    const meal = { id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, swap: { title: 'Zmienić posiłek?', text: 'Przepadnie.', eat: 'Zjedz', note: '' } };
+    const pantry = [dish('zurek', 'Żurek', 5), dish('borscht', 'Barszcz', 9)];
+    let shown = await place(pantry, meal);
+    await shown.pick('Barszcz');
+    sheet.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Zjedz')[0].click();
+    await settled();
+    assert.ok(shown.meal().startsWith('Barszcz ×3'), shown.meal());
+    shown.less();
+    shown.unfold();
+    assert.equal(shown.unfolded(), 'true');
+    for (let turn = 0; turn < 2; turn += 1) {
+      await shown.again();
+      assert.ok(shown.meal().startsWith('Barszcz ×2'), shown.meal());
+      assert.deepEqual([shown.portions(), shown.unfolded()], ['2 z 3', 'true']);
+    }
+    // Kept for this screen alone: none of it is the browser's.
+    assert.deepEqual([stored.has(MEAL_KEY), stored.has(PORTIONS_KEY)], [false, false]);
+    sent.length = 0;
+    const body = await shown.setOut();
+    assert.deepEqual([body?.meal, body?.mealPortions, body?.mealReplaces], ['borscht', 2, { dish: 'zurek', portions: 1 }]);
+    shown.unmount();
+    shown = await place(pantry, meal);
+    assert.ok(shown.meal().startsWith('Posiłek: Żurek'), shown.meal());
+    assert.equal(shown.unfolded(), 'false');
     shown.unmount();
   });
 });

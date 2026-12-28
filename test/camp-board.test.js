@@ -304,6 +304,37 @@ describe('the camp’s screen with the new board', () => {
     assert.equal(link(container, 'house'), undefined);
   });
 
+  // A player, 28.12.2026: „Fajnie by było jakby szklarnia też komunikowała
+  // kropką że jest już pełna i gotowa do zbioru, tak jak plac treningowy”.
+  test('the Szklarnia full of herbs has „Zbierz” over it, for the oak’s second herb too, on the new board and the old one', async () => {
+    const DAY = 86400000;
+    const herb = (id, days) => ({ herb: id, name: id, perDay: 24, limit: 25, capacity: 24, amount: 0, since: Date.now() - days * DAY });
+    const { character } = state;
+    character.camp.cornerstone.fortress = { stands: true };
+    const greenhouse = { hours: 1, herbs: [], current: herb('sage', 0.9), second: { slower: 4, current: herb('mint', 0.5) } };
+    character.camp.buildings.push(building('greenhouse', 5, { greenhouse }));
+    const signs = (container) => byClass(container, 'camp-bubble').filter((one) => one.getAttribute('aria-label') === 'Zbierz zioła');
+    for (const campStyle of [null, 'old']) {
+      character.campStyle = campStyle;
+      greenhouse.current = herb('sage', 0.9);
+      greenhouse.second.current = herb('mint', 0.5);
+      const container = await open();
+      assert.deepEqual(signs(container).map((one) => one.hidden), [true], 'nothing full yet');
+      greenhouse.current = herb('sage', 1.1);
+      mounted.tick(Date.now());
+      assert.deepEqual(signs(container).map((one) => [one.hidden, words(one)]), [[false, 'Zbierz']]);
+      greenhouse.second.current = herb('mint', 3);
+      page.sent.length = 0;
+      signs(container)[0].click();
+      await settled();
+      assert.deepEqual(page.sent.map((one) => [one.path, one.body]), [['/api/fortress/greenhouse/collect', {}], ['/api/fortress/greenhouse/collect', { second: true }]]);
+      mounted.unmount();
+    }
+    // The Zbieracz Systemu takes the herbs himself: nothing waits.
+    character.camp.collector.owned = true;
+    assert.deepEqual(signs(await open()), []);
+  });
+
   test('a build under way: its scaffold, and the time it has left over it', async () => {
     const now = Date.now();
     Object.assign(state.character.camp, { construction: { buildingId: 'anvil', name: 'Kowadło', level: 1, startedAt: now, endsAt: now + 3_600_000, cost: {} } });

@@ -598,8 +598,8 @@ export function mountGuildChest(container) {
   }
 
   // The character changed (its bag, as after a report): the card again.
-  const unsubscribe = onCharacterChange(() => {
-    if (view && !gone) render();
+  const unsubscribe = onCharacterChange((character, { stores }) => {
+    if (view && !gone && !stores) render();
   });
 
   call('GET', '/api/guild/chest')

@@ -39,6 +39,7 @@ function loadChoice(key, character) {
 }
 
 const saveChoice = (choice, key, character) => keepChoice(key, JSON.stringify(choice), character);
+const keepOpen = (kept, list, open) => (open ? kept.open.add(list) : kept.open.delete(list));
 
 // The fights of an exploration of `minutes`, and so the most potions of a
 // kind it takes along (potionsPerKind in the engine).
@@ -48,15 +49,20 @@ const fightsFor = (use, minutes) => use.fightsByMinutes.filter(([from]) => from 
 // nothing to choose: the potions it carries that work in fights
 // (potionPicker; one it may not use yet stays home: above its level, with
 // its recipe unknown, 1272), and the dishes of its Spiżarnia (mealPicker).
-// `onChange()` after a change of the potions, for the threat.
-export function supplyPickers(character, onChange) {
+// `onChange()` after a change of the potions, for the threat. `kept`: what a
+// screen keeps for the pickers of its next drawing (keptPicks), as the answers
+// of the server draw it anew: which lists are unfolded, and the dish picked in
+// place of the meal at work, which this browser does not remember (a player,
+// 27.12.2026: „po kilku sekundach system przywraca mi poprzednie danie”).
+export const keptPicks = () => ({ open: new Set(), swap: null });
+export function supplyPickers(character, onChange, kept = keptPicks()) {
   const use = character.professions?.potionUse;
   const carried = use ? (character.potions ?? []).filter((potion) => potion.fight && potion.usable) : [];
-  const meal = mealPicker(character);
+  const meal = mealPicker(character, kept);
   // The oak's Druga potrawa beside the meal (sidePicker).
-  const side = sidePicker(character);
-  if (side) return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal: meal ? withSide(meal, side) : side };
-  return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal };
+  const side = sidePicker(character, kept);
+  const potions = carried.length > 0 ? potionPicker(character, carried, use, onChange, kept) : null;
+  return { potions, meal: side ? (meal ? withSide(meal, side) : side) : meal };
 }
 
 // What "Wyrusz" sends of them: the potions taken along with the healing
@@ -101,7 +107,7 @@ export function keptSupplies(character, minutes) {
 // jeść 3 te same posiłki na raz nie tylko jeden”).
 // { element, chosen(): the dish's id or null, portions(): how many of it,
 // replaces(): the meal at work, { dish, portions }, or null }, or null.
-function mealPicker(character) {
+function mealPicker(character, kept) {
   const current = character.meal ?? null;
   // The portions of a dish the meal at work already has, and how many
   // more of it can be eaten now (`stacks`: its meals, one to the most).
@@ -120,8 +126,9 @@ function mealPicker(character) {
   // How many portions a dish picked starts at: as many as last chosen,
   // the most without a choice, then as many as there is room for (show).
   let wanted = Number.isInteger(storedPortions) && storedPortions >= 1 && storedPortions < atOnce ? storedPortions : atOnce;
-  let picked = current ? null : (dishes.find((dish) => dish.id === stored) ?? null);
-  let portions = wanted;
+  const swap = current && kept.swap?.at === current.id ? (dishes.find((dish) => dish.id === kept.swap.dish) ?? null) : null;
+  let picked = current ? swap : (dishes.find((dish) => dish.id === stored) ?? null);
+  let portions = swap ? kept.swap.portions : wanted;
   // Told once another dish is picked (the second dish's list, withSide).
   let onPick = null;
   // The meal a dish makes with `count` portions eaten now: its name, bonus
@@ -164,6 +171,7 @@ function mealPicker(character) {
   const shown = h('span', { class: 'potion-kind-current' });
   const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t('Posiłek') });
   const setOpen = (open) => {
+    keepOpen(kept, 'meal', open);
     options.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
   };
@@ -174,6 +182,7 @@ function mealPicker(character) {
     shown.replaceChildren(...line(picked, portions));
     portionsRow.hidden = most < 2;
     value.textContent = t('{count} z {all}', { count: portions, all: most });
+    if (current) kept.swap = picked && { at: current.id, dish: picked.id, portions };
     less.disabled = portions <= 1;
     more.disabled = portions >= most;
     options.replaceChildren(
@@ -208,6 +217,7 @@ function mealPicker(character) {
     );
   };
   show();
+  if (kept.open.has('meal')) setOpen(true);
   return {
     element: h(
       'div',
@@ -245,7 +255,7 @@ function mealPicker(character) {
 // of mealPicker's, with `side()`: the dish's id or null. Null without the
 // privilege.
 const SIDE_KEY = 'wzrost.side-meal-choice';
-function sidePicker(character) {
+function sidePicker(character, kept) {
   const side = character.oak?.side;
   if (!side) return null;
   const { current } = side;
@@ -269,6 +279,7 @@ function sidePicker(character) {
   const shown = h('span', { class: 'potion-kind-current' });
   const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t('Druga potrawa') });
   const setOpen = (open) => {
+    keepOpen(kept, 'side', open);
     options.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
   };
@@ -302,6 +313,7 @@ function sidePicker(character) {
     );
   };
   show();
+  if (kept.open.has('side')) setOpen(true);
   return {
     ...nothing,
     element: h('div', { class: 'stack meal-picker' }, title, h('div', { class: 'potion-kind-box' }, toggle, options), h('p', { class: 'muted', text: t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.') })),
@@ -333,7 +345,7 @@ function withSide(meal, side) {
 // The wish is kept apart from what a shorter length allows, so it comes
 // back with a longer one. A change is saved, then `onChange()`: the place's
 // screen asks for the threat again.
-function potionPicker(character, carried, use, onChange) {
+function potionPicker(character, carried, use, onChange, kept) {
   const stored = loadChoice(POTION_KEY, character);
   const wanted = { ...stored.potions };
   const picks = { ...stored.picks };
@@ -426,6 +438,7 @@ function potionPicker(character, carried, use, onChange) {
     const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': label });
     const toggle = h('button', { type: 'button', class: 'potion-kind', 'aria-expanded': 'false', 'aria-label': t('{name}: rodzaj', { name: label }), onClick: () => setOpen(options.hidden) }, shown, h('span', { class: 'potion-kind-caret', 'aria-hidden': 'true', text: '▾' }));
     const setOpen = (open) => {
+      keepOpen(kept, kind, open);
       options.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
     };
@@ -462,6 +475,7 @@ function potionPicker(character, carried, use, onChange) {
       );
     };
     const chooser = h('div', { class: 'potion-kind-box' }, toggle, options);
+    if (kept.open.has(kind)) setOpen(true);
     const show = () => {
       headArt.replaceChildren(art(chosen()));
       value.textContent = t('{count} z {all}', { count: count(), all: limit() });
