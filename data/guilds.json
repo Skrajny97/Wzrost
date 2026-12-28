@@ -140,6 +140,7 @@
       "donateTitle": "Wpłacić na {name}?",
       "donateText": "Wpłacasz {amounts}. Wpłaty nie wracają.",
       "goldAmount": "{count} złota",
+      "bonusesTitle": "Premie dla każdego członka",
       "whoGave": "Kto ile wpłacił",
       "goldGenitive": "złota",
       "enough": "{what} na ten budynek starczy już do najwyższego poziomu.",

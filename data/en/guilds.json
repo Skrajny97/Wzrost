@@ -91,6 +91,7 @@
       "donateTitle": "Donate to the {name}?",
       "donateText": "You donate {amounts}. Donations are not returned.",
       "goldAmount": "{count} gold",
+      "bonusesTitle": "Bonuses for every member",
       "whoGave": "Who gave what",
       "goldGenitive": "gold",
       "enough": "{what} for this building is already enough for the highest level.",

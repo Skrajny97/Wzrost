@@ -66316,3 +66316,365 @@ a.board-place:active > .board-place-name {
 .forge-lines strong {
   color: var(--leaf);
 }
+
+/* The Laboratorium's technologies as pockets (guild-seat.js), four in a row: a picture, its
+   level, its name and, on the bottom edge, how much of the next level is collected. A
+   preferred one is in gold with a banner in its corner. */
+.seat-pockets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+}
+
+.seat-pocket {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px 10px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.seat-pocket[aria-selected='true'] {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 50% 30%, rgba(224, 184, 76, 0.24), #0b0f0a 75%);
+  color: var(--text);
+}
+
+.seat-pocket-art {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.seat-pocket-art :is(img, svg, .guild-technology-icon) {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.seat-pocket-flag {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 22px;
+  border-radius: 0 0 4px 4px;
+  background: var(--gold);
+  color: #1c1608;
+}
+
+.seat-pocket-level {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.seat-pocket-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.seat-pocket-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--bg-deep);
+}
+
+.seat-pocket-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+@media (max-width: 359px) {
+  .seat-pockets {
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .seat-pocket-name {
+    font-size: 11.5px;
+  }
+}
+
+/* The technology open under them. */
+.guild-seat-top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.guild-seat-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 45%, rgba(110, 160, 90, 0.22), var(--bg-deep) 75%);
+}
+
+.guild-seat-art :is(img, svg) {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.guild-seat-name-box {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guild-seat-line {
+  color: var(--text-muted);
+}
+
+/* The window with the bonuses of all the technologies. */
+.seat-bonuses {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat-bonuses li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.seat-bonus-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.seat-bonus-art :is(img, svg, .guild-technology-icon) {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.seat-bonuses b,
+.seat-bonuses b + span {
+  display: block;
+}
+
+/* The Kącina (guild-shrine.js): the week's patron with its seal, then the three gods of the
+   vote side by side and the one looked at under them. */
+.guild-shrine {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shrine-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--gold);
+  font-size: 19px;
+}
+
+.shrine-title small {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.shrine-patron,
+.shrine-vote {
+  display: grid;
+  gap: 10px;
+}
+
+.shrine-patron-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.shrine-bust {
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.shrine-bust img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.shrine-patron-art {
+  position: relative;
+  flex: none;
+  width: 100px;
+}
+
+.shrine-patron-art .shrine-bust {
+  border-color: var(--gold);
+}
+
+.shrine-seal {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+}
+
+.shrine-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.shrine-name strong {
+  font-size: 18px;
+}
+
+.shrine-name span {
+  color: var(--text-muted);
+}
+
+.shrine-bonus {
+  margin: 4px 0 0;
+  color: var(--gold);
+}
+
+.shrine-domain,
+.shrine-voters {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+}
+
+.shrine-gods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 150px));
+  justify-content: center;
+  gap: 10px;
+}
+
+.shrine-god {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  justify-items: stretch;
+  align-content: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shrine-god .shrine-bust {
+  opacity: 0.8;
+}
+
+.shrine-god b {
+  margin-top: 3px;
+  font-size: 16px;
+}
+
+.shrine-god small {
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.shrine-god--leading small {
+  color: var(--gold);
+}
+
+.shrine-god[aria-selected='true'] {
+  color: var(--text);
+}
+
+.shrine-god[aria-selected='true'] .shrine-bust {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+  opacity: 1;
+}
+
+.shrine-mine {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #35613a;
+  color: #fff;
+}
+
+.shrine-open {
+  padding: 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+}
+
+.shrine-cast {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.shrine-status {
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .shrine-cast {
+  width: auto;
+  min-width: 220px;
+}
+
+/* On a computer the god looked at stands beside the three. */
+:root[data-layout='desktop'] .shrine-vote {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+:root[data-layout='desktop'] .shrine-vote > :not(.shrine-gods, .shrine-open) {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .shrine-gods {
+  grid-template-columns: repeat(3, 112px);
+}
