@@ -13,6 +13,9 @@
 //   wieze      where they stand in the Wieża Przymierzy, how many times
 //              stronger their helpers make it (towerHelp), and how far each
 //              gets from there under today's rules and under each set.
+// A set of the Labirynt with `scales` is played with its table so many times
+// over, band by band, to see which strength brings the same parties as far
+// as today's rules do.
 // Takes nothing but SELECT. The repository and its logs are public: only sums
 // and middles of groups of at least GROUP characters, no name, no id, nothing
 // of one player. An error is told by its place in the code alone.
@@ -42,12 +45,21 @@ readFeatures(varsOf());
 const plain = content();
 const setup = JSON.parse(readFileSync(new URL('./fit-census.json', import.meta.url), 'utf8'));
 
-// The Labirynt of a set: today's, or without the fit and with a table of its
-// own by the class level (`table`), the rest of its rules as in the data or
-// as the set says (`rules`).
-const labyrinthOf = (set) => (set.today ? plain : { ...plain, labyrinth: { ...plain.labyrinth, ...(set.rules ?? {}), fit: undefined, strengthByLevel: set.table } });
+// The Labirynt of a set for a class level: today's, or without the fit and
+// with a table of its own by the class level (`table`, [blow, HP] `times`
+// over), an elite's and a guardian's blow a part of it (`lone`, by the class
+// level), the rest of its rules as in the data or as the set says (`rules`).
+const labyrinthOf = (set, classLevel) => {
+  if (set.today) return plain;
+  const { eliteStrength, guardianStrength } = { ...plain.labyrinth, ...(set.rules ?? {}) };
+  const [blow, hp] = engine.strengthAt(classLevel, set.table).map((one) => one * (set.times ?? 1));
+  const [part] = engine.strengthAt(classLevel, set.lone);
+  const alone = ([damage, health]) => [damage * part, health];
+  return { ...plain, labyrinth: { ...plain.labyrinth, ...(set.rules ?? {}), fit: undefined, strengthByLevel: [[1, blow, hp]], eliteStrength: alone(eliteStrength), guardianStrength: alone(guardianStrength) } };
+};
 const towerOf = (set) => (set.today ? plain : { ...plain, towers: { ...plain.towers, perFighter: 0, strengthByLevel: { ...plain.towers.strengthByLevel, party: set.party } } });
-const labyrinths = setup.labyrinth.map((set) => ({ ...set, game: labyrinthOf(set) }));
+// A set with `scales` is one set for each of them, its table so many times over.
+const labyrinths = setup.labyrinth.flatMap((set) => (set.scales ? set.scales.map((times) => ({ ...set, name: `${set.name} ×${times}`, times })) : [set]));
 const towers = setup.tower.map((set) => ({ ...set, game: towerOf(set) }));
 
 const quantile = (list, part) => {
@@ -130,7 +142,10 @@ function labyrinthJob({ row, items, days }) {
   const character = engineCharacter(row);
   const companions = going(row);
   const power = engine.gearPower(character, items, plain, { bare: true });
-  const found = labyrinths.map((set) => days.map((day, index) => playDay({ character, equipped: items, companions, day, seed: `fit-census:${index}`, game: set.game, today: Boolean(set.today) })));
+  const found = labyrinths.map((set) => {
+    const game = labyrinthOf(set, character.classLevel);
+    return days.map((day, index) => playDay({ character, equipped: items, companions, day, seed: `fit-census:${index}`, game, today: Boolean(set.today) }));
+  });
   const now = labyrinths.findIndex((set) => set.today);
   const fit = now >= 0 ? quantile(found[now].map((one) => one.fit), 0.5) : 1;
   return {
@@ -271,6 +286,14 @@ async function main() {
     }
   }
   const small = (n) => (n > 0 && n < GROUP ? `<${GROUP}` : String(n));
+  // Who really goes into the Wieża Przymierzy, by its reports of 3 days.
+  const entries = [];
+  if (part !== 'labirynt') {
+    for (let start = 0; start < ids.length; start += 25) {
+      const batch = ids.slice(start, start + 25);
+      entries.push(...await select(`SELECT character_id AS c, json_extract(data, '$.tower.id') AS tower, json_array_length(data, '$.tower.partners') AS partners, json_array_length(data, '$.tower.companions') AS companions, json_extract(data, '$.tower.floor') AS floor, json_extract(data, '$.tower.won') AS won FROM reports WHERE kind = 'tower' AND character_id IN (${batch.map(() => '?').join(', ')}) AND created_at > ?`, [...batch, now - 3 * DAY]));
+    }
+  }
   console.log(`Postacie od 30. poziomu z ostatnich 7 dni: ${ids.length}; dni Labiryntu w raportach: ${came.size}; mapy dni ${days.join(', ')}`);
 
   const jobs = [];
@@ -333,8 +356,20 @@ async function main() {
       measured(label(band), list);
       for (const count of [0, 1, 2]) if (list.filter((one) => one.companions === count).length >= GROUP) measured(`${label(band)} towarzyszy ${count}`, list.filter((one) => one.companions === count));
     }
+    // Each scale of a table, band by band: how far the same parties come.
+    const FINE = [[30, 36], [37, 44], [45, 52], [53, 59], [60, 68], [69, 79], [80, 94], [95, 109], [80, 109], [110, 149], [150, 199], [200, 239], [240, 269], [270, 299], [200, 999], [240, 999]];
+    const far = (list, index) => `${cleared(list.flatMap((one) => one.sets[index].cleared))} ${number(mean(list.map((one) => mean(one.sets[index].cleared))))}`;
+    for (const band of FINE) {
+      const list = inBand(lab, band);
+      const groups = [['', list], ...[0, 1, 2].map((count) => [` towarzyszy ${count}`, list.filter((one) => one.companions === count)])];
+      for (const [name, some] of groups) {
+        if (some.length < GROUP) continue;
+        labyrinths.forEach((set, index) => { if (set.today || set.times) console.log(`  SI ${label(band)}${name} (${some.length}, poziom klasy ${quantile(some.map((one) => one.classLevel), 0.5)}) | ${set.name}: ${far(some, index)}`); });
+      }
+    }
     console.log('Całe dni tych samych drużyn, % dni z ukończonym 1./2./3./Piekielnym');
     labyrinths.forEach((set, index) => {
+      if (set.times) return;
       const days_ = (list) => list.flatMap((one) => one.sets[index].cleared);
       const line = (title, list) => (list.length < GROUP ? null : console.log(`  DN ${set.name} | ${title}: ${list.length}, ${cleared(days_(list))}`));
       for (const band of BANDS) {
@@ -368,7 +403,7 @@ async function main() {
     });
     const base = labyrinths.findIndex((set) => set.today);
     if (base >= 0) labyrinths.forEach((set, index) => {
-      if (index === base) return;
+      if (index === base || set.times) return;
       const change = (list) => list.map((one) => mean(one.sets[index].cleared) - mean(one.sets[base].cleared));
       const line = (title, list) => {
         if (list.length < GROUP) return;
@@ -393,6 +428,14 @@ async function main() {
     const FLOORS = [[1, 25], [26, 50], [51, 100], [101, 150], [151, 200], [201, 250], [251, 300], [301, 350], [351, 420], [421, 9999]];
     const floorLabel = ([from, to]) => (to === 9999 ? `${from}+` : `${from}–${to}`);
     console.log(`  W0 postaci od ${plain.unlocksById.towers.level}. poziomu: ${climbs.length}, z choć jednym piętrem ${climbs.filter((one) => one.best > 0).length}; wejść w 7 dni ${[...tried.values()].reduce((sum, one) => sum + one.tries, 0)}, wygranych ${[...tried.values()].reduce((sum, one) => sum + one.won, 0)}, postaci ${tried.size}`);
+    const real = entries.filter((one) => one.tower === 'party');
+    for (const band of [[1, 9999], [1, 50], [51, 150], [151, 300], [301, 9999]]) {
+      for (const [partners, companions] of [[0, 1], [0, 2], [1, 0], [1, 1], [2, 0]]) {
+        const list = real.filter((one) => one.floor >= band[0] && one.floor <= band[1] && one.partners === partners && one.companions === companions);
+        const who = new Set(list.map((one) => one.c)).size;
+        if (who > 0) console.log(who < GROUP ? `  WE piętra ${band.join('–')}, graczy obok ${partners}, towarzyszy ${companions}: mniej niż ${GROUP} postaci` : `  WE piętra ${band.join('–')}, graczy obok ${partners}, towarzyszy ${companions}: postaci ${who}, wejść ${list.length}, wygranych ${Math.round((100 * list.filter((one) => one.won).length) / list.length)}%`);
+      }
+    }
     console.log('Ile razy pomocnicy wzmacniają dziś stwory (ćwiartki), według piętra, na które postać teraz wchodzi');
     const all = climbs.flatMap((one) => Object.entries(one.ways).map(([way, what]) => ({ way, classLevel: one.classLevel, best: one.best, ...what })));
     for (const way of ['party', 'companions']) {
