@@ -11,7 +11,7 @@ export const CAMP = {
   // The ground at each look of the camp's level, the Warownia's last.
   grounds: ['ground-young', 'ground-middle', 'ground-camp', 'ground-fort'],
   // The looks of the house from outside, but the plain one.
-  outside: ['thatch', 'red', 'white'],
+  outside: ['thatch', 'red', 'white', 'carved'],
   // The lamps on winter's string: the middle of each and its colour.
   lamps: [[223, 406, 'red'], [232, 408, 'green'], [242, 410, 'blue'], [252, 412, 'yellow'], [261, 414, 'red'], [271, 414, 'green'], [281, 414, 'blue'], [290, 412, 'yellow'], [300, 410, 'red'], [310, 408, 'green'], [319, 406, 'blue']],
   // The camp's own look and each look of the whole camp. `looks`: the boxes of

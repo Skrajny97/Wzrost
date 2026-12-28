@@ -50,9 +50,9 @@ class Folder:
         write(toned(image, tone), path)
         self.size += os.path.getsize(path)
 
-    def close(self):
-        """What is no longer drawn goes only now: a server that watches the folder (npm run dev) stops when a picture it is about to read is gone."""
-        for old in set(os.listdir(self.path)) - {f'{name}.png' for name in self.written}:
+    def close(self, others=()):
+        """What is no longer drawn goes only now: a server that watches the folder (npm run dev) stops when a picture it is about to read is gone. `others`: pictures another script puts there, which stay."""
+        for old in set(os.listdir(self.path)) - {f'{name}.png' for name in (*self.written, *others)}:
             os.remove(os.path.join(self.path, old))
 
 

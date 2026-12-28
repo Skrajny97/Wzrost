@@ -1293,8 +1293,10 @@ function checkInvasions(data, { rarities }) {
 // the first and none of them free, what a level gives for each level, and the
 // toll, the wall, the guests, the visits and the hours each in its own room
 // alone; slots of ids of their own in rooms there are, whose looks begin with the
-// plain one and then cost what the Wystrój counts from and to; a Wystrój that
-// never falls with a level; the day's gathering by rising levels, a share and
+// plain one and then cost what the Wystrój counts from and to, but for those it
+// gives; a Wystrój that never falls with a level; its gifts by rising steps, none
+// of them a guest's, each one thing there is, a look given once and once only, and
+// a title for just that much Wystrój; the day's gathering by rising levels, a share and
 // drops for the oak for each level of the main room; and the guests, one there
 // from the start, each asking for a resource too, no worse than those before it,
 // within what any of them may leave and with something to leave whatever it asks.
@@ -1338,13 +1340,30 @@ function checkHouse(data) {
     if (room !== undefined && !rooms.some((one) => one.id === room)) said(`${id}: nie ma izby ${room}`);
     uniqueIds(errors, `house (${id})`, looks);
     looks.forEach((look, index) => {
-      if ((index === 0) !== (look.cost === undefined)) said(`${id}: ${look.id}: za darmo jest tylko pierwszy wygląd`);
+      if ((index === 0) !== (!look.cost && !look.gift) || (look.cost && look.gift)) said(`${id}: ${look.id}: za darmo jest tylko pierwszy wygląd, a każdy inny ma cenę albo jest prezentem`);
+      const given = decor.gifts.filter((gift) => gift.slot === id && gift.look === look.id).length;
+      if (given !== (look.gift ? 1 : 0)) said(`${id}: ${look.id}: prezentem (decor.gifts) jest ${given} razy, a ma być ${look.gift ? 1 : 0}`);
       const price = Object.values(look.cost ?? {}).reduce((sum, amount) => sum + amount, 0);
       if (look.cost && (price < decor.look.from || price > decor.look.to)) said(`${id}: ${look.id}: cena ${price} jest poza ${decor.look.from}–${decor.look.to}`);
     });
   }
   if (decor.look.most < decor.look.least || decor.look.to <= decor.look.from) said('decor.look: Wystrój i cena muszą rosnąć');
   if (decor.trophy.length !== levels + 1 || decor.trophy.some((one, index) => index > 0 && one < decor.trophy[index - 1])) said(`decor.trophy: ma być ${levels + 1} liczb, od domu jeszcze bez izby łowcy, żadna mniejsza od poprzedniej`);
+  uniqueIds(errors, 'house (decor.gifts)', decor.gifts);
+  if (!rising(decor.gifts.map((gift) => gift.at)) || decor.gifts.some((gift) => guests.some((one) => one.from === gift.at))) said('decor.gifts: progi mają rosnąć, a żaden nie może być progiem gości');
+  for (const { id, at, slot, look, ...gift } of decor.gifts) {
+    const there = {
+      timePoints: () => true,
+      rarity: (rarity) => data.rarities.some((one) => one.id === rarity),
+      cosmetic: (cosmetic) => data.cosmetics.items.some((one) => one.id === cosmetic && one.event === 'house'),
+      achievement: (title) => data.achievements.groups.flatMap((group) => group.list).some((one) => one.id === title && one.count === 'houseDecor' && one.target === at),
+    };
+    const own = Object.keys(there).filter((kind) => gift[kind] !== undefined);
+    if (own.length + (slot && look ? 1 : 0) !== 1 || Boolean(slot) !== Boolean(look)) said(`decor.gifts: ${id}: ma być jedną rzeczą`);
+    for (const kind of own) if (!there[kind](gift[kind])) said(`decor.gifts: ${id}: nie ma takiej rzeczy: ${kind} ${gift[kind]}`);
+    if (slot && !slots.some((one) => one.id === slot && one.looks.some((each) => each.id === look && each.gift))) said(`decor.gifts: ${id}: nie ma wyglądu ${slot} ${look} oznaczonego jako prezent`);
+    if ((gift.name === undefined) !== (gift.timePoints !== undefined)) said(`decor.gifts: ${id}: nazwę ma każdy prezent oprócz Punktów Czasu`);
+  }
   if (guest.gathered.some((point, index) => index > 0 && point.level <= guest.gathered[index - 1].level)) said('guest.gathered musi iść po poziomach');
   if (guest.share.length !== levels || guest.share.some(([from, to]) => from > to)) said(`guest.share: ma być ${levels} par od i do`);
   if (guest.acorn.length !== levels || guest.acorn.some((one, index) => index > 0 && one < guest.acorn[index - 1])) said(`guest.acorn: ma być ${levels} liczb, żadna mniejsza od poprzedniej`);

@@ -62528,6 +62528,26 @@ a.board-place:active > .board-place-name {
   background-color: rgba(16, 21, 13, 0.6);
 }
 
+/* As high with the button of a gift that waits as without it, so that the tiles
+   stay under the finger. */
+.great-road--house .great-next {
+  min-height: 114px;
+}
+
+.great-road--house .great-next-words .button {
+  margin-top: 2px;
+}
+
+/* A gift that waits: the gold dot of the game's tabs over its tile. */
+.great-tile-art > .community-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 2px #14100c;
+}
+
 .house-likes {
   white-space: nowrap;
 }
@@ -62797,7 +62817,8 @@ a.board-place:active > .board-place-name {
 }
 
 /* Two rows in every tab of a phone, so that the window keeps its height and
-   the tabs stay under the finger: three over two, two over one, two over two. */
+   the tabs stay under the finger: three over three or two, two over one, two
+   over two. */
 :root:not([data-layout='desktop']) .house-looks {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
@@ -62810,7 +62831,7 @@ a.board-place:active > .board-place-name {
   grid-column: 4 / span 6;
 }
 
-:root:not([data-layout='desktop']) .house-looks--5 > li {
+:root:not([data-layout='desktop']) :is(.house-looks--5, .house-looks--6) > li {
   grid-column: span 4;
 }
 
@@ -62908,6 +62929,13 @@ a.board-place:active > .board-place-name {
   background: rgba(43, 34, 25, 0.75);
   font-family: var(--font-world);
   font-size: clamp(13px, 3.8vw, 15px);
+}
+
+/* One that the Wystrój gives says from how much of it. */
+.house-look-gift {
+  font-family: var(--font-world);
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.2;
 }
 
 .house-look-price .house-amount {

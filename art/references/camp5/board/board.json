@@ -864,7 +864,8 @@
   "looks": [
    "thatch",
    "red",
-   "white"
+   "white",
+   "carved"
   ]
  },
  "states": {

@@ -133,7 +133,7 @@
           "put": { "$ref": "#/definitions/text", "description": "Przycisk przy wyglądzie, który już się ma: słowo pasujące do tego miejsca." },
           "looks": {
             "type": "array",
-            "description": "Wyglądy po kolei: pierwszy zwykły i za darmo (bez cost), każdy następny kupowany raz. Pusta lista, dopóki nie ma rysunków.",
+            "description": "Wyglądy po kolei: pierwszy zwykły i za darmo (bez cost), każdy następny kupowany raz albo dany raz w prezencie (gift). Pusta lista, dopóki nie ma rysunków.",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -146,7 +146,8 @@
                   "minProperties": 1,
                   "additionalProperties": false,
                   "properties": { "wood": { "type": "integer", "minimum": 1 }, "stone": { "type": "integer", "minimum": 1 } }
-                }
+                },
+                "gift": { "const": true, "description": "Prezent za Wystrój (decor.gifts): nie da się go kupić, a sam Wystroju nie dodaje." }
               }
             }
           }
@@ -156,7 +157,7 @@
     "decor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["level", "look", "trophy"],
+      "required": ["level", "look", "trophy", "each", "gifts"],
       "properties": {
         "level": { "type": "integer", "minimum": 1, "description": "Wystrój za każdy poziom domu i każdej izby, która ma poziomy." },
         "look": {
@@ -176,6 +177,28 @@
           "minItems": 1,
           "items": { "type": "number", "minimum": 0 },
           "description": "Wystrój za każde zdobyte trofeum według poziomu izby łowcy, od zerowego, czyli gdy jej jeszcze nie ma. Suma zaokrąglona."
+        },
+        "each": { "type": "integer", "minimum": 1, "description": "Za ile Wystroju dochodzi jeden Punkt Czasu przy codziennym odbiorze." },
+        "gifts": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Prezenty za Wystrój po kolei, każdy raz, gdy Wystrój dojdzie do at. Każdy to jedna rzecz: Punkty Czasu (timePoints), wygląd (slot i look, w slots oznaczony gift), przedmiot dla postaci (rarity), ozdoba ze Sklepu Systemu (cosmetic) albo tytuł osiągnięcia (achievement).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "at"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id", "description": "Po nim postać pamięta, co już odebrała: nie zmieniaj go, także razem z progiem." },
+              "at": { "type": "integer", "minimum": 1 },
+              "name": { "$ref": "#/definitions/text", "description": "Jak okno Wystroju nazywa prezent: {name} to nazwa ozdoby, {title} tytuł. Bez niej Punkty Czasu, które gra liczy słowami sama." },
+              "timePoints": { "type": "integer", "minimum": 1 },
+              "slot": { "$ref": "#/definitions/id" },
+              "look": { "$ref": "#/definitions/id" },
+              "rarity": { "$ref": "#/definitions/id" },
+              "cosmetic": { "$ref": "#/definitions/id" },
+              "achievement": { "$ref": "#/definitions/id" }
+            }
+          }
         }
       }
     },
@@ -342,6 +365,11 @@
             "invalid_look",
             "owned",
             "not_owned",
+            "gift_look",
+            "invalid_gift",
+            "gift_early",
+            "gift_taken",
+            "gift_bag_full",
             "invalid_wall",
             "invalid_answer",
             "no_guest",
@@ -370,6 +398,11 @@
             "invalid_look": { "$ref": "#/definitions/text" },
             "owned": { "$ref": "#/definitions/text" },
             "not_owned": { "$ref": "#/definitions/text" },
+            "gift_look": { "$ref": "#/definitions/text" },
+            "invalid_gift": { "$ref": "#/definitions/text" },
+            "gift_early": { "$ref": "#/definitions/text" },
+            "gift_taken": { "$ref": "#/definitions/text" },
+            "gift_bag_full": { "$ref": "#/definitions/text" },
             "invalid_wall": { "$ref": "#/definitions/text" },
             "invalid_answer": { "$ref": "#/definitions/text" },
             "no_guest": { "$ref": "#/definitions/text" },

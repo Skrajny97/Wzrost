@@ -169,6 +169,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['frame-guild-banner', 'frame', 'Ramka Sztandaru', undefined, 'guild'],
         // The rewards of the Najazdy, only for the Odłamki Szczeliny (invasions.js).
         ['frame-rift', 'frame', 'Ramka Szczeliny', undefined, 'invasions'],
+        // A gift of the Chata's Wystrój (house.js; the author, 28.12.2026).
+        ['frame-carved-beam', 'frame', 'Rzeźbiona belka', undefined, 'house'],
         ['bg-szczodre', 'background', 'Szczodre Gody', undefined, 'winter'],
         ['bg-andrzejki', 'background', 'Wieczór andrzejkowy', undefined, 'andrzejki'],
         ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],

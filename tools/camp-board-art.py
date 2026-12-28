@@ -143,7 +143,8 @@ def main():
     skins = {skin: drawn_in(plan, art, skin) for skin in ['own', *plan['skins']]}
     for look, state in STYLES.items():
         art.keep(piece_of(plan, state), None, f'style-{look}', 'painted')
-    art.close()
+    # The card of „Stary Obóz” is old-camp-art.py's.
+    art.close(['style-old'])
     lights = plan['winter']['lights']
     lamps = [[lights['x'] + x, lights['y'] + y, colour] for x, y, colour in lights['lamps']]
     named = lambda name: js(name) if '-' in name else name

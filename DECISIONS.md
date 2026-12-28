@@ -24572,3 +24572,22 @@ Autor przekazał pomysł gracza (27.12.2026): „Proponuje dodać jakieś wewnę
 **Wyłączenie flagi** chowa Forum: ogłoszenia działają jak przed nim, a wpisy czekają w bazie.
 
 **Testy:** `test/guild-forum.test.js` (prawa, zasady, granice, dawne ogłoszenia, kropki, moderacja, odejścia, dwie ręce naraz, wiersze z bazy, dwa serwery), `test/guild-forum-page.test.js` (strona), `tools/guild-forum-shots.cjs` (obrazki prawdziwych ekranów) i `tools/layout-check.cjs`.
+
+## Wystrój Chaty: co daje (3759 i 3760, przyjęte 28.12.2026, od 0.8.100)
+
+Autor: „Co dają też Punkty Wystroju? Musimy sprawić by coś dawały”. Do tej pory Wystrój sprowadzał lepszych gości i ustalał miejsce w Rankingu Chat, ale gra nigdzie o tym nie mówiła.
+
+1. **Okno Wystroju** (3759; `src/client/house-decor.js`). „Wystrój” obok nazwy Chaty jest przyciskiem. Okno mówi, ile Punktów Czasu dziennie daje dom i ile Wystrój, a niżej stoją po kolei wszystkie progi: goście, którzy zaczynają zaglądać, i prezenty. Każdy kafelek można stuknąć: widać, co już jest, co czeka na następnym progu i ile brakuje. Okno otwiera się na prezencie do odebrania, a gdy nic nie czeka, na następnym progu.
+2. **Punkty Czasu** (3760-1). Za każde pełne 100 Wystroju dochodzi co dzień jeden (`decor.each` w `data/house.json`), na stałe, do tych za poziom Chaty. Chata ze wszystkimi izbami na najwyższym poziomie daje 17 dziennie zamiast 10, a z kompletem wyglądów i trofeów 30. Ta sama liczba stoi na przycisku nad domem, w oknie i przy budynku w Obozie, a opisy kolejnych poziomów mówią, ile z tego jest za poziom Chaty.
+3. **Prezenty** (3760-2; `decor.gifts`), każdy raz: 200 Wystroju: 120 Punktów Czasu; 350: malowany piec do Izby głównej; 700: Rzeźbiona Chata, nowy wygląd całego domu; 850: legendarny przedmiot dla klasy postaci; 1500: ramka portretu „Rzeźbiona belka”; 2000: tytuł „Gospodarz” („Gospodyni”). Pieca, wyglądu domu, ramki i tytułu nie da się kupić.
+4. **Odbiór.** Prezent czeka pod „Odbierz” tak długo, jak trzeba, więc Chaty, które miały już tyle Wystroju, też dostają swoje. Kropka świeci na jego kafelku, na „Wystroju” i wszędzie tam, gdzie zapalają ją Punkty Czasu Chaty. Odebrane zapisuje sam dom (`gifts` w `houses.state`, po `id` prezentu), jednym zapisem razem z tym, co dostaje postać, więc dwa stuknięcia naraz dadzą prezent raz.
+   - **Wygląd** trafia między inne wyglądy i sam się nie zakłada. Na liście stoi przy nim „Za 350 Wystroju” zamiast ceny, a sam Wystroju nie dodaje.
+   - **Przedmiot** losuje się przy odbiorze: z klasy, poziomu i miejsca, które postać nosi, najpierw z pustych. Gdy plecak jest pełny, prezent czeka.
+   - **Ramka i tytuł** idą tą samą drogą co z wielkich skrzyń Bramy: ramkę zakłada się w Sklepie Systemu, a tytuł w Osiągnięciach. „Gospodarz” jest też osiągnięciem z licznikiem Wystroju, a odebrany w jednym miejscu jest odebrany w obu.
+5. **Rysunki** są z PixelLab (`art/prompts.json`, `settlement`: `house-carved-5b`, `house-carved-rest-a`, `house-carved-cut`, `stove-painted`; `ui`: `frame-carved-beam`), poprawione ręcznie. Rzeźbiona Chata ma pięć poziomów latem i pod śniegiem na nowej planszy oraz własny szczyt, dach i przybudówkę w przekroju (`art/references/camp5/board`, `art/references/chata/levels`). Na „Starym Obozie” i w Obozie przyszłości Chata wygląda po ich swojemu, jak przy każdym innym wyglądzie domu, a okno wyboru o tym mówi.
+6. **Testy:** `test/house.test.js` (progi, liczby 17 i 30, wygląd z prezentu), `test/house-api.test.js` (każdy prezent raz, pełny plecak, tytuł z Osiągnięć, kropka), `test/house-page.test.js` (okno, kropki, lista wyglądów). `tools/validate-data.mjs` pilnuje, że progi rosną, a każdy prezent to jedna rzecz, która istnieje.
+
+## Rozmowy z autorem: wygląd trzech zakładek (3761, przyjęte 28.12.2026, od 0.8.100)
+
+1. **Karta nad listą.** Pomysły, Zapowiedzi i Głosowania mają na górze kartę z obrazkiem i jednym zdaniem, do czego służą, w wyglądzie strony Autorskiego Wglądu, a pod nim zakładki. Pusta lista mówi, na co czeka.
+2. **Kto co zaczyna.** Autor: „Tylko zrób tak ażeby gracze mogli tylko w Pomysłach tworzyć tematy, w Zapowiedziach i Głosowaniach nie.” Serwer nie pozwalał na to już wcześniej, a na stronie przyciski „Nowa zapowiedź” i „Nowe głosowanie” ma tylko autor. Pilnuje tego `test/insight-page.test.js`.

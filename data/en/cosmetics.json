@@ -101,6 +101,10 @@
       "name": "Stone Gate",
       "description": "A stone gate overgrown with moss. The marks on its posts light up one after another, and a light burns in each of its two lanterns. Only from the twentieth great chest of the map beyond the Gate."
     },
+    "frame-carved-beam": {
+      "name": "Carved Beam",
+      "description": "Oak beams carved with leaves and wound with hops, with a bunch of dried herbs. Every few seconds a gleam runs over them. Only for 1500 Decor in your House."
+    },
     "bg-expedition": {
       "name": "Beyond the Gate",
       "description": "The view from the Expedition Gate at night: a road in the mist and the lights of lanterns on it. Only from the first great chest of the map beyond the Gate."

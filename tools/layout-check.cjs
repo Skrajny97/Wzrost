@@ -1962,6 +1962,9 @@ async function main() {
       { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
       ...furnish('garden').slice(1).map((step, index) => (index === 0 ? { ...step, anew: true, tap: '[data-room="garden"]' } : step)),
       { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
+      // What its Wystrój gives: first a gift that waits, then the longest of them.
+      { name: 'Wystrój', anew: true, tap: '.house-badge--open', script: true, ready: '.great-tile', words: true },
+      { name: 'ramka za Wystrój', tap: '#sheet .great-tile:nth-child(9)', script: true, ready: '#sheet .great-next .button', words: true },
     ];
   }
   if (SWEEP) SCREENS.push(...MORE);

@@ -53,7 +53,7 @@ export function featGains(db, characterId, gains, when = null) {
 // its Kultywacja and the creatures it met. Lands by their Polish names (the
 // data's `land`), whatever the page's language.
 export async function factsOf(db, row, now) {
-  const [cards, arena, member, friends, podium, greatChests] = await db.batch([
+  const [cards, arena, member, friends, podium, greatChests, house] = await db.batch([
     // Its own cards only, as the Encyklopedia counts them (ownCardCollection
     // in cards.js): those from others leave the counts as they were.
     db.prepare('SELECT monster_id FROM cards WHERE character_id = ? AND copies > traded').bind(row.id),
@@ -66,6 +66,8 @@ export async function factsOf(db, row, now) {
     db.prepare('SELECT MIN(place) AS best FROM arena_weeks WHERE character_id = ?').bind(row.id),
     // The great chests of the Mapa za Bramą it opened (guild-map.js).
     db.prepare('SELECT COUNT(*) AS n FROM guild_map_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at),
+    // The Wystrój of its Chata (house.js).
+    db.prepare('SELECT decor FROM houses WHERE character_id = ?').bind(row.id),
   ]);
   const polish = contentIn('pl');
   const feats = JSON.parse(row.feats ?? '{}');
@@ -126,6 +128,7 @@ export async function factsOf(db, row, now) {
     towerFloor: Math.max(0, ...towers.map(Number).filter(Number.isFinite)),
     streaks: row.streak_done ?? 0,
     greatChests: greatChests.results[0]?.n ?? 0,
+    houseDecor: house.results[0]?.decor ?? 0,
     shown: { landCards: best },
   };
   // Each land's own count (achievementFact): the Łysogóry's explorer and
