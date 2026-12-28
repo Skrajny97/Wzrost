@@ -548,7 +548,7 @@
         "midnight": "at midnight",
         "at": "at {until}",
         "roles": { "guard": "defender", "healer": "healer", "attack": "attackers" },
-        "free": { "mine": "for you", "guard": "for a Warrior", "healer": "for a Cleric", "attack": "free", "lacking": "missing" },
+        "free": { "mine": "for you", "guard": "for a Warrior", "healer": "for a Cleric who heals", "attack": "free", "lacking": "missing" },
         "leader": { "male": "leader", "female": "leader" },
         "levels": "lvl {from}–{to}",
         "passed": "road: {done} of {all}",
@@ -566,14 +566,14 @@
           "account": "your other character is in it",
           "full": "complete",
           "guard": "looking for a Warrior",
-          "healer": "looking for a Cleric",
-          "both": "looking for a Warrior and a Cleric"
+          "healer": "looking for a healer",
+          "both": "looking for a Warrior and a healer"
         },
         "found": { "text": "You can also create your own team and lead it.", "first": "Your guild has no team yet. Create the first one and lead it.", "button": "Create a team" },
         "small": {
           "title": "You cannot set out yet",
           "text": "An expedition needs a defender and a healer. Your guild is missing {who} right now.",
-          "who": { "guard": "a Warrior", "healer": "a Cleric" },
+          "who": { "guard": "a Warrior", "healer": "a Cleric who heals" },
           "and": " and ",
           "apart": "An expedition needs a defender and a healer of similar class level. They may be at most {spread} levels apart, and {highSpread} above level {above}.",
           "have": "Who you already have",
@@ -590,7 +590,7 @@
         "counting": "Chance to win: …",
         "go": "Set out",
         "alone": "Without your sign the team sets out {when}.",
-        "lacking": { "guard": "You cannot set out without a defender. Any Warrior can be one.", "healer": "You cannot set out without a healer. Any Cleric can be one." },
+        "lacking": { "guard": "You cannot set out without a defender. Any Warrior can be one.", "healer": "You cannot set out without a healer. Any Cleric can be one but the Inquisitor and its later forms." },
         "went": "Your team has already set out today. The next expedition is tomorrow.",
         "waits": "{name} gives the sign to set out. Without it you set out on your own {when}.",
         "off": "The team has set out! It will be back at {until}.",
@@ -646,7 +646,7 @@
           "part": "If the boss holds out, the great chest comes on Monday. The more HP you take off the boss, the more there will be in it."
         },
         "how": [
-          "A team has five seats: for a defender, a healer and three attackers. Any Warrior can be the defender, any Cleric the healer, and any class can attack.",
+          "A team has five seats: for a defender, a healer and three attackers. Any Warrior can be the defender, any Cleric but the Inquisitor and its later forms the healer, and any class can attack.",
           "Without a defender or a healer the team does not set out. There may be fewer than three attackers, and then you meet fewer foes.",
           "The class levels in one team may be at most {spread} apart, and {highSpread} above level {above}.",
           "Whoever creates a team leads it: accepts requests and gives the sign to set out. Requests without an answer are accepted by themselves at the end of the day while there are free seats, and then the team sets out without a sign.",

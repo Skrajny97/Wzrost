@@ -138,7 +138,7 @@ describe('the teams through the API', () => {
   test('a guild that can make no team sees whom it lacks', async () => {
     const alone = await view('ada');
     assert.deepEqual(alone.week.small.lacks, ['healer']);
-    assert.equal(alone.week.small.text, 'Do wyprawy potrzeba obrońcy i uzdrowiciela. W Twojej gildii brakuje teraz Kleryka.');
+    assert.equal(alone.week.small.text, 'Do wyprawy potrzeba obrońcy i uzdrowiciela. W Twojej gildii brakuje teraz Kleryka, który leczy.');
     assert.deepEqual(alone.week.small.seats.map((one) => one?.name ?? null), ['Ada', null, null, null, null]);
     assert.equal(alone.week.small.invite, true);
     assert.equal(alone.week.places.length, 4);
@@ -150,7 +150,10 @@ describe('the teams through the API', () => {
     const apart = await view('ada');
     assert.deepEqual(apart.week.small.lacks, []);
     assert.match(apart.week.small.text, /najwyżej 50 poziomów, a powyżej 100\. poziomu 75\.$/);
-    await run("UPDATE characters SET class_level = 60 WHERE name = 'Borys'");
+    // Nor is one near enough who never heals (the author, 28.12.2026).
+    await run("UPDATE characters SET class_level = 60, evolution = 'inquisitor' WHERE name = 'Borys'");
+    assert.deepEqual((await view('ada')).week.small.lacks, ['healer']);
+    await run("UPDATE characters SET evolution = NULL WHERE name = 'Borys'");
     const made = await view('ada');
     assert.equal(made.week.small, undefined);
     assert.deepEqual(made.week.teams, []);

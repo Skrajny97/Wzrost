@@ -40,25 +40,56 @@ const rules = content.guilds.map.teams;
 const HOUR = 3600000;
 
 describe('the seats', () => {
+  // People by their class, or by a form: "inquisitor" is a Kleryk of that form.
+  const person = (id) => (content.evolutionsById[id] ? { classId: content.evolutionsById[id].classId, evolution: id } : { classId: id });
+  const people = (...ids) => ids.map(person);
+
   test('the first Wojownik guards, the first Kleryk heals, the others strike in the order they came', () => {
     assert.deepEqual(teamSeats([], content), [null, null, null, null, null]);
-    assert.deepEqual(teamSeats(['mage', 'cleric', 'warrior', 'cleric', 'warrior'], content), [2, 1, 0, 3, 4]);
-    assert.deepEqual(teamSeats(['mage', 'shadow'], content), [null, null, 0, 1, null]);
-    // Six, or four who strike, do not fit.
-    assert.equal(teamSeats(['mage', 'mage', 'mage', 'mage'], content), null);
-    assert.equal(teamSeats(['warrior', 'warrior', 'warrior', 'warrior', 'warrior'], content), null);
+    assert.deepEqual(teamSeats(people('mage', 'cleric', 'warrior', 'cleric', 'warrior'), content), [2, 1, 0, 3, 4]);
+    assert.deepEqual(teamSeats(people('mage', 'shadow'), content), [null, null, 0, 1, null]);
+    // Six do not fit.
+    assert.equal(teamSeats(people('warrior', 'cleric', 'mage', 'mage', 'mage', 'mage'), content), null);
     // The Kleryk who struck heals once the other one is gone.
-    assert.deepEqual(teamSeats(['warrior', 'cleric'], content), [0, 1, null, null, null]);
+    assert.deepEqual(teamSeats(people('warrior', 'cleric'), content), [0, 1, null, null, null]);
   });
 
   test('a seat for one more, and what a team lacks', () => {
-    assert.equal(seatFor(['warrior'], 'cleric', content), 1);
-    assert.equal(seatFor(['warrior', 'cleric'], 'cleric', content), 2);
-    assert.equal(seatFor(['warrior', 'mage', 'mage', 'mage'], 'archer', content), -1);
-    assert.equal(seatFor(['warrior', 'mage', 'mage', 'mage'], 'cleric', content), 1);
+    const seat = (one, ...ids) => seatFor(people(...ids), person(one), content);
+    assert.equal(seat('cleric', 'warrior'), 1);
+    assert.equal(seat('cleric', 'warrior', 'cleric'), 2);
+    assert.equal(seat('archer', 'warrior', 'mage', 'mage', 'mage'), -1, 'a fourth who strikes');
+    assert.equal(seat('cleric', 'warrior', 'mage', 'mage', 'mage'), 1);
     assert.deepEqual(teamLacks([], content), ['guard', 'healer']);
-    assert.deepEqual(teamLacks(['cleric', 'mage'], content), ['guard']);
-    assert.deepEqual(teamLacks(['cleric', 'warrior'], content), []);
+    assert.deepEqual(teamLacks(people('cleric', 'mage'), content), ['guard']);
+    assert.deepEqual(teamLacks(people('cleric', 'warrior'), content), []);
+  });
+
+  // The author, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć
+  // roli healera, źle to ustawiłeś”.
+  test('the Inkwizytor and every later form of it strikes and never heals', () => {
+    const { except } = rules.seats.find(({ role }) => role === 'healer');
+    for (const id of except) assert.ok(content.evolutionsById[id].classId === 'cleric' && !content.evolutionsById[id].from, `${id} begins a line of the Kleryk`);
+    const line = [];
+    for (let form = content.evolutionsById.inquisitor; form; form = content.evolutions.find((one) => one.from === form.id)) line.push(form.id);
+    assert.ok(line.length >= 5);
+    for (const id of line) {
+      assert.deepEqual(teamSeats(people('warrior', id), content), [0, null, 1, null, null], id);
+      assert.deepEqual(teamLacks(people('warrior', id), content), ['healer'], id);
+      assert.equal(seatFor(people('warrior', 'mage', 'mage', 'mage'), person(id), content), -1, id);
+      assert.deepEqual(guildLacks([{ ...person('warrior'), classLevel: 80 }, { ...person(id), classLevel: 80 }], content), { roles: ['healer'], apart: false }, id);
+    }
+    for (const id of ['cleric', 'healer', 'priest', 'archangel', 'seer']) assert.deepEqual(teamLacks(people('warrior', id), content), [], id);
+    // Beside one who heals it is one of the three who strike.
+    assert.deepEqual(teamSeats(people('inquisitor', 'warrior', 'priest'), content), [1, 2, 0, null, null]);
+  });
+
+  test('one who turns into an Inkwizytor in a full team keeps a place in it, and the team waits for a healer', () => {
+    const full = people('warrior', 'inquisitor', 'mage', 'mage', 'mage');
+    assert.deepEqual(teamSeats(full, content), [0, 4, 1, 2, 3]);
+    assert.deepEqual(teamLacks(full, content), ['healer']);
+    assert.equal(seatFor(full, person('priest'), content), -1, 'nobody more comes in until one leaves');
+    assert.equal(seatFor(full.slice(0, 4), person('priest'), content), 1);
   });
 
   test('levels as near as in a band of the Mapa', () => {
