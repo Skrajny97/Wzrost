@@ -4,7 +4,9 @@
 // done with them (accepted by the author on the Skrzynia Konta as 3785, 28.12.2026).
 //
 // The screens that use it:
-// - the Skrzynia Konta (screens/chest.js): "Wyjmij zaznaczone" and "Włóż zaznaczone".
+// - the Skrzynia Konta (screens/chest.js): "Wyjmij zaznaczone" and "Włóż zaznaczone";
+// - the Stół rozbiórki (craft-table.js): "Przerób zaznaczone" of the materials, and the
+//   bar's frame alone around "Rozbierz kilka" (salvagePicker, screens/character.js).
 // The bag's own sale (screens/character.js) has a bar of its own, in the same look.
 //
 // The words of the bar stand in its middle and its two buttons in one row under them (the
@@ -61,7 +63,10 @@ export function markBar({ names, go, goText, onCancel, more = null }) {
   return { node: barFrame(sum, onCancel, go, line, more), update };
 }
 
-/** The bar's frame: how many are marked, what else it says (`rest`), and in one row "Anuluj" and `go`. */
+/**
+ * The bar's frame alone, for "Rozbierz kilka", which fills it in its own words: how many are
+ * marked, what else it says (`rest`), and in one row "Anuluj" and `go`.
+ */
 export const barFrame = (/** @type {HTMLElement} */ sum, /** @type {() => void} */ onCancel, /** @type {HTMLElement} */ go, /** @type {unknown[]} */ ...rest) =>
   h('div', { class: 'sale-bar mark-bar' }, sum, rest, h('div', { class: 'mark-bar-buttons' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: onCancel }), go));
 

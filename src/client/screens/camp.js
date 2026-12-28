@@ -20,7 +20,7 @@ import { BOARD_WIDTH, CORNERSTONE_SPOT, PLOT_HEIGHT, PLOT_WIDTH, boardArt, board
 import { cancelButton, constructionPanel, levelOf, moment, nextLevel, resourceName, runningBuild, underWay, waitingNote } from '../camp-builds.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { costUse, haveText, inChest, withChest } from '../chest-goods.js';
-import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
+import { craftTableSection, leaveTable, materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, formatCountdown, formatNumber } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
@@ -38,7 +38,7 @@ import { closeSheet, confirmAction, guided, meter, openSheet, toast, withButton 
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
 import { blessingSection, claimTraining, collectBeds, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
-import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
+import { byTiers, itemOrder, itemSheet, itemSummary, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 // [Chata]
 import { enterHouse } from './house.js';
@@ -867,6 +867,7 @@ function mountBuilding(container, id) {
   let ticks = [];
   let shownBuild = null;
   fireChoice = null;
+  leaveTable();
   exchangeChoice.amount = null;
   shopChoice.partId = null;
   shopChoice.count = null;
@@ -909,7 +910,7 @@ function mountBuilding(container, id) {
       withChest(['resource'], () => nextLevel(building)),
       // At the camp's top with more to come in the Warownia (618).
       building.beyond && h('p', { class: 'muted small', text: building.beyond }),
-      building.crafts && craftTableSection(ticks, salvagePicker),
+      building.crafts && craftTableSection(ticks, { exchange: building.exchange && { rate: building.exchange.rate, view: () => withChest(['resource'], () => exchangeView(building.exchange)) } }),
       building.upgrades && upgradeList(building),
       // The Warownia's buildings (fortress.js).
       building.training && trainingSection(building.training, ticks),
@@ -935,7 +936,6 @@ function mountBuilding(container, id) {
         building.trade && tradeView(building.trade),
         building.shop && saleView(),
         building.shop && shopView(building.shop),
-        building.exchange && withChest(['resource'], () => exchangeView(building.exchange)),
       ),
     );
     tick(serverNow());
