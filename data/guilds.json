@@ -1978,7 +1978,7 @@
     "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, shrine, Kącina, forum, Forum gildii, tylko z GUILD_FORUM, i chronicle, Kronika), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca (lineConquest, gdy jest w nim Podbój, lineForum, gdy jest w nim Forum). partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war, gdy nie toczy się już liga wojen, to same Krainy pod sztandarem, bo ligę zastępują Oblężenia (1382 A). Póki toczy się liga wylosowana przed Oblężeniami, część pokazuje ją jak dawna zakładka, pod nazwą zakładki. texts: słowa planszy; {…} wypełnia gra.",
     "art": "guild-court",
     "places": [
-      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["members", "guild", "forum", "chronicle", "stall"], "line": "Członkowie, ogłoszenia, ranking, Kronika i Kram", "lineForum": "Członkowie, ogłoszenia, Forum, Kronika i Kram" },
+      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["hall", "members", "guild", "forum", "chronicle", "stall"], "line": "Członkowie, ogłoszenia, ranking, Kronika i Kram", "lineForum": "Członkowie, ogłoszenia, Forum, Kronika i Kram" },
       { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Opiekun tygodnia i głosowanie" },
       { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
@@ -1987,6 +1987,20 @@
       { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój" },
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
+    "hall": {
+      "$comment": "Pierwsza strona Sali Narad (src/client/guild-hall.js, src/server/guild-hall.js; DECISIONS.md, „Sala Narad w kafelkach”; autor, 28.12.2026) zamiast jej pięciu zakładek: kafelek każdej części z jedną linijką o tym, co w niej teraz jest. texts: te linijki; {…} wypełnia gra.",
+      "texts": {
+        "members": "{count} z {size}, w grze: {online}",
+        "applications": "Zgłoszenia: {count}",
+        "guild": "Ogłoszenia, pomoc i ranking",
+        "help": "Czeka na pomoc: {count}",
+        "forum": "Tematy: {count}",
+        "forumNew": "Nowe: {count}",
+        "forumNone": "Nie ma jeszcze tematów",
+        "chronicleNone": "Jeszcze pusta",
+        "stall": "Twoje Znaki: {count}"
+      }
+    },
     "notice": {
       "$comment": "Tablica gildii w kafelkach (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w kafelkach”; autor, 28.12.2026), tylko tam, gdzie NOTICE_TILES jest włączone: zamiast dwóch zakładek opiekun tygodnia z paskiem gildii i dwa kafelki, Próby i Prośby, a na ich stronach kartki na deskach, jak na Tablicy zleceń w Osadzie. texts: słowa, których nie mają same Próby i Prośby (trials.texts i requests.texts); {…} wypełnia gra.",
       "texts": {

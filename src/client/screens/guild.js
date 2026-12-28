@@ -61,6 +61,7 @@ import { guildShrineCard } from '../guild-shrine.js';
 import { mountGuildSiege } from '../guild-siege.js';
 import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
+import { hallOf, mountGuildHall } from '../guild-hall.js';
 // [Tablica gildii]
 import { mountNoticeBoard, NOTICE_PARTS } from '../guild-notice-board.js';
 // [/Tablica gildii]
@@ -177,6 +178,9 @@ export function mountGuildPage(container, context) {
   // its words only there).
   if (board && state.character.guildTag && state.content.guildNotice && NOTICE_PARTS.includes(tab)) return mountNoticeBoard(container, tab);
   // [/Tablica gildii]
+  // Its Sala Narad: the first page with a square for each of its parts, or a part.
+  const hall = board && state.character.guildTag && hallOf(board, tab);
+  if (hall) return mountGuildHall(container, hall, tab, BOARD_MOUNTS);
   if (board && state.character.guildTag) return mountGuildBoard(container, { board, mounts: BOARD_MOUNTS, asked: context?.params?.tab ?? null });
   const heading = pageHeading(t('Gildia'), null, { back: '#/spolecznosc' });
   const art = placeArt(state.content.guildPlace);

@@ -62449,6 +62449,33 @@ button.ranking-guild {
   }
 }
 
+/* The Sala Narad's first page (guild-hall.js): the squares of its parts, with what is
+   there now in two lines at most, as a line of the Kronika may be long. */
+.guild-hall .combat-door-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* On a low computer screen three over two a little smaller, so that all of them are
+   there without scrolling. */
+@media (max-height: 820px) {
+  @container combat-doors (min-width: 540px) {
+    .guild-hall .combat-doors-row {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .guild-hall .combat-door {
+      width: 160px;
+    }
+  }
+}
+
 /* The newest announcement over the guild's gród (guild-notice.js): a slim card in the
    gold of a pinned topic, and the window it opens in while it is new. */
 .guild-newest:empty {
