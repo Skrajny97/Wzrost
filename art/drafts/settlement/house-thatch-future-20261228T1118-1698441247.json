@@ -1,0 +1,14 @@
+{
+  "id": "house-thatch-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a village builder game set in a bright far future, on a plain flat olive green background, clean pixel art with crisp dark outlines, smooth flat shading and few textures, seamless, just as it is sketched: one modern white house at five stages of growth. All its roofs, also the small ones over the porches and the dormer windows, are covered with golden straw-coloured fibre like a perfectly trimmed thatch of the future: long smooth strands laid down the slope in soft bands of golden tones, a straight bound ridge along the top, a clean cut edge along the eaves with a thin glowing cyan strip under it. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-thatch-future.png",
+  "mask": "art/inputs/house-gifts/house-thatch-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}

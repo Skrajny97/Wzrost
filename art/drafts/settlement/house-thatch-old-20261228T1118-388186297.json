@@ -1,0 +1,14 @@
+{
+  "id": "house-thatch-old",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a fantasy village builder game on a plain flat olive green background, fine hand-made pixel art with small pixels, rich textures, light and crisp dark outlines, seamless, just as it is sketched: one log house at five stages of growth, from the big house with an annexe to a small cottage. All its roofs, also the small ones over the porches and the dormer windows, are thatched with thick golden straw: long fine stalks laid down the slope in bundles of slightly different golden and brown tones, a bound ridge of straw along the top, a thick uneven trimmed edge along the eaves with a dark shadow under it. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-thatch-old.png",
+  "mask": "art/inputs/house-gifts/house-thatch-old-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}

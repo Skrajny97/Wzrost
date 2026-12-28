@@ -1,0 +1,14 @@
+{
+  "id": "house-white-old",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a fantasy village builder game on a plain flat olive green background, fine hand-made pixel art with small pixels, rich textures, light and crisp dark outlines, seamless, just as it is sketched: one log house at five stages of growth, from the big house with an annexe to a small cottage. Its walls of round logs are whitewashed: an old uneven coat of warm white lime over the logs, with faint grey joints between the logs showing through it, greyer on the shaded side; the corner posts with the round ends of the logs, the beams between the floors, the balcony and a frame around every window are left in dark bare wood; blue shutters and warm yellow light in the windows. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-white-old.png",
+  "mask": "art/inputs/house-gifts/house-white-old-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
