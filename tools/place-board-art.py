@@ -9,7 +9,8 @@ BOARDS says for each board the folder of its drawings with board.json, the artis
 plan: the size of the board (`width`, `height`) and the columns that must be seen
 (`narrow`), the middle and the foot of each place (`places`) and where the dot of
 something waiting stands in its picture (`dots`), what stands between them
-(`props`, some turned round) and the `torches`, the tones of the ground and of what
+(`props`, some turned round) and the `torches`, which of them have windows, lamps and
+fires (`shines`, `fires`: scene_art.py finds them), the tones of the ground and of what
 stands on it, in summer and in winter, and how the colours are calmed (`calm`) and
 turned grey (`grey`) after them (art/references/osada/WHERE.md, „Colours”). On the
 gród's ground the walls have a tone of their own (`stone`, under its mask), and its
@@ -29,7 +30,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from scene_art import Folder, js, line, toned  # noqa: E402
+from scene_art import Folder, js, line, lit_up, toned  # noqa: E402
 
 ROOT = os.path.join(HERE, '..')
 CLIENT = os.path.join(ROOT, 'src/client')
@@ -77,6 +78,7 @@ def main(board):
     stone = plan.get('stone')
     art = Folder(os.path.join(CLIENT, 'art', folder))
     sizes = {}
+    shines = {}
 
     def opened(name):
         image = Image.open(os.path.join(source, f'{name}.png')).convert('RGBA')
@@ -95,6 +97,7 @@ def main(board):
                 calm.paste(image.crop((0, 0, image.width, flame)), (0, 0))
                 image = calm
             art.keep(image, None, name + suffix, tone)
+            shines[name + suffix] = lit_up(opened(name + suffix), name, plan)
             if grey:
                 art.keep(greyed(image, plan['grey']), None, name + plan['grey']['suffix'] + suffix, tone)
 
@@ -135,6 +138,13 @@ def main(board):
         '  props: [',
         *(f"    {line(dict(art=prop['art'], box=box(prop['art'], *prop['at']), **({'turned': True} if prop.get('turned') else {})))}," for prop in plan['props']),
         '  ],',
+    ]
+    out += [
+        "  // The windows, the lamps and the fires of a picture, for the light on the board",
+        '  // (board-light.js): [column, row, how many pixels, 1 for a fire].',
+        '  shines: {',
+        *(f'    {js(name)}: {js(spots)},' for name, spots in shines.items() if spots),
+        '  },',
     ]
     if torch:
         out += [

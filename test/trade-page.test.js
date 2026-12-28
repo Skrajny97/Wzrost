@@ -85,6 +85,8 @@ before(async () => {
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ method: options.method ?? 'GET', path: String(path), body });
+    // What a thing gives (src/server/chest.js, getGoodsCard).
+    if (String(path).startsWith('/api/goods/card')) return new Response(JSON.stringify({ goods: { kind: 'pantry', key: 'x', count: 1, name: 'x', group: 'dish', description: 'Opis rzeczy.', bonus: '+15% materiałów' } }), { status: 200 });
     if (String(path) === '/api/trade/offer') current = { ...current, version: current.version + 1, mine: saved(body.offer) };
     return new Response(JSON.stringify(String(path).startsWith('/api/trade') ? { trade: current } : {}), { status: 200 });
   };
@@ -189,6 +191,9 @@ describe('the Wymiana as the bag (#417)', () => {
     assert.equal(dialog.open, true);
     assert.deepEqual(texts(dialog, 'item-meta'), ['Masz: 12 szt.']);
     assert.ok(texts(dialog, 'sheet-text').includes('Ile dasz postaci Jaromir?'));
+    // What it gives (thing-card.js), once the server said it.
+    await settled();
+    assert.match(texts(dialog, 'thing-facts')[0], /Opis rzeczy\./);
     const more = dialog.find((node) => node.getAttribute('aria-label') === 'Więcej')[0];
     for (let step = 0; step < 3; step += 1) more.click();
     assert.deepEqual(texts(dialog, 'fire-trade-amount'), ['4 szt.']);

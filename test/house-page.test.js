@@ -2,8 +2,9 @@
 // ekran”). What it is drawn from: every room, every look of every slot and every
 // guest of the data has its pictures in the plan and on the disk. And the screen,
 // on just enough of a page (helpers/narrator-page.js): a room and what its next
-// level takes, a look tried on and bought, the guest, the hunter's wall with its
-// hundreds of trophies, somebody else's house, and the dot on the Obóz.
+// level takes, a look tried on and bought, what the Wystrój gives, the guest,
+// the hunter's wall with its hundreds of trophies, somebody else's house and the
+// way there from a card and from the Znajomi, and the dot on the Obóz.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -14,6 +15,7 @@ import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const { rooms, slots, guests } = content.house;
+const animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
 const ART = new URL('../src/client/art/house/', import.meta.url);
 // A picture's width and height, from the first bytes of its file.
 const sizeOf = (name) => {
@@ -181,6 +183,19 @@ describe('the screen of the Chata', () => {
       camp: { house: { id: 'house', name: 'Chata', level, maxLevel: building.maxLevel, next, queued: [] }, level: { id: 'camp', level: 1 }, buildings: [], queue: [], queueSize: 3, construction: null, ...more },
     };
   };
+  // What the Wystrój gives, as the server tells it (givesView there): the steps of
+  // the guests and of the gifts, those of `taken` taken already.
+  const { gifts } = content.house.decor;
+  const givesAt = (decor, taken = []) => ({
+    daily: { house: 6, decor: Math.floor(decor / 100), each: 100 },
+    steps: [
+      ...[...new Set(guests.map((guest) => guest.from))].filter((at) => at > 0).map((at) => ({ at, guests: guests.filter((guest) => guest.from === at).map(({ id, name }) => ({ id, name })) })),
+      ...gifts.map(({ id, at, name, timePoints, slot, look, rarity, cosmetic }) => ({
+        at,
+        gift: { id, name, taken: taken.includes(id), waits: decor >= at && !taken.includes(id), ...(timePoints ? { kind: 'time', count: timePoints } : look ? { kind: 'look', slot, look } : rarity ? { kind: 'item', color: '#e0a03c', look: 'sabre' } : cosmetic ? { kind: 'frame', look: cosmetic } : { kind: 'title' }) },
+      })),
+    ].sort((a, b) => a.at - b.at),
+  });
   // The house as the server tells it (houseView, src/server/house.js), at its
   // last level but one or another.
   const own = (id) => rooms.find((one) => one.id === id);
@@ -192,7 +207,8 @@ describe('the screen of the Chata', () => {
     build: null,
     rooms: rooms.filter((one) => one.from <= level).map(({ id }) => room(id, 1, id === 'cellar' ? { effect: 'o 2% mniej', next: { level: 2, effect: 'o 4% mniej', decor: 20, cost: { wood: 600000, stone: 10 }, minutes: 60, house: null } } : {})),
     looks: Object.fromEntries(slots.map(({ id, looks }) => [id, looks[0].id])),
-    slots: slots.map(({ id, room: at = null, name, worn, put, looks }) => ({ id, room: at, name, worn, put, looks: looks.map((look, index) => ({ ...look, decor: 5, owned: index < 2, worn: index === 0 })) })),
+    gives: givesAt(466, ['time']),
+    slots: slots.map(({ id, room: at = null, name, worn, put, looks }) => ({ id, room: at, name, worn, put, looks: looks.map(({ gift, ...look }, index) => ({ ...look, decor: 5, owned: index < 2, worn: index === 0, ...(gift && { gift: gifts.find((one) => one.look === look.id).at }) })) })),
     trophies: { held: 60, next: { count: 100, left: 40 }, wall: [{ id: 'trophy-1', monster: 'monster-1', name: 'Trofeum 1' }, null, null, null, null] },
     guests: [],
     points: { count: 2 * level, at: Date.now() + 1e7 },
@@ -221,6 +237,8 @@ describe('the screen of the Chata', () => {
     await settled();
     return container;
   }
+  // A tile of the Wystrój's road by its step; a random item has a question mark.
+  const tile = (at) => byClass(sheet, 'great-tile').find((one) => words(one).replace('?', '') === String(at));
   const roomButton = (container, id) => byClass(container, 'house-room').find((one) => one.getAttribute('data-room') === id);
   const spots = (container, id) => byClass(container, 'house-room').filter((one) => one.getAttribute('data-spot') === id);
 
@@ -332,11 +350,132 @@ describe('the screen of the Chata', () => {
     await settled();
     assert.ok(painted(sheet).includes('well-sweep') && !painted(sheet).includes('well-logs'));
     await press(container, 'Zmień wygląd domu');
-    says(sheet, 'Wygląd domu', 'Gont', 'Strzecha', 'Czerwona dachówka', 'Bielone ściany');
+    says(sheet, 'Wygląd domu', 'Gont', 'Strzecha', 'Czerwona dachówka', 'Bielone ściany', 'Rzeźbiona Chata');
     assert.equal(byClass(sheet, 'house-tab').length, 0);
     byClass(sheet, 'house-look')[2].find((one) => one.classList.contains('house-look-choose'))[0].click();
     await settled();
     assert.ok(painted(sheet).includes('roof-red'));
+  });
+
+  // The author, 28.12.2026: „Na starym wyglądzie i obozie przyszłości ogólnie te
+  // zewnętrzne zmiany jeśli chodzi o chatę nie działają, a muszą”.
+  test('a look of the whole house is tried on where the house stands in the camp one has: the new one, that of the future, and the old one', async () => {
+    const { campBoard } = state.content;
+    state.content.campBoard = {};
+    globalThis.window.innerHeight = 800;
+    const tryOn = async (look) => {
+      // One that is the player's stays on.
+      answers['/api/house/look'] = { house: houseOf({ looks: { ...houseOf().looks, house: look } }) };
+      byClass(sheet, 'house-look').find((one) => one.dataset.look === look).find((one) => one.classList.contains('house-look-choose'))[0].click();
+      await settled();
+    };
+    for (const [campStyle, shown] of [[null, 'house-3'], ['future', 'future-house-3']]) {
+      const container = await open(houseOf());
+      state.character.campStyle = campStyle;
+      await press(container, 'Zmień wygląd domu');
+      await settled();
+      for (const look of ['shingle', 'thatch', 'red', 'white', 'carved']) {
+        await tryOn(look);
+        assert.deepEqual(painted(sheet).slice(1), [look === 'shingle' ? shown : `${shown}-${look}`], `${campStyle} ${look}`);
+      }
+      assert.deepEqual(byClass(sheet, 'house-note').map(words), ['Każdy kupiony wygląd na stałe podnosi Wystrój.']);
+      mounted.unmount();
+    }
+    const container = await open(houseOf());
+    state.character.campStyle = 'old';
+    await press(container, 'Zmień wygląd domu');
+    for (const [look, name] of [['shingle', 'house-3'], ['thatch', 'house-3-thatch'], ['carved', 'house-3-carved']]) {
+      await tryOn(look);
+      const [piece] = sheet.find((one) => one.getAttribute('class') === 'house-on-glade');
+      assert.ok(piece.innerHTML.includes(`/art/camp/${name}.png`) && piece.innerHTML.includes('/art/board-home/camp-1.png'), look);
+    }
+    delete state.character.campStyle;
+    state.content.campBoard = campBoard;
+  });
+
+  // The author, 28.12.2026 (3759): „„Wystrój” obok tytułu staje się przyciskiem.
+  // Okno pokazuje, co już masz, co czeka na następnym progu i ile brakuje. Każdy
+  // kafelek można stuknąć”.
+  test('the Wystrój beside the title opens what it gives: first a gift that waits, taken with a tap, then the next step and how far it is', async () => {
+    const container = await open(houseOf());
+    const [badge] = byClass(container, 'house-badge--open');
+    assert.deepEqual([words(badge), byClass(badge, 'community-dot').length], ['Wystrój 466', 1]);
+    badge.click();
+    says(sheet, 'Wystrój 466', '10 Punktów Czasu', '6 za poziom Chaty i 4 za Wystrój, po 1 za każde 100.', 'następny przy 500');
+    const card = () => words(byClass(sheet, 'great-next')[1]);
+    // The one that waits is shown at once, and its tile has the dot.
+    says({ textContent: card() }, 'Prezent za 350 Wystroju', 'Malowany piec, którego nie da się kupić', 'Odbierz');
+    assert.deepEqual([200, 250, 350, 500].map((at) => [byClass(tile(at), 'great-check').length, byClass(tile(at), 'community-dot').length]), [[1, 0], [1, 0], [0, 1], [0, 0]]);
+    // Another tile shows its own step: a guest who looks in already, one to come,
+    // a gift taken before and one far away.
+    for (const [at, ...parts] of [
+      [100, 'Od 100 Wystroju zagląda', 'Łowczyni', 'Karczmarka z traktu', 'Już zagląda'],
+      [500, 'Od 500 Wystroju zagląda', 'Budowniczy mostów', '466 / 500'],
+      [200, 'Prezent za 200 Wystroju', '120 Punktów Czasu', 'Odebrany'],
+      [700, 'Rzeźbiona Chata, której nie da się kupić', '466 / 700'],
+    ]) {
+      tile(at).click();
+      says({ textContent: card() }, ...parts);
+      assert.equal(tile(at).getAttribute('aria-pressed'), 'true');
+    }
+    assert.ok(!card().includes('Odbierz'));
+    // Taken: the window stays at its step, with nothing more waiting, and leads to
+    // the looks it is now among.
+    tile(350).click();
+    const { gives } = houseOf({ gives: givesAt(466, ['time', 'stove']) });
+    answers['/api/house/gift'] = { house: houseOf({ gives }), gift: { id: 'stove' } };
+    await press(sheet, 'Odbierz');
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/gift', body: { gift: 'stove' } });
+    says({ textContent: card() }, 'Malowany piec', 'Odebrany', 'Zobacz');
+    assert.equal(byClass(byClass(container, 'house-badge--open')[0], 'community-dot').length, 0);
+    await press(sheet, 'Zobacz');
+    says(sheet, 'Izba główna', 'Malowany');
+    // Another look at the window begins with the next step.
+    byClass(container, 'house-badge--open')[0].click();
+    says({ textContent: card() }, 'Od 500 Wystroju zagląda');
+  });
+
+  test('what each gift says as it is taken: Punkty Czasu and an item at once, a frame and a title where they are put on', async () => {
+    const container = await open(houseOf({ decor: 2_100, gives: givesAt(2_100) }));
+    byClass(container, 'house-badge--open')[0].click();
+    const taken = [];
+    for (const [id, answer, toast, card] of [
+      ['time', {}, 'Odebrano: 120 Punktów Czasu.', 'Odebrany'],
+      ['item', { item: 'Szabla Świtu' }, 'Szabla Świtu: w plecaku.', 'Odebrany'],
+      ['frame', {}, null, 'Założysz ją w Sklepie Systemu, w zakładce Ramki.'],
+      ['title', {}, null, 'Założysz go w Osiągnięciach, w zakładce Postać.'],
+    ]) {
+      tile(gifts.find((gift) => gift.id === id).at).click();
+      taken.push(id);
+      answers['/api/house/gift'] = { house: houseOf({ decor: 2_100, gives: givesAt(2_100, taken) }), gift: { id, ...answer } };
+      await press(byClass(sheet, 'great-next')[1], 'Odbierz');
+      if (toast) says(page.toastBox, toast);
+      says(byClass(sheet, 'great-next')[1], card);
+    }
+    // One refused says why, and still waits.
+    tile(700).click();
+    answers['/api/house/gift'] = { error: { code: 'gift_early', message: 'Za wcześnie.' } };
+    await press(byClass(sheet, 'great-next')[1], 'Odbierz');
+    says(page.toastBox, 'Za wcześnie.');
+    says(byClass(sheet, 'great-next')[1], 'Odbierz');
+  });
+
+  test('a look that is a gift stands among the others, says from how much Wystrój it comes and is never sold', async () => {
+    const container = await open(houseOf());
+    await press(container, 'Zmień wygląd domu');
+    const gift = () => byClass(sheet, 'house-look').find((tile) => tile.dataset.look === 'carved');
+    assert.equal(words(byClass(gift(), 'house-look-price')[0]), 'Za 700 Wystroju');
+    // A tap tries it on as any other, and the words lead to the Wystrój.
+    byClass(gift(), 'house-look-choose')[0].click();
+    await settled();
+    assert.ok(painted(sheet).includes('roof-carved') && !page.sent.some(({ method }) => method === 'POST'));
+    byClass(gift(), 'house-look-price')[0].click();
+    says(byClass(sheet, 'great-next')[1], 'Prezent za 700 Wystroju', '466 / 700');
+    // One reached is there to be taken.
+    roomButton(container, 'main').click();
+    await press(sheet, 'Zmień wygląd');
+    byClass(sheet, 'house-look').find((tile) => tile.dataset.look === 'painted').find((one) => one.classList.contains('house-look-price'))[0].click();
+    says(byClass(sheet, 'great-next')[1], 'Prezent za 350 Wystroju', 'Odbierz');
   });
 
   const guest = { key: '2026-12-27/1', id: 'merchant', name: 'Wędrowny kupiec', says: 'Dasz trochę drewna?', asks: { kind: 'resource', key: 'wood', name: 'Drewno', count: 1500, have: 9000 }, leaves: { kind: 'herb', key: 'nettle', name: 'Pokrzywa', count: 12 }, acorn: 1.2 };
@@ -415,10 +554,10 @@ describe('the screen of the Chata', () => {
     assert.equal(globalThis.location.hash, '#/chata/Bolek');
   });
 
-  test('the dot on the Obóz: while a guest, the Punkty Czasu or the attic wait, and not before', async () => {
+  test('the dot on the Obóz: while a guest, the Punkty Czasu, the attic or a gift wait, and not before', async () => {
     const { houseWaits } = await import('../src/client/state.js');
-    const none = { guest: null, points: null, attic: null };
-    for (const [news, now, waits] of [[null, 5, false], [none, 5, false], [{ ...none, guest: 0 }, 5, true], [{ ...none, points: 9 }, 5, false], [{ ...none, points: 9 }, 9, true], [{ guest: 9, points: 9, attic: 0 }, 5, true]]) {
+    const none = { guest: null, points: null, attic: null, gifts: null };
+    for (const [news, now, waits] of [[null, 5, false], [none, 5, false], [{ ...none, guest: 0 }, 5, true], [{ ...none, points: 9 }, 5, false], [{ ...none, points: 9 }, 9, true], [{ guest: 9, points: 9, attic: 0 }, 5, true], [{ ...none, look: 'carved' }, 5, false], [{ guest: 9, points: 9, attic: 9, gifts: 0 }, 5, true]]) {
       state.houseNews = news;
       assert.equal(houseWaits(now), waits, JSON.stringify([news, now]));
     }
@@ -475,6 +614,97 @@ describe('the screen of the Chata', () => {
     await press(container, 'Podoba mi się');
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/like', body: { name: 'Jarzebina' } });
     assert.match(words(container), /Podoba Ci się129/);
+  });
+
+  // The author, 28.12.2026: „możemy też pozwolić podejrzeć Obóz/Warownię osobnym
+  // przyciskiem na tym samym ekranie […] ale tylko do obejrzenia sobie”.
+  test('from somebody else’s house one looks into its camp, on the board its player chose, with nothing there to tap but the way back', async () => {
+    for (const [fortress, name, title] of [[false, 'Obóz', 'Obóz: Jarzebina'], [true, 'Warownia', 'Warownia: Jarzebina']]) {
+      answers['/api/house/visit/Jarzebina'] = { visit: visit({ fortress }) };
+      const house = await open(houseOf(), { name: 'Jarzebina' });
+      await press(house, name);
+      assert.equal(globalThis.location.hash, '#/chata/Jarzebina/oboz');
+      mounted.unmount();
+      const camp = {
+        name: 'Jarzebina',
+        level: 10,
+        fortress,
+        settlement: true,
+        winter: false,
+        underway: 'mine',
+        buildings: [{ id: 'sawmill', name: 'Tartak', level: 12 }, { id: 'mine', name: 'Kopalnia', level: 9 }, { id: 'quarry', name: 'Kamieniołom', level: 0 }, { id: 'house', name: 'Chata', level: 5, outside: 'thatch' }],
+        decorations: [{ spot: 'east', art: 'decor-well' }],
+      };
+      for (const [style, board] of [[null, 'camp-scene'], ['old', 'camp-board']]) {
+        Object.assign(state.content, { campBoard: content.camp.board, animations });
+        answers['/api/house/camp/Jarzebina'] = { camp: { ...camp, style } };
+        const container = await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' });
+        delete state.content.campBoard;
+        delete state.content.animations;
+        says(container, title, 'Poziom 10', 'Tartak12', 'Kopalnia9', 'Chata5');
+        assert.ok(!words(container).includes('Kamieniołom'), words(container));
+        assert.deepEqual([byClass(container, board).length, container.find((one) => ['A', 'BUTTON'].includes(one.tagName)).map(words)], [1, ['Powrót']], String(style));
+        mounted.unmount();
+      }
+    }
+    answers['/api/house/camp/Jarzebina'] = { error: { code: 'no_house', message: 'Tu nie stoi jeszcze Chata.' } };
+    says(await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' }), 'Tu nie stoi jeszcze Chata.', 'Powrót');
+  });
+
+  // The author, 28.12.2026: „przycisk "Odwiedź" z ikonką Chaty na karcie postaci i
+  // taki sam w "Znajomych"”.
+  test('„Odwiedź” leads there from the card of whoever has one, home from one’s own, and a card without one says so', async () => {
+    const { openProfile } = await import('../src/client/profile.js');
+    inCamp(3);
+    const profile = { id: 9, name: 'Jarzebina', classId: 'warrior', className: 'Wojownik', appearance: 'female', level: 80, classLevel: 60, equipment: [], skills: [], heroes: [], others: [], relation: { state: 'self' } };
+    const card = async (name, more) => {
+      answers[`/api/profile/${name}`] = { profile: { ...profile, name, ...more } };
+      await openProfile(name);
+      await settled();
+    };
+    await card('Jarzebina', { house: { decor: 1340 } });
+    says(sheet, 'Chata: Wystrój 1340');
+    const [button] = buttons(sheet, 'Odwiedź');
+    assert.deepEqual([button.getAttribute('aria-label'), button.find((one) => one.tagName === 'IMG')[0].getAttribute('src')], ['Odwiedź: Jarzebina', '/art/icons/house.png']);
+    button.click();
+    assert.deepEqual([globalThis.location.hash, sheet.open], ['#/chata/Jarzebina', false]);
+    // One's own leads to where it is furnished, not to a look from outside.
+    await card('Zorka', { house: { decor: 340 } });
+    assert.equal(buttons(sheet, 'Odwiedź').length, 0);
+    await press(sheet, 'Twoja Chata');
+    assert.deepEqual([globalThis.location.hash, sheet.open], ['#/chata', false]);
+    await card('Bolek', { house: null });
+    says(sheet, 'Nie ma jeszcze Chaty.');
+    assert.equal(buttons(sheet, 'Odwiedź').length, 0);
+    // Where the game has no houses, nothing of them.
+    await card('Bolek', {});
+    assert.ok(!words(sheet).includes('Chat'));
+  });
+
+  test('the same „Odwiedź” stands by a friend who has a Chata, and by no other', async () => {
+    const { mountFriends } = await import('../src/client/screens/friends.js');
+    inCamp(3);
+    state.character.features = ['community'];
+    const kept = state.content;
+    state.content = { ...kept, chat: { channels: [] }, community: { gift: { name: 'Upominek', claimsPerDay: 30, timePoints: 1 }, suggestions: { texts: {} } } };
+    const friend = (name, house) => ({ id: name.length, characterId: name.length, name, classId: 'warrior', level: 60, classLevel: 5, status: 'offline', lastSeen: null, sentToday: false, waiting: 0, house });
+    const list = async (...friends) => {
+      answers['/api/friends'] = { friends, incoming: [], outgoing: [], gifts: { waiting: 0, claimedToday: 0, claimsPerDay: 30 }, max: friends.length };
+      const container = globalThis.document.createElement('main');
+      const shown = mountFriends(container);
+      await settled();
+      shown.unmount();
+      return byClass(container, 'friend').map((row) => [row, byClass(row, 'friend-gift').map(words)]);
+    };
+    const [[one, own], [, other]] = await list(friend('Jarzebina', true), friend('Bolek', false));
+    assert.deepEqual([own, other], [['Wymiana', 'Wyślij', 'Odwiedź'], ['Wymiana', 'Wyślij']]);
+    await press(one, 'Odwiedź');
+    assert.equal(globalThis.location.hash, '#/chata/Jarzebina');
+    // As many columns as there are kinds of buttons.
+    const columns = async (...friends) => (await list(...friends))[0][0].parentNode;
+    assert.equal((await columns(friend('Jarzebina', true))).style.getPropertyValue('--buttons'), 3);
+    assert.ok(!(await columns(friend('Bolek', false))).classList.contains('friends-list--columns'));
+    state.content = kept;
   });
 
   test('a house that receives the visitor: the visit counts by itself, and the book takes an entry once the chat’s rules are accepted', async () => {

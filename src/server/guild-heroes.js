@@ -79,7 +79,7 @@ function addRows(into, rows, field = 'count') {
 // its reward (Punkty Czasu and packs of cards), in one batch that holds
 // only while the week is not named; a hero gone from its guild in between
 // gets neither row nor reward. The rows of the weeks before the last one go.
-// With them, the Kronika's line of each guild's heroes in its chat (1195 A,
+// With them, the Kronika's line of each guild's heroes (1195 A,
 // guild-chronicle.js), once, and only when every hero of the guild got its
 // row: each hero's title (a woman's for a woman) and name, in the kinds'
 // order, a title nobody won left out.

@@ -58,7 +58,7 @@
 
 import { chatOrder, newsFirst, ordered, setChatOrder } from '../chat-order.js';
 import { $, fill, h, icon } from '../dom.js';
-import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
+import { dateTimeFormat, formatNumber } from '../format.js';
 import {
   channelNews,
   channelNewest,
@@ -106,8 +106,8 @@ import { openProfile } from '../profile.js';
 import { OWN_SERVER, serverHere } from '../server.js';
 // [/Serwery]
 // [/Autorski Wgląd]
-import { call, isUnlocked, serverNow, state } from '../state.js';
-import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
+import { call, isUnlocked, state } from '../state.js';
+import { chatRole, closeSheet, confirmAction, framedName, messageStamp, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { bagSortRow, itemDetails, itemSummary, sortedTiles } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
@@ -1212,9 +1212,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   let following = false;
 
   function messageItem(message) {
-    const time = new Date(message.createdAt);
-    const today = time.toDateString() === new Date(serverNow()).toDateString();
-    const stamp = h('time', { class: 'chat-time', datetime: time.toISOString(), text: (today ? timeFormat : dateTimeFormat).format(time) });
+    const stamp = messageStamp(message.createdAt);
     // A message of the System (the Loteria's result, src/server/casino.js):
     // its words under [ SYSTEM ], nobody's to open, report or hide.
     if (message.system) {
@@ -1252,7 +1250,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
-        message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
+        chatRole(message.role),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         // A message that tags the player: "@" in gold, read out as words.
         message.mentioned && h('span', { class: 'chat-tagged', role: 'img', 'aria-label': tagWords.tagged, text: '@' }),

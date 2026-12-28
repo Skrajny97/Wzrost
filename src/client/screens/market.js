@@ -118,8 +118,9 @@ function cardFacts(goods) {
 // What a stack's card tells: its description, a dish's meal, what the
 // scrapper (or the innkeeper, for the Spiżarnia's goods) pays for a piece,
 // the Zielarstwo level that gathers a herb, the Górnictwo level that digs
-// a gem or an ore, and how many the character has.
-export function goodsFacts(goods) {
+// a gem or an ore, and how many the character has (but for `held: false`,
+// where the window says it, as thing-card.js).
+export function goodsFacts(goods, { held = true } = {}) {
   if (isCardKind(goods.kind)) return cardFacts(goods);
   return [
     goods.description && h('p', { class: 'sheet-text', text: goods.description }),
@@ -138,7 +139,7 @@ export function goodsFacts(goods) {
         h('li', { class: 'item-price', text: goods.kind === 'pantry' ? t('U karczmarza: {gold} złota za sztukę', { gold: formatDecimal(goods.scrap) }) : t('U złomiarza: {gold} złota za sztukę', { gold: formatDecimal(goods.scrap) }) }),
       goods.gatherLevel && h('li', { text: t('Do zebrania w Zielarstwie od poziomu {level}.', { level: goods.gatherLevel }) }),
       goods.mineLevel && h('li', { text: t('Do wydobycia w Górnictwie od poziomu {level}.', { level: goods.mineLevel }) }),
-      h('li', { text: t('Masz: {count} szt.', { count: formatNumber(owned(goods)) }) }),
+      held && h('li', { text: t('Masz: {count} szt.', { count: formatNumber(owned(goods)) }) }),
     ),
   ];
 }

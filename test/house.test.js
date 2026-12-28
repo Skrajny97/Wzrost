@@ -9,13 +9,15 @@ import { describe, test } from 'node:test';
 
 import { buildMinutes, buildingLevel, goodHours, overlayTexts, parseStack, upgradeCost, upgradeMinutes } from '../src/engine/index.js';
 import { buildContent } from '../src/engine/content.js';
-import { atticFind, atticItemChance, workHour } from '../src/engine/house-attic.js';
+import { atticFind, atticItem, atticItemChance, houseItem, workHour } from '../src/engine/house-attic.js';
 import { exchangeDrops, exchangeGrowth, gatheredInDay, goodGold, guestOf, guestsADay, knownGoods, withGuests } from '../src/engine/house-guests.js';
 import {
   beginBuild,
   buildBlock,
   cellarKeeps,
   dayPoints,
+  giftsOf,
+  givenAt,
   hasLook,
   houseDecor,
   houseFrom,
@@ -32,6 +34,7 @@ import {
   trophyDecor,
   visitsCounted,
   wallBlock,
+  withGift,
   withLook,
   withLookBought,
 } from '../src/engine/house.js';
@@ -87,8 +90,21 @@ describe('the whole house', () => {
     assert.equal(levelOf(standing(TOP), 'kitchen', content), 0);
   });
 
-  test('gives 2 to 10 Punkty Czasu a day by its level', () => {
-    assert.deepEqual([0, 1, 2, 3, 4, 5].map((level) => dayPoints(level, content)), [0, 2, 4, 6, 8, 10]);
+  test('gives 2 to 10 Punkty Czasu a day by its level, and one more for every whole hundred of its Wystrój', () => {
+    assert.deepEqual([0, 1, 2, 3, 4, 5].map((level) => dayPoints(level, 40, content).count), [0, 2, 4, 6, 8, 10]);
+    assert.deepEqual([99, 100, 199, 200, 1_250].map((decor) => dayPoints(3, decor, content)), [
+      { house: 6, decor: 0, count: 6 },
+      { house: 6, decor: 1, count: 7 },
+      { house: 6, decor: 1, count: 7 },
+      { house: 6, decor: 2, count: 8 },
+      { house: 6, decor: 12, count: 18 },
+    ]);
+    assert.equal(dayPoints(0, 900, content).count, 0);
+    // What the author read (3760-1): every room at its highest level 17 in place of 10, with every look and trophy 30.
+    const top = standing(TOP, Object.fromEntries(rules.rooms.filter((room) => room.cost).map((room) => [room.id, TOP])));
+    assert.equal(dayPoints(TOP, houseDecor(top, 0, content), content).count, 17);
+    const looked = rules.slots.flatMap((slot) => slot.looks.filter((look) => look.cost).map((look) => [slot.id, look.id])).reduce((house, [slot, look]) => withLookBought(house, slot, look), top);
+    assert.equal(dayPoints(TOP, houseDecor(looked, content.trophies.length, content), content).count, 30);
   });
 
   test('keeps nothing of its level itself, as the camp has it', () => {
@@ -184,7 +200,7 @@ describe('the looks', () => {
     assert.deepEqual(slotsOf(standing(0), content), []);
     const count = (room) => rules.slots.filter((slot) => slot.room === room).reduce((sum, slot) => sum + slot.looks.length, 0);
     for (const { id } of rules.rooms) if (id !== 'garden') assert.ok(count('garden') > count(id), `${id}: ${count(id)} of ${count('garden')}`);
-    assert.deepEqual(slotOf('house').looks.map((look) => look.id), ['shingle', 'thatch', 'red', 'white']);
+    assert.deepEqual(slotOf('house').looks.map((look) => look.id), ['shingle', 'thatch', 'red', 'white', 'carved']);
   });
 
   test('a bought one adds 5 to 20 of Wystrój by its price, the plain one none', () => {
@@ -193,7 +209,7 @@ describe('the looks', () => {
     assert.equal(lookDecor({ id: 'x', name: 'x', cost: { wood: from } }, content), least);
     assert.equal(lookDecor({ id: 'x', name: 'x', cost: { wood: to / 2, stone: to / 2 } }, content), most);
     for (const { looks } of rules.slots) {
-      const worth = looks.slice(1).map((look) => lookDecor(look, content));
+      const worth = looks.filter((look) => look.cost).map((look) => lookDecor(look, content));
       for (const one of worth) assert.ok(one >= least && one <= most);
       assert.deepEqual([...worth].sort((a, b) => a - b), worth);
     }
@@ -217,6 +233,63 @@ describe('the Wystrój', () => {
       assert.equal(trophyDecor(hunter, content), trophy[hunter]);
       assert.equal(houseDecor(standing(3, { hunter }), 37, content), level * (3 + 1 + 1 + hunter) + Math.round(37 * trophy[hunter]));
     }
+  });
+});
+
+// The author, 28.12.2026 (3760-2): the gifts of the Wystrój, each once.
+describe('the gifts of the Wystrój', () => {
+  const { gifts } = rules.decor;
+  const none = () => false;
+  const states = (house, decor, has = none) => giftsOf(house, decor, has, content).map((gift) => [gift.at, gift.taken ? 'taken' : gift.waits ? 'waits' : 'to come']);
+
+  test('come at the steps the author accepted, each one thing', () => {
+    assert.deepEqual(gifts.map(({ at, id: _, name: __, ...gift }) => [at, gift]), [
+      [200, { timePoints: 120 }],
+      [350, { slot: 'main-stove', look: 'painted' }],
+      [700, { slot: 'house', look: 'carved' }],
+      [850, { rarity: 'legendary' }],
+      [1500, { cosmetic: 'frame-carved-beam' }],
+      [2000, { achievement: 'householder' }],
+    ]);
+  });
+
+  test('one reached waits until it is taken, once and for good, also in a house that had its Wystrój before', () => {
+    const house = standing(2);
+    assert.deepEqual(states(house, 199).map(([, state]) => state), Array(6).fill('to come'));
+    assert.deepEqual(states(house, 700), [[200, 'waits'], [350, 'waits'], [700, 'waits'], [850, 'to come'], [1500, 'to come'], [2000, 'to come']]);
+    const taken = withGift(withGift(house, gifts[0]), gifts[1]);
+    assert.deepEqual(states(taken, 700).slice(0, 3), [[200, 'taken'], [350, 'taken'], [700, 'waits']]);
+    // What the character has from elsewhere already is taken too.
+    assert.deepEqual(states(house, 2_000, (gift) => gift.achievement === 'householder').at(-1), [2000, 'taken']);
+    // Nothing waits before the house stands, and a house that kept nothing of it took none.
+    assert.ok(states(standing(0), 2_000).every(([, state]) => state === 'to come'));
+    assert.deepEqual(houseFrom({ rooms: { main: 2 } }, 1, 0).gifts, []);
+    assert.deepEqual(houseFrom(houseState(taken), 2, 0), taken);
+  });
+
+  test('a look given is the player’s, not put on by itself, never sold, and adds nothing to the Wystrój', () => {
+    const painted = stove.looks.find((look) => look.gift);
+    const house = standing(2);
+    assert.equal(hasLook(house, stove, painted), false);
+    assert.deepEqual(lookBlock(house, stove.id, painted.id, true, content), { code: 'gift_look', decor: 350 });
+    assert.equal(code(lookBlock(house, stove.id, painted.id, false, content)), 'not_owned');
+    const given = withGift(house, gifts[1]);
+    assert.deepEqual([hasLook(given, stove, painted), lookShown(given, stove), lookBlock(given, stove.id, painted.id, false, content)], [true, 'stone', null]);
+    assert.equal(code(lookBlock(given, stove.id, painted.id, true, content)), 'owned');
+    assert.deepEqual([lookDecor(painted, content), houseDecor(given, 0, content)], [0, houseDecor(house, 0, content)]);
+    assert.deepEqual([givenAt('main-stove', 'painted', content), givenAt('house', 'carved', content), givenAt('house', 'red', content)], [350, 700, null]);
+  });
+
+  test('the item is legendary, for the character’s class and level, the same for the same seed', () => {
+    const whose = { level: 120, classId: 'mage', classLevel: 110, wornSlots: ['weapon'] };
+    for (let id = 1; id <= 40; id += 1) {
+      const item = houseItem({ ...whose, seed: `${id}:house-gift:item`, rarity: 'legendary' }, content);
+      assert.equal(item.rarity, 'legendary');
+      assert.ok(item.slot !== 'weapon' && item.level <= 120, JSON.stringify(item));
+      assert.deepEqual(houseItem({ ...whose, seed: `${id}:house-gift:item`, rarity: 'legendary' }, content), item);
+    }
+    // The attic's own item is drawn the same way.
+    assert.equal(atticItem({ ...whose, id: 7, week: '2026-52' }, content).rarity, rules.attic.legendary.rarity);
   });
 });
 
@@ -444,6 +517,12 @@ test('the data’s own rules are checked before every deployment', () => {
   slots[1].looks[0].cost = { stone: 6_000 };
   slots[1].looks[1].cost.stone = 100;
   decor.trophy = [1, 2];
+  slots[1].looks.at(-1).cost = { stone: 5_000 };
+  decor.gifts[1].at = 250;
+  decor.gifts[2].look = 'red';
+  decor.gifts[3].timePoints = 5;
+  decor.gifts[4].cosmetic = 'frame-gate';
+  decor.gifts[5].at = 1_900;
   guest.share.pop();
   guests[1].kinds = ['herb'];
   guests[4].worth = 1.6;
@@ -455,9 +534,18 @@ test('the data’s own rules are checked before every deployment', () => {
     'house.json: cellar: 2. poziom nic nie kosztuje',
     'house.json: guest: izby mają iść po poziomach domu',
     'house.json: common: visits ma mieć 5 liczb, żadna mniejsza od poprzedniej',
-    'house.json: main-stove: stone: za darmo jest tylko pierwszy wygląd',
+    'house.json: house: red: prezentem (decor.gifts) jest 1 razy, a ma być 0',
+    'house.json: house: carved: prezentem (decor.gifts) jest 0 razy, a ma być 1',
+    'house.json: main-stove: stone: za darmo jest tylko pierwszy wygląd, a każdy inny ma cenę albo jest prezentem',
     'house.json: main-stove: white: cena 100 jest poza 2000–20000',
+    'house.json: main-stove: painted: za darmo jest tylko pierwszy wygląd, a każdy inny ma cenę albo jest prezentem',
     'house.json: decor.trophy: ma być 6 liczb, od domu jeszcze bez izby łowcy, żadna mniejsza od poprzedniej',
+    'house.json: decor.gifts: progi mają rosnąć, a żaden nie może być progiem gości',
+    'house.json: decor.gifts: house: nie ma wyglądu house red oznaczonego jako prezent',
+    'house.json: decor.gifts: item: ma być jedną rzeczą',
+    'house.json: decor.gifts: item: nazwę ma każdy prezent oprócz Punktów Czasu',
+    'house.json: decor.gifts: frame: nie ma takiej rzeczy: cosmetic frame-gate',
+    'house.json: decor.gifts: title: nie ma takiej rzeczy: achievement householder',
     'house.json: guest.share: ma być 5 par od i do',
     'house.json: gatherer: na prośbę o herb nie ma czego innego zostawić',
     'house.json: innkeeper: goście mają iść po Wystroju, a wymiana nie może być coraz gorsza',

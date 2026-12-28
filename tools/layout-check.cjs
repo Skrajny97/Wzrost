@@ -263,6 +263,7 @@ const SCREENS = [
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -401,6 +402,7 @@ const TRANSLATED = new Set([
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -586,8 +588,14 @@ const SHEETS = {
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
-  // (1.12.2026); its scrolls in TABS.
-  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
+  // item's level (28.12.2026) and its first item: the numbers before and
+  // after, and the price.
+  '#/osada/forge': [
+    { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Przekucie na wyższy poziom', anew: true, tap: '[data-guide="forge-level"] .button', ready: '.item-list', words: true },
+    { name: 'Przekucie na wyższy poziom › przedmiot', tap: '#sheet .item-list > li:first-child .item-row', ready: '.forge-lines', words: true },
+  ],
   // The window of the relation with a resident (resident-relation.js,
   // 25.12.2026): with Jagna, everything the standing gives and the next one
   // adds with its reward.
@@ -981,6 +989,15 @@ function audit(frame) {
     if (lines > 1) found.push({ kind: 'spill', where, text: `imię „${line.textContent}” łamie się na ${lines} linijki` });
     const box = line.parentElement;
     if (box.scrollWidth > box.clientWidth + 1) found.push({ kind: 'cut', where, text: line.textContent.slice(0, 40) });
+  }
+  // A chat message's first line: the name with the guild's crest and tag, the
+  // role, the level and the time in one row (the author, 28.12.2026:
+  // „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”).
+  for (const head of top.querySelectorAll('.chat-message > .chat-head')) {
+    if (!shown(head)) continue;
+    const middles = [...head.children].map((one) => one.getBoundingClientRect()).filter((box) => box.width > 0).map((box) => (box.top + box.bottom) / 2);
+    if (Math.max(...middles) - Math.min(...middles) > 8) found.push({ kind: 'spill', where: label(head), text: `wiersz „${head.textContent.slice(0, 40)}” łamie się` });
+    else if (head.scrollWidth > head.clientWidth + 1) found.push({ kind: 'spill', where: label(head), text: `wiersz „${head.textContent.slice(0, 40)}” wychodzi poza wiadomość` });
   }
   found.push(...squeezed(), ...covered());
   // One line for each element: an element past the edge drags its children.
@@ -1388,6 +1405,9 @@ async function main() {
       `INSERT OR REPLACE INTO chat_pins (channel, message_id, user_id, character_id, name, text, created_at, pinned_by, pinned_at)
         SELECT m.channel, m.id, m.user_id, m.character_id, m.name, m.text, m.created_at, (SELECT id FROM characters WHERE name = '${name}'), ${Date.now()}
         FROM chat_messages m WHERE m.character_id = (SELECT id FROM characters WHERE name = '${marked}') ORDER BY m.id DESC LIMIT 1`,
+      // And an old one in the Globalny, whose time has the day over the hour.
+      `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
+        SELECT 'global', user_id, id, name, level, class_id, 'Popieram.', ${Date.now() - 25 * 86400000} FROM characters WHERE name = '${marked}'`,
     ].join('; '),
   );
   // What the guild and that member say of themselves (26.12.2026,
@@ -1494,12 +1514,13 @@ async function main() {
   sql(`INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarry', 2, ${Date.now() - 600000}, ${Date.now() + 16932000} FROM characters WHERE name = '${name}'`);
   // Three amulets of one name and big numbers in the bag, one of them put on
   // the companion, for its amulet's slot on its page and the comparison. The
-  // last at +10 and raised by the Kowal: "przekuty u Żelisława" at the end
-  // of its line and "Bez ulepszeń" over its comparison (#331, #332). Siła
+  // last at +10 and raised by the Kowal in both ways: "przekuty u Żelisława" at
+  // the end of its line and "Bez ulepszeń" over its comparison (#331, #332); the
+  // others under the character's level, for the Kowal's raise of it (28.12.2026). Siła
   // and Intelekt on it, as one of them is no stat of any class: „Za darmo”
   // beside „Nosi …” in the Zaklinaczka's list whatever the companion's class.
   for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }, { stat: 'strength', value: 4321 }, { stat: 'intellect', value: 3210 }]].entries()) {
-    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true }) });
+    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: index === 2 ? 146 : 122, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true, leveled: { level: 122, upgrade: 10, stars: 0 } }) });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
   const hired = (await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()))).settlement?.companions?.hired?.[0];
@@ -1773,6 +1794,15 @@ async function main() {
       if (!topic.id || (await api('POST', '/api/guild/forum/topics/pin', { topic: topic.id })) >= 400) throw new Error(`Nie powstał temat na Forum: ${JSON.stringify(topic)}`);
       const answer = (who, text) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'forum:${topic.id}', user_id, id, name, level, class_id, '${text}', ${Date.now() - 86400000} FROM characters WHERE name = '${who}'`;
       sql([answer(marked, written.answers[0]), answer(`Rezerwowy${stamp}0`, written.answers[1]), `UPDATE guild_topics SET answers = 1234, last_id = (SELECT MAX(id) FROM chat_messages WHERE channel = 'forum:${topic.id}'), last_at = ${Date.now()} WHERE id = ${topic.id}`].join('; '));
+      // The newest announcement, by the member of the longest name, on the card over the
+      // gród (guild-notice.js): read already, so its window does not open over the page.
+      sql(
+        [
+          `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'notice:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '${guide.text}', ${Date.now() - 86400000} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`,
+          `INSERT INTO guild_topics (guild_id, kind, title, user_id, created_at, first_id, last_id, last_at) SELECT m.guild_id, 'notice', '${guide.title}', w.user_id, w.created_at, w.id, w.id, w.created_at FROM chat_messages w JOIN guild_members m ON w.channel = 'notice:' || m.guild_id AND m.character_id = w.character_id JOIN characters c ON c.id = m.character_id WHERE c.name = '${marked}'`,
+          `UPDATE characters SET chat_seen = json_set(COALESCE(chat_seen, '{}'), '$.notice', (SELECT MAX(id) FROM chat_messages)) WHERE name = '${name}'`,
+        ].join('; '),
+      );
       const [list, open] = ['#/gildia/forum', `#/gildia/forum/${topic.id}`];
       SCREENS.splice(SCREENS.indexOf('#/gildia/guild') + 1, 0, list, open);
       for (const screen of [list, open]) TRANSLATED.add(screen);
@@ -1786,6 +1816,11 @@ async function main() {
         { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
       ];
     }
+    // Its Kronika (guild-chronicle.js), lines of several days, two of them with the
+    // member of the longest name.
+    const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
+    const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
+    sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name
@@ -1901,7 +1936,8 @@ async function main() {
   // longest words, five of its two hundred trophies on the wall, a Wystrój in
   // five digits, hearts in four and a guest book of the longest entries. And
   // the house of the guild's member of the longest name, from the Ranking's
-  // list of them, which receives the character in its Świetlica.
+  // list of them, which receives the character in its Świetlica. In the Znajomi
+  // two friends, one with a Chata to visit and one without, and their cards.
   let houseNow = null;
   if (content.house) {
     const HOUSE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/house.json'), 'utf8'));
@@ -1936,6 +1972,14 @@ async function main() {
           ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
           : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
       );
+    const friends = [0, 1].map((index) => `Rezerwowy${stamp}${index}`);
+    sql(
+      [
+        ...friends.map((friend) => `INSERT INTO friends (character_id, friend_id, created_at, accepted_at) VALUES (${of(name)}, ${of(friend)}, 1, 1)`),
+        `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${of(friends[0])}, '${HOUSE.building.id}', 1, 0, 1)`,
+      ].join('; '),
+    );
+    SHEETS['#/spolecznosc/znajomi'] = friends.map((friend, index) => ({ name: index === 0 ? 'karta z Chatą' : 'karta bez Chaty', anew: index > 0, tap: `.friend .chat-name:text-is("${friend}")`, script: true, ready: '.profile-friend', words: true }));
     const visit = `#/chata/${encodeURIComponent(mates[0])}`;
     SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
     TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);
@@ -1960,6 +2004,9 @@ async function main() {
       { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
       ...furnish('garden').slice(1).map((step, index) => (index === 0 ? { ...step, anew: true, tap: '[data-room="garden"]' } : step)),
       { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
+      // What its Wystrój gives: first a gift that waits, then the longest of them.
+      { name: 'Wystrój', anew: true, tap: '.house-badge--open', script: true, ready: '.great-tile', words: true },
+      { name: 'ramka za Wystrój', tap: '#sheet .great-tile:nth-child(9)', script: true, ready: '.great-next .button', words: true },
     ];
   }
   if (SWEEP) SCREENS.push(...MORE);

@@ -26,12 +26,14 @@
  *   guests: Guest[],
  *   points: string | null,
  *   attic: Find | null,
- * }} House A house: the level of the whole of it, which the camp keeps with its buildings, and what it keeps itself: the rooms' levels, the build under way, the look chosen in each slot and those bought, the creatures whose trophies hang on the wall, place by place (null for an empty one), the guests of today and yesterday, the last day its Punkty Czasu were taken and the attic's last find.
+ *   gifts: string[],
+ * }} House A house: the level of the whole of it, which the camp keeps with its buildings, and what it keeps itself: the rooms' levels, the build under way, the look chosen in each slot and those bought or given, the creatures whose trophies hang on the wall, place by place (null for an empty one), the guests of today and yesterday, the last day its Punkty Czasu were taken, the attic's last find and the gifts of its Wystrój taken.
  */
-/** @typedef {{ id: string, name: string, cost?: Cost }} Look A look of a slot; the plain one has no cost. */
+/** @typedef {{ id: string, name: string, cost?: Cost, gift?: boolean }} Look A look of a slot; the plain one has no cost, and one that is a gift of the Wystrój is never sold. */
 /** @typedef {{ id: string, room?: string, name: string, looks: Look[] }} Slot What has looks to choose from. */
 /** @typedef {{ id: string, from: number, name: string, cost?: Record<string, number[]> } & Record<string, any>} Room A room of the data; one without a cost has no levels of its own. */
-/** @typedef {{ code: string, level?: number }} Block Why something cannot be done: the name of the refusal (texts.errors) and the level it speaks of. */
+/** @typedef {{ code: string, level?: number, decor?: number }} Block Why something cannot be done: the name of the refusal (texts.errors), and the level or the Wystrój it speaks of. */
+/** @typedef {{ id: string, at: number, name?: string, timePoints?: number, slot?: string, look?: string, rarity?: string, cosmetic?: string, achievement?: string }} Gift What a house gives once, as its Wystrój comes to `at`: Punkty Czasu, a look of a slot, an item of a rarity, an ornament or the title of an achievement. */
 
 /**
  * A house at `now` from what it keeps (`state`, null before it kept anything)
@@ -44,7 +46,7 @@
  */
 export function houseFrom(state, level, now) {
   /** @type {House} */
-  const house = { rooms: {}, build: null, looks: {}, owned: {}, wall: [], guests: [], points: null, attic: null, ...state, level };
+  const house = { rooms: {}, build: null, looks: {}, owned: {}, wall: [], guests: [], points: null, attic: null, gifts: [], ...state, level };
   const { build } = house;
   if (!build || build.endsAt > now) return house;
   return { ...house, rooms: { ...house.rooms, [build.room]: build.level }, build: null };
@@ -147,12 +149,18 @@ export function beginBuild(house, roomId, now, content) {
 }
 
 /**
- * The Punkty Czasu a house of this level gives in a day.
+ * The Punkty Czasu a house of this level and this Wystrój gives in a day, for
+ * each of the two: by the level, and one for every whole `each` of the Wystrój.
+ * Nothing before the house stands.
  * @param {number} level
+ * @param {number} decor
  * @param {Content} content
- * @returns {number}
  */
-export const dayPoints = (level, content) => content.house.points[level - 1] ?? 0;
+export function dayPoints(level, decor, content) {
+  const { points, decor: { each } } = content.house;
+  const [house, more] = level < 1 ? [0, 0] : [points[level - 1], Math.floor(decor / each)];
+  return { house, decor: more, count: house + more };
+}
 
 /**
  * How many visits a day count in the Świetlica, 0 without one.
@@ -177,12 +185,13 @@ export function lookOf(slotId, lookId, content) {
 }
 
 /**
- * Whether the look is the player's: the plain one always, any other once bought.
+ * Whether the look is the player's: the plain one always, any other once bought
+ * or given.
  * @param {House} house
  * @param {Slot} slot
  * @param {Look} look
  */
-export const hasLook = (house, slot, look) => !look.cost || (house.owned[slot.id] ?? []).includes(look.id);
+export const hasLook = (house, slot, look) => (!look.cost && !look.gift) || (house.owned[slot.id] ?? []).includes(look.id);
 
 /**
  * The look a slot shows: the one chosen, else the plain one, null while the
@@ -202,6 +211,15 @@ export const lookShown = (house, slot) => (slot.looks.find((look) => look.id ===
 export const slotsOf = (house, content) => content.house.slots.filter((/** @type {Slot} */ slot) => (slot.room ? levelOf(house, slot.room, content) > 0 : house.level > 0));
 
 /**
+ * The Wystrój a look is given at, or null for one that is no gift.
+ * @param {string} slotId
+ * @param {string} lookId
+ * @param {Content} content
+ * @returns {number | null}
+ */
+export const givenAt = (slotId, lookId, content) => content.house.decor.gifts.find((/** @type {Gift} */ gift) => gift.slot === slotId && gift.look === lookId)?.at ?? null;
+
+/**
  * Why a look cannot be bought (`buying`) or chosen, or null: what is not there
  * yet has none.
  * @param {House} house
@@ -215,9 +233,9 @@ export function lookBlock(house, slotId, lookId, buying, content) {
   const found = lookOf(slotId, lookId, content);
   if (!found) return { code: 'invalid_look' };
   if (!slotsOf(house, content).includes(found.slot)) return { code: 'no_room', level: roomOf(found.slot.room, content)?.from ?? 1 };
-  const has = hasLook(house, found.slot, found.look);
-  if (buying) return has ? { code: 'owned' } : null;
-  return has ? null : { code: 'not_owned' };
+  if (hasLook(house, found.slot, found.look)) return buying ? { code: 'owned' } : null;
+  if (!buying) return { code: 'not_owned' };
+  return found.look.gift ? { code: 'gift_look', decor: givenAt(found.slot.id, found.look.id, content) ?? 0 } : null;
 }
 
 /**
@@ -229,16 +247,54 @@ export function lookBlock(house, slotId, lookId, buying, content) {
 export const withLook = (house, slotId, lookId) => ({ ...house, looks: { ...house.looks, [slotId]: lookId } });
 
 /**
+ * The house with one look more for good.
+ * @param {House} house
+ * @param {string} slotId
+ * @param {string} lookId
+ * @returns {House}
+ */
+const withLookOwned = (house, slotId, lookId) => ({ ...house, owned: { ...house.owned, [slotId]: [...(house.owned[slotId] ?? []), lookId] } });
+
+/**
  * The house with a look bought, for good, and put on.
  * @param {House} house
  * @param {string} slotId
  * @param {string} lookId
  * @returns {House}
  */
-export const withLookBought = (house, slotId, lookId) => withLook({ ...house, owned: { ...house.owned, [slotId]: [...(house.owned[slotId] ?? []), lookId] } }, slotId, lookId);
+export const withLookBought = (house, slotId, lookId) => withLook(withLookOwned(house, slotId, lookId), slotId, lookId);
 
 /**
- * The Wystrój a bought look adds, by its price; the plain one adds none.
+ * The gifts of the Wystrój for a house of so much of it, in the order they come:
+ * `taken`, or `waits` once the Wystrój has come to it, however long ago. One whose
+ * ornament or title the character has already (`has`) is taken as well, as the
+ * title may be claimed among the Osiągnięcia first.
+ * @param {House} house
+ * @param {number} decor
+ * @param {(gift: Gift) => boolean} has
+ * @param {Content} content
+ */
+export const giftsOf = (house, decor, has, content) =>
+  content.house.decor.gifts.map((/** @type {Gift} */ gift) => {
+    const taken = house.gifts.includes(gift.id) || has(gift);
+    return { ...gift, taken, waits: !taken && house.level > 0 && decor >= gift.at };
+  });
+
+/**
+ * The house with a gift of its Wystrój taken; a look is the player's from then
+ * on, and what the house wears stays as it was.
+ * @param {House} house
+ * @param {Gift} gift
+ * @returns {House}
+ */
+export function withGift(house, gift) {
+  const taken = { ...house, gifts: [...house.gifts, gift.id] };
+  return gift.slot && gift.look ? withLookOwned(taken, gift.slot, gift.look) : taken;
+}
+
+/**
+ * The Wystrój a bought look adds, by its price; the plain one and one that was a
+ * gift add none.
  * @param {Look} look
  * @param {Content} content
  * @returns {number}

@@ -3,8 +3,9 @@
 // and the rooms that come with it; a room paid for once however often it is
 // tapped, called off and finished; the looks; the guests who stay the same all
 // day and are answered once, and the acorn of an exchange; the day's Punkty
-// Czasu; the attic, once a week; the trophies that come with the module and
-// raise the Wystrój; the Ranking counted by the minute; and the toll of the
+// Czasu; the attic, once a week; what the Wystrój gives, each gift once; the
+// trophies that come with the module and raise it; the Ranking counted by the
+// minute; and the toll of the
 // Najazdy, the same number in every place, with a cellar and without. And
 // nothing of it where HOUSE is off. What others see and leave is in
 // house-visits-api.test.js. The names are synthetic.
@@ -15,11 +16,11 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { goodStock, questPeriod, upgradeCost } from '../src/engine/index.js';
 import { atticFind } from '../src/engine/house-attic.js';
-import { dayPoints, lookDecor, roomCost, topLevel } from '../src/engine/house.js';
+import { lookDecor, roomCost, topLevel } from '../src/engine/house.js';
 import { invasionPower } from '../src/engine/invasions.js';
 import { contentIn } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
-import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, searchAttic, takePoints } from '../src/server/house.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, searchAttic, takeGift, takePoints } from '../src/server/house.js';
 import { content, newCharacter } from './helpers/content.js';
 import { DAY, FLAGS, HOUR, NOON, RICH, code, dayOf, discoveries, hadAll, setting } from './helpers/house.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
@@ -174,8 +175,11 @@ describe('the Chata, where HOUSE is on', () => {
     const points = async () => (await first('SELECT time_points AS points FROM characters WHERE id = ?', ala.id)).points;
     await character(ala);
     const had = await points();
+    const { count } = (await look(ala)).points;
     await race(takePoints, 'points', {});
-    assert.equal(await points(), had + dayPoints(TOP, content));
+    assert.equal(await points(), had + count);
+    await race(takeGift, 'gift', { gift: 'time' });
+    assert.equal(await points(), had + count + 120);
     await race(searchAttic, 'attic', {});
     const before = await held(ala);
     await race(buyLook, 'look/buy', { slot: 'main-stove', look: 'flowers' });
@@ -256,6 +260,99 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(await code(buy('gold')), [400, 'invalid_look']);
     await run(`UPDATE characters SET resources = '{"wood": 5}' WHERE id = ?`, ala.id);
     assert.deepEqual(await code(buy(berries.id)), [409, 'not_enough_look']);
+  });
+
+  // The author, 28.12.2026 (3759, 3760): the window of the Wystrój, its Punkty
+  // Czasu and its gifts.
+  test('the Wystrój says what it gives: so many Punkty Czasu a day, and at its steps better guests and the gifts', async () => {
+    await stand(ala, 3, {}, { decor: 860 });
+    const { decor, gives, points } = await look(ala);
+    assert.deepEqual([decor, gives.daily, points.count], [860, { house: 6, decor: 8, each: 100 }, 14]);
+    assert.deepEqual(gives.steps.map(({ at, guests, gift }) => [at, guests ? guests.map((guest) => guest.name).join(', ') : (gift.name ?? gift.count), gift ? (gift.taken ? 'taken' : gift.waits ? 'waits' : 'to come') : null]), [
+      [100, 'Łowczyni, Karczmarka z traktu', null],
+      [200, 120, 'waits'],
+      [250, 'Wędrowny aptekarz', null],
+      [350, 'Malowany piec, którego nie da się kupić', 'waits'],
+      [500, 'Budowniczy mostów', null],
+      [700, 'Rzeźbiona Chata, której nie da się kupić', 'waits'],
+      [850, 'Legendarny przedmiot dla Twojej klasy', 'waits'],
+      [1000, 'Poseł księcia', null],
+      [1500, 'Ramka portretu „Rzeźbiona belka”', 'to come'],
+      [2000, 'Tytuł „Gospodyni”', 'to come'],
+    ]);
+    // Those a gift gives are among the looks, never sold, and say from when.
+    const given = (await look(ala)).slots.flatMap((slot) => slot.looks.filter((one) => one.gift).map((one) => [slot.id, one.id, one.gift, one.cost, one.decor, one.owned]));
+    assert.deepEqual(given, [['house', 'carved', 700, null, 0, false], ['main-stove', 'painted', 350, null, 0, false]]);
+    const bought = await send(ala, 'look/buy', { slot: 'house', look: 'carved' });
+    assert.deepEqual([bought.status, bought.data.error], [409, { code: 'gift_look', message: 'Tego wyglądu nie da się kupić. Dostaniesz go, gdy Wystrój Chaty dojdzie do 700.' }]);
+  });
+
+  test('a gift reached waits however long, is taken once however fast it is tapped, and what it was is the character’s', async () => {
+    await stand(ala, 3, {}, { decor: 2_000 });
+    // A house of before the gifts, which kept nothing of them.
+    await run(`UPDATE houses SET state = '{"rooms": {"main": 2}}' WHERE character_id = ?`, ala.id);
+    const row = () => first('SELECT time_points, cosmetics, achievements FROM characters WHERE id = ?', ala.id);
+    assert.equal((await character(ala)).houseNews.gifts, 0);
+    const before = await row();
+    const take = async (gift) => {
+      const taps = await Promise.all([1, 2].map(() => send(ala, 'gift', { gift })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409], gift);
+      const { data } = taps.find((one) => one.status === 200);
+      const step = data.house.gives.steps.find((one) => one.gift?.id === gift);
+      assert.deepEqual([data.gift.id, step.gift.taken, step.gift.waits, data.house.decor], [gift, true, false, 2_000]);
+      assert.deepEqual(await code(send(ala, 'gift', { gift })), [409, 'gift_taken']);
+      return data;
+    };
+    await take('time');
+    assert.equal((await row()).time_points, before.time_points + 120);
+    // A look is put on when the player wants it.
+    const { house } = await take('stove');
+    assert.equal(house.looks['main-stove'], 'stone');
+    assert.equal((await send(ala, 'look', { slot: 'main-stove', look: 'painted' })).data.house.looks['main-stove'], 'painted');
+    await take('house');
+    assert.equal((await send(ala, 'look', { slot: 'house', look: 'carved' })).data.houseNews.look, 'carved');
+    // The item waits while the bag is full, and is of the character's class and level.
+    const items = () => server.db().then((base) => base.prepare('SELECT data FROM items WHERE character_id = ? AND slot IS NULL').bind(ala.id).all());
+    const amulet = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 1, rarity: 'common', affixes: [] });
+    await run('INSERT INTO items (character_id, slot, data, created_at) SELECT ?1, NULL, ?2, 1 FROM (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 400) SELECT i FROM n)', ala.id, amulet);
+    assert.deepEqual(await code(send(ala, 'gift', { gift: 'item' })), [409, 'gift_bag_full']);
+    await run('DELETE FROM items WHERE character_id = ? AND data = ?', ala.id, amulet);
+    const had = (await items()).results.length;
+    const { gift } = await take('item');
+    const bag = (await items()).results.map((one) => JSON.parse(one.data));
+    const [item] = bag.filter((one) => one.rarity === 'legendary');
+    assert.deepEqual([bag.length, item.level <= 120, typeof gift.item], [had + 1, true, 'string']);
+    // The frame and the title are worn as any other.
+    await take('frame');
+    assert.deepEqual(JSON.parse((await row()).cosmetics).owned, ['frame-carved-beam']);
+    assert.equal((await call('POST', '/api/cosmetics/wear', { cookie: ala.cookie, body: { kind: 'frame', id: 'frame-carved-beam' }, now: NOON })).status, 200);
+    const last = await take('title');
+    assert.equal(last.houseNews.gifts, null);
+    assert.equal((await character(ala)).houseNews.gifts, null);
+    assert.deepEqual(JSON.parse((await row()).achievements).householder, NOON);
+    assert.equal((await call('POST', '/api/achievements/title', { cookie: ala.cookie, body: { id: 'householder' }, now: NOON })).status, 200);
+    // One the Sklep Systemu does not sell.
+    assert.deepEqual(await code(call('POST', '/api/cosmetics/buy', { cookie: ala.cookie, body: { id: 'frame-carved-beam' }, now: NOON })), [409, 'owned']);
+  });
+
+  test('a gift not reached is refused, and so is one there is not; the title of the last is one with that of the Osiągnięcia', async () => {
+    await stand(ala, 3, {}, { decor: 1_990 });
+    const early = await send(ala, 'gift', { gift: 'title' });
+    assert.deepEqual([early.status, early.data.error], [409, { code: 'gift_early', message: 'Ten prezent odbierzesz, gdy Wystrój Chaty dojdzie do 2000.' }]);
+    for (const gift of ['gold', null, 7]) assert.deepEqual(await code(send(ala, 'gift', { gift })), [400, 'invalid_gift']);
+    const householder = async () => (await call('GET', '/api/achievements', { cookie: ala.cookie, now: NOON })).data.achievements.groups.flatMap((group) => group.list).find((one) => one.id === 'householder');
+    assert.deepEqual([(await householder()).count, (await householder()).title], [1_990, 'Gospodyni']);
+    await run('UPDATE houses SET decor = 2000 WHERE character_id = ?', ala.id);
+    // Claimed there first: nothing waits for it in the Chata any more.
+    assert.equal((await call('POST', '/api/achievements/claim', { cookie: ala.cookie, body: { id: 'householder' }, now: NOON })).status, 200);
+    const step = (await look(ala)).gives.steps.at(-1);
+    assert.deepEqual([step.gift.taken, step.gift.waits], [true, false]);
+    assert.deepEqual(await code(send(ala, 'gift', { gift: 'title' })), [409, 'gift_taken']);
+    // And one taken in the Chata is claimed there.
+    const bolek = await player('Bolek');
+    await stand(bolek, 1, {}, { decor: 2_000 });
+    assert.equal((await send(bolek, 'gift', { gift: 'title' })).status, 200);
+    assert.deepEqual(await code(call('POST', '/api/achievements/claim', { cookie: bolek.cookie, body: { id: 'householder' }, now: NOON })), [409, 'claimed']);
   });
 
   // The guest's good and what it leaves, as the character holds them.
@@ -358,14 +455,16 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(answered.data.house.guests.map((one) => one.key), guests.filter((_, index) => index !== 4).map((one) => one.key));
   });
 
-  test('the day’s Punkty Czasu are taken once a day, more in a higher house', async () => {
+  test('the day’s Punkty Czasu are taken once a day, more in a higher house and with more Wystrój', async () => {
     const points = async () => (await first('SELECT time_points AS points FROM characters WHERE id = ?', ala.id)).points;
-    for (const [level, count] of [[1, 2], [5, 10]]) {
-      const now = NOON + level * DAY;
-      await stand(ala, level);
+    for (const [day, level, count, decor] of [[1, 1, 2, 0], [2, 5, 10 + 2, 0], [3, 3, 6 + 15, 1_599]]) {
+      const now = NOON + day * DAY;
+      await stand(ala, level, {}, { decor });
       await character(ala, now);
       const had = await points();
       assert.deepEqual((await look(ala, now)).points, { count, at: 0 });
+      // The same number in the camp, where the house is raised.
+      assert.equal((await character(ala, now)).character.camp.house.effect, `Punktów Czasu dziennie: ${count}`);
       const taps = await Promise.all([1, 2].map(() => send(ala, 'points', {}, now)));
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
       const { data } = taps.find((one) => one.status === 200);
@@ -470,17 +569,17 @@ describe('the Chata, where HOUSE is on', () => {
   test('the dot of what waits in the house comes with the character: from the end of its first build', async () => {
     const look = 'shingle';
     const news = async (now = NOON) => (await character(ala, now)).houseNews;
-    assert.deepEqual(await news(), { guest: null, points: null, attic: null, look });
+    assert.deepEqual(await news(), { guest: null, points: null, attic: null, gifts: null, look });
     const { endsAt } = (await inCamp(ala, 'build', { buildingId: 'house' })).data.character.camp.construction;
-    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null, look }, { guest: 0, points: 0, attic: null, look }]);
+    assert.deepEqual([await news(), await news(endsAt)], [{ guest: endsAt, points: endsAt, attic: null, gifts: null, look }, { guest: 0, points: 0, attic: null, gifts: null, look }]);
     // Whether the player has looked in or not.
     const seen = (await call('GET', '/api/house', { cookie: ala.cookie, now: endsAt })).data;
-    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null, look }, { guest: 0, points: 0, attic: null, look }]);
+    assert.deepEqual([seen.houseNews, await news(endsAt)], [{ guest: 0, points: 0, attic: null, gifts: null, look }, { guest: 0, points: 0, attic: null, gifts: null, look }]);
     await send(ala, 'points', {}, endsAt);
     const { data } = await send(ala, 'guest', { key: seen.house.guests[0].key, accept: false }, endsAt);
     const midnight = questPeriod('daily', endsAt, content).endsAt;
-    const later = { guest: midnight, points: midnight, attic: null, look };
-    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null, look }]);
+    const later = { guest: midnight, points: midnight, attic: null, gifts: null, look };
+    assert.deepEqual([data.houseNews, await news(endsAt), await news(midnight)], [later, later, { guest: 0, points: 0, attic: null, gifts: null, look }]);
     await stand(ala, TOP);
     assert.equal((await news()).attic, 0);
     await send(ala, 'attic', {});
@@ -614,7 +713,10 @@ describe('the Chata, where HOUSE is on', () => {
     assert.notEqual(guest.says, same.says);
     assert.equal((await inEnglish('POST', '/api/house/cancel', {})).error.message, 'Nothing is being built in your House right now.');
     const { camp } = (await inEnglish('GET', '/api/character')).character;
-    assert.deepEqual([camp.house.name, camp.house.effect], ['House', 'Time Points a day: 6']);
+    assert.deepEqual([camp.house.name, camp.house.effect], ['House', 'Time Points a day: 7']);
+    // The gifts of the Wystrój, and the frame and the title inside their names.
+    assert.deepEqual(house.gives.steps.filter((step) => step.gift?.name).map((step) => step.gift.name), ['A painted stove that cannot be bought', 'A Carved House that cannot be bought', 'A legendary item for your class', 'Portrait frame “Carved Beam”', 'Title “Householder”']);
+    assert.equal((await inEnglish('POST', '/api/house/gift', { gift: 'house' })).error.message, 'You can claim this gift once the Decor of your House reaches 700.');
   });
 
   // A cellar is shown and counted everywhere the toll is: on the Najeźdźca's
@@ -704,6 +806,7 @@ describe('the Chata, where HOUSE is off', () => {
       ['POST', '/api/house/guest', { key: `${dayOf(NOON)}/1`, accept: true }],
       ['POST', '/api/house/points', {}],
       ['POST', '/api/house/attic', {}],
+      ['POST', '/api/house/gift', { gift: 'time' }],
       ['GET', '/api/house/common'],
       ['GET', '/api/house/visit/Bolek'],
       ['POST', '/api/house/visit', { name: 'Bolek' }],
@@ -719,10 +822,10 @@ describe('the Chata, where HOUSE is off', () => {
     const parsed = JSON.parse(game);
     assert.deepEqual([parsed.trophies, parsed.unlocks.some((unlock) => unlock.id === 'house')], [[], false]);
     const answers = {};
-    for (const path of ['/api/character', '/api/profile/Bolek', '/api/settlement', '/api/encyclopedia', '/api/invasions', '/api/ranking?by=level']) {
+    for (const path of ['/api/character', '/api/profile/Bolek', '/api/settlement', '/api/encyclopedia', '/api/invasions', '/api/achievements', '/api/ranking?by=level']) {
       const [status, , text] = await raw('GET', path);
       assert.equal(status, 200, path);
-      assert.ok(!/"house"|"decor"|Chat[aęyi]\b(?! (zielarki|Pustelnika))/.test(text), path);
+      assert.ok(!/"house"|"decor"|"householder"|Chat[aęyi]\b(?! (zielarki|Pustelnika))/.test(text), path);
       answers[path] = JSON.parse(text);
     }
     // Asked for the houses, the Ranking gives what it does for an order it

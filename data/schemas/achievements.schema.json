@@ -141,7 +141,8 @@
                     "fifthForm",
                     "cultivation",
                     "bestiary",
-                    "arenaPodium", "oldGuard"
+                    "arenaPodium", "oldGuard",
+                    "houseDecor"
                   ]
                 },
                 "target": {
@@ -194,9 +195,10 @@
                 "switch": {
                   "enum": [
                     "newyear",
-                    "guildMap"
+                    "guildMap",
+                    "house"
                   ],
-                  "description": "Osiągnięcie, które ma swój przełącznik na serwerze (newyear: NEWYEAR, guildMap: GUILD_MAP); dopóki jest wyłączony, nie widać go na liście."
+                  "description": "Osiągnięcie, które ma swój przełącznik na serwerze (newyear: NEWYEAR, guildMap: GUILD_MAP, house: HOUSE); dopóki jest wyłączony, nie widać go na liście."
                 },
                 "retired": {
                   "const": true,

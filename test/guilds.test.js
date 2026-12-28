@@ -296,9 +296,10 @@ describe('the Gildia through the API', () => {
     assert.equal(sent.status, 201, JSON.stringify(sent.data));
     const read = await as('druh', 'GET', '/api/chat?channel=guild');
     assert.equal(read.data.channel, 'guild');
-    // The Kronika's line of Druh's joining (1195 A), then the message.
-    assert.deepEqual(read.data.messages.map((message) => message.text), ['Nowy członek gildii: Druh.', 'Zbiórka o świcie!']);
-    assert.deepEqual(read.data.messages.map((message) => Boolean(message.system)), [true, false]);
+    // The message alone: the System's line of Druh's joining (1195 A) is in the Kronika.
+    assert.deepEqual(read.data.messages.map(({ text, system }) => [text, system]), [['Zbiórka o świcie!', undefined]]);
+    assert.deepEqual((await as('druh', 'GET', '/api/guild/chronicle')).data.lines.map((line) => line.text), ['Nowy członek gildii: Druh.']);
+    assert.equal((await as('obcy', 'GET', '/api/guild/chronicle')).data.error.code, 'no_guild');
     // Not in the Globalny, and not for those outside.
     assert.deepEqual((await as('druh', 'GET', '/api/chat?channel=global')).data.messages, []);
     assert.equal((await as('obcy', 'GET', '/api/chat?channel=guild')).data.error.code, 'no_guild');

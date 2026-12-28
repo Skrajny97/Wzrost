@@ -32,7 +32,7 @@ import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
-import { FOREIGN_KINDS, counted, foreign, takenOff } from './market.js';
+import { FOREIGN_KINDS, counted, foreign, goodsView, takenOff } from './market.js';
 import { SCROLL_COLUMNS, scrollAdds, scrollGoods, scrollHeld } from './scroll-goods.js';
 import { requirePlayable } from './sessions.js';
 import { addedStacks } from './trades.js';
@@ -194,6 +194,21 @@ export async function getChestStock(context) {
   const stock = Object.fromEntries(kinds.map((kind) => [kind, {}]));
   for (const one of results) stock[one.kind][one.good] = one.count;
   return json({ stock });
+}
+
+// GET /api/goods/card?kind=&id=: what a thing kept in stacks gives, as its card on the
+// Targowisko tells it (goodsView), for every window that takes it out or puts it in
+// (src/client/thing-card.js; the author, 28.12.2026: „wszędzie tam gdzie się coś wyciąga
+// czy wkłada to powinna być jakby karta przedmiotu jak w większości miejsc”). Only what the
+// game's data say of it, so the page asks once.
+export async function getGoodsCard(context) {
+  await requirePlayable(context);
+  const params = new URL(context.request.url).searchParams;
+  const kind = params.get('kind') ?? '';
+  const id = params.get('id') ?? '';
+  const view = CHEST_GOODS.includes(kind) && !isCardGood(kind) ? goodView(kind, id) : null;
+  if (!view) throw new ApiError(404, 'invalid_goods', 'Nie ma takiego towaru.');
+  return json({ goods: kind === 'resource' ? { kind, key: id, count: 1, name: view.name, description: content().resourcesById[id].description } : goodsView(kind, id, 1) });
 }
 
 // POST /api/chest/put { itemId }: an item from the bag into the chest, while

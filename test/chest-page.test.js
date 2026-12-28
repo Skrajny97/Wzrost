@@ -56,6 +56,8 @@ before(async () => {
     if (String(path) === '/api/chest/take') return new Response(JSON.stringify({ chest: chestWith(CHEST_ITEMS.filter((one) => one.id !== body.id)), character }), { status: 200 });
     if (String(path) === '/api/chest/goods/take') return new Response(JSON.stringify({ chest: chestWith(), character }), { status: 200 });
     if (String(path) === '/api/chest') return new Response(JSON.stringify({ chest: chestWith() }), { status: 200 });
+    // What a thing gives (src/server/chest.js, getGoodsCard).
+    if (String(path).startsWith('/api/goods/card')) return new Response(JSON.stringify({ goods: { kind: 'pantry', key: 'x', count: 1, name: 'x', group: 'dish', description: 'Opis rzeczy.', bonus: '+15% materiałów' } }), { status: 200 });
     return new Response(JSON.stringify({ character }), { status: 200 });
   };
   page.state.character = {
@@ -206,6 +208,28 @@ test('a kind of goods: one line for each, with the chest\'s and the character\'s
   await tap(go);
   assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/chest/goods/take', body: { kind: 'material', id: 'material:rare', count: 7 } });
   assert.equal(page.toastBox.textContent, 'Materiał rzadki: 7 szt. u postaci.');
+});
+
+test('a tap on a good opens its card: what it is and gives, how many there are, and both ways; the window of how many says it too (28.12.2026)', async () => {
+  await tap(chip('pantry'));
+  const peaSoup = withClass('chest-good-row').find((row) => withClass('chest-good-name', row)[0].textContent === 'Grochówka');
+  const asked = sent.length;
+  await tap(withClass('chest-good--open', peaSoup)[0]);
+  assert.match(sent.at(-1).path, /^\/api\/goods\/card\?kind=pantry&id=[a-z-]+$/);
+  const facts = () => withClass('thing-facts', sheet())[0].textContent;
+  assert.match(facts(), /Opis rzeczy\..*Posiłek: \+15% materiałów przez 4 godziny wypraw\./);
+  // How many there are the card says once, in the chest's words.
+  assert.doesNotMatch(facts(), /Masz/);
+  assert.deepEqual(withClass('chest-count', sheet()).map((one) => one.textContent), ['W skrzyni: 6', 'Masz: 0']);
+  const [take, put] = withClass('sheet-actions', sheet())[0].find((node) => node.tagName === 'BUTTON');
+  assert.deepEqual([take.textContent, shut(take), put.textContent, shut(put)], ['Wyjmij', false, 'Włóż', true]);
+  await tap(take);
+  assert.match(facts(), /Opis rzeczy\./);
+  assert.equal(sheet().find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Wyjmij '))[0].textContent, 'Wyjmij 6 szt.');
+  // The server is asked once for a thing.
+  assert.equal(sent.length, asked + 1);
+  await tap(sheet().find((node) => node.tagName === 'BUTTON' && node.textContent === 'Anuluj')[0]);
+  await tap(chip('items'));
 });
 
 test('the Spiżarnia: the dishes apart from the ingredients, as in the bag, each in the data\'s order', async () => {

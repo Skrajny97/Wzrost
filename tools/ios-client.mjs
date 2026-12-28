@@ -79,7 +79,7 @@ export const MODULES = [
     // The Chata, a character's own house in the Obóz (screens/house.js).
     mark: 'Chata',
     on: (vars) => vars.HOUSE === 'on',
-    media: /^\/art\/house\//,
+    media: /^\/art\/(house\/|icons\/house\.)/,
   },
   {
     // The creatures' trophies, which come with the Chata and with the Bractwa

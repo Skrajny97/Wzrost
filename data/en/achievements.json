@@ -283,6 +283,14 @@
             "Sage",
             "Sage"
           ]
+        },
+        "householder": {
+          "name": "Householder",
+          "goal": "Reach 2000 Decor in your House.",
+          "title": [
+            "Householder",
+            "Householder"
+          ]
         }
       }
     },

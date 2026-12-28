@@ -58,12 +58,12 @@ describe('the Gildia board, off', () => {
 describe('the Gildia board, on', () => {
   const { as, call, leader } = guildServer({ GUILD_BOARD: 'on', GUILD_WARS: 'on' });
 
-  test('the places hold every tab of the page once, with the Oblężenie, the Kącina and the Członkowie (#448)', async () => {
+  test('the places hold every tab of the page once, with the Oblężenie, the Kącina, the Członkowie (#448) and the Kronika', async () => {
     const { guildBoard, guildTabs } = (await call('GET', '/api/content')).data;
     const parts = guildBoard.places.flatMap((place) => place.parts).sort();
-    assert.deepEqual(parts, [...guildTabs.map((tab) => tab.id), 'siege', 'shrine', 'members'].sort());
+    assert.deepEqual(parts, [...guildTabs.map((tab) => tab.id), 'siege', 'shrine', 'members', 'chronicle'].sort());
     // The Sala Narad opens on its Członkowie (#448).
-    assert.deepEqual(guildBoard.places.find((place) => place.id === 'hall').parts, ['members', 'guild', 'stall']);
+    assert.deepEqual(guildBoard.places.find((place) => place.id === 'hall').parts, ['members', 'guild', 'chronicle', 'stall']);
     assert.equal(guildBoard.art, content.guilds.board.art);
   });
 });

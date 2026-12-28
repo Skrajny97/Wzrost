@@ -3,9 +3,10 @@
 
 import { crestMark } from './crest.js';
 import { $, append, clear, h, icon, say } from './dom.js';
+import { shortDayFormat, timeFormat } from './format.js';
 import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
-import { state } from './state.js';
+import { serverNow, state } from './state.js';
 import { t } from './i18n.js';
 import { fromButton } from './ui-fx.js';
 
@@ -113,6 +114,23 @@ export function guildTag(tag) {
 // The guild beside a name: its small crest and its tag, kept together on a
 // line, or nothing outside a guild (3461, the author, 24.12.2026; crest.js).
 export const tagAndCrest = (tag, crest) => (tag ? h('span', { class: 'tag-and-crest' }, crestMark(crest, { guild: tag }), guildTag(tag)) : null);
+
+// When a message was written, at the end of the line of its author's name: its
+// hour, and of an earlier day the day over it, so that a long name, the guild's
+// crest and tag, a role and the level keep to one row with it (the author,
+// 28.12.2026: „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”);
+// „3 gru, 12:22” side by side where there is room (styles.css, .chat-time--day).
+export function messageStamp(at) {
+  const date = new Date(at);
+  const hour = timeFormat.format(date);
+  const today = date.toDateString() === new Date(serverNow()).toDateString();
+  return h('time', { class: `chat-time${today ? '' : ' chat-time--day'}`, datetime: date.toISOString() }, today ? hour : [h('span', { text: shortDayFormat.format(date) }), ' ', h('span', { text: hour })]);
+}
+
+// The role by a name in the chat, „(admin)” or „(moderator)”, which is „(mod)” in
+// a narrow line (styles.css, .chat-role-rest).
+export const chatRole = (role) =>
+  role && h('span', { class: `chat-role chat-role--${role}` }, role === 'moderator' ? ['(', role.slice(0, 3), h('span', { class: 'chat-role-rest', text: role.slice(3) }), ')'] : `(${role})`);
 
 // A character's name in its frame's colour, with a soft glow (the Sklep
 // Systemu's "Kolor imienia jak ramka"), wherever its guild's tag goes with

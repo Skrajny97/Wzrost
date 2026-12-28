@@ -125,8 +125,13 @@ export function mountSettlement(container, { params = {} } = {}) {
   if (placeId !== 'enchanter') delete state.enchantItem;
   let data = null;
   // How many pieces of each of its goods an order could take from the Skrzynia
-  // Konta (#534), by its id, from the last answer that counted them.
+  // Konta (#534), by its id, and what the residents like of it (resident-gifts.js),
+  // from the last answer that counted them.
   let orderChest = {};
+  let giftChest = {};
+  const chestCounted = (answer) => {
+    if (answer.orderChest) ({ orderChest, giftChest = {} } = answer);
+  };
   let failure = null;
   let gone = false;
   let timer = null;
@@ -174,7 +179,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       open: (event, hash) => openView(event, hash, HISTORY_KEY),
       swap: (hash) => swapView({ preventDefault() {} }, hash),
       back: (hash) => leaveView(hash ?? SETTLEMENT, 1, HISTORY_KEY),
-      gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply),
+      gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply, giftChest),
       relation: () => {
         const now = data.residents.find((one) => one.id === resident.id);
         return { block: relationBlock(now, data), reward: standingReward(now, data, apply) };
@@ -265,7 +270,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     try {
       const answer = await call('GET', '/api/settlement');
       data = answer.settlement;
-      if (answer.orderChest) orderChest = answer.orderChest;
+      chestCounted(answer);
       failure = null;
     } catch (error) {
       // With the Osada already on the screen, it stays and the game asks
@@ -298,7 +303,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // What an action answers with: the Osada as it is after it.
   const apply = (answer) => {
     if (answer.settlement) data = answer.settlement;
-    if (answer.orderChest) orderChest = answer.orderChest;
+    chestCounted(answer);
     if (!gone) render();
   };
 
@@ -1176,7 +1181,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       chestTold(['material'], () => shown.isConnected && (shown = drawItem(data.forge.items.find((one) => one.id === itemId) ?? item, numbers)));
       call('GET', `/api/settlement/forge/level?${new URLSearchParams(itemTarget(item))}`)
         .then(({ lines, power }) => {
-          const list = h('ul', { class: 'forge-lines' }, lines.map((line) => h('li', {}, h('span', { text: line.label }), h('span', { class: 'forge-line-was', text: line.was }), icon('chevron', { size: 14 }), h('strong', { text: line.will }))));
+          const list = h('ul', { class: 'forge-lines' }, lines.filter((line) => line.was !== line.will).map((line) => h('li', {}, h('span', { text: line.label }), h('span', { class: 'forge-line-was', text: line.was }), icon('chevron', { size: 14 }), h('strong', { text: line.will }))));
           fill(numbers, simpleMode() && power ? [raisedPower(power), detailsFold(t('Szczegóły: wszystkie liczby'), list)] : list);
         })
         .catch((error) => fill(numbers, h('p', { class: 'muted', text: error.message })));
@@ -1347,7 +1352,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       ),
       h(
         'section',
-        { class: 'card stack' },
+        { class: 'card stack', 'data-guide': 'forge-level' },
         h('h2', { class: 'section-title', text: t('Przekucie na wyższy poziom') }),
         h('p', {
           class: 'muted',
@@ -1618,7 +1623,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       relationBlock(resident, data),
       standingReward(resident, data, apply),
       h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: resident.greeting }) }),
-      residentGifts(resident, data.gifts, apply),
+      residentGifts(resident, data.gifts, apply, giftChest),
       plays &&
         !cardsOpen &&
         h(

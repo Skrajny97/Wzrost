@@ -163,6 +163,18 @@
       "effect": { "kind": "rift", "points": [[12, 13], [107, 13], [107, 146], [12, 146]] }
     },
     {
+      "id": "frame-carved-beam",
+      "switch": "house",
+      "kind": "frame",
+      "name": "Rzeźbiona belka",
+      "description": "Dębowe belki z wyrzeźbionymi liśćmi, oplecione chmielem, z pękiem suszonych ziół. Co kilka sekund przebiega po nich blask. Tylko za 1500 Wystroju w Twojej Chacie.",
+      "event": "house",
+      "art": "frame-carved-beam",
+      "window": [24, 30, 95, 137],
+      "nameColor": "#e6b36a",
+      "effect": { "kind": "shine", "points": [[20, 18], [60, 17], [100, 18], [107, 120], [12, 120], [60, 146]] }
+    },
+    {
       "id": "bg-spring",
       "kind": "background",
       "name": "Źródło Systemu",

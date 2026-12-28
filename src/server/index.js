@@ -20,6 +20,7 @@ import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
 import { buyCollector, buyParts, cancelBuilding, collectProduction, exchangeResources, sellToSpirit, startBuilding, tradeAtFire } from './camp.js';
+import { visitCamp } from './camp-visit.js';
 import {
   chooseBlessing,
   chooseGreenhouseHerb,
@@ -67,6 +68,7 @@ import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, tha
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { setGuildCrest } from './guild-crest.js';
 import { describeCharacter, describeGuild } from './descriptions.js';
+import { readChronicle, trimChronicles } from './guild-chronicle.js';
 import { getGuildTodo } from './guild-todo.js';
 import { answerForum, closeForumTopic, deleteForumPost, deleteForumTopic, editForumPost, listForum, openForumTopic, pinForumTopic, readForumTopic } from './guild-forum.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
@@ -88,7 +90,7 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { buyRiftGood, claimHonor, claimInvasion, getInvasionFight, getInvasions, getTarget, invade, setRift, settleInvasions } from './invasions.js';
-import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takePoints } from './house.js';
+import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takeGift, takePoints } from './house.js';
 import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
@@ -160,7 +162,7 @@ import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } 
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
 import { learnSkill, raiseSkill } from './skills.js';
-import { getChest, getChestStock, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
+import { getChest, getChestStock, getGoodsCard, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
 import {
   backFromTest,
   chooseTestEvent,
@@ -336,6 +338,8 @@ const routes = [
   ['POST', '/api/characters/choose', chooseCharacter],
   ['GET', '/api/chest', getChest],
   ['GET', '/api/chest/stock', getChestStock],
+  // What a thing kept in stacks gives, for the windows that move it.
+  ['GET', '/api/goods/card', getGoodsCard],
   ['POST', '/api/chest/put', putInChest],
   ['POST', '/api/chest/take', takeFromChest],
   // Its goods, any number of them (843): potions, herbs, materials,
@@ -548,8 +552,10 @@ const routes = [
   ['POST', '/api/house/guest', answerGuest, houseOn],
   ['POST', '/api/house/points', takePoints, houseOn],
   ['POST', '/api/house/attic', searchAttic, houseOn],
+  ['POST', '/api/house/gift', takeGift, houseOn],
   ['GET', '/api/house/common', getCommon, houseOn],
   ['GET', '/api/house/visit/:name', visitHouse, houseOn],
+  ['GET', '/api/house/camp/:name', visitCamp, houseOn],
   ['POST', '/api/house/visit', countVisit, houseOn],
   ['POST', '/api/house/like', likeHouse, houseOn],
   ['POST', '/api/house/book', signBook, houseOn],
@@ -866,6 +872,8 @@ const routes = [
   ['POST', '/api/guild/exchange', postGuildOffer],
   ['POST', '/api/guild/exchange/take', takeGuildOffer],
   ['POST', '/api/guild/exchange/withdraw', withdrawGuildOffer],
+  // The System's lines about the guild, the Kronika (guild-chronicle.js).
+  ['GET', '/api/guild/chronicle', readChronicle],
   // The Forum of the guild, where GUILD_FORUM is on (guild-forum.js; 3757-1…4). A
   // post there is reported, translated and moderated, and its writer hidden, by the
   // chat's own addresses.
@@ -1097,8 +1105,8 @@ export default {
       // The guilds' boards of the Próby Gildii drawn as the week starts and
       // their trials of the day opened for every member (guild-trials.js).
       () => openGuildTrials(env.DB, controller.scheduledTime),
-      // The guilds' rallies started: the Kronika's line of each in its
-      // guild's chat (guild-rally.js, 1199 A; the phones hear it from
+      // The guilds' rallies started: the line of each in its guild's
+      // Kronika (guild-rally.js, 1199 A; the phones hear it from
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
       // The applications to the guilds past their time (guild-applications.js).
@@ -1166,6 +1174,8 @@ export default {
       // every hour, their chests' items into the member's Skrzynia Konta
       // (guilds.js, #403).
       () => dissolveAbandonedGuilds(env.DB, controller.scheduledTime),
+      // The oldest lines of the guilds' Kroniki, once a day (guild-chronicle.js).
+      () => trimChronicles(env.DB, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {

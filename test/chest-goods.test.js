@@ -344,6 +344,25 @@ describe('the goods of the Skrzynia Konta', () => {
     assert.equal(many.data.character.bagUsed, bagCapacity);
   });
 
+  test('what a thing gives, for the windows that move it, as on the Targowisko (28.12.2026)', async () => {
+    await create('Mira');
+    const card = async (kind, id, options = {}) => call('GET', `/api/goods/card?${new URLSearchParams({ kind, id })}`, { cookie, ...options });
+    // A dish's meal, a potion's effect, a gem's bonus, what an herb goes into.
+    const dish = content.dishes.at(-1);
+    const { goods } = (await card('pantry', dish.id)).data;
+    assert.deepEqual([goods.kind, goods.key, goods.name, goods.description], ['pantry', dish.id, dish.name, dish.description]);
+    assert.ok(goods.bonus.length > 0);
+    assert.equal((await card('potion', POTION)).data.goods.description, content.potions[0].description);
+    assert.ok((await card('mineral', MINERAL)).data.goods.effect.length > 0);
+    assert.ok((await card('herb', HERB)).data.goods.uses.length > 0);
+    // The camp's goods, which the Targowisko does not sell, by their words.
+    assert.deepEqual((await card('resource', WOOD)).data.goods, { kind: 'resource', key: WOOD, count: 1, name: content.resources[0].name, description: content.resources[0].description });
+    for (const [kind, id] of [['material', PELT], ['part', PART], ['pantry', content.crops[0].id]]) assert.equal((await card(kind, id)).status, 200, `${kind} ${id}`);
+    // Nothing for what the chest does not keep in stacks, and nothing to a stranger.
+    for (const [kind, id] of [['herb', 'constructor'], ['gold', 'gold'], ['card', 'wolf'], ['', '']]) assert.equal((await card(kind, id)).data.error.code, 'invalid_goods', `${kind} ${id}`);
+    assert.equal((await card('herb', HERB, { cookie: null })).status, 401);
+  });
+
   test('a body the chest does not take, and more than there is', async () => {
     await create('Mira');
     await run('UPDATE characters SET herbs = ? WHERE name = ?', JSON.stringify({ [HERB]: 3 }), 'Mira');

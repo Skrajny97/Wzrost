@@ -32,8 +32,16 @@ export const dateTimeFormat = {
 // "2 listopada 2026": a day of the calendar written out, the date of a
 // Date at noon UTC (a key "2026-11-02" as `new Date('2026-11-02T12:00:00Z')`).
 // „11 stycznia”, by the Polish clock.
+// „3 gru”, by the player's own clock.
+export const shortDayFormat = {
+  format: (date) => format('shortDay', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })).format(date),
+};
 export const dayFormat = {
   format: (date) => format('day', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' })).format(date),
+};
+// „sobota, 26 grudnia”, by the player's own clock.
+export const weekdayFormat = {
+  format: (date) => format('weekday', (locale) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })).format(date),
 };
 export const dateFormat = {
   format: (date) => format('date', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })).format(date),

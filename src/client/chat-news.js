@@ -136,6 +136,9 @@ export const guildChannelNews = () => Boolean(guildChannel()) && guild.latest > 
 export const leadChannel = () => Boolean(guildChannel()) && guild.lead !== undefined;
 export const leadNews = () => leadChannel() && guild.lead > (channelSeen.lead ?? 0);
 export const noticeNews = () => Boolean(guildChannel()) && (guild.notice ?? 0) > (channelSeen.notice ?? 0);
+// Whether the announcement `id` was read on this device, though the server may
+// not have heard of it yet (guild-notice.js).
+export const noticeRead = (id) => id <= (channelSeen.notice ?? 0);
 // The party's channel (the tab Drużyna) while the character is in one, and
 // a message there by someone else not read yet: it lights the chat like
 // the guild's.

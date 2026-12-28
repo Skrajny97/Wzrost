@@ -22,11 +22,13 @@
 import { fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod, rewardGoodsText } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
+import { seenOf } from './chat.js';
 import { content } from './content.js';
 import { descriptionView, guildDescriptionAsked } from './descriptions.js';
-import { conquestOn, guildBoardOn } from './features.js';
+import { conquestOn, guildBoardOn, guildForumOn } from './features.js';
 import { changesCrest } from './guild-crest.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
+import { newestNoticeAsked, newestNoticeView } from './guild-forum.js';
 import { crestOf } from './tag-and-crest.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -133,8 +135,8 @@ async function chestView({ env, now }, player, guild) {
   const db = env.DB;
   const userId = player.row.user_id;
   const { tiers, lowLevel, parts, texts } = rules();
-  // The board's own words of the guild beside them.
-  const said = guild && db.batch([guildRenamingAsked(db, guild.id), guildDescriptionAsked(db, guild.id, userId, guild)]);
+  // The board's own words of the guild beside them, and its newest announcement.
+  const said = guild && db.batch([guildRenamingAsked(db, guild.id), guildDescriptionAsked(db, guild.id, userId, guild), ...(guildForumOn() ? [newestNoticeAsked(db, guild.id, userId)] : [])]);
   const [fame, last, told] = guild ? await Promise.all([guildWeekFame(db, guild.id, weeksAround(now).current), lastChest(db, player, guild, now), said]) : [0, null];
   const reached = fameChestTier(fame, content());
   const next = fameChestNext(fame, content());
@@ -142,7 +144,8 @@ async function chestView({ env, now }, player, guild) {
     // `renaming`: the line under the board's title while the guild's leader
     // has its name to change (refused-names.js); `canCrest`: whether the
     // character may change the crest beside it (guild-crest.js) and the
-    // guild's description under it (descriptions.js), or null for none.
+    // guild's description under it (descriptions.js), or null for none;
+    // `notice`: the newest announcement (guild-forum.js), or null.
     guild: guild && {
       name: guild.name,
       tag: guild.tag,
@@ -150,6 +153,7 @@ async function chestView({ env, now }, player, guild) {
       canCrest: changesCrest(guild),
       renaming: guildRenamingLine(told[0].results[0]),
       description: descriptionView(told[1].results[0], { env, userId, links: true }),
+      notice: newestNoticeView(told[2]?.results[0], { env, userId, seen: seenOf(player.row.chat_seen).notice }),
     },
     guildFame: fame,
     tiers: tiers.map((tier) => ({ id: tier.id, roman: roman(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),

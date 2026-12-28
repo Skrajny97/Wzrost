@@ -8,17 +8,20 @@
 // what its next level takes, and what one does there: the looks, the guests, the
 // wall (house-wall.js), the attic's search, the guest book (house-common.js).
 // #/chata is the player's own house, #/chata/<name> somebody else's, from a
-// character's card or the Ranking.
+// character's card, the Znajomi or the Ranking, and #/chata/<name>/oboz that one's
+// Obóz or Warownia, to look at only (camp-visit.js).
 //
 // The rooms, their words and their prices come from the server, and where each
 // of them is drawn from house-plan.js; a room still without a drawing has a
 // button under the house.
 
-import { materialSprite, resourceArt, timePointsArt } from '../art.js';
+import { houseArt, materialSprite, navArt, resourceArt, timePointsArt } from '../art.js';
 // [Nowy Obóz]
+import { houseOnGlade } from '../camp-art.js';
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
 import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
+import { campTitle, visitedBoard } from '../camp-visit.js';
 import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
 import { materialIcon } from '../craft-table.js';
 import { screenPixels } from '../crest.js';
@@ -28,11 +31,15 @@ import { rewardGoodArt } from '../goods.js';
 import { leaveView, swapView } from '../history.js';
 import { HOUSE, paintLook, shapeOf } from '../house-art.js';
 import { commonParts, guestBook, signForm } from '../house-common.js';
+import { decorWindow, giftDot } from '../house-decor.js';
 import { housePicture, houseScene } from '../house-scene.js';
 import { wallParts } from '../house-wall.js';
 import { t } from '../i18n.js';
-import { onLayoutChange } from '../layout-mode.js';
+import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { acornChip } from '../oak.js';
+// [Nowy Obóz]
+import { oldBoards } from '../old-boards.js';
+// [/Nowy Obóz]
 import { playSound } from '../sound.js';
 import { call, costShortfall, serverNow, state, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
@@ -43,11 +50,33 @@ const VISIT_KEY = 'chata'; // somebody else's, below wherever one came from
 // The whole house among the camp's buildings, and the slot of its own look.
 const WHOLE = 'house';
 
-// The way to somebody's house; „Powrót” there leads back where one came from.
-export function visitHouse(name) {
+// The way to somebody's house, and from it to its camp; „Powrót” there leads back
+// where one came from.
+const houseOf = (name) => `#/chata/${encodeURIComponent(name)}`;
+function goTo(hash, depth) {
   closeSheet();
-  history.pushState({ [VISIT_KEY]: 1 }, '', `#/chata/${encodeURIComponent(name)}`);
+  history.pushState({ [VISIT_KEY]: depth }, '', hash);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+export const visitHouse = (name) => goTo(houseOf(name), 1);
+const visitCamp = (name) => goTo(`${houseOf(name)}/oboz`, 2);
+
+// „Odwiedź” with the Chata on it, the same on a character's card (profile.js) and by a
+// friend (screens/friends.js; the author, 28.12.2026: „przycisk "Odwiedź" z ikonką
+// Chaty na karcie postaci i taki sam w "Znajomych"”). On the card of the character in
+// play it leads to one's own house. `className`: of the row it stands in.
+export function visitButton(name, className = '') {
+  const own = name === state.character.name;
+  const home = () => {
+    closeSheet();
+    location.hash = '#/chata';
+  };
+  return h(
+    'button',
+    { type: 'button', class: `button button--world button--small house-visit ${className}`.trim(), 'aria-label': own ? null : t('Odwiedź: {name}', { name }), onClick: () => (own ? home() : visitHouse(name)) },
+    houseArt(24),
+    own ? t('Twoja Chata') : t('Odwiedź'),
+  );
 }
 
 export function mountHouse(container, { params }) {
@@ -62,7 +91,7 @@ export function mountHouse(container, { params }) {
   } catch {
     // An address cut short leads to the player's own.
   }
-  if (name) return mountVisit(container, name);
+  if (name) return params.camp ? mountVisitedCamp(container, name) : mountVisit(container, name);
   // Before the camp has raised it there is only its place there.
   const own = state.character.camp.house;
   if (!own || own.level < 1) {
@@ -172,7 +201,7 @@ function mountOwn(container) {
           house.likes > 0 && [' ', h('span', { class: 'house-likes', title: t('Podoba mi się: {count}', { count: likes }) }, icon('heart', { size: 15 }), likes)],
         ],
         leave,
-        h('span', { class: 'house-badge' }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) })),
+        h('button', { type: 'button', class: 'house-badge house-badge--open', 'aria-haspopup': 'dialog', onClick: () => decorSheet() }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) }), giftsWait() ? giftDot() : icon('chevron', { size: 14 })),
       ),
       view.element,
       raising,
@@ -210,7 +239,7 @@ function mountOwn(container) {
       guests.map((guest, place) => guest && spot(guest.name, HOUSE.guests[place].box, () => guestSheet(guest.key), { waiting: true, 'data-spot': 'guest' })),
       house.rooms.map(plate),
       waits(house.points.at) &&
-        h('button', { type: 'button', class: 'house-points', 'aria-label': t('Odbierz: {points}', { points: countOf(house.points.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }), onClick: (event) => withButton(event.currentTarget, takePoints) }, timePointsArt(20), h('strong', { text: `+${formatNumber(house.points.count)}` })),
+        h('button', { type: 'button', class: 'house-corner house-points', 'aria-label': t('Odbierz: {points}', { points: countOf(house.points.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }), onClick: (event) => withButton(event.currentTarget, takePoints) }, timePointsArt(20), h('strong', { text: `+${formatNumber(house.points.count)}` })),
     ];
   }
 
@@ -218,6 +247,27 @@ function mountOwn(container) {
     const { points } = await act('points');
     playSound('collect');
     toast(t('Odebrano: {points}.', { points: countOf(points, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }));
+  }
+
+  // ---- the Wystrój ----
+
+  const giftsWait = () => Boolean(house.gives?.steps.some((step) => step.gift?.waits));
+
+  // What it gives and the road of its steps (house-decor.js), at the step `at`.
+  function decorSheet(at = null) {
+    if (!house.gives) return;
+    const see = (slot) => looksSheet(house.slots.find((one) => one.id === slot).room, slot);
+    openSheet(decorWindow({ decor: house.decor, ...house.gives, at, take: takeGift, see }));
+  }
+
+  // What goes to the counts or to the bag is told at once; a look, an ornament or
+  // a title by the window, which says where it is.
+  async function takeGift({ at, gift }) {
+    const { gift: got } = await act('gift', { gift: gift.id });
+    playSound(got.item ? 'chest' : 'collect');
+    if (gift.count) toast(t('Odebrano: {points}.', { points: countOf(gift.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }));
+    if (got.item) toast(t('{name}: w plecaku.', { name: got.item }));
+    decorSheet(at);
   }
 
   // ---- the whole house ----
@@ -256,8 +306,9 @@ function mountOwn(container) {
   }
 
   // What a look changes: its room or, for one of the whole house, the house where
-  // it stands in the camp (camp-board.js), without the snow that would cover its
-  // roof, and without that board the whole of it cut open.
+  // it stands in the camp the character has, in the look of the camp worn and on the
+  // old boards too, without the snow that would cover its roof; and without the new
+  // board the whole of it cut open.
   function pictureOfLook(roomId) {
     // [Nowy Obóz]
     if (!roomId && state.content.campBoard) return pictureInCamp();
@@ -273,7 +324,11 @@ function mountOwn(container) {
       const frame = element.parentElement;
       if (!frame) return;
       const { paddingLeft, paddingRight } = getComputedStyle(frame);
-      fill(element, houseInCamp({ level: state.character.camp.level.level }, { level: house.level, outside: drawn(over).looks[WHOLE] }, frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)));
+      // With the list of the looks still in sight under it.
+      const room = { across: frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), down: (desktopLayout() ? 0.4 : 0.36) * window.innerHeight };
+      const { camp, campStyle } = state.character;
+      const shown = { level: house.level, outside: drawn(over).looks[WHOLE] };
+      fill(element, oldBoards() ? houseOnGlade(camp.level.level, shown, room) : houseInCamp({ level: camp.level.level, style: campStyle }, shown, room));
     }
     pictures.push({ element, draw: () => draw() });
     return { element, draw };
@@ -419,10 +474,12 @@ function mountOwn(container) {
         if (list.isConnected) showSlot(slotId);
       });
     }
-    // What a look costs, or that it is the player's.
+    // What a look costs, or that it is the player's; one that is never sold leads to
+    // the Wystrój that gives it.
     function offer(slot, look, mine) {
       if (look.worn) return h('span', { class: 'house-look-own', text: slot.worn });
       if (look.owned) return h('button', { type: 'button', class: 'house-look-put', text: slot.put, 'aria-label': `${slot.put}: ${look.name}`, onClick: () => choose(look) });
+      if (look.gift) return h('button', { type: 'button', class: 'house-look-price house-look-gift', 'aria-haspopup': 'dialog', onClick: () => decorSheet(look.gift) }, look.gift <= house.decor ? t('Odbierz') : t('Za {decor} Wystroju', { decor: formatNumber(look.gift) }));
       return h(
         'button',
         { type: 'button', class: 'house-look-price', 'aria-label': t('Kup: {name}', { name: look.name }), onClick: () => buyLook(roomId, slot, look) },
@@ -465,10 +522,7 @@ function mountOwn(container) {
       piece.element,
       several && tabs,
       list,
-      // [Nowy Obóz]
-      !roomId && state.content.campBoard && state.character.campStyle && h('p', { class: 'house-note', text: t('Twój Obóz ma teraz inny wygląd i Chata na planszy do niego pasuje. Ten wybrany tutaj zobaczysz w zwykłym Obozie.') }),
-      // [/Nowy Obóz]
-      h('p', { class: 'house-note', text: t('Każdy nowy wygląd na stałe podnosi Wystrój.') }),
+      h('p', { class: 'house-note', text: t('Każdy kupiony wygląd na stałe podnosi Wystrój.') }),
     );
     showSlot(slotId);
   }
@@ -638,7 +692,17 @@ function mountVisit(container, name) {
   // An entry begun, kept while the chat's rules are read.
   let draft = '';
   const page = h('div', { class: 'house' });
-  const view = houseScene({ label: t('Chata w przekroju'), whole: true });
+  // The way to its camp in the corner of the picture, where one's own house has
+  // the day's Punkty Czasu.
+  const campWay = () =>
+    h(
+      'button',
+      { type: 'button', class: 'house-corner', 'aria-label': visit.fortress ? t('Zobacz Warownię') : t('Zobacz Obóz'), onClick: () => visitCamp(visit.name) },
+      navArt('oboz'),
+      visit.fortress ? t('Warownia') : t('Obóz'),
+      icon('chevron', { size: 14 }),
+    );
+  const view = houseScene({ label: t('Chata w przekroju'), whole: true, over: campWay });
   const common = h('div', { class: 'house-visit-common' });
   fill(container, page);
   const leave = () => ((history.state?.[VISIT_KEY] ?? 0) > 0 ? history.back() : location.replace(CAMP));
@@ -739,3 +803,33 @@ function mountVisit(container, name) {
 // The way from the house's page in the camp (screens/camp.js) into the house once
 // it stands, in the same place of the history.
 export const enterHouse = (event) => swapView(event, '#/chata');
+
+// Its Obóz or Warownia, a view below the house.
+function mountVisitedCamp(container, name) {
+  let board = null;
+  let gone = false;
+  const page = h('div', { class: 'camp-visit' });
+  fill(container, page);
+  const leave = () => ((history.state?.[VISIT_KEY] ?? 0) > 1 ? history.back() : location.replace(houseOf(name)));
+  const alone = (className, text) => fill(page, heading(t('Obóz: {name}', { name }), '', leave), h('p', { class: className, role: 'status', text }));
+  async function load() {
+    try {
+      const { camp } = await call('GET', `/api/house/camp/${encodeURIComponent(name)}`);
+      if (gone) return;
+      board = visitedBoard(camp);
+      fill(page, heading(campTitle(camp), t('Poziom {level}', { level: camp.level }), leave), board.element);
+      board.draw();
+    } catch (error) {
+      if (!gone) alone('chat-error', error.message);
+    }
+  }
+  alone('muted', t('Wczytywanie…'));
+  load();
+  const stop = onResize(() => board?.draw());
+  return {
+    unmount() {
+      gone = true;
+      stop();
+    },
+  };
+}

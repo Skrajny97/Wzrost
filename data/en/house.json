@@ -2,14 +2,14 @@
   "$comment": "English texts of data/house.json (src/engine/overlay.js): the rooms, the slots with their looks and the guests by their ids, what they ask for by position. The Chata is the House, Wystrój Decor, the Izba łowcy the Hunter's Room, the Świetlica the Common Room, the Strych the Attic.",
   "building": {
     "name": "House",
-    "description": "In the Camp you raise the whole house, up to level 5. With every level it grows on the board, opens more rooms and gives you Time Points every day: 2 at level 1, 10 at level 5.",
+    "description": "In the Camp you raise the whole house, up to level 5. With every level it grows on the board, opens more rooms and gives you Time Points every day: 2 at level 1, 10 at level 5. For every 100 Decor you get 1 more a day.",
     "gives": "Time Points a day: {value}",
     "adds": [
       "A small house stands, with a Main Room and a Garden, and every day you collect 2 Time Points.",
-      "A Cellar is dug under the house, and every day you collect 4 Time Points.",
-      "The house grows by a floor with the Hunter's Room, and every day you collect 6 Time Points.",
-      "The house gets an annexe with the Guest Room, and every day you collect 8 Time Points.",
-      "The Common Room opens above the Guest Room, and the Attic under the roof. Every day you collect 10 Time Points."
+      "A Cellar is dug under the house, and every day you collect 4 Time Points for the level of the House.",
+      "The house grows by a floor with the Hunter's Room, and every day you collect 6 Time Points for the level of the House.",
+      "The house gets an annexe with the Guest Room, and every day you collect 8 Time Points for the level of the House.",
+      "The Common Room opens above the Guest Room, and the Attic under the roof. Every day you collect 10 Time Points for the level of the House."
     ]
   },
   "rooms": {
@@ -57,7 +57,8 @@
         "shingle": { "name": "Shingles" },
         "thatch": { "name": "Thatch" },
         "red": { "name": "Red tiles" },
-        "white": { "name": "Whitewashed walls" }
+        "white": { "name": "Whitewashed walls" },
+        "carved": { "name": "Carved House" }
       }
     },
     "main-stove": {
@@ -69,7 +70,8 @@
         "white": { "name": "Whitewashed" },
         "flowers": { "name": "With flowers" },
         "berries": { "name": "With berries" },
-        "tiled": { "name": "Tiled" }
+        "tiled": { "name": "Tiled" },
+        "painted": { "name": "Painted" }
       }
     },
     "main-walls": {
@@ -158,6 +160,15 @@
         "carved": { "name": "Carved" },
         "stone": { "name": "Stone" }
       }
+    }
+  },
+  "decor": {
+    "gifts": {
+      "stove": { "name": "A painted stove that cannot be bought" },
+      "house": { "name": "A Carved House that cannot be bought" },
+      "item": { "name": "A legendary item for your class" },
+      "frame": { "name": "Portrait frame “{name}”" },
+      "title": { "name": "Title “{title}”" }
     }
   },
   "guests": {
@@ -256,6 +267,11 @@
       "invalid_look": "There is no such look.",
       "owned": "You already have this look.",
       "not_owned": "You do not have this look yet.",
+      "gift_look": "This look cannot be bought. You get it once the Decor of your House reaches {decor}.",
+      "invalid_gift": "There is no such gift.",
+      "gift_early": "You can claim this gift once the Decor of your House reaches {decor}.",
+      "gift_taken": "You already have this gift.",
+      "gift_bag_full": "This item does not fit in your bag. Make room and claim it once more.",
       "invalid_wall": "You can hang at most {count} different trophies on the wall, and only ones you have.",
       "invalid_answer": "Agree or refuse.",
       "no_guest": "This guest is no longer here.",

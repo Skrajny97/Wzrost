@@ -22,7 +22,7 @@
 // AUTOINCREMENT) takes nothing of the one before. An attack is a Cios or a
 // Podcięcie and hits harder by the classes of the day and the guild's rally
 // (1197, 1199 A, 1203; guild-strike.js), as at the Bestia, and the hit that
-// fells a guardian writes the Kronika's line in the guild's chat (1195 A,
+// fells a guardian writes the Kronika's line (1195 A,
 // guild-chronicle.js).
 //
 // Where GUILD_GATE is on, a week is one of the Brama Wypraw's bosses instead
