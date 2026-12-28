@@ -99,7 +99,7 @@ const tap = async (node) => {
 const takes = () => sent.filter((one) => one.path === '/api/chest/take-many').map((one) => one.body);
 const tiles = () => withClass('salvage-pick');
 const pressed = () => tiles().map((tile) => tile.getAttribute('aria-pressed'));
-const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, names: withClass('chest-bar-names')[0]?.textContent, go: holder.find((node) => node.getAttribute('data-chest-take') === 'marked')[0] });
+const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, names: withClass('mark-names')[0]?.textContent, go: holder.find((node) => node.getAttribute('data-chest-take') === 'marked')[0] });
 // A pocket of the chest (the one open last stays open), and the chest's two
 // buttons in the open one.
 const pocket = (name) => withClass('bag-pocket').find((one) => one.getAttribute('aria-label').startsWith(`${name}: `));

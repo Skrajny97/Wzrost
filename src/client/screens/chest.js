@@ -50,11 +50,11 @@ import { encyclopediaArt, goldArt, itemSprite, materialSprite, resourceArt } fro
 import { cardAtLevel, cardFace } from '../cards.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber, formatPocket } from '../format.js';
-import { screenRoom } from '../fx-kit.js';
 import { ownGoods } from '../guild-chest.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
+import { markBar, markOf, showMarked } from '../marking.js';
 import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } from '../pockets.js';
 import { call, state, walletEntries } from '../state.js';
 import { openThing } from '../thing-card.js';
@@ -201,16 +201,8 @@ export function mountChest(container, onBack) {
 
   // --- The two panes ------------------------------------------------------
 
-  // A mark of the pane being marked (`key`) on its tile, and the bar's sum.
-  const markOf = (key) => ({
-    pick: marking.marked.has(key),
-    onClick: (event) => {
-      if (marking.marked.has(key)) marking.marked.delete(key);
-      else marking.marked.add(key);
-      event.currentTarget.setAttribute('aria-pressed', String(marking.marked.has(key)));
-      updateBar();
-    },
-  });
+  // A tile's mark of the pane being marked (marking.js).
+  const marked = (key) => markOf(marking.marked, key, () => updateBar());
 
   // The things of a pane one may move, each with its key and its name: what
   // lies in the chest, or (`put`) the character's own, but the item a gem is
@@ -230,7 +222,7 @@ export function mountChest(container, onBack) {
     if (pocket.id === 'items') {
       const free = new Set(movable(pocket, put).map(({ key }) => key));
       const items = (put ? pocket.own : pocket.inside).filter((item) => !mark || free.has(item.id));
-      const tap = (item) => (mark ? markOf(item.id) : { onClick: () => (put ? itemSheet(item, { equipped: false, chest: shown }) : chestItemSheet(item, character)) });
+      const tap = (item) => (mark ? marked(item.id) : { onClick: () => (put ? itemSheet(item, { equipped: false, chest: shown }) : chestItemSheet(item, character)) });
       return h('ul', { class: 'bag-grid' }, sortedTiles('items', items, (item) => h('li', {}, put ? bagItemTile(item, tap(item)) : chestTile(item, character, tap(item)))));
     }
     // The cards in the server's order: they have no "Sortuj:".
@@ -240,7 +232,7 @@ export function mountChest(container, onBack) {
     return tileGroups(groups, (good) => (pocket.id === 'cards' ? cardSheet(good, false) : goodSheet(good, put)), mark ? markTile : undefined);
   }
   const markTile = (good) => {
-    const { pick, onClick } = markOf(goodKey(good));
+    const { pick, onClick } = marked(goodKey(good));
     return goodTile(good, onClick, { pick });
   };
 
@@ -452,52 +444,40 @@ export function mountChest(container, onBack) {
       button('pick', put ? t('Włóż zaznaczone') : t('Wyjmij zaznaczone'), () => {
         marking = { pocket: pocket.id, put, marked: new Set() };
         render();
-        // The pane right under the top bar, so that the bar at the bottom hides
-        // no tile one is to mark (#408).
-        const marked = container.querySelector('.chest-pane');
-        marked.style.scrollMarginTop = `${screenRoom().top + 12}px`;
-        marked.scrollIntoView?.({ block: 'start' });
+        showMarked(container.querySelector('.chest-pane'));
       }),
     );
   }
 
-  // The bar at the bottom of the screen while marking, as the bag's sale bar:
-  // how many are marked and, as their tiles have no room for names, which;
-  // "Anuluj", and "Wyjmij zaznaczone" or "Włóż zaznaczone" with their number.
-  function markBar(pocket, put) {
+  // The bar at the bottom of the screen while marking (marking.js): "Wyjmij
+  // zaznaczone" or "Włóż zaznaczone" with their number.
+  function barOf(pocket, put) {
     const things = movable(pocket, put);
-    const marked = () => things.filter(({ key }) => marking.marked.has(key));
-    const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
-    const names = h('p', { class: 'chest-bar-names' });
+    const chosen = () => things.filter(({ key }) => marking.marked.has(key));
     const go = h('button', {
       type: 'button',
       class: 'button button--system',
       [put ? 'data-chest-put' : 'data-chest-take']: 'marked',
       onClick: (event) => {
-        const keys = marked().map(({ key }) => key);
+        const keys = chosen().map(({ key }) => key);
         return (put ? putMany : takeMany)(event.currentTarget, pocket.id === 'items' ? { items: keys } : { goods: keys });
       },
     });
-    updateBar = () => {
-      const chosen = marked();
-      const count = chosen.length;
-      sum.textContent = count > 0 ? t('Zaznaczone: {count}', { count: formatNumber(count) }) : t('Nic jeszcze nie zaznaczono.');
-      names.textContent = chosen.map(({ name }) => name).join(', ');
-      go.textContent = put
+    const goText = (count) =>
+      put
         ? count > 0
           ? t('Włóż zaznaczone ({count})', { count: formatNumber(count) })
           : t('Włóż zaznaczone')
         : count > 0
           ? t('Wyjmij zaznaczone ({count})', { count: formatNumber(count) })
           : t('Wyjmij zaznaczone');
-      go.disabled = count === 0;
-    };
-    updateBar();
-    const cancel = () => {
+    const onCancel = () => {
       marking = null;
       render();
     };
-    return h('div', { class: 'sale-bar' }, h('div', { class: 'sale-bar-head' }, sum, h('button', { type: 'button', class: 'button button--world button--small', text: t('Anuluj'), onClick: cancel })), names, go);
+    const bar = markBar({ names: () => chosen().map(({ name }) => name), go, goText, onCancel });
+    updateBar = bar.update;
+    return bar.node;
   }
 
   // Many things out in one request (`body`: { all } of the items, or
@@ -850,7 +830,7 @@ export function mountChest(container, onBack) {
         // The author's words: "Encyklopedia nie zaliczy przedmiotu: [...]".
         rule(encyclopediaArt(20), t('Encyklopedia nie zaliczy przedmiotu ani towaru od innej postaci: liczy się tylko to, co postać sama zdobędzie albo wytworzy.')),
       ),
-      marking && markBar(pocket, marking.put),
+      marking && barOf(pocket, marking.put),
     ];
   }
 

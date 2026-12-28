@@ -7742,8 +7742,8 @@ a.camp-level-button {
   text-wrap: balance;
 }
 
-/* The names of what is marked, in two lines at most, in the bar. */
-.chest-bar-names {
+/* The names of what is marked, in two lines at most, in the bar (marking.js). */
+.mark-names {
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
@@ -7753,7 +7753,7 @@ a.camp-level-button {
   -webkit-line-clamp: 2;
 }
 
-.chest-bar-names:empty {
+.mark-names:empty {
   display: none;
 }
 
