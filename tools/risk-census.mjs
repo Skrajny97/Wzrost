@@ -44,7 +44,10 @@ const { sets, since, from = 0, trips = 4, minutes: LENGTHS = [60, 240, 480] } = 
 const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
 // The lowest level a creature is met at, by its lands.
 const metFrom = new Map();
-for (const area of plain.areas) for (const { monsters = [] } of area.encounters ?? []) for (const one of monsters) metFrom.set(one.id ?? one, Math.min(area.minLevel, metFrom.get(one.id ?? one) ?? Infinity));
+for (const area of plain.areas) {
+  const met = [...(area.encounters ?? []), ...(area.tough ?? [])].flatMap(({ monsters }) => monsters);
+  for (const id of [...met, area.elite, area.champion].filter(Boolean)) metFrom.set(id, Math.min(area.minLevel, metFrom.get(id) ?? Infinity));
+}
 function gameWith({ k = 1, hard = {}, hell = {}, ramp = null }) {
   const { balance, monstersById } = plain;
   // `ramp`: from ×1 in the lands of the level `from` to ×k in those of `to` and above.
