@@ -1176,7 +1176,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       chestTold(['material'], () => shown.isConnected && (shown = drawItem(data.forge.items.find((one) => one.id === itemId) ?? item, numbers)));
       call('GET', `/api/settlement/forge/level?${new URLSearchParams(itemTarget(item))}`)
         .then(({ lines, power }) => {
-          const list = h('ul', { class: 'forge-lines' }, lines.map((line) => h('li', {}, h('span', { text: line.label }), h('span', { class: 'forge-line-was', text: line.was }), icon('chevron', { size: 14 }), h('strong', { text: line.will }))));
+          const list = h('ul', { class: 'forge-lines' }, lines.filter((line) => line.was !== line.will).map((line) => h('li', {}, h('span', { text: line.label }), h('span', { class: 'forge-line-was', text: line.was }), icon('chevron', { size: 14 }), h('strong', { text: line.will }))));
           fill(numbers, simpleMode() && power ? [raisedPower(power), detailsFold(t('Szczegóły: wszystkie liczby'), list)] : list);
         })
         .catch((error) => fill(numbers, h('p', { class: 'muted', text: error.message })));
