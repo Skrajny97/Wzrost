@@ -25085,3 +25085,10 @@ Autor: „Musisz jeszcze puścić hotfix na te brame wypraw, żeby jednak można
 7. **Ile się wygrywa** (`tools/guild-teams-sim.mjs --open --levels 55,105,155,230,280 --trips 100`, zwykłe postacie z 23.12.2026, wygrane ze 100): dowolna piątka 34–63, cztery osoby 29–47, trzy 23–50, dwie 10–23. Wojownik, Kleryk, który leczy, i troje atakujących 97–100, a pięć klas zawsze. Tacy sami Wojownik, Kleryk i troje wygrywali bez Wzmocnienia 76–96. Bossa w Sercu, osłabionego o 18%, jedna drużyna z Wojownikiem i Klerykiem pokonuje 66–92 razy (dotąd 38–62), pięć klas 98–100, dowolna piątka 34–42, a mniejsze drużyny najwyżej 18.
 8. **Testy:** `test/guild-teams.test.js` (miejsca, Wzmocnienie, Kara, HP i ciosy), `test/guild-teams-api.test.js` (przełączenie o północy, powtórki obu dni, słowa dla dowódcy) i `test/guild-teams-page.test.js` (strona).
 
+## Wieże na komputerze: „Wejdź” na górze kolumny (28.12.2026, od 0.8.102)
+
+Autor: „Skarżą się pojedynczy gracze, że na komputerze Wieże nie działają, że nic nie da się kliknąć”.
+
+1. **Przyczyna.** Obok wieży stoi kolumna z piętrem, a „Wejdź” było na jej końcu, pod przeciwnikami i łupami. W niskim oknie (laptop 1366 × 768 i mniej) przycisk wypadał poza ekran razem z powodem, dlaczego nie można wejść, i z „Odbierz raport”. Kolumna przewija się osobno, a nic tego nie pokazywało.
+2. **Teraz** przycisk, szansa wygranej i powód blokady stoją zaraz pod nazwą piętra, a przeciwnicy i łupy pod nimi. Na telefonie bez zmian: tam „Wejdź” jest w pasku nad wieżą.
+3. **Sprawdzone** prawdziwymi kliknięciami w oknach od 1100 × 700 do 1920 × 1080, w obu Wieżach, z samouczkiem Wież włącznie. Pilnuje tego `test/review-screens.test.js`.
