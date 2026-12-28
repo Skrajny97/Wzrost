@@ -97,6 +97,11 @@ const kinds = new Map(); for (const row of out) kinds.set(why(row), (kinds.get(w
 console.log(`  wyprawy postaci z otwartą Szczeliną teraz: ${[...kinds].sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${few(n)}`).join(', ') || 'żadna'}`);
 const made = await select("SELECT day, COUNT(*) AS n, COUNT(DISTINCT invader_id) AS who FROM invasions WHERE revenge = 0 GROUP BY day ORDER BY day DESC LIMIT 2");
 console.log(`  najazdów: ${made.map((row) => `${row.day}: ${few(row.n)} przez ${few(row.who)}`).join('; ') || 'żaden'}`);
+// The Honor gathered so far, for its rewards (28.12.2026): how much those who have any
+// have, and how many of them passed each place.
+const honored = (await select("SELECT r.honor FROM rifts r JOIN characters c ON c.id = r.character_id WHERE r.honor > 0 AND c.role IN ('player', 'aside')")).map((row) => row.honor).sort((x, y) => x - y);
+const honorAt = (part) => honored[Math.min(honored.length - 1, Math.floor(part * honored.length))];
+console.log(`  Honor: ma go ${few(honored.length)}, ${honored.length < 8 ? '-' : `środek ${honorAt(0.5)}, co czwarty co najmniej ${honorAt(0.75)}, co dziesiąty ${honorAt(0.9)}`}; ma co najmniej ${[25, 50, 100, 150, 200, 300, 500].map((mark) => `${mark}: ${few(honored.filter((one) => one >= mark).length)}`).join(', ')}`);
 const pairs = people.flatMap((one) => trips.filter((trip) => trip.account !== one.account).map((trip) => ({ one, trip })));
 const today = pairs.map(({ one, trip }) => {
   if (one.guild !== null && one.guild === trip.guild) return 'ta sama gildia';
