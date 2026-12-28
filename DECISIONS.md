@@ -24765,6 +24765,14 @@ Autor: „też jakoś powinna ta obecność być odnotowywana, można by zrobić
 10. **Serwer:** `src/server/house-visitors.js` i migracja 0358 (tabela `house_visitors`, a w `houses` kolumna `visited_at`, od kiedy są goście, których gospodarz nie widział). Odwiedziny zapisuje sama odpowiedź, która pokazuje dom, więc strona nie wysyła nic więcej. Pierwsze spojrzenie danego dnia to jeden zapis, kolejne żaden, a gospodarz dostaje listę razem z domem, bez nowego pytania. Gdy zapis się nie uda, dom i tak się pokaże.
 11. **Testy:** `test/house-way.test.js` (droga na każdym poziomie domu), `test/house-visitors-api.test.js` i `test/house-page.test.js`. `tools/layout-check.cjs` ogląda listę i chodzących gości z imionami po 20 liter.
 
+## Rozbudowę izby w Chacie skracają Punkty Czasu (28.12.2026, 0.8.101)
+
+Autor: „Rozbudowa izb w Chacie nie pozwala przewijać punktami czasu - zrób to proszę jako hotfix szybki”.
+
+1. **Przyczyna.** Izby buduje się obok kolejki obozu i mają własny zapis (tabela `houses`), a „Przewiń” znało tylko budowy obozu. Całą Chatę, która stoi w kolejce obozu, dało się przewijać od początku.
+2. **Teraz** w oknie budowanej izby jest ten sam suwak z „Przewiń”, co przy budynkach: punkt za minutę, całość albo wybrana część. Opłacona w całości izba od razu ma nowy poziom, a okno pokazuje, co dalej. Po „Anuluj” okno izby wraca.
+3. **Kod:** cel `room` w `POST /api/time/skip` (`src/server/time.js`), `skipRoom` w `src/server/house.js` i `buildSkipped` w `src/engine/house.js`. Punkty i izba zmieniają się jednym zapisem, więc dwa stuknięcia naraz płacą raz, a budowa przerwana w tej samej chwili nie bierze nic. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.
+
 ## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
 
 Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.
@@ -24799,9 +24807,9 @@ Pomysł gracza, przyjęty przez autora: „wiadomości systemowe na chacie gildi
 7. **Obrazki** to grafiki, które gra już ma: stwór, technologia, budynek, bóg, miejsce za Bramą, wycinek mapy Podboju, a dla reszty ikona (`chronicle.icons` w `data/guilds.json`). Kolejna linijka potrzebuje więc tylko słów i czasem ikony, a `tools/validate-data.mjs` o nią zawoła.
 8. **Kod:** `readChronicle` i `trimChronicles` w `src/server/guild-chronicle.js`, strona w `src/client/guild-chronicle.js`. **Testy:** `test/guild-chronicle.test.js` i `test/guild-chronicle-page.test.js`.
 
-## Tablica gildii w kafelkach (3778–3780 i 3782, przyjęte 28.12.2026, od 0.8.101)
+## Tablica gildii w kafelkach (3778–3780 i 3782, przyjęte 28.12.2026, od 0.8.102)
 
-Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. Zaczynamy od Tablicy w Gildii (zakładki Próby i Prośby), według Tablicy zleceń (3725). Działa za przełącznikiem `NOTICE_TILES`, włączonym na wersji testowej i w grze (od 0.8.101). Przyjęte: pierwsza strona (3778), Próby z oknem próby (3779) i Prośby z oknem prośby (3780). Pierwsze okno „Poproś gildię” (3781) autor odrzucił, a poprawione (3782) przyjął: punkt 6.
+Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. Zaczynamy od Tablicy w Gildii (zakładki Próby i Prośby), według Tablicy zleceń (3725). Działa za przełącznikiem `NOTICE_TILES`, włączonym na wersji testowej i w grze (od 0.8.102). Przyjęte: pierwsza strona (3778), Próby z oknem próby (3779) i Prośby z oknem prośby (3780). Pierwsze okno „Poproś gildię” (3781) autor odrzucił, a poprawione (3782) przyjął: punkt 6.
 
 1. **Pierwsza strona** (`#/gildia/notice`): na górze opiekun tygodnia z Kąciny ze swoją pieczęcią i tym, co daje, a pod nim pasek gildii z siedmioma skrzyniami. Niżej dwa kafelki z obrazkami, Próby i Prośby, każdy z tym, ile jest do zrobienia, i z kropką jak dawniej na zakładce. Zakładek nie ma, a adresy `#/gildia/trials` i `#/gildia/requests` zostają, więc prowadzą tam te same odnośniki.
 2. **Próby.** Każda wisi na deskach jako kartka: obrazek tego, czym się ją robi, kilka słów, pasek i liczba. Próby opiekuna mają jego woskową pieczęć. Zablokowana jest przygaszona, z kłódką. Pod nimi miejsce na jutrzejsze i małe kartki wykonanych. Stuknięcie kartki otwiera całość: pełne słowa, co się liczy, dlaczego jest zablokowana i „Idź” do miejsca, w którym się ją robi, jak przy zadaniach narratora.

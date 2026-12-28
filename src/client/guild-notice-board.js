@@ -3,7 +3,7 @@
 // musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w
 // Tablicy zleceń w Osadzie”; DECISIONS.md, „Tablica gildii w kafelkach”), in place of
 // its two tabs (guild-board.js, mountPlace) where NOTICE_TILES is on: in the game
-// from version 0.8.101.
+// from version 0.8.102.
 //
 // Its first page (#/gildia/notice), which the gród's Tablica opens: who keeps it, the
 // guild's patron of the week from the Kącina, with the guild's bar and its chests, and

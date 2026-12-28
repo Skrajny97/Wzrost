@@ -319,6 +319,27 @@ describe('the screen of the Chata', () => {
     // One as high as the house waits for the house.
     answers['/api/house/cancel'] = { house: houseOf({ rooms: house.rooms.map((one) => (one.id === 'main' ? room('main', 3, { next: { ...one.next, level: 4, house: 4 } }) : one)) }) };
     roomButton(container, 'main').click();
+    // Punkty Czasu shorten it (the author, 28.12.2026); after the question, whatever
+    // the answer, its room's window is there again.
+    state.character = { ...state.character, timePoints: 500, timePointsGain: { since: Date.now(), minutes: 30 } };
+    roomButton(container, 'main').click();
+    const skipper = () => byClass(sheet, 'button--time')[0];
+    skipper().click();
+    await settled();
+    says(sheet, 'Przewinąć czas?', 'Izba główna, poziom 2: od razu do końca.', 'zostanie 440.');
+    await press(sheet, 'Anuluj');
+    says(sheet, 'Izba główna', 'Budowa: Izba główna, poziom 2.');
+    answers['/api/time/skip'] = { spent: 60, house: houseOf({ rooms: house.rooms.map((one) => (one.id === 'main' ? room('main', 2, { next: { ...one.next, level: 3 } }) : one)) }) };
+    skipper().click();
+    await settled();
+    await press(sheet, 'Przewiń');
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/time/skip', body: { target: 'room' } });
+    says(sheet, 'Izba główna', 'Poziom 2');
+    assert.equal(buttons(sheet, 'Przerwij budowę').length, 0);
+    // Begun again, and called off.
+    answers['/api/house/build'] = { house: houseOf({ build: { room: 'main', level: 2, startedAt: now, endsAt: now + 3_600_000, cost: { wood: 60000 } } }) };
+    await press(sheet, 'Rozbuduj');
+    roomButton(container, 'main').click();
     await press(sheet, 'Przerwij budowę');
     await press(sheet, 'Przerwij budowę');
     says(sheet, 'Izbę rozbudujesz do 4. poziomu, gdy cała Chata też będzie miała 4. poziom.');

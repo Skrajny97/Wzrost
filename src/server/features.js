@@ -391,7 +391,7 @@ export const guildForumOn = () => guildBoard && guildForum;
 // (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w
 // kafelkach”; the author, 28.12.2026), in place of its two tabs, where
 // NOTICE_TILES is "on" and the Gildia is a board: in the game from version
-// 0.8.101 (the author accepted 3778–3780 and 3782). No rule or number hangs on
+// 0.8.102 (the author accepted 3778–3780 and 3782). No rule or number hangs on
 // it: the answers only say besides what a note shows (a trial's short words, the
 // face of who asks).
 export const noticeTilesOn = () => guildBoard && noticeTiles;
