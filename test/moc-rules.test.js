@@ -29,7 +29,6 @@ import {
   statGivesOf,
   summonBlows,
   summonGuard,
-  towerHelp,
   weaponStatsOf,
 } from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
@@ -109,13 +108,12 @@ describe('the number of the class before the first evolution', () => {
       assert.equal(values.form, number);
       assert.equal(gearPower(player.character, player.equipped, content), Math.round(number * numbersOf(values)));
     }
-    // A warrior holds no mana shield, so all its Moc over the numbers alone
-    // is its class's number.
+    // All its Moc over a class of no number is its class's number.
+    const none = { ...content, classPower: { ...content.classPower, warrior: 1 } };
     const companion = { id: 'c1', name: 'Bratomir', appearance: 'male', classId: 'warrior', level: 40, traits: [], skills: classSkills('warrior').slice(0, 2), profession: 'gathering', story: 0, gear: model('warrior', 40).equipped, relation: 0 };
     const owner = { level: 40, classLevel: 40 };
     assert.equal(companionForm(companionAt(companion, owner, content), content), null);
-    const bare = companionPower(companion, owner, content, null, { bare: true });
-    assert.ok(Math.abs(companionPower(companion, owner, content) - content.classPower.warrior * bare) <= content.classPower.warrior);
+    assert.ok(Math.abs(companionPower(companion, owner, content) - content.classPower.warrior * companionPower(companion, owner, none)) <= content.classPower.warrior);
   });
 
   test("at the first evolution the Moc rises by the form's number over the class's, times what the numbers alone change by", () => {
@@ -131,15 +129,6 @@ describe('the number of the class before the first evolution', () => {
       const told = ((numbersOf(after) / numbersOf(before)) * content.formPower[form.id]) / content.classPower[form.classId];
       assert.ok(Math.abs(rise / told - 1) < 1e-9, `${form.id}: ×${rise} against ×${told}`);
     }
-  });
-
-  test('the Wieża Przymierzy weighs the helpers by the numbers alone, without the number of a class or of a form', () => {
-    const [climber, partner] = [model('warrior', 40), model('mage', 40)];
-    const bare = ({ character, equipped }) => gearPower(character, equipped, content, { bare: true });
-    assert.equal(bare(climber), Math.round(exactPower({ ...valuesOf(climber), shield: 0, form: 1 }, content)));
-    assert.ok(gearPower(climber.character, climber.equipped, content) > bare(climber));
-    const { shares } = towerHelp({ character: climber.character, equipped: climber.equipped, partners: [partner] }, content);
-    assert.deepEqual(shares, [Math.min(1, bare(partner) / bare(climber))]);
   });
 });
 
@@ -238,25 +227,26 @@ describe("a companion's Moc is the Moc of the character it fights as", () => {
     }
   });
 
-  test('the HP a level alone multiplies is no strength, of a character, of a companion or of a helper in the Wieża Przymierzy', () => {
+  test('the HP a level alone multiplies is no strength, of a character or of a companion', () => {
     const raw = loadData();
     raw.balance.statRule.hpGrowth = [[1, 1]];
     const flat = buildContent(raw);
     const near = (now, then, told) => assert.ok(Math.abs(now / then - 1) < 0.002, `${told}: ${then} -> ${now}`);
+    let asked = 0;
     for (const first of firsts) {
       for (const level of [150, 300]) {
         const { companion, owner } = mateOf(first, level);
         const player = model(first.classId, level, first.path);
         assert.ok(valuesOf(player).maxHp > valuesOf(player, flat).maxHp * 1.5);
-        // (Lodowa zbroja and the like hold up to a share of that HP, so those
-        // who have one are asked by their numbers alone.)
-        const bare = { bare: true };
-        near(gearPower(player.character, player.equipped, content, bare), gearPower(player.character, player.equipped, flat, bare), `${first.id} ${level}`);
-        near(companionPower(companion, owner, content, null, bare), companionPower(companion, owner, flat, null, bare), `a companion ${first.id} ${level}`);
-        const help = (game) => towerHelp({ ...player, companions: [companion] }, game).times;
-        near(help(content), help(flat), `beside ${first.id} ${level}`);
+        // (Lodowa zbroja and the summons who guard hold up to a share of that
+        // HP, so the forms that have one are left out.)
+        if (valuesOf(player).shield > 0 || valuesOf(player).guard > 0) continue;
+        asked += 1;
+        near(gearPower(player.character, player.equipped, content), gearPower(player.character, player.equipped, flat), `${first.id} ${level}`);
+        near(companionPower(companion, owner, content), companionPower(companion, owner, flat), `a companion ${first.id} ${level}`);
       }
     }
+    assert.ok(asked >= 20, `${asked}`);
   });
 });
 

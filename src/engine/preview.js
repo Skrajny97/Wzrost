@@ -332,18 +332,13 @@ export function powerGear(equipped, content) {
   return equipped.map((item) => ({ ...upgradedItem(item, content), upgrade: 0, stars: 0, gem: null }));
 }
 
-// The character's Moc in `equipped`; with `bare` by its numbers alone, as
-// the Wieża Przymierzy weighs the helpers (towerHelp).
+// The character's Moc in `equipped`.
 /**
  * @param {Character} character
  * @param {Item[]} equipped
  * @param {Content} content
- * @param {{ bare?: boolean }} [options]
  */
-export const gearPower = (character, equipped, content, { bare = false } = {}) => {
-  const values = combatValues(character, powerGear(equipped, content), content);
-  return powerOf(bare ? { ...values, shield: 0, guard: 0, coreAttack: 1, coreToughness: 1, form: 1 } : values, content);
-};
+export const gearPower = (character, equipped, content) => powerOf(combatValues(character, powerGear(equipped, content), content), content);
 
 // What a point of each attribute gives the wearer's Moc, as it stands now:
 // `powerWith` counts the Moc with some gear on, and each attribute in turn

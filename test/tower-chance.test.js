@@ -22,11 +22,10 @@ describe('towerChance', () => {
   const chanceOn = (floor, extra = {}) => towerChance({ character: climber, equipped: gear, name: 'Wspinacz', floor, ...extra }, content);
   const mates = [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')];
   // The first floor between a sure win and a sure loss with those two beside
-  // the climber: without gear they have a seventh of its Moc and count by it
-  // since #435 (towerHelp), and the Wieża Przymierzy keeps the late game's
-  // whole growth, so they lose some fights there, while the climber alone, in
-  // the Wieża Solo, wins every one. (The 127th until 24.12.2026; looked for
-  // since, as it moves with the strength of the characters and creatures.)
+  // the climber: without gear they help little against the creatures of the
+  // Wieża Przymierzy, stronger than those of the Wieża Solo, where the climber
+  // alone wins every fight of that floor. (Looked for, as it moves with the
+  // strength of the characters and creatures.)
   const middle = (() => {
     for (let floor = 100; floor < 400; floor += 1) {
       const { won, fights } = chanceOn(floor, { companions: mates });
@@ -48,7 +47,7 @@ describe('towerChance', () => {
     assert.ok(between.won > 1 && between.won < TOWER_CHANCE_SAMPLES - 1, JSON.stringify(between));
   });
 
-  test('companions beside the character count, as in the entry: the creatures grow with them', () => {
+  test('companions beside the character count, as in the entry: they go into the Wieża Przymierzy, with stronger creatures', () => {
     assert.notDeepEqual(chanceOn(middle), chanceOn(middle, { companions: mates }));
   });
 });

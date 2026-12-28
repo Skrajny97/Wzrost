@@ -5,10 +5,9 @@
 // every 25th and three champions every 100th; the creatures of level 49 +
 // floor, at most 500, the System's strength of curve C and one group factor
 // a floor (1397 C), the floors drawn again where their creatures made them
-// walls (floors.rerolls), the Wieża Przymierzy's creatures stronger by
-// perFighter for each helper (1400 B), by its share of the character's Moc
-// (#435); the floors open by the month (1396 A); a win's item
-// of the character's level and rarer by the floor (1395 A); the creatures
+// walls (floors.rerolls), the Wieża Przymierzy's creatures by a table of its
+// own, as strong for whoever comes (28.12.2026); the floors open by the
+// month (1396 A); a win's item of the character's level and rarer by the floor (1395 A); the creatures
 // of the lands its level has reached into the Bestiariusz (1399 A); a
 // realistic climb near curve C's measure; and the towers through the API,
 // from level 50, with no daily limit and no class-level cap (1398 A), the
@@ -40,7 +39,6 @@ import {
   towerFloor,
   towerGold,
   towerGroupFactor,
-  towerHelp,
   towerItemChance,
   towerItemRarities,
   towerKind,
@@ -99,19 +97,28 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // climbs it, and the HP and the blows grow with the level
     // (balance.statRule.hpGrowth), so a floor as strong as before stands as
     // high as before with these.
-    const points = [[1, 3.3], [51, 3.3], [101, 3.45], [143, 3.8], [181, 3.8], [213, 5.5], [241, 6], [263, 8.4], [301, 9.1], [338, 9.9], [450, 18.5]];
-    assert.deepEqual(rules.strength, { points, tail: 0.005 });
-    for (const [floor, strength] of points) assert.ok(Math.abs(towerStrength(floor, content) - strength) < 1e-9, `${floor}`);
+    const solo = [[1, 3.3], [51, 3.3], [101, 3.45], [143, 3.8], [181, 3.8], [213, 5.5], [241, 6], [263, 8.4], [301, 9.1], [338, 9.9], [450, 18.5]];
+    const at = (floor) => towerStrength(floor, 'solo', content);
+    assert.deepEqual(rules.strength.points.solo, solo);
+    assert.equal(rules.strength.tail, 0.005);
+    for (const [floor, strength] of solo) assert.ok(Math.abs(at(floor) - strength) < 1e-9, `${floor}`);
     // Halfway between two points (in floors) the geometric mean.
-    assert.ok(Math.abs(towerStrength(122, content) - Math.sqrt(3.45 * 3.8)) < 1e-9);
-    assert.ok(Math.abs(towerStrength(227, content) - Math.sqrt(5.5 * 6)) < 1e-9);
-    assert.equal(towerStrength(26, content), 3.3);
-    assert.ok(Math.abs(towerStrength(451, content) / 18.5 - 1.005) < 1e-12);
+    assert.ok(Math.abs(at(122) - Math.sqrt(3.45 * 3.8)) < 1e-9);
+    assert.ok(Math.abs(at(227) - Math.sqrt(5.5 * 6)) < 1e-9);
+    assert.equal(at(26), 3.3);
+    assert.ok(Math.abs(at(451) / 18.5 - 1.005) < 1e-12);
     // Floor 1000: some 290 times the creatures' blows and HP.
-    assert.ok(Math.abs(towerStrength(1000, content) - 18.5 * 1.005 ** 550) < 1e-6);
-    assert.ok(towerStrength(1000, content) > 280 && towerStrength(1000, content) < 300, `${towerStrength(1000, content)}`);
-    // Never weaker a floor higher (but for the last digit of a flat stretch).
-    for (let floor = 2; floor <= 1500; floor++) assert.ok(towerStrength(floor, content) >= towerStrength(floor - 1, content) - 1e-9, `${floor}`);
+    assert.ok(Math.abs(at(1000) - 18.5 * 1.005 ** 550) < 1e-6);
+    assert.ok(at(1000) > 280 && at(1000) < 300, `${at(1000)}`);
+  });
+
+  test('the Wieża Przymierzy, where nobody fights alone, has a table of its own: on every floor nearly one and a half times the Wieża Solo; in neither is a higher floor weaker, past the first thousand too', () => {
+    for (let floor = 1; floor <= 1500; floor++) {
+      const [solo, party] = [towerStrength(floor, 'solo', content), towerStrength(floor, 'party', content)];
+      assert.ok(party / solo > 1.43 && party / solo < 1.47, `${floor}: ${party / solo}`);
+      // (But for the last digit of a flat stretch.)
+      for (const tower of ['solo', 'party']) if (floor > 1) assert.ok(towerStrength(floor, tower, content) >= towerStrength(floor - 1, tower, content) - 1e-9, `${tower} ${floor}`);
+    }
   });
 
   test('every floor has a fixed group, the same at every call and in every build of the game (1393 A)', () => {
@@ -289,7 +296,7 @@ describe('the endless Wieże: floors, strength and groups', () => {
     const climber = newCharacter('warrior', { level: 110, classLevel: 100 });
     for (const floor of [3, 60, 150]) {
       const plan = towerFloor(floor, content);
-      const strength = towerStrength(floor, content);
+      const strength = towerStrength(floor, 'solo', content);
       const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
       const fought = towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'grupa' }, content).fights[0].enemiesView;
       const expected = encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, rules.strengthByLevel.solo).map((times) => times * strength), outside: true, groupFactor });
@@ -301,46 +308,33 @@ describe('the endless Wieże: floors, strength and groups', () => {
     }
   });
 
-  test('in the Wieża Przymierzy each helper makes the creatures stronger by perFighter times its share of the character\'s Moc, its whole at most (1400 B, #435)', () => {
-    assert.equal(rules.perFighter, 0.5);
+  // The author, 28.12.2026: „Wieża Przymierzy z kolei mogłaby bez problemu być
+  // na sztywno ustawiona, tak samo jak Wieża Solo”. From 1400 B on the
+  // creatures there grew with every helper, since #435 by its Moc.
+  test('a floor of the Wieża Przymierzy is as strong for whoever comes: with one or two helpers, weak or strong, players or companions', () => {
     const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
     const fighter = (classId, level = 60, classLevel = 50) => ({ character: newCharacter(classId, { level, classLevel }), equipped: [], name: classId });
     const companion = { id: 'c1', name: 'Bratomir', classId: 'warrior', level: 60, gear: [], traits: [], skills: [], relation: 0 };
-    const help = (extra) => towerHelp({ character: climber, equipped: [], ...extra }, content);
-    // Alone, as in the Wieża Solo.
-    assert.deepEqual(help({}), { shares: [], times: 1 });
-    // As strong as the character, or stronger: its whole, ×1.5 with two
-    // fighters and ×2 with three, as every fighter counted from 1400 B on.
-    const twin = { character: climber, equipped: [], name: 'Bliźniak' };
-    assert.deepEqual(help({ partners: [twin] }), { shares: [1], times: 1.5 });
-    assert.deepEqual(help({ partners: [twin, fighter('warrior', 90)] }), { shares: [1, 1], times: 2 });
-    // Weaker: by its share of the character's Moc.
-    const weak = help({ partners: [fighter('warrior', 20, 20)] });
-    assert.ok(weak.shares[0] > 0 && weak.shares[0] < 0.8, `${weak.shares[0]}`);
-    assert.equal(weak.times, 1 + rules.perFighter * weak.shares[0]);
-    // A companion without gear beside a character in the gear of its level
-    // adds far less than half: the case of gracz (poz. 290), who climbed
-    // some 150 floors lower with companions than alone.
     const strong = strongClimber(200);
-    const bare = towerHelp({ ...strong, companions: [companion, { ...companion, id: 'c2', name: 'Dobrosław' }] }, content);
-    assert.ok(bare.shares.every((share) => share < 0.5), `${bare.shares}`);
-    assert.ok(bare.times < 1.5, `${bare.times}`);
-    // The creatures as the fight has them: the floor's strength times
-    // towerHelp's and the tower's own at that level (strengthByLevel).
-    const floor = 3;
-    const plan = towerFloor(floor, content);
-    const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
-    const strength = towerStrength(floor, content);
-    const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
-    const expected = (times) => encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, rules.strengthByLevel.party).map((own) => own * strength * times), outside: true, groupFactor })[0].maxHp;
-    const ways = [
-      { partners: [fighter('cleric')] },
-      { partners: [fighter('cleric'), fighter('mage')] },
-      { companions: [companion] },
-      { partners: [fighter('cleric')], companions: [companion] },
-      { partners: [fighter('warrior', 20, 20)] },
-    ];
-    for (const extra of ways) assert.equal(enemy(extra), expected(help(extra).times), JSON.stringify(Object.keys(extra)));
+    for (const floor of [3, 60, 150]) {
+      const plan = towerFloor(floor, content);
+      const strength = towerStrength(floor, 'party', content);
+      const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
+      const expected = encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, rules.strengthByLevel.party).map((times) => times * strength), outside: true, groupFactor });
+      const numbers = (enemies) => enemies.map((enemy) => [enemy.maxHp, enemy.weapon.min * enemy.damageScale, enemy.weapon.max * enemy.damageScale]);
+      const ways = [
+        { partners: [fighter('cleric')] },
+        { partners: [fighter('cleric'), fighter('mage')] },
+        { partners: [fighter('warrior', 20, 20)] },
+        { partners: [{ ...strong, name: 'Mocarz' }, { ...strong, name: 'Drugi' }] },
+        { companions: [companion] },
+        { companions: [companion, { ...companion, id: 'c2', name: 'Dobrosław' }] },
+        { partners: [fighter('cleric')], companions: [companion] },
+      ];
+      for (const own of [{ character: climber, equipped: [] }, strong]) {
+        for (const helpers of ways) assert.deepEqual(numbers(towerSides({ ...own, name: 'Wspinacz', floor, ...helpers }, content).enemies), numbers(expected), `${floor}: ${JSON.stringify(Object.keys(helpers))}`);
+      }
+    }
   });
 });
 
@@ -850,7 +844,7 @@ describe('the Wieże through the API', () => {
       floor: 1,
       level: 50,
       kind: 'regular',
-      strength: 3.3,
+      strength: { solo: 3.3, party: 4.8 },
       members: plan.encounter.members.map((member) => ({ monsterId: member.monsterId, name: content.monstersById[member.monsterId].name, level: 50, elite: false, champion: false })),
       chest: false,
       trophy: false,

@@ -3,16 +3,12 @@
 // niech będzie możliwa także z towarzyszami.”): at least two fighters on the
 // character's side, players of its Drużyna and its companions from the
 // Kwatery together, up to three; the players first, then the companions.
-// The creatures' strength grows with every fighter, a companion's as a
-// player's, by perFighter since the endless Wieże (1400 B), by its share of
-// the character's Moc since #435.
+// The creatures are as strong whoever comes (28.12.2026: test/towers.test.js).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { companionPower, gearPower, strengthAt, towerFight, towerFloor, towerGroupFactor, towerHelp, towerStrength } from '../src/engine/index.js';
-import { encounterCombatants } from '../src/engine/hunt.js';
-import { content, newCharacter } from './helpers/content.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const party = content.towers.towers.find((tower) => tower.id === 'party');
@@ -25,26 +21,6 @@ describe('the Wieża Drużyn\'s rules in the data', () => {
     assert.equal(party.companions, true);
     const solo = content.towers.towers.find((tower) => tower.id === 'solo');
     assert.deepEqual([solo.members, solo.size, solo.companions], [[1, 1], [1, 1], false]);
-  });
-
-  test('a companion makes the creatures stronger as a player does: perFighter by its share of the character\'s Moc, its whole at most (1400 B, #435)', () => {
-    const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
-    const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor: 3, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
-    const plan = towerFloor(3, content);
-    const strength = towerStrength(3, content);
-    const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
-    const times = (extra) => towerHelp({ character: climber, equipped: [], ...extra }, content).times;
-    const expected = (extra) => encounterCombatants(plan.encounter, content, { strength: strengthAt(plan.level, content.towers.strengthByLevel.party).map((own) => own * strength * times(extra)), outside: true, groupFactor })[0].maxHp;
-    const partner = { character: newCharacter('cleric', { level: 60, classLevel: 50 }), equipped: [], name: 'Druh' };
-    const ways = [{ companions: [companion('c1', 'Bratomir')] }, { companions: [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')] }, { partners: [partner], companions: [companion('c1', 'Bratomir')] }];
-    for (const extra of ways) assert.equal(enemy(extra), expected(extra));
-    // The players first, then the companions, each by its Moc against the
-    // character's, by the numbers alone (`bare`: without what the skills of
-    // a class or a form add).
-    const bare = { bare: true };
-    const own = gearPower(climber, [], content, bare);
-    const { shares } = towerHelp({ character: climber, equipped: [], partners: [partner], companions: [companion('c1', 'Bratomir')] }, content);
-    assert.deepEqual(shares, [Math.min(1, gearPower(partner.character, [], content, bare) / own), Math.min(1, companionPower(companion('c1', 'Bratomir'), { level: 60, classLevel: 50 }, content, null, bare) / own)]);
   });
 });
 
@@ -130,12 +106,7 @@ describe('the Wieża Drużyn with companions through the API', () => {
     const { data } = await as('samotna', 'POST', '/api/party/invite', { name: 'Druh' });
     await as('druh', 'POST', '/api/party/accept', { partyId: data.party.id });
     const tower = await partyTower('samotna');
-    // `help`: how many times stronger each way makes the creatures, by the
-    // helpers' Moc (towerHelp, #435): ×2 at most with two beside the character.
-    const { help, ...way } = tower.alone;
-    assert.deepEqual(way, { companions: ['Bratomir', 'Dobrosław'], missing: null });
-    assert.ok(help > 1 && help <= 2, `${help}`);
-    assert.ok(tower.help > 1 && tower.help <= 2, `${tower.help}`);
+    assert.deepEqual(tower.alone, { companions: ['Bratomir', 'Dobrosław'], missing: null });
     // The Wieża Solo has no choice.
     const solo = (await as('samotna', 'GET', '/api/towers')).data.towers.towers.find((one) => one.id === 'solo');
     assert.equal(solo.alone, null);

@@ -49,7 +49,6 @@ import {
   towerFight,
   towerFloor,
   towerGold,
-  towerHelp,
   towerMet,
   towerNextFloors,
   towerOpenFloors,
@@ -131,11 +130,10 @@ function recordOf(row) {
 // companions alone too (the author: „Wieża Drużyn niech będzie możliwa
 // także z towarzyszami.”): the tower asks only for the fewest fighters of
 // `size` on its side, players and companions together, and the fewest
-// players of `members`, itself counted. The creatures' strength grows with
-// every fighter by its share of the character's Moc (towerHelp in the
-// engine, #435). `top` is the floor the climb
-// goes on at (one above the highest the character has won in this tower),
-// `missing` why the tower is shut: its floor not open yet (`shut`, 1396 A),
+// players of `members`, itself counted. The creatures are as strong whoever
+// comes (towerStrength in the engine). `top` is the floor the climb goes on
+// at (one above the highest the character has won in this tower), `missing`
+// why the tower is shut: its floor not open yet (`shut`, 1396 A),
 // or too few beside the character. No class level holds the climb back
 // since the rework (1398 A; from 0.5.97 a floor waited until the class
 // level reached its level). `way` 'companions' leaves the Drużyna out: the
@@ -171,10 +169,11 @@ async function climbersFor(db, player, tower, now, way = 'party') {
 
 // A floor as the page shows it, the same for everyone (1393 A): its number,
 // its creatures' level, its kind (regular, elite, champion or boss, with
-// several champions), the System's strength there, its creatures with
-// their names and levels, an elite and a champion marked, whether its first
-// win in a tower brings the tower's chest and its champions' trophies, and
-// the gold a win pays a character of class level `classLevel`.
+// several champions), the System's strength there in each tower (by the
+// tower's id), its creatures with their names and levels, an elite and a
+// champion marked, whether its first win in a tower brings the tower's chest
+// and its champions' trophies, and the gold a win pays a character of class
+// level `classLevel`.
 function floorView(floor, classLevel) {
   const game = content();
   const plan = towerFloor(floor, game);
@@ -182,7 +181,7 @@ function floorView(floor, classLevel) {
     floor,
     level: plan.level,
     kind: plan.kind,
-    strength: Math.round(towerStrength(floor, game) * 100) / 100,
+    strength: Object.fromEntries(game.towers.towers.map(({ id }) => [id, Math.round(towerStrength(floor, id, game) * 100) / 100])),
     members: plan.encounter.members.map((member) => ({
       monsterId: member.monsterId,
       name: game.monstersById[member.monsterId].name,
@@ -211,16 +210,12 @@ const openView = (now) => ({ floors: towerOpenFloors(now, content()), next: towe
 // and each tower with the floor its climb goes on at (`top`, and `next`,
 // that floor as floorView shows it), the highest won, the chests taken, the
 // champions' floors won (their trophies taken) and who climbs with the
-// character, with how many times stronger they make the creatures (`help`,
-// towerHelp's times, #435).
+// character.
 async function towersView(db, player, now) {
   const row = player.row;
   const record = recordOf(row);
   const { towers, chestEvery, loot, floors } = rules();
   const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower, now)));
-  const character = engineCharacter(row);
-  const equipped = equippedItems(player);
-  const helpOf = (climbers) => Math.round(towerHelp({ character, equipped, partners: climbers.partners, companions: climbers.companions }, content()).times * 1000) / 1000;
   // With players of the Przymierze beside it, the climb with its companions
   // alone too, for the choice before „Wejdź” (#325), where it has any.
   const alone = await Promise.all(
@@ -249,7 +244,6 @@ async function towersView(db, player, now) {
     eliteEvery: floors.eliteEvery,
     championEvery: floors.championEvery,
     bossEvery: floors.bossEvery,
-    perFighter: rules().perFighter,
     open: openView(now),
     towers: towers.map((tower, index) => {
       const climbers = climbs[index];
@@ -257,9 +251,6 @@ async function towersView(db, player, now) {
         id: tower.id,
         name: tower.name,
         place: tower.place ?? null,
-        // The fewest and the most fighters on the character's side, itself
-        // counted (the board shows the creatures' strength with them).
-        size: tower.size,
         top: climbers.top,
         next: floorView(climbers.top, row.class_level),
         best: record.best[tower.id] ?? 0,
@@ -267,11 +258,10 @@ async function towersView(db, player, now) {
         champions: record.champions[tower.id] ?? [],
         partners: climbers.partners.map((partner) => ({ name: partner.name, level: partner.level })),
         companions: climbers.companions.map((companion) => companion.name),
-        help: helpOf(climbers),
         missing: climbers.missing,
         // The climb with the companions alone, when the player may choose it
         // instead of the one with the Przymierze (#325), else null.
-        alone: alone[index] && { companions: alone[index].companions.map((companion) => companion.name), help: helpOf(alone[index]), missing: alone[index].missing },
+        alone: alone[index] && { companions: alone[index].companions.map((companion) => companion.name), missing: alone[index].missing },
       };
     }),
   };
