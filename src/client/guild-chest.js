@@ -90,8 +90,9 @@ const POCKETS = [
 ];
 let pocket = 'items';
 
-// The character's own goods of a kind, as the chest names them.
-function ownGoods(kind) {
+// The character's own goods of a kind, as the chest names them (the Skrzynia
+// Konta too, screens/chest.js).
+export function ownGoods(kind) {
   const { crafting, scrollGoods, herbs, potions, minerals, pantry } = state.character;
   const kept = {
     material: () => (crafting?.materials ?? []).map((one) => ({ key: one.key, name: materialTitle(one), count: one.count, color: one.color })),
