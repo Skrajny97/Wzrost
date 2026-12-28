@@ -621,8 +621,8 @@ export function fxLabDonation(root, { id, change, collected, tapped = null }) {
   const colors = (kind) => (kind === 'gold' ? SPECKS.gold : (RESOURCE_SPECKS[change.resource] ?? SPECKS.dust));
   play(card, { clip: true }, async ({ run, layer, sparks }) => {
     const send = card.querySelector('.guild-seat-send');
-    const line = card.querySelector('.fold-part-line');
-    const icon = card.querySelector('.fold-part-art');
+    const line = card.querySelector('.guild-seat-line');
+    const icon = card.querySelector('.guild-seat-art');
     const subtitle = change.top ? null : target.querySelector('.guild-subtitle');
     const meters = change.top
       ? []

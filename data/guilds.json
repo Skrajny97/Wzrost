@@ -116,8 +116,6 @@
         "Lider i zastępcy mogą oznaczyć budynki jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
         "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, a Kowadło z chwili ulepszania. Po wyjściu z gildii premie znikają."
       ],
-      "bonuses": "Premie dla każdego członka: {bonuses}.",
-      "noBonuses": "Budynki nie dają jeszcze premii. Pierwszy poziom każdego budynku da premię wszystkim członkom.",
       "level": "Poziom {level} z {max}",
       "now": "Teraz:",
       "next": "Na {level}. poziomie:",
@@ -140,6 +138,7 @@
       "donateTitle": "Wpłacić na {name}?",
       "donateText": "Wpłacasz {amounts}. Wpłaty nie wracają.",
       "goldAmount": "{count} złota",
+      "bonusesTitle": "Premie dla każdego członka",
       "whoGave": "Kto ile wpłacił",
       "goldGenitive": "złota",
       "enough": "{what} na ten budynek starczy już do najwyższego poziomu.",
@@ -229,7 +228,6 @@
         "Kącina stoi w grodzie od początku i nie ma poziomów."
       ],
       "patron": "Opiekun tego tygodnia",
-      "patronNow": "W tym tygodniu gildia jest pod opieką {god}.",
       "patronNone": "W tym tygodniu gildia nie ma opiekuna, bo w zeszłym tygodniu nikt nie zagłosował.",
       "until": "do niedzieli",
       "bonus": "Premia: {bonus}",
@@ -246,8 +244,6 @@
       "leading": "Teraz prowadzi: {god}.",
       "tied": "Remis. Rozstrzyga głos lidera, a bez niego bóg, który pierwszy zebrał tyle głosów. Teraz wygrywa: {god}.",
       "noVotes": "Nikt jeszcze nie zagłosował.",
-      "line": "Pod opieką {god} · {bonus}",
-      "lineNone": "Bez opiekuna w tym tygodniu",
       "board": "Tydzień pod opieką {god}: połowa prób jest z dziedziny opiekuna i ma jego znak.",
       "report": "Opieka {god}: {effects}.",
       "noGuild": "Kącina stoi w grodzie każdej gildii. Dołącz do gildii albo załóż własną.",
@@ -2074,7 +2070,6 @@
         "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
         "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, praca w profesji z chwili jej początku, a budynki Obozu z chwili zbierania. Po wyjściu z gildii premie znikają."
       ],
-      "noBonuses": "Laboratorium nie daje jeszcze premii. Pierwszy poziom każdej technologii da premię wszystkim członkom.",
       "top": "Najwyższy poziom. Na tę technologię nie trzeba już wpłacać.",
       "preferred": "Preferowana",
       "prefer": "Oznacz jako preferowaną",

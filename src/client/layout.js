@@ -871,14 +871,17 @@ export function updateNav({ kind, active, part = null, onBack }) {
   if (kind === 'character') fill(character, ...characterTabs.map((tab) => navButton(tab, active, onBack)));
   updateNavTimers();
   for (const bar of [main, character]) {
-    bar.classList.remove('nav--tight');
+    bar.classList.remove('nav--tight', 'nav--tighter');
     if (!desktop && !bar.hidden) requestAnimationFrame(() => fitNav(bar));
   }
 }
 // The browser inside another app enlarges only the letters, not the page, and
 // the longest names ("Professions", "Settlement") then push the last tab past
-// the edge: a bar wider than the screen has smaller words (styles.css).
-const fitNav = (bar) => bar.classList.toggle('nav--tight', bar.scrollWidth > bar.clientWidth);
+// the edge: a bar wider than the screen has smaller words, and the English ones on
+// a small phone smaller still (styles.css).
+function fitNav(bar) {
+  for (const step of ['nav--tight', 'nav--tighter']) bar.classList.toggle(step, bar.scrollWidth > bar.clientWidth);
+}
 
 // The time left of the exploration on the Walka tab and of the work in a
 // profession on the Profesje tab, and their dots once a report waits. A tab

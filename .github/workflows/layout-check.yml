@@ -1,0 +1,69 @@
+# Every screen of the game in all the sizes and scalings a player may have
+# (tools/layout-check.cjs --sweep), in Polish and in English, shared by several
+# computers at once: one alone needs hours for it. By hand before a bigger release,
+# and on the working branch whenever this file changes.
+#
+# The log is public: the names the check makes up for its players are masked, and the
+# local server's own log is not shown.
+name: Układ ekranów
+
+on:
+  workflow_dispatch:
+    inputs:
+      sweep:
+        description: 'Ekrany: phones, computers, tablets, notches'
+        default: phones,computers
+      screens:
+        description: 'Tylko te adresy, np. #/dziennik,#/gildia (puste: wszystkie)'
+        default: ''
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: ['.github/workflows/layout-check.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-check
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    name: Układ ${{ matrix.lang }} ${{ matrix.part }}/8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lang: [pl, en]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przeglądarka
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium || npx playwright install chromium
+      - name: Gra
+        run: |
+          npm run dev -- --port 8787 > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && exit 0; sleep 2; done
+          echo '::error::Gra nie wstała.'; exit 1
+      - name: Układ ekranów
+        env:
+          SWEEP: ${{ inputs.sweep || 'phones,computers' }}
+          SCREENS: ${{ inputs.screens }}
+          CHECK_LANG: ${{ matrix.lang }}
+          PART: ${{ matrix.part }}/8
+          LC_ALL: C.UTF-8
+        run: |
+          only=(); [ -n "$SCREENS" ] && only=(--screens "$SCREENS")
+          node tools/layout-check.cjs http://localhost:8787 --sweep "$SWEEP" --lang "$CHECK_LANG" --part "$PART" "${only[@]}" > "$RUNNER_TEMP/layout.log" 2>&1; status=$?
+          grep -v -i 'login\|@\|chat-name\|^ *pl ' "$RUNNER_TEMP/layout.log" | sed -E 's/(Święt|Wsze|Bożyd|Dobrognie|Najdłuższe)[[:alnum:]]+/(imię)/g' || true
+          exit $status
+        shell: bash {0}

@@ -67,8 +67,6 @@
         "The leader and deputies can mark buildings as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
         "The bonuses work for every guild member. An exploration takes them from the moment it sets out, and the Anvil from the moment of upgrading. After leaving the guild, the bonuses are gone."
       ],
-      "bonuses": "Bonuses for every member: {bonuses}.",
-      "noBonuses": "The buildings give no bonuses yet. The first level of each building will give a bonus to all members.",
       "level": "Level {level} of {max}",
       "now": "Now:",
       "next": "At level {level}:",
@@ -91,6 +89,7 @@
       "donateTitle": "Donate to the {name}?",
       "donateText": "You donate {amounts}. Donations are not returned.",
       "goldAmount": "{count} gold",
+      "bonusesTitle": "Bonuses for every member",
       "whoGave": "Who gave what",
       "goldGenitive": "gold",
       "enough": "{what} for this building is already enough for the highest level.",
@@ -137,7 +136,6 @@
         "The Temple stands in the fort from the start and has no levels."
       ],
       "patron": "This week's patron",
-      "patronNow": "This week the guild is under {god} protection.",
       "patronNone": "This week the guild has no patron, because nobody voted last week.",
       "until": "until Sunday",
       "bonus": "Bonus: {bonus}",
@@ -154,8 +152,6 @@
       "leading": "In the lead: {god}.",
       "tied": "A tie. The leader's vote decides, or without it the god that reached that many votes first. Winning now: {god}.",
       "noVotes": "Nobody has voted yet.",
-      "line": "Under {god} protection · {bonus}",
-      "lineNone": "No patron this week",
       "board": "A week under {god} protection: half the trials are from the patron's domain and bear its sign.",
       "report": "{god} protection: {effects}.",
       "noGuild": "Every guild's fort has a Temple. Join a guild or found your own.",
@@ -1689,7 +1685,6 @@
         "The leader and deputies can mark technologies as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
         "The bonuses work for every guild member. An exploration takes them from the moment it sets out, the Anvil from the moment of upgrading, profession work from its start, and the Camp buildings from the moment you collect. After leaving the guild, the bonuses are gone."
       ],
-      "noBonuses": "The Laboratory gives no bonuses yet. The first level of each technology will give a bonus to all members.",
       "top": "Highest level. This technology needs no more donations.",
       "preferred": "Preferred",
       "prefer": "Mark as preferred",

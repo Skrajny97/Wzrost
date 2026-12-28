@@ -24455,7 +24455,7 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px. Tak samo w niskim oknie na komputerze (do 600 px wysokości), gdy jest za wąskie na układ komputerowy, np. na laptopie 1366 px powiększonym do 125%. Zakładki na brzegach ekranu (seria dni, kalendarz, prezenty, „Niebo życzeń”) stoją tam między paskami, a nie od 38% wysokości w dół.
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
 6. **Komputer z paskiem przewijania.** W Windows pasek zabiera 15 px strony, a testy w przeglądarce domyślnie go chowają. Najciaśniej jest na 1280 px (ekran 1920 px przy 150%, małe laptopy), gdzie obok gry stoi jeszcze czat. Nowe plansze Osady i grodu mają tam nazwę nad planszą albo węższą kolumnę planszy (przy ekranie powiększonym do 125–150%), a od 1356 px wszystko obok siebie, jak zaprojektowano.
-7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
+7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami. Od 28.12.2026 całą grę w obu językach ogląda GitHub, na ośmiu komputerach dla każdego języka naraz (`.github/workflows/layout-check.yml`, opcja `--part 3/8`), bo jeden potrzebuje na to kilku godzin.
 
 ## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
 
@@ -24955,6 +24955,17 @@ Autor: „Stwórz też rangę jak moderator "weteran" i daj ją wszystkim graczo
 6. **Dwa serwery.** Ranga jest jedna na oba, tak jak moderacja: nadana na którymkolwiek działa na obu, a „Przegląd rang” zawsze pokazuje Serwer 0.
 7. **Testy:** `test/veterans.test.js` (serwer i to, kogo wybiera migracja), `test/author-ranks-page.test.js` (Panel Autora i napis przy imieniu), `test/both-servers.test.js`.
 
+## Kącina i Laboratorium w kafelkach (3803–3805, przyjęte 28.12.2026, od 0.8.102)
+
+Dwa ostatnie długie ekrany gildii i obrazki Placu Wymiany narysowane dla niego.
+
+1. **Laboratorium:** osiem technologii w kieszeniach, po cztery w rzędzie: ikona, poziom („12/30”), nazwa i pasek zbiórki na następny poziom. Pasek liczy złoto i zasób po równo. Preferowana ma złotą chorągiewkę i otwiera się pierwsza, a jeśli żadnej nie oznaczono, pierwsza z listy. Otwarta zostaje otwarta do końca wizyty w grze.
+2. **Pod kieszeniami** jest jedna karta otwartej technologii: co daje teraz i na następnym poziomie, zbiórka, wpłata i oznaczenie lidera. Wpłata nadal pyta o potwierdzenie, a złoto i zasób lecą do pasków jak dotąd.
+3. **Na dole trzy wiersze:** „Premie dla każdego członka” (okno z premiami wszystkich technologii), „Kto ile wpłacił” i „Jak to działa?”. Zdanie z listą wszystkich premii nad technologiami zniknęło.
+4. **Kącina:** na górze opiekun tygodnia z pieczęcią i premią. Pod nim trzech bogów obok siebie z liczbą głosów, prowadzący złotym napisem, Twój z ptaszkiem. Stuknięcie pokazuje pod nimi premię, próby, głosujących i „Głosuj”. Na komputerze ten opis stoi obok portretów.
+5. **Plac Wymiany:** Wymiana ma obrazek wagi z drewnem i kamieniem, a Skrzynia otwartą skrzynię pod sztandarem gildii (PixelLab, `market-exchange` i `market-chest` w `src/client/art/squares`).
+6. **Kod:** `src/client/guild-seat.js` i `src/client/guild-shrine.js`. Bez planszy grodu (`GUILD_BOARD` wyłączone) Siedziba wygląda tak samo, z czterema budynkami w kieszeniach. **Testy:** `test/guild-lab-shrine-page.test.js`.
+
 ## Zlecenia na wyroby bez wymaganego poziomu (28.12.2026, od 0.8.102)
 
 Autor: „Niepotrzebnie dalej podawany jest wymagany poziom przedmiotów w Zleceniach na Tablicy Zleceń z Warsztatu, bo w sumie po co one są”.
@@ -24962,3 +24973,15 @@ Autor: „Niepotrzebnie dalej podawany jest wymagany poziom przedmiotów w Zlece
 1. **Zmiana.** Zlecenie na wyroby z Warsztatu albo od jubilera bierze przedmiot dowolnego poziomu, najpierw najsłabszy. Tablica pisze „Miecz z Warsztatu” i „Amulet od jubilera”, bez „od poz. 60”. Dotyczy to też zleceń, które już wiszą.
 2. **Zapłata bez zmian.** Poziom pilnował, żeby wyrób z 1. poziomu nie szedł za pełną zapłatę (zob. „Rzemiosło: poziom przedmiotów do wyboru”, punkt 6). Różnica to najwyżej około 670 złota na sztuce na 300. poziomie, a godzina eksploracji daje tam ponad 6 tysięcy, więc nie ma czego pilnować.
 3. **Kod:** `goodStock` i `craftedFor` w `src/engine/settlement.js`, `goodLabel` w `src/server/settlement.js`, liczby wyrobów w plecaku w `settlementGoods` (`src/server/characters.js`). **Testy:** `test/settlement.test.js` i `test/gem-fallout.test.js`.
+
+## Dziennik i „Co nowego?” na obrazkach (3806 i 3807, przyjęte 28.12.2026, od 0.8.102)
+
+Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Dziennik, części:** Raporty i System wybiera się obrazkami (`partRow`), narysowanymi dla tego ekranu (`journal-reports` i `journal-system`).
+2. **Rodzaje raportów** stoją w kieszeniach jak w Skrzyni Konta: obrazek, liczba raportów i nazwa. Sześć małych rysunków 48 × 48 jest w `src/client/art/journal`. Wybrana kieszeń zostaje zapamiętana na urządzeniu, jak wcześniej filtr.
+3. **Raport** ma obrazek miejsca, z którego jest: regionu, portalu, Wieży, Labiryntu albo profesji. Obok nazwy stoi godzina, niżej wynik, XP i złoto, a pod nimi najlepsza zdobycz. Obrazek przegranej wyprawy jest przygaszony i ma czerwoną ramkę.
+4. **System:** komunikaty są pogrupowane według dni, z godziną z boku.
+5. **Skąd obrazek:** raport zapisuje tylko nazwę miejsca w języku z dnia zapisu, więc serwer dopisuje do listy id regionu (`area`) i Wieży (`tower.id`), szukając nazwy po polsku i po angielsku (`placed` w `src/server/reports.js`). Dzięki temu obrazki mają też stare raporty, a dla miejsca, którego już nie ma, stoi obrazek Eksploracji.
+6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
+7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.

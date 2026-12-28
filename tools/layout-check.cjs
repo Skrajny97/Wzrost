@@ -66,6 +66,9 @@
 // --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
+// --part 3/8: every eighth of the screens from the third on, so that several computers
+// share a whole sweep (.github/workflows/layout-check.yml); those before the game go with
+// the first part;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
 // --look old: the look of the whole camp the character wears (data/cosmetics.json,
 // campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
@@ -130,6 +133,9 @@ const sizesAt = args.indexOf('--sizes');
 const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const screensAt = args.indexOf('--screens');
 const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
+const partAt = args.indexOf('--part');
+const PART = partAt >= 0 ? args.splice(partAt, 2)[1].split('/').map(Number) : null;
+if (PART && !(PART[0] >= 1 && PART[0] <= PART[1])) throw new Error('Część podaje się jako np. 3/8.');
 const serversAt = args.indexOf('--servers');
 const BOTH = serversAt >= 0 && args.splice(serversAt, 1).length > 0;
 const sweepAt = args.indexOf('--sweep');
@@ -747,6 +753,15 @@ const SHEETS = {
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
   '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
+  // The Laboratorium (guild-seat.js): another technology open under the pockets, by a tap
+  // on the page itself (`within`), then the bonuses of all of them and the rules.
+  '#/gildia/seat': [
+    { name: 'Werbunek', within: '#screen', tap: '.seat-pocket:last-child', ready: '.seat-pocket:last-child[aria-selected="true"]' },
+    { name: 'premie', tap: '.notice-way >> nth=0', script: true, ready: '.seat-bonuses', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.sheet-title', words: true },
+  ],
+  // The Kącina (guild-shrine.js): the god with the longest bonus looked at.
+  '#/gildia/shrine': [{ name: 'trzeci bóg', within: '#screen', tap: '.shrine-god:last-child', ready: '.shrine-god:last-child[aria-selected="true"]' }],
   // The Plac Wymiany (guild-exchange.js): an offer's window, its own one's, the closed
   // ones, then the window of a new offer, first on the resources, then on the dishes
   // wanted, whose names are the longest.
@@ -1372,6 +1387,21 @@ async function main() {
   // the next floor is a champion's with its guard, the most on its plate
   // and in its sheet; the Wieża Przymierzy up to 49.
   sql(`UPDATE characters SET towers = '${JSON.stringify({ best: { solo: 124, party: 49 } })}' WHERE name = '${name}'`);
+  // The Dziennik (3806): reports of every kind, with the longest names and big numbers.
+  const spoils = { minutes: 480, result: 'success', xp: 123456789, gold: 98765432, penalty: 0, bestFind: { name: 'Mityczny Kostur Zamarzniętych Pieczar Zorzy', color: '#a06ee0' }, system: ['Awansujesz na 146. poziom postaci. Masz do rozdania 3 punkty.'] };
+  const work = { placeName: 'Mokradła Wiłkowe', minutes: 465, xp: 1234567, professionName: 'Zielarstwo', professionLevel: 200, system: [] };
+  const journal = [
+    ['hunt', { ...spoils, areaName: 'Zamarznięte Pieczary' }],
+    ['hunt', { ...spoils, areaName: 'Stronghold of Chernobog', result: 'fainted', forfeit: true, kept: true, penalty: 123456789, bestFind: null }],
+    ['hunt', { ...spoils, areaName: 'Zamarznięte Pieczary', partyEvent: { title: 'Zaginiona karawana na rozstajach' } }],
+    ['hunt', { ...spoils, areaName: '', hall: { areaName: 'Zamarznięte Pieczary', won: true } }],
+    ['portal', { ...spoils, areaName: '', bestFind: null, portal: { id: 'materials', name: 'Portal Materiałów', stage: 100, loot: '+1234 × materiał legendarny, +12 345 678 złota', series: { range: 'stopnie 91–100', chip: 'pokonane: 10' } } }],
+    ['tower', { ...spoils, areaName: '', tower: { name: 'Wieża Przymierzy', floor: 124 } }],
+    ['labyrinth', { ...spoils, areaName: '', bestFind: null, labyrinth: { levelName: 'Poziom VIII', typeName: 'Strażnik', row: 12 } }],
+    ['herbs', { ...work, herbs: ['Bagno zwyczajne', 'Dziurawiec', 'Kwiat paproci', 'Pokrzywa'].map((herb) => ({ name: herb, count: 12345 })), avatar: 2 }],
+    ['cultivation', { xp: 123456789, levelBefore: 145, levelAfter: 146, cultivation: { xp: 1234567, levelBefore: 99, levelAfter: 100 }, avatar: 1, system: [] }],
+  ].map(([kind, summary], index) => ({ n: index, kind, at: Date.now() - index * 7 * 3600000, summary }));
+  sql(`INSERT OR REPLACE INTO reports (character_id, activity_key, kind, created_at, summary, data) SELECT one.id, 'layout-' || one.id || '-' || json_extract(item.value, '$.n'), json_extract(item.value, '$.kind'), json_extract(item.value, '$.at'), json_extract(item.value, '$.summary'), '{}' FROM characters one, json_each('${JSON.stringify(journal)}') item WHERE one.name = '${name}'`);
   if ((await api('POST', '/api/portals/enter', { portal: 'materials' })) >= 400) throw new Error('Nie udało się wejść do Portalu.');
   // The Labirynt Systemu (the Sala prób's first tab) on its second level,
   // with blessings taken (one twice) and the choice of three waiting over
@@ -1919,6 +1949,14 @@ async function main() {
           minutes('black-bog', guild, 54321),
           banner('navia-marshes'),
           banner('fir-forest'),
+          // The Laboratorium's technologies on two-digit levels, one of them marked, and the
+          // Kącina's patron with votes for the next one of the longest names.
+          ...['guild-banner', 'guild-treasury', 'guild-forge', 'scouts-house', 'mechanics', 'economy', 'training', 'recruitment'].map(
+            (id, index) => `INSERT OR REPLACE INTO guild_seat (guild_id, building_id, gold, resource, preferred) VALUES (${guild}, '${id}', ${9876543 - index * 987654}, ${876543 - index * 87654}, ${index === 5 ? 1 : 0})`,
+          ),
+          `INSERT OR REPLACE INTO guild_patrons (guild_id, week, god_id, settled_at) VALUES (${guild}, '${week}', 'mokosz', ${now})`,
+          `INSERT OR REPLACE INTO guild_shrine_votes (guild_id, week, character_id, god_id, voted_at)
+            SELECT m.guild_id, '${week}', c.id, CASE c.id % 3 WHEN 0 THEN 'perun' WHEN 1 THEN 'weles' ELSE 'mokosz' END, ${now} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE m.guild_id = ${guild} AND c.name <> '${name}'`,
         ].join('; '),
       );
     }
@@ -2154,6 +2192,9 @@ async function main() {
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
+  if (PART) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((_, index) => index % PART[1] === PART[0] - 1));
+  // The screens before the game and the points given anew, too.
+  const whole = !ONLY && !WORDS && (!PART || PART[0] === 1);
 
   for (const [at, size] of SIZES.entries()) {
     houseNow?.(at % 2 === 1);
@@ -2171,7 +2212,7 @@ async function main() {
     const startErrors = [];
     view.on('pageerror', (error) => startErrors.push(error.message));
     const trail = [];
-    if (!ONLY && !WORDS) try {
+    if (whole) try {
       await view.goto(BASE);
       await view.locator('#view-auth:not([hidden]) #login-form').waitFor({ timeout: 10000 });
       await view.waitForTimeout(1000);
@@ -2310,7 +2351,7 @@ async function main() {
     // The points given anew before anything else (stat-points.js), where
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
-    const byHand = !ONLY && !WORDS && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    const byHand = whole && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
     if (byHand && !SIMPLE) {
       const trail = ['punkty na nowo'];
       try {
@@ -2341,7 +2382,7 @@ async function main() {
   }
   await browser.close();
   const sizes = SIZES.reduce((sum, size) => sum + (size.settings?.length ?? 1), 0);
-  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (whole ? 4 : 0)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 

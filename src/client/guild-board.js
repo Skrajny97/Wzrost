@@ -265,8 +265,8 @@ function placeRow(board, place) {
 
 // The scenes of the parts of a place, in its row of pictures (part-row.js).
 const PART_ART = {
-  exchange: { art: 'market-sell' },
-  chest: { wide: '/art/guild/guild-treasury.png', whole: true },
+  exchange: { art: 'market-exchange', at: '50% 60%' },
+  chest: { art: 'market-chest' },
   siege: { art: 'tent-siege' },
   war: { art: 'tent-lands', at: '50% 0' },
   conquest: { art: 'tent-conquest' },

@@ -382,7 +382,7 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     }
     assert.deepEqual(card(lab, 'guild-banner').next.cost, { gold: 67500, resource: 5400 });
     assert.equal(card(lab, 'guild-banner').art, 'tactics');
-    assert.equal(lab.bonusesText, 'Premie dla każdego członka: +10% XP z wypraw, +7% złota z wypraw, Kowadło 6% taniej.');
+    assert.deepEqual(lab.buildings.map((one) => one.effect).filter(Boolean), ['+10% XP z wypraw', '+7% złota z wypraw', 'Kowadło 6% taniej']);
     assert.equal(lab.texts.title, rules.texts.title);
     assert.equal(lab.texts.how[3], 'Pierwszy poziom kosztuje 8000 złota i 600 sztuk zasobu. Od 11. poziomu każdy kolejny jest o 35% droższy od poprzedniego, aż do 20\u00a0213\u00a0700 złota i 1\u00a0617\u00a0090 sztuk na 30. poziomie.');
     // The Siedziba's old route reads the same rows.
