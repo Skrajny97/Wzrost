@@ -2,7 +2,8 @@
 // them (order-notes.js; styles.css, `.order-*`): a note of parchment nailed to the
 // planks, a picture in its frame, the bar under it, a place without a note and a
 // note's window. For the boards of the guild's Tablica (guild-trial-notes.js,
-// guild-request-notes.js), so that both Tablice look like one family.
+// guild-request-notes.js) and its Plac Wymiany (guild-exchange.js), so that all the
+// boards look like one family.
 
 import { amountSteps } from './amount-pick.js';
 import { h, icon } from './dom.js';
@@ -60,3 +61,7 @@ export function noteWindow({ look, stage = null, label = null, title }, ...conte
   const head = h('div', { class: 'order-window-head' }, label && h('p', { class: 'order-label', text: label }), h('h2', { class: 'sheet-title order-title' }, title));
   return openSheet(h('div', { class: `order-window order-window--${look}` }, stage && h('div', { class: 'order-stage', 'aria-hidden': 'true' }, stage), head, content));
 }
+
+/** A row under a board whose tap opens a window: its name and a line of what is there. */
+export const wayButton = (sign, name, line, open) =>
+  h('button', { type: 'button', class: 'way-row notice-way', 'aria-haspopup': 'dialog', onClick: open }, icon(sign, { size: 20 }), h('span', {}, h('b', { text: name }), line && h('small', { text: line })), icon('chevron', { size: 18 }));

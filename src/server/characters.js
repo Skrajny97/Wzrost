@@ -185,7 +185,7 @@ import { cardGameOf, cardRemoval, cardsHere } from './cards.js';
 import { cardArenaHere } from './card-arena.js';
 import { storedPlay } from './play-time.js';
 import { duelOpen, duelRemoval } from './card-duel.js';
-import { chatRole } from './chat.js';
+import { chatRole, veteranPart } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
@@ -2961,7 +2961,7 @@ export async function characterProfile(context) {
   // (migration 0203). Its seen_at stands for the character's.
   const { session, read } = await requirePlayableWith(context, (id) => [
     db.prepare(`SELECT ${OF_SESSION.id} AS id`).bind(id),
-    db.prepare(`SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ${BY_NAME.account}`).bind(key),
+    db.prepare(`SELECT login, google_sub, chat_moderator, chat_veteran, seen_at FROM users WHERE id = ${BY_NAME.account}`).bind(key),
     // What it says of itself (descriptions.js), to the session bound as ?2.
     characterDescriptionAsked(db, BY_NAME.id, OF_SESSION.account.replace('?1', '?2'), key, id),
     ...playerStatements(db, BY_NAME, key),
@@ -3070,6 +3070,7 @@ export async function characterProfile(context) {
       level: view.level,
       classLevel: view.classLevel,
       role: chatRole(context.env, found),
+      ...veteranPart(context.env, found),
       // Its guild, by name, tag and crest (guilds.js), or null.
       guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
       // Its Chata to look into, with its Wystrój (house.js), null without one;

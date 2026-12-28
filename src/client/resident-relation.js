@@ -78,13 +78,13 @@ function standingBar(resident, words) {
 }
 
 /** The relation on the resident's card; a tap opens its window. */
-export function relationBlock(resident, osada) {
+export function relationBlock(resident, osada, { short = false } = {}) {
   const words = osada.residentRelation;
   const { line } = resident.relation;
   return h(
     'button',
     { type: 'button', class: 'resident-relation', 'aria-haspopup': 'dialog', 'aria-label': [labelOf(resident), pointsOf(resident, words), line].filter(Boolean).join('. '), onClick: () => openRelation(resident, osada) },
-    h('span', { class: 'resident-relation-words' }, standingBar(resident, words), line && h('span', { class: 'resident-relation-next', text: line })),
+    h('span', { class: 'resident-relation-words' }, standingBar(resident, words), line && !short && h('span', { class: 'resident-relation-next', text: line })),
     icon('chevron', { size: 18 }),
   );
 }
@@ -93,7 +93,7 @@ export function relationBlock(resident, osada) {
 // its own is.
 const givesList = (gives, sign) => h('ul', { class: 'relation-gives' }, gives.map((text) => h('li', {}, icon(sign, { size: 16 }), h('span', { text: `${text[0].toLocaleUpperCase()}${text.slice(1)}` }))));
 
-function openRelation(resident, osada) {
+export function openRelation(resident, osada) {
   const { now, then, grows } = resident.relation;
   const guild = guildOf(resident.id, osada);
   openSheet(
@@ -106,6 +106,7 @@ function openRelation(resident, osada) {
         guild && orderSprite(`seal-${guild.id}`),
         h('div', {}, h('h2', { class: 'sheet-title', text: `${resident.name}, ${resident.title}` }), guild && h('p', { class: 'relation-guild', text: guild.name })),
       ),
+      resident.story && h('p', { class: 'muted', text: resident.story }),
       h('div', { class: 'relation-bar' }, standingBar(resident, osada.residentRelation)),
       h(
         'div',

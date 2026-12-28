@@ -323,7 +323,8 @@ test('every sprite on the list has its file at its size, and every class has its
     potions: data('professions').potions.map((potion) => potion.id),
     professions: data('professions').professions.map((profession) => profession.id),
     // The five classes' icons (#468), as in the Rzemiosło's class tiles.
-    classes: data('classes').map((cls) => cls.id),
+    // And all of them together, the first choice of the Ranking (3801).
+    classes: [...data('classes').map((cls) => cls.id), 'every'],
     // Górnictwo's gems and ores.
     minerals: data('professions').minerals.map((mineral) => mineral.id),
     // Rybołówstwo's fish.
@@ -440,10 +441,21 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
       // The Tablica zleceń's two (screens/settlement.js, BOARD_TABS).
       ...['orders', 'wanted'].map((id) => `board-${id}`),
+      // The parts of the Karczma, the Chata zielarki and the Garbarnia (part-row.js).
+      ...['mug', 'companions', 'food'].map((id) => `tavern-${id}`),
+      ...['buy', 'sell'].map((id) => `herbalist-${id}`),
+      ...['buy', 'sell', 'stitch'].map((id) => `tannery-${id}`),
       // The Targowisko's four (market-screens.js, 3173).
       ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The guild's Sala Narad's (guild-hall.js).
       ...['members', 'forum', 'chronicle', 'stall'].map((id) => `guild-${id}`),
+      // The parts of the Rzemiosło and of the Jubilerstwo that have no other
+      // picture (screens/professions.js, inParts).
+      ...['scrolls', 'parts', 'storage'].map((id) => `workshop-${id}`),
+      ...['setting', 'transmute'].map((id) => `lapidary-${id}`),
+      // The Ranking's four parts and the Namiot Wojenny's three, drawn for them (3801, 3802).
+      ...['characters', 'towers', 'guilds', 'houses'].map((id) => `ranking-${id}`),
+      ...['siege', 'lands', 'conquest'].map((id) => `tent-${id}`),
       // The two of the guild's Tablica (guild-notice-board.js).
       ...data('guilds').board.places.find((place) => place.id === 'notice').parts.map((id) => `guild-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
@@ -796,7 +808,7 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     [['screens', 'combat.js'], 'hard-hunt'],
     [['screens', 'report.js'], 'report-summary'],
   ]) {
-    assert.ok(source(...file).includes(`'data-guide': '${guide}'`), `${file.join('/')}: ${guide}`);
+    assert.ok([`'data-guide': '${guide}'`, `'data-guide', '${guide}'`].some((mark) => source(...file).includes(mark)), `${file.join('/')}: ${guide}`);
     assert.ok(beats.includes(`mark('${guide}')`), guide);
   }
   // The Społeczność's squares (#372), the Przymierze's among them, and the

@@ -34,6 +34,7 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer, walletOf } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { lookOf } from './guild-map.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -171,7 +172,7 @@ async function exchangeView(db, player, guild, now) {
   const [open, mine] = await db.batch([
     db
       .prepare(
-        `SELECT o.*, c.name, c.class_id, c.user_id, c.cosmetics FROM guild_offers o
+        `SELECT o.*, c.name, c.class_id, c.user_id, c.appearance, c.skin, c.evolution, c.cosmetics FROM guild_offers o
          JOIN characters c ON c.id = o.character_id
          JOIN guild_members m ON m.character_id = o.character_id AND m.guild_id = o.guild_id
          WHERE o.guild_id = ? AND o.state = 'open' AND o.ends_at > ? AND c.level >= ? ORDER BY o.created_at, o.id`,
@@ -196,7 +197,7 @@ async function exchangeView(db, player, guild, now) {
       const have = holding(row, offer.want);
       return {
         ...offerView(offer),
-        poster: { id: offer.character_id, name: offer.name, classId: offer.class_id, nameColor: nameColorOf(offer.cosmetics) },
+        poster: { id: offer.character_id, name: offer.name, classId: offer.class_id, nameColor: nameColorOf(offer.cosmetics), look: lookOf(offer) },
         own,
         sameAccount,
         have,

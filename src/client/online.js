@@ -28,7 +28,7 @@ import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { seenTag } from './screens/friends.js';
 import { call, isUnlocked } from './state.js';
-import { closeSheet, framedName, openSheet, tagAndCrest, withButton } from './ui.js';
+import { closeSheet, framedName, openSheet, rankMark, tagAndCrest, withButton } from './ui.js';
 
 const EVERY_MS = 60000;
 
@@ -84,7 +84,7 @@ function playerRow(player) {
       player.name,
     ),
     tagAndCrest(player.guildTag, player.guildCrest),
-    player.role && h('span', { class: `chat-role chat-role--${player.role}`, text: `(${player.role})` }),
+    rankMark(player),
     h('span', { class: 'chat-level online-player-level', text: t('poz. {level}', { level: player.level }) }),
   );
 }

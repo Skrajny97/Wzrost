@@ -655,6 +655,135 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* A screen's parts as small pictures in a row, in place of its tabs
+   (part-row.js): the open one lit, the others a little dimmer, how much
+   waits in one in its picture's corner and a gold dot in the other. */
+.part-row {
+  display: grid;
+  grid-template-columns: repeat(var(--parts), minmax(0, 118px));
+  justify-content: center;
+  gap: 8px;
+}
+
+.part-row-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.part-row-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.part-row-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  image-rendering: pixelated;
+  opacity: 0.78;
+}
+
+.part-row-art--whole {
+  padding: 6px 4px 4px;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.part-row-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  background: rgba(10, 8, 6, 0.88);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.part-row .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.part-row-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.part-row-tile[aria-selected='true'] {
+  color: var(--text);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-scene {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-art {
+  opacity: 1;
+}
+
+@media (min-width: 700px) {
+  .part-row-name {
+    font-size: 15px;
+  }
+}
+
+/* Four of them have smaller names on a small phone, and on the narrowest ones
+   go two by two, each name beside its picture. */
+@media (max-width: 383px) {
+  .part-row[data-count='4'] .part-row-name {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .part-row[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part-row[data-count='4'] .part-row-tile {
+    flex-direction: row;
+  }
+
+  .part-row[data-count='4'] .part-row-scene {
+    flex: none;
+    width: 44px;
+  }
+
+  .part-row[data-count='4'] .part-row-name {
+    min-width: 0;
+    text-align: left;
+  }
+}
+
 /* Tabs in the bag's style, three in a row: the Rdzeń's Artefakty (core.js,
    with .core-tabs). The bag itself has pockets since 1878 A. */
 .bag-tabs {
@@ -7563,18 +7692,9 @@ a.camp-level-button {
   height: 48px;
 }
 
-/* Its screen (screens/chest.js): what lies in the chest, then the bag. */
-.chest-section {
-  display: grid;
-  gap: 10px;
-}
-
-.chest-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+/* A thing of a chest in a row: its words beside its picture, and what one
+   does with it (the Skrzynia Gildii's items and those of the bag to put in,
+   guild-chest.js). */
 .chest-art .sprite {
   width: 40px;
   height: 40px;
@@ -7614,23 +7734,9 @@ a.camp-level-button {
   font-size: 14px;
 }
 
-/* A good in the Skrzynia Konta (843): its art, name and count in a row. */
-.chest-good {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.chest-good .chest-item {
-  flex: 1;
-}
-
-/* A good's line opens its card under a tap (chest.js, goodSheet), as the goods
-   asked for do in the Prośby Gildii. */
-.chest-good--open,
+/* A good asked for in the Prośby Gildii opens its card under a tap. */
 .guild-goods-open {
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -7640,11 +7746,6 @@ a.camp-level-button {
   cursor: pointer;
 }
 
-.guild-goods-open {
-  min-height: 44px;
-}
-
-.chest-good--open:hover .chest-good-name,
 .guild-goods-open:hover .item-name {
   color: var(--gold);
 }
@@ -7662,88 +7763,110 @@ a.camp-level-button {
   margin: 0;
 }
 
-.chest-sheet-counts {
-  display: grid;
-  gap: 4px;
-}
-
-.chest-good-name {
-  overflow-wrap: anywhere;
-}
-
-.chest-good-count {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* "Wyjmij zaznaczone" (27.11.2026): a thing of the chest's list in the
-   bag's tile, marked as in "Rozbierz kilka" (.salvage-pick), its words
-   beside it; the bar under the list is the bag's sale bar (.sale-bar). */
-.chest-row--pick {
-  justify-content: flex-start;
-}
-
-.chest-row--pick > .slot {
-  flex: none;
-}
-
-.chest-pick-words {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.chest-pick-words .chest-item {
-  flex: 1;
-}
-
 .chest-sheet-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* The Skrzynia Konta since 13.12.2026 (chest.js): a chip for each kind of
-   thing, as the Targowisko's filters, over the open one. "Przedmioty": the
-   chest and the bag in the bag's tiles, side by side where the screen has
-   room for both; a kind of goods: a line for each good, two columns of
-   them where they fit. On a computer the screen takes the wider column. */
+/* How many of a thing lie in the Skrzynia Konta and how many the character
+   has, on its card. */
+.chest-sheet-counts {
+  display: grid;
+  gap: 4px;
+}
+
+.chest-sheet-counts > p {
+  margin: 0;
+}
+
+.chest-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Skrzynia Konta since 28.12.2026 (screens/chest.js): the row of the
+   Plecak's pockets with its name and "Sortuj:", and under it what lies in the
+   chest and the character's own, in the bag's tiles, each in a frame of its
+   own: the chest's as the game's cards, the character's as the Plecak on the
+   Postać tab. Side by side where the screen has room for both. On a computer
+   the screen takes the wider column. */
 .chest-body {
   container: chest / inline-size;
   display: grid;
   gap: 12px;
   min-width: 0;
+  margin-top: 8px;
 }
 
-.chest-tabs .market-filter[aria-selected='true'] {
-  border-color: var(--system-line);
-  background: rgba(143, 227, 239, 0.12);
-  color: var(--system-text);
+.chest-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: -4px;
+}
+
+.chest-tools .bag-pocket-caption {
+  margin: 0;
+}
+
+.chest-tools .bag-sort {
+  flex: 1 1 306px;
+  max-width: 420px;
+  margin: 0;
 }
 
 .chest-panes {
   display: grid;
   gap: 12px;
-  align-items: start;
   min-width: 0;
 }
 
-.chest-pane,
-.chest-goods {
-  align-content: start;
-  min-width: 0;
-}
-
-.chest-art--icon {
+.chest-panes > .chest-pane {
   display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 14px;
+}
+
+.chest-pane > p {
+  margin: 0;
+}
+
+.chest-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chest-head .chest-art {
+  display: grid;
+  flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+}
+
+.chest-head .chest-art .sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.chest-head .bag-meter {
+  flex: 1;
+  min-width: 24px;
+}
+
+/* The tiles of both panes alike, six in a row on a phone. */
+.chest-panes .chest-pane .bag-grid:not(.salvage-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  justify-items: center;
+  gap: 10px 6px;
 }
 
 /* An item of another class in the chest: dimmed, its card says why. */
@@ -7752,65 +7875,66 @@ a.camp-level-button {
   opacity: 0.45;
 }
 
-.chest-goods-actions {
-  display: grid;
-  gap: 8px;
-}
-
 /* The buttons for many at once two in a row, also on a narrow phone: a
    long word goes to a second line of its button. */
-.chest-body .bag-actions .button {
+.chest-pane .bag-actions .button {
   flex: 1 1 0;
   min-width: 0;
   white-space: normal;
   text-wrap: balance;
 }
 
-.chest-good-row {
-  min-height: 48px;
-}
-
-.chest-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
+/* The names of what is marked, in two lines at most, in the bar (marking.js).
+   The "…" of a longer list comes after the line is in its middle, so it needs
+   the room at the sides. */
+.mark-names {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 calc(-1 * min(10px, var(--gutter)));
+  padding: 0 min(10px, var(--gutter));
   color: var(--text-muted);
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.chest-count--none {
-  opacity: 0.55;
+.mark-names:empty {
+  display: none;
 }
 
-.chest-good-actions {
+/* Each name whole on its line, unless it is longer than the line. */
+.mark-names .mark-name {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* The chest's two rules under it, each by its picture. */
+.chest-rules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chest-rule {
   display: flex;
-  flex: none;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
-/* On a narrow phone (360 px and less) the two buttons one over the other,
-   so the good's name keeps its room. */
-@container chest (max-width: 330px) {
-  .chest-good-actions {
-    flex-direction: column;
-  }
+.chest-rule-art,
+.chest-rule-art .sprite {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 @container chest (min-width: 700px) {
   .chest-panes:has(> :nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .chest-goods-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 24px;
-  }
-
-  /* "Wyjmij" over the left column of goods, "Włóż" over the right one. */
-  .chest-goods-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
   }
 }
 
@@ -7820,17 +7944,18 @@ a.camp-level-button {
 
 /* The account's gold in the Skrzynia Konta (19.11.2026): the coin, the
    gold in the chest over the character's own, and "Włóż" and "Wyjmij" in
-   one row; in a narrow card (a phone) the buttons go under the numbers,
-   each half of the row. */
+   one row; on the narrowest phones the buttons go under the numbers, each
+   half of the row. */
 .chest-gold {
   container: chest-gold / inline-size;
+  padding: 12px 14px;
 }
 
 .chest-gold-inner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 12px;
+  gap: 8px 12px;
 }
 
 .chest-gold-art .sprite {
@@ -7840,8 +7965,12 @@ a.camp-level-button {
 
 .chest-gold-text {
   display: grid;
-  gap: 2px;
   min-width: 0;
+}
+
+.chest-gold-title {
+  font-size: 14px;
+  line-height: 1.25;
 }
 
 .chest-gold-amount {
@@ -7853,12 +7982,16 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
-.chest-gold-actions {
-  display: flex;
-  gap: 8px;
+.chest-gold-text .chest-note {
+  line-height: 1.25;
 }
 
-@container chest-gold (max-width: 439px) {
+.chest-gold-actions {
+  display: flex;
+  gap: 6px;
+}
+
+@container chest-gold (max-width: 299px) {
   .chest-gold-inner {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -10729,6 +10862,61 @@ a.camp-level-button {
   font-size: 13px;
 }
 
+/* "Przegląd rang" in the author's panel (author-ranks.js): a row for each account, its two
+   switches gold where the rank is given. */
+.segmented.author-rank-kinds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.author-rank-kinds .segmented-option {
+  padding: 0 4px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 379px) {
+  .author-rank-kinds .segmented-option {
+    padding: 0 1px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+
+.author-rank-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-rank-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.author-rank-who {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.author-rank-switches {
+  display: flex;
+  gap: 6px;
+}
+
+.author-rank[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgb(217 180 90 / 18%);
+  color: var(--gold);
+}
+
 /* The Panel autora's search (1027): the field and its button in a row,
    the button under the field on the narrowest phones. */
 .author-search-form {
@@ -10975,7 +11163,16 @@ a.camp-level-button {
   gap: 4px;
 }
 
+/* „(wet.)” of a veteran in a narrow line. */
+.chat-role-dot {
+  display: none;
+}
+
 @container (max-width: 439px) {
+  .chat-role-dot {
+    display: inline;
+  }
+
   .chat-role-rest {
     display: none;
   }
@@ -11084,6 +11281,10 @@ a.camp-level-button {
 
 .chat-role--moderator {
   color: var(--src-class);
+}
+
+.chat-role--veteran {
+  color: #d79a5b;
 }
 
 /* The moderation's sheet of reported messages, each with its decisions. */
@@ -14057,26 +14258,134 @@ button.farm-plot {
   color: var(--system);
 }
 
+/* A row that tells in short what a whole card told, the rest unfolding under
+   it (folding-row.js). */
+.folding-row {
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(10, 8, 6, 0.45);
+}
+
+.folding-row > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folding-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folding-row > summary > svg {
+  flex: none;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
+}
+
+.folding-row[open] > summary > svg {
+  transform: rotate(-90deg);
+}
+
+.folding-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+
+.folding-row-body > p {
+  margin: 0;
+}
+
+/* The level of the Rzemiosło and of the Jubilerstwo, with what it gives and
+   the place under it. */
+.profession-level-words {
+  flex: none;
+}
+
+.profession-level .bar {
+  flex: 1;
+  min-width: 40px;
+}
+
+.profession-level .bar-fill {
+  background: var(--src-professions);
+}
+
+/* An Awatar's work there, its card under it: how far it is along the lower
+   edge. */
+.work-row {
+  overflow: hidden;
+  border-color: var(--system-line);
+  background: rgba(16, 34, 36, 0.55);
+}
+
+.work-row > summary {
+  min-height: 56px;
+  padding-block: 6px 9px;
+}
+
+.work-row-art {
+  display: flex;
+  flex: none;
+}
+
+.work-row-art img,
+.work-row-art svg {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.work-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.work-row-text > span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.work-row-left {
+  flex: none;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.work-row-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgba(10, 8, 6, 0.6);
+}
+
+.work-row-bar > .bar-fill {
+  display: block;
+  height: 100%;
+}
+
+/* The open part, right under the row of them (part-row.js). */
+.open-part {
+  gap: 16px;
+}
+
+.open-part .worker-picker > .duration-title {
+  margin: 0;
+}
+
 /* The Warsztat: the slots in two rows of three, and the rarities, each in
-   its colour, lit when chosen. The tabs of the Warsztat and of the Szlifiernia
-   go two by two with a line between the rows, a third one over the whole
-   second row. */
-.workshop-tabs {
-  margin: 2px 0 4px;
-}
-
-.workshop-tabs .segmented-option:nth-child(2n + 1) {
-  border-left: 0;
-}
-
-.workshop-tabs .segmented-option:nth-child(n + 3) {
-  border-top: 1px solid var(--system-line);
-}
-
-.workshop-tabs .segmented-option:nth-child(3):last-child {
-  grid-column: 1 / -1;
-}
-
+   its colour, lit when chosen. */
 .workshop-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -16355,6 +16664,384 @@ button.farm-plot {
    class, "Wszystkie klasy" or one of them (24.11.2026), and under "Poziom
    Profesji" the profession, "Najwyższa" or one of them (975 B); side by
    side where two fit, one under another on a narrow phone. */
+/* The Wymiana's notes on the board (guild-exchange.js): who, then what is given and what
+   is wanted, each in its frame over its count. */
+.exchange-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.order-note.exchange-note--own {
+  --paper: linear-gradient(160deg, #fbe9b4, #e9c76a 60%, #d9ab4b);
+  --paper-edge: #f7d982;
+}
+
+/* Its own words start at the top, like the names of the others. */
+.order-face > .order-label.exchange-who {
+  justify-content: center;
+  margin: 0;
+  color: #5a3a08;
+}
+
+.exchange-deal {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+.exchange-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #2b1a05;
+}
+
+.exchange-side .order-pic {
+  --pixel: 1.5;
+}
+
+.exchange-side small {
+  color: #5a3a08;
+  font-size: 13px;
+}
+
+.exchange-side b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* The arrows between the two frames, over their edges on a small phone. */
+.exchange-arrow {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: #6b430c;
+  color: #fbe9b4;
+}
+
+.exchange-until {
+  color: #5a3a08;
+  font-size: 13px;
+  text-align: center;
+}
+
+.exchange-note .order-count {
+  text-align: center;
+}
+
+.exchange-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gold);
+}
+
+/* The window of a new offer: the two sides with their counts, then the pockets. */
+.exchange-new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.exchange-new-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 6px 9px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.exchange-new-side[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgb(217 180 90 / 28%);
+}
+
+.exchange-new-side small {
+  color: var(--text-muted);
+}
+
+.exchange-new-side[aria-pressed='true'] small {
+  color: var(--gold);
+}
+
+.exchange-new-side b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.exchange-new-art {
+  --pixel: 2;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+}
+
+.exchange-new-have {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.exchange-new-arrow {
+  color: var(--gold);
+}
+
+.exchange-new .trade-number {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.exchange-new #guild-offer-want {
+  grid-column: 3;
+}
+
+.exchange-store {
+  display: grid;
+  gap: 10px;
+}
+
+.exchange-pockets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.exchange-pocket-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.exchange-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  max-height: 232px;
+  overflow-y: auto;
+}
+
+.exchange-good {
+  --pixel: 1.5;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 3px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.exchange-good[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.exchange-good-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.exchange-new-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.guild-offer-sheet {
+  display: grid;
+  gap: 14px;
+}
+
+.exchange-post-art {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+}
+
+.exchange-closed > li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(90 58 8 / 30%);
+  text-align: center;
+}
+
+/* The lands under the banner (guild-lands.js): each a tile with its own picture. */
+.lands-part {
+  display: grid;
+  gap: 10px;
+}
+
+.lands-part-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.land-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.land-tile {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+}
+
+.land-tile--lead,
+.land-tile--banner {
+  border-color: var(--gold);
+}
+
+.land-tile-scene {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background: var(--land-art) center / cover;
+  image-rendering: pixelated;
+}
+
+.land-tile--chase .land-tile-scene {
+  filter: brightness(0.72) saturate(0.8);
+}
+
+.land-tile-banner {
+  position: absolute;
+  top: 0;
+  right: 6px;
+}
+
+.land-tile-text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 7px 9px 9px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.land-tile-name {
+  font-size: 16px;
+}
+
+.land-tile-time {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 7px 2px;
+  border-radius: 5px;
+  background: rgb(8 11 7 / 82%);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.land-tile-bar {
+  display: block;
+  height: 5px;
+  margin: 2px 0 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #3a3527;
+}
+
+.land-tile-bar > i {
+  display: block;
+  height: 100%;
+  background: #8b7f63;
+}
+
+.land-tile--lead .land-tile-bar > i {
+  background: var(--gold);
+}
+
+.land-tile--lead .land-tile-state {
+  color: var(--gold);
+}
+
+/* The classes to pick from, each with its picture. */
+.ranking-classes {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ranking-class {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 1px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ranking-class[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ranking-class-art {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.ranking-class-art :is(img, svg) {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.ranking-class-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
 .ranking-choices {
   display: flex;
   flex-wrap: wrap;
@@ -17394,65 +18081,177 @@ button.farm-plot {
   gap: 8px;
 }
 
-/* The Encyklopedia: six tabs in two rows, tiers of tiles (a shadow for
-   what is not got yet), the item sets with their chests, the chests of the
-   counts, and the lines of where to get an entry. */
-.encyclopedia-tabs {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+/* The Encyklopedia: its parts as pockets, tiers of tiles (a shadow for what is not got
+   yet), the item sets with their chests, the chests of the counts, and the lines of where
+   to get an entry. */
+
+/* Each pocket with a picture, how much of the part is discovered and a thin bar. */
+.encyclopedia-pockets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
 }
 
-/* Seven tabs: three above, four below (Górnictwo's minerals came last). */
-.encyclopedia-tabs .segmented-option {
-  grid-column: span 3;
-}
-
-.encyclopedia-tabs .segmented-option:nth-child(-n + 3) {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs .segmented-option {
+.encyclopedia-pocket {
   position: relative;
-  padding: 0 4px;
-  letter-spacing: 0.04em;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px 9px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
 }
 
-/* A chest waits behind the tab: the tab in gold with a dot in the middle of
-   its top. In the corner the dot of the right column lay under the tabs at
-   the edge of the game (.edge-tabs) and a player saw a dot on the book with
-   nothing to show what it was about (23.12.2026). */
-.encyclopedia-tabs .encyclopedia-tab--ready {
-  box-shadow: inset 0 0 0 1px var(--gold);
+.encyclopedia-pocket[aria-selected='true'] {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 30%, rgba(224, 184, 76, 0.24), #0b0f0a 75%);
   color: var(--gold);
 }
 
-.encyclopedia-tab--ready::after {
-  content: '';
+.encyclopedia-pocket-art {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.encyclopedia-pocket-art :is(img, svg) {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.encyclopedia-pocket-count {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.encyclopedia-pocket-name {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.encyclopedia-pocket-bar {
   position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  border-radius: 50%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--bg-deep);
+}
+
+.encyclopedia-pocket-bar > span {
+  display: block;
+  height: 100%;
   background: var(--gold);
 }
 
-.encyclopedia-tabs .segmented-option:nth-child(4) {
-  border-left: 0;
+/* A small phone has no room for the names in the pockets: the open part's stands
+   under them. */
+.encyclopedia-pockets-open {
+  display: none;
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--gold);
+  text-align: center;
 }
 
-.encyclopedia-tabs .segmented-option:nth-child(n + 4) {
-  border-top: 1px solid var(--system-line);
+@media (max-width: 379px) {
+  .encyclopedia-pocket-name {
+    display: none;
+  }
+
+  .encyclopedia-pockets-open {
+    display: block;
+  }
+}
+
+/* A tier or a land folds as a card of one line, with a thin bar at its foot for how
+   much of it is discovered. */
+.encyclopedia-fold.encyclopedia-section,
+.encyclopedia-fold.encyclopedia-land {
+  position: relative;
+  display: block;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(23, 31, 20, 0.85);
+}
+
+.encyclopedia-fold.encyclopedia-ready {
+  border-color: var(--gold);
+}
+
+.encyclopedia-fold > .encyclopedia-fold-head {
+  position: relative;
+  min-height: 46px;
+  margin: 0 -12px;
+  padding: 6px 12px 8px;
+}
+
+.encyclopedia-fold > .encyclopedia-fold-head :is(h2, .section-title, .card-title) {
+  margin: 0;
+  font-size: 17px;
+}
+
+.encyclopedia-fold[open] > .encyclopedia-fold-body {
+  margin: 0;
+  padding: 10px 0 12px;
+}
+
+.encyclopedia-fold-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--bg-deep);
+}
+
+.encyclopedia-fold-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* A chest waits in the part: its pocket in a gold frame with a dot in the left corner. In
+   the right one the dot of the last column lay under the tabs at the edge of the game
+   (.edge-tabs) and a player saw a dot on the book with nothing to show what it was about
+   (23.12.2026). */
+.encyclopedia-pocket--ready {
+  border-color: var(--gold);
+}
+
+.encyclopedia-pocket--ready::after {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
 }
 
 .encyclopedia {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 0;
 }
 
-.encyclopedia-summary,
 .encyclopedia-tier,
 .encyclopedia-area-name {
   margin: 0;
@@ -17614,49 +18413,11 @@ button.farm-plot {
   border-radius: 6px;
 }
 
-/* The Encyklopedia's "Karty" (Talia Systemu, where CARDS is on): eight tabs
-   in rows of three, three and two; the count of different cards with the
-   collection's bonus in gold and a bar to its next threshold; every land's
-   cards on the faces of the Salon's table (cards.js, cardFace), of the one
-   card size (--tw); a card not found yet its creature's shadow with
-   "???" on a plain dark card; a card's sheet with its face beside its
-   name. */
-.encyclopedia-tabs--eight .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--eight .segmented-option:nth-child(n + 7) {
-  grid-column: span 6;
-}
-
-.encyclopedia-tabs--eight .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-
-/* Nine tabs: three rows of three. */
-.encyclopedia-tabs--nine .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--nine .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-
-/* [Trofea] */
-/* Ten tabs with the Spiżarnia's (3048) and the trophies': three, three and four. */
-.encyclopedia-tabs--ten .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--ten .segmented-option:nth-child(n + 7) {
-  grid-column: span 3;
-}
-
-.encyclopedia-tabs--ten .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-/* [/Trofea] */
-
+/* The Encyklopedia's "Karty" (Talia Systemu, where CARDS is on): the count of different
+   cards with the collection's bonus in gold and a bar to its next threshold; every land's
+   cards on the faces of the Salon's table (cards.js, cardFace), of the one card size (--tw);
+   a card not found yet its creature's shadow with "???" on a plain dark card; a card's sheet
+   with its face beside its name. */
 .encyclopedia-cards-head {
   display: flex;
   flex-direction: column;
@@ -18052,6 +18813,50 @@ a.settlement-place:active .settlement-place-art-box {
   font-weight: 600;
 }
 
+/* The short card of a resident: the bust, which opens the relation's window with their story,
+   beside it the relation and the greeting, and under them the gift of the day and the cards
+   side by side, so what the place is for stands on a phone's first screen. */
+.settlement-resident .settlement-resident-bust {
+  height: 112px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settlement-resident-words {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.settlement-resident-words .resident-relation {
+  padding: 6px 6px 8px 10px;
+}
+
+.settlement-resident-words .settlement-greeting {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.settlement-gift-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settlement-gift-row > .button {
+  flex: 1 1 auto;
+  width: auto;
+  padding-inline: 10px;
+}
+
+.settlement-gift-row > .resident-cards-button {
+  white-space: nowrap;
+}
+
+
 /* The relation with a resident on their card (resident-relation.js): the
    standing with the points beside it, a thin bar, full at the top standing, and
    the best of what comes next; a tap opens its window. */
@@ -18383,7 +19188,9 @@ a.settlement-place:active .settlement-place-art-box {
 
 .order-note .sprite,
 .order-window .sprite,
-.order-place .sprite {
+.order-place .sprite,
+.exchange-new-side .sprite,
+.exchange-good .sprite {
   flex: none;
   width: calc(var(--w, 32) * var(--pixel, 1) * 1px);
   height: calc(var(--h, 32) * var(--pixel, 1) * 1px);
@@ -19109,7 +19916,6 @@ a.settlement-place:active .settlement-place-art-box {
   height: 32px;
 }
 
-/* [Tablica gildii] */
 /* The guild's Tablica in squares and notes (guild-notice-board.js, NOTICE_TILES;
    `notice` is its place on the gród, not the announcements, whose card and window
    are .notice-card and .notice-window): the notes, places and windows above with
@@ -19599,7 +20405,6 @@ a.settlement-place:active .settlement-place-art-box {
 :root[data-layout='desktop'] .notice-page .settlement-resident-head {
   margin-bottom: 8px;
 }
-/* [/Tablica gildii] */
 
 /* The gifts for the standings with the Bractwa over them, till they are
    taken: the goods as pictures with their counts, "Odbierz". */
@@ -28268,9 +29073,62 @@ button.tcard-slot {
    middle): the words and buttons leave it room, as the card table's
    buttons do. */
 @media (max-width: 563px) {
-  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar {
+  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar:not(.mark-bar) {
     padding-right: calc(var(--gutter) + 60px);
   }
+}
+
+/* The bar of the marking (marking.js) has its words in the middle and its two
+   buttons in one row (the author on 3791, 28.12.2026: „Jakoś niewyśrodkowane
+   wydaje się to zaznaczanie jeśli chodzi o tekst”): it takes the whole width,
+   with the same margin on both sides, and on a phone the chat button, which
+   would stand over its right end, waits out of sight till the bar goes. */
+.mark-bar {
+  text-align: center;
+}
+
+.mark-bar-buttons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* On a narrow phone the main button's words still in one line. */
+@media (max-width: 359px) {
+  .mark-bar-buttons .button {
+    padding-inline: 10px;
+  }
+
+  .mark-bar-buttons .button--system {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 563px) {
+  :root:not([data-layout='desktop']):has(.mark-bar) :is(.chat-bubble, .chat-say) {
+    visibility: hidden;
+  }
+}
+
+/* What is marked and the bar (markRoom), as high as the window. On a phone the
+   bar stands at the bottom, right on the menu, also at the end of the page, for
+   nothing needs the room under it; on a computer right under what is marked,
+   until that reaches the window's bottom (its margin above). */
+.mark-room {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.mark-room > .mark-bar {
+  margin-top: auto;
+}
+
+:root:not([data-layout='desktop']) .screen--game:has(.mark-bar) {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
 /* The Zaklinaczka's hints on the affixes (settlement.js). */
@@ -29389,124 +30247,12 @@ button.tcard-slot {
   font-size: 13px;
 }
 
-/* The Wymiana (guild-exchange.js): an offer as "Daje X · Chce Y", each side
-   with its resource's picture and kept whole; on a narrow phone the second
-   side goes under the first. Each side starts with its dot, and the sides
-   stand 18 px left of their line, where the line's box hides the dot of
-   the side that begins it. Under the offer: the time it hangs, what the
-   character holds and the offer's button. The sheet of a new offer picks
-   the resources from three buttons side by side, as the list of "Poproś
-   gildię" lights the picked one. */
-.guild-exchange-deal {
-  overflow: hidden;
-}
-
-.guild-exchange-sides {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin-left: -18px;
-}
-
-.guild-exchange-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.guild-exchange-side::before {
-  content: '·';
-  width: 12px;
-  text-align: center;
-}
-
-.guild-exchange-label,
-.guild-exchange-side::before {
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
-.guild-exchange-amount {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.guild-offer-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-
-.guild-offer--closed .guild-exchange-deal {
-  opacity: 0.7;
-}
-
 .guild-offer-post {
   align-self: flex-start;
   margin-top: 4px;
 }
 
-/* Three resources and gold: two to a row. */
-.guild-exchange-picker {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-}
-
-.guild-exchange-choice {
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 4px;
-  text-align: center;
-}
-
-.guild-exchange-choice:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* The Spiżarnia's goods under the resources, folded. */
-.guild-exchange-pantry {
-  margin-top: 4px;
-}
-
-.guild-exchange-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
-}
-
 /* In a wide sheet, three goods to a row. */
-@media (min-width: 600px) {
-  .guild-exchange-group .guild-exchange-picker {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.guild-exchange-group-title {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.guild-exchange-name {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
 /* The Siedziba Gildii (guild-seat.js, 616 A): its cards one under another,
    the guild's bonuses on top, then a card for each building folded under
    its picture at its drawn 128 × 96, on the dark ground of the camp's
@@ -35523,28 +36269,24 @@ p.gmap-sheet-line {
   }
 }
 
-/* The Sklep's and the Encyklopedia's tabs on narrow phones: the longest
-   names ("Wierzchowiec", "Materiały") stay inside their cells
-   (tools/layout-check.cjs, 5.11.2026). */
+/* The Sklep's tabs on narrow phones: the longest names ("Wierzchowiec") stay
+   inside their cells (tools/layout-check.cjs, 5.11.2026). */
 @media (max-width: 400px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     padding: 0 3px;
     letter-spacing: 0.02em;
   }
 }
 
 @media (max-width: 340px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     font-size: 12px;
     letter-spacing: 0;
   }
 }
 
 @media (max-width: 309px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     padding: 0 1px;
     font-size: 11px;
   }
@@ -46890,16 +47632,6 @@ button.core-socket:focus-visible {
   image-rendering: pixelated;
 }
 
-/* "Karty" under the character's goods in the Skrzynia Konta: the deck's
-   back as in the Salon's piles, the count and "Włóż kartę". */
-.chest-cards-back {
-  width: 30px;
-  height: 41px;
-  background: url('/art/cards/back.png') center / 100% 100% no-repeat;
-  filter: drop-shadow(2px 2px 0 var(--bark-line)) drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.8));
-  image-rendering: pixelated;
-}
-
 /* "Włóż kartę": the collection's faces, one size as everywhere (888), each
    with its copies under it. */
 .chest-card-grid {
@@ -47182,124 +47914,12 @@ button.core-socket:focus-visible {
   text-align: right;
 }
 
-/* The Krainy pod sztandarem (1200 A; guild-lands.js): the card of the
-   Wojna tab with the guild's banners and each land of the week, leading in
-   gold and chasing in red, and the banner on a land's card for every
-   player. */
-.lands-banners {
-  display: grid;
-  gap: 6px;
-  margin: 8px 0 4px;
-  padding: 8px 10px;
-  border: 1px solid rgba(217, 180, 90, 0.5);
-  background: rgba(217, 180, 90, 0.08);
-}
-
-.lands-banners-title,
+/* The Krainy pod sztandarem (1200 A; guild-lands.js): the tiles of the lands are further
+   down (.land-tile); here its bonus, and the banner on a land's card for every player. */
 .lands-bonus {
   margin: 0;
-}
-
-.lands-banners-title {
-  color: var(--gold);
-  font-size: 14px;
-}
-
-.lands-bonus {
   color: var(--leaf);
-  font-size: 13px;
-}
-
-.lands-banner-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lands-banner {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 4px;
-  border: 1px solid rgba(217, 180, 90, 0.7);
-  color: var(--gold);
-  font-size: 13px;
-}
-
-.lands-week {
-  margin: 12px 0 4px;
-  color: var(--gold);
-  font-size: 15px;
-}
-
-.lands-list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lands-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--gold);
-  background: rgba(13, 17, 11, 0.45);
-}
-
-.lands-row--chase {
-  border-left-color: var(--danger);
-}
-
-.lands-thumb {
-  flex: none;
-  width: 56px;
-  height: 40px;
-  border: 1px solid var(--bark-line);
-  background: var(--land-art, var(--bark)) center / cover no-repeat;
-  image-rendering: pixelated;
-}
-
-.lands-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* "Gołoborza" whole on a page narrower than a phone. */
-@media (max-width: 309px) {
-  .lands-thumb {
-    width: 40px;
-  }
-
-  .lands-row {
-    gap: 7px;
-  }
-}
-
-.lands-name {
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.lands-own {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.lands-state {
-  color: var(--gold);
-  font-size: 13px;
-}
-
-.lands-row--chase .lands-state {
-  color: var(--danger);
+  font-size: 14px;
 }
 
 .land-banner-chip {
@@ -47524,10 +48144,6 @@ button.core-socket:focus-visible {
   grid-area: who;
   align-items: flex-start;
   text-align: left;
-}
-
-:root[data-layout='desktop'] .lands-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* The World Boss (world-boss.js; 1222–1226 A): its card on its tab of the
@@ -49293,7 +49909,7 @@ button.core-socket:focus-visible {
   gap: 6px;
 }
 
-/* A place's parts under its heading, as the Osada's places' tabs. */
+/* A place's parts under its heading, a row of pictures (part-row.js). */
 .guild-place-tabs {
   margin-bottom: 4px;
 }
@@ -54217,6 +54833,91 @@ button.siege-tag {
   }
 }
 
+/* The row of the other windows (pockets.js): the pockets share it evenly, up
+   to 72 px each, but one whose count needs more room takes it from those that
+   have some to spare, so that "23,4 tys." stands on one line beside pockets
+   of "26" and "113". Where there is none left to take, the unit goes under the
+   number, as in the Plecak, and no pocket is narrower than an even share. */
+.bag-pockets--fit {
+  grid-auto-columns: auto;
+  justify-content: stretch;
+  min-width: 0;
+  max-width: calc(var(--pockets) * 78px - 6px);
+}
+
+.bag-pockets--fit .bag-pocket {
+  padding-inline: 0;
+}
+
+/* English writes it without a space ("600.4k"), so there the unit may go down
+   only by breaking the word. */
+.bag-pockets--fit .bag-pocket-count {
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* On a computer the pictures' boxes are as wide as such a count, so that the
+   pockets are all alike. */
+:root[data-layout='desktop'] .bag-pockets--fit .bag-pocket-art {
+  width: 44px;
+}
+
+/* The Skrzynia Konta's nine in a row on a phone. */
+@media (max-width: 480px) {
+  .chest-pockets {
+    gap: 4px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 383px) {
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 19px;
+    height: 26px;
+  }
+}
+
+/* So that "600,4" stays whole there and only its unit goes down. */
+@media (max-width: 359px) {
+  .chest-pockets .bag-pocket-count {
+    font-size: 9.5px;
+  }
+}
+
+/* A page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .chest-pockets {
+    gap: 3px;
+  }
+
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 16px;
+    height: 22px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    padding-inline: 0;
+    font-size: 9px;
+  }
+}
+
 /* The pack's tiles spread over its width, each on its rarity's glow; the
    tiles to mark for the scrapper keep their own grid. */
 .bag--pack .bag-grid:not(.salvage-grid) {
@@ -54710,8 +55411,8 @@ button.siege-tag {
   min-width: 0;
 }
 
-/* The cards' pocket: the deck's back as in the Skrzynia Konta
-   (.chest-cards-back), the pocket's height. */
+/* The cards' pocket, here and in the Skrzynia Konta: the deck's back, the
+   pocket's height. */
 .trade-cards-back {
   width: 23px;
   height: 32px;
@@ -62401,40 +63102,9 @@ button.ranking-guild {
   }
 }
 
-/* On a phone the tabs of the Sala Narad share one line, all of them in sight, the dot
-   of one in its corner. */
-@media (max-width: 460px) {
-  .guild-place-tabs:has(> :nth-child(4)) {
-    gap: 4px;
-    margin-top: -4px;
-    padding-top: 4px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    position: relative;
-    flex: 1 0 auto;
-    justify-content: center;
-    padding-inline: 4px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) .community-dot {
-    position: absolute;
-    top: -3px;
-    right: 6px;
-  }
-}
-
 /* The narrowest phones: the four filters in one line too, who began a topic on a line
    of its own and two chips beside each other. */
 @media (max-width: 351px) {
-  .guild-place-tabs:has(> :nth-child(4)) {
-    gap: 3px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    font-size: 14px;
-  }
-
   .guild-forum-kinds .segmented-option {
     padding: 0 2px;
     font-size: 11px;
@@ -62455,13 +63125,6 @@ button.ranking-guild {
 
   .guild-forum .thread-chips > .chip {
     padding-inline: 6px;
-  }
-}
-
-@media (max-width: 300px) {
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    padding-inline: 2px;
-    font-size: 13px;
   }
 }
 

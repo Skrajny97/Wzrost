@@ -15,7 +15,7 @@
 
 import { removeAccount } from './accounts.js';
 import { panelThere } from './author.js';
-import { moderatorNamed } from './chat.js';
+import { moderatorNamed, veteranNamed } from './chat.js';
 import { COPIED, COPIED_ONCE } from './door.js';
 import { thisServer } from './features.js';
 import { heldThere } from './held-names.js';
@@ -49,6 +49,7 @@ const HEARD = {
     '/api/account': keepAccount,
     '/api/forget': forgetAccount,
     '/api/moderator': moderatorNamed,
+    '/api/veteran': veteranNamed,
     '/api/played': playedThere,
     '/api/guest': guestOf,
     '/api/notices': noticesThere,

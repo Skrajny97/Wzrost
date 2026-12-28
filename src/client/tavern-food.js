@@ -12,7 +12,7 @@ import { goodsFacts, goodsMeta, stackArt } from './screens/market.js';
 import { buyPanel, shopTiles } from './shop-tiles.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
-import { toast } from './ui.js';
+import { howItWorks, toast } from './ui.js';
 
 /**
  * The tab: `food` as the server gives it with the Osada, `apply` lays a sale's
@@ -46,10 +46,7 @@ export function tavernFood({ premium, best, trade }, apply) {
     });
   return h(
     'section',
-    { class: 'stack', 'data-guide': 'tavern-sell' },
-    h('h2', { class: 'section-title', text: t('Skup jedzenia') }),
-    h('p', { class: 'muted', text: `${pays} ${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
-    tradeAcorn(trade),
+    { class: 'stack', 'data-guide': 'tavern-sell', 'aria-label': t('Skup jedzenia') },
     goods.length === 0
       ? h('p', { class: 'muted', text: t('Spiżarnia jest pusta. Ryby złowisz w Rybołówstwie, a plony zbierzesz w Rolnictwie.') })
       : shopTiles('tavern-sell', goods, {
@@ -60,5 +57,8 @@ export function tavernFood({ premium, best, trade }, apply) {
           panel,
           hint: t('Stuknij, co chcesz sprzedać.'),
         }),
+    howItWorks(null, pays),
+    h('p', { class: 'muted', text: `${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
+    tradeAcorn(trade),
   );
 }

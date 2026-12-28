@@ -6,9 +6,10 @@
 // in it, the chosen one named under them, and a tile for each good.
 
 import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
+import { cardThumb } from './cards.js';
 import { materialIcon } from './craft-table.js';
-import { h } from './dom.js';
-import { formatNumber } from './format.js';
+import { h, icon } from './dom.js';
+import { formatNumber, formatShort } from './format.js';
 import { rewardGoodArt } from './goods.js';
 import { t } from './i18n.js';
 
@@ -23,8 +24,8 @@ export const POCKET_ART = {
   pantry: () => pantrySprite('roach'),
 };
 
-/** A good's picture: its `kind` and `key`. */
-export const goodArt = ({ kind, key }, size = 24) => (kind === 'material' ? materialIcon(key, size) : rewardGoodArt({ kind, id: key }, size));
+/** A good's picture: its `kind` and `key`, or a card's small `face`. */
+export const goodArt = ({ kind, key, face }, size = 24) => (face ? cardThumb(face) : kind === 'material' ? materialIcon(key, size) : rewardGoodArt({ kind, id: key }, size));
 
 /**
  * The row of `pockets` and the name of the `chosen` one under it. Each pocket: its
@@ -34,7 +35,7 @@ export const goodArt = ({ kind, key }, size = 24) => (kind === 'material' ? mate
 export const pocketRow = ({ pockets, chosen, label, look = '', onPick }) => [
   h(
     'div',
-    { class: `bag-pockets${look && ` ${look}`}`, role: 'group', 'aria-label': label },
+    { class: `bag-pockets bag-pockets--fit${look && ` ${look}`}`, vars: { '--pockets': pockets.length }, role: 'group', 'aria-label': label },
     pockets.map(({ id, name, art, count, words, mark }) =>
       h(
         'button',
@@ -48,8 +49,11 @@ export const pocketRow = ({ pockets, chosen, label, look = '', onPick }) => [
   h('p', { class: 'bag-pocket-caption', text: pockets.find(({ id }) => id === chosen).name }),
 ];
 
-/** A good's tile, as in the bag: its picture, its rarity's frame and how many. */
-export const goodTile = (good, onClick) =>
+/**
+ * A good's tile, as in the bag: its picture, its rarity's frame and how many. `pick` (true
+ * or false) makes it one to mark, as in "Zaznacz do sprzedaży", pressed when true.
+ */
+export const goodTile = (good, onClick, { pick = null } = {}) =>
   h(
     'li',
     {},
@@ -57,24 +61,26 @@ export const goodTile = (good, onClick) =>
       'button',
       {
         type: 'button',
-        class: `slot slot--bag${good.kind === 'pantry' ? ' slot--pantry' : ''}`,
+        class: `slot slot--bag${good.kind === 'pantry' ? ' slot--pantry' : ''}${pick === null ? '' : ' salvage-pick'}`,
         vars: good.color ? { '--rarity': good.color } : undefined,
         title: good.name,
+        'aria-pressed': pick,
         'aria-label': t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
         onClick,
       },
-      goodArt(good),
-      h('span', { class: 'slot-level', text: formatNumber(good.count) }),
+      goodArt(good, ['resource', 'scroll'].includes(good.kind) ? 40 : 24),
+      h('span', { class: 'slot-level', text: formatShort(good.count) }),
+      pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
     ),
   );
 
 /**
  * Tiles under a title each, where there is more than one group of them. `groups`: the
- * title and the goods of each.
+ * title and the goods of each; `tile`: another tile of a good than the usual one.
  */
-export const tileGroups = (groups, onClick) => {
+export const tileGroups = (groups, onClick, tile = (good) => goodTile(good, () => onClick(good))) => {
   const some = groups.filter(([, goods]) => goods.length > 0);
-  return some.map(([title, goods]) => [some.length > 1 && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'bag-grid' }, goods.map((good) => goodTile(good, () => onClick(good))))]);
+  return some.map(([title, goods]) => [some.length > 1 && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'bag-grid' }, goods.map(tile))]);
 };
 
 /** The Spiżarnia's dishes apart from its ingredients, as in the bag. */

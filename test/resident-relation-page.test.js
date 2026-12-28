@@ -1,6 +1,6 @@
 // The relation with a resident on their card, on just enough of a page
-// (helpers/narrator-page.js): the bar with the two best things to come, its
-// window with everything the standing gives and everything the next one adds
+// (helpers/narrator-page.js): the bar, its window with the resident's story,
+// everything the standing gives and everything the next one adds
 // (src/client/resident-relation.js; the author, 25.12.2026: „wszystkie relacje
 // będą opierały się na relacjach z mieszkańcami”), the reward for a new
 // standing with „Odbierz” and the dots that lead to it, and that nothing a
@@ -96,15 +96,21 @@ const block = () => under(screen, 'resident-relation')[0];
 const parts = () => under(dialog, 'relation-parts')[0].children.map((part) => [plain(part.children[0].textContent), under(part, 'relation-gives')[0].children.map((line) => line.textContent)]);
 
 describe('the relation on the card and in its window', () => {
-  test('the card has the standing, the points and the two best things to come; a tap has them all', async () => {
+  test('the card has the standing and the points; a tap has the resident’s story, what they give now and all to come', async () => {
     await open('herbalist');
     assert.deepEqual([said(screen, 'resident-relation-standing'), said(screen, 'resident-relation-points')], [['Relacja: Zaufany'], ['760 / 1400']]);
-    assert.deepEqual(said(screen, 'resident-relation-next'), ['Przyjaciel: 3 jej mikstury w prezencie i mikstury na czas działają o 2 walki dłużej']);
+    assert.deepEqual(said(screen, 'resident-relation-next'), []);
     assert.equal(under(block(), 'meter-fill')[0].style.width, `${(760 / 1400) * 100}%`);
-    assert.match(block().getAttribute('aria-label'), /^Relacja: Zaufany\. 760 \/ 1400\. Przyjaciel: /);
+    // A screen reader still hears the two best things to come.
+    assert.equal(block().getAttribute('aria-label'), 'Relacja: Zaufany. 760 / 1400. Przyjaciel: 3 jej mikstury w prezencie i mikstury na czas działają o 2 walki dłużej');
     block().click();
     assert.ok(dialog.open);
     assert.deepEqual([plain(dialog.find((node) => node.tagName === 'H2')[0].textContent), said(dialog, 'relation-guild')], ['Jagna, zielarka', ['Bractwo Zielarzy']]);
+    assert.ok(dialog.textContent.includes(settlement.residents.find((one) => one.id === 'herbalist').story));
+    // The bust opens the same window.
+    dialog.replaceChildren();
+    under(screen, 'settlement-resident-bust')[0].click();
+    assert.equal(plain(dialog.find((node) => node.tagName === 'H2')[0].textContent), 'Jagna, zielarka');
     const { now, then, grows } = residentRelation('herbalist', 760, content);
     const large = (text) => text[0].toUpperCase() + text.slice(1);
     assert.deepEqual(parts(), [['Masz teraz', now.map(large)], ['Na stopniu Przyjaciel od 1400 pkt', then.perks.map(large)]]);
@@ -116,7 +122,7 @@ describe('the relation on the card and in its window', () => {
 
   test('at the top there is only what one has; with a stranger only what comes; one who speaks for no Bractwo names none', async () => {
     await open('forge');
-    assert.deepEqual([said(screen, 'resident-relation-points'), said(screen, 'resident-relation-next')], [['1520 pkt'], ['Przyjaciel: najwyższy stopień']]);
+    assert.deepEqual([said(screen, 'resident-relation-points'), said(screen, 'resident-relation-next')], [['1520 pkt'], []]);
     assert.equal(under(block(), 'meter-fill')[0].style.width, '100%');
     block().click();
     assert.deepEqual(parts().map(([heading]) => heading), ['Masz teraz']);

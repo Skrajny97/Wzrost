@@ -194,6 +194,7 @@ const SCREENS = [
   '#/profesje',
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   // A queue of orders in the Profesje (3197): one that stands, with orders of
   // the longest names, and the steps of a new order.
@@ -309,7 +310,7 @@ const SCREENS = [
 // the camp's buildings, the shop's other tabs, the Wgląd.
 const MORE = [
   '#/postac/ewolucja/drzewko',
-  ...['zielarstwo', 'alchemia', 'rzemieslnictwo', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
+  ...['zielarstwo', 'alchemia', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
   ...['sawmill', 'quarry', 'mine', 'midas-lake', 'campfire', 'loot-shed'].map((one) => `#/oboz/${one}`),
   ...['stable', 'tavern/food', 'trial-hall/labyrinth'].map((one) => `#/osada/${one}`),
   '#/wymiana',
@@ -338,6 +339,7 @@ const TRANSLATED = new Set([
   '#/postac/rdzen',
   '#/profesje',
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   '#/profesje/kolejka/postac',
   '#/profesje/kolejka/postac/nowe',
@@ -469,6 +471,9 @@ const FOLDS = {
   // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
   '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
+  // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
+  '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
+  '#/profesje/jubilerstwo': '.folding-row:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
@@ -485,28 +490,40 @@ const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.boar
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
-  // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
-  // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the
-  // bottom; then the chip of the Spiżarnia, its Potrawy apart from the
-  // Składniki, and the character's own of them to mark.
+  // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
+  // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
+  // bottom; the pocket of the cards; that of the materials, by the million; and
+  // that of the Spiżarnia, its Potrawy apart from the Składniki, with the
+  // character's own to mark and one marked, which the bar names, left again for
+  // the card SHEETS opens.
   '#/oboz/skrzynia-konta': [
     { name: `${said('Przedmioty')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
-    said('Spiżarnia'),
+    pocket('Karty'),
+    pocket('Materiały'),
+    pocket('Spiżarnia'),
     { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
+    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
-  // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
-  // (#258).
+  // The Garbarnia's Sprzedaj, with a stack open under the tiles, and Przeszyj,
+  // Wszebor's Przeszywanie materiału (#258); Jagna's Kup and Sprzedaj the same.
   '#/osada/tannery': [
     { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery-sell"] [data-shop-pick]', wait: 900 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
+  ],
+  '#/osada/herbalist': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 },
+    { name: said('Sprzedaj'), tap: '[data-guide="herbalist-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist-sell"] [data-shop-pick]', wait: 900 },
   ],
   '#/osada/arena/table': [
     TEAM_TABS[0],
     { name: `${ARENA.texts.tabTable} › ${ARENA.cards.texts.boardCards}`, tap: '[data-guide="arena-board-cards"]', wait: 1500 },
   ],
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
-  '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
+  '#/spolecznosc/ranking': [said('Poziom Profesji'), { name: GUILDS_TAB, tap: '[data-part="guilds"]', wait: 900 }],
   // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
   '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
   // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
@@ -533,7 +550,6 @@ const TABS = {
   // above. The Targowisko's necklaces with those far from the character's
   // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
-  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
   '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
@@ -547,18 +563,22 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
     pocket('Przedmioty'),
   ],
+  // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
+  '#/profesje/rzemieslnictwo': [said('Zwoje'), { name: said('Wymiana części'), tap: '[data-part="exchange"]' }, said('Przechowalnia')],
   // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first
   // place of an item, then its first known item; then the box of the
   // character's level off, for the slider of the jewellery's level (#321,
   // 13.12.2026); its Przechowalnia, with „Gotowe przedmioty trafiają:” at
-  // „Do plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
-  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
+  // „Do plecaka” and the line under it (30.11.2026), its Przemiana, then
+  // „Oprawianie”: the figure and „Z plecaka” under it (20.11.2026), last, for
+  // its sheet.
   '#/profesje/jubilerstwo': [
     { name: said('Miejsce przedmiotu'), tap: '.craft-steps .craft-step-tile' },
     { name: said('Przedmiot'), tap: '.craft-steps .craft-item-pick[data-pattern]' },
     { name: said('Poziom biżuterii'), tap: '#jewel-top-level' },
     said('Przechowalnia'),
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
+    said('Przemiana'),
     said('Oprawianie'),
   ],
   // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
@@ -615,14 +635,17 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
-  // more than there is typed, with the line that says so.
+  // more than there is typed, with the line that says so. Then the card of a
+  // good of the chest (28.12.2026): what it gives, how many lie there and how
+  // many to take out.
   '#/oboz/skrzynia-konta': [
     { name: 'Wyjmij złoto', tap: '[data-chest-gold="take"]', ready: '.chest-gold-field', words: true },
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },
     { name: 'za dużo', fill: '#chest-gold-amount', value: '99999999999', ready: '.chest-gold-warn:not([hidden])', words: true },
+    { name: 'karta towaru', anew: true, tap: '.chest-pane .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
   ],
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
@@ -707,6 +730,17 @@ const SHEETS = {
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
   '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
+  // The Plac Wymiany (guild-exchange.js): an offer's window, its own one's, the closed
+  // ones, then the window of a new offer, first on the resources, then on the dishes
+  // wanted, whose names are the longest.
+  '#/gildia/exchange': [
+    { name: 'cudza oferta', tap: '.exchange-note:not(.exchange-note--own) .order-open >> nth=0', script: true, ready: '.exchange-stage', words: true },
+    { name: 'Twoja oferta', anew: true, tap: '.exchange-note--own .order-open', script: true, ready: '.exchange-stage', words: true },
+    { name: 'Zakończone oferty', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.exchange-closed', words: true },
+    { name: 'Wystaw ofertę', anew: true, tap: '.guild-offer-post', script: true, ready: '.exchange-good', words: true },
+    { name: 'Potrawy', tap: '.exchange-new-side >> nth=1', ready: '.exchange-new-side:nth-of-type(2)[aria-pressed="true"]', words: true },
+    { name: 'Potrawy', tap: '.exchange-pockets > .bag-pocket:last-child', ready: '.exchange-pockets > .bag-pocket:last-child[aria-pressed="true"]', words: true },
+  ],
   '#/gildia/members': [
     { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
     { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
@@ -1838,6 +1872,39 @@ async function main() {
     const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
     const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
     sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
+    // The Plac Wymiany's offers with the longest goods and the biggest counts: two of the
+    // member of the longest name, one's own and a closed one; and the Krainy, the guild
+    // leading in one land, chasing another in the next and alone in the third, with two
+    // banners of its own this week (guild-exchange.js, guild-lands.js).
+    {
+      const now = Date.now();
+      const hour = 3600000;
+      const who = (one) => `(SELECT id FROM characters WHERE name = '${one}')`;
+      const guild = `(SELECT guild_id FROM guild_members WHERE character_id = ${who(name)})`;
+      const offer = (poster, give, giveCount, want, wantCount, ago, state = 'open') =>
+        `INSERT INTO guild_offers (guild_id, character_id, give, give_count, want, want_count, state, created_at, ends_at, closed_at, taker_id) VALUES (${guild}, ${who(poster)}, '${give}', ${giveCount}, '${want}', ${wantCount}, '${state}', ${now - ago * hour}, ${now + (48 - ago) * hour}, ${state === 'open' ? 'NULL' : now - hour}, ${state === 'taken' ? who(marked) : 'NULL'})`;
+      const { questPeriod, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const week = questPeriod('weekly', now, buildContent(loadData())).key;
+      const minutes = (land, whose, count) => `INSERT OR REPLACE INTO guild_land_minutes (week, land_id, guild_id, character_id, minutes, updated_at) VALUES ('${week}', '${land}', ${whose}, ${whose === guild ? who(name) : 'NULL'}, ${count}, ${now})`;
+      const banner = (land) => `INSERT OR REPLACE INTO guild_land_banners (week, land_id, guild_id, minutes, created_at) VALUES ('${week}', '${land}', ${guild}, 98765, ${now})`;
+      const others = "(SELECT id FROM guilds WHERE tag = 'WW')";
+      sql(
+        [
+          offer(marked, 'pantry:buckwheat-zander', 100000, 'gold', 100000, 3),
+          offer(marked, 'gold', 98765, 'pantry:millet-crucian', 87654, 5),
+          offer(name, 'stone', 98765, 'pantry:fish-cabbage', 76543, 2),
+          offer(name, 'wood', 100000, 'gold', 99999, 30, 'taken'),
+          minutes('navia-marshes', guild, 98765),
+          minutes('navia-marshes', others, 87654),
+          minutes('pine-dunes', guild, 12345),
+          minutes('pine-dunes', others, 98765),
+          minutes('black-bog', guild, 54321),
+          banner('navia-marshes'),
+          banner('fir-forest'),
+        ].join('; '),
+      );
+    }
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name
@@ -1943,7 +2010,7 @@ async function main() {
     // Of goods to Zbylut, and of gold to Szczęsny.
     for (const place of ['#/osada/tavern', '#/osada/casino']) {
       const before = SHEETS[place] ?? [];
-      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift-row > .button:first-child', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
   // The Chata (screens/house.js, where HOUSE is on), of two shapes in turn
@@ -2010,7 +2077,7 @@ async function main() {
     SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
     TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);
     // Before the guilds, whose card the sheet after the tabs opens.
-    TABS['#/spolecznosc/ranking'].splice(-1, 0, said('Chaty'));
+    TABS['#/spolecznosc/ranking'].splice(-1, 0, { name: said('Chaty'), tap: '[data-part="houses"]', wait: 900 });
     // A room of the house's last level is not there on the sizes with the one before.
     const inRoom = (id, more) => ({ anew: true, when: `[data-room="${id}"]`, tap: `[data-room="${id}"]`, script: true, ready: '.house-picture', words: true, ...more });
     const furnish = (id) => [

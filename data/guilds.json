@@ -1522,7 +1522,7 @@
       "offerForms": ["ofertę", "oferty", "ofert"],
       "hourForms": ["godzinę", "godziny", "godzin"],
       "post": "Wystaw ofertę",
-      "postLead": "Wybierz, co dajesz i co chcesz w zamian: zasób, złoto albo towar ze Spiżarni. To, co dajesz, od razu schodzi z Twoich zapasów i czeka w ofercie.",
+      "postNote": "To, co dajesz, od razu schodzi z Twoich zapasów i czeka w ofercie.",
       "pantry": "Ze Spiżarni",
       "pantryEmpty": "W Spiżarni nie masz nic na wymianę.",
       "pantryGroups": {
@@ -1538,7 +1538,9 @@
       "full": "Naraz wystawisz najwyżej {offers}. Wycofaj jedną albo poczekaj na wymianę.",
       "level": "Wymiana w gildii otworzy się na {level}. poziomie postaci.",
       "mine": "Twoje oferty",
-      "mineEmpty": "Nie masz teraz ofert.",
+      "lead": "Za dużo kamienia, a za mało drewna? Wystaw ofertę, a ktoś z gildii ją przyjmie.",
+      "own": "Twoja oferta",
+      "closed": "Zakończone oferty",
       "states": {
         "open": "Wisi do {until}.",
         "taken": "Wymieniono z postacią {name}.",

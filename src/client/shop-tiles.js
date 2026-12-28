@@ -37,8 +37,9 @@ export const goldPrice = (gold) => [goldArt(12), formatNumber(gold)];
 // `caption`, its name, where the tiles are the character's own goods, as
 // the Targowisko's "Wystaw", #462), whether it is `out` (sold out today,
 // owned: the tile dims), the words of its tile for a screen reader
-// (`label`) and its `panel` when open.
-export function shopTiles(shop, goods, { key, art, color = () => null, price = () => null, caption = null, out = () => false, label, panel, hint = t('Stuknij towar, żeby zobaczyć, co to jest, i go kupić.') }) {
+// (`label`) and its `panel` when open, or `pick(good)`, a window of its own a tap opens
+// in place of a panel.
+export function shopTiles(shop, goods, { key, art, color = () => null, price = () => null, caption = null, out = () => false, label, panel = null, pick = null, hint = t('Stuknij towar, żeby zobaczyć, co to jest, i go kupić.') }) {
   const box = h('div', { class: 'shop-tiles-box', 'data-shop': shop });
   function draw(glide = false) {
     const open = picks.get(shop)?.key ?? null;
@@ -60,9 +61,10 @@ export function shopTiles(shop, goods, { key, art, color = () => null, price = (
           class: `slot slot--bag shop-tile-pick${out(good) ? ' slot--locked' : ''}`,
           vars: rarity ? { '--rarity': rarity } : {},
           'data-shop-pick': key(good),
-          'aria-pressed': String(open),
+          'aria-pressed': pick ? null : String(open),
           'aria-label': label(good),
           onClick: () => {
+            if (pick) return pick(good);
             picks.set(shop, open ? null : { key: key(good), count: null });
             draw(!open);
           },
