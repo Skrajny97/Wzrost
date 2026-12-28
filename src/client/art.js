@@ -944,6 +944,12 @@ export const SPRITES = {
     size: 48,
     ids: ['warrior', 'archer', 'mage', 'cleric', 'shadow', 'every'],
   },
+  // The kinds of the reports on the Dziennik's pockets (screens/journal.js),
+  // 48×48, drawn in PixelLab in the professions' style.
+  journal: {
+    size: 48,
+    ids: ['all', 'hunts', 'portals', 'towers', 'labyrinth', 'work'],
+  },
   // The gems and ores of Górnictwo (data/professions.json, minerals), 32×32,
   // drawn in PixelLab (545).
   minerals: {
@@ -1129,6 +1135,11 @@ export const SPRITES = {
       'lapidary-transmute',
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
+      // And the two parts' of the Dziennik and of "Co nowego?" (screens/journal.js, news.js).
+      'journal-reports',
+      'journal-system',
+      'news-big',
+      'news-all',
       'market-exchange',
       'market-chest',
       'tent-siege',
@@ -1903,6 +1914,7 @@ export function iconArt(id, size, fallback) {
   return art;
 }
 export const goldArt = (size) => iconArt('gold', size, 'coin');
+export const journalArt = (kind) => sprite('journal', kind, 'journal-art');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
 // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
 export const riftShardArt = (size) => iconArt('rift-shard', size, 'star');

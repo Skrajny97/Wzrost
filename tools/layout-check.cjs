@@ -1143,6 +1143,9 @@ async function setTo(view, size, { w = size.width, h = size.height, text = 100, 
   await browser.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left, leftMax: left, right, rightMax: right } });
   await view.evaluate(async (percent) => {
     document.documentElement.style.webkitTextSizeAdjust = `${percent}%`;
+    // In the browser that enlarges them the letters are large from the start: what the page
+    // measures by them, as its bottom bar, it measures again.
+    window.dispatchEvent(new Event('resize'));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   }, text);
   await view.waitForTimeout(30);
@@ -1387,6 +1390,21 @@ async function main() {
   // the next floor is a champion's with its guard, the most on its plate
   // and in its sheet; the Wieża Przymierzy up to 49.
   sql(`UPDATE characters SET towers = '${JSON.stringify({ best: { solo: 124, party: 49 } })}' WHERE name = '${name}'`);
+  // The Dziennik (3806): reports of every kind, with the longest names and big numbers.
+  const spoils = { minutes: 480, result: 'success', xp: 123456789, gold: 98765432, penalty: 0, bestFind: { name: 'Mityczny Kostur Zamarzniętych Pieczar Zorzy', color: '#a06ee0' }, system: ['Awansujesz na 146. poziom postaci. Masz do rozdania 3 punkty.'] };
+  const work = { placeName: 'Mokradła Wiłkowe', minutes: 465, xp: 1234567, professionName: 'Zielarstwo', professionLevel: 200, system: [] };
+  const journal = [
+    ['hunt', { ...spoils, areaName: 'Zamarznięte Pieczary' }],
+    ['hunt', { ...spoils, areaName: 'Stronghold of Chernobog', result: 'fainted', forfeit: true, kept: true, penalty: 123456789, bestFind: null }],
+    ['hunt', { ...spoils, areaName: 'Zamarznięte Pieczary', partyEvent: { title: 'Zaginiona karawana na rozstajach' } }],
+    ['hunt', { ...spoils, areaName: '', hall: { areaName: 'Zamarznięte Pieczary', won: true } }],
+    ['portal', { ...spoils, areaName: '', bestFind: null, portal: { id: 'materials', name: 'Portal Materiałów', stage: 100, loot: '+1234 × materiał legendarny, +12 345 678 złota', series: { range: 'stopnie 91–100', chip: 'pokonane: 10' } } }],
+    ['tower', { ...spoils, areaName: '', tower: { name: 'Wieża Przymierzy', floor: 124 } }],
+    ['labyrinth', { ...spoils, areaName: '', bestFind: null, labyrinth: { levelName: 'Poziom VIII', typeName: 'Strażnik', row: 12 } }],
+    ['herbs', { ...work, herbs: ['Bagno zwyczajne', 'Dziurawiec', 'Kwiat paproci', 'Pokrzywa'].map((herb) => ({ name: herb, count: 12345 })), avatar: 2 }],
+    ['cultivation', { xp: 123456789, levelBefore: 145, levelAfter: 146, cultivation: { xp: 1234567, levelBefore: 99, levelAfter: 100 }, avatar: 1, system: [] }],
+  ].map(([kind, summary], index) => ({ n: index, kind, at: Date.now() - index * 7 * 3600000, summary }));
+  sql(`INSERT OR REPLACE INTO reports (character_id, activity_key, kind, created_at, summary, data) SELECT one.id, 'layout-' || one.id || '-' || json_extract(item.value, '$.n'), json_extract(item.value, '$.kind'), json_extract(item.value, '$.at'), json_extract(item.value, '$.summary'), '{}' FROM characters one, json_each('${JSON.stringify(journal)}') item WHERE one.name = '${name}'`);
   if ((await api('POST', '/api/portals/enter', { portal: 'materials' })) >= 400) throw new Error('Nie udało się wejść do Portalu.');
   // The Labirynt Systemu (the Sala prób's first tab) on its second level,
   // with blessings taken (one twice) and the choice of three waiting over

@@ -2,9 +2,12 @@
 // of System messages. Its texts are written in Polish and shown in the
 // page's language (t(), i18n.js).
 
-import { fill, h, icon } from '../dom.js';
-import { dateTimeFormat, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { areaArtUrl, goldArt, journalArt, placeArt, squareArt } from '../art.js';
+import { fill, h } from '../dom.js';
+import { formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
+import { partRow } from '../part-row.js';
+import { pocketRow } from '../pockets.js';
 import { call, serverNow, state, unlockInfo } from '../state.js';
 import { systemPanel } from '../ui.js';
 import { workSummaryText } from './professions.js';
@@ -16,8 +19,30 @@ const RESULT_NAMES = { success: 'sukces', fainted: 'porażka', escaped: 'porażk
 // A profession's work, by the kind of its report, and its chip.
 const WORK_CHIPS = { herbs: 'zbieranie', potions: 'warzenie', items: 'wyrób', minerals: 'kopanie', jewels: 'szlifiernia', fish: 'połów', crops: 'uprawa', dishes: 'gotowanie' };
 
-// The reports by day, under "Dziś", "Wczoraj" or the date, and a filter of
-// their kinds, remembered on this device (the author: 317 A).
+// The scene of a profession's work, the square of its tile on the Profesje.
+const WORK_SCENES = { herbs: 'herbalism', potions: 'alchemy', items: 'crafting', minerals: 'mining', jewels: 'jewelcrafting', fish: 'fishing', crops: 'farming', dishes: 'cooking' };
+
+// The picture of where a report is from, as a CSS url: the inner region, the portal, the
+// Wieża, the Labirynt or the profession; the map of the Eksploracja for a place gone since.
+function sceneOf(report) {
+  const url = (address) => (address ? `url("${address}")` : null);
+  const scene =
+    report.kind === 'cultivation'
+      ? url(squareArt('combat-cultivation'))
+      : WORK_SCENES[report.kind]
+        ? url(squareArt(`professions-${WORK_SCENES[report.kind]}`))
+        : report.labyrinth
+          ? url(placeArt('labyrinth'))
+          : report.tower
+            ? url(placeArt(`tower-${report.tower.id}`))
+            : report.portal
+              ? url(placeArt(`portal-${report.portal.id}`))
+              : areaArtUrl(report.area);
+  return scene ?? url(squareArt('combat-explore'));
+}
+
+// The reports by day, under "Dziś", "Wczoraj" or the date, and a pocket for
+// each of their kinds, remembered on this device (the author: 317 A).
 const FILTERS = [
   ['all', 'Wszystko'],
   ['hunts', 'Wyprawy'],
@@ -49,6 +74,17 @@ function dayHeading(ms) {
   return dayName(ms);
 }
 
+// `list` by day, in its order, newest first.
+function byDay(list) {
+  const days = [];
+  for (const one of list) {
+    const heading = dayHeading(one.createdAt);
+    if (days.at(-1)?.heading !== heading) days.push({ heading, list: [] });
+    days.at(-1).list.push(one);
+  }
+  return days;
+}
+
 function loadFilter() {
   try {
     const kept = localStorage.getItem(FILTER_KEY);
@@ -76,11 +112,12 @@ export function mountJournal(container, { params }) {
   function render() {
     fill(container,
       h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Dziennik') })),
-      h(
-        'div',
-        { class: 'segmented', role: 'group', 'aria-label': t('Część dziennika') },
-        h('a', { class: 'segmented-option', href: '#/dziennik', 'aria-current': tab === 'reports' ? 'page' : undefined, text: t('Raporty') }),
-        h('a', { class: 'segmented-option', href: '#/dziennik/system', 'aria-current': tab === 'system' ? 'page' : undefined, text: 'System' }),
+      partRow(
+        [
+          { id: 'reports', name: t('Raporty'), art: 'journal-reports' },
+          { id: 'system', name: 'System', art: 'journal-system' },
+        ],
+        { open: tab, label: t('Część dziennika'), onPick: (id) => (location.hash = id === 'system' ? '#/dziennik/system' : '#/dziennik') },
       ),
       error ? systemPanel(error) : reports === null ? h('p', { class: 'muted', text: t('Wczytywanie…') }) : tab === 'reports' ? reportList() : systemList(),
     );
@@ -89,126 +126,94 @@ export function mountJournal(container, { params }) {
   function reportList() {
     if (reports.length === 0) return h('p', { class: 'muted', text: t('Brak raportów. Wyrusz na pierwszą eksplorację w zakładce Walka.') });
     const shown = reports.filter((report) => filter === 'all' || kindOf(report) === filter);
-    const filters = h(
-      'div',
-      { class: 'journal-filters', role: 'group', 'aria-label': t('Rodzaj raportów') },
-      shownFilters().map(([id, label]) =>
-        h('button', {
-          type: 'button',
-          class: 'journal-filter',
-          'aria-pressed': String(id === filter),
-          text: t(label),
-          onClick: () => {
-            filter = id;
-            try {
-              localStorage.setItem(FILTER_KEY, id);
-            } catch {
-              // Remembered for this visit only.
-            }
-            render();
-          },
-        }),
-      ),
-    );
+    const pockets = shownFilters().map(([id, label]) => {
+      const count = id === 'all' ? reports.length : reports.filter((report) => kindOf(report) === id).length;
+      return { id, name: t(label), art: () => journalArt(id), count: formatNumber(count), words: formatNumber(count) };
+    });
+    const filters = pocketRow({
+      pockets,
+      chosen: pockets.some(({ id }) => id === filter) ? filter : 'all',
+      label: t('Rodzaj raportów'),
+      look: 'journal-pockets',
+      named: true,
+      onPick: (id) => {
+        filter = id;
+        try {
+          localStorage.setItem(FILTER_KEY, id);
+        } catch {
+          // Remembered for this visit only.
+        }
+        render();
+      },
+    });
     if (shown.length === 0) return [filters, h('p', { class: 'muted', text: t('Nie ma tu jeszcze takich raportów.') })];
-    // The days in the order of the reports, newest first.
-    const days = [];
-    for (const report of shown) {
-      const heading = dayHeading(report.createdAt);
-      if (days.at(-1)?.heading !== heading) days.push({ heading, reports: [] });
-      days.at(-1).reports.push(report);
+    return [filters, byDay(shown).map((day) => h('section', { class: 'journal-days' }, h('h2', { class: 'journal-day', text: day.heading }), reportRows(day.list)))];
+  }
+
+  // The report's name: a party event's title (party-events.js), the Labirynt's room, the
+  // Wieża's floor, the portal's stages, the place of a trial, or the region and how long.
+  function titleOf(report) {
+    if (report.partyEvent) return report.partyEvent.title;
+    if (report.labyrinth) return t('Labirynt · {level} · {room}', { level: report.labyrinth.levelName, room: report.labyrinth.typeName });
+    if (report.tower) return t('{tower} · piętro {floor}', { tower: report.tower.name, floor: report.tower.floor });
+    // A series of stages at one tap: the stages fought.
+    if (report.portal) return report.portal.series ? `${report.portal.name} · ${report.portal.series.range}` : t('{portal} · stopień {stage}', { portal: report.portal.name, stage: report.portal.stage });
+    if (report.hall) return t('Sala prób · {area}', { area: report.hall.areaName });
+    if (report.kind === 'cultivation') return t('Kultywacja');
+    return `${report.areaName ?? report.regionName ?? report.placeName} · ${formatMinutes(report.minutes).replaceAll(' ', '\u00a0')}`;
+  }
+
+  // How it ended: a floor of a Wieża and a portal's stage are won or lost, not explored.
+  function resultOf(report) {
+    if (report.result !== 'success') return t(RESULT_NAMES[report.result] ?? 'porażka');
+    if (report.portal) return report.portal.series?.chip ?? t('pokonany');
+    if (report.labyrinth) return t('zdobyta');
+    if (report.tower) return t('zdobyte');
+    if (report.hall) return t('zdana');
+    return t('sukces');
+  }
+
+  const gold = (amount) => h('span', { class: 'journal-gold' }, goldArt(16), h('span', { 'aria-label': t('{gold} złota', { gold: formatNumber(amount) }), text: formatNumber(amount) }));
+  const xpWords = (amount) => h('span', { text: `+${formatNumber(amount)} XP` });
+
+  // What it brought, on one line.
+  function gainsOf(report) {
+    if (report.kind === 'cultivation') return cultivationRowMeta(report);
+    if (WORK_CHIPS[report.kind]) return h('span', { class: 'report-row-meta' }, h('span', { class: `chip chip--${report.kind}`, text: t(WORK_CHIPS[report.kind]) }), xpWords(report.xp), h('span', { text: `${report.professionName} ${report.professionLevel}` }));
+    const chip = h('span', { class: `chip chip--${report.result}`, text: resultOf(report) });
+    // After a faint the exploration brought nothing (651 C), or with the oak's Ocalone łupy
+    // a quarter, and cost XP.
+    if (report.forfeit) {
+      const lost = h('span', { class: 'journal-lost', text: `−${formatNumber(report.penalty ?? 0)} XP` });
+      return h('span', { class: 'report-row-meta' }, chip, lost, report.kept ? gold(report.gold) : h('span', { text: t('łupy przepadły') }));
     }
-    return [filters, days.map((day) => [h('h2', { class: 'journal-day', text: day.heading }), reportRows(day.reports)])];
+    if (report.portal) return h('span', { class: 'report-row-meta' }, chip, report.result === 'success' && h('span', { text: report.portal.loot }));
+    return h('span', { class: 'report-row-meta' }, chip, report.xp > 0 && xpWords(report.xp), report.gold > 0 && gold(report.gold));
   }
 
   function reportRows(list) {
     return h(
       'ul',
-      { class: 'report-list' },
+      { class: 'report-list journal-list' },
       list.map((report) =>
         h(
           'li',
           {},
           h(
             'a',
-            { class: 'report-row', href: `#/raport/${report.id}` },
+            { class: `report-row journal-tile${report.result && report.result !== 'success' ? ' journal-tile--lost' : ''}`, href: `#/raport/${report.id}` },
+            h('span', { class: 'journal-scene', vars: { '--scene': sceneOf(report) }, 'aria-hidden': 'true' }),
             h(
               'span',
               { class: 'report-row-main' },
-              h('span', {
-                class: 'report-row-title',
-                // A Drużyna's party event (party-events.js) by its title.
-                text: report.partyEvent
-                  ? report.partyEvent.title
-                  : report.labyrinth
-                  ? t('Labirynt · {level} · {room}', { level: report.labyrinth.levelName, room: report.labyrinth.typeName })
-                  : report.tower
-                  ? t('{tower} · piętro {floor}', { tower: report.tower.name, floor: report.tower.floor })
-                  : report.portal
-                    ? // A series of stages at one tap: the stages fought.
-                      report.portal.series
-                      ? `${report.portal.name} · ${report.portal.series.range}`
-                      : t('{portal} · stopień {stage}', { portal: report.portal.name, stage: report.portal.stage })
-                    : report.hall
-                    ? t('Sala prób · {area}', { area: report.hall.areaName })
-                    : `${report.areaName ?? report.regionName ?? report.placeName} · ${formatMinutes(report.minutes)}`,
-              }),
-              // A Kultywacja's XP and levels (cultivation.js).
-              report.kind === 'cultivation'
-                ? cultivationRowMeta(report)
-                : WORK_CHIPS[report.kind]
-                ? h(
-                    'span',
-                    { class: 'report-row-meta' },
-                    h('span', { class: `chip chip--${report.kind}`, text: t(WORK_CHIPS[report.kind]) }),
-                    ` +${formatNumber(report.xp)} XP · ${report.professionName} ${report.professionLevel}`,
-                  )
-                : h(
-                    'span',
-                    { class: 'report-row-meta' },
-                    h('span', {
-                      class: `chip chip--${report.result}`,
-                      // A floor of a Wieża and a portal's stage are won or
-                      // lost, not explored.
-                      text: report.tower || report.portal || report.labyrinth
-                        ? report.result === 'success'
-                          ? report.portal
-                            ? (report.portal.series?.chip ?? t('pokonany'))
-                            : report.labyrinth
-                              ? t('zdobyta')
-                              : t('zdobyte')
-                          : t('porażka')
-                        : report.hall
-                          ? report.result === 'success'
-                            ? t('zdana')
-                            : t('porażka')
-                          : RESULT_NAMES[report.result]
-                            ? t(RESULT_NAMES[report.result])
-                            : report.result,
-                    }),
-                    // After a faint the exploration brought nothing (651 C), or with the
-                    // oak's Ocalone łupy a quarter, and cost XP.
-                    report.forfeit
-                      ? report.kept
-                        ? t(' −{xp} XP · +{gold} złota', { xp: formatNumber(report.penalty ?? 0), gold: formatNumber(report.gold) })
-                        : t(' −{xp} XP · łupy przepadły', { xp: formatNumber(report.penalty ?? 0) })
-                      : report.portal
-                        ? report.result === 'success'
-                          ? ` ${report.portal.loot}`
-                          : ''
-                        : report.partyEvent
-                          ? // A party event shows only what it gave (party-events.js).
-                            [report.xp > 0 && ` +${formatNumber(report.xp)} XP`, report.gold > 0 && ` ${t('+{gold} złota', { gold: formatNumber(report.gold) })}`].filter(Boolean).join(' ·')
-                          : t(' +{xp} XP · +{gold} złota', { xp: formatNumber(report.xp), gold: formatNumber(report.gold) }),
-                  ),
+              h('span', { class: 'journal-line' }, h('span', { class: 'report-row-title', text: titleOf(report) }), h('span', { class: 'report-row-date', text: timeFormat.format(new Date(report.createdAt)) })),
+              gainsOf(report),
               WORK_CHIPS[report.kind] && h('span', { class: 'report-row-herbs', text: workSummaryText(report) }),
               // A Drużyna's trip of before 1.12.2026 claimed once for
               // everyone, and by whom, still kept in the Dziennik.
               report.partyClaim && partyListed() && h('span', { class: 'report-row-herbs', text: partyListed().replace('{name}', report.partyClaim.by) }),
               report.bestFind && h('span', { class: 'item-name', vars: { '--rarity': report.bestFind.color }, text: report.bestFind.name }),
             ),
-            h('span', { class: 'report-row-date', text: timeFormat.format(new Date(report.createdAt)) }),
-            icon('chevron', { size: 18 }),
           ),
         ),
       ),
@@ -216,17 +221,24 @@ export function mountJournal(container, { params }) {
   }
 
   function systemList() {
-    const messages = reports.flatMap((report) => (report.system ?? []).map((text) => ({ text, at: report.createdAt })));
+    const messages = reports.flatMap((report) => (report.system ?? []).map((text) => ({ text, createdAt: report.createdAt })));
     if (messages.length === 0) return h('p', { class: 'muted', text: t('System nie wysłał jeszcze żadnych komunikatów.') });
-    return h(
-      'ul',
-      { class: 'system-history' },
-      messages.map((message) =>
+    return byDay(messages).map((day) =>
+      h(
+        'section',
+        { class: 'journal-days' },
+        h('h2', { class: 'journal-day', text: day.heading }),
         h(
-          'li',
-          { class: 'system-history-item' },
-          h('span', { class: 'system-history-date', text: dateTimeFormat.format(new Date(message.at)) }),
-          h('span', { class: 'system-text', text: message.text }),
+          'ul',
+          { class: 'system-history journal-list' },
+          day.list.map((message) =>
+            h(
+              'li',
+              { class: 'system-history-item' },
+              h('span', { class: 'system-text', text: message.text }),
+              h('span', { class: 'system-history-date', text: timeFormat.format(new Date(message.createdAt)) }),
+            ),
+          ),
         ),
       ),
     );
