@@ -24845,3 +24845,14 @@ Drugi ekran z zakładkami po Tablicy gildii (3778), z tej samej prośby autora.
 5. **Znaki Gildii liczone taniej.** Żeby policzyć Znaki jednej postaci, baza bez statystyk czytała pomoc wszystkich gildii z całego tygodnia. Teraz czyta tylko pomoc tej postaci (próba na 60 tysiącach wierszy: 0,04 ms zamiast 7 ms). Kram korzysta z tego samego.
 6. **Grafiki:** cztery nowe kafelki z PixelLab (`guild-members`, `guild-forum`, `guild-chronicle` i `guild-stall` w `src/client/art/squares`). Ogłoszenia i pomoc mają obrazek Gildii ze Społeczności.
 7. **Kod:** `src/client/guild-hall.js` i `src/server/guild-hall.js`. **Testy:** `test/guild-hall.test.js`, a zdjęcia robi `tools/guild-notice-shots.cjs --only sala`.
+
+## Miejsca w Osadzie na kafelkach (3792–3795, przyjęte 28.12.2026, od 0.8.102)
+
+Dalszy ciąg słów autora: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”.
+
+1. **Krótsza karta mieszkańca** we wszystkich miejscach, które go mają. Obok popiersia stoją relacja z paskiem i powitanie, a pod nimi „Podaruj” i „Zagraj w karty” w jednym rzędzie. Na telefonie karta jest prawie o połowę niższa, więc kafelki Tablicy zleceń, Chaty Pustelnika i Salonu Gier też widać od razu.
+2. **Co zeszło z karty.** Opis postaci i to, co da następny stopień, są w oknie relacji (stuknięcie w relację albo w popiersie). Czytnik ekranu dalej słyszy przy relacji dwie najlepsze rzeczy z następnego stopnia. Co mieszkaniec lubi, mówi okno podarunku, a na karcie zostaje tylko powód, dla którego nie ma teraz podarunku.
+3. **Rząd małych obrazków w miejscu zakładek** (`partRow`, jak w Rzemiośle): Karczma (Kufel, Towarzysze, Jedzenie), Chata zielarki (Kup, Sprzedaj), Garbarnia (Kup, Sprzedaj, Przeszyj) i Sala prób (Labirynt, Próby). Adresy i miejsca, które wskazuje narrator, zostają te same.
+4. **Towary od razu pod rzędem, wszędzie w kafelkach.** U Jagny i Wszebora także to, co się sprzedaje i przeszywa: dawniej lista wierszy z przyciskami. Stuknięcie rozwija rzecz z suwakiem, a przy przeszywaniu otwiera to samo okno co dotąd. Pod towarami jest „Jak to działa?” z objaśnieniem, a na końcu dzisiejszy handel i żołądź.
+5. **Grafiki.** Osiem małych scen z PixelLab w `src/client/art/squares` (`tavern-*`, `herbalist-*`, `tannery-*`). Sala prób ma sceny, które te miejsca już miały (`wide` i `at` w `partRow`).
+6. **Kod:** `residentCard`, `herbalistCard`, `tavernTabs` i `trialHallTabs` w `src/client/screens/settlement.js`, `src/client/tannery.js`, `src/client/tavern-food.js`, `pick` w `shopTiles` (`src/client/shop-tiles.js`). **Testy:** `test/osada-parts-page.test.js`, `test/resident-relation-page.test.js`, `test/merchant-sliders-page.test.js`.
