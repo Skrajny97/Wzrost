@@ -1,0 +1,14 @@
+{
+  "id": "core-all",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small open dark iron casket filled to the brim with glowing magic crystals of three colours, turquoise, amber and violet, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02319518471972148
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "core-medium",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one magic artifact, a dark iron setting holding exactly TWO glowing turquoise crystals standing side by side, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023154659440146552
+  },
+  "images": 1
+}
