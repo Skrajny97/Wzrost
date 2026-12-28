@@ -19,30 +19,28 @@ import { formatNumber } from './format.js';
 
 /**
  * The row of two to four `parts`. `open`: the id of the one shown now, `label`: what they are
- * the parts of. `onPick(id)`: a tap on another one, or a keyboard's arrows along the row,
- * which stays on the part picked when the screen draws itself anew.
+ * the parts of. `onPick(id)`: a tap on another one, or a keyboard's arrows along the row.
+ * The arrows alone keep the focus on the part picked, which the screen draws anew: Safari on
+ * an iPhone frames an element focused by a script after a tap too (0.8.77).
  * @param {Part[]} parts
  * @param {{ open: string, label: string, onPick: (id: string) => void }} row
  */
 export function partRow(parts, { open, label, onPick }) {
-  const pick = (id) => {
-    if (id === open) return;
-    onPick(id);
-    document.querySelector(`.part-row [data-part="${id}"]`)?.focus({ preventScroll: true });
-  };
   const along = (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const next = parts.findIndex((part) => part.id === open) + step;
-    pick(parts[(next + parts.length) % parts.length].id);
+    const { id } = parts[(parts.findIndex((part) => part.id === open) + step + parts.length) % parts.length];
+    if (id === open) return;
+    onPick(id);
+    document.querySelector(`.part-row [data-part="${id}"]`)?.focus({ preventScroll: true });
   };
   const tile = ({ id, name, art, count = 0, dot = null, said = null, guide = null }) => {
     const scene = squareArt(art);
     const words = [said ?? (count > 0 ? `${name}: ${formatNumber(count)}` : name), dot].filter(Boolean).join(', ');
     return h(
       'button',
-      { type: 'button', class: 'part-row-tile', role: 'tab', 'aria-selected': String(id === open), 'aria-label': words, 'data-part': id, 'data-guide': guide, onClick: () => pick(id) },
+      { type: 'button', class: 'part-row-tile', role: 'tab', 'aria-selected': String(id === open), 'aria-label': words, 'data-part': id, 'data-guide': guide, onClick: () => id !== open && onPick(id) },
       h(
         'span',
         { class: 'part-row-scene' },
