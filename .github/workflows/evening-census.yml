@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge'
+    if: inputs.what != 'threat' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'insight'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,6 +52,22 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/roles-census.mjs
 
+  insight:
+    if: inputs.what == 'insight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Autorski Wgląd po stronie serwera
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/insight-check.mjs
   forge:
     if: inputs.what == 'forge'
     runs-on: ubuntu-latest
