@@ -1,0 +1,14 @@
+{
+  "id": "guild-stall",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside the log hall of a slavic guild at night: a small wooden market stall with a short awning of dark teal cloth with a golden fringe, on its counter a heap of big round copper-gold coins, each stamped with a little flag, beside the heap a rolled parchment scroll, a small iron-bound treasure chest and a golden goblet, an iron lantern hanging under the awning, the heap of coins in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/board-orders.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

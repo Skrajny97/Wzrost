@@ -1,0 +1,14 @@
+{
+  "id": "guild-forum",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside the log hall of a slavic guild at night: two big white feather quills standing in one round dark ink pot on a heavy wooden table, on its left a stack of folded parchment notes tied with a red ribbon, on its right an open parchment sheet with a few dark scribbles and a round red wax seal, a thick burning candle and a clay mug behind them, a few small blank parchments nailed to the log wall, the ink pot with its two quills and the parchments in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/board-orders.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

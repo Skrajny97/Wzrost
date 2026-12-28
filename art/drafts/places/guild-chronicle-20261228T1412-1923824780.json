@@ -1,0 +1,14 @@
+{
+  "id": "guild-chronicle",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside the log hall of a slavic guild at night: a huge old chronicle book bound in dark red leather with golden corner fittings lying open on a carved wooden lectern, its thick yellowed pages with a few dark scribbles and one small painted picture of a wooden fort, a long red ribbon hanging down from it, a tall iron candlestick with a burning candle on each side, shelves of old scrolls and tomes in the dark behind, the open book in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/board-orders.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "guild-members",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside the log hall of a slavic guild at night: a long heavy oak council table seen from its end, high-backed carved wooden chairs standing in a row along both of its sides, a small round wooden shield painted in one plain colour hanging on the back of each chair, dull red, teal, ochre and grey, one taller chair at the far end under a plain dark teal cloth banner with a golden fringe, an iron lantern burning in the middle of the table, the hall empty and waiting for the council, the table with its two rows of chairs in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/board-orders.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
