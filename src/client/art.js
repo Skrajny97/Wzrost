@@ -944,6 +944,12 @@ export const SPRITES = {
     size: 48,
     ids: ['warrior', 'archer', 'mage', 'cleric', 'shadow', 'every'],
   },
+  // The kinds of the reports on the Dziennik's pockets (screens/journal.js),
+  // 48×48, drawn in PixelLab in the professions' style.
+  journal: {
+    size: 48,
+    ids: ['all', 'hunts', 'portals', 'towers', 'labyrinth', 'work'],
+  },
   // The parts of the Sklep Systemu by the kind of their goods (screens/shop.js), 48×48,
   // drawn in PixelLab in the professions' style.
   shop: {
@@ -1135,6 +1141,11 @@ export const SPRITES = {
       'lapidary-transmute',
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
+      // And the two parts' of the Dziennik and of "Co nowego?" (screens/journal.js, news.js).
+      'journal-reports',
+      'journal-system',
+      'news-big',
+      'news-all',
       // The two on top of the Sklep Systemu (screens/shop.js).
       'shop-limited',
       'shop-lowered',
@@ -1912,6 +1923,7 @@ export function iconArt(id, size, fallback) {
   return art;
 }
 export const goldArt = (size) => iconArt('gold', size, 'coin');
+export const journalArt = (kind) => sprite('journal', kind, 'journal-art');
 export const shopArt = (kind) => sprite('shop', kind, 'shop-part-art');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
 // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).

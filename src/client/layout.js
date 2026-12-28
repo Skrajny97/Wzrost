@@ -870,18 +870,21 @@ export function updateNav({ kind, active, part = null, onBack }) {
   } else if (kind === 'main') fill(main, ...MAIN_TABS.map((tab) => navButton(tab, active)));
   if (kind === 'character') fill(character, ...characterTabs.map((tab) => navButton(tab, active, onBack)));
   updateNavTimers();
-  for (const bar of [main, character]) {
-    bar.classList.remove('nav--tight', 'nav--tighter');
-    if (!desktop && !bar.hidden) requestAnimationFrame(() => fitNav(bar));
-  }
+  requestAnimationFrame(fitBars);
 }
 // The browser inside another app enlarges only the letters, not the page, and
 // the longest names ("Professions", "Settlement") then push the last tab past
 // the edge: a bar wider than the screen has smaller words, and the English ones on
 // a small phone smaller still (styles.css).
-function fitNav(bar) {
-  for (const step of ['nav--tight', 'nav--tighter']) bar.classList.toggle(step, bar.scrollWidth > bar.clientWidth);
+function fitBars() {
+  for (const bar of [$('#nav-main'), $('#nav-character')]) {
+    bar.classList.remove('nav--tight', 'nav--tighter');
+    if (desktopLayout() || bar.hidden) continue;
+    for (const step of ['nav--tight', 'nav--tighter']) if (bar.scrollWidth > bar.clientWidth) bar.classList.add(step);
+  }
 }
+// Measured anew for another width, as when a phone is turned on its side.
+globalThis.window?.addEventListener?.('resize', () => requestAnimationFrame(fitBars));
 
 // The time left of the exploration on the Walka tab and of the work in a
 // profession on the Profesje tab, and their dots once a report waits. A tab

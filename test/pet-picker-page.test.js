@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { NO_SPACE, partNamed } from './helpers/shop-page.js';
 
 const page = narratorPage();
 const cosmetics = JSON.parse(readFileSync(new URL('../data/cosmetics.json', import.meta.url), 'utf8'));
@@ -22,6 +23,7 @@ const hero = (worn = {}) => ({
   appearance: 'female',
   skin: 'tan',
   systemPoints: 2500,
+  ...NO_SPACE,
   features: [],
   formLooks: [],
   cosmetics: { ...NOTHING, ...worn },
@@ -38,7 +40,7 @@ before(async () => {
   if (!hadHistory) globalThis.history = { state: null, replaceState() {} };
   page.state.content = {
     ...page.state.content,
-    cosmetics: { items: cosmetics.items, texts: cosmetics.texts, petsOnTrip: cosmetics.petsOnTrip },
+    cosmetics: { items: cosmetics.items, space: cosmetics.space, texts: cosmetics.texts, petsOnTrip: cosmetics.petsOnTrip },
     skins: { default: 'light', tones: [{ id: 'light', drawn: false }, { id: 'tan', drawn: false }] },
     evolutionArt: { forms: {}, skills: {} },
     animations: {},
@@ -98,7 +100,7 @@ test('a tap takes a pet along as the last, a tap on one that goes leaves it, and
   assert.equal(tapped(['fox', 'cat', 'raven'], 'wisp', 3), null);
 });
 
-test('the pets owned are tiles with their order, and only the others are cards to buy', async () => {
+test('the pets owned are tiles with their order, and only the others are there to buy', async () => {
   const screen = await shop(hero({ owned: ['fox', 'raven', 'cat', 'dormouse'], pets: ['cat', 'fox'], pet: 'fox' }));
   assert.deepEqual(tiles(screen, 'pet').map((node) => node.getAttribute('data-pet')).sort(), ['cat', 'dormouse', 'fox', 'raven']);
   assert.equal(countOf(screen), '2 z 3');
@@ -179,7 +181,7 @@ test('the scene stays over a redraw, and is made anew after another tab', async 
     tile(screen, 'portrait', 'none').click();
     await answered();
     assert.equal(scene(), first);
-    const tab = (name) => screen.find((one) => one.classList.contains('segmented-option') && one.textContent === name)[0].click();
+    const tab = (name) => partNamed(screen, name).click();
     tab('Aury');
     assert.equal(scene(), undefined);
     tab('Chowańce');

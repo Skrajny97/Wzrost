@@ -24973,3 +24973,29 @@ Autor: „Niepotrzebnie dalej podawany jest wymagany poziom przedmiotów w Zlece
 1. **Zmiana.** Zlecenie na wyroby z Warsztatu albo od jubilera bierze przedmiot dowolnego poziomu, najpierw najsłabszy. Tablica pisze „Miecz z Warsztatu” i „Amulet od jubilera”, bez „od poz. 60”. Dotyczy to też zleceń, które już wiszą.
 2. **Zapłata bez zmian.** Poziom pilnował, żeby wyrób z 1. poziomu nie szedł za pełną zapłatę (zob. „Rzemiosło: poziom przedmiotów do wyboru”, punkt 6). Różnica to najwyżej około 670 złota na sztuce na 300. poziomie, a godzina eksploracji daje tam ponad 6 tysięcy, więc nie ma czego pilnować.
 3. **Kod:** `goodStock` i `craftedFor` w `src/engine/settlement.js`, `goodLabel` w `src/server/settlement.js`, liczby wyrobów w plecaku w `settlementGoods` (`src/server/characters.js`). **Testy:** `test/settlement.test.js` i `test/gem-fallout.test.js`.
+
+## Dziennik i „Co nowego?” na obrazkach (3806 i 3807, przyjęte 28.12.2026, od 0.8.102)
+
+Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Dziennik, części:** Raporty i System wybiera się obrazkami (`partRow`), narysowanymi dla tego ekranu (`journal-reports` i `journal-system`).
+2. **Rodzaje raportów** stoją w kieszeniach jak w Skrzyni Konta: obrazek, liczba raportów i nazwa. Sześć małych rysunków 48 × 48 jest w `src/client/art/journal`. Wybrana kieszeń zostaje zapamiętana na urządzeniu, jak wcześniej filtr.
+3. **Raport** ma obrazek miejsca, z którego jest: regionu, portalu, Wieży, Labiryntu albo profesji. Obok nazwy stoi godzina, niżej wynik, XP i złoto, a pod nimi najlepsza zdobycz. Obrazek przegranej wyprawy jest przygaszony i ma czerwoną ramkę.
+4. **System:** komunikaty są pogrupowane według dni, z godziną z boku.
+5. **Skąd obrazek:** raport zapisuje tylko nazwę miejsca w języku z dnia zapisu, więc serwer dopisuje do listy id regionu (`area`) i Wieży (`tower.id`), szukając nazwy po polsku i po angielsku (`placed` w `src/server/reports.js`). Dzięki temu obrazki mają też stare raporty, a dla miejsca, którego już nie ma, stoi obrazek Eksploracji.
+6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
+7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.
+
+## Sklep Systemu na obrazkach i kafelkach (3809, 28.12.2026, od 0.8.102)
+
+Sklep miał jedenaście szarych przycisków i długą listę kart (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Limitowane i Przecenione** stoją na samej górze jako dwa obrazki (`partRow`, `shop-limited` i `shop-lowered`), każdy tylko wtedy, gdy coś w nim jest. Liczba mówi, ile, a kropka, że jest coś nowego.
+2. **Pozostałe działy** są w kieszeniach jak w Plecaku: rysunek (`src/client/art/shop`, 48 × 48), liczba rzeczy dostępnych dla postaci i nazwa.
+3. **Towar** jest kafelkiem: jak wygląda na postaci, nazwa, do kiedy jest w sprzedaży i cena albo „Masz” i „W użyciu”. Przeceniony ma też najniższą cenę z 30 dni przed obniżką, bo tak każe prawo wszędzie, gdzie stoi obniżona cena.
+4. **Stuknięcie otwiera kartę w oknie**, tę samą co dotąd na liście: opis, cena i „Kup”, „Załóż” albo „Zdejmij”. Karta w oknie zmienia się razem z postacią, a po zakupie okno wraca z „Załóż”.
+5. **Z kolejki prosto do karty:** wiersz „Dłuższa kolejka…” otwiera w Sklepie od razu okno z kartą tego rozszerzenia (wcześniej ekran przewijał się do karty i zaznaczał ją na chwilę).
+6. **Skórki:** „Darmowe” i „Płatne” to obrazki z samą postacią, w wyglądzie jej formy i w pierwszej płatnej skórce. Lista nadal rozwija się dopiero po stuknięciu (1412).
+7. **Epicka skórka** ma kafelek na całą szerokość, z postacią dwa razy większą i żywymi efektami, jak dotąd na karcie.
+8. Wstęp i zasady są pod „Jak to działa?”, obok liczby Punktów Systemu.
+9. **Testy:** `test/limited-goods-page.test.js`, `test/space-offers-page.test.js`, `test/shop-camp-page.test.js`, `test/evolution-looks-page.test.js` i `test/epic-card-page.test.js`, ze wspólnym czytaniem ekranu w `test/helpers/shop-page.js`.
