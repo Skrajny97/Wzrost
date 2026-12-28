@@ -2,13 +2,14 @@
 // (src/client/screens/chest.js; the author, 12.12.2026: „Do skrzyni konta
 // powinna być opcja włóż wszystko i włóż zaznaczone.”), on just enough of a
 // page (helpers/narrator-page.js): over the character's own things of a
-// chip the two buttons; "Włóż wszystko" sends them whole, and "Włóż
-// zaznaczone" turns them into the marking of "Wyjmij zaznaczone" and sends
-// the things marked. An item a gem is being set in stays in the bag and is
-// not offered. The message says how many went in, and of how many when the
-// chest had no place for the rest. DECISIONS.md, „Skrzynia konta: włóż
-// wszystko i zaznaczone (12.12.2026, od 0.7.34)” and „Skrzynia Konta w
-// nowym wyglądzie (#328, 1767–1768, 13.12.2026, od 0.7.51)”.
+// pocket the two buttons; "Włóż wszystko" sends them whole, and "Włóż
+// zaznaczone" turns their tiles into those to mark, as "Wyjmij zaznaczone",
+// and sends the things marked, which the bar names. An item a gem is being
+// set in stays in the bag and is not offered. The message says how many went
+// in, and of how many when the chest had no place for the rest. DECISIONS.md,
+// „Skrzynia konta: włóż wszystko i zaznaczone (12.12.2026, od 0.7.34)” and
+// „Skrzynia Konta w kieszeniach i kafelkach (3783–3785, przyjęte 28.12.2026,
+// od 0.8.102)”.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, test } from 'node:test';
@@ -98,15 +99,15 @@ const tap = async (node) => {
 const puts = () => sent.filter((one) => one.path === '/api/chest/put-many').map((one) => one.body);
 const tiles = () => withClass('salvage-pick');
 const pressed = () => tiles().map((tile) => tile.getAttribute('aria-pressed'));
-const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, go: holder.find((node) => node.getAttribute('data-chest-put') === 'marked')[0] });
-// A chip of the chest (the chip open last stays open), and the character's
-// two buttons under the open one.
-const chip = (id) => holder.find((node) => node.getAttribute('data-chest-tab') === id)[0];
+const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, names: withClass('chest-bar-names')[0]?.textContent, go: holder.find((node) => node.getAttribute('data-chest-put') === 'marked')[0] });
+// A pocket of the chest (the one open last stays open), and the character's
+// two buttons in the open one.
+const pocket = (name) => withClass('bag-pocket').find((one) => one.getAttribute('aria-label').startsWith(`${name}: `));
 const put = (which) => holder.find((node) => node.getAttribute('data-chest-put') === which)[0];
 const take = (which) => holder.find((node) => node.getAttribute('data-chest-take') === which)[0];
 
 test('„Włóż wszystko” over the bag and over a kind of goods sends each whole, and the message says how many went in, or of how many', async () => {
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
   // Over the bag, the two buttons; over the chest, its own two.
   assert.equal(put('all').textContent, 'Włóż wszystko');
   assert.equal(put('pick').textContent, 'Włóż zaznaczone');
@@ -122,16 +123,16 @@ test('„Włóż wszystko” over the bag and over a kind of goods sends each wh
   assert.equal(page.toastBox.textContent, 'Włożono 1 z 2. Reszta została w plecaku, bo w Skrzyni zabrakło miejsca.');
 
   // A kind of goods: the character's own of it, each whole, by "kind:id".
-  await tap(chip('herb'));
+  await tap(pocket('Zioła'));
   answer = () => ({ chest: chestWith(), put: { count: 2, of: 2 } });
   await tap(put('all'));
   assert.deepEqual(puts().at(-1), { goods: ['herb:comfrey', 'herb:nettle'] });
   assert.equal(page.toastBox.textContent, 'Włożono 2 towary.');
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
 });
 
 test('„Włóż zaznaczone” marks the bag\'s items but the one being set, the bar counts them, and only the marked go; „Anuluj” leaves it', async () => {
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
   await tap(put('pick'));
   // The bag to mark, without the item being set, and no chest beside it.
   assert.deepEqual(
@@ -153,8 +154,10 @@ test('„Włóż zaznaczone” marks the bag\'s items but the one being set, the
   assert.deepEqual(pressed(), ['true', 'true']);
   assert.equal(bar().sum, 'Zaznaczone: 2');
   assert.equal(bar().go.textContent, 'Włóż zaznaczone (2)');
+  assert.equal(bar().names, 'Amulet wilka, Amulet dzika');
   await tap(tiles()[0]);
   assert.equal(bar().go.textContent, 'Włóż zaznaczone (1)');
+  assert.equal(bar().names, 'Amulet dzika');
 
   answer = () => ({ chest: chestWith([...CHEST_ITEMS, BAG[2]]), put: { count: 1, of: 1 } });
   await tap(bar().go);
@@ -173,26 +176,27 @@ test('„Włóż zaznaczone” marks the bag\'s items but the one being set, the
   assert.equal(tiles().length, 0);
   assert.equal(puts().length, 1);
 
-  // A kind of goods: each marked by "kind:id", a tap on its words marks it
-  // too, and they go in whole, in the character's order.
-  await tap(chip('herb'));
+  // A kind of goods: each marked by "kind:id", named in the bar with how many
+  // of it go, and they go in whole, in the character's order.
+  await tap(pocket('Zioła'));
   await tap(put('pick'));
   assert.equal(withClass('bag-note')[0].textContent, 'Wybierz towary do włożenia. Wejdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.');
   assert.equal(tiles().length, 2);
   await tap(tiles()[1]);
-  await tap(withClass('chest-pick-words')[0]);
+  await tap(tiles()[0]);
+  assert.equal(bar().names, 'Żywokost ×12, Pokrzywa ×3');
   answer = () => ({ chest: chestWith(), put: { count: 2, of: 2 } });
   await tap(bar().go);
   assert.deepEqual(puts().at(-1), { goods: ['herb:comfrey', 'herb:nettle'] });
   assert.equal(page.toastBox.textContent, 'Włożono 2 towary.');
 
   // The materials alone: one marked.
-  await tap(chip('material'));
+  await tap(pocket('Materiały'));
   await tap(put('pick'));
   await tap(tiles()[0]);
   await tap(bar().go);
   assert.deepEqual(puts().at(-1), { goods: ['material:material:rare'] });
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
 });
 
 test('a full chest shuts both buttons over the bag, not over the goods', async () => {
@@ -200,11 +204,11 @@ test('a full chest shuts both buttons over the bag, not over the goods', async (
   slots = CHEST_ITEMS.length;
   await mount();
   const shut = (which) => put(which).getAttribute('disabled') !== null;
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
   assert.equal(shut('all'), true);
   assert.equal(shut('pick'), true);
-  await tap(chip('herb'));
+  await tap(pocket('Zioła'));
   assert.equal(shut('all'), false);
   assert.equal(shut('pick'), false);
-  await tap(chip('items'));
+  await tap(pocket('Przedmioty'));
 });
