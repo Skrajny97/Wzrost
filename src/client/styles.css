@@ -63080,6 +63080,11 @@ a.board-place:active > .board-place-name {
   line-height: 1.15;
 }
 
+/* Six in one row, as the stoves on a computer: the longest name still in its tile. */
+:root[data-layout='desktop'] .house-looks--6 .house-look-choose strong {
+  font-size: 14px;
+}
+
 .house-look.is-on strong {
   color: #ffe7b3;
 }
