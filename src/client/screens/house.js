@@ -41,7 +41,7 @@ import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { acornChip } from '../oak.js';
 // [Nowy Obóz]
-import { oldBoards } from '../old-boards.js';
+import { drawnLook, oldBoards } from '../old-boards.js';
 // [/Nowy Obóz]
 import { playSound } from '../sound.js';
 import { call, costShortfall, serverNow, state, walletEntries } from '../state.js';
@@ -362,7 +362,7 @@ function mountOwn(container) {
       const room = { across: frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), down: (desktopLayout() ? 0.4 : 0.36) * window.innerHeight };
       const { camp, campStyle } = state.character;
       const shown = { level: house.level, outside: drawn(over).looks[WHOLE] };
-      fill(element, oldBoards() ? houseOnGlade(camp.level.level, shown, room) : houseInCamp({ level: camp.level.level, style: campStyle }, shown, room));
+      fill(element, oldBoards() ? houseOnGlade(camp.level.level, { ...shown, style: drawnLook(campStyle) }, room) : houseInCamp({ level: camp.level.level, style: campStyle }, shown, room));
     }
     pictures.push({ element, draw: () => draw() });
     return { element, draw };

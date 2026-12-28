@@ -2,8 +2,8 @@
 // (screens/house.js; src/server/camp-visit.js; DECISIONS.md, „Czyjś Obóz z jego
 // Chaty”): its board as its player sees it, with the buildings' levels, the
 // decorations kept on and the look worn, and nothing on it to tap. The board is the
-// one its player chose: of somebody that wears „Stary Obóz” the old one, whatever the
-// one who looks wears.
+// one its player chose: of somebody that wears „Stary Obóz” or „Stary obóz przyszłości”
+// the old one, whatever the one who looks wears.
 
 import { materialSprite } from './art.js';
 import { boardFireworks } from './board-fireworks.js';
@@ -13,7 +13,7 @@ import { boxOf, campScene } from './camp-board.js';
 // [/Nowy Obóz]
 import { h } from './dom.js';
 import { t } from './i18n.js';
-import { OLD_LOOK, fitOldBoard } from './old-boards.js';
+import { drawnLook, fitOldBoard, onOldBoards } from './old-boards.js';
 import { dayPart } from './scenes.js';
 import { state } from './state.js';
 
@@ -28,7 +28,7 @@ const named = ({ name, level }) => level > 0 && h('span', { class: 'camp-plot-la
 /** The board of a camp, as large as the page has room for: its element, and `draw` to lay it out once it is on the page and each time the room changes. */
 export function visitedBoard(camp) {
   // [Nowy Obóz]
-  if (state.content.campBoard && camp.style !== OLD_LOOK) return newBoard(camp);
+  if (state.content.campBoard && !onOldBoards(camp.style)) return newBoard(camp);
   // [/Nowy Obóz]
   return oldBoard(camp);
 }
@@ -52,9 +52,8 @@ function newBoard({ settlement, underway, ...camp }) {
 
 function oldBoard(camp) {
   const tall = camp.fortress ? 'fortress' : camp.settlement;
-  const style = camp.style === OLD_LOOK ? null : camp.style;
-  // The board of the camp of the future has no place for the Chata.
-  const shape = style ? tall : withHome(tall);
+  const style = drawnLook(camp.style);
+  const shape = withHome(tall);
   const plots = campPlots(shape);
   const across = (x) => `${(x / BOARD_WIDTH) * 100}%`;
   const down = (y) => `${(y / boardHeight(shape)) * 100}%`;

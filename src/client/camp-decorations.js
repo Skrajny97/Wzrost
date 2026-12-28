@@ -28,7 +28,7 @@
 import { decorationArt } from './art.js';
 // [Nowy Obóz]
 import { decorationFile, styleFile } from './camp-board.js';
-import { oldBoards } from './old-boards.js';
+import { drawnLook, oldBoards } from './old-boards.js';
 // [/Nowy Obóz]
 import { screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
@@ -141,7 +141,7 @@ function decorationRow(decoration, character, winter, words) {
   // The picture as the board draws it, in the look of the whole camp worn,
   // and what it is in that look when the look draws it anew
   // (data/winter.json descriptionByLook, #292).
-  const look = character.campStyle ?? null;
+  const look = drawnLook(character.campStyle);
   const description = (look && decoration.descriptionByLook?.[look]) || decoration.description;
   return h(
     'li',
@@ -163,7 +163,8 @@ function decorationRow(decoration, character, winter, words) {
   );
 }
 
-function decorationPicture(art, { campStyle: style = null, winterLook }) {
+function decorationPicture(art, { campStyle, winterLook }) {
+  const style = drawnLook(campStyle);
   // [Nowy Obóz]
   // As the new board draws it, each of its pixels as many whole ones of the screen
   // as the frame lets it (camp-board.js).
@@ -186,7 +187,7 @@ function spotName(winter, { id, spot }, character) {
   // On the new board each has a place of its own, the same in every look of it.
   if (state.content.campBoard && !oldBoards()) return state.content.campBoard.places[id];
   // [/Nowy Obóz]
-  const look = character.campStyle ?? null;
+  const look = drawnLook(character.campStyle);
   const byLook = winter.decorationSpotsByLook ?? {};
   const fortress = Boolean(character.camp?.cornerstone?.fortress?.stands);
   return (look && ((fortress && byLook[`${look}-fortress`]?.[spot]) || byLook[look]?.[spot])) || winter.decorationSpots?.[spot];

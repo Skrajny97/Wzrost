@@ -29,7 +29,7 @@ import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
-import { fitOldBoard, oldBoards } from '../old-boards.js';
+import { drawnLook, fitOldBoard, oldBoards } from '../old-boards.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { systemPoints } from '../quests.js';
@@ -181,7 +181,7 @@ const tall = () => (state.character.camp.cornerstone?.fortress?.stands ? 'fortre
 // The look of the whole camp the character wears (#292), drawn over every
 // board and every look of the buildings (camp-art.js), or none: „Stary Obóz” is the
 // camp's own, on the old boards.
-const campStyle = () => (oldBoards() ? null : (state.character.campStyle ?? null));
+const campStyle = () => drawnLook(state.character.campStyle);
 // Whether the camp has its new board, where CAMP_BOARD is on: not for a character
 // that wears „Stary Obóz”.
 // [Nowy Obóz]
@@ -190,12 +190,11 @@ const drawnAnew = () => Boolean(state.content.campBoard) && !oldBoards();
 // const drawnAnew = () => false;
 // [/Nowy Obóz]
 // The old board's shape: with the band for the Chata (camp-art.js), once the
-// character has reached it, but not in the look of the camp of the future, whose old
-// board has no place for it.
+// character has reached it.
 const shape = () => {
   const board = tall();
   // [Chata]
-  if (state.character.camp.house && !campStyle()) return withHome(board);
+  if (state.character.camp.house) return withHome(board);
   // [/Chata]
   return board;
 };
@@ -422,9 +421,6 @@ function mountBoard(container, backHash, apart = null) {
       !drawnAnew() && campBoard(character, running),
       nothingBuilt &&
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
-      // [Chata]
-      state.character.camp.house && !drawnAnew() && campStyle() && houseWay(running),
-      // [/Chata]
       running && constructionPanel(running, ticks),
       queuePanel(),
       // „Ozdoby Obozu”, once the character owns a decoration (camp-decorations.js).
@@ -614,22 +610,12 @@ function mountBoard(container, backHash, apart = null) {
 
   // [Chata]
   // Shown while something waits in the Chata.
-  function houseDot(kind = 'camp-house-dot') {
-    const dot = h('span', { class: kind, role: 'img', 'aria-label': t('coś czeka w Chacie') });
+  function houseDot() {
+    const dot = h('span', { class: 'camp-house-dot', role: 'img', 'aria-label': t('coś czeka w Chacie') });
     ticks.push((now) => {
       dot.hidden = !houseWaits(now);
     });
     return dot;
-  }
-
-  // The Chata (screens/house.js) under a board with no place for it: the way into
-  // it once it stands, with a dot while something waits there, else to where it is
-  // raised as the camp's buildings are; and the time its build has left.
-  function houseWay(running) {
-    const { level, name } = state.character.camp.house;
-    const dot = houseDot('fold-part-dot');
-    const hash = level > 0 ? '#/chata' : `${CAMP}/house`;
-    return h('a', { class: 'way-row house-way', href: hash, onClick: (event) => openView(event, hash, HISTORY_KEY) }, h('span', {}, name, level > 0 && h('strong', { class: 'camp-plot-level', text: String(level) })), running?.buildingId === 'house' && timer(running), dot, icon('chevron', { size: 18 }));
   }
 
   // [/Chata]
@@ -926,7 +912,7 @@ function mountBuilding(container, id) {
         // [Nowy Obóz]
         !own && drawnAnew() && h('div', { class: `building-art${building.level < 1 ? ' building-art--ahead' : ''}` }, asDrawn(building, underway)),
         // [/Nowy Obóz]
-        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: asSeen(building).outside })),
+        !own && !drawnAnew() && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: asSeen(building).outside })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).

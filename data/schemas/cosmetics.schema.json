@@ -346,6 +346,7 @@
               "house"
             ]
           },
+          "needs": { "description": "Przedmioty (id), z którymi ten przychodzi za darmo: ma go każdy, kto ma je wszystkie, i nikt go nie kupuje osobno (withOthers w src/engine/cosmetics.js).", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
           "switch": {
             "description": "Przedmiot, który ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń), guildMap to GUILD_MAP (Mapa za Bramą), invasions to INVASIONS (Najazdy), insight to INSIGHT (Autorski Wgląd), campBoard to CAMP_BOARD (nowa plansza Obozu, bez której „Stary Obóz” niczego nie zmienia), house to HOUSE (Chata), a epicSkins to EPIC_SKINS (epickie skórki: na wersji testowej wszystkie skończone, w grze te, które mają dzień premiery, since; src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
             "enum": [
@@ -543,8 +544,9 @@
           },
           {
             "if": {
-              "required": [
-                "event"
+              "anyOf": [
+                { "required": ["event"] },
+                { "required": ["needs"] }
               ]
             },
             "then": {

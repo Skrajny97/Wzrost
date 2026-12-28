@@ -7,10 +7,15 @@ taken are in art/references/fortress), touched up and cut to their outline, into
 the house has from outside (data/house.json, the slot of the whole house), house-<level>-<look>.png in the same folder: drawn over
 the finished ones, so they only have to fit the box of the plain one, and stand where it stands.
 
+The same house of the camp of the future, on its old boards („Stary obóz przyszłości”): future-house-<level>[-<look>].png among the
+references, drawn by PixelLab (kind fortress, future-house-1 to future-house-5; settlement, house-<look>-old-future), the red roofs
+repainted; into src/client/art/camp-future.
+
 And the ground under it: the old boards had no place left for one more building, so each of them, with the Osada and the Warownia's,
 under snow and without, gets a strip of glade more below the row of the Kwatery, as the Osada's strip once came below the Magazyn's
 (camp-art.js, HOME_BAND). The strip is a piece of the same picture, sewn in where the two differ least, so no pixel is new and the
-seams follow the grass, the fence and the leaves: src/client/art/board-home, board-fortress-home and the same two under snow.
+seams follow the grass, the fence and the leaves: src/client/art/board-home, board-fortress-home, the same two under snow
+and the two of the camp of the future, whose strip repeats a row of its floor with the way that glows in it.
 
 The look's picture on the shop's tile, src/client/art/camp-board/style-old.png, is a piece of that board taken from the game by day,
 without the names: columns 96 to 342 and rows 206 to 575 of its units."""
@@ -94,8 +99,20 @@ def houses():
         print(f'camp/house-{level}.png', image.size)
 
 
-def looks():
-    slots = json.load(open(os.path.join(ROOT, 'data', 'house.json'), encoding='utf8'))['slots']
+def future_houses(slots):
+    looks = [look['id'] for look in next(slot for slot in slots if 'room' not in slot)['looks'][1:]]
+    for level in range(1, 6):
+        plain = None
+        for name in [f'house-{level}', *(f'house-{level}-{look}' for look in looks)]:
+            image = Image.open(os.path.join(SKETCHES, f'future-{name}.png')).convert('RGBA')
+            plain = plain or image.size
+            if image.size != plain:
+                raise SystemExit(f'future-{name}.png: another size than the plain one')
+            image.save(os.path.join(CLIENT, 'camp-future', f'{name}.png'), optimize=True)
+        print(f'camp-future/house-{level}', plain)
+
+
+def looks(slots):
     for look in next(slot for slot in slots if 'room' not in slot)['looks'][1:]:
         for level in range(1, 6):
             name = f"house-{level}-{look['id']}.png"
@@ -121,6 +138,11 @@ GROUNDS = {
     ('board-fortress', 'board-fortress-home', 'fortress'): 316,
     ('board-fortress-winter', 'board-fortress-home-winter', 'fortress'): 316,
 }
+# The floor of the camp of the future repeats every 83 rows, its glowing way with it, so its strip is those, and thirteen more
+# where nothing but the plates and that way runs: how many rows, where they come in and how many around it a seam may wander through.
+FUTURE = [('board-tall-future', 'board-home-future', 'camp-1'), ('board-tall-future', 'board-home-future', 'camp-2'),
+          ('board-tall-future', 'board-home-future', 'camp-3'), ('board-fortress-future', 'board-fortress-home-future', 'fortress')]
+FLOOR = [(83, 402, 22), (13, 352, 12)]
 
 
 def seam(over, under):
@@ -154,13 +176,21 @@ def sewn(over, under):
     return done
 
 
+def longer(ground, rows, start, cut, over):
+    """The picture with `rows` of its own rows from `start` on once more at the row `cut`."""
+    half = over // 2
+    strip = ground[start - half:start + rows + half]
+    around = ground[cut - half:cut + half]
+    return np.concatenate([ground[:cut - half], sewn(around, strip[:over]), strip[over:-over], sewn(strip[-over:], around), ground[cut + half:]])
+
+
 def grounds():
-    half = OVER // 2
-    for (source, target, name), start in GROUNDS.items():
+    steps = {**{key: [(ROWS, start, CUT, OVER)] for key, start in GROUNDS.items()}, **{key: [(rows, cut - rows, cut, over) for rows, cut, over in FLOOR] for key in FUTURE}}
+    for (source, target, name), ways in steps.items():
         ground = np.array(Image.open(os.path.join(CLIENT, source, f'{name}.png')).convert('RGB'))
-        strip = ground[start - half:start + ROWS + half]
-        around = ground[CUT - half:CUT + half]
-        done = np.concatenate([ground[:CUT - half], sewn(around, strip[:OVER]), strip[OVER:-OVER], sewn(strip[-OVER:], around), ground[CUT + half:]])
+        done = ground
+        for way in ways:
+            done = longer(done, *way)
         assert done.shape[0] == ground.shape[0] + ROWS
         os.makedirs(os.path.join(CLIENT, target), exist_ok=True)
         Image.fromarray(done).save(os.path.join(CLIENT, target, f'{name}.png'), optimize=True)
@@ -168,6 +198,8 @@ def grounds():
 
 
 if __name__ == '__main__':
+    SLOTS = json.load(open(os.path.join(ROOT, 'data', 'house.json'), encoding='utf8'))['slots']
     houses()
-    looks()
+    looks(SLOTS)
+    future_houses(SLOTS)
     grounds()

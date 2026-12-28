@@ -275,7 +275,6 @@ describe('the camp’s screen with the new board', () => {
   test('all that stands on the old one, each with its name over its drawing and the way it led', async () => {
     const container = await open();
     assert.equal(byClass(container, 'camp-board').length, 0);
-    assert.equal(byClass(container, 'house-way').length, 0);
     const drawn = painted(container);
     assert.equal(drawn[0], 'ground-middle');
     for (const name of ['sawmill-2', 'campfire-2', 'plot', 'quarters-2', 'house-3-thatch', 'chest-1', 'cornerstone-1', 'string']) assert.ok(drawn.includes(name), `${name}: ${drawn}`);
@@ -370,7 +369,7 @@ describe('the camp’s screen with the new board', () => {
   // wersji, tylko wygeneruj i dodaj Chatę w tej starszej wersji”).
   const svg = (container, name) => container.find((one) => one.getAttribute('class') === name)[0].innerHTML;
   const old = (container) => ({
-    boards: ['camp-scene', 'camp-board', 'camp-board--home', 'camp-board--fortress', 'house-way'].map((name) => byClass(container, name).length),
+    boards: ['camp-scene', 'camp-board', 'camp-board--home', 'camp-board--fortress'].map((name) => byClass(container, name).length),
     ground: svg(container, 'camp-board-art').match(/<image href="([^"]+)"/)[1],
     names: byClass(container, 'camp-plot').map((one) => [words(byClass(one, 'camp-plot-label')[0]), one.getAttribute('href')]),
   });
@@ -378,7 +377,7 @@ describe('the camp’s screen with the new board', () => {
     state.character.campStyle = 'old';
     const container = await open();
     const seen = old(container);
-    assert.deepEqual([seen.boards, seen.ground], [[0, 1, 1, 0, 0], '/art/board-home/camp-2.png']);
+    assert.deepEqual([seen.boards, seen.ground], [[0, 1, 1, 0], '/art/board-home/camp-2.png']);
     // The chest and the Zbieracz have links of their own there.
     assert.deepEqual(seen.names, [['Tartak6', '#/oboz/sawmill'], ['Ognisko6', '#/oboz/campfire'], ['Kowadło', '#/oboz/anvil'], ['Kwatery2', '#/oboz/quarters'], ['Chata3', '#/chata'], ['Kamień węgielny', null]]);
     assert.deepEqual([byClass(container, 'camp-chest').length, byClass(container, 'camp-collector--drawn').length, byClass(container, 'camp-collector').length], [1, 0, 1]);
@@ -403,12 +402,12 @@ describe('the camp’s screen with the new board', () => {
     Object.assign(character, { campStyle: 'old', winterLook: true });
     character.camp.cornerstone.fortress = { stands: true };
     const walls = old(await open());
-    assert.deepEqual([walls.boards, walls.ground], [[0, 1, 1, 1, 0], '/art/board-fortress-home-winter/fortress.png']);
+    assert.deepEqual([walls.boards, walls.ground], [[0, 1, 1, 1], '/art/board-fortress-home-winter/fortress.png']);
     mounted.unmount();
     Object.assign(character, { winterLook: false });
     Object.assign(character.camp, { house: null, cornerstone: { ...character.camp.cornerstone, fortress: null } });
     const young = old(await open());
-    assert.deepEqual([young.boards, young.ground, young.names.length], [[0, 1, 0, 0, 0], '/art/board-tall/camp-2.png', 5]);
+    assert.deepEqual([young.boards, young.ground, young.names.length], [[0, 1, 0, 0], '/art/board-tall/camp-2.png', 5]);
   });
 
   test('a building’s own screen shows it as the old board does, the Chata too', async () => {
@@ -422,12 +421,31 @@ describe('the camp’s screen with the new board', () => {
     assert.match(svg(byClass(await open({ building: 'house' }), 'building-art')[0], 'camp-plot-art'), /\/art\/camp\/house-3\.png/);
   });
 
-  test('without the switch the camp keeps its old board, the Chata on it; in the look of the camp of the future, with no place for it there, a row leads to it', async () => {
+  // The author, 28.12.2026: „Trzeba dać też opcję włączenia Obozu przyszlości w starym stylu”.
+  test('whoever wears „Stary obóz przyszłości” has the old board of the camp of the future, with the Chata in each look it has from outside, snow or not', async () => {
+    const { character } = state;
+    Object.assign(character, { campStyle: 'old-future', winterLook: true });
+    const container = await open();
+    const seen = old(container);
+    assert.deepEqual([seen.boards, seen.ground], [[0, 1, 1, 0], '/art/board-home-future/camp-2.png']);
+    assert.equal(byClass(container, 'camp-board--style-future').length, 1);
+    assert.match(svg(link(container, 'house'), 'camp-plot-art'), /href="\/art\/camp-future\/house-3-thatch\.png"/);
+    assert.match(svg(link(container, 'sawmill'), 'camp-plot-art'), /href="\/art\/camp-future\/sawmill-/);
+    mounted.unmount();
+    character.camp.cornerstone.fortress = { stands: true };
+    const walls = old(await open());
+    assert.deepEqual([walls.boards, walls.ground], [[0, 1, 1, 1], '/art/board-fortress-home-future/fortress.png']);
+    mounted.unmount();
+    // On its own screen too.
+    assert.match(svg(byClass(await open({ building: 'house' }), 'building-art')[0], 'camp-plot-art'), /\/art\/camp-future\/house-3-thatch\.png/);
+  });
+
+  test('without the switch the camp keeps its old board, the Chata on it, in the look of the camp of the future too', async () => {
     delete state.content.campBoard;
-    assert.deepEqual(old(await open()).boards, [0, 1, 1, 0, 0]);
+    assert.deepEqual(old(await open()).boards, [0, 1, 1, 0]);
     mounted.unmount();
     state.character.campStyle = 'future';
     const future = old(await open());
-    assert.deepEqual([future.boards, future.ground], [[0, 1, 0, 0, 1], '/art/board-tall-future/camp-2.png']);
+    assert.deepEqual([future.boards, future.ground], [[0, 1, 1, 0], '/art/board-home-future/camp-2.png']);
   });
 });

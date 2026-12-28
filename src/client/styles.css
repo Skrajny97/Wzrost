@@ -64371,12 +64371,6 @@ a.board-place:active > .board-place-name {
   left: calc(50% + clamp(24px, 8.4cqw, 31px));
 }
 
-/* The way to the house under a board of the camp with no place for it, with a
-   dot while something waits there. */
-.house-way .fold-part-dot {
-  flex: none;
-}
-
 .house-badge {
   display: inline-flex;
   gap: 0.3em;

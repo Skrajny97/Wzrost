@@ -224,6 +224,12 @@ describe('„Ozdoby Obozu”', () => {
         ['/art/camp-decor/decor-well.png', 'Studnia', 'Miejsce: Przy ścieżce do Kopalni'],
         styles,
       ]);
+      // „Stary obóz przyszłości” those of the old camp of the future.
+      const [line, ...rows] = seen({ campStyle: 'old-future' });
+      assert.deepEqual([line, rows[1]], [winter.texts.decorLine, ['/art/camp-decor-future/decor-well.png', 'Studnia', `Miejsce: ${winter.decorationSpotsByLook.future?.east ?? winter.decorationSpots.east}`]]);
+      // It is among the looks only with both it comes with.
+      const both = { owned: ['camp-style-future', 'camp-style-old', 'camp-style-old-future'], campStyle: null };
+      assert.deepEqual(seen({ cosmetics: both }).at(-1), [...styles, '/art/camp-board/style-old-future.png']);
     } finally {
       delete state.content.campBoard;
       state.content.cosmetics = sold;

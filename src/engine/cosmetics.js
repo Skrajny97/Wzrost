@@ -44,7 +44,7 @@
 import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string, since?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
+/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, needs?: string[], event?: string, season?: string, since?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
@@ -73,15 +73,36 @@ export const epicSkinShown = ({ since, unfinished }, state) => !unfinished && (s
  */
 const itemOf = (id, content) => (typeof id === 'string' ? (content.cosmeticsById?.[id] ?? null) : null);
 
+/**
+ * Whether a look of the camp worn is its old boards („Stary Obóz”, or „Stary obóz
+ * przyszłości” with another look on them), as src/client/old-boards.js has it.
+ * @param {string | null} look
+ */
+export const looksOld = (look) => /^old(-|$)/.test(look ?? '');
+
+// What comes with other cosmetics (`needs`: „Stary obóz przyszłości” with „Obóz
+// przyszłości” and „Stary Obóz”; the author, 28.12.2026: „mając te dwa style
+// pojawiałby się w Sklepie ostatni styl”) is never sold: whoever has all of those has it.
+/**
+ * @param {string[]} bought
+ * @param {Content} content
+ * @returns {string[]}
+ */
+const withOthers = (bought, content) =>
+  Object.values(content.cosmeticsById ?? {})
+    .filter(({ needs }) => needs?.every((/** @type {string} */ id) => bought.includes(id)))
+    .map(({ id }) => id);
+
 // The stored state as it holds: only the cosmetics the data has, once
-// each, and only an owned one of its kind worn.
+// each, with what comes with them, and only an owned one of its kind worn.
 /**
  * @param {Record<string, any> | null | undefined} stored
  * @param {Content} content
  */
 export function cosmeticsOf(stored, content) {
   /** @type {string[]} */
-  const owned = [...new Set(Array.isArray(stored?.owned) ? stored.owned : [])].filter((id) => itemOf(id, content));
+  const bought = [...new Set(Array.isArray(stored?.owned) ? stored.owned : [])].filter((id) => itemOf(id, content) && !itemOf(id, content)?.needs);
+  const owned = [...bought, ...withOthers(bought, content)];
   /**
    * @param {string} kind
    * @returns {string | null}
@@ -230,6 +251,7 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
   const item = itemOf(id, content);
   if (!item) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'owned', message: 'Masz już ten przedmiot.' };
+  if (item.needs) return { code: 'comes_with_others', message: 'Tego wyglądu nie kupisz osobno: dostaniesz go z innymi.' };
   // The winter set comes from the calendar of Szczodre Gody (winter.js) and,
   // from its sale's first day to its last, for Punkty Systemu.
   if (item.event && !sale) return { code: 'event_only', message: 'Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.' };

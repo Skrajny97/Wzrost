@@ -3230,8 +3230,8 @@ function checkWinter(data) {
   const categories = new Set(decorationCategories.map((category) => category.id));
   const potions = new Set((data.professions.potions ?? []).map((potion) => potion.id));
   const cosmetics = new Map(data.cosmetics.items.map((item) => [item.id, item]));
-  // „Stary Obóz” (src/client/old-boards.js) keeps the decorations as they are.
-  const campLooks = new Set(data.cosmetics.items.filter((item) => item.kind === 'campStyle' && item.look !== 'old').map((item) => item.look));
+  // The old boards (src/client/old-boards.js) keep the decorations of the look drawn on them.
+  const campLooks = new Set(data.cosmetics.items.filter((item) => item.kind === 'campStyle' && !/^old(-|$)/.test(item.look)).map((item) => item.look));
   if (calendar.last < calendar.first) errors.push('winter.json: calendar.last przed calendar.first');
   if (calendar.days.length !== calendar.last - calendar.first + 1) errors.push(`winter.json: calendar.days ma ${calendar.days.length} dni, a od ${calendar.first} do ${calendar.last} jest ${calendar.last - calendar.first + 1}`);
   if (camp.month !== calendar.month || camp.first > calendar.first || camp.last < calendar.last) errors.push('winter.json: zimowy Obóz nie obejmuje dni kalendarza');
@@ -3263,6 +3263,7 @@ function checkWinter(data) {
   for (const id of Object.keys(data.camp.board.places)) if (!decorations[id]) errors.push(`camp.json: board.places: nie ma ozdoby ${id}`);
   // Each look of the whole camp has its picture on the shop's tile (src/client/camp-decorations.js).
   for (const { id, kind, look } of data.cosmetics.items) {
+    if (kind === 'campStyle' && /^old-/.test(look) && !campLooks.has(look.slice(4))) errors.push(`cosmetics.json: ${id}: nie ma wyglądu Obozu ${look.slice(4)}, który miałby stare plansze`);
     if (kind === 'campStyle' && !pngSize(`art/camp-board/style-${look}.png`)) errors.push(`cosmetics.json: ${id}: brak obrazka src/client/art/camp-board/style-${look}.png`);
   }
   // A look's own names of the places name places there are (#292).
@@ -3311,6 +3312,8 @@ function checkCosmetics(data) {
   const inside = ([x, y]) => x < FRAME.width && y < FRAME.height;
   const mounts = new Set((data.settlement.stable?.mounts ?? []).map((mount) => mount.id));
   for (const item of data.cosmetics.items) {
+    // What comes with others comes with some that are sold, of its own kind.
+    for (const other of item.needs ?? []) if (byId.get(other)?.kind !== item.kind || byId.get(other)?.price === undefined) errors.push(`cosmetics.json: ${item.id}: needs: ${other} to nie przedmiot tego rodzaju na sprzedaż`);
     // An aura and a trail have no picture: the game draws them.
     if ((item.kind === 'frame' || item.kind === 'background') && !existsSync(new URL(`art/cosmetics/${item.art}.png`, CLIENT_DIR))) {
       errors.push(`${where(item.id)}: brak obrazka src/client/art/cosmetics/${item.art}.png`);
