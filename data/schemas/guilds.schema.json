@@ -3889,6 +3889,7 @@
       "required": [
         "id",
         "text",
+        "short",
         "counted",
         "weight"
       ],
@@ -3928,6 +3929,12 @@
         "text": {
           "type": "string",
           "pattern": "\\{count\\}"
+        },
+        "short": {
+          "description": "Ta sama próba w kilku słowach, na kartkę Tablicy w kafelkach (NOTICE_TILES).",
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "\\{count\\} \\{noun\\}"
         },
         "counted": {
           "type": "array",
@@ -5808,7 +5815,7 @@
       "description": "Gildia jako plansza (1348 A; src/server/guild-board.js, screens/guild.js), tylko tam, gdzie GUILD_BOARD jest włączone.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["art", "places", "partNames", "texts"],
+      "required": ["art", "places", "notice", "partNames", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "art": { "description": "Obrazek grodu: src/client/art/guild-board/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
@@ -5835,6 +5842,13 @@
               "lineForum": { "description": "Linijka miejsca, gdy jest w nim Forum (GUILD_FORUM włączone).", "type": "string", "minLength": 1 }
             }
           }
+        },
+        "notice": {
+          "description": "Tablica w kafelkach (src/client/guild-notice-board.js), tylko tam, gdzie NOTICE_TILES jest włączone.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texts"],
+          "properties": { "$comment": { "type": "string" }, "texts": { "$ref": "#/definitions/texts" } }
         },
         "partNames": {
           "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A).",

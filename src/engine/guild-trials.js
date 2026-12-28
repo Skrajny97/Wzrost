@@ -23,7 +23,7 @@ import { rewardGoods } from './reward-goods.js';
 import { stackKey } from './crafting.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, weight: number, text: string, counted: any, step?: number, fights?: [number, number], count: [number, number], requires?: string, levelsBelow?: number, note?: string }} Kind A kind of trial (data/guilds.json). */
+/** @typedef {{ id: string, weight: number, text: string, short: string, counted: any, step?: number, fights?: [number, number], count: [number, number], requires?: string, levelsBelow?: number, note?: string }} Kind A kind of trial (data/guilds.json). */
 /** @typedef {{ kind: string, size: number, roll: number, god?: string }} Trial A trial of a week's board; `god`: of the domain of the week's patron from the Kącina (1201 A). */
 /** @typedef {{ key: string, startsAt: number, endsAt: number }} Period A period of the quests' clock (quests.js). */
 
@@ -209,6 +209,19 @@ export function trialCount(trial, character, content) {
 export function trialText(kindId, count, content) {
   const kind = /** @type {Kind} */ (trialKind(kindId, content));
   return kind.text.replace('{count}', String(count)).replace('{noun}', countedForm(count, kind.counted));
+}
+
+// The same in a few words, for its note on the Tablica: the count stays on one
+// line with what is counted.
+/**
+ * @param {string} kindId
+ * @param {number} count
+ * @param {Content} content
+ * @returns {string}
+ */
+export function trialShort(kindId, count, content) {
+  const kind = /** @type {Kind} */ (trialKind(kindId, content));
+  return kind.short.replace('{count} {noun}', `${count}\u00a0${countedForm(count, kind.counted)}`);
 }
 
 // The lowest floor whose win counts for a trial of the Wieże for a

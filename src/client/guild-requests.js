@@ -19,6 +19,9 @@ import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-ne
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
+// [Tablica gildii]
+import { openAskWindow } from './guild-ask-window.js';
+// [/Tablica gildii]
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
@@ -27,7 +30,7 @@ import { openThing, thingFacts } from './thing-card.js';
 import { closeSheet, confirmAction, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
-const KINDS = ['material', 'herb', 'potion', 'mineral', 'scroll', 'pantry'];
+export const KINDS = ['material', 'herb', 'potion', 'mineral', 'scroll', 'pantry'];
 const rarityOf = (id) => state.content.rarities.find((rarity) => rarity.id === id);
 
 // The picture of goods: a material's, a herb's, a potion's or a mineral's.
@@ -64,7 +67,7 @@ function materialAt(material, rarityId) {
 }
 
 // How many pieces of the goods the character holds.
-function held(goods) {
+export function held(goods) {
   const character = state.character;
   if (goods.kind === 'herb') return character.herbs?.find((one) => one.id === goods.key)?.count ?? 0;
   if (goods.kind === 'potion') return character.potions?.find((one) => one.id === goods.key)?.count ?? 0;
@@ -77,7 +80,7 @@ function held(goods) {
 // The goods to ask for: those named (`key`), or the material of a rarity
 // (#295: one in each rarity); or all the goods the character knows
 // (`known`, from the server).
-function choices(known, { kind, key, name, rarity }) {
+export function choices(known, { kind, key, name, rarity }) {
   if (key) return [known.find((goods) => goods.kind === kind && goods.key === key) ?? { kind, key, name, ...(kind === 'material' && materialFields(key)) }];
   if (!rarity) return known;
   return state.content.materials.map((material) => materialAt(material, rarity));
@@ -112,6 +115,9 @@ export function askGuildButton(ask) {
 // The sheet of a request: the goods and how many, or why the character
 // cannot ask now. `onAsked` gets the answer.
 export function openAskSheet(ask = {}, onAsked = null) {
+  // [Tablica gildii]
+  if (state.content.guildNotice) return void openAskWindow(ask, onAsked);
+  // [/Tablica gildii]
   const body = h('div', { class: 'guild-ask-sheet' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   openSheet(h('h2', { class: 'sheet-title', text: state.content.guildAsk }), body);
   call('GET', '/api/guild/requests')

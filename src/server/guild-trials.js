@@ -41,6 +41,7 @@ import {
   trialLock,
   trialNote,
   trialPoints,
+  trialShort,
   trialsOpen,
   trialText,
   trialThresholds,
@@ -50,7 +51,7 @@ import { atomically, sameVersion } from './atomic.js';
 import { cardGameOf, cardsHere, cardUpserts, keyedSeeds, packGains, seedKeyAsked, sourceCards } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer } from './characters.js';
 import { content } from './content.js';
-import { craftingOn, professionsOn, settlementOn } from './features.js';
+import { craftingOn, noticeTilesOn, professionsOn, settlementOn } from './features.js';
 import { guildAsked, guildFrom } from './guilds.js';
 import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
@@ -532,6 +533,8 @@ export async function trialsView(db, player, guild, now) {
           // Of the domain of the week's patron (1201 A), marked on the board.
           ...(trial.god && { god: trial.god }),
           text: trialText(trial.kind, count, content()),
+          // In a few words, for its note (NOTICE_TILES).
+          ...(noticeTilesOn() && { short: trialShort(trial.kind, count, content()) }),
           note: trialNote(trial.kind, row.level, content()),
           count,
           progress: one?.progress ?? 0,

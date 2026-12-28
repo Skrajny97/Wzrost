@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildForumOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
+import { guildDenOn, guildForumOn, guildGateOn, guildMapOn, guildTeamsOn, noticeTilesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -608,9 +608,12 @@ const oakContent = (game) => {
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off, without Podbój where CONQUEST is
 // off (1434 A: the Namiot Wojenny's third part) and without the Forum where
-// GUILD_FORUM is, its line naming what it holds then.
+// GUILD_FORUM is, its line naming what it holds then. The Tablica opens on its
+// two squares where NOTICE_TILES is on (the part `notice`, before the pages
+// they open).
 function boardPlace({ lineConquest, lineForum, ...place }) {
-  const parts = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()) && (part !== 'forum' || guildForumOn()));
+  const kept = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()) && (part !== 'forum' || guildForumOn()));
+  const parts = noticeTilesOn() && place.id === 'notice' ? [place.id, ...kept] : kept;
   const line = (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
   return { ...place, parts, line };
 }
@@ -713,6 +716,10 @@ export function publicContent() {
     ...(osadaBoardOn() && { osadaBoard: true }),
     // And the guild's gród's (guild-court-plan.js), only where COURT_BOARD is on.
     ...(courtBoardOn() && { courtBoard: true }),
+    // The words of the guild's Tablica in squares and notes (src/client/
+    // guild-notice-board.js), only where NOTICE_TILES is on: without them it has
+    // its two tabs.
+    ...(noticeTilesOn() && { guildNotice: game.guilds.board.notice.texts }),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

@@ -132,7 +132,7 @@ function questArt(quest) {
 // Where a quest leads (the author: 313 A): a creature's to the newest place
 // open to the class where it lives, named even while the creature is "???",
 // the rest to their screen.
-const WAYS = {
+export const WAYS = {
   killAny: '#/walka',
   explore: '#/walka',
   unlock: '#/walka',

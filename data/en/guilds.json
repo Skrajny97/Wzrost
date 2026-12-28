@@ -904,22 +904,22 @@
   },
   "trials": {
     "kinds": {
-      "killAny": { "text": "Defeat {count} {noun} in total.", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations and from the Towers count." },
-      "explore": { "text": "Explore for {count} {noun} in total.", "counted": ["minute", "minutes", "minutes"] },
-      "towers": { "text": "Win {count} {noun} in the Towers.", "counted": ["fight", "fights", "fights"] },
-      "gatherAny": { "text": "Gather {count} {noun} in total.", "counted": ["herb", "herbs", "herbs"] },
-      "brewAny": { "text": "Brew {count} {noun} in total.", "counted": ["potion", "potions", "potions"] },
-      "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "counted": ["item", "items", "items"] },
-      "mineAny": { "text": "Mine {count} {noun} in total.", "counted": ["mineral", "minerals", "minerals"] },
-      "jewelAny": { "text": "Make {count} {noun} of jewellery in the Gem Workshop.", "counted": ["piece", "pieces", "pieces"] },
-      "fishAny": { "text": "Catch {count} {noun} in total.", "counted": ["fish", "fish", "fish"] },
-      "farmAny": { "text": "Harvest {count} {noun} in total.", "counted": ["crop", "crops", "crops"] },
-      "cookAny": { "text": "Cook {count} {noun} in total.", "counted": ["dish", "dishes", "dishes"] },
-      "process": { "text": "Process {count} {noun} at the Disassembly Table.", "counted": ["material", "materials", "materials"] },
-      "salvage": { "text": "Disassemble {count} {noun} at the Disassembly Table.", "counted": ["item", "items", "items"] },
-      "orders": { "text": "Complete {count} {noun} in the Settlement.", "counted": ["order", "orders", "orders"] },
-      "upgrade": { "text": "Upgrade items at the Anvil {count} {noun}.", "counted": ["time", "times", "times"], "note": "Successful upgrades count." },
-      "gifts": { "text": "Give guild members {count} {noun} in the Guild Requests.", "counted": ["piece", "pieces", "pieces"] }
+      "killAny": { "text": "Defeat {count} {noun} in total.", "short": "Defeat {count} {noun}", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations and from the Towers count." },
+      "explore": { "text": "Explore for {count} {noun} in total.", "short": "Explore for {count} {noun}", "counted": ["minute", "minutes", "minutes"] },
+      "towers": { "text": "Win {count} {noun} in the Towers.", "short": "Win {count} {noun} in the Towers", "counted": ["fight", "fights", "fights"] },
+      "gatherAny": { "text": "Gather {count} {noun} in total.", "short": "Gather {count} {noun}", "counted": ["herb", "herbs", "herbs"] },
+      "brewAny": { "text": "Brew {count} {noun} in total.", "short": "Brew {count} {noun}", "counted": ["potion", "potions", "potions"] },
+      "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "short": "Craft {count} {noun}", "counted": ["item", "items", "items"] },
+      "mineAny": { "text": "Mine {count} {noun} in total.", "short": "Mine {count} {noun}", "counted": ["mineral", "minerals", "minerals"] },
+      "jewelAny": { "text": "Make {count} {noun} of jewellery in the Gem Workshop.", "short": "Make {count} {noun} of jewellery", "counted": ["piece", "pieces", "pieces"] },
+      "fishAny": { "text": "Catch {count} {noun} in total.", "short": "Catch {count} {noun}", "counted": ["fish", "fish", "fish"] },
+      "farmAny": { "text": "Harvest {count} {noun} in total.", "short": "Harvest {count} {noun}", "counted": ["crop", "crops", "crops"] },
+      "cookAny": { "text": "Cook {count} {noun} in total.", "short": "Cook {count} {noun}", "counted": ["dish", "dishes", "dishes"] },
+      "process": { "text": "Process {count} {noun} at the Disassembly Table.", "short": "Process {count} {noun}", "counted": ["material", "materials", "materials"] },
+      "salvage": { "text": "Disassemble {count} {noun} at the Disassembly Table.", "short": "Disassemble {count} {noun}", "counted": ["item", "items", "items"] },
+      "orders": { "text": "Complete {count} {noun} in the Settlement.", "short": "Complete {count} {noun} in the Settlement", "counted": ["order", "orders", "orders"] },
+      "upgrade": { "text": "Upgrade items at the Anvil {count} {noun}.", "short": "Upgrade items {count} {noun}", "counted": ["time", "times", "times"], "note": "Successful upgrades count." },
+      "gifts": { "text": "Give guild members {count} {noun} in the Guild Requests.", "short": "Give {count} {noun} in the Requests", "counted": ["piece", "pieces", "pieces"] }
     },
     "locks": {
       "towers": "The Towers open at character level {level}.",
@@ -1608,6 +1608,24 @@
       "den": { "name": "Beast's Lair", "line": "The Guild Beast" },
       "tent": { "name": "War Tent", "line": "Sieges and lands under the banner", "lineConquest": "Sieges, lands under the banner and Conquest" },
       "gate": { "name": "Expedition Gate", "line": "Guild Expedition" }
+    },
+    "notice": {
+      "texts": {
+        "keeper": "{god}, patron of the week",
+        "keeperNone": "The guild has no patron this week. You will choose one for next week at the Temple.",
+        "toDo": "To do: {count}",
+        "allDone": "All done for today",
+        "toFill": "To fill: {count}",
+        "nobody": "Nobody is asking",
+        "chests": "Chests to open: {count}",
+        "chestLast": "Last week's chest",
+        "chestElsewhere": "Chest from another guild",
+        "fresh": "New",
+        "trial": "Guild trial",
+        "patronTrial": "Patron's trial",
+        "request": "Request",
+        "give": "Give {count}"
+      }
     },
     "partNames": {
       "members": "Members",

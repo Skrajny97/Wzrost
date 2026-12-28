@@ -34,6 +34,8 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { content } from './content.js';
+import { noticeTilesOn } from './features.js';
+import { lookOf } from './guild-map.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -49,6 +51,8 @@ const COLUMNS = { material: 'materials', herb: 'herbs', potion: 'potions', miner
 const jsonPath = (key) => `$."${key}"`;
 const changed = () => new ApiError(409, 'changed', errors().changed);
 const member = (context) => requireMember(context, errors());
+// What a face is drawn from (lookOf).
+const FACE = ', c.appearance, c.skin, c.evolution, c.cosmetics';
 // The character level both sides ask and give from: the players' Wymiana's (830 A).
 const minLevel = () => content().community.trade.minLevel;
 
@@ -146,10 +150,13 @@ export async function requestsView(db, player, guild, now) {
   const { row } = player;
   const { most, waitHours, openHours } = rules();
   const week = questPeriod('weekly', now, content());
+  // Whose face is on a note (NOTICE_TILES): who asks, and who gave.
+  const faces = noticeTilesOn() ? FACE : '';
+  const faceOf = (one) => faces && one.name && { look: lookOf(one) };
   const [open, latest, ranking] = await db.batch([
     db
       .prepare(
-        `SELECT r.*, c.name, c.class_id, c.user_id FROM guild_requests r
+        `SELECT r.*, c.name, c.class_id, c.user_id${faces} FROM guild_requests r
          JOIN characters c ON c.id = r.character_id
          JOIN guild_members m ON m.character_id = r.character_id AND m.guild_id = r.guild_id
          WHERE r.guild_id = ? AND r.state = 'open' AND r.ends_at > ? AND c.level >= ? ORDER BY r.created_at, r.id`,
@@ -173,7 +180,7 @@ export async function requestsView(db, player, guild, now) {
   const gifts = kept
     ? (
         await db
-          .prepare('SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id')
+          .prepare(`SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id${faces} FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id`)
           .bind(kept.id)
           .all()
       ).results
@@ -201,6 +208,7 @@ export async function requestsView(db, player, guild, now) {
         characterId: request.character_id,
         name: request.name,
         classId: request.class_id,
+        ...faceOf(request),
         goods: goodsView(request.kind, request.good),
         count: request.count,
         given: request.given,
@@ -222,7 +230,7 @@ export async function requestsView(db, player, guild, now) {
       state: stateOf(shown, now),
       createdAt: shown.created_at,
       endsAt: shown.ends_at,
-      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
+      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, ...faceOf(gift), count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
     },
     // When this character may ask again: null now; while its request
     // hangs, it is taken back first.
