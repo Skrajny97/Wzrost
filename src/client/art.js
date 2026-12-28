@@ -1129,6 +1129,8 @@ export const SPRITES = {
       'lapidary-transmute',
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
+      'market-exchange',
+      'market-chest',
       'tent-siege',
       'tent-lands',
       'tent-conquest',

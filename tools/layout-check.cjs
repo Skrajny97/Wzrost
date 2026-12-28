@@ -66,6 +66,9 @@
 // --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
+// --part 3/8: every eighth of the screens from the third on, so that several computers
+// share a whole sweep (.github/workflows/layout-check.yml); those before the game go with
+// the first part;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
 // --look old: the look of the whole camp the character wears (data/cosmetics.json,
 // campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
@@ -130,6 +133,9 @@ const sizesAt = args.indexOf('--sizes');
 const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const screensAt = args.indexOf('--screens');
 const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
+const partAt = args.indexOf('--part');
+const PART = partAt >= 0 ? args.splice(partAt, 2)[1].split('/').map(Number) : null;
+if (PART && !(PART[0] >= 1 && PART[0] <= PART[1])) throw new Error('Część podaje się jako np. 3/8.');
 const serversAt = args.indexOf('--servers');
 const BOTH = serversAt >= 0 && args.splice(serversAt, 1).length > 0;
 const sweepAt = args.indexOf('--sweep');
@@ -488,7 +494,23 @@ const FOLDS = {
 const ARENA = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG === 'en' ? 'en/' : ''}settlement.json`), 'utf8')).arena;
 const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1500 }];
 const TABS = {
-  '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
+  // The Stół rozbiórki in pockets and tiles (28.12.2026): its materials being
+  // marked and one of them marked, with how many pieces of it in the bar at the
+  // bottom; the items, and „Rozbierz kilka” with one marked; the queue, the
+  // parts, and the exchange of the camp's resources; then its materials again,
+  // for SHEETS.
+  '#/oboz/craft-table': [
+    { name: said('Przerób zaznaczone'), tap: '[data-craft="pick"]', wait: 800 },
+    { name: `${said('Przerób zaznaczone')} › zaznaczony`, tap: '.craft-mark-grid .salvage-pick' },
+    { name: said('Anuluj'), tap: '.mark-bar-buttons .button--world' },
+    pocket('Przedmioty'),
+    { name: said('Rozbierz kilka'), tap: '[data-craft="pick"]', wait: 800 },
+    { name: `${said('Rozbierz kilka')} › zaznaczony`, tap: '.salvage-grid .salvage-pick:not([aria-disabled])' },
+    pocket('Kolejka'),
+    pocket('Części'),
+    pocket('Wymiana'),
+    pocket('Materiały'),
+  ],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
   // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
   // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
@@ -560,7 +582,7 @@ const TABS = {
     pocket('Spiżarnia'),
     { name: 'Zaznacz do sprzedaży', tap: '[data-guide="bag-pick"]' },
     { name: 'Zaznacz do sprzedaży › zaznaczony', tap: '.bag--sale .salvage-pick:not(.salvage-pick--favorite)' },
-    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
+    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.mark-bar-buttons .button--world' },
     pocket('Przedmioty'),
   ],
   // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
@@ -641,6 +663,7 @@ const SHEETS = {
   // more than there is typed, with the line that says so. Then the card of a
   // good of the chest (28.12.2026): what it gives, how many lie there and how
   // many to take out.
+  '#/oboz/craft-table': [{ name: 'karta materiału', tap: '.craft-body .bag-grid .slot', script: true, ready: '.craft-pieces', words: true }],
   '#/oboz/skrzynia-konta': [
     { name: 'Wyjmij złoto', tap: '[data-chest-gold="take"]', ready: '.chest-gold-field', words: true },
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },
@@ -730,6 +753,15 @@ const SHEETS = {
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
   '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
+  // The Laboratorium (guild-seat.js): another technology open under the pockets, by a tap
+  // on the page itself (`within`), then the bonuses of all of them and the rules.
+  '#/gildia/seat': [
+    { name: 'Werbunek', within: '#screen', tap: '.seat-pocket:last-child', ready: '.seat-pocket:last-child[aria-selected="true"]' },
+    { name: 'premie', tap: '.notice-way >> nth=0', script: true, ready: '.seat-bonuses', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.sheet-title', words: true },
+  ],
+  // The Kącina (guild-shrine.js): the god with the longest bonus looked at.
+  '#/gildia/shrine': [{ name: 'trzeci bóg', within: '#screen', tap: '.shrine-god:last-child', ready: '.shrine-god:last-child[aria-selected="true"]' }],
   // The Plac Wymiany (guild-exchange.js): an offer's window, its own one's, the closed
   // ones, then the window of a new offer, first on the resources, then on the dishes
   // wanted, whose names are the longest.
@@ -1902,6 +1934,14 @@ async function main() {
           minutes('black-bog', guild, 54321),
           banner('navia-marshes'),
           banner('fir-forest'),
+          // The Laboratorium's technologies on two-digit levels, one of them marked, and the
+          // Kącina's patron with votes for the next one of the longest names.
+          ...['guild-banner', 'guild-treasury', 'guild-forge', 'scouts-house', 'mechanics', 'economy', 'training', 'recruitment'].map(
+            (id, index) => `INSERT OR REPLACE INTO guild_seat (guild_id, building_id, gold, resource, preferred) VALUES (${guild}, '${id}', ${9876543 - index * 987654}, ${876543 - index * 87654}, ${index === 5 ? 1 : 0})`,
+          ),
+          `INSERT OR REPLACE INTO guild_patrons (guild_id, week, god_id, settled_at) VALUES (${guild}, '${week}', 'mokosz', ${now})`,
+          `INSERT OR REPLACE INTO guild_shrine_votes (guild_id, week, character_id, god_id, voted_at)
+            SELECT m.guild_id, '${week}', c.id, CASE c.id % 3 WHEN 0 THEN 'perun' WHEN 1 THEN 'weles' ELSE 'mokosz' END, ${now} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE m.guild_id = ${guild} AND c.name <> '${name}'`,
         ].join('; '),
       );
     }
@@ -2137,6 +2177,9 @@ async function main() {
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
+  if (PART) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((_, index) => index % PART[1] === PART[0] - 1));
+  // The screens before the game and the points given anew, too.
+  const whole = !ONLY && !WORDS && (!PART || PART[0] === 1);
 
   for (const [at, size] of SIZES.entries()) {
     houseNow?.(at % 2 === 1);
@@ -2154,7 +2197,7 @@ async function main() {
     const startErrors = [];
     view.on('pageerror', (error) => startErrors.push(error.message));
     const trail = [];
-    if (!ONLY && !WORDS) try {
+    if (whole) try {
       await view.goto(BASE);
       await view.locator('#view-auth:not([hidden]) #login-form').waitFor({ timeout: 10000 });
       await view.waitForTimeout(1000);
@@ -2293,7 +2336,7 @@ async function main() {
     // The points given anew before anything else (stat-points.js), where
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
-    const byHand = !ONLY && !WORDS && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    const byHand = whole && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
     if (byHand && !SIMPLE) {
       const trail = ['punkty na nowo'];
       try {
@@ -2324,7 +2367,7 @@ async function main() {
   }
   await browser.close();
   const sizes = SIZES.reduce((sum, size) => sum + (size.settings?.length ?? 1), 0);
-  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (whole ? 4 : 0)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 

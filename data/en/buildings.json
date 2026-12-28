@@ -52,11 +52,8 @@
     "pick": {
       "button": "Mark for sale",
       "hint": "Choose the items for the scrap dealer to buy. Choosing one again unmarks it.",
-      "none": "Nothing marked yet.",
-      "marked": "Marked: {count}",
       "sell": "Sell for {gold} gold",
       "sellNone": "Sell",
-      "cancel": "Cancel",
       "favorites": "The scrap dealer does not buy items with a star: they are your favourites. You can take the star off in the item's card.",
       "confirm": {
         "title": "Sell the marked items?",

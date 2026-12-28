@@ -111,14 +111,12 @@ async function seatView(db, player, guild) {
       have: { gold: wallet.gold, resource: wallet[building.resource] ?? 0 },
     };
   });
-  const effects = buildings.map((building) => building.effect).filter(Boolean);
   return {
     guild: { name: guild.name, tag: guild.tag },
     canMark: guild.role !== 'member',
     locked: player.row.level < minLevel(),
     buildings,
     bonuses: seatBonuses(Object.fromEntries(buildings.map((building) => [building.id, building.level])), content()),
-    bonusesText: effects.length > 0 ? filled(words().bonuses, { bonuses: effects.join(', ') }) : words().noBonuses,
     rules: { maxLevel: rules().maxLevel, quick: rules().quick },
     texts: cardTexts(),
   };

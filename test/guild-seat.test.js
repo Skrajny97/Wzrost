@@ -266,7 +266,7 @@ describe('the Siedziba Gildii through the API', () => {
         ['scouts-house', 0, 'wood', false],
       ],
     );
-    assert.equal(seen.bonusesText, rules.texts.noBonuses);
+    assert.deepEqual(seen.buildings.map((one) => one.effect), [null, null, null, null]);
     assert.deepEqual(building(seen, 'guild-banner').have, { gold: 100000, resource: 5000 });
 
     const given = await donate('druh', 'guild-banner', 5000, 300);
@@ -296,7 +296,7 @@ describe('the Siedziba Gildii through the API', () => {
     assert.deepEqual(banner.next, { level: 2, cost: { gold: 10000, resource: 800 }, collected: { gold: 7000, resource: 0 }, surplus: { gold: 0, resource: 0 } });
     assert.deepEqual(banner.room, { gold: TOP.gold - 15000, resource: TOP.resource - 600 });
     assert.deepEqual(raised.data.bonuses, { xp: 0.01, gold: 0, anvil: 0, rarity: 0 });
-    assert.equal(raised.data.bonusesText, 'Premie dla każdego członka: +1% XP z wypraw.');
+    assert.deepEqual(raised.data.buildings.map((one) => one.effect), ['+1% XP z wypraw', null, null, null]);
     assert.equal(raised.data.canMark, true);
     assert.deepEqual(await first('SELECT gold, resource FROM guild_seat WHERE building_id = ?', 'guild-banner'), { gold: 15000, resource: 600 });
 
@@ -313,7 +313,7 @@ describe('the Siedziba Gildii through the API', () => {
         ['scouts-house', 0],
       ],
     );
-    assert.equal(forge.data.bonusesText, 'Premie dla każdego członka: +1% XP z wypraw, Kowadło 2% taniej.');
+    assert.deepEqual(forge.data.buildings.map((one) => one.effect), ['+1% XP z wypraw', null, 'Kowadło 2% taniej', null]);
     // A donation covering more than one level raises the building at once.
     const twice = await donate('mistrz', 'scouts-house', 18000, 1400);
     assert.equal(twice.data.text, 'Wpłata na Dom Zwiadowców: 18\u00a0000 złota i 1400 drewna. Dom Zwiadowców wchodzi na 2. poziom!');

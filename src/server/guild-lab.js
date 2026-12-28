@@ -176,14 +176,12 @@ async function labView(db, player, guild) {
       have: { gold: wallet.gold, resource: wallet[technology.resource] ?? 0 },
     };
   });
-  const effects = technologies.map((technology) => technology.effect).filter(Boolean);
   return {
     guild: { name: guild.name, tag: guild.tag },
     canMark: guild.role !== 'member',
     locked: player.row.level < minLevel(),
     buildings: technologies,
     bonuses: laboratoryBonuses(Object.fromEntries(technologies.map((technology) => [technology.id, technology.level])), content()),
-    bonusesText: effects.length > 0 ? filled(words().bonuses, { bonuses: effects.join(', ') }) : words().noBonuses,
     rules: { maxLevel: lab().maxLevel, quick: seat().quick },
     texts: cardTexts(),
   };

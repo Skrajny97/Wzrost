@@ -30,18 +30,21 @@ export const goodArt = ({ kind, key, face }, size = 24) => (face ? cardThumb(fac
 /**
  * The row of `pockets` and the name of the `chosen` one under it. Each pocket: its
  * `id`, `name` and `art()`, what stands in it (`count`), the same in words (`words`),
- * and `mark`, what else is on its picture.
+ * and `mark`, what else is on its picture. `named`: each pocket says its name itself, as
+ * on the Stół rozbiórki, and the line under the row shows only on a page narrower than a
+ * phone, where the names have no room; five of them fit in a row on a phone.
  */
-export const pocketRow = ({ pockets, chosen, label, look = '', onPick }) => [
+export const pocketRow = ({ pockets, chosen, label, look = '', named = false, onPick }) => [
   h(
     'div',
-    { class: `bag-pockets bag-pockets--fit${look && ` ${look}`}`, vars: { '--pockets': pockets.length }, role: 'group', 'aria-label': label },
+    { class: `bag-pockets bag-pockets--fit${named ? ' bag-pockets--named' : ''}${look && ` ${look}`}`, vars: { '--pockets': pockets.length }, role: 'group', 'aria-label': label },
     pockets.map(({ id, name, art, count, words, mark }) =>
       h(
         'button',
         { type: 'button', class: 'bag-pocket', 'aria-pressed': String(id === chosen), 'aria-label': `${name}: ${words}`, onClick: () => onPick(id) },
         h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art()),
         h('span', { class: 'bag-pocket-count' }, count),
+        named && h('span', { class: 'bag-pocket-name', text: name }),
         mark,
       ),
     ),

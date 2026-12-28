@@ -1,28 +1,22 @@
-// The Siedziba Gildii (src/server/guild-seat.js; DECISIONS.md, "Siedziba
-// Gildii (616 A)"; the author: "616 A - akcept, ale muszą być zwijalne
-// budynki i ludzie muszą móc wpłacać na co chcą, lider i zastępca może tylko
-// oznaczyć co jest preferowane"): the Gildia page's "Siedziba" tab. On top a
-// card with the bonuses the guild's buildings give every member now and the
-// rules under "Jak to działa?"; under it the Kącina's card, with its weekly
-// vote of the guild's patron (guild-shrine.js, 1201 A), and a card for each
-// building, folded
-// under its picture, name, level and what it gives now, with "Preferowany"
-// once the leader or a deputy marked it. Unfolded: what it gives now and at
-// its next level, that level's cost with what is collected for it, the
-// member's donation of gold and the building's resource, with quick amounts
-// and "Do poziomu" (what the level still lacks), and for the leader and the
-// deputies the mark to put on or take off. Under the bonuses "Kto ile
-// wpłacił" opens the Ranking członków of the Gildia tab on "Wpłaty" (897 A).
-// The words come with the answer
-// (data/guilds.json, seat.texts), in the page's language; the tab's own few
-// go through t() (i18n.js). mountGuildSeat(container) adds the cards
-// to the container and gives { unmount() }, which takes them away.
-// On the Gildia's board (guild-board.js, 1348 A) the same cards are the
-// Laboratorium Gildii's technologies (1349 A, 1390; the server's guild-lab.js):
-// `path` names its answer and its actions, `picture` gives a card its
-// technology's icon in place of a building's picture (1387.2), and without
-// the Kącina (`shrine` false), which has a place of its own there. There a
-// donation plays the machines' effect where GUILD_FX is on (guild-fx.js,
+// The technologies of the Laboratorium Gildii (1349 A, 1390; the server's guild-lab.js) and,
+// where the Gildia has no board, the buildings of its Siedziba (src/server/guild-seat.js;
+// the author: "616 A - akcept, ale muszą być zwijalne budynki i ludzie muszą móc wpłacać na
+// co chcą, lider i zastępca może tylko oznaczyć co jest preferowane"). A pocket for each,
+// as in the Encyklopedia, with its picture, its level and a bar of how much of the next one
+// is collected, in gold and with a banner on it once the leader or a deputy marked it as
+// preferred (the author, 28.12.2026: „takie interfejsy zakładkowe i generyczne musimy je
+// powoli zmieniać na kafelki”). Under them the one tapped last: what it gives now and at its
+// next level, that level's cost with what is collected for it, the member's donation of gold
+// and its resource, with quick amounts and "Do poziomu" (what the level still lacks), and for
+// the leader and the deputies the mark to put on or take off. On the bottom the bonuses of
+// all of them in one window, "Kto ile wpłacił", which opens the Ranking członków of the
+// Gildia tab on "Wpłaty" (897 A), and "Jak to działa?". The words come with the answer
+// (data/guilds.json, seat.texts and laboratory.texts), in the page's language; the tab's own
+// few go through t() (i18n.js). mountGuildSeat(container) adds it all to the container and
+// gives { unmount() }, which takes it away: `path` names its answer and its actions, `picture`
+// gives a technology's icon in place of a building's picture (1387.2), and `shrine` puts the
+// Kącina's card (guild-shrine.js) over them where it has no place of its own. In the
+// Laboratorium a donation plays the machines' effect where GUILD_FX is on (guild-fx.js,
 // fxLabDonation; DECISIONS.md, "Efekty w innych modułach", 1).
 
 import { goldArt, guildSeatSprite, resourceArt } from './art.js';
@@ -33,11 +27,14 @@ import { technologyChange } from './guild-fx-plan.js';
 import { askDonations } from './guild-ranking.js';
 import { guildShrineCard } from './guild-shrine.js';
 import { t } from './i18n.js';
+import { noteWindow, wayButton } from './note-board.js';
 import { call } from './state.js';
-import { confirmAction, foldPart, howItWorks, toast, withButton } from './ui.js';
+import { confirmAction, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const KINDS = ['gold', 'resource'];
+// The pocket open last in each of the two, while the game is open: by the answer's path.
+const opened = new Map();
 
 export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: withShrine = true, picture = (building) => guildSeatSprite(building.id) } = {}) {
   let view = null;
@@ -73,18 +70,60 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
   const kindArt = (building, kind, size) => (kind === 'gold' ? goldArt(size) : resourceArt(building.resource.id, size));
   const kindName = (building, kind) => (kind === 'gold' ? view.texts.gold : building.resource.name);
 
-  // The guild's bonuses for every member and the rules.
-  function headCard() {
+  // The one open: tapped last, or the one the leader marked, or the first.
+  const openOne = () => view.buildings.find((one) => one.id === opened.get(path)) ?? view.buildings.find((one) => one.preferred) ?? view.buildings[0];
+  // How much of the next level is collected: gold and the resource count the same.
+  const share = ({ next }) => (next ? KINDS.reduce((sum, kind) => sum + Math.min(1, next.collected[kind] / Math.max(1, next.cost[kind])), 0) / KINDS.length : 1);
+
+  // A pocket for each, with its level and a bar of what the next one still needs.
+  function pockets() {
     const { texts } = view;
+    const open = openOne();
     return h(
       'section',
-      { class: 'card guild-seat-head', 'aria-labelledby': 'guild-seat-title' },
-      h('h2', { class: 'card-title', id: 'guild-seat-title', text: texts.title }),
-      view.guild ? h('p', { class: 'guild-seat-bonuses' }, icon('keep', { size: 20 }), h('span', { text: view.bonusesText })) : h('p', { class: 'muted', text: texts.noGuild }),
+      { class: 'card seat-pockets', role: 'tablist', 'aria-label': texts.title },
+      view.buildings.map((building) => {
+        const level = filled(texts.level, { level: building.level, max: building.maxLevel });
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: `seat-pocket${building.preferred ? ' seat-pocket--preferred' : ''}`,
+            role: 'tab',
+            'data-building': building.id,
+            'aria-selected': String(building === open),
+            'aria-label': [building.name, building.preferred && texts.preferred, level, building.effect ?? texts.none].filter(Boolean).join('. '),
+            onClick: () => {
+              opened.set(path, building.id);
+              render();
+            },
+          },
+          h('span', { class: 'seat-pocket-art', 'aria-hidden': 'true' }, picture(building)),
+          building.preferred && h('span', { class: 'seat-pocket-flag', 'aria-hidden': 'true' }, icon('banner', { size: 14 })),
+          h('span', { class: 'seat-pocket-level', text: `${building.level}/${building.maxLevel}` }),
+          h('span', { class: 'seat-pocket-name', text: building.name }),
+          h('span', { class: 'seat-pocket-bar', 'aria-hidden': 'true' }, h('span', { style: { width: `${Math.round(share(building) * 100)}%` } })),
+        );
+      }),
+    );
+  }
+
+  // Under the pockets: the bonuses of all of them, who gave what and the rules.
+  function ways() {
+    const { texts } = view;
+    const list = (title, ...content) => noteWindow({ look: 'list', label: texts.title, title }, content);
+    const given = view.buildings.filter((building) => building.effect);
+    return h(
+      'div',
+      { class: 'notice-ways' },
+      given.length > 0 && wayButton('keep', texts.bonusesTitle, null, () => list(texts.bonusesTitle, h('ul', { class: 'seat-bonuses' }, given.map((building) => h('li', {}, h('span', { class: 'seat-bonus-art', 'aria-hidden': 'true' }, picture(building)), h('span', {}, h('b', { text: building.name }), h('span', { text: building.effect }))))))),
       // Who gave what: the Ranking członków of the Gildia tab, on "Wpłaty"
       // from the start (guild-ranking.js, 897 A).
-      view.guild && h('a', { class: 'button button--world button--small guild-seat-who', href: '#/gildia/guild', onClick: askDonations }, icon('coin', { size: 16 }), texts.whoGave),
-      howItWorks(texts.intro, texts.how),
+      wayButton('coin', texts.whoGave, null, () => {
+        askDonations();
+        location.hash = '#/gildia/guild';
+      }),
+      wayButton('help', t('Jak to działa?'), null, () => list(t('Jak to działa?'), h('p', { text: texts.intro }), texts.how.map((line) => h('p', { text: line })))),
     );
   }
 
@@ -228,47 +267,46 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
     );
   }
 
-  // A building's card, folded under its picture, name, level and what it
-  // gives now; a marked one opens by itself until the player folds it.
-  function buildingCard(building, index) {
+  // The one open under the pockets. The narrator's line about the Siedziba and the
+  // Laboratorium lights it (narrator.js).
+  function buildingCard(building) {
     const { texts } = view;
     const titleId = `guild-seat-${building.id}-title`;
-    const badge = building.preferred && h('span', { class: 'chip guild-seat-preferred' }, icon('banner', { size: 14 }), h('span', { text: texts.preferred }));
     return h(
       'section',
-      // The narrator's line about the Siedziba lights the first of the four
-      // (narrator.js): a ring round all four drew the camera far back on a
-      // phone (a player on the chat, 6.11.2026).
-      { class: 'card guild-seat-building', 'aria-labelledby': titleId, ...(index === 0 && { 'data-guide': 'guild-seat-building' }) },
-      foldPart(
-        {
-          key: `guild-seat-${building.id}`,
-          title: building.name,
-          card: true,
-          id: titleId,
-          open: building.preferred,
-          art: picture(building),
-          badge,
-          line: `${filled(texts.level, { level: building.level, max: building.maxLevel })} · ${building.effect ?? texts.none}`,
-          className: 'guild-seat-fold',
-        },
+      { class: 'card guild-seat-building', role: 'tabpanel', 'aria-labelledby': titleId, 'data-guide': 'guild-seat-building' },
+      h(
+        'div',
+        { class: 'guild-seat-top-row' },
+        h('span', { class: 'guild-seat-art', 'aria-hidden': 'true' }, picture(building)),
         h(
           'div',
-          { class: 'guild-seat-body' },
-          effectsPart(building),
-          building.next ? [progressPart(building), view.locked ? lockedPart() : donationPart(building)] : h('p', { class: 'muted guild-seat-top', text: texts.top }),
-          view.canMark && markButton(building),
+          { class: 'guild-seat-name-box' },
+          h('h2', { class: 'card-title', id: titleId, text: building.name }),
+          h('p', { class: 'guild-seat-line', text: filled(texts.level, { level: building.level, max: building.maxLevel }) }),
+          building.preferred && h('span', { class: 'chip guild-seat-preferred' }, icon('banner', { size: 14 }), h('span', { text: texts.preferred })),
         ),
+      ),
+      h(
+        'div',
+        { class: 'guild-seat-body' },
+        effectsPart(building),
+        building.next ? [progressPart(building), view.locked ? lockedPart() : donationPart(building)] : h('p', { class: 'muted guild-seat-top', text: texts.top }),
+        view.canMark && markButton(building),
       ),
     );
   }
 
-  // The Kącina (guild-shrine.js, 1201 A) first among the buildings: it asks
-  // for its own part, once for the tab.
+  // The Kącina (guild-shrine.js, 1201 A) over them where it has no place of its own: it
+  // asks for its own part, once for the tab.
   let shrine = null;
   function render() {
-    if (view.guild && withShrine && !shrine) shrine = guildShrineCard();
-    fill(body, headCard(), view.guild && [shrine, view.buildings.map(buildingCard)]);
+    if (!view.guild) {
+      fill(body, h('section', { class: 'card' }, h('h2', { class: 'card-title', text: view.texts.title }), h('p', { class: 'muted', text: view.texts.noGuild })));
+      return;
+    }
+    if (withShrine && !shrine) shrine = guildShrineCard();
+    fill(body, shrine, pockets(), buildingCard(openOne()), ways());
   }
 
   call('GET', path)

@@ -117,11 +117,8 @@
     "pick": {
       "button": "Zaznacz do sprzedaży",
       "hint": "Wybierz przedmioty, które ma kupić złomiarz. Ponowny wybór odznacza przedmiot.",
-      "none": "Nic jeszcze nie zaznaczono.",
-      "marked": "Zaznaczone: {count}",
       "sell": "Sprzedaj za {gold} złota",
       "sellNone": "Sprzedaj",
-      "cancel": "Anuluj",
       "favorites": "Przedmiotów z gwiazdką złomiarz nie kupi: to Twoje ulubione. Gwiazdkę zdejmiesz w karcie przedmiotu.",
       "confirm": {
         "title": "Sprzedać zaznaczone?",

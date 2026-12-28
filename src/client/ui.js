@@ -41,11 +41,9 @@ export function howItWorks(lead, rest, { system = false } = {}) {
 // player left it last on this device (`key`), else as `open` says; `force`
 // opens it whatever was left, while something in it must be done. `card`
 // gives the title a card's heading (with `id` for its label). `art`, a
-// picture beside the title and the line, and `badge`, a mark after the
-// title, stay in sight while it is folded (a building of the Siedziba
-// Gildii, guild-seat.js).
+// picture beside the title and the line, stays in sight while it is folded.
 const FOLD_KEY = 'insight-fold-';
-export function foldPart({ key, title, line = null, open = true, force = false, dot = false, card = false, id = null, className = '', art = null, badge = null }, ...children) {
+export function foldPart({ key, title, line = null, open = true, force = false, dot = false, card = false, id = null, className = '', art = null }, ...children) {
   let left = null;
   try {
     left = localStorage.getItem(FOLD_KEY + key);
@@ -72,7 +70,6 @@ export function foldPart({ key, title, line = null, open = true, force = false, 
       { class: 'fold-part-head' },
       card ? h('h2', { class: 'card-title', id, text: title }) : h('span', { class: 'fold-part-title', id, text: title }),
       h('span', { class: 'fold-part-marker', 'aria-hidden': 'true' }),
-      badge,
       dot && h('span', { class: 'fold-part-dot', role: 'img', 'aria-label': t('do zrobienia') }),
     ),
     line && h('span', { class: 'fold-part-line', text: line }),

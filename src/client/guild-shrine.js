@@ -1,63 +1,53 @@
-// The Kącina in the Siedziba Gildii (src/server/guild-shrine.js; the
-// author's 1201 A, accepted on the review page on 19.11.2026): a card
-// among the Siedziba's buildings, folded under its picture, its name and
-// the week's patron with its bonus, open by itself with the yellow dot
-// while the character's vote of the week waits. Unfolded: the patron of
-// this week (its bust, who it is, its bonus and its domain in the Próby, to
-// Sunday), or the line that the guild has none; the vote for the next
-// week, the three gods offered, each with its bust, bonus, domain, votes
-// and the names of those who gave them, and "Głosuj" while the character
-// has not voted (asked first, as a vote stays to the week's end), its own
-// vote marked; who leads now, a tie said so; and "Jak to działa?". The
-// words come with the answer (data/guilds.json, shrine.texts), in the
-// page's language; the card's own few go through t() (i18n.js).
-// guildShrineCard() makes the card, which asks for its part itself.
+// The Kącina of the guild (src/server/guild-shrine.js; the author's 1201 A, accepted on the
+// review page on 19.11.2026): the patron of this week with its seal, its bonus and its domain
+// in the Próby, or the line that the guild has none, and under it the vote for the next one.
+// Its three gods stand side by side with their votes (the author, 28.12.2026: „takie
+// interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki”), the one that
+// leads in gold and the character's own with a tick; the one tapped last tells what it gives
+// under them, with the names of those who voted for it and "Głosuj" while the character has
+// not voted (asked first, as a vote stays to the week's end). Then who leads now, a tie said
+// so, and "Jak to działa?". The words come with the answer (data/guilds.json, shrine.texts),
+// in the page's language; the card's own few go through t() (i18n.js). guildShrineCard()
+// makes it, which asks for its part itself.
 
-import { godBust, guildSeatSprite } from './art.js';
+import { godBust, godSeal } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
 import { t } from './i18n.js';
+import { noteWindow, wayButton } from './note-board.js';
 import { call } from './state.js';
-import { confirmAction, foldPart, howItWorks, toast, withButton } from './ui.js';
+import { confirmAction, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 export function guildShrineCard() {
   let view = null;
-  const card = h('section', { class: 'card guild-seat-building guild-shrine', 'aria-labelledby': 'guild-shrine-title' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
+  // The god looked at, by its id; at first the character's own, the one that leads, or the first.
+  let looked = null;
+  const card = h('div', { class: 'guild-shrine' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
 
   const votes = (count) => `${formatNumber(count)} ${plural(count, ...view.texts.voteForms)}`;
-
-  // A god's bust beside its name, who it is, its bonus and its domain, and
-  // `more` under them.
-  const godHead = (god, className, more = null) =>
-    h(
-      'div',
-      { class: `guild-god ${className}` },
-      h('span', { class: 'guild-god-art', 'aria-hidden': 'true' }, godBust(god.id) ?? icon('spirit', { size: 32 })),
-      h(
-        'div',
-        { class: 'guild-god-body' },
-        h('p', { class: 'guild-god-name' }, h('strong', { text: god.name }), h('span', { class: 'guild-god-title', text: god.title })),
-        h('p', { class: 'guild-god-bonus', text: filled(view.texts.bonus, { bonus: god.bonus }) }),
-        h('p', { class: 'guild-god-domain', text: filled(view.texts.domain, { domain: god.domain }) }),
-        more,
-      ),
-    );
+  const bust = (god) => h('span', { class: 'shrine-bust', 'aria-hidden': 'true' }, godBust(god.id) ?? icon('spirit', { size: 32 }));
+  const gives = (god) => [
+    h('p', { class: 'shrine-bonus', text: filled(view.texts.bonus, { bonus: god.bonus }) }),
+    h('p', { class: 'shrine-domain', text: filled(view.texts.domain, { domain: god.domain }) }),
+  ];
 
   // This week's patron, to Sunday, or the line that the guild has none.
   function patronPart() {
     const { texts, patron } = view;
     return h(
-      'div',
-      { class: 'guild-part guild-shrine-patron' },
-      h('h3', { class: 'guild-subtitle', text: texts.patron }),
+      'section',
+      { class: 'card shrine-patron', 'aria-labelledby': 'shrine-patron-title' },
+      h('h2', { class: 'shrine-title', id: 'shrine-patron-title' }, texts.patron, patron && h('small', { text: texts.until })),
       patron
-        ? [
-            h('p', { class: 'guild-shrine-now', text: filled(texts.patronNow, { god: patron.genitive }) }),
-            godHead(patron, 'guild-god--patron', h('p', { class: 'guild-god-until', text: texts.until })),
-          ]
+        ? h(
+            'div',
+            { class: 'shrine-patron-row' },
+            h('span', { class: 'shrine-patron-art' }, bust(patron), h('span', { class: 'shrine-seal', 'aria-hidden': 'true' }, godSeal(patron.id))),
+            h('div', {}, h('p', { class: 'shrine-name' }, h('strong', { text: patron.name }), h('span', { text: patron.title })), gives(patron)),
+          )
         : h('p', { class: 'muted', text: texts.patronNone }),
     );
   }
@@ -77,47 +67,50 @@ export function guildShrineCard() {
     if (answer.text) toast(answer.text);
   }
 
-  // A god of the vote: its head, its votes on a bar against the most, the
-  // names of its voters, and "Głosuj" or the character's own vote.
-  function godRow(god, most) {
-    const { texts, vote: ballot } = view;
-    const fillBar = h('div', { class: 'meter-fill' });
-    fillBar.style.width = `${most > 0 ? (god.votes / most) * 100 : 0}%`;
-    return h(
-      'li',
-      { class: `guild-shrine-god${god.mine ? ' guild-shrine-god--mine' : ''}${ballot.leading === god.id ? ' guild-shrine-god--leading' : ''}` },
-      godHead(god, 'guild-god--vote'),
-      h(
-        'div',
-        { class: 'meter meter--xp guild-meter guild-shrine-meter' },
-        h('div', { class: 'meter-label' }, h('span', { text: votes(god.votes) }), god.mine && h('span', { class: 'chip guild-chip guild-chip--done' }, icon('check', { size: 14 }), texts.mine)),
-        h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': god.name, 'aria-valuemin': 0, 'aria-valuemax': most, 'aria-valuenow': god.votes }, fillBar),
-      ),
-      god.voters.length > 0 && h('p', { class: 'guild-shrine-voters', text: filled(texts.voters, { names: god.voters.join(', ') }) }),
-      !ballot.mine &&
-        h('button', {
-          type: 'button',
-          class: 'button button--system button--small guild-shrine-cast',
-          text: texts.cast,
-          onClick: (event) => withButton(event.currentTarget, () => vote(god)),
-        }),
+  // A god of the vote: its bust, its name and its votes.
+  const godTile = (god, open) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        class: `shrine-god${god.id === view.vote.leading ? ' shrine-god--leading' : ''}`,
+        role: 'tab',
+        'data-god': god.id,
+        'aria-selected': String(god === open),
+        'aria-label': [god.name, votes(god.votes), god.mine && view.texts.mine].filter(Boolean).join('. '),
+        onClick: () => {
+          looked = god.id;
+          render();
+        },
+      },
+      bust(god),
+      god.mine && h('span', { class: 'shrine-mine', 'aria-hidden': 'true' }, icon('check', { size: 16 })),
+      h('b', { 'aria-hidden': 'true', text: god.name }),
+      h('small', { 'aria-hidden': 'true', text: votes(god.votes) }),
     );
-  }
 
-  // The vote for next week: who leads, the gods offered and the end.
+  // The vote for next week: the gods offered, the one looked at, who leads and the end.
   function votePart() {
     const { texts, vote: ballot } = view;
-    const most = Math.max(0, ...ballot.gods.map((god) => god.votes));
     const leader = ballot.gods.find((god) => god.id === ballot.leading);
+    const open = ballot.gods.find((god) => god.id === (looked ?? ballot.mine ?? ballot.leading)) ?? ballot.gods[0];
     const status = !leader ? texts.noVotes : ballot.tied ? filled(texts.tied, { god: leader.name }) : filled(texts.leading, { god: leader.name });
     return h(
-      'div',
-      { class: 'guild-part guild-shrine-vote' },
-      h('h3', { class: 'guild-subtitle', text: texts.vote }),
+      'section',
+      { class: 'card shrine-vote', 'aria-labelledby': 'shrine-vote-title' },
+      h('h2', { class: 'shrine-title', id: 'shrine-vote-title' }, texts.vote, !ballot.mine && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('do zrobienia') })),
       h('p', { class: 'muted small', text: texts.voteUntil }),
-      h('ul', { class: 'guild-shrine-gods' }, ballot.gods.map((god) => godRow(god, most))),
-      h('p', { class: `guild-shrine-status${ballot.tied ? ' guild-shrine-status--tied' : ''}`, text: status }),
-      ballot.mine && h('p', { class: 'guild-shrine-own', text: filled(texts.voted, { god: ballot.gods.find((god) => god.id === ballot.mine)?.name ?? '' }) }),
+      h('div', { class: 'shrine-gods', role: 'tablist', 'aria-labelledby': 'shrine-vote-title' }, ballot.gods.map((god) => godTile(god, open))),
+      h(
+        'div',
+        { class: 'shrine-open', role: 'tabpanel', 'aria-label': open.name },
+        h('p', { class: 'shrine-name' }, h('strong', { text: open.name }), h('span', { text: open.title })),
+        gives(open),
+        open.voters.length > 0 && h('p', { class: 'shrine-voters', text: filled(texts.voters, { names: open.voters.join(', ') }) }),
+        !ballot.mine && h('button', { type: 'button', class: 'button button--system shrine-cast', text: texts.cast, onClick: (event) => withButton(event.currentTarget, () => vote(open)) }),
+      ),
+      h('p', { class: 'shrine-status', text: status }),
+      ballot.mine && h('p', { class: 'muted small', text: filled(texts.voted, { god: ballot.gods.find((god) => god.id === ballot.mine)?.name ?? '' }) }),
     );
   }
 
@@ -125,28 +118,12 @@ export function guildShrineCard() {
     if (!view) return;
     const { texts } = view;
     if (!view.guild) {
-      fill(card, h('h2', { class: 'card-title', id: 'guild-shrine-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild }));
+      fill(card, h('section', { class: 'card' }, h('h2', { class: 'card-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild })));
       return;
     }
-    const waiting = !view.vote.mine;
-    fill(
-      card,
-      foldPart(
-        {
-          key: 'guild-shrine',
-          title: view.shrine.name,
-          card: true,
-          id: 'guild-shrine-title',
-          open: waiting,
-          force: waiting,
-          dot: waiting,
-          art: guildSeatSprite(view.shrine.id),
-          line: view.patron ? filled(texts.line, { god: view.patron.genitive, bonus: view.patron.bonus }) : texts.lineNone,
-          className: 'guild-seat-fold',
-        },
-        h('div', { class: 'guild-seat-body' }, patronPart(), votePart(), howItWorks(texts.intro, texts.how)),
-      ),
-    );
+    const how = t('Jak to działa?');
+    const openHow = () => noteWindow({ look: 'list', label: texts.title, title: how }, h('p', { text: texts.intro }), texts.how.map((line) => h('p', { text: line })));
+    fill(card, patronPart(), votePart(), h('div', { class: 'notice-ways' }, wayButton('help', how, null, openHow)));
   }
 
   card.reload = () =>
@@ -156,7 +133,7 @@ export function guildShrineCard() {
         render();
       })
       .catch((error) => {
-        if (!view) fill(card, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Kąciny.') }));
+        if (!view) fill(card, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Kąciny.') })));
       });
   card.reload();
   return card;
