@@ -1,0 +1,14 @@
+{
+  "id": "journal-hunts",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brass compass with an open lid in front of a rolled old map tied with a green ribbon, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02328096442159017
+  },
+  "images": 1
+}

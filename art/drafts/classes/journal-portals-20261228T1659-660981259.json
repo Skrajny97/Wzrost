@@ -1,0 +1,14 @@
+{
+  "id": "journal-portals",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round stone portal ring covered with moss, a swirling glowing blue-violet vortex inside it, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023182459860271877
+  },
+  "images": 1
+}

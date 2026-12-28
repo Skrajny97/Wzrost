@@ -1,0 +1,14 @@
+{
+  "id": "journal-towers",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one tall slender round stone tower with a pointed dark red roof, small glowing yellow windows and a little banner on top, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02336089898469713
+  },
+  "images": 1
+}

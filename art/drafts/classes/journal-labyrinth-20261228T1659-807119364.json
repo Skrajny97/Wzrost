@@ -1,0 +1,14 @@
+{
+  "id": "journal-labyrinth",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a square stone maze seen from above at an angle, high dark grey walls making a clear spiral path, a glowing turquoise crystal in its middle, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023377804965337118
+  },
+  "images": 1
+}

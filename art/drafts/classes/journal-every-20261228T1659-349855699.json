@@ -1,0 +1,14 @@
+{
+  "id": "journal-every",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an open leather-bound traveller's journal lying flat, cream pages with a tiny sketched map and a red wax seal, a brown quill resting across it, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023255610199398466
+  },
+  "images": 1
+}
