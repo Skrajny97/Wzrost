@@ -281,7 +281,7 @@ describe('the window of a note', () => {
 
   test('what goes of any materials, and which items of the Warsztat and of the jeweler count', async () => {
     board.slots[0].order = order(5, [good('material', 'any:rare', 'Materiał rzadki', 19, 16, { ...materials, takes: [{ name: 'Materiał rzadki', count: 16 }] })], { extra: true });
-    board.slots[1].order = order(6, [good('craft', 'sword', 'Miecz z Warsztatu, od poz. 60', 0, 1), good('jewel', 'amulet', 'Amulet od jubilera, od poz. 60', 0, 2)]);
+    board.slots[1].order = order(6, [good('craft', 'sword', 'Miecz z Warsztatu', 0, 1), good('jewel', 'amulet', 'Amulet od jubilera', 0, 2)]);
     const words = await openNote(2);
     assert.deepEqual(said(notes()[2], 'order-name'), ['16 materiałów rzadkich']);
     assert.ok(words.includes('Oddasz: 16 × Materiał rzadki.') && words.includes('Dodatkowe zlecenie nie daje Punktów Systemu.'), words);

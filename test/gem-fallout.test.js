@@ -123,10 +123,9 @@ describe('a gem falls out of an item lost, through the API', () => {
     assert.deepEqual(await minerals(), { emerald: 3 });
   });
 
-  // Since 3.12.2026 an item may be made below the character's level, for
-  // less; an order drawn since pays for the character's level and takes the
-  // Warsztat's items only from it up (goodStock and craftedFor).
-  test("an Osada's order of the Warsztat's items takes them only from its own level up", async () => {
+  // One hung before 0.8.102 kept the level it paid for; since then an item of
+  // any level counts (the author, 28.12.2026; goodStock and craftedFor).
+  test("an Osada's order of the Warsztat's items takes them of any level, the weakest first", async () => {
     await call('GET', '/api/settlement', { cookie });
     await (await db())
       .prepare("UPDATE characters SET settlement = json_remove(json_set(settlement, '$.board.slots[0].order.kind', 'craft', '$.board.slots[0].order.key', 'sword', '$.board.slots[0].order.count', 1, '$.board.slots[0].order.level', 30), '$.board.slots[0].order.more') WHERE id = ?")
@@ -134,17 +133,14 @@ describe('a gem falls out of an item lost, through the API', () => {
       .run();
     const shown = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement.board.slots[0].order;
     const order = await shown();
-    assert.equal(order.label, 'Miecz z Warsztatu, od poz. 30');
-    const low = await inBag(sword({ crafted: true, level: 29 }));
-    assert.equal((await shown()).have, 0);
-    const short = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
-    assert.equal(short.status, 409, JSON.stringify(short.data));
-    const right = await inBag(sword({ crafted: true, rarity: 'rare', level: 30 }));
-    assert.equal((await shown()).have, 1);
+    assert.equal(order.label, 'Miecz z Warsztatu');
+    const strong = await inBag(sword({ crafted: true, rarity: 'rare', level: 30 }));
+    const weak = await inBag(sword({ crafted: true, level: 3 }));
+    assert.equal((await shown()).have, 2);
     const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
     assert.equal(done.status, 200, JSON.stringify(done.data));
     const left = (await (await db()).prepare('SELECT id FROM items WHERE character_id = ?').bind(id).all()).results.map((item) => item.id);
-    assert.ok(left.includes(low) && !left.includes(right), JSON.stringify(left));
+    assert.ok(left.includes(strong) && !left.includes(weak), JSON.stringify(left));
   });
 
   test('thrown away, its gem goes back too', async () => {

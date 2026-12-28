@@ -28,6 +28,7 @@ import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpe
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
+import { barFrame, markBar, markRoom, nameList, showMarked } from '../marking.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { bust } from './select.js';
 import { bagListing } from '../market-sell.js';
@@ -938,6 +939,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           onClick: () => {
             selling = new Set();
             render();
+            showMarked(container.querySelector('.bag--sale'));
           },
         }),
       salvage && h('button', { type: 'button', class: 'button button--world button--small', text: t('Rozbierz kilka'), onClick: () => salvageManySheet() }),
@@ -950,10 +952,10 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // tap marks one for the scrapper or takes its mark off, in the look of
   // "Rozbierz kilka" (a frame with a glow and a tick). A favourite stays dim
   // with its star, and a tap on it says why. The bar at the bottom of the
-  // screen, over the tabs, says how many are marked and sells them for the
-  // gold of their cards, with the Skup złomu's bonus, once the player
-  // confirms; "Anuluj" leaves the mode, and so does the sale. The words are
-  // the Skup złomu's (data/buildings.json: `pick`).
+  // screen (marking.js) says how many are marked and which, and sells them for
+  // the gold of their cards, with the Skup złomu's bonus, once the player
+  // confirms; "Anuluj" leaves the mode, and so does the sale. The words of the
+  // sale are the Skup złomu's (data/buildings.json: `pick`).
   function saleSection(bag, count) {
     const pick = state.content.scrapperPick;
     // The marks of items no longer in the bag (sold, worn or put away
@@ -961,15 +963,12 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const open = new Set(bag.filter((item) => !item.favorite).map((item) => item.id));
     for (const id of selling) if (!open.has(id)) selling.delete(id);
     const marked = () => bag.filter((item) => selling.has(item.id));
-    const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
-    const sell = h('button', { type: 'button', class: 'button button--world sale-bar-sell', onClick: (event) => sellMarked(event.currentTarget, marked()) });
-    const update = () => {
-      const items = marked();
-      const gold = items.reduce((total, item) => total + item.price, 0);
-      sum.textContent = items.length > 0 ? filled(pick.marked, { count: formatNumber(items.length) }) : pick.none;
-      sell.textContent = items.length > 0 ? filled(pick.sell, { count: formatNumber(items.length), gold: formatNumber(gold) }) : pick.sellNone;
-      sell.disabled = items.length === 0;
-    };
+    const bar = markBar({
+      names: () => marked().map(itemTitle),
+      go: h('button', { type: 'button', class: 'button button--system', 'data-bag-sale': 'sell', onClick: (event) => sellMarked(event.currentTarget, marked()) }),
+      goText: (count) => (count > 0 ? filled(pick.sell, { gold: formatNumber(marked().reduce((total, item) => total + item.price, 0)) }) : pick.sellNone),
+      onCancel: leaveSale,
+    });
     const tile = (item) => {
       const favorite = Boolean(item.favorite);
       const button = h(
@@ -998,7 +997,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
             if (selling.has(item.id)) selling.delete(item.id);
             else selling.add(item.id);
             button.setAttribute('aria-pressed', String(selling.has(item.id)));
-            update();
+            bar.update();
           },
         },
         itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
@@ -1009,21 +1008,17 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       );
       return h('li', {}, itemTip(button, item));
     };
-    update();
-    return h(
-      'section',
-      { class: 'bag bag--sale bag--pack ornate', 'aria-labelledby': 'bag-title' },
-      h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
-      h('p', { class: 'bag-note', text: pick.hint }),
-      bag.length > 1 && sortRow('items'),
-      bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortedTiles('items', bag, tile)),
-      bag.some((item) => item.favorite) && h('p', { class: 'muted', text: pick.favorites }),
+    return markRoom(
       h(
-        'div',
-        { class: 'sale-bar' },
-        h('div', { class: 'sale-bar-head' }, sum, h('button', { type: 'button', class: 'button button--world button--small', text: pick.cancel, onClick: leaveSale })),
-        sell,
+        'section',
+        { class: 'bag bag--sale bag--pack ornate', 'aria-labelledby': 'bag-title' },
+        h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
+        h('p', { class: 'bag-note', text: pick.hint }),
+        bag.length > 1 && sortRow('items'),
+        bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortedTiles('items', bag, tile)),
+        bag.some((item) => item.favorite) && h('p', { class: 'muted', text: pick.favorites }),
       ),
+      bar.node,
     );
   }
 
@@ -1099,41 +1094,6 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         ),
       ),
     ];
-  }
-
-  // A part's card: what it is and what the Warsztat makes of it, and as
-  // many pieces as chosen, one to start with as on every card of the bag's
-  // goods, for the Targowisko and the Skrzynia Konta (#376).
-  function partSheet(part) {
-    const art = materialSprite(part.id);
-    const title = h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name });
-    const meta = h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(part.count) }) });
-    const workshop = state.character.professions?.workshop;
-    let count = 1;
-    const pieces = piecesPicker(part.count, t('Ile sztuk'), (next) => set(next));
-    const toChest = chestPut({ kind: 'part', id: part.id, name: part.name }, () => count);
-    function set(next) {
-      count = Math.min(part.count, Math.max(1, next));
-      pieces.show(count);
-      toChest?.show(count);
-    }
-    set(count);
-    openSheet(
-      h(
-        'div',
-        { class: 'item-details' },
-        art ? h('div', { class: 'item-head' }, h('span', { class: 'item-art', vars: { '--rarity': part.color } }, art), h('div', {}, title, meta)) : [title, meta],
-        part.description && h('p', { class: 'sheet-text', text: part.description }),
-        h('p', { class: 'sheet-text', text: t('Z części Warsztat wykonuje przedmioty, a przy wymianie 10 części daje 1 część rzadszą.') }),
-      ),
-      workshop && h('a', { class: 'button button--world', href: '#/profesje/rzemieslnictwo', onClick: closeSheet, text: t('Do Warsztatu') }),
-      // The pieces only where something takes them, over the two buttons
-      // that take them.
-      (toChest || state.character.market) && pieces.node,
-      // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'part', key: part.id, name: part.name, rarity: part.rarity, count: part.count }, () => count),
-      toChest?.node,
-    );
   }
 
   // The gems and ores of Górnictwo, a slot for each, outside the bag's room
@@ -1597,6 +1557,43 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // told it within the last minute (achievements.js).
   checkAchievements(60000);
   return { update: render, tick: (now) => switchTicks.forEach((update) => update(now)) };
+}
+
+// A part's card: what it is and what the Warsztat makes of it, and as
+// many pieces as chosen, one to start with as on every card of the bag's
+// goods, for the Targowisko and the Skrzynia Konta (#376). From the bag and from
+// the Stół rozbiórki (craft-table.js), which shows also those the character has
+// none of: of them only what they are.
+export function partSheet(part) {
+  const art = materialSprite(part.id);
+  const title = h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name });
+  const meta = h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(part.count) }) });
+  const workshop = state.character.professions?.workshop;
+  let count = 1;
+  const pieces = piecesPicker(part.count, t('Ile sztuk'), (next) => set(next));
+  const toChest = part.count > 0 && chestPut({ kind: 'part', id: part.id, name: part.name }, () => count);
+  function set(next) {
+    count = Math.min(part.count, Math.max(1, next));
+    pieces.show(count);
+    if (toChest) toChest.show(count);
+  }
+  set(count);
+  openSheet(
+    h(
+      'div',
+      { class: 'item-details' },
+      art ? h('div', { class: 'item-head' }, h('span', { class: 'item-art', vars: { '--rarity': part.color } }, art), h('div', {}, title, meta)) : [title, meta],
+      part.description && h('p', { class: 'sheet-text', text: part.description }),
+      h('p', { class: 'sheet-text', text: t('Z części Warsztat wykonuje przedmioty, a przy wymianie 10 części daje 1 część rzadszą.') }),
+    ),
+    workshop && h('a', { class: 'button button--world', href: '#/profesje/rzemieslnictwo', onClick: closeSheet, text: t('Do Warsztatu') }),
+    // The pieces only where something takes them, over the two buttons
+    // that take them.
+    part.count > 0 && (toChest || state.character.market) && pieces.node,
+    // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
+    part.count > 0 && bagListing({ kind: 'part', key: part.id, name: part.name, rarity: part.rarity, count: part.count }, () => count),
+    toChest && toChest.node,
+  );
 }
 
 // What the page says when a favourite item is refused, as the server does
@@ -2328,11 +2325,13 @@ function salvageSection(item, busy) {
 // one, and one call takes the marked ones apart. Items of a rarity the Stół
 // rozbiórki does not take yet stay dim. Each kind of part takes one place in
 // the table's queue; the parts and the time are as one by one. In a sheet
-// from the bag, or `inline` on the table's own screen (the author:
-// "rozbieranie przedmiotów dostepne tez z pozycji stolu rozbiorki"); `back`
-// shows the sheet again after the question "Rozebrać?" was turned down,
-// with the marks still there. Returns the picker's nodes and the update of
-// its sum, to call once they are in place.
+// from the bag, or on the table's own screen (the author: "rozbieranie
+// przedmiotów dostepne tez z pozycji stolu rozbiorki"), where `onCancel` leaves
+// the marking, `onSent` hears that the items are on their way to the table
+// (true), or that it refused them (false), and the sum stands in the marking's
+// bar (`bar`, marking.js); `back` shows the sheet again after the question
+// "Rozebrać?" was turned down, with the marks still there. Returns the picker's
+// nodes and the update of its sum, to call once they are in place.
 // A marked item stands out with a frame and a glow, and the bar under the
 // grid (at the sheet's bottom, in sight) describes the item marked last as
 // its card does and names all the marked ones (the author, 10.11.2026: "Dodac
@@ -2340,7 +2339,7 @@ function salvageSection(item, busy) {
 // pokazuje wcale i można się pomylić"); the question before taking them
 // apart names them too. A favourite is not taken apart (favorites.js): its
 // tile is dim, with its star, and a tap on it says why.
-export function salvagePicker(marked, { inline = false, back = null } = {}) {
+export function salvagePicker(marked, { back = null, onCancel = null, onSent = null } = {}) {
   const { crafting } = state.character;
   const bag = state.character.bag.filter((item) => item.salvage);
   for (const item of bag) if (item.favorite) marked.delete(item.id);
@@ -2364,36 +2363,42 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     for (const { salvage } of items) for (const one of salvage.minerals ?? []) minerals.set(one.id, { ...one, count: (minerals.get(one.id)?.count ?? 0) + one.count });
     return [...minerals.values()];
   };
-  const summary = h('p', { class: 'sheet-text', role: 'status' });
+  const summary = h('p', { class: onCancel ? 'salvage-sum' : 'sheet-text', role: onCancel ? null : 'status' });
+  // How many are marked, in the head of the marking's bar.
+  const sum = onCancel && h('p', { class: 'sale-bar-sum', role: 'status' });
   const roomNote = h('p', { class: 'region-warning', hidden: true });
-  const takeApart = h('button', { type: 'button', class: 'button button--world', onClick: (event) => go(event.currentTarget) });
+  const takeApart = h('button', { type: 'button', class: `button button--${onCancel ? 'system' : 'world'}`, onClick: (event) => go(event.currentTarget) });
   const described = h('div', { class: 'salvage-last', 'aria-live': 'polite', hidden: true });
-  const named = h('p', { class: 'salvage-names', hidden: true });
+  const named = h('p', { class: onCancel ? 'mark-names' : 'salvage-names', hidden: true });
+  const coloured = (item) => h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) });
   const update = () => {
     const items = chosen();
     const parts = partsOf(items);
     const shown = items.find((item) => item.id === last) ?? items.at(-1);
     described.hidden = !shown;
     fill(described, shown && salvageCard(shown));
-    named.hidden = items.length < 2;
+    named.hidden = items.length < (onCancel ? 1 : 2);
     fill(
       named,
-      items.length > 1 && [
-        `${t('Do rozbiórki:')} `,
-        items.map((item, index) => [index > 0 && ', ', h('span', { class: 'item-name', vars: { '--rarity': item.color }, text: itemTitle(item) })]),
+      !named.hidden && [
+        !onCancel && `${t('Do rozbiórki:')} `,
+        onCancel ? nameList(items.map(coloured)) : items.map((item, index) => [index > 0 && ', ', coloured(item)]),
       ],
     );
+    const none = t('Nic jeszcze nie zaznaczono.');
+    if (sum) sum.textContent = items.length === 0 ? none : t('Zaznaczone: {count}', { count: formatNumber(items.length) });
     fill(
       summary,
       items.length === 0
-        ? t('Nic jeszcze nie zaznaczono.')
+        ? !sum && none
         : [
-            parts.length > 0 ? `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} ` : t('Zaznaczone: {count}', { count: formatNumber(items.length) }),
+            sum ? `${t('Stół zrobi z nich:')} ` : parts.length > 0 ? `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} ` : t('Zaznaczone: {count}', { count: formatNumber(items.length) }),
+            sum && parts.length === 0 && t('części'),
             parts.map(([part, { color, count }], index) => [
               index > 0 && ', ',
               h('span', { class: 'item-name', vars: { '--rarity': color }, text: `${part} ×${formatNumber(count)}` }),
             ]),
-            t(', w {time}.', { time: formatMinutes(minutesOf(items)) }),
+            t(', w {time}.', { time: formatMinutes(minutesOf(items)).replaceAll(' ', '\u00a0') }),
             mineralsOf(items).length > 0 && ` ${t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(mineralsOf(items)) })}`,
             chancesWords(items) && ` ${chancesWords(items)}`,
           ],
@@ -2582,11 +2587,13 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     await withButton(button, async () => {
       // The marks go with the items, back if the table turns them down.
       marked.clear();
+      onSent?.(true);
       let salvaged;
       try {
         ({ salvaged } = await call('POST', '/api/items/salvage', { ids: items.map((item) => item.id) }));
       } catch (error) {
         for (const item of items) marked.add(item.id);
+        onSent?.(false);
         throw error;
       }
       playSound('build');
@@ -2603,8 +2610,11 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       grid,
       dim && h('p', { class: 'muted', text: t('Przyciemnionych stół jeszcze nie bierze: ich rzadkość wymaga wyższego poziomu Stołu rozbiórki.') }),
       bag.some((item) => item.favorite) && h('p', { class: 'muted', text: t('Przedmiotów z gwiazdką stół nie rozbierze: to Twoje ulubione. Gwiazdkę zdejmiesz w karcie przedmiotu.') }),
-      h('div', { class: `salvage-bar${inline ? ' salvage-bar--inline' : ''}` }, described, named, summary, roomNote, takeApart),
+      // On the table's screen the item marked last under the tiles: in the bar it
+      // would hide them.
+      onCancel ? described : h('div', { class: 'salvage-bar' }, described, named, summary, roomNote, takeApart),
     ],
+    bar: onCancel && barFrame(sum, onCancel, takeApart, named, summary, roomNote),
     update,
   };
 }
