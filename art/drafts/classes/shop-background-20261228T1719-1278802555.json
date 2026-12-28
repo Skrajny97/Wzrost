@@ -1,0 +1,14 @@
+{
+  "id": "shop-background",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small painted canvas on a short wooden easel, the painting shows a night forest under a huge pale moon, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023182661694844564
+  },
+  "images": 1
+}

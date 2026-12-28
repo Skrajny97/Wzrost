@@ -1,0 +1,14 @@
+{
+  "id": "shop-frame",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an ornate square golden picture frame with a small red ruby in each corner, dark and empty inside, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023316367495218916
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "shop-aura",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a ring of swirling turquoise and golden magic flames with tiny sparks, empty dark middle, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023189047151565553
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "shop-mount",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brown leather horse saddle on a red blanket with golden trim and golden stirrups, seen from the side, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02330056193394131
+  },
+  "images": 1
+}

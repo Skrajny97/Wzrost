@@ -1,0 +1,14 @@
+{
+  "id": "shop-trail",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two boot footprints side by side glowing with golden and blue magic light, sparks rising from them, seen from above, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023356638195673626
+  },
+  "images": 1
+}
