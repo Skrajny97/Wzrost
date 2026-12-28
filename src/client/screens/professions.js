@@ -40,11 +40,13 @@ import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, 
 import { detailsFold, powerBox, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
+import { foldingRow } from '../folding-row.js';
+import { partRow } from '../part-row.js';
 import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { classArt } from '../class-art.js';
 import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
-import { anyoneTakes, collectAll, collectBox, doingText, endedCount, jobOf, nextRow, queueFull, sendWork, stopButton, workerName, workerState, workersOf, workersRow } from '../work-queue.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, jobOf, nextRow, queueFull, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
 import { choiceList } from '../choice-list.js';
@@ -153,28 +155,22 @@ export function hiddenRarities(rarities, professionId) {
   return h('p', { class: 'muted', text: t('Kolejne rzadkości: {list}', { list }) });
 }
 
-// `work`: the work in the genitive, "zbierania".
-export function levelCard(profession, work) {
-  const top = profession.xpToNext === 0;
+// A profession's level: which one of how many, its bar, and the lines under it (`work`: the
+// work in the genitive, "zbierania").
+const levelHead = (profession) => [h('strong', { text: t('Poziom {level}', { level: profession.level }) }), h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` })];
+const levelBar = ({ xp, xpToNext }) => h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${xpToNext === 0 ? 100 : (xp / xpToNext) * 100}%` } }));
+function levelLines(profession, work) {
   const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
-  const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
-  return h(
-    'section',
-    { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) },
-    h(
-      'p',
-      { class: 'profession-card-head' },
-      h('strong', { text: t('Poziom {level}', { level: profession.level }) }),
-      h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` }),
-    ),
-    h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
-    h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
+  return [
+    h('p', { class: 'muted', text: profession.xpToNext === 0 ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
     h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
     // The guild's Mechanika: every work here ends that much sooner, the
     // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
     haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
-  );
+  ];
 }
+export const levelCard = (profession, work) =>
+  h('section', { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) }, h('p', { class: 'profession-card-head' }, levelHead(profession)), levelBar(profession), levelLines(profession, work));
 
 // What the System still hides, as shadows: a row for each level that
 // shows them, with its words (`unknown(count)` names them: "2 nieznane
@@ -314,11 +310,10 @@ export function mountProfessions(container, { params, navigate }) {
   }
   let lockedScreenShown = null;
   let shownState = null;
-  // The Warsztat's tab: the workshop itself or its part exchange.
-  let workshopTab = 'workshop';
-  // The Szlifiernia's tab: the jewellery or the setting of gems.
-  let jewelTab = 'craft';
-  // The step of przemiana chosen in the Szlifiernia's tab (913 A), by its gem.
+  // The open part of the Rzemiosło or of the Jubilerstwo, by its id: the first one, the
+  // patterns, at every visit.
+  let openPart = null;
+  // The step of przemiana chosen in the Szlifiernia (913 A), by its gem.
   let transmuteChoice = null;
   // The items marked in the Przechowalnia, by id, whichever screen shows it.
   const storageMarks = new Set();
@@ -576,49 +571,62 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
-  // Under the works, two tabs: the Warsztat and its part exchange (the
-  // author: the exchange at the top as a tab, not at the very bottom).
-  function renderCrafting(character) {
-    const { list, workshop, storage } = character.professions;
-    const profession = list.find((candidate) => candidate.id === workshop.professionId);
-    const tab = (id, label) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'segmented-option',
-          'aria-pressed': workshopTab === id,
-          onClick: () => {
-            workshopTab = id;
-            render();
-          },
-        },
-        label,
-      );
+  // The Rzemiosło and the Jubilerstwo with their parts as small pictures in a row
+  // (part-row.js), in place of the tabs (3788 B, DECISIONS.md, „Rzemiosło i Jubilerstwo w
+  // kafelkach”). Over the row the works under way, an Awatar's in one row, and the level
+  // with the place in another, so that the patterns show at once on a phone too; right
+  // under it the open part, with how its work goes at the very bottom. `kind`, `card`,
+  // `test` and `work`: the works here, as works, testTools and levelLines take them.
+  // `parts`: the row's, each with `body()`, what it shows, and `about`, how it goes.
+  function inParts(character, { kind, card, test, work, profession, place, parts }) {
+    const open = parts.find((part) => part.id === openPart) ?? parts[0];
     fill(
       container,
-      backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'items', craftingCard),
-      testTools(character, 'items', t('Tryb testowy: wyrób skończy się od razu, z tym samym wynikiem.')),
-      h(
-        'div',
-        { class: 'segmented workshop-tabs', role: 'group', 'aria-label': workshop.place.name },
-        tab('workshop', t('Warsztat')),
-        tab('exchange', workshop.exchange.title),
-        storage && tab('storage', storageLabel(storage)),
-      ),
-      workshopTab === 'storage' && storage
-        ? storageCard(character)
-        : workshopTab === 'exchange'
-        ? atChest(character, ['part'], (mine) => partExchange(mine, workshop))
-        : [
-            placeCard(workshop.place),
-            levelCard(profession, t('wyrobu')),
-            atChest(character, ['part', 'resource'], (mine) => craftForm(mine, workshop)),
-            atChest(character, ['part', 'scroll'], (mine) => scrollForm(mine, mine.professions.workshop)),
-            workshop.steadyScroll && atChest(character, ['part', 'scroll'], (mine) => scrollForm(mine, mine.professions.workshop, 'steadyScroll')),
-          ],
+      backHeading(profession.name, place.name, HOME),
+      works(character, kind, card, { rows: true }),
+      testTools(character, kind, test),
+      foldingRow(`level-${profession.id}`, 'profession-level', [h('span', { class: 'profession-level-words' }, levelHead(profession)), levelBar(profession)], () => [levelLines(profession, work), placeCard(place)]),
+      partRow(parts, {
+        open: open.id,
+        label: place.name,
+        onPick: (id) => {
+          openPart = id;
+          render();
+        },
+      }),
+      h('div', { class: 'stack open-part', role: 'tabpanel', 'aria-label': open.name }, open.body(), open.about && howItWorks(null, open.about)),
     );
+  }
+
+  // The Warsztat with its patterns, the scrolls for the Kowadło, the parts' exchange and
+  // the Przechowalnia.
+  function renderCrafting(character) {
+    const { list, workshop, storage } = character.professions;
+    inParts(character, {
+      kind: 'items',
+      card: craftingCard,
+      test: t('Tryb testowy: wyrób skończy się od razu, z tym samym wynikiem.'),
+      work: t('wyrobu'),
+      profession: list.find((candidate) => candidate.id === workshop.professionId),
+      place: workshop.place,
+      parts: [
+        { id: 'workshop', name: t('Warsztat'), art: 'professions-crafting', body: () => atChest(character, ['part', 'resource'], (mine) => craftForm(mine, workshop)) },
+        {
+          id: 'scrolls',
+          name: t('Zwoje'),
+          art: 'workshop-scrolls',
+          body: () => ['scroll', 'steadyScroll'].filter((which) => workshop[which]).map((which) => atChest(character, ['part', 'scroll'], (mine) => scrollForm(mine, mine.professions.workshop, which))),
+        },
+        { id: 'exchange', name: workshop.exchange.title, art: 'workshop-parts', body: () => atChest(character, ['part'], (mine) => partExchange(mine, workshop)) },
+        ...(storage ? [storagePart(character)] : []),
+      ],
+    });
+  }
+
+  // The Przechowalnia, one for both, with how many items wait in it.
+  function storagePart(character) {
+    const count = character.professions.storage.items.length;
+    return { id: 'storage', name: t('Przechowalnia'), art: 'workshop-storage', count, said: count > 0 ? t('Przechowalnia ({count})', { count: formatNumber(count) }) : null, body: () => storageCard(character) };
   }
 
   // Who takes a new work (work-queue.js): the character at home or at a
@@ -631,14 +639,17 @@ export function mountProfessions(container, { params, navigate }) {
   // The works of `kind` here, by `card`: the character's and the Awatar's
   // under its name. A report to claim comes first. What the character does
   // elsewhere while no one can take this work the form says, locked
-  // (workerPicker).
-  function works(character, kind, card) {
+  // (workerPicker). With `rows` an Awatar's work under way stands in one row
+  // that unfolds its card (3788 B); the character's own stays open, for the
+  // Kulki Profesji over it.
+  function works(character, kind, card, { rows = false } = {}) {
     const { avatar } = character.professions;
     const activity = character.activity;
     const own = activity?.kind === kind ? card(activity, false) : null;
     // Each Awatar's (the second's too, 1066) under its name.
     const theirs = (one, which) => {
       const work = one?.activity?.kind === kind ? one.activity : null;
+      if (work && rows && !activityFinished(work)) return { finished: false, element: workRow(work, one.name, which, card) };
       return work && { finished: activityFinished(work), element: h('section', { class: 'stack', 'aria-label': one.name }, h('h2', { class: 'section-title', text: one.name }), card(work, which)) };
     };
     const ownDone = activity?.kind === kind && activityFinished(activity);
@@ -649,6 +660,28 @@ export function mountProfessions(container, { params, navigate }) {
     const waits = ended && all.every((one) => !one.finished) && systemPanel(t('Gotowe zlecenia czekają na odbiór.'), claimButton(false));
     // A report to claim comes first, the character's before the Awatars'.
     return [waits, ...all.filter((one) => one.finished).map((one) => one.element), ...all.filter((one) => !one.finished).map((one) => one.element)];
+  }
+
+  // An Awatar's work under way in one row: what is made, by whom, how long yet
+  // and how far it is; under it, once unfolded, its whole card.
+  function workRow(activity, name, avatar, card) {
+    const countdown = h('span', { class: 'work-row-left', 'aria-live': 'off' });
+    const progress = h('span', { class: 'bar-fill bar-fill--system' });
+    const timer = { activity, countdown, progress, skipper: { update() {} } };
+    timers.push(timer);
+    showTimer(timer, serverNow());
+    const [art] = activity.scroll ? [scrollArt(activity.base.id, 32)] : workArt(activity);
+    return foldingRow(
+      `work-${avatar}`,
+      'work-row',
+      [
+        h('span', { class: 'work-row-art', 'aria-hidden': 'true' }, art),
+        h('span', { class: 'work-row-text' }, h('strong', { text: name }), h('span', { text: workText(activity) })),
+        countdown,
+        h('span', { class: 'work-row-bar', 'aria-hidden': 'true' }, progress),
+      ],
+      () => card(activity, avatar),
+    );
   }
 
   // The one Awatar by its whole name, „Awatar Systemu”, the two of them
@@ -1564,13 +1597,13 @@ export function mountProfessions(container, { params, navigate }) {
     return h(
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'patterns-title', 'data-guide': 'workshop-patterns' },
-      h('h2', { class: 'section-title', id: 'patterns-title', text: t('Wzory') }),
+      h('h2', { class: 'visually-hidden', id: 'patterns-title', text: t('Wzory') }),
+      steps,
       stockStrip(t('Twoje części i zasoby'), [
         ...stockOf(rarities.map((each) => ownPart(each.part.id) ?? { ...each.part, count: 0 }), (part) => materialIcon(part.id, 24)),
         ...(state.content.resources ?? []).map(({ id, name }) => ({ id, art: resourceArt(id, 24), name, count: character.resources[id] ?? 0, chest: inChest('resource', id) })),
       ]),
       who.element,
-      steps,
       fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }), rarityRow, hiddenRarities(workshop.rarities, 'crafting'), needs, levelBox, picker),
     );
   }
@@ -1694,9 +1727,6 @@ export function mountProfessions(container, { params, navigate }) {
       t('Wymieniono {given} × {from} na {count} × {to}.', { given: formatNumber(exchanged.given), from: name(exchanged.from), count: formatNumber(exchanged.count), to: name(exchanged.partId) }),
     );
   }
-
-  // The tab of the Przechowalnia, with how many items wait in it.
-  const storageLabel = (storage) => (storage.items.length > 0 ? t('Przechowalnia ({count})', { count: formatNumber(storage.items.length) }) : t('Przechowalnia'));
 
   // The Przechowalnia (the author, 12.11.2026: "Niech w warsztacie będzie
   // przechowalnia niech to nie trafia od razu do plecaka i można od razu z
@@ -2544,67 +2574,40 @@ export function mountProfessions(container, { params, navigate }) {
     return workUnderWay(activity, t('Gotowanie w toku: {what}, {time}.', { what, time: formatMinutes(activity.minutes) }), t('Gotowanie'), cancel, avatar);
   }
 
-  // Jubilerstwo: the works under way, its tabs (the jewellery, the setting
-  // of gems, the przemiana and the Przechowalnia), the Systemowa Szlifiernia
-  // with how the chosen work goes folded under "Jak to działa?", the level
-  // and the tab's form.
+  // Jubilerstwo: the jewellery, the setting of gems, the przemiana and the Przechowalnia.
   function renderJewelcraft(character) {
     const { list, jewelcrafting, storage } = character.professions;
-    const profession = list.find((candidate) => candidate.id === jewelcrafting.professionId);
-    const setting = jewelTab === 'set';
-    const tab = (id, label) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'segmented-option',
-          'aria-pressed': jewelTab === id,
-          // The narrator's Górnictwo chapter points at the Oprawianie tab.
-          'data-guide': `jewel-tab-${id}`,
-          onClick: () => {
-            jewelTab = id;
-            render();
-          },
-        },
-        label,
-      );
-    fill(
-      container,
-      backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      // On the Oprawianie tab its form says why no one can work (setForm).
-      works(character, 'jewels', jewelsCard),
-      testTools(character, 'jewels', t('Tryb testowy: praca skończy się od razu, z tym samym wynikiem.')),
-      h(
-        'div',
-        { class: 'segmented workshop-tabs', role: 'group', 'aria-label': jewelcrafting.place.name },
-        tab('craft', t('Biżuteria')),
-        tab('set', t('Oprawianie')),
-        // The przemiana of gems (913 A): at once, so with no free worker too.
-        jewelcrafting.transmute && tab('transmute', t('Przemiana')),
-        storage && tab('storage', storageLabel(storage)),
-      ),
-      jewelTab === 'storage' && storage
-        ? storageCard(character)
-        : jewelTab === 'transmute' && jewelcrafting.transmute
-          ? [
-              placeCard(jewelcrafting.place, jewelcrafting.about.transmute),
-              transmuteForm({
-                chosen: transmuteChoice,
-                onChoose: (id) => {
-                  transmuteChoice = id;
-                  render();
-                },
-              }),
-            ]
-          : [
-              placeCard(jewelcrafting.place, setting ? jewelcrafting.about.set : jewelcrafting.about.craft),
-              levelCard(profession, t('pracy')),
-              // The Oprawianie's figure and „Z plecaka” show also with no
-              // one free, dim (21.11.2026).
-              atChest(character, ['mineral'], (mine) => (setting ? setForm : jewelForm)(mine, mine.professions.jewelcrafting)),
-            ],
-    );
+    const { about } = jewelcrafting;
+    const form = (made) => atChest(character, ['mineral'], (mine) => made(mine, mine.professions.jewelcrafting));
+    const parts = [
+      { id: 'craft', name: t('Biżuteria'), art: 'professions-jewelcrafting', about: about.craft, body: () => form(jewelForm) },
+      // The Oprawianie's figure and „Z plecaka” show also with no one free, dim
+      // (21.11.2026); its form says why no one can work then (setForm).
+      { id: 'set', name: t('Oprawianie'), art: 'lapidary-setting', about: about.set, body: () => form(setForm) },
+    ];
+    // The przemiana of gems (913 A): at once, so with no free worker too.
+    if (jewelcrafting.transmute) parts.push({ id: 'transmute', name: t('Przemiana'), art: 'lapidary-transmute', about: about.transmute, body: transmuting });
+    if (storage) parts.push(storagePart(character));
+    inParts(character, {
+      kind: 'jewels',
+      card: jewelsCard,
+      test: t('Tryb testowy: praca skończy się od razu, z tym samym wynikiem.'),
+      work: t('pracy'),
+      profession: list.find((candidate) => candidate.id === jewelcrafting.professionId),
+      place: jewelcrafting.place,
+      // The narrator's Górnictwo chapter points at the Oprawianie.
+      parts: parts.map((part) => ({ ...part, guide: `jewel-tab-${part.id}` })),
+    });
   }
+
+  const transmuting = () =>
+    transmuteForm({
+      chosen: transmuteChoice,
+      onChoose: (id) => {
+        transmuteChoice = id;
+        render();
+      },
+    });
 
   // The kinds of jewellery, the patterns of the kind chosen (those the
   // System still hides are shadows), the gem, which sets the rarity, how
@@ -2870,10 +2873,10 @@ export function mountProfessions(container, { params, navigate }) {
     return h(
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'jewels-title', 'data-guide': 'jewel-patterns' },
-      h('h2', { class: 'section-title', id: 'jewels-title', text: t('Wzory') }),
+      h('h2', { class: 'visually-hidden', id: 'jewels-title', text: t('Wzory') }),
+      steps,
       stockStrip(t('Twoje kamienie i kruszce'), stockOf(suppliesOf([rarities.map((each) => each.gem), rarities.map((each) => each.ore)]), (mineral) => mineralIcon(mineral.id), (mineral) => mineral.have)),
       who.element,
-      steps,
       fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Kamień') }), rarityRow, hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'), jewelcrafting.moved && h('p', { class: 'muted', text: jewelcrafting.moved }), levelBox, needs, picker),
     );
   }
