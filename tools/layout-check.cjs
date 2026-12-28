@@ -269,6 +269,8 @@ const SCREENS = [
   '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
+  // The Tablica's first page where NOTICE_TILES is on, elsewhere the gród.
+  '#/gildia/notice',
   '#/gildia/trials',
   '#/gildia/requests',
   '#/gildia/exchange',
@@ -408,6 +410,7 @@ const TRANSLATED = new Set([
   '#/gildia/siege',
   '#/gildia/expedition',
   '#/gildia/beast',
+  '#/gildia/notice',
   '#/gildia/trials',
   '#/gildia/requests',
   '#/gildia/exchange',

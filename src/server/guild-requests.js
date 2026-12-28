@@ -93,8 +93,10 @@ function goodsView(kind, key) {
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
 
-// A good's kind among the professions' (professionGoods): the Spiżarnia's by its group.
+// A good's kind among the professions' (professionGoods), the Spiżarnia's by its group,
+// and back, as it is kept.
 const kindAtWork = (kind, key) => (kind === 'pantry' ? content().pantryById[key].group : kind);
+const kindKept = (kind) => (Object.hasOwn(COLUMNS, kind) ? kind : 'pantry');
 const atWork = (row) => professionGoods({ level: row.level, professions: JSON.parse(row.professions ?? '{}') }, content());
 
 // Why the character may not ask for the goods yet, or null: its own Profesja does not get
@@ -119,7 +121,7 @@ function knownGoods(row) {
   };
   for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) if (entry.startsWith('material:')) add('material', entry.slice('material:'.length));
   for (const [key, count] of Object.entries(JSON.parse(row.materials ?? '{}'))) if (count > 0) add('material', key);
-  for (const { kind, key } of atWork(row)) add(Object.hasOwn(content().pantryById, key) ? 'pantry' : kind, key);
+  for (const { kind, key } of atWork(row)) add(kindKept(kind), key);
   for (const scroll of Object.keys(SCROLL_COLUMNS)) add('scroll', scroll);
   const order = [...Object.keys(COLUMNS).filter((kind) => kind !== 'pantry'), 'scroll', 'pantry'];
   const rank = (rarity) => content().rarities.findIndex((one) => one.id === rarity);

@@ -1,9 +1,9 @@
-// The Plecak's pockets and tiles (screens/character.js) for the windows that keep goods
+// The Plecak's pockets and tiles (screens/character.js) for the windows that sort goods
 // as it does: the Skrzynia Gildii (guild-chest.js; the author, 25.12.2026: „a cała
 // reszta kategorii była możliwa do działania tak jak w Plecaku”) and "Poproś gildię"
-// (guild-ask-window.js; the author, 28.12.2026: „klimatycznie karta Poproś gildię też
-// powinna pasować bardziej do reszty rzeczy”). The row of pockets, each with its picture
-// and how much is in it, the chosen one named under them, and a tile for each good.
+// (the author, 28.12.2026: „klimatycznie karta Poproś gildię też powinna pasować
+// bardziej do reszty rzeczy”). The row of pockets, each with its picture and how much is
+// in it, the chosen one named under them, and a tile for each good.
 
 import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
 import { materialIcon } from './craft-table.js';

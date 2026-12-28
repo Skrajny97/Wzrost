@@ -81,7 +81,7 @@ export async function openAskWindow(ask = {}, onAsked = null) {
     };
     openThing(one, goodArt(one, 28), [
       h('p', { class: 'sheet-text', text: filled(texts.have, { have: formatNumber(one.count) }) }),
-      h('div', { class: 'potion-pick' }, h('span', { class: 'potion-pick-name', text: texts.count }), amount.parts),
+      h('div', { class: 'potion-pick', role: 'group', 'aria-label': texts.count }, h('span', { class: 'potion-pick-name', text: texts.count }), amount.parts),
       h(
         'div',
         { class: 'sheet-actions' },
