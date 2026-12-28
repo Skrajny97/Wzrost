@@ -41,7 +41,7 @@ function stop(error) {
 readFeatures(varsOf());
 const plain = content();
 const { sets, smooth = null, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
-const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
+const stronger = (k, blow = k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * blow } });
 // The lowest level a creature is met at, by its lands.
 const metFrom = new Map();
 for (const area of plain.areas) {
@@ -81,12 +81,13 @@ function factorsOf(points) {
   }
   return new Map([...found].map(([id, ks]) => [id, Math.exp(ks.reduce((sum, k) => sum + k, 0) / ks.length)]));
 }
-function gameWith({ k = 1, hard = {}, hell = {}, ramp = null, lands = null }) {
+// `creatures`: each one's own times stronger, its HP and its blow apart.
+function gameWith({ k = 1, hard = {}, hell = {}, ramp = null, lands = null, creatures: own = null }) {
   const { balance, monstersById } = plain;
   // `ramp`: from ×1 in the lands of the level `from` to ×k in those of `to` and above.
   const factors = lands && factorsOf(lands);
   const kOf = (id) => (factors ? (factors.get(id) ?? 1) : ramp ? 1 + (ramp.k - 1) * Math.min(1, Math.max(0, ((metFrom.get(id) ?? 0) - ramp.from) / (ramp.to - ramp.from))) : k);
-  const creatures = k === 1 && !ramp && !lands ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(kOf(id))(one) : one])) };
+  const creatures = own ? { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack && own[id] ? stronger(...own[id])(one) : one])) } : k === 1 && !ramp && !lands ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(kOf(id))(one) : one])) };
   return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
 }
 const games = sets.map((set) => gameWith(set));
@@ -204,7 +205,7 @@ async function main() {
     const worn = await select(`SELECT character_id AS c, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${marks})`, ids);
     for (const one of batch) {
       const row = rows.get(one.character_id);
-      if (!row || row.level < BANDS[0][0]) continue;
+      if (!row || row.level < (smooth ? 11 : BANDS[0][0])) continue;
       const items = worn.filter((item) => item.c === one.character_id).map((item, index) => ({ id: `${index}`, equippedSlot: item.slot, ...JSON.parse(item.data) }));
       const options = JSON.parse(one.options ?? '{}');
       const character = engineCharacter({ ...row, id: 0 });
@@ -271,7 +272,7 @@ async function main() {
     // By narrower bands of levels: explorations lost of 100, and the best experience of an
     // exploration among the cells (a lost one gives none) against that of the first curve.
     for (const party of [false, true]) {
-      const steps = [[30, 39], [40, 49], [50, 59], [60, 69], [70, 84], [85, 99], [100, 124], [125, 199], ...(party ? [[200, 239], [240, 269], [270, 999]] : [[200, 249], [250, 999], [200, 999]])];
+      const steps = [[11, 15], [16, 20], [21, 25], [26, 29], [30, 39], [40, 49], [50, 59], [60, 69], [70, 84], [85, 99], [100, 124], [125, 199], ...(party ? [[200, 239], [240, 269], [270, 999]] : [[200, 249], [250, 999], [200, 999]])];
       console.log(`== Gładka krzywa, 4 h, ${party ? 'w Przymierzu' : 'bez Przymierza'}: przegrane ze 100; ${SMOOTH.map(([name]) => name).join(' / ')}; doświadczenie najlepszej wyprawy`);
       for (const band of steps) {
         const own = results.filter((one) => one.party === party && one.level >= band[0] && one.level <= band[1]);
