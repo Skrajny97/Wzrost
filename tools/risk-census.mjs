@@ -40,7 +40,7 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
-const { sets, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const { sets, smooth = null, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
 const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
 // The lowest level a creature is met at, by its lands.
 const metFrom = new Map();
@@ -48,14 +48,6 @@ for (const area of plain.areas) {
   const met = [...(area.encounters ?? []), ...(area.tough ?? [])].flatMap(({ monsters }) => monsters);
   for (const id of [...met, area.elite, area.champion].filter(Boolean)) metFrom.set(id, Math.min(area.minLevel, metFrom.get(id) ?? Infinity));
 }
-function gameWith({ k = 1, hard = {}, hell = {}, ramp = null }) {
-  const { balance, monstersById } = plain;
-  // `ramp`: from ×1 in the lands of the level `from` to ×k in those of `to` and above.
-  const kOf = (id) => (ramp ? 1 + (ramp.k - 1) * Math.min(1, Math.max(0, ((metFrom.get(id) ?? 0) - ramp.from) / (ramp.to - ramp.from))) : k);
-  const creatures = k === 1 && !ramp ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(kOf(id))(one) : one])) };
-  return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
-}
-const games = sets.map((set) => gameWith(set));
 // How strong the creatures of a land are: the middle of the HP and the blows of its average
 // fight, at its level.
 const blowOf = ({ damage, min, max }) => { const n = damage ?? [min, max]; return Array.isArray(n) ? (n[0] + n[1]) / 2 : n; };
@@ -71,10 +63,39 @@ function strengthOf(area) {
   }
   return Math.sqrt((sum.hp / sum.weight) * (sum.blow / sum.weight));
 }
+// `lands`: each land's strength from a curve of points ([[level, strength], ...], straight between
+// them on the logarithm's scale, the ends' own beyond them), as how many times stronger each of
+// its creatures gets, HP and blow alike; one of several lands takes their middle.
+const onCurve = (points, level) => {
+  const at = points.findIndex(([one]) => one >= level);
+  if (at <= 0) return points.at(at)[1];
+  const [[from, low], [to, high]] = [points[at - 1], points[at]];
+  return Math.exp(Math.log(low) + ((Math.log(high) - Math.log(low)) * (level - from)) / (to - from));
+};
+function factorsOf(points) {
+  const found = new Map();
+  for (const area of plain.areas.filter((one) => !one.safe && one.maxLevel >= points[0][0])) {
+    const k = Math.log(onCurve(points, area.maxLevel) / strengthOf(area));
+    const met = [...(area.encounters ?? []), ...(area.tough ?? [])].flatMap(({ monsters }) => monsters);
+    for (const id of new Set([...met, area.elite, area.champion].filter((one) => typeof one === 'string'))) found.set(id, [...(found.get(id) ?? []), k]);
+  }
+  return new Map([...found].map(([id, ks]) => [id, Math.exp(ks.reduce((sum, k) => sum + k, 0) / ks.length)]));
+}
+function gameWith({ k = 1, hard = {}, hell = {}, ramp = null, lands = null }) {
+  const { balance, monstersById } = plain;
+  // `ramp`: from ×1 in the lands of the level `from` to ×k in those of `to` and above.
+  const factors = lands && factorsOf(lands);
+  const kOf = (id) => (factors ? (factors.get(id) ?? 1) : ramp ? 1 + (ramp.k - 1) * Math.min(1, Math.max(0, ((metFrom.get(id) ?? 0) - ramp.from) / (ramp.to - ramp.from))) : k);
+  const creatures = k === 1 && !ramp && !lands ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(kOf(id))(one) : one])) };
+  return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
+}
+const games = sets.map((set) => gameWith(set));
+const SMOOTH = [['zwykła', 0, false], ['Trudna', 0, true], ['Trudna −10', 2, true], ['Piekielna', 0, 'hell'], ['−10', 2, 'hell'], ['−20', 4, 'hell'], ['−30', 6, 'hell']];
+const curves = smooth ? smooth.map((set) => gameWith(set)) : [];
 function placesOf(character) {
   const open = plain.areas.filter((area) => !area.safe && engine.areaOpenFor(area, character.classLevel, null, plain));
   const own = open.findIndex((area) => area.maxLevel >= character.level);
-  return { najwyższa: open.at(-1) ?? null, własna: open[own] ?? null, niższa: own > 0 ? open[own - 1] : null };
+  return { open, najwyższa: open.at(-1) ?? null, własna: open[own] ?? null, niższa: own > 0 ? open[own - 1] : null };
 }
 
 // One character: its trips, by set, place, difficulty, length and company.
@@ -114,14 +135,23 @@ function play({ self, row, items: worn, activity }) {
   };
   // How many times stronger creatures it stands (its blows and HP alike).
   let [low, high] = [0.25, 32];
-  for (let step = 0; step < 7; step++) {
+  for (let step = 0; step < (smooth ? 0 : 7); step++) {
     const middle = Math.sqrt(low * high);
     if (go(gameWith({ k: middle }), places.własna, 240, false, companions, 6, 'hold').lost >= 3) high = middle; else low = middle;
+  }
+  // Each curve of `smooth` on the lands the character has: the highest, and those two, four and
+  // six lands (10, 20 and 30 levels) below.
+  if (smooth) {
+    const cells = curves.map((game) => SMOOTH.map(([, below, hard]) => {
+      const area = places.open.at(-1 - below);
+      return area ? go(game, area, 240, hard, companions, trips, `smooth:${below}`) : null;
+    }));
+    return { level: lead.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, cells };
   }
   const rows = [];
   for (const [index, set] of sets.entries()) {
     if (set.party && !trip) continue;
-    for (const [place, area] of Object.entries(places)) {
+    for (const [place, area] of Object.entries(places).filter(([one]) => one !== 'open')) {
       if (!area || (index > 0 && place === 'niższa' && !set.hard && !set.hell)) continue;
       if (place === 'własna' && area === places.najwyższa) { continue; }
       for (const [name, hard] of DIFFS.filter(([one]) => !set.only || set.only.includes(one))) {
@@ -236,6 +266,28 @@ async function main() {
       const middle = (of) => Math.exp(near.reduce((sum, one) => sum + one.weight * Math.log(of(one)), 0) / whole);
       console.log(`  ${level}: ×${middle((one) => one.stands).toFixed(2)}; ×${share(0.25).toFixed(2)}; ${near.length}; siła ${middle((one) => one.power).toFixed(0)}; najwyższa kraina ${middle((one) => one.top).toFixed(0)}`);
     }
+  }
+  if (smooth) {
+    // By narrower bands of levels: explorations lost of 100, and the best experience of an
+    // exploration among the cells (a lost one gives none) against that of the first curve.
+    const steps = [[30, 39], [40, 49], [50, 59], [60, 69], [70, 84], [85, 99], [100, 124], [125, 199], [200, 229], [230, 254], [255, 279], [280, 999]];
+    for (const party of [false, true]) {
+      console.log(`== Gładka krzywa, 4 h, ${party ? 'w Przymierzu' : 'bez Przymierza'}: przegrane ze 100; ${SMOOTH.map(([name]) => name).join(' / ')}; doświadczenie najlepszej wyprawy`);
+      for (const band of steps) {
+        const own = results.filter((one) => one.party === party && one.level >= band[0] && one.level <= band[1]);
+        if (own.length < LEAST) { console.log(`  ${bandName(band)}: za mało`); continue; }
+        const lost = (one, set, cell) => (one.cells[set][cell] ? one.cells[set][cell].lost / one.cells[set][cell].all : null);
+        const weaker = [...own].sort((a, b) => lost(b, 0, 3) - lost(a, 0, 3)).slice(0, Math.ceil(own.length / 2));
+        const best = (one, set) => Math.max(...one.cells[set].filter(Boolean).map((cell) => (cell.xp / cell.all) * (1 - cell.lost / cell.all)));
+        console.log(`  Poziomy ${bandName(band)}: ${own.length}`);
+        for (const [set, { name }] of smooth.entries()) {
+          const cells = (crowd) => SMOOTH.map((_, cell) => { const list = crowd.map((one) => lost(one, set, cell)).filter((one) => one !== null); return list.length >= LEAST ? `${Math.round(100 * mean(list, (one) => one))}` : '-'; }).join(' / ');
+          const pace = own.filter((one) => best(one, 0) > 0 && best(one, set) > 0);
+          console.log(`    ${name.padEnd(12)} ${cells(own)}${weaker.length >= LEAST ? `; słabsza połowa ${cells(weaker)}` : ''}; XP ×${pace.length >= LEAST ? Math.exp(mean(pace, (one) => Math.log(best(one, set) / best(one, 0)))).toFixed(2) : '-'}`);
+        }
+      }
+    }
+    return;
   }
   for (const party of [false, true]) {
   console.log(`== Te same postacie, każda na swoich krainach: ${results.filter((one) => one.party === party).length} (${party ? 'z Przymierzem, w składzie, w którym poszły' : 'bez Przymierza'}); przegrane ze 100, w nawiasie HP tych, które wróciły`);
