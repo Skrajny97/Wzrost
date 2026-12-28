@@ -24602,7 +24602,7 @@ Autor: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera, 
 1. **Teraz** miejsce uzdrowiciela zajmuje Kleryk bez ewolucji, z linii Uzdrowiciela albo Kapłana. Inkwizytor i jego dalsze formy (Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios) siadają wśród atakujących. Mówi o tym `except` przy miejscu w `data/guilds.json` (`map.teams.seats`): pierwsza forma linii, która tego miejsca nie zajmie (`canTakeSeat` w `src/engine/guild-teams.js`).
 2. **Kto zmieni ścieżkę w pełnej drużynie,** zostaje w niej, ale drużyna czeka na uzdrowiciela, dopóki ktoś nie zrobi miejsca.
 3. **W grze 28.12.2026 rano** (`tools/roles-census.mjs`): 45 drużyn i 93 osoby, 6 drużyn z obrońcą i uzdrowicielem. W żadnej z nich uzdrowicielem nie był sam Inkwizytor, więc zmiana żadnej gotowej drużyny nie zatrzymuje. Był nim w 4 niepełnych.
-4. **Obrońcą dalej może być każdy Wojownik,** choć Barbarzyńca i Gladiator głównie biją. Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny. Do decyzji autora.
+4. **Obrońcą dalej może być każdy Wojownik,** także Barbarzyńca i Gladiator, choć głównie biją (autor 28.12.2026: „Każdy Wojownik ma być”). Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny.
 
 ## Labirynt bez „Odbierz Artefakty” (28.12.2026, od 0.8.100)
 
