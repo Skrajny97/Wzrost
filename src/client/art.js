@@ -972,6 +972,12 @@ export const SPRITES = {
     size: 48,
     ids: ['frame', 'background', 'aura', 'trail', 'mountSkin', 'pet', 'outfit', 'campStyle', 'space'],
   },
+  // The sizes of Artefakty on the pockets of the Skrytka (screens/core.js), 48×48, drawn in
+  // PixelLab in the professions' style: three, two or one crystal, as many as the sockets.
+  'core-sizes': {
+    size: 48,
+    ids: ['all', 'large', 'medium', 'small'],
+  },
   // The gems and ores of Górnictwo (data/professions.json, minerals), 32×32,
   // drawn in PixelLab (545).
   minerals: {
@@ -1157,6 +1163,9 @@ export const SPRITES = {
       'lapidary-transmute',
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
+      // The two Wieże (tower-board.js).
+      'towers-solo',
+      'towers-party',
       // And the two parts' of the Dziennik and of "Co nowego?" (screens/journal.js, news.js).
       'journal-reports',
       'journal-system',
@@ -1943,6 +1952,7 @@ export function iconArt(id, size, fallback) {
 export const goldArt = (size) => iconArt('gold', size, 'coin');
 export const journalArt = (kind) => sprite('journal', kind, 'journal-art');
 export const shopArt = (kind) => sprite('shop', kind, 'shop-part-art');
+export const coreSizeArt = (size) => sprite('core-sizes', size, 'core-size-art');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
 // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
 export const riftShardArt = (size) => iconArt('rift-shard', size, 'star');

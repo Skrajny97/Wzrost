@@ -333,6 +333,8 @@ test('every sprite on the list has its file at its size, and every class has its
     journal: ['all', 'hunts', 'portals', 'towers', 'labyrinth', 'work'],
     // The parts of the Sklep Systemu, by the kind of their goods (3809).
     shop: [...new Set(data('cosmetics').items.map((item) => item.kind)), 'space'],
+    // The sizes of Artefakty on the Skrytka's pockets (screens/core.js).
+    'core-sizes': ['all', 'large', 'medium', 'small'],
     // Górnictwo's gems and ores.
     minerals: data('professions').minerals.map((mineral) => mineral.id),
     // Rybołówstwo's fish.
@@ -449,6 +451,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
       // The Tablica zleceń's two (screens/settlement.js, BOARD_TABS).
       ...['orders', 'wanted'].map((id) => `board-${id}`),
+      // The two Wieże (tower-board.js).
+      ...data('towers').towers.map((tower) => `towers-${tower.id}`),
       // The parts of the Karczma, the Chata zielarki and the Garbarnia (part-row.js).
       ...['mug', 'companions', 'food'].map((id) => `tavern-${id}`),
       ...['buy', 'sell'].map((id) => `herbalist-${id}`),

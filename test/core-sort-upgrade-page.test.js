@@ -84,7 +84,15 @@ const group = (className) => stash().find((node) => node.classList.contains(clas
 const options = (className) => group(className)?.find((node) => node.classList.contains('segmented-option')) ?? [];
 const sorts = () => options('bag-sort-options').map((one) => one.textContent);
 const sorted = () => options('bag-sort-options').filter((one) => one.getAttribute('aria-pressed') === 'true').map((one) => one.textContent);
-const names = () => stash().find((node) => node.classList.contains('core-artifact')).map((card) => card.find((node) => node.classList.contains('item-name'))[0].textContent);
+const tiles = () => stash().find((node) => node.classList.contains('core-tile'));
+// Each tile's Artefakt, with its upgrade in the corner.
+const names = () => tiles().map((tile) => [tile.getAttribute('title'), ...tile.find((node) => node.classList.contains('slot-level')).map((node) => node.textContent)].join(' '));
+const pocket = async (text) => {
+  const [one] = stash().find((node) => node.classList.contains('bag-pocket') && node.getAttribute('aria-label') === text);
+  assert.ok(one, text);
+  one.click();
+  await settled();
+};
 const tap = async (className, text) => {
   const option = options(className).find((one) => one.textContent === text);
   assert.ok(option, text);
@@ -100,7 +108,7 @@ const STASH = [
   artifact(7, 'medium', 'fire', 'epic', 'Średni Artefakt ognia'),
 ];
 
-test('the Skrytka sorts by the game\'s order, by rarity and by element; the order goes with the size tab and stays', async () => {
+test('the Skrytka sorts by the game\'s order, by rarity and by element; the order goes with the pocket of a size and stays', async () => {
   core = view([], STASH);
   await open();
   assert.deepEqual(sorts(), ['Kolejność', 'Rzadkość', 'Żywioł']);
@@ -117,11 +125,11 @@ test('the Skrytka sorts by the game\'s order, by rarity and by element; the orde
   await tap('bag-sort-options', 'Żywioł');
   assert.deepEqual(names(), ['Średni Artefakt ognia', 'Duży Artefakt ognia', 'Średni Artefakt mrozu', 'Duży Artefakt wody', 'Mały Artefakt wody']);
 
-  // With a size's tab, its Artefakty alone in the order chosen.
-  await tap('core-tabs', 'Duże (2)');
+  // With a size's pocket, its Artefakty alone in the order chosen.
+  await pocket('Duże: 2 Artefakty');
   assert.deepEqual(sorted(), ['Żywioł']);
   assert.deepEqual(names(), ['Duży Artefakt ognia', 'Duży Artefakt wody']);
-  await tap('core-tabs', 'Wszystkie (5)');
+  await pocket('Wszystkie: 5 Artefaktów');
   holder.remove();
 
   // Opened again: the order chosen stays.
@@ -186,14 +194,19 @@ test('"Ulepsz" leaves the absorbed Artefakt\'s sheet open with the next level, i
     dialog.close();
     holder.remove();
 
-    // "Ulepsz" in the Skrytka opens no sheet; the list stays as it was.
+    // An Artefakt of the Skrytka too: its tile opens the same sheet, which stays open.
     core = view([], [artifact(2, 'medium', 'frost', 'rare', 'Średni Artefakt mrozu'), artifact(3, 'small', 'water', 'rare', 'Mały Artefakt wody')], 9);
     upgraded = view([], [artifact(2, 'medium', 'frost', 'rare', 'Średni Artefakt mrozu', 1), artifact(3, 'small', 'water', 'rare', 'Mały Artefakt wody')], 7);
     await open();
-    stash().find((node) => node.classList.contains('core-upgrade'))[0].click();
+    tiles()[0].click();
+    await settled();
+    assert.equal(dialog.open, true);
+    upgrade().click();
     await settled();
     assert.deepEqual(sent.at(-1), { path: '/api/core/upgrade', body: { id: 2 } });
-    assert.equal(dialog.open, false);
+    assert.equal(dialog.open, true);
+    assert.equal(dialog.find((node) => node.classList.contains('item-name'))[0].textContent, 'Średni Artefakt mrozu +1');
+    dialog.close();
     assert.deepEqual(names(), ['Średni Artefakt mrozu +1', 'Mały Artefakt wody']);
   } finally {
     page.places.delete('#sheet');

@@ -7,8 +7,8 @@
 // elements, the gem set in it (in the Szlifiernia), the Odłamki and what
 // the whole Rdzeń gives; an absorbed Artefakt opens with a tap on its
 // sockets (Ulepsz, Rozpuść; 1.12.2026), and below the Artefakty of the
-// Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), with the tabs of their sizes
-// over the list. In the simplified mode (#341; the author, 15.12.2026: „W
+// Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), as tiles in a pocket for each
+// size. In the simplified mode (#341; the author, 15.12.2026: „W
 // trybie uproszczonym trzeba byłoby jakoś jeszcze uprościć Rdzeń.”) by the
 // Moc instead of its numbers: what the Rdzeń gives, what each Artefakt adds
 // or would add, „Wchłoń najlepsze” and „Ulepsz najlepiej” for a tap, the
@@ -17,10 +17,11 @@
 // numbers have the gem of the Rdzeń in them (16.12.2026). The words are
 // shown in the page's language (t(), i18n.js).
 
-import { labyrinthArt } from '../art.js';
+import { coreSizeArt, labyrinthArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
+import { pocketRow } from '../pockets.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { detailsFold, powerChange } from '../power.js';
@@ -32,36 +33,20 @@ import { artifactPlaceholder } from '../labyrinth.js';
 const ART = 32;
 const CORE_ART = 96;
 
-// The tabs over each list of Artefakty, in the look of the bag's (a player,
-// 29.11.2026: „w rdzeniu fajnie gdyby były zakładki (takie jak w
-// ekwipunku) na rdzenie i podział duże, średnie małe”): all of them, then
-// the large, the medium and the small ones (an Artefakt's `size`), each
-// with how many it holds, and the line of a tab with none, for the
-// absorbed ones and for the Skrytka's.
-const SIZE_TABS = [
-  { id: 'all', name: () => t('Wszystkie'), counted: (count) => t('Wszystkie ({count})', { count }) },
-  {
-    id: 'large',
-    name: () => t('Duże'),
-    counted: (count) => t('Duże ({count})', { count }),
-    none: (absorbed) => (absorbed ? t('Rdzeń nie ma dużych Artefaktów.') : t('W Skrytce nie ma dużych Artefaktów.')),
-  },
-  {
-    id: 'medium',
-    name: () => t('Średnie'),
-    counted: (count) => t('Średnie ({count})', { count }),
-    none: (absorbed) => (absorbed ? t('Rdzeń nie ma średnich Artefaktów.') : t('W Skrytce nie ma średnich Artefaktów.')),
-  },
-  {
-    id: 'small',
-    name: () => t('Małe'),
-    counted: (count) => t('Małe ({count})', { count }),
-    none: (absorbed) => (absorbed ? t('Rdzeń nie ma małych Artefaktów.') : t('W Skrytce nie ma małych Artefaktów.')),
-  },
+// The pockets of the Skrytka (a player, 29.11.2026: „w rdzeniu fajnie gdyby były
+// zakładki (takie jak w ekwipunku) na rdzenie i podział duże, średnie małe”; pictures in
+// place of words since the author's 28.12.2026: „Wszędzie tam gdzie są takie interfejsy
+// zakładkowe i generyczne musimy je powoli zmieniać na kafelki”): all of its Artefakty,
+// then the large, the medium and the small ones (an Artefakt's `size`), with the line of a
+// pocket with none.
+const SIZES = [
+  { id: 'all', name: () => t('Wszystkie') },
+  { id: 'large', name: () => t('Duże'), none: () => t('W Skrytce nie ma dużych Artefaktów.') },
+  { id: 'medium', name: () => t('Średnie'), none: () => t('W Skrytce nie ma średnich Artefaktów.') },
+  { id: 'small', name: () => t('Małe'), none: () => t('W Skrytce nie ma małych Artefaktów.') },
 ];
-// Which tab each list shows, remembered while the page is open (as the
-// bag's, screens/character.js).
-const sizeTab = { absorbed: 'all', stored: 'all' };
+// The pocket open, remembered while the page is (as the bag's, screens/character.js).
+let pocket = 'all';
 
 // "Sortuj:" over the Skrytka (a player through the author, 13.12.2026:
 // „brakuje możliwości sortowania posiadanych artefaktów według ich
@@ -178,7 +163,7 @@ export function mountCore(container, options) {
       coreCard(simple),
       away && systemPanel(buildLockedText(state.character, t('Artefakty w Rdzeniu zmienisz'))),
       simple ? numbersCard() : [resonanceCard(), effectsCard()],
-      listCard(t('Skrytka Rdzenia'), view.stored, false, t('Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.'), simple),
+      stashCard(view.stored, simple),
       h(
         'section',
         { class: 'card towers-intro' },
@@ -223,7 +208,7 @@ export function mountCore(container, options) {
           title: name,
           'aria-label': t('{name}: zobacz cechy', { name }),
           vars: { '--element': artifact.color, '--rarity': artifact.rarityColor },
-          onClick: () => openAbsorbed(artifact),
+          onClick: () => openArtifact(artifact, true),
         },
         labyrinthArt(`artifact-${artifact.element}`, 24, artifactPlaceholder(artifact.color)),
         rollBar(artifact, 'core-socket-roll'),
@@ -426,36 +411,32 @@ export function mountCore(container, options) {
     );
   }
 
-  // A list of Artefakty with the tabs of their sizes over it, while it has
-  // any, and "Sortuj:" under them, while it has two or more; a tap on a tab
-  // or an order draws the list anew in its place. In the simplified mode
-  // (`simple`) neither: the Artefakty that add the most Moc come first.
-  function listCard(title, artifacts, absorbed, empty, simple = false) {
-    const list = absorbed ? 'absorbed' : 'stored';
-    const card = h('section', { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title });
-    const ofSize = (tab) => (tab.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === tab.id));
+  // The Skrytka: its pockets, "Sortuj:" under them while it has two or more Artefakty, and
+  // those of the chosen pocket as tiles, whose tap opens the card. A tap on a pocket or an
+  // order draws it anew in its place. In the simplified mode (`simple`) no orders: the
+  // Artefakty that would add the most Moc come first, each with how much.
+  function stashCard(artifacts, simple) {
+    const title = t('Skrytka Rdzenia');
+    const card = h('section', { class: 'card core-list core-list--stash', 'aria-label': title });
     function draw() {
-      if (!absorbed) redrawStash = draw;
-      if (!absorbed && synthesis && view.synthesis) {
+      redrawStash = draw;
+      if (synthesis && view.synthesis) {
         card.classList.add('core-synthesis');
         fill(card, synthesisParts());
         return;
       }
       card.classList.remove('core-synthesis');
-      if (simple) {
-        fill(
-          card,
-          h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
-          !absorbed && synthesisEntry(artifacts),
-          artifacts.length === 0
-            ? h('p', { class: 'muted', text: empty })
-            : h('ul', { class: 'core-artifacts' }, [...artifacts].sort((a, b) => b.power - a.power).map((artifact) => artifactCard(artifact, absorbed))),
-        );
+      const heading = h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title });
+      if (artifacts.length === 0) {
+        fill(card, heading, h('p', { class: 'muted', text: t('Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.') }));
         return;
       }
-      const chosen = SIZE_TABS.find((tab) => tab.id === sizeTab[list]) ?? SIZE_TABS[0];
-      const shown = sortArtifacts(ofSize(chosen));
+      const ofSize = (size) => (size.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === size.id));
+      const chosen = SIZES.find((size) => size.id === pocket) ?? SIZES[0];
+      const inside = ofSize(chosen);
+      const shown = simple ? [...inside].sort((a, b) => b.power - a.power) : sortArtifacts(inside);
       const sorting =
+        !simple &&
         artifacts.length > 1 &&
         sortButtons({
           orders: CORE_SORTS.map((one) => ({ id: one.id, label: one.label() })),
@@ -472,41 +453,65 @@ export function mountCore(container, options) {
             card.querySelector('.bag-sort .segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
           },
         });
-      const tabs =
-        artifacts.length > 0 &&
-        h(
-          'div',
-          { class: 'segmented bag-tabs core-tabs', role: 'group', 'aria-label': t('Wielkość Artefaktów: {list}', { list: title }) },
-          SIZE_TABS.map((tab) => {
-            const count = ofSize(tab).length;
-            return h('button', {
-              type: 'button',
-              class: 'segmented-option',
-              'aria-pressed': tab === chosen,
-              text: count > 0 ? tab.counted(formatNumber(count)) : tab.name(),
-              onClick: () => {
-                sizeTab[list] = tab.id;
-                draw();
-                card.querySelector('.core-tabs .segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
-              },
-            });
-          }),
-        );
       fill(
         card,
-        h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
-        !absorbed && synthesisEntry(artifacts),
-        tabs,
+        heading,
+        synthesisEntry(artifacts),
+        pocketRow({
+          pockets: SIZES.map((size) => {
+            const { length } = ofSize(size);
+            return { id: size.id, name: size.name(), art: () => coreSizeArt(size.id), count: formatNumber(length), words: countOf(length, 'Artefakt', 'Artefakty', 'Artefaktów') };
+          }),
+          chosen: chosen.id,
+          label: t('Wielkość Artefaktów: {list}', { list: title }),
+          look: 'core-pockets',
+          named: true,
+          onPick: (id) => {
+            pocket = id;
+            draw();
+            card.querySelector('.bag-pocket[aria-pressed="true"]')?.focus({ preventScroll: true });
+          },
+        }),
         sorting,
-        artifacts.length === 0
-          ? h('p', { class: 'muted', text: empty })
-          : shown.length === 0
-            ? h('p', { class: 'muted', text: chosen.none(absorbed) })
-            : h('ul', { class: 'core-artifacts' }, shown.map((artifact) => artifactCard(artifact, absorbed))),
+        shown.length === 0
+          ? h('p', { class: 'muted', text: chosen.none() })
+          : h('ul', { class: 'bag-grid core-tiles' }, shown.map((artifact) => artifactTile(artifact, () => openArtifact(artifact, false), { power: simple }))),
       );
     }
     draw();
     return card;
+  }
+
+  // An Artefakt as a tile of the bag's: its picture in its rarity's frame, its upgrade, the
+  // sockets it takes in the corner, and under it the bar of its roll in its rarity's range.
+  // `marked`: one to mark for the Synteza, pressed when true; `power`: with the Moc it would
+  // add to the character under it.
+  function artifactTile(artifact, onClick, { marked = null, power = false } = {}) {
+    const name = artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name;
+    const adds = power && (artifact.power > 0 ? t('Doda postaci Mocy: {power}', { power: formatNumber(artifact.power) }) : t('Nie zmieni Mocy postaci.'));
+    const said = marked === null ? [name, artifact.rarityName, countOf(artifact.sockets, 'gniazdo', 'gniazda', 'gniazd'), adds] : [name, artifact.sizeName, ...artifact.traits.map((trait) => trait.text)];
+    return h(
+      'li',
+      { class: 'core-tile-cell' },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `slot slot--bag core-tile${marked === null ? '' : ' salvage-pick'}`,
+          vars: { '--rarity': artifact.rarityColor },
+          title: marked === null ? artifact.name : null,
+          'aria-pressed': marked === null ? null : String(marked),
+          'aria-label': said.filter(Boolean).join(', '),
+          onClick,
+        },
+        labyrinthArt(`artifact-${artifact.element}`, ART, artifactPlaceholder(artifact.color)),
+        artifact.upgrade > 0 && h('span', { class: 'slot-level', text: `+${artifact.upgrade}` }),
+        h('span', { class: 'core-tile-sockets', 'aria-hidden': 'true' }, Array.from({ length: artifact.sockets }, () => h('span', { class: 'core-tile-socket' }))),
+        marked !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+      ),
+      rollBar(artifact),
+      power && h('span', { class: 'core-tile-power', 'aria-hidden': 'true' }, artifact.power > 0 ? coreChange(artifact.power) : '0'),
+    );
   }
 
   // The Synteza (#422; the author, 17.12.2026: „Zróbmy też w Rdzeniu opcję
@@ -610,31 +615,17 @@ export function mountCore(container, options) {
         : chosen.length % count !== 0
           ? t('Łączysz po {count}: zaznacz jeszcze {missing}.', { count, missing: count - (chosen.length % count) })
           : null;
-    // A tile as the bag's, with the sockets the Artefakt takes in its corner
-    // and under it the bar of its roll in its rarity's range.
     const tile = (artifact) => {
       const marked = synthesis.chosen.has(artifact.id);
-      const sockets = Array.from({ length: artifact.sockets }, () => h('span', { class: 'core-synthesis-socket' }));
-      const button = h(
-        'button',
-        {
-          type: 'button',
-          class: 'slot slot--bag salvage-pick core-synthesis-tile',
-          vars: { '--rarity': artifact.rarityColor },
-          'aria-pressed': String(marked),
-          'aria-label': [artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name, artifact.sizeName, ...artifact.traits.map((trait) => trait.text)].join(', '),
-          onClick: () => {
-            if (marked) synthesis.chosen.delete(artifact.id);
-            else synthesis.chosen.add(artifact.id);
-            redraw();
-          },
+      return artifactTile(
+        artifact,
+        () => {
+          if (marked) synthesis.chosen.delete(artifact.id);
+          else synthesis.chosen.add(artifact.id);
+          redraw();
         },
-        labyrinthArt(`artifact-${artifact.element}`, ART, artifactPlaceholder(artifact.color)),
-        artifact.upgrade > 0 && h('span', { class: 'slot-level', text: `+${artifact.upgrade}` }),
-        h('span', { class: 'core-synthesis-sockets', 'aria-hidden': 'true' }, sockets),
-        h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+        { marked },
       );
-      return h('li', { class: 'core-synthesis-cell' }, button, rollBar(artifact));
     };
     return [
       h('h2', { class: 'section-title', text: t('Synteza') }),
@@ -769,15 +760,15 @@ export function mountCore(container, options) {
     });
   }
 
-  // An absorbed Artefakt's sheet: its card as the Skrytka's are, with
-  // Ulepsz and Rozpuść, and the Odłamki left under it. After "Ulepsz" it
+  // An Artefakt's sheet, of the Rdzeń's (`absorbed`) or of the Skrytka: its
+  // card with what can be done with it, and the Odłamki left under it. After "Ulepsz" it
   // stays open, drawn anew with the next level and its cost (a player
   // through the author, 13.12.2026: „za każdym ulepszeniem trzeba na nowo
   // klikać artefakt i dopiero opcję ulepszenia. Dobrze by było, gdyby okno
   // ulepszania się nie zamykało za każdym razem”, act).
-  function openAbsorbed(artifact) {
+  function openArtifact(artifact, absorbed) {
     return openSheet(
-      h('ul', { class: 'core-artifacts core-artifacts--sheet' }, artifactCard(artifact, true)),
+      h('ul', { class: 'core-artifacts core-artifacts--sheet' }, artifactCard(artifact, absorbed)),
       h('p', { class: 'muted small core-sheet-shards', text: t('Odłamki Rdzenia: {count}', { count: formatNumber(view.shards) }) }),
     );
   }
@@ -796,7 +787,7 @@ export function mountCore(container, options) {
           class: 'button button--world button--small core-upgrade',
           disabled: view.shards < artifact.nextCost || (absorbed && away),
           text: t('Ulepsz do +{level}: {cost} Odł.', { level: artifact.upgrade + 1, cost: formatNumber(artifact.nextCost) }),
-          onClick: (event) => withButton(event.currentTarget, () => act('/api/core/upgrade', artifact.id, absorbed)),
+          onClick: (event) => withButton(event.currentTarget, () => act('/api/core/upgrade', artifact.id, true)),
         });
     const actions = absorbed
       ? [
@@ -992,8 +983,8 @@ export function mountCore(container, options) {
   async function act(path, id, keepSheet = false) {
     const result = await call('POST', path, { id });
     view = result.core;
-    const again = keepSheet ? view.absorbed.find((artifact) => artifact.id === id) : null;
-    if (again) openAbsorbed(again).querySelector('.core-upgrade:not(:disabled)')?.focus({ preventScroll: true });
+    const again = keepSheet ? [...view.absorbed, ...view.stored].find((artifact) => artifact.id === id) : null;
+    if (again) openArtifact(again, view.absorbed.includes(again)).querySelector('.core-upgrade:not(:disabled)')?.focus({ preventScroll: true });
     else closeSheet();
     show();
   }

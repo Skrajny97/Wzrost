@@ -63,36 +63,35 @@ afterEach(() => holder?.remove());
 
 // The list of the absorbed Artefakty, or the Skrytka's.
 const list = (stash) => holder.find((node) => node.classList.contains('core-list') && node.classList.contains('core-list--stash') === stash)[0];
-// The size tabs alone, not the "Sortuj:" under them (core-sort-upgrade-page.test.js).
-const tabs = (stash) =>
-  list(stash)
-    .find((node) => node.classList.contains('core-tabs'))
-    .flatMap((group) => group.find((node) => node.classList.contains('segmented-option')));
-const tabTexts = (stash) => tabs(stash).map((tab) => tab.textContent);
-const pressed = (stash) => tabs(stash).filter((tab) => tab.getAttribute('aria-pressed') === 'true').map((tab) => tab.textContent);
-const names = (stash) => list(stash).find((node) => node.classList.contains('core-artifact')).map((card) => card.find((node) => node.classList.contains('item-name'))[0].textContent);
-const line = (stash) => list(stash).find((node) => node.tagName === 'P' && node.classList.contains('muted')).map((node) => node.textContent);
-const tap = async (stash, text) => {
-  const tab = tabs(stash).find((one) => one.textContent === text);
-  assert.ok(tab, text);
-  tab.click();
+// The pockets of the sizes, each with a picture of its own (the author, 28.12.2026).
+const pockets = () => list(true).find((node) => node.classList.contains('bag-pocket'));
+const said = (nodes) => nodes.map((node) => node.getAttribute('aria-label'));
+const pressed = () => said(pockets().filter((one) => one.getAttribute('aria-pressed') === 'true'));
+const tiles = () => list(true).find((node) => node.classList.contains('core-tile'));
+const names = () => tiles().map((tile) => tile.getAttribute('title'));
+const line = () => list(true).find((node) => node.tagName === 'P' && node.classList.contains('muted')).map((node) => node.textContent);
+const tap = async (text) => {
+  const pocket = pockets().find((one) => one.getAttribute('aria-label') === text);
+  assert.ok(pocket, text);
+  pocket.click();
   await settled();
 };
 
 // The absorbed Artefakty's sockets in the Rdzeń's card.
 const sockets = () => holder.find((node) => node.classList.contains('core-socket--taken'));
 
-test('the Skrytka has the tabs of the sizes, each with its count; a tap shows that size alone', async () => {
+test('the Skrytka has a pocket for each size, with its picture and count, and tiles in it; a tap shows that size alone', async () => {
   core = view([artifact(1, 'large', 'Duży Artefakt ognia'), artifact(2, 'small', 'Mały Artefakt ognia')], [artifact(3, 'large', 'Duży Artefakt mrozu'), artifact(4, 'medium', 'Średni Artefakt wody'), artifact(5, 'medium', 'Średni Artefakt ziemi')]);
   await open();
-  assert.deepEqual(tabTexts(true), ['Wszystkie (3)', 'Duże (1)', 'Średnie (2)', 'Małe']);
-  assert.deepEqual(pressed(true), ['Wszystkie (3)']);
-  assert.deepEqual(names(true), ['Duży Artefakt mrozu', 'Średni Artefakt wody', 'Średni Artefakt ziemi']);
-  await tap(true, 'Średnie (2)');
-  assert.deepEqual(pressed(true), ['Średnie (2)']);
-  assert.deepEqual(names(true), ['Średni Artefakt wody', 'Średni Artefakt ziemi']);
-  await tap(true, 'Małe');
-  assert.deepEqual([names(true), line(true)], [[], ['W Skrytce nie ma małych Artefaktów.']]);
+  assert.deepEqual(said(pockets()), ['Wszystkie: 3 Artefakty', 'Duże: 1 Artefakt', 'Średnie: 2 Artefakty', 'Małe: 0 Artefaktów']);
+  assert.deepEqual(pockets().map((one) => one.find((node) => node.tagName === 'IMG')[0].getAttribute('src')), ['all', 'large', 'medium', 'small'].map((size) => `/art/core-sizes/${size}.png`));
+  assert.deepEqual(pressed(), ['Wszystkie: 3 Artefakty']);
+  assert.deepEqual(names(), ['Duży Artefakt mrozu', 'Średni Artefakt wody', 'Średni Artefakt ziemi']);
+  await tap('Średnie: 2 Artefakty');
+  assert.deepEqual(pressed(), ['Średnie: 2 Artefakty']);
+  assert.deepEqual(names(), ['Średni Artefakt wody', 'Średni Artefakt ziemi']);
+  await tap('Małe: 0 Artefaktów');
+  assert.deepEqual([names(), line()], [[], ['W Skrytce nie ma małych Artefaktów.']]);
 });
 
 // The author, 1.12.2026: „Wchłonięte Artefakty w Rdzeniu powinny być
@@ -124,19 +123,19 @@ test('the absorbed Artefakty show only in their sockets; a tap on one opens its 
   assert.deepEqual(buttons, ['Ulepsz do +1: 2 Odł.', 'Rozpuść']);
 });
 
-test("the Skrytka's tab chosen stays while the page is open; an empty Skrytka and an empty Rdzeń have their lines", async () => {
+test("the Skrytka's pocket chosen stays while the page is open; an empty Skrytka and an empty Rdzeń have their lines", async () => {
   core = view([artifact(1, 'large', 'Duży Artefakt ognia')], [artifact(4, 'medium', 'Średni Artefakt wody'), artifact(6, 'small', 'Mały Artefakt trucizny')]);
   await open();
-  assert.deepEqual(pressed(true), ['Małe (1)']);
-  assert.deepEqual(names(true), ['Mały Artefakt trucizny']);
-  await tap(true, 'Wszystkie (2)');
-  assert.deepEqual(names(true), ['Średni Artefakt wody', 'Mały Artefakt trucizny']);
+  assert.deepEqual(pressed(), ['Małe: 1 Artefakt']);
+  assert.deepEqual(names(), ['Mały Artefakt trucizny']);
+  await tap('Wszystkie: 2 Artefakty');
+  assert.deepEqual(names(), ['Średni Artefakt wody', 'Mały Artefakt trucizny']);
   holder.remove();
 
   core = view([], []);
   await open();
-  assert.deepEqual(tabs(true), []);
-  assert.deepEqual(line(true), ['Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.']);
+  assert.deepEqual(pockets(), []);
+  assert.deepEqual(line(), ['Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.']);
   assert.deepEqual(sockets(), []);
   assert.ok(holder.textContent.includes('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.'));
 });

@@ -117,6 +117,23 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
       }
     });
 
+    // The author, 28.12.2026: „interfejsy zakładkowe […] zmieniać na kafelki”.
+    test('each of the two towers is a tile with a picture of its own; a tap shows the other tower', async () => {
+      const both = { ...towers, towers: [towers.towers[0], { ...towers.towers[0], id: 'party', name: 'Wieża Przymierzy', missing: { allies: 1 } }] };
+      globalThis.fetch = async () => new Response(JSON.stringify({ towers: both }), { status: 200 });
+      state.character = character(busyWith('none'));
+      const screen = globalThis.document.createElement('main');
+      const mounted = mountTowers(screen, { navigate() {} });
+      await settled();
+      const tiles = () => screen.find((node) => node.classList.contains('part-row-tile'));
+      const seen = () => tiles().map((tile) => [tile.textContent, tile.find((node) => node.tagName === 'IMG')[0].getAttribute('src'), tile.getAttribute('aria-selected'), tile.getAttribute('data-guide')]);
+      const [solo, party] = [['Wieża Solo', '/art/squares/towers-solo.png'], ['Wieża Przymierzy', '/art/squares/towers-party.png']];
+      assert.deepEqual(seen(), [[...solo, 'true', 'tower-solo'], [...party, 'false', 'tower-party']]);
+      tiles()[1].click();
+      assert.deepEqual(seen(), [[...solo, 'false', 'tower-solo'], [...party, 'true', 'tower-party']]);
+      mounted.unmount();
+    });
+
     // The author, 28.12.2026: „na komputerze Wieże nie działają, że nic nie da się kliknąć”:
     // the way in ended the column beside the board, under the edge of a laptop's screen.
     test('beside the board of a computer the way in, and why it waits, stand over the creatures', async () => {
