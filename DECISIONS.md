@@ -24973,3 +24973,15 @@ Autor: „Niepotrzebnie dalej podawany jest wymagany poziom przedmiotów w Zlece
 1. **Zmiana.** Zlecenie na wyroby z Warsztatu albo od jubilera bierze przedmiot dowolnego poziomu, najpierw najsłabszy. Tablica pisze „Miecz z Warsztatu” i „Amulet od jubilera”, bez „od poz. 60”. Dotyczy to też zleceń, które już wiszą.
 2. **Zapłata bez zmian.** Poziom pilnował, żeby wyrób z 1. poziomu nie szedł za pełną zapłatę (zob. „Rzemiosło: poziom przedmiotów do wyboru”, punkt 6). Różnica to najwyżej około 670 złota na sztuce na 300. poziomie, a godzina eksploracji daje tam ponad 6 tysięcy, więc nie ma czego pilnować.
 3. **Kod:** `goodStock` i `craftedFor` w `src/engine/settlement.js`, `goodLabel` w `src/server/settlement.js`, liczby wyrobów w plecaku w `settlementGoods` (`src/server/characters.js`). **Testy:** `test/settlement.test.js` i `test/gem-fallout.test.js`.
+
+## Dziennik i „Co nowego?” na obrazkach (3806 i 3807, 28.12.2026, od 0.8.102)
+
+Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Dziennik, części:** Raporty i System wybiera się obrazkami (`partRow`), narysowanymi dla tego ekranu (`journal-reports` i `journal-system`).
+2. **Rodzaje raportów** stoją w kieszeniach jak w Skrzyni Konta: obrazek, liczba raportów i nazwa. Sześć małych rysunków 48 × 48 jest w `src/client/art/journal`. Wybrana kieszeń zostaje zapamiętana na urządzeniu, jak wcześniej filtr.
+3. **Raport** ma obrazek miejsca, z którego jest: regionu, portalu, Wieży, Labiryntu albo profesji. Obok nazwy stoi godzina, niżej wynik, XP i złoto, a pod nimi najlepsza zdobycz. Obrazek przegranej wyprawy jest przygaszony i ma czerwoną ramkę.
+4. **System:** komunikaty są pogrupowane według dni, z godziną z boku.
+5. **Skąd obrazek:** raport zapisuje tylko nazwę miejsca w języku z dnia zapisu, więc serwer dopisuje do listy id regionu (`area`) i Wieży (`tower.id`), szukając nazwy po polsku i po angielsku (`placed` w `src/server/reports.js`). Dzięki temu obrazki mają też stare raporty, a dla miejsca, którego już nie ma, stoi obrazek Eksploracji.
+6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
+7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.

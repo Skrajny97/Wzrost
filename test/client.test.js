@@ -325,6 +325,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // The five classes' icons (#468), as in the Rzemiosło's class tiles.
     // And all of them together, the first choice of the Ranking (3801).
     classes: [...data('classes').map((cls) => cls.id), 'every'],
+    // The kinds of the reports on the Dziennik's pockets (3806).
+    journal: ['all', 'hunts', 'portals', 'towers', 'labyrinth', 'work'],
     // Górnictwo's gems and ores.
     minerals: data('professions').minerals.map((mineral) => mineral.id),
     // Rybołówstwo's fish.
@@ -458,6 +460,9 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['siege', 'lands', 'conquest'].map((id) => `tent-${id}`),
       // The Plac Wymiany's two (3805).
       ...['exchange', 'chest'].map((id) => `market-${id}`),
+      // The two parts of the Dziennik and of "Co nowego?" (3806, 3807).
+      ...['reports', 'system'].map((id) => `journal-${id}`),
+      ...['big', 'all'].map((id) => `news-${id}`),
       // The two of the guild's Tablica (guild-notice-board.js).
       ...data('guilds').board.places.find((place) => place.id === 'notice').parts.map((id) => `guild-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
