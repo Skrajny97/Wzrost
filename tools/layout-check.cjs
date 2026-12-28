@@ -66,6 +66,9 @@
 // --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
+// --part 3/8: every eighth of the screens from the third on, so that several computers
+// share a whole sweep (.github/workflows/layout-check.yml); those before the game go with
+// the first part;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
 // --look old: the look of the whole camp the character wears (data/cosmetics.json,
 // campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
@@ -130,6 +133,9 @@ const sizesAt = args.indexOf('--sizes');
 const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const screensAt = args.indexOf('--screens');
 const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
+const partAt = args.indexOf('--part');
+const PART = partAt >= 0 ? args.splice(partAt, 2)[1].split('/').map(Number) : null;
+if (PART && !(PART[0] >= 1 && PART[0] <= PART[1])) throw new Error('Część podaje się jako np. 3/8.');
 const serversAt = args.indexOf('--servers');
 const BOTH = serversAt >= 0 && args.splice(serversAt, 1).length > 0;
 const sweepAt = args.indexOf('--sweep');
@@ -2171,6 +2177,9 @@ async function main() {
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
+  if (PART) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((_, index) => index % PART[1] === PART[0] - 1));
+  // The screens before the game and the points given anew, too.
+  const whole = !ONLY && !WORDS && (!PART || PART[0] === 1);
 
   for (const [at, size] of SIZES.entries()) {
     houseNow?.(at % 2 === 1);
@@ -2188,7 +2197,7 @@ async function main() {
     const startErrors = [];
     view.on('pageerror', (error) => startErrors.push(error.message));
     const trail = [];
-    if (!ONLY && !WORDS) try {
+    if (whole) try {
       await view.goto(BASE);
       await view.locator('#view-auth:not([hidden]) #login-form').waitFor({ timeout: 10000 });
       await view.waitForTimeout(1000);
@@ -2327,7 +2336,7 @@ async function main() {
     // The points given anew before anything else (stat-points.js), where
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
-    const byHand = !ONLY && !WORDS && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    const byHand = whole && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
     if (byHand && !SIMPLE) {
       const trail = ['punkty na nowo'];
       try {
@@ -2358,7 +2367,7 @@ async function main() {
   }
   await browser.close();
   const sizes = SIZES.reduce((sum, size) => sum + (size.settings?.length ?? 1), 0);
-  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  console.log(problems === 0 ? `✔ ${sizes} rozmiarów ekranu × ${SCREENS.length + (whole ? 4 : 0)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 
