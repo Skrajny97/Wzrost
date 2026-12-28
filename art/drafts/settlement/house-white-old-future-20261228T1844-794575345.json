@@ -1,0 +1,14 @@
+{
+  "id": "house-white-old-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a sci-fi base builder game on a plain flat olive green background, fine detailed pixel art with crisp dark outlines, grey and white steel, glass and glowing cyan neon lights, seamless, just as it is sketched: one steel house of the far future at five stages of growth, from the big house with a two-storey annexe to a small cabin. Its walls are lime-washed: a warm cream-white plaster over the steel, a little uneven, greyer on the shaded side, with thin seams of the plates showing through; the corners of the walls, the edges between the floors and a frame around every window are of warm brown copper; warm yellow light in the windows; roofs of dark blue solar panels. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-white-old-future.png",
+  "mask": "art/inputs/house-gifts/house-white-old-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}

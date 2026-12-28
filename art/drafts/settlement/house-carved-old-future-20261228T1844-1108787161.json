@@ -1,0 +1,14 @@
+{
+  "id": "house-carved-old-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a sci-fi base builder game on a plain flat olive green background, fine detailed pixel art with crisp dark outlines, grey and white steel, glass and glowing cyan neon lights, seamless, just as it is sketched: one steel house of the far future at five stages of growth, from the big house with a two-storey annexe to a small cabin. It is all carved by machines after old slavic wooden houses: the walls are clad in long narrow boards of honey-brown wood with thin dark joints, darker on the shaded side; along every edge of the roofs a broad pale laser-cut board like wooden lace, with a clean even row of small pointed teeth hanging from it and tiny glowing cyan lights between the teeth; sleek simple carved horse heads of pale wood on curved necks where the boards cross on the tops of the gables, turned away from each other; roofs of dark blue solar tiles; warm yellow light in the windows; the steel chimneys, dishes, pipes and machines beside the walls as they are. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-carved-old-future.png",
+  "mask": "art/inputs/house-gifts/house-carved-old-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}

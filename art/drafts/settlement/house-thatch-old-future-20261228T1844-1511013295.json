@@ -1,0 +1,14 @@
+{
+  "id": "house-thatch-old-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a sci-fi base builder game on a plain flat olive green background, fine detailed pixel art with crisp dark outlines, grey and white steel, glass and glowing cyan neon lights, seamless, just as it is sketched: one steel house of the far future at five stages of growth, from the big house with a two-storey annexe to a small cabin. All its roofs, also the small ones over the porches and the dormer windows, are covered with golden straw-coloured fibre like a perfectly trimmed thatch of the future: long strands laid down the slope in bundles of golden and brown tones with light and shadow between them, a bound ridge along the top, a clean cut edge along the eaves with a thin glowing cyan strip under it. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-thatch-old-future.png",
+  "mask": "art/inputs/house-gifts/house-thatch-old-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
