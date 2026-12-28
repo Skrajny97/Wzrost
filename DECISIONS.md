@@ -4729,6 +4729,7 @@ Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę k
 11. **Odcienie skóry.** Kolor skóry zmienia tylko skóra. Obok szyi Wojownika odcień łapał też brzeg kołnierza, a u innych pojedyncze piksele włosów, rękawów i rąbka: to, co w chodzie rusza się z ubraniem, zostaje teraz w kolorze ubrania.
 12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
 13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
+14. **Jeździec Welesa od nowa (28.12.2026).** Autor: „Jeździec jeśli chodzi o płatną skórkę "Szaty Welesa" wygląda źle. Chodzi głównie o jego twarz. Trzeba koniecznie poprawić.” Dotychczasowy miał głowę z chodu, zmniejszoną przez wycinanie rzędów, z twarzą poprawianą ręcznie. Nowego PixelLab narysował w całości z portretu i makiety jeźdźca (`rider6-skin-gods-mage-male-6`), od razu w wielkości jeźdźców, więc głowa ma wszystkie swoje piksele. Pod szyją doszły trzy rzędy, żeby był tak duży jak pozostali, a skóra ma kolor z chodu. Autor wybrał wersję A z dwóch (3769).
 
 ## Turoń i Bies: wierzchowce ze słowiańskich podań (3264, 3265, 22.12.2026)
 
