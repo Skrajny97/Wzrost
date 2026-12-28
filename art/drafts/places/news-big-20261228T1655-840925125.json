@@ -1,0 +1,14 @@
+{
+  "id": "news-big",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a big polished brass signal horn with a deep red silk pennant with golden fringe hanging from it, lying across one large closed rolled parchment scroll tied with a red ribbon and sealed with a big round red wax seal, on a dark wooden table, golden sparks of light around the horn, a burning lantern behind, blue night sky in a small window, warm lantern light on dark wood, the horn and the sealed scroll big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, the scroll is rolled up and closed, no open pages, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
