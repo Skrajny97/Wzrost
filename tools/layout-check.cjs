@@ -1143,6 +1143,9 @@ async function setTo(view, size, { w = size.width, h = size.height, text = 100, 
   await browser.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left, leftMax: left, right, rightMax: right } });
   await view.evaluate(async (percent) => {
     document.documentElement.style.webkitTextSizeAdjust = `${percent}%`;
+    // In the browser that enlarges them the letters are large from the start: what the page
+    // measures by them, as its bottom bar, it measures again.
+    window.dispatchEvent(new Event('resize'));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   }, text);
   await view.waitForTimeout(30);

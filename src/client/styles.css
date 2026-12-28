@@ -16634,7 +16634,7 @@ button.farm-plot {
   }
 }
 
-@media (max-width: 309px) {
+@media (max-width: 317px) {
   .ranking-who--parts > .chat-role {
     max-width: 100%;
     overflow: hidden;
@@ -58159,6 +58159,15 @@ button.rift-row:active {
 
 .change-comment {
   padding: 5px 10px 9px;
+}
+
+/* With "Usuń" beside the time no room is left for the name on a page narrower than any
+   phone. */
+@media (max-width: 299px) {
+  .change-comment > .chat-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
 }
 
 .change-comment .chat-time {
