@@ -36,11 +36,16 @@ export function sized(canvas, width, height) {
  * each pixel of a drawing `times` of the screen's. A piece is a promise of [its
  * picture, its first column and row]; `left` and `top`: the first column and row in
  * sight. On an empty canvas the backmost one shows as soon as it has come, the rest
- * together. Resolves once it is painted, or at once when something else was asked
- * for on the same canvas meanwhile.
+ * together, with the `light` over them (lightOn, board-light.js) where there is one.
+ * `says`: what is painted, in words: what already stands on the canvas is not painted
+ * again. Resolves once it is painted, or at once when something else was asked for on the
+ * same canvas meanwhile.
  */
-export async function paintPieces(canvas, pieces, { left = 0, top = 0, times }) {
+export async function paintPieces(canvas, pieces, { left = 0, top = 0, times }, { light = null, says = null } = {}) {
+  const whole = says && JSON.stringify([says, left, top, times, canvas.width, canvas.height]);
+  if (whole && canvas.stands === whole) return;
   const turn = (canvas.turn = (canvas.turn ?? 0) + 1);
+  canvas.stands = null;
   function show(come) {
     const paint = canvas.getContext('2d');
     paint.imageSmoothingEnabled = false;
@@ -53,8 +58,11 @@ export async function paintPieces(canvas, pieces, { left = 0, top = 0, times }) 
   if (pieces.length > 1) pieces[0].then((back) => canvas.turn === turn && !canvas.dataset.painted && show([back]), () => {});
   // A picture that does not come leaves its place empty.
   const come = (await Promise.allSettled(pieces)).filter((one) => one.status === 'fulfilled').map((one) => one.value);
+  const lay = await Promise.resolve(light).catch(() => null);
   if (canvas.turn !== turn) return;
   show(come);
+  lay?.(canvas.getContext('2d'), { left, top, times });
+  if (come.length === pieces.length) canvas.stands = whole;
   canvas.dataset.painted = 'yes';
 }
 

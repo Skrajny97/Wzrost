@@ -62109,15 +62109,15 @@ button.ranking-guild {
 }
 
 .camp-scene.camp-board--dawn > canvas {
-  filter: brightness(1.04) sepia(0.18) saturate(1.1);
+  filter: brightness(1.1) sepia(0.18) saturate(1.1);
 }
 
 .camp-scene.camp-board--dusk > canvas {
-  filter: brightness(0.82) sepia(0.3) saturate(1.15);
+  filter: brightness(0.94) sepia(0.3) saturate(1.15);
 }
 
 .camp-scene.camp-board--night > canvas {
-  filter: brightness(0.62) saturate(0.75);
+  filter: brightness(0.78) saturate(0.78);
 }
 
 .camp-scene-lights {
@@ -62309,15 +62309,15 @@ button.ranking-guild {
 }
 
 .place-board--dawn > canvas {
-  filter: brightness(1.04) sepia(0.18) saturate(1.1);
+  filter: brightness(1.1) sepia(0.18) saturate(1.1);
 }
 
 .place-board--dusk > canvas {
-  filter: brightness(0.82) sepia(0.3) saturate(1.15);
+  filter: brightness(0.94) sepia(0.3) saturate(1.15);
 }
 
 .place-board--night > canvas {
-  filter: brightness(0.62) saturate(0.75);
+  filter: brightness(0.78) saturate(0.78);
 }
 
 .board-place,

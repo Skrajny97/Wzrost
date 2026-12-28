@@ -9,6 +9,7 @@
 // the pictures of the decorations kept on.
 
 import { CAMP } from './camp-board-plan.js';
+import { lightOn } from './board-light.js';
 import { buildingTier } from './camp-art.js';
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
@@ -86,7 +87,20 @@ export function thingsOf(camp) {
 const groundOf = (camp) => nameIn(camp, camp.fortress ? CAMP.grounds.at(-1) : CAMP.grounds[Math.min(buildingTier(camp.level), CAMP.grounds.length - 1) - 1]);
 export const rowsOf = (camp) => (camp.fortress ? CAMP.heights.fortress : CAMP.heights.camp);
 
-const paint = (canvas, pieces, place) => paintPieces(canvas, pieces.map(([name, x, y]) => pictureFrom(fileOf(name)).then((image) => [image, x, y])), place);
+const paint = (canvas, pieces, place, board = null) =>
+  paintPieces(canvas, pieces.map(([name, x, y]) => pictureFrom(fileOf(name)).then((image) => [image, x, y])), place, { light: board && lightOn(board), says: board && [pieces, board] });
+
+// Where its windows, lamps and fires stand on the board, whatever look its house has
+// from outside.
+function shinesOn(camp, cold = '') {
+  const { shines } = planOf(camp);
+  return camp.buildings.flatMap((building) => {
+    const [x, y] = boxOf(camp, building);
+    const name = nameIn(camp, fileName({ id: building.id }, lookOf(camp, building)));
+    return (shines[`${name}${cold}`] ?? []).map(([column, row, ...more]) => [x + column, y + row, ...more]);
+  });
+}
+const lightOf = (camp) => ({ width: CAMP.width, rows: rowsOf(camp), hour: camp.hour, sun: camp.winter || skinOf(camp) !== 'own' ? 0.5 : 0.3, warm: shinesOn(camp), cold: shinesOn(camp, ' cold') });
 
 /**
  * The board: its element and `draw(camp)`, with the light of the camp's `hour`
@@ -105,7 +119,7 @@ export function campScene({ label, over, again }) {
         rows: rowsOf(camp),
         fit: (own, room, phone, ratio) => fitBoard(CAMP, own, phone, ratio),
         over: (places) => [lightsOf(camp, places), fireOf(camp, places), over(camp, places)],
-        paint: (canvas, place) => paint(canvas, [[groundOf(camp), 0, 0], ...thingsOf(camp)], place),
+        paint: (canvas, place) => paint(canvas, [[groundOf(camp), 0, 0], ...thingsOf(camp)], place, lightOf(camp)),
       });
     },
   };
