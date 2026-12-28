@@ -130,6 +130,18 @@ export const campPlots = (tall) =>
       }
     : CAMP_PLOTS;
 
+// What stands there and is no building, in the board's units. The Skrzynia Konta by
+// the road out, across it from the Stół rozbiórki; on the taller board it moves down
+// with the plots below the Osada's band. It stands on the open grass at the end of
+// its path in every look of the ground: further right, the forest of the first look
+// reaches the glade (the author: "Tu gdzie Skrzynia Konta jest to brzydko wygląda
+// jeszcze"). In the Warownia the Kapliczka stands there, so the chest stands by the
+// road between it and the Strażnica.
+export const chestSpot = (tall) => (walled(tall) ? { x: 206, y: courtyardY(662, tall) } : { x: 238, y: stretchY(406, tall) });
+// The Kamień węgielny Warowni on the board with the Osada, in its band across the
+// road from the Kwatery (the author's "435 A").
+export const CORNERSTONE_SPOT = { x: 266, y: 418 };
+
 // The size of a building's drawing at a level.
 // The fourth look at level 20, which only the resource buildings reach, in
 // the Warownia (the author: „z jedną jeszcze przemianą na 20tym”, 618).
