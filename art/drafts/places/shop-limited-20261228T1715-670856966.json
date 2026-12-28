@@ -1,0 +1,14 @@
+{
+  "id": "shop-limited",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a big brass hourglass with glowing golden sand running out, standing on dark red velvet between a frosted silver crown and a small dark wooden chest with golden fittings, frost on a window behind, warm candle light, the hourglass big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no numbers, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/tavern-food.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

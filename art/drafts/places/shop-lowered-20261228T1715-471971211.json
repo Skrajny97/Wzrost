@@ -1,0 +1,14 @@
+{
+  "id": "shop-lowered",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a big blank leather price tag with a brass ring on a red cord hanging in front of a merchant's counter, a small heap of glowing turquoise crystals and a brass scale behind it, warm lantern light on dark wood, the tag big and in the middle as a clear focal point, nothing written on the tag, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no numbers, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/tavern-food.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
