@@ -16444,6 +16444,13 @@ button.farm-plot {
   line-height: 1.2;
 }
 
+@media (max-width: 379px) {
+  .ranking-by .segmented-option {
+    padding-inline: 2px;
+    letter-spacing: 0;
+  }
+}
+
 /* The Wieże's tab (#531): the two towers. */
 .ranking-by--towers {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -36403,6 +36410,10 @@ p.gmap-sheet-line {
 .nav--tight .nav-item {
   padding: 0;
   font-size: 10.5px;
+}
+
+.nav--tighter .nav-item {
+  font-size: 9.5px;
 }
 
 /* A page narrower than any phone (27.12.2026): the letters set large in an

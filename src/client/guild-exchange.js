@@ -254,7 +254,11 @@ export function mountGuildExchange(container) {
         open: () => openOwn(offer),
       },
       [h('p', { class: 'order-label exchange-who', text: view.texts.own }), deal(offer, view.texts.give, view.texts.want), h('small', { class: 'exchange-until', text: stateText(offer) })],
-      h('button', { type: 'button', class: 'order-button order-button--quiet', text: view.texts.withdraw, 'aria-label': `${view.texts.withdraw}: ${sideText(offer.give)}`, onClick: (event) => withButton(event.currentTarget, () => withdraw(offer)) }),
+      h(
+        'div',
+        { class: 'order-do' },
+        h('button', { type: 'button', class: 'order-button order-button--quiet', text: view.texts.withdraw, 'aria-label': `${view.texts.withdraw}: ${sideText(offer.give)}`, onClick: (event) => withButton(event.currentTarget, () => withdraw(offer)) }),
+      ),
     );
 
   function openOwn(offer) {
