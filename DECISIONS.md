@@ -24345,6 +24345,16 @@ Autor przyjął rano wszystkie makiety ekranu, z uwagami:
 11. **Aplikacja na iPhone'a** ma ekran, gdy ma go gra: części Chaty stoją między znacznikami `[Chata]`, a trofeów, które daje też moduł Bractw, między `[Trofea]` (`tools/ios-client.mjs`).
 12. **Testy:** `test/house-page.test.js` (rysunek i ekran), `test/ios-client.test.js`, a w `tools/layout-check.cjs` dom ze wszystkimi oknami, cudzy dom i lista w Rankingu na każdym rozmiarze ekranu.
 
+## Czyjś Obóz z jego Chaty (28.12.2026, od 0.8.100)
+
+Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwolić podejrzeć Obóz/Warownię osobnym przyciskiem na tym samym ekranie, który będzie wyświetlał Obóz wraz z levelami, ozdobami i stylem takim jak dany gracz posiada, ale tylko do obejrzenia sobie, bez możliwości ingerencji oczywiście”.
+
+1. **Przycisk** leży w rogu obrazka cudzej Chaty, tam gdzie u siebie ma się Punkty Czasu do odebrania: „Obóz” albo „Warownia”, z obrazkiem namiotów z menu. Prowadzi do widoku `#/chata/<imię>/oboz`, a „Powrót” wraca do Chaty.
+2. **Plansza** jest ta, którą wybrał jej gracz: zwykła, Obóz przyszłości albo Stary Obóz, bez względu na to, co nosi oglądający. Budynki mają nazwy i poziomy, na budowanym stoi rusztowanie, a Chata ma swój wygląd z zewnątrz. Pusty plac nie ma podpisu. Śnieg leży tam, gdzie widzi go jej gracz.
+3. **Nic nie da się stuknąć** poza „Powrót”: nie ma przycisków, dymków z surowcami, skrzyni ani listy budów.
+4. **Serwer** (`src/server/camp-visit.js`, `GET /api/house/camp/<imię>`) mówi tylko o tym, co widać na planszy. Nie podaje surowców, kosztów, czasu budowy ani kolejki. Obóz ogląda się z Chaty, więc bez stojącej Chaty odpowiedzi nie ma, a wszystko idzie jednym zapytaniem do bazy.
+5. Miejsca skrzyni i Kamienia węgielnego oraz szerokość starej planszy na komputerze są wspólne dla własnego i cudzego Obozu (`camp-art.js`, `old-boards.js`).
+
 ## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, od 0.8.96)
 
 Autor przyjął rano nowe plansze Obozu i Warowni, potem ich zimę, środkowy Obóz i wyglądy od 20. poziomu, a na końcu ozdoby, nowy Tartak i Chatę w czterech wyglądach. Przy zimie napisał (3699): „No i trzeba pamiętać tutaj też o rozmieszczeniu wszystkich istniejących już Ozdób.” Osobno na ocenę poszły „Obóz przyszłości” na nowych planszach (3726) i rusztowania (3727), a całą planszę zbudowaną w grze, z Chatą i rusztowaniem, przyjął tego samego dnia (3737).

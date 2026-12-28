@@ -18,6 +18,7 @@
 
 import { levelOf, roomOf, roomsOf, visitsCounted } from '../engine/house.js';
 import { assertion, atomically } from './atomic.js';
+import { fortressRead, fortressSql } from './camp-visit.js';
 import { characterView, loadPlayer } from './characters.js';
 import { cleanText, mutedText, requireChatter } from './chat.js';
 import { content } from './content.js';
@@ -46,11 +47,13 @@ const receives = (me, account) => `(c.user_id <> ${account}
 // aside, as the Ranking and the cards show characters (one removed, or kept
 // aside by the test version, has none), for the session ?1 on the day ?3: who
 // asks (`me`), whether the house receives them, and the day's visits: all of the
-// house's (`today`), and of the visitor there (`here`) and anywhere (`made`).
+// house's (`today`), and of the visitor there (`here`) and anywhere (`made`). With
+// them whether the camp around it is a Warownia, for the way there (camp-visit.js).
 const askedOf = (db, id, key, day) =>
   db
     .prepare(
       `SELECT c.id, c.user_id, c.name, h.version, COALESCE(h.decor, 0) AS decor, COALESCE(h.likes, 0) AS likes, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me,
+         ${fortressSql('c.id')} AS fortress,
          ${receives(OF_SESSION.id, OF_SESSION.account)} AS received,
          (SELECT COUNT(*) FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3) AS today,
          EXISTS (SELECT 1 FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3 AND v.user_id = ${OF_SESSION.account}) AS here,
@@ -129,6 +132,7 @@ export async function visitHouse(context) {
       rooms: roomsOf(house, content()).map(({ id, name, cost }) => ({ id, name, level: cost ? levelOf(house, id, content()) : null })),
       looks: looksOf(house),
       wall: wallView(house),
+      fortress: fortressRead(found.fortress, now),
       common: visitsCounted(house, content()) > 0 ? await commonOf(db, session.userId, { ...found, own }, startsAt) : null,
     },
   });

@@ -1808,6 +1808,10 @@ function fortressView(player, open, queue, now) {
   };
 }
 
+// A building with looks of its own (the Kwatery): the look at its level, the first
+// one while it is not built yet.
+export const buildingLook = (building, level) => building.looks && { look: building.looks[Math.min(Math.max(level, 1), building.looks.length) - 1] };
+
 // The camp as the page shows it: its own level, and each building with its
 // level and, below its highest level, what the next one gives, costs and
 // takes in a camp of this level.
@@ -1903,9 +1907,7 @@ function campView(player, levels, now) {
         maxLevel: top,
         // At the camp's top with more to come in the Warownia (618): the hint.
         beyond: building.beyond && top === building.maxLevel && level >= building.maxLevel ? building.beyond.hint : null,
-        // A building with looks of its own (the Kwatery): the look at its
-        // level, the first one while it is not built yet.
-        ...(building.looks && { look: building.looks[Math.min(Math.max(level, 1), building.looks.length) - 1] }),
+        ...buildingLook(building, level),
         // The Stół rozbiórki: its screen shows the table (crafting).
         crafts: building.effect.kind === 'craftSpeed',
         // The Kowadło: its screen lists the items to upgrade.

@@ -62144,6 +62144,11 @@ button.ranking-guild {
   height: 100%;
 }
 
+/* On somebody else's board (camp-visit.js) nothing is tapped. */
+.camp-site--seen {
+  pointer-events: none;
+}
+
 /* A small drawing takes no smaller a tap than a finger needs. */
 .camp-scene .camp-plot::before {
   position: absolute;
@@ -62745,29 +62750,34 @@ a.board-place:active > .board-place-name {
   content: '';
 }
 
-/* The day's Punkty Czasu, over the forest beside the house till they are taken. */
-.house-points {
+/* In the corner of the picture, over the forest beside the house: the day's Punkty
+   Czasu till they are taken, and in somebody else's the way to its Obóz. */
+.house-corner {
   position: absolute;
   top: 10px;
   right: 10px;
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  min-width: 64px;
   min-height: 40px;
   padding: 0 12px 0 9px;
   border: 1px solid var(--gold);
   border-radius: 999px;
   background: rgba(13, 17, 11, 0.92);
-  box-shadow: 0 0 12px rgba(217, 180, 90, 0.35);
   color: var(--gold);
   font-family: var(--font-system);
-  font-size: 17px;
+  font-size: 14px;
   cursor: pointer;
 }
 
+.house-points {
+  min-width: 64px;
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.35);
+  font-size: 17px;
+}
+
 /* Clear of the tab on a phone's right edge (.edge-tabs). */
-:root:not([data-layout='desktop']) .house-points {
+:root:not([data-layout='desktop']) .house-corner {
   right: 40px;
 }
 
@@ -63633,8 +63643,15 @@ a.board-place:active > .board-place-name {
 }
 
 /* A name of twenty letters beside „Powrót” on a narrow phone. */
-.house-visit-head .page-title {
+.house-visit-head .page-title,
+.camp-visit .page-title {
   overflow-wrap: anywhere;
+}
+
+.camp-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
 }
 
 :root[data-layout='desktop'] .house-visit-head {

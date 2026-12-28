@@ -15,6 +15,7 @@ import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const { rooms, slots, guests } = content.house;
+const animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
 const ART = new URL('../src/client/art/house/', import.meta.url);
 // A picture's width and height, from the first bytes of its file.
 const sizeOf = (name) => {
@@ -577,6 +578,41 @@ describe('the screen of the Chata', () => {
     await press(container, 'Podoba mi się');
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/like', body: { name: 'Jarzebina' } });
     assert.match(words(container), /Podoba Ci się129/);
+  });
+
+  // The author, 28.12.2026: „możemy też pozwolić podejrzeć Obóz/Warownię osobnym
+  // przyciskiem na tym samym ekranie […] ale tylko do obejrzenia sobie”.
+  test('from somebody else’s house one looks into its camp, on the board its player chose, with nothing there to tap but the way back', async () => {
+    for (const [fortress, name, title] of [[false, 'Obóz', 'Obóz: Jarzebina'], [true, 'Warownia', 'Warownia: Jarzebina']]) {
+      answers['/api/house/visit/Jarzebina'] = { visit: visit({ fortress }) };
+      const house = await open(houseOf(), { name: 'Jarzebina' });
+      await press(house, name);
+      assert.equal(globalThis.location.hash, '#/chata/Jarzebina/oboz');
+      mounted.unmount();
+      const camp = {
+        name: 'Jarzebina',
+        level: 10,
+        fortress,
+        settlement: true,
+        winter: false,
+        underway: 'mine',
+        buildings: [{ id: 'sawmill', name: 'Tartak', level: 12 }, { id: 'mine', name: 'Kopalnia', level: 9 }, { id: 'quarry', name: 'Kamieniołom', level: 0 }, { id: 'house', name: 'Chata', level: 5, outside: 'thatch' }],
+        decorations: [{ spot: 'east', art: 'decor-well' }],
+      };
+      for (const [style, board] of [[null, 'camp-scene'], ['old', 'camp-board']]) {
+        Object.assign(state.content, { campBoard: content.camp.board, animations });
+        answers['/api/house/camp/Jarzebina'] = { camp: { ...camp, style } };
+        const container = await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' });
+        delete state.content.campBoard;
+        delete state.content.animations;
+        says(container, title, 'Poziom 10', 'Tartak12', 'Kopalnia9', 'Chata5');
+        assert.ok(!words(container).includes('Kamieniołom'), words(container));
+        assert.deepEqual([byClass(container, board).length, container.find((one) => ['A', 'BUTTON'].includes(one.tagName)).map(words)], [1, ['Powrót']], String(style));
+        mounted.unmount();
+      }
+    }
+    answers['/api/house/camp/Jarzebina'] = { error: { code: 'no_house', message: 'Tu nie stoi jeszcze Chata.' } };
+    says(await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' }), 'Tu nie stoi jeszcze Chata.', 'Powrót');
   });
 
   test('a house that receives the visitor: the visit counts by itself, and the book takes an entry once the chat’s rules are accepted', async () => {

@@ -20,6 +20,7 @@ import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
 import { buyCollector, buyParts, cancelBuilding, collectProduction, exchangeResources, sellToSpirit, startBuilding, tradeAtFire } from './camp.js';
+import { visitCamp } from './camp-visit.js';
 import {
   chooseBlessing,
   chooseGreenhouseHerb,
@@ -553,6 +554,7 @@ const routes = [
   ['POST', '/api/house/gift', takeGift, houseOn],
   ['GET', '/api/house/common', getCommon, houseOn],
   ['GET', '/api/house/visit/:name', visitHouse, houseOn],
+  ['GET', '/api/house/camp/:name', visitCamp, houseOn],
   ['POST', '/api/house/visit', countVisit, houseOn],
   ['POST', '/api/house/like', likeHouse, houseOn],
   ['POST', '/api/house/book', signBook, houseOn],

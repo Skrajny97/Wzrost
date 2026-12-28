@@ -8,17 +8,19 @@
 // what its next level takes, and what one does there: the looks, the guests, the
 // wall (house-wall.js), the attic's search, the guest book (house-common.js).
 // #/chata is the player's own house, #/chata/<name> somebody else's, from a
-// character's card or the Ranking.
+// character's card or the Ranking, and #/chata/<name>/oboz that one's Obóz or
+// Warownia, to look at only (camp-visit.js).
 //
 // The rooms, their words and their prices come from the server, and where each
 // of them is drawn from house-plan.js; a room still without a drawing has a
 // button under the house.
 
-import { materialSprite, resourceArt, timePointsArt } from '../art.js';
+import { materialSprite, navArt, resourceArt, timePointsArt } from '../art.js';
 // [Nowy Obóz]
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
 import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
+import { campTitle, visitedBoard } from '../camp-visit.js';
 import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
 import { materialIcon } from '../craft-table.js';
 import { screenPixels } from '../crest.js';
@@ -44,12 +46,16 @@ const VISIT_KEY = 'chata'; // somebody else's, below wherever one came from
 // The whole house among the camp's buildings, and the slot of its own look.
 const WHOLE = 'house';
 
-// The way to somebody's house; „Powrót” there leads back where one came from.
-export function visitHouse(name) {
+// The way to somebody's house, and from it to its camp; „Powrót” there leads back
+// where one came from.
+const houseOf = (name) => `#/chata/${encodeURIComponent(name)}`;
+function goTo(hash, depth) {
   closeSheet();
-  history.pushState({ [VISIT_KEY]: 1 }, '', `#/chata/${encodeURIComponent(name)}`);
+  history.pushState({ [VISIT_KEY]: depth }, '', hash);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
+export const visitHouse = (name) => goTo(houseOf(name), 1);
+const visitCamp = (name) => goTo(`${houseOf(name)}/oboz`, 2);
 
 export function mountHouse(container, { params }) {
   // The game has no houses yet (HOUSE, src/server/features.js).
@@ -63,7 +69,7 @@ export function mountHouse(container, { params }) {
   } catch {
     // An address cut short leads to the player's own.
   }
-  if (name) return mountVisit(container, name);
+  if (name) return params.camp ? mountVisitedCamp(container, name) : mountVisit(container, name);
   // Before the camp has raised it there is only its place there.
   const own = state.character.camp.house;
   if (!own || own.level < 1) {
@@ -211,7 +217,7 @@ function mountOwn(container) {
       guests.map((guest, place) => guest && spot(guest.name, HOUSE.guests[place].box, () => guestSheet(guest.key), { waiting: true, 'data-spot': 'guest' })),
       house.rooms.map(plate),
       waits(house.points.at) &&
-        h('button', { type: 'button', class: 'house-points', 'aria-label': t('Odbierz: {points}', { points: countOf(house.points.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }), onClick: (event) => withButton(event.currentTarget, takePoints) }, timePointsArt(20), h('strong', { text: `+${formatNumber(house.points.count)}` })),
+        h('button', { type: 'button', class: 'house-corner house-points', 'aria-label': t('Odbierz: {points}', { points: countOf(house.points.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }), onClick: (event) => withButton(event.currentTarget, takePoints) }, timePointsArt(20), h('strong', { text: `+${formatNumber(house.points.count)}` })),
     ];
   }
 
@@ -662,7 +668,17 @@ function mountVisit(container, name) {
   // An entry begun, kept while the chat's rules are read.
   let draft = '';
   const page = h('div', { class: 'house' });
-  const view = houseScene({ label: t('Chata w przekroju'), whole: true });
+  // The way to its camp in the corner of the picture, where one's own house has
+  // the day's Punkty Czasu.
+  const campWay = () =>
+    h(
+      'button',
+      { type: 'button', class: 'house-corner', 'aria-label': visit.fortress ? t('Zobacz Warownię') : t('Zobacz Obóz'), onClick: () => visitCamp(visit.name) },
+      navArt('oboz'),
+      visit.fortress ? t('Warownia') : t('Obóz'),
+      icon('chevron', { size: 14 }),
+    );
+  const view = houseScene({ label: t('Chata w przekroju'), whole: true, over: campWay });
   const common = h('div', { class: 'house-visit-common' });
   fill(container, page);
   const leave = () => ((history.state?.[VISIT_KEY] ?? 0) > 0 ? history.back() : location.replace(CAMP));
@@ -763,3 +779,33 @@ function mountVisit(container, name) {
 // The way from the house's page in the camp (screens/camp.js) into the house once
 // it stands, in the same place of the history.
 export const enterHouse = (event) => swapView(event, '#/chata');
+
+// Its Obóz or Warownia, a view below the house.
+function mountVisitedCamp(container, name) {
+  let board = null;
+  let gone = false;
+  const page = h('div', { class: 'camp-visit' });
+  fill(container, page);
+  const leave = () => ((history.state?.[VISIT_KEY] ?? 0) > 1 ? history.back() : location.replace(houseOf(name)));
+  const alone = (className, text) => fill(page, heading(t('Obóz: {name}', { name }), '', leave), h('p', { class: className, role: 'status', text }));
+  async function load() {
+    try {
+      const { camp } = await call('GET', `/api/house/camp/${encodeURIComponent(name)}`);
+      if (gone) return;
+      board = visitedBoard(camp);
+      fill(page, heading(campTitle(camp), t('Poziom {level}', { level: camp.level }), leave), board.element);
+      board.draw();
+    } catch (error) {
+      if (!gone) alone('chat-error', error.message);
+    }
+  }
+  alone('muted', t('Wczytywanie…'));
+  load();
+  const stop = onResize(() => board?.draw());
+  return {
+    unmount() {
+      gone = true;
+      stop();
+    },
+  };
+}
