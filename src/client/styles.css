@@ -60201,7 +60201,7 @@ button.ranking-guild {
   white-space: pre-wrap;
 }
 
-.sheet-title.chat-sheet {
+:is(.chat-sheet, .thread-sheet).sheet-title {
   overflow-wrap: anywhere;
 }
 

@@ -116,6 +116,17 @@ test('nothing of „Autorski Wgląd” is in the app’s code, also where the ga
   for (const text of there) assert.notDeepEqual(pass(text), []);
 });
 
+// What the guild's Forum shares with the talks (src/client/threads.js) is there
+// without them, and so is every icon the app's code asks for by its name.
+test('the guild’s Forum is whole in the app, and no icon was cut away that something there still draws', () => {
+  for (const path of ['/guild-forum.js', '/threads.js']) assert.ok(path in app.manifest.code, path);
+  assert.match(app.files.get('/styles.css'), /^\.thread-topic \{/m);
+  const icons = app.files.get('/icons.js') ?? read('/icons.js');
+  const asked = new Set([...app.files].filter(([path]) => path.endsWith('.js')).flatMap(([, text]) => [...text.matchAll(/\bicon\('([a-z-]+)'/g)].map(([, name]) => name)));
+  assert.ok(asked.has('more') && asked.size > 40);
+  assert.deepEqual([...asked].filter((name) => !new RegExp(`^  '?${name}'?: \\[`, 'm').test(icons)), []);
+});
+
 // The Chata: its screen, the pictures it is drawn from and what it is called
 // from, the camp, the cards, the Ranking and the dot; and with it the trophies,
 // which the game has once it has either of the two modules (NAMES above).

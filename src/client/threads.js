@@ -102,10 +102,11 @@ export const moreButton = (label, open) => h('button', { type: 'button', class: 
 
 /**
  * The sheet of a post, as of a message of the chat: `title` over its words, and what
- * can be done with it.
+ * can be done with it. Not a sheet of the chat's own, which goes when the chat does
+ * (community.js, unmount): beside the game on a wide computer.
  */
 export const postSheet = (title, post, ...actions) =>
-  openSheet(h('h2', { class: 'sheet-title chat-sheet', text: title }), post && h('p', { class: 'sheet-text chat-sheet-text thread-said' }, withWays(post)), h('div', { class: 'chat-sheet-actions' }, actions));
+  openSheet(h('h2', { class: 'sheet-title thread-sheet', text: title }), post && h('p', { class: 'sheet-text chat-sheet-text thread-said' }, withWays(post)), h('div', { class: 'chat-sheet-actions' }, actions));
 
 /**
  * In the sheet of someone else's post: a report of it for the moderation at
