@@ -201,6 +201,13 @@ function staffChannelFor(role) {
   if (!role) throw new ApiError(403, 'no_staff', 'Ten kanał jest tylko dla administracji.');
   return STAFF;
 }
+// The veterans' channel, the tab Weterani (the author, 28.12.2026: „dla Weteranów specjalną
+// zakładkę czatu”): the accounts with that rank and the moderation read and write it.
+const VETERANS = 'veterans';
+function veteransChannelFor(member) {
+  if (!member) throw new ApiError(403, 'no_veterans', 'Ten kanał jest tylko dla weteranów i administracji.');
+  return VETERANS;
+}
 // The comments under a bigger change of "Co nowego?" (news.js; the author,
 // 22.12.2026: „dodać opcje "Zostaw komentarz"”), a channel for each entry,
 // kept as "news:<entry's id>": every player with the Społeczność reads and
@@ -223,13 +230,15 @@ function commentsOnly({ guest }, channel) {
   if (guest && !ofNews(channel)) throw new ApiError(404, 'no_channel', 'Nie ma takiego kanału.');
 }
 // The channel of the character's own group (`groups`, groupsFrom) a request
-// names: its guild's (GUILD_KINDS), its party's or the moderation's (`role`,
-// chatRole), or the comments' of an entry; null for another channel.
-function groupChannelFor(db, groups, asked, writing = false, role = null) {
+// names: its guild's (GUILD_KINDS), its party's, the moderation's (`role`,
+// chatRole) or the veterans' (`veterans`: whether it is let in there), or the
+// comments' of an entry; null for another channel.
+function groupChannelFor(db, groups, asked, writing = false, { role = null, veterans = false } = {}) {
   if (ofNews(asked)) return newsChannelFor(db, asked);
   if (GUILD_KINDS.includes(asked)) return guildChannelFor(groups, asked, writing);
   if (asked === PARTY) return partyChannelFor(groups);
   if (asked === STAFF) return staffChannelFor(role);
+  if (asked === VETERANS) return veteransChannelFor(veterans);
   return null;
 }
 // The pinned message of a guild's channel (1.12.2026; a player: „Brakuje
@@ -332,6 +341,10 @@ export function mutedText(until) {
 // and chat_moderator.
 export const chatRole = (env, row) =>
   isAuthor(env, { login: row.login, google: row.google_sub !== null }) ? 'admin' : row.chat_moderator === 1 ? 'moderator' : null;
+// "veteran" for an account with that rank and no role of the moderation (the author,
+// 28.12.2026: „Stwórz też rangę jak moderator "weteran"”): marked by the name like a role and
+// let into the veterans' channel, with no power over anyone's messages, so never a `role`.
+export const veteranPart = (env, row) => (row.chat_veteran === 1 && !chatRole(env, row) ? { veteran: true } : {});
 
 // The text of an announcement on a guild's board with its lines and spaces
 // as written (a guild's leader, 22.12.2026: „żeby ogłoszenie gildii po
@@ -449,6 +462,7 @@ const playerMessageView = (row, userId, env, readerId, from) => ({
   ...(row.edited_at && { editedAt: row.edited_at }),
   own: row.user_id === userId,
   role: chatRole(env, row),
+  ...veteranPart(env, row),
   // Its addresses shown as links (#360).
   ...(linksShown(row, chatRole(env, row)) && { links: true }),
   ...(row.items && { items: JSON.parse(row.items) }),
@@ -570,7 +584,7 @@ export async function requireChatter(context, beside = () => []) {
     read: [characters, accounts, ...read],
   } = await requirePlayableWith(context, (id) => [
     db.prepare(`SELECT id, name, level, class_id, cosmetics, prefs FROM characters WHERE id = ${OF_SESSION.id}`).bind(id),
-    db.prepare(`SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
+    db.prepare(`SELECT login, google_sub, chat_moderator, chat_veteran, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
     ...beside(id),
   ]);
   const character = guest ? guest.character : characters.results[0];
@@ -587,7 +601,9 @@ export async function requireChatter(context, beside = () => []) {
       db.prepare('UPDATE characters SET seen_at = ? WHERE id = ?').bind(context.now, character.id),
     ]);
   }
-  return { session, character, account, role: chatRole(context.env, account), db, read };
+  const role = chatRole(context.env, account);
+  // `veterans`: whether it is let into the veterans' channel; a guest is in no channel but the comments.
+  return { session, character, account, role, veterans: !guest && (role !== null || account.chat_veteran === 1), db, read };
 }
 
 // The moderation: the admin and the moderators, also below the chat's level.
@@ -624,6 +640,7 @@ export async function readChat(context) {
     character,
     account,
     role,
+    veterans,
     db,
     read: [inGuildRow, inPartyRow, partner],
   } = await requireChatter(context, (id) => [...groupsAsked(DB, id), ...(withId ? [partnerAsked(DB, withId)] : [])]);
@@ -633,7 +650,7 @@ export async function readChat(context) {
   const groups = await groupsFrom(db, [inGuildRow, inPartyRow]);
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, groups, asked, false, role);
+  const group = other ? null : await groupChannelFor(db, groups, asked, false, { role, veterans });
   const channel = other || group ? null : channelOf(asked);
   const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : ofChannel(group ?? channel.id);
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
@@ -652,7 +669,7 @@ export async function readChat(context) {
   const [messages, hidden, blocked, reports, conversations, more] = await db.batch([
     db
       .prepare(
-        `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
+        `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, u.login, u.google_sub, u.chat_moderator, u.chat_veteran, u.language AS writer_language, u.account_name,
                 COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
@@ -707,7 +724,7 @@ async function boardTopics(db, reader, messages, asked) {
 // with them, under "requests": the moment of the newest request seen
 // (guild-requests.js, `asked`).
 const REQUESTS = 'requests';
-const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF, REQUESTS];
+const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF, VETERANS, REQUESTS];
 
 // What a character has read, as POST /api/chat/seen keeps it: the newest
 // message of each channel and of each private conversation, by the other
@@ -744,6 +761,7 @@ export async function latestChat(context) {
     session,
     character,
     role,
+    veterans,
     db,
     read: [inGuildRow, inPartyRow, own],
   } = await requireChatter(context, (id) => [
@@ -777,6 +795,7 @@ export async function latestChat(context) {
     lead: leading ? newest(`${LEAD}:${guild.id}`) : null,
     party: party && newest(party),
     staff: role ? newest(STAFF) : null,
+    veterans: veterans ? newest(VETERANS) : null,
   });
   const newestOf = (channel) => news[channel][0]?.id ?? 0;
   return json({
@@ -797,6 +816,8 @@ export async function latestChat(context) {
     // The moderation's channel for the admin and the moderators: the newest
     // message there by someone else.
     staff: role ? { latest: newestOf('staff') } : null,
+    // The veterans' channel the same, for whoever is let in there.
+    veterans: veterans ? { latest: newestOf('veterans') } : null,
     seen: seenOf(state?.chat_seen),
     activityEndsAt: state?.ends_at ?? null,
   });
@@ -907,7 +928,7 @@ async function privateAllowed(db, userId, other) {
 // The characters it tags with "@" are kept with it (mentions.js); a
 // message refused tags nobody.
 export async function sendChat(context) {
-  const { session, character, account, role, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
+  const { session, character, account, role, veterans, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
   const groups = await groupsFrom(db, read);
   const admin = isAuthor(context.env, session.user);
   // The admin's long message (1.12.2026), and a message with links of a
@@ -922,7 +943,7 @@ export async function sendChat(context) {
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, groups, body.channel, true, role);
+  const group = other ? null : await groupChannelFor(db, groups, body.channel, true, { role, veterans });
   const channel = other || group ? null : channelOf(body.channel ?? 'global');
   const now = context.now;
   const { userId } = session;
@@ -1005,10 +1026,11 @@ export async function sendChat(context) {
 
 // Whether the character reads the message: in a channel of this server, in
 // its guild's or its party's, in the moderation's for the admin and the
-// moderators (`role`), a description on a card, which anyone opens
+// moderators (`role`), in the veterans' for whoever is let in there
+// (`veterans`), a description on a card, which anyone opens
 // (descriptions.js), or a private one it wrote or got; never one taken
 // down, the System's, or one of a player it hides.
-async function readable(db, character, userId, row, role = null) {
+async function readable(db, character, userId, row, { role = null, veterans = false } = {}) {
   if (!row || row.hidden_at !== null || row.system) return false;
   if (row.channel === PRIVATE) {
     if (row.character_id !== character.id && row.recipient_id !== character.id) return false;
@@ -1018,6 +1040,8 @@ async function readable(db, character, userId, row, role = null) {
     if (row.channel !== (await partyChannelOf(db, character.id))) return false;
   } else if (row.channel === STAFF) {
     if (!role) return false;
+  } else if (row.channel === VETERANS) {
+    if (!veterans) return false;
   } else if (ofNews(row.channel)) {
     if (!newsCommentsOn()) return false;
   } else if (ofForum(row.channel)) {
@@ -1039,7 +1063,7 @@ const agreedToTranslate = async (db, userId) => Boolean(await db.prepare('SELECT
 // the account's rules.translations of the day (Polish time) and is given
 // back when the translator gives nothing.
 export async function translateChat(context) {
-  const { session, character, role, db } = await requireChatter(context);
+  const { session, character, role, veterans, db } = await requireChatter(context);
   const { env, now } = context;
   if (!translationOn(env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
@@ -1060,7 +1084,7 @@ export async function translateChat(context) {
         .first()
     : null;
   if (row) commentsOnly(context, row.channel);
-  if (!(await readable(db, character, session.userId, row, role))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
+  if (!(await readable(db, character, session.userId, row, { role, veterans }))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
   return json(await translated(context, session.userId, row));
 }
 
@@ -1444,4 +1468,16 @@ export async function setModerator(context) {
   if (thisServer() === '0' && env.SERVERS && env.S1) await tell(env.S1, 'moderator', { login, moderator }).catch((error) => console.error(error));
   return json({ ok: true });
 }
+// POST /api/author/chat/veteran {login, veteran}: the rank of a veteran given or taken
+// back by the admin, for every server of the game too.
+export async function setVeteran(context) {
+  await requireAdmin(context);
+  const { env } = context;
+  const { login, veteran } = await readJson(context.request);
+  if (typeof login !== 'string' || typeof veteran !== 'boolean') throw new ApiError(400, 'invalid_login', 'Nie ma takiego konta.');
+  await veteranNamed(env, { login, veteran });
+  if (thisServer() === '0' && env.SERVERS && env.S1) await tell(env.S1, 'veteran', { login, veteran }).catch((error) => console.error(error));
+  return json({ ok: true });
+}
+export const veteranNamed = async ({ DB: db }, { login, veteran }) => void (await db.prepare('UPDATE users SET chat_veteran = ? WHERE login = ?').bind(veteran ? 1 : 0, login).run());
 export const moderatorNamed = async ({ DB: db }, { login, moderator }) => void (await db.prepare('UPDATE users SET chat_moderator = ? WHERE login = ?').bind(moderator ? 1 : 0, login).run());

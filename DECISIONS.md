@@ -24917,3 +24917,15 @@ Trzy kolejne ekrany z zakładkami. Pierwsze makiety Rankingu i Namiotu (3798 i 3
 6. **Miejsca gildii z kilkoma częściami** (Tablica, Sala Narad i Namiot) nie powtarzają już nazwy otwartej części pod rzędem.
 7. **Grafiki z PixelLab:** `ranking-characters`, `-towers`, `-guilds`, `-houses`, `tent-siege`, `-lands` i `-conquest` w `src/client/art/squares` oraz `src/client/art/classes/every.png`.
 8. **Kod:** `src/client/screens/ranking.js`, `guild-exchange.js`, `guild-lands.js` i `PART_ART` w `guild-board.js`. Karteczki pochodzą z `note-board.js`, które jest teraz wspólne dla Tablicy i Placu Wymiany, więc Tablica w karteczkach nie jest już wycinana z aplikacji na iPhone’a. **Testy:** `test/guild-ranking-page.test.js`.
+
+## Weterani: ranga, zakładka na czacie i „Przegląd rang” (28.12.2026, od 0.8.102)
+
+Autor: „Stwórz też rangę jak moderator "weteran" i daj ją wszystkim graczom, którzy dalej są aktywni i grają najpóźniej od 19 listopada. Jednocześnie daj mi do Panelu Autora "przegląd rang", żebym łatwiej mógł nadawać rangi weteranów i moderatorów, potrzebuję zrobić redukcję i wymianę” i „A no i dla Weteranów specjalną zakładkę czatu.”
+
+1. **Kto ją dostaje.** Konto z postacią, założone najpóźniej 19 listopada 2026 r. czasu polskiego, które było w grze w ostatnich 7 dniach przed wdrożeniem. Nadaje ją raz migracja 0360 (`users.chat_veteran`). Kto wróci później, tego dopisze autor.
+2. **Co daje.** Napis „(weteran)” przy imieniu wszędzie tam, gdzie stoi „(moderator)”: na czacie, w komentarzach, na karcie postaci, wśród grających teraz i w Sławie. W wąskim wierszu czatu zostaje „(wet.)”, tak jak „(mod)”. Weteran niczego nie moderuje: nie usuwa wiadomości, nie wycisza, nie widzi zgłoszeń ani Administracji. Dlatego serwer podaje go osobno (`veteran`), a nie jako rolę (`role`), od której zależą uprawnienia.
+3. **Moderator, który jest też weteranem,** ma przy imieniu „(moderator)”. Gdy straci moderację, wraca „(weteran)”.
+4. **Zakładka „Weterani”** działa jak Administracja (kanał `veterans`): czytają ją i piszą w niej weterani, moderatorzy i autor. Oznaczenia „@” nikogo tam nie powiadamiają, żeby słowa z zakładki nie wychodziły poza nią.
+5. **„Przegląd rang” w Panelu Autora** (`src/client/screens/author-ranks.js`): jedna lista wszystkich z rangą, najpierw moderatorzy, a dalej od tych, którzy byli w grze ostatnio. Przy każdym stoją dwa przełączniki, „Moderator” i „Weteran”, które działają od razu, a wiersz zostaje na miejscu, więc pomyłkę cofa drugie stuknięcie. Pole nad listą zawęża ją po imieniu, nazwie konta i loginie, a „Szukaj w całej grze” znajduje kogoś bez rangi. Te same przyciski stoją przy kontach w reszcie Panelu.
+6. **Dwa serwery.** Ranga jest jedna na oba, tak jak moderacja: nadana na którymkolwiek działa na obu, a „Przegląd rang” zawsze pokazuje Serwer 0.
+7. **Testy:** `test/veterans.test.js` (serwer i to, kogo wybiera migracja), `test/author-ranks-page.test.js` (Panel Autora i napis przy imieniu), `test/both-servers.test.js`.

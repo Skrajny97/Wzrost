@@ -162,7 +162,7 @@ export async function authorPanel(context) {
   const other = otherServer(env);
   const [rows, mails, bugs, open, ...numbers] = await db.batch([
     db.prepare(
-      `SELECT u.id, u.login, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed, u.created_at, u.chat_muted_until, u.chat_moderator,
+      `SELECT u.id, u.login, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed, u.created_at, u.chat_muted_until, u.chat_moderator, u.chat_veteran,
          c.name, c.class_id, c.level, c.class_level, c.created_at AS character_created_at,
          (SELECT COUNT(*) FROM characters o WHERE o.user_id = u.id AND o.${OWN_CHARACTERS}) AS character_count
        FROM users u LEFT JOIN characters c ON c.user_id = u.id AND c.role = 'player'
@@ -210,9 +210,10 @@ export async function authorPanel(context) {
       character: row.name && { ...playedView(row), createdAt: row.character_created_at },
       ...(played[row.id] && { there: played[row.id] }),
       // The chat (chat.js): until when the account may not write, and
-      // whether it moderates.
+      // whether it moderates or is a veteran.
       chatMutedUntil: row.chat_muted_until > now ? row.chat_muted_until : null,
       chatModerator: row.chat_moderator === 1,
+      chatVeteran: row.chat_veteran === 1,
     })),
     bugs: reports.bugs,
   });
@@ -235,7 +236,7 @@ export async function authorSearch(context) {
   const found = await db
     .prepare(
       `SELECT u.id, u.login, u.account_name, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed,
-         u.created_at, u.seen_at, u.chat_muted_until, u.chat_moderator,
+         u.created_at, u.seen_at, u.chat_muted_until, u.chat_moderator, u.chat_veteran,
          (SELECT r.name FROM refused_names r WHERE r.kind = 'account' AND r.subject_id = u.id AND r.ended_at IS NULL) AS refused
        FROM users u
        WHERE lower(u.login) LIKE ?1 ESCAPE '\\' OR COALESCE(u.account_name_key, '') LIKE ?1 ESCAPE '\\' OR lower(COALESCE(u.email, '')) LIKE ?1 ESCAPE '\\'
@@ -276,6 +277,7 @@ export async function authorSearch(context) {
       seenAt: user.seen_at ?? null,
       chatMutedUntil: user.chat_muted_until > context.now ? user.chat_muted_until : null,
       chatModerator: user.chat_moderator === 1,
+      chatVeteran: user.chat_veteran === 1,
       characters: characters
         .filter((one) => one.user_id === user.id)
         .map((one) => ({
@@ -289,6 +291,34 @@ export async function authorSearch(context) {
           createdAt: one.created_at,
           seenAt: one.seen_at ?? null,
         })),
+    })),
+  });
+}
+
+// GET /api/author/chat/ranks: "Przegląd rang" (the author, 28.12.2026: „żebym łatwiej mógł
+// nadawać rangi weteranów i moderatorów, potrzebuję zrobić redukcję i wymianę”): every
+// account with a rank in the chat, the ones last in the game first, each with the character
+// in play, or the one played last.
+export async function authorRanks(context) {
+  const session = await requireSession(context);
+  if (!isAuthor(context.env, session.user)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { results } = await context.env.DB.prepare(
+    `SELECT u.login, u.account_name, u.created_at, u.seen_at, u.chat_moderator, u.chat_veteran, c.name, c.level
+     FROM users u LEFT JOIN characters c ON c.id =
+       (SELECT o.id FROM characters o WHERE o.user_id = u.id AND ${ownOf('o')} ORDER BY o.role = 'player' DESC, o.seen_at DESC, o.id LIMIT 1)
+     WHERE u.chat_moderator = 1 OR u.chat_veteran = 1
+     ORDER BY u.seen_at IS NULL, u.seen_at DESC, u.id`,
+  ).all();
+  return json({
+    ranks: results.map((row) => ({
+      login: row.login,
+      accountName: row.account_name ?? null,
+      name: row.name ?? null,
+      level: row.level ?? null,
+      createdAt: row.created_at,
+      seenAt: row.seen_at ?? null,
+      moderator: row.chat_moderator === 1,
+      veteran: row.chat_veteran === 1,
     })),
   });
 }

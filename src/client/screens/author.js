@@ -10,6 +10,7 @@
 import { createArena } from '../arena.js';
 import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
+import { createRanksPart } from './author-ranks.js';
 // [Autorski Wgląd]
 import { createInsightPart } from './author-insight.js';
 // [/Autorski Wgląd]
@@ -18,7 +19,7 @@ import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
 import { copyText } from '../native-app.js';
 import { addressHere } from '../server.js';
 import { call, state } from '../state.js';
-import { confirmAction, systemPanel, toast, withButton } from '../ui.js';
+import { confirmAction, rankMark, systemPanel, toast, withButton } from '../ui.js';
 
 export function mountAuthor(container, { backHash = '#/walka' }) {
   if (!state.user?.author) {
@@ -43,6 +44,10 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     if (!gone) render();
   });
   // [/Autorski Wgląd]
+  // Who has a rank in the chat, to give and take back (author-ranks.js).
+  const ranks = createRanksPart(() => {
+    if (!gone) render();
+  });
   const ratings = createChangeRatings({ read: () => news, write: (answer) => (news = answer), render: () => render() });
   let arena = null;
   // The new players' path (1027): the period shown, in days (0: ever).
@@ -567,7 +572,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         : panel === null
           ? h('p', { class: 'muted', text: 'Wczytywanie…' })
           : [
-              [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart()],
+              [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), ranks.toggle(), ranks.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart()],
               // [Autorski Wgląd]
               [insight.toggle(), insight.part()],
               // [/Autorski Wgląd]
@@ -692,7 +697,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         'p',
         { class: 'author-account-head' },
         h('strong', { text: account.accountName ?? account.login }),
-        account.chatModerator && h('span', { class: 'chat-role chat-role--moderator', text: '(moderator)' }),
+        rankMark({ role: account.chatModerator ? 'moderator' : null, veteran: account.chatVeteran }),
         account.google && h('span', { class: 'author-google', text: 'Google' }),
       ),
       account.accountName && h('p', { class: 'author-account-date', text: `Login: ${account.login}` }),
@@ -843,6 +848,12 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
           change('/api/author/chat/moderator', { login: account.login, moderator: !account.chatModerator }),
           account.chatModerator ? 'danger' : 'world',
         ),
+      !own &&
+        small(
+          account.chatVeteran ? 'Odbierz rangę weterana' : 'Nadaj rangę weterana',
+          change('/api/author/chat/veteran', { login: account.login, veteran: !account.chatVeteran }),
+          account.chatVeteran ? 'danger' : 'world',
+        ),
     );
   }
 
@@ -902,7 +913,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
             'p',
             { class: 'author-account-head' },
             h('strong', { text: account.login }),
-            account.chatModerator && h('span', { class: 'chat-role chat-role--moderator', text: '(moderator)' }),
+            rankMark({ role: account.chatModerator ? 'moderator' : null, veteran: account.chatVeteran }),
             account.google && h('span', { class: 'author-google', text: 'Google' }),
           ),
           h('p', { class: 'author-account-mail', text: account.email ? `${account.email}${account.emailConfirmed ? '' : ' (niepotwierdzony)'}` : 'bez adresu e-mail' }),
