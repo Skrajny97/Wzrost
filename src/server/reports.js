@@ -5,8 +5,9 @@
 
 import { gemView } from '../engine/index.js';
 import { requirePlayer } from './characters.js';
-import { content } from './content.js';
+import { content, contentIn } from './content.js';
 import { ApiError, json } from './http.js';
+import { LANGUAGES } from './i18n.js';
 
 // The journal keeps the newest reports of the Wieże, apart from them those
 // of the Portale, and apart from both the newest of everything else
@@ -38,6 +39,19 @@ export function trimReports(db, characterId, kind) {
     .bind(characterId, characterId, kept);
 }
 
+// The inner region and the Wieża a report is from (`area`, `tower.id`), by the names it was
+// kept with, in the language of its day: the Dziennik shows the picture of the place.
+const named = (rows) => new Map(rows.map(({ id, name }) => [name, id]));
+let areaIds = null;
+let towerIds = null;
+function placed(summary) {
+  areaIds ??= named(LANGUAGES.flatMap((language) => contentIn(language).regions.flatMap((region) => region.areas)));
+  towerIds ??= named(LANGUAGES.flatMap((language) => contentIn(language).towers.towers));
+  const area = areaIds.get(summary.hall?.areaName ?? summary.areaName);
+  const { tower } = summary;
+  return { ...summary, ...(area && { area }), ...(tower && { tower: { ...tower, id: towerIds.get(tower.name) ?? null } }) };
+}
+
 export async function listReports(context) {
   const { player } = await requirePlayer(context);
   const newest = groups().map(({ where }) => `SELECT * FROM (SELECT id, kind, created_at, summary FROM reports WHERE character_id = ? AND ${where} ORDER BY id DESC LIMIT ?)`);
@@ -45,7 +59,7 @@ export async function listReports(context) {
     .bind(...groups().flatMap(({ kept }) => [player.row.id, kept]))
     .all();
   return json({
-    reports: results.map((row) => ({ id: row.id, kind: row.kind, createdAt: row.created_at, ...JSON.parse(row.summary) })),
+    reports: results.map((row) => ({ id: row.id, kind: row.kind, createdAt: row.created_at, ...placed(JSON.parse(row.summary)) })),
   });
 }
 

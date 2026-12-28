@@ -29242,38 +29242,95 @@ button.tcard-slot {
 }
 
 /* The Dziennik's filter and its days (journal.js). */
-.journal-filters {
+/* The Dziennik in tiles: a pocket for each kind of reports, and by each report the
+   picture of the place it is from. */
+.journal-pockets .bag-pocket-art,
+.journal-pockets .journal-art {
+  width: 40px;
+  height: 40px;
+}
+
+.journal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+
+.journal-tile {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 11px;
+  height: 100%;
+  padding: 7px 11px 8px 7px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+.journal-scene {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep) var(--scene) 50% 60% / cover;
+  image-rendering: pixelated;
+}
+
+.journal-tile--lost .journal-scene {
+  border-color: var(--hp);
+  filter: saturate(0.45) brightness(0.75);
+}
+
+.journal-line {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 0 10px;
-  padding-bottom: 2px;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.journal-filter {
-  flex: none;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-system);
-  font-size: 14px;
+.journal-line .report-row-title {
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.journal-filter[aria-pressed='true'] {
-  border-color: var(--system);
-  color: var(--system);
+.journal-gold {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--gold);
+}
+
+.journal-lost {
+  color: var(--hp-text, #e58a76);
+}
+
+.journal-list .system-history-item {
+  flex-direction: row;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.journal-days {
+  display: grid;
+  gap: 8px;
 }
 
 .journal-day {
-  margin: 14px 0 6px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 4px 0 0;
   color: var(--text-muted);
   font-family: var(--font-system);
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.journal-day::after {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  content: '';
 }
 
 /* The Karczma's candidates, one line each, each opening its card on a page

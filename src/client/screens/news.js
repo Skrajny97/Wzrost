@@ -21,6 +21,7 @@ import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { writtenText } from '../links.js';
 import { NEWS_HASH, newsSeen } from '../news.js';
+import { partRow } from '../part-row.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { askTranslation } from '../translation.js';
@@ -112,7 +113,6 @@ export function mountNews(container, { params, backHash }) {
   if (params.at && params.at !== ALL) return mountChange(container, Number(params.at));
   const all = params.at === ALL;
   let gone = false;
-  const tab = (hash, text, here) => h('a', { class: 'segmented-option', href: hash, 'aria-current': here ? 'page' : null, text });
   const body = h('div', { class: all ? 'change-list change-list--all' : 'change-list' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   fill(
     container,
@@ -120,7 +120,13 @@ export function mountNews(container, { params, backHash }) {
       'div',
       { class: 'news-screen' },
       pageHeading(t('Co nowego?'), mayVote() ? t('Oceń większe zmiany w grze') : opensAt(), { back: backHash }),
-      h('nav', { class: 'segmented news-tabs', 'aria-label': t('Które wpisy') }, tab(NEWS_HASH, t('Większe zmiany'), !all), tab(`${NEWS_HASH}/${ALL}`, t('Wszystkie'), all)),
+      partRow(
+        [
+          { id: 'big', name: t('Większe zmiany'), art: 'news-big' },
+          { id: 'all', name: t('Wszystkie'), art: 'news-all' },
+        ],
+        { open: all ? 'all' : 'big', label: t('Które wpisy'), onPick: (id) => (location.hash = id === 'all' ? `${NEWS_HASH}/${ALL}` : NEWS_HASH) },
+      ),
       body,
     ),
   );
