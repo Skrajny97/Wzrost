@@ -62,6 +62,7 @@ describe('the pages of Najazdy', () => {
     rank: { id: 'scout', name: 'Zwiadowczyni' },
     next: { id: 'skirmisher', name: 'Harcowniczka', honor: 200 },
     share: 0.07,
+    honorGifts: { waiting: 0, steps: [{ honor: 25, timePoints: 15, state: 'taken' }, { honor: 50, timePoints: 25, state: 'taken', rank: 'Zwiadowczyni' }, { honor: 100, timePoints: 35, state: 'ahead' }] },
     shards: 40,
     targets: [],
     beyond: 0,
@@ -72,7 +73,7 @@ describe('the pages of Najazdy', () => {
     texts,
     ...more,
   });
-  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], side: 'weaker', chance: null, threat: 'moderate', penalty: 12, toll: 8.8, honor: 9, shards: 5, revenge: false, ...more });
+  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], side: 'weaker', chance: 50, threat: 'moderate', penalty: 12, toll: 8.8, honor: 9, shards: 5, revenge: false, ...more });
   // An exploration's window, which asks the server for it.
   const visit = async (row, more = {}) => {
     answers['/api/invasions/targets/7'] = { target: target(more) };
@@ -153,8 +154,9 @@ describe('the pages of Najazdy', () => {
     const words = await visit(rows[0]);
     assert.deepEqual(page.sent.at(-1), { method: 'GET', path: '/api/invasions/targets/7', body: null });
     for (const part of ['Bolek', 'Czarna Toń', 'Mirka', texts.penalty, '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '8,8%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
-    // No promise of how it ends.
-    assert.ok(!words.includes(texts.chance), words);
+    // The chance beside it, also where the penalty makes the sides even (the
+    // author, 28.12.2026).
+    for (const part of [texts.chance, 'około 50%']) assert.ok(words.includes(part), `${part}: ${words}`);
     answers['/api/invasions/attack'] = { invasions: module({ left: 2, underway: [{ id: 3, side: 'invader', result: 'coming', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now() + 40 * MINUTE }] }), attacked: { id: 7, endsAt: Date.now() + 40 * MINUTE } };
     await press(sheet, texts.attack);
     // With the penalty the window showed.
@@ -163,12 +165,12 @@ describe('the pages of Najazdy', () => {
     assert.match(container.textContent, /w drodze: 1/);
   });
 
-  test('a weaker Najeźdźca sees its Wzmocnienie, and the chance only where that goes no further', async () => {
+  test('a weaker Najeźdźca sees its Wzmocnienie, and the chance it leaves', async () => {
     const container = await open(module({ targets: [target({ side: 'stronger' })] }));
     const [row] = byClass(container, 'rift-row');
     let words = await visit(row, { penalty: -20, toll: 10 });
     for (const part of [texts.boost, '+20%', 'o 20% więcej HP', '10%']) assert.ok(words.includes(part), `${part}: ${words}`);
-    assert.ok(!words.includes(texts.penalty) && !words.includes(texts.chance), words);
+    assert.ok(!words.includes(texts.penalty) && words.includes('około 50%'), words);
     words = await visit(row, { penalty: -100, chance: 15, threat: 'very-high' });
     for (const part of ['+100%', texts.chance, 'około 15%']) assert.ok(words.includes(part), `${part}: ${words}`);
     // The character has changed since: the window with the old number closes
@@ -246,6 +248,30 @@ describe('the pages of Najazdy', () => {
       goods[index].click();
       assert.ok(byClass(sheet, name).length > 0, name);
     }
+  });
+
+  // „Za kolejne poziomy Honoru i Rangi w Nagrodach z Najazdu powinny być do
+  // odebrania rosnące Punkty Czasu” (the author, 28.12.2026).
+  test('the Punkty Czasu for the Honor: the places, the next one, and all that waits taken with one button', async () => {
+    const steps = [{ honor: 25, timePoints: 15, state: 'taken' }, { honor: 50, timePoints: 25, state: 'waiting', rank: 'Zwiadowczyni' }, { honor: 100, timePoints: 35, state: 'ahead' }];
+    const waiting = module({ honorGifts: { waiting: 25, steps } });
+    // The square on the module's page has a dot while they wait.
+    const dots = async (view) => byClass(await open(view), 'ex-square').filter((one) => one.textContent.includes(texts.rewards)).map((one) => byClass(one, 'ex-square-dot')[0].getAttribute('hidden') === null);
+    assert.deepEqual([await dots(module()), await dots(waiting)], [[false], [true]]);
+    const container = await open(waiting, { part: 'nagrody' });
+    const [road] = byClass(container, 'rift-honor-road');
+    const words = () => byClass(road, 'great-next')[0].textContent;
+    const tiles = byClass(road, 'rift-step');
+    assert.deepEqual(tiles.map((tile) => tile.textContent), ['1525', '2550', '35100']);
+    for (const part of ['50 Honoru', '25 Punktów Czasu', 'Zwiadowczyni', texts.honorWaits]) assert.ok(words().includes(part), `${part}: ${words()}`);
+    tiles[2].click();
+    for (const part of ['100 Honoru', '35 Punktów Czasu', '60 / 100']) assert.ok(words().includes(part), `${part}: ${words()}`);
+    answers['/api/invasions/honor'] = { invasions: module(), points: 25 };
+    await press(container, 'Odbierz 25 Punktów Czasu');
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/honor', body: {} });
+    // Nothing waits: no button, and the next place on the card.
+    assert.ok(!container.textContent.includes('Odbierz'));
+    assert.ok(byClass(container, 'great-next')[0].textContent.includes('Następny próg: 100 Honoru'));
   });
 
   test('the shards of the Aura Szczeliny: six in every picture, as many times before the figure as behind it, and never before its face', async () => {

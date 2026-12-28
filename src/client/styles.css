@@ -39183,9 +39183,8 @@ button.core-socket:focus-visible {
   }
 }
 
-/* Where the day's rewards are, and the Artefakty of the Skrytka Rdzenia to
-   take there (940); beside a computer's wide card the button keeps its own
-   width. */
+/* Where the day's rewards are (940); beside a computer's wide card the button
+   keeps its own width. */
 .labyrinth-gains-note {
   margin: 0;
 }
@@ -39194,10 +39193,6 @@ button.core-socket:focus-visible {
   .labyrinth-entry > .system-action {
     justify-self: start;
   }
-}
-
-.labyrinth-claim {
-  box-shadow: 0 0 14px rgba(143, 227, 239, 0.35);
 }
 
 .labyrinth-over {
@@ -56112,6 +56107,61 @@ button.rift-row:active {
 .rift-honor-note {
   margin: 0;
   font-size: 15px;
+}
+
+/* The Punkty Czasu for the Honor (rift-honor.js), on the great chests' road's tiles. */
+.rift-honor-road {
+  margin: 4px 0 6px;
+}
+
+.rift-honor-road .great-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+  .rift-honor-road .great-tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.rift-step .great-tile-art {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.rift-step .great-tile-art b {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.rift-step--rank .great-tile-art {
+  border-color: var(--gold);
+}
+
+.rift-step--taken .great-tile-art > :not(.great-check) {
+  opacity: 0.55;
+}
+
+.rift-step-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #10150d;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.rift-step-large {
+  display: grid;
+  place-items: center;
 }
 
 .rift-purse {

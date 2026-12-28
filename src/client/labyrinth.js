@@ -48,31 +48,14 @@ import { closeSheet, confirmAction, howItWorks, meter, openSheet, systemLink, sy
 
 // The size of a room's picture in the sheets.
 const ROOM_ART = 32;
-// The entrance's address in the Sala prób, where the board's "Wyjdź" leads.
+// The entrance's address in the Sala prób, where every "Wyjdź" of the board leads,
+// whatever the state of the Labirynt and wherever the player came from (the author,
+// 28.12.2026: „by zawsze cofał po prostu do okna Sali Prób i tyle”; until then, once
+// all was done, it led to the last tab, and Postać's „Powrót” back to the board).
 export const LABYRINTH_ENTRANCE = '#/osada/trial-hall/labyrinth';
 export const LABYRINTH_BOARD = '#/labirynt';
 // How long the party's figure walks from one platform to the next, in ms.
 const WALK_MS = 650;
-
-// The address the player came to the Labirynt from (the Sala prób, whose
-// first tab is the Labirynt's entrance, or the board), where the board's
-// „Wyjdź” leads once the whole Labirynt of the day is done, Piekielny too
-// (the author, 20.12.2026: „przycisk Wyjdź wracający do poprzedniej
-// zakładki (czyli zwykle Osady)”); the Osada when the game opened right on
-// the Labirynt.
-const OSADA = '#/osada';
-const inLabyrinth = (hash) => hash === LABYRINTH_BOARD || hash.startsWith('#/osada/trial-hall');
-let cameFrom = null;
-// The address before the last change, kept here: the game fires its own
-// hashchange events after pushState (history.js), and they carry no old
-// and new addresses.
-let lastHash = globalThis.location?.hash ?? '';
-// In the browser only: the tests load this file without a window.
-globalThis.window?.addEventListener('hashchange', () => {
-  const hash = location.hash;
-  if (inLabyrinth(hash) && !inLabyrinth(lastHash)) cameFrom = lastHash || null;
-  lastHash = hash;
-});
 
 // "Raport walki od razu" (the author, 19.11.2026: „żeby automatycznie
 // otwierał się raport walki każdej, który można wyłączyć lub pominąć a
@@ -276,9 +259,10 @@ function mountView(container, { navigate, board }) {
   }
 
   // The whole Labirynt of the day done, Piekielny too: the words, and on
-  // the board the way back where the player came from.
+  // the board the way out.
   const doneWords = () => t('Labirynt zakończony. Nowy o północy.');
-  const leaveButton = () => h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjdź'), onClick: () => navigate(cameFrom ?? OSADA) });
+  const leave = () => navigate(LABYRINTH_ENTRANCE);
+  const leaveButton = () => h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjdź'), onClick: leave });
 
   // After a fight lost: the Labirynt from its first level again, once a day
   // (the author, 13.11.2026), for free, its rooms up to the place of the
@@ -358,32 +342,21 @@ function mountView(container, { navigate, board }) {
 
   const coreLine = () => (isUnlocked('core') ? systemLink('#/postac/rdzen', t('Do Rdzenia')) : h('p', { class: 'muted small', text: t('Rdzeń otworzy się, gdy postać pokona pierwszego strażnika Labiryntu.') }));
 
-  // Where the day's rewards are (940, the author, 14.11.2026: "powinna być
-  // opcja odbioru nagród"; a player asked whether the rewards shown after
-  // the Piekielny lost could still be taken): they come at once, room by
-  // room, and only the Artefakty wait, in the Skrytka Rdzenia, to be
-  // absorbed; the button takes the player there.
+  // Where the day's rewards are (940; a player asked whether the rewards
+  // shown after the Piekielny lost could still be taken): they come at once,
+  // room by room, the Artefakty into the Rdzeń too, so nothing here offers to
+  // take them (the author, 28.12.2026: „żadnych artefaktów się przecież nie
+  // odbiera - one same się pojawiają w Rdzeniu”).
   function gainsNote() {
     const { xp, gold, shards, artifacts } = view.gains;
     const text =
       xp + gold + shards + artifacts === 0
         ? t('Nagrody przychodzą od razu, po każdej zdobytej komnacie.')
-        : view.waiting > 0
-          ? t('PD, złoto i Odłamki już masz. Artefakty czekają w Skrytce Rdzenia.')
-          : t('Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.');
+        : t('Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.');
     // Once the whole Labirynt is done, only the words: no way to the Rdzeń
-    // („Wyłącz odnośnik "Odbierz artefakty" jak ktoś skończy cały
-    // Labirynt także Piekielny”, the author, 20.12.2026).
-    if (view.over === 'done') return [h('p', { class: 'muted small labyrinth-gains-note', text })];
-    return [h('p', { class: 'muted small labyrinth-gains-note', text }), view.waiting > 0 ? claimLink() : coreLine()];
+    // (the author, 20.12.2026).
+    return [h('p', { class: 'muted small labyrinth-gains-note', text }), view.over !== 'done' && coreLine()];
   }
-
-  // The Artefakty of the Skrytka Rdzenia, the Rdzeń opened at them.
-  const claimLink = () => {
-    const link = systemLink('#/postac/rdzen/skrytka', t('Odbierz Artefakty: {count}', { count: formatNumber(view.waiting) }));
-    link.classList.add('labyrinth-claim');
-    return link;
-  };
 
   function aboutCard() {
     return h('section', { class: 'card towers-intro' }, about());
@@ -449,8 +422,7 @@ function mountView(container, { navigate, board }) {
     return h(
       'header',
       { class: 'lab-bar' },
-      // Once the whole Labirynt is done, where the prompt's „Wyjdź” leads too.
-      h('button', { type: 'button', class: 'lab-bar-back', onClick: () => navigate(view?.over === 'done' ? (cameFrom ?? OSADA) : LABYRINTH_ENTRANCE) }, icon('back', { size: 18 }), h('span', { text: t('Wyjdź') })),
+      h('button', { type: 'button', class: 'lab-bar-back', onClick: leave }, icon('back', { size: 18 }), h('span', { text: t('Wyjdź') })),
       h(
         'div',
         { class: 'lab-bar-title' },
@@ -653,12 +625,7 @@ function mountView(container, { navigate, board }) {
         { class: `lab-prompt lab-prompt--over${holdOver ? ' lab-prompt--held' : ''}` },
         h('p', { text: t('Walka przegrana. Zdobyte nagrody już masz.') }),
         resetPart(),
-        h(
-          'div',
-          { class: 'lab-prompt-actions' },
-          view.waiting > 0 && claimLink(),
-          h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjdź'), onClick: () => navigate(LABYRINTH_ENTRANCE) }),
-        ),
+        h('div', { class: 'lab-prompt-actions' }, leaveButton()),
       );
     }
     if (view.pending) {

@@ -87,7 +87,7 @@ import { authorGuilds, authorNames, giveName, orderNames, withdrawName } from '.
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
-import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, getTarget, invade, setRift, settleInvasions } from './invasions.js';
+import { buyRiftGood, claimHonor, claimInvasion, getInvasionFight, getInvasions, getTarget, invade, setRift, settleInvasions } from './invasions.js';
 import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, getTrophies, hangTrophies, searchAttic, settleHouses, takePoints } from './house.js';
 import { countVisit, getCommon, likeHouse, signBook, tearEntry, visitHouse } from './house-visits.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
@@ -478,6 +478,7 @@ const routes = [
   ['POST', '/api/invasions/attack', invade],
   ['POST', '/api/invasions/claim', claimInvasion],
   ['POST', '/api/invasions/buy', buyRiftGood],
+  ['POST', '/api/invasions/honor', claimHonor],
   ['GET', '/api/invasions/fights/:id', getInvasionFight],
   // A Kultywacja (cultivation.js, 1230 A): claimed and called back as an
   // exploration, through /api/hunts/claim and /api/hunts/cancel.

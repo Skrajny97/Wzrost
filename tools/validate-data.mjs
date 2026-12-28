@@ -1265,17 +1265,21 @@ function checkHuntSteps(data) {
 }
 
 // Najazdy (invasions.json): the ranks from no Honor up, each with more, the
+// Punkty Czasu for the Honor growing with it, with a place at every rank, the
 // threat's words from the likeliest win down, a penalty that leaves the
 // Najeźdźca at least the strength of an even fight, one within its reach
 // below it, the chest's rarities there are and none of the two highest
 // (the author: no mythic, no divine), and the rewards of ids of their own.
 function checkInvasions(data, { rarities }) {
   const errors = [];
-  const { ranks, threat, strength, penalty, chest, shop } = data.invasions;
+  const { ranks, honorGifts, threat, strength, penalty, chest, shop } = data.invasions;
   uniqueIds(errors, 'invasions (ranks)', ranks);
   uniqueIds(errors, 'invasions (shop)', shop);
   if (ranks[0].honor !== 0) errors.push('invasions.json: pierwsza ranga nie zaczyna się od 0 Honoru');
   if (ranks.some((rank, index) => index > 0 && rank.honor <= ranks[index - 1].honor)) errors.push('invasions.json: rangi nie rosną z Honorem');
+  const { steps, later } = honorGifts;
+  if (steps.some((step, index) => index > 0 && (step.honor <= steps[index - 1].honor || step.timePoints <= steps[index - 1].timePoints)) || later.timePoints < steps.at(-1).timePoints) errors.push('invasions.json: Punkty Czasu za Honor nie rosną z Honorem');
+  for (const rank of ranks) if (rank.honor > 0 && !steps.some((step) => step.honor === rank.honor)) errors.push(`invasions.json: ranga ${rank.id} nie ma progu w honorGifts`);
   if (!(threat.low > threat.moderate && threat.moderate > threat.high)) errors.push('invasions.json: progi zagrożenia nie maleją');
   if (penalty.edge < strength.even || strength.least >= strength.even) errors.push('invasions.json: penalty.edge poniżej strength.even albo strength.least nie poniżej niego');
   const top = data.rarities.length - 2;

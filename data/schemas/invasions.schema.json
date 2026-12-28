@@ -3,7 +3,7 @@
   "title": "Najazdy: zakłócanie wypraw innych graczy",
   "type": "object",
   "additionalProperties": false,
-  "required": ["target", "limits", "strength", "penalty", "trials", "threat", "toll", "prize", "chest", "price", "ranks", "shop", "texts"],
+  "required": ["target", "limits", "strength", "penalty", "trials", "threat", "toll", "prize", "chest", "price", "ranks", "honorGifts", "shop", "texts"],
   "definitions": {
     "share": { "type": "number", "minimum": 0, "maximum": 1 },
     "text": { "type": "string", "minLength": 1 },
@@ -115,6 +115,30 @@
         "additionalProperties": false,
         "required": ["id", "honor", "name"],
         "properties": { "id": { "$ref": "#/definitions/text" }, "honor": { "type": "integer", "minimum": 0 }, "name": { "$ref": "#/definitions/pair" } }
+      }
+    },
+    "honorGifts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "later"],
+      "description": "Punkty Czasu za Honor, do odebrania w Nagrodach: `steps` po kolei, każdy raz, a za ostatnim po jednym za każde następne `later.every` Honoru.",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["honor", "timePoints"],
+            "properties": { "honor": { "type": "integer", "minimum": 1 }, "timePoints": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "later": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["every", "timePoints"],
+          "properties": { "every": { "type": "integer", "minimum": 1 }, "timePoints": { "type": "integer", "minimum": 1 } }
+        }
       }
     },
     "shop": {

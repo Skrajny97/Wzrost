@@ -603,3 +603,19 @@ export function honorRank(honor, content) {
   const next = ranks[at + 1] ?? null;
   return { rank: ranks[at], next, share: next ? (honor - ranks[at].honor) / (next.honor - ranks[at].honor) : 1 };
 }
+
+// The places of the Honor that give Punkty Czasu (the author, 28.12.2026: „Za kolejne
+// poziomy Honoru i Rangi w Nagrodach z Najazdu powinny być do odebrania rosnące Punkty
+// Czasu”), up to the first one ahead of `honor` past the last of honorGifts.steps: from
+// there on one each `later.every`.
+/**
+ * @param {number} honor
+ * @param {Content} content
+ * @returns {{ honor: number, timePoints: number }[]}
+ */
+export function honorSteps(honor, content) {
+  const { steps, later } = invasionRules(content).honorGifts;
+  const last = steps.at(-1).honor;
+  const more = honor < last ? 0 : Math.floor((honor - last) / later.every) + 1;
+  return [...steps, ...Array.from({ length: more }, (_, index) => ({ honor: last + (index + 1) * later.every, timePoints: later.timePoints }))];
+}

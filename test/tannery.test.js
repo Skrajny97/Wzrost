@@ -253,16 +253,19 @@ describe("Wszebor's Przeszywanie materiału in the engine (#258, of materials si
     assert.equal(stitchOffer(stack('common'), 1, content).gold, floor(stack('rare')));
   });
 
-  test('a stitch costs no less than the difference of his prices for a stranger, so a commoner piece stitched up is never cheaper than the rarer one bought (#262)', () => {
-    assert.equal(minutesPerSell, tuning.sell.minutesPerSell / 2);
+  // The author, 28.12.2026: „Przeszywanie materiału u Wszebora powinno być około
+  // 1,5 razy tańsze, bo teraz praktycznie na poziomie Przyjaciela bardziej opłaca
+  // się kupować materiał u niego danej rzadkości niż przeszywać”.
+  test('a piece at hand stitched up costs less than the rarer one bought from him, at every standing, a third less for a friend', () => {
     const sold = new Set(rarities);
     for (const level of [1, 10, 30, 100, 300, 500]) {
       for (const key of kinds) {
         const offer = stitchOffer(key, level, content);
         if (!('gold' in offer) || !sold.has(offer.next)) continue;
-        const target = stackKey(parseStack(key).materialId, offer.next);
-        const difference = tanneryPrice(target, 0, level, content) - tanneryPrice(key, 0, level, content);
-        assert.ok(offer.gold >= difference - 1, `${key} at ${level}: ${offer.gold} < ${difference}`);
+        for (const { points, name } of standings) {
+          const price = tanneryPrice(offer.target, points, level, content);
+          assert.ok(offer.gold <= price * (level >= 30 ? 0.67 : 0.8), `${key} at ${level}, ${name}: ${offer.gold} of ${price}`);
+        }
       }
     }
   });

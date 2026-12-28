@@ -24581,3 +24581,34 @@ Autor: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera, 
 2. **Kto zmieni ścieżkę w pełnej drużynie,** zostaje w niej, ale drużyna czeka na uzdrowiciela, dopóki ktoś nie zrobi miejsca.
 3. **W grze 28.12.2026 rano** (`tools/roles-census.mjs`): 45 drużyn i 93 osoby, 6 drużyn z obrońcą i uzdrowicielem. W żadnej z nich uzdrowicielem nie był sam Inkwizytor, więc zmiana żadnej gotowej drużyny nie zatrzymuje. Był nim w 4 niepełnych.
 4. **Obrońcą dalej może być każdy Wojownik,** choć Barbarzyńca i Gladiator głównie biją. Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny. Do decyzji autora.
+
+## Labirynt bez „Odbierz Artefakty” (28.12.2026, od 0.8.100)
+
+Autor: „Usuń przycisk "Odbierz artefakty" z Labiryntu zewsząd, bo żadnych artefaktów się przecież nie odbiera - one same się pojawiają w Rdzeniu tam trafiają i te Odbieranie jest mylące”.
+
+1. **Przycisku nie ma już nigdzie:** ani przy wejściu do Labiryntu, ani na planszy pod „Zdobyte dziś”, ani po przegranej walce. Zostaje „Do Rdzenia”, tak jak dotąd u tych, którzy mieli pustą Skrytkę, a po całym Labiryncie sam napis (decyzja z 20.12.2026).
+2. **Napis mówi zawsze to samo:** „Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.” Raport ze strażnika i z czempiona Wieży mówi o Artefakcie „Trafił już do Rdzenia.” zamiast „Czeka w Skrytce Rdzenia.”
+3. **Serwer nie liczy już Artefaktów w Skrytce** przy każdym otwarciu Labiryntu (jedno zapytanie mniej), a adres `#/postac/rdzen/skrytka` zniknął. Rozdział o 940 (0.3.34) zostaje jako historia.
+4. **Poza Labiryntem** takiego przycisku nie ma: wszystkie inne „Odbierz” naprawdę coś dają.
+5. **„Wyjdź” zawsze do okna Sali prób** (autor: „Wyjście z Labiryntu potrafi się zbugować jeśli przejdziemy do zakładki Postaci, bo wraca z jakiegoś powodu do niej, (…) trzeba ten przycisk z Labiryntu Wyjdź zrobić tak, by zawsze cofał po prostu do okna Sali Prób i tyle”). Od 0.8.38 po całym Labiryncie prowadził do ostatniej zakładki. Gdy była nią Postać, a „Powrót” z Postaci wracał na planszę, gracz krążył między nimi. Teraz oba „Wyjdź” (pasek planszy i napis pod nią) w każdym stanie Labiryntu prowadzą do `#/osada/trial-hall/labyrinth`, a gra nie pamięta już, skąd się przyszło. Punkt 2. rozdziału z 20.12.2026 już nie obowiązuje.
+
+## Trzy drobne prośby autora (28.12.2026, od 0.8.100)
+
+**1. Błogosławieństwo z Ołtarza Systemu wśród aktywnych bonusów.** Autor: „Błogosławieństwo z Ołtarza Systemu powinno wyświetlać się tam gdzie buffy i nerfy z mikstur czy zdarzeń”.
+
+- Stoi na końcu listy „Aktywne bonusy”: pod kafelkiem na górnym pasku, w Postaci i przed „Wyrusz”, z liczbą walk, na które jeszcze starczy. Kafelek na pasku pokazuje największą liczbę walk z całej listy, tak jak dotąd.
+- Daje je serwer razem z miksturami (`activeBuffs` w `src/server/characters.js`), słowa są przy Ołtarzu (`atWork` w `data/buildings.json`), a obrazek to istniejący mały ołtarz z Labiryntu. Samo działanie błogosławieństwa bez zmian.
+
+**2. Najazdy: szansa wygranej zawsze obok Kary.** Autor: „Też widzę w najazdach czasem wyświetla się tylko Kara najeźdźcy bez szansy wygranej”. Od 0.8.96 gra chowała szansę, gdy Kara albo Wzmocnienie wyrównywały siły, bo wychodziło wtedy zawsze około 50%. Teraz pokazuje ją w każdym oknie, także te 50%. Na liście dalej stoi słowo (słabsza, podobna, silniejsza), bo liczby biorą się z próbnych walk, a te gra toczy dopiero po otwarciu okna.
+
+**3. Punkty Czasu za Honor.** Autor: „Za kolejne poziomy Honoru i Rangi w Nagrodach z Najazdu powinny być do odebrania rosnące Punkty Czasu”.
+
+- **Progi** (`honorGifts` w `data/invasions.json`): 25 Honoru: 15 Punktów Czasu, 50 (Zwiadowca): 25, 100: 35, 150: 45, 200 (Harcownik): 60, 300: 75, 400: 90, 500 (Pogromca): 120, 700: 140, 900: 160, 1200 (Władca Szczeliny): 200. Razem 965. Dalej 200 za każde następne 300 Honoru. Każda ranga ma swój próg, a liczby rosną z każdym (pilnuje tego `tools/validate-data.mjs`).
+- **Skąd liczby:** 28.12.2026 po trzech i pół dnia Najazdów Honor ma 255 postaci: środkowa 36, co czwarta co najmniej 60, co dziesiąta 84, a ponad 100 dwanaście (`tools/rift-census.mjs`). To około 10 Honoru dziennie dla środkowego gracza i prawie 30 dla najaktywniejszych, więc do Władcy Szczeliny idzie się od półtora miesiąca do czterech. Punkty z progów to przez ten czas od 8 do 22 dziennie, przy 48, które postać zbiera sama.
+- **Odbiór:** jeden przycisk „Odbierz” na wszystko, co czeka. Kropka świeci przy Najazdach w Walce i na kwadracie „Nagrody”. Kto ma już Honor, odbiera od razu wszystkie minione progi. Co odebrano, pamięta `rifts.honor_taken` (migracja 0357): do ilu Honoru, więc zmiana progów w przyszłości nic nie psuje, a dwa stuknięcia naraz dają nagrodę raz.
+
+**4. Przeszywanie materiału u Wszebora półtora raza taniej.** Autor: „Przeszywanie materiału u Wszebora powinno być około 1,5 razy tańsze, bo teraz praktycznie na poziomie Przyjaciela bardziej opłaca się kupować materiał u niego danej rzadkości niż przeszywać”.
+
+- Sztuka kosztuje 20 zamiast 30 minut wypraw razy cena nowej rzadkości (`stitch.minutesPerSell` w `data/settlement.json`). Na 200. poziomie: na epicki 9511 zamiast 14 267 złota (kupno u Przyjaciela 14 508), na legendarny 19 022 zamiast 28 533 (kupno 29 015, pięć dziennie), na mityczny 38 044 zamiast 57 067, na boski 76 089 zamiast 114 133.
+- Przeszycie własnej sztuki wychodzi teraz na każdym stopniu relacji taniej niż kupno rzadszej: u Przyjaciela o jedną trzecią, u Zaufanego o 45%, u Obcego o dwie trzecie. Kto najpierw kupuje niższą sztukę u Wszebora i dopiero ją przeszywa, zapłaci u Przyjaciela o jedną szóstą więcej niż za gotową, a u Obcego o jedną szóstą mniej (do 0.8.99 nigdy nie wychodziło taniej).
+- Dalej obowiązuje dolna granica: przeszycie nigdy nie kosztuje mniej, niż ktokolwiek w grze płaci za gotową sztukę, więc na przeszywaniu nie da się zarobić.
