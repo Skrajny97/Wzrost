@@ -1,0 +1,14 @@
+{
+  "id": "gate-chest-open",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an old treasure chest seen straight from the front with its lid open wide, dark weathered oak planks bound with dark iron bands, a narrow golden trim, empty and dark inside, its lock hanging open, very simple big shapes readable at a very small size, alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/icons/gate-chest.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02324666478835212
+  },
+  "images": 1
+}

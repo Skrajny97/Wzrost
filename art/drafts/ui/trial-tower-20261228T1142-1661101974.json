@@ -1,0 +1,14 @@
+{
+  "id": "trial-tower",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tall round grey stone tower seen from the front, slightly wider battlements at its top, one narrow window glowing ice-blue, a small dark door at its foot, very simple big shapes readable at a very small size, alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023628201790279815
+  },
+  "images": 1
+}

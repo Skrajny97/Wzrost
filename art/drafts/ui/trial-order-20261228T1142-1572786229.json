@@ -1,0 +1,14 @@
+{
+  "id": "trial-order",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a sheet of old parchment with three short dark lines of scribble on it, a round iron nail at its top and a round red wax seal in its lower corner, seen straight from the front, a little curled at the edges, very simple big shapes readable at a very small size, alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023518414560317995
+  },
+  "images": 1
+}

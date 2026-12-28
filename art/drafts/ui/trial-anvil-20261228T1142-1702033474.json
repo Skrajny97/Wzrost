@@ -1,0 +1,14 @@
+{
+  "id": "trial-anvil",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a heavy dark iron smith's anvil on a short thick log, a glowing orange-hot sword blade lying across it, three bright sparks flying up from the blade, very simple big shapes readable at a very small size, alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02321173667526245
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "god-seal-veles",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single round wax seal as an inventory item icon, bold clean dark outline, bright vivid colours, front view, a thick round blob of very dark walnut-brown sealing wax with uneven melted drippy edges and a soft shine on top, stamped in the middle with a raised golden bull's head with two long curved horns, the seal alone, no parchment, no ribbon, no string, no background, no letters, no text",
+  "style": "src/client/art/orders/seal-smiths.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023332857551998563
+  },
+  "images": 1
+}
