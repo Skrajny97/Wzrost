@@ -24845,3 +24845,19 @@ Drugi ekran z zakładkami po Tablicy gildii (3778), z tej samej prośby autora.
 5. **Znaki Gildii liczone taniej.** Żeby policzyć Znaki jednej postaci, baza bez statystyk czytała pomoc wszystkich gildii z całego tygodnia. Teraz czyta tylko pomoc tej postaci (próba na 60 tysiącach wierszy: 0,04 ms zamiast 7 ms). Kram korzysta z tego samego.
 6. **Grafiki:** cztery nowe kafelki z PixelLab (`guild-members`, `guild-forum`, `guild-chronicle` i `guild-stall` w `src/client/art/squares`). Ogłoszenia i pomoc mają obrazek Gildii ze Społeczności.
 7. **Kod:** `src/client/guild-hall.js` i `src/server/guild-hall.js`. **Testy:** `test/guild-hall.test.js`, a zdjęcia robi `tools/guild-notice-shots.cjs --only sala`.
+
+## Rzemiosło i Jubilerstwo w kafelkach (3788 B, przyjęte 28.12.2026, od 0.8.102)
+
+Kolejne ekrany z zakładkami po Tablicy gildii i Sali Narad. Autor wybrał wersję B, w której wzory są od razu na pierwszym ekranie telefonu. Wersja A (osobna strona z dużymi kafelkami, jak w Sali Narad) odrzucona bez uwag.
+
+1. **Rząd małych obrazków w miejscu zakładek.** W Rzemiośle: Warsztat, Zwoje, Wymiana części i Przechowalnia. W Jubilerstwie: Biżuteria, Oprawianie, Przemiana i ta sama Przechowalnia, z liczbą rzeczy na obrazku. Otwarta część jest podświetlona i stoi zaraz pod rzędem. Każda wizyta zaczyna się od wzorów, jak dawniej od pierwszej zakładki.
+2. **Zwoje mają własną część.** Wcześniej stały pod wzorami, na dole długiej strony.
+3. **Praca Awatara w jednej linijce:** co robi, ile jeszcze i pasek. Stuknięcie rozwija całą kartę jak dotąd, z „Przewiń”, kolejką i „Przerwij wyrób”. Praca postaci jest zawsze rozwinięta, bo krążą nad nią Kulki Profesji, a gotowa praca stoi w całości na górze, z „Odbierz raport”.
+4. **Poziom w jednej linijce.** Po rozwinięciu widać, ile brakuje do następnego, premie, Mechanikę Gildii oraz miejsce z obrazkiem i opisem.
+5. **W karcie wzorów najpierw wybiera się przedmiot,** a „Twoje części i zasoby” i „Kto pracuje” są pod nim.
+6. **„Jak to działa?”** w Jubilerstwie jest na dole otwartej części, osobne dla biżuterii, oprawiania i przemiany.
+7. **Tylko te dwie profesje.** Pozostałe sześć ma karty Awatara, miejsca i poziomu jak dotąd.
+8. **Adresy i odnośniki bez zmian.** Wzór z Encyklopedii otwiera Warsztat albo Biżuterię z tym wzorem, a narrator wskazuje te same miejsca co wcześniej.
+9. **Rząd jest do użycia na każdym ekranie z zakładkami:** `partRow` w `src/client/part-row.js`, od dwóch do czterech części. Dla czytnika ekranu to lista zakładek, a na klawiaturze chodzi się po nim strzałkami.
+10. **Grafiki z PixelLab:** `workshop-scrolls`, `workshop-parts`, `workshop-storage`, `lapidary-setting` i `lapidary-transmute` w `src/client/art/squares`. Warsztat i Biżuteria mają obrazki swoich profesji.
+11. **Kod:** `inParts` w `src/client/screens/professions.js`, linijki do rozwinięcia w `src/client/folding-row.js`. **Testy:** `test/workshop-parts-page.test.js` i `test/part-row.test.js`.

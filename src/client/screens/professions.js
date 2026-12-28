@@ -8,15 +8,15 @@
 // in the same way: the Systemowa Pracownia, the recipes, how many potions
 // and the brewing under way; and the Rzemiosło screen: the Systemowy
 // Warsztat, the patterns by slot, the rarity, how many items and the order
-// under way, with the parts' exchange and the Przechowalnia in tabs; the
-// Górnictwo screen: the Systemowa Kopalnia, the time, what a digging should
-// bring and the digging under way; and the Jubilerstwo screen: the
-// Systemowa Szlifiernia with its tabs, the jewellery by pattern and gem, the
-// gems set in the items worn (on the character's figure), the przemiana of
-// gems and the Przechowalnia. Each work can be done by the character or by
-// the Awatar Systemu, bought on its own page (#/profesje/awatar), which
-// works beside the character in its own card. Locked, or hidden in this
-// deployment, the tab says so as before.
+// under way, with the scrolls, the parts' exchange and the Przechowalnia as
+// parts of their own (inParts); the Górnictwo screen: the Systemowa Kopalnia,
+// the time, what a digging should bring and the digging under way; and the
+// Jubilerstwo screen: the Systemowa Szlifiernia in parts too, the jewellery
+// by pattern and gem, the gems set in the items worn (on the character's
+// figure), the przemiana of gems and the Przechowalnia. Each work can be done
+// by the character or by the Awatar Systemu, bought on its own page
+// (#/profesje/awatar), which works beside the character in its own card.
+// Locked, or hidden in this deployment, the tab says so as before.
 
 import { classSprite, farmArt, goldArt, itemSprite, placeArt, portraitSprite, resourceArt, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
