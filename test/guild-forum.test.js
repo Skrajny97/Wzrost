@@ -787,7 +787,7 @@ describe('Forum gildii wyłączone (GUILD_FORUM)', () => {
     assert.equal((await all('SELECT COUNT(*) AS count FROM guild_topics'))[0].count, 0);
     assert.equal('forum' in (await get('/api/guild/todo', leader)).data.todo, false);
     const hall = (await get('/api/content')).data.guildBoard.places.find(({ id }) => id === 'hall');
-    assert.deepEqual([hall.parts, hall.line, 'lineForum' in hall], [['members', 'guild', 'chronicle', 'stall'], 'Członkowie, ogłoszenia, ranking, Kronika i Kram', false]);
+    assert.deepEqual([hall.parts, hall.line, 'lineForum' in hall], [['hall', 'members', 'guild', 'chronicle', 'stall'], 'Członkowie, ogłoszenia, ranking, Kronika i Kram', false]);
   });
 });
 
@@ -796,7 +796,7 @@ describe('Forum gildii na serwerze 1', () => {
 
   test('each server has the Forums of its own guilds', async () => {
     const hall = async (base) => (await ask('GET', `${base}/content`)).data.guildBoard.places.find(({ id }) => id === 'hall');
-    for (const base of ['/api', '/api/s1']) assert.deepEqual([(await hall(base)).parts, (await hall(base)).line], [['members', 'guild', 'forum', 'chronicle', 'stall'], 'Członkowie, ogłoszenia, Forum, Kronika i Kram'], base);
+    for (const base of ['/api', '/api/s1']) assert.deepEqual([(await hall(base)).parts, (await hall(base)).line], [['hall', 'members', 'guild', 'forum', 'chronicle', 'stall'], 'Członkowie, ogłoszenia, Forum, Kronika i Kram'], base);
     const { cookie } = await signUp('gracz');
     const both = await bases();
     for (const [server, base] of [[0, '/api'], [1, '/api/s1']]) {
