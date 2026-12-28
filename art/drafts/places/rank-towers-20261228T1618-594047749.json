@@ -1,0 +1,14 @@
+{
+  "id": "rank-towers",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, one very tall round stone tower at night, a winding outer staircase climbing around it from the ground up to the top, warm light in a narrow window of each floor, small torches along the stairs, a golden beacon of light burning on the top, dark blue sky with a few stars and thin clouds below the top, a dark spruce forest at its foot, dark blue and warm orange colours, the tall tower big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

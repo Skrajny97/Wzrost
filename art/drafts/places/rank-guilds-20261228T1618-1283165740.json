@@ -1,0 +1,14 @@
+{
+  "id": "rank-guilds",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, three tall cloth banners of guilds hanging side by side in a dark wooden great hall: in the middle the biggest one, deep red with a golden bear's head, hanging highest under a carved golden crown, on the left a blue one with a silver tower, on the right a green one with a bronze oak leaf, crossed spears on the wall and two lit candle stands below, warm candle light on dark wood, the three banners big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

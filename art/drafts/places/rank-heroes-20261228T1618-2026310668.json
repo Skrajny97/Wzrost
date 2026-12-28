@@ -1,0 +1,14 @@
+{
+  "id": "rank-heroes",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, three old stone statues of heroes standing on a three-step winners' podium in a dark torch-lit hall: in the middle on the highest step a knight with a sword and a round shield and a golden laurel wreath glowing above his head, on the left a hooded mage with a staff and a silver wreath, on the right an archer with a longbow and a bronze wreath, two burning torches on the stone wall behind them, warm orange light on dark stone, the three statues big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no living people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

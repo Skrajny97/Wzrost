@@ -1,0 +1,14 @@
+{
+  "id": "tent-conquest",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a commander's war table inside a dark tent seen from above at an angle: an old painted map of a small land with a mine, an oak, a quarry and a lake drawn on it as pictures, three small cloth flags on sticks stuck into the map, one red and two blue, a few small carved wooden soldiers standing on it, a dagger stuck into the edge of the table, two burning candles, warm candle light on dark wood and old parchment, the map with the three flags big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/guild-trials.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

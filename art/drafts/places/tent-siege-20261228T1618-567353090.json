@@ -1,0 +1,14 @@
+{
+  "id": "tent-siege",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, the siege of a wooden stronghold at night: a high palisade with a big closed gate and a watchtower, a heavy wooden battering ram with an iron head standing in front of the gate, long ladders leaning against the palisade, burning arrows flying across the dark sky, smoke and an orange glow of fire behind the walls, dark blue night and warm fire colours, the gate and the ram big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/guild-trials.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
