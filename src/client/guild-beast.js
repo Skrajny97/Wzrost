@@ -324,8 +324,8 @@ export function mountGuildBeast(container) {
 
   // The character changed (an exploration began or its report was
   // claimed): the card again, as it is now.
-  const unsubscribe = onCharacterChange(() => {
-    if (view && !gone) render();
+  const unsubscribe = onCharacterChange((character, { stores }) => {
+    if (view && !gone && !stores) render();
   });
 
   function refresh() {

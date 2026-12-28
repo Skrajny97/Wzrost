@@ -14,7 +14,7 @@ import { trophySprite } from '../art.js';
 // [/Trofea]
 import { bonusList } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
-import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
+import { keptPicks, keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { lastNews, newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
@@ -503,6 +503,8 @@ export function mountCombat(container, { params, navigate }) {
   let potions = null;
   // The meal to eat as it sets out (hunt-supplies.js), or null.
   let meal = null;
+  // What their lists keep as the screen is drawn anew.
+  const picks = keptPicks();
   let loading = false;
   let loadAgain = false;
   let countdown = null;
@@ -1978,10 +1980,14 @@ export function mountCombat(container, { params, navigate }) {
     // threat again.
     ({ potions, meal } = first
       ? { potions: null, meal: null }
-      : supplyPickers(character, () => {
-          loadOptions();
-          showThreat?.();
-        }));
+      : supplyPickers(
+          character,
+          () => {
+            loadOptions();
+            showThreat?.();
+          },
+          picks,
+        ));
     // The threat of the length chosen as a gauge (1579, 8.12.2026): four
     // steps with a marker by the chance of a faint, the chance itself with
     // what a faint costs, and advice: how much longer the exploration may

@@ -25,6 +25,14 @@ function plan(ms, now) {
   return { minutes, points, spend: Math.min(minutes, points) };
 }
 
+// The smaller choice last made, and the end of the wait it was made for: a
+// screen drawn anew while it goes on keeps it (a player, 27.12.2026: „suwak
+// po kilku sekundach przesuwa się z powrotem na maksimum”). A wait's end is
+// told a little apart each time, as the HP at rest is whole; a skip moves it by
+// a minute at least, and the choice is over.
+let kept = { target: '', end: 0, minutes: null };
+const SAME_WAIT = 45000;
+
 // The slider and the button for one kind of wait (target: activity, avatar,
 // avatar2, rest or build). `left` gives the milliseconds the wait has left at
 // a time; `update` keeps both right on every tick, and the whole hides when
@@ -35,8 +43,9 @@ function plan(ms, now) {
 // `done` runs after a skip (the Komora Czasu's page loads the Osada again,
 // #548).
 export function skipControl(target, left, name, { done = null } = {}) {
+  const ends = () => serverNow() + left(serverNow());
   // The minutes chosen on the slider, or null for all it can skip.
-  let chosen = null;
+  let chosen = kept.target === target && Math.abs(kept.end - ends()) < SAME_WAIT ? kept.minutes : null;
   let most = 0;
   let minutes = 0;
   const pick = () => (chosen === null ? most : Math.min(chosen, most));
@@ -48,7 +57,12 @@ export function skipControl(target, left, name, { done = null } = {}) {
       type: 'button',
       class: 'button button--time',
       'data-guide': `skip-${target}`,
-      onClick: (event) => withButton(event.currentTarget, async () => (await skip(target, left, name, chosen)) && done?.()),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          if (!(await skip(target, left, name, chosen))) return;
+          kept.minutes = null;
+          done?.();
+        }),
     },
     timePointsArt(20),
     label,
@@ -56,6 +70,7 @@ export function skipControl(target, left, name, { done = null } = {}) {
   );
   const choose = (count) => {
     chosen = count >= most ? null : Math.max(1, count);
+    kept = { target, end: ends(), minutes: chosen };
     show();
   };
   const slider = h('input', {
@@ -86,7 +101,10 @@ export function skipControl(target, left, name, { done = null } = {}) {
   }
   const update = (now = serverNow()) => {
     ({ minutes, spend: most } = plan(left(now), now));
-    if (chosen !== null && chosen >= most) chosen = null;
+    if (chosen !== null && chosen >= most) {
+      chosen = null;
+      kept.minutes = null;
+    }
     show();
   };
   update();

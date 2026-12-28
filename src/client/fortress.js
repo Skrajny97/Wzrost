@@ -12,7 +12,7 @@ import { growBar, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
-import { call, costShortfall, state, walletEntries } from './state.js';
+import { call, costShortfall, fullBeds, state, walletEntries } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
 import { itemSummary } from './screens/character.js';
 
@@ -228,6 +228,12 @@ async function collectHerbs(extra) {
   const { collected } = await call('POST', '/api/fortress/greenhouse/collect', extra);
   playSound('collect');
   toast(t('Zebrano: {resource} +{amount}.', { resource: collected.name, amount: formatNumber(collected.count) }));
+}
+
+// „Zbierz” over the Szklarnia on the camp's board: every herb whose store is
+// full (fullBeds).
+export async function collectBeds() {
+  for (const { second } of fullBeds()) await collectHerbs(second ? { second } : undefined);
 }
 
 // The Zbrojownia (421 A): its sets, each with what it keeps, "Załóż",

@@ -80,9 +80,14 @@ export function onCharacterChange(listener) {
   return () => listeners.delete(listener);
 }
 
-export function setCharacter(character) {
+// `quiet`: brought by the page's own look at the camp's stores, not by anything
+// the player did (app.js, watchStores). Those told hear whether nothing but the
+// stores has changed since (`stores`): what the player has open and does not
+// show them stays as it is.
+export function setCharacter(character, { quiet = false } = {}) {
+  const stores = quiet && sameButStores(state.character, character);
   state.character = character;
-  for (const listener of listeners) listener(character);
+  for (const listener of listeners) listener(character, { stores });
 }
 
 // The content labels, asked for once in the page's language (i18n.js): the
@@ -158,8 +163,9 @@ let actionsShown = 0;
 // gold on the bar never tells how a spin ends before the reels do; a
 // character shown meanwhile, as new as it or newer, stays. `early`: the same
 // request made ahead of time (app.js, start), whose answer is taken; one lost
-// on the way is asked for again.
-export async function call(method, path, body, { hold = false, early = null } = {}) {
+// on the way is asked for again. `quiet` goes on to those told of the change
+// (setCharacter).
+export async function call(method, path, body, { hold = false, early = null, quiet = false } = {}) {
   const action = method !== 'GET';
   const shownBefore = actionsShown;
   let data;
@@ -218,7 +224,7 @@ export async function call(method, path, body, { hold = false, early = null } = 
           if (state.character === before) setCharacter(character);
         },
       });
-    } else setCharacter(data.character);
+    } else setCharacter(data.character, { quiet });
   } else if (waitingChanged) for (const listener of waitingListeners) listener();
   return data;
 }
@@ -306,6 +312,25 @@ export const filledForCollector = (character = state.character, now = serverNow(
 // The whole herbs in the Szklarnia's store at `now`, as the server counts
 // them (greenhouseStore): a day's growth and the herb still growing at most.
 export const herbsGrown = (current, now = serverNow()) => Math.floor(Math.min(current.limit, ((now - current.since) / 86400000) * current.perDay) + 1e-9);
+
+// Whether two answers tell the same character but for what fills by itself: the
+// camp's stores and the resources the Zbieracz Systemu took from them, which he
+// does every minute for each building, and the HP and the Punkty Czasu, which
+// the page counts on its own. A screen in use is not drawn anew for that alone
+// (app.js; a player, 27.12.2026: „lista zwija się sama po kilku sekundach”).
+const untouched = ({ serverTime, resources, gold, hp, regen, timePoints, camp: { buildings, cornerstone, ...camp }, ...rest }) =>
+  JSON.stringify([rest, camp, { ...cornerstone, spirit: null }, buildings.map(({ production, ...building }) => building)]);
+export const sameButStores = (before, after) => Boolean(before && after) && before !== after && untouched(before) === untouched(after);
+
+// The herbs of the Szklarnia whose store is full and waits to be collected, as
+// the training waits in the Plac treningowy (a player, 28.12.2026: „Fajnie by
+// było jakby szklarnia też komunikowała kropką że jest już pełna”): the first
+// herb and the oak's second one. None with the Zbieracz Systemu, who takes them
+// as they grow.
+export const fullBeds = (character = state.character, now = serverNow()) => {
+  const greenhouse = character.camp.collector?.owned ? null : character.camp.buildings.find((building) => building.greenhouse)?.greenhouse;
+  return [greenhouse?.current, greenhouse?.second?.current].flatMap((herb, index) => (herb && herbsGrown(herb, now) >= herb.capacity ? [{ herb: herb.herb, second: index === 1 }] : []));
+};
 
 // A second of slack, so the page never asks for a report before the server has it.
 export const activityFinished = (activity, now = serverNow()) => Boolean(activity) && now >= activity.endsAt + 1000;
