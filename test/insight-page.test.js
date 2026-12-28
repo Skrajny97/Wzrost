@@ -89,27 +89,27 @@ describe('Rozmowy z autorem na stronie', () => {
   test('the list: who, how many answers and when, the marks, and the button only of one who may open a topic', async () => {
     const { all, text } = await open();
     assert.deepEqual(sent, [['GET', '/api/insight/talks?section=ideas', undefined]]);
-    assert.deepEqual(all('insight-topic').map((node) => node.getAttribute('href')), ['#/wglad/temat/5', '#/wglad/temat/4']);
+    assert.deepEqual(all('thread-topic').map((node) => node.getAttribute('href')), ['#/wglad/temat/5', '#/wglad/temat/4']);
     assert.match(text(), /Radomira · 2 odpowiedzi · dziś, \d+:\d\d.*Autor odpisał.*Muzyka.*postać usunięta · 0 odpowiedzi · wczoraj.*Zamknięty/);
     // New: one of the topics and the tab of the votes.
     assert.equal(all('community-dot').length, 2);
-    assert.equal(all('insight-add').length, 1);
+    assert.equal(all('thread-add').length, 1);
     answers['/api/insight/talks'] = { ...answers['/api/insight/talks'], next: 4, topics: [TOPIC], me: { ...ME, writes: false, opens: false } };
     const lapsed = await open();
-    assert.equal(lapsed.all('insight-add').length, 0);
+    assert.equal(lapsed.all('thread-add').length, 0);
     // The next page under the first, each topic once.
     answers['/api/insight/talks?section=ideas&before=4'] = { ...answers['/api/insight/talks'], next: null, topics: [TOPIC, { ...TOPIC, id: 3, title: 'Starszy' }] };
     await tap(button(lapsed.screen, 'Pokaż starsze'));
-    assert.deepEqual(lapsed.all('insight-topic').map((node) => node.getAttribute('href')), ['#/wglad/temat/5', '#/wglad/temat/3']);
+    assert.deepEqual(lapsed.all('thread-topic').map((node) => node.getAttribute('href')), ['#/wglad/temat/5', '#/wglad/temat/3']);
     assert.equal(button(lapsed.screen, 'Pokaż starsze'), undefined);
   });
 
   test('a topic: the author in gold without a name, the line over what is new, and an answer sent after the last post', async () => {
     const { screen, all, text } = await open({ page: 'temat', id: '5' });
     assert.match(text(), /Radomirawczoraj, \d+:\d\d.*Staw stoi w Obozie\..*Autor grydziś, \d+:\d\d.*Podoba mi się\..*Nowe odpowiedzi.*Mirogniew\(moderator\)dziś, \d+:\d\dKarp i szczupak\./);
-    assert.deepEqual([all('insight-post--author').length, all('insight-new').length], [1, 1]);
+    assert.deepEqual([all('insight-post--author').length, all('thread-new').length], [1, 1]);
     // Nothing to report or to hide on the author's own words.
-    assert.equal(all('insight-more').length, 2);
+    assert.equal(all('thread-more').length, 2);
     const [field] = screen.find((node) => node.tagName === 'TEXTAREA');
     field.value = 'Dzięki!';
     answers['/api/insight/posts'] = { posts: [{ id: 13, ...WHO, name: 'Dobrawa', own: true, editable: true, at: Date.now(), text: 'Dzięki!' }] };
@@ -133,7 +133,7 @@ describe('Rozmowy z autorem na stronie', () => {
   test('the sheet of a post: someone else’s, one’s own, the moderation’s and the author’s', async () => {
     const menu = async (index) => {
       const { all } = await open({ page: 'temat', id: '5' });
-      await tap(all('insight-more')[index]);
+      await tap(all('thread-more')[index]);
       const words = buttons(sheet());
       sheet().close();
       return words;
@@ -160,7 +160,7 @@ describe('Rozmowy z autorem na stronie', () => {
     const foot = async (topicNow, me) => {
       answers['/api/insight/topic'] = { ...topic, topic: { ...topic.topic, ...topicNow }, me: { ...topic.me, ...me } };
       const { screen, all, text } = await open({ page: 'temat', id: '5' });
-      return [screen.find((node) => node.tagName === 'TEXTAREA').length, all('insight-note').length > 0 && all('insight-note')[0].textContent.replaceAll('\u00a0', ' '), text().includes('Przedłuż')];
+      return [screen.find((node) => node.tagName === 'TEXTAREA').length, all('thread-note').length > 0 && all('thread-note')[0].textContent.replaceAll('\u00a0', ' '), text().includes('Przedłuż')];
     };
     assert.deepEqual(await foot({}, { writes: false, answers: false }), [0, 'Twój Autorski Wgląd się skończył. Możesz dalej czytać, a pisać znowu, gdy go przedłużysz.', true]);
     assert.deepEqual(await foot({ closed: true }, { answers: false }), [0, 'Autor zamknął ten temat. Możesz go dalej czytać.', false]);
@@ -172,7 +172,7 @@ describe('Rozmowy z autorem na stronie', () => {
   test('the first post waits for the chat’s rules, and one who has no subscription gets the way to it', async () => {
     answers['/api/insight/talks'].me = { ...ME, rulesAccepted: false, opens: true };
     const { all } = await open();
-    await tap(all('insight-add')[0]);
+    await tap(all('thread-add')[0]);
     assert.match(sheet().textContent, /Zasady czatu.*Pisz z szacunkiem\./);
     await tap(button(sheet(), 'Akceptuję zasady czatu'));
     assert.deepEqual(sent.at(-1), ['POST', '/api/insight/rules', {}]);
@@ -181,7 +181,7 @@ describe('Rozmowy z autorem na stronie', () => {
     // One silenced in the chat hears it before writing anything.
     answers['/api/insight/talks'].me = { ...ME, mutedUntil: Date.now() + 86400000, opens: true };
     const silenced = await open();
-    await tap(silenced.all('insight-add')[0]);
+    await tap(silenced.all('thread-add')[0]);
     assert.equal(sheet(), undefined);
     assert.match(page.toastBox.textContent, /^Czat jest dla Ciebie wyciszony/);
 

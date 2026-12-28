@@ -153,8 +153,8 @@ const BOARD_MOUNTS = {
   // without them (mountGuild).
   members: (container) => mountGuild(container, { part: 'members' }),
   guild: (container) => mountGuild(container, { part: 'notices' }),
-  // The guild's Forum, a mock-up: only where the content names it among the
-  // places' parts (guild-forum.js).
+  // The guild's Forum (guild-forum.js), where GUILD_FORUM is on (the server
+  // leaves it out of the Sala Narad's parts elsewhere).
   forum: mountGuildForum,
 };
 
@@ -443,9 +443,10 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
         h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) }), message.editedAt && h('span', { class: 'chat-time guild-notice-edited', text: t('zmienione {time}', { time: when(message.editedAt) }) })),
-        // With a topic of its own in the Forum, where it is answered, its title there.
-        message.topic && h('strong', { class: 'guild-notice-title', text: message.topic.title }),
+        // Its title, where it was written with one, in the Forum (guild-forum.js).
+        message.topic?.title && h('strong', { class: 'guild-notice-title', text: message.topic.title }),
         edited?.id === message.id ? h('div', { class: 'guild-notice-form' }, editing(message)) : textOf(message),
+        // The way to its topic there, where it is answered.
         message.topic && wayToTopic(message.topic),
         !message.own &&
           h('button', {
@@ -485,7 +486,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
                 withButton(event.currentTarget, async () => {
                   const sure = await confirmAction({
                     title: t('Usunąć ogłoszenie?'),
-                    text: t('Ogłoszenie zniknie z tablicy u wszystkich. Tego nie da się cofnąć.'),
+                    text: message.topic?.answers > 0 ? t('Ogłoszenie zniknie u wszystkich razem z odpowiedziami na Forum. Tego nie da się cofnąć.') : t('Ogłoszenie zniknie z tablicy u wszystkich. Tego nie da się cofnąć.'),
                     confirmLabel: t('Usuń'),
                     danger: true,
                   });

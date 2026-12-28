@@ -75,6 +75,7 @@ let guildGate = false;
 let guildDen = false;
 let guildMap = false;
 let guildTeams = false;
+let guildForum = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
@@ -135,6 +136,7 @@ export function readFeatures(env) {
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
   guildTeams = env.GUILD_TEAMS === 'on';
+  guildForum = env.GUILD_FORUM === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
@@ -378,6 +380,11 @@ export const guildMapOn = () => guildDenOn() && guildMap;
 // the release that turns it on, on any day of a week. In the game only on the
 // author's word. The dev server takes it on with --var GUILD_TEAMS:on.
 export const guildTeamsOn = () => guildMapOn() && guildTeams;
+// The guild's Forum in the Sala Narad (guild-forum.js; DECISIONS.md, „Forum
+// gildii”), where GUILD_FORUM is "on" and the Gildia is a board: in the game
+// from version 0.8.99 (the author accepted 3757-1…4). Off, the announcements are
+// on the guild's page alone, as before it; what was written waits.
+export const guildForumOn = () => guildBoard && guildForum;
 // The condensed screens of the Eksploracja (src/client/explore-compact.js;
 // DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:
 // „strasznie dużo scrolluje się w wyprawach”): one picture, one thing to do

@@ -11,26 +11,20 @@
 // topic. A post goes by the chat's rules, which are accepted before the first
 // one; its reports, hidden players, silences and moderation are the chat's.
 // Neither list asks for news by itself: they are drawn as they open and after
-// one's own post, and the dots say what came since (../insight-news.js).
-//
-// What is exported draws the topics and the posts of the guild's Forum too
-// (../guild-forum.js).
+// one's own post, and the dots say what came since (../insight-news.js). What a
+// topic and its posts are made of, the guild's Forum has too (../threads.js).
 
 import { squareArt } from '../art.js';
-import { chatLength, lengthState } from '../chat-length.js';
 import { $, fill, h, icon } from '../dom.js';
 import { countOf, dayFormat } from '../format.js';
-import { language, t } from '../i18n.js';
+import { t } from '../i18n.js';
 import { insightLooked } from '../insight-news.js';
 import { desktopLayout } from '../layout-mode.js';
-import { openProfile } from '../profile.js';
 import { sharp } from '../sharp.js';
-import { call, serverNow, state } from '../state.js';
-import { askTranslation } from '../translation.js';
-import { closeSheet, confirmAction, framedName, openDecision, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { call } from '../state.js';
+import { act, answerLine, chip, faceOf, goneName, held, loading, meta, moderationActs, moreButton, newDot, newsLine, postItem, postSheet, silence, strangerActs, together, whenOf, withRules, writeSheet, writerName } from '../threads.js';
+import { closeSheet, confirmAction, pageHeading, toast, withButton } from '../ui.js';
 import { openVoteForm, voteTools } from './insight-vote-form.js';
-import { untilText, withWays } from './community.js';
-import { bust } from './select.js';
 
 // The subscription's own page (screens/insight-pass.js), which leads here.
 const HOME = '#/sklep/wglad';
@@ -42,7 +36,7 @@ const voteHash = (id) => `${TALKS}/glosowanie/${id}`;
 const letter = (index) => String.fromCharCode(65 + index);
 
 export function mountInsightTalks(container, { params }) {
-  const page = h('div', { class: 'insight' });
+  const page = h('div', { class: 'insight thread-page' });
   fill(container, page);
   if (params.page === 'temat' && params.id) return topicPage(page, Number(params.id));
   if (params.page === 'glosowanie' && params.id) return votePage(page, Number(params.id));
@@ -50,46 +44,21 @@ export function mountInsightTalks(container, { params }) {
   return topicsPage(page, params.page === 'zapowiedzi' ? 'news' : 'ideas');
 }
 
-// --- Words, days and faces ---------------------------------------------------
+// --- Days and faces ----------------------------------------------------------
 
-// A word of one letter ("w", "z") keeps to the next one, never last in its line.
-export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
-const together = (text) => text.replaceAll(' ', '\u00a0');
-
-const locale = () => (language() === 'en' ? 'en-GB' : 'pl-PL');
-const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-// „dziś, 10:42”, „wczoraj, 21:30”, else the day, by the player's clock.
-export function whenOf(ms) {
-  const [at, now] = [new Date(ms), new Date(serverNow())];
-  const days = Math.round((midnight(now) - midnight(at)) / 86400000);
-  if (days > 1) return together(new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', ...(at.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }).format(at));
-  return together(`${days < 1 ? t('dziś') : t('wczoraj')}, ${new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(at)}`);
-}
 // The last day of a vote, which ends at the midnight after it, Polish time.
 const lastDay = (endsAt) => together(dayFormat.format(new Date(endsAt - 1)));
 
 // The author's desk, a book with a quill by candlelight.
-const desk = () => h('span', { class: 'insight-desk', 'aria-hidden': 'true', vars: { '--desk': `url("${squareArt('market-mine')}")` } });
-// The face of a post or a topic: its writer's bust, or for the author the quill
-// of the game's own picture (art/squares/hermit-scroll.png) in a gold frame,
-// never a likeness; an empty frame for a character that is gone.
-export const faceOf = (one) =>
-  h(
-    'span',
-    { class: `select-portrait insight-face${one.author ? ' insight-face--author' : ''}`, 'aria-hidden': 'true' },
-    one.author ? sharp(h('img', { class: 'sprite', src: squareArt('hermit-scroll'), alt: '', width: 126, height: 126 })) : one.look ? bust(one.look) : icon('person', { size: 28 }),
-  );
-const nameOf = (one) => (one.author ? t('Autor gry') : (one.name ?? t('postać usunięta')));
-export const chip = (name, words, kind = 'answered') => h('span', { class: `chip insight-${kind}` }, icon(name, { size: 14 }), words);
-// In the corner of a tab and of a topic while something there is new.
-export const newDot = () => h('span', { class: 'community-dot', role: 'img', 'aria-label': t('nowe') });
-// Under a title, its parts between dots, each whole in its line.
-export const meta = (...parts) => h('span', { class: 'change-meta', text: parts.filter(Boolean).map(together).join('\u00a0· ') });
+const desk = () => h('span', { class: 'thread-picture', 'aria-hidden': 'true', vars: { '--picture': `url("${squareArt('market-mine')}")` } });
+// The author's face: the quill of the game's own picture (art/squares/
+// hermit-scroll.png) in a gold frame, never a likeness.
+const quill = () => h('span', { class: 'select-portrait thread-face insight-face--author', 'aria-hidden': 'true' }, sharp(h('img', { class: 'sprite', src: squareArt('hermit-scroll'), alt: '', width: 126, height: 126 })));
+const face = (one) => (one.author ? quill() : faceOf(one));
+const nameOf = (one) => (one.author ? t('Autor gry') : (one.name ?? goneName()));
 
-export const loading = () => h('p', { class: 'muted', text: t('Wczytywanie…') });
 // Under what one whose subscription is over may only read.
 const renew = () => h('a', { class: 'button button--system button--small insight-way-in', href: HOME, text: t('Przedłuż') });
-export const act = (label, run, kind = 'world') => h('button', { type: 'button', class: `button button--${kind}`, text: label, onClick: (event) => withButton(event.currentTarget, run) });
 
 // Nothing to show: to one who never had the subscription the way to it, else
 // what went wrong.
@@ -111,9 +80,9 @@ function failed(page, error, back) {
 // ...more)` fills it.
 function listFrame(page, here) {
   const tabs = h('nav', { class: 'segmented segmented--three news-tabs', 'aria-label': t('Rozmowy z autorem') });
-  const corner = h('div', { class: 'insight-corner' });
-  const list = h('ul', { class: 'insight-topics' }, h('li', {}, loading()));
-  const after = h('div', { class: 'insight-after' });
+  const corner = h('div', { class: 'thread-corner' });
+  const list = h('ul', { class: 'thread-topics' }, h('li', {}, loading()));
+  const after = h('div', { class: 'thread-after' });
   const names = { ideas: t('Pomysły'), news: t('Zapowiedzi'), votes: t('Głosowania') };
   const drawTabs = (waits = {}) =>
     fill(
@@ -121,13 +90,13 @@ function listFrame(page, here) {
       Object.entries(LISTS).map(([id, href]) => h('a', { class: 'segmented-option', href, 'aria-current': id === here ? 'page' : null }, names[id], waits[id] && newDot())),
     );
   drawTabs();
-  fill(page, pageHeading(held(t('Rozmowy z autorem')), null, { back: HOME }), h('div', { class: 'insight-talks' }, tabs, corner, list, after));
-  const picture = h('span', { class: 'insight-corner-art ornate' }, desk());
+  fill(page, pageHeading(held(t('Rozmowy z autorem')), null, { back: HOME }), h('div', { class: 'thread-board' }, tabs, corner, list, after));
+  const picture = h('span', { class: 'thread-corner-art ornate' }, desk());
   fill(corner, picture);
   return {
     show(waits, add, rows, ...more) {
       drawTabs(waits);
-      fill(corner, picture, add && h('button', { type: 'button', class: 'button button--system insight-add', onClick: add.run }, icon('plus', { size: 20 }), add.name));
+      fill(corner, picture, add && h('button', { type: 'button', class: 'button button--system thread-add', onClick: add.run }, icon('plus', { size: 20 }), add.name));
       fill(list, rows);
       fill(after, more);
     },
@@ -141,14 +110,14 @@ const topicTile = (topic, section, here = false) =>
     {},
     h(
       'a',
-      { class: ['card', 'insight-topic', topic.answered && 'insight-topic--answered', here && 'insight-topic--here'].filter(Boolean).join(' '), href: topicHash(topic.id), 'aria-current': here ? 'page' : null },
-      faceOf(topic),
+      { class: ['card', 'thread-topic', topic.answered && 'thread-topic--gold', here && 'thread-topic--here'].filter(Boolean).join(' '), href: topicHash(topic.id), 'aria-current': here ? 'page' : null },
+      face(topic),
       h(
         'span',
-        { class: 'insight-topic-text' },
+        { class: 'thread-topic-text' },
         h('strong', { text: held(topic.title) }),
         meta(nameOf(topic), section === 'ideas' && countOf(topic.answers, 'odpowiedź', 'odpowiedzi', 'odpowiedzi'), whenOf(topic.at)),
-        (topic.answered || topic.closed) && h('span', { class: 'insight-chips' }, topic.answered && chip('quill', t('Autor odpisał')), topic.closed && chip('lock', t('Zamknięty'), 'closed')),
+        (topic.answered || topic.closed) && h('span', { class: 'thread-chips' }, topic.answered && chip('quill', t('Autor odpisał')), topic.closed && chip('lock', t('Zamknięty'), 'quiet')),
       ),
       topic.fresh && newDot(),
     ),
@@ -167,9 +136,10 @@ function topicsPage(page, section) {
     const known = new Set(topics.map((topic) => topic.id));
     topics = before ? [...topics, ...answer.topics.filter((topic) => !known.has(topic.id))] : answer.topics;
     if (!before) insightLooked(section);
+    const me = { ...answer.me, links: answer.me.author };
     frame.show(
       answer.waits,
-      answer.me.opens && { name: words.add, run: () => newTopic(section, answer.me) },
+      answer.me.opens && { name: words.add, run: () => newTopic(section, me) },
       topics.length > 0 ? topics.map((topic) => topicTile(topic, section)) : h('li', {}, h('p', { class: 'muted', text: held(words.none) })),
       answer.next && act(t('Pokaż starsze'), () => load(answer.next)),
     );
@@ -178,8 +148,11 @@ function topicsPage(page, section) {
   return { unmount: () => (gone = true) };
 }
 
+// The chat's rules, which hold here too.
+const rules = () => ({ lead: t('W rozmowach z autorem obowiązują te same zasady co na czacie.'), path: '/api/insight/rules' });
+
 const newTopic = (section, me) =>
-  withRules(me, () =>
+  withRules(me, rules(), () =>
     writeSheet({
       heading: section === 'news' ? t('Nowa zapowiedź') : t('Nowy temat'),
       label: section === 'news' ? t('Treść') : t('Twój pomysł'),
@@ -193,93 +166,6 @@ const newTopic = (section, me) =>
     }),
   );
 
-// --- Writing -----------------------------------------------------------------
-
-// Runs what one does to write, unless the account is silenced; the chat's rules
-// are shown first to one who has not accepted them, once.
-const silence = (me) => t('Czat jest dla Ciebie wyciszony {until}.', { until: untilText(me.mutedUntil) });
-function withRules(me, run) {
-  if (me.mutedUntil) return toast(silence(me));
-  if (me.rulesAccepted) return run();
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Zasady czatu') }),
-    h('p', { class: 'sheet-text', text: held(t('W rozmowach z autorem obowiązują te same zasady co na czacie.')) }),
-    h('div', { class: 'insight-rules' }, state.content.chat.rules.map((line) => h('p', { text: line }))),
-    h(
-      'div',
-      { class: 'chat-sheet-actions' },
-      act(
-        t('Akceptuję zasady czatu'),
-        async () => {
-          await call('POST', '/api/insight/rules');
-          me.rulesAccepted = true;
-          closeSheet();
-          await run();
-        },
-        'system',
-      ),
-    ),
-  );
-}
-
-// The signs used of the most a post may have, counted as the server counts
-// them, over the field's edge as in the chat (../chat-length.js).
-export function counted(field, me) {
-  const counter = h('span', { class: 'chat-count', hidden: true });
-  const count = () => {
-    const used = chatLength(field.value, me.author, true);
-    const look = lengthState(used, me.post);
-    counter.hidden = used === 0;
-    counter.classList.toggle('chat-count--near', look === 'near');
-    counter.classList.toggle('chat-count--full', look === 'full');
-    counter.textContent = used === 0 ? '' : `${used}/${me.post}`;
-  };
-  field.addEventListener('input', count);
-  count();
-  return counter;
-}
-// The author's addresses go beyond the length his post shows.
-const mostTyped = (me) => String(me.author ? state.content.chat.linkMaxLength : me.post);
-
-// The window of a new topic, or of a post corrected: a title where it has one
-// (`title`, null for an answer) and its words, under what else is chosen with
-// them (`over`, the kinds of the guild's Forum). It closes only by its own
-// buttons, so nothing typed is lost by a tap beside it.
-export function writeSheet({ heading, label, confirm, me, over = null, title = null, text = '', send }) {
-  const name = title === null ? null : h('input', { type: 'text', id: 'insight-title', autocomplete: 'off', maxlength: String(me.title.max), value: title });
-  const words = h('textarea', { id: 'insight-words', class: 'insight-words', rows: '6', maxlength: mostTyped(me) });
-  words.value = text;
-  const failure = h('p', { class: 'form-error', role: 'alert', hidden: true });
-  const field = (input, said, more = null) => h('div', { class: 'field' }, h('label', { for: input.id, text: said }), h('span', { class: 'chat-field' }, input, more));
-  openDecision(
-    h('h2', { class: 'sheet-title', text: heading }),
-    h(
-      'form',
-      {
-        class: 'insight-form',
-        onSubmit: (event) => {
-          event.preventDefault();
-          withButton($('.insight-form [type="submit"]'), async () => {
-            try {
-              await send({ text: words.value, ...(name && { title: name.value }) });
-              closeSheet();
-            } catch (error) {
-              failure.textContent = error.message;
-              failure.hidden = false;
-            }
-          });
-        },
-      },
-      over,
-      name && field(name, t('Tytuł')),
-      field(words, label, counted(words, me)),
-      failure,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), h('button', { type: 'submit', class: 'button button--system', text: confirm })),
-    ),
-  );
-  (name ?? words).focus();
-}
-
 // --- One topic ---------------------------------------------------------------
 
 // What was typed under each topic and not sent yet, for its next visit.
@@ -288,10 +174,10 @@ const drafts = new Map();
 // Its posts, the author's in gold, and the line to write in; on a computer the
 // other topics of its list stand beside it, and stay as another is opened.
 function topicPage(page, id) {
-  const others = h('ul', { class: 'insight-topics insight-others' });
-  const list = h('ol', { class: 'insight-post-list' });
-  const foot = h('div', { class: 'insight-foot' });
-  const thread = h('div', { class: 'insight-thread' }, others, h('div', { class: 'insight-posts' }, list, foot));
+  const others = h('ul', { class: 'thread-topics thread-others' });
+  const list = h('ol', { class: 'thread-post-list' });
+  const foot = h('div', { class: 'thread-foot' });
+  const thread = h('div', { class: 'thread' }, others, h('div', { class: 'thread-posts' }, list, foot));
   let gone = false;
   let topic = null;
   let me = null;
@@ -307,74 +193,21 @@ function topicPage(page, id) {
 
   // --- Its posts
 
-  const more = (post) =>
-    h(
-      'button',
-      { type: 'button', class: 'quiet-button insight-more', 'aria-haspopup': 'dialog', 'aria-label': post.own ? `${t('Popraw')}, ${t('Usuń')}` : `${t('Zgłoś')}, ${t('Ukryj tę osobę')}`, onClick: () => postMenu(post) },
-      icon('more', { size: 20 }),
-    );
   const opens = (post) => post.id === first?.id;
-
-  function postItem(post) {
-    if (post.gone) {
-      const words = { removed: t('Ten wpis został usunięty.'), waits: t('Ten wpis czeka na decyzję moderacji.'), hidden: t('Wpis osoby, którą ukrywasz.') };
-      return h('li', { class: 'card insight-post insight-post--gone' }, h('p', { class: 'muted', text: held(words[post.gone]) }));
-    }
-    return h(
-      'li',
-      { class: `card insight-post${post.author ? ' insight-gold insight-post--author' : ''}` },
-      faceOf(post),
-      h(
-        'div',
-        { class: 'insight-post-body' },
-        h(
-          'div',
-          { class: 'insight-post-head' },
-          h(
-            'span',
-            { class: 'insight-who' },
-            post.author
-              ? h('strong', { class: 'insight-author' }, icon('quill', { size: 18 }), t('Autor gry'))
-              : [
-                  framedName(h('button', { type: 'button', class: 'chat-name', 'aria-label': t('{name}: zobacz postać', { name: post.name }), onClick: (event) => withButton(event.currentTarget, () => openProfile(post.name)), text: post.name }), post.nameColor, post.name),
-                  post.role && h('span', { class: `chat-role chat-role--${post.role}`, text: `(${post.role})` }),
-                ],
-            h('span', { class: 'insight-when', text: whenOf(post.at) }),
-          ),
-          (!post.author || post.own) && more(post),
-        ),
-        h('p', { class: 'insight-said' }, withWays({ ...post, text: held(post.text) }), post.edited && h('span', { class: 'insight-edited', text: ` (${t('poprawiony')})` })),
-        translation(post),
-      ),
-    );
-  }
-
-  // "A→ Przetłumacz" under a post in the other language, as in the chat.
-  function translation(post) {
-    if (post.own || !post.language || post.language === language()) return null;
-    const words = h('div', { class: 'chat-translation', hidden: true });
-    let made = false;
-    const turn = async () => {
-      if (!made) {
-        const translated = await askTranslation(post.id, '/api/insight/posts/translate');
-        if (translated === null) return;
-        fill(words, h('p', { class: 'chat-translation-text', text: translated }), h('small', { class: 'chat-translation-note', text: t('Tłumaczenie maszynowe') }));
-        made = true;
-      }
-      words.hidden = !words.hidden;
-      button.textContent = words.hidden ? t('A→ Przetłumacz') : t('A→ Oryginał');
-    };
-    const button = h('button', { type: 'button', class: 'chat-translate', text: t('A→ Przetłumacz'), onClick: () => withButton(button, turn) });
-    return [words, button];
-  }
+  const tools = (post) => (!post.author || post.own) && moreButton(post.own ? `${t('Popraw')}, ${t('Usuń')}` : `${t('Zgłoś')}, ${t('Ukryj tę osobę')}`, () => postMenu(post));
+  const shown = (post) => {
+    if (post.gone) return postItem(post);
+    const who = post.author ? h('strong', { class: 'insight-author' }, icon('quill', { size: 18 }), t('Autor gry')) : [writerName(post), post.role && h('span', { class: `chat-role chat-role--${post.role}`, text: `(${post.role})` })];
+    return postItem(post, { who, tools: tools(post), face: face(post), look: post.author ? 'insight-gold insight-post--author' : '', path: '/api/insight/posts/translate' });
+  };
 
   function drawPosts() {
     const news = seen === null ? -1 : posts.findIndex((post) => post.id > seen && !post.own);
     fill(
       list,
-      postItem(first),
+      shown(first),
       earlier && h('li', {}, act(t('Pokaż wcześniejsze odpowiedzi'), showEarlier)),
-      posts.map((post, index) => [index === news && h('li', { class: 'insight-new' }, h('span', { text: t('Nowe odpowiedzi') })), postItem(post)]),
+      posts.map((post, index) => [index === news && newsLine(), shown(post)]),
     );
   }
 
@@ -393,45 +226,14 @@ function topicPage(page, id) {
   // moderation's decisions, and the author's on the whole topic.
   function postMenu(post) {
     const moderates = !post.own && (me.moderates === 'admin' || (me.moderates === 'moderator' && !post.role));
-    const decide = (action, words) => async () => {
-      await call('POST', '/api/insight/posts/moderate', { messageId: post.id, action });
-      closeSheet();
-      toast(words);
-      if (action === 'hide') await removed(post, opens(post));
-    };
-    openSheet(
-      h('h2', { class: 'sheet-title chat-sheet', text: nameOf(post) }),
-      h('p', { class: 'sheet-text chat-sheet-text insight-said' }, withWays(post)),
-      h(
-        'div',
-        { class: 'chat-sheet-actions' },
-        !post.own && [
-          act(
-            t('Zgłoś'),
-            async () => {
-              const { text } = await call('POST', '/api/insight/posts/report', { post: post.id });
-              closeSheet();
-              toast(text);
-            },
-            'danger',
-          ),
-          act(t('Ukryj tę osobę'), async () => {
-            await call('POST', '/api/insight/posts/hide', { post: post.id });
-            closeSheet();
-            toast(t('Wiadomości postaci {name} są ukryte. Pokażesz je znowu w ustawieniach czatu, pod zębatką przy tytule.', { name: post.name }));
-            await load();
-          }),
-        ],
-        post.own && post.editable && me.writes && act(t('Popraw'), () => correct(post)),
-        post.own && act(t('Usuń'), () => remove(post), 'danger'),
-        me.author && opens(post) && act(topic.closed ? t('Otwórz temat') : t('Zamknij temat'), close),
-        moderates && [
-          h('p', { class: 'chat-sheet-label', text: t('Moderacja') }),
-          act(opens(post) ? t('Usuń temat') : t('Usuń wpis'), decide('hide', opens(post) ? t('Temat usunięty.') : t('Wpis usunięty.')), 'danger'),
-          act(t('Wycisz na dobę'), decide('muteDay', t('Czat wyciszony na dobę.'))),
-          act(t('Wycisz na stałe'), decide('muteForever', t('Czat wyciszony na stałe.')), 'danger'),
-        ],
-      ),
+    postSheet(
+      nameOf(post),
+      post,
+      !post.own && strangerActs(post, { report: '/api/insight/posts/report', hide: '/api/insight/posts/hide', body: { post: post.id }, hidden: load }),
+      post.own && post.editable && me.writes && act(t('Popraw'), () => correct(post)),
+      post.own && act(t('Usuń'), () => remove(post), 'danger'),
+      me.author && opens(post) && act(topic.closed ? t('Otwórz temat') : t('Zamknij temat'), close),
+      moderates && moderationActs(post, { path: '/api/insight/posts/moderate', opens: opens(post), removed: () => removed(post, opens(post)) }),
     );
   }
 
@@ -489,55 +291,32 @@ function topicPage(page, id) {
 
   // --- The line to write in
 
-  const field = h('textarea', { id: 'insight-reply', rows: '1', autocomplete: 'off', placeholder: t('Twoja odpowiedź'), 'aria-label': t('Twoja odpowiedź') });
-  const send = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Wyślij') });
   // Made with the first topic one may answer in, and kept.
-  let form = null;
-  // As tall as its words, up to a part of the screen (styles.css).
-  const grow = () => {
-    field.style.height = '';
-    if (field.scrollHeight > field.clientHeight) field.style.height = `${field.scrollHeight + 2}px`;
-  };
-  function writeIn(words) {
-    field.value = words;
-    field.dispatchEvent(new Event('input'));
-  }
-  function writingForm() {
-    field.maxLength = Number(mostTyped(me));
-    const counter = counted(field, me);
-    field.addEventListener('input', () => {
-      drafts.set(id, field.value);
-      grow();
-    });
-    const submit = (event) => {
-      event.preventDefault();
-      if (field.value.trim()) withRules(me, () => withButton(send, answer));
-    };
-    return h('form', { class: 'chat-form', onSubmit: submit }, h('div', { class: 'chat-form-row' }, h('span', { class: 'chat-field' }, field, counter), send));
-  }
+  let line = null;
+  const answeringLine = () => answerLine({ id: 'thread-reply', me, typed: (words) => drafts.set(id, words), send: (button) => withRules(me, rules(), () => withButton(button, answer)) });
 
   function drawFoot() {
-    const note = (words, ...rest) => fill(foot, h('p', { class: 'muted insight-note', text: held(words) }), rest);
+    const note = (words, ...rest) => fill(foot, h('p', { class: 'muted thread-note', text: held(words) }), rest);
     if (!me.writes) return note(t('Twój Autorski Wgląd się skończył. Możesz dalej czytać, a pisać znowu, gdy go przedłużysz.'), renew());
     if (!me.answers && topic.section === 'news') return note(t('Zapowiedzi pisze tylko autor gry. Swoje pomysły dodasz w zakładce „Pomysły”.'));
     if (topic.closed && !me.author) return note(t('Autor zamknął ten temat. Możesz go dalej czytać.'));
     if (me.mutedUntil) return note(silence(me));
-    form ??= writingForm();
-    if (!form.isConnected) fill(foot, h('div', { class: 'chat-footer insight-write' }, form));
-    return writeIn(drafts.get(id) ?? '');
+    line ??= answeringLine();
+    if (!line.element.isConnected) fill(foot, line.element);
+    return line.write(drafts.get(id) ?? '');
   }
 
   async function answer() {
     const last = posts.at(-1)?.id ?? first.id;
     let sent;
     try {
-      sent = await call('POST', '/api/insight/posts', { topic: id, text: field.value, after: last });
+      sent = await call('POST', '/api/insight/posts', { topic: id, text: line.field.value, after: last });
     } catch (error) {
       // Closed, or taken down, since it was opened.
       if (error.status === 409 || error.status === 404) await load();
       throw error;
     }
-    writeIn('');
+    line.write('');
     const known = new Set(posts.map((post) => post.id));
     posts = [...posts, ...sent.posts.filter((post) => !known.has(post.id))];
     drawPosts();
@@ -557,7 +336,8 @@ function topicPage(page, id) {
     const opened = id;
     const answer = await postsOf();
     if (gone || opened !== id) return;
-    ({ topic, me, first, posts, earlier, seen } = answer);
+    ({ topic, first, posts, earlier, seen } = answer);
+    me = { ...answer.me, links: answer.me.author };
     insightLooked('answer');
     if (!page.contains(thread)) fill(page, head, thread);
     drawHeading();
@@ -565,7 +345,7 @@ function topicPage(page, id) {
     drawFoot();
     showOthers();
     // Down to the new answers, where those read before fill the screen.
-    const news = $('.insight-new', list);
+    const news = $('.thread-new', list);
     if (news && news.getBoundingClientRect().top > window.innerHeight * 0.7) window.scrollTo({ top: window.scrollY + news.getBoundingClientRect().top - ($('#topbar')?.getBoundingClientRect().bottom ?? 0) - 12 });
   }
 
@@ -607,7 +387,7 @@ function topicPage(page, id) {
 // --- The votes ---------------------------------------------------------------
 
 // A scene of the game at its own size in the square of a face.
-const sceneFace = (scene) => h('span', { class: 'select-portrait insight-face insight-face--scene', 'aria-hidden': 'true' }, h('img', { class: 'sprite', src: `/${scene}.png`, alt: '', width: 192, height: 96 }));
+const sceneFace = (scene) => h('span', { class: 'select-portrait thread-face insight-face--scene', 'aria-hidden': 'true' }, h('img', { class: 'sprite', src: `/${scene}.png`, alt: '', width: 192, height: 96 }));
 
 function voteTile(vote, me) {
   const asks = vote.open && vote.mine === null && me.writes;
@@ -616,14 +396,14 @@ function voteTile(vote, me) {
     {},
     h(
       'a',
-      { class: `card insight-topic${asks ? ' insight-topic--answered' : ''}`, href: voteHash(vote.id) },
+      { class: `card thread-topic${asks ? ' thread-topic--gold' : ''}`, href: voteHash(vote.id) },
       sceneFace(vote.scene),
       h(
         'span',
-        { class: 'insight-topic-text' },
+        { class: 'thread-topic-text' },
         h('strong', { text: held(vote.title) }),
         meta(vote.open ? t('Trwa do {day}', { day: lastDay(vote.endsAt) }) : t('Zakończone {day}', { day: lastDay(vote.endsAt) })),
-        (asks || vote.mine !== null) && h('span', { class: 'insight-chips' }, asks ? chip('ballot', t('Zagłosuj')) : chip('check', t('Twój głos: {letter}', { letter: letter(vote.mine) }), 'closed')),
+        (asks || vote.mine !== null) && h('span', { class: 'thread-chips' }, asks ? chip('ballot', t('Zagłosuj')) : chip('check', t('Twój głos: {letter}', { letter: letter(vote.mine) }), 'quiet')),
       ),
     ),
   );
@@ -700,7 +480,7 @@ function votePage(page, id) {
       h('div', { class: 'insight-choices', role: 'radiogroup', 'aria-label': vote.title }, vote.choices.map((choice, index) => choiceItem(choice, index, shares))),
       vote.open && me.writes && (chosen !== null || vote.mine === null) && h('button', { type: 'button', class: 'button button--system points-buy', disabled: chosen === null, text: t('Głosuj'), onClick: (event) => withButton(event.currentTarget, cast) }),
       shares && h('p', { class: 'muted insight-votes', text: countOf(vote.votes, 'głos', 'głosy', 'głosów') }),
-      vote.open && !me.writes && [h('p', { class: 'muted insight-note', text: held(t('Twój Autorski Wgląd się skończył. Zagłosujesz znowu, gdy go przedłużysz.')) }), renew()],
+      vote.open && !me.writes && [h('p', { class: 'muted thread-note', text: held(t('Twój Autorski Wgląd się skończył. Zagłosujesz znowu, gdy go przedłużysz.')) }), renew()],
       vote.edit && voteTools({ vote, rules: make, changed: show, removed: () => (location.hash = LISTS.votes) }),
     );
   }

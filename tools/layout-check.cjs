@@ -1758,6 +1758,36 @@ async function main() {
     TRANSLATED.add(hall);
     FOLDS[hall] = '.siege details:not([open]) > summary';
     SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    // Its Forum (guild-forum.js, where GUILD_FORUM is on): a guide with the longest
+    // title the game allows, pinned, with an address, long words and many answers, two of
+    // them by its members, one of the longest name; then the windows of a new topic, of the
+    // topic in its leader's hand and of someone else's post.
+    if (here.guildBoard.places.some(({ parts }) => parts.includes('forum'))) {
+      sql('UPDATE chat_messages SET created_at = created_at - 60000');
+      // Its words, as somebody would write them in the page's language.
+      const written = {
+        pl: { title: 'Wszystko o oblężeniach, które prowadzimy razem: rozkazy, machiny, zwiad i czempioni', plan: 'Plan na cały tydzień', long: 'Najdłuższesłowobezprzerwy', line: 'Tura trwa cztery godziny i w każdej masz jeden rozkaz. ', answers: ['Dzięki, w końcu wszystko w jednym miejscu.', 'Dopiszesz jeszcze obronę?'] },
+        en: { title: 'All about the sieges we lead together: orders, machines, scouting and champions', plan: 'The plan for the whole week', long: 'Thelongestwordwithoutabreak', line: 'A turn takes four hours, and you have one order in each. ', answers: ['Thanks, everything in one place at last.', 'Will you add the defence too?'] },
+      }[LANG];
+      const guide = { kind: 'guide', title: written.title.slice(0, 80), text: `${written.answers[0]}\n\n[${written.plan}](https://insightrpg.com/#/gildia/siege)\n\n${written.long.repeat(6)}\n\n${written.line.repeat(12)}` };
+      await api('POST', '/api/chat/rules');
+      const topic = await page.evaluate((body) => fetch('/api/guild/forum/topics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((response) => response.json()), guide);
+      if (!topic.id || (await api('POST', '/api/guild/forum/topics/pin', { topic: topic.id })) >= 400) throw new Error(`Nie powstał temat na Forum: ${JSON.stringify(topic)}`);
+      const answer = (who, text) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'forum:${topic.id}', user_id, id, name, level, class_id, '${text}', ${Date.now() - 86400000} FROM characters WHERE name = '${who}'`;
+      sql([answer(marked, written.answers[0]), answer(`Rezerwowy${stamp}0`, written.answers[1]), `UPDATE guild_topics SET answers = 1234, last_id = (SELECT MAX(id) FROM chat_messages WHERE channel = 'forum:${topic.id}'), last_at = ${Date.now()} WHERE id = ${topic.id}`].join('; '));
+      const [list, open] = ['#/gildia/forum', `#/gildia/forum/${topic.id}`];
+      SCREENS.splice(SCREENS.indexOf('#/gildia/guild') + 1, 0, list, open);
+      for (const screen of [list, open]) TRANSLATED.add(screen);
+      // The window of a new topic, which only its own buttons close.
+      SHEETS[list] = [
+        { name: 'Nowy temat', tap: '.thread-add', ready: '#thread-words', words: true },
+        { name: 'Anuluj', within: '.guild-forum', tap: '#sheet .sheet-actions > button:first-child', ready: '.thread-add' },
+      ];
+      SHEETS[open] = [
+        { name: 'temat w ręku lidera', tap: '.thread-more >> nth=0', ready: '.chat-sheet-actions', words: true },
+        { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
+      ];
+    }
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name

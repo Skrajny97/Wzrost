@@ -216,6 +216,7 @@ import { fameNotice } from './fame.js';
 import { applicationsOf } from './guild-applications.js';
 import { talksRemoval } from './insight-topics.js';
 import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
+import { forumRemoval } from './guild-topics.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
@@ -3494,6 +3495,8 @@ export function characterRemoval(db, id, now) {
     // Its posts in the talks with the author go with its messages, and their
     // topics know it (insight-topics.js).
     ...talksRemoval(db, 'character_id', id),
+    // Its posts in its guilds' Forums the same (guild-topics.js).
+    ...forumRemoval(db, 'character_id', id),
     db.prepare('DELETE FROM chat_reports WHERE message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id),
     // Its tags in the chat, and the tags in its messages (mentions.js).
     db.prepare('DELETE FROM chat_mentions WHERE character_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE character_id = ? OR recipient_id = ?)').bind(id, id, id),

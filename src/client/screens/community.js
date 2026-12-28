@@ -1014,7 +1014,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const room = h('div', { class: 'chat-room' }, leadNote, empty, list, footer);
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
-  const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy') });
+  const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy na czacie') });
   // Under the tabs, a private message waiting in another conversation
   // (renderMail, #397), in sight however far the messages go.
   const mailBar = h('div', { class: 'chat-mail', hidden: true });
@@ -1684,8 +1684,18 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     // [Autorski Wgląd]
                     // A post of the talks with the author (insight-talks.js); the
                     // one that opens a topic takes the topic down with it.
-                    report.topic && (report.opening ? t('temat „{title}”', { title: report.topic }) : t('wpis w temacie „{title}”', { title: report.topic })),
+                    report.topic && !report.forum && (report.opening ? t('temat „{title}”', { title: report.topic }) : t('wpis w temacie „{title}”', { title: report.topic })),
                     // [/Autorski Wgląd]
+                    // A post of a guild's Forum, the same (guild-forum.js), or an
+                    // announcement, which has a title only from there.
+                    report.forum &&
+                      (report.topic
+                        ? report.opening
+                          ? t('Forum gildii: temat „{title}”', { title: report.topic })
+                          : t('Forum gildii: wpis w temacie „{title}”', { title: report.topic })
+                        : report.opening
+                          ? t('ogłoszenie gildii')
+                          : t('odpowiedź pod ogłoszeniem gildii')),
                     // Written with an application to a guild (guild-apply.js).
                     report.application && t('zgłoszenie do gildii'),
                     // On a guild's or a character's card (descriptions.js).
@@ -1694,9 +1704,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     // An entry in the guest book of a Chata (house-common.js).
                     report.book && t('księga gości'),
                     // [/Chata]
-                    // Taken down by its writer since it was reported: it
-                    // stays down, so there is nothing to keep (deleteChat).
-                    report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),
+                    // Taken down by its writer since it was reported, or in a
+                    // guild's Forum by its leader too: it stays down, so there
+                    // is nothing to keep (deleteChat).
+                    report.deleted ? (report.forum ? t('usunięta w gildii') : t('usunięta przez nadawcę')) : report.hidden && t('ukryta do decyzji'),
                     report.mutedUntil && t('czat wyciszony {until}', { until: untilText(report.mutedUntil) }),
                   ]
                     .filter(Boolean)

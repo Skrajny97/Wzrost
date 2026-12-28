@@ -2909,6 +2909,10 @@
     "0.8.98": {
       "title": "Version 0.8.98",
       "body": "- The Old Camp waits in the System Shop for 500 System Points. It brings back the old boards of the Camp, the Stronghold, the Settlement and the guild's fort, with your House in the Camp too.\n- Stars at the Enchantress: each failed try raises the chance of the next one, until the star is set."
+    },
+    "0.8.99": {
+      "title": "Version 0.8.99",
+      "body": "- The guild Forum in the Council Hall: announcements, guides and talks in one place, and you can answer under every topic."
     }
   }
 }

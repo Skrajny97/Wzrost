@@ -13,6 +13,7 @@ import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
 import { applicationsOf } from './guild-applications.js';
 import { talksRemoval } from './insight-topics.js';
+import { forumRemoval } from './guild-topics.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
@@ -294,6 +295,8 @@ export async function removeAccount(db, session, now) {
     // with its messages; its marks there go with the account, and its votes
     // are taken off the counts.
     ...talksRemoval(db, 'user_id', id),
+    // The topics of the guilds' Forums the same (guild-topics.js).
+    ...forumRemoval(db, 'user_id', id),
     db.prepare('DELETE FROM insight_guests WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM insight_ballots WHERE user_id = ?').bind(id),
     db

@@ -349,7 +349,7 @@ export function mountInsightPass(container) {
         ? h('button', { type: 'button', class: 'button button--system points-buy', text: t('Otwórz Google Play ({price})', { price: priceText(pass) }), onClick: (event) => withButton(event.currentTarget, () => payInPlay(retry, true)) })
         : h('button', { type: 'button', class: 'button button--system points-buy', disabled: !ready, text: tied(t('Kupuję i płacę {price}', { price: priceText(pass) })), onClick: (event) => withButton(event.currentTarget, buy) }),
       !here && h('p', { class: 'card points-note', text: tied(inPlayApp() ? t('Autorski Wgląd kupisz przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj Sklep Play oraz Chrome i uruchom grę ponownie.') : t('Tutaj nie można teraz kupić Autorskiego Wglądu.')) }),
-      h('p', { class: 'muted insight-note', text: tied(t('Masz {days} dni na odstąpienie od umowy. Zapłacisz wtedy tylko za dni, w których Autorski Wgląd już działał.', { days: pass.withdrawalDays })) }),
+      h('p', { class: 'muted thread-note', text: tied(t('Masz {days} dni na odstąpienie od umowy. Zapłacisz wtedy tylko za dni, w których Autorski Wgląd już działał.', { days: pass.withdrawalDays })) }),
     );
   }
 
@@ -574,7 +574,7 @@ export function mountInsightPass(container) {
   }
 
   const quiet = (text, onClick) => h('button', { type: 'button', class: 'quiet-button', text: tied(text), onClick });
-  const note = (text) => h('p', { class: 'muted insight-note', text: tied(text) });
+  const note = (text) => h('p', { class: 'muted thread-note', text: tied(text) });
   const stopButton = () => quiet(t('Zrezygnuj z odnawiania'), act('stop', {}, () => t('Odnawianie wyłączone. Nic więcej nie zapłacisz.')));
 
   function wayOut() {

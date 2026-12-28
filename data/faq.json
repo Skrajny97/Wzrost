@@ -365,6 +365,14 @@
       "answer": "Zmieniają go lider i zastępcy. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem."
     },
     {
+      "id": "guild-forum",
+      "topic": "players",
+      "switch": "guildForum",
+      "screen": "guild",
+      "question": "Do czego służy Forum gildii?",
+      "answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy członek gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia piszą lider i zastępcy, na Forum albo jak dotąd w zakładce „Gildia”. Oni też przypinają tematy na górze listy, zamykają je i usuwają.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną."
+    },
+    {
       "id": "party",
       "topic": "players",
       "screen": "party",

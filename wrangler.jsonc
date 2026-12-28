@@ -130,6 +130,9 @@
     // 3705, 3729–3732), in the Mapa's place, on any day of a week. In the game
     // from 0.8.97 (3742 A: right after its tests).
     "GUILD_TEAMS": "on",
+    // "on": the guild's Forum in the Sala Narad (guild-forum.js; 3757-1…4), in
+    // the game from version 0.8.99.
+    "GUILD_FORUM": "on",
     // "on": Najazdy, the sixth square of the Walka (invasions.js; the
     // author's 3448), in the game from version 0.8.74.
     "INVASIONS": "on",
@@ -408,6 +411,8 @@
         // Its teams with roles and a leader, on the test version alone
         // (27.12.2026).
         "GUILD_TEAMS": "on",
+        // The guild's Forum, as in the game.
+        "GUILD_FORUM": "on",
         // Najazdy, as in the game (3448).
         "INVASIONS": "on",
         // The Chata and the new boards of the camp, the Osada and the guild's

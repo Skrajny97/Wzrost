@@ -1600,7 +1600,7 @@
   },
   "board": {
     "places": {
-      "hall": { "name": "Council Hall", "line": "Members, announcements, ranking and the Stall" },
+      "hall": { "name": "Council Hall", "line": "Members, announcements, ranking and the Stall", "lineForum": "Members, announcements, the Forum and the Stall" },
       "shrine": { "name": "Temple", "line": "The patron of the week and the vote" },
       "laboratory": { "name": "Laboratory", "line": "Technologies with bonuses for every member" },
       "notice": { "name": "Notice Board", "line": "Guild Trials and Requests" },
@@ -1614,7 +1614,8 @@
       "siege": "Siege",
       "shrine": "Temple",
       "war": "Lands",
-      "conquest": "Conquest"
+      "conquest": "Conquest",
+      "forum": "Forum"
     },
     "texts": {
       "lead": "Your guild's fort. Tap a place to go in.",

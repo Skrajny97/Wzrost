@@ -218,6 +218,16 @@ export function guildHelpGiven() {
     if (guildTodo) guildTodo = { ...guildTodo, guild: false };
   });
 }
+// The Forum's topics were just looked at (guild-forum.js): its tab's dot goes at once,
+// and one the guild's todo was asked for before that look does not come back with it.
+let forumLookedAt = 0;
+export function forumLooked() {
+  forumLookedAt = Date.now();
+  if (!guildTodo?.forum) return;
+  update(() => {
+    guildTodo = { ...guildTodo, forum: false };
+  });
+}
 export const liveTrade = () => (open() ? trade : null);
 // A proposal to this character, or a trade going on.
 export const tradeNews = () => Boolean(liveTrade()) && !(trade.state === 'proposed' && trade.proposer);
@@ -584,6 +594,7 @@ export async function checkGuildTodo({ now = false } = {}) {
   }
   if (!now && Date.now() - todoAskedAt < TODO_EVERY_MS) return;
   todoAskedAt = Date.now();
+  const asked = todoAskedAt;
   let answer;
   try {
     answer = await request('GET', '/api/guild/todo');
@@ -592,6 +603,7 @@ export async function checkGuildTodo({ now = false } = {}) {
   }
   update(() => {
     guildTodo = answer.todo ?? null;
+    if (guildTodo?.forum && asked <= forumLookedAt) guildTodo.forum = false;
     guildHelp = answer.help ?? 0;
     guildAsked = answer.asked ?? 0;
   });

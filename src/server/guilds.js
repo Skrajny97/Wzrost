@@ -47,6 +47,7 @@ import { guildRenaming, refuseOrdered } from './refused-names.js';
 import { joinGuildTrials } from './guild-trials.js';
 import { beastJoin } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
+import { forumsLeft } from './guild-topics.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
 import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
@@ -610,7 +611,8 @@ function weekJoin(db, table, guildId, characterId, now) {
 // the same batch (the author's 615 A), and so the Wyprawa Gildii's route of
 // the week, made already, its stages and guardians to come (621 A); not
 // again for a character the week counts already (weekJoin). The Kronika
-// tells the guild's chat of its new member (1195 A, guild-chronicle.js).
+// tells the guild's chat of its new member (1195 A, guild-chronicle.js). What the
+// guild's Forum had before is not new to it (`forum_seen`, guild-forum.js).
 export async function joinGuild(db, guildId, row, now, { guard = null, raced: gone = guildChanged, taken = () => new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.') } = {}) {
   const cap = await memberCap(db, guildId);
   // The Bestia Gildii of the week, made already, grows for the member too.
@@ -622,8 +624,8 @@ export async function joinGuild(db, guildId, row, now, { guard = null, raced: go
       ...(guard ? [guard] : []),
       db
         .prepare(
-          `INSERT INTO guild_members (character_id, guild_id, role, joined_at, probation_until)
-           SELECT ?, ?, 'member', ?, ? WHERE EXISTS (SELECT 1 FROM guilds WHERE id = ?) AND (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ?`,
+          `INSERT INTO guild_members (character_id, guild_id, role, joined_at, probation_until, forum_seen)
+           SELECT ?, ?, 'member', ?, ?, (SELECT COALESCE(MAX(id), 0) FROM chat_messages) WHERE EXISTS (SELECT 1 FROM guilds WHERE id = ?) AND (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ?`,
         )
         .bind(row.id, guildId, now, now + rules().ranks.probationDays * DAY, guildId, guildId, cap),
       weekJoin(db, 'guild_trial_boards', guildId, row.id, now),
@@ -704,9 +706,10 @@ export async function cancelGuildInvite(context) {
 // in no longer theirs to take back (guild-chest.js), a guild left without
 // its leader gets its first deputy as leader, else the member there
 // longest, and a guild left empty goes with its invitations, its channel's
-// messages and its pinned message (chat.js), its Siedziba's buildings
-// (guild-seat.js) and its chest. Also for a deleted character or account
-// (characters.js, accounts.js).
+// messages and its pinned message (chat.js), its Forum (guild-topics.js), its
+// Siedziba's buildings (guild-seat.js) and its chest. Also for a deleted character
+// or account (characters.js, accounts.js). What a character wrote in the Forum
+// stays there with its name while its guild and it last.
 export function guildRemoval(db, characters, binds, now) {
   // The channels of a guild gone: its own, its board, its leaders' (998), the
   // words of those who applied to it (guild-applications.js) and its description
@@ -715,6 +718,7 @@ export function guildRemoval(db, characters, binds, now) {
   return [
     ...offersReturned(db, characters, binds, now),
     ...chestReleased(db, characters, binds),
+    ...forumsLeft(db, characters, binds),
     db.prepare(`DELETE FROM guild_members WHERE character_id IN (${characters})`).bind(...binds),
     // Its seat in a team of the Brama Wypraw (guild-teams.js); a trip on its
     // way goes on, and what it wins is still the character's.
