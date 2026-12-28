@@ -56,6 +56,21 @@ function gameWith({ k = 1, hard = {}, hell = {}, ramp = null }) {
   return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
 }
 const games = sets.map((set) => gameWith(set));
+// How strong the creatures of a land are: the middle of the HP and the blows of its average
+// fight, at its level.
+const blowOf = ({ damage, min, max }) => { const n = damage ?? [min, max]; return Array.isArray(n) ? (n[0] + n[1]) / 2 : n; };
+function strengthOf(area) {
+  const sum = { hp: 0, blow: 0, weight: 0 };
+  for (const { monsters, weight } of area.encounters) {
+    sum.weight += weight;
+    for (const id of monsters) {
+      const one = engine.monsterCombatant({ monsterId: id, level: area.maxLevel, id: 'e', name: id }, plain);
+      sum.hp += weight * one.maxHp;
+      sum.blow += weight * one.damageScale * blowOf(one.weapon);
+    }
+  }
+  return Math.sqrt((sum.hp / sum.weight) * (sum.blow / sum.weight));
+}
 function placesOf(character) {
   const open = plain.areas.filter((area) => !area.safe && engine.areaOpenFor(area, character.classLevel, null, plain));
   const own = open.findIndex((area) => area.maxLevel >= character.level);
@@ -119,7 +134,7 @@ function play({ self, row, items: worn, activity }) {
       }
     }
   }
-  return { level: lead.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, stands: Math.sqrt(low * high), with: companions.length, form: character.evolution ?? null, one: places.najwyższa === places.własna, rows };
+  return { level: lead.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, stands: Math.sqrt(low * high), power: Math.sqrt(low * high) * strengthOf(places.własna), top: places.najwyższa.maxLevel, with: companions.length, form: character.evolution ?? null, one: places.najwyższa === places.własna, rows };
 }
 
 if (!isMainThread) {
@@ -209,16 +224,17 @@ async function main() {
     next();
   })));
   for (const [place, n] of wrong) console.log(`  nie policzone: ${count(n)} (${place})`);
-  // How many times stronger creatures those near each level of `curve` stand (a fifth of it
+  // How many times stronger creatures those near each level of `curve` stand (an eighth of it
   // to either side, the nearer the more), so that the creatures can follow it without steps.
   for (const party of curve ? [false, true] : []) {
     console.log(`== Ile razy silniejsze stwory wytrzymują, ${party ? 'w Przymierzu' : 'bez Przymierza'}, poziom po poziomie (środek; słabsza ćwiartka; ilu)`);
     for (const level of curve) {
-      const near = results.filter((one) => one.party === party).map((one) => ({ ...one, weight: Math.max(0, 1 - Math.abs(one.level - level) / (0.2 * level)) })).filter((one) => one.weight > 0);
+      const near = results.filter((one) => one.party === party).map((one) => ({ ...one, weight: Math.max(0, 1 - Math.abs(one.level - level) / (0.12 * level)) })).filter((one) => one.weight > 0);
       if (near.length < LEAST) { console.log(`  ${level}: za mało`); continue; }
       const whole = near.reduce((sum, one) => sum + one.weight, 0);
       const share = (part) => { let sum = 0; for (const one of [...near].sort((a, b) => a.stands - b.stands)) { sum += one.weight; if (sum >= part * whole) return one.stands; } return near.at(-1).stands; };
-      console.log(`  ${level}: ×${Math.exp(near.reduce((sum, one) => sum + one.weight * Math.log(one.stands), 0) / whole).toFixed(2)}; ×${share(0.25).toFixed(2)}; ${near.length}`);
+      const middle = (of) => Math.exp(near.reduce((sum, one) => sum + one.weight * Math.log(of(one)), 0) / whole);
+      console.log(`  ${level}: ×${middle((one) => one.stands).toFixed(2)}; ×${share(0.25).toFixed(2)}; ${near.length}; siła ${middle((one) => one.power).toFixed(0)}; najwyższa kraina ${middle((one) => one.top).toFixed(0)}`);
     }
   }
   for (const party of [false, true]) {
