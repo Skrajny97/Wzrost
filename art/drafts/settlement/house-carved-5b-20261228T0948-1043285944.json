@@ -1,0 +1,14 @@
+{
+  "id": "house-carved-5b",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same light and crisp dark outlines as in the rest of the picture, seamless, just as it is sketched: an old slavic log house carved all over by a master woodcarver. Along every edge of its roofs run broad pale carved boards like wooden lace, with a clean even row of small pointed teeth hanging from them, each tooth with its own light and shadow; where the boards cross on the tops of the two gables stand two carved pale wooden horse heads on curved necks, turned away from each other, with an ear and a muzzle; the roofs are of neat new wooden shingles with rounded ends, laid in even overlapping rows like the scales of a fish, warm chestnut brown, each with a light upper edge and a dark joint, without moss; the dormer has the same shingles, a little lighter, and stands out from the roof; the balcony is of pale boards with small cut-out hearts and lace under it; a narrow pale notched beam runs between the floors; the walls are of smooth honey-brown round logs with their round ends at the corners; the windows have pale carved frames between the same blue shutters and the same warm yellow light. Calm natural colours of wood. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no living animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-carved-5b.png",
+  "mask": "art/inputs/house-gifts/house-carved-5b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
