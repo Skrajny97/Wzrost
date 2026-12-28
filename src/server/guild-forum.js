@@ -198,8 +198,9 @@ export async function listForum(context) {
 const POST = `SELECT m.id, m.user_id, m.text, m.created_at, m.edited_at, m.hidden_at, m.deleted_at, ${WRITER}, w.role, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language,
     CASE WHEN m.hidden_at IS NOT NULL AND m.deleted_at IS NULL THEN EXISTS (SELECT 1 FROM chat_reports r WHERE r.message_id = m.id AND r.closed_at IS NULL) END AS waits`;
 const OF_POST = `JOIN users u ON u.id = m.user_id ${OF_WRITER} LEFT JOIN guild_members w ON w.character_id = m.character_id AND w.guild_id = t.guild_id`;
-const answersAsked = (db, id, where, most, ...binds) =>
-  db.prepare(`${POST} FROM guild_topics t JOIN chat_messages m ON m.channel = '${forumChannel('')}' || t.id AND m.id != t.first_id ${OF_POST} WHERE t.id = ? AND ${where} ORDER BY m.id DESC LIMIT ?`).bind(id, ...binds, most);
+// A page of answers and one more, which tells whether there are others before it.
+const answersAsked = (db, id, where, ...binds) =>
+  db.prepare(`${POST} FROM guild_topics t JOIN chat_messages m ON m.channel = '${forumChannel('')}' || t.id AND m.id != t.first_id ${OF_POST} WHERE t.id = ? AND ${where} ORDER BY m.id DESC LIMIT ?`).bind(id, ...binds, rules().postsShown + 1);
 
 // A post as the page shows it. One taken down is a line without its words and its
 // writer: `gone` "waits" while the reports wait for the moderation's decision, else
@@ -223,24 +224,29 @@ function postView(row, { env, userId, moderates }) {
     ...(translationOn(env) && { language: guessLanguage(shownText(row.text), row.writer_language) }),
   };
 }
-// Rows of answers, the newest first, as the page shows them: the oldest first,
-// without those of the players the reader hides.
-const postsView = (rows, hides, who) => {
+// The answers of answersAsked as the page shows them: the oldest first, without those
+// of the players the reader hides. `earlier`: the answer the ones before them come
+// before, or null.
+const postsView = ({ results }, hides, who) => {
+  const { postsShown } = rules();
+  const page = results.slice(0, postsShown);
   const hidden = new Set(hides.results.map((row) => row.blocked_id));
-  return [...rows.results].reverse().filter((row) => !hidden.has(row.user_id)).map((row) => postView(row, who));
+  return {
+    posts: [...page].reverse().filter((row) => !hidden.has(row.user_id)).map((row) => postView(row, who)),
+    earlier: results.length > postsShown ? page.at(-1).id : null,
+  };
 };
 const hidesAsked = (db, value, account = '?1') => db.prepare(`SELECT blocked_id FROM chat_blocks WHERE user_id = ${account}`).bind(value);
 
-// GET /api/guild/forum/topic?id=<id>&before=<the oldest answer shown>: the opening
-// post and the newest answers, the oldest of them first, or with `before` the ones
-// before that. `earlier`: whether there are more; `seen`: the newest post the
-// character had read here before, which this look moves on. `titled`: a title of its
-// own, which its writer changes with the post.
+// GET /api/guild/forum/topic?id=<id>&before=<earlier>: the opening post and the newest
+// answers, the oldest of them first, or with `before` the ones before that.
+// `earlier`: where the next ones begin, or null; `seen`: the newest post the character
+// had read here before, which this look moves on. `titled`: a title of its own, which
+// its writer changes with the post.
 export async function readForumTopic(context) {
   const url = new URL(context.request.url);
   const id = whole(url.searchParams.get('id'));
   const before = whole(url.searchParams.get('before'));
-  const { postsShown } = rules();
   const { DB } = context.env;
   const who = await requireMember(context, (session) => [
     DB.prepare(
@@ -248,7 +254,7 @@ export async function readForumTopic(context) {
        FROM guild_members g JOIN guild_topics t ON t.guild_id = g.guild_id ${OF_TOPIC} WHERE g.character_id = ${OF_SESSION.id} AND t.id = ?2 AND ${THERE}`,
     ).bind(session, id),
     DB.prepare(`${POST} FROM guild_topics t ${OF_TOPIC} ${OF_POST} WHERE t.id = ?`).bind(id),
-    answersAsked(DB, id, 'm.id < ?', postsShown + 1, before || Number.MAX_SAFE_INTEGER),
+    answersAsked(DB, id, 'm.id < ?', before || Number.MAX_SAFE_INTEGER),
     hidesAsked(DB, session, OF_SESSION.account),
   ]);
   const { db, character } = who;
@@ -269,8 +275,7 @@ export async function readForumTopic(context) {
     },
     // The one who opened it is gone, or hidden by the reader.
     first: !opening ? { id: topic.first_id, gone: 'removed' } : hidden ? { id: opening.id, gone: 'hidden' } : postView(opening, who),
-    posts: postsView({ results: answers.results.slice(0, postsShown) }, hides, who),
-    earlier: answers.results.length > postsShown,
+    ...postsView(answers, hides, who),
     seen: topic.seen,
     me: readerView(who),
   });
@@ -351,7 +356,8 @@ const topicAsked = (db, id, guildId) => db.prepare(`SELECT t.id, t.first_id, t.c
 
 // POST /api/guild/forum/posts { topic, text, after }: an answer, to anyone but in a
 // closed topic. Comes back with the posts after `after`, the last one the page has:
-// this one, and those the others wrote meanwhile.
+// this one, and those the others wrote meanwhile, the newest of them where there are
+// more than a page holds (`earlier`, as of a topic).
 export async function answerForum(context) {
   const body = await readJson(context.request, mostBody());
   const id = whole(body.topic);
@@ -371,7 +377,7 @@ export async function answerForum(context) {
       .prepare('INSERT INTO guild_topic_reads (character_id, topic_id, post_id) SELECT ?, id, last_id FROM guild_topics WHERE changes() = 1 AND id = ? ON CONFLICT (character_id, topic_id) DO UPDATE SET post_id = MAX(post_id, excluded.post_id)')
       .bind(character.id, id),
     hidesAsked(db, userId),
-    answersAsked(db, id, 'm.id > ?', rules().postsShown, whole(body.after)),
+    answersAsked(db, id, 'm.id > ?', whole(body.after)),
   ]);
   if (sent.meta.changes !== 1) {
     // No longer a member, the topic closed or taken down, or written too soon after
@@ -382,7 +388,7 @@ export async function answerForum(context) {
     if (!topic) throw noTopic();
     throw topic.closed_at !== null ? new ApiError(409, 'closed', 'Ten temat jest zamknięty.') : tooFast();
   }
-  return json({ posts: postsView(posts, hides, who) }, 201);
+  return json(postsView(posts, hides, who), 201);
 }
 
 // The post a request names, still there, with its topic. `p`: the post, as `m` is

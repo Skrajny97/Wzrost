@@ -130,7 +130,7 @@ describe('Forum gildii', () => {
     assert.deepEqual(topic, { id, kind: 'guide', title: 'Kowadło od poziomu 30', titled: true });
     assert.deepEqual([first.name, first.role, first.text, first.own, first.language], ['Radomira', 'deputy', 'Zbierz najpierw materiały.\n\nPotem idź do kowala.', undefined, 'pl']);
     assert.deepEqual(posts.map(({ name, role, text }) => [name, role, text]), [['Sulimir', undefined, 'Dzięki, przydało się.']]);
-    assert.deepEqual([earlier, seen, reader.leads, reader.links], [false, null, true, true]);
+    assert.deepEqual([earlier, seen, reader.leads, reader.links], [null, null, true, true]);
     assert.equal((await read(member, id)).posts[0].own, true);
 
     // One in the other language is translated by the chat's own way.
@@ -245,14 +245,22 @@ describe('Forum gildii', () => {
     const count = rules.postsShown + 4;
     for (let index = 0; index < count; index += 1) await run("INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) VALUES (?, ?, ?, 'Dobrawa', 30, 'mage', ?, ?)", `forum:${id}`, user, character, `Odpowiedź ${index}`, index + 2);
     const one = await read(member, id);
-    assert.deepEqual([one.posts.length, one.posts[0].text, one.posts.at(-1).text, one.earlier], [rules.postsShown, 'Odpowiedź 4', `Odpowiedź ${count - 1}`, true]);
-    const before = (await get(`${FORUM}/topic?id=${id}&before=${one.posts[0].id}`, member)).data;
-    assert.deepEqual([before.posts.map(({ text }) => text), before.earlier], [['Odpowiedź 0', 'Odpowiedź 1', 'Odpowiedź 2', 'Odpowiedź 3'], false]);
+    assert.deepEqual([one.posts.length, one.posts[0].text, one.posts.at(-1).text, one.earlier], [rules.postsShown, 'Odpowiedź 4', `Odpowiedź ${count - 1}`, one.posts[0].id]);
+    const before = (await get(`${FORUM}/topic?id=${id}&before=${one.earlier}`, member)).data;
+    assert.deepEqual([before.posts.map(({ text }) => text), before.earlier], [['Odpowiedź 0', 'Odpowiedź 1', 'Odpowiedź 2', 'Odpowiedź 3'], null]);
+    // A page all of one the reader hides still leads to what is before it.
+    await post('/api/chat/block', leader, { messageId: one.posts[0].id });
+    const hidden = await read(leader, id);
+    assert.deepEqual([hidden.posts, hidden.earlier], [[], one.earlier]);
+    await run('DELETE FROM chat_blocks');
     // An answer comes back with what the others wrote since the page was read.
     const known = one.posts.at(-1).id;
     await say(friend, id, 'W międzyczasie.');
     const { data } = await post(`${FORUM}/posts`, member, { topic: id, text: 'Moja.', after: known });
-    assert.deepEqual(data.posts.map(({ text, own }) => [text, own === true]), [['W międzyczasie.', false], ['Moja.', true]]);
+    assert.deepEqual([data.posts.map(({ text, own }) => [text, own === true]), data.earlier], [[['W międzyczasie.', false], ['Moja.', true]], null]);
+    // More than a page of them: the newest, with the way to those before.
+    const more = (await post(`${FORUM}/posts`, leader, { topic: id, text: 'Po długim czasie.', after: one.first.id })).data;
+    assert.deepEqual([more.posts.length, more.posts.at(-1).text, more.earlier], [rules.postsShown, 'Po długim czasie.', more.posts[0].id]);
   });
 
   test('one’s own post is corrected at any time, never another’s, and its title with it', async () => {

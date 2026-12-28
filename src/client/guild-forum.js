@@ -254,7 +254,8 @@ export function mountForumTopic(container, asked) {
   let me = null;
   let first = null;
   let posts = [];
-  let earlier = false;
+  // Where the answers before those begin, or null.
+  let earlier = null;
   // The newest post read before this visit, under which the new ones begin.
   let seen = null;
   // The list beside it on a computer.
@@ -286,7 +287,7 @@ export function mountForumTopic(container, asked) {
   }
 
   async function showEarlier() {
-    const answer = await postsOf(`&before=${posts[0].id}`);
+    const answer = await postsOf(`&before=${earlier}`);
     if (gone) return;
     posts = [...answer.posts, ...posts];
     earlier = answer.earlier;
@@ -423,7 +424,10 @@ export function mountForumTopic(container, asked) {
     }
     line.write('');
     const known = new Set(posts.map((post) => post.id));
-    posts = [...posts, ...sent.posts.filter((post) => !known.has(post.id))];
+    // More was written meanwhile than comes at once: the newest of it, with the way to
+    // what is before.
+    if (sent.earlier) [posts, earlier] = [sent.posts, sent.earlier];
+    else posts = [...posts, ...sent.posts.filter((post) => !known.has(post.id))];
     drawPosts();
     list.lastElementChild?.scrollIntoView({ block: 'center' });
   }

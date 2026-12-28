@@ -26,7 +26,7 @@ const TOPIC = {
   topic: { id: 5, kind: 'talk', title: 'Kto idzie dziś na bossa?', titled: true },
   first: { id: 10, ...WHO, at: now - DAY, text: 'Ruszam o dwudziestej.' },
   posts: [{ id: 11, ...OTHER, role: 'leader', at: now, text: 'Będę.' }],
-  earlier: false,
+  earlier: null,
   seen: 10,
   me: ME,
 };
@@ -303,12 +303,19 @@ describe('Forum gildii na stronie', () => {
     assert.deepEqual(sent, []);
 
     // The answers before those shown, on top.
-    answers['/api/guild/forum/topic'] = { ...TOPIC, earlier: true };
+    answers['/api/guild/forum/topic'] = { ...TOPIC, earlier: 11 };
     const long = await topic();
-    answers['/api/guild/forum/topic?id=5&before=11'] = { ...TOPIC, posts: [{ id: 9, ...OTHER, at: now - DAY, text: 'Najstarsza.' }], earlier: false };
+    answers['/api/guild/forum/topic?id=5&before=11'] = { ...TOPIC, posts: [{ id: 9, ...OTHER, at: now - DAY, text: 'Najstarsza.' }] };
     await tap(button(long.screen, 'Pokaż wcześniejsze odpowiedzi'));
     assert.match(long.text(), /Ruszam o dwudziestej\..*Najstarsza\..*Będę\./);
     assert.equal(button(long.screen, 'Pokaż wcześniejsze odpowiedzi'), undefined);
+    // More written while the page was open than comes with an answer: the newest of it.
+    answers['/api/guild/forum/posts'] = { posts: [{ id: 70, ...WHO, at: now, text: 'Moja po przerwie.', own: true }], earlier: 70 };
+    const late = await topic();
+    type(found(late.screen, 'TEXTAREA')[0], 'Moja po przerwie.');
+    await submit(found(late.screen, 'FORM')[0]);
+    assert.match(late.text(), /Ruszam o dwudziestej\.Pokaż wcześniejsze odpowiedzi.*Moja po przerwie\./);
+    assert.doesNotMatch(late.text(), /Będę\./);
   });
 
   test('what each may do with a post: report and hide another’s, change one’s own, and what the leader and a moderator have', async () => {
