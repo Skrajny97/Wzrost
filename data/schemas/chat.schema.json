@@ -4,7 +4,14 @@
   "description": "Czat w zakładce Społeczność: kanały, zasady pisania, słowa zamieniane na gwiazdki i zasady czatu do zaakceptowania (src/server/chat.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["channels", "rules", "words", "wordsEn", "names", "accounts", "mentions", "texts"],
+  "required": ["channels", "rules", "words", "wordsEn", "guard", "names", "accounts", "mentions", "texts"],
+  "definitions": {
+    "pattern": {
+      "type": "string",
+      "pattern": "^(\\.\\.|(\\*?[a-z0-9]+\\*?|\\{\\w+\\})(\\|(\\*?[a-z0-9]+\\*?|\\{\\w+\\}))*\\??)( (\\.\\.|(\\*?[a-z0-9]+\\*?|\\{\\w+\\})(\\|(\\*?[a-z0-9]+\\*?|\\{\\w+\\}))*\\??))*$",
+      "description": "Małe litery bez polskich znaków; „*” na początku albo na końcu słowa to dowolny ciąg, „|” dzieli słowa do wyboru, „?” na końcu znaczy, że tego słowa może nie być, „..” to najwyżej trzy dowolne słowa, {nazwa} to lista z groups."
+    }
+  },
   "properties": {
     "$comment": { "type": "string" },
     "channels": {
@@ -68,6 +75,36 @@
       "type": "array",
       "description": "Części słów, w których słowo z words albo wordsEn nie jest wulgaryzmem i czat go nie gwiazdkuje, np. „shuj” w „pushujący”, „rushujemy”, „flashuje” (19.11.2026: czat zamienił „pushujący” na gwiazdki).",
       "items": { "type": "string", "pattern": "^[a-ząćęłńóśźż]+$" }
+    },
+    "guard": {
+      "type": "object",
+      "description": "Automat, który pilnuje zasad (src/engine/chat-guard.js, src/server/chat-guard.js): czego nie wysyła wcale i po ilu próbach wycisza czat.",
+      "additionalProperties": false,
+      "required": ["attempts", "withinMinutes", "silenceMinutes", "againHours", "longSilenceHours", "keepDays", "groups", "kinds", "allowed"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "attempts": { "type": "integer", "minimum": 1, "description": "Która próba w ciągu withinMinutes wycisza czat." },
+        "withinMinutes": { "type": "integer", "minimum": 1 },
+        "silenceMinutes": { "type": "integer", "minimum": 1 },
+        "againHours": { "type": "integer", "minimum": 1, "description": "Tyle godzin od końca wyciszenia następna próba wycisza od razu, na longSilenceHours." },
+        "longSilenceHours": { "type": "integer", "minimum": 1 },
+        "keepDays": { "type": "integer", "minimum": 1, "description": "Po tylu dniach treść prób znika z bazy (Polityka prywatności)." },
+        "groups": { "type": "object", "additionalProperties": { "$ref": "#/definitions/pattern" }, "description": "Listy słów wstawiane do wzorów jako {nazwa}." },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "words"],
+            "properties": {
+              "id": { "type": "string", "enum": ["hate", "sex", "threat"] },
+              "words": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/pattern" } }
+            }
+          }
+        },
+        "allowed": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/pattern" } }
+      }
     },
     "names": {
       "type": "object",
@@ -190,7 +227,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rules", "translated", "link"],
+      "required": ["rules", "judged", "translated", "guard", "link"],
       "properties": {
         "link": {
           "type": "object",
@@ -198,6 +235,28 @@
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
         "rules": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hate", "sex", "threat", "first", "second", "silenced", "again", "kinds"],
+          "description": "Słowa dla tego, czyj tekst automat odrzucił: jedno zdanie o powodzie (id z guard.kinds) i co dalej, po pierwszej i drugiej próbie w ciągu godziny, po trzeciej, która wycisza na godzinę (silenced), i po próbie w ciągu doby od wyciszenia (again). Liczby z guard stoją tu słowami. kinds: nazwy rodzajów w oknie moderacji.",
+          "properties": {
+            "hate": { "type": "string", "minLength": 1 },
+            "sex": { "type": "string", "minLength": 1 },
+            "threat": { "type": "string", "minLength": 1 },
+            "first": { "type": "string", "minLength": 1 },
+            "second": { "type": "string", "minLength": 1 },
+            "silenced": { "type": "string", "pattern": "\\{until\\}" },
+            "again": { "type": "string", "pattern": "\\{until\\}" },
+            "kinds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["hate", "sex", "threat"],
+              "properties": { "hate": { "type": "string", "minLength": 1 }, "sex": { "type": "string", "minLength": 1 }, "threat": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
+        "judged": { "type": "string", "minLength": 1, "description": "Dopisek do zasad czatu tam, gdzie wiadomości sprawdza też sztuczna inteligencja (przełącznik CHAT_JUDGE, src/server/chat-judge.js)." },
         "translated": { "type": "string", "minLength": 1, "description": "Dopisek do zasad czatu w aplikacji na iPhone’a: co się dzieje z wiadomością, którą ktoś tłumaczy (src/server/chat.js, translateChat)." }
       }
     }

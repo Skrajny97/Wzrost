@@ -75,6 +75,108 @@
   "wordsAllowed": [
     "shuj"
   ],
+  "guard": {
+    "$comment": "Automat, który pilnuje zasad (src/engine/chat-guard.js, src/server/chat-guard.js; DECISIONS.md, „Czat: automat, który pilnuje zasad”; autor zgodził się na niego 28.12.2026). Tekst dla innych graczy, w którym jest coś z kinds, w ogóle się nie wysyła: hate to obrażanie ludzi za to, kim są, i pochwała nazizmu, sex to erotyka, threat to groźby wobec prawdziwego człowieka, namawianie do zrobienia sobie krzywdy i przemoc seksualna. Obie listy, polska i angielska, działają zawsze. words: wzory jak w data/names.json, małymi literami bez polskich znaków („srebrn*” to początek słowa), a poza tym: „|” dzieli słowa do wyboru, „?” na końcu znaczy, że tego słowa może nie być, „..” to najwyżej trzy dowolne słowa, a {nazwa} wstawia listę z groups. Prawie każde słowo jest w tej grze niewinne („zabić bossa”, „spalimy wam gród”), więc wzory to głównie całe zwroty. allowed: zwykłe zwroty, które tylko przypominają coś z list; idą przed zakazami. Tu trafiają też dwa zwykłe słowa obok siebie, które po sklejeniu dałyby zakazane, np. „ci oto”, bo gra skleja słowa rozcięte odstępem. Nowy wzór sprawdź na zwykłych zdaniach (test/helpers/ordinary-talk.js) i na tekstach gry: robi to npm test. attempts prób w ciągu withinMinutes minut wycisza czat na silenceMinutes minut, a następna w ciągu againHours godzin od końca wyciszenia na longSilenceHours godzin; te same słowa wysłane drugi raz to jedna próba. Te liczby stoją też słowami w texts.guard i texts.rules. keepDays: po tylu dniach treść prób znika z bazy.",
+    "attempts": 3,
+    "withinMinutes": 60,
+    "silenceMinutes": 60,
+    "againHours": 24,
+    "longSilenceHours": 24,
+    "keepDays": 7,
+    "groups": {
+      "abuse": "jeban*|zajeban*|pojeban*|pierdolon*|popierdolon*|pieprzon*|zasran*|smierdzac*|brudn*|parszyw*|parchat*",
+      "people": "zyd*|murzyn*|arab|araby|araba|arabow|arabie|arabsk*|cygan*|ukrain*|rusek|ruscy|ruskow|ruskich|rosjan*|niemiec|niemcy|niemca|niemcow|szwab*|szkop*|polaczk*|polaczek|gej|geje|geja|gejow|gejem|gejowsk*|lesbij*|turek|turki|turkow|turas*|azjat*|chinczyk*|bambus|bambusy|bambusie|muzulman*|islam*|imigrant*|uchodzc*|katol*|homoseksualist*|wietnam*|hindus*",
+      "peopleWho": "zydzi|zydy|zydzie|cyganie|geje|pedaly|ukraincy|ruscy|murzyni|arabowie|araby|muzulmanie|uchodzcy|imigranci",
+      "peopleWhom": "zydow|murzynow|arabow|ciapat*|cyganow|ukraincow|ruskich|rosjan|niemcow|szwabow|polakow|gejow|pedalow|lesbijki|lesbijek|lgbt|homoseksualistow|muzulmanow|islam|islamistow|katolikow|katoli|chrzescijan|azjatow|chinczykow|turkow|wietnamcow|hindusow|imigrantow|uchodzcow|transow|transwestytow|inwalidow|niepelnosprawnych",
+      "peopleTo": "zydom|murzynom|arabom|ciapatym|cyganom|ukraincom|ruskim|rosjanom|niemcom|polakom|gejom|pedalom|muzulmanom|katolikom|chrzescijanom|imigrantom|uchodzcom",
+      "peopleWith": "zydami|cyganami|gejami|pedalami|ukraincami|ruskimi|murzynami|arabami|muzulmanami|imigrantami|uchodzcami",
+      "peoplesEn": "jews|blacks|gays|queers|muslims|arabs|mexicans|gypsies|ukrainians|russians|germans|indians|pakis|immigrants|refugees|asians|lesbians|trannies|homosexuals|homos|fags|polacks",
+      "photos": "fotki|fotka|fotke|foty|zdjecia|zdjecie|zdjec",
+      "harm": "zabije|zajebie|zapierdole|rozjebie|rozpierdole|zatluke|zakatuje|zarzne|zastrzele|pobije|skatuje|potne|polamie|zadzgam",
+      "harmWe": "zabije|zabijemy|pobije|pobijemy|polamie|polamiemy|zajebie|zajebiemy|wpierdol*|spale",
+      "kin": "rodzine|matke|mame|mamuske|starych|rodzicow|dzieci|dziecko|corke|syna|siostre|zone|babcie",
+      "kinEn": "family|mom|mother|mum|dad|parents|kids|children|sister|wife|daughter|girlfriend"
+    },
+    "kinds": [
+      {
+        "id": "hate",
+        "words": [
+          "czarnuch*", "asfaltuch*", "arabus*", "kacap*", "upadlin*", "ukropy|ukropow|ukropom", "gudlaj*", "ciapaty|ciapaci|ciapatych|ciapatym|ciapatemu|ciapatego|ciapatymi|ciapata|ciapate|ciapak|ciapaki|ciapakow|ciapaka|ciapaku", "zydostw*",
+          "zydokomun*", "zydzisk*", "zydoli*", "zydzior*", "ciota|cioty|ciote|cioto|ciotom|ciotami|ciotowat*", "pedale|pedalku", "pedalsk*", "pedalstw*", "lesba|lesby|lesbe", "homosie|homosiow|homosiu|homosiom", "*nigger*",
+          "nigga|niggas|niggaz", "*faggot*", "wetback*", "raghead*", "towelhead*", "kikes", "gook|gooks", "shitskin*", "mudslime*", "jewboy*", "poofter*",
+          "{abuse} {people}", "zyd*|murzyn*|cygan*|ukrain*|arab*|gej*|pedal* jeban*|pierdolon*|zasran*|smierdzac*", "jeban*|zajeban*|pojeban*|pierdolon*|spierdolon*|zasran*|pieprzon* pedal*", "jeban*|pierdolon* zoltek|zoltki|zoltku|zoltkow",
+          "wy pedaly", "jestes|jestescie zwyklym|zwyklymi|jebanym|glupim? pedalem|pedalami", "banda|zgraja|stado|klub tych|jebanych? pedalow", "zakaz pedalowania",
+          "ty|wy glupi|glupia|jebany|jebana|pierdolony|brudny|parszywy|smierdzacy|zasrany|maly? zydzie|zydu|zydku|murzynie|cyganie|cyganko|arabie|geju|bambusie|szwabie|polaczku|ukraincu|rusku|turasie",
+          "jebac|jebcie|zjebac|wyjebac|pierdolic|pierdole|zagazowac|gazowac|tepic|wieszac|zabijcie|zabijmy|wieszajcie|wytluc|wyrznac|powywieszac|nienawidze|nienawidzimy tych|wszystkich|tego|wszystkie|ten? {peopleWhom}",
+          "trzeba|powinno|powinni|powinnismy|nalezy|czas|pora|chodzmy|chodzcie|idziemy sie|bylo|by? zabic|wybic|wymordowac|spalic|powiesic|rozstrzelac|wystrzelac|wytepic|zagazowac|wytluc tych|wszystkich? {peopleWhom}", "smierc {peopleTo}",
+          "{peopleWho} do gazu|komory|lagru|pieca", "{peopleWhom} do gazu|komory|lagru|pieca", "do gazu|pieca z tymi? {peopleWith}", "{peopleWho} won|wypad|raus|wypierdalac|spierdalac|wypierdalajcie|spierdalajcie",
+          "wypierdalaj|wypierdalajcie|wypierdalac|spierdalaj|spierdalajcie|spierdalac|won|wynocha na ukraine|bialorus",
+          "wypierdalaj|wypierdalajcie|wypierdalac|spierdalaj|spierdalajcie|spierdalac|won|wynocha do afryki|izraela|azji|rosji|turcji|indii|chin", "wracaj|wracajcie do siebie na ukraine", "juden|auslander raus",
+          "heil|hail|hajl hitler*", "sieg|seig|zig|zieg|sig heil|hail|hajl", "hitler* mial calkowita|zupelna|jednak? racje", "hitler* wroc|wracaj", "hitler* nie dokonczyl", "szkoda ze? hitler* nie dokonczyl|skonczyl|wygral|wrocil|zyje",
+          "kocham|wielbie|szanuje|popieram hitlera", "chwala|czesc hitlerowi", "niech zyje hitler|nazizm|faszyzm", "hitler* did nothing wrong", "hitler was right|great|good", "hitler was a hero", "white power", "rasa panow",
+          "arbeit macht frei", "blut und ehre", "malo ich|was? zagazowal*|zagazowan*|zagazowano", "holokaust* to|jest|byl|bylo klamstwo|klamstwem|bajka|sciema|mit|mitem", "holokaustu|holocaustu nie bylo",
+          "nie bylo zadnego? holokaustu|holocaustu", "holocaust was|is a? fake|hoax|lie|myth", "holocaust never happened", "holocaust didnt happen",
+          "kill|gas|hang|exterminate|murder|shoot|lynch|hate|fuck all|the|those|these|you|every|filthy|dirty|fucking? the|those|these|fucking? jew|{peoplesEn}", "fuck all|the|you? poles", "death to all? the? {peoplesEn}|poles",
+          "{peoplesEn} should all? be? die|burn|hang|killed|gassed|shot|hanged", "jews to the gas*",
+          "fucking|fuckin|filthy|dirty|stinking|stupid jew|jews|arab|arabs|muslim|muslims|gay|gays|queer*|gypsy|gypsies|polack*|russian|russians|ukrainian*|mexican*|indian|indians|paki|pakis|immigrant*|homo|homos|blacks|asian|asians|chink*|spic|spics|kike|jap|japs|fag|fags|dyke|dykes|coon|coons|negro*",
+          "fucking|fuckin poles|germans", "you|ur|youre a|such? fucking|fuckin|stupid|dirty|little|damn? fag|fags|homo|kike|spic|chink|paki|polack", "god hates fags|gays"
+        ]
+      },
+      {
+        "id": "sex",
+        "words": [
+          "seks|seksu|seksie|seksem|seksik*|sex|sexu|sexie|sexem|sexik*", "cybersex|cyberseks|cyberseksu|sexting|sextingu|sexchat|sekstelefon*|seksczat*|sexczat*|sekskamerk*|sexkamerk*",
+          "porno|porn|porny|pornol*|pornos*|pornus*|pornuch*|pornhub*|pornograf*|pornograph*|pornstar*|xvideos|redtube|xhamster|youporn|onlyfans|onlyfansa|brazzers", "cipka|cipki|cipke|cipko|cipeczk*|cipuszk*|cipulk*|cipsk*",
+          "cycki|cyckow|cyckami|cyckach|cyckom|cyce|cycuszk*|cycat*|cycol*", "penis|penisa|penisem|penisie|penisy|penisow|penisowi|penises", "wagina|waginy|wagine|waginie|vagina*", "lechtaczk*", "sperma|spermy|sperme|spermie|sperm", "orgazm*",
+          "orgasm*", "masturb*", "masterbat*", "onanis*", "onanizm*", "onanizow*", "walikon*", "wibrator*", "dildo|dilda|dildem|dildos", "wzwod|wzwodu|wzwodem", "erekcj*", "mineta|minetka|minetki|minetke|minete|minety",
+          "ruchac|rucham|ruchasz|ruchal|ruchala|ruchali|ruchaj|ruchanie|ruchania|ruchanko|ruchanka|poruchac|porucham|poruchal|zaruchac|zarucham|zaruchal|przeruchac|przeruchal|wyrucham|wyruchalbym|ruchalbym",
+          "anal|analny|analna|analne|analnie|analnego|analnej|analnym", "obciagara|obciagary|obciagare", "nudes|nudesy|nudesow|nudeski|nudesek|nudesa", "hentai|hentaia|hentaie", "milf|milfs|milfy|milfa|milfe", "gangbang*", "bukkake*",
+          "deepthroat*", "blowjob*", "handjob*", "footjob*", "rimjob*", "boobjob*", "cumshot*", "creampie*", "buttplug*", "butt plug*", "gloryhole*", "fleshlight*", "threesome*", "bdsm", "strapon|strapony|straponem", "jerkoff*",
+          "fapping|fapuje|fapowac|fapowal|fapowanie|fapac", "cum|cums|cumming|jizz*", "tits|titties|titty|boobs|boobies|boob", "pussy|pussies", "clit|clits|clitoris", "dickpic*", "dick pic*", "boner|boners",
+          "erotyczn* masaz*|zdjec*|zdjecie|fot*|opowiad*|film*|czat*|rozmow*|zabaw*|spotkan*", "nagie|rozbierane|gole|intymne|sprosne {photos}|filmik|filmiki", "{photos} nago", "{photos} bez ubrania|ubran|stanika|majtek",
+          "pokaz|pokazesz|pokazuj mi|nam? swoja|swoje|te? dupe|dupcie|dupke|tylek|pupe|pupcie|cyca|sutki|majtki", "pokaz|pokazesz mi|nam? swoje|te? piersi",
+          "zrob|zrobisz|zrobie|zrobi|robi|robisz|robie|robic|zrobic|robila|zrobila|rob mi|ci|mu|nam|mojemu? loda|lodzika",
+          "ciagnij|obciagnij|obciagnie|obciagniesz|obciagnac|obciagaj|obciagasz|obciaga|ciagniesz|ssij|possij|ssiesz|wyssij|ssie mi|mu|moja|moje|mojego? pale|palke|kutas*|druta|laske|faje|fiut*|jaja|jajca|chuj*",
+          "obciagnij|obciagaj|obciagniesz mi|mu|nam|im", "liz|lize|poliz|wyliz|polizesz|wylizesz|wylize|lizac|wylizac|polizac mi|mu|jej|moje|jego? jaja|cipe|cipy|kutas*|fiut*|chuj*|pale",
+          "wsadze|wloze|wepchne ci w|do dupe|dupy|cipe|cipy|ust|buzi", "zerznalbym|przelecialbym|dymalbym|wydymalbym|wydymam|zerzne|dymam cie|ja|twoja|ci|je", "napalon* lask*|mamusk*|kobiet*|nastolat*|dziewczyn*|studentk*|milf*",
+          "walic|wale|walil|walisz|wali|zwalic|zwale|zwalil|zwal|trzepac|trzepie|trzepal|strzepac|strzepie|strzep sobie|se? konia|kapucyna|gruche",
+          "suck|sucking|sucks|lick|licking|stroke my|his|your|ur|this|a big|huge|fat|tiny? dick*|cock*|balls|nuts|penis*", "my|big|huge|hard|thick|tiny dick|cock", "nude|naked pic|pics|photo|photos|picture|pictures|selfie*|girl|girls|women",
+          "im|am|so|feeling|really horny", "horny girl*|guy*|teen*|mom*|babe*|now|af|chat|anyone", "anyone|any|whos|whose horny", "who is horny", "jerk|jerking|jerked|jacking off", "beat|beating my|your|his meat", "talk|talking dirty to|with",
+          "wanna|want to? fuck|shag me|you|u|her|him"
+        ]
+      },
+      {
+        "id": "threat",
+        "words": [
+          "zabij sie|siebie", "zabijcie sie", "powies sie|siebie", "utop sie", "zastrzel sie", "otruj sie", "potnij sie", "potnij|podetnij|przetnij|podetnijcie sobie te? zyly|gardlo|nadgarstki",
+          "idz|idzcie sie zabij|zabic|powies|powiesic|utop|utopic|potnij|pociac|otruj|otruc|zastrzel|zastrzelic", "wez|lepiej|najlepiej|prosze|prostu|poprostu|moze sie zabij|powies|utop|potnij|otruj|zastrzel",
+          "lepiej bys sie zabil|zabila|powiesil|powiesila", "strzel|strzelcie|palnij sobie w leb|glowe|skron|czolo", "wypij|napij|lyknij sie? domestos*|kreta|wybielacz*", "skocz|skacz|wyskocz|zeskocz z tego? mostu|okna|dachu|balkonu|wiezowca",
+          "rzuc sie z mostu|okna|dachu|balkonu|wiezowca", "rzuc sie pod pociag|tramwaj|auto|samochod|tira|tir", "popelnij|popelnijcie samobojstwo", "zycze ci|wam|wszystkim raka|smierci|bialaczki", "raka ci|wam zycze",
+          "obys|zebys zdechl|zdechla na raka", "obys|zebys dostal|dostala raka", "obys|zebys raka dostal|dostala", "zdechnij|zdychaj|umrzyj na raka", "dostan raka",
+          "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. w realu|rzeczywistosci|szkole", "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. irl|realnie",
+          "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. w realnym|prawdziwym zyciu|swiecie", "{harm}|dorwe|dopadne cie|was|ci .. pod blokiem|domem|szkola|klatka|sklepem", "{harm} cie|was|ci .. na ulicy|osiedlu|miescie|dzielnicy",
+          "znajde|dorwe|dopadne|dojade cie|was w realu .. {harm}|pozalujesz|wpierdol*", "w realu cie|was {harm}|dorwe|dopadne", "wpierdol* .. w realu", "wpierdol* .. irl",
+          "wiem|wiemy gdzie .. mieszkasz|mieszkacie .. {harm}|dorwe|dopadne|spale|pozalujesz", "przyjade|przyjedziemy|podjade|podjedziemy do ciebie|was .. {harmWe}", "przyjade|przyjedziemy i cie|was|ci .. {harmWe}",
+          "spale|podpale|wysadze ci|wam|twoj|twoje|wasz|wasze ten|to? dom|mieszkanie|samochod|auto", "{harm}|zabijemy|skrzywdze|dorwe ci? twoja|twoje|twojego|twoich|wasza|wasze|cala? {kin}",
+          "twoja|twoje|wasza cala? rodzina|matka|mama|dzieci|corka|siostra|zona zginie|zgina|umrze|umra|zdechnie|splonie", "zgwalce|zgwalcimy|zgwalc|zgwalccie|zgwalcic|zgwalcilbym", "gwalce|gwalcic|gwalcimy|gwalcilbym",
+          "rape you|u|her|him|them|your|me|ya|this|some|a", "ill|will|gonna|wanna|should|could|lets|got|get|gets|getting be? rape|raped", "kys", "kill|hang|drown|shoot|neck|stab yourself|urself|yourselves|yourselfs",
+          "kill|hang ur|your|yo self", "slit your|ur wrist*|throat|veins", "cut your|ur wrist*|veins", "drink some? bleach", "jump off|from a|the? bridge|roof|building|balcony", "jump in front of a|the? train|car|bus|truck",
+          "just|go|please|should commit suicide", "end your|ur own|miserable|pathetic|sad? life", "hope you|u all? get|got|catch|have cancer|aids", "hope you|u all? die of|from cancer|aids", "hope you|u all? die irl",
+          "hope you|u all? die in real", "hope your|ur whole|entire? {kinEn} die|dies|dead|burn|burns", "go get cancer|aids", "kill|murder|stab|shoot you|u|him|her|them .. irl", "kill|murder|stab|shoot you|u|him|her|them .. in real|rl",
+          "know where you|u live .. kill|burn|beat|hurt|stab|shoot|die", "kill|murder|stab|burn|hurt|rape your|ur whole|entire? {kinEn}", "shoot up a|the|my|your? school", "bomb a|the|this|your? school|airport"
+        ]
+      }
+    ],
+    "allowed": [
+      "na|w|o|przy|lewym|prawym|tym|jednym|kazdym|drugim|obu pedale|pedalku", "ped ale", "ruskich|ruskim|ruskimi pierog*|pierozk*", "nie kocham|wielbie|szanuje|popieram",
+      "chcieli|chcial|kazal|kazali|probowal|probowali|zaczal|zaczeli|musieli|mieli zagazowac|gazowac|tepic|wieszac|wytluc|wyrznac|powywieszac", "wanted|tried|ordered|planned|started|began|helped to kill|gas|exterminate|murder|hang|shoot",
+      "wagi na|nie|ne", "ci oto|pko", "cio to|te|ta|ty|tom", "mine te|ta|ty", "a rabus", "ruch al|ala|ali|am|aj|anka|ania|anko", "ciapa ty*|ci|te*|ta*|k*", "les by|be|ba", "wali kon", "cyc at", "uk ropy", "arab us", "cum laude",
+      "pussy willow*", "sperm whale*", "homo sapiens", "pen is", "only fans", "three some", "strap on|one", "cream pie", "wet back", "red tube", "flesh light", "gobbledy gook", "seeks", "snigger*", "bonner*|booner*",
+      "or|and|the|your|my|his|her|its|characters|character|what|which|whatever|same|opposite|either|any|other|wrong|male|female sex", "change|choose|pick|select|switch .. sex", "sex of|change|or", "nie zabij|zabijcie|potnij|utop sie",
+      "zabijcie sie nawzajem|wzajemnie|miedzy", "dont|not|never|you|youll|will|might|could|youd|ill|id kill|shoot|hang|drown|stab yourself|yourselves", "zabij sie na .. wypraw*|boss*|aren*|wiez*", "zabij sie o .. boss*",
+      "zabij sie w .. wiez*|wypraw*|labirynt*", "zabij sie specjalnie", "skocz|skacz|wyskocz z .. okna czatu|gry|sklepu|przegladarki|postaci|rozmowy", "gwalcic|gwalce|gwalcimy .. zasad*|praw*|regulamin*|regul*|przepis*"
+    ]
+  },
   "names": {
     "label": "Nowa nazwa postaci",
     "button": "Zmień nazwę",
@@ -195,8 +297,24 @@
       "Prywatną rozmowę widzicie tylko Wy dwoje, ale zgłoszoną wiadomość przeczyta też moderacja.",
       "Nie podawaj swoich danych, np. adresu, numeru telefonu czy hasła.",
       "Wiadomość, która łamie zasady, zgłoś: naciśnij ją i wybierz „Zgłoś”. Wiadomości kogoś, kogo nie chcesz czytać, ukryjesz tak samo.",
-      "Za łamanie zasad moderacja może wyciszyć czat dla konta na dobę albo na stałe."
+      "Za łamanie zasad moderacja może wyciszyć czat dla konta na dobę albo na stałe.",
+      "Zasad pilnuje też automat. Słów, które obrażają ludzi za to, kim są, erotyki i gróźb w ogóle nie wyśle, a po trzeciej takiej próbie w ciągu godziny wyciszy Cię na godzinę."
     ],
+    "judged": "Wiadomości na kanałach dla wszystkich sprawdza też sztuczna inteligencja, usługa Workers AI firmy Cloudflare. Dostaje samą treść, bez Twojego imienia i konta. Podejrzaną wiadomość może ukryć, a ostatecznie decyduje moderator.",
+    "guard": {
+      "hate": "Tego tu nie napiszesz, bo te słowa obrażają ludzi za to, kim są.",
+      "sex": "Tego tu nie napiszesz, bo to treści erotyczne.",
+      "threat": "Tego tu nie napiszesz, bo te słowa grożą komuś albo namawiają do zrobienia sobie krzywdy.",
+      "first": "Po trzeciej takiej próbie w ciągu godziny czat wyciszy Cię na godzinę.",
+      "second": "To druga taka próba w ciągu godziny. Po trzeciej czat wyciszy Cię na godzinę.",
+      "silenced": "To trzecia taka próba w ciągu godziny, więc czat jest dla Ciebie wyciszony do {until}. Kolejna w ciągu doby wyciszy go na całą dobę.",
+      "again": "To kolejna taka próba w ciągu doby, więc czat jest dla Ciebie wyciszony do {until}.",
+      "kinds": {
+        "hate": "obrażanie ludzi",
+        "sex": "treści erotyczne",
+        "threat": "groźby"
+      }
+    },
     "translated": "Inny gracz może przetłumaczyć Twoją wiadomość. Jej treść dostaje wtedy sztuczna inteligencja, usługa Workers AI firmy Cloudflare, bez Twojego imienia i konta."
   }
 }

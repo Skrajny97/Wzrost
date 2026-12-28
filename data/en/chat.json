@@ -90,8 +90,24 @@
       "Only the two of you can see a private conversation, but the moderators will also read a reported message.",
       "Do not give out your personal details, such as your address, phone number or password.",
       "Report a message that breaks the rules: press it and choose “Report”. You can hide the messages of someone you do not want to read in the same way.",
-      "For breaking the rules, the moderators may mute the chat for an account for a day or for good."
+      "For breaking the rules, the moderators may mute the chat for an account for a day or for good.",
+      "An automatic check watches over the rules too. It never sends words that insult people for who they are, erotic content or threats, and after the third such attempt within an hour it mutes you for an hour."
     ],
+    "judged": "Messages in the channels open to everyone are also checked by artificial intelligence, Cloudflare's Workers AI service. It gets only the text, without your name or account. It may hide a suspicious message, and in the end a moderator decides.",
+    "guard": {
+      "hate": "You cannot write that here: these words insult people for who they are.",
+      "sex": "You cannot write that here: this is erotic content.",
+      "threat": "You cannot write that here: these words threaten someone or urge them to hurt themselves.",
+      "first": "After the third such attempt within an hour, the chat will mute you for an hour.",
+      "second": "This is your second such attempt within an hour. After the third, the chat will mute you for an hour.",
+      "silenced": "This is your third such attempt within an hour, so the chat is muted for you until {until}. Another one within a day will mute it for a whole day.",
+      "again": "This is another such attempt within a day, so the chat is muted for you until {until}.",
+      "kinds": {
+        "hate": "insulting people",
+        "sex": "erotic content",
+        "threat": "threats"
+      }
+    },
     "translated": "Another player can translate your message. Artificial intelligence, Cloudflare's Workers AI service, then gets its text, without your name or account."
   }
 }

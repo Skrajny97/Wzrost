@@ -781,6 +781,7 @@
     "!community:social.places.youtube.url",
     "fame",
     "chat:channels",
+    "!chat:guard",
     "chat:rules",
     "chat:mentions",
     "chat:texts",
