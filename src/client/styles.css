@@ -34609,10 +34609,10 @@ p.gmap-sheet-line {
   overflow-wrap: anywhere;
 }
 
-/* "Przemytnik" whole on a page narrower than a phone. */
-@media (max-width: 309px) {
+/* "Zamaskowana" whole on the narrowest phones and on a page narrower still. */
+@media (max-width: 359px) {
   .wanted-poster-name {
-    font-size: 16.5px;
+    font-size: 4.9vw;
   }
 }
 
