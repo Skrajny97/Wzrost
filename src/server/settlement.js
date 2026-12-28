@@ -197,7 +197,7 @@ import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
 import { tanneryView } from './tannery.js';
 import { foodView } from './tavern-food.js';
-import { giftWords, residentGiftsView } from './resident-gifts.js';
+import { chestGifts, giftWords, residentGiftsView } from './resident-gifts.js';
 import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
@@ -1550,15 +1550,17 @@ function chestShares(good, chest) {
 }
 const heldInChest = (good, chest) => chestShares(good, chest).reduce((sum, [, , count]) => sum + count, 0);
 
-// How many pieces of each of its goods an order on the board could take from
-// the chest, by the order's id ('daily' for the day's, 'weekly' for the
-// week's), for its "Masz 3 z 10 (w Skrzyni Konta: 8)" (screens/settlement.js).
-export async function orderChest(db, userId, player, board) {
+// What the chest has for the Osada's page (screens/settlement.js), read once.
+// `orderChest`: how many pieces of each of its goods an order on the board could
+// take from it, by the order's id ('daily' for the day's, 'weekly' for the
+// week's), for its "Masz 3 z 10 (w Skrzyni Konta: 8)"; `giftChest`: what the
+// residents like of it (chestGifts).
+export async function chestForOsada(db, userId, player, board) {
   const chest = await chestStocks(db, userId, player.row);
   const apart = [[DAILY, board.daily], ...Object.entries(WEEKLY).map(([id, field]) => [id, board[field]])];
   const swaps = settlementSwaps(player.row, settlementOf(player.row), board);
   const orders = [...board.slots.flatMap(({ order }) => (order ? [order, ...(swaps[order.id] ?? [])] : [])), ...apart.flatMap(([id, period]) => (period?.order && !period.done ? [{ ...period.order, id }] : []))];
-  return Object.fromEntries(orders.map((order) => [order.id, goodsOf(order).map((good) => heldInChest(good, chest))]));
+  return { orderChest: Object.fromEntries(orders.map((order) => [order.id, goodsOf(order).map((good) => heldInChest(good, chest))])), giftChest: chestGifts(player.row, chest) };
 }
 
 // "Oddaj" with the chest's pieces (`fromChest`, after the page asked): what
@@ -1610,7 +1612,7 @@ export async function getSettlement(context) {
   return json({
     settlement: settlementView(player, stored, board, context.now),
     character: characterView(player, context.now),
-    orderChest: await orderChest(context.env.DB, player.row.user_id, player, board),
+    ...(await chestForOsada(context.env.DB, player.row.user_id, player, board)),
   });
 }
 
@@ -1683,7 +1685,7 @@ export async function deliverSettlementOrder(context) {
     delivered,
     settlement: settlementView(after, next, done.board, context.now),
     character: characterView(after, context.now),
-    orderChest: await orderChest(db, session.userId, after, done.board),
+    ...(await chestForOsada(db, session.userId, after, done.board)),
   });
 }
 
@@ -2365,7 +2367,7 @@ export async function rerollSettlementOrder(context) {
   return json({
     settlement: settlementView(player, next, board, context.now),
     character: characterView(after, context.now),
-    orderChest: await orderChest(context.env.DB, session.userId, after, board),
+    ...(await chestForOsada(context.env.DB, session.userId, after, board)),
   });
 }
 
@@ -2386,7 +2388,7 @@ export async function swapSettlementOrder(context) {
   const result = await db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version).run();
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
-  return json({ settlement: settlementView(after, next, board, context.now), character: characterView(after, context.now), orderChest: await orderChest(db, session.userId, after, board) });
+  return json({ settlement: settlementView(after, next, board, context.now), character: characterView(after, context.now), ...(await chestForOsada(db, session.userId, after, board)) });
 }
 
 // { orderId }: takes an order off the board for free; a new one comes later.

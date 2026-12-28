@@ -4381,7 +4381,7 @@ Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiał
    - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
    - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
 3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
-4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz). *Od 0.8.100 podarunki dla mieszkańców Osady też biorą ze Skrzyni Konta: zob. „Podarunki w Osadzie także ze Skrzyni Konta”.*
 5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
 6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
 7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
@@ -24572,3 +24572,13 @@ Autor przekazał pomysł gracza (27.12.2026): „Proponuje dodać jakieś wewnę
 **Wyłączenie flagi** chowa Forum: ogłoszenia działają jak przed nim, a wpisy czekają w bazie.
 
 **Testy:** `test/guild-forum.test.js` (prawa, zasady, granice, dawne ogłoszenia, kropki, moderacja, odejścia, dwie ręce naraz, wiersze z bazy, dwa serwery), `test/guild-forum-page.test.js` (strona), `tools/guild-forum-shots.cjs` (obrazki prawdziwych ekranów) i `tools/layout-check.cjs`.
+
+## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.
+
+1. **Zasada** jest ta sama co w „Skrzynia Konta pod ręką”: najpierw idzie sztuka, którą ma postać, a gdy jej nie ma, sztuka ze skrzyni. Działa od poziomu Skrzyni Konta. Co wolno podarować, ile daje to relacji i że raz dziennie: bez zmian.
+2. **Okienko podarunku** pokazuje razem wszystko, co mieszkaniec lubi: „Żywokost × 13, w tym 8 ze Skrzyni Konta” albo „Pokrzywa × 5 w Skrzyni Konta”. Przy tym, co leży tylko w skrzyni, przycisk mówi „Weź i podaruj”, a po podarunku gra dodaje „Ze Skrzyni Konta: 1 × Pokrzywa.”.
+3. **Brakujący szczegół: bez osobnego pytania** „Wziąć ze Skrzyni Konta?”, które stoi przy zleceniach i Prośbach Gildii. Podarunek to jedna sztuka wybrana w okienku, które od razu mówi, skąd ją bierze.
+4. **Serwer:** `goodsAtHand` w `giveToResident` (`src/server/resident-gifts.js`), wszystko w jednej transakcji, więc ta sama sztuka nie pójdzie dwa razy. Strona dostaje zawartość skrzyni (`giftChest`) z tego samego odczytu, który robi dla zleceń, bez nowego zapytania.
+5. **Testy:** `test/resident-gifts.test.js` i `test/resident-gifts-page.test.js`.
