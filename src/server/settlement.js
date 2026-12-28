@@ -394,7 +394,7 @@ export function placeLock(place) {
 export const placeOf = (residentId) => content().settlement.places.find((place) => place.resident === residentId).id;
 
 // A good's name on the board.
-export function goodLabel({ kind, key, level }) {
+export function goodLabel({ kind, key }) {
   if (kind === 'herb') return content().herbsById[key].name;
   if (kind === 'potion') return content().potionsById[key].name;
   if (isAnyMaterial({ kind, key })) {
@@ -406,12 +406,10 @@ export function goodLabel({ kind, key, level }) {
     return label[0].toUpperCase() + label.slice(1);
   }
   if (kind === 'resource') return content().resourcesById[key].name;
-  // From its level up, where the order has one (3.12.2026).
-  // A jewel from the jeweler (#459), from its level up.
-  if (kind === 'jewel') return t('{name} od jubilera, od poz. {level}', { name: content().basesById[key].name, level });
+  if (kind === 'jewel') return t('{name} od jubilera', { name: content().basesById[key].name });
   if (kind === 'fish' || kind === 'crop' || kind === 'dish') return content().pantryById[key].name;
   if (kind === 'mineral') return content().mineralsById[key].name;
-  if (kind === 'craft') return level ? t('{name} z Warsztatu, od poz. {level}', { name: content().basesById[key].name, level }) : t('{name} z Warsztatu', { name: content().basesById[key].name });
+  if (kind === 'craft') return t('{name} z Warsztatu', { name: content().basesById[key].name });
   return content().partsById[key].name;
 }
 
@@ -1710,7 +1708,7 @@ async function handOver(db, player, done, { settlement, quests, trial = () => []
   for (const good of done.take) {
     if (good.kind === 'craft' || good.kind === 'jewel') {
       const free = bagItems(player).filter((item) => !favorites.has(item.id) && !items.includes(item));
-      const taken = craftedFor(free, good.key, good.count, content(), good.level, good.kind === 'jewel' ? 'jewel' : 'crafted');
+      const taken = craftedFor(free, good.key, good.count, content(), good.kind === 'jewel' ? 'jewel' : 'crafted');
       if (taken.length < good.count) throw short();
       items.push(...taken);
       continue;

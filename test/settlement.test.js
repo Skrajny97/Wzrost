@@ -221,19 +221,19 @@ describe('the Osada in the engine', () => {
       assert.ok(orderStories(kind, order.key, content).includes(order.story), kind);
       assert.ok(order.gold > goodPrice(order, content, skilled.level) * order.count, kind);
     }
-    // A jewel order counts from the character's level up, the jeweler's
-    // jewels only (`jewel`), not the Warsztat's items of the pattern.
+    // A jewel order counts the jeweler's jewels only (`jewel`), of any level,
+    // not the Warsztat's items of the pattern.
     const jewelOrder = drawn.get('jewel');
-    assert.equal(jewelOrder.level, skilled.level);
+    assert.equal(jewelOrder.level, undefined);
     const key = jewelOrder.key;
-    assert.equal(goodStock({ ...jewelOrder, count: 1 }, { jewels: { [key]: [59, 60, 75] }, crafted: { [key]: [90] } }, content), 2);
+    assert.equal(goodStock({ ...jewelOrder, count: 1 }, { jewels: { [key]: 3 }, crafted: { [key]: 1 } }, content), 3);
     const [fish] = of('fish');
     assert.equal(goodStock({ kind: 'fish', key: fish }, { pantry: { [fish]: 7 } }, content), 7);
     assert.equal(goodStock({ kind: 'mineral', key: 'quartz' }, { minerals: { quartz: 3 } }, content), 3);
     const jewel = { id: 1, base: key, level: 60, rarity: 'common', jewel: true };
     const loot = { id: 2, base: key, level: 60, rarity: 'common' };
-    assert.deepEqual(craftedFor([loot, jewel], key, 2, content, 60, 'jewel').map((item) => item.id), [1]);
-    assert.deepEqual(craftedFor([loot, jewel], key, 2, content, 60).map((item) => item.id), []);
+    assert.deepEqual(craftedFor([loot, jewel], key, 2, content, 'jewel').map((item) => item.id), [1]);
+    assert.deepEqual(craftedFor([loot, jewel], key, 2, content).map((item) => item.id), []);
     // The jeweler marks what it makes.
     const made = craftJewels({ baseId: key, rarityId: 'common', count: 4, level: 60, professionLevel: 200, seed: 'jubiler' }, content).filter((one) => one.made);
     assert.ok(made.length > 0);
@@ -303,32 +303,21 @@ describe('the Osada in the engine', () => {
     assert.ok(!armour.some((story) => story.includes('bez uzbrojenia')));
   });
 
-  // An item may be made below the character's level since 3.12.2026
-  // (craftLevels in workshop.js), for less; an order pays for making it at
-  // the character's level, so it takes the Warsztat's items from there up.
-  test("a Warsztat's order keeps the level it pays for and takes the items only from it up", () => {
+  // Of any level since 0.8.102 (the author, 28.12.2026: „Niepotrzebnie dalej podawany
+  // jest wymagany poziom przedmiotów w Zleceniach na Tablicy Zleceń z Warsztatu, bo w
+  // sumie po co one są”), also for an order that hung with one before.
+  test("a Warsztat's order takes its items of any level, the weakest first", () => {
     let order = null;
     for (let i = 0; !order && i < 3000; i++) {
       const drawn = drawOrder({ character, seed: `craft:${i}` }, content);
       if (drawn?.kind === 'craft' && !drawn.more) order = { ...drawn, id: 1 };
     }
     assert.ok(order);
-    assert.equal(order.level, character.level);
-    assert.equal(goodStock(order, { crafted: { [order.key]: [character.level - 1, character.level, character.level + 5] } }, content), 2);
+    assert.equal(order.level, undefined);
+    for (const asked of [order, { ...order, level: character.level }]) assert.equal(goodStock(asked, { crafted: { [order.key]: 3 } }, content), 3);
     assert.equal(goodStock(order, { crafted: {} }, content), 0);
-    // One hung before keeps taking any, as it did.
-    const { level, ...before } = order;
-    assert.equal(goodStock(before, { crafted: { [order.key]: [1, 2] } }, content), 2);
-    const item = (itemLevel, id) => ({ id, base: order.key, level: itemLevel, rarity: 'common', crafted: { parts: 1, upgrade: 0 } });
-    assert.deepEqual(
-      craftedFor([item(5, 1), item(25, 2), item(20, 3)], order.key, 2, content, 20).map((one) => one.level),
-      [20, 25],
-    );
-    assert.deepEqual(craftedFor([item(5, 1), item(25, 2)], order.key, 2, content).map((one) => one.level), [5, 25]);
-    // Delivered, it takes them from that level.
-    const board = { ...emptyBoard(), slots: [{ order }] };
-    assert.equal(deliverOrder(board, 1, 0, content).take[0].level, character.level);
-    assert.equal(deliverOrder({ ...emptyBoard(), slots: [{ order: before }] }, 1, 0, content).take[0].level, undefined);
+    const item = (level, id) => ({ id, base: order.key, level, rarity: 'common', crafted: { parts: 1, upgrade: 0 } });
+    assert.deepEqual(craftedFor([item(25, 1), item(5, 2), item(20, 3)], order.key, 2, content).map((one) => one.level), [5, 20]);
   });
 
   test('an order hung before its sentence was rewritten reads the new one', () => {
@@ -963,7 +952,7 @@ describe('the Osada through the API', () => {
     const items = async () => (await (await db()).prepare('SELECT id FROM items').all()).results.map((item) => item.id);
     const shown = (await view()).board.slots[0].order;
     assert.deepEqual(shown.goods.map((good) => [good.kind, good.count, good.have]), [['herb', 3, 5], ['fish', 2, 1], ['craft', 1, 1]]);
-    assert.equal(shown.goods[2].label, 'Miecz z Warsztatu, od poz. 20');
+    assert.equal(shown.goods[2].label, 'Miecz z Warsztatu');
     // Below the oak's level nothing is said of its acorns.
     assert.equal(shown.acorn, undefined);
     assert.ok(content.settlement.orders.people.herbalists.others.some((one) => one.id === shown.who.id));
@@ -1135,20 +1124,20 @@ describe('the Osada through the API', () => {
     await set('level = 30, class_level = 25');
     const order = await orderOf(['jewel']);
     assert.ok(order, 'a jewel order comes');
-    assert.equal(order.level, 30);
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();
     const insert = async (item) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, JSON.stringify(item)).run()).meta.last_row_id;
     const loot = await insert(generateItem({ baseId: order.key, level: 30, rarityId: 'common', area: content.areas[0] }, createRng('loot'), content));
-    const low = await insert({ ...generateItem({ baseId: order.key, level: 29, rarityId: 'common', area: content.areas[0] }, createRng('low'), content), bound: true, jewel: true });
     assert.equal((await view()).board.slots.find((slot) => slot.order?.id === order.id).order.have, 0);
+    // A finer one stays: the weakest go first, of any level.
+    const fine = await insert({ ...generateItem({ baseId: order.key, level: 30, rarityId: 'rare', area: content.areas[0] }, createRng('fine'), content), bound: true, jewel: true });
     const jewels = [];
-    for (let n = 0; n < order.count; n++) jewels.push(await insert({ ...generateItem({ baseId: order.key, level: 30, rarityId: 'common', area: content.areas[0] }, createRng(`j${n}`), content), bound: true, jewel: true }));
-    assert.equal((await view()).board.slots.find((slot) => slot.order?.id === order.id).order.have, order.count);
+    for (let n = 0; n < order.count; n++) jewels.push(await insert({ ...generateItem({ baseId: order.key, level: 5 + n, rarityId: 'common', area: content.areas[0] }, createRng(`j${n}`), content), bound: true, jewel: true }));
+    assert.equal((await view()).board.slots.find((slot) => slot.order?.id === order.id).order.have, order.count + 1);
     const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
     assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
     const left = (await database.prepare('SELECT id FROM items WHERE character_id = ?').bind(id).all()).results.map((row) => row.id);
-    assert.ok(left.includes(loot) && left.includes(low));
+    assert.ok(left.includes(loot) && left.includes(fine));
     assert.ok(jewels.every((one) => !left.includes(one)));
   });
 

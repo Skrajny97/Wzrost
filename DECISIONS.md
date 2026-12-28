@@ -24929,3 +24929,11 @@ Autor: „Stwórz też rangę jak moderator "weteran" i daj ją wszystkim graczo
 5. **„Przegląd rang” w Panelu Autora** (`src/client/screens/author-ranks.js`): jedna lista wszystkich z rangą, najpierw moderatorzy, a dalej od tych, którzy byli w grze ostatnio. Przy każdym stoją dwa przełączniki, „Moderator” i „Weteran”, które działają od razu, a wiersz zostaje na miejscu, więc pomyłkę cofa drugie stuknięcie. Pole nad listą zawęża ją po imieniu, nazwie konta i loginie, a „Szukaj w całej grze” znajduje kogoś bez rangi. Te same przyciski stoją przy kontach w reszcie Panelu.
 6. **Dwa serwery.** Ranga jest jedna na oba, tak jak moderacja: nadana na którymkolwiek działa na obu, a „Przegląd rang” zawsze pokazuje Serwer 0.
 7. **Testy:** `test/veterans.test.js` (serwer i to, kogo wybiera migracja), `test/author-ranks-page.test.js` (Panel Autora i napis przy imieniu), `test/both-servers.test.js`.
+
+## Zlecenia na wyroby bez wymaganego poziomu (28.12.2026, od 0.8.102)
+
+Autor: „Niepotrzebnie dalej podawany jest wymagany poziom przedmiotów w Zleceniach na Tablicy Zleceń z Warsztatu, bo w sumie po co one są”.
+
+1. **Zmiana.** Zlecenie na wyroby z Warsztatu albo od jubilera bierze przedmiot dowolnego poziomu, najpierw najsłabszy. Tablica pisze „Miecz z Warsztatu” i „Amulet od jubilera”, bez „od poz. 60”. Dotyczy to też zleceń, które już wiszą.
+2. **Zapłata bez zmian.** Poziom pilnował, żeby wyrób z 1. poziomu nie szedł za pełną zapłatę (zob. „Rzemiosło: poziom przedmiotów do wyboru”, punkt 6). Różnica to najwyżej około 670 złota na sztuce na 300. poziomie, a godzina eksploracji daje tam ponad 6 tysięcy, więc nie ma czego pilnować.
+3. **Kod:** `goodStock` i `craftedFor` w `src/engine/settlement.js`, `goodLabel` w `src/server/settlement.js`, liczby wyrobów w plecaku w `settlementGoods` (`src/server/characters.js`). **Testy:** `test/settlement.test.js` i `test/gem-fallout.test.js`.
