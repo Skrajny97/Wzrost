@@ -24728,10 +24728,18 @@ Autor: „Co dają też Punkty Wystroju? Musimy sprawić by coś dawały”. Do 
 
 Autor: „Na starym wyglądzie i obozie przyszłości ogólnie te zewnętrzne zmiany jeśli chodzi o chatę nie działają, a muszą”, a przy Rzeźbionej Chacie: „Tylko jeszcze wersja pod Obóz przyszłości i Stary Obóz są potrzebne i trzeba te zasadę dopisać pod każdy budynek Obozu jak coś się z zewnątrz ma zmieniać”.
 
-1. **Zasada dla każdego budynku Obozu.** Gdy budynek może zmienić się z zewnątrz, ta zmiana ma rysunek na każdej planszy: na nowej (latem i pod śniegiem), w Obozie przyszłości i na „Starym Obozie”, na każdym poziomie budynku. Na wszystkich wchodzi do gry w tym samym wdrożeniu, a nowy „Wygląd Obozu” w Sklepie Systemu od razu dostaje takie rysunki. Pilnuje tego test w `test/camp-board.test.js`, a `tools/camp-board-art.py` i `tools/old-camp-art.py` stają, gdy któregoś brakuje.
+1. **Zasada dla każdego budynku Obozu.** Gdy budynek może zmienić się z zewnątrz, ta zmiana ma rysunek na każdej planszy: na nowej (latem i pod śniegiem), w Obozie przyszłości i na „Starym Obozie”, na każdym poziomie budynku. Na wszystkich wchodzi do gry w tym samym wdrożeniu, a nowy „Wygląd Obozu” w Sklepie Systemu od razu dostaje takie rysunki. Pilnuje tego test w `test/camp-board.test.js`, a `tools/camp-board-art.py` i `tools/old-camp-art.py` stają, gdy któregoś brakuje. Z Obozem przyszłości w starym stylu (niżej) będzie to pięć stylów. Autor: „Czyli to oznacza robienie wszystkich nowości (w tym Chaty) ktore zmieniaja wygląd Obozu w (póki co) przynajmniej 5 stylach” (28.12.2026).
 2. **Chata** pokazuje strzechę, czerwoną dachówkę, bielone ściany i rzeźbienia wszędzie, na każdej planszy po jej swojemu. W Obozie przyszłości to ten sam nowoczesny dom z dachem ze złotego włókna, z czerwonymi panelami, z białym tynkiem i drewnianymi słupami albo z rzeźbionymi deskami pełnymi światełek. Na „Starym Obozie” to stary dom z bali. Śniegu na domu na tych dwóch planszach nie ma, jak dotąd.
 3. **Gdzie to widać:** na planszy Obozu i Warowni, na ekranie samego budynku i w oknie wyboru, które przymierza wygląd na tej planszy, którą postać ma (`houseInCamp` w `src/client/camp-board.js`, `houseOnGlade` w `src/client/camp-art.js`). Gość ogląda Chatę w przekroju, a ten jest jeden dla wszystkich Obozów, z dachem i ścianami gospodarza.
 4. **Rysunki.** Rzeźbioną Chatę i strzechę na obu planszach oraz bielone ściany na starej narysował PixelLab (`house-carved-future`, `house-carved-old`, `house-thatch-future`, `house-thatch-old`, `house-white-old` w `art/prompts.json` na gałęzi roboczej), każdą na szkicu po domu z tej planszy, więc na każdym poziomie to nadal ten sam dom. Czerwone dachy oraz tynk w Obozie przyszłości to ten sam dom przemalowany. Źródła leżą w `art/references/camp5/board/future` i `art/references/fortress`, a każdy rysunek ma wymiary zwykłego domu z tego poziomu.
+
+## Na później: Obóz przyszłości w starym stylu (autor, 28.12.2026)
+
+Autor: „Trzeba dać też opcję włączenia Obozu przyszlości w starym stylu tym co go kupili, zapisz to na później”.
+
+1. Kto kupił Obóz przyszłości, włączy jego dawny wygląd (sprzed 0.8.96) bez dopłaty. Rysunki dawnej planszy są w grze: `camp-future`, `board-future`, `board-tall-future` i `board-fortress-future`.
+2. Brakuje na niej Chaty: pięć wyglądów z zewnątrz na pięciu poziomach, czyli 25 rysunków (zob. „Zmiana budynku z zewnątrz: na każdej planszy Obozu”).
+3. Najpierw makieta na stronie ocen.
 
 ## Rozmowy z autorem: wygląd trzech zakładek (3761, przyjęte 28.12.2026, od 0.8.100)
 
