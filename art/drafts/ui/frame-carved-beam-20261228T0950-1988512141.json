@@ -1,0 +1,14 @@
+{
+  "id": "frame-carved-beam",
+  "tool": "pixellab generate-image-v2",
+  "description": "an ornate portrait frame made of the carved beams of an old slavic log cottage: a thick straight beam of warm honey-brown oak across the top with its round sawn ends sticking out on both sides, carved along its middle with a row of simple leaves and under it with a row of small pointed teeth; two upright posts of the same oak carved with plain deep notches and a climbing hop vine with small cones; a small carved bracket in each upper corner under the beam; a narrower beam along the bottom carved with a row of small diamonds; a little bunch of dried herbs tied with a red thread hanging from the left end of the top beam; worn warm wood with a dark grain, calm natural colours; the frame fills the whole image edge to edge, a large empty window in the middle for a portrait, no ornaments inside the window, no letters, no wheels, no suns, no stars, no crosses, no faces, no gems, no metal, seen flat from the front, pixel art user interface, symmetrical",
+  "style": "src/client/art/cosmetics/frame-guild-banner.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11584810678164165
+  },
+  "images": 4
+}
