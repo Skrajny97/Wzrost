@@ -152,9 +152,8 @@ const ROUTES = [
   { pattern: /^#\/postac\/umiejetnosci$/, nav: 'character', tab: 'skills', music: 'skills', mount: mountSkills },
   { pattern: /^#\/postac\/ewolucja$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolution },
   { pattern: /^#\/postac\/ewolucja\/drzewko$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolutionTree },
-  // The Rdzeń (screens/core.js), its locked words until it opens; from the
-  // Labirynt's "Odbierz Artefakty" (940), at its Skrytka.
-  { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'character', tab: 'core', mount: mountCore },
+  // The Rdzeń (screens/core.js), its locked words until it opens.
+  { pattern: /^#\/postac\/rdzen$/, nav: 'character', tab: 'core', mount: mountCore },
   // A worker's queue of orders in the Profesje (screens/work-queue.js,
   // 3197): the queue, the steps of a new order one by one, and the sum of
   // what was collected at once.

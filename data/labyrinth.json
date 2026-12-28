@@ -93,7 +93,7 @@
     "defeat": ["System wyprowadza z Labiryntu: {target}.", "Walka przegrana. System wyprowadza z Labiryntu: {target}."],
     "shards": ["Odłamki Rdzenia: +{shards}."],
     "gold": ["+{gold} złota."],
-    "artifact": ["Strażnik zostawia Artefakt: {artifact}. Czeka w Skrytce Rdzenia."],
+    "artifact": ["Strażnik zostawia Artefakt: {artifact}. Trafił już do Rdzenia."],
     "treasure": ["W skrzyni Systemu: {gold} złota i Odłamki Rdzenia: {shards}."],
     "spring": ["Źródło leczy wszystkich walczących: +{heal}% maks. HP."],
     "levelCleared": ["{level} zdobyty."],
@@ -102,7 +102,7 @@
     "completion": ["Za ukończenie {level}: +{shards|Odłamek Rdzenia|Odłamki Rdzenia|Odłamków Rdzenia}, +{gold} złota."],
     "spent": ["Do miejsca porażki komnaty nie dają nagród, tylko błogosławieństwa."],
     "coreOpen": ["Rdzeń się otwiera. Artefakty wchłoniesz w zakładce Postać, w Rdzeniu."],
-    "towerArtifact": ["Czempion Wieży zostawia Artefakt: {artifact}. Czeka w Skrytce Rdzenia."]
+    "towerArtifact": ["Czempion Wieży zostawia Artefakt: {artifact}. Trafił już do Rdzenia."]
   },
   "core": {
     "sockets": { "per": 10, "least": 3 },

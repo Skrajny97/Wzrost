@@ -2912,7 +2912,7 @@
     },
     "0.8.100": {
       "title": "Version 0.8.100",
-      "body": "- Expedition Gate: only a Cleric who heals can be a team's healer. The Inquisitor and its later forms attack."
+      "body": "- Expedition Gate: only a Cleric who heals can be a team's healer. The Inquisitor and its later forms attack.\n- Labyrinth: the “Claim Artifacts” button is gone. The Artifacts you win go to the Core on their own.\n- Labyrinth: “Leave” always leads to the Trial Hall."
     }
   }
 }

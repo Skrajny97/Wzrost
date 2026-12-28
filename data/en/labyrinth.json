@@ -39,7 +39,7 @@
     "defeat": ["The System leads {target} out of the Labyrinth.", "Fight lost. The System leads {target} out of the Labyrinth."],
     "shards": ["Core Shards: +{shards}."],
     "gold": ["+{gold} gold."],
-    "artifact": ["The guardian leaves an Artifact: {artifact}. It waits in the Core Cache."],
+    "artifact": ["The guardian leaves an Artifact: {artifact}. It is already in the Core."],
     "treasure": ["In the System chest: {gold} gold and Core Shards: {shards}."],
     "spring": ["The spring heals every fighter: +{heal}% of max HP."],
     "levelCleared": ["{level} conquered."],
@@ -48,7 +48,7 @@
     "completion": ["For completing {level}: +{shards} Core Shards, +{gold} gold."],
     "spent": ["Up to the place of the defeat, chambers give no rewards, only blessings."],
     "coreOpen": ["The Core opens. You absorb Artifacts in the Character tab, in the Core."],
-    "towerArtifact": ["The Tower's champion leaves an Artifact: {artifact}. It waits in the Core Cache."]
+    "towerArtifact": ["The Tower's champion leaves an Artifact: {artifact}. It is already in the Core."]
   },
   "core": {
     "sizes": {

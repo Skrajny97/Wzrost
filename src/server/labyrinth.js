@@ -162,9 +162,8 @@ const REWARDING = ['fight', 'elite', 'treasure', 'guardian'];
 // the blessings taken, a choice waiting (with the merchant's prices), the
 // day's rewards, the level's completion reward while its guardian still
 // gives it, whether the party is still before the place of the defeat
-// (`behind`), the Artefakty waiting in the Skrytka Rdzenia (`waiting`) and
-// the words of the rooms.
-function labyrinthView(player, state, now, waiting = 0) {
+// (`behind`) and the words of the rooms.
+function labyrinthView(player, state, now) {
   const map = labyrinthMap(state.day, state.level, content());
   const reachable = state.over || state.pending ? [] : reachableRooms(map, state.row, state.room);
   const character = engineCharacter(player.row);
@@ -250,7 +249,6 @@ function labyrinthView(player, state, now, waiting = 0) {
     behind: !state.over && spentRoom(state, state.level, state.row + 1),
     // The Artefakty in the Skrytka Rdzenia, not absorbed yet (940): the page
     // offers to take them there.
-    waiting,
     // After a fight lost: the tries left today to start again, for free.
     reset: state.over === 'fainted' ? { left: resetsLeft(state, content()) } : null,
     rooms: rules().rooms.map((room) => roomView(room.id)),
@@ -258,21 +256,11 @@ function labyrinthView(player, state, now, waiting = 0) {
   };
 }
 
-// The Artefakty waiting in the character's Skrytka Rdzenia (core.js), once
-// the Rdzeń is open: the Labirynt's rewards come at once, room by room, and
-// only these wait for the player, to be absorbed in the Rdzeń (940, the
-// author, 14.11.2026: "powinna być opcja odbioru nagród").
-async function waitingArtifacts(db, row) {
-  if (!coreOf(row).open) return 0;
-  const found = await db.prepare('SELECT COUNT(*) AS count FROM core_artifacts WHERE character_id = ?').bind(row.id).first();
-  return found?.count ?? 0;
-}
-
 export async function getLabyrinth(context) {
   const { player } = await requirePlayer(context);
   requireLabyrinth(player.row);
   const state = todayOf(player, context.now);
-  return json({ labyrinth: labyrinthView(player, state, context.now, await waitingArtifacts(context.env.DB, player.row)) });
+  return json({ labyrinth: labyrinthView(player, state, context.now) });
 }
 
 // POST /api/labyrinth/order {order}: „Co najpierw?” of „Idź dalej sam” (the
@@ -294,8 +282,7 @@ export async function setLabyrinthOrder(context) {
 // The page after a change: the Labirynt and the character as saved.
 async function answer(context, session, extra = {}) {
   const after = await loadPlayer(context.env.DB, session.userId);
-  const waiting = await waitingArtifacts(context.env.DB, after.row);
-  return json({ ...extra, labyrinth: labyrinthView(after, todayOf(after, context.now), context.now, waiting), character: characterView(after, context.now) });
+  return json({ ...extra, labyrinth: labyrinthView(after, todayOf(after, context.now), context.now), character: characterView(after, context.now) });
 }
 
 // A request names the room it enters as the page saw it: the level, the

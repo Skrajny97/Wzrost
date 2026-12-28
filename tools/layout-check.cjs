@@ -183,7 +183,6 @@ const SCREENS = [
   '#/portale',
   '#/wieze',
   '#/postac/rdzen',
-  '#/postac/rdzen/skrytka',
   '#/profesje',
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
@@ -325,7 +324,6 @@ const TRANSLATED = new Set([
   '#/portale',
   '#/wieze',
   '#/postac/rdzen',
-  '#/postac/rdzen/skrytka',
   '#/profesje',
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',

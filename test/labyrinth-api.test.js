@@ -313,8 +313,6 @@ describe('the Labirynt Systemu through the API', () => {
 
   test('the guardian: an Artefakt into the Skrytka, the Rdzeń open, a choice of three blessings, then the next level', async () => {
     await makeClimber(await db(), (await (await db()).prepare('SELECT id FROM characters').first()).id);
-    // Nothing waits in the Skrytka while the Rdzeń is shut (940).
-    assert.equal((await get()).waiting, 0);
     const last = content.labyrinth.map.rows;
     const map = labyrinthMap(today(), 1, content);
     await set('labyrinth = ?', JSON.stringify(stateOf({ row: last - 1, room: 0, path: Array(last).fill(0), charLevel: 30 })));
@@ -346,13 +344,11 @@ describe('the Labirynt Systemu through the API', () => {
     // It keeps the place in its rarity's range it drew (16.12.2026).
     const { roll } = JSON.parse(rows.results[0].data);
     assert.ok(roll >= 0 && roll <= 1 && Math.round(roll * 100) / 100 === roll, String(roll));
-    // The Artefakt waits in the Skrytka, and the page says so (940); absorbed
-    // in the Rdzeń, it waits no more.
-    assert.equal(won.labyrinth.waiting, 1);
-    assert.equal((await get()).waiting, 1);
+    // The Artefakt is in the Rdzeń at once, so the Labirynt speaks of nothing to
+    // take there (the author, 28.12.2026).
+    assert.ok(!('waiting' in won.labyrinth) && !('waiting' in (await get())));
     const stored = (await call('GET', '/api/core', { cookie })).data.core.stored[0];
     assert.equal((await call('POST', '/api/core/absorb', { cookie, body: { id: stored.id } })).status, 200);
-    assert.equal((await get()).waiting, 0);
     // No room before the choice; then the blessing is the day's.
     assert.equal((await enter({ level: 2, row: 0, room: 0 })).data.error.code, 'choice_waiting');
     assert.equal((await call('POST', '/api/labyrinth/blessing', { cookie, body: { id: 'none' } })).data.error.code, 'no_blessing');

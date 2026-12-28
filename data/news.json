@@ -3688,7 +3688,7 @@
     {
       "id": "0.8.100",
       "title": "Wersja 0.8.100",
-      "body": "- Brama Wypraw: uzdrowicielem drużyny może być tylko Kleryk, który leczy. Inkwizytor i jego dalsze formy atakują."
+      "body": "- Brama Wypraw: uzdrowicielem drużyny może być tylko Kleryk, który leczy. Inkwizytor i jego dalsze formy atakują.\n- Labirynt: nie ma już przycisku „Odbierz Artefakty”. Zdobyte Artefakty same trafiają do Rdzenia.\n- Labirynt: „Wyjdź” zawsze prowadzi do Sali prób."
     }
   ]
 }

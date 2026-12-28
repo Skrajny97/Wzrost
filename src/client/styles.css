@@ -39183,9 +39183,8 @@ button.core-socket:focus-visible {
   }
 }
 
-/* Where the day's rewards are, and the Artefakty of the Skrytka Rdzenia to
-   take there (940); beside a computer's wide card the button keeps its own
-   width. */
+/* Where the day's rewards are (940); beside a computer's wide card the button
+   keeps its own width. */
 .labyrinth-gains-note {
   margin: 0;
 }
@@ -39194,10 +39193,6 @@ button.core-socket:focus-visible {
   .labyrinth-entry > .system-action {
     justify-self: start;
   }
-}
-
-.labyrinth-claim {
-  box-shadow: 0 0 14px rgba(143, 227, 239, 0.35);
 }
 
 .labyrinth-over {

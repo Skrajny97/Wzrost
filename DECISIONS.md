@@ -24581,3 +24581,13 @@ Autor: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera, 
 2. **Kto zmieni ścieżkę w pełnej drużynie,** zostaje w niej, ale drużyna czeka na uzdrowiciela, dopóki ktoś nie zrobi miejsca.
 3. **W grze 28.12.2026 rano** (`tools/roles-census.mjs`): 45 drużyn i 93 osoby, 6 drużyn z obrońcą i uzdrowicielem. W żadnej z nich uzdrowicielem nie był sam Inkwizytor, więc zmiana żadnej gotowej drużyny nie zatrzymuje. Był nim w 4 niepełnych.
 4. **Obrońcą dalej może być każdy Wojownik,** choć Barbarzyńca i Gladiator głównie biją. Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny. Do decyzji autora.
+
+## Labirynt bez „Odbierz Artefakty” (28.12.2026, od 0.8.100)
+
+Autor: „Usuń przycisk "Odbierz artefakty" z Labiryntu zewsząd, bo żadnych artefaktów się przecież nie odbiera - one same się pojawiają w Rdzeniu tam trafiają i te Odbieranie jest mylące”.
+
+1. **Przycisku nie ma już nigdzie:** ani przy wejściu do Labiryntu, ani na planszy pod „Zdobyte dziś”, ani po przegranej walce. Zostaje „Do Rdzenia”, tak jak dotąd u tych, którzy mieli pustą Skrytkę, a po całym Labiryncie sam napis (decyzja z 20.12.2026).
+2. **Napis mówi zawsze to samo:** „Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.” Raport ze strażnika i z czempiona Wieży mówi o Artefakcie „Trafił już do Rdzenia.” zamiast „Czeka w Skrytce Rdzenia.”
+3. **Serwer nie liczy już Artefaktów w Skrytce** przy każdym otwarciu Labiryntu (jedno zapytanie mniej), a adres `#/postac/rdzen/skrytka` zniknął. Rozdział o 940 (0.3.34) zostaje jako historia.
+4. **Poza Labiryntem** takiego przycisku nie ma: wszystkie inne „Odbierz” naprawdę coś dają.
+5. **„Wyjdź” zawsze do okna Sali prób** (autor: „Wyjście z Labiryntu potrafi się zbugować jeśli przejdziemy do zakładki Postaci, bo wraca z jakiegoś powodu do niej, (…) trzeba ten przycisk z Labiryntu Wyjdź zrobić tak, by zawsze cofał po prostu do okna Sali Prób i tyle”). Od 0.8.38 po całym Labiryncie prowadził do ostatniej zakładki. Gdy była nią Postać, a „Powrót” z Postaci wracał na planszę, gracz krążył między nimi. Teraz oba „Wyjdź” (pasek planszy i napis pod nią) w każdym stanie Labiryntu prowadzą do `#/osada/trial-hall/labyrinth`, a gra nie pamięta już, skąd się przyszło. Punkt 2. rozdziału z 20.12.2026 już nie obowiązuje.
