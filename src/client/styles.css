@@ -17517,59 +17517,11 @@ button.farm-plot {
   gap: 8px;
 }
 
-/* The Encyklopedia: six tabs in two rows, tiers of tiles (a shadow for
-   what is not got yet), the item sets with their chests, the chests of the
-   counts, and the lines of where to get an entry. */
-.encyclopedia-tabs {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
+/* The Encyklopedia: its parts as pockets, tiers of tiles (a shadow for what is not got
+   yet), the item sets with their chests, the chests of the counts, and the lines of where
+   to get an entry. */
 
-/* Seven tabs: three above, four below (Górnictwo's minerals came last). */
-.encyclopedia-tabs .segmented-option {
-  grid-column: span 3;
-}
-
-.encyclopedia-tabs .segmented-option:nth-child(-n + 3) {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs .segmented-option {
-  position: relative;
-  padding: 0 4px;
-  letter-spacing: 0.04em;
-}
-
-/* A chest waits behind the tab: the tab in gold with a dot in the middle of
-   its top. In the corner the dot of the right column lay under the tabs at
-   the edge of the game (.edge-tabs) and a player saw a dot on the book with
-   nothing to show what it was about (23.12.2026). */
-.encyclopedia-tabs .encyclopedia-tab--ready {
-  box-shadow: inset 0 0 0 1px var(--gold);
-  color: var(--gold);
-}
-
-.encyclopedia-tab--ready::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  border-radius: 50%;
-  background: var(--gold);
-}
-
-.encyclopedia-tabs .segmented-option:nth-child(4) {
-  border-left: 0;
-}
-
-.encyclopedia-tabs .segmented-option:nth-child(n + 4) {
-  border-top: 1px solid var(--system-line);
-}
-
-/* The Encyklopedia's parts as pockets: each with a picture, how much of it is
-   discovered and a thin bar, gold where a chest waits. */
+/* Each pocket with a picture, how much of the part is discovered and a thin bar. */
 .encyclopedia-pockets {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -17594,7 +17546,7 @@ button.farm-plot {
   cursor: pointer;
 }
 
-.encyclopedia-pocket[aria-pressed='true'] {
+.encyclopedia-pocket[aria-selected='true'] {
   border-color: var(--gold);
   background: radial-gradient(circle at 50% 30%, rgba(224, 184, 76, 0.24), #0b0f0a 75%);
   color: var(--gold);
@@ -17710,12 +17662,20 @@ button.farm-plot {
   background: var(--gold);
 }
 
+/* A chest waits in the part: its pocket in a gold frame with a dot in the left corner. In
+   the right one the dot of the last column lay under the tabs at the edge of the game
+   (.edge-tabs) and a player saw a dot on the book with nothing to show what it was about
+   (23.12.2026). */
+.encyclopedia-pocket--ready {
+  border-color: var(--gold);
+}
+
 .encyclopedia-pocket--ready::after {
   position: absolute;
   top: 5px;
-  right: 5px;
-  width: 10px;
-  height: 10px;
+  left: 5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--gold);
   content: '';
@@ -17728,7 +17688,6 @@ button.farm-plot {
   margin-top: 0;
 }
 
-.encyclopedia-summary,
 .encyclopedia-tier,
 .encyclopedia-area-name {
   margin: 0;
@@ -17890,49 +17849,11 @@ button.farm-plot {
   border-radius: 6px;
 }
 
-/* The Encyklopedia's "Karty" (Talia Systemu, where CARDS is on): eight tabs
-   in rows of three, three and two; the count of different cards with the
-   collection's bonus in gold and a bar to its next threshold; every land's
-   cards on the faces of the Salon's table (cards.js, cardFace), of the one
-   card size (--tw); a card not found yet its creature's shadow with
-   "???" on a plain dark card; a card's sheet with its face beside its
-   name. */
-.encyclopedia-tabs--eight .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--eight .segmented-option:nth-child(n + 7) {
-  grid-column: span 6;
-}
-
-.encyclopedia-tabs--eight .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-
-/* Nine tabs: three rows of three. */
-.encyclopedia-tabs--nine .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--nine .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-
-/* [Trofea] */
-/* Ten tabs with the Spiżarnia's (3048) and the trophies': three, three and four. */
-.encyclopedia-tabs--ten .segmented-option {
-  grid-column: span 4;
-}
-
-.encyclopedia-tabs--ten .segmented-option:nth-child(n + 7) {
-  grid-column: span 3;
-}
-
-.encyclopedia-tabs--ten .segmented-option:nth-child(7) {
-  border-left: 0;
-}
-/* [/Trofea] */
-
+/* The Encyklopedia's "Karty" (Talia Systemu, where CARDS is on): the count of different
+   cards with the collection's bonus in gold and a bar to its next threshold; every land's
+   cards on the faces of the Salon's table (cards.js, cardFace), of the one card size (--tw);
+   a card not found yet its creature's shadow with "???" on a plain dark card; a card's sheet
+   with its face beside its name. */
 .encyclopedia-cards-head {
   display: flex;
   flex-direction: column;
@@ -35843,28 +35764,24 @@ p.gmap-sheet-line {
   }
 }
 
-/* The Sklep's and the Encyklopedia's tabs on narrow phones: the longest
-   names ("Wierzchowiec", "Materiały") stay inside their cells
-   (tools/layout-check.cjs, 5.11.2026). */
+/* The Sklep's tabs on narrow phones: the longest names ("Wierzchowiec") stay
+   inside their cells (tools/layout-check.cjs, 5.11.2026). */
 @media (max-width: 400px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     padding: 0 3px;
     letter-spacing: 0.02em;
   }
 }
 
 @media (max-width: 340px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     font-size: 12px;
     letter-spacing: 0;
   }
 }
 
 @media (max-width: 309px) {
-  .shop-tabs .segmented-option,
-  .encyclopedia-tabs .segmented-option {
+  .shop-tabs .segmented-option {
     padding: 0 1px;
     font-size: 11px;
   }

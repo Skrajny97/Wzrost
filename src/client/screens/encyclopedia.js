@@ -3,7 +3,10 @@
 // has got, in tabs and tiers, each entry with where to get it; one not got
 // yet is a shadow with "???". The item sets and the counts of discoveries
 // open chests, and the Bestiariusz of every land and inner region is here
-// too, with its chests (combat.js). A tab with a chest to open has a gold
+// too, with its chests (combat.js). A tab is a pocket with a picture and how
+// much of it is discovered (the author, 28.12.2026: „takie interfejsy
+// zakładkowe i generyczne musimy je powoli zmieniać na kafelki”, 3797); one
+// with a chest to open has a gold
 // dot, and the set, the counts or the place of that chest a gold frame.
 // Tiers and lands fold under their headings: the character's own and those
 // with a chest to open start unfolded. Where the game has Talia Systemu
@@ -115,7 +118,7 @@ export function mountEncyclopedia(container, { params }) {
   let book = null;
   let gone = false;
   let tab = params.tab ?? DEFAULT_TAB;
-  const tabs = h('section', { class: 'card encyclopedia-pockets', role: 'group', 'aria-label': t('Zakładki Encyklopedii') });
+  const tabs = h('section', { class: 'card encyclopedia-pockets', role: 'tablist', 'aria-label': t('Zakładki Encyklopedii') });
   const body = h('div', { class: 'encyclopedia' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   // What counts as the character's own (ownDiscoveries in the engine),
   // folded under "Jak to działa?": players asked why goods given between
@@ -171,7 +174,8 @@ export function mountEncyclopedia(container, { params }) {
           {
             type: 'button',
             class: `encyclopedia-pocket${waits ? ' encyclopedia-pocket--ready' : ''}`,
-            'aria-pressed': String(each.id === tab),
+            role: 'tab',
+            'aria-selected': String(each.id === tab),
             'aria-label': waits ? t('{name}: skrzynia do odebrania', { name: each.name }) : `${each.name}: ${t('Odkryte: {found} z {all}', { found: formatNumber(found), all: formatNumber(all) })}`,
             // The tab changes here, without a new request; the address
             // keeps it for a reload.
@@ -191,11 +195,14 @@ export function mountEncyclopedia(container, { params }) {
     );
   }
 
+  // The creatures of some lands with their inner regions, each once.
+  const creaturesOf = (lands) => [...new Set(lands.flatMap((land) => [land, ...land.areas]).flatMap((place) => (place.dangers ?? []).map((danger) => danger.monsterId)))];
+
   // How much of a part is discovered.
   function foundIn(id) {
     if (id === 'bestiary') {
       const met = new Set(state.character.met ?? []);
-      const every = [...new Set(state.content.regions.flatMap((region) => [region, ...region.areas]).flatMap((place) => (place.dangers ?? []).map((danger) => danger.monsterId)))];
+      const every = creaturesOf(state.content.regions);
       return { found: every.filter((one) => met.has(one)).length, all: every.length };
     }
     // [Trofea]
@@ -475,7 +482,7 @@ export function mountEncyclopedia(container, { params }) {
         `bestiary:${region.id}`,
         waiting || (level >= region.minLevel && level <= region.maxLevel),
         `card encyclopedia-land${waiting ? ' encyclopedia-ready' : ''}`,
-        [h('h2', { class: 'card-title' }, region.name, h('span', { class: 'muted', text: ` · ${levels(region)}` })), headDot(waiting), foldBar([region, ...region.areas].flatMap((place) => place.dangers ?? []), (danger) => met.has(danger.monsterId))],
+        [h('h2', { class: 'card-title' }, region.name, h('span', { class: 'muted', text: ` · ${levels(region)}` })), headDot(waiting), foldBar(creaturesOf([region]), (id) => met.has(id))],
         region.dangers?.length > 0 && [h('p', { class: 'muted', text: t('Cała kraina, poznane stwory: {found} z {all}', known(region)) }), bestiaryRow(region, true)],
         region.areas.map((area) =>
           h(
