@@ -1,0 +1,14 @@
+{
+  "id": "house-carved-rest-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art for a fantasy village builder game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same colours, light and crisp dark outlines as the finished carved house at the left, seamless, just as it is sketched: three houses carved by the same master woodcarver. The low annexe at the right side of the first house, and the two smaller houses beside it, are of exactly the same make as the finished house: smooth honey-brown round logs with their round ends at the corners; along every edge of the roofs a broad pale carved board like wooden lace with a clean even row of small pointed teeth hanging from it; carved pale wooden horse heads on curved necks where the boards cross on the tops of the gables, turned away from each other; roofs of neat wooden shingles with rounded ends, laid in even overlapping rows like the scales of a fish, dark chestnut brown with dark joints, without moss, exactly as on the finished house; the same blue shutters and the same warm yellow light in the windows; the smallest house has an upright plank door. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no living animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-carved-rest-a.png",
+  "mask": "art/inputs/house-gifts/house-carved-rest-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

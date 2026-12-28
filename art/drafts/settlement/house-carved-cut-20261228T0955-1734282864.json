@@ -1,0 +1,14 @@
+{
+  "id": "house-carved-cut",
+  "tool": "pixellab inpaint-v3",
+  "description": "front view pixel art of the carved wooden gable of an old slavic log house for a fantasy game on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, light and crisp dark outlines, seamless, just as it is sketched: on the left the closed front of a gable, boarded with narrow honey-brown planks laid slanting to the middle in a herringbone, every plank with its own grain and a thin dark joint; over it the two roof boards: on top a thin strip of round-cut dark chestnut shingles, under it a broad pale carved board with small cut-out diamonds, and hanging from the board a clean even row of pointed wooden teeth like lace, each tooth with its own light and shadow; on the very top two carved pale wooden horse heads on curved necks, turned away from each other, each with an ear, an eye, a mane and a muzzle; a small square window with dark panes in a pale carved frame with a low carved crown over it and a little lace under its sill; a pale board with a row of small cut-out hearts along the foot. On the right the low front of an annexe of the same upright honey-brown planks under a sloping roof board with the same shingles, the same pale carved board and the same lace. Natural calm colours of wood. No wheels, no suns, no stars, no crosses, no signs, no people, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-carved-cut.png",
+  "mask": "art/inputs/house-gifts/house-carved-cut-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
