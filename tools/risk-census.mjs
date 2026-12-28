@@ -270,8 +270,8 @@ async function main() {
   if (smooth) {
     // By narrower bands of levels: explorations lost of 100, and the best experience of an
     // exploration among the cells (a lost one gives none) against that of the first curve.
-    const steps = [[30, 39], [40, 49], [50, 59], [60, 69], [70, 84], [85, 99], [100, 124], [125, 199], [200, 229], [230, 254], [255, 279], [280, 999]];
     for (const party of [false, true]) {
+      const steps = [[30, 39], [40, 49], [50, 59], [60, 69], [70, 84], [85, 99], [100, 124], [125, 199], ...(party ? [[200, 239], [240, 269], [270, 999]] : [[200, 249], [250, 999], [200, 999]])];
       console.log(`== Gładka krzywa, 4 h, ${party ? 'w Przymierzu' : 'bez Przymierza'}: przegrane ze 100; ${SMOOTH.map(([name]) => name).join(' / ')}; doświadczenie najlepszej wyprawy`);
       for (const band of steps) {
         const own = results.filter((one) => one.party === party && one.level >= band[0] && one.level <= band[1]);
