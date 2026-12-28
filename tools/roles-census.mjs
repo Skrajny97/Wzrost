@@ -189,3 +189,36 @@ for (const [name, rule] of Object.entries(RULES)) {
 }
 const small = [...by.values()].filter((list) => list.length < 5);
 console.log(`Gildie z mniej niż pięcioma grającymi: ${few(small.length)}, w nich postaci ${few(small.flat().length)}`);
+
+// The roles by the line of evolutions in the teams of the Brama Wypraw (the
+// author, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli
+// healera”): in how many teams nobody else would heal, and the same asked of the
+// Wojownicy who are no Strażnik.
+{
+  const { readFileSync } = await import('node:fs');
+  const { evolutions } = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
+  const byId = new Map(evolutions.map((form) => [form.id, form]));
+  const firstOf = (id) => {
+    let form = byId.get(id);
+    while (form?.from) form = byId.get(form.from);
+    return form?.id ?? 'none';
+  };
+  const seated = (await select('SELECT m.team_id AS team, c.class_id AS class, c.evolution AS form FROM guild_team_members m JOIN characters c ON c.id = m.character_id')).map((row) => ({ ...row, line: firstOf(row.form) }));
+  const teams = Object.values(Object.groupBy(seated, (row) => row.team));
+  const of = (test) => few(teams.filter(test).length);
+  console.log('');
+  console.log(`role w drużynach Bramy: drużyn ${few(teams.length)}, osób ${few(seated.length)}`);
+  for (const [name, cls, lines] of [['Kleryk', 'cleric', ['healer', 'priest', 'none']], ['Wojownik', 'warrior', ['guardian', 'none']]]) {
+    const has = (team) => team.some((row) => row.class === cls);
+    console.log(`  ${name}: drużyn z nim ${of(has)}, z nich bez ${name === 'Kleryk' ? 'leczącego (sam Inkwizytor)' : 'chroniącego (sam Barbarzyńca albo Gladiator)'}: ${of((team) => has(team) && !team.some((row) => row.class === cls && lines.includes(row.line)))}`);
+  }
+  const both = (heals, guards) => of((team) => team.some((row) => row.class === 'cleric' && heals.includes(row.line)) && team.some((row) => row.class === 'warrior' && guards.includes(row.line)));
+  const [allHeal, allGuard] = [['healer', 'priest', 'inquisitor', 'none'], ['guardian', 'barbarian', 'gladiator', 'none']];
+  console.log(`  z obrońcą i uzdrowicielem: dziś ${both(allHeal, allGuard)}, bez Inkwizytora ${both(['healer', 'priest', 'none'], allGuard)}, a gdyby obrońcą był tylko Strażnik ${both(['healer', 'priest', 'none'], ['guardian', 'none'])}`);
+  const members = (await select("SELECT g.guild_id AS guild, c.class_id AS class, c.evolution AS form FROM guild_members g JOIN characters c ON c.id = g.character_id WHERE c.role = 'player' AND c.seen_at > ? AND c.level >= 30", [now - 7 * DAY])).map((row) => ({ ...row, line: firstOf(row.form) }));
+  const guilds = Object.values(Object.groupBy(members, (row) => row.guild)).filter((list) => list.length >= 3);
+  const lineWords = (cls) => Object.entries(Object.groupBy(members.filter((row) => row.class === cls), (row) => row.line)).map(([line, list]) => `${line === 'none' ? 'bez ewolucji' : byId.get(line).name} ${few(list.length)}`).join(', ');
+  console.log(`  członkowie gildii od 30. poziomu z ostatnich 7 dni: Klerycy: ${lineWords('cleric')}; Wojownicy: ${lineWords('warrior')}`);
+  const can = (heals, guards) => few(guilds.filter((list) => list.some((row) => row.class === 'cleric' && heals.includes(row.line)) && list.some((row) => row.class === 'warrior' && guards.includes(row.line))).length);
+  console.log(`  gildii z co najmniej trzema takimi osobami ${few(guilds.length)}: z kompletem ról dziś ${can(allHeal, allGuard)}, bez Inkwizytora ${can(['healer', 'priest', 'none'], allGuard)}, z samym Strażnikiem jako obrońcą ${can(['healer', 'priest', 'none'], ['guardian', 'none'])}`);
+}
