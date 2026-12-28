@@ -1202,6 +1202,8 @@
   "src/client/guild-board.js",
   "src/client/note-board.js",
   "src/client/guild-notice-board.js",
+  "src/client/guild-hall.js",
+  "src/server/guild-hall.js",
   "src/client/guild-trial-notes.js",
   "src/client/guild-request-notes.js",
   "src/client/guild-ask-window.js",

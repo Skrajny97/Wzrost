@@ -245,10 +245,11 @@ async function guild() {
       else topics.push((await ask(cookies[LEADER], 'POST', '/api/guild/forum/topics', { kind, title: LONG ? `${title} Czyli co i kiedy robimy razem w najbliższych tygodniach`.slice(0, 80) : title, text }, when)).data.id);
     }
     sql('INSERT INTO guild_marks (character_id, earned, spent, version) VALUES (?, ?, ?, 1)', reader, MARKS.earned * (LONG ? 1000 : 1), MARKS.spent);
-    for (const [when, key, params] of CHRONICLE) {
+    const line = (when, key, params) =>
       sql("INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT ?, user_id, id, name, level, class_id, '-', ?, 1, ? FROM characters WHERE name = ?", `guild:${guildId}`, when, JSON.stringify({ key, params }), LEADER);
-    }
+    for (const one of CHRONICLE) line(...one);
     await ask(cookies[READER], 'GET', '/api/guild/todo');
+    if (LONG) line(NOW, 'conquestLost', { tag: 'WWWWW', guild: 'Najdłuższastrażnicagrodu', territory: { kind: 'mine', copy: 2 }, hours: 12 });
   }
   if (LONG) sql(`UPDATE characters SET name = substr(name || 'wszechmocnawszechmocna', 1, 20), name_key = lower(substr(name || 'wszechmocnawszechmocna', 1, 20)) WHERE id IN (SELECT character_id FROM guild_members WHERE guild_id = ${guildId})`);
   if (ENGLISH) sql(`UPDATE users SET language = 'en' WHERE login LIKE 'tablica_${stamp}'`);
@@ -316,13 +317,17 @@ function audit() {
     if (!said.trim() || !el.checkVisibility()) continue;
     const range = document.createRange();
     range.selectNodeContents(walker.currentNode);
-    for (const box of range.getClientRects()) if (box.width > 1) words.push({ said: said.trim().slice(0, 30), box });
+    // Only what shows: the lines a clamped text hides lie under what comes after it.
+    const frames = [];
+    for (let up = el; up && up !== within; up = up.parentElement) if (getComputedStyle(up).overflowY !== 'visible') frames.push(up.getBoundingClientRect());
+    const bottom = Math.min(...frames.map((frame) => frame.bottom));
+    for (const box of range.getClientRects()) if (box.width > 1 && box.top + 2 < bottom) words.push({ said: said.trim().slice(0, 30), node: walker.currentNode, box });
   }
   for (const [index, one] of words.entries()) {
     for (const other of words.slice(index + 1)) {
       const wide = Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left);
       const tall = Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top);
-      if (wide > 2 && tall > Math.min(one.box.height, other.box.height) / 2) found.push(`„${one.said}” leży na „${other.said}”`);
+      if (one.node !== other.node && wide > 2 && tall > Math.min(one.box.height, other.box.height) / 2) found.push(`„${one.said}” leży na „${other.said}”`);
     }
   }
   return found;

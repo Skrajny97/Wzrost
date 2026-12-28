@@ -4,10 +4,11 @@
 // w Tablicy zleceń w Osadzie”; DECISIONS.md, „Sala Narad w kafelkach”).
 //
 // Its first page (#/gildia/hall), which the gród opens: the guild's newest announcement and
-// a square for each part, the Członkowie, the Gildia, the Forum, the Kronika and the Kram,
-// each with a line of what is there now (src/server/guild-hall.js) and the dot of its tab
-// of before. A square opens its part a view deeper, as it was, at the address its tab had,
-// so the links and the notifications lead there as before.
+// a square for each part, the Członkowie, the Ogłoszenia i pomoc (the tab "Gildia" of
+// before; the author's 3787 B), the Forum, the Kronika and the Kram, each with a line of
+// what is there now (src/server/guild-hall.js) and the dot its tab had. A square opens its
+// part a view deeper, as it was, at the address its tab had, so the links and the
+// notifications lead there as before.
 
 import { checkGuildTodo, guildHelpWaiting, onChatNews } from './chat-news.js';
 import { fill, h } from './dom.js';
@@ -19,12 +20,13 @@ import { leaveView, openView } from './history.js';
 import { t } from './i18n.js';
 import { squareDoors } from './square-doors.js';
 import { call, state } from './state.js';
+import { held } from './threads.js';
 
 const GUILD = '#/gildia';
 const HALL = 'hall';
 // The views' depth in the browser's history, the gród's (guild-board.js).
 const HISTORY_KEY = 'gildia';
-// The scene of each part's square: the Gildia's is that of its name in the Społeczność.
+// The scene of each part's square: the announcements' is the Gildia's in the Społeczność.
 const SCENES = { members: 'guild-members', guild: 'community-guilds', forum: 'guild-forum', chronicle: 'guild-chronicle', stall: 'guild-stall' };
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -70,7 +72,7 @@ export function mountGuildHall(container, place, part, mounts) {
       body,
       hall?.notice && noticeCard(hall.notice),
       squareDoors(
-        place.parts.filter((id) => id !== HALL).map((id) => ({ id, art: SCENES[id], name: nameOf(id), hash: `${GUILD}/${id}`, note: hall && LINES[id](hall), dot: partNews(id) ? t('do zrobienia') : null })),
+        place.parts.filter((id) => id !== HALL).map((id) => ({ id, art: SCENES[id], name: held(nameOf(id)), hash: `${GUILD}/${id}`, note: hall && held(LINES[id](hall)), dot: partNews(id) ? t('do zrobienia') : null })),
         { label: place.name, guide: 'hall-door', open: (event, hash) => openView(event, hash, HISTORY_KEY) },
       ),
     );

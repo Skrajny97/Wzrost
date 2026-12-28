@@ -541,6 +541,19 @@ a.combat-door:active .combat-door-scene {
   margin-top: -4px;
 }
 
+/* The dot right after the last word, also where the name takes two lines
+   (square-doors.js). */
+.combat-door-last {
+  position: relative;
+  white-space: nowrap;
+}
+
+.combat-door-last .community-dot {
+  right: auto;
+  left: 100%;
+  margin-left: 4px;
+}
+
 .combat-door-level {
   color: var(--text-muted);
   font-family: var(--font-system);
@@ -62450,7 +62463,14 @@ button.ranking-guild {
 }
 
 /* The Sala Narad's first page (guild-hall.js): the squares of its parts, with what is
-   there now in two lines at most, as a line of the Kronika may be long. */
+   there now in two lines at most, as a line of the Kronika may be long. Their names are as
+   wide as the square, so „Ogłoszenia i pomoc” takes one line on a phone. */
+@media (min-width: 301px) {
+  .guild-hall .combat-door-name {
+    margin-inline: -12px;
+  }
+}
+
 .guild-hall .combat-door-note {
   display: -webkit-box;
   overflow: hidden;

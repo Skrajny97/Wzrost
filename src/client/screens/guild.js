@@ -154,8 +154,8 @@ const BOARD_MOUNTS = {
   war: (container, { redrawTabs } = {}) => mountGuildWar(container, { landsAlone: true, onLeague: redrawTabs }),
   siege: mountGuildSiege,
   conquest: mountConquest,
-  // The Sala Narad's first part, the Członkowie (#448), and its Gildia
-  // without them (mountGuild).
+  // The Sala Narad's first part, the Członkowie (#448), and its Ogłoszenia i pomoc
+  // (the Gildia until 0.8.102), the Gildia's tab without them (mountGuild).
   members: (container) => mountGuild(container, { part: 'members' }),
   guild: (container) => mountGuild(container, { part: 'notices' }),
   // The guild's Forum (guild-forum.js), where GUILD_FORUM is on (the server
@@ -553,7 +553,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
                 }),
             }),
           ),
-        h('p', { class: 'muted', text: leads ? t('Ogłoszenia piszą lider i zastępcy. Gdy pojawi się nowe, przy zakładce Gildia świeci kropka.') : t('Ogłoszenia piszą lider i zastępcy.') }),
+        h('p', { class: 'muted', text: leads ? t('Ogłoszenia piszą lider i zastępcy. Gdy pojawi się nowe, w Sali Narad świeci kropka przy „Ogłoszenia i pomoc”.') : t('Ogłoszenia piszą lider i zastępcy.') }),
       );
     }
     async function load() {

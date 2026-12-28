@@ -5871,11 +5871,11 @@
           "properties": { "$comment": { "type": "string" }, "texts": { "$ref": "#/definitions/texts" } }
         },
         "partNames": {
-          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A).",
+          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A; guild: Ogłoszenia i pomoc, 3787 B).",
           "type": "object",
           "additionalProperties": false,
           "required": ["siege", "shrine"],
-          "properties": { "members": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" }, "chronicle": { "$ref": "#/definitions/text" } }
+          "properties": { "members": { "$ref": "#/definitions/text" }, "guild": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" }, "chronicle": { "$ref": "#/definitions/text" } }
         },
         "texts": { "$ref": "#/definitions/texts" }
       }

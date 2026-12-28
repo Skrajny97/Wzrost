@@ -1087,7 +1087,7 @@
         "Here you see the builds in the Camp and the Stronghold and the profession work of your guild's members. Every member can help, except characters of the same account.",
         "Each help shortens a build or a work by {share}% of its time, but at least by {min}. One build or work takes at most {max} helps, and you help with it once.",
         "For each help you get {perHelp} of Fame for the guild, at most {cap} a week. The week starts on Monday at midnight.",
-        "When someone needs help, a yellow dot lights by the Guild tab and a help bubble pops up on the screen. Tapping the bubble or “Help everyone” helps at once with every build and work you still can.",
+        "When someone needs help, a yellow dot lights by “Announcements and help” in the Council Hall and a help bubble pops up on the screen. Tapping the bubble or “Help everyone” helps at once with every build and work you still can.",
         "At the top you see your own build and work, with the names of those who helped you."
       ],
       "mine": "Your build and work",
@@ -1614,7 +1614,7 @@
       "texts": {
         "members": "{count} of {size}, online: {online}",
         "applications": "Applications: {count}",
-        "guild": "Announcements, help and ranking",
+        "guild": "Ranking and heroes",
         "help": "Waiting for help: {count}",
         "forum": "Topics: {count}",
         "forumNew": "New: {count}",
@@ -1645,6 +1645,7 @@
     },
     "partNames": {
       "members": "Members",
+      "guild": "Announcements and help",
       "siege": "Siege",
       "shrine": "Temple",
       "war": "Lands",

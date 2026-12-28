@@ -1455,7 +1455,7 @@
         "Tu widać budowy w Obozie i w Warowni oraz pracę w profesjach członków gildii. Pomagać mogą wszyscy członkowie, poza postaciami tego samego konta.",
         "Każda pomoc skraca budowę albo pracę o {share}% jej czasu, ale najmniej o {min}. Jedna budowa albo praca przyjmie najwyżej {max} pomocy, a Ty pomożesz przy niej raz.",
         "Za każdą pomoc zgarniesz {perHelp} Sławy dla gildii, najwyżej {cap} w tygodniu. Tydzień zaczyna się w poniedziałek o północy.",
-        "Gdy jest komu pomóc, przy zakładce Gildia świeci żółta kropka, a na ekranie pojawia się bąbelek pomocy. Stuknięcie bąbelka albo „Pomóż wszystkim” pomaga od razu przy każdej budowie i pracy, przy której jeszcze możesz.",
+        "Gdy jest komu pomóc, w Sali Narad świeci żółta kropka przy „Ogłoszenia i pomoc”, a na ekranie pojawia się bąbelek pomocy. Stuknięcie bąbelka albo „Pomóż wszystkim” pomaga od razu przy każdej budowie i pracy, przy której jeszcze możesz.",
         "Na górze widzisz swoją budowę i pracę, a przy nich imiona tych, którzy Ci pomogli."
       ],
       "mine": "Twoja budowa i praca",
@@ -1992,7 +1992,7 @@
       "texts": {
         "members": "{count} z {size}, w grze: {online}",
         "applications": "Zgłoszenia: {count}",
-        "guild": "Ogłoszenia, pomoc i ranking",
+        "guild": "Ranking i bohaterowie",
         "help": "Czeka na pomoc: {count}",
         "forum": "Tematy: {count}",
         "forumNew": "Nowe: {count}",
@@ -2024,6 +2024,7 @@
     },
     "partNames": {
       "members": "Członkowie",
+      "guild": "Ogłoszenia i pomoc",
       "siege": "Oblężenie",
       "shrine": "Kącina",
       "war": "Krainy",
