@@ -600,9 +600,13 @@ export function sellPrice(item, content, terms = 0) {
   const { bonus, refund } = typeof terms === 'number' ? { bonus: terms, refund: content.balance.upgrades.sellRefund } : terms;
   const rarity = content.raritiesById[item.rarity];
   const price = Math.max(1, Math.round(item.level * content.balance.items.sellGoldPerLevel * rarity.sell * (1 + bonus)));
+  // What was paid before the smith raised its level, at the level it had then.
+  const { leveled } = item;
+  /** @param {boolean | undefined} before */
+  const paid = (before) => (before ? { ...item, level: leveled.level } : item);
   let spent = 0;
-  for (let target = (item.crafted?.upgrade ?? 0) + 1; target <= (item.upgrade ?? 0); target += 1) spent += itemUpgradeCost(item, target, content).gold;
-  for (let star = 1; star <= Math.min(item.stars ?? 0, maxStars(content)); star += 1) spent += starCost(item, star, content).gold;
+  for (let target = (item.crafted?.upgrade ?? 0) + 1; target <= (item.upgrade ?? 0); target += 1) spent += itemUpgradeCost(paid(target <= leveled?.upgrade), target, content).gold;
+  for (let star = 1; star <= Math.min(item.stars ?? 0, maxStars(content)); star += 1) spent += starCost(paid(star <= leveled?.stars), star, content).gold;
   return price + Math.round(spent * refund);
 }
 

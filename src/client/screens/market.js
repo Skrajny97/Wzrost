@@ -18,7 +18,7 @@ import { t } from '../i18n.js';
 import { powerBox, simpleMode } from '../power.js';
 import { serverNow, state } from '../state.js';
 import { openSheet } from '../ui.js';
-import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
+import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, smithLines, starsLine } from './character.js';
 
 // The names of the kinds below are Polish, shown through t().
 const KIND_NAMES = { herb: 'zioło', potion: 'mikstura', material: 'materiał', part: 'część', mineral: 'minerał', scroll: 'zwój' };
@@ -240,9 +240,9 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
     // The Zaklinaczka's stars, which stay with the item (1184 A).
     item.stars > 0 && starsLine(item),
     classLines(item),
-    // Raised by the Kowal, once per item: a buyer sees it before buying
+    // What the Kowal did to it, each once: a buyer sees it before buying
     // (the author, 12.11.2026).
-    item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+    smithLines(item),
     item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
   );
   // Its numbers too wait under "Szczegóły" then, as on the bag's card

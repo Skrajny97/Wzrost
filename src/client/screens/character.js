@@ -22,7 +22,7 @@ import { askGuildButton } from '../guild-requests.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPocket, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
-import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
+import { detailsFold, powerCard, powerChange, powerLine, raisedPower, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpen, serverNow, state, unlockInfo, walletEntries } from '../state.js';
 import { scrapperSheet } from '../scrapper.js';
@@ -2687,17 +2687,6 @@ export function enchanterLink(item, { id = item.id, away = false } = {}) {
 // What the Kowadło's next upgrade gives, in numbers.
 const anvilLines = (next) => h('ul', { class: 'preview-list' }, next.properties.map((line) => h('li', { class: 'preview-up', text: line })));
 
-// In the simplified mode, the item's Moc now and after the Kowadło's next
-// upgrade, with the change („Moc przedmiotu: 340 → 365 +25”).
-const anvilPower = ({ item, change }) =>
-  h(
-    'p',
-    { class: 'simple-anvil' },
-    h('span', { text: t('Moc przedmiotu: {now} → {after}', { now: formatNumber(item - change), after: formatNumber(item) }) }),
-    ' ',
-    powerChange(change),
-  );
-
 // The Kowadło part of the item card: the next upgrade with its price, chance
 // and risk, or why there is none, and where the item may break, a Zwój
 // ochronny from the Warsztat to put on the Kowadło. The server rolls the
@@ -2820,7 +2809,7 @@ function anvilPart(item, busy, open, { send, reopen }) {
     step,
     // In the simplified mode the item's Moc after the upgrade, and its
     // numbers under a fold (the server's `next.power`).
-    ...(simpleMode() && next.power ? [anvilPower(next.power), detailsFold(t('Szczegóły: wszystkie liczby'), anvilLines(next))] : [anvilLines(next)]),
+    ...(simpleMode() && next.power ? [raisedPower(next.power), detailsFold(t('Szczegóły: wszystkie liczby'), anvilLines(next))] : [anvilLines(next)]),
     h('p', { class: 'anvil-chance', text: t('Szansa powodzenia: {chance}', { chance: percent(next.chance) }) }),
     h(
       'ul',
@@ -3091,7 +3080,7 @@ export function classLines(item) {
   ];
 }
 
-// What wearing an item asks for, and whether the Kowal raised it, on its
+// What wearing an item asks for, and what the Kowal did to it, on its
 // card and on another character's (profile.js, #365). The two requirements
 // say what sets them (the author, 10.12.2026): the Tier asks for a class
 // level, the item's level for a level of the class or the character,
@@ -3100,12 +3089,18 @@ export function requirementLines(item) {
   return [
     item.classLevel && h('li', { class: 'item-classes', text: t('Ze względu na Rangę wymaga: {level}. poziom klasy', { level: item.classLevel }) }),
     item.wearLevel && h('li', { class: 'item-classes', text: t('Ze względu na poziom przedmiotu wymaga: {level}. poziom klasy lub postaci', { level: item.wearLevel }) }),
-    // Raised by the Kowal, once per item (the author, 12.11.2026).
-    item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+    smithLines(item),
     // Bound to its character (#418): made in a Profession or worn once.
     item.bound && h('li', { class: 'item-classes', text: t('Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.') }),
   ];
 }
+
+// What the Kowal did to an item, each of his two works once on it: to a
+// higher rarity (the author, 12.11.2026) and to a higher level (3762-A).
+export const smithLines = (item) => [
+  item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
+  item.leveled && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższy poziom: drugi raz się nie da.') }),
+];
 
 // The lines of an item's numbers on its card. With a gem set in it, each
 // number as it is without the gem, and beside it in brackets, in the gem's

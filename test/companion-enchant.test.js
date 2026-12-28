@@ -23,6 +23,8 @@ import {
   generateItem,
   imbueCost,
   imbueEffect,
+  levelOffer,
+  raiseLevel,
   raiseOffer,
   reforgeCost,
   rollStar,
@@ -32,7 +34,7 @@ import {
 import { ascendAtEnchantress } from '../src/server/ascension.js';
 import { toHex } from '../src/server/encoding.js';
 import { readFeatures } from '../src/server/features.js';
-import { raiseAtForge } from '../src/server/forge.js';
+import { levelAtForge, raiseAtForge } from '../src/server/forge.js';
 import { imbueAtEnchantress, reforgeAtEnchantress } from '../src/server/settlement.js';
 import { content } from './helpers/content.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
@@ -172,6 +174,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
       ['imbue', { element: 'fire' }],
       ['stars', {}],
       ['forge/raise', {}],
+      ['forge/level', {}],
     ];
     const refused = async (path, body, status, code) => {
       const answer = await post(path, body);
@@ -382,6 +385,31 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await post('forge/raise', on('weapon'))).data.error.code, 'raised');
   });
 
+  test("the Kuźnia raises a companion's sword to the character's level once, for the character's gold and materials (3762-A)", async () => {
+    await stock({ materials: { 'material:rare': 9 } });
+    const { level } = await row();
+    const before = await hired();
+    const offer = levelOffer(sword(), level, 0, content);
+    const shown = (await settlement()).forge.items.find((item) => item.id === ID('weapon'));
+    assert.deepEqual([shown.up.to, shown.up.gold, shown.up.have], [level, offer.gold, 9]);
+    const { lines, power } = (await call('GET', `/api/settlement/forge/level?companionId=${COMPANION}&slot=weapon`, { cookie })).data;
+    assert.ok(lines.length > 0 && lines.every((line) => line.was !== line.will), JSON.stringify(lines));
+    assert.ok(power.change > 0);
+    const raised = await post('forge/level', on('weapon'));
+    assert.equal(raised.status, 200, JSON.stringify(raised.data));
+    assert.deepEqual([raised.data.leveled.itemId, raised.data.leveled.before, raised.data.leveled.after], [ID('weapon'), sword().level, level]);
+    const after = await worn('weapon');
+    assert.deepEqual([after.level, after.rarity, after.leveled.level], [level, 'rare', sword().level]);
+    assert.deepEqual(after.damage, raiseLevel(sword(), level, content).damage);
+    const character = await row();
+    assert.equal(character.gold, GOLD - offer.gold);
+    assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 9 - offer.materials });
+    const now = await hired();
+    assert.notDeepEqual(now.stats, before.stats);
+    assert.deepEqual(now.stats, await counted());
+    assert.equal((await post('forge/level', on('weapon'))).data.error.code, 'leveled');
+  });
+
   test('the lists name the companions\' items with their own ids, between what the character wears and its bag', async () => {
     const top = { ...mail(), upgrade: 10 };
     const wornByCharacter = await inBag(top, 'chest');
@@ -416,12 +444,14 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     ['imbue', imbueAtEnchantress, '/api/settlement/imbue', on('chest', { element: 'fire' }), {}],
     ['stars', ascendAtEnchantress, '/api/settlement/stars', on('ring', { stars: 0 }), {}],
     ['forge/raise', raiseAtForge, '/api/settlement/forge/raise', on('weapon'), { 'material:rare': 10 }],
+    ['forge/level', levelAtForge, '/api/settlement/forge/level', on('weapon'), { 'material:rare': 10 }],
   ]) {
     test(`two taps at once at ${name} make and pay one`, async () => {
       // Stars from Zaufany; the others with nothing to choose.
       // The zaklęcie żywiołu takes Rzemienie for the rare mail (#308).
       await stock({ materials, parts: { amber: 20, ...(name === 'imbue' && { straps: 6 }) }, relations: { enchantress: name === 'stars' ? points('trusted') : 0 } });
       const database = await db();
+      const { level } = await row();
       const racing = meanwhile(database, /^UPDATE characters SET gold = gold - \?, (settlement|parts) = /, () => call('POST', path, { cookie, body }));
       await assert.rejects(handler({ request: posted(path, cookie, body), env: { DB: racing }, now: Date.now(), params: {} }), (error) => error.status === 409);
       assert.ok(racing.done);
@@ -432,12 +462,14 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
         imbue: () => imbueCost(mail(), content).gold,
         stars: () => starCost(ring(), 1, content).gold,
         'forge/raise': () => raiseOffer(sword(), 0, 0, content).gold,
+        'forge/level': () => levelOffer(sword(), level, 0, content).gold,
       }[name]();
       assert.equal(character.gold, GOLD - price);
       if (name === 'reforge') assert.deepEqual([item.reforged, JSON.parse(character.materials)], [1, { 'material:common': 7 }]);
       if (name === 'imbue') assert.deepEqual([item.imbue.element, JSON.parse(character.parts)], ['fire', { amber: 20, straps: 3 }]);
       if (name === 'stars') assert.deepEqual([item.stars <= 1, JSON.parse(character.parts)], [true, { amber: 17 }]);
       if (name === 'forge/raise') assert.deepEqual([item.rarity, JSON.parse(character.materials)], ['unique', { 'material:rare': 5 }]);
+      if (name === 'forge/level') assert.deepEqual([item.level, JSON.parse(character.materials)], [level, { 'material:rare': 10 - levelOffer(sword(), level, 0, content).materials }]);
     });
   }
 

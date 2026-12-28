@@ -2,12 +2,13 @@
 // Bractwo ma zastosowanie jakieś"): Żelisław sells Zwoje ochronne, a few a
 // day, and raises an item's rarity by one step, once per item, as far as the
 // relation with him lets him; the Bractwo Kowali's reputation lowers his
-// gold prices.
+// gold prices. And once per item he raises its level to its owner's (3762-A, the
+// players' proposal of 28.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, forgeDiscount, forgeTopRarity, generateItem, itemView, nextRarity, raiseOffer, raiseRarity, scrollPrice } from '../src/engine/index.js';
+import { createRng, forgeDiscount, forgeTopRarity, generateItem, itemLines, itemView, levelOffer, nextRarity, raiseLevel, raiseOffer, raiseRarity, scrollPrice, sellPrice } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -71,6 +72,60 @@ describe('the Kuźnia in the engine', () => {
       // The same roll gives the same item.
       assert.deepEqual(raiseRarity(item, createRng(seed), content), raised);
     }
+  });
+});
+
+describe("the raise of an item's level in the engine (3762-A)", () => {
+  const made = (baseId, level, rarityId, more = {}) => ({ ...generateItem({ baseId, level, rarityId }, createRng(`poziom:${baseId}`), content), ...more });
+
+  test('its numbers become those of the same item found at the new level; the rest of it stays', () => {
+    for (const baseId of ['sword', 'flamberge', 'hood', 'cloak', 'crown-ring', 'amulet']) {
+      for (const rarityId of ['common', 'epic', 'mythic']) {
+        const item = made(baseId, 80, rarityId, { upgrade: 7, stars: 0, gem: null });
+        const raised = raiseLevel(item, 120, content);
+        // The same draws at the higher level: only the numbers differ.
+        const found = made(baseId, 120, rarityId, { upgrade: 7, stars: 0, gem: null });
+        const { leveled, ...now } = raised;
+        assert.deepEqual(now, found, `${baseId} ${rarityId}`);
+        assert.deepEqual(leveled, { level: 80, upgrade: 7, stars: 0 });
+      }
+    }
+  });
+
+  test('no number ever falls, also where the smith raised its rarity before', () => {
+    const item = raiseRarity(made('sword', 60, 'epic'), createRng('r'), content);
+    const raised = raiseLevel(item, 61, content);
+    for (const [index, affix] of raised.affixes.entries()) assert.ok(affix.value >= item.affixes[index].value);
+    assert.ok(raised.damage.min >= item.damage.min && raised.damage.max >= item.damage.max);
+    assert.equal(raised.raised, true);
+  });
+
+  test('it costs more with each level it goes up, a higher level and a rarer item, less with a better relation, and is done once', () => {
+    const offer = (level, to, rarityId, reputation = 0, more = {}) => levelOffer(made('sword', level, rarityId, more), to, reputation, content);
+    // The prices the author accepted.
+    assert.deepEqual(offer(98, 120, 'legendary'), { to: 120, gold: 52800, materials: 5, material: 'legendary' });
+    assert.deepEqual(offer(180, 200, 'legendary'), { to: 200, gold: 80000, materials: 4, material: 'legendary' });
+    assert.deepEqual(offer(280, 300, 'mythic'), { to: 300, gold: 240000, materials: 4, material: 'mythic' });
+    assert.ok(offer(90, 120, 'legendary').gold > offer(98, 120, 'legendary').gold);
+    assert.equal(offer(98, 120, 'legendary', standings.at(-1).points).gold, Math.round(52800 * (1 - tuning.discount.at(-1))));
+    assert.deepEqual([offer(120, 120, 'epic'), offer(130, 120, 'epic')], [{ reason: 'level' }, { reason: 'level' }]);
+    assert.deepEqual(levelOffer(raiseLevel(made('sword', 90, 'epic'), 100, content), 120, 0, content), { reason: 'leveled' });
+  });
+
+  test("it never pays back at the scrapper's: the gold of its upgrades and stars comes back as it was paid", () => {
+    const best = { bonus: 0.6, refund: 1 };
+    for (const rarityId of ['common', 'legendary', 'divine']) {
+      for (const [upgrade, stars] of [[0, 0], [10, 0], [10, 5]]) {
+        for (const [from, to] of [[1, 2], [20, 21], [98, 120], [280, 340]]) {
+          const item = made('sword', from, rarityId, { upgrade, stars });
+          const more = sellPrice(raiseLevel(item, to, content), content, best) - sellPrice(item, content, best);
+          assert.ok(more <= levelOffer(item, to, 1e9, content).gold, `${rarityId} +${upgrade} ${stars}★ ${from}→${to}: ${more}`);
+        }
+      }
+    }
+    // What is upgraded after it was paid at the new level.
+    const raised = raiseLevel(made('sword', 50, 'epic', { upgrade: 3 }), 100, content);
+    assert.ok(sellPrice({ ...raised, upgrade: 6 }, content) - sellPrice(raised, content) > sellPrice(made('sword', 50, 'epic', { upgrade: 6 }), content) - sellPrice(made('sword', 50, 'epic', { upgrade: 3 }), content));
   });
 });
 
@@ -197,5 +252,47 @@ describe('the Kuźnia through the API', () => {
     const raised = await raise();
     assert.equal(raised.status, 200);
     assert.equal(raised.data.raised.afterName, content.raritiesById.epic.name);
+  });
+
+  // „mądra propozycja mechaniki pewnej” (the author of the players' proposal, 28.12.2026).
+  test("the smith raises an item to the character's level, once, for gold and materials of its rarity", async () => {
+    const database = await db();
+    const put = async (item) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(item)).run()).meta.last_row_id;
+    const { level } = await database.prepare('SELECT level FROM characters').first();
+    const old = { ...generateItem({ baseId: 'sword', level: level - 12, rarityId: 'rare' }, createRng('stary'), content), upgrade: 2 };
+    const id = await put(old);
+    const even = await put(generateItem({ baseId: 'sword', level, rarityId: 'rare' }, createRng('nowy'), content));
+    const raise = (itemId = id) => call('POST', '/api/settlement/forge/level', { cookie, body: { itemId } });
+    const kept = async (itemId = id) => JSON.parse((await database.prepare('SELECT data FROM items WHERE id = ?').bind(itemId).first()).data);
+    const offer = levelOffer(old, level, 0, content);
+    assert.deepEqual([(await raise(0)).status, (await raise(even)).data.error.code, (await raise()).data.error.code], [404, 'level', 'no_material']);
+    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [material]: offer.materials * 2 + 1 })).run();
+    const shown = (await call('GET', '/api/settlement', { cookie })).data.settlement.forge.items;
+    const { up } = shown.find((item) => item.id === id);
+    assert.deepEqual([up.to, up.gold, up.materials, up.material, up.have], [level, offer.gold, offer.materials, 'rare', offer.materials * 2 + 1]);
+    assert.equal(shown.find((item) => item.id === even).up, undefined);
+    // Its numbers before and after, as the window tells them.
+    const { lines, power } = (await call('GET', `/api/settlement/forge/level?itemId=${id}`, { cookie })).data;
+    const told = (item) => itemLines(item, content).map((line) => line.text);
+    assert.deepEqual([lines.map((line) => line.was), lines.map((line) => line.will)], [told(old), told(raiseLevel(old, level, content))]);
+    assert.ok(power === undefined || power.change > 0);
+    // Two taps at once make and pay one raise.
+    const taps = await Promise.all([raise(), raise()]);
+    assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+    const done = taps.find((one) => one.status === 200).data;
+    assert.deepEqual([done.leveled.before, done.leveled.after, done.leveled.gold], [level - 12, level, offer.gold]);
+    assert.equal(done.character.gold, 100000 - offer.gold);
+    const saved = await kept();
+    assert.deepEqual(told(saved), told(raiseLevel(old, level, content)));
+    assert.deepEqual([saved.level, saved.upgrade, saved.rarity, saved.leveled], [level, 2, 'rare', { level: level - 12, upgrade: 2, stars: 0 }]);
+    const row = await database.prepare('SELECT materials, settlement FROM characters').first();
+    assert.equal(JSON.parse(row.materials)[material], offer.materials + 1);
+    assert.ok(JSON.parse(row.settlement).relations[tuning.resident] > 0);
+    // Not again, also once its owner is higher; its rarity still goes up.
+    await database.prepare('UPDATE characters SET level = level + 5, version = version + 1').run();
+    assert.equal((await raise()).data.error.code, 'leveled');
+    await database.prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [material]: 5 })).run();
+    assert.equal((await call('POST', '/api/settlement/forge/raise', { cookie, body: { itemId: id } })).status, 200);
+    assert.deepEqual([(await kept()).rarity, (await kept()).level], ['unique', level]);
   });
 });

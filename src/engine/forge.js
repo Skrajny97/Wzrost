@@ -137,7 +137,9 @@ export function levelOffer(item, level, reputation, content) {
 
 // An item as it would be at `level`: what follows the level grows as it does for a new
 // find, the bonus its base drew stays the same number, and its rarity, affixes,
-// upgrade, stars, gems and element stay. No number of it ever falls.
+// upgrade, stars, gems and element stay. No number of it ever falls. `leveled`: that it
+// was raised, with the level it had and the upgrades and stars paid at that level, whose
+// gold a sale gives back as it was paid (sellPrice).
 /**
  * @param {Item} item
  * @param {number} level
@@ -167,6 +169,6 @@ export function raiseLevel(item, level, content) {
     ...(item.armor !== undefined && { armor: item.armor + after.min - before.min }),
     ...(item.implicit && { implicit: { ...item.implicit, value: item.implicit.value + after.min - before.min } }),
     affixes: item.affixes.map((/** @type {Affix} */ affix) => ({ ...affix, value: Math.max(affix.value, affix.value + affixValue(affix.stat, next, tuning) - affixValue(affix.stat, old, tuning)) })),
-    leveled: true,
+    leveled: { level: item.level, upgrade: item.upgrade ?? 0, stars: item.stars ?? 0 },
   };
 }

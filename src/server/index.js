@@ -193,7 +193,7 @@ import {
   testIntroduction,
   tutorialTests,
 } from './testing.js';
-import { buyScrolls, raiseAtForge } from './forge.js';
+import { buyScrolls, levelAtForge, levelNumbers, raiseAtForge } from './forge.js';
 import { buyTicket, drawLotteries, getCasino, spinCasinoBandit, spinCasinoWheel } from './casino.js';
 import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
@@ -655,6 +655,8 @@ const routes = [
   ['POST', '/api/settlement/stars', ascendAtEnchantress],
   ['POST', '/api/settlement/forge/scrolls', buyScrolls],
   ['POST', '/api/settlement/forge/raise', raiseAtForge],
+  ['POST', '/api/settlement/forge/level', levelAtForge],
+  ['GET', '/api/settlement/forge/level', levelNumbers],
   // The Salon Gier: the Loteria, the Koło Fortuny and the Jednoręki bandyta
   // (casino.js).
   ['GET', '/api/settlement/casino', getCasino],
