@@ -159,8 +159,8 @@ function amountOf(value) {
 // least one of them, no more than it holds and than the building can still
 // take below its top level. The building's level follows from all the
 // donations to it, the surplus of a level carried over to the next; a level
-// reached is told in the answer's words, and by the Kronika in the guild's
-// chat (1195 A, guild-chronicle.js), once a level, after the donation.
+// reached is told in the answer's words, and by the guild's Kronika
+// (1195 A, guild-chronicle.js), once a level, after the donation.
 export async function donateToGuildSeat(context) {
   const { session, player, guild, db } = await requireMember(context, errors());
   if (player.row.level < minLevel()) throw new ApiError(403, 'seat_level', cardTexts().donateLevel);

@@ -30,7 +30,7 @@
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
-// told then in the guild's chat (1195 A, guild-chronicle.js).
+// told then by the Kronika (1195 A, guild-chronicle.js).
 
 import { conquestTodo } from './conquest.js';
 import { applicationsTodo } from './guild-applications.js';

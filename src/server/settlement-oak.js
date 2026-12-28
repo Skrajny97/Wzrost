@@ -10,7 +10,7 @@ import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { acornsOf, bonusOf, oakAwake, osadaLeaves, osadaOakOn, withOakNotes } from './oak.js';
-import { goodLabel, orderChest, requireOpen, settlementOf, settlementView } from './settlement.js';
+import { chestForOsada, goodLabel, requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // The gift the character can give now that raises a relation most: of the
 // residents (`folk`, as the page has them) not given one today, the one it
@@ -122,7 +122,7 @@ export async function takeAtOsadaOak(context) {
     settlement: settlementView(after, settlementOf(after.row), board, context.now),
     character: characterView(after, context.now),
     // An order may have come with the privilege (Czwarte zlecenie).
-    orderChest: await orderChest(db, session.userId, after, board),
+    ...(await chestForOsada(db, session.userId, after, board)),
     leaf,
   });
 }

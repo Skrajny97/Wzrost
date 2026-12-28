@@ -611,7 +611,7 @@ function weekJoin(db, table, guildId, characterId, now) {
 // the same batch (the author's 615 A), and so the Wyprawa Gildii's route of
 // the week, made already, its stages and guardians to come (621 A); not
 // again for a character the week counts already (weekJoin). The Kronika
-// tells the guild's chat of its new member (1195 A, guild-chronicle.js). What the
+// tells the guild of its new member (1195 A, guild-chronicle.js). What the
 // guild's Forum had before is not new to it (`forum_seen`, guild-forum.js).
 export async function joinGuild(db, guildId, row, now, { guard = null, raced: gone = guildChanged, taken = () => new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.') } = {}) {
   const cap = await memberCap(db, guildId);

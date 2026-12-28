@@ -39,6 +39,10 @@ export const shortDayFormat = {
 export const dayFormat = {
   format: (date) => format('day', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' })).format(date),
 };
+// „sobota, 26 grudnia”, by the player's own clock.
+export const weekdayFormat = {
+  format: (date) => format('weekday', (locale) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })).format(date),
+};
 export const dateFormat = {
   format: (date) => format('date', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })).format(date),
 };

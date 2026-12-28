@@ -4381,7 +4381,7 @@ Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiał
    - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
    - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
 3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
-4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz). *Od 0.8.100 podarunki dla mieszkańców Osady też biorą ze Skrzyni Konta: zob. „Podarunki w Osadzie także ze Skrzyni Konta”.*
 5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
 6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
 7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
@@ -13742,7 +13742,7 @@ Autor przyjął na stronie ocen 19.11.2026, bez uwag, makiety 1209–1216 dziewi
 
 Autor przyjął na stronie ocen 19.11.2026 propozycję 1195 w wariancie A: „linijki Systemu w kanale Gildia na czacie”. Z propozycji: „System pisałby w kanale Gildia krótkie linijki [ SYSTEM ] o dużych chwilach: upadek Bestii i strażnika z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku, wynik wieczoru ligi i nowy członek. To dwie, trzy linijki dziennie. Gracz niczego nie stuka”.
 
-1. **Gdzie i jak.** Linijki pisze System w kanale Gildia na czacie, pod nagłówkiem [ SYSTEM ], tak jak wynik Loterii w kanale Globalnym: w chłodnym panelu Systemu, bez imienia autora, bez zgłaszania i ukrywania. Nowa linijka zapala kropkę kanału Gildia, jak każda wiadomość.
+1. **Gdzie i jak.** Linijki pisze System w kanale Gildia na czacie, pod nagłówkiem [ SYSTEM ], tak jak wynik Loterii w kanale Globalnym: w chłodnym panelu Systemu, bez imienia autora, bez zgłaszania i ukrywania. Nowa linijka zapala kropkę kanału Gildia, jak każda wiadomość. *Od 0.8.100 linijek nie ma na czacie i nie zapalają kropki: czyta się je w Sali Narad, zob. „Kronika w Sali Narad”.*
 2. **Wydarzenia i słowa** (`chronicle.texts` w `data/guilds.json`, po angielsku w `data/en/guilds.json`):
     - upadek Bestii: „Bestia padła: Raróg. Ostatni cios: Radomira.”;
     - upadek strażnika Wyprawy: „Strażnik etapu 3 Wyprawy padł: Niedźwiedź. Ostatni cios: Radomira.”, a przy ostatnim strażniku na końcu „Trasa tygodnia przebyta!”;
@@ -24735,3 +24735,37 @@ Autor: „wejście do Chaty czyjejś powinno być też bardziej intuicyjne - prz
 4. **Wiersz znajomego** ma teraz do czterech przycisków. Na telefonie i tablecie stoją w jednym rzędzie, ikona nad słowem, na najwęższych telefonach (do 359 px) dwa na dwa, a na komputerze obok imienia, w tej samej szerokości co dotąd trzy.
 5. **Ikona** (`src/client/art/icons/house.png`, 32 × 32) jest z PixelLab (zamówienie `chata` w rodzaju `ui` w `art/prompts.json` na gałęzi roboczej), poprawiona ręcznie o cztery odstające piksele. Autor wybiera z dwóch wersji.
 6. **Testy:** `test/house-visits-api.test.js` (Chata świeżo skończona, na karcie, w Znajomych, w odwiedzinach i przy serduszku), `test/house-page.test.js` (przycisk w obu miejscach, własna karta, karta bez Chaty). `tools/layout-check.cjs` ogląda znajomego z Chatą i bez niej oraz karty obu.
+
+## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.
+
+1. **Zasada** jest ta sama co w „Skrzynia Konta pod ręką”: najpierw idzie sztuka, którą ma postać, a gdy jej nie ma, sztuka ze skrzyni. Działa od poziomu Skrzyni Konta. Co wolno podarować, ile daje to relacji i że raz dziennie: bez zmian.
+2. **Okienko podarunku** pokazuje razem wszystko, co mieszkaniec lubi: „Żywokost × 13, w tym 8 ze Skrzyni Konta” albo „Pokrzywa × 5 w Skrzyni Konta”. Przy tym, co leży tylko w skrzyni, przycisk mówi „Weź i podaruj”, a po podarunku gra dodaje „Ze Skrzyni Konta: 1 × Pokrzywa.”.
+3. **Brakujący szczegół: bez osobnego pytania** „Wziąć ze Skrzyni Konta?”, które stoi przy zleceniach i Prośbach Gildii. Podarunek to jedna sztuka wybrana w okienku, które od razu mówi, skąd ją bierze.
+4. **Serwer:** `goodsAtHand` w `giveToResident` (`src/server/resident-gifts.js`), wszystko w jednej transakcji, więc ta sama sztuka nie pójdzie dwa razy. Strona dostaje zawartość skrzyni (`giftChest`) z tego samego odczytu, który robi dla zleceń, bez nowego zapytania.
+5. **Testy:** `test/resident-gifts.test.js` i `test/resident-gifts-page.test.js`.
+
+## Najnowsze ogłoszenie na stronie gildii (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „zdecydowana mniejszość graczy klika w "sale narad" przez co nie widzą ogłoszeń. Stąd propozycja aby najnowsze ogłoszenie znajdowało się w jakimś widocznym panelu, który otwierałby się w momencie wejścia w okno gildii.”
+
+1. **Okienko.** Kto wchodzi na stronę gildii (`#/gildia`) i nie czytał najnowszego ogłoszenia, temu otwiera się ono samo: tytuł, kto napisał (z „Lider” albo „Zastępca”), kiedy, cała treść, „Zamknij” i przycisk do tematu na Forum. Przy długiej treści oba przyciski zostają na widoku.
+2. **Raz na ogłoszenie, na każdym urządzeniu.** Zamknięte jest przeczytane, tak samo jak po spojrzeniu na tablicę ogłoszeń (`chat_seen.notice`). Własne się nie otwiera. Gdy nowych jest kilka, otwiera się tylko najnowsze, a po jego zamknięciu starsze też nie są już nowe, bo gra pamięta tylko numer ostatniego przeczytanego.
+3. **Nie wchodzi w drogę innym okienkom.** Czeka, aż zamknie się to, które już jest otwarte (np. Nagroda za kolejne dni), aż skończy narrator, zniknie komunikat gry i gracz skończy pisać na czacie obok. Tamte okienka też czekają na nie. Kto w tym czasie wyjdzie ze strony gildii, zobaczy je następnym razem.
+4. **Karta nad grodem** zostaje potem na stałe: tytuł (bez tytułu pierwszy wiersz), kto i kiedy. Stuknięcie otwiera temat na Forum. Bez ogłoszenia nie ma karty.
+5. **Bez nowych zapytań:** ogłoszenie przychodzi z tym, o co strona grodu i tak pyta przy wejściu (`GET /api/guild/fame-chest`, `notice`). Działa tam, gdzie Forum (GUILD_FORUM).
+6. **Kod:** `newestNoticeAsked` w `src/server/guild-forum.js` i `src/client/guild-notice.js`. **Testy:** `test/guild-notice.test.js` i `test/guild-notice-page.test.js`.
+
+## Kronika w Sali Narad (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „wiadomości systemowe na chacie gildii. Pojawianie się każdej jednej informacji o rozwinięciu technologii, straceniu terytorium w podboju itp. sprawia że bardzo ciężko rozmawia się z kimś na chacie (…) Cudownie by było gdyby usunąć lub przenieść te informacje systemowe w inne miejsce.”
+
+1. **Czat gildii** pokazuje tylko to, co piszą gracze. Linijka Systemu nie zapala na nim kropki i nie liczy się jako nowa wiadomość.
+2. **Kronika** to nowa część Sali Narad, między Forum a Kramem. Są w niej te same linijki, także dawne, od najnowszej i po dniach („Dziś”, „Wczoraj”, „Sobota, 26 grudnia”), każda z godziną i obrazkiem tego, o czym mówi. Najpierw 40 ostatnich, starsze na przycisk. Kronika nie zapala żadnej kropki, bo nic w niej na gracza nie czeka.
+3. **Linijki zostają w bazie tam, gdzie były,** oznaczone jako Systemu. Czat je pomija (`ofChannel` w `src/server/chat.js`), a Kronika czyta tylko je (`GET /api/guild/chronicle`). Dawne są więc w niej od razu, a powrót do starszej wersji gry niczego nie gubi.
+4. **Migracja 0356** dodaje sam indeks, bez ruszania wiadomości. Bez niego każde spojrzenie na czat, co 15 sekund, czytałoby też wszystkie linijki Systemu od ostatniej wiadomości gracza (zmierzone: 330 wierszy zamiast 30 przy 300 linijkach).
+5. **Po 300 ostatnich osobno:** linijki Systemu nie wypychają już wiadomości graczy ani odwrotnie. Najstarsze linijki usuwa cron raz na dobę.
+6. **Sprawdzone, że nic innego ich z czatu nie bierze:** czat na telefonie i w kolumnie na komputerze, kropki, powiadomienia na telefon, przypinanie, zgłoszenia, ukrywanie, tłumaczenie i moderacja. Na Discorda nie idzie nic z kanałów gildii.
+7. **Obrazki** to grafiki, które gra już ma: stwór, technologia, budynek, bóg, miejsce za Bramą, wycinek mapy Podboju, a dla reszty ikona (`chronicle.icons` w `data/guilds.json`). Kolejna linijka potrzebuje więc tylko słów i czasem ikony, a `tools/validate-data.mjs` o nią zawoła.
+8. **Kod:** `readChronicle` i `trimChronicles` w `src/server/guild-chronicle.js`, strona w `src/client/guild-chronicle.js`. **Testy:** `test/guild-chronicle.test.js` i `test/guild-chronicle-page.test.js`.

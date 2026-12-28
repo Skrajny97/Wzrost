@@ -112,7 +112,7 @@ describe("one's own message deleted", () => {
     // A line of the System: the Kronika's of Ola joining Ala's guild, under
     // Ola's account, which neither deletes.
     await guild();
-    const system = (await read('Ala', 'channel=guild')).messages.find((message) => message.system);
+    const system = await (await db()).prepare('SELECT id FROM chat_messages WHERE system = 1').first();
     for (const login of ['Ala', 'Ola']) {
       const answer = await remove(login, system.id);
       assert.deepEqual([answer.status, answer.data.error.code, answer.data.error.message], [400, 'system', 'Komunikatu Systemu nie usuniesz.'], login);

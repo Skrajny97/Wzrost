@@ -263,6 +263,7 @@ const SCREENS = [
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -401,6 +402,7 @@ const TRANSLATED = new Set([
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -1792,6 +1794,15 @@ async function main() {
       if (!topic.id || (await api('POST', '/api/guild/forum/topics/pin', { topic: topic.id })) >= 400) throw new Error(`Nie powstał temat na Forum: ${JSON.stringify(topic)}`);
       const answer = (who, text) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'forum:${topic.id}', user_id, id, name, level, class_id, '${text}', ${Date.now() - 86400000} FROM characters WHERE name = '${who}'`;
       sql([answer(marked, written.answers[0]), answer(`Rezerwowy${stamp}0`, written.answers[1]), `UPDATE guild_topics SET answers = 1234, last_id = (SELECT MAX(id) FROM chat_messages WHERE channel = 'forum:${topic.id}'), last_at = ${Date.now()} WHERE id = ${topic.id}`].join('; '));
+      // The newest announcement, by the member of the longest name, on the card over the
+      // gród (guild-notice.js): read already, so its window does not open over the page.
+      sql(
+        [
+          `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'notice:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '${guide.text}', ${Date.now() - 86400000} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`,
+          `INSERT INTO guild_topics (guild_id, kind, title, user_id, created_at, first_id, last_id, last_at) SELECT m.guild_id, 'notice', '${guide.title}', w.user_id, w.created_at, w.id, w.id, w.created_at FROM chat_messages w JOIN guild_members m ON w.channel = 'notice:' || m.guild_id AND m.character_id = w.character_id JOIN characters c ON c.id = m.character_id WHERE c.name = '${marked}'`,
+          `UPDATE characters SET chat_seen = json_set(COALESCE(chat_seen, '{}'), '$.notice', (SELECT MAX(id) FROM chat_messages)) WHERE name = '${name}'`,
+        ].join('; '),
+      );
       const [list, open] = ['#/gildia/forum', `#/gildia/forum/${topic.id}`];
       SCREENS.splice(SCREENS.indexOf('#/gildia/guild') + 1, 0, list, open);
       for (const screen of [list, open]) TRANSLATED.add(screen);
@@ -1805,6 +1816,11 @@ async function main() {
         { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
       ];
     }
+    // Its Kronika (guild-chronicle.js), lines of several days, two of them with the
+    // member of the longest name.
+    const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
+    const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
+    sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name

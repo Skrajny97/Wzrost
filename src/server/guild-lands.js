@@ -60,7 +60,7 @@ export function landMinutes(db, characterId, placeId, minutes, now) {
 // one batch that holds only while the week's banners are not raised, so of
 // two requests at once one raises them. The rows of the weeks before the
 // last one go with it. With them, the Kronika's line of each guild that
-// raised a banner, in its chat (1195 A, guild-chronicle.js), once: its
+// raised a banner (1195 A, guild-chronicle.js), once: its
 // lands and the bonus its members have there till Sunday.
 export async function raiseBanners(db, now) {
   const { current, previous } = weeksAround(now);

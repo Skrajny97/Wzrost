@@ -1100,7 +1100,18 @@
     }
   },
   "chronicle": {
-    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie”): krótkie linijki [ SYSTEM ] w kanale Gildia na czacie o dużych chwilach gildii, dwie, trzy dziennie, bez stukania: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. texts: słowa linijek; {…} wypełnia gra.",
+    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie” i „Kronika w Sali Narad”): krótkie linijki Systemu o dużych chwilach gildii, bez stukania, do czytania w Sali Narad, a nie na czacie: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. shown: ile linijek naraz pokazuje strona. icons: ikony (src/client/art/icons/<icon>.png) linijek (keys), które nie nazywają stwora, technologii, boga, miejsca za Bramą ani terytorium Podboju, bo te mają własne obrazki. texts: słowa linijek; {…} wypełnia gra.",
+    "shown": 40,
+    "icons": [
+      { "icon": "gate-nemesis-chest", "keys": ["mapHeart", "mapDoor", "mapDoors", "teamHeart"] },
+      { "icon": "gate-chest", "keys": ["trials"] },
+      { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw"] },
+      { "icon": "guild-help", "keys": ["joined"] },
+      { "icon": "rally-horn", "keys": ["rally"] },
+      { "icon": "hero-pillar", "keys": ["heroes"] },
+      { "icon": "land-banner", "keys": ["banner", "banners", "warden", "wardenFemale"] },
+      { "icon": "guild-mark", "keys": ["patronNone"] }
+    ],
     "texts": {
       "beastFell": "Bestia padła: {monster}. Ostatni cios: {name}.",
       "guardianFell": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}.",
@@ -1152,7 +1163,7 @@
     }
   },
   "rally": {
-    "$comment": "Róg zbiórki (1199 A, przyjęty przez autora na stronie ocen 19.11.2026; src/server/guild-rally.js; DECISIONS.md, „Róg zbiórki”): lider albo zastępca wyznacza godzinę zbiórki gildii, od razu albo o pełnej godzinie, najwyżej aheadHours godzin naprzód, najwyżej jedną zbiórkę na dzień (czasu polskiego, dzień jej początku). Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a Kronika (chronicle) pisze linijkę na czacie gildii. Przez minutes minut ataki członków na Bestię i strażnika Wyprawy biją power razy mocniej, a karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował. Kto nie zdąży, nic nie traci: ataki zostają mu na resztę dnia. Zbiórkę, która się jeszcze nie zaczęła, lider albo zastępca może odwołać. texts: słowa karty, powiadomienia i odpowiedzi gry; {…} wypełnia gra.",
+    "$comment": "Róg zbiórki (1199 A, przyjęty przez autora na stronie ocen 19.11.2026; src/server/guild-rally.js; DECISIONS.md, „Róg zbiórki”): lider albo zastępca wyznacza godzinę zbiórki gildii, od razu albo o pełnej godzinie, najwyżej aheadHours godzin naprzód, najwyżej jedną zbiórkę na dzień (czasu polskiego, dzień jej początku). Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a System pisze linijkę w Kronice (chronicle). Przez minutes minut ataki członków na Bestię i strażnika Wyprawy biją power razy mocniej, a karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował. Kto nie zdąży, nic nie traci: ataki zostają mu na resztę dnia. Zbiórkę, która się jeszcze nie zaczęła, lider albo zastępca może odwołać. texts: słowa karty, powiadomienia i odpowiedzi gry; {…} wypełnia gra.",
     "power": 1.3,
     "minutes": 60,
     "aheadHours": 24,
@@ -1161,7 +1172,7 @@
       "lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię i strażników biją o {percent}% mocniej.",
       "how": [
         "Lider albo zastępca wyznacza godzinę zbiórki: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
-        "Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a na czacie gildii pojawia się linijka Systemu.",
+        "Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a System wpisuje to do Kroniki w Sali Narad.",
         "Przez {minutes} minut ataki wszystkich członków na Bestię, strażnika Wyprawy i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował, także w Podboju.",
         "Kto nie zdąży, nic nie traci: ataki zostają mu na resztę dnia."
       ],
@@ -1963,10 +1974,10 @@
     "days": 7
   },
   "board": {
-    "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, shrine, Kącina, i forum, Forum gildii, tylko z GUILD_FORUM), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca (lineConquest, gdy jest w nim Podbój, lineForum, gdy jest w nim Forum). partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war, gdy nie toczy się już liga wojen, to same Krainy pod sztandarem, bo ligę zastępują Oblężenia (1382 A). Póki toczy się liga wylosowana przed Oblężeniami, część pokazuje ją jak dawna zakładka, pod nazwą zakładki. texts: słowa planszy; {…} wypełnia gra.",
+    "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, shrine, Kącina, forum, Forum gildii, tylko z GUILD_FORUM, i chronicle, Kronika), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca (lineConquest, gdy jest w nim Podbój, lineForum, gdy jest w nim Forum). partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war, gdy nie toczy się już liga wojen, to same Krainy pod sztandarem, bo ligę zastępują Oblężenia (1382 A). Póki toczy się liga wylosowana przed Oblężeniami, część pokazuje ją jak dawna zakładka, pod nazwą zakładki. texts: słowa planszy; {…} wypełnia gra.",
     "art": "guild-court",
     "places": [
-      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["members", "guild", "forum", "stall"], "line": "Członkowie, ogłoszenia, ranking i Kram", "lineForum": "Członkowie, ogłoszenia, Forum i Kram" },
+      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["members", "guild", "forum", "chronicle", "stall"], "line": "Członkowie, ogłoszenia, ranking, Kronika i Kram", "lineForum": "Członkowie, ogłoszenia, Forum, Kronika i Kram" },
       { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Opiekun tygodnia i głosowanie" },
       { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
@@ -1981,7 +1992,8 @@
       "shrine": "Kącina",
       "war": "Krainy",
       "conquest": "Podbój",
-      "forum": "Forum"
+      "forum": "Forum",
+      "chronicle": "Kronika"
     },
     "texts": {
       "lead": "Gród Twojej gildii. Stuknij miejsce, żeby do niego wejść.",

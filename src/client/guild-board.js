@@ -23,7 +23,7 @@
 // height, with the guild's name, the Sława and the list of the places
 // beside it, as the Osada's board has its title beside it. Under the crest and
 // the name stands what the guild says of itself (descriptions.js), where every
-// member comes by it.
+// member comes by it, and its newest announcement (guild-notice.js).
 
 import { guildBoardArt } from './art.js';
 import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
@@ -32,6 +32,7 @@ import { courtCrest } from './crest-window.js';
 import { described, openDescription } from './descriptions.js';
 import { fill, h, icon } from './dom.js';
 import { guildFameStrip } from './guild-fame-chest.js';
+import { noticeCard, offerNotice } from './guild-notice.js';
 import { lookAtWarLeague, warLeagueRunning } from './guild-war.js';
 import { BOARD_HEIGHT, BOARD_WIDTH, placeBox, placeDot, placeLabel } from './guild-board-art.js';
 import { leaveView, openView } from './history.js';
@@ -92,11 +93,13 @@ export function mountGuildBoard(container, { board, mounts, asked }) {
 }
 
 // The guild as the last look at the board told of it, so that the next one has
-// its name and its description at once and the court under them stays in place.
+// its name, its description and its newest announcement at once and the court under
+// them stays in place.
 let told = null;
 
-// The board: the guild's name, its description and the Sława tygodnia over the
-// court with its places, and on a computer the places' list beside it.
+// The board: the guild's name, its description, its newest announcement and the
+// Sława tygodnia over the court with its places, and on a computer the places' list
+// beside it.
 function mountCourt(container, board) {
   const { texts } = board;
   const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
@@ -126,15 +129,18 @@ function mountCourt(container, board) {
     lead.hidden = Boolean(description);
     fill(about, description ? described(description, change) : change);
   };
+  const newest = h('div', { class: 'guild-newest' });
   const drawGuild = (guild) => {
     fill(title, `${guild.name} `, guildTag(guild.tag));
     fill(named, courtCrest(guild), title);
     drawAbout(guild);
+    fill(newest, guild.notice && noticeCard(guild.notice));
   };
   if (told && told.tag === tag) drawGuild(told);
   const strip = guildFameStrip((guild) => {
     told = guild;
     drawGuild(guild);
+    offerNotice(guild.notice, () => newest.isConnected);
     // Its leader has its name to change (rename.js).
     if (guild.renaming) words.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
   });
@@ -168,7 +174,7 @@ function mountCourt(container, board) {
     board.places.map((place) => placeLink(place)),
   );
   const list = h('nav', { class: 'guild-board-list', 'aria-label': texts.places }, h('h2', { class: 'guild-board-list-title', text: texts.places }), h('ul', {}, board.places.map((place) => placeRow(board, place))));
-  fill(container, h('div', { class: `guild-board-view${shape}` }, h('div', { class: 'guild-board-side' }, heading, about, strip, list), map));
+  fill(container, h('div', { class: `guild-board-view${shape}` }, h('div', { class: 'guild-board-side' }, heading, about, newest, strip, list), map));
 
   // The dots follow what waits in the guild, asked for at once here.
   const redraw = () => {
