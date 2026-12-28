@@ -116,6 +116,31 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
         mounted.unmount();
       }
     });
+
+    // The author, 28.12.2026: „na komputerze Wieże nie działają, że nic nie da się kliknąć”:
+    // the way in ended the column beside the board, under the edge of a laptop's screen.
+    test('beside the board of a computer the way in, and why it waits, stand over the creatures', async () => {
+      const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+      const kept = new Map([['insight.layout', 'desktop']]);
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem() {}, removeItem() {} } });
+      globalThis.fetch = async () => new Response(JSON.stringify({ towers, floors: [next] }), { status: 200 });
+      try {
+        for (const [kind, reason] of [['none', null], ['exploring', 'Postać jest na wyprawie.']]) {
+          state.character = character(busyWith(kind));
+          const screen = globalThis.document.createElement('main');
+          const mounted = mountTowers(screen, { navigate() {} });
+          await settled();
+          const [panel] = screen.find((node) => node.classList.contains('tower-board-panel'));
+          const order = panel.childNodes.map((node) => ['tower-board-enter', 'tower-board-creatures'].find((name) => node.classList?.contains(name))).filter(Boolean);
+          assert.deepEqual(order, ['tower-board-enter', 'tower-board-creatures'], kind);
+          if (reason) assert.ok(panel.childNodes.find((node) => node.classList?.contains('tower-board-enter')).textContent.includes(reason));
+          mounted.unmount();
+        }
+      } finally {
+        if (storage) Object.defineProperty(globalThis, 'localStorage', storage);
+        else delete globalThis.localStorage;
+      }
+    });
   });
 });
 
