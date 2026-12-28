@@ -444,6 +444,10 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The guild's Sala Narad's (guild-hall.js).
       ...['members', 'forum', 'chronicle', 'stall'].map((id) => `guild-${id}`),
+      // The parts of the Rzemiosło and of the Jubilerstwo that have no other
+      // picture (screens/professions.js, inParts).
+      ...['scrolls', 'parts', 'storage'].map((id) => `workshop-${id}`),
+      ...['setting', 'transmute'].map((id) => `lapidary-${id}`),
       // The two of the guild's Tablica (guild-notice-board.js).
       ...data('guilds').board.places.find((place) => place.id === 'notice').parts.map((id) => `guild-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
