@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-gods-mage-male-5",
+  "tool": "pixellab generate-image-v2",
+  "description": "A calm young man, a mage of the old gods, riding, seen exactly from the side, facing right, with one single leg and one single boot in the whole picture. Face first, clean and clear, in strict profile: the same young man as in the portrait, handsome, clean-shaven, light natural skin, an upright forehead, a thin brown brow, one small dark brown eye with one tiny white glint, a straight small nose, a small closed mouth that lies behind the tip of the nose, a small rounded chin right under the mouth, a slim jaw, an ear, short brown hair. A narrow silver headband lies on his hair with two curved silver bull horns, both horns whole, empty room above their tips. A small compact figure of the size and the proportions of the grey mannequin: a head as big as the mannequin's on a body as small and slim as the mannequin's, 70 pixels from the top of the hair to the sole. He sits tall: an upright straight back, the head held high right above the shoulders on a visible neck, not leaning forward, not hunched. On the shoulders, well below the chin, lies a black bear fur mantle, and from it a heavy black cloak hangs straight down close behind him to the calf, calm, narrow, in one simple shape. A long dark green velvet robe with a thin silver embroidered edge, a silver clasp at the collar, open in the front over a white linen tunic to the knee with one band of dark red embroidery round the hem, a broad brown belt with an amber buckle, a dark boot. Astride a saddle that is not drawn, head, chest and hips turned fully to the right; both forearms forward, the two hands together on short reins that end just in front of them; no staff, no serpent, no weapon; the near upper leg level from the hip to the knee, the lower leg hanging straight down to one whole boot, toes pointing right; the far leg and the far boot are hidden and not drawn at all. Nothing under the rider, nothing cut off, isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-mage-male.png",
+      "usage": "the character's look: this same young man, his calm face with its straight nose and small chin, the short brown hair, the silver headband with two bull horns, the black fur mantle and cloak, the dark green robe with silver edges, the white tunic with the red hem, the belt with amber, the dark boots and all the colours, drawn the same way; not the standing pose, not the front view and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, the proportions and the size of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one single foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the proportions of head and body, the single leg and the size in pixels exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045327628983392
+  },
+  "images": 4
+}
