@@ -1614,8 +1614,8 @@ export function mountSettlement(container, { params = {} } = {}) {
     const trials = () => trialHallCards(data.trialHall, place, (hash) => (location.hash = hash));
     if (!labyrinthHere()) return trials();
     const parts = [
-      { id: 'labyrinth', name: t('Labirynt'), art: 'trial-labyrinth', guide: 'trial-hall-tab-labyrinth' },
-      { id: 'trials', name: t('Próby'), art: 'trial-trials', guide: 'trial-hall-tab-trials' },
+      { id: 'labyrinth', name: t('Labirynt'), wide: '/art/places/labyrinth.png', at: '50% 50%', guide: 'trial-hall-tab-labyrinth' },
+      { id: 'trials', name: t('Próby'), wide: placeArt('trial-hall'), at: '84% 50%', guide: 'trial-hall-tab-trials' },
     ];
     return h('div', { class: 'stack' }, partRow(parts, { open: trialHallTab, label: place.name, onPick: pickTrialHallTab }), trialHallTab === 'labyrinth' ? labyrinthPanel() : trials());
   }

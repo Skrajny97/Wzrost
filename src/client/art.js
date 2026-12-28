@@ -1102,13 +1102,11 @@ export const SPRITES = {
       // The Tablica zleceń's two (settlement.js).
       'board-orders',
       'board-wanted',
-      // The parts of the Karczma, the Sala prób, the Chata zielarki and the Garbarnia
+      // The parts of the Karczma, the Chata zielarki and the Garbarnia
       // (part-row.js).
       'tavern-mug',
       'tavern-companions',
       'tavern-food',
-      'trial-labyrinth',
-      'trial-trials',
       'herbalist-buy',
       'herbalist-sell',
       'tannery-buy',

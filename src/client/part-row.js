@@ -13,8 +13,9 @@ import { formatNumber } from './format.js';
  * art/squares by its id; where there is one, `count`, how much waits there, in the picture's
  * corner (none for 0), `dot`, the words of a gold dot in the other corner, `said`, its name
  * for a screen reader when the name and the count do not say it, and `guide`, the narrator's
- * mark (data-guide).
- * @typedef {{ id: string, name: string, art: string, count?: number, dot?: string | null, said?: string | null, guide?: string | null }} Part
+ * mark (data-guide). A part with a scene of its own among the places has its address in `wide`
+ * in place of `art`, and `at`, which part of it the tile shows (as object-position).
+ * @typedef {{ id: string, name: string, art?: string, wide?: string | null, at?: string | null, count?: number, dot?: string | null, said?: string | null, guide?: string | null }} Part
  */
 
 /**
@@ -35,8 +36,8 @@ export function partRow(parts, { open, label, onPick }) {
     onPick(id);
     document.querySelector(`.part-row [data-part="${id}"]`)?.focus({ preventScroll: true });
   };
-  const tile = ({ id, name, art, count = 0, dot = null, said = null, guide = null }) => {
-    const scene = squareArt(art);
+  const tile = ({ id, name, art, wide = null, at = null, count = 0, dot = null, said = null, guide = null }) => {
+    const scene = wide ?? squareArt(art);
     const words = [said ?? (count > 0 ? `${name}: ${formatNumber(count)}` : name), dot].filter(Boolean).join(', ');
     return h(
       'button',
@@ -44,7 +45,7 @@ export function partRow(parts, { open, label, onPick }) {
       h(
         'span',
         { class: 'part-row-scene' },
-        scene && h('img', { class: 'part-row-art', src: scene, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }),
+        scene && h('img', { class: 'part-row-art', src: scene, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false', style: at ? { objectPosition: at } : {} }),
         dot && h('span', { class: 'community-dot' }),
         count > 0 && h('span', { class: 'part-row-count', text: formatNumber(count) }),
       ),
