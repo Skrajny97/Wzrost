@@ -194,6 +194,7 @@ const SCREENS = [
   '#/profesje',
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   // A queue of orders in the Profesje (3197): one that stands, with orders of
   // the longest names, and the steps of a new order.
@@ -309,7 +310,7 @@ const SCREENS = [
 // the camp's buildings, the shop's other tabs, the Wgląd.
 const MORE = [
   '#/postac/ewolucja/drzewko',
-  ...['zielarstwo', 'alchemia', 'rzemieslnictwo', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
+  ...['zielarstwo', 'alchemia', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
   ...['sawmill', 'quarry', 'mine', 'midas-lake', 'campfire', 'loot-shed'].map((one) => `#/oboz/${one}`),
   ...['stable', 'tavern/food', 'trial-hall/labyrinth'].map((one) => `#/osada/${one}`),
   '#/wymiana',
@@ -338,6 +339,7 @@ const TRANSLATED = new Set([
   '#/postac/rdzen',
   '#/profesje',
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   '#/profesje/kolejka/postac',
   '#/profesje/kolejka/postac/nowe',
@@ -469,6 +471,9 @@ const FOLDS = {
   // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
   '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
+  // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
+  '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
+  '#/profesje/jubilerstwo': '.folding-row:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
@@ -547,18 +552,22 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
     pocket('Przedmioty'),
   ],
+  // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
+  '#/profesje/rzemieslnictwo': [said('Zwoje'), { name: said('Wymiana części'), tap: '[data-part="exchange"]' }, said('Przechowalnia')],
   // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first
   // place of an item, then its first known item; then the box of the
   // character's level off, for the slider of the jewellery's level (#321,
   // 13.12.2026); its Przechowalnia, with „Gotowe przedmioty trafiają:” at
-  // „Do plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
-  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
+  // „Do plecaka” and the line under it (30.11.2026), its Przemiana, then
+  // „Oprawianie”: the figure and „Z plecaka” under it (20.11.2026), last, for
+  // its sheet.
   '#/profesje/jubilerstwo': [
     { name: said('Miejsce przedmiotu'), tap: '.craft-steps .craft-step-tile' },
     { name: said('Przedmiot'), tap: '.craft-steps .craft-item-pick[data-pattern]' },
     { name: said('Poziom biżuterii'), tap: '#jewel-top-level' },
     said('Przechowalnia'),
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
+    said('Przemiana'),
     said('Oprawianie'),
   ],
   // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
