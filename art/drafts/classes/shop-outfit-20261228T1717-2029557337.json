@@ -1,0 +1,14 @@
+{
+  "id": "shop-outfit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an elegant dark blue robe with golden trim and a fur collar hanging on a wooden stand, no person, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023165052539401584
+  },
+  "images": 1
+}
