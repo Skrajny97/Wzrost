@@ -54201,6 +54201,91 @@ button.siege-tag {
   }
 }
 
+/* The row of the other windows (pockets.js): the pockets share it evenly, up
+   to 72 px each, but one whose count needs more room takes it from those that
+   have some to spare, so that "23,4 tys." stands on one line beside pockets
+   of "26" and "113". Where there is none left to take, the unit goes under the
+   number, as in the Plecak, and no pocket is narrower than an even share. */
+.bag-pockets--fit {
+  grid-auto-columns: auto;
+  justify-content: stretch;
+  min-width: 0;
+  max-width: calc(var(--pockets) * 78px - 6px);
+}
+
+.bag-pockets--fit .bag-pocket {
+  padding-inline: 0;
+}
+
+/* English writes it without a space ("600.4k"), so there the unit may go down
+   only by breaking the word. */
+.bag-pockets--fit .bag-pocket-count {
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* On a computer the pictures' boxes are as wide as such a count, so that the
+   pockets are all alike. */
+:root[data-layout='desktop'] .bag-pockets--fit .bag-pocket-art {
+  width: 44px;
+}
+
+/* The Skrzynia Konta's nine in a row on a phone. */
+@media (max-width: 480px) {
+  .chest-pockets {
+    gap: 4px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 383px) {
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 19px;
+    height: 26px;
+  }
+}
+
+/* So that "600,4" stays whole there and only its unit goes down. */
+@media (max-width: 359px) {
+  .chest-pockets .bag-pocket-count {
+    font-size: 9.5px;
+  }
+}
+
+/* A page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .chest-pockets {
+    gap: 3px;
+  }
+
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 16px;
+    height: 22px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    padding-inline: 0;
+    font-size: 9px;
+  }
+}
+
 /* The pack's tiles spread over its width, each on its rarity's glow; the
    tiles to mark for the scrapper keep their own grid. */
 .bag--pack .bag-grid:not(.salvage-grid) {
