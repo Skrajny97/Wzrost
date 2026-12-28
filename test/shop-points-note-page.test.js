@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { NO_SPACE } from './helpers/shop-page.js';
 
 const page = narratorPage();
 const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
@@ -26,7 +27,7 @@ const cosmetics = data('cosmetics');
 const winter = data('winter');
 
 const NOTHING = { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, form: null, campStyle: null, nameFromFrame: false };
-const hero = { id: 1, name: 'Ala', classId: 'warrior', appearance: 'female', skin: 'tan', systemPoints: 67, features: [], formLooks: [], cosmetics: NOTHING };
+const hero = { id: 1, name: 'Ala', classId: 'warrior', appearance: 'female', skin: 'tan', systemPoints: 67, ...NO_SPACE, features: [], formLooks: [], cosmetics: NOTHING };
 const payments = { provider: 'google-play', web: 'stripe', currency: 'PLN', packs: [], purchases: [], blocked: false };
 
 const stored = new Map();
@@ -45,7 +46,7 @@ before(async () => {
   };
   page.state.content = {
     ...page.state.content,
-    cosmetics: { items: cosmetics.items, texts: cosmetics.texts },
+    cosmetics: { items: cosmetics.items, space: cosmetics.space, texts: cosmetics.texts },
     winter: { texts: winter.texts },
     skins: { default: 'light', tones: [{ id: 'light', drawn: false }, { id: 'tan', drawn: false }] },
     evolutionArt: { forms: {}, skills: {} },

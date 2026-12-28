@@ -25,7 +25,8 @@
 
 import data from '../../data/insight-talks.json' with { type: 'json' };
 import { lookOfRow } from './characters.js';
-import { chatRole, cleanText, moderateChat, mutedText, reported, shownText, translated, writerHidden } from './chat.js';
+import { playersText } from './chat-guard.js';
+import { chatRole, moderateChat, mutedText, reported, shownText, translated, writerHidden } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { englishOn } from './features.js';
@@ -302,15 +303,16 @@ const topicRead = (db, userId, id, postId) =>
 // --- What is written ---------------------------------------------------------
 
 // A title in one line and a post with its lines, as the chat keeps words
-// (cleanText): the rude ones starred, no links but the author's in his posts.
-function titleOf(raw) {
+// (playersText): the rude ones starred, no links but the author's in his posts.
+// `topic`: its number, for the moderation; a new one has none yet.
+async function titleOf(who, topic, raw) {
   const { min, max } = rules.title;
   const line = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim() : '';
   const { length } = [...line];
   if (length < min || length > max) throw new ApiError(400, 'invalid_title', `Tytuł musi mieć od ${min} do ${max} znaków.`);
-  return cleanText(line, { talk: max });
+  return playersText(who, talkChannel(topic), line, { talk: max });
 }
-const textOf = (raw, author) => cleanText(raw, { admin: author, talk: author ? rules.authorPost : rules.post });
+const textOf = (who, topic, raw) => playersText(who, talkChannel(topic), raw, { admin: who.author, talk: who.author ? rules.authorPost : rules.post });
 
 // The account wrote no post here since ?: how often one may write. The author
 // is not held to it.
@@ -327,8 +329,8 @@ export async function openTopic(context) {
   const section = sectionOf(body.section);
   requireWriter(who);
   if (section === 'news' && !author) throw new ApiError(403, 'author_only', 'Zapowiedzi pisze tylko autor gry.');
-  const title = titleOf(body.title);
-  const text = textOf(body.text, author);
+  const title = await titleOf(who, 'new', body.title);
+  const text = await textOf(who, 'new', body.text);
   const writer = who.guest ? await guestWrites(db, who) : character.id;
   const [made, sent] = await db.batch([
     db
@@ -372,7 +374,7 @@ export async function answerTopic(context) {
     throw topic.section === 'news' ? new ApiError(403, 'author_only', 'Zapowiedzi pisze tylko autor gry.') : new ApiError(409, 'closed', 'Autor zamknął ten temat.');
   };
   standing(who.read[0].results[0]);
-  const text = textOf(body.text, author);
+  const text = await textOf(who, id, body.text);
   const channel = talkChannel(id);
   const writer = who.guest ? await guestWrites(db, who) : character.id;
   const [sent, , , hides, posts] = await db.batch([
@@ -428,8 +430,8 @@ export async function editPost(context) {
   const post = await postNamed(who, body.post);
   if (post.user_id !== userId) throw new ApiError(403, 'not_own', 'Poprawić możesz tylko własny wpis.');
   if (!mayEdit(post, author, now)) throw new ApiError(403, 'too_late', `Wpis można poprawić tylko przez ${rules.editMinutes} minut po wysłaniu.`);
-  const title = post.opening ? titleOf(body.title) : null;
-  const text = textOf(body.text, author);
+  const title = post.opening ? await titleOf(who, post.topic_id, body.title) : null;
+  const text = await textOf(who, post.topic_id, body.text);
   const [changed] = await db.batch([
     db
       .prepare('UPDATE chat_messages SET text = ?, edited_at = ? WHERE id = ? AND user_id = ? AND hidden_at IS NULL AND NOT EXISTS (SELECT 1 FROM chat_reports WHERE message_id = ? AND closed_at IS NULL)')

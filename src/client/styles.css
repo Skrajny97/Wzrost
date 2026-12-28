@@ -7712,41 +7712,10 @@ a.camp-level-button {
   height: 48px;
 }
 
-/* A thing of a chest in a row: its words beside its picture, and what one
-   does with it (the Skrzynia Gildii's items and those of the bag to put in,
-   guild-chest.js). */
+/* The picture of a chest or of the Plecak by its name (chest-panes.js). */
 .chest-art .sprite {
   width: 40px;
   height: 40px;
-}
-
-.chest-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chest-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.chest-item {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.chest-item--bag {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
 }
 
 .chest-note {
@@ -11495,6 +11464,15 @@ a.camp-level-button {
 
 .chat-report-text {
   overflow-wrap: anywhere;
+}
+
+/* What the automat did not send of an account it silenced, one under another. */
+.chat-refusals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .chat-report-actions {
@@ -18073,10 +18051,9 @@ button.farm-plot {
   font-size: 13px;
 }
 
-/* A dot on the Sklep Systemu's stall, and on its „Limitowane”, while some of
-   its goods sold only until some day are new to the player. */
-.system-shop--ready::after,
-.shop-limited--ready::after {
+/* A dot on the Sklep Systemu's stall, while some of its goods sold only until some
+   day are new to the player. */
+.system-shop--ready::after {
   content: '';
   position: absolute;
   top: 0;
@@ -18086,11 +18063,6 @@ button.farm-plot {
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--bg-deep);
-}
-
-.shop-limited--ready::after {
-  top: 6px;
-  right: 6px;
 }
 
 /* The settings' gear with a dot when bug reports wait for the author, and
@@ -32942,6 +32914,7 @@ p.gmap-sheet-line {
    the frames' own size, 120 × 160. */
 .shop-points {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin: 0;
@@ -32955,71 +32928,9 @@ p.gmap-sheet-line {
   color: var(--system);
 }
 
-/* Six tabs in two rows, three over three, with a line between the rows and
-   none at the start of a row; narrower padding, so "Wierzchowiec" fits. */
-.shop-tabs {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.shop-tabs .segmented-option {
-  padding: 0 4px;
-}
-
-.shop-tabs > :nth-child(3n + 1) {
-  border-left: 0;
-}
-
-.shop-tabs > :nth-child(n + 4) {
-  border-top: 1px solid var(--system-line);
-}
-
-/* With the Rozszerzenia (1635) and the Obóz (#292), nine tabs in three
-   rows: Skórki, Obóz and Rozszerzenia the thirds of the third, as the rows
-   above; without Skórki, Obóz and Rozszerzenia its halves; a tab alone in
-   it, across it. */
-.shop-tabs {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.shop-tabs > * {
-  grid-column: span 2;
-}
-
-.shop-tabs > :nth-child(7):last-child {
-  grid-column: 1 / -1;
-}
-
-.shop-tabs > :nth-child(7):nth-last-child(2),
-.shop-tabs > :nth-child(8):last-child {
-  grid-column: span 3;
-}
-
-/* „Limitowane” (limited-goods.js) across the top of the tabs while
-   something is sold only until some day, in gold: in one frame with them. */
-.shop-limited {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  border-color: rgba(217, 180, 90, 0.75);
-}
-
-.shop-limited + .shop-tabs {
-  border-top: 0;
-}
-
-.shop-limited .segmented-option {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: linear-gradient(180deg, rgba(217, 180, 90, 0.16), rgba(217, 180, 90, 0.05));
-  color: var(--gold);
-}
-
-.shop-limited .segmented-option[aria-pressed='true'] {
-  background: linear-gradient(180deg, rgba(217, 180, 90, 0.36), rgba(217, 180, 90, 0.18));
-  color: #ffe6a6;
+/* On one line; on the smallest phones "Jak to działa?" goes under it. */
+.shop-points > :is(span, strong) {
+  white-space: nowrap;
 }
 
 /* Until when an item can be bought, under its name; in the last days in
@@ -33136,13 +33047,6 @@ p.gmap-sheet-line {
     box-shadow 600ms;
 }
 
-.shop-item--pointed {
-  border-color: var(--system);
-  box-shadow:
-    0 0 0 1px var(--system),
-    0 0 20px rgba(143, 227, 239, 0.3);
-}
-
 /* The way from a queue to its longer one in the Sklep Systemu
    (space-offers.js, spaceRow): one look in the Obóz and in the Profesje, the
    whole row to tap. */
@@ -33212,6 +33116,152 @@ p.gmap-sheet-line {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The Sklep Systemu's parts (screens/shop.js): „Limitowane” and „Przecenione” as pictures
+   (part-row.js) over the pockets of the others, five in a row on a phone and all nine
+   where they fit. */
+.shop-sections {
+  display: grid;
+  gap: 12px;
+}
+
+.bag-pockets.shop-pockets {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (min-width: 620px) {
+  .bag-pockets.shop-pockets {
+    grid-template-columns: repeat(var(--pockets), minmax(0, 1fr));
+  }
+}
+
+.shop-pockets .bag-pocket-art,
+.shop-pockets .shop-part-art {
+  width: 40px;
+  height: 40px;
+}
+
+.shop-pockets .bag-pocket-name {
+  font-size: clamp(10.4px, 2.85vw, 12px);
+  letter-spacing: -0.01em;
+}
+
+.shop-points > .how {
+  margin-left: auto;
+}
+
+/* „Darmowe” and „Płatne” with the character itself on their pictures, and why there is
+   nothing in one of them. */
+.part-row-figure {
+  width: 100%;
+}
+
+.part-row-off {
+  font-size: 12px;
+}
+
+/* The goods, two in a row on a phone: how each looks, its name, until when it is sold, and
+   its price or that the character has it. */
+.shop-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 168px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-good {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(10, 8, 6, 0.45);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shop-good--worn {
+  border-color: var(--system-line);
+}
+
+.shop-good-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 160px;
+}
+
+.shop-good-art > img {
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.shop-good-icon {
+  width: 96px;
+  height: 96px;
+}
+
+.shop-good-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.shop-good > .shop-until {
+  font-size: 12px;
+  text-align: left;
+}
+
+/* The price and what the character has stand at the tile's foot, in one line along the row. */
+.shop-good > .shop-price {
+  justify-content: center;
+  margin-top: auto;
+}
+
+.shop-good .price-lowest {
+  flex: 0 0 100%;
+  text-align: center;
+}
+
+.shop-good-state {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: auto;
+  color: var(--leaf);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+/* A good's card in its window: the window is its frame, and the cross has its corner. */
+.shop-items--one > li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.shop-items--one :is(.shop-item-name, .camp-style-name) {
+  padding-right: 44px;
+  font-size: 20px;
+}
+
+.shop-items--one .shop-item-text > .button,
+.shop-items--one .camp-style-action {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
 }
 
 /* "Kup Punkty Systemu" by the points (screens/shop.js) and the page of the
@@ -34461,6 +34511,37 @@ p.gmap-sheet-line {
   .shop-show {
     width: 248px;
   }
+}
+
+/* In its window the cross stands over the picture's dark corner, far from the name. */
+.sheet-body:has(> .shop-items--one) .sheet-close {
+  z-index: 1;
+}
+
+.shop-items--one .shop-item--epic .shop-item-name {
+  padding-right: 0;
+}
+
+/* Its tile among the others: across the whole row, the character as large as on the card. */
+.shop-goods-wide {
+  grid-column: 1 / -1;
+}
+
+.shop-goods-wide .shop-good-art {
+  height: auto;
+}
+
+.shop-goods-wide .shop-show {
+  width: 100%;
+}
+
+.shop-goods-wide .shop-good-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 20px;
 }
 /* [/Epickie skórki] */
 
@@ -36375,29 +36456,6 @@ p.gmap-sheet-line {
   }
 }
 
-/* The Sklep's tabs on narrow phones: the longest names ("Wierzchowiec") stay
-   inside their cells (tools/layout-check.cjs, 5.11.2026). */
-@media (max-width: 400px) {
-  .shop-tabs .segmented-option {
-    padding: 0 3px;
-    letter-spacing: 0.02em;
-  }
-}
-
-@media (max-width: 340px) {
-  .shop-tabs .segmented-option {
-    font-size: 12px;
-    letter-spacing: 0;
-  }
-}
-
-@media (max-width: 309px) {
-  .shop-tabs .segmented-option {
-    padding: 0 1px;
-    font-size: 11px;
-  }
-}
-
 /* "Przerwij budowę" under the build under way, at its own width. */
 .build-stop {
   align-self: flex-start;
@@ -36651,50 +36709,25 @@ p.gmap-sheet-line {
   color: var(--system-text);
 }
 
-/* The Skrzynia Gildii (guild-chest.js): the chest's picture with its count
-   and what waits for the character, the items as in the Skrzynia Konta
-   (those for the character lit at the edge), "Włóż z plecaka" and the log
-   of the last moves; in "Włóż" the members to pick in a scrolling box. */
-.guild-stash p {
-  margin: 0;
-}
-
-.guild-stash .how-more > p + p {
-  margin-top: 6px;
-}
-
-.guild-stash-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.guild-stash-counts {
+/* The Skrzynia Gildii (guild-chest.js) in the pockets, panes and tiles of the
+   Skrzynia Konta (.chest-body): a dot on a pocket where something waits for the
+   character, how much waits by the pocket's name, whom a thing waits for under
+   its tile, and under the panes the rows of "Ostatnie ruchy" and "Jak to
+   działa?"; in "Włóż" the members to pick in a scrolling box. */
+.guild-stash {
   display: grid;
-  gap: 2px;
+  gap: 12px;
   min-width: 0;
 }
 
-.guild-stash-count {
-  color: var(--system-text);
-  font-family: var(--font-system);
-  font-size: 14px;
+:where(.guild-stash) p {
+  margin: 0;
 }
 
-.guild-stash-waiting {
-  color: var(--gold);
-  font-weight: 700;
+.guild-stash .chest-body {
+  margin-top: 0;
 }
 
-.guild-stash-list {
-  margin: 4px 0;
-}
-
-/* "Wszystko" / "Dla Twojej klasy" and "Sortuj:" over the chest's items
-   (#421). */
-/* The chest's pockets, the Plecak's (.bag-pockets), over the whole card, with
-   a dot where something waits for the character. */
 .guild-stash-pockets {
   grid-auto-columns: minmax(0, 1fr);
 }
@@ -36714,37 +36747,54 @@ p.gmap-sheet-line {
   box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.9);
 }
 
-.guild-stash-goods {
-  display: grid;
-  gap: 10px;
+/* By the pocket's name, clear of the tab on the screen's right edge. */
+.guild-stash-waiting {
+  margin: 0 auto 0 0;
+  color: var(--gold);
+  font-weight: 700;
 }
 
-.guild-stash-tools {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
+/* The pocket's name, how much waits and "Sortuj:" in one line where they fit. */
+.guild-stash-line {
+  column-gap: 14px;
 }
 
-.guild-stash-tools .bag-sort {
-  margin: 0;
+/* "Weź zaznaczone" and the chip "Dla Twojej klasy" in one row. */
+.guild-stash-actions {
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
-.guild-stash-row--yours {
-  margin-left: -8px;
-  padding-left: 6px;
-  border-left: 2px solid var(--gold);
-}
-
-.guild-stash-row .button,
-.guild-stash-waits {
+.guild-stash-actions .market-filter {
   flex: none;
 }
 
-.guild-stash-waits {
-  max-width: 40%;
+/* What waits for another member: its name under the tile, so in wider places. */
+.guild-stash .chest-pane .bag-grid:not(.salvage-grid):has(.guild-stash-for) {
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+}
+
+.guild-stash .bag-grid > li:has(.guild-stash-for) {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.guild-stash-for {
+  overflow: hidden;
+  max-width: 100%;
   color: var(--text-muted);
-  font-size: 13px;
-  text-align: right;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guild-stash-names {
+  flex: none;
+  text-align: center;
 }
 
 .guild-stash-sheet-note {
@@ -36792,6 +36842,14 @@ p.gmap-sheet-line {
   color: var(--rarity, var(--text));
   font-family: var(--font-world);
   font-weight: 700;
+}
+
+/* On the parchment of its window a rarity's colour is darker, so that the
+   lightest are read too, and the brightest one's shine is ink. */
+.order-window .guild-stash-move-item,
+.order-window .guild-stash-move-item[data-shine] {
+  background: none;
+  color: color-mix(in srgb, var(--rarity, #2b1d0e) 55%, #2b1d0e);
 }
 
 .guild-stash-move-who {

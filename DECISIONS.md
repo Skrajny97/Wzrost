@@ -5966,7 +5966,7 @@ Autor: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną wraz z 
 
 ## Skrzynia Gildii: sortowanie i filtr klasy (#421, 17.12.2026, od 0.7.97)
 
-Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju i rzadkości oraz filtr „Dla Twojej klasy”.
+Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju i rzadkości oraz filtr „Dla Twojej klasy”. *Oba przełączniki są od 0.8.102 jednym przyciskiem, a „Sortuj:” jest wspólne z Plecakiem: zob. „Skrzynia Gildii w kieszeniach i kafelkach”.*
 
 1. **Nad przedmiotami dwa przełączniki, jak kategorie na Targowisku**: „Wszystko” i „Dla Twojej klasy”, każdy z liczbą przedmiotów. „Dla Twojej klasy” zostawia tylko przedmioty, które klasa postaci może nosić, także te, które założy dopiero od wyższego poziomu. Partie towarów ze Spiżarni nie są ekwipunkiem, więc filtr je chowa (brakujący szczegół).
 2. **Pod nimi „Sortuj: Kolejność / Rodzaj / Rzadkość”**, te same przyciski co w Plecaku (`sortButtons`, `itemOrder` w `src/client/screens/character.js`). Kolejność to dotychczasowa kolejność skrzyni. W każdym sortowaniu przedmioty czekające na postać zostają na początku, a towary ze Spiżarni idą na koniec (brakujący szczegół).
@@ -22860,7 +22860,7 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 
 ## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
 
-Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”. *Od 0.8.102 suwak stoi na karcie rzeczy, także przy jednej sztuce: zob. „Skrzynia Gildii w kieszeniach i kafelkach”.*
 
 1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
 2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
@@ -24740,10 +24740,18 @@ Autor: „Co dają też Punkty Wystroju? Musimy sprawić by coś dawały”. Do 
 
 Autor: „Na starym wyglądzie i obozie przyszłości ogólnie te zewnętrzne zmiany jeśli chodzi o chatę nie działają, a muszą”, a przy Rzeźbionej Chacie: „Tylko jeszcze wersja pod Obóz przyszłości i Stary Obóz są potrzebne i trzeba te zasadę dopisać pod każdy budynek Obozu jak coś się z zewnątrz ma zmieniać”.
 
-1. **Zasada dla każdego budynku Obozu.** Gdy budynek może zmienić się z zewnątrz, ta zmiana ma rysunek na każdej planszy: na nowej (latem i pod śniegiem), w Obozie przyszłości i na „Starym Obozie”, na każdym poziomie budynku. Na wszystkich wchodzi do gry w tym samym wdrożeniu, a nowy „Wygląd Obozu” w Sklepie Systemu od razu dostaje takie rysunki. Pilnuje tego test w `test/camp-board.test.js`, a `tools/camp-board-art.py` i `tools/old-camp-art.py` stają, gdy któregoś brakuje.
+1. **Zasada dla każdego budynku Obozu.** Gdy budynek może zmienić się z zewnątrz, ta zmiana ma rysunek na każdej planszy: na nowej (latem i pod śniegiem), w Obozie przyszłości i na „Starym Obozie”, na każdym poziomie budynku. Na wszystkich wchodzi do gry w tym samym wdrożeniu, a nowy „Wygląd Obozu” w Sklepie Systemu od razu dostaje takie rysunki. Pilnuje tego test w `test/camp-board.test.js`, a `tools/camp-board-art.py` i `tools/old-camp-art.py` stają, gdy któregoś brakuje. Z Obozem przyszłości w starym stylu (niżej) będzie to pięć stylów. Autor: „Czyli to oznacza robienie wszystkich nowości (w tym Chaty) ktore zmieniaja wygląd Obozu w (póki co) przynajmniej 5 stylach” (28.12.2026).
 2. **Chata** pokazuje strzechę, czerwoną dachówkę, bielone ściany i rzeźbienia wszędzie, na każdej planszy po jej swojemu. W Obozie przyszłości to ten sam nowoczesny dom z dachem ze złotego włókna, z czerwonymi panelami, z białym tynkiem i drewnianymi słupami albo z rzeźbionymi deskami pełnymi światełek. Na „Starym Obozie” to stary dom z bali. Śniegu na domu na tych dwóch planszach nie ma, jak dotąd.
 3. **Gdzie to widać:** na planszy Obozu i Warowni, na ekranie samego budynku i w oknie wyboru, które przymierza wygląd na tej planszy, którą postać ma (`houseInCamp` w `src/client/camp-board.js`, `houseOnGlade` w `src/client/camp-art.js`). Gość ogląda Chatę w przekroju, a ten jest jeden dla wszystkich Obozów, z dachem i ścianami gospodarza.
 4. **Rysunki.** Rzeźbioną Chatę i strzechę na obu planszach oraz bielone ściany na starej narysował PixelLab (`house-carved-future`, `house-carved-old`, `house-thatch-future`, `house-thatch-old`, `house-white-old` w `art/prompts.json` na gałęzi roboczej), każdą na szkicu po domu z tej planszy, więc na każdym poziomie to nadal ten sam dom. Czerwone dachy oraz tynk w Obozie przyszłości to ten sam dom przemalowany. Źródła leżą w `art/references/camp5/board/future` i `art/references/fortress`, a każdy rysunek ma wymiary zwykłego domu z tego poziomu.
+
+## Na później: Obóz przyszłości w starym stylu (autor, 28.12.2026)
+
+Autor: „Trzeba dać też opcję włączenia Obozu przyszlości w starym stylu tym co go kupili, zapisz to na później”.
+
+1. Kto kupił Obóz przyszłości, włączy jego dawny wygląd (sprzed 0.8.96) bez dopłaty. Rysunki dawnej planszy są w grze: `camp-future`, `board-future`, `board-tall-future` i `board-fortress-future`.
+2. Brakuje na niej Chaty: pięć wyglądów z zewnątrz na pięciu poziomach, czyli 25 rysunków (zob. „Zmiana budynku z zewnątrz: na każdej planszy Obozu”).
+3. Najpierw makieta na stronie ocen.
 
 ## Rozmowy z autorem: wygląd trzech zakładek (3761, przyjęte 28.12.2026, od 0.8.100)
 
@@ -24997,3 +25005,69 @@ Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemios
 5. **Skąd obrazek:** raport zapisuje tylko nazwę miejsca w języku z dnia zapisu, więc serwer dopisuje do listy id regionu (`area`) i Wieży (`tower.id`), szukając nazwy po polsku i po angielsku (`placed` w `src/server/reports.js`). Dzięki temu obrazki mają też stare raporty, a dla miejsca, którego już nie ma, stoi obrazek Eksploracji.
 6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
 7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.
+
+## Czat: automat, który pilnuje zasad (28.12.2026, od 0.8.102)
+
+Czat miał dotąd tylko gwiazdki zamiast wulgaryzmów, zgłoszenia graczy i moderatorów. 28.12.2026 autor zgodził się na automat w trzech punktach: rasizmu, erotyki i gróźb czat w ogóle nie wysyła, po kilku takich próbach wycisza, a zdania bez zakazanych słów ocenia sztuczna inteligencja i podejrzane kładzie przed moderacją. Ten rozdział opisuje dwa pierwsze.
+
+1. **Czego czat nie wysyła.** Trzy rodzaje: obrażanie ludzi za to, kim są (pochodzenie, wiara, orientacja) i pochwała nazizmu; erotyka; groźby wobec prawdziwego człowieka, namawianie do zrobienia sobie krzywdy i przemoc seksualna. Zwykłe wulgaryzmy zostają, jak były: gwiazdki. Listy, polska i angielska, stoją w `data/chat.json` (`guard`) i obie działają zawsze, w każdym kanale.
+2. **W tej grze prawie każde słowo jest niewinne** („zabić bossa”, „spalimy wam gród”, „pedał gazu”), więc wzory to głównie całe zwroty, a pojedyncze słowa tylko takie, które nic innego nie znaczą. Kto grozi, musi zahaczyć o prawdziwe życie: „Zabiję Cię na Arenie” przechodzi, to samo „w realu” nie. Zwykłe zwroty, które tylko przypominają zakazane, mają własną listę (`allowed`) i idą przed zakazami.
+3. **Ukrywanie nic nie daje:** cyfry i znaki zamiast liter, brak polskich znaków, powtórzone litery, litery innych alfabetów, kropki i myślniki w środku, słowo rozcięte odstępem albo przeliterowane („z a b i j”). Automat czyta litery tak samo jak filtr nazw (`src/engine/names.js`), więc drugiej takiej tabeli nie ma. Liczba, także z jednostką („53x”, „1488 złota”), nic nie mówi, a adres w linku lidera to nie słowa.
+4. **Sprawdzone na zwykłych słowach.** Test ma 346 zwykłych zdań po polsku i po angielsku oraz wszystkie teksty gry i żadnego nie wolno odrzucić. Poza testem listy przeszły przez 3,6 mln form słownika polskiego, 275 tys. słów angielskich, dwie listy częstości (775 tys. słów z prawdziwych tekstów) i wszystkie pary zwykłych słów, które po sklejeniu dałyby zakazane („ci oto”, „wagi na”). Nowy wzór: najpierw zdania do `test/helpers/ordinary-talk.js`, potem wzór.
+5. **Jedno wejście.** Każdy tekst dla innych graczy idzie przez `playersText` (`src/server/chat-guard.js`): kanały, prywatne rozmowy, gildia, przymierze, Weterani, Forum, komentarze pod „Co nowego?”, Rozmowy z autorem, opisy, księga gości i słowa przy zgłoszeniu do gildii. Pilnuje tego test: słowa czyści tylko czat, a kto zapisuje wiadomość gracza, bierze ją stąd.
+6. **Co widzi piszący.** Jedno zdanie, dlaczego, i co dalej: „Tego tu nie napiszesz, bo te słowa obrażają ludzi za to, kim są. To druga taka próba w ciągu godziny. Po trzeciej czat wyciszy Cię na godzinę.” Tekst zostaje w polu, więc można go poprawić. Długie komunikaty w dymku stoją teraz dłużej, tyle, ile trwa ich przeczytanie (w całej grze).
+7. **Wyciszenie.** Trzecia próba w ciągu godziny wycisza konto na godzinę, a następna w ciągu doby na dobę. Brakujące szczegóły, rozstrzygnięte najprościej:
+    - doba liczy się od końca ostatniego wyciszenia przez automat, więc kto wróci po dobie ciszy i zaraz zacznie znowu, dostaje kolejną dobę;
+    - te same słowa wysłane drugi raz w ciągu godziny to jedna próba, żeby podwójne stuknięcie nikogo nie wyciszyło;
+    - w czasie wyciszenia próby się nie liczą, także te wysłane w tej samej chwili co trzecia;
+    - na stałe wycisza tylko człowiek; automat nie skraca ani nie rusza wyciszenia, które ustawił człowiek.
+8. **Autor i moderatorzy.** Słów autora automat nie odrzuca. Moderatorowi odrzuca, ale jego prób nie liczy i nigdy go nie wycisza. Weteran nie ma władzy moderacji, więc jest dla automatu zwykłym graczem.
+9. **Okno moderacji.** Pod zgłoszonymi wiadomościami stoją „Wyciszone przez automat”: kto, każda odrzucona próba z miejscem, godziną i rodzajem, i do kiedy trwa cisza. Konto jest na liście raz i liczy się do „Zgłoszenia czekają: N”, dopóki ktoś nie zdecyduje: „Słusznie” (zdejmuje z listy), „Cofnij wyciszenie” (to była pomyłka: cisza się kończy, a próby przestają się liczyć) albo „Wycisz na stałe”. Moderator cofa tylko wyciszenia automatu, a ustawione przez człowieka dalej zdejmuje tylko autor. „Przywróć czat” w Panelu autora też zeruje próby.
+10. **Przechowywanie.** Odrzucone teksty leżą w `chat_refusals` (migracja 0359) przez 7 dni, a z usuniętym kontem znikają od razu. Mówią o tym zasady czatu i Polityka prywatności.
+11. **Dwa serwery.** Każdy liczy próby u siebie. Komentarze pod „Co nowego?” i Rozmowy z autorem są na Serwerze 0, więc tam też liczą się próby gracza z Serwera 1.
+12. **Kod:** `src/engine/chat-guard.js` (listy), `src/server/chat-guard.js` (próby, wyciszenia, decyzje moderacji). **Testy:** `test/chat-guard-words.test.js`, `test/chat-guard.test.js`, `test/chat-guard-page.test.js`.
+
+## Skrzynia Gildii w kieszeniach i kafelkach (3808, przyjęte 28.12.2026, od 0.8.102)
+
+Po Skrzyni Konta (zob. „Skrzynia Konta w kieszeniach i kafelkach”) tak samo wygląda Skrzynia Gildii: te same kieszenie, dwie części, kafelki, karty i pasek zaznaczania. Dotąd była długą listą wierszy: przy 27 przedmiotach miała na telefonie około 3500 px, teraz ma połowę tego.
+
+1. **Kieszenie** są te same co od 25.12.2026, zawsze wszystkie siedem. Żółta kropka na kieszeni mówi, że coś w niej na Ciebie czeka, a „Czeka na Ciebie: 4.” stoi obok nazwy wybranej kieszeni.
+2. **Dwie części: „W skrzyni” i „Plecak”**, na telefonie jedna nad drugą, a na komputerze obok siebie. To, co leży w skrzyni, stoi w grupach „Dla Ciebie”, „Dla wszystkich” i „Dla innych”. Pod rzeczą dla kogoś innego jest jego imię.
+3. **Stuknięcie otwiera kartę tej rzeczy.** Kto ją zostawił, dla kogo i kiedy, stało dotąd w wierszu, a teraz jest na karcie, razem z porównaniem i „Weź” (przy swojej „Zabierz”). To, że przedmiot był już u Kowala, też mówi karta. Przedmiot z Plecaka otwiera swoją zwykłą kartę z „Włóż do Skrzyni Gildii” zaraz pod liczbami, a gdy nie można go włożyć, przycisk jest zamknięty i karta mówi dlaczego.
+4. **Wiele rzeczy naraz (nowe).** „Weź zaznaczone” i „Włóż zaznaczone”, jak w Skrzyni Konta. Zaznaczyć można tylko to, co wolno wziąć albo włożyć. Towary idą w całości, a ze stosu dla kogoś innego wracają tylko swoje sztuki. „Włóż zaznaczone” pyta raz, dla kogo to wszystko zostawiasz.
+5. **Bez „Weź wszystko” i „Włóż wszystko”** (brakujący szczegół). Skrzynia jest wspólna i jednym stuknięciem ktoś opróżniłby ją całej gildii.
+6. **Serwer: jedno żądanie na wiele rzeczy** (`take-many` i `put-many`, `src/server/guild-chest-many.js`). Zasady są te same co przy jednej rzeczy: poziom, nowicjusz, dla kogo rzecz czeka, miejsca w plecaku i w skrzyni, i po jednym wpisie w „Ostatnich ruchach” na każdą rzecz. To, co ktoś wziął w międzyczasie, gra pomija i mówi, ile tego było („1 przedmiot wziął już ktoś inny.”). Gdy zabraknie miejsca, reszta zostaje tam, gdzie leżała, i komunikat to mówi. Dwie osoby, które sięgną naraz po to samo, dostają każdą rzecz tylko raz.
+7. **Stare adresy działają dalej.** Używa ich karta jednej rzeczy, a także strony otwarte przed zmianą i aplikacja na iPhone'a. Dlatego w `data/guilds.json` zostały trzy słowa, których nowy ekran nie pokazuje.
+8. **„Dla Twojej klasy”** to jeden przycisk, który się włącza i wyłącza (było „Wszystko” i „Dla Twojej klasy”). „Sortuj:” jest wspólne dla obu części: przy przedmiotach takie jak w Plecaku, z „Poziomem”, którego tu nie było, a przy towarach „Kolejność”, „Liczba” i „Nazwa”.
+9. **„Ostatnie ruchy” i „Jak to działa?”** to dwa wiersze pod spodem, które otwierają okna, jak w Tablicy gildii. Zdanie, które stało na górze ekranu („Zostaw coś w skrzyni, a ktoś z gildii weźmie to, gdy zajrzy…”), jest teraz na początku „Jak to działa?”.
+10. **Lider i zastępcy** nie mają w tej skrzyni osobnych praw, tak jak dotąd.
+11. **Kod.** `src/client/guild-chest.js`. Części, kafelki przedmiotów i „Sortuj:” są wspólne ze Skrzynią Konta (`src/client/chest-panes.js`). Karta przedmiotu z Plecaka przyjmuje „Włóż” innej skrzyni (`itemSheet`, `chest`).
+12. **Testy:** `test/guild-chest-page.test.js` (ekran), `test/guild-chest-many.test.js` (wiele rzeczy naraz, także gdy kilka osób sięga po to samo). `tools/layout-check.cjs` zagląda do pełnej skrzyni, na karty, do zaznaczania i do okna „Dla kogo to zostawiasz?”.
+
+## Sklep Systemu na obrazkach i kafelkach (3809, przyjęte 28.12.2026, od 0.8.102)
+
+Sklep miał jedenaście szarych przycisków i długą listę kart (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Limitowane i Przecenione** stoją na samej górze jako dwa obrazki (`partRow`, `shop-limited` i `shop-lowered`), każdy tylko wtedy, gdy coś w nim jest. Liczba mówi, ile, a kropka, że jest coś nowego.
+2. **Pozostałe działy** są w kieszeniach jak w Plecaku: rysunek (`src/client/art/shop`, 48 × 48), liczba rzeczy dostępnych dla postaci i nazwa.
+3. **Towar** jest kafelkiem: jak wygląda na postaci, nazwa, do kiedy jest w sprzedaży i cena albo „Masz” i „W użyciu”. Przeceniony ma też najniższą cenę z 30 dni przed obniżką, bo tak każe prawo wszędzie, gdzie stoi obniżona cena.
+4. **Stuknięcie otwiera kartę w oknie**, tę samą co dotąd na liście: opis, cena i „Kup”, „Załóż” albo „Zdejmij”. Karta w oknie zmienia się razem z postacią, a po zakupie okno wraca z „Załóż”.
+5. **Z kolejki prosto do karty:** wiersz „Dłuższa kolejka…” otwiera w Sklepie od razu okno z kartą tego rozszerzenia (wcześniej ekran przewijał się do karty i zaznaczał ją na chwilę).
+6. **Skórki:** „Darmowe” i „Płatne” to obrazki z samą postacią, w wyglądzie jej formy i w pierwszej płatnej skórce. Lista nadal rozwija się dopiero po stuknięciu (1412).
+7. **Epicka skórka** ma kafelek na całą szerokość, z postacią dwa razy większą i żywymi efektami, jak dotąd na karcie.
+8. Wstęp i zasady są pod „Jak to działa?”, obok liczby Punktów Systemu.
+9. **Testy:** `test/limited-goods-page.test.js`, `test/space-offers-page.test.js`, `test/shop-camp-page.test.js`, `test/evolution-looks-page.test.js` i `test/epic-card-page.test.js`, ze wspólnym czytaniem ekranu w `test/helpers/shop-page.js`.
+
+## Czat: sztuczna inteligencja czyta kanały dla wszystkich (28.12.2026, flaga CHAT_JUDGE)
+
+Trzeci punkt automatu z poprzedniego rozdziału. Zdania bez żadnego zakazanego słowa, a jednak obrażające ludzi, erotyczne albo grożące, wyłapuje sztuczna inteligencja Cloudflare (Workers AI), ta sama usługa, która tłumaczy czat. Autor zgodził się na nią w grze od 0.8.102, jeśli próby na wersji testowej wypadną dobrze.
+
+1. **Co czyta.** Kanały, które widzą wszyscy: Globalny, Wymianę, English i komentarze pod „Co nowego?”. Nigdy prywatnych rozmów, gildii, przymierza, Forum, opisów, Weteranów ani Administracji. Pomija wiadomości autora i moderatorów oraz takie, w których jest mniej niż 6 liter.
+2. **Co dostaje.** Samą treść, bez imienia i konta piszącego, a po „@” znika też imię oznaczonej postaci.
+3. **Nikt na nią nie czeka.** Wiadomość najpierw się wysyła, a dopiero potem jest oceniana (`context.waitUntil`). Błąd albo brak odpowiedzi w 15 sekund znaczy tylko tyle, że wiadomość nie została oceniona.
+4. **Podejrzana wiadomość znika i czeka w „Zgłoszeniach”** z dopiskiem, co w niej jest („automat: groźby”). „Zostaw” ją przywraca, „Usuń” zostawia ukrytą. Decyduje człowiek, a sztuczna inteligencja nikogo nie wycisza. Wiadomości, o której moderacja już zdecydowała, nie ukryje drugi raz.
+5. **Model i polecenie stoją w jednym miejscu** (`src/server/chat-judge.js`). Odpowiedź to jedno słowo: ok, hate, sex albo threat. Każda inna znaczy „w porządku”.
+6. **Koszt.** Na kanałach dla wszystkich jest około 330 wiadomości dziennie, a wybrany na początek model (gemma-4-26b) kosztuje 0,10 USD za milion żetonów pytania i 0,30 USD za milion odpowiedzi, więc mieści się to w darmowej dziennej puli Workers AI.
+7. **Próby modeli:** `POST /api/test/judge` z tekstem i, jeśli trzeba, nazwą innego modelu oddaje słowo, czas i liczbę żetonów. Działa tylko na wersji testowej, dla konta z trybem testowym albo z kluczem próby w nagłówku `X-Judge-Trial` (w repozytorium jest tylko jego skrót SHA-256, `JUDGE_TRIAL`), i niczego nie zapisuje.
+8. **Przełącznik `CHAT_JUDGE`:** na wersji testowej włączony, w grze pusty, dopóki próby się nie skończą. Zdanie o sztucznej inteligencji w zasadach czatu (`texts.judged`) pokazuje się samo tam, gdzie przełącznik jest włączony, a w Polityce prywatności stoi od razu. Testy i praca lokalna mają zastępcę (`FAKE_JUDGE`), który znajduje w wiadomości to, co ona sama o sobie mówi („[hate]”).
+9. **Kod:** `src/server/chat-judge.js`, kolumna `kind` w `chat_reports` (migracja 0359). **Testy:** `test/chat-judge.test.js`.

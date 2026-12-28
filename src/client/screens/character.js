@@ -1824,9 +1824,9 @@ function reopenSlot(slot) {
 
 // The card of a character's item again, as it is now (after its star
 // changed), or none when it is gone.
-function reopenItem(id) {
+function reopenItem(id, chest = true) {
   const owned = ownedItem(id);
-  if (owned) itemSheet(owned.item, { equipped: owned.equipped });
+  if (owned) itemSheet(owned.item, { equipped: owned.equipped, chest });
   else closeSheet();
 }
 
@@ -1869,7 +1869,7 @@ function favoriteToggle(item, reopen) {
 // place keeps it and gets the server's answer once the item is in (the
 // Skrzynia Konta's own screen, chest.js, which shows the chest anew).
 export function itemSheet(item, { equipped, anvil = false, chest = true }) {
-  const card = itemCard(item, { equipped, anvil, chest, reopen: () => reopenItem(item.id) });
+  const card = itemCard(item, { equipped, anvil, chest, reopen: () => reopenItem(item.id, chest) });
   openSheet(...card.nodes);
   card.shown();
 }
@@ -1947,24 +1947,28 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   // author, 9.12.2026: „przydałby się przycisk włóż do skrzyni jak wejdziesz
   // w przedmiot”): an item in the bag, once the chest opens to the
   // character (its level, `chestLevel`), as its own "Włóż" (chest.js),
-  // one bound to the account too (#453).
+  // one bound to the account too (#453). From the Skrzynia Gildii its own
+  // button instead (guild-chest.js: `text`, `onClick`), right under the item's
+  // numbers, off with the reason under it (`why`) while the item stays out.
   const toChest =
-    chest &&
-    !equipped &&
-    inBag(item) &&
-    character.level >= (state.content.chestLevel ?? Infinity) &&
-    h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Włóż do Skrzyni Konta'),
-      onClick: (event) =>
-        withButton(event.currentTarget, async () => {
-          const answer = await call('POST', '/api/chest/put', { itemId: item.id });
-          closeSheet();
-          toast(t('{name}: w Skrzyni Konta.', { name: itemTitle(item) }));
-          if (typeof chest === 'function') chest(answer);
-        }),
-    });
+    typeof chest === 'object'
+      ? [h('button', { type: 'button', class: 'button button--world', text: chest.text, disabled: Boolean(chest.why), onClick: chest.onClick }), chest.why && h('p', { class: 'muted', text: chest.why })]
+      : chest &&
+        !equipped &&
+        inBag(item) &&
+        character.level >= (state.content.chestLevel ?? Infinity) &&
+        h('button', {
+          type: 'button',
+          class: 'button button--world',
+          text: t('Włóż do Skrzyni Konta'),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              const answer = await call('POST', '/api/chest/put', { itemId: item.id });
+              closeSheet();
+              toast(t('{name}: w Skrzyni Konta.', { name: itemTitle(item) }));
+              if (typeof chest === 'function') chest(answer);
+            }),
+        });
 
   const preview = withPreview && usable && !high && h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
   // The simplified mode's card (1690 A): the item's Moc, at once from the
@@ -2043,6 +2047,8 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       short && why,
       // A report's copy of an item has no id: no star for it.
       item.id !== undefined && favoriteToggle(item, reopen),
+      // Opened from the Skrzynia Gildii: what the player came there for.
+      typeof chest === 'object' && toChest,
       // A bag item's frame of who of the companions can wear it, as on the
       // Targowisko's card (the author, 2.12.2026: the bag's mark on the
       // items for the companions, and the same colour wherever the game
@@ -2078,7 +2084,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       // item in the bag, not one worn or a report's copy, nor one bound to
       // the account (#418, #453).
       !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', item, itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
-      toChest,
+      typeof chest !== 'object' && toChest,
       // An item of a saved set comes off onto the Zbrojownia's rack, not
       // into the bag (#444): so it says before „Zdejmij”, and an item that
       // would take its place says it of the one worn.

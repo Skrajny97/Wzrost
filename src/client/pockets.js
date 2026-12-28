@@ -49,7 +49,7 @@ export const pocketRow = ({ pockets, chosen, label, look = '', named = false, on
       ),
     ),
   ),
-  h('p', { class: 'bag-pocket-caption', text: pockets.find(({ id }) => id === chosen).name }),
+  h('p', { class: 'bag-pocket-caption', text: pockets.find(({ id }) => id === chosen)?.name ?? '' }),
 ];
 
 /**

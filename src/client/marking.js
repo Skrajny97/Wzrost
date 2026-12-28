@@ -5,6 +5,7 @@
 //
 // The screens that use it:
 // - the Skrzynia Konta (screens/chest.js): "Wyjmij zaznaczone" and "Włóż zaznaczone";
+// - the Skrzynia Gildii (guild-chest.js): "Weź zaznaczone" and "Włóż zaznaczone";
 // - the Stół rozbiórki (craft-table.js): "Przerób zaznaczone" of the materials, and the
 //   bar's frame alone around "Rozbierz kilka" (salvagePicker, screens/character.js);
 // - the Plecak (screens/character.js): "Zaznacz do sprzedaży", with the gold on the button.

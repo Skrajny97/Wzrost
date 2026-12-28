@@ -318,7 +318,8 @@ let toastTimer = null;
 
 // A toast shows over an open sheet too (the author: a refusal "pokazuje się
 // pod okienkiem"): as a popover it sits in the top layer, and showing it
-// anew puts it above a sheet opened in the meantime.
+// anew puts it above a sheet opened in the meantime. Two or three sentences stay
+// for as long as it takes to read them.
 export function toast(message) {
   const element = $('#toast');
   element.textContent = message;
@@ -338,7 +339,7 @@ export function toast(message) {
   toastTimer = setTimeout(() => {
     if (element.hidePopover && element.matches(':popover-open')) element.hidePopover();
     element.hidden = true;
-  }, 4500);
+  }, Math.max(4500, String(message).length * 60));
 }
 
 // Runs an action from a button: disables it meanwhile and shows errors as a toast.

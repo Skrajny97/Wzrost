@@ -17,7 +17,8 @@
 // decide on, stays for it as one taken down by its writer (chat.js, deleteChat).
 
 import { atomically } from './atomic.js';
-import { ADMIN_LINK, cleanText, mutedText, requireChatter, shownText } from './chat.js';
+import { playersText } from './chat-guard.js';
+import { ADMIN_LINK, mutedText, requireChatter, shownText } from './chat.js';
 import { content } from './content.js';
 import { changesCrest } from './guild-crest.js';
 import { guildAsked, guildChanged, guildFrom, stillAsRead } from './guilds.js';
@@ -75,14 +76,17 @@ export function descriptionView(row, { env, userId, links = false }) {
 
 // --- What is written ---------------------------------------------------------
 
-// The words as the chat keeps them (cleanText), at most `most` signs of them as
-// they show, or null for none.
-function wordsOf(raw, most, options, noLinks) {
+// The words of who asks (`found`, requireChatter) as the chat keeps them
+// (playersText), at most `most` signs of them as they show, or null for none.
+async function wordsOf({ now }, found, channel, raw, most, options, noLinks) {
   if (typeof raw !== 'string' || raw.trim() === '') return null;
+  const { session, character, account, role, db } = found;
+  if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
+  if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
   const tooLong = () => new ApiError(400, 'too_long', `Opis może mieć najwyżej ${most} znaków.`);
   let text;
   try {
-    text = cleanText(raw, options);
+    text = await playersText({ db, now, userId: session.userId, character, role }, channel, raw, options);
   } catch (error) {
     if (error.code === 'empty') return null;
     if (error.code === 'too_long') throw tooLong();
@@ -97,10 +101,6 @@ function wordsOf(raw, most, options, noLinks) {
 // one silenced may take down, as a message of its own. `guards` hold the
 // write, else `changed()`. The row descriptionView shows.
 async function described({ now }, { session, character, account, db }, channel, text, guards = [], changed) {
-  if (text !== null) {
-    if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
-    if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
-  }
   const { userId } = session;
   const results = await atomically(
     db,
@@ -132,8 +132,9 @@ export async function describeGuild(context) {
   // With its links it takes more than a request's usual 4 KB, as an
   // announcement does (chat.js, sendChat).
   const body = await readJson(context.request, rules().linkMaxLength * 6 + 1024);
-  const text = wordsOf(body.text, rules().descriptions.guild, { links: true, guild: true, notice: true });
-  const row = await described(context, found, `${GUILD}:${guild.id}`, text, [stillAsRead(db, guild.id, [[character.id, ['leader', 'deputy']]])], guildChanged);
+  const channel = `${GUILD}:${guild.id}`;
+  const text = await wordsOf(context, found, channel, body.text, rules().descriptions.guild, { links: true, guild: true, notice: true });
+  const row = await described(context, found, channel, text, [stillAsRead(db, guild.id, [[character.id, ['leader', 'deputy']]])], guildChanged);
   return json({ description: descriptionView(row, { env: context.env, userId: session.userId, links: true }), text: row ? t('Opis gildii zapisany.') : t('Opis gildii usunięty.') });
 }
 
@@ -142,6 +143,7 @@ export async function describeGuild(context) {
 export async function describeCharacter(context) {
   const found = await requireChatter(context);
   const { text } = await readJson(context.request);
-  const row = await described(context, found, `${CHARACTER}:${found.character.id}`, wordsOf(text, rules().descriptions.character, {}, 'W opisie postaci nie może być linków.'));
+  const channel = `${CHARACTER}:${found.character.id}`;
+  const row = await described(context, found, channel, await wordsOf(context, found, channel, text, rules().descriptions.character, {}, 'W opisie postaci nie może być linków.'));
   return json({ description: descriptionView(row, { env: context.env, userId: found.session.userId }), text: row ? t('Opis postaci zapisany.') : t('Opis postaci usunięty.') });
 }
