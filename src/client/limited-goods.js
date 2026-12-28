@@ -89,8 +89,8 @@ export const buyAt = (id, price) => call('POST', '/api/cosmetics/buy', { id, pri
 
 // The lowest price of the thirty days before the discount, which the law on
 // prices wants beside a lowered one.
-export const priceLowest = (good) =>
-  good?.was ? h('p', { class: 'price-lowest', text: t('Najniższa cena z 30 dni przed obniżką: {count} PS', { count: formatNumber(good.lowest) }) }) : null;
+export const priceLowest = (good, tag = 'p') =>
+  good?.was ? h(tag, { class: 'price-lowest', text: t('Najniższa cena z 30 dni przed obniżką: {count} PS', { count: formatNumber(good.lowest) }) }) : null;
 
 // The Polish day of a moment, as a number of days.
 function dayNumber(at) {

@@ -313,7 +313,7 @@ const SCREENS = [
   '#/dziennik',
 ];
 // With `--sweep` also those the ones above resemble: each profession and each of
-// the camp's buildings, the shop's other tabs, the Wgląd.
+// the camp's buildings, the shop's other parts, the Wgląd.
 const MORE = [
   '#/postac/ewolucja/drzewko',
   ...['zielarstwo', 'alchemia', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
@@ -511,7 +511,7 @@ const TABS = {
     pocket('Wymiana'),
     pocket('Materiały'),
   ],
-  '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
+  '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-part="paid"]', wait: 1500 }],
   // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
   // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
   // bottom; the pocket of the cards; that of the materials, by the million; and
@@ -669,6 +669,12 @@ const SHEETS = {
   // 25.12.2026): with Jagna, everything the standing gives and the next one
   // adds with its reward.
   '#/osada/herbalist': [{ name: 'relacja', tap: '.resident-relation', ready: '.relation-parts', words: true }],
+  // A good's card in the Sklep Systemu (28.12.2026): one sold until some day, an epic
+  // skin's, whose part TABS opens last, a look of the camp and the longer queue.
+  '#/sklep': [{ name: 'karta przedmiotu', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
+  '#/sklep/skorki': [{ name: 'karta skórki', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
+  '#/sklep/oboz': [{ name: 'wygląd Obozu', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
+  '#/sklep/rozszerzenia': [{ name: 'rozszerzenie', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).

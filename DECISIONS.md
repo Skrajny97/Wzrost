@@ -25031,3 +25031,17 @@ Po Skrzyni Konta (zob. „Skrzynia Konta w kieszeniach i kafelkach”) tak samo 
 10. **Lider i zastępcy** nie mają w tej skrzyni osobnych praw, tak jak dotąd.
 11. **Kod.** `src/client/guild-chest.js`. Części, kafelki przedmiotów i „Sortuj:” są wspólne ze Skrzynią Konta (`src/client/chest-panes.js`). Karta przedmiotu z Plecaka przyjmuje „Włóż” innej skrzyni (`itemSheet`, `chest`).
 12. **Testy:** `test/guild-chest-page.test.js` (ekran), `test/guild-chest-many.test.js` (wiele rzeczy naraz, także gdy kilka osób sięga po to samo). `tools/layout-check.cjs` zagląda do pełnej skrzyni, na karty, do zaznaczania i do okna „Dla kogo to zostawiasz?”.
+
+## Sklep Systemu na obrazkach i kafelkach (3809, przyjęte 28.12.2026, od 0.8.102)
+
+Sklep miał jedenaście szarych przycisków i długą listę kart (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
+
+1. **Limitowane i Przecenione** stoją na samej górze jako dwa obrazki (`partRow`, `shop-limited` i `shop-lowered`), każdy tylko wtedy, gdy coś w nim jest. Liczba mówi, ile, a kropka, że jest coś nowego.
+2. **Pozostałe działy** są w kieszeniach jak w Plecaku: rysunek (`src/client/art/shop`, 48 × 48), liczba rzeczy dostępnych dla postaci i nazwa.
+3. **Towar** jest kafelkiem: jak wygląda na postaci, nazwa, do kiedy jest w sprzedaży i cena albo „Masz” i „W użyciu”. Przeceniony ma też najniższą cenę z 30 dni przed obniżką, bo tak każe prawo wszędzie, gdzie stoi obniżona cena.
+4. **Stuknięcie otwiera kartę w oknie**, tę samą co dotąd na liście: opis, cena i „Kup”, „Załóż” albo „Zdejmij”. Karta w oknie zmienia się razem z postacią, a po zakupie okno wraca z „Załóż”.
+5. **Z kolejki prosto do karty:** wiersz „Dłuższa kolejka…” otwiera w Sklepie od razu okno z kartą tego rozszerzenia (wcześniej ekran przewijał się do karty i zaznaczał ją na chwilę).
+6. **Skórki:** „Darmowe” i „Płatne” to obrazki z samą postacią, w wyglądzie jej formy i w pierwszej płatnej skórce. Lista nadal rozwija się dopiero po stuknięciu (1412).
+7. **Epicka skórka** ma kafelek na całą szerokość, z postacią dwa razy większą i żywymi efektami, jak dotąd na karcie.
+8. Wstęp i zasady są pod „Jak to działa?”, obok liczby Punktów Systemu.
+9. **Testy:** `test/limited-goods-page.test.js`, `test/space-offers-page.test.js`, `test/shop-camp-page.test.js`, `test/evolution-looks-page.test.js` i `test/epic-card-page.test.js`, ze wspólnym czytaniem ekranu w `test/helpers/shop-page.js`.

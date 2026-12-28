@@ -950,6 +950,12 @@ export const SPRITES = {
     size: 48,
     ids: ['all', 'hunts', 'portals', 'towers', 'labyrinth', 'work'],
   },
+  // The parts of the Sklep Systemu by the kind of their goods (screens/shop.js), 48×48,
+  // drawn in PixelLab in the professions' style.
+  shop: {
+    size: 48,
+    ids: ['frame', 'background', 'aura', 'trail', 'mountSkin', 'pet', 'outfit', 'campStyle', 'space'],
+  },
   // The gems and ores of Górnictwo (data/professions.json, minerals), 32×32,
   // drawn in PixelLab (545).
   minerals: {
@@ -1140,6 +1146,9 @@ export const SPRITES = {
       'journal-system',
       'news-big',
       'news-all',
+      // The two on top of the Sklep Systemu (screens/shop.js).
+      'shop-limited',
+      'shop-lowered',
       'market-exchange',
       'market-chest',
       'tent-siege',
@@ -1915,6 +1924,7 @@ export function iconArt(id, size, fallback) {
 }
 export const goldArt = (size) => iconArt('gold', size, 'coin');
 export const journalArt = (kind) => sprite('journal', kind, 'journal-art');
+export const shopArt = (kind) => sprite('shop', kind, 'shop-part-art');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
 // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
 export const riftShardArt = (size) => iconArt('rift-shard', size, 'star');
