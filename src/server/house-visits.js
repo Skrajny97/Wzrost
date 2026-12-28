@@ -21,6 +21,7 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer } from './characters.js';
 import { cleanText, mutedText, requireChatter } from './chat.js';
 import { content } from './content.js';
+import { CAME, noteVisit } from './house-visitors.js';
 import { decorShown, houseBegun, houseRead, houseSql, looksOf, refused, rules, today, wallView } from './house.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -46,13 +47,14 @@ const receives = (me, account) => `(c.user_id <> ${account}
 // aside, as the Ranking and the cards show characters (one removed, or kept
 // aside by the test version, has none), for the session ?1 on the day ?3: who
 // asks (`me`), whether the house receives them, and the day's visits: all of the
-// house's (`today`), and of the visitor there (`here`) and anywhere (`made`). With
-// it, only for a house with no row of its own yet, what its Wystrój is counted from.
+// house's (`today`), and of the visitor there (`here`) and anywhere (`made`), and when
+// the character that asks last came there (`came`, house-visitors.js). With it, only
+// for a house with no row of its own yet, what its Wystrój is counted from.
 const NEW_HOUSE = 'CASE WHEN h.character_id IS NULL THEN c.discovered END AS discovered';
 const askedOf = (db, id, key, day) =>
   db
     .prepare(
-      `SELECT c.id, c.user_id, c.name, h.version, h.decor, COALESCE(h.likes, 0) AS likes, ${NEW_HOUSE}, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me,
+      `SELECT c.id, c.user_id, c.name, h.version, h.decor, COALESCE(h.likes, 0) AS likes, ${NEW_HOUSE}, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me, ${CAME} AS came,
          ${receives(OF_SESSION.id, OF_SESSION.account)} AS received,
          (SELECT COUNT(*) FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3) AS today,
          EXISTS (SELECT 1 FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3 AND v.user_id = ${OF_SESSION.account}) AS here,
@@ -119,6 +121,10 @@ export async function visitHouse(context) {
   const found = requireStanding(named, now);
   const { house } = found;
   const own = found.user_id === session.userId;
+  const [common] = await Promise.all([
+    visitsCounted(house, content()) > 0 ? commonOf(db, session.userId, { ...found, own }, startsAt) : null,
+    noteVisit(db, found, session.userId, startsAt, now),
+  ]);
   return json({
     visit: {
       name: found.name,
@@ -131,7 +137,7 @@ export async function visitHouse(context) {
       rooms: roomsOf(house, content()).map(({ id, name, cost }) => ({ id, name, level: cost ? levelOf(house, id, content()) : null })),
       looks: looksOf(house),
       wall: wallView(house),
-      common: visitsCounted(house, content()) > 0 ? await commonOf(db, session.userId, { ...found, own }, startsAt) : null,
+      common,
     },
   });
 }

@@ -63419,6 +63419,180 @@ a.board-place:active > .board-place-name {
   height: 76px;
 }
 
+/* Whoever walks about the house (house-walk.js), over the names on its beams, inside
+   the rooms alone, with the name of a visitor over his head. */
+.house-walk,
+.house-walk-names {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  pointer-events: none;
+}
+
+.house-walk {
+  image-rendering: pixelated;
+}
+
+.house-walk-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(14, 18, 14, 0.82);
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.house-walk-name[hidden] {
+  display: none;
+}
+
+.house-plate {
+  transition: opacity 0.2s;
+}
+
+.house-plate.is-crossed {
+  opacity: 0;
+}
+
+/* „Odwiedzili Cię” (house-visitors.js): the faces of the last ones over the forest,
+   under the day's Punkty Czasu, whether these wait there or not. */
+.house-visited {
+  position: absolute;
+  top: 60px;
+  right: 10px;
+}
+
+/* Clear of the tab on a phone's right edge (.edge-tabs). */
+:root:not([data-layout='desktop']) .house-visited {
+  right: 40px;
+}
+
+.house-visitors {
+  position: relative;
+  display: block;
+  min-height: 40px;
+  padding: 3px 4px;
+  border: 1px solid rgba(217, 180, 90, 0.7);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.92);
+  cursor: pointer;
+}
+
+.house-visitors-faces {
+  display: flex;
+}
+
+.house-visitors-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2b2219;
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.55);
+}
+
+.house-visitors-face + .house-visitors-face {
+  margin-left: -9px;
+}
+
+.house-visitors .community-dot {
+  position: absolute;
+  top: -3px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 2px #14100c;
+}
+
+.house-visitors-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each as he looks now, standing on the floor of his row. */
+.house-visitor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.house-visitor.is-new {
+  border-color: rgba(217, 180, 90, 0.7);
+  background: rgba(217, 180, 90, 0.08);
+}
+
+.house-visitor-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+}
+
+.house-visitor-art > .sprite {
+  width: 48px;
+  height: 64px;
+}
+
+.house-visitor-words {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  justify-items: start;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.house-visitor-words .chat-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.house-visitor-words small {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.house-visitor-words small strong {
+  color: var(--gold);
+}
+
+.house-visitor-whole {
+  white-space: nowrap;
+}
+
+.house-visitor > .house-visit {
+  flex: none;
+  padding-inline: 10px;
+}
+
+/* On a phone as in the Znajomi, its picture over the word. */
+:root:not([data-layout='desktop']) .house-visitor > .house-visit {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 8px;
+}
+
 /* The five places on the hunter's wall; the one to be changed shines. */
 .house-spot {
   position: absolute;

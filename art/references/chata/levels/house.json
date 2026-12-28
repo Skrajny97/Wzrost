@@ -1,5 +1,5 @@
 {
- "$comment": "The Chata cut open at each of its five levels (3712, 3716), every shape whole in itself: raw layers from the back to the front, each with its first column and row and its tone (none: a light, half clear, put on as it is). slot and look: only while that look is worn (house: the look of the whole house, which here changes the roof's edge and the boarded gables). room and since: only from that level of the room. when: the attic's chest shut or open. place: wall, the trophies with their middles in `places`; guest, the figure by the door; sleepers, those in the guest's room. A guest stands with his first column at x and his feet on the row over `foot`, in the middle of his place when he is narrower (folk: the guests' sizes). tiles: the small pictures of the looks, tile-<name>.png, with their tone.",
+ "$comment": "The Chata cut open at each of its five levels (3712, 3716), every shape whole in itself: raw layers from the back to the front, each with its first column and row and its tone (none: a light, half clear, put on as it is). slot and look: only while that look is worn (house: the look of the whole house, which here changes the roof's edge and the boarded gables). room and since: only from that level of the room. when: the attic's chest shut or open. place: wall, the trophies with their middles in `places`; guest, the figure by the door; sleepers, those in the guest's room. A guest stands with his first column at x and his feet on the row over `foot`, in the middle of his place when he is narrower (folk: the guests' sizes). tiles: the small pictures of the looks, tile-<name>.png, with their tone. doors: the leaf of the door in each look of the main room's walls, its first column and row in the highest shape, its width and height; it hangs on its left side, and the tool makes it stand open.",
  "tones": {
   "ground": {
    "saturation": 0.85,
@@ -270,6 +270,11 @@
   "innkeeper": [37, 39],
   "merchant": [33, 44],
   "shepherd": [30, 39]
+ },
+ "doors": {
+  "logs": [203, 262, 22, 49],
+  "clay": [204, 263, 20, 48],
+  "white": [204, 263, 20, 47]
  },
  "shapes": {
   "1": {

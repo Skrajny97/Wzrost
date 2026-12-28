@@ -36,12 +36,18 @@ const SEEN = { now: 'teraz', minutes: '{count} min temu', hours: '{count} godz. 
 // A text of the data with its {…} filled.
 const say = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
 
+// How long ago something was, in words: "teraz" for what lasts (`online`),
+// nothing for what never was.
+export function agoText(at, now, online = false) {
+  const seen = lastSeen(at, now, online);
+  return seen && t(SEEN[seen.unit], { count: formatNumber(seen.count) });
+}
 // A character's last time online, beside its level: "teraz" while online,
 // else how long ago; nothing for one never seen. Also beside the Gildia's
 // members (guild.js).
 export function seenTag(seenAt, online) {
-  const seen = lastSeen(seenAt, serverNow(), online);
-  return seen && h('span', { class: 'friend-seen', title: t('Ostatnio online'), text: t(SEEN[seen.unit], { count: formatNumber(seen.count) }) });
+  const text = agoText(seenAt, serverNow(), online);
+  return text && h('span', { class: 'friend-seen', title: t('Ostatnio online'), text });
 }
 
 // A friend's: "teraz" while its dot is green or yellow; a character the

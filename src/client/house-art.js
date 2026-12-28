@@ -1,11 +1,11 @@
 // The Chata cut open, painted from its layers (house-plan.js, art/house/) as it
 // stands at its level, with the look worn in each slot, the trophies on the wall,
 // the guests and the attic's chest. A house here is { level, levels, looks, wall,
-// guests, searched }: the level of the whole of it and those of its rooms, the
+// guests, searched, open }: the level of the whole of it and those of its rooms, the
 // look of each slot, the trophies place by place, the guests by the places they
-// stand at (null for an empty one) and whether the attic has been searched this
-// week. Each pixel of a drawing takes the same whole number of the screen's
-// pixels.
+// stand at (null for an empty one), whether the attic has been searched this week
+// and whether the door stands open (house-walk.js). Each pixel of a drawing takes
+// the same whole number of the screen's pixels.
 
 import { HOUSE } from './house-plan.js';
 import { once, paintAlone, paintPieces, pictureFrom } from './pixel-scene.js';
@@ -63,8 +63,8 @@ function drawnBox(data, { width, height }) {
 const trophy = (id) => once(`trophy:${id}`, () => pictureFrom(trophyPicture(id)).then(toned));
 
 // Whether a layer of the plan shows in this house.
-export const layerShown = ({ from = 1, to = Infinity, room, since = 1, slot, look, searched }, house) =>
-  house.level >= from && house.level <= to && (!room || (house.levels[room] ?? 0) >= since) && (!slot || house.looks[slot] === look) && (searched === undefined || searched === Boolean(house.searched));
+export const layerShown = ({ from = 1, to = Infinity, room, since = 1, slot, look, searched, open }, house) =>
+  house.level >= from && house.level <= to && (!room || (house.levels[room] ?? 0) >= since) && (!slot || house.looks[slot] === look) && (searched === undefined || searched === Boolean(house.searched)) && (!open || Boolean(house.open));
 
 // A guest stands with his feet on the row over `foot`, in the middle of his place
 // when he is narrower than it.
