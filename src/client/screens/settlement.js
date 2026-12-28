@@ -1347,7 +1347,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       ),
       h(
         'section',
-        { class: 'card stack' },
+        { class: 'card stack', 'data-guide': 'forge-level' },
         h('h2', { class: 'section-title', text: t('Przekucie na wyższy poziom') }),
         h('p', {
           class: 'muted',

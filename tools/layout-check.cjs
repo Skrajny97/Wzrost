@@ -586,8 +586,14 @@ const SHEETS = {
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
-  // (1.12.2026); its scrolls in TABS.
-  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
+  // item's level (28.12.2026) and its first item: the numbers before and
+  // after, and the price.
+  '#/osada/forge': [
+    { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Przekucie na wyższy poziom', anew: true, tap: '[data-guide="forge-level"] .button', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Przekucie na wyższy poziom › przedmiot', tap: '#sheet .item-list > li:first-child .item-row', ready: '.forge-lines', words: true },
+  ],
   // The window of the relation with a resident (resident-relation.js,
   // 25.12.2026): with Jagna, everything the standing gives and the next one
   // adds with its reward.
