@@ -541,6 +541,19 @@ a.combat-door:active .combat-door-scene {
   margin-top: -4px;
 }
 
+/* The dot right after the last word, also where the name takes two lines
+   (square-doors.js). */
+.combat-door-last {
+  position: relative;
+  white-space: nowrap;
+}
+
+.combat-door-last .community-dot {
+  right: auto;
+  left: 100%;
+  margin-left: 4px;
+}
+
 .combat-door-level {
   color: var(--text-muted);
   font-family: var(--font-system);
@@ -639,6 +652,123 @@ a.combat-door:active .combat-door-scene {
 @container combat-doors (min-width: 540px) {
   .combat-doors--eight .combat-door {
     width: min(170px, calc((100% - 60px) / 4));
+  }
+}
+
+/* A screen's parts as small pictures in a row, in place of its tabs
+   (part-row.js): the open one lit, the others a little dimmer, how much
+   waits in one in its picture's corner and a gold dot in the other. */
+.part-row {
+  display: grid;
+  grid-template-columns: repeat(var(--parts), minmax(0, 118px));
+  justify-content: center;
+  gap: 8px;
+}
+
+.part-row-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.part-row-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.part-row-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  image-rendering: pixelated;
+  opacity: 0.78;
+}
+
+.part-row-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  background: rgba(10, 8, 6, 0.88);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.part-row .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.part-row-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.part-row-tile[aria-selected='true'] {
+  color: var(--text);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-scene {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-art {
+  opacity: 1;
+}
+
+@media (min-width: 700px) {
+  .part-row-name {
+    font-size: 15px;
+  }
+}
+
+/* Four of them on the narrowest phones go two by two, each name beside its
+   picture. */
+@media (max-width: 339px) {
+  .part-row[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part-row[data-count='4'] .part-row-tile {
+    flex-direction: row;
+  }
+
+  .part-row[data-count='4'] .part-row-scene {
+    flex: none;
+    width: 50px;
+  }
+
+  .part-row[data-count='4'] .part-row-name {
+    min-width: 0;
+    text-align: left;
   }
 }
 
@@ -62449,6 +62579,40 @@ button.ranking-guild {
   .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
     padding-inline: 2px;
     font-size: 13px;
+  }
+}
+
+/* The Sala Narad's first page (guild-hall.js): the squares of its parts, with what is
+   there now in two lines at most, as a line of the Kronika may be long. Their names are as
+   wide as the square, so „Ogłoszenia i pomoc” takes one line on a phone. */
+@media (min-width: 301px) {
+  .guild-hall .combat-door-name {
+    margin-inline: -12px;
+  }
+}
+
+.guild-hall .combat-door-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* On a low computer screen three over two a little smaller, so that all of them are
+   there without scrolling. */
+@media (max-height: 820px) {
+  @container combat-doors (min-width: 540px) {
+    .guild-hall .combat-doors-row {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .guild-hall .combat-door {
+      width: 160px;
+    }
   }
 }
 

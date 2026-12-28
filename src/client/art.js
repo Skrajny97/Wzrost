@@ -1102,6 +1102,11 @@ export const SPRITES = {
       // The Tablica zleceń's two (settlement.js).
       'board-orders',
       'board-wanted',
+      // The guild's Sala Narad's (guild-hall.js), its Gildia's the Społeczność's.
+      'guild-members',
+      'guild-forum',
+      'guild-chronicle',
+      'guild-stall',
       // [Tablica gildii]
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',

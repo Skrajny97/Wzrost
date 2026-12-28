@@ -69,8 +69,11 @@ const DID_IT = (five) => `${five}.state = 'home' AND ${five}.won = 1 AND (${five
 // its key and bounds), part by part, each a statement of rows (guild_id,
 // character_id, points) for the characters with any of that part in a
 // guild, of every guild or only of `guildId`'s, with its binds. Statements
-// of their own: D1 takes no more than 5 terms of a compound SELECT.
-export function memberFame(week, guildId = null) {
+// of their own: D1 takes no more than 5 terms of a compound SELECT. `ofOne`: one
+// character's alone will be asked of them (marksOf in guild-stall.js), so its helps are
+// found by the helper: without the database's statistics it would read the week's helps
+// of every guild for them.
+export function memberFame(week, guildId = null, { ofOne = false } = {}) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
   const { fame: den } = content().guilds.den;
   const only = (column) => (guildId === null ? '' : ` AND ${column} = ?`);
@@ -155,7 +158,7 @@ export function memberFame(week, guildId = null) {
     {
       part: 'help',
       sql: `SELECT h.guild_id, h.helper_id AS character_id, MIN(COUNT(*), ?) * ? AS points
-            FROM guild_helps h JOIN characters c ON c.id = h.helper_id AND c.created_at <= h.created_at
+            FROM guild_helps h${ofOne ? ' INDEXED BY guild_helps_helper' : ''} JOIN characters c ON c.id = h.helper_id AND c.created_at <= h.created_at
             WHERE h.week = ?${only('h.guild_id')} GROUP BY h.guild_id, h.helper_id`,
       binds: [help.cap, help.perHelp, week.key, ...guild],
     },

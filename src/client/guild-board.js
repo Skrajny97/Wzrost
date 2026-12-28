@@ -76,7 +76,7 @@ const partName = (board, part) =>
 // vote (guild-shrine.js), so it lights the Kącina, and the Laboratorium has
 // none, as its buildings had none.
 const NEWS_OF = { shrine: 'seat', seat: null };
-const partNews = (part) => {
+export const partNews = (part) => {
   const news = Object.hasOwn(NEWS_OF, part) ? NEWS_OF[part] : part;
   return Boolean(news) && (guildTodoNews(news) || (news === 'guild' && noticeNews()));
 };

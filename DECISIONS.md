@@ -24828,3 +24828,20 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 2. **Na liście są wszystkie takie rzeczy z gry:** materiał każdej rzadkości, zioła, mikstury, minerały, trzy zwoje i cała Spiżarnia, także te, których postać nie zna i nie umie zrobić. Wcześniej, do 0.8.100, materiały, zioła, mikstury i minerały pokazywały się dopiero, gdy były w Encyklopedii albo w plecaku.
 3. **Bez zmian:** o przedmioty i złoto prosić nie można, prosi i daje postać od 20. poziomu, naraz wisi jedna prośba.
 4. **Kod:** `goodsToAsk` w `src/server/guild-requests.js`. Działa niezależnie od `NOTICE_TILES`. **Testy:** `test/guild-requests.test.js`.
+
+## Sala Narad w kafelkach (3786 i 3787 B, przyjęte 28.12.2026, od 0.8.102)
+
+Drugi ekran z zakładkami po Tablicy gildii (3778), z tej samej prośby autora.
+
+1. **Pierwsza strona** (`#/gildia/hall`) zamiast pięciu zakładek. Na górze najnowsze ogłoszenie, na tej samej karcie co nad grodem. Pod nim kafelek każdej części z obrazkiem, kropką, którą miała jej zakładka, i jedną linijką o tym, co w niej teraz jest:
+    - Członkowie: ilu ich jest i ilu gra, a u lidera i zastępców najpierw liczba zgłoszeń, które czekają;
+    - Ogłoszenia i pomoc: ile budów i prac czeka na pomoc, a gdy żadna, „Ranking i bohaterowie”;
+    - Forum: w ilu tematach jest coś nowego, a gdy w żadnym, ile ich jest;
+    - Kronika: najnowszy wpis;
+    - Kram: ile masz Znaków Gildii.
+2. **„Gildia” nazywa się teraz „Ogłoszenia i pomoc”** (3787 B), bo obok innych kafelków stara nazwa nic nie mówiła. Adres `#/gildia/guild` zostaje. Nową nazwę mają też teksty, które tam odsyłają: pod ogłoszeniami i w „Jak to działa?” pomocy przy budowach. Żadna nagrana kwestia narratora nie wymienia tej zakładki.
+3. **Części są takie, jak były,** tylko bez rzędu zakładek. „Powrót” prowadzi z części do Sali Narad, a z niej do grodu. Adresy zostały, więc powiadomienie o zgłoszeniu, zaproszenie z Mapy za Bramą i „Kto ile wpłacił” z Laboratorium trafiają tam, gdzie dawniej.
+4. **Jedno zapytanie** (`GET /api/guild/hall`) zbiera wszystkie linijki i niczego nie oznacza jako przeczytane. Kropki gasną dopiero po otwarciu części.
+5. **Znaki Gildii liczone taniej.** Żeby policzyć Znaki jednej postaci, baza bez statystyk czytała pomoc wszystkich gildii z całego tygodnia. Teraz czyta tylko pomoc tej postaci (próba na 60 tysiącach wierszy: 0,04 ms zamiast 7 ms). Kram korzysta z tego samego.
+6. **Grafiki:** cztery nowe kafelki z PixelLab (`guild-members`, `guild-forum`, `guild-chronicle` i `guild-stall` w `src/client/art/squares`). Ogłoszenia i pomoc mają obrazek Gildii ze Społeczności.
+7. **Kod:** `src/client/guild-hall.js` i `src/server/guild-hall.js`. **Testy:** `test/guild-hall.test.js`, a zdjęcia robi `tools/guild-notice-shots.cjs --only sala`.

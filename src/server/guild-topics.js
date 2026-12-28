@@ -117,6 +117,18 @@ export async function forumTodo(db, characterId, userId) {
 }
 
 /**
+ * The Forum as the Sala Narad's first page tells of it (guild-hall.js): how many topics
+ * the member has there, and in how many of them something waits, as forumTodo says.
+ */
+export const forumCounted = (db, characterId, userId) =>
+  db
+    .prepare(
+      `SELECT COUNT(*) AS topics, COALESCE(SUM(t.last_id > g.forum_seen AND (t.kind != 'notice' OR t.answers > 0) AND ${fresh('?2')}), 0) AS fresh
+       FROM guild_members g JOIN guild_topics t ON t.guild_id = g.guild_id ${OF_TOPIC} WHERE g.character_id = ?1 AND ${THERE}`,
+    )
+    .bind(characterId, userId);
+
+/**
  * Before the posts of a character (`column` character_id) or of an account
  * (user_id) go: the topics count them no more, those it opened are nobody's and
  * keep their title for the answers of the others, and one with nobody else's answer

@@ -9,6 +9,13 @@ import { squareArt } from './art.js';
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
 
+// A name with the gold dot (`dot` its words) right after its last word, also where the
+// name takes two lines.
+const dotted = (name, dot) => {
+  const last = name.lastIndexOf(' ') + 1;
+  return [name.slice(0, last), h('span', { class: 'combat-door-last' }, name.slice(last), h('span', { class: 'community-dot', role: 'img', 'aria-label': dot }))];
+};
+
 // One square: `art` its scene's id, `name` the words under it, `hash` the
 // page it opens with `open(event, hash)`; `dot` the words of a gold dot
 // after the name (something waits there), `soon` a square grey and without
@@ -27,7 +34,7 @@ function squareDoor({ id, art, name, hash, dot = null, soon = false, lock = null
       scene && h('img', { class: 'combat-door-art', src: scene, alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }),
       lock && h('span', { class: 'combat-door-lock' }, icon('lock', { size: 24 })),
     ),
-    h('span', { class: 'combat-door-name' }, name, dot && h('span', { class: 'community-dot', role: 'img', 'aria-label': dot })),
+    h('span', { class: 'combat-door-name' }, dot ? dotted(name, dot) : name),
     lock || soon ? h('span', { class: 'combat-door-level', text: lock ? lock.words : t('Wkrótce') }) : note && h('span', { class: 'combat-door-level combat-door-note', text: note }),
   ];
   if (soon || lock) {
