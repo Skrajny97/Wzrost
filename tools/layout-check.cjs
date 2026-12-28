@@ -591,7 +591,7 @@ const SHEETS = {
   // after, and the price.
   '#/osada/forge': [
     { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
-    { name: 'Przekucie na wyższy poziom', anew: true, tap: '[data-guide="forge-level"] .button', ready: '.item-list:has(.chip)', words: true },
+    { name: 'Przekucie na wyższy poziom', anew: true, tap: '[data-guide="forge-level"] .button', ready: '.item-list', words: true },
     { name: 'Przekucie na wyższy poziom › przedmiot', tap: '#sheet .item-list > li:first-child .item-row', ready: '.forge-lines', words: true },
   ],
   // The window of the relation with a resident (resident-relation.js,

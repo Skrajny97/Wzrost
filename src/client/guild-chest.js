@@ -38,6 +38,7 @@ import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
+import { thingFacts } from './thing-card.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemOrder, itemSheet, itemSummary, levelLocked, sortButtons, sortedTiles, sortPlace } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
@@ -200,6 +201,7 @@ export function mountGuildChest(container) {
     openSheet(
       h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, goodArt(stack)), h('span', { text: stack.name })),
       h('p', { class: 'sheet-text guild-stash-sheet-note', text: [t('W skrzyni: {count} szt.', { count: formatNumber(stack.count) }), forWhom, filled(texts.from, { name: from })].join(' · ') }),
+      thingFacts(stack.kind, stack.key),
       amount ? amount.parts : h('p', { class: 'sheet-text', text: locked ? texts.level : back ? filled(texts.waitsFor, { name: stack.forName }) : novice.take }),
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: amount ? t('Anuluj') : t('Zamknij'), onClick: closeSheet }), amount && go),
     );
@@ -507,6 +509,7 @@ export function mountGuildChest(container) {
         'div',
         { class: 'guild-ask-sheet guild-stash-put' },
         good ? goodsSummary(good) : itemSummary(item),
+        good && thingFacts(good.kind, good.key),
         amount && amount.parts,
         h('p', { class: 'field-label', text: texts.putLead }),
         picker,

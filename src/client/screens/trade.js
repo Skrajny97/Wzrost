@@ -12,7 +12,7 @@
 // (offerTrade), and waits in the Społeczność too (tradeBanner).
 
 import { goldArt, herbSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
-import { cardThumb } from '../cards.js';
+import { cardFace, cardThumb } from '../cards.js';
 import { liveTrade, tradeSeen } from '../chat-news.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -21,6 +21,7 @@ import { t } from '../i18n.js';
 import { narratorIdle } from '../narrator.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
+import { thingFacts } from '../thing-card.js';
 import { closeSheet, confirmAction, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { bagItemTile, bagSortRow, classFits, itemDetails, itemTitle, levelLocked, levelLockText, materialTitle, sortedTiles, waitBadge } from './character.js';
 
@@ -108,6 +109,9 @@ export function tradeBanner() {
         ];
   return h('section', { class: 'card trade-banner', 'aria-label': t('Wymiana') }, icon('swap', { size: 22, className: 'trade-banner-icon' }), parts);
 }
+
+// The kinds of an offer's stacks, each marked on them by its name.
+const STACK_KINDS = ['herb', 'potion', 'material', 'part', 'mineral', 'resource', 'pantry', 'scroll'];
 
 // The herbs, potions, materials, parts, minerals and camp resources of an
 // offer, each with its name.
@@ -356,6 +360,10 @@ export function mountTrade(container, { backHash }) {
   // goods, camp resources or cards of an offer: a tile with the count, its
   // name and, for a potion the character could not use yet, from which
   // level of the character, or of Alchemia, it may (1272) under a tap.
+  // What a stack gives, on its card and as the character picks how many of it
+  // to give (thing-card.js); a card of Talia Systemu shows its face.
+  const factsOf = (stack) => (stack.card ? stack.face && h('div', { class: 'chest-card-show' }, cardFace(stack.face)) : thingFacts(STACK_KINDS.find((kind) => stack[kind] === true), stack.id));
+
   function stackTile(stack, mine) {
     const late = !mine && stack.potion && stack.usable === false;
     return h(
@@ -367,6 +375,7 @@ export function mountTrade(container, { backHash }) {
         onClick: () =>
           openSheet(
             h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, stackArt(stack)), h('div', {}, h('h2', { class: 'item-title', text: stack.name }), h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(stack.count) }) }))),
+            factsOf(stack),
             late && h('p', { class: 'region-warning trade-note', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: stack.level }) }),
             h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
           ),
@@ -650,6 +659,7 @@ export function mountTrade(container, { backHash }) {
     };
     openSheet(
       h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, stackArt(entry)), h('div', {}, h('h2', { class: 'item-title', text: entry.name }), h('p', { class: 'item-meta', text: t('Masz: {count} szt.', { count: formatNumber(entry.have) }) }))),
+      factsOf(entry),
       h('p', { class: 'sheet-text', text: t('Ile dasz postaci {name}?', { name: view.other.name }) }),
       pieces.node,
       h(

@@ -24667,3 +24667,11 @@ Autor pokazał kanał Administracja na telefonie: „Rozjeżdża się o wiersz p
 2. **Data nad godziną.** Wiadomość z wcześniejszego dnia ma datę nad godziną, w wysokości imienia (`messageStamp` w `src/client/ui.js`). Na szerokim ekranie zostaje „3 gru, 12:22”.
 3. **„(mod)” na telefonie.** W wąskim wierszu funkcja moderatora skraca się do „(mod)” (`chatRole`), a na telefonie o szerokości 320 px przy takiej wiadomości zostaje sam herb gildii, bez skrótu. Dzięki temu imię postaci mieści się całe tam, gdzie wcześniej zostawała z niego jedna litera.
 4. **Wszędzie tak samo:** na każdym kanale, w kolumnie czatu na komputerze i w komentarzach pod „Co nowego?”. Pilnuje tego `tools/layout-check.cjs`.
+
+## Karta rzeczy przy wyjmowaniu i wkładaniu (28.12.2026, od 0.8.100)
+
+Autor: „W Skrzyni Konta jak ktoś chce wziąć jakiś przedmiot ze spiżarni czy mikstury to nie pokazuje się jak się kliknie w dany przedmiot co on daje, ogólnie wszędzie tam gdzie się coś wyciąga czy wkłada to powinna być jakby karta przedmiotu jak w większości miejsc, która informuje o uzyskiwanych dzięki przedmiotowi bonusach”.
+
+1. **Jedna karta.** Okno mówi o rzeczy to samo co jej karta na Targowisku (`goodsFacts`): opis, co daje posiłek, mikstura albo kamień, do czego służy składnik i ile płaci za nią złomiarz albo karczmarz. Serwer podaje to z danych gry po rodzaju i nazwie rzeczy (`GET /api/goods/card`), a strona pyta o każdą rzecz raz (`src/client/thing-card.js`).
+2. **Gdzie.** Skrzynia Konta: stuknięcie w rzecz otwiera jej kartę z „Wyjmij” i „Włóż”, a okno „ile sztuk” też ją pokazuje. Skrzynia Gildii: przy braniu i wkładaniu. Wymiana: przy rzeczach z oferty i przy wybieraniu, ile dać; karta Talii pokazuje się tam cała. Prośby Gildii: przy proszeniu i pod stuknięciem w to, o co prosi inny członek.
+3. **Bez zmian:** przedmioty (broń, pancerz, biżuteria) miały swoje karty już wcześniej, a karty Talii pokazują swoją twarz.

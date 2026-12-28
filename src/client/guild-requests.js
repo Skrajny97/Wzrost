@@ -23,6 +23,7 @@ import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { call, state } from './state.js';
+import { openThing, thingFacts } from './thing-card.js';
 import { closeSheet, confirmAction, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -147,6 +148,8 @@ function fillAskSheet(body, view, ask, onAsked) {
   const start = () => Math.max(1, Math.min(rules.most, ask.need !== undefined ? ask.need - held(picked) : (ask.missing ?? 1)));
   const count = h('input', { type: 'number', id: 'guild-ask-count', class: 'trade-number', min: '1', max: String(rules.most), step: '1', inputmode: 'numeric', value: String(start()) });
   const goods = h('div', { class: 'guild-ask-goods' });
+  // What the goods picked give (thing-card.js).
+  const facts = h('div');
   // The goods to pick as the game's own list (the author: "lista ta w
   // prośbach Gildii musi być interfejsem w grze"): each with its picture,
   // its name and how many the character holds; the picked one marked. A
@@ -197,6 +200,7 @@ function fillAskSheet(body, view, ask, onAsked) {
       ),
     );
   const showGoods = () => {
+    fill(facts, thingFacts(picked.kind, picked.key));
     if (list.length === 1) {
       fill(goods, h('p', { class: 'guild-ask-one' }, goodsLine(picked, h('span', { class: 'muted', text: ` · ${filled(texts.have, { have: formatNumber(held(picked)) })}` }))));
       return;
@@ -228,6 +232,7 @@ function fillAskSheet(body, view, ask, onAsked) {
     h('p', { class: 'sheet-text', text: texts.askLead }),
     h('p', { class: 'field-label', text: texts.goods }),
     goods,
+    facts,
     h('div', { class: 'trade-field' }, h('label', { for: 'guild-ask-count', class: 'trade-field-label', text: `${texts.count} (1–${rules.most})` }), count),
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), send),
   );
@@ -349,7 +354,12 @@ export function mountGuildRequests(container) {
     return h(
       'li',
       { class: 'guild-request' },
-      h('div', { class: 'guild-request-head' }, who(request), goodsLine(request.goods)),
+      h(
+        'div',
+        { class: 'guild-request-head' },
+        who(request),
+        h('button', { type: 'button', class: 'guild-goods-open', 'aria-label': t('{name}: szczegóły', { name: request.goods.name }), onClick: () => openThing(request.goods, goodsArt(request.goods, 28)) }, goodsLine(request.goods)),
+      ),
       h('p', {
         class: 'guild-request-state',
         text: [

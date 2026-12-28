@@ -7609,6 +7609,46 @@ a.camp-level-button {
   flex: 1;
 }
 
+/* A good's line opens its card under a tap (chest.js, goodSheet), as the goods
+   asked for do in the Prośby Gildii. */
+.chest-good--open,
+.guild-goods-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guild-goods-open {
+  min-height: 44px;
+}
+
+.chest-good--open:hover .chest-good-name,
+.guild-goods-open:hover .item-name {
+  color: var(--gold);
+}
+
+/* What a thing gives, in a window that moves it (thing-card.js): the place
+   for its lines is there before the server's answer. */
+.thing-facts {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 66px;
+}
+
+.thing-facts > :is(p, ul) {
+  margin: 0;
+}
+
+.chest-sheet-counts {
+  display: grid;
+  gap: 4px;
+}
+
 .chest-good-name {
   overflow-wrap: anywhere;
 }

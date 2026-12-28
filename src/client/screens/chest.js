@@ -57,6 +57,7 @@ import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { call, state, walletEntries } from '../state.js';
+import { thingFacts } from '../thing-card.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { bagItemTile, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortedTiles, upgradeBadge, waitBadge } from './character.js';
 
@@ -221,6 +222,7 @@ export function mountChest(container, onBack) {
     );
     openSheet(
       h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, goodArt(good, 28)), h('span', { text: good.name })),
+      thingFacts(good.kind, good.id),
       h('p', {
         class: 'sheet-text',
         text: put ? t('Masz {count} szt. Włożone czekają w Skrzyni Konta na każdą postać tego konta.', { count: formatNumber(most) }) : t('W Skrzyni Konta: {count} szt.', { count: formatNumber(most) }),
@@ -416,42 +418,55 @@ export function mountChest(container, onBack) {
     return [...lines].sort(game);
   }
 
-  // A good's line: its art and name, how many lie in the chest and how many
-  // the character has (with the chest's pieces from other characters, which
-  // the Encyklopedia does not count), and "Wyjmij" and "Włóż", each off
-  // while there is nothing to move.
-  function goodLine(line) {
+  // How many of a good lie in the chest and how many the character has, with
+  // the chest's pieces from other characters, which the Encyklopedia does not
+  // count.
+  function countsOf(line) {
     const inChest = line.chest?.count ?? 0;
     const mine = line.own?.count ?? 0;
     const others = line.chest ? line.chest.count - line.chest.own : 0;
-    return h(
+    return [
+      h(
+        'span',
+        { class: 'chest-counts' },
+        h('span', { class: `chest-count${inChest > 0 ? '' : ' chest-count--none'}`, text: t('W skrzyni: {count}', { count: formatNumber(inChest) }) }),
+        h('span', { class: `chest-count${mine > 0 ? '' : ' chest-count--none'}`, text: t('Masz: {count}', { count: formatNumber(mine) }) }),
+      ),
+      others > 0 && h('span', { class: 'chest-note', text: t('{count} szt. od innych postaci', { count: formatNumber(others) }) }),
+    ];
+  }
+
+  // "Wyjmij" and "Włóż" of a good, each off while there is nothing to move.
+  const movesOf = (line, small = '') => [
+    h('button', { type: 'button', class: `button button--system${small}`, text: t('Wyjmij'), disabled: !line.chest?.count, onClick: () => amountSheet(line.chest, false) }),
+    h('button', { type: 'button', class: `button button--world${small}`, text: t('Włóż'), disabled: !line.own?.count, onClick: () => amountSheet(line.own, true) }),
+  ];
+
+  // A good's card under a tap on it (the author, 28.12.2026: „nie pokazuje się
+  // jak się kliknie w dany przedmiot co on daje”): what it is and what it
+  // gives, how many there are, and both ways from there.
+  const goodSheet = (line) =>
+    openSheet(
+      h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, goodArt(line, 28)), h('span', { text: line.name })),
+      thingFacts(line.kind, line.id),
+      h('div', { class: 'chest-sheet-counts' }, countsOf(line)),
+      h('div', { class: 'sheet-actions' }, movesOf(line)),
+    );
+
+  // A good's line: its art and name, which open its card, how many there are,
+  // and its moves.
+  const goodLine = (line) =>
+    h(
       'li',
       { class: 'chest-row chest-good-row' },
       h(
-        'span',
-        { class: 'chest-good' },
+        'button',
+        { type: 'button', class: 'chest-good chest-good--open', 'aria-label': t('{name}: szczegóły', { name: line.name }), onClick: () => goodSheet(line) },
         h('span', { class: 'potion-pick-art' }, goodArt(line, 32)),
-        h(
-          'span',
-          { class: 'chest-item' },
-          h('span', { class: 'chest-good-name', text: line.name }),
-          h(
-            'span',
-            { class: 'chest-counts' },
-            h('span', { class: `chest-count${inChest > 0 ? '' : ' chest-count--none'}`, text: t('W skrzyni: {count}', { count: formatNumber(inChest) }) }),
-            h('span', { class: `chest-count${mine > 0 ? '' : ' chest-count--none'}`, text: t('Masz: {count}', { count: formatNumber(mine) }) }),
-          ),
-          others > 0 && h('span', { class: 'chest-note', text: t('{count} szt. od innych postaci', { count: formatNumber(others) }) }),
-        ),
+        h('span', { class: 'chest-item' }, h('span', { class: 'chest-good-name', text: line.name }), countsOf(line)),
       ),
-      h(
-        'span',
-        { class: 'chest-good-actions' },
-        h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjmij'), disabled: inChest === 0, onClick: () => amountSheet(line.chest, false) }),
-        h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż'), disabled: mine === 0, onClick: () => amountSheet(line.own, true) }),
-      ),
+      h('span', { class: 'chest-good-actions' }, movesOf(line, ' button--small')),
     );
-  }
 
   // A kind of goods: the buttons for many at once, "Sortuj:", and its
   // lines, the Spiżarnia's dishes apart from its ingredients (the author,
