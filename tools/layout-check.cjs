@@ -475,14 +475,20 @@ const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.boar
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
-  // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
-  // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the
-  // bottom; then the chip of the Spiżarnia, its Potrawy apart from the
-  // Składniki, and the character's own of them to mark.
+  // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
+  // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
+  // bottom; the pocket of the cards; that of the materials, by the million; and
+  // that of the Spiżarnia, its Potrawy apart from the Składniki, with the
+  // character's own to mark and one marked, which the bar names, left again for
+  // the card SHEETS opens.
   '#/oboz/skrzynia-konta': [
     { name: `${said('Przedmioty')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
-    said('Spiżarnia'),
+    pocket('Karty'),
+    pocket('Materiały'),
+    pocket('Spiżarnia'),
     { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
+    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.sale-bar-head .button--small' },
   ],
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).
@@ -609,11 +615,14 @@ const SHEETS = {
   '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
-  // more than there is typed, with the line that says so.
+  // more than there is typed, with the line that says so. Then the card of a
+  // good of the chest (28.12.2026): what it gives, how many lie there and how
+  // many to take out.
   '#/oboz/skrzynia-konta': [
     { name: 'Wyjmij złoto', tap: '[data-chest-gold="take"]', ready: '.chest-gold-field', words: true },
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },
     { name: 'za dużo', fill: '#chest-gold-amount', value: '99999999999', ready: '.chest-gold-warn:not([hidden])', words: true },
+    { name: 'karta towaru', anew: true, tap: '.chest-pane .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
   ],
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
