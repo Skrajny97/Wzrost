@@ -1,0 +1,14 @@
+{
+  "id": "every",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one round emblem of five weapons together: a round wooden shield with an iron rim in the middle, behind it a steel sword crossed with a wooden staff with a blue crystal, a longbow curving around the left side and a golden sun mace and a black dagger sticking out on the right, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023936127601623537
+  },
+  "images": 1
+}
