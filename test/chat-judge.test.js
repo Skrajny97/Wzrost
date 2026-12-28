@@ -194,6 +194,18 @@ describe('the answers of a model', () => {
     assert.deepEqual([messages.map(({ role }) => role), messages[1].content], [['system', 'user'], 'Zwykłe słowa']);
   });
 
+  // In the trial of 28.12.2026 it thought for five seconds, and for two to six of 55 sentences with no word at the end.
+  test('Gemma is told not to think aloud, unless a trial lets it; a model without that switch is not', async () => {
+    const run = (model, thinking) => askJudge({ AI: { run: async (...what) => (asked.push(what), chat('ok')) } }, 'Zwykłe słowa', model, thinking);
+    await run();
+    assert.match(asked.at(-1)[0], /gemma-4/);
+    assert.deepEqual(asked.at(-1)[1].chat_template_kwargs, { enable_thinking: false });
+    await run(undefined, true);
+    assert.deepEqual(asked.at(-1)[1].chat_template_kwargs, { enable_thinking: true });
+    await run('@cf/mistralai/mistral-small-3.1-24b-instruct');
+    assert.equal('chat_template_kwargs' in asked.at(-1)[1], false);
+  });
+
   test('the tokens and the time it took come along; an error is no word, and says what it was', async () => {
     const { word, ms, tokensIn, tokensOut } = await askJudge({ AI: { run: async () => chat('ok') } }, 'Zwykłe słowa');
     assert.deepEqual([word, tokensIn, tokensOut, ms >= 0], ['ok', 210, 2, true]);
@@ -209,9 +221,9 @@ describe('the answers of a model', () => {
   });
 });
 
-test('off at the top level, for the game, and on for the test version, until the trials are done', () => {
+test('on for the game, since the trials of 28.12.2026, and for the test version', () => {
   const config = settings(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   assert.equal(config.env.test.vars.CHAT_JUDGE, 'on');
-  assert.ok(['', 'on'].includes(config.vars.CHAT_JUDGE));
+  assert.equal(config.vars.CHAT_JUDGE, 'on');
   assert.equal(config.vars.FAKE_JUDGE ?? config.env.test.vars.FAKE_JUDGE, undefined);
 });

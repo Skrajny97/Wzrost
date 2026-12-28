@@ -114,10 +114,10 @@ export async function tutorialTests(context) {
   return json({ parked: parked && { name: parked.name } });
 }
 
-// POST /api/test/judge { text, model }: what the chat's AI says of a text (chat-judge.js,
+// POST /api/test/judge { text, model, thinking }: what the chat's AI says of a text (chat-judge.js,
 // askJudge): { word, ms, tokensIn, tokensOut }, `word` null where it is none of its four;
-// `model`: another of Cloudflare's than the chat's own, to compare them. On the test
-// version alone, as the rest here, and it keeps nothing. A trial of many sentences comes
+// `model`: another of Cloudflare's than the chat's own, to compare them; `thinking`: true
+// lets it think aloud first. On the test version alone, as the rest here, and it keeps nothing. A trial of many sentences comes
 // from outside, without an account, by its key (`X-Judge-Trial`; of the key the
 // deployment knows only the SHA-256, JUDGE_TRIAL in wrangler.jsonc).
 async function mayJudge(context) {
@@ -128,10 +128,10 @@ async function mayJudge(context) {
 const MODEL_NAME = /^@(?:cf|hf)\/[\w./-]{3,100}$/;
 export async function tryJudge(context) {
   await mayJudge(context);
-  const { text, model } = await readJson(context.request);
+  const { text, model, thinking } = await readJson(context.request);
   if (typeof text !== 'string' || text.trim() === '' || [...text].length > 500) throw new ApiError(400, 'invalid_text', 'Podaj tekst do 500 znaków.');
   if (model !== undefined && !(typeof model === 'string' && MODEL_NAME.test(model))) throw new ApiError(400, 'invalid_model', 'Nie ma takiego modelu.');
-  return json(await askJudge(context.env, text, model));
+  return json(await askJudge(context.env, text, model, thinking === true));
 }
 
 // The outcomes of an event's lists that "Testuj zdarzenia" can choose: those

@@ -41,10 +41,18 @@ const WAIT_MS = 15000;
 export const judgeOn = (env) => chatJudgeOn() && Boolean(env.AI || env.FAKE_JUDGE === 'on');
 
 // What the models of either kind are asked with, and where in the answer their words are.
-const question = (model, text) =>
+// Gemma 4 is told not to think aloud: that took it five seconds a message and now and then
+// all its time or room, so that no word came (the trial of 28.12.2026). `thinking`: a trial
+// that lets it.
+const question = (model, text, thinking) =>
   model.includes('gpt-oss')
     ? { instructions: INSTRUCTION, input: text, reasoning: { effort: 'low' } }
-    : { messages: [{ role: 'system', content: INSTRUCTION }, { role: 'user', content: text }], max_tokens: MOST_TOKENS, temperature: 0 };
+    : {
+        messages: [{ role: 'system', content: INSTRUCTION }, { role: 'user', content: text }],
+        max_tokens: MOST_TOKENS,
+        temperature: 0,
+        ...(model.includes('gemma-4') && { chat_template_kwargs: { enable_thinking: thinking } }),
+      };
 const saidIn = (answer) =>
   answer?.response ??
   answer?.choices?.[0]?.message?.content ??
@@ -66,7 +74,7 @@ const standIn = (text) => MARKS[/\[(hate|erotic|threat)\]/.exec(text)?.[1]] ?? '
 // What the AI says of a text: `word`, one of WORDS, or null where the answer is none of
 // them or there is none; how long it took (ms) and the tokens it cost. For the trials
 // also what it `said` instead.
-export async function askJudge(env, text, model = MODEL) {
+export async function askJudge(env, text, model = MODEL, thinking = false) {
   const started = Date.now();
   const answered = (word, usage = {}, more = {}) => ({
     word,
@@ -81,7 +89,7 @@ export async function askJudge(env, text, model = MODEL) {
     const late = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error(`no answer in ${WAIT_MS} ms`)), WAIT_MS);
     });
-    const answer = await Promise.race([env.AI.run(model, question(model, text)), late]);
+    const answer = await Promise.race([env.AI.run(model, question(model, text, thinking)), late]);
     const said = saidIn(answer);
     const word = wordIn(said);
     return answered(word, answer?.usage, word === null ? { said: String(said ?? JSON.stringify(answer) ?? '').slice(0, 200) } : {});
