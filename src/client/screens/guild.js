@@ -45,6 +45,7 @@ import { t } from '../i18n.js';
 import { linkedText } from '../links.js';
 import { mountGuildBeast } from '../guild-beast.js';
 import { mountGuildChest } from '../guild-chest.js';
+import { mountGuildChronicle } from '../guild-chronicle.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
 import { mountForumTopic, mountGuildForum, wayToTopic } from '../guild-forum.js';
@@ -156,6 +157,8 @@ const BOARD_MOUNTS = {
   // The guild's Forum (guild-forum.js), where GUILD_FORUM is on (the server
   // leaves it out of the Sala Narad's parts elsewhere).
   forum: mountGuildForum,
+  // The System's lines about the guild (guild-chronicle.js).
+  chronicle: mountGuildChronicle,
 };
 
 export function mountGuildPage(container, context) {

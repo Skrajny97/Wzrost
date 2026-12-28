@@ -16,6 +16,7 @@ import { getChest } from '../src/server/chest.js';
 import { getConquest } from '../src/server/conquest.js';
 import { content } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
+import { readChronicle } from '../src/server/guild-chronicle.js';
 import { getGuildFameChest } from '../src/server/guild-fame-chest.js';
 import { getGuildSiege } from '../src/server/guild-siege.js';
 import { getGuildTodo } from '../src/server/guild-todo.js';
@@ -84,6 +85,7 @@ describe('asked at once', () => {
       [`/api/chat?with=${await id('Ada')}`, readChat, 2],
       ['/api/guild/trials', getGuildTrials, 2],
       ['/api/guild/fame-chest', getGuildFameChest, 3],
+      ['/api/guild/chronicle', readChronicle, 1],
       ['/api/guild/todo', getGuildTodo, 4],
       ['/api/guild/conquest', getConquest, 4],
       ['/api/world-boss', getWorldBoss, 3],

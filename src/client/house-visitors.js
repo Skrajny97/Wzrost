@@ -36,7 +36,7 @@ export function visitorsBadge(visitors, { news, open }) {
   const said = [t('Odwiedzili Cię'), news && t('ktoś nowy')].filter(Boolean).join(', ');
   return h(
     'button',
-    { type: 'button', class: 'house-visitors', 'aria-haspopup': 'dialog', 'aria-label': said, title: t('Odwiedzili Cię'), onClick: open },
+    { type: 'button', class: 'house-corner house-visitors', 'aria-haspopup': 'dialog', 'aria-label': said, title: t('Odwiedzili Cię'), onClick: open },
     h('span', { class: 'house-visitors-faces', 'aria-hidden': 'true' }, visitors.slice(0, FACES).map((one) => h('span', { class: 'house-visitors-face' }, faceOf(one)))),
     news && h('span', { class: 'community-dot', 'aria-hidden': 'true' }),
   );

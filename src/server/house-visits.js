@@ -18,11 +18,12 @@
 
 import { levelOf, roomOf, roomsOf, visitsCounted } from '../engine/house.js';
 import { assertion, atomically } from './atomic.js';
+import { fortressRead, fortressSql } from './camp-visit.js';
 import { characterView, loadPlayer } from './characters.js';
 import { cleanText, mutedText, requireChatter } from './chat.js';
 import { content } from './content.js';
-import { CAME, noteVisit } from './house-visitors.js';
 import { decorShown, houseBegun, houseRead, houseSql, looksOf, refused, rules, today, wallView } from './house.js';
+import { CAME, noteVisit } from './house-visitors.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { nameKey } from './names.js';
@@ -47,14 +48,16 @@ const receives = (me, account) => `(c.user_id <> ${account}
 // aside, as the Ranking and the cards show characters (one removed, or kept
 // aside by the test version, has none), for the session ?1 on the day ?3: who
 // asks (`me`), whether the house receives them, and the day's visits: all of the
-// house's (`today`), and of the visitor there (`here`) and anywhere (`made`), and when
-// the character that asks last came there (`came`, house-visitors.js). With it, only
-// for a house with no row of its own yet, what its Wystrój is counted from.
+// house's (`today`), and of the visitor there (`here`) and anywhere (`made`). With
+// them when the character that asks last came there (`came`, house-visitors.js),
+// whether the camp around it is a Warownia, for the way there (camp-visit.js), and,
+// only for a house with no row of its own yet, what its Wystrój is counted from.
 const NEW_HOUSE = 'CASE WHEN h.character_id IS NULL THEN c.discovered END AS discovered';
 const askedOf = (db, id, key, day) =>
   db
     .prepare(
       `SELECT c.id, c.user_id, c.name, h.version, h.decor, COALESCE(h.likes, 0) AS likes, ${NEW_HOUSE}, ${houseSql('c.id')} AS house, ${OF_SESSION.id} AS me, ${CAME} AS came,
+         ${fortressSql('c.id')} AS fortress,
          ${receives(OF_SESSION.id, OF_SESSION.account)} AS received,
          (SELECT COUNT(*) FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3) AS today,
          EXISTS (SELECT 1 FROM house_visits v WHERE v.house_id = c.id AND v.day = ?3 AND v.user_id = ${OF_SESSION.account}) AS here,
@@ -137,6 +140,7 @@ export async function visitHouse(context) {
       rooms: roomsOf(house, content()).map(({ id, name, cost }) => ({ id, name, level: cost ? levelOf(house, id, content()) : null })),
       looks: looksOf(house),
       wall: wallView(house),
+      fortress: fortressRead(found.fortress, now),
       common,
     },
   });

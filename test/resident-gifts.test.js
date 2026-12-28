@@ -21,6 +21,7 @@ import {
   withOnce,
   withTaken,
 } from '../src/engine/index.js';
+import { chestGifts } from '../src/server/resident-gifts.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -411,5 +412,76 @@ describe('gifts and presents through the API', () => {
     assert.equal(given.status, 200, JSON.stringify(given.data));
     assert.deepEqual(given.data.given, { resident: 'innkeeper', kind: 'pantry', name: 'Płotka', count: 1, relation: 10 });
     assert.deepEqual(await column('pantry'), { roach: 1, 'baked-turnip': 1 });
+  });
+
+  // A player, 28.12.2026: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by
+  // również czerpać ze skrzyni konta?”
+  describe('from the Skrzynia Konta', () => {
+    const give = (body) => call('POST', '/api/settlement/residents/gift', { cookie, body });
+    const chest = async () => (await (await db()).prepare('SELECT character_id AS owner, kind, good, count FROM chest_goods ORDER BY id').all()).results;
+    // Pieces in the account's chest: [kind, good, count, whose], another character's for `whose` 0.
+    const store = async (...goods) => {
+      const base = await db();
+      const me = await base.prepare('SELECT id, user_id FROM characters').first();
+      for (const [kind, good, count, whose = me.id] of goods) await base.prepare('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, ?, 0)').bind(me.user_id, whose, kind, good, count).run();
+      return me.id;
+    };
+
+    test('the page hears what the residents like of it, with the relation, as of the goods the character has', async () => {
+      const look = async () => (await call('GET', '/api/settlement', { cookie })).data;
+      assert.deepEqual((await look()).giftChest, { herb: [], potion: [], ore: [], gem: [], material: [], pantry: [] });
+      await store(['herb', 'fern-blossom', 3], ['herb', 'comfrey', 8], ['herb', 'comfrey', 2, 0], ['mineral', 'quartz', 6], ['mineral', 'silver-ore', 4], ['material', 'material:rare', 5], ['pantry', 'roach', 7], ['part', 'scraps', 90], ['resource', 'wood', 500]);
+      const { giftChest, settlement: osada } = await look();
+      assert.deepEqual(Object.fromEntries(Object.entries(giftChest).map(([kind, goods]) => [kind, goods.map(({ key, count }) => [key, count])])), {
+        herb: [['comfrey', 10], ['fern-blossom', 3]],
+        potion: [],
+        ore: [['silver-ore', 4]],
+        gem: [['quartz', 6]],
+        material: [['material:rare', 5]],
+        pantry: [['roach', 7]],
+      });
+      // The same words and numbers as of its own.
+      const { count: _own, ...own } = osada.residents.find((one) => one.id === 'herbalist').gift.goods.find((good) => good.key === 'fern-blossom');
+      const { count: _chest, ...there } = giftChest.herb[1];
+      assert.deepEqual(there, own);
+      // While the chest is shut to the character, nothing of it.
+      assert.deepEqual(chestGifts({}, null), {});
+    });
+
+    test("the character's own piece goes first, then the chest's, out of it and given at once, and leaves no trace with the character", async () => {
+      const me = await store(['herb', 'comfrey', 1, 0], ['herb', 'comfrey', 1], ['herb', 'nettle', 5]);
+      const own = await give({ resident: 'herbalist', key: 'comfrey' });
+      assert.deepEqual([own.status, own.data.fromChest, own.data.giftChest], [200, undefined, undefined]);
+      assert.equal((await column('herbs')).comfrey, 1);
+      assert.equal((await chest()).length, 3);
+
+      // Without one of its own: of those in the chest the ones it put in first.
+      await (await db()).prepare("UPDATE characters SET herbs = '{}'").run();
+      const hermit = await give({ resident: 'hermit', key: 'comfrey' });
+      assert.equal(hermit.status, 200, JSON.stringify(hermit.data));
+      assert.deepEqual([hermit.data.given.name, hermit.data.given.relation, hermit.data.fromChest], [content.herbsById.comfrey.name, 10, { herb: { comfrey: 1 } }]);
+      assert.deepEqual(hermit.data.giftChest.herb.map(({ key, count }) => [key, count]), [['comfrey', 1], ['nettle', 5]]);
+      assert.ok(hermit.data.orderChest, 'the orders’ counts go down with it');
+      assert.deepEqual((await chest()).map(({ owner, good, count }) => [owner === me, good, count]), [[false, 'comfrey', 1], [true, 'nettle', 5]]);
+      assert.deepEqual([await column('herbs'), (await stored()).relations.hermit], [{}, 10]);
+      assert.equal((await column('foreign_stacks'))['herb:comfrey'], undefined);
+      assert.equal((await give({ resident: 'hermit', key: 'comfrey' })).data.error.code, 'given_today');
+
+      await yesterday();
+      const last = await give({ resident: 'hermit', key: 'comfrey' });
+      assert.deepEqual([last.status, last.data.giftChest.herb.map(({ key }) => key)], [200, ['nettle']]);
+      await yesterday();
+      assert.equal((await give({ resident: 'hermit', key: 'comfrey' })).data.error.code, 'not_enough');
+    });
+
+    test('two taps at once give one piece, and what the resident does not like stays in the chest', async () => {
+      await (await db()).prepare("UPDATE characters SET minerals = '{}'").run();
+      await store(['mineral', 'silver-ore', 2], ['mineral', 'quartz', 2]);
+      assert.equal((await give({ resident: 'smith', key: 'quartz' })).data.error.code, 'not_liked');
+      const both = await Promise.all([give({ resident: 'smith', key: 'silver-ore' }), give({ resident: 'smith', key: 'silver-ore' })]);
+      assert.deepEqual(both.map((one) => one.status).sort(), [200, 409]);
+      assert.deepEqual((await chest()).map(({ good, count }) => [good, count]), [['silver-ore', 1], ['quartz', 2]]);
+      assert.deepEqual([await column('minerals'), (await stored()).relations.smith], [{}, giftRelation('ore', 'silver-ore', content)]);
+    });
   });
 });

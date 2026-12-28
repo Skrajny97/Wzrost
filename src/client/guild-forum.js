@@ -38,7 +38,7 @@ const KINDS = {
   guide: { icon: 'book', one: () => t('Poradnik'), all: () => t('Poradniki'), none: () => t('Nie ma jeszcze poradników. Napisz pierwszy.') },
   talk: { icon: 'chat', one: () => t('Rozmowa'), all: () => t('Rozmowy'), none: () => t('Nie ma jeszcze rozmów. Zacznij pierwszą.') },
 };
-const ROLES = { leader: () => t('Lider'), deputy: () => t('Zastępca') };
+export const ROLES = { leader: () => t('Lider'), deputy: () => t('Zastępca') };
 
 // The chat's rules, which hold here too.
 const rules = () => ({ lead: t('Na Forum obowiązują te same zasady co na czacie.'), path: '/api/chat/rules' });
@@ -46,12 +46,14 @@ const answersOf = (count) => countOf(count, 'odpowiedź', 'odpowiedzi', 'odpowie
 
 // The way from an announcement on the guild's page to its topic, where it is
 // answered until it is closed (screens/guild.js), with a dot while an answer there is
-// new.
-export function wayToTopic({ id, answers, fresh, closed }) {
-  const way = wayRow(topicHash(id), answers > 0 ? t('{answers} na Forum', { answers: answersOf(answers) }) : closed ? t('Zobacz na Forum') : t('Odpowiedz na Forum'));
+// new; and its address with its words alone, for a button (guild-notice.js).
+export const topicWay = ({ id, answers, closed }) => ({ href: topicHash(id), text: answers > 0 ? t('{answers} na Forum', { answers: answersOf(answers) }) : closed ? t('Zobacz na Forum') : t('Odpowiedz na Forum') });
+export function wayToTopic(topic) {
+  const { href, text } = topicWay(topic);
+  const way = wayRow(href, text);
   way.classList.add('guild-forum-way');
   way.prepend(icon('chat', { size: 18 }));
-  if (fresh) way.firstElementChild.after(newDot());
+  if (topic.fresh) way.firstElementChild.after(newDot());
   return way;
 }
 

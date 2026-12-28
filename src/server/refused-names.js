@@ -137,7 +137,7 @@ export const nameEverywhere = (db, id, userId, from, to) => [...nameShown(db, id
 
 // What keeps a guild's name and tag besides its own row: the matches of the
 // guilds' league and the Oblężenia with the lists of their weeks, and the
-// Kronika's lines in every guild's chat. `from` and `to`: { name, tag }.
+// lines of every guild's Kronika. `from` and `to`: { name, tag }.
 export function guildEverywhere(db, id, from, to) {
   const pair = (key, one) => `"${key}":${JSON.stringify(one[key])}`;
   const side = (table, guild, name, tag) => db.prepare(`UPDATE ${table} SET ${name} = ?, ${tag} = ? WHERE ${guild} = ?`).bind(to.name, to.tag, id);

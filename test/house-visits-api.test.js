@@ -68,6 +68,7 @@ describe('a visit to a Chata', () => {
       // Those it has, and nothing of those to come.
       rooms: [{ id: 'main', name: 'Izba główna', level: 3 }, { id: 'garden', name: 'Ogród', level: null }, { id: 'cellar', name: 'Piwnica', level: 1 }, { id: 'hunter', name: 'Izba łowcy', level: 1 }],
       wall: [trophies[1], null, trophies[0], null, null].map((id) => id && ({ id: content.trophyByMonster[id].id, monster: id, name: content.trophyByMonster[id].name, rarity: content.monstersById[id].rarity })),
+      fortress: false,
       common: null,
     });
     assert.deepEqual([looks['main-stove'], looks.house, looks['main-walls'], looks['garden-fence']], ['tiled', 'red', 'logs', 'rails']);

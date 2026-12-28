@@ -228,8 +228,9 @@ const ROUTES = [
   { pattern: /^#\/oboz(?:\/(?<building>[a-z0-9-]+))?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountCamp },
   // [Chata]
   // The Chata, the character's own house in the Obóz, a view below its board,
-  // or somebody else's by the name of its character (screens/house.js).
-  { pattern: /^#\/chata(?:\/(?<name>[^/]+))?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountHouse },
+  // or somebody else's by the name of its character, with that one's Obóz below it
+  // (screens/house.js).
+  { pattern: /^#\/chata(?:\/(?<name>[^/]+)(?:\/(?<camp>oboz))?)?$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountHouse },
   // [/Chata]
   // A hired companion's own page (companion-page.js, 1287 B; the author:
   // „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt”), from

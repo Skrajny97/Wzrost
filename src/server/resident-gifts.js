@@ -1,8 +1,9 @@
 // Gifts for the Osada's residents and presents from friends (the author's
 // 818.1 and 818.2; resident-gifts.js in the engine has the rules). On a
 // resident's place, "Podaruj" gives them, once a narrator's day, one piece
-// of what they like from the character's goods, or gold to those who like
-// gold, for relation with them; a resident at the standing of a friend
+// of what they like, from the character's goods or, with none of its own, from
+// the Skrzynia Konta's (a player, 28.12.2026), or gold to those who like gold,
+// for relation with them; a resident at the standing of a friend
 // leaves a present once a narrator's week, which "Odbierz" takes. Both are
 // kept in the character's Osada (`gifts` in characters.settlement), so they
 // need no table of their own, and both work also while the character is
@@ -20,17 +21,19 @@ import {
   materialView,
   residentGift,
   standingPresent,
+  wantsOf,
   withGiven,
   withOnce,
   withTaken,
 } from '../engine/index.js';
+import { goodsAtHand } from './at-hand.js';
 import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { relationAcorn } from './oak.js';
 import { afterGift, relationNow } from './relations.js';
-import { placeOf, requireOpen, settlementOf, settlementView } from './settlement.js';
+import { chestForOsada, placeOf, requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // A JSON path for a key with a hyphen or a colon ("wolf-pelt:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -73,6 +76,22 @@ const presentOf = (row, stored, residentId, now, character = knowingCharacter(ro
   standingPresent(residentId, { points: stored.relations[residentId] ?? 0, gifts: stored.gifts }, content()) ??
   friendPresent(residentId, { character, points: stored.relations[residentId] ?? 0, gifts: stored.gifts, seed: `${row.id}:settlement` }, now, content());
 
+// The relation a gift gives, and how much of the oak's acorn that is.
+const worthOf = (row, relation) => ({ relation, acorn: relationAcorn(row, relation) });
+// The pieces of `kind` among goods by column (`held`), as the page shows them, the
+// commonest first.
+const giftPieces = (row, kind, held) =>
+  giftGoods(kind, held, content()).map((good) => ({ ...pieceView(kind, good.key), count: good.count, step: good.step, ...worthOf(row, good.relation) }));
+
+// What the residents like of the Skrzynia Konta's goods (`chest`: chestStocks, null
+// while it is shut), by the kind they like, each as in their `goods` below: the page
+// adds them to the character's own (src/client/resident-gifts.js).
+export function chestGifts(row, chest) {
+  if (!rules() || !chest) return {};
+  const held = Object.fromEntries(Object.entries(GIFT_COLUMNS).map(([kind, column]) => [column, chest[GOODS_KINDS[kind]]]));
+  return Object.fromEntries(Object.keys(GIFT_COLUMNS).map((kind) => [kind, giftPieces(row, kind, held)]));
+}
+
 // What each resident's place shows of the gifts, for settlementView: a
 // function of the resident's id, giving { gift, present }. `gift`: what
 // they like (`kind`), whether today's gift is given, and the gold of the
@@ -87,22 +106,20 @@ export function residentGiftsView(player, stored, now) {
   const held = Object.fromEntries(['herbs', 'potions', 'minerals', 'materials', 'pantry'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
   const character = knowingCharacter(row);
   const ordinary = rules().relation[0];
-  // The relation a gift gives, and how much of the oak's acorn that is.
-  const worthOf = (relation) => ({ relation, acorn: relationAcorn(row, relation) });
   return (residentId) => {
     const entry = residentGift(residentId, content());
     if (!entry) return { gift: null, present: null };
     const given = givenToday(stored.gifts, residentId, now, content());
     const gift =
       entry.kind === 'gold'
-        ? { kind: 'gold', given, gold: goldGift(row.level, content()), ...worthOf(giftRelation('gold', null, content())) }
+        ? { kind: 'gold', given, gold: goldGift(row.level, content()), ...worthOf(row, giftRelation('gold', null, content())) }
         : {
             kind: entry.kind,
             ...(entry.kinds && { kinds: likedKinds(entry) }),
             given,
             relation: ordinary,
             goods: likedKinds(entry)
-              .flatMap((kind) => giftGoods(kind, held, content()).map((good) => ({ ...pieceView(kind, good.key), count: good.count, step: good.step, ...worthOf(good.relation) })))
+              .flatMap((kind) => giftPieces(row, kind, held))
               .sort((a, b) => a.step - b.step || a.name.localeCompare(b.name, 'pl')),
           };
     return { gift, present: presentView(presentOf(row, stored, residentId, now, character)) };
@@ -120,22 +137,27 @@ function residentOf(body) {
   return { resident, entry };
 }
 
-// What every answer has: the Osada and the character after the change.
+// What every answer has: the Osada and the character after the change, and after a
+// piece of the Skrzynia Konta (`fromChest`) what is left there.
 async function answer(context, session, next, result) {
-  const after = await loadPlayer(context.env.DB, session.userId);
+  const db = context.env.DB;
+  const after = await loadPlayer(db, session.userId);
+  const board = settlementBoard(after.row, next, context.now);
   return json({
     ...result,
-    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
+    settlement: settlementView(after, next, board, context.now),
     character: characterView(after, context.now),
+    ...(result.fromChest && (await chestForOsada(db, session.userId, after, board))),
   });
 }
 
 // POST /api/settlement/residents/gift { resident, key }: today's gift to a
 // resident (818.1): a piece of what they like from the character's goods
-// (`key`, its stack), or the gold of the gift for those who like gold. The
-// piece leaves the goods, the relation with the resident grows, and the
-// next gift to them waits for the narrator's next day. Saved only while the
-// character is as read, so two taps give one.
+// (`key`, its stack), or the gold of the gift for those who like gold. With none of
+// its own the piece is the Skrzynia Konta's (`fromChest`), taken out and given in
+// one batch (at-hand.js). The piece leaves the goods, the relation with the
+// resident grows, and the next gift to them waits for the narrator's next day.
+// Saved only while the character is as read, so two taps give one.
 export async function giveToResident(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -167,20 +189,22 @@ export async function giveToResident(context) {
     return answer(context, session, next, { given: { resident: resident.id, kind: 'gold', count: amount, relation } });
   }
   const column = GIFT_COLUMNS[kind];
-  if ((JSON.parse(row[column] ?? '{}')[body.key] ?? 0) < 1) throw new ApiError(409, 'not_enough', texts.notHeld);
-  const key = jsonPath(body.key);
-  const result = await db
-    .prepare(
-      `UPDATE characters SET settlement = ?,
-         ${column} = CASE WHEN json_extract(${column}, ?) > 1 THEN json_set(${column}, ?, json_extract(${column}, ?) - 1) ELSE json_remove(${column}, ?) END,
-         version = version + 1
-       WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= 1`,
-    )
-    .bind(JSON.stringify(next), key, key, key, key, row.id, row.version, key)
-    .run();
-  if (result.meta.changes !== 1) throw changed();
   const piece = pieceView(kind, body.key);
-  return answer(context, session, next, { given: { resident: resident.id, kind: piece.kind, name: piece.name, count: 1, relation } });
+  const hand = await goodsAtHand(db, player, wantsOf(piece.kind, { [body.key]: 1 }), context.now);
+  if ((JSON.parse(hand.player.row[column] ?? '{}')[body.key] ?? 0) < 1) throw new ApiError(409, 'not_enough', texts.notHeld);
+  const key = jsonPath(body.key);
+  const [result] = await hand.run([
+    db
+      .prepare(
+        `UPDATE characters SET settlement = ?,
+           ${column} = CASE WHEN json_extract(${column}, ?) > 1 THEN json_set(${column}, ?, json_extract(${column}, ?) - 1) ELSE json_remove(${column}, ?) END,
+           version = version + 1
+         WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= 1`,
+      )
+      .bind(JSON.stringify(next), key, key, key, key, row.id, row.version, key),
+  ]);
+  if (result.meta.changes !== 1) throw changed();
+  return answer(context, session, next, { given: { resident: resident.id, kind: piece.kind, name: piece.name, count: 1, relation }, ...hand.told });
 }
 
 // POST /api/settlement/residents/present { resident }: the present waiting

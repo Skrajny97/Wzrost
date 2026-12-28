@@ -5,6 +5,7 @@
 // tools/place-board-art.py. What one reads and taps lies over it, laid by the page of
 // the board with `placeOver`.
 
+import { lightOn } from './board-light.js';
 import { h } from './dom.js';
 import { desktopLayout } from './layout-mode.js';
 import { fitBoard, once, paintPieces, pictureFrom, pixelScene } from './pixel-scene.js';
@@ -37,6 +38,15 @@ export function thingsOn(plan, board) {
   ];
   const foot = ({ box: [, y, , rows] }) => y + rows;
   return [{ src: src('ground'), box: [0, 0, plan.width, plan.height] }, ...things.sort((a, b) => foot(a) - foot(b))];
+}
+
+// Where the windows, the lamps and the fires of what stands on it are; a place that has
+// not opened yet has none.
+function shinesOn(plan, { winter, places }) {
+  const things = [...places.filter(({ shut }) => !shut).map(({ id }) => ({ art: id, box: plan.places[id].box })), ...plan.props];
+  return things.flatMap(({ art, box: [x, y, columns], turned }) =>
+    (plan.shines[winter ? `${art}-snow` : art] ?? []).map(([column, row, ...more]) => [x + (turned ? columns - 1 - column : column), y + row, ...more]),
+  );
 }
 
 // The flame of each burning torch and its glow, each at its own beat (the author:
@@ -83,7 +93,12 @@ export function placeBoard({ plan, label, over, again }) {
           clearOfTabs(element);
           return [flamesOf(plan, board, places), over(places)];
         },
-        paint: (canvas, place) => paintPieces(canvas, thingsOn(plan, board).map(({ src, box: [x, y], turned }) => (turned ? turnedFrom : pictureFrom)(src).then((image) => [image, x, y])), place),
+        paint(canvas, place) {
+          const things = thingsOn(plan, board);
+          const light = { width: plan.width, rows: plan.height, hour: board.hour, sun: board.winter ? 0.5 : 0.3, warm: shinesOn(plan, board) };
+          const pieces = things.map(({ src, box: [x, y], turned }) => (turned ? turnedFrom : pictureFrom)(src).then((image) => [image, x, y]));
+          return paintPieces(canvas, pieces, place, { light: lightOn(light), says: [things, light] });
+        },
       });
     },
   };

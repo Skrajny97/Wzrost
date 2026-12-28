@@ -4,7 +4,7 @@
 // hour of the guild's rally, at once or at a full hour up to a day ahead,
 // one rally a Polish day (the day it starts on). When it starts every
 // member's phone gets a notification (rallyNotices, from the minute's cron
-// in push.js) and the Kronika writes its line in the guild's chat
+// in push.js) and the guild's Kronika writes its line
 // (announceRallies, the cron, or the first look after the start, whichever
 // comes first). For its hour the members' attacks on the Bestia, on the
 // Wyprawa's strażnik and on the Podbój's guardians hit harder

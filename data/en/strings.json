@@ -6082,7 +6082,6 @@
   "Izbę rozbudujesz do {level}. poziomu, gdy cała Chata też będzie miała {level}. poziom.": "You can raise this room to level {level} once the whole House is at level {level} too.",
   "Przedmiot: {rarity}": "Item: {rarity}",
   "Karta: {name}": "Card: {name}",
-  "Twój Obóz ma teraz inny wygląd i Chata na planszy do niego pasuje. Ten wybrany tutaj zobaczysz w zwykłym Obozie.": "Your Camp has another look now, and the House on its board matches it. You will see the one chosen here in the ordinary Camp.",
   "Przeszukaj Strych": "Search the Attic",
   "Na Strychu: {name}.": "In the Attic: {name}.",
   "W tym tygodniu": "This week",
@@ -6101,6 +6100,10 @@
   "Nie tym razem": "Not this time",
   "Jutro zajrzy ktoś inny.": "Somebody else will look in tomorrow.",
   "Chata: {name}": "House: {name}",
+  "Obóz: {name}": "Camp: {name}",
+  "Warownia: {name}": "Stronghold: {name}",
+  "Zobacz Obóz": "See the Camp",
+  "Zobacz Warownię": "See the Stronghold",
   "Podoba się innym:": "Others like it:",
   "Podoba Ci się": "You like it",
   "Podoba mi się": "I like it",
@@ -6159,5 +6162,10 @@
   "Zacznij od swojego pomysłu.": "Start with an idea of your own.",
   "Autor opowiada tu, co powstaje w grze i co wejdzie następne.": "Here the author tells what is being made for the game and what comes next.",
   "Gdy autor coś zapowie, zobaczysz to tutaj.": "When the author has some news, you will see it here.",
-  "Pierwsze pojawi się, gdy autor zacznie nowy moduł.": "The first one comes when the author starts a new module."
+  "Pierwsze pojawi się, gdy autor zacznie nowy moduł.": "The first one comes when the author starts a new module.",
+  "Weź i podaruj": "Take and give",
+  "System zapisuje tu ważne chwile Twojej gildii.": "The System writes down your guild's big moments here.",
+  "Kronika jest jeszcze pusta. System zapisze w niej ważne chwile Twojej gildii.": "The Chronicle is still empty. The System will write down your guild's big moments in it.",
+  "Nowe ogłoszenie": "New announcement",
+  "Najnowsze ogłoszenie": "Newest announcement"
 }
