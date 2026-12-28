@@ -1,0 +1,14 @@
+{
+  "id": "house-carved-future",
+  "tool": "pixellab inpaint-v3",
+  "description": "isometric pixel art buildings for a village builder game set in a bright far future, on a plain flat olive green background, clean pixel art with crisp dark outlines, smooth flat shading and few textures, seamless, just as it is sketched: one modern house at five stages of growth, all carved by machines of the future after old slavic wooden houses, from the big house with an annexe to a small cabin. Smooth pale honey wooden cladding in long narrow boards with thin joints, darker on the shaded side, white frames; roofs of dark blue solar tiles with rounded ends, laid in even overlapping rows like the scales of a fish, each tile with a thin light edge; along every edge of the roofs a broad pale laser-cut board like wooden lace, with a clean even row of small pointed teeth hanging from it and tiny glowing cyan lights between the teeth; sleek simple carved horse heads of pale wood on curved necks where the boards cross on the tops of the gables, turned away from each other, with a tiny cyan light as an eye; thin glowing cyan strips along the foot of the walls; a balcony of clear glass with small white hearts etched in it; warm yellow light in the windows; the metal chimney, the white porch and the plant in its white pot as they are. Everything else stays exactly as it is. No wheels, no suns, no stars, no crosses, no signs, no people, no living animals, no birds, no text, nothing on the plain olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/house-gifts/house-carved-future.png",
+  "mask": "art/inputs/house-gifts/house-carved-future-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
