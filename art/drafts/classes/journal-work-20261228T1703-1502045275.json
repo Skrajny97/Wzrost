@@ -1,0 +1,14 @@
+{
+  "id": "journal-work",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a miner's iron pickaxe crossed with a blacksmith's hammer over a small bundle of green herbs, wooden handles, fantasy RPG menu icon, one single object, big and centered, thick dark outline, bold readable shape at a small size, warm muted colours, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02320865433735318
+  },
+  "images": 1
+}
