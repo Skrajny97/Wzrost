@@ -2906,13 +2906,9 @@
       "title": "Version 0.8.97",
       "body": "- Expedition Gate: instead of gathering anew every day, you now form lasting teams. In each one a Warrior defends, a Cleric heals, and three people of any class attack.\n- The leader accepts requests, sees the chance of winning and gives the sign to set out. Every day you go to the next place, and if you win, you get a chest.\n- On Sunday evening all the teams of the guild attack the boss in the Heart of the Map together. You can weaken him on the way, and whoever helps to beat him draws a reward of their own, from epic to divine.\n- Marketplace: every item now shows from which level it is worn.\n- Small fixes to how the game looks on small and large screens."
     },
-    "0.8.98": {
-      "title": "Version 0.8.98",
-      "body": "- The Old Camp waits in the System Shop for 500 System Points. It brings back the old boards of the Camp, the Stronghold, the Settlement and the guild's fort, with your House in the Camp too.\n- Stars at the Enchantress: each failed try raises the chance of the next one, until the star is set.\n- The Greenhouse shows that its herbs wait to be collected: “Collect” over the building and a dot on the Camp.\n- The dish you picked, unfolded lists and the slider of the skipped time no longer go back by themselves."
-    },
     "0.8.99": {
       "title": "Version 0.8.99",
-      "body": "- The guild Forum in the Council Hall: announcements, guides and talks in one place, and you can answer under every topic."
+      "body": "- The guild Forum in the Council Hall: announcements, guides and talks in one place, and you can answer under every topic.\n- The Old Camp waits in the System Shop for 500 System Points. It brings back the old boards of the Camp, the Stronghold, the Settlement and the guild's fort, with your House in the Camp too.\n- Stars at the Enchantress: each failed try raises the chance of the next one, until the star is set.\n- The Greenhouse shows that its herbs wait to be collected: “Collect” over the building and a dot on the Camp.\n- The dish you picked, unfolded lists and the slider of the skipped time no longer go back by themselves."
     }
   }
 }
