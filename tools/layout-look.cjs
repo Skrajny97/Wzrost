@@ -160,6 +160,19 @@ async function lookCloser({ frame, reach, insets }) {
     else if (insets && el.matches('button, a, .toast') && (rect.left < inside.left - 2 || rect.right > vw - inside.right + 2 || rect.top < inside.top - 2 || rect.bottom > vh - inside.bottom + 2)) add('notch', el, place(rect));
   }
 
+  // The main button of a column that scrolls by itself on a computer, under its
+  // edge as the screen opens: nothing says that there is more below (the
+  // Wieże's "Wejdź"; the author, 28.12.2026: „nic nie da się kliknąć”).
+  if (document.documentElement.dataset.layout === 'desktop') {
+    for (const el of top.querySelectorAll('main .button--system')) {
+      if (!told(el)) continue;
+      let list = el.parentElement;
+      while (list && !(['auto', 'scroll'].includes(css(list).overflowY) && list.scrollHeight > list.clientHeight + 2)) list = list.parentElement;
+      if (!list || list.contains(top) || list.scrollTop > 0) continue;
+      if (box(el).top > Math.min(vh, box(list).bottom) - 10) add('below', el, `${words(el)}: ${place(box(el))}`);
+    }
+  }
+
   if (reach) {
     const root = document.documentElement;
     const before = { behavior: root.style.scrollBehavior, x: window.scrollX, y: window.scrollY, sheet: sheet?.scrollTop ?? 0 };
