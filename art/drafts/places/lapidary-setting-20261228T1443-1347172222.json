@@ -1,0 +1,14 @@
+{
+  "id": "lapidary-setting",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a small slavic log workshop at night, a few small teal glowing crystals on a shelf in the dark behind: a jeweller's bench with a folded dark blue cloth, on the cloth lies the golden hilt of a sword seen from above, in the middle of its crossguard a big glowing red ruby just being set, held by small iron pliers, a round magnifying glass on a brass arm and a burning candle behind, the golden hilt with the red ruby big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-jewelcrafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

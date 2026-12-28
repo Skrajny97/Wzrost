@@ -1,0 +1,14 @@
+{
+  "id": "lapidary-transmute",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a small slavic log workshop at night, a few small teal glowing crystals on a shelf in the dark behind: a flat round dark stone slab on a jeweller's bench, carved with a circle of glowing teal lines, a ring of ten small plain green gems lying around the edge of the circle, in the centre of the circle one big shining violet gem standing in a soft beam of light, a burning candle at the side, the big violet gem in the ring of small green gems in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-jewelcrafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

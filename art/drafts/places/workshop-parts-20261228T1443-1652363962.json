@@ -1,0 +1,14 @@
+{
+  "id": "workshop-parts",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a small slavic log workshop at night, a few small teal glowing crystals on a shelf in the dark behind: a heavy dark wooden workbench, on its left a big messy heap of many small brown leather scraps, on its right one neat thick coil of brown leather strap with a shining golden buckle, a pair of open iron shears lying between them, an iron lantern burning behind, the heap and the coil big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
