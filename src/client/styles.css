@@ -65718,6 +65718,20 @@ a.board-place:active > .board-place-name {
   text-wrap: pretty;
 }
 
+/* What makes the own team stronger or weaker, a line for each. */
+.gteam-makeup {
+  display: grid;
+  gap: 4px;
+}
+
+.gteam-makeup .gteam-line:last-child:not(:first-child) {
+  font-weight: 700;
+}
+
+.gteam-makeup--weaker .gteam-line:last-child {
+  color: var(--danger);
+}
+
 .gteam-strong {
   font-size: 18px;
   font-weight: 700;

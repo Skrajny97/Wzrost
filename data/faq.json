@@ -339,7 +339,7 @@
       "switch": "guildTeams",
       "screen": "guild",
       "question": "Jak działają drużyny w Bramie Wypraw?",
-      "answer": "Załóż drużynę albo zgłoś się do jednej z drużyn Twojej gildii. Drużyna ma pięć miejsc: dla obrońcy (może nim być każdy Wojownik), dla uzdrowiciela (każdy Kleryk oprócz Inkwizytora i jego dalszych form) i dla trojga atakujących. Bez obrońcy albo uzdrowiciela nie wyruszy.\nCo dzień drużyna wyrusza w kolejne miejsce krainy tygodnia i wraca po 4 godzinach. Idą Wasze echa, więc w tym czasie możesz robić, co chcesz. Za wygraną zgarniesz skrzynię. Gdy drużyna jest w drodze, głosujecie, czy po wygranej osłabi bossa, czy weźmie drugą skrzynię dla każdego z Was. Po przegranej spróbujecie w tym samym miejscu następnego dnia.\nW niedzielę o 20:00 wszystkie drużyny, które przeszły całą drogę, razem atakują bossa w Sercu mapy. Za wygraną każdy, kto atakował, losuje własną nagrodę, a wielką skrzynię dostaje cała gildia."
+      "answer": "Załóż drużynę albo zgłoś się do jednej z drużyn Twojej gildii. Drużyna ma pięć miejsc, każde dla dowolnej klasy, a wyruszyć mogą już dwie osoby.\nPełna piątka może dostać Wzmocnienie: +50% HP i siły ciosów, gdy jest w niej Wojownik, Kleryk, który leczy (każdy oprócz Inkwizytora i jego dalszych form), i troje atakujących, albo +100%, gdy każdy jest z innej klasy. Za każdą powtórzoną formę jest Kara: −25%, a najwyżej −75%.\nCo dzień drużyna wyrusza w kolejne miejsce krainy tygodnia i wraca po 4 godzinach. Idą Wasze echa, więc w tym czasie możesz robić, co chcesz. Za wygraną zgarniesz skrzynię. Gdy drużyna jest w drodze, głosujecie, czy po wygranej osłabi bossa, czy weźmie drugą skrzynię dla każdego z Was. Po przegranej spróbujecie w tym samym miejscu następnego dnia.\nW niedzielę o 20:00 wszystkie drużyny, które przeszły całą drogę, razem atakują bossa w Sercu mapy. Za wygraną każdy, kto atakował, losuje własną nagrodę, a wielką skrzynię dostaje cała gildia."
     },
     {
       "id": "guild-teams-leader",
@@ -347,7 +347,7 @@
       "switch": "guildTeams",
       "screen": "guild",
       "question": "Co robi dowódca drużyny i co się stanie, gdy go nie ma?",
-      "answer": "Dowodzi ten, kto założył drużynę: przyjmuje zgłoszenia, widzi szansę wygranej i daje znak do wyruszenia. Może też kogoś odprawić. Wystarczy stuknąć jego twarz.\nDrużyna nie czeka na dowódcę. Zgłoszenia bez odpowiedzi wchodzą same na koniec dnia, dopóki są wolne miejsca, a drużyna z obrońcą i uzdrowicielem wyrusza wtedy bez znaku. Gdy dowódca nie zagląda do gry przez 2 dni, drużynę przejmuje ten, kto jest w niej najdłużej."
+      "answer": "Dowodzi ten, kto założył drużynę: przyjmuje zgłoszenia, widzi szansę wygranej i daje znak do wyruszenia. Może też kogoś odprawić. Wystarczy stuknąć jego twarz.\nDrużyna nie czeka na dowódcę. Zgłoszenia bez odpowiedzi wchodzą same na koniec dnia, dopóki są wolne miejsca, a drużyna, w której są co najmniej dwie osoby, wyrusza wtedy bez znaku. Gdy dowódca nie zagląda do gry przez 2 dni, drużynę przejmuje ten, kto jest w niej najdłużej."
     },
     {
       "id": "guild-teams-small",
@@ -355,7 +355,7 @@
       "switch": "guildTeams",
       "screen": "guild",
       "question": "Czy mała gildia może wyruszyć za Bramę?",
-      "answer": "Tak, jeśli ma choć jednego Wojownika i jednego Kleryka o podobnym poziomie klasy. Atakujących może być mniej niż troje, wtedy spotkacie mniej przeciwników. Gdy kogoś brakuje, Brama Wypraw powie, kogo szukać.\nW niedzielę do bossa wystarczy jedna drużyna, bo jego HP zależy od tego, ile drużyn do niego dotarło."
+      "answer": "Tak. Wystarczą dwie osoby o podobnym poziomie klasy, a im mniej Was idzie, tym mniej przeciwników spotkacie. Wzmocnienie może dostać tylko pełna piątka.\nW niedzielę do bossa wystarczy jedna drużyna, bo jego HP zależy od tego, ile drużyn do niego dotarło."
     },
     {
       "id": "guild-crest",

@@ -489,15 +489,20 @@ export function mountTowerBoard(container, { navigate, heading }) {
       ),
     );
     const waits = status === 'cleared' ? [] : waitsOn(lineup);
+    // In a computer's column the way in stands first, under the floor's name: at its end
+    // it was under the edge of a laptop's screen, with why it waits (28.12.2026, the
+    // author: „na komputerze Wieże nie działają, że nic nie da się kliknąć”).
+    const entry = status === 'cleared' ? h('p', { class: 'muted tower-board-done', text: t('To piętro masz już za sobą.') }) : wayIn(floor, status);
     return [
       h('h2', { class: sheet ? 'sheet-title' : 'card-title', text: t('Piętro {floor} · poz. {level}', { floor: formatNumber(floor), level: lineup.level }) }),
       chips.length > 0 && h('p', { class: 'tower-board-chips' }, chips),
+      !sheet && entry,
       h('h3', { class: 'tower-board-subtitle', text: t('Przeciwnicy') }),
       h('ul', { class: 'danger-list tower-board-creatures' }, creatures),
       waits.length > 0 && h('p', { class: 'tower-waits', text: t('Czeka: {gifts}.', { gifts: waits.join(', ') }) }),
       h('p', { class: 'muted', text: strengthText(lineup.strength) }),
       status !== 'cleared' && view.loot && h('p', { text: lootText(lineup) }),
-      status === 'cleared' ? h('p', { class: 'muted tower-board-done', text: t('To piętro masz już za sobą.') }) : wayIn(floor, status),
+      sheet && entry,
     ];
   }
 

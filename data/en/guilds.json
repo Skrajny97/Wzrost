@@ -533,6 +533,33 @@
       }
     },
     "teams": {
+      "open": {
+        "texts": {
+          "free": { "guard": "free", "healer": "free" },
+          "small": {
+            "text": "An expedition needs at least two people, and there is nobody else in your guild yet.",
+            "apart": "An expedition needs at least two people of similar class level. They may be at most {spread} levels apart, and {highSpread} above level {above}."
+          },
+          "lacking": { "attack": "An expedition needs at least two people." },
+          "makeup": {
+            "classes": "Boost: +{percent}% HP and strength of blows, as each of you is of a different class.",
+            "roles": "Boost: +{percent}% HP and strength of blows, as you have a Warrior, a Cleric who heals and three attackers.",
+            "penalty": "Penalty: −{percent}% HP and strength of blows for repeated forms ({forms}).",
+            "all": "In all: {percent}% HP and strength of blows.",
+            "none": "A full team of five can get a Boost: +{roles}% HP and strength of blows with a Warrior, a Cleric who heals and three attackers, or +{classes}% when each is of a different class."
+          },
+          "sunday": { "states": { "attack": "too few people" } },
+          "how": {
+            "0": "A team has five seats, each for any class. Two people are enough to set out, and the fewer of you go, the fewer foes you meet.",
+            "1": "A full team of five can get a Boost: +{roles}% HP and strength of blows with a Warrior, a Cleric who heals (any but the Inquisitor and its later forms) and three attackers, or +{classes}% when each is of a different class: Warrior, Archer, Mage, Cleric and Shadow. For every repeated form there is a Penalty: −{each}% HP and strength of blows, so −{three}% for three of the same, and at most −{most}%."
+          },
+          "errors": {
+            "noSeat": "There is no seat left in this team.",
+            "noSeatFor": "There is no seat left in your team.",
+            "goneToday": "The rest of the team has already been on an expedition with another team today. You set out tomorrow."
+          }
+        }
+      },
       "words": {
         "board.places.gate.line": "Your guild's expeditions",
         "fame.texts.how.1": "Expedition Gate: {mapPlace} for each place your team wins, and {mapHeart} for beating the boss in the Heart of the Map.",

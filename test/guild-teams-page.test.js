@@ -233,6 +233,29 @@ test('the leader answers who asks, sees the chance and gives the sign', async ()
   today.teams.unmount();
 });
 
+// Since 29.12.2026 (DECISIONS.md, „Brama Wypraw: każda klasa, Wzmocnienie i Kara”).
+test('with every seat for anybody no roles stand over them, and what makes the team stronger or weaker stands under it', async () => {
+  const anyone = { ...texts, free: { ...texts.free, guard: 'wolne', healer: 'wolne' }, lacking: { attack: 'Za mało osób.' } };
+  const seats = [person('Cela'), null, ME, null, null];
+  const lines = ['Kara: −25% HP i siły ciosów.'];
+  const page = (over) => withOwn(seats, { leads: true, lead: 0, asking: [], chance: 40, ...over }, { anyone: true }, { texts: anyone });
+  const { container, teams } = await mounted(page({ makeup: { lines, weaker: true } }));
+  assert.equal(named(container, 'gteam-roles').length, 0);
+  assert.deepEqual(words(container, 'gmap-chair-name'), ['Cela', 'wolne', 'Ada', 'wolne', 'wolne']);
+  const [makeup] = named(container, 'gteam-makeup');
+  assert.deepEqual([words(makeup, 'gteam-line'), makeup.classList.contains('gteam-makeup--weaker')], [lines, true]);
+  teams.unmount();
+  // How a full team gets stronger is a hint, and one alone is told what it lacks.
+  const alone = await mounted(page({ seats: [person('Cela'), null, null, null, null], lacks: ['attack'], stop: 'lacks', makeup: { lines: ['Pełna piątka może dostać Wzmocnienie.'], hint: true } }));
+  assert.deepEqual([words(named(alone.container, 'gteam-makeup')[0], 'gate-line'), words(alone.container, 'gteam-line').includes('Za mało osób.')], [['Pełna piątka może dostać Wzmocnienie.'], true]);
+  assert.ok(buttons(alone.container).find((node) => node.textContent === own.go).getAttribute('disabled') !== null);
+  alone.teams.unmount();
+  // A guild of one: the first free seat waits for somebody more.
+  const small = await mounted(view({ anyone: true, small: { text: 'Do wyprawy potrzeba dwóch osób.', lacks: ['attack'], seats: [person('Cela'), null, null, null, null], invite: true } }, { texts: anyone }));
+  assert.deepEqual(named(small.container, 'gmap-chair').map((node) => node.classList.contains('gteam-chair--lit')), [false, true, false, false, false]);
+  small.teams.unmount();
+});
+
 test('one of the team waits for the sign and leaves only once asked; one not on the trip has no vote', async () => {
   const { container, teams } = await mounted(withOwn(FIVE, { lost: 33, leader: { name: 'Bogdan', appearance: 'male' } }));
   assert.equal(plain(named(container, 'gteam-part--wait')[0].children[0].textContent), filled(own.waits, { name: 'Bogdan', when: own.midnight }));
