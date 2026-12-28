@@ -819,8 +819,8 @@ describe('the Chata, where HOUSE is off', () => {
   const { run, first, player, stand } = setting(server);
 
   test('there is nothing of it, not even of houses built while it was on', async () => {
-    assert.deepEqual(await code(call('POST', '/api/time/skip', { cookie: ala.cookie, body: { target: 'room' }, now: NOON })), [400, 'invalid_target']);
     const ala = await player('Ala');
+    assert.deepEqual(await code(call('POST', '/api/time/skip', { cookie: ala.cookie, body: { target: 'room' }, now: NOON })), [400, 'invalid_target']);
     const bolek = await player('Bolek');
     await stand(bolek, TOP, { main: 5, cellar: 5, hunter: 5 }, { decor: 900, likes: 3 });
     await run('UPDATE characters SET discovered = ? WHERE id = ?', discoveries(trophies.slice(0, 3)), bolek.id);
