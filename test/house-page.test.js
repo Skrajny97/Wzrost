@@ -356,6 +356,42 @@ describe('the screen of the Chata', () => {
     assert.ok(painted(sheet).includes('roof-red'));
   });
 
+  // The author, 28.12.2026: „Na starym wyglądzie i obozie przyszłości ogólnie te
+  // zewnętrzne zmiany jeśli chodzi o chatę nie działają, a muszą”.
+  test('a look of the whole house is tried on where the house stands in the camp one has: the new one, that of the future, and the old one', async () => {
+    const { campBoard } = state.content;
+    state.content.campBoard = {};
+    globalThis.window.innerHeight = 800;
+    const tryOn = async (look) => {
+      // One that is the player's stays on.
+      answers['/api/house/look'] = { house: houseOf({ looks: { ...houseOf().looks, house: look } }) };
+      byClass(sheet, 'house-look').find((one) => one.dataset.look === look).find((one) => one.classList.contains('house-look-choose'))[0].click();
+      await settled();
+    };
+    for (const [campStyle, shown] of [[null, 'house-3'], ['future', 'future-house-3']]) {
+      const container = await open(houseOf());
+      state.character.campStyle = campStyle;
+      await press(container, 'Zmień wygląd domu');
+      await settled();
+      for (const look of ['shingle', 'thatch', 'red', 'white', 'carved']) {
+        await tryOn(look);
+        assert.deepEqual(painted(sheet).slice(1), [look === 'shingle' ? shown : `${shown}-${look}`], `${campStyle} ${look}`);
+      }
+      assert.deepEqual(byClass(sheet, 'house-note').map(words), ['Każdy kupiony wygląd na stałe podnosi Wystrój.']);
+      mounted.unmount();
+    }
+    const container = await open(houseOf());
+    state.character.campStyle = 'old';
+    await press(container, 'Zmień wygląd domu');
+    for (const [look, name] of [['shingle', 'house-3'], ['thatch', 'house-3-thatch'], ['carved', 'house-3-carved']]) {
+      await tryOn(look);
+      const [piece] = sheet.find((one) => one.getAttribute('class') === 'house-on-glade');
+      assert.ok(piece.innerHTML.includes(`/art/camp/${name}.png`) && piece.innerHTML.includes('/art/board-home/camp-1.png'), look);
+    }
+    delete state.character.campStyle;
+    state.content.campBoard = campBoard;
+  });
+
   // The author, 28.12.2026 (3759): „„Wystrój” obok tytułu staje się przyciskiem.
   // Okno pokazuje, co już masz, co czeka na następnym progu i ile brakuje. Każdy
   // kafelek można stuknąć”.

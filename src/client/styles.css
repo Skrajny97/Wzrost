@@ -62831,8 +62831,13 @@ a.board-place:active > .board-place-name {
 }
 
 .house-picture > canvas,
+.house-on-glade,
 .house-look-art > canvas {
   display: block;
+  image-rendering: pixelated;
+}
+
+.house-on-glade image {
   image-rendering: pixelated;
 }
 

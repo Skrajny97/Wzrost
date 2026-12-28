@@ -456,7 +456,7 @@ function mountBoard(container, backHash, apart = null) {
     const { camp, winterLook, campDecorations = [] } = state.character;
     const standing = [...camp.buildings];
     // [Chata]
-    if (camp.house) standing.push(houseOutside(camp.house));
+    if (camp.house) standing.push(asSeen(camp.house));
     // [/Chata]
     return {
       level: campOf().level,
@@ -494,7 +494,7 @@ function mountBoard(container, backHash, apart = null) {
     const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map(({ spot, art }) => ({ spot, art }));
     const standing = [...character.camp.buildings];
     // [Chata]
-    if (shape() !== tall()) standing.push(character.camp.house);
+    if (shape() !== tall()) standing.push(asSeen(character.camp.house));
     // [/Chata]
     return h(
       'div',
@@ -709,7 +709,7 @@ function mountBoard(container, backHash, apart = null) {
         },
       },
       plotLink(building, running, [
-        plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle() }),
+        plotArt(building.id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: building.outside }),
         building.id === 'campfire' && !empty && campfireLight(buildingTier(building.level)),
       ]),
       plotSigns(building, running, spot.bubble),
@@ -872,20 +872,20 @@ function mountBoard(container, backHash, apart = null) {
   };
 }
 
+// A building as it is seen in the camp, on every board of it and on its own screen:
+// the Chata in the look it has from outside.
+function asSeen(building) {
+  // [Chata]
+  if (building.id === 'house') return { ...building, outside: state.houseNews?.look };
+  // [/Chata]
+  return building;
+}
+
 // [Nowy Obóz]
 // A building on its own screen as the new board draws it, one not built yet as it
 // will stand first, faint.
-function asDrawn(building, underway) {
-  let shown = building;
-  // [Chata]
-  if (building.id === 'house') shown = houseOutside(building);
-  // [/Chata]
-  return buildingAlone({ style: campStyle(), winter: Boolean(state.character.winterLook) }, { ...shown, level: Math.max(1, building.level), underway });
-}
-// [Chata]
-// The Chata from outside, in the look bought for it.
-const houseOutside = (house) => ({ ...house, outside: state.houseNews?.look });
-// [/Chata]
+const asDrawn = (building, underway) =>
+  buildingAlone({ style: campStyle(), winter: Boolean(state.character.winterLook) }, { ...asSeen(building), level: Math.max(1, building.level), underway });
 // [/Nowy Obóz]
 
 // A building's screen. Building comes first, at the top, so nobody scrolls
@@ -956,7 +956,7 @@ function mountBuilding(container, id) {
         // [Nowy Obóz]
         !own && drawnAnew() && h('div', { class: `building-art${building.level < 1 ? ' building-art--ahead' : ''}` }, asDrawn(building, underway)),
         // [/Nowy Obóz]
-        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
+        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle(), outside: asSeen(building).outside })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).

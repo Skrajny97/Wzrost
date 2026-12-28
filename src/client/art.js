@@ -855,6 +855,8 @@ export const SPRITES = {
       'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
       'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
       'house-1', 'house-2', 'house-3', 'house-4', 'house-5',
+      'house-1-thatch', 'house-2-thatch', 'house-3-thatch', 'house-4-thatch', 'house-5-thatch', 'house-1-red', 'house-2-red', 'house-3-red', 'house-4-red', 'house-5-red',
+      'house-1-white', 'house-2-white', 'house-3-white', 'house-4-white', 'house-5-white', 'house-1-carved', 'house-2-carved', 'house-3-carved', 'house-4-carved', 'house-5-carved',
       'collector-spirit',
     ],
   },
@@ -1780,6 +1782,8 @@ export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/land
 // `style`: the look of the whole camp the character wears (#292, e.g.
 // future), whose own board and buildings stand in place of the camp's,
 // snow or not, where it has them. `tall`: the board's shape (camp-art.js).
+// `outside`: the look the Chata has from outside (data/house.json), whose
+// picture stands in place of the plain one of its level.
 const BOARD_SHAPES = { home: 'board-home', fortress: 'board-fortress', 'fortress-home': 'board-fortress-home' };
 export const boardGround = (tier, tall = false, winter = false, style = null) => {
   const kind = tall ? (BOARD_SHAPES[tall] ?? 'board-tall') : 'board';
@@ -1789,12 +1793,11 @@ export const boardGround = (tier, tall = false, winter = false, style = null) =>
   if (winter && available[`${kind}-winter`].has(id)) return `/art/${kind}-winter/${id}.png`;
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;
 };
-export const campArt = (buildingId, tier, style = null) =>
-  style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)
-    ? `/art/camp-${style}/${buildingId}-${tier}.png`
-    : available.camp.has(`${buildingId}-${tier}`)
-      ? `/art/camp/${buildingId}-${tier}.png`
-      : null;
+export const campArt = (buildingId, tier, style = null, outside = null) => {
+  if (style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)) return `/art/camp-${style}/${buildingId}-${tier}.png`;
+  const name = [`${buildingId}-${tier}-${outside}`, `${buildingId}-${tier}`].find((one) => available.camp.has(one));
+  return name ? `/art/camp/${name}.png` : null;
+};
 // A decoration of the camp by its picture (data/winter.json, decorations,
 // art): one of the winter camp's or one sold for Punkty Systemu (#292), or
 // null without it. `style`: the look of the whole camp worn (#292), whose
