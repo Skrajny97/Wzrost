@@ -655,6 +655,123 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* A screen's parts as small pictures in a row, in place of its tabs
+   (part-row.js): the open one lit, the others a little dimmer, how much
+   waits in one in its picture's corner and a gold dot in the other. */
+.part-row {
+  display: grid;
+  grid-template-columns: repeat(var(--parts), minmax(0, 118px));
+  justify-content: center;
+  gap: 8px;
+}
+
+.part-row-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.part-row-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.part-row-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  image-rendering: pixelated;
+  opacity: 0.78;
+}
+
+.part-row-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  background: rgba(10, 8, 6, 0.88);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.part-row .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.part-row-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.part-row-tile[aria-selected='true'] {
+  color: var(--text);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-scene {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-art {
+  opacity: 1;
+}
+
+@media (min-width: 700px) {
+  .part-row-name {
+    font-size: 15px;
+  }
+}
+
+/* Four of them on the narrowest phones go two by two, each name beside its
+   picture. */
+@media (max-width: 339px) {
+  .part-row[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part-row[data-count='4'] .part-row-tile {
+    flex-direction: row;
+  }
+
+  .part-row[data-count='4'] .part-row-scene {
+    flex: none;
+    width: 50px;
+  }
+
+  .part-row[data-count='4'] .part-row-name {
+    min-width: 0;
+    text-align: left;
+  }
+}
+
 /* Tabs in the bag's style, three in a row: the Rdzeń's Artefakty (core.js,
    with .core-tabs). The bag itself has pockets since 1878 A. */
 .bag-tabs {
