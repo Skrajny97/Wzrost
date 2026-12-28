@@ -153,10 +153,10 @@ function playNote(kind) {
 
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
-  // The tab of the address, or the first one there is (render).
+  // The part of the address, or the first one there is (render).
   let tab = [LIMITED, LOWERED, ...TABS].find((each) => each.id === params.tab) ?? null;
-  // The Skórki's side tapped, none till a tap: a new visit, or another tab,
-  // starts with the two buttons alone.
+  // The Skórki's side tapped, none till a tap: a new visit, or another part,
+  // starts with the two pictures alone.
   let side = null;
   let picker = null;
   // [Epickie skórki]
@@ -194,7 +194,7 @@ export function mountShop(container, { params }) {
     // The looks of evolution (the server's formLooksView), none before the
     // first evolution.
     const looks = character.formLooks ?? [];
-    // The tabs with something for the character: Skórki for a class with an
+    // The parts with something for the character: Skórki for a class with an
     // outfit, or with looks of evolution; Rozszerzenia for every one.
     const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && inShop(item, character)));
     const limited = limitedItems(character);
@@ -202,7 +202,7 @@ export function mountShop(container, { params }) {
     if (lowered.length > 0) tabs.unshift(LOWERED);
     if (limited.length > 0) tabs.unshift(LIMITED);
     if (!tabs.includes(tab)) [tab] = tabs;
-    // The tabs over the others hold goods of every kind.
+    // The two over the others hold goods of every kind.
     const all = tab === LIMITED ? limited : tab === LOWERED ? lowered : null;
     if (all) goodsSeen(all);
     const pets = tab.kind === 'pet' && ownPets(character).length > 0;

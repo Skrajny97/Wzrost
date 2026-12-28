@@ -24986,7 +24986,7 @@ Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemios
 6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
 7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.
 
-## Sklep Systemu na obrazkach i kafelkach (3809, 28.12.2026, od 0.8.102)
+## Sklep Systemu na obrazkach i kafelkach (3809, przyjęte 28.12.2026, od 0.8.102)
 
 Sklep miał jedenaście szarych przycisków i długą listę kart (zob. „Rzemiosło i Jubilerstwo w kafelkach”).
 
