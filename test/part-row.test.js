@@ -59,12 +59,21 @@ describe('the row of a screen’s parts', () => {
 
   test('a tap opens another part, on the open one it does nothing; the arrows go along the row and round its ends', () => {
     const node = row('craft');
+    // The new row, drawn by the screen: a tap leaves the focus alone, as Safari on an
+    // iPhone would draw a frame round it.
+    const focused = [];
+    for (const { id } of PARTS) page.places.set(`.part-row [data-part="${id}"]`, [{ focus: (options) => focused.push([id, options]) }]);
     tiles(node)[0].click();
     assert.deepEqual(picked, []);
     tiles(node)[2].click();
+    assert.deepEqual([picked, focused], [['storage'], []]);
     assert.equal(press(node, 'ArrowRight'), true);
     assert.equal(press(node, 'ArrowLeft'), true);
     assert.equal(press(node, 'Enter'), false);
     assert.deepEqual(picked, ['storage', 'set', 'none']);
+    assert.deepEqual(focused, [['set', { preventScroll: true }], ['none', { preventScroll: true }]]);
+    // A row of one part has nowhere to go.
+    assert.equal(press(row('craft', PARTS.slice(0, 1)), 'ArrowRight'), true);
+    assert.equal(picked.length, 3);
   });
 });
