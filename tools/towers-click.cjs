@@ -20,6 +20,8 @@ const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB',
     try {
       localStorage.setItem('insight.language', 'pl');
       sessionStorage.setItem('insight.language-picked', '1');
+      // A runner has no mouse of its own, so a browser may say it is a phone.
+      localStorage.setItem('insight.layout', 'desktop');
     } catch {
       // The page asks for the language then.
     }
@@ -41,7 +43,10 @@ const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB',
   const open = async () => {
     await page.goto('about:blank');
     await page.goto(`${BASE}/#/wieze`);
-    await page.waitForSelector('.tower-board-panel .card-title');
+    await page.waitForSelector('.tower-board-panel .card-title').catch(async (error) => {
+      const seen = await page.evaluate(() => ({ layout: document.documentElement.dataset.layout, hash: location.hash, board: document.querySelectorAll('.tower-board').length, says: document.querySelector('main')?.textContent.trim().slice(0, 120) }));
+      throw new Error(`${JSON.stringify(seen)} ${JSON.stringify(errors.slice(0, 3))} ${error.message}`);
+    });
     for (let quiet = 0; quiet < 4; quiet++) {
       await page.waitForTimeout(500);
       const closed = await page.evaluate(() => {
