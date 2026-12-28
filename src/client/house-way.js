@@ -136,3 +136,66 @@ export function momentOf(way, ms) {
 // Where the one stands who does not walk, by the table (the game's animations off).
 /** @type {Moment} */
 export const STANDING = { x: 150, floor: floorOf('main'), face: 1, picture: STILL, alpha: 1, open: false };
+
+// The names over the heads, looked at every EACH ms. SOON: how many such turns before two
+// would meet the later guest's begins to slide over the other, and by when it is there
+// (SLIDE, in ms, most of the way in three of them). LEAST: for how many it stays there, and
+// LATER: for how many none may come near before it slides back. BETWEEN: what stays between
+// two lines, in the page's pixels.
+export const EACH = 60;
+const [SOON, LEAST, LATER] = [5, 20, 30];
+const SLIDE = 60;
+const BETWEEN = 2;
+
+/** @typedef {[number, number, number, number]} Box from the left and the top to the right and the bottom */
+/** @typedef {{ floor: number, box: Box } | null} Place where a name lies alone and on which floor, null while it is out of sight */
+
+/**
+ * How far up each of the names over the heads goes, turn by turn, so that none ever lies
+ * over another nor nearer than `beside` to its side: those of the guests who came later go
+ * over the others', as every way is known beforehand. One height for as long as they are
+ * near and where they part only for a moment, so that none goes up and down beside another.
+ * @param {Place[][]} places of each name, turn by turn
+ * @param {number} beside
+ */
+export function upsOf(places, beside) {
+  /** @type {number[][]} */
+  const all = [];
+  for (const own of places) {
+    // Between which heights over its place it would meet each of the others in a turn, with
+    // where that one has just been and goes next, as it may be sliding.
+    const near = own.map((place, turn) =>
+      all.flatMap((ups, index) => {
+        // One out of sight now may have gone or come a moment ago, between two turns.
+        const its = places[index][turn] ?? places[index][turn - 1] ?? places[index][turn + 1];
+        if (!place || !its || place.floor !== its.floor || place.box[0] >= its.box[2] + beside || place.box[2] <= its.box[0] - beside) return [];
+        const lately = ups.slice(Math.max(0, turn - SOON), turn + 2);
+        return [{ from: place.box[1] - its.box[3] + Math.min(...lately), to: place.box[3] - its.box[1] + Math.max(...lately) }];
+      }),
+    );
+    const ups = own.map(() => 0);
+    for (let turn = 0; turn < own.length; turn += 1) {
+      if (near[turn].length === 0) continue;
+      let last = Math.min(own.length - 1, turn + LEAST);
+      for (let next = last; next < own.length && next - last <= LATER; next += 1) if (near[next].length > 0) last = next;
+      const met = near.slice(turn, last + 1).flat();
+      let over = 0;
+      for (let one; (one = met.find(({ from, to }) => over > from && over < to)); ) over = one.to + BETWEEN;
+      // A turn more: they may part between two.
+      ups.fill(over, Math.max(0, turn - SOON), last + 2);
+      turn = last;
+    }
+    all.push(ups);
+  }
+  return all;
+}
+
+/**
+ * How far up a name is `passed` ms later on its way to `target`: there at once when it only
+ * comes into sight (`up` null).
+ * @param {number | null} up @param {number} target @param {number} passed
+ */
+export function slid(up, target, passed) {
+  const rest = target - (up ?? target);
+  return Math.abs(rest) < 0.5 ? target : target - rest * Math.exp(-passed / SLIDE);
+}
