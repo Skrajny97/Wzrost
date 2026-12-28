@@ -1148,6 +1148,44 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
+  // The raise of an item's level to the character's in a sheet: the item, then its
+  // numbers before and after and what it takes, then what it became.
+  function levelSheet() {
+    const body = h('div', { class: 'settlement-reforge' });
+    openSheet(h('h2', { class: 'sheet-title', text: t('Przekucie na wyższy poziom') }), body);
+    pickItem();
+
+    function pickItem() {
+      const items = data.forge.items.filter((item) => item.up);
+      fill(
+        body,
+        h('p', { class: 'sheet-text', text: t('Kowal przekuje przedmiot do Twojego poziomu: {level}. Raz na przedmiot.', { level: state.character.level }) }),
+        servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => raiseItem(item) }, itemHead(item), wornChip(item))),
+      );
+    }
+
+    function raiseItem(item) {
+      const { up } = item;
+      const cost = costPart({
+        gold: up.gold,
+        need: { count: up.materials, rarity: up.material, rarityName: up.materialName, have: up.have, takes: up.takes },
+        title: t('Koszt przekucia'),
+        takes: 'Kowal weźmie: {pieces}.',
+        rule: 'Kowal bierze {count} szt. materiałów o rzadkości „{rarity}”.',
+      });
+      fill(
+        body,
+        h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
+        h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
+        h('p', { class: 'settlement-change' }, h('span', { class: 'settlement-change-old', text: t('poz. {level}', { level: item.level }) }), icon('chevron', { size: 18 }), h('span', { class: 'settlement-change-new', text: t('poz. {level}', { level: up.to }) })),
+        h('ul', { class: 'forge-lines' }, up.lines.map((line) => h('li', {}, h('span', { text: line.label }), h('span', { class: 'forge-line-was', text: line.was }), icon('chevron', { size: 14 }), h('strong', { text: line.will })))),
+        h('p', { class: 'muted', text: t('Rzadkość, afiksy, ulepszenie, gwiazdki i kamień zostają, rosną tylko liczby. Drugi raz kowal tego przedmiotu nie podniesie.') }),
+        cost.element,
+        h('button', { type: 'button', class: 'button button--world', text: t('Przekuj'), disabled: cost.goldShort > 0 || !cost.materialReady }),
+      );
+    }
+  }
+
   // Wszebor's Przeszywanie materiału (#258; of materials since #259) in a
   // sheet: how many pieces of the stack, one at first, and the gold they
   // take, then what they became, with the next stitch of them a tap away.
@@ -1262,6 +1300,13 @@ export function mountSettlement(container, { params = {} } = {}) {
           }${best ? '' : ` ${t('Lepsza relacja z nim pozwoli iść wyżej.')}`}`,
         }),
         h('button', { type: 'button', class: 'button button--world', text: raisable ? t('Wybierz przedmiot') : t('Brak przedmiotów do przekucia'), disabled: !raisable, onClick: raiseSheet }),
+      ),
+      h(
+        'section',
+        { class: 'card stack' },
+        h('h2', { class: 'section-title', text: t('Przekucie na wyższy poziom') }),
+        h('p', { class: 'muted', text: t('Kowal przekuwa przedmiot do Twojego poziomu, raz na przedmiot: rosną wszystkie jego liczby, a rzadkość, afiksy, ulepszenie, gwiazdki i kamień zostają. Im większa różnica poziomów, tym drożej.') }),
+        h('button', { type: 'button', class: 'button button--world', text: items.some((item) => item.up) ? t('Wybierz przedmiot') : t('Brak przedmiotów do przekucia'), disabled: !items.some((item) => item.up), onClick: levelSheet }),
       ),
       h('p', {
         class: 'muted',

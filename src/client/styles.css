@@ -64257,3 +64257,29 @@ a.board-place:active > .board-place-name {
     grid-row: 1;
   }
 }
+
+/* The raise of an item's level at the smith's: its numbers before and after. */
+.forge-lines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forge-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bark-line);
+}
+
+.forge-line-was {
+  color: var(--text-muted);
+}
+
+.forge-lines strong {
+  color: var(--leaf);
+}

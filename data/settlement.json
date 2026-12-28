@@ -1073,6 +1073,7 @@
     "scroll": { "gold": 2000, "daily": 3 },
     "steadyScroll": { "gold": 1000, "daily": 3 },
     "raise": { "goldPerLevel": 25, "materials": 5 },
+    "level": { "goldPerLevel": 1.25, "levelsPerPiece": 5 },
     "topRarity": ["unique", "epic", "legendary", "mythic", "divine"],
     "discount": [0, 0.05, 0.1, 0.15, 0.2],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 }

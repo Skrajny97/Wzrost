@@ -15,6 +15,9 @@ import {
   piecesOfRarity,
   laterPeriod,
   questPeriod,
+  itemLines,
+  levelOffer,
+  raiseLevel,
   raiseOffer,
   raiseRarity,
   rarityNeedView,
@@ -94,6 +97,10 @@ export function forgeView(player, stored, now) {
       // The pieces of the item's rarity the character holds in all and
       // those the raise would take, as at the Zaklinaczka (rarityNeedView).
       const need = offer.material && rarityNeedView(materials, { rarity: offer.material, count: offer.materials }, content());
+      // The raise of its level to the character's, with its numbers before and after.
+      const up = levelOffer(item, row.level, reputation, content());
+      const pieces = up.to && rarityNeedView(materials, { rarity: up.material, count: up.materials }, content());
+      const [was, will] = up.to ? [itemLines(item, content()), itemLines(raiseLevel(item, up.to, content()), content())] : [];
       return {
         id: item.id,
         name: itemName(item, content()),
@@ -105,6 +112,10 @@ export function forgeView(player, stored, now) {
         ...(offer.material && { materialName: content().raritiesById[offer.material].name }),
         ...(offer.top && { topName: content().raritiesById[offer.top].name }),
         ...(need && { have: need.have, takes: need.takes }),
+        level: item.level,
+        ...(up.to && {
+          up: { ...up, materialName: content().raritiesById[up.material].name, have: pieces.have, takes: pieces.takes, lines: was.map((line, index) => ({ label: line.label, was: line.text, will: will[index].text })) },
+        }),
       };
     }),
   };
