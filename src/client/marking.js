@@ -1,10 +1,18 @@
 // Many things marked at once on their tiles, as "Zaznacz do sprzedaży" in the bag: a tap
 // puts the mark on a tile or takes it off, and the bar at the bottom of the screen says how
 // many are marked and, as a tile has no room for a name, which, with "Anuluj" and what is
-// done with them. The same in the Skrzynia Konta (screens/chest.js; accepted by the author
-// as 3785, 28.12.2026) and on the Stół rozbiórki (craft-table.js).
+// done with them (accepted by the author on the Skrzynia Konta as 3785, 28.12.2026).
+//
+// The screens that use it:
+// - the Skrzynia Konta (screens/chest.js): "Wyjmij zaznaczone" and "Włóż zaznaczone".
+// The bag's own sale (screens/character.js) has a bar of its own, in the same look.
+//
+// The words of the bar stand in its middle and its two buttons in one row under them (the
+// author, 28.12.2026, on 3791: „Jakoś niewyśrodkowane wydaje się to zaznaczanie jeśli chodzi
+// o tekst”); on a phone the round chat button, which would stand over its right end, waits
+// out of sight till the bar goes (styles.css, .mark-bar).
 
-import { h } from './dom.js';
+import { fill, h } from './dom.js';
 import { formatNumber } from './format.js';
 import { screenRoom } from './fx-kit.js';
 import { t } from './i18n.js';
@@ -27,6 +35,13 @@ export const markOf = (marked, key, onChange) => ({
 });
 
 /**
+ * The names of what is marked, in the bar: each whole on its line where the bar is wide
+ * enough for it, with its comma.
+ * @param {(string | HTMLElement)[]} names
+ */
+export const nameList = (names) => names.map((name, at) => [h('span', { class: 'mark-name' }, name, at < names.length - 1 && ','), at < names.length - 1 && ' ']);
+
+/**
  * The bar: `sum` and `names` it fills by update(), `more` under them as the screen gives
  * it, and `go`, the button that does it.
  * @param {{ names: () => string[], go: HTMLElement, goText: (count: number) => string, onCancel: () => void, more?: unknown }} options
@@ -38,17 +53,23 @@ export function markBar({ names, go, goText, onCancel, more = null }) {
   const update = () => {
     const marked = names();
     sum.textContent = marked.length > 0 ? t('Zaznaczone: {count}', { count: formatNumber(marked.length) }) : t('Nic jeszcze nie zaznaczono.');
-    line.textContent = marked.join(', ');
+    fill(line, nameList(marked));
     go.textContent = goText(marked.length);
     /** @type {HTMLButtonElement} */ (go).disabled = marked.length === 0;
   };
   update();
-  return { node: barFrame(sum, onCancel, line, more, go), update };
+  return { node: barFrame(sum, onCancel, go, line, more), update };
 }
 
-/** The bar's frame alone, for "Rozbierz kilka", which fills it in its own words. */
-export const barFrame = (/** @type {HTMLElement} */ sum, /** @type {() => void} */ onCancel, /** @type {unknown[]} */ ...rest) =>
-  h('div', { class: 'sale-bar' }, h('div', { class: 'sale-bar-head' }, sum, h('button', { type: 'button', class: 'button button--world button--small', text: t('Anuluj'), onClick: onCancel })), rest);
+/** The bar's frame: how many are marked, what else it says (`rest`), and in one row "Anuluj" and `go`. */
+export const barFrame = (/** @type {HTMLElement} */ sum, /** @type {() => void} */ onCancel, /** @type {HTMLElement} */ go, /** @type {unknown[]} */ ...rest) =>
+  h('div', { class: 'sale-bar mark-bar' }, sum, rest, h('div', { class: 'mark-bar-buttons' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: onCancel }), go));
+
+/**
+ * The screen being marked and its bar, as high as the window, so that the bar stands at the
+ * bottom also under a few tiles and what is marked can come up under the top bar.
+ */
+export const markRoom = (/** @type {unknown} */ shown, /** @type {HTMLElement} */ bar) => h('div', { class: 'mark-room' }, shown, bar);
 
 /**
  * What is being marked right under the top bar, so that the bar at the bottom hides no tile

@@ -488,7 +488,7 @@ const TABS = {
     pocket('Spiżarnia'),
     { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
     { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
-    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.sale-bar-head .button--small' },
+    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).

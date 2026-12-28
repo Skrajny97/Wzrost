@@ -54,7 +54,7 @@ import { ownGoods } from '../guild-chest.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
-import { markBar, markOf, showMarked } from '../marking.js';
+import { markBar, markOf, markRoom, showMarked } from '../marking.js';
 import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } from '../pockets.js';
 import { call, state, walletEntries } from '../state.js';
 import { openThing } from '../thing-card.js';
@@ -811,8 +811,7 @@ export function mountChest(container, onBack) {
     }
     const [row, caption] = pocketRowOf(pockets, pocket);
     const several = pocket.id !== 'cards' && Math.max(pocket.inside.length, pocket.own.length) > 1;
-    return [
-      chest.gold && goldRow(),
+    const shown = [
       h(
         'div',
         { class: 'chest-body' },
@@ -830,8 +829,8 @@ export function mountChest(container, onBack) {
         // The author's words: "Encyklopedia nie zaliczy przedmiotu: [...]".
         rule(encyclopediaArt(20), t('Encyklopedia nie zaliczy przedmiotu ani towaru od innej postaci: liczy się tylko to, co postać sama zdobędzie albo wytworzy.')),
       ),
-      marking && barOf(pocket, marking.put),
     ];
+    return [chest.gold && goldRow(), marking ? markRoom(shown, barOf(pocket, marking.put)) : shown];
   }
 
   // A rule of the chest under it, by its picture.

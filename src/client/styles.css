@@ -7742,11 +7742,14 @@ a.camp-level-button {
   text-wrap: balance;
 }
 
-/* The names of what is marked, in two lines at most, in the bar (marking.js). */
+/* The names of what is marked, in two lines at most, in the bar (marking.js).
+   The "…" of a longer list comes after the line is in its middle, so it needs
+   the room at the sides. */
 .mark-names {
   display: -webkit-box;
   overflow: hidden;
-  margin: 0;
+  margin: 0 calc(-1 * min(10px, var(--gutter)));
+  padding: 0 min(10px, var(--gutter));
   color: var(--text-muted);
   font-size: 14px;
   -webkit-box-orient: vertical;
@@ -7755,6 +7758,12 @@ a.camp-level-button {
 
 .mark-names:empty {
   display: none;
+}
+
+/* Each name whole on its line, unless it is longer than the line. */
+.mark-names .mark-name {
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* The chest's two rules under it, each by its picture. */
@@ -28247,9 +28256,62 @@ button.tcard-slot {
    middle): the words and buttons leave it room, as the card table's
    buttons do. */
 @media (max-width: 563px) {
-  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar {
+  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar:not(.mark-bar) {
     padding-right: calc(var(--gutter) + 60px);
   }
+}
+
+/* The bar of the marking (marking.js) has its words in the middle and its two
+   buttons in one row (the author on 3791, 28.12.2026: „Jakoś niewyśrodkowane
+   wydaje się to zaznaczanie jeśli chodzi o tekst”): it takes the whole width,
+   with the same margin on both sides, and on a phone the chat button, which
+   would stand over its right end, waits out of sight till the bar goes. */
+.mark-bar {
+  text-align: center;
+}
+
+.mark-bar-buttons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* On a narrow phone the main button's words still in one line. */
+@media (max-width: 359px) {
+  .mark-bar-buttons .button {
+    padding-inline: 10px;
+  }
+
+  .mark-bar-buttons .button--system {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 563px) {
+  :root:not([data-layout='desktop']):has(.mark-bar) :is(.chat-bubble, .chat-say) {
+    visibility: hidden;
+  }
+}
+
+/* What is marked and the bar (markRoom), as high as the window. On a phone the
+   bar stands at the bottom, right on the menu, also at the end of the page, for
+   nothing needs the room under it; on a computer right under what is marked,
+   until that reaches the window's bottom (its margin above). */
+.mark-room {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.mark-room > .mark-bar {
+  margin-top: auto;
+}
+
+:root:not([data-layout='desktop']) .screen--game:has(.mark-bar) {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
 /* The Zaklinaczka's hints on the affixes (settlement.js). */

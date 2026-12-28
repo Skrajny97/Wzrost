@@ -175,6 +175,14 @@ test('„Wyjmij zaznaczone” marks the chest\'s things in the bag\'s tiles, the
   assert.equal(bar().sum, 'Zaznaczone: 2');
   assert.equal(bar().go.textContent, 'Wyjmij zaznaczone (2)');
   assert.equal(bar().go.disabled, false);
+  // The bar at the bottom of the room for the marking, its two buttons in one
+  // row under the words (the author's 3791).
+  const [room] = withClass('mark-room');
+  assert.ok(room.children.at(-1).classList.contains('mark-bar'));
+  assert.deepEqual(
+    withClass('mark-bar-buttons', room)[0].children.map((one) => one.textContent),
+    ['Anuluj', 'Wyjmij zaznaczone (2)'],
+  );
   await tap(tiles()[0]);
   assert.deepEqual(pressed(), ['false', 'false', 'true']);
   assert.equal(bar().go.textContent, 'Wyjmij zaznaczone (1)');
