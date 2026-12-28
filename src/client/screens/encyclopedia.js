@@ -100,9 +100,9 @@ const ART = {
 
 // The picture on each part's pocket.
 const POCKETS = {
-  bestiary: () => monsterSprite('alpha-wolf') ?? icon('paw', { size: 28 }),
+  bestiary: () => monsterSprite('alpha-wolf'),
   // [Trofea]
-  trophies: () => trophySprite('stag-antler') ?? icon('paw', { size: 28 }),
+  trophies: () => trophySprite('stag-antler'),
   // [/Trofea]
   items: () => itemSprite({ base: 'arkona-sword' }) ?? icon('weapon', { size: 28 }),
   potions: () => potionSprite('healing') ?? icon('flask', { size: 28 }),

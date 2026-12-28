@@ -6823,7 +6823,7 @@ Autor: „Do tego przy sprzedaży i kupnie rzeczy u handlarzy powinny być suwak
 
 ## Skrzynia Konta w nowym wyglądzie (#328, 1767–1768, 13.12.2026, od 0.7.51)
 
-Autor: „Skrzynię Konta trzeba zrobić przyjemniejszą w obsłudze bo jest niewygodna bardzo i na pewno oddzielić potrawy gotowe od składników tak jak w Plecaku”. Makiety 1767 (Przedmioty) i 1768 (Towary), z telefonu i z komputera (1366 i 1920 px), autor przyjął bez uwag.
+Autor: „Skrzynię Konta trzeba zrobić przyjemniejszą w obsłudze bo jest niewygodna bardzo i na pewno oddzielić potrawy gotowe od składników tak jak w Plecaku”. Makiety 1767 (Przedmioty) i 1768 (Towary), z telefonu i z komputera (1366 i 1920 px), autor przyjął bez uwag. *Zakładki, wiersze towarów i miejsce zdania Systemu są nieaktualne od 0.8.102: zob. „Skrzynia Konta w kieszeniach i kafelkach”.*
 
 1. **Zakładki jak filtry Targowiska.** Zamiast dwóch długich zakładek „Przedmioty” i „Towary” nad skrzynią stoi rząd przycisków: „Przedmioty”, potem każdy rodzaj towarów w kolejności zakładek Plecaka (Mikstury, Materiały, Części, Zioła, Minerały, Spiżarnia, Zwoje, Zasoby obozu) i Karty Talii Systemu. Przy „Przedmiotach” stoi zajętość skrzyni („8/30”), a przy rodzaju liczba różnych towarów tego rodzaju w skrzyni. Rodzaj widać, gdy leży w skrzyni albo ma go postać. Otwarta zakładka zostaje do zamknięcia gry.
 2. **Przedmioty: skrzynia i Plecak razem.** Oba w kafelkach Plecaka (rzadkość, ulepszenie, kłódka z poziomem): na telefonie skrzynia nad Plecakiem, na komputerze obok niego. Przedmiot ze skrzyni, którego klasa postaci nie nosi, jest przygaszony. Dotknięcie przedmiotu w skrzyni otwiera jego kartę: kto go włożył, czy postać go założy, porównanie z tym, co nosi w tym miejscu, i „Wyjmij”. Dotknięcie przedmiotu w Plecaku otwiera jego zwykłą kartę z „Włóż do Skrzyni Konta”. Nad skrzynią są „Wyjmij wszystko” i „Wyjmij zaznaczone”, a nad Plecakiem „Włóż wszystko”, „Włóż zaznaczone” i sortowanie Plecaka.
@@ -24829,6 +24829,26 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 3. **Bez zmian:** o przedmioty i złoto prosić nie można, prosi i daje postać od 20. poziomu, naraz wisi jedna prośba.
 4. **Kod:** `goodsToAsk` w `src/server/guild-requests.js`. Działa niezależnie od `NOTICE_TILES`. **Testy:** `test/guild-requests.test.js`.
 
+## Skrzynia Konta w kieszeniach i kafelkach (3783–3785, przyjęte 28.12.2026, od 0.8.102)
+
+Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. I tego samego dnia o innym oknie (3781): „kliknięcie danego przedmiotu powinno otwierać pełną jego kartę z gry, a nie tworzymy nowe ekrany”, „klimatycznie (…) też powinna pasować bardziej do reszty rzeczy”. Po Tablicy gildii kolejna jest Skrzynia Konta. Ekran (3783), kartę z liczbą sztuk (3784) i zaznaczanie wielu rzeczy (3785) autor przyjął 28.12.2026 bez uwag.
+
+1. **Kieszenie zamiast przycisków rodzajów.** Do dziesięciu przycisków w czterech rzędach zastąpił jeden rząd kieszeni Plecaka, taki jak w Skrzyni Gildii (`src/client/pockets.js`): obrazek i ile tego leży w skrzyni, przy przedmiotach zajęte miejsca („16/80”), a nazwa wybranej pod spodem. Kieszeń widać, gdy coś z niej leży w skrzyni albo ma to postać. Ostatnio otwarta zostaje do zamknięcia gry.
+2. **Brakujący szczegół: zwoje razem z częściami**, jak w Skrzyni Gildii, każde pod swoim nagłówkiem. Zasoby obozu i Karty Talii, których Plecak nie ma, mają własne kieszenie na końcu rzędu.
+3. **Co w skrzyni, a co Twoje.** Tak jak dotąd w „Przedmiotach”: dwie części, każda z obrazkiem, nazwą i liczbą. „W skrzyni” to zielona karta z obrazkiem skrzyni, a „Plecak” (przy zasobach „Twoje zasoby”) to brązowa ramka Plecaka z zakładki Postać. Na telefonie stoją jedna nad drugą, a na komputerze obok siebie, gdy starcza miejsca. Towary mają teraz takie same części i kafelki, zamiast wspólnej listy wierszy.
+4. **Stuknięcie kafelka otwiera kartę tej rzeczy** (3784, `thing-card.js`): co daje, ile leży w skrzyni, ile masz, ile z tego jest od innych postaci, i suwak z −, + i „wszystkie”. Z kafelka w skrzyni jest na niej „Wyjmij”, a z kafelka w Plecaku „Włóż”, więc na jednej karcie nie ma już obu naraz. Przedmioty mają swoje karty bez zmian.
+5. **Wiele naraz bez zmian w działaniu:** „Wyjmij wszystko”, „Wyjmij zaznaczone”, „Włóż wszystko” i „Włóż zaznaczone” stoją nad swoją częścią. Towary zaznacza się na kafelkach, a że nie ma na nich miejsca na nazwy, które lista miała obok, pasek na dole wypisuje, co i ile już zaznaczono. Po wejściu w zaznaczanie ekran przewija się do tej części, żeby pasek nie zasłaniał kafelków (jak przy #408).
+6. **Jedno „Sortuj:” dla obu części**, zamiast po jednym w każdej. „Liczba” układa każdą część według jej własnych liczb, a nie sumy obu.
+7. **Złoto** zostaje osobnym wierszem nad kieszeniami, o połowę niższym.
+8. **Oba zdania o skrzyni** (że Encyklopedia nie zalicza rzeczy od innej postaci i że towarów nie trzeba wyjmować do pracy) stoją pod częściami, drobnym pismem. Drugie brzmi teraz „Tego, co leży w skrzyni, nie musisz wyjmować…”, bo nie stoi już w samej skrzyni.
+9. **Karty Talii:** te ze skrzyni są kafelkami, a kolekcja postaci zostaje za „Włóż kartę” i „Włóż karty spoza talii”. Cała kolekcja w kafelkach byłaby bardzo długą stroną. Czyje są sztuki, mówi karta po stuknięciu, bo na kafelku nie ma na to miejsca.
+10. **Ramka minerału, którego Górnictwo postaci jeszcze nie zna,** jest bez koloru: serwer nie podaje rzadkości minerałów ze skrzyni, a jego odpowiedź miała zostać bez zmian.
+11. **Liczba w wąskiej kieszeni** („23,4 tys.”) stoi w jednym wierszu: kieszeń, która potrzebuje więcej miejsca, bierze je od sąsiednich (`.bag-pockets--fit`). Tak samo w Skrzyni Gildii i w „Poproś gildię”, bo to ten sam rząd. Dopiero gdy w całym rzędzie brakuje miejsca (telefon 320 px i węższy albo dwie takie liczby naraz na 384 px), jednostka schodzi pod liczbę, jak w Plecaku, który zostaje bez zmian. Milion i więcej sztuk kafelek pokazuje jako „1,2 mln”, a całą liczbę podaje karta. Zwoje i zasoby są na kafelkach tak duże jak reszta rzeczy.
+12. **Bez przełącznika.** Nowy wygląd zastępuje stary. Serwer i jego odpowiedzi są bez zmian.
+13. **Pasek zaznaczania na środku (3796, przyjęte 28.12.2026).** Autor o tym samym pasku na Stole rozbiórki (3791): „Jakoś niewyśrodkowane wydaje się to zaznaczanie jeśli chodzi o tekst”. Pasek zostawiał po prawej miejsce na kółko czatu, więc wszystko w nim uciekało w lewo. Teraz ma równe marginesy, napisy stoją na środku, a „Anuluj” obok głównego przycisku, w jednym rzędzie. Na telefonie kółko czatu chowa się na czas zaznaczania, razem z dymkiem nowej wiadomości, i wraca, gdy pasek znika.
+14. **Kod.** Ekran: `src/client/screens/chest.js`. Rząd kieszeni i kafelki towarów: `src/client/pockets.js`, wspólne ze Skrzynią Gildii i „Poproś gildię”. Zaznaczanie wielu kafelków z paskiem na dole: `src/client/marking.js`, żeby następne ekrany zaznaczały tak samo.
+15. **Testy i sprawdzenie.** Strona: `test/chest-page.test.js`, `test/chest-put-many-page.test.js` i `test/chest-take-many-page.test.js`; testy serwera obu skrzyń przechodzą bez zmian. Każda czynność z dawnego ekranu sprawdzona ręcznie na lokalnej grze, także w trybie uproszczonym. Szerokości od 277 do 1920 px: konto z długimi nazwami i milionami sztuk po polsku i po angielsku, a także zwykłe, początkujące i puste. `tools/layout-check.cjs` przechodzi przez kieszenie, zaznaczanie i kartę towaru.
+
 ## Sala Narad w kafelkach (3786 i 3787 B, przyjęte 28.12.2026, od 0.8.102)
 
 Drugi ekran z zakładkami po Tablicy gildii (3778), z tej samej prośby autora.
@@ -24868,3 +24888,19 @@ Kolejny ekran z listy zakładek do zamiany na kafelki.
 5. **Bestiariusz** liczy każdego stwora raz, także gdy żyje w kilku miejscach.
 6. **Grafiki:** same obrazki, które gra już miała (basior, poroże jelenia, miecz z Arkony, rewers karty i ikony z kieszeni Plecaka).
 7. **Kod:** `src/client/screens/encyclopedia.js`. Adresy części bez zmian. **Testy:** `test/encyclopedia-page.test.js`.
+
+## Rzemiosło i Jubilerstwo w kafelkach (3788 B, przyjęte 28.12.2026, od 0.8.102)
+
+Kolejne ekrany z zakładkami po Tablicy gildii i Sali Narad. Autor wybrał wersję B, w której wzory są od razu na pierwszym ekranie telefonu. Wersja A (osobna strona z dużymi kafelkami, jak w Sali Narad) odrzucona bez uwag.
+
+1. **Rząd małych obrazków w miejscu zakładek.** W Rzemiośle: Warsztat, Zwoje, Wymiana części i Przechowalnia. W Jubilerstwie: Biżuteria, Oprawianie, Przemiana i ta sama Przechowalnia, z liczbą rzeczy na obrazku. Otwarta część jest podświetlona i stoi zaraz pod rzędem. Każda wizyta zaczyna się od wzorów, jak dawniej od pierwszej zakładki.
+2. **Zwoje mają własną część.** Wcześniej stały pod wzorami, na dole długiej strony.
+3. **Praca Awatara w jednej linijce:** co robi, ile jeszcze i pasek. Stuknięcie rozwija całą kartę jak dotąd, z „Przewiń”, kolejką i „Przerwij wyrób”. Praca postaci jest zawsze rozwinięta, bo krążą nad nią Kulki Profesji, a gotowa praca stoi w całości na górze, z „Odbierz raport”.
+4. **Poziom w jednej linijce.** Po rozwinięciu widać, ile brakuje do następnego, premie, Mechanikę Gildii oraz miejsce z obrazkiem i opisem.
+5. **W karcie wzorów najpierw wybiera się przedmiot,** a „Twoje części i zasoby” i „Kto pracuje” są pod nim.
+6. **„Jak to działa?”** w Jubilerstwie jest na dole otwartej części, osobne dla biżuterii, oprawiania i przemiany.
+7. **Tylko te dwie profesje.** Pozostałe sześć ma karty Awatara, miejsca i poziomu jak dotąd.
+8. **Adresy i odnośniki bez zmian.** Wzór z Encyklopedii otwiera Warsztat albo Biżuterię z tym wzorem, a narrator wskazuje te same miejsca co wcześniej.
+9. **Rząd jest do użycia na każdym ekranie z zakładkami:** `partRow` w `src/client/part-row.js`, od dwóch do czterech części. Dla czytnika ekranu to lista zakładek, a na klawiaturze chodzi się po nim strzałkami.
+10. **Grafiki z PixelLab:** `workshop-scrolls`, `workshop-parts`, `workshop-storage`, `lapidary-setting` i `lapidary-transmute` w `src/client/art/squares`. Warsztat i Biżuteria mają obrazki swoich profesji.
+11. **Kod:** `inParts` w `src/client/screens/professions.js`, linijki do rozwinięcia w `src/client/folding-row.js`. **Testy:** `test/workshop-parts-page.test.js` i `test/part-row.test.js`.

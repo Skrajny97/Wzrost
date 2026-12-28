@@ -7692,18 +7692,9 @@ a.camp-level-button {
   height: 48px;
 }
 
-/* Its screen (screens/chest.js): what lies in the chest, then the bag. */
-.chest-section {
-  display: grid;
-  gap: 10px;
-}
-
-.chest-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+/* A thing of a chest in a row: its words beside its picture, and what one
+   does with it (the Skrzynia Gildii's items and those of the bag to put in,
+   guild-chest.js). */
 .chest-art .sprite {
   width: 40px;
   height: 40px;
@@ -7743,23 +7734,9 @@ a.camp-level-button {
   font-size: 14px;
 }
 
-/* A good in the Skrzynia Konta (843): its art, name and count in a row. */
-.chest-good {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.chest-good .chest-item {
-  flex: 1;
-}
-
-/* A good's line opens its card under a tap (chest.js, goodSheet), as the goods
-   asked for do in the Prośby Gildii. */
-.chest-good--open,
+/* A good asked for in the Prośby Gildii opens its card under a tap. */
 .guild-goods-open {
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -7769,11 +7746,6 @@ a.camp-level-button {
   cursor: pointer;
 }
 
-.guild-goods-open {
-  min-height: 44px;
-}
-
-.chest-good--open:hover .chest-good-name,
 .guild-goods-open:hover .item-name {
   color: var(--gold);
 }
@@ -7791,88 +7763,110 @@ a.camp-level-button {
   margin: 0;
 }
 
-.chest-sheet-counts {
-  display: grid;
-  gap: 4px;
-}
-
-.chest-good-name {
-  overflow-wrap: anywhere;
-}
-
-.chest-good-count {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* "Wyjmij zaznaczone" (27.11.2026): a thing of the chest's list in the
-   bag's tile, marked as in "Rozbierz kilka" (.salvage-pick), its words
-   beside it; the bar under the list is the bag's sale bar (.sale-bar). */
-.chest-row--pick {
-  justify-content: flex-start;
-}
-
-.chest-row--pick > .slot {
-  flex: none;
-}
-
-.chest-pick-words {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.chest-pick-words .chest-item {
-  flex: 1;
-}
-
 .chest-sheet-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* The Skrzynia Konta since 13.12.2026 (chest.js): a chip for each kind of
-   thing, as the Targowisko's filters, over the open one. "Przedmioty": the
-   chest and the bag in the bag's tiles, side by side where the screen has
-   room for both; a kind of goods: a line for each good, two columns of
-   them where they fit. On a computer the screen takes the wider column. */
+/* How many of a thing lie in the Skrzynia Konta and how many the character
+   has, on its card. */
+.chest-sheet-counts {
+  display: grid;
+  gap: 4px;
+}
+
+.chest-sheet-counts > p {
+  margin: 0;
+}
+
+.chest-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Skrzynia Konta since 28.12.2026 (screens/chest.js): the row of the
+   Plecak's pockets with its name and "Sortuj:", and under it what lies in the
+   chest and the character's own, in the bag's tiles, each in a frame of its
+   own: the chest's as the game's cards, the character's as the Plecak on the
+   Postać tab. Side by side where the screen has room for both. On a computer
+   the screen takes the wider column. */
 .chest-body {
   container: chest / inline-size;
   display: grid;
   gap: 12px;
   min-width: 0;
+  margin-top: 8px;
 }
 
-.chest-tabs .market-filter[aria-selected='true'] {
-  border-color: var(--system-line);
-  background: rgba(143, 227, 239, 0.12);
-  color: var(--system-text);
+.chest-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: -4px;
+}
+
+.chest-tools .bag-pocket-caption {
+  margin: 0;
+}
+
+.chest-tools .bag-sort {
+  flex: 1 1 306px;
+  max-width: 420px;
+  margin: 0;
 }
 
 .chest-panes {
   display: grid;
   gap: 12px;
-  align-items: start;
   min-width: 0;
 }
 
-.chest-pane,
-.chest-goods {
-  align-content: start;
-  min-width: 0;
-}
-
-.chest-art--icon {
+.chest-panes > .chest-pane {
   display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 14px;
+}
+
+.chest-pane > p {
+  margin: 0;
+}
+
+.chest-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chest-head .chest-art {
+  display: grid;
+  flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+}
+
+.chest-head .chest-art .sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.chest-head .bag-meter {
+  flex: 1;
+  min-width: 24px;
+}
+
+/* The tiles of both panes alike, six in a row on a phone. */
+.chest-panes .chest-pane .bag-grid:not(.salvage-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  justify-items: center;
+  gap: 10px 6px;
 }
 
 /* An item of another class in the chest: dimmed, its card says why. */
@@ -7881,65 +7875,66 @@ a.camp-level-button {
   opacity: 0.45;
 }
 
-.chest-goods-actions {
-  display: grid;
-  gap: 8px;
-}
-
 /* The buttons for many at once two in a row, also on a narrow phone: a
    long word goes to a second line of its button. */
-.chest-body .bag-actions .button {
+.chest-pane .bag-actions .button {
   flex: 1 1 0;
   min-width: 0;
   white-space: normal;
   text-wrap: balance;
 }
 
-.chest-good-row {
-  min-height: 48px;
-}
-
-.chest-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
+/* The names of what is marked, in two lines at most, in the bar (marking.js).
+   The "…" of a longer list comes after the line is in its middle, so it needs
+   the room at the sides. */
+.mark-names {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 calc(-1 * min(10px, var(--gutter)));
+  padding: 0 min(10px, var(--gutter));
   color: var(--text-muted);
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.chest-count--none {
-  opacity: 0.55;
+.mark-names:empty {
+  display: none;
 }
 
-.chest-good-actions {
+/* Each name whole on its line, unless it is longer than the line. */
+.mark-names .mark-name {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* The chest's two rules under it, each by its picture. */
+.chest-rules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chest-rule {
   display: flex;
-  flex: none;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
-/* On a narrow phone (360 px and less) the two buttons one over the other,
-   so the good's name keeps its room. */
-@container chest (max-width: 330px) {
-  .chest-good-actions {
-    flex-direction: column;
-  }
+.chest-rule-art,
+.chest-rule-art .sprite {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 @container chest (min-width: 700px) {
   .chest-panes:has(> :nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .chest-goods-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 24px;
-  }
-
-  /* "Wyjmij" over the left column of goods, "Włóż" over the right one. */
-  .chest-goods-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
   }
 }
 
@@ -7949,17 +7944,18 @@ a.camp-level-button {
 
 /* The account's gold in the Skrzynia Konta (19.11.2026): the coin, the
    gold in the chest over the character's own, and "Włóż" and "Wyjmij" in
-   one row; in a narrow card (a phone) the buttons go under the numbers,
-   each half of the row. */
+   one row; on the narrowest phones the buttons go under the numbers, each
+   half of the row. */
 .chest-gold {
   container: chest-gold / inline-size;
+  padding: 12px 14px;
 }
 
 .chest-gold-inner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 12px;
+  gap: 8px 12px;
 }
 
 .chest-gold-art .sprite {
@@ -7969,8 +7965,12 @@ a.camp-level-button {
 
 .chest-gold-text {
   display: grid;
-  gap: 2px;
   min-width: 0;
+}
+
+.chest-gold-title {
+  font-size: 14px;
+  line-height: 1.25;
 }
 
 .chest-gold-amount {
@@ -7982,12 +7982,16 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
-.chest-gold-actions {
-  display: flex;
-  gap: 8px;
+.chest-gold-text .chest-note {
+  line-height: 1.25;
 }
 
-@container chest-gold (max-width: 439px) {
+.chest-gold-actions {
+  display: flex;
+  gap: 6px;
+}
+
+@container chest-gold (max-width: 299px) {
   .chest-gold-inner {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -14186,26 +14190,134 @@ button.farm-plot {
   color: var(--system);
 }
 
+/* A row that tells in short what a whole card told, the rest unfolding under
+   it (folding-row.js). */
+.folding-row {
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(10, 8, 6, 0.45);
+}
+
+.folding-row > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folding-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folding-row > summary > svg {
+  flex: none;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
+}
+
+.folding-row[open] > summary > svg {
+  transform: rotate(-90deg);
+}
+
+.folding-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+
+.folding-row-body > p {
+  margin: 0;
+}
+
+/* The level of the Rzemiosło and of the Jubilerstwo, with what it gives and
+   the place under it. */
+.profession-level-words {
+  flex: none;
+}
+
+.profession-level .bar {
+  flex: 1;
+  min-width: 40px;
+}
+
+.profession-level .bar-fill {
+  background: var(--src-professions);
+}
+
+/* An Awatar's work there, its card under it: how far it is along the lower
+   edge. */
+.work-row {
+  overflow: hidden;
+  border-color: var(--system-line);
+  background: rgba(16, 34, 36, 0.55);
+}
+
+.work-row > summary {
+  min-height: 56px;
+  padding-block: 6px 9px;
+}
+
+.work-row-art {
+  display: flex;
+  flex: none;
+}
+
+.work-row-art img,
+.work-row-art svg {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.work-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.work-row-text > span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.work-row-left {
+  flex: none;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.work-row-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgba(10, 8, 6, 0.6);
+}
+
+.work-row-bar > .bar-fill {
+  display: block;
+  height: 100%;
+}
+
+/* The open part, right under the row of them (part-row.js). */
+.open-part {
+  gap: 16px;
+}
+
+.open-part .worker-picker > .duration-title {
+  margin: 0;
+}
+
 /* The Warsztat: the slots in two rows of three, and the rarities, each in
-   its colour, lit when chosen. The tabs of the Warsztat and of the Szlifiernia
-   go two by two with a line between the rows, a third one over the whole
-   second row. */
-.workshop-tabs {
-  margin: 2px 0 4px;
-}
-
-.workshop-tabs .segmented-option:nth-child(2n + 1) {
-  border-left: 0;
-}
-
-.workshop-tabs .segmented-option:nth-child(n + 3) {
-  border-top: 1px solid var(--system-line);
-}
-
-.workshop-tabs .segmented-option:nth-child(3):last-child {
-  grid-column: 1 / -1;
-}
-
+   its colour, lit when chosen. */
 .workshop-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -28895,9 +29007,62 @@ button.tcard-slot {
    middle): the words and buttons leave it room, as the card table's
    buttons do. */
 @media (max-width: 563px) {
-  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar {
+  :root.with-chat-bubble:not([data-layout='desktop']) .sale-bar:not(.mark-bar) {
     padding-right: calc(var(--gutter) + 60px);
   }
+}
+
+/* The bar of the marking (marking.js) has its words in the middle and its two
+   buttons in one row (the author on 3791, 28.12.2026: „Jakoś niewyśrodkowane
+   wydaje się to zaznaczanie jeśli chodzi o tekst”): it takes the whole width,
+   with the same margin on both sides, and on a phone the chat button, which
+   would stand over its right end, waits out of sight till the bar goes. */
+.mark-bar {
+  text-align: center;
+}
+
+.mark-bar-buttons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* On a narrow phone the main button's words still in one line. */
+@media (max-width: 359px) {
+  .mark-bar-buttons .button {
+    padding-inline: 10px;
+  }
+
+  .mark-bar-buttons .button--system {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 563px) {
+  :root:not([data-layout='desktop']):has(.mark-bar) :is(.chat-bubble, .chat-say) {
+    visibility: hidden;
+  }
+}
+
+/* What is marked and the bar (markRoom), as high as the window. On a phone the
+   bar stands at the bottom, right on the menu, also at the end of the page, for
+   nothing needs the room under it; on a computer right under what is marked,
+   until that reaches the window's bottom (its margin above). */
+.mark-room {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.mark-room > .mark-bar {
+  margin-top: auto;
+}
+
+:root:not([data-layout='desktop']) .screen--game:has(.mark-bar) {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
 /* The Zaklinaczka's hints on the affixes (settlement.js). */
@@ -47513,16 +47678,6 @@ button.core-socket:focus-visible {
   image-rendering: pixelated;
 }
 
-/* "Karty" under the character's goods in the Skrzynia Konta: the deck's
-   back as in the Salon's piles, the count and "Włóż kartę". */
-.chest-cards-back {
-  width: 30px;
-  height: 41px;
-  background: url('/art/cards/back.png') center / 100% 100% no-repeat;
-  filter: drop-shadow(2px 2px 0 var(--bark-line)) drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.8));
-  image-rendering: pixelated;
-}
-
 /* "Włóż kartę": the collection's faces, one size as everywhere (888), each
    with its copies under it. */
 .chest-card-grid {
@@ -54724,6 +54879,91 @@ button.siege-tag {
   }
 }
 
+/* The row of the other windows (pockets.js): the pockets share it evenly, up
+   to 72 px each, but one whose count needs more room takes it from those that
+   have some to spare, so that "23,4 tys." stands on one line beside pockets
+   of "26" and "113". Where there is none left to take, the unit goes under the
+   number, as in the Plecak, and no pocket is narrower than an even share. */
+.bag-pockets--fit {
+  grid-auto-columns: auto;
+  justify-content: stretch;
+  min-width: 0;
+  max-width: calc(var(--pockets) * 78px - 6px);
+}
+
+.bag-pockets--fit .bag-pocket {
+  padding-inline: 0;
+}
+
+/* English writes it without a space ("600.4k"), so there the unit may go down
+   only by breaking the word. */
+.bag-pockets--fit .bag-pocket-count {
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* On a computer the pictures' boxes are as wide as such a count, so that the
+   pockets are all alike. */
+:root[data-layout='desktop'] .bag-pockets--fit .bag-pocket-art {
+  width: 44px;
+}
+
+/* The Skrzynia Konta's nine in a row on a phone. */
+@media (max-width: 480px) {
+  .chest-pockets {
+    gap: 4px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 383px) {
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 19px;
+    height: 26px;
+  }
+}
+
+/* So that "600,4" stays whole there and only its unit goes down. */
+@media (max-width: 359px) {
+  .chest-pockets .bag-pocket-count {
+    font-size: 9.5px;
+  }
+}
+
+/* A page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .chest-pockets {
+    gap: 3px;
+  }
+
+  .chest-pockets .bag-pocket-art,
+  .chest-pockets .bag-pocket-art :is(img, svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chest-pockets .trade-cards-back {
+    width: 16px;
+    height: 22px;
+  }
+
+  .chest-pockets .bag-pocket-count {
+    padding-inline: 0;
+    font-size: 9px;
+  }
+}
+
 /* The pack's tiles spread over its width, each on its rarity's glow; the
    tiles to mark for the scrapper keep their own grid. */
 .bag--pack .bag-grid:not(.salvage-grid) {
@@ -55217,8 +55457,8 @@ button.siege-tag {
   min-width: 0;
 }
 
-/* The cards' pocket: the deck's back as in the Skrzynia Konta
-   (.chest-cards-back), the pocket's height. */
+/* The cards' pocket, here and in the Skrzynia Konta: the deck's back, the
+   pocket's height. */
 .trade-cards-back {
   width: 23px;
   height: 32px;

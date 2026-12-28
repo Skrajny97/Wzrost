@@ -337,6 +337,15 @@ export function findMark(item) {
   return owned && !owned.equipped ? verdictMark(owned.item.verdict) : null;
 }
 
+// How full the bag is, or the Skrzynia Konta (chest.js), a bar beside its title; red once
+// full.
+export const bagMeter = (used, capacity) =>
+  h(
+    'div',
+    { class: `bag-meter${used >= capacity ? ' bag-meter--full' : ''}`, role: 'img', 'aria-label': t('Zajęte miejsca: {used} z {capacity}', { used: formatNumber(used), capacity: formatNumber(capacity) }) },
+    h('span', { class: 'bag-meter-fill', vars: { '--fill': `${Math.min(100, (used / Math.max(1, capacity)) * 100)}%` } }),
+  );
+
 // Which of the backpack's pockets shows: the items, the materials, the
 // parts, the herbs, the potions, the minerals or the Spiżarnia. Remembered
 // while the page is open.
@@ -880,15 +889,6 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // An empty pocket: where its goods come from (`hint`), or only that it is
   // empty when the character has them elsewhere, as said right over it.
   const emptyPocket = (id, hint) => h('p', { class: 'muted', text: chestPieces(POCKET_GOODS[id]) + waitingPieces(id) > 0 ? t('Ta kieszeń plecaka jest pusta.') : hint });
-
-  // How full the bag is, a bar beside its title; red once full.
-  function bagMeter(used, capacity) {
-    return h(
-      'div',
-      { class: `bag-meter${used >= capacity ? ' bag-meter--full' : ''}`, role: 'img', 'aria-label': t('Zajęte miejsca: {used} z {capacity}', { used: formatNumber(used), capacity: formatNumber(capacity) }) },
-      h('span', { class: 'bag-meter-fill', vars: { '--fill': `${Math.min(100, (used / Math.max(1, capacity)) * 100)}%` } }),
-    );
-  }
 
   // The Kowadło's scrolls the character holds, over its items (632 A: they
   // are its own, bought in the Kuźnia or made in the Warsztat), each with

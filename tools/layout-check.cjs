@@ -194,6 +194,7 @@ const SCREENS = [
   '#/profesje',
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   // A queue of orders in the Profesje (3197): one that stands, with orders of
   // the longest names, and the steps of a new order.
@@ -309,7 +310,7 @@ const SCREENS = [
 // the camp's buildings, the shop's other tabs, the Wgląd.
 const MORE = [
   '#/postac/ewolucja/drzewko',
-  ...['zielarstwo', 'alchemia', 'rzemieslnictwo', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
+  ...['zielarstwo', 'alchemia', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
   ...['sawmill', 'quarry', 'mine', 'midas-lake', 'campfire', 'loot-shed'].map((one) => `#/oboz/${one}`),
   ...['stable', 'tavern/food', 'trial-hall/labyrinth'].map((one) => `#/osada/${one}`),
   '#/wymiana',
@@ -338,6 +339,7 @@ const TRANSLATED = new Set([
   '#/postac/rdzen',
   '#/profesje',
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   '#/profesje/kolejka/postac',
   '#/profesje/kolejka/postac/nowe',
@@ -469,6 +471,9 @@ const FOLDS = {
   // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
   '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
+  // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
+  '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
+  '#/profesje/jubilerstwo': '.folding-row:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
@@ -485,21 +490,33 @@ const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.boar
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
-  // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
-  // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the
-  // bottom; then the chip of the Spiżarnia, its Potrawy apart from the
-  // Składniki, and the character's own of them to mark.
+  // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
+  // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
+  // bottom; the pocket of the cards; that of the materials, by the million; and
+  // that of the Spiżarnia, its Potrawy apart from the Składniki, with the
+  // character's own to mark and one marked, which the bar names, left again for
+  // the card SHEETS opens.
   '#/oboz/skrzynia-konta': [
     { name: `${said('Przedmioty')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
-    said('Spiżarnia'),
+    pocket('Karty'),
+    pocket('Materiały'),
+    pocket('Spiżarnia'),
     { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-chest-put="pick"]', wait: 800 },
+    { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
+    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
-  // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
-  // (#258).
+  // The Garbarnia's Sprzedaj, with a stack open under the tiles, and Przeszyj,
+  // Wszebor's Przeszywanie materiału (#258); Jagna's Kup and Sprzedaj the same.
   '#/osada/tannery': [
     { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery-sell"] [data-shop-pick]', wait: 900 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
+  ],
+  '#/osada/herbalist': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 },
+    { name: said('Sprzedaj'), tap: '[data-guide="herbalist-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist-sell"] [data-shop-pick]', wait: 900 },
   ],
   '#/osada/arena/table': [
     TEAM_TABS[0],
@@ -533,7 +550,6 @@ const TABS = {
   // above. The Targowisko's necklaces with those far from the character's
   // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
-  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
   '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
@@ -547,18 +563,22 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
     pocket('Przedmioty'),
   ],
+  // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
+  '#/profesje/rzemieslnictwo': [said('Zwoje'), { name: said('Wymiana części'), tap: '[data-part="exchange"]' }, said('Przechowalnia')],
   // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first
   // place of an item, then its first known item; then the box of the
   // character's level off, for the slider of the jewellery's level (#321,
   // 13.12.2026); its Przechowalnia, with „Gotowe przedmioty trafiają:” at
-  // „Do plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
-  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
+  // „Do plecaka” and the line under it (30.11.2026), its Przemiana, then
+  // „Oprawianie”: the figure and „Z plecaka” under it (20.11.2026), last, for
+  // its sheet.
   '#/profesje/jubilerstwo': [
     { name: said('Miejsce przedmiotu'), tap: '.craft-steps .craft-step-tile' },
     { name: said('Przedmiot'), tap: '.craft-steps .craft-item-pick[data-pattern]' },
     { name: said('Poziom biżuterii'), tap: '#jewel-top-level' },
     said('Przechowalnia'),
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
+    said('Przemiana'),
     said('Oprawianie'),
   ],
   // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
@@ -615,14 +635,17 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
-  // more than there is typed, with the line that says so.
+  // more than there is typed, with the line that says so. Then the card of a
+  // good of the chest (28.12.2026): what it gives, how many lie there and how
+  // many to take out.
   '#/oboz/skrzynia-konta': [
     { name: 'Wyjmij złoto', tap: '[data-chest-gold="take"]', ready: '.chest-gold-field', words: true },
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },
     { name: 'za dużo', fill: '#chest-gold-amount', value: '99999999999', ready: '.chest-gold-warn:not([hidden])', words: true },
+    { name: 'karta towaru', anew: true, tap: '.chest-pane .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
   ],
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
@@ -1943,7 +1966,7 @@ async function main() {
     // Of goods to Zbylut, and of gold to Szczęsny.
     for (const place of ['#/osada/tavern', '#/osada/casino']) {
       const before = SHEETS[place] ?? [];
-      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift-row > .button:first-child', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
   // The Chata (screens/house.js, where HOUSE is on), of two shapes in turn
