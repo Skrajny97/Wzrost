@@ -24658,3 +24658,12 @@ Autor (28.12.2026): „Labirynt może zależeć nie tyle od siły drużyny co by
 10. **W dniu wdrożenia** Labirynt już zaczęty idzie do północy na poziomie, z jakim się zaczął.
 11. **Gdzie jeszcze liczy się, kto walczy** (nie zmienione, do decyzji autora): walki zdarzeń po wyprawie, zdarzenia drużynowe i Postrach Krainy mają dwie tabele, `alone` i `together`, więc ten sam stwór jest dla samotnej postaci słabszy niż dla postaci z towarzyszami (ok. 1,6 raza na 100. poziomie, 2,3 raza od 238., a w zdarzeniach drużynowych do 3,5 raza). Pasek HP bossów Leża i strażników Podboju rośnie z tym, jak mocno biją członkowie gildii.
 12. **Testy:** `test/labyrinth.test.js` („the same creatures for every party of a class level”), `test/one-strength.test.js`, `test/towers.test.js`, `test/labyrinth-first-level.test.js` (od 80. poziomu z jednym albo dwoma towarzyszami, bo sam prawie nikt tam nie chodzi). Moc bez umiejętności formy (`bare` w `gearPower` i `companionPower`) była tylko dla `towerHelp`, więc też jej nie ma.
+
+## Czat: pierwszy wiersz wiadomości zawsze jeden (28.12.2026, od 0.8.100)
+
+Autor pokazał kanał Administracja na telefonie: „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”. Od 27.12.2026 to, co się nie mieściło obok imienia, spadało do drugiego wiersza, żeby imię moderatora nie kończyło się na jednej literze. Spadała godzina, bo przy starszej wiadomości stoi z datą.
+
+1. **Jeden wiersz na każdej szerokości.** Imię, herb i skrót gildii, funkcja, poziom i godzina stoją zawsze w jednym wierszu, a miejsca ustępuje tylko imię: najpierw nazwa konta, na końcu imię postaci.
+2. **Data nad godziną.** Wiadomość z wcześniejszego dnia ma datę nad godziną, w wysokości imienia (`messageStamp` w `src/client/ui.js`). Na szerokim ekranie zostaje „3 gru, 12:22”.
+3. **„(mod)” na telefonie.** W wąskim wierszu funkcja moderatora skraca się do „(mod)” (`chatRole`), a na telefonie o szerokości 320 px przy takiej wiadomości zostaje sam herb gildii, bez skrótu. Dzięki temu imię postaci mieści się całe tam, gdzie wcześniej zostawała z niego jedna litera.
+4. **Wszędzie tak samo:** na każdym kanale, w kolumnie czatu na komputerze i w komentarzach pod „Co nowego?”. Pilnuje tego `tools/layout-check.cjs`.

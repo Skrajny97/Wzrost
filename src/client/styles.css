@@ -10895,18 +10895,38 @@ a.camp-level-button {
   font-size: 13px;
 }
 
-/* A message's name keeps at least eight signs or so: with a crest, a guild's
-   tag, a role, the level and the time after it, a moderator's long name was
-   one letter and "…" on a 320 px phone. What does not fit beside it goes to a
-   second line (27.12.2026). */
-.chat-message > .chat-head {
-  flex-wrap: wrap;
-  row-gap: 0;
+/* The line of a message's name keeps to one row, with a long name, a guild's
+   crest and tag, a role, the level and the time (the author, 28.12.2026:
+   „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”): the name
+   alone gives way. A role's line stands closer together, on a phone with
+   „(mod)” for „(moderator)”, and on the narrowest one with the guild's crest
+   without its tag. */
+.chat-message {
+  container-type: inline-size;
 }
 
-.chat-message > .chat-head > .chat-name {
-  flex: 1 1 110px;
-  max-width: max-content;
+.chat-message > .chat-head > * {
+  flex: none;
+}
+
+.chat-message > .chat-head > :is(.chat-name, .change-comment-name) {
+  flex: 0 1 auto;
+}
+
+.chat-message > .chat-head:has(> .chat-role) {
+  gap: 4px;
+}
+
+@container (max-width: 439px) {
+  .chat-role-rest {
+    display: none;
+  }
+}
+
+@container (max-width: 290px) {
+  .chat-message > .chat-head:has(> .chat-role) .crest + .guild-tag {
+    display: none;
+  }
 }
 
 .chat-class {
@@ -10932,7 +10952,8 @@ a.camp-level-button {
 
 /* The account's name before the character's, "Wędrowiec (Radomira)"
    (832 A, account-name.js), in the same colour: a long account's name ends
-   in "…" before the character's does, which stays whole. */
+   in "…" before the character's does, which stays whole while the account's
+   first letter has room by it. */
 .chat-name--account {
   display: inline-flex;
   align-items: center;
@@ -10941,12 +10962,15 @@ a.camp-level-button {
 
 .chat-account {
   overflow: hidden;
-  min-width: 0;
+  min-width: 24px;
   text-overflow: ellipsis;
 }
 
 .chat-character {
+  overflow: hidden;
   flex: none;
+  max-width: calc(100% - 24px);
+  text-overflow: ellipsis;
   white-space: pre;
 }
 
@@ -11059,6 +11083,35 @@ a.camp-level-button {
   font-family: var(--font-system);
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* A message of an earlier day (ui.js, messageStamp): the day over the hour, in
+   the height of the name; „3 gru, 12:22” where the line has room for it, and in
+   the System's, which has no name. */
+.chat-time--day {
+  display: grid;
+  justify-items: end;
+  line-height: 1.15;
+}
+
+.chat-message--system .chat-time--day {
+  display: flex;
+  gap: 0.3em;
+}
+
+.chat-message--system .chat-time--day > :first-child::after {
+  content: ',';
+}
+
+@container (min-width: 440px) {
+  .chat-time--day {
+    display: flex;
+    gap: 0.3em;
+  }
+
+  .chat-time--day > :first-child::after {
+    content: ',';
+  }
 }
 
 .chat-text {

@@ -16,7 +16,7 @@ import { chatLength, lengthState } from '../chat-length.js';
 import { wantConversation } from '../chat-news.js';
 import { changeArt, shareBar, shareUp, thumb, voteOn } from '../change-votes.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, dateTimeFormat, timeFormat } from '../format.js';
+import { countOf, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { writtenText } from '../links.js';
@@ -24,7 +24,7 @@ import { NEWS_HASH, newsSeen } from '../news.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { askTranslation } from '../translation.js';
-import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
+import { chatRole, closeSheet, confirmAction, framedName, messageStamp, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { hasWay, untilText, withWays } from './community.js';
 
 const ALL = 'wszystkie';
@@ -41,7 +41,6 @@ function dayOf(ms) {
   if (day.toDateString() === yesterday.toDateString()) return t('wczoraj');
   return dayFormat.format(day);
 }
-const stamp = (ms) => (new Date(ms).toDateString() === new Date(serverNow()).toDateString() ? timeFormat : dateTimeFormat).format(new Date(ms));
 
 // "Wersja 0.8.48" alone names nothing: such an entry goes by its first words.
 const ONLY_VERSION = /^(?:Wersja|Version) (\d+(?:\.\d+)+)$/;
@@ -435,9 +434,9 @@ function mountTalk(id) {
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
-        message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
+        chatRole(message.role),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
-        h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: stamp(message.createdAt) }),
+        messageStamp(message.createdAt),
         h('button', { type: 'button', class: 'quiet-button', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),
       ),
       // [Serwery]

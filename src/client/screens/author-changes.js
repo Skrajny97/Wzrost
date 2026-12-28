@@ -9,10 +9,10 @@
 
 import { changeArt, shareBar, shareUp } from '../change-votes.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, dateTimeFormat } from '../format.js';
+import { countOf } from '../format.js';
 import { CLASS_ICONS } from '../icons.js';
 import { call } from '../state.js';
-import { confirmAction, toast, withButton } from '../ui.js';
+import { confirmAction, messageStamp, toast, withButton } from '../ui.js';
 
 // The fields under an entry's text. `big`: what the entry has, or null;
 // `offer`: what the data offers for it. read(): what to send as `big`. The
@@ -111,7 +111,7 @@ export function createChangeRatings({ read, write, render }) {
         h('strong', { class: 'change-comment-name', text: comment.name }),
         h('span', { class: 'chat-level', text: `poz. ${comment.level}` }),
         comment.vote && h('span', { class: `change-said change-said--${comment.vote}`, role: 'img', 'aria-label': comment.vote === 'up' ? 'łapka w górę' : 'łapka w dół' }, icon(comment.vote === 'up' ? 'thumbUp' : 'thumbDown', { size: 16 })),
-        h('time', { class: 'chat-time', datetime: new Date(comment.createdAt).toISOString(), text: dateTimeFormat.format(new Date(comment.createdAt)) }),
+        messageStamp(comment.createdAt),
       ),
       // [Serwery]
       comment.server && h('p', { class: 'change-comment-server', text: `Serwer ${comment.server}` }),

@@ -988,6 +988,15 @@ function audit(frame) {
     const box = line.parentElement;
     if (box.scrollWidth > box.clientWidth + 1) found.push({ kind: 'cut', where, text: line.textContent.slice(0, 40) });
   }
+  // A chat message's first line: the name with the guild's crest and tag, the
+  // role, the level and the time in one row (the author, 28.12.2026:
+  // „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”).
+  for (const head of top.querySelectorAll('.chat-message > .chat-head')) {
+    if (!shown(head)) continue;
+    const middles = [...head.children].map((one) => one.getBoundingClientRect()).filter((box) => box.width > 0).map((box) => (box.top + box.bottom) / 2);
+    if (Math.max(...middles) - Math.min(...middles) > 8) found.push({ kind: 'spill', where: label(head), text: `wiersz „${head.textContent.slice(0, 40)}” łamie się` });
+    else if (head.scrollWidth > head.clientWidth + 1) found.push({ kind: 'spill', where: label(head), text: `wiersz „${head.textContent.slice(0, 40)}” wychodzi poza wiadomość` });
+  }
   found.push(...squeezed(), ...covered());
   // One line for each element: an element past the edge drags its children.
   const seen = new Set();
@@ -1394,6 +1403,9 @@ async function main() {
       `INSERT OR REPLACE INTO chat_pins (channel, message_id, user_id, character_id, name, text, created_at, pinned_by, pinned_at)
         SELECT m.channel, m.id, m.user_id, m.character_id, m.name, m.text, m.created_at, (SELECT id FROM characters WHERE name = '${name}'), ${Date.now()}
         FROM chat_messages m WHERE m.character_id = (SELECT id FROM characters WHERE name = '${marked}') ORDER BY m.id DESC LIMIT 1`,
+      // And an old one in the Globalny, whose time has the day over the hour.
+      `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
+        SELECT 'global', user_id, id, name, level, class_id, 'Popieram.', ${Date.now() - 25 * 86400000} FROM characters WHERE name = '${marked}'`,
     ].join('; '),
   );
   // What the guild and that member say of themselves (26.12.2026,
@@ -1500,12 +1512,13 @@ async function main() {
   sql(`INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarry', 2, ${Date.now() - 600000}, ${Date.now() + 16932000} FROM characters WHERE name = '${name}'`);
   // Three amulets of one name and big numbers in the bag, one of them put on
   // the companion, for its amulet's slot on its page and the comparison. The
-  // last at +10 and raised by the Kowal: "przekuty u Żelisława" at the end
-  // of its line and "Bez ulepszeń" over its comparison (#331, #332). Siła
+  // last at +10 and raised by the Kowal in both ways: "przekuty u Żelisława" at
+  // the end of its line and "Bez ulepszeń" over its comparison (#331, #332); the
+  // others under the character's level, for the Kowal's raise of it (28.12.2026). Siła
   // and Intelekt on it, as one of them is no stat of any class: „Za darmo”
   // beside „Nosi …” in the Zaklinaczka's list whatever the companion's class.
   for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }, { stat: 'strength', value: 4321 }, { stat: 'intellect', value: 3210 }]].entries()) {
-    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true }) });
+    const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: index === 2 ? 146 : 122, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true, leveled: { level: 122, upgrade: 10, stars: 0 } }) });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
   const hired = (await page.evaluate(() => fetch('/api/settlement').then((response) => response.json()))).settlement?.companions?.hired?.[0];
