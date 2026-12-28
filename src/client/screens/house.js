@@ -8,13 +8,13 @@
 // what its next level takes, and what one does there: the looks, the guests, the
 // wall (house-wall.js), the attic's search, the guest book (house-common.js).
 // #/chata is the player's own house, #/chata/<name> somebody else's, from a
-// character's card or the Ranking.
+// character's card, the Znajomi or the Ranking.
 //
 // The rooms, their words and their prices come from the server, and where each
 // of them is drawn from house-plan.js; a room still without a drawing has a
 // button under the house.
 
-import { materialSprite, resourceArt, timePointsArt } from '../art.js';
+import { houseArt, materialSprite, resourceArt, timePointsArt } from '../art.js';
 // [Nowy Obóz]
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
@@ -49,6 +49,24 @@ export function visitHouse(name) {
   closeSheet();
   history.pushState({ [VISIT_KEY]: 1 }, '', `#/chata/${encodeURIComponent(name)}`);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+// „Odwiedź” with the Chata on it, the same on a character's card (profile.js) and by a
+// friend (screens/friends.js; the author, 28.12.2026: „przycisk "Odwiedź" z ikonką
+// Chaty na karcie postaci i taki sam w "Znajomych"”). On the card of the character in
+// play it leads to one's own house. `className`: of the row it stands in.
+export function visitButton(name, className = '') {
+  const own = name === state.character.name;
+  const home = () => {
+    closeSheet();
+    location.hash = '#/chata';
+  };
+  return h(
+    'button',
+    { type: 'button', class: `button button--world button--small house-visit ${className}`.trim(), 'aria-label': own ? null : t('Odwiedź: {name}', { name }), onClick: () => (own ? home() : visitHouse(name)) },
+    houseArt(24),
+    own ? t('Twoja Chata') : t('Odwiedź'),
+  );
 }
 
 export function mountHouse(container, { params }) {

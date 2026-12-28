@@ -918,7 +918,8 @@ export const SPRITES = {
     // (1646, version 2, the author's pick). The chest in a niche of the
     // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
     // Najazdy (invasions.js). The seal of the harsh wanted poster (wanted.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal'],
+    // The Chata on „Odwiedź” (houseArt).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal', 'house'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -1866,6 +1867,10 @@ export const encyclopediaArt = (size) => iconArt('encyclopedia', size, 'book');
 // A scroll by its id: the Kowadło's (ward-scroll, steady-scroll) and the
 // Zwój Niepamięci (oblivion-scroll, 989).
 export const scrollArt = (id, size) => iconArt(id, size, 'scroll');
+// [Chata]
+// The Chata on „Odwiedź” (screens/house.js), its pixels all of one size.
+export const houseArt = (size) => sharp(iconArt('house', size, 'house'));
+// [/Chata]
 // The fir branch of Szczodre Gody's winter quest (1044.7 D).
 export const firBranchArt = (size) => iconArt('fir-branch', size, 'leaf');
 // The Rdzeń in its slot of the equipment (1646): drawn as an item is, so
