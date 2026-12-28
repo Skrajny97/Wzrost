@@ -24355,6 +24355,14 @@ Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwoli
 4. **Serwer** (`src/server/camp-visit.js`, `GET /api/house/camp/<imię>`) mówi tylko o tym, co widać na planszy. Nie podaje surowców, kosztów, czasu budowy ani kolejki. Obóz ogląda się z Chaty, więc bez stojącej Chaty odpowiedzi nie ma, a wszystko idzie jednym zapytaniem do bazy.
 5. Miejsca skrzyni i Kamienia węgielnego oraz szerokość starej planszy na komputerze są wspólne dla własnego i cudzego Obozu (`camp-art.js`, `old-boards.js`).
 
+## Repozytorium na GitHubie zostaje otwarte (28.12.2026)
+
+Autor: „Na razie zostawiamy je otwarte za darmo.”
+
+1. **Koszt zamknięcia.** W otwartym repozytorium testy są za darmo. W zamkniętym minuta maszyny z Linuksem kosztuje 0,006 $, a z macOS 0,062 $, i maszyny mają 2 procesory zamiast 4. Od 15 do 28 grudnia 2026 zużycie wynosiło w przeliczeniu około 113 600 minut Linuksa i 1870 minut macOS miesięcznie, czyli co najmniej 800 $.
+2. **Gdy autor zechce je zamknąć,** najpierw odchudzić testy: gałąź robocza bez pełnego zestawu, przed wydaniem testy zmienionych części i pierwsze kroki, pełny zestaw raz na dobę, budowanie na iPhone’a tylko na potrzebę (szacunek: 50–70 $ miesięcznie).
+3. **Dopóki jest otwarte,** każdy może przeczytać kod, te notatki i dzienniki zadań. Dlatego kluczy, danych graczy, ich imion ani ważnych kodów podarunkowych nie ma ani w plikach, ani w dziennikach.
+
 ## Klimatyczny dzień na planszach (3773, przyjęty 28.12.2026, od 0.8.100)
 
 Autor: „Trzeba też zmniejszyć jasność/ekspozycję aktualnych Obozu i Osady, bo są strasznie oczojebne, za mało w nich klimatyczności”, „Tylko weź nie zrób nocy z tego, to ma być klimatyczny dzień a nie noc” i „planszę grodu też przygaś, w sensie zrób klimatyczną bardziej tak samo”. Przyjął porównanie „dziś” i „po zmianie” dla Obozu z Warownią, Osady i Obozu przyszłości; gród Gildii z Oblężeniem dostaje to samo.
