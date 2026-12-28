@@ -24360,10 +24360,11 @@ Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwoli
 Autor: „Trzeba też zmniejszyć jasność/ekspozycję aktualnych Obozu i Osady, bo są strasznie oczojebne, za mało w nich klimatyczności”, „Tylko weź nie zrób nocy z tego, to ma być klimatyczny dzień a nie noc” i „planszę grodu też przygaś, w sensie zrób klimatyczną bardziej tak samo”. Przyjął porównanie „dziś” i „po zmianie” dla Obozu z Warownią, Osady i Obozu przyszłości; gród Gildii z Oblężeniem dostaje to samo.
 
 1. **Śnieg nie razi.** Rysunki są te same, zmieniły się tony w planach plansz (`art/references/{camp5,osada,grod}/board/board.json`). Nowe pole `dim` (`tools/scene_art.py`) ścisza tylko to, co jaśniejsze od progu, więc śnieg ciemnieje, a budynki zostają czytelne. Jasny śnieg ma teraz około 160 zamiast 200 na 255.
-2. **Dzień** maluje się na planszy razem z rysunkiem (`src/client/board-light.js`): trochę słońca od lewej góry, chłodny cień po przeciwnej stronie, miękkie cienie chmur (`tools/board-light.py`) i ciemniejsze brzegi. Nic się nie rusza, więc gra na tym nie zwalnia.
+2. **Dzień** maluje się na planszy razem z rysunkiem (`src/client/board-light.js`): trochę słońca od lewej góry, chłodny cień po przeciwnej stronie, miękkie cienie chmur (`tools/board-light.py`) i ciemniejsze brzegi. Nic się nie rusza. Światło maluje się raz, przy otwarciu planszy: na procesorze spowolnionym czterokrotnie i bez karty graficznej zajmuje to około 0,2 s. Plansza, na której nic się nie zmieniło, nie maluje się drugi raz (`says` w `paintPieces`).
 3. **Okna, lampy i ogniska** mają o każdej porze delikatny blask w pikselach rysunku. Gdzie świecą, znajduje samo narzędzie w rysunkach wymienionych w planie (`shines`, `fires`).
 4. **Pory dnia zostają** („system dnia i nocy funkcjonuje przecież w grze”): świt, zmierzch i noc nakładają się jak dotąd, a pochodnie zapalają się o zmierzchu. Filtry tych pór są trochę jaśniejsze (noc 0,78 zamiast 0,62), żeby po ściszeniu rysunków noc wyglądała jak przedtem. W nocy nie ma słońca ani chmur.
-5. **Stary Obóz** zostaje bez zmian, bo to dawne plansze.
+5. **Oblężenie** na grodzie zostaje tak jasne, jak było: samo ścisza planszę pod znakami odcinków, więc po ściszeniu rysunków ścisza ją mniej.
+6. **Stary Obóz** zostaje bez zmian, bo to dawne plansze.
 
 ## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, od 0.8.96)
 
@@ -24613,7 +24614,7 @@ Autor: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera, 
 1. **Teraz** miejsce uzdrowiciela zajmuje Kleryk bez ewolucji, z linii Uzdrowiciela albo Kapłana. Inkwizytor i jego dalsze formy (Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios) siadają wśród atakujących. Mówi o tym `except` przy miejscu w `data/guilds.json` (`map.teams.seats`): pierwsza forma linii, która tego miejsca nie zajmie (`canTakeSeat` w `src/engine/guild-teams.js`).
 2. **Kto zmieni ścieżkę w pełnej drużynie,** zostaje w niej, ale drużyna czeka na uzdrowiciela, dopóki ktoś nie zrobi miejsca.
 3. **W grze 28.12.2026 rano** (`tools/roles-census.mjs`): 45 drużyn i 93 osoby, 6 drużyn z obrońcą i uzdrowicielem. W żadnej z nich uzdrowicielem nie był sam Inkwizytor, więc zmiana żadnej gotowej drużyny nie zatrzymuje. Był nim w 4 niepełnych.
-4. **Obrońcą dalej może być każdy Wojownik,** choć Barbarzyńca i Gladiator głównie biją. Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny. Do decyzji autora.
+4. **Obrońcą dalej może być każdy Wojownik,** także Barbarzyńca i Gladiator, choć głównie biją (autor 28.12.2026: „Każdy Wojownik ma być”). Gdyby był nim tylko Strażnik, zostałyby najwyżej 2 gotowe drużyny.
 
 ## Labirynt bez „Odbierz Artefakty” (28.12.2026, od 0.8.100)
 
@@ -24745,8 +24746,24 @@ Autor: „wejście do Chaty czyjejś powinno być też bardziej intuicyjne - prz
 2. **Kto nie ma Chaty,** ma na karcie „Nie ma jeszcze Chaty.”, więc karta nigdy nie wygląda, jakby czegoś na niej brakowało. W Znajomych nie ma wtedy przycisku.
 3. **Od końca budowy.** O tym, czy ktoś ma Chatę, decyduje budynek w jego Obozie (`houseOnCard` i `houseStands` w `src/server/house.js`), a nie wiersz w `houses`, który powstaje przy pierwszym spojrzeniu właściciela albo do minuty później. Do tego czasu Wystrój liczy się na bieżąco, a serduszko zostawione w takiej Chacie samo zakłada jej wiersz (dotąd kończyło się błędem). Karta pyta bazę o jedną rzecz mniej niż dotąd, a lista znajomych o tyle samo.
 4. **Wiersz znajomego** ma teraz do czterech przycisków. Na telefonie i tablecie stoją w jednym rzędzie, ikona nad słowem, na najwęższych telefonach (do 359 px) dwa na dwa, a na komputerze obok imienia, w tej samej szerokości co dotąd trzy.
-5. **Ikona** (`src/client/art/icons/house.png`, 32 × 32) jest z PixelLab (zamówienie `chata` w rodzaju `ui` w `art/prompts.json` na gałęzi roboczej), poprawiona ręcznie o cztery odstające piksele. Autor wybiera z dwóch wersji.
+5. **Ikona** (`src/client/art/icons/house.png`, 32 × 32) jest z PixelLab (zamówienie `chata` w rodzaju `ui` w `art/prompts.json` na gałęzi roboczej), poprawiona ręcznie o cztery odstające piksele. Autor wybrał ją z dwóch wersji (3774 B, 28.12.2026).
 6. **Testy:** `test/house-visits-api.test.js` (Chata świeżo skończona, na karcie, w Znajomych, w odwiedzinach i przy serduszku), `test/house-page.test.js` (przycisk w obu miejscach, własna karta, karta bez Chaty). `tools/layout-check.cjs` ogląda znajomego z Chatą i bez niej oraz karty obu.
+
+## Kto zajrzał do Chaty (3775–3777, przyjęte 28.12.2026, od 0.8.100)
+
+Autor: „też jakoś powinna ta obecność być odnotowywana, można by zrobić, że postać odwiedzająca chodzi po tym domu, jej skin w trakcie oglądania go, a później też jak posiadacz sprawdza Chatę to widzi jak przechodzi raz po domu ten właśnie skin i może zobaczyć też w jakimś miejscu osobnym kto go odwiedził”.
+
+1. **Gość chodzi po domu** (3775). Kto ogląda czyjąś Chatę, widzi w niej własną postać w wyglądzie, który nosi. Wchodzi drzwiami Izby głównej, idzie przez izby, przystaje, odwraca się i chodzi tak, dopóki ogląda. Obchód domu na 5. poziomie trwa około 33 s.
+2. **Gospodarz widzi, kto był** (3776). Gdy wraca do swojej Chaty, ci, którzy zajrzeli od jego ostatniego spojrzenia, przechodzą przez nią raz, jeden po drugim, z imieniem nad głową i w wyglądzie, który noszą teraz. Potem są już tylko na liście.
+3. **„Odwiedzili Cię”** (3777). Obok domu, pod Punktami Czasu, stoją twarze trzech ostatnich gości, a pod nimi jest okno z listą: wygląd, imię, które otwiera kartę postaci, klasa i poziom, kiedy ktoś był, i „Odwiedź”, jeśli sam ma Chatę. Złota kropka świeci na Obozie, dopóki gospodarz nie zajrzy do domu, a na twarzach, dopóki nie otworzy listy.
+4. **Liczby, które widział autor:** trzech gości na jeden powrót, co 6,5 s, 30 ostatnich na liście (`visitors.kept` w `data/house.json`), zapis raz na dobę. Gdy było ich więcej niż trzech, idą trzej ostatni. Postać jest na liście raz, z ostatnimi odwiedzinami, a doba liczy się według polskiego dnia.
+5. **Kogo lista nie pokazuje:** nikogo, kogo gospodarz ukrył na czacie (o kimś takim nie mówi też kropka), ani postaci usuniętych. Własnych postaci gospodarza gra w jego domu nie zapisuje.
+6. **Droga** jest policzona z góry na podłogach izb (`src/client/house-way.js`): przez Izbę główną, Izbę gościnną, Świetlicę i Izbę łowcy, te, które dom już ma. Piwnica i Strych są za niskie i pełne rzeczy. Schodów na rysunku nie ma, więc postać zmienia piętro za zewnętrzną ścianą: znika za nią na jednym piętrze, a po pół sekundy wychodzi na drugim. Klatka chodu wynika z przebytej drogi, więc stopy się nie ślizgają, a postać staje zawsze na obu nogach.
+7. **Piksele.** Piksel postaci to pół piksela domu, dzięki czemu postać pasuje wzrostem do drzwi i łóżek, a wszystkie jej piksele są równe na każdym ekranie.
+8. **Drzwi** otwierają się przed gościem i zamykają za nim. Otwarte drzwi (`door-open-logs`, `door-open-clay` i `door-open-white` w `src/client/art/house/`, po jednych na każdy wygląd ścian) składa `tools/house-art.py` z rysunków samego domu, więc do PixelLab nic nowego nie poszło.
+9. **Bez animacji** (Ustawienia) nikt nie chodzi: postać stoi w Izbie głównej, a u gospodarza stoi tam ostatni z nowych gości.
+10. **Serwer:** `src/server/house-visitors.js` i migracja 0358 (tabela `house_visitors`, a w `houses` kolumna `visited_at`, od kiedy są goście, których gospodarz nie widział). Odwiedziny zapisuje sama odpowiedź, która pokazuje dom, więc strona nie wysyła nic więcej. Pierwsze spojrzenie danego dnia to jeden zapis, kolejne żaden, a gospodarz dostaje listę razem z domem, bez nowego pytania. Gdy zapis się nie uda, dom i tak się pokaże.
+11. **Testy:** `test/house-way.test.js` (droga na każdym poziomie domu), `test/house-visitors-api.test.js` i `test/house-page.test.js`. `tools/layout-check.cjs` ogląda listę i chodzących gości z imionami po 20 liter.
 
 ## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
 

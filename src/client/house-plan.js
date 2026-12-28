@@ -13,7 +13,8 @@ export const HOUSE = {
   // From the back to the front, each picture (`art`) with its first column and row.
   // `from` and `to`: the levels of the house it shows at; `slot` and `look`: only
   // while that look is on; `room` and `since`: only from that level of the room;
-  // `searched`: only once the attic has been searched this week, or only before.
+  // `searched`: only once the attic has been searched this week, or only before;
+  // `open`: only while somebody comes in or leaves (house-walk.js).
   // `place`: where the trophies hang, the guest by the door stands, and those who
   // stayed for the night.
   layers: [
@@ -134,6 +135,9 @@ export const HOUSE = {
     { art: 'table-triangle', x: 107, y: 281, slot: 'main-table', look: 'napkin' },
     { art: 'table-long', x: 106, y: 282, slot: 'main-table', look: 'cloth' },
     { art: 'table-red', x: 108, y: 281, slot: 'main-table', look: 'festive' },
+    { art: 'door-open-logs', x: 203, y: 262, slot: 'main-walls', look: 'logs', open: true },
+    { art: 'door-open-clay', x: 204, y: 263, slot: 'main-walls', look: 'clay', open: true },
+    { art: 'door-open-white', x: 204, y: 263, slot: 'main-walls', look: 'white', open: true },
     { place: 'door' },
     { art: 'cellar-walls', x: 51, y: 322, from: 2 },
     { art: 'cellar', x: 63, y: 323, from: 2 },

@@ -330,7 +330,8 @@ describe('a visit to a Chata', () => {
       await visitHouse({ env: { DB }, request: new Request('https://insightrpg.com/api/house/visit/Ala', { headers: { Cookie: bolek.cookie } }), now: NOON, params: { name: 'Ala' } });
       return count();
     };
-    assert.equal(await asked(), 1);
+    // With the first look of a day one write more, which notes it (house-visitors-api.test.js).
+    assert.deepEqual([await asked(), await asked()], [2, 1]);
     await stand(ala, TOP);
     await friends(ala, bolek);
     await speaks(bolek);

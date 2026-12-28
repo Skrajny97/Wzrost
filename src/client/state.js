@@ -44,8 +44,8 @@ export const state = {
   invasionNews: 0,
   // [Chata]
   // From when something waits in the character's Chata, for the dot on the Obóz
-  // ({ guest, points, attic }: 0 once it does, null for never), or null where the
-  // game has no houses (newsOf in src/server/house.js).
+  // ({ guest, points, attic, gifts, visitors }: 0 once it does, null for never), or
+  // null where the game has no houses (newsOf in src/server/house.js).
   houseNews: null,
   // [/Chata]
   // The module of the Najazdy while its page shows it (invasions.js): whether
@@ -289,7 +289,8 @@ export const trainedYard = (character = state.character, now = serverNow()) => c
 
 // [Chata]
 // Whether something waits in the Chata (screens/house.js): a guest, the day's
-// Punkty Czasu or the attic to search.
+// Punkty Czasu, the attic to search, a gift of the Wystrój or somebody who has looked
+// in since.
 export const houseWaits = (now = serverNow()) => Object.values(state.houseNews ?? {}).some((at) => at !== null && at <= now);
 
 // [/Chata]

@@ -23,11 +23,14 @@ export function timesFor(width, height, rows, { phone, whole = false }) {
 }
 
 /**
- * The house with its forest (pixel-scene.js): its element and `draw(house)`.
+ * The house with its forest (pixel-scene.js): its element, `draw(house)` and
+ * `door(open)`, which opens and shuts its door as it is (house-walk.js).
  * `over(house, { at, box })` makes what lies on it.
  */
 export function houseScene({ label, whole = false, over = () => [] }) {
   let shown = null;
+  let open = false;
+  let painted = null;
   const { element, draw: lay } = pixelScene({ kind: 'house-scene', label, again: () => draw(shown) });
   function draw(house) {
     shown = house;
@@ -38,10 +41,17 @@ export function houseScene({ label, whole = false, over = () => [] }) {
       rows: height,
       fit: (own, room, phone) => ({ times: timesFor(own, room, height, { phone, whole }) }),
       over: (places) => over(house, places),
-      paint: (canvas, place) => paintHouse(canvas, house, place),
+      paint: (canvas, place) => {
+        painted = { canvas, place };
+        return paintHouse(canvas, { ...house, open }, place);
+      },
     });
   }
-  return { element, draw };
+  function door(now) {
+    open = now;
+    if (painted) paintHouse(painted.canvas, { ...shown, open }, painted.place);
+  }
+  return { element, draw, door };
 }
 
 // How many columns of the drawing a wall of the house takes, and how many of the

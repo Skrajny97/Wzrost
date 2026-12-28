@@ -23,6 +23,7 @@ import { houseInCamp } from '../camp-board.js';
 import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
 import { campTitle, visitedBoard } from '../camp-visit.js';
 import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
+import { characterLook } from '../cosmetics.js';
 import { materialIcon } from '../craft-table.js';
 import { screenPixels } from '../crest.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
@@ -33,6 +34,8 @@ import { HOUSE, paintLook, shapeOf } from '../house-art.js';
 import { commonParts, guestBook, signForm } from '../house-common.js';
 import { decorWindow, giftDot } from '../house-decor.js';
 import { housePicture, houseScene } from '../house-scene.js';
+import { lookOf, visitorsBadge, visitorsWindow } from '../house-visitors.js';
+import { houseWalk } from '../house-walk.js';
 import { wallParts } from '../house-wall.js';
 import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
@@ -148,6 +151,9 @@ function placed(guests) {
 
 // The house as last told, to show at once while it is asked for anew.
 let last = null;
+// How many of those who came while the host was away walk through his house as he
+// comes back, the last of them; the others are only on the list.
+const WALKERS = 3;
 
 function mountOwn(container) {
   let house = last?.character === state.character.id ? last.house : null;
@@ -159,6 +165,9 @@ function mountOwn(container) {
   const page = h('div', { class: 'house' });
   const view = houseScene({ label: t('Chata w przekroju'), over: overScene });
   const raising = h('div', { class: 'house-raise' });
+  const walk = houseWalk({ opened: view.door });
+  const visited = h('div', { class: 'house-visited' });
+  let news = false;
   fill(container, page);
   const leave = () => leaveView(CAMP, 1, HISTORY_KEY);
 
@@ -169,9 +178,10 @@ function mountOwn(container) {
   // The house as house-art.js paints it, `over` it: a look being tried on.
   const drawn = (over) => ({ level: house.level, levels: levelsOf(house.rooms), looks: house.looks, wall: house.trophies.wall, guests: placed(house.guests), searched: Boolean(house.attic) && !waits(house.attic.at), ...over });
 
-  // What an answer of the server says of the house, kept and shown.
+  // What an answer of the server says of the house, kept and shown. Who has looked
+  // in comes only with a look at the whole of it.
   function take(answer) {
-    house = answer.house;
+    house = { visitors: house?.visitors, ...answer.house };
     last = { character: state.character.id, house };
     if (!gone) render();
     return answer;
@@ -181,6 +191,7 @@ function mountOwn(container) {
   function load() {
     asked ??= call('GET', '/api/house')
       .then(take)
+      .then(() => welcome())
       .catch((error) => {
         if (gone) return;
         if (house) toast(error.message);
@@ -208,6 +219,25 @@ function mountOwn(container) {
     );
     view.draw(drawn());
     drawRaising();
+    drawVisited();
+  }
+
+  // Those who came since the last look walk through the house, one after another, the
+  // first of them first.
+  function welcome() {
+    const fresh = gone ? [] : (house.visitors ?? []).filter((one) => one.fresh);
+    if (fresh.length === 0) return;
+    news = true;
+    drawVisited();
+    walk.begin(fresh.slice(0, WALKERS).reverse().map((one) => ({ look: lookOf(one), name: one.name })));
+  }
+  function drawVisited() {
+    const open = () => {
+      news = false;
+      drawVisited();
+      openSheet(visitorsWindow(house.visitors, { visit: (name) => visitButton(name) }));
+    };
+    fill(visited, house.visitors?.length > 0 && visitorsBadge(house.visitors, { news, open }));
   }
 
   function clock(element, step) {
@@ -219,7 +249,8 @@ function mountOwn(container) {
   // The rooms under the finger, the guests, and the plates with the names on the
   // beams under the rooms: a room's level, or the time its build has left. Over
   // them the day's Punkty Czasu, until they are taken.
-  function overScene(_, { at, box }) {
+  function overScene(shown, places) {
+    const { at, box } = places;
     const build = running();
     const guests = placed(house.guests).slice(0, shapeOf(house).places);
     // What a finger opens: a room, or something in one, with a dot when it waits.
@@ -238,6 +269,8 @@ function mountOwn(container) {
       waits(house.attic?.at ?? null) && spot(t('Przeszukaj Strych'), HOUSE.rooms.attic.chest, () => openRoom('attic'), { waiting: true, 'data-spot': 'chest' }),
       guests.map((guest, place) => guest && spot(guest.name, HOUSE.guests[place].box, () => guestSheet(guest.key), { waiting: true, 'data-spot': 'guest' })),
       house.rooms.map(plate),
+      visited,
+      walk.over(shown, places),
       waits(house.points.at) &&
         h('button', { type: 'button', class: 'house-corner house-points', 'aria-label': t('Odbierz: {points}', { points: countOf(house.points.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }), onClick: (event) => withButton(event.currentTarget, takePoints) }, timePointsArt(20), h('strong', { text: `+${formatNumber(house.points.count)}` })),
     ];
@@ -680,6 +713,7 @@ function mountOwn(container) {
     unmount() {
       gone = true;
       stop();
+      walk.end();
     },
   };
 }
@@ -702,7 +736,9 @@ function mountVisit(container, name) {
       visit.fortress ? t('Warownia') : t('Obóz'),
       icon('chevron', { size: 14 }),
     );
-  const view = houseScene({ label: t('Chata w przekroju'), whole: true, over: campWay });
+  const view = houseScene({ label: t('Chata w przekroju'), whole: true, over: (house, places) => [walk.over(house, places), campWay()] });
+  // The one who looks walks about the house himself.
+  const walk = houseWalk({ opened: view.door });
   const common = h('div', { class: 'house-visit-common' });
   fill(container, page);
   const leave = () => ((history.state?.[VISIT_KEY] ?? 0) > 0 ? history.back() : location.replace(CAMP));
@@ -780,6 +816,7 @@ function mountVisit(container, name) {
   // server): both get a Punkt Czasu.
   async function come() {
     await load();
+    if (!gone && visit) walk.begin([{ look: characterLook(state.character) }], { stays: true });
     if (gone || !visit?.common?.counts) return;
     try {
       const { counted } = await call('POST', '/api/house/visit', { name: visit.name });
@@ -796,6 +833,7 @@ function mountVisit(container, name) {
     unmount() {
       gone = true;
       stop();
+      walk.end();
     },
   };
 }
