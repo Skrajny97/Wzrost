@@ -56237,8 +56237,10 @@ button.rift-row:active {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-:root[data-layout='desktop'] .rift-honor-road .great-tiles {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+@media (min-width: 1200px) {
+  :root[data-layout='desktop'] .rift-honor-road .great-tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 .rift-step .great-tile-art {
