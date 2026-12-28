@@ -42,9 +42,14 @@ readFeatures(varsOf());
 const plain = content();
 const { sets, since, from = 0, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
 const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
-function gameWith({ k = 1, hard = {}, hell = {} }) {
+// The lowest level a creature is met at, by its lands.
+const metFrom = new Map();
+for (const area of plain.areas) for (const { monsters = [] } of area.encounters ?? []) for (const one of monsters) metFrom.set(one.id ?? one, Math.min(area.minLevel, metFrom.get(one.id ?? one) ?? Infinity));
+function gameWith({ k = 1, hard = {}, hell = {}, ramp = null }) {
   const { balance, monstersById } = plain;
-  const creatures = k === 1 ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(k)(one) : one])) };
+  // `ramp`: from ×1 in the lands of the level `from` to ×k in those of `to` and above.
+  const kOf = (id) => (ramp ? 1 + (ramp.k - 1) * Math.min(1, Math.max(0, ((metFrom.get(id) ?? 0) - ramp.from) / (ramp.to - ramp.from))) : k);
+  const creatures = k === 1 && !ramp ? {} : { monstersById: Object.fromEntries(Object.entries(monstersById).map(([id, one]) => [id, one.attack ? stronger(kOf(id))(one) : one])) };
   return { ...plain, ...creatures, balance: { ...balance, challenge: { ...balance.challenge, hard: { ...balance.challenge.hard, ...hard }, hell: { ...balance.challenge.hell, ...hell } } } };
 }
 const games = sets.map((set) => gameWith(set));
