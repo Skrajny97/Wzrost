@@ -442,6 +442,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['orders', 'wanted'].map((id) => `board-${id}`),
       // The Targowisko's four (market-screens.js, 3173).
       ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
+      // The two of the guild's Tablica (guild-notice-board.js).
+      ...data('guilds').board.places.find((place) => place.id === 'notice').parts.map((id) => `guild-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
       ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
       // The Pustelnik's two spaces and their four services (hermit.js, #548).
@@ -454,6 +456,10 @@ test('every sprite on the list has its file at its size, and every class has its
     gate: ['scene', 'dusk'],
     // The same of the Leże Bestii (GUILD_DEN).
     den: ['scene', 'dusk'],
+    // The notes of the guild's Tablica (guild-trial-notes.js, NOTICE_TILES): the wax
+    // seal of each god of the Kącina, what some of the trials are done with, and a
+    // chest once it was opened.
+    'guild-notice': [...data('guilds').shrine.gods.map((god) => `seal-${god.id}`), 'trial-tower', 'trial-order', 'trial-anvil', 'chest-open'],
     // The lands of the Mapa za Bramą seen from above (GUILD_MAP).
     maps: data('regions').map((region) => region.id),
     // Its places, and each has its picture (below).
@@ -777,6 +783,8 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     // Orders one after another in the Profesje (3144 A, 22.12.2026).
     [['screens', 'professions.js'], 'professions-queue'],
     [['guild-trials.js'], 'guild-trials-board'],
+    // The guild's Tablica in squares and notes (NOTICE_TILES, 28.12.2026).
+    [['guild-trial-notes.js'], 'guild-trials-week'],
     [['guild-requests.js'], 'guild-requests'],
     [['guild-exchange.js'], 'guild-exchange'],
     [['screens', 'camp.js'], 'plot-cornerstone'],

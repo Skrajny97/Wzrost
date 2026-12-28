@@ -816,9 +816,10 @@ const BEATS = {
   'guild-beast': { place: mark('guild-beast'), whole: true, when: (hash, read) => lineHere('guild-beast') && guildTab('beast')(hash, read) },
   // The board's title and the words under it, "Liczy się to, co zrobisz od
   // pojawienia się próby na tablicy.", in one ring: the board itself is
-  // taller than a screen.
+  // taller than a screen. On the Tablica in squares and notes (NOTICE_TILES) the
+  // guild's bar with its chests, over the notes.
   'guild-trials': {
-    place: `${mark('guild-trials-board')} .fold-part-summary, ${mark('guild-trials-board')} .fold-part > p:first-of-type`,
+    place: `${mark('guild-trials-board')} .fold-part-summary, ${mark('guild-trials-board')} .fold-part > p:first-of-type, ${mark('guild-trials-week')}`,
     whole: true,
     when: guildTab('trials'),
   },

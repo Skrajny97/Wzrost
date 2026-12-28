@@ -24,16 +24,24 @@
 // getting works then too. No line of the System's: the guild's chat has
 // none, and the Kronika tells of the guild's big moments only.
 //
+// What a Profesja gives (herbs, potions, minerals, the Spiżarnia's goods) one asks for
+// only once its own level there gets or makes it (the author, 28.12.2026: „nie
+// powinniśmy - pokazywać i udostępniać rzeczy, których gracz jeszcze nie odkrył
+// Profesją”), as the Tablica zleceń asks (professionGoods in the engine). Giving is
+// open to everybody, and a request made before stays.
+//
 // Each gift runs as one batch whose first statement fails it unless the
 // request still takes it and the giver still has the pieces: the giver's
 // stack goes down, the asker's up, the request's count, the gift's row and
 // the giver's trial land together or not at all.
 
-import { knownStack, materialView, questPeriod } from '../engine/index.js';
+import { knownStack, materialView, professionGoods, professionOfGoods, questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { content } from './content.js';
+import { noticeTilesOn } from './features.js';
+import { lookOf } from './guild-map.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -49,6 +57,8 @@ const COLUMNS = { material: 'materials', herb: 'herbs', potion: 'potions', miner
 const jsonPath = (key) => `$."${key}"`;
 const changed = () => new ApiError(409, 'changed', errors().changed);
 const member = (context) => requireMember(context, errors());
+// What a face is drawn from (lookOf).
+const FACE = ', c.appearance, c.skin, c.evolution, c.cosmetics';
 // The character level both sides ask and give from: the players' Wymiana's (830 A).
 const minLevel = () => content().community.trade.minLevel;
 
@@ -83,23 +93,36 @@ function goodsView(kind, key) {
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
 
-// The goods the character knows, to ask for: those in its Encyklopedia and
-// those it holds, materials first, then herbs, potions and minerals, each
-// by name.
+// A good's kind among the professions' (professionGoods), the Spiżarnia's by its group,
+// and back, as it is kept.
+const kindAtWork = (kind, key) => (kind === 'pantry' ? content().pantryById[key].group : kind);
+const kindKept = (kind) => (Object.hasOwn(COLUMNS, kind) ? kind : 'pantry');
+const atWork = (row) => professionGoods({ level: row.level, professions: JSON.parse(row.professions ?? '{}') }, content());
+
+// Why the character may not ask for the goods yet, or null: its own Profesja does not get
+// or make them at its level.
+function tooEarly(row, kind, key) {
+  const work = kindAtWork(kind, key);
+  const profession = professionOfGoods(work, content());
+  if (!profession || atWork(row).some((good) => good.kind === work && good.key === key)) return null;
+  const { herbsById, potionsById, mineralsById, pantryById } = content();
+  const { level } = { herb: herbsById, potion: potionsById, mineral: mineralsById, pantry: pantryById }[kind][key];
+  return filled(errors().tooEarly, { level, profession: profession.genitive });
+}
+
+// The goods to ask for, materials first, then herbs, potions and minerals, each by name:
+// what the character's own Profesje get or make, the materials, which come from none of
+// them, in its Encyklopedia and those it holds, and every scroll, held or not: there are
+// only three.
 function knownGoods(row) {
   const pairs = new Map();
   const add = (kind, key) => {
     if (realGood(kind, key)) pairs.set(`${kind}|${key}`, [kind, key]);
   };
-  for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) {
-    const at = entry.indexOf(':');
-    add(entry.slice(0, at), entry.slice(at + 1));
-  }
-  for (const [kind, column] of Object.entries(COLUMNS)) for (const [key, count] of Object.entries(JSON.parse(row[column] ?? '{}'))) if (count > 0) add(kind, key);
-  // Every scroll may be asked for, held or not: there are only three.
+  for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) if (entry.startsWith('material:')) add('material', entry.slice('material:'.length));
+  for (const [key, count] of Object.entries(JSON.parse(row.materials ?? '{}'))) if (count > 0) add('material', key);
+  for (const { kind, key } of atWork(row)) add(kindKept(kind), key);
   for (const scroll of Object.keys(SCROLL_COLUMNS)) add('scroll', scroll);
-  // And every good of the Spiżarnia: it has no Encyklopedia to know it from.
-  for (const good of content().pantry ?? []) add('pantry', good.id);
   const order = [...Object.keys(COLUMNS).filter((kind) => kind !== 'pantry'), 'scroll', 'pantry'];
   const rank = (rarity) => content().rarities.findIndex((one) => one.id === rarity);
   return [...pairs.values()]
@@ -146,10 +169,13 @@ export async function requestsView(db, player, guild, now) {
   const { row } = player;
   const { most, waitHours, openHours } = rules();
   const week = questPeriod('weekly', now, content());
+  // Whose face is on a note (NOTICE_TILES): who asks, and who gave.
+  const faces = noticeTilesOn() ? FACE : '';
+  const faceOf = (one) => faces && one.name && { look: lookOf(one) };
   const [open, latest, ranking] = await db.batch([
     db
       .prepare(
-        `SELECT r.*, c.name, c.class_id, c.user_id FROM guild_requests r
+        `SELECT r.*, c.name, c.class_id, c.user_id${faces} FROM guild_requests r
          JOIN characters c ON c.id = r.character_id
          JOIN guild_members m ON m.character_id = r.character_id AND m.guild_id = r.guild_id
          WHERE r.guild_id = ? AND r.state = 'open' AND r.ends_at > ? AND c.level >= ? ORDER BY r.created_at, r.id`,
@@ -173,7 +199,7 @@ export async function requestsView(db, player, guild, now) {
   const gifts = kept
     ? (
         await db
-          .prepare('SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id')
+          .prepare(`SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id${faces} FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id`)
           .bind(kept.id)
           .all()
       ).results
@@ -201,6 +227,7 @@ export async function requestsView(db, player, guild, now) {
         characterId: request.character_id,
         name: request.name,
         classId: request.class_id,
+        ...faceOf(request),
         goods: goodsView(request.kind, request.good),
         count: request.count,
         given: request.given,
@@ -222,7 +249,7 @@ export async function requestsView(db, player, guild, now) {
       state: stateOf(shown, now),
       createdAt: shown.created_at,
       endsAt: shown.ends_at,
-      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
+      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, ...faceOf(gift), count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
     },
     // When this character may ask again: null now; while its request
     // hangs, it is taken back first.
@@ -263,6 +290,8 @@ export async function askGuild(context) {
   if (row.level < minLevel()) throw new ApiError(403, 'requests_level', cardTexts().level);
   if (!rules().kinds.includes(body.kind)) throw new ApiError(400, 'invalid_kind', errors().invalidKind);
   if (!realGood(body.kind, body.key)) throw new ApiError(400, 'invalid_goods', errors().invalidGoods);
+  const early = tooEarly(row, body.kind, body.key);
+  if (early) throw new ApiError(409, 'too_early', early);
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) throw new ApiError(400, 'invalid_count', filled(errors().invalidCount, { most }));
   const now = context.now;
   const last = await db.prepare('SELECT * FROM guild_requests WHERE character_id = ? ORDER BY created_at DESC, id DESC LIMIT 1').bind(row.id).first();
