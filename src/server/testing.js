@@ -7,7 +7,9 @@
 import { caseOutcomes, construction, eventOutcomes, helpableWork } from '../engine/index.js';
 import { content, tutorialPart } from './content.js';
 import { completeBuilding } from './camp.js';
+import { askJudge } from './chat-judge.js';
 import { characterRemoval, characterView, currentHp, loadPlayer, loadSettled, requirePlayer } from './characters.js';
+import { sha256Hex } from './encoding.js';
 import { eventDraftsOn, eventsOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { requireSession } from './sessions.js';
@@ -110,6 +112,26 @@ export async function tutorialTests(context) {
   const session = await requireTester(context);
   const parked = await parkedOf(context.env.DB, session.userId);
   return json({ parked: parked && { name: parked.name } });
+}
+
+// POST /api/test/judge { text, model }: what the chat's AI says of a text (chat-judge.js,
+// askJudge): { word, ms, tokensIn, tokensOut }, `word` null where it is none of its four;
+// `model`: another of Cloudflare's than the chat's own, to compare them. On the test
+// version alone, as the rest here, and it keeps nothing. A trial of many sentences comes
+// from outside, without an account, by its key (`X-Judge-Trial`; of the key the
+// deployment knows only the SHA-256, JUDGE_TRIAL in wrangler.jsonc).
+async function mayJudge(context) {
+  const key = context.request.headers.get('X-Judge-Trial');
+  if (key && context.env.TUTORIAL_TESTS === 'on' && (await sha256Hex(key)) === context.env.JUDGE_TRIAL) return;
+  await requireTester(context);
+}
+const MODEL_NAME = /^@(?:cf|hf)\/[\w./-]{3,100}$/;
+export async function tryJudge(context) {
+  await mayJudge(context);
+  const { text, model } = await readJson(context.request);
+  if (typeof text !== 'string' || text.trim() === '' || [...text].length > 500) throw new ApiError(400, 'invalid_text', 'Podaj tekst do 500 znaków.');
+  if (model !== undefined && !(typeof model === 'string' && MODEL_NAME.test(model))) throw new ApiError(400, 'invalid_model', 'Nie ma takiego modelu.');
+  return json(await askJudge(context.env, text, model));
 }
 
 // The outcomes of an event's lists that "Testuj zdarzenia" can choose: those

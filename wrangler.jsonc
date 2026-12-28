@@ -183,6 +183,13 @@
     // "on": comments under the bigger changes of "Co nowego?" (src/server/
     // news.js; 3169–3172). Without it the changes are only rated.
     "NEWS_COMMENTS": "on",
+    // "on": an AI (Workers AI, as for the translations) reads the messages of the
+    // chat's public channels once they are sent and hides those that break the rules,
+    // until the moderation has decided on them (src/server/chat-judge.js; DECISIONS.md,
+    // „Czat: sztuczna inteligencja czyta kanały dla wszystkich”). The author agreed to
+    // it for the game on 28.12.2026, once the trials on the test version go well; until
+    // then "", and nothing goes to it.
+    "CHAT_JUDGE": "",
     // "on": the class gives its two main statistics and the player the rest
     // (src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od
     // nowa”): every character gives its points anew
@@ -433,6 +440,11 @@
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",
+        // The AI that reads the chat's public channels, tried here first.
+        "CHAT_JUDGE": "on",
+        // The SHA-256 of the key a trial of its models comes with (POST /api/test/judge,
+        // src/server/testing.js); the key itself is nowhere here.
+        "JUDGE_TRIAL": "629e3e813e5579eea243de21587a3af8e2c4b0d7b23e418d0082fd8699e45883",
         // The statistics given by the players, as in the game.
         "STATS_BY_HAND": "on",
         // The epic skins: "test" has every one that is whole, for the author to
@@ -493,7 +505,7 @@
       // Bindings are not inherited: the test version sends the same mail.
       "send_email": [{ "name": "EMAIL" }],
       // Workers AI, which translates chat messages ("A→ Przetłumacz",
-      // src/server/chat-translate.js): only here, where English is on. It has
+      // src/server/translate.js) and reads the public channels (chat-judge.js). It has
       // no local stand-in and always calls the Cloudflare account, so the
       // top level (tests, local work, the first steps in CI) goes without it.
       "ai": { "binding": "AI" }

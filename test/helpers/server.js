@@ -59,7 +59,8 @@ export function useServer(vars = {}) {
   // says so: its Świat, its dot, trophies and events would change the other
   // tests'. Only its own tests turn it on.
   // And the comments under the bigger changes of "Co nowego?"
-  // (NEWS_COMMENTS, news-votes.test.js).
+  // (NEWS_COMMENTS, news-votes.test.js), and the AI that reads the chat's public
+  // channels (CHAT_JUDGE, chat-judge.test.js).
   // And the statistics given by the players (STATS_BY_HAND,
   // stats-by-hand.test.js): the numbers of every other test are the old
   // rule's. And Najazdy (INVASIONS, invasions.test.js), off in the game until
@@ -79,7 +80,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
       },
     ],
   });
@@ -91,8 +92,8 @@ export function useServer(vars = {}) {
   after(() => server.close());
 
   // `now`: the request's moment, where the test turns TEST_CLOCK on.
-  async function call(method, path, { body, cookie, origin, now } = {}) {
-    const headers = {};
+  async function call(method, path, { body, cookie, origin, now, headers: more } = {}) {
+    const headers = { ...more };
     if (now !== undefined) headers['X-Test-Now'] = String(now);
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (cookie) headers.Cookie = cookie;
