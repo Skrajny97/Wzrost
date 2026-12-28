@@ -19848,7 +19848,6 @@ a.settlement-place:active .settlement-place-art-box {
   height: 32px;
 }
 
-/* [Tablica gildii] */
 /* The guild's Tablica in squares and notes (guild-notice-board.js, NOTICE_TILES;
    `notice` is its place on the gród, not the announcements, whose card and window
    are .notice-card and .notice-window): the notes, places and windows above with
@@ -20338,7 +20337,6 @@ a.settlement-place:active .settlement-place-art-box {
 :root[data-layout='desktop'] .notice-page .settlement-resident-head {
   margin-bottom: 8px;
 }
-/* [/Tablica gildii] */
 
 /* The gifts for the standings with the Bractwa over them, till they are
    taken: the goods as pictures with their counts, "Odbierz". */

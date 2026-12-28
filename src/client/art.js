@@ -1127,14 +1127,12 @@ export const SPRITES = {
       'workshop-storage',
       'lapidary-setting',
       'lapidary-transmute',
-      // [Tablica gildii]
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
       'tent-siege',
       'tent-lands',
       'tent-conquest',
       'guild-requests',
-      // [/Tablica gildii]
       'hermit-growth',
       'hermit-time',
       'hermit-scroll',
@@ -1274,7 +1272,6 @@ export const SPRITES = {
     ids: ['acorn', ...Object.keys(ORDER_FOLK).map((id) => `folk-${id}`), ...['herbalists', 'hunters', 'merchants', 'smiths'].flatMap((id) => [`master-${id}`, `seal-${id}`])],
     folk: ORDER_FOLK,
   },
-  // [Tablica gildii]
   // The notes of the guild's Tablica (guild-trial-notes.js; NOTICE_TILES), drawn
   // in PixelLab: the trials' pictures the game did not have yet, and a threshold's
   // chest once it is opened (closed it is icons/gate-chest). The gods' wax seals
@@ -1283,7 +1280,6 @@ export const SPRITES = {
     size: 32,
     ids: ['trial-tower', 'trial-anvil', 'trial-order', 'chest-open'],
   },
-  // [/Tablica gildii]
   // The Salon Gier's games on the screen (data/settlement.json, casino.show;
   // PixelLab, 550.1 C, 550.2 B): the Koło Fortuny and the Loteria's drum,
   // 128×128, and the ticket and the pointer over the wheel, 64×64.
@@ -2112,14 +2108,12 @@ export const godBust = (godId) =>
   available['guild/gods'].has(godId)
     ? sharp(h('img', { src: `/art/guild/gods/${godId}.png`, alt: '', width: 96, height: 128, class: 'sprite god-bust', decoding: 'async', draggable: 'false' }))
     : null;
-// [Tablica gildii]
 export const noticeSprite = (id) => sprite('guild-notice', id, 'sprite--item');
 // The wax seal of a god of the Kącina, on the trials of its domain, or null.
 export const godSeal = (godId) =>
   available['guild/gods'].has(godId)
     ? sharp(h('img', { src: `/art/guild-notice/seal-${godId}.png`, alt: '', width: 40, height: 40, class: 'sprite', vars: { '--w': 40, '--h': 40 }, decoding: 'async', draggable: 'false' }))
     : null;
-// [/Tablica gildii]
 // A picture on the Tablica's notes (`orders` above), or null while there is
 // none. Its own size goes with it (`--w`, `--h`), and the note says how many
 // times larger it stands (`--pixel`, styles.css), always a whole number.

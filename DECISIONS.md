@@ -24904,3 +24904,16 @@ Kolejne ekrany z zakładkami po Tablicy gildii i Sali Narad. Autor wybrał wersj
 9. **Rząd jest do użycia na każdym ekranie z zakładkami:** `partRow` w `src/client/part-row.js`, od dwóch do czterech części. Dla czytnika ekranu to lista zakładek, a na klawiaturze chodzi się po nim strzałkami.
 10. **Grafiki z PixelLab:** `workshop-scrolls`, `workshop-parts`, `workshop-storage`, `lapidary-setting` i `lapidary-transmute` w `src/client/art/squares`. Warsztat i Biżuteria mają obrazki swoich profesji.
 11. **Kod:** `inParts` w `src/client/screens/professions.js`, linijki do rozwinięcia w `src/client/folding-row.js`. **Testy:** `test/workshop-parts-page.test.js` i `test/part-row.test.js`.
+
+## Ranking, Plac Wymiany i Namiot Wojenny na obrazkach (3799, 3801 i 3802, przyjęte 28.12.2026, od 0.8.102)
+
+Trzy kolejne ekrany z zakładkami. Pierwsze makiety Rankingu i Namiotu (3798 i 3800) autor odrzucił, bo pożyczały sceny z innych miejsc: „trzeba edytować kafelki, wygenerować dedykowane dla Postacie Wieże Gildie Chaty i Wszystkie przy wyborze klasy” i „Trzeba wygenerować dedykowane kafelki dla tych 3 opcji”. Zasada na przyszłość: kafelki ekranu mają obrazki narysowane dla nich.
+
+1. **Ranking:** cztery części to rząd obrazków (`partRow`). Klasę wybiera się stuknięciem w jej obrazek zamiast z rozwijanej listy, a „Wszystkie” ma własną ikonę z bronią pięciu klas. Na telefonach węższych niż 360 px części stoją po dwie, z nazwą obok obrazka.
+2. **Plac Wymiany, oferty:** karteczki na desce jak w Prośbach. Najpierw miejsce na nową ofertę, potem Twoje oferty (złote, z „Wycofaj”), potem oferty członków, a wśród nich najpierw te, na które Cię stać. Na karteczce widać, kto co daje, czego chce i ile tego masz.
+3. **Plac Wymiany, wymiana:** „Wymień” otwiera okno z całą transakcją i dopiero tam ją zatwierdza. Zakończone oferty i „Jak to działa?” są w wierszach pod deską.
+4. **Plac Wymiany, nowa oferta na jednym ekranie:** u góry to, co dajesz i co chcesz, pod spodem kieszenie z zasobami, rybami, plonami i potrawami. Złota ramka pokazuje, którą stronę wybierasz. Ten sam towar po obu stronach zamienia strony miejscami.
+5. **Namiot Wojenny:** Oblężenie, Krainy i Podbój to rząd obrazków. W Krainach każda kraina ma kafelek ze swoim widokiem, czasem gildii i paskiem jej udziału, a tam, gdzie gildia prowadzi, złotą ramkę. Oblężenie i Podbój bez zmian.
+6. **Miejsca gildii z kilkoma częściami** (Tablica, Sala Narad i Namiot) nie powtarzają już nazwy otwartej części pod rzędem.
+7. **Grafiki z PixelLab:** `ranking-characters`, `-towers`, `-guilds`, `-houses`, `tent-siege`, `-lands` i `-conquest` w `src/client/art/squares` oraz `src/client/art/classes/every.png`.
+8. **Kod:** `src/client/screens/ranking.js`, `guild-exchange.js`, `guild-lands.js` i `PART_ART` w `guild-board.js`. Karteczki pochodzą z `note-board.js`, które jest teraz wspólne dla Tablicy i Placu Wymiany, więc Tablica w karteczkach nie jest już wycinana z aplikacji na iPhone’a. **Testy:** `test/guild-ranking-page.test.js`.

@@ -19,10 +19,9 @@ import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-ne
 import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
 import { openAskSheet } from './guild-requests.js';
-import { wayButton } from './guild-trial-notes.js';
 import { roundFace } from './guild-trips.js';
 import { t } from './i18n.js';
-import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow, stepper } from './note-board.js';
+import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow, stepper, wayButton } from './note-board.js';
 import { orderArt } from './order-notes.js';
 import { openProfile } from './profile.js';
 import { sharp } from './sharp.js';

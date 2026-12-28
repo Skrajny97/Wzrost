@@ -1,32 +1,27 @@
-// The Wymiana in the Gildia (src/server/guild-exchange.js; DECISIONS.md,
-// "Wymiana zasobów w Gildii"; the author: "Dodatkowa funkcja w Gildii ->
-// wymiana zasobów"): the card of the Gildia page's "Wymiana" tab with the
-// character's own offers (the open ones with "Wycofaj", the last closed
-// ones with how they ended) and "Wystaw ofertę", then the others' open
-// offers, each "Daje X · Chce Y" with the resources' pictures and the
-// poster's name, and "Wymień", or why it cannot be taken. The sheet of a new
-// offer picks the resource given and the one wanted from the game's own
-// buttons, each with its picture and the pieces held (as the list of
-// "Poproś gildię" does, guild-requests.js), or gold for one side (the
-// author: "Daj też mozliwość wymiany i wystawiania ofert w Gildii zasoby za
-// złoto"), or one of the Spiżarnia's fish, crops and dishes, folded
-// under "Ze Spiżarni" (those held to give, any to want), and takes the
-// two counts; with the rules' sameCount the second
-// one follows the first. Below the players' Wymiana's level (826 A) both
-// "Wystaw ofertę" and "Wymień" only say so in a toast. The words come with
-// the answer (data/guilds.json, exchange.texts), in the page's language;
-// the card's own few go through t() (i18n.js).
-// mountGuildExchange(container) adds the card to the container and gives
+// The Wymiana in the Gildia's Plac Wymiany (src/server/guild-exchange.js; DECISIONS.md,
+// "Wymiana zasobów w Gildii"; the author: "Dodatkowa funkcja w Gildii -> wymiana
+// zasobów") as notes on a board (the author, 28.12.2026: "takie interfejsy zakładkowe
+// i generyczne musimy je powoli zmieniać na kafelki"; 3799): first the place of a new
+// offer, then the character's own open ones, in gold and with "Wycofaj", then the
+// others', those it can pay for first. A note says who, what they give and what they
+// want, with how much of it the character has, and opens a window with the whole deal,
+// where "Wymień" takes it. The window of a new offer has both sides over the pockets:
+// the resources with the gold (the author: "Daj też mozliwość wymiany i wystawiania
+// ofert w Gildii zasoby za złoto") and the Spiżarnia's fish, crops and dishes (those
+// held to give, any to want); with the rules' sameCount the second count follows the
+// first. Below the players' Wymiana's level (826 A) both "Wystaw ofertę" and "Wymień"
+// only say so in a toast. The words come with the answer (data/guilds.json,
+// exchange.texts), in the page's language; the card's own few go through t() (i18n.js).
+// mountGuildExchange(container) adds the board to the container and gives
 // { unmount() }, which takes it away.
 
 import { goldArt, pantrySprite, resourceArt } from './art.js';
 import { pinNotes } from './board-fx.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
-import { wayButton } from './guild-trial-notes.js';
 import { roundFace } from './guild-trips.js';
 import { t } from './i18n.js';
-import { countLine, emptyPlace, fact, framed, noteCard, noteWindow } from './note-board.js';
+import { countLine, emptyPlace, fact, framed, noteCard, noteWindow, wayButton } from './note-board.js';
 import { openProfile } from './profile.js';
 import { sharp } from './sharp.js';
 import { call, state } from './state.js';

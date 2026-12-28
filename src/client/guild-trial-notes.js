@@ -20,7 +20,7 @@ import { preloadGateChest } from './gate-chest-fx.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow } from './note-board.js';
+import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow, wayButton } from './note-board.js';
 import { WAYS } from './quests.js';
 import { sharp } from './sharp.js';
 import { call } from './state.js';
@@ -268,7 +268,3 @@ export function guildTrials({ words, apply }) {
     ],
   };
 }
-
-/** A row under a board whose tap opens a window: its name and a line of what is there. */
-export const wayButton = (sign, name, line, open) =>
-  h('button', { type: 'button', class: 'way-row notice-way', 'aria-haspopup': 'dialog', onClick: open }, icon(sign, { size: 20 }), h('span', {}, h('b', { text: name }), line && h('small', { text: line })), icon('chevron', { size: 18 }));
