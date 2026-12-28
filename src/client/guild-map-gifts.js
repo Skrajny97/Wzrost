@@ -13,7 +13,7 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(va
 
 // A random item: the shadow of one in its rarity's colour under a question
 // mark. The achievement's title: a banner.
-const randomItem = ({ color, look }) => h('span', { class: 'great-art great-item', vars: { '--rarity': color, '--look': `url("/art/items/${look}.png")` }, 'aria-hidden': 'true' }, h('i'), h('b', { text: '?' }));
+export const randomItem = ({ color, look }) => h('span', { class: 'great-art great-item', vars: { '--rarity': color, '--look': `url("/art/items/${look}.png")` }, 'aria-hidden': 'true' }, h('i'), h('b', { text: '?' }));
 export const titleMark = (className) => h('span', { class: `${className} great-title`, 'aria-hidden': 'true' }, icon('banner', { size: 26 }));
 
 // What a chest brings: the picture and the words of each.

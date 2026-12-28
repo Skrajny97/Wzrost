@@ -49,8 +49,6 @@ export function mountInsightTalks(container, { params }) {
 // The last day of a vote, which ends at the midnight after it, Polish time.
 const lastDay = (endsAt) => together(dayFormat.format(new Date(endsAt - 1)));
 
-// The author's desk, a book with a quill by candlelight.
-const desk = () => h('span', { class: 'thread-picture', 'aria-hidden': 'true', vars: { '--picture': `url("${squareArt('market-mine')}")` } });
 // The author's face: the quill of the game's own picture (art/squares/
 // hermit-scroll.png) in a gold frame, never a likeness.
 const quill = () => h('span', { class: 'select-portrait thread-face insight-face--author', 'aria-hidden': 'true' }, sharp(h('img', { class: 'sprite', src: squareArt('hermit-scroll'), alt: '', width: 126, height: 126 })));
@@ -74,34 +72,56 @@ function failed(page, error, back) {
 
 // --- The three lists ---------------------------------------------------------
 
-// The frame of a list: its tabs, each with a dot while something in it is new,
-// the button of what may be added there (under the author's desk where the
-// screen is wide), the list and what stands under it. `show(waits, add, rows,
-// ...more)` fills it.
+// What each list is, on the card over it, in the look of the subscription's own page
+// (screens/insight-pass.js): its picture, what it is for, and what stands in place of
+// the list while it is empty (the author, 28.12.2026, of the bare tabs and the button:
+// „taka brzydka tabela”).
+const ABOUT = {
+  ideas: { name: () => t('Pomysły'), title: () => t('Rozmowy z autorem'), icon: 'quill', art: 'hermit-scroll', line: () => t('Piszesz wprost do autora gry. Pomysły stąd czyta w pierwszej kolejności.') },
+  news: { name: () => t('Zapowiedzi'), title: () => t('Rozmowy z autorem'), icon: 'scroll', art: 'market-mine', line: () => t('Autor opowiada tu, co powstaje w grze i co wejdzie następne.') },
+  votes: { name: () => t('Głosowania'), title: () => t('Głosowania'), icon: 'ballot', art: 'board-orders', line: () => t('Zanim powstanie nowy moduł, wybierasz z innymi wspierającymi, jaki ma być.') },
+};
+
+// The frame of a list: the card of what it is with the tabs, each with a dot while
+// something in it is new, the button of what may be added there, the list and what
+// stands under it. `show(waits, add, rows, ...more)` fills it.
 function listFrame(page, here) {
-  const tabs = h('nav', { class: 'segmented segmented--three news-tabs', 'aria-label': t('Rozmowy z autorem') });
+  const about = ABOUT[here];
+  const tabs = h('nav', { class: 'insight-tabs', 'aria-label': t('Rozmowy z autorem') });
   const corner = h('div', { class: 'thread-corner' });
   const list = h('ul', { class: 'thread-topics' }, h('li', {}, loading()));
   const after = h('div', { class: 'thread-after' });
-  const names = { ideas: t('Pomysły'), news: t('Zapowiedzi'), votes: t('Głosowania') };
   const drawTabs = (waits = {}) =>
     fill(
       tabs,
-      Object.entries(LISTS).map(([id, href]) => h('a', { class: 'segmented-option', href, 'aria-current': id === here ? 'page' : null }, names[id], waits[id] && newDot())),
+      Object.entries(LISTS).map(([id, href]) => h('a', { class: 'chat-tab insight-tab', href, 'aria-current': id === here ? 'page' : null }, icon(ABOUT[id].icon, { size: 17 }), h('span', { text: ABOUT[id].name() }), waits[id] && newDot())),
     );
   drawTabs();
-  fill(page, pageHeading(held(t('Rozmowy z autorem')), null, { back: HOME }), h('div', { class: 'thread-board' }, tabs, corner, list, after));
-  const picture = h('span', { class: 'thread-corner-art ornate' }, desk());
-  fill(corner, picture);
+  const card = h(
+    'section',
+    { class: 'card ornate insight-gold insight-top' },
+    h(
+      'div',
+      { class: `insight-hero insight-hero--${here}` },
+      h('span', { class: 'insight-desk', 'aria-hidden': 'true', vars: { '--desk': `url("${squareArt(about.art)}")` } }),
+      h('div', { class: 'insight-hero-words' }, h('p', { class: 'insight-lead', text: held(about.line()) })),
+    ),
+    tabs,
+  );
+  fill(page, pageHeading(held(about.title()), null, { back: HOME }), h('div', { class: 'thread-board insight-board' }, card, corner, list, after));
   return {
     show(waits, add, rows, ...more) {
       drawTabs(waits);
-      fill(corner, picture, add && h('button', { type: 'button', class: 'button button--system thread-add', onClick: add.run }, icon('plus', { size: 20 }), add.name));
+      fill(corner, add && h('button', { type: 'button', class: 'button button--system thread-add', onClick: add.run }, icon('plus', { size: 20 }), add.name));
       fill(list, rows);
       fill(after, more);
     },
   };
 }
+
+// In place of a list with nothing in it yet: what it waits for.
+const nothing = (here, title, words) =>
+  h('li', {}, h('div', { class: 'card insight-none' }, h('span', { class: 'insight-mark', 'aria-hidden': 'true' }, icon(ABOUT[here].icon, { size: 22 })), h('div', {}, h('strong', { text: held(title) }), h('p', { class: 'muted', text: held(words) }))));
 
 // A topic on the list, and beside an open one on a computer (`here`).
 const topicTile = (topic, section, here = false) =>
@@ -127,7 +147,10 @@ function topicsPage(page, section) {
   const frame = listFrame(page, section);
   let gone = false;
   let topics = [];
-  const words = { ideas: { add: t('Nowy temat'), none: t('Nikt jeszcze nie założył tematu. Zacznij od swojego pomysłu.') }, news: { add: t('Nowa zapowiedź'), none: t('Nie ma jeszcze zapowiedzi.') } }[section];
+  const words = {
+    ideas: { add: t('Nowy temat'), none: [t('Nie ma jeszcze tematów'), t('Zacznij od swojego pomysłu.')] },
+    news: { add: t('Nowa zapowiedź'), none: [t('Nie ma jeszcze zapowiedzi'), t('Gdy autor coś zapowie, zobaczysz to tutaj.')] },
+  }[section];
 
   // The first page, or the next one under it.
   async function load(before = null) {
@@ -140,7 +163,7 @@ function topicsPage(page, section) {
     frame.show(
       answer.waits,
       answer.me.opens && { name: words.add, run: () => newTopic(section, me) },
-      topics.length > 0 ? topics.map((topic) => topicTile(topic, section)) : h('li', {}, h('p', { class: 'muted', text: held(words.none) })),
+      topics.length > 0 ? topics.map((topic) => topicTile(topic, section)) : nothing(section, ...words.none),
       answer.next && act(t('Pokaż starsze'), () => load(answer.next)),
     );
   }
@@ -417,7 +440,7 @@ function votesPage(page) {
       if (gone) return;
       insightLooked('vote');
       const add = make && { name: t('Nowe głosowanie'), run: () => openVoteForm({ rules: make, send: async (vote) => (location.hash = voteHash((await call('POST', '/api/insight/votes', vote)).id)) }) };
-      frame.show(waits, add, votes.length > 0 ? votes.map((vote) => voteTile(vote, me)) : h('li', {}, h('p', { class: 'muted', text: held(t('Nie ma jeszcze głosowań.')) })));
+      frame.show(waits, add, votes.length > 0 ? votes.map((vote) => voteTile(vote, me)) : nothing('votes', t('Nie ma jeszcze głosowań'), t('Pierwsze pojawi się, gdy autor zacznie nowy moduł.')));
     })
     .catch((error) => !gone && failed(page, error, HOME));
   return { unmount: () => (gone = true) };

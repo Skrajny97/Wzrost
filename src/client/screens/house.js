@@ -28,6 +28,7 @@ import { rewardGoodArt } from '../goods.js';
 import { leaveView, swapView } from '../history.js';
 import { HOUSE, paintLook, shapeOf } from '../house-art.js';
 import { commonParts, guestBook, signForm } from '../house-common.js';
+import { decorWindow } from '../house-decor.js';
 import { housePicture, houseScene } from '../house-scene.js';
 import { wallParts } from '../house-wall.js';
 import { t } from '../i18n.js';
@@ -172,7 +173,7 @@ function mountOwn(container) {
           house.likes > 0 && [' ', h('span', { class: 'house-likes', title: t('Podoba mi się: {count}', { count: likes }) }, icon('heart', { size: 15 }), likes)],
         ],
         leave,
-        h('span', { class: 'house-badge' }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) })),
+        h('button', { type: 'button', class: 'house-badge house-badge--open', 'aria-haspopup': 'dialog', onClick: () => openSheet(decorWindow({ decor: house.decor, ...house.gives })) }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) }), icon('chevron', { size: 14 })),
       ),
       view.element,
       raising,

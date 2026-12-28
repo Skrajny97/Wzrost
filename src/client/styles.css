@@ -60558,6 +60558,115 @@ button.ranking-guild {
   width: 53%;
 }
 
+/* The card over a list of the talks and the votes: the hero with that list's picture,
+   and the tabs under it, as the tabs of the fort's places. */
+.insight-top {
+  gap: 0;
+}
+
+.insight-hero--ideas .insight-desk {
+  background-position-y: 78%;
+}
+
+.insight-hero--votes .insight-desk {
+  --shift: 34px;
+  background-position-y: 42%;
+}
+
+.insight-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.insight-tab {
+  position: relative;
+  flex: 1 1 auto;
+  justify-content: center;
+  max-width: none;
+  padding: 4px 10px;
+  text-decoration: none;
+}
+
+.insight-tab[aria-current='page'] {
+  border-color: rgba(217, 180, 90, 0.75);
+  background: rgba(217, 180, 90, 0.14);
+  color: var(--gold);
+}
+
+.insight-tab > .community-dot {
+  position: absolute;
+  top: -1px;
+  right: 4px;
+}
+
+/* On a computer the card goes across the page, and what may be added stands under its
+   right end, over the list. */
+:root[data-layout='desktop'] .thread-board.insight-board {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+}
+
+:root[data-layout='desktop'] .thread-board.insight-board > .thread-corner {
+  grid-row: auto;
+  grid-column: 1;
+  justify-content: end;
+}
+
+:root[data-layout='desktop'] .thread-board.insight-board > .thread-corner:not(:has(.thread-add)) {
+  display: none;
+}
+
+:root[data-layout='desktop'] .insight-tabs {
+  justify-content: flex-start;
+}
+
+:root[data-layout='desktop'] .insight-tab {
+  flex: none;
+  padding: 4px 18px;
+}
+
+/* The three of them in one row on a phone, without their icons. */
+@media (max-width: 429px) {
+  .insight-tabs {
+    gap: 6px;
+  }
+
+  .insight-tab {
+    padding: 4px 8px;
+  }
+
+  .insight-tab > svg {
+    display: none;
+  }
+}
+
+@media (max-width: 339px) {
+  .insight-tab {
+    padding: 4px 6px;
+    font-size: 14px;
+  }
+}
+
+.insight-none {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+}
+
+.insight-none > div {
+  display: grid;
+  gap: 3px;
+}
+
+.insight-none strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
 .insight-lead,
 .insight-next {
   line-height: 1.26;
@@ -62383,6 +62492,40 @@ a.board-place:active > .board-place-name {
 .house-badge strong,
 .house-like strong {
   color: var(--gold);
+}
+
+/* The Wystrój beside the title opens its window (house-decor.js). */
+.house-badge--open {
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.house-badge--open svg {
+  margin-right: -4px;
+  color: var(--gold);
+}
+
+.house-decor-sum {
+  color: var(--gold);
+}
+
+.great-art.house-decor-guest {
+  display: block;
+  background: var(--look) center bottom / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.great-art.house-decor-gift {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.great-tile .house-decor-guest,
+.great-tile .house-decor-gift {
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background-color: rgba(16, 21, 13, 0.6);
 }
 
 .house-likes {
