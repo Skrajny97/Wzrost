@@ -48,6 +48,7 @@ import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, mate
 import { atOnce } from './at-once.js';
 import { isAuthor } from './author.js';
 import { WAITING_SILENCES, forgiven, playersText, silencesView } from './chat-guard.js';
+import { judgeLater } from './chat-judge.js';
 import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
@@ -1040,6 +1041,7 @@ export async function sendChat(context) {
     writer_language: account.language,
     mentions: JSON.stringify(kept.map((tag) => ({ id: tag.characterId, text: tag.written }))),
   };
+  judgeLater(context, { id, channel: row.channel, role, text, tags });
   return json({ message: messageView(row, userId, context.env, character.id, guest?.server) }, 201);
 }
 
@@ -1386,15 +1388,16 @@ export async function unpinChat(context) {
 // GET /api/chat/reports: for the moderation, the messages with reports not
 // decided yet, the longest waiting first, those their writers deleted since
 // marked (`deleted`, deleteChat); the admin also sees the login of the
-// account that wrote each. And the accounts the automat has silenced since
-// (`silences`, chat-guard.js).
+// account that wrote each. One the AI hid says what it found (`judged`,
+// chat-judge.js). And the accounts the automat has silenced since (`silences`,
+// chat-guard.js).
 export async function chatReports(context) {
   const { role, db } = await requireModeration(context);
   const rows = await db
     .prepare(
       `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, m.deleted_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
          topic.title AS topic, topic.first_id = m.id AS opening, forum.title AS forum_topic, forum.first_id = m.id AS forum_opening,
-         g.name AS guild_name, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
+         g.name AS guild_name, COUNT(*) FILTER (WHERE r.kind IS NULL) AS reports, MAX(r.kind) AS judged, MIN(r.created_at) AS reported_at
        FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id JOIN users u ON u.id = m.user_id
          LEFT JOIN insight_topics topic ON topic.id = CASE WHEN m.channel LIKE 'insight:%' THEN ${topicIdSql('m.channel')} END
          LEFT JOIN guild_topics forum ON forum.id = CASE WHEN m.channel LIKE 'forum:%' THEN ${forumTopicSql('m.channel')} ELSE (SELECT id FROM guild_topics WHERE first_id = m.id) END
@@ -1431,6 +1434,7 @@ export async function chatReports(context) {
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,
       reports: row.reports,
+      ...(row.judged && { judged: content().chat.texts.guard.kinds[row.judged] }),
       reportedAt: row.reported_at,
       mutedUntil: row.chat_muted_until > context.now ? row.chat_muted_until : null,
     })),

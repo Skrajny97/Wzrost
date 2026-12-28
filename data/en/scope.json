@@ -1021,6 +1021,7 @@
     "src/client/screens/report.js",
     "src/server/chat.js",
     "src/server/chat-guard.js",
+    "src/server/chat-judge.js",
     "src/server/community.js",
     "src/server/trades.js",
     "src/server/parlour.js",

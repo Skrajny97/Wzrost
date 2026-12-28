@@ -2918,6 +2918,10 @@
     "0.8.101": {
       "title": "Version 0.8.101",
       "body": "- House: you can now skip the building of a room with Time Points, just like any build in the Camp."
+    },
+    "0.8.102": {
+      "title": "Version 0.8.102",
+      "body": "- Many screens have a new look: pictures, pockets and tiles in place of grey tabs. You will see it in the System Shop, the Account Chest, the Guild Chest, the Council Hall, the Journal, the Ranking, the Encyclopedia, Crafting and Jewelcrafting, at the Disassembly Table and the Trade Square, and in the War Tent, the Temple, the Laboratory, the Tavern, the Trial Hall, the Herbalist's Hut and the Tannery.\n- Account Chest and Guild Chest: mark several things and take them out or put them in all at once.\n- Notice Board: Trials and Requests hang on it like Bogumił's orders, and every request has a “Help” button.\n- “Ask the guild”: you can ask for any material, herb, potion, mineral, scroll and good from the Pantry.\n- Order Board: you can hand in items from the Workshop and the jeweler of any level, with no required item level.\n- Veterans: whoever has played since 19 November or longer and still visits the game has “(veteran)” by their name and a chat tab of their own.\n- The chat now looks after itself: a message with racism, a threat or erotic content is not sent, and after the third such attempt within an hour the chat mutes the writer. Artificial intelligence picks out suspicious messages in the channels everyone reads, and a moderator decides on them."
     }
   }
 }

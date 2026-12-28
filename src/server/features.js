@@ -79,6 +79,7 @@ let guildForum = false;
 let noticeTiles = false;
 let exploreCompact = false;
 let newsComments = false;
+let chatJudge = false;
 let statsByHand = false;
 let servers = false;
 let pace = '0';
@@ -141,6 +142,7 @@ export function readFeatures(env) {
   noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
+  chatJudge = env.CHAT_JUDGE === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
   epicSkins = env.EPIC_SKINS;
   servers = env.SERVERS === 'on';
@@ -407,6 +409,11 @@ export const exploreCompactOn = () => exploreCompact;
 // channel "news:<id>" in chat.js), where NEWS_COMMENTS is "on". Without it
 // the changes are only rated, and the comments already written wait.
 export const newsCommentsOn = () => newsComments;
+// The AI that reads the chat's public channels after the lists (chat-judge.js;
+// DECISIONS.md, „Czat: sztuczna inteligencja czyta kanały dla wszystkich”), where
+// CHAT_JUDGE is "on". Without it nothing goes to it, and the rules of the chat say
+// nothing of it.
+export const chatJudgeOn = () => chatJudge;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

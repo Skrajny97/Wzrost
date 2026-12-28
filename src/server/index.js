@@ -196,6 +196,7 @@ import {
   skipBuilding,
   skipTime,
   testIntroduction,
+  tryJudge,
   tutorialTests,
 } from './testing.js';
 import { buyScrolls, levelAtForge, levelNumbers, raiseAtForge } from './forge.js';
@@ -1035,6 +1036,8 @@ const routes = [
   ['POST', '/api/test/newyear-tour', repeatNewYearTour],
   ['GET', '/api/test/tutorials', tutorialTests],
   ['GET', '/api/test/events', eventTests],
+  // What the chat's AI says of a text, by its own model or another (chat-judge.js).
+  ['POST', '/api/test/judge', tryJudge],
   ['POST', '/api/test/events', chooseTestEvent],
   ['POST', '/api/test/introduction', testIntroduction],
   ['POST', '/api/test/back', backFromTest],
@@ -1060,7 +1063,7 @@ function match(parts, path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     readFeatures(env);
     const url = new URL(request.url);
     // Everything the request does, in its language (i18n.js) and for the
@@ -1075,7 +1078,7 @@ export default {
             headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
           });
         }
-        return answer(request, env, url);
+        return answer(request, env, url, ctx);
       }),
     );
   },
@@ -1204,8 +1207,9 @@ export default {
 
 // A request to the API, in its language: the route's answer, or its error.
 // `guest`: the character a player of another server asks in the name of
-// (insight-guests.js), for what is answered here for every server.
-async function answer(request, env, url, guest = null) {
+// (insight-guests.js), for what is answered here for every server. `waitUntil` (`ctx`):
+// work that goes on once the answer is out.
+async function answer(request, env, url, ctx, guest = null) {
   try {
     // Another server of the game, or this one by its number (door.js); or
     // that other server itself, with words of its own (behind-door.js).
@@ -1216,7 +1220,7 @@ async function answer(request, env, url, guest = null) {
     const server = serverNamed(url.pathname);
     if (server === thisServer()) request = withoutServer(request, url);
     else if (server) {
-      const answered = await throughDoor(server, request, env, url, (own, from) => answer(own, env, url, from));
+      const answered = await throughDoor(server, request, env, url, (own, from) => answer(own, env, url, ctx, from));
       if (answered) return answered;
     }
     const matching = routes
@@ -1244,7 +1248,7 @@ async function answer(request, env, url, guest = null) {
     await levelsReady(env, now);
     await fridaysReady(env.DB, now);
     await gladeSince(env.DB, now);
-    return await found.route.handler({ request, env, now, params: found.params, ...(guest && { guest }) });
+    return await found.route.handler({ request, env, now, params: found.params, waitUntil: (work) => ctx.waitUntil(work), ...(guest && { guest }) });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);
     console.error(error);

@@ -1454,6 +1454,7 @@
   "ukryta do decyzji": "hidden until decided",
   "usunięta przez nadawcę": "removed by the sender",
   "czat wyciszony {until}": "chat muted {until}",
+  "automat: {kind}": "automatic check: {kind}",
   "Wyciszone przez automat": "Muted automatically",
   "ręcznie": "by hand",
   "wyciszenie skończyło się {time}": "the mute ended {time}",

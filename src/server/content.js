@@ -9,7 +9,7 @@
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
-import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildForumOn, guildGateOn, guildMapOn, guildTeamsOn, noticeTilesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
@@ -972,9 +972,10 @@ export function publicContent() {
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,
       pollSeconds: game.chat.rules.pollSeconds,
-      // In the iPhone app with a word on the machine translation, which gets
-      // the messages (chat.js, translateChat).
-      rules: iosApp() && languageOffered('en') ? [...game.chat.texts.rules, game.chat.texts.translated] : game.chat.texts.rules,
+      // Where an AI reads the public channels, with a word on it (chat-judge.js), and
+      // in the iPhone app with one on the machine translation, which gets the messages
+      // (chat.js, translateChat).
+      rules: [...game.chat.texts.rules, ...(chatJudgeOn() ? [game.chat.texts.judged] : []), ...(iosApp() && languageOffered('en') ? [game.chat.texts.translated] : [])],
       // The change of a character's name (rename.js).
       names: iosApp() ? { ...game.chat.names, renamed: noticeForIos(game.chat.names.renamed) } : game.chat.names,
       // The account's name for the chat (832 A, account-name.js).

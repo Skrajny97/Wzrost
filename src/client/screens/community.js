@@ -1734,7 +1734,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                   class: 'chat-report-meta',
                   text: [
                     dateTimeFormat.format(new Date(report.createdAt)),
-                    t('zgłoszenia: {count}', { count: report.reports }),
+                    report.reports > 0 && t('zgłoszenia: {count}', { count: report.reports }),
+                    // Hidden by the AI that reads the public channels, for what it
+                    // found (src/server/chat-judge.js).
+                    report.judged && t('automat: {kind}', { kind: report.judged }),
                     report.private && t('prywatna'),
                     // Under a change of "Co nowego?" (screens/news.js).
                     report.comment && t('komentarz do zmiany'),

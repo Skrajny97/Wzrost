@@ -25045,3 +25045,17 @@ Sklep miał jedenaście szarych przycisków i długą listę kart (zob. „Rzemi
 7. **Epicka skórka** ma kafelek na całą szerokość, z postacią dwa razy większą i żywymi efektami, jak dotąd na karcie.
 8. Wstęp i zasady są pod „Jak to działa?”, obok liczby Punktów Systemu.
 9. **Testy:** `test/limited-goods-page.test.js`, `test/space-offers-page.test.js`, `test/shop-camp-page.test.js`, `test/evolution-looks-page.test.js` i `test/epic-card-page.test.js`, ze wspólnym czytaniem ekranu w `test/helpers/shop-page.js`.
+
+## Czat: sztuczna inteligencja czyta kanały dla wszystkich (28.12.2026, flaga CHAT_JUDGE)
+
+Trzeci punkt automatu z poprzedniego rozdziału. Zdania bez żadnego zakazanego słowa, a jednak obrażające ludzi, erotyczne albo grożące, wyłapuje sztuczna inteligencja Cloudflare (Workers AI), ta sama usługa, która tłumaczy czat. Autor zgodził się na nią w grze od 0.8.102, jeśli próby na wersji testowej wypadną dobrze.
+
+1. **Co czyta.** Kanały, które widzą wszyscy: Globalny, Wymianę, English i komentarze pod „Co nowego?”. Nigdy prywatnych rozmów, gildii, przymierza, Forum, opisów, Weteranów ani Administracji. Pomija wiadomości autora i moderatorów oraz takie, w których jest mniej niż 6 liter.
+2. **Co dostaje.** Samą treść, bez imienia i konta piszącego, a po „@” znika też imię oznaczonej postaci.
+3. **Nikt na nią nie czeka.** Wiadomość najpierw się wysyła, a dopiero potem jest oceniana (`context.waitUntil`). Błąd albo brak odpowiedzi w 15 sekund znaczy tylko tyle, że wiadomość nie została oceniona.
+4. **Podejrzana wiadomość znika i czeka w „Zgłoszeniach”** z dopiskiem, co w niej jest („automat: groźby”). „Zostaw” ją przywraca, „Usuń” zostawia ukrytą. Decyduje człowiek, a sztuczna inteligencja nikogo nie wycisza. Wiadomości, o której moderacja już zdecydowała, nie ukryje drugi raz.
+5. **Model i polecenie stoją w jednym miejscu** (`src/server/chat-judge.js`). Odpowiedź to jedno słowo: ok, hate, sex albo threat. Każda inna znaczy „w porządku”.
+6. **Koszt.** Na kanałach dla wszystkich jest około 330 wiadomości dziennie, a wybrany na początek model (gemma-4-26b) kosztuje 0,10 USD za milion żetonów pytania i 0,30 USD za milion odpowiedzi, więc mieści się to w darmowej dziennej puli Workers AI.
+7. **Próby modeli:** `POST /api/test/judge` z tekstem i, jeśli trzeba, nazwą innego modelu oddaje słowo, czas i liczbę żetonów. Działa tylko na wersji testowej, dla konta z trybem testowym albo z kluczem próby w nagłówku `X-Judge-Trial` (w repozytorium jest tylko jego skrót SHA-256, `JUDGE_TRIAL`), i niczego nie zapisuje.
+8. **Przełącznik `CHAT_JUDGE`:** na wersji testowej włączony, w grze pusty, dopóki próby się nie skończą. Zdanie o sztucznej inteligencji w zasadach czatu (`texts.judged`) pokazuje się samo tam, gdzie przełącznik jest włączony, a w Polityce prywatności stoi od razu. Testy i praca lokalna mają zastępcę (`FAKE_JUDGE`), który znajduje w wiadomości to, co ona sama o sobie mówi („[hate]”).
+9. **Kod:** `src/server/chat-judge.js`, kolumna `kind` w `chat_reports` (migracja 0359). **Testy:** `test/chat-judge.test.js`.
