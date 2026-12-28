@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
-import { afterWearing, bagCapacity, cosmeticBlock, cosmeticsOf, nameColor, petsBlock, petsOnTrip, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
+import { afterWearing, bagCapacity, cosmeticBlock, cosmeticsOf, looksOld, nameColor, petsBlock, petsOnTrip, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
 import { combatantView, playerCombatant } from '../src/engine/combatant.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -141,6 +141,9 @@ describe('the Sklep Systemu in the engine', () => {
         // Punktów Systemu i nazwiemy ten Obóz "Stary Obóz"”).
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
         ['camp-style-old', 'campStyle', 'Stary Obóz', 500],
+        // With both of those, for free (the author, 28.12.2026: „mając te dwa style
+        // pojawiałby się w Sklepie ostatni styl - Stary obóz przyszłości”).
+        ['camp-style-old-future', 'campStyle', 'Stary obóz przyszłości', undefined],
       ],
     );
     // The Slavic collection came all on one day, and its goods tell which: a
@@ -227,6 +230,26 @@ describe('the Sklep Systemu in the engine', () => {
     };
     assert.deepEqual(cosmeticsOf(stored, content), { owned: ['frame-gold', 'bg-camp'], frame: 'frame-gold', background: null, mountSkin: null, aura: null, trail: null, pet: null, pets: [], outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.deepEqual(cosmeticsOf({ owned: 'frame-gold', frame: 'frame-gold' }, content).owned, []);
+  });
+
+  // The author, 28.12.2026: „najlepiej niech wymaga to kupna "Starego Obozu" i w ten sposób
+  // mając te dwa style pojawiałby się w Sklepie ostatni styl - Stary obóz przyszłości”.
+  test('„Stary obóz przyszłości” comes by itself with the two looks of the Obóz it needs, and is never sold', () => {
+    const id = 'camp-style-old-future';
+    const rich = { systemPoints: 5000, mount: null, classId: 'mage' };
+    for (const owned of [[], ['camp-style-old'], ['camp-style-future'], [id]]) {
+      assert.ok(!cosmeticsOf({ owned, campStyle: id }, content).owned.includes(id), String(owned));
+      assert.equal(cosmeticsOf({ owned, campStyle: id }, content).campStyle, null);
+      assert.equal(cosmeticBlock(id, { owned }, rich, content).code, 'comes_with_others');
+      assert.equal(wearBlock('campStyle', id, { owned }, content).code, 'not_owned');
+    }
+    const both = { owned: ['camp-style-old', 'camp-style-future'], campStyle: id };
+    assert.deepEqual([cosmeticsOf(both, content).owned, cosmeticsOf(both, content).campStyle], [[...both.owned, id], id]);
+    assert.equal(cosmeticBlock(id, both, rich, content).code, 'owned');
+    assert.equal(wearBlock('campStyle', id, both, content), null);
+    // Kept in the row by a later purchase, it is there once all the same.
+    assert.deepEqual(cosmeticsOf({ owned: [...both.owned, id] }, content).owned, [...both.owned, id]);
+    assert.deepEqual(['old', 'old-future', 'future', 'older', null].map(looksOld), [true, true, false, false, false]);
   });
 
   test('a cosmetic is bought once, for its Punkty Systemu, the tiger only with a mount', () => {

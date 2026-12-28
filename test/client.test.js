@@ -302,6 +302,9 @@ test('every sprite on the list has its file at its size, and every class has its
     'board-future': ['camp-1', 'camp-2', 'camp-3'],
     'board-tall-future': ['camp-1', 'camp-2', 'camp-3'],
     'board-fortress-future': ['fortress'],
+    // And with the Chata's strip („Stary obóz przyszłości”).
+    'board-home-future': ['camp-1', 'camp-2', 'camp-3'],
+    'board-fortress-home-future': ['fortress'],
     // The camp's buildings at their three looks, a fourth for those that go
     // on to level 20 in the Warownia (beyond, 618), the Chata at each of its
     // levels in each of its looks, the Kamień węgielny Warowni and the Zbieracz Systemu's icon
@@ -314,6 +317,7 @@ test('every sprite on the list has its file at its size, and every class has its
     ],
     // The same buildings in the look of the camp of the future (#292).
     'camp-future': [
+      ...Array.from({ length: data('house').building.maxLevel }, (_, index) => index + 1).flatMap((level) => [`house-${level}`, ...outside.map((look) => `house-${level}-${look}`)]),
       ...data('buildings').flatMap((building) => [1, 2, 3, ...(building.beyond ? [4] : [])].map((tier) => `${building.id}-${tier}`)),
       ...(data('camp').cornerstone ? ['cornerstone-1'] : []),
     ],

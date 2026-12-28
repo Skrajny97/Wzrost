@@ -3,16 +3,24 @@
 // DECISIONS.md, „Stary Obóz”): a character that wears it sees the Obóz, the Warownia,
 // the Osada and its guild's gród, with the siege on it, as they were before 0.8.96.
 // Everybody else sees the new boards, and so does the character once it takes it off.
+// So does one that wears „Stary obóz przyszłości” (camp-style-old-future; the author,
+// 28.12.2026: „mając te dwa style pojawiałby się w Sklepie ostatni styl”), with the old
+// boards of the camp of the future in place of the glade's.
 
 import { BOARD_WIDTH, boardHeight } from './camp-art.js';
 import { desktopLayout } from './layout-mode.js';
 import { state } from './state.js';
 
-/** The look of the camp worn that is no look but the old boards. */
-export const OLD_LOOK = 'old';
+// The looks of the camp worn that are the old boards: "old", and after a dash the look of
+// the whole camp drawn on them (camp-art.js).
+const OLD_LOOK = /^old(?:-(\w+))?$/;
+/** Whether a look of the camp worn is the old boards. */
+export const onOldBoards = (look) => OLD_LOOK.test(look ?? '');
+/** The look of the whole camp the buildings are drawn in with one worn, on the old boards or the new; null for the camp's own. */
+export const drawnLook = (look) => (onOldBoards(look) ? OLD_LOOK.exec(look)[1] : look) ?? null;
 
 /** Whether the player's character sees the old boards by its own choice. */
-export const oldBoards = () => state.character?.campStyle === OLD_LOOK;
+export const oldBoards = () => onOldBoards(state.character?.campStyle);
 
 const FORTRESS_FIT = 474;
 /**

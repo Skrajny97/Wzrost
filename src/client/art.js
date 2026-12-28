@@ -835,6 +835,18 @@ export const SPRITES = {
     height: 729,
     ids: ['fortress'],
   },
+  // The two taller ones with the strip for the Chata, as board-home and
+  // board-fortress-home have it.
+  'board-home-future': {
+    width: 320,
+    height: 659,
+    ids: ['camp-1', 'camp-2', 'camp-3'],
+  },
+  'board-fortress-home-future': {
+    width: 320,
+    height: 825,
+    ids: ['fortress'],
+  },
   // Each building cut to its outline, at most 128 × 96, and the Kamień
   // węgielny Warowni on the board with the Osada. The Warownia's buildings
   // after them (578, 585, 588); the Plac treningowy's looks 2 and 3 were
@@ -862,7 +874,8 @@ export const SPRITES = {
   },
   // The camp's buildings in the look of the camp of the future (#292), as in
   // `camp`: each building of the author's picture drawn alone by PixelLab,
-  // with its smaller and its grander looks.
+  // with its smaller and its grander looks. The Chata at each of its levels, in every look
+  // it has from outside, stands on its old boards alone („Stary obóz przyszłości”).
   'camp-future': {
     width: 160,
     height: 128,
@@ -875,6 +888,9 @@ export const SPRITES = {
       'training-yard-1', 'training-yard-2', 'training-yard-3', 'armory-1', 'armory-2', 'trophy-hall-1', 'trophy-hall-2', 'trophy-hall-3',
       'watchtower-1', 'watchtower-2', 'watchtower-3', 'system-altar-1', 'system-altar-2', 'system-altar-3',
       'greenhouse-1', 'greenhouse-2', 'greenhouse-3', 'shrine-1', 'shrine-2', 'shrine-3',
+      'house-1', 'house-2', 'house-3', 'house-4', 'house-5',
+      'house-1-thatch', 'house-2-thatch', 'house-3-thatch', 'house-4-thatch', 'house-5-thatch', 'house-1-red', 'house-2-red', 'house-3-red', 'house-4-red', 'house-5-red',
+      'house-1-white', 'house-2-white', 'house-3-white', 'house-4-white', 'house-5-white', 'house-1-carved', 'house-2-carved', 'house-3-carved', 'house-4-carved', 'house-5-carved',
     ],
   },
   // The herbs of Zielarstwo, 32×32, filled in as they are approved.
@@ -1856,9 +1872,11 @@ export const boardGround = (tier, tall = false, winter = false, style = null) =>
   return available[kind].has(id) ? `/art/${kind}/${id}.png` : null;
 };
 export const campArt = (buildingId, tier, style = null, outside = null) => {
-  if (style && available[`camp-${style}`]?.has(`${buildingId}-${tier}`)) return `/art/camp-${style}/${buildingId}-${tier}.png`;
-  const name = [`${buildingId}-${tier}-${outside}`, `${buildingId}-${tier}`].find((one) => available.camp.has(one));
-  return name ? `/art/camp/${name}.png` : null;
+  for (const kind of [`camp-${style}`, 'camp']) {
+    const name = [`${buildingId}-${tier}-${outside}`, `${buildingId}-${tier}`].find((one) => available[kind]?.has(one));
+    if (name) return `/art/${kind}/${name}.png`;
+  }
+  return null;
 };
 // A decoration of the camp by its picture (data/winter.json, decorations,
 // art): one of the winter camp's or one sold for Punkty Systemu (#292), or

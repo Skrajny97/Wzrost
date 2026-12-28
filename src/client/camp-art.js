@@ -969,14 +969,14 @@ export function campTouchesArt(tall, decorations = [], range = null, winter = fa
 export const plotArt = (buildingId, state) => svgElement('0 0 100 80', 'camp-plot-art', plotMarkup(buildingId, state));
 
 // [Chata]
-/** The Chata where it stands on its glade, `house` its level and its look from outside: for the window that picks that look, as houseInCamp (camp-board.js) shows it on the new board. */
+/** The Chata where it stands on its glade, `house` its level, its look from outside and the look of the whole camp worn (`style`): for the window that picks that look, as houseInCamp (camp-board.js) shows it on the new board. */
 const HOME_YARD = [186, 464, 138, 110];
 export function houseOnGlade(campLevel, house, { across, down }) {
   const [left, top, columns, rows] = HOME_YARD;
   const { x, y, scale } = HOME_PLOTS.house;
   const [width, height] = [PLOT_WIDTH * scale, PLOT_HEIGHT * scale];
   const plot = `<svg x="${x - width / 2}" y="${y - height / 2}" width="${width}" height="${height}" viewBox="0 0 100 80">${plotMarkup('house', house)}</svg>`;
-  const piece = svgElement(`${left} ${top} ${columns} ${rows}`, 'house-on-glade', `${board(campLevel, 'home')}${plot}`);
+  const piece = svgElement(`${left} ${top} ${columns} ${rows}`, 'house-on-glade', `${board(campLevel, 'home', false, house.style)}${plot}`);
   const wide = Math.floor(Math.min(across, (down * columns) / rows));
   Object.assign(piece.style, { width: `${wide}px`, height: `${Math.floor((wide * rows) / columns)}px` });
   return piece;

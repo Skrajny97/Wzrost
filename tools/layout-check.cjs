@@ -71,7 +71,8 @@
 // the first part;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
 // --look old: the look of the whole camp the character wears (data/cosmetics.json,
-// campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
+// campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród, and
+// with --look old-future those with the old Obóz przyszłości;
 // --sweep phones,notches,tablets,computers: the page loaded once for each of
 // these, and every place looked at there in all the sizes and scalings a player
 // may have (tools/layout-sizes.cjs): folding phones and phones on their side, the
@@ -1398,7 +1399,7 @@ async function main() {
   // the board (FOLDS opens it), and the winter look earned, for its switch
   // „Zimowy wygląd” in the Ustawienia (1.12.2026).
   sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
-  if (LOOK) sql(`UPDATE characters SET cosmetics = '${JSON.stringify({ owned: [LOOK], campStyle: LOOK })}' WHERE name = '${name}'`);
+  if (LOOK) sql(`UPDATE characters SET cosmetics = '${JSON.stringify({ owned: [LOOK, 'camp-style-future', 'camp-style-old'], campStyle: LOOK })}' WHERE name = '${name}'`);
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
   // A Discord account linked for the draws, of the longest name Discord

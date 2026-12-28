@@ -1029,7 +1029,7 @@
       "id": "camp-style-future",
       "kind": "campStyle",
       "name": "Obóz przyszłości",
-      "description": "Cały Obóz z przyszłości: metalowy mur, płyty z neonowymi ścieżkami, a w miejscu drewnianych budynków maszyny i laboratoria. Ozdoby też dostają wygląd z przyszłości. Na każdym poziomie budynków, w Osadzie i w Warowni.",
+      "description": "Cały Obóz z przyszłości: metalowy mur, płyty z neonowymi ścieżkami, a w miejscu drewnianych budynków maszyny i laboratoria. Ozdoby też dostają wygląd z przyszłości. Na każdym poziomie budynków, w Osadzie i w Warowni. Kto ma też Stary Obóz, dostanie dawny wygląd Obozu przyszłości.",
       "price": 2000,
       "look": "future"
     },
@@ -1038,9 +1038,18 @@
       "kind": "campStyle",
       "switch": "campBoard",
       "name": "Stary Obóz",
-      "description": "Obóz, Warownia, Osada i gród gildii na starych planszach, sprzed przebudowy, a w Obozie także Twoja Chata. Widzisz je tylko Ty, a nowe plansze włączysz z powrotem, kiedy zechcesz.",
+      "description": "Obóz, Warownia, Osada i gród gildii na starych planszach, sprzed przebudowy, a w Obozie także Twoja Chata. Widzisz je tylko Ty, a nowe plansze włączysz z powrotem, kiedy zechcesz. Kto ma też Obóz przyszłości, dostanie jego dawny wygląd.",
       "price": 500,
       "look": "old"
+    },
+    {
+      "id": "camp-style-old-future",
+      "kind": "campStyle",
+      "switch": "campBoard",
+      "needs": ["camp-style-future", "camp-style-old"],
+      "name": "Stary obóz przyszłości",
+      "description": "Obóz przyszłości na dawnych planszach, sprzed przebudowy, z Twoją Chatą ze stali i szkła. Osada i gród gildii są wtedy takie jak w Starym Obozie. Masz go za darmo, bo masz Obóz przyszłości i Stary Obóz.",
+      "look": "old-future"
     }
   ],
   "petsOnTrip": 3,

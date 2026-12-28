@@ -15,6 +15,7 @@ import {
   professionState,
   questPeriod,
   cosmeticsOf,
+  looksOld,
   winterBoughtState,
   winterCalendar,
   winterCampPeriod,
@@ -305,9 +306,9 @@ function campStyleOf(row) {
 }
 
 // Whether each of the camp's decorations has a place of its own, as on the new board
-// (CAMP_BOARD): not for a character that wears „Stary Obóz” (src/client/old-boards.js),
-// whose old board has one decoration in a place at a time.
-const eachItsPlace = (row) => campBoardOn() && campStyleOf(row) !== 'old';
+// (CAMP_BOARD): not for a character that wears „Stary Obóz” or „Stary obóz przyszłości”
+// (src/client/old-boards.js), whose old board has one decoration in a place at a time.
+const eachItsPlace = (row) => campBoardOn() && !looksOld(campStyleOf(row));
 
 // POST /api/camp/decorations/buy { id }: a decoration of the camp for its
 // Punkty Systemu (#292; the author, 12.12.2026: „Będą one tanie po 50-100
