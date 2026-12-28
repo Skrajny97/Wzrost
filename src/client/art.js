@@ -1117,6 +1117,12 @@ export const SPRITES = {
       'guild-forum',
       'guild-chronicle',
       'guild-stall',
+      // The parts of the Rzemiosło and of the Jubilerstwo (workshop-tiles.js).
+      'workshop-scrolls',
+      'workshop-parts',
+      'workshop-storage',
+      'lapidary-setting',
+      'lapidary-transmute',
       // [Tablica gildii]
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',

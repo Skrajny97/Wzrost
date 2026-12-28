@@ -14184,26 +14184,134 @@ button.farm-plot {
   color: var(--system);
 }
 
+/* A row that tells in short what a whole card told, the rest unfolding under
+   it (folding-row.js). */
+.folding-row {
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(10, 8, 6, 0.45);
+}
+
+.folding-row > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folding-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folding-row > summary > svg {
+  flex: none;
+  color: var(--text-muted);
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
+}
+
+.folding-row[open] > summary > svg {
+  transform: rotate(-90deg);
+}
+
+.folding-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+
+.folding-row-body > p {
+  margin: 0;
+}
+
+/* The level of the Rzemiosło and of the Jubilerstwo, with what it gives and
+   the place under it. */
+.profession-level-words {
+  flex: none;
+}
+
+.profession-level .bar {
+  flex: 1;
+  min-width: 40px;
+}
+
+.profession-level .bar-fill {
+  background: var(--src-professions);
+}
+
+/* An Awatar's work there, its card under it: how far it is along the lower
+   edge. */
+.work-row {
+  overflow: hidden;
+  border-color: var(--system-line);
+  background: rgba(16, 34, 36, 0.55);
+}
+
+.work-row > summary {
+  min-height: 56px;
+  padding-block: 6px 9px;
+}
+
+.work-row-art {
+  display: flex;
+  flex: none;
+}
+
+.work-row-art img,
+.work-row-art svg {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.work-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.work-row-text > span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.work-row-left {
+  flex: none;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.work-row-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgba(10, 8, 6, 0.6);
+}
+
+.work-row-bar > .bar-fill {
+  display: block;
+  height: 100%;
+}
+
+/* The open part, right under the row of them (part-row.js). */
+.open-part {
+  gap: 16px;
+}
+
+.open-part .worker-picker > .duration-title {
+  margin: 0;
+}
+
 /* The Warsztat: the slots in two rows of three, and the rarities, each in
-   its colour, lit when chosen. The tabs of the Warsztat and of the Szlifiernia
-   go two by two with a line between the rows, a third one over the whole
-   second row. */
-.workshop-tabs {
-  margin: 2px 0 4px;
-}
-
-.workshop-tabs .segmented-option:nth-child(2n + 1) {
-  border-left: 0;
-}
-
-.workshop-tabs .segmented-option:nth-child(n + 3) {
-  border-top: 1px solid var(--system-line);
-}
-
-.workshop-tabs .segmented-option:nth-child(3):last-child {
-  grid-column: 1 / -1;
-}
-
+   its colour, lit when chosen. */
 .workshop-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
