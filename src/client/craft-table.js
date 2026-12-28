@@ -1,21 +1,28 @@
-// The Stół rozbiórki on its building screen, in tabs (the author: "Trzeba
-// tez zwinac te wszystkie opcje jakos w zakladki zeby nie trzeba bylo tyle
-// scrollować"): the materials waiting, the bag's items to take apart, the
-// queue of orders and the parts made. The table turns each material into one
-// part of the same rarity and taken-apart items into several, for free, one
-// order after another (src/engine/crafting.js). The server settles the queue;
-// app.js fetches the character again when an order ends.
+// The Stół rozbiórki on its building screen, in the Plecak's pockets since
+// 28.12.2026 (the author: „Wszędzie tam gdzie są takie interfejsy zakładkowe i
+// generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze,
+// przystępniejsze GUI”; pockets.js): the materials waiting, the bag's items to
+// take apart, the queue of orders, the parts made and the exchange of the
+// camp's resources, each with its picture, how much is in it and its name.
+// Materials, items and parts are tiles, and a tap on one opens its own card;
+// under the pockets stands what the table works on now. The table turns each
+// material into one part of the same rarity and taken-apart items into several,
+// for free, one order after another (src/engine/crafting.js). The server
+// settles the queue; app.js fetches the character again when an order ends.
 
-import { materialSprite } from './art.js';
-import { growBar, h, icon } from './dom.js';
-import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
+import { materialSprite, resourceArt } from './art.js';
+import { fill, growBar, h, icon } from './dom.js';
+import { countOf, formatCompact, formatCountdown, formatDecimal, formatMinutes, formatNumber, formatPocket, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { chestPut } from './chest-put.js';
+import { markBar, markOf, markRoom, showMarked } from './marking.js';
+import { goodTile, pocketRow, POCKET_ART } from './pockets.js';
 import { reorderable } from './reorder.js';
 import { playSound } from './sound.js';
-import { call, state, testModeOn } from './state.js';
+import { call, serverNow, state, testModeOn } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bagListing } from './market-sell.js';
+import { bagItemTile, bagSortRow, itemSheet, partSheet, salvagePicker, sortedTiles, waitBadge } from './screens/character.js';
 
 // A material's picture, the universal material's by its rarity (#295), a
 // part's by its id, or a hammer. `material` is a part's id, a stack's key
@@ -86,6 +93,16 @@ export function piecesPicker(most, label, pick, quick = t('wszystkie')) {
   return { node, show };
 }
 
+// What the table makes of as many pieces of a stack, and how long it works on
+// them: the server tells the time of the whole stack, so for a part of it about
+// as much; none where the table does not take it yet.
+function makesText(material, count) {
+  const words = { part: material.part, count: formatNumber(count) };
+  if (!(material.minutes > 0)) return t('Stół rozbiórki zrobi z tego: {part} ×{count}.', words);
+  const time = formatMinutes(Math.max(1, Math.round((material.minutes * count) / material.count))).replaceAll(' ', '\u00a0');
+  return count === material.count ? t('Stół rozbiórki zrobi z tego: {part} ×{count}, w {time}.', { ...words, time }) : t('Stół rozbiórki zrobi z tego: {part} ×{count}, w około {time}.', { ...words, time });
+}
+
 // A material's card, from the bag or from the table's Materiały: what it is
 // and what the table makes of it, as many pieces as chosen to the table's
 // queue (the author: "Powinna być mozliwosc przerobienia pojedynczej sztuki
@@ -125,7 +142,7 @@ export function materialSheet(material, start = 1) {
   function set(next) {
     count = Math.min(material.count, Math.max(1, next));
     pieces.show(count);
-    makes.textContent = t('Stół rozbiórki zrobi z tego: {part} ×{count}.', { part: material.part, count: formatNumber(count) });
+    makes.textContent = makesText(material, count);
     if (built) process.textContent = t('Przerób {count} szt.', { count: formatNumber(count) });
     sell.textContent = t('Sprzedaj za {gold} złota', { gold: formatNumber(price(count)) });
     toChest?.show(count);
@@ -172,152 +189,166 @@ export function materialSheet(material, start = 1) {
   );
 }
 
-// The table's tab shown, and the marks on its Materiały (each stack with the
-// pieces chosen for it under its row, one piece at first: the author,
-// 13.12.2026, "Niech w Stole rozbiórki domyślnie wybiera 1 sztukę
-// materiału, a nie maksymalna ilość") and Przedmioty, kept while the screen
-// draws again.
-let tableTab = 'materials';
-/** Its Przedmioty are shown next, where the automatic taking apart is set (oak.js). */
-export const showTableItems = () => {
-  tableTab = 'items';
-};
+// The table's pocket shown, what is being marked in it ('materials' or 'items'),
+// and the marks: each stack with the pieces chosen for it, one at first (the
+// author, 13.12.2026, "Niech w Stole rozbiórki domyślnie wybiera 1 sztukę
+// materiału, a nie maksymalna ilość"), and the items. Kept while the screen
+// draws again, the marks till one leaves it.
+let tablePocket = 'materials';
+/** @type {'materials' | 'items' | null} */
+let marking = null;
 const markedMaterials = new Map();
 const markedItems = new Set();
+// The stack marked last, whose pieces the bar asks for.
+let asked = null;
+/** Its Przedmioty are shown next, where the automatic taking apart is set (oak.js). */
+export const showTableItems = () => {
+  tablePocket = 'items';
+};
+/** Nothing marked any more: the screen opens anew (screens/camp.js). */
+export const leaveTable = () => {
+  marking = null;
+  asked = null;
+  markedMaterials.clear();
+  markedItems.clear();
+};
 
-// The Materiały tab: a tap on a material opens its card for as many pieces
-// as chosen, and its tick marks it to go to the table with the others marked
+// A material's tile, dimmed with the padlock and the table's level where it does
+// not take its rarity yet.
+function materialTile(material, onClick, options) {
+  const tile = goodTile({ kind: 'material', key: material.key, name: materialTitle(material), count: material.count, color: material.color }, onClick, options);
+  if (material.needs) {
+    tile.children[0].classList.add('craft-tile--waits');
+    tile.children[0].append(waitBadge({ level: material.needs }));
+  }
+  return tile;
+}
+
+// The Materiały: a tap on a tile opens the material's card for as many pieces
+// as chosen; "Przerób zaznaczone" marks several to go to the table together
 // (the author: "Dodajmy jeszcze opcje zaznaczania roznych materialow w Stole
-// rozbiórki"), each an order of its own: one piece, or as many as chosen
-// under its row once marked (a player on the chat, 6.11.2026: "nie da się
-// wybrać ilości pojedynczego materiału do przerobienia, tylko wrzuca od
-// razu wszystkie"; the author, 13.12.2026: one piece at first).
-function materialsTab(crafting, built, full) {
-  if (crafting.materials.length === 0) return h('p', { class: 'system-hint', text: t(MATERIALS_HINT) });
-  const takes = (material) => material.needs === null;
+// rozbiórki"), each an order of its own of as many pieces as chosen for it (a
+// player on the chat, 6.11.2026: "nie da się wybrać ilości pojedynczego
+// materiału do przerobienia, tylko wrzuca od razu wszystkie"): one at first,
+// and the bar asks for the one marked last. `draw` shows the pocket anew.
+function materialsPocket({ crafting, built, full }, draw) {
+  if (crafting.materials.length === 0) return { body: h('p', { class: 'system-hint', text: t(MATERIALS_HINT) }) };
+  const taken = crafting.materials.filter((material) => material.needs === null);
+  const room = Math.max(0, crafting.limit - crafting.queue.length);
+  if (marking === 'materials' && built && !full && taken.length > 0) return markMaterials({ crafting, taken, room }, draw);
+  return {
+    body: [
+      built &&
+        h(
+          'div',
+          { class: 'bag-actions' },
+          crafting.materials.length > 1 &&
+            h('button', { type: 'button', class: 'button button--world button--small', 'data-craft': 'all', disabled: full || taken.length === 0, text: t('Przerób wszystko'), onClick: (event) => processAll(event.currentTarget, taken, room) }),
+          h('button', {
+            type: 'button',
+            class: 'button button--world button--small',
+            'data-craft': 'pick',
+            disabled: full || taken.length === 0,
+            text: t('Przerób zaznaczone'),
+            onClick: () => {
+              marking = 'materials';
+              draw({ marked: true });
+            },
+          }),
+        ),
+      h('ul', { class: 'bag-grid' }, crafting.materials.map((material) => materialTile(material, () => materialSheet(material)))),
+      built && !full && h('p', { class: 'bag-note', text: t('Stuknij materiał, żeby przerobić albo sprzedać wybraną liczbę sztuk.') }),
+      !built && h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') }),
+      built && full && h('p', { class: 'system-hint', text: t('Kolejka jest pełna ({limit} zleceń). Poczekaj, aż skończy się pierwsze.', { limit: crafting.limit }) }),
+    ],
+  };
+}
+
+// The Materiały being marked: the stacks the table takes, each marked one with
+// how many pieces go on it, and the bar (marking.js) with those names, how many
+// of the one marked last, and "Przerób zaznaczone".
+function markMaterials({ crafting, taken, room }, draw) {
   // Marks only on the stacks still there that the table takes.
   for (const [key, count] of [...markedMaterials]) {
-    const stack = crafting.materials.find((material) => material.key === key && takes(material));
+    const stack = taken.find((material) => material.key === key);
     if (!stack) markedMaterials.delete(key);
     else if (count > stack.count) markedMaterials.set(key, stack.count);
   }
-  const room = Math.max(0, crafting.limit - crafting.queue.length);
+  const leave = () => {
+    marking = null;
+    markedMaterials.clear();
+    draw();
+  };
+  const chosen = () => taken.filter((material) => markedMaterials.has(material.key));
   const roomNote = h('p', { class: 'region-warning', hidden: true });
-  const processMarked = h('button', {
+  const pieces = h('div', { class: 'craft-mark-pieces' });
+  const go = h('button', {
     type: 'button',
-    class: 'button button--world',
+    class: 'button button--system',
+    'data-craft': 'marked',
     onClick: (event) =>
       withButton(event.currentTarget, async () => {
-        const marked = [...markedMaterials];
+        const marks = [...markedMaterials];
+        // Out of the marking before the answer draws the screen anew; back in it
+        // should the table refuse.
+        marking = null;
         markedMaterials.clear();
         try {
-          await craft({ keys: marked.map(([key]) => key), counts: Object.fromEntries(marked) });
+          await craft({ keys: marks.map(([key]) => key), counts: Object.fromEntries(marks) });
         } catch (error) {
-          for (const [key, count] of marked) markedMaterials.set(key, count);
+          marking = 'materials';
+          for (const [key, count] of marks) markedMaterials.set(key, count);
           throw error;
         }
       }),
   });
+  /** @type {Map<string, HTMLElement>} */
+  const badges = new Map();
+  const goText = (count) => (count > 0 ? t('Przerób zaznaczone ({count})', { count: formatNumber(count) }) : t('Przerób zaznaczone'));
+  const bar = markBar({ names: () => chosen().map((material) => `${material.name} ×${formatNumber(markedMaterials.get(material.key))}`), go, goText, onCancel: leave, more: [pieces, roomNote] });
   const update = () => {
-    const marked = markedMaterials.size;
-    const tooMany = marked > room;
-    processMarked.textContent = marked > 0 ? t('Przerób zaznaczone ({count})', { count: formatNumber(marked) }) : t('Przerób zaznaczone');
-    processMarked.disabled = !built || full || marked === 0 || tooMany;
-    roomNote.hidden = !built || full || !tooMany;
-    roomNote.textContent = t('Każdy materiał to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', {
-      count: formatNumber(marked),
-      room: formatNumber(room),
-    });
+    bar.update();
+    for (const [key, badge] of badges) badge.textContent = markedMaterials.has(key) ? `×${formatCompact(markedMaterials.get(key))}` : '';
+    const count = markedMaterials.size;
+    roomNote.hidden = count <= room;
+    roomNote.textContent = t('Każdy materiał to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: formatNumber(count), room: formatNumber(room) });
+    if (count > room) go.disabled = true;
   };
-  const row = (material) => {
-    // The pieces to go, under the row of a marked stack.
-    const picker = piecesPicker(material.count, t('Ile sztuk przerobić: {name}', { name: material.name }), (next) => pick(next));
-    const pieces = picker.node;
-    // What the row says the table makes: the pieces chosen of a marked stack.
-    // No rarity word: the material's name says it (#295, "Materiał rzadki").
-    const meta = h('span', { class: 'item-meta' });
-    const describe = (count) => {
-      meta.textContent = [
-        t('daje: {what}', { what: `${material.part} ×${formatNumber(count)}` }),
-        material.needs ? t('od poziomu {level} stołu', { level: material.needs }) : built && formatMinutes(material.minutes),
-      ]
-        .filter(Boolean)
-        .join(' · ');
-    };
-    function pick(next) {
+  // How many of the stack marked last, or of one still marked.
+  const askPieces = () => {
+    const material = taken.find((one) => one.key === asked && markedMaterials.has(one.key)) ?? chosen().at(-1);
+    asked = material?.key ?? null;
+    fill(pieces);
+    if (!material || material.count < 2) return;
+    const picker = piecesPicker(material.count, t('Ile sztuk przerobić: {name}', { name: material.name }), (next) => {
       const count = Math.min(material.count, Math.max(1, next));
       markedMaterials.set(material.key, count);
       picker.show(count);
-      describe(count);
-    }
-    const shown = () => {
-      pieces.hidden = !markedMaterials.has(material.key);
-      if (markedMaterials.has(material.key)) pick(markedMaterials.get(material.key));
-      else describe(material.count);
-    };
-    const mark = h(
-      'button',
-      {
-        type: 'button',
-        class: 'craft-mark',
-        'aria-pressed': String(markedMaterials.has(material.key)),
-        'aria-label': t('Zaznacz: {name} ×{count}', { name: material.name, count: material.count }),
-        disabled: !built || !takes(material),
-        onClick: () => {
-          if (markedMaterials.has(material.key)) markedMaterials.delete(material.key);
-          else markedMaterials.set(material.key, 1);
-          mark.setAttribute('aria-pressed', String(markedMaterials.has(material.key)));
-          shown();
-          update();
-        },
-      },
-      icon('check', { size: 16 }),
-    );
-    const line = h(
-      'li',
-      { class: 'craft-row craft-row--pick' },
-      h(
-        'button',
-        { type: 'button', class: 'craft-open', 'aria-label': t('{name} ×{count}: wybierz liczbę sztuk', { name: material.name, count: material.count }), onClick: () => materialSheet(material) },
-        h('span', { class: 'craft-art' }, materialIcon(material)),
-        h(
-          'span',
-          { class: 'craft-text' },
-          h('span', { class: 'item-name', vars: { '--rarity': material.color }, text: `${material.name} ×${formatNumber(material.count)}` }),
-          meta,
-        ),
-      ),
-      mark,
-      pieces,
-    );
-    shown();
-    return line;
+      update();
+    });
+    picker.show(markedMaterials.get(material.key));
+    fill(pieces, h('p', { class: 'craft-mark-name', vars: { '--rarity': material.color }, text: material.name }), picker.node);
   };
-  update();
-  return [
-    built && h('p', { class: 'craft-note', text: t('Stuknij materiał, żeby przerobić albo sprzedać wybraną liczbę sztuk. Zaznacz kilka, żeby przerobić je naraz: pod zaznaczonym wybierzesz, ile sztuk.') }),
-    // One row for each rarity of the material (#295), from the common one:
-    // the folds by rarity of 28.11.2026 („zwinięcie materiałów na stole
-    // rozbiórki na podgrupy”) went with the creatures' own materials.
-    h('ul', { class: 'craft-list' }, crafting.materials.map(row)),
-    built &&
-      h(
-        'div',
-        { class: 'craft-actions' },
-        roomNote,
-        processMarked,
-        crafting.materials.length > 1 &&
-          h('button', {
-            type: 'button',
-            class: 'button button--system',
-            disabled: full || !crafting.materials.some(takes),
-            text: t('Przerób wszystko'),
-            onClick: (event) => processAll(event.currentTarget, crafting.materials.filter(takes), room),
-          }),
-      ),
-    !built && h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') }),
-    built && full && h('p', { class: 'system-hint', text: t('Kolejka jest pełna ({limit} zleceń). Poczekaj, aż skończy się pierwsze.', { limit: crafting.limit }) }),
+  const tile = (material) => {
+    const { pick, onClick } = markOf(markedMaterials, material.key, (key) => {
+      asked = String(key);
+      askPieces();
+      update();
+    });
+    const one = materialTile(material, onClick, { pick });
+    const badge = h('span', { class: 'craft-tile-chosen' });
+    badges.set(material.key, badge);
+    one.children[0].append(badge);
+    return one;
+  };
+  const body = [
+    h('p', { class: 'bag-note', text: t('Zaznacz materiały, które stół ma przerobić. Na dole wybierzesz, ile sztuk zaznaczonego ostatnio.') }),
+    h('ul', { class: 'bag-grid salvage-grid craft-mark-grid' }, taken.map(tile)),
+    crafting.materials.length > taken.length && h('p', { class: 'muted', text: t('Pozostałych materiałów stół jeszcze nie bierze: ich rzadkość wymaga jego wyższego poziomu.') }),
   ];
+  askPieces();
+  update();
+  return { body, bar: bar.node };
 }
 
 // The privilege Automatyczna rozbiórka (3369; crafting.js on the server):
@@ -346,18 +377,62 @@ function autoScrap() {
   );
 }
 
-// The Przedmioty tab: the bag's items to take apart from the table's own
-// screen too (the author: "rozbieranie przedmiotów dostepne tez z pozycji
-// stolu rozbiorki"), with the bag's "Rozbierz kilka" (`picker`, from
-// character.js).
-function itemsTab(built, picker) {
+// The Przedmioty: the bag's items to take apart from the table's own screen too
+// (the author: "rozbieranie przedmiotów dostepne tez z pozycji stolu
+// rozbiorki"), in the bag's tiles, a tap on one opening its card with
+// "Rozbierz"; and the bag's "Rozbierz kilka" (salvagePicker) to mark several,
+// with its bar.
+function itemsPocket({ built }, draw) {
   const bag = state.character.bag.filter((item) => item.salvage);
   for (const id of [...markedItems]) if (!bag.some((item) => item.id === id)) markedItems.delete(id);
-  if (!built) return h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') });
-  if (bag.length === 0) return [autoScrap(), h('p', { class: 'system-hint', text: t('W plecaku nie ma przedmiotów do rozbiórki. Łupy z wypraw trafiają do plecaka.') })];
-  const { nodes, update } = picker(markedItems, { inline: true });
-  update();
-  return [autoScrap(), state.character.oak?.twice && h('p', { class: 'craft-note', text: t('Pierwszy rozebrany dziś przedmiot da dwa razy więcej części.') }), h('p', { class: 'craft-note', text: t('Zaznacz przedmioty z plecaka, które stół ma rozebrać. Ponowne stuknięcie odznacza przedmiot.') }), ...nodes];
+  if (!built) return { body: h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') }) };
+  if (bag.length === 0) return { body: [autoScrap(), h('p', { class: 'system-hint', text: t('W plecaku nie ma przedmiotów do rozbiórki. Łupy z wypraw trafiają do plecaka.') })] };
+  const twice = state.character.oak?.twice && h('p', { class: 'bag-note', text: t('Pierwszy rozebrany dziś przedmiot da dwa razy więcej części.') });
+  if (marking === 'items') {
+    const onCancel = () => {
+      marking = null;
+      markedItems.clear();
+      draw();
+    };
+    // Out of the marking once the items are on their way, back in it should the
+    // table refuse them.
+    const onSent = (/** @type {boolean} */ taken) => {
+      marking = taken ? null : 'items';
+    };
+    const { nodes, bar, update } = salvagePicker(markedItems, { onCancel, onSent });
+    update();
+    return { body: [twice, h('p', { class: 'bag-note', text: t('Zaznacz przedmioty z plecaka, które stół ma rozebrać. Ponowne stuknięcie odznacza przedmiot.') }), nodes], bar };
+  }
+  const takes = (item) => item.salvage.minutes !== null;
+  const tile = (item) => {
+    const one = h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, { equipped: false }) }));
+    if (!takes(item)) one.children[0].classList.add('craft-tile--waits');
+    return one;
+  };
+  return {
+    body: [
+      autoScrap(),
+      twice,
+      h(
+        'div',
+        { class: 'bag-actions' },
+        h('button', {
+          type: 'button',
+          class: 'button button--world button--small',
+          'data-craft': 'pick',
+          disabled: !bag.some(takes),
+          text: t('Rozbierz kilka'),
+          onClick: () => {
+            marking = 'items';
+            draw({ marked: true });
+          },
+        }),
+      ),
+      bag.length > 1 && bagSortRow('items', () => draw()),
+      h('ul', { class: 'bag-grid' }, sortedTiles('items', bag, tile)),
+      !bag.every(takes) && h('p', { class: 'muted', text: t('Przyciemnionych stół jeszcze nie bierze: ich rzadkość wymaga wyższego poziomu Stołu rozbiórki.') }),
+    ],
+  };
 }
 
 // An order as its row names it: "Skóra wilka ×12".
@@ -557,85 +632,116 @@ function testSkip() {
   );
 }
 
-function partsCard(crafting) {
+// The Części: a tile for each kind, those the character has none of dimmed; a
+// tap opens its card, as in the bag.
+const partsPocket = (crafting) => [
+  h(
+    'ul',
+    { class: 'bag-grid' },
+    crafting.parts.map((part) => {
+      const tile = goodTile({ kind: 'part', key: part.id, name: part.name, count: part.count, color: part.color }, () => partSheet(part));
+      if (part.count === 0) tile.children[0].classList.add('craft-tile--none');
+      return tile;
+    }),
+  ),
+  h('p', { class: 'bag-note', text: t('Z części zrobisz przedmioty w Rzemiośle, w Systemowym Warsztacie.') }),
+];
+
+// What the table works on now, under the pockets but in the queue, which has it
+// first: the order, what it gives, when it is ready and its countdown; a tap
+// opens the queue.
+function nowRow([first], ticks, onClick) {
+  const countdown = h('strong', { class: 'craft-countdown' });
+  const progress = h('div', { class: 'bar-fill bar-fill--gold' });
+  ticks.push((now) => {
+    countdown.textContent = formatCountdown(first.endsAt - now);
+    growBar(progress, (now - first.startsAt) / (first.endsAt - first.startsAt));
+  });
   return h(
-    'section',
-    { class: 'craft-card', 'aria-label': t('Części') },
+    'button',
+    { type: 'button', class: 'craft-row craft-now', 'aria-label': t('Na stole: {what}', { what: orderLabel(first) }), onClick },
+    h('span', { class: 'craft-art' }, first.materialId ? materialIcon(first) : icon('hammer', { size: 24 })),
     h(
-      'ul',
-      { class: 'craft-list craft-list--parts' },
-      crafting.parts.map((part) =>
-        h(
-          'li',
-          { class: `craft-row${part.count === 0 ? ' craft-row--none' : ''}` },
-          h('span', { class: 'craft-art' }, materialSprite(part.id) ?? icon('hammer', { size: 24 })),
-          h(
-            'span',
-            { class: 'craft-text' },
-            h('span', { class: 'item-name', vars: { '--rarity': part.color }, text: part.name }),
-            h('span', { class: 'item-meta', text: part.description }),
-          ),
-          h('strong', { class: 'craft-count', text: formatNumber(part.count) }),
-        ),
-      ),
+      'span',
+      { class: 'craft-text' },
+      h('span', { class: 'craft-now-head' }, h('span', { class: 'item-name', vars: { '--rarity': first.color }, text: orderLabel(first) }), countdown),
+      h('span', { class: 'item-meta', text: `${t('daje: {what}', { what: `${first.part} ×${formatNumber(first.parts)}` })} · ${t('Gotowe o {time}', { time: timeFormat.format(new Date(first.endsAt)) })}` }),
+      h('span', { class: 'bar' }, progress),
     ),
-    h('p', { class: 'system-hint', text: t('Z części zrobisz przedmioty w Rzemiośle, w Systemowym Warsztacie.') }),
   );
 }
 
-// The table's section of its building screen: four tabs, the one chosen
-// shown. `picker` is the bag's "Rozbierz kilka" for the Przedmioty tab.
-export function craftTableSection(ticks, picker) {
+// The exchange's picture: one resource over another.
+const exchangeArt = () => h('span', { class: 'craft-exchange-art' }, resourceArt('wood', 22), resourceArt('stone', 22));
+const queueArt = () => h('img', { src: '/art/icons/build-queue.png', alt: '', width: 32, height: 32, class: 'sprite', draggable: 'false' });
+const packArt = () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite', draggable: 'false' });
+
+// The table's section of its building screen: its pockets, what it works on now
+// and what is in the pocket chosen. `exchange`: the rate and the view of the
+// Wymiana zasobów (screens/camp.js), where the table has it.
+export function craftTableSection(ticks, { exchange = null } = {}) {
   const crafting = state.character.crafting;
   const built = crafting.pace > 0;
   const full = crafting.queue.length >= crafting.limit;
-  const pieces = crafting.materials.reduce((sum, material) => sum + material.count, 0);
   const items = state.character.bag.filter((item) => item.salvage).length;
+  const pieces = crafting.materials.reduce((sum, material) => sum + material.count, 0);
   const parts = crafting.parts.reduce((sum, part) => sum + part.count, 0);
-  const tabs = {
-    materials: { label: pieces > 0 ? t('Materiały ({count})', { count: formatNumber(pieces) }) : t('Materiały'), body: () => materialsTab(crafting, built, full) },
-    items: { label: items > 0 ? t('Przedmioty ({count})', { count: formatNumber(items) }) : t('Przedmioty'), body: () => itemsTab(built, picker) },
-    queue: {
-      label: t('Kolejka ({count}/{limit})', { count: crafting.queue.length, limit: crafting.limit }),
-      body: () =>
-        crafting.queue.length > 0
-          ? queueCard(crafting, tableTicks)
-          : h('p', { class: 'system-hint', text: t('Kolejka jest pusta. Przerób materiały albo rozbierz przedmioty, a zlecenia staną tutaj.') }),
-    },
-    parts: { label: parts > 0 ? t('Części ({count})', { count: formatNumber(parts) }) : t('Części'), body: () => partsCard(crafting) },
-  };
-  const shown = tabs[tableTab] ? tableTab : 'materials';
-  const body = h('div', { class: 'craft-tab' });
-  // The queue's countdown, while its tab is in sight.
+  const table = { crafting, built, full };
+  // The countdowns of what is drawn now.
   const tableTicks = [];
   ticks.push((now) => {
     for (const update of tableTicks) update(now);
   });
-  const tab = (id) =>
-    h('button', {
-      type: 'button',
-      class: 'segmented-option',
-      'aria-pressed': String(id === shown),
-      text: tabs[id].label,
-      onClick: (event) => {
-        tableTab = id;
-        for (const option of event.currentTarget.parentElement.children) option.setAttribute('aria-pressed', String(option === event.currentTarget));
-        tableTicks.length = 0;
-        body.replaceChildren(...[tabs[id].body()].flat().filter(Boolean));
-      },
-    });
-  body.replaceChildren(...[tabs[shown].body()].flat().filter(Boolean));
+  const queue = () =>
+    crafting.queue.length > 0 ? queueCard(crafting, tableTicks) : h('p', { class: 'system-hint', text: t('Kolejka jest pusta. Przerób materiały albo rozbierz przedmioty, a zlecenia staną tutaj.') });
+  const pockets = [
+    { id: 'materials', name: t('Materiały'), art: POCKET_ART.material, count: formatPocket(pieces), words: formatNumber(pieces), show: (draw) => materialsPocket(table, draw) },
+    { id: 'items', name: t('Przedmioty'), art: packArt, count: formatPocket(items), words: formatNumber(items), show: (draw) => itemsPocket(table, draw) },
+    { id: 'queue', name: t('Kolejka'), art: queueArt, count: `${formatNumber(crafting.queue.length)}/${formatNumber(crafting.limit)}`, words: `${formatNumber(crafting.queue.length)}/${formatNumber(crafting.limit)}`, show: () => ({ body: queue() }) },
+    { id: 'parts', name: t('Części'), art: POCKET_ART.part, count: formatPocket(parts), words: formatNumber(parts), show: () => ({ body: partsPocket(crafting) }) },
+    exchange && { id: 'exchange', name: t('Wymiana'), art: exchangeArt, count: t('{count} za 1', { count: formatNumber(exchange.rate) }), words: t('{count} za 1', { count: formatNumber(exchange.rate) }), show: () => ({ body: exchange.view() }) },
+  ].filter(Boolean);
+  const section = h('section', { class: 'card ornate craft-table', 'aria-label': t('Stół rozbiórki') });
+  const whole = h('div', { class: 'craft-whole' }, section);
+  function draw({ marked = false } = {}) {
+    const chosen = pockets.find(({ id }) => id === tablePocket) ?? pockets[0];
+    if (marking !== chosen.id) marking = null;
+    tableTicks.length = 0;
+    const { body, bar = null } = chosen.show(draw);
+    fill(
+      section,
+      pocketRow({
+        pockets,
+        chosen: chosen.id,
+        label: t('Stół rozbiórki'),
+        look: 'craft-pockets',
+        named: true,
+        onPick: (id) => {
+          tablePocket = id;
+          marking = null;
+          draw();
+        },
+      }),
+      crafting.queue.length > 0 &&
+        chosen.id !== 'queue' &&
+        !marking &&
+        nowRow(crafting.queue, tableTicks, () => {
+          tablePocket = 'queue';
+          draw();
+        }),
+      h('div', { class: 'craft-body' }, body),
+    );
+    fill(whole, bar ? markRoom(section, bar) : section);
+    for (const update of tableTicks) update(serverNow());
+    if (marked) showMarked(section.querySelector('.craft-body'), { whole: section, bar: 280 });
+  }
+  draw();
   return [
     built &&
       crafting.materials.length === 0 &&
       crafting.queue.length === 0 &&
       items === 0 &&
       systemPanel(t('Stół czeka na materiały i przedmioty z plecaka. Zdobędziesz je na wyprawach.')),
-    h(
-      'section',
-      { class: 'card craft-card', 'aria-label': t('Stół rozbiórki') },
-      h('div', { class: 'segmented craft-tabs', role: 'group', 'aria-label': t('Stół rozbiórki') }, Object.keys(tabs).map(tab)),
-      body,
-    ),
+    whole,
   ];
 }

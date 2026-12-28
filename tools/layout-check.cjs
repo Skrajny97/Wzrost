@@ -488,7 +488,23 @@ const FOLDS = {
 const ARENA = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG === 'en' ? 'en/' : ''}settlement.json`), 'utf8')).arena;
 const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1500 }];
 const TABS = {
-  '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
+  // The Stół rozbiórki in pockets and tiles (28.12.2026): its materials being
+  // marked and one of them marked, with how many pieces of it in the bar at the
+  // bottom; the items, and „Rozbierz kilka” with one marked; the queue, the
+  // parts, and the exchange of the camp's resources; then its materials again,
+  // for SHEETS.
+  '#/oboz/craft-table': [
+    { name: said('Przerób zaznaczone'), tap: '[data-craft="pick"]', wait: 800 },
+    { name: `${said('Przerób zaznaczone')} › zaznaczony`, tap: '.craft-mark-grid .salvage-pick' },
+    { name: said('Anuluj'), tap: '.mark-bar-buttons .button--world' },
+    pocket('Przedmioty'),
+    { name: said('Rozbierz kilka'), tap: '[data-craft="pick"]', wait: 800 },
+    { name: `${said('Rozbierz kilka')} › zaznaczony`, tap: '.salvage-grid .salvage-pick:not([aria-disabled])' },
+    pocket('Kolejka'),
+    pocket('Części'),
+    pocket('Wymiana'),
+    pocket('Materiały'),
+  ],
   '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
   // The Skrzynia Konta in pockets and tiles (28.12.2026): its items beside the
   // Plecak, with "Włóż zaznaczone" on the bag's items and the bar at the
@@ -560,7 +576,7 @@ const TABS = {
     pocket('Spiżarnia'),
     { name: 'Zaznacz do sprzedaży', tap: '[data-guide="bag-pick"]' },
     { name: 'Zaznacz do sprzedaży › zaznaczony', tap: '.bag--sale .salvage-pick:not(.salvage-pick--favorite)' },
-    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
+    { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.mark-bar-buttons .button--world' },
     pocket('Przedmioty'),
   ],
   // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
@@ -641,6 +657,7 @@ const SHEETS = {
   // more than there is typed, with the line that says so. Then the card of a
   // good of the chest (28.12.2026): what it gives, how many lie there and how
   // many to take out.
+  '#/oboz/craft-table': [{ name: 'karta materiału', tap: '.craft-body .bag-grid .slot', script: true, ready: '.craft-pieces', words: true }],
   '#/oboz/skrzynia-konta': [
     { name: 'Wyjmij złoto', tap: '[data-chest-gold="take"]', ready: '.chest-gold-field', words: true },
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },

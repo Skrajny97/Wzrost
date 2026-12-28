@@ -194,16 +194,13 @@
       "pick": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["button", "hint", "none", "marked", "sell", "sellNone", "cancel", "favorites", "confirm", "done", "errors"],
-        "description": "Tylko Skup złomu (sellPrice): „Zaznacz do sprzedaży” w plecaku (pomysł gracza, który autor chce mieć, 19.11.2026: „możliwość zaznaczania ich w plecaku do sprzedaży wybranych a nie całych rzadkości”). Gracz zaznacza przedmioty, a złomiarz kupuje je naraz, każdy za cenę z jego karty z premią Skupu złomu (POST /api/items/sell z { ids }). button: przycisk pod tytułem plecaka, hint: zdanie nad przedmiotami, none i marked ({count}): pasek na dole, sell ({gold}: złoto za wszystkie zaznaczone) i sellNone: przycisk sprzedaży z zaznaczonymi i bez nich, cancel: wyjście z zaznaczania, favorites: dopisek, gdy w plecaku są ulubione. confirm: pytanie przed sprzedażą ({names}: nazwy, {gold}: złoto; upgraded z {count} ulepszonych, gems z {gems} kamieni, które wypadną). done ({count}, {gold}): komunikat po sprzedaży. errors: odmowy serwera (none: pusta lista, gone: przedmiotu nie ma już w plecaku, worn: przedmiot założony).",
+        "required": ["button", "hint", "sell", "sellNone", "favorites", "confirm", "done", "errors"],
+        "description": "Tylko Skup złomu (sellPrice): „Zaznacz do sprzedaży” w plecaku (pomysł gracza, który autor chce mieć, 19.11.2026: „możliwość zaznaczania ich w plecaku do sprzedaży wybranych a nie całych rzadkości”). Gracz zaznacza przedmioty, a złomiarz kupuje je naraz, każdy za cenę z jego karty z premią Skupu złomu (POST /api/items/sell z { ids }). button: przycisk pod tytułem plecaka, hint: zdanie nad przedmiotami, sell ({gold}: złoto za wszystkie zaznaczone) i sellNone: przycisk sprzedaży z zaznaczonymi i bez nich (reszta paska to wspólny pasek zaznaczania, src/client/marking.js), favorites: dopisek, gdy w plecaku są ulubione. confirm: pytanie przed sprzedażą ({names}: nazwy, {gold}: złoto; upgraded z {count} ulepszonych, gems z {gems} kamieni, które wypadną). done ({count}, {gold}): komunikat po sprzedaży. errors: odmowy serwera (none: pusta lista, gone: przedmiotu nie ma już w plecaku, worn: przedmiot założony).",
         "properties": {
           "button": { "type": "string", "minLength": 1 },
           "hint": { "type": "string", "minLength": 1 },
-          "none": { "type": "string", "minLength": 1 },
-          "marked": { "type": "string", "pattern": "\\{count\\}" },
           "sell": { "type": "string", "pattern": "\\{gold\\}" },
           "sellNone": { "type": "string", "minLength": 1 },
-          "cancel": { "type": "string", "minLength": 1 },
           "favorites": { "type": "string", "minLength": 1 },
           "confirm": {
             "type": "object",
