@@ -1,0 +1,14 @@
+{
+  "id": "market-exchange",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a big old wooden balance scale with two iron pans hanging on chains standing on a market table at night: a neat stack of cut wood logs lying on the left pan and a heap of grey stones and iron ore on the right pan, a small pile of golden coins and a burning lantern on the table beside it, a dark cloth stall roof above, warm lantern light on dark wood, the scale with both pans big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/guild-trials.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
