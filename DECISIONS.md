@@ -5966,7 +5966,7 @@ Autor: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną wraz z 
 
 ## Skrzynia Gildii: sortowanie i filtr klasy (#421, 17.12.2026, od 0.7.97)
 
-Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju i rzadkości oraz filtr „Dla Twojej klasy”.
+Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju i rzadkości oraz filtr „Dla Twojej klasy”. *Oba przełączniki są od 0.8.102 jednym przyciskiem, a „Sortuj:” jest wspólne z Plecakiem: zob. „Skrzynia Gildii w kieszeniach i kafelkach”.*
 
 1. **Nad przedmiotami dwa przełączniki, jak kategorie na Targowisku**: „Wszystko” i „Dla Twojej klasy”, każdy z liczbą przedmiotów. „Dla Twojej klasy” zostawia tylko przedmioty, które klasa postaci może nosić, także te, które założy dopiero od wyższego poziomu. Partie towarów ze Spiżarni nie są ekwipunkiem, więc filtr je chowa (brakujący szczegół).
 2. **Pod nimi „Sortuj: Kolejność / Rodzaj / Rzadkość”**, te same przyciski co w Plecaku (`sortButtons`, `itemOrder` w `src/client/screens/character.js`). Kolejność to dotychczasowa kolejność skrzyni. W każdym sortowaniu przedmioty czekające na postać zostają na początku, a towary ze Spiżarni idą na koniec (brakujący szczegół).
@@ -22860,7 +22860,7 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 
 ## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
 
-Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”. *Od 0.8.102 suwak stoi na karcie rzeczy, także przy jednej sztuce: zob. „Skrzynia Gildii w kieszeniach i kafelkach”.*
 
 1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
 2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
@@ -24985,3 +24985,20 @@ Ostatnie dwa ekrany z szarymi zakładkami poza Skrzynią Gildii (zob. „Rzemios
 5. **Skąd obrazek:** raport zapisuje tylko nazwę miejsca w języku z dnia zapisu, więc serwer dopisuje do listy id regionu (`area`) i Wieży (`tower.id`), szukając nazwy po polsku i po angielsku (`placed` w `src/server/reports.js`). Dzięki temu obrazki mają też stare raporty, a dla miejsca, którego już nie ma, stoi obrazek Eksploracji.
 6. **„Co nowego?”:** „Większe zmiany” i „Wszystkie” też są obrazkami (`news-big` i `news-all`). Reszta ekranu bez zmian.
 7. **Testy:** `test/journal-page.test.js` i `test/journal-places.test.js`.
+
+## Skrzynia Gildii w kieszeniach i kafelkach (3808, 28.12.2026, od 0.8.102)
+
+Po Skrzyni Konta (zob. „Skrzynia Konta w kieszeniach i kafelkach”) tak samo wygląda Skrzynia Gildii: te same kieszenie, dwie części, kafelki, karty i pasek zaznaczania. Dotąd była długą listą wierszy: przy 27 przedmiotach miała na telefonie około 3500 px, teraz ma połowę tego.
+
+1. **Kieszenie** są te same co od 25.12.2026, zawsze wszystkie siedem. Żółta kropka na kieszeni mówi, że coś w niej na Ciebie czeka, a „Czeka na Ciebie: 4.” stoi obok nazwy wybranej kieszeni.
+2. **Dwie części: „W skrzyni” i „Plecak”**, na telefonie jedna nad drugą, a na komputerze obok siebie. To, co leży w skrzyni, stoi w grupach „Dla Ciebie”, „Dla wszystkich” i „Dla innych”. Pod rzeczą dla kogoś innego jest jego imię.
+3. **Stuknięcie otwiera kartę tej rzeczy.** Kto ją zostawił, dla kogo i kiedy, stało dotąd w wierszu, a teraz jest na karcie, razem z porównaniem i „Weź” (przy swojej „Zabierz”). To, że przedmiot był już u Kowala, też mówi karta. Przedmiot z Plecaka otwiera swoją zwykłą kartę z „Włóż do Skrzyni Gildii” zaraz pod liczbami, a gdy nie można go włożyć, przycisk jest zamknięty i karta mówi dlaczego.
+4. **Wiele rzeczy naraz (nowe).** „Weź zaznaczone” i „Włóż zaznaczone”, jak w Skrzyni Konta. Zaznaczyć można tylko to, co wolno wziąć albo włożyć. Towary idą w całości, a ze stosu dla kogoś innego wracają tylko swoje sztuki. „Włóż zaznaczone” pyta raz, dla kogo to wszystko zostawiasz.
+5. **Bez „Weź wszystko” i „Włóż wszystko”** (brakujący szczegół). Skrzynia jest wspólna i jednym stuknięciem ktoś opróżniłby ją całej gildii.
+6. **Serwer: jedno żądanie na wiele rzeczy** (`take-many` i `put-many`, `src/server/guild-chest-many.js`). Zasady są te same co przy jednej rzeczy: poziom, nowicjusz, dla kogo rzecz czeka, miejsca w plecaku i w skrzyni, i po jednym wpisie w „Ostatnich ruchach” na każdą rzecz. To, co ktoś wziął w międzyczasie, gra pomija i mówi, ile tego było („1 przedmiot wziął już ktoś inny.”). Gdy zabraknie miejsca, reszta zostaje tam, gdzie leżała, i komunikat to mówi. Dwie osoby, które sięgną naraz po to samo, dostają każdą rzecz tylko raz.
+7. **Stare adresy działają dalej.** Używa ich karta jednej rzeczy, a także strony otwarte przed zmianą i aplikacja na iPhone'a. Dlatego w `data/guilds.json` zostały trzy słowa, których nowy ekran nie pokazuje.
+8. **„Dla Twojej klasy”** to jeden przycisk, który się włącza i wyłącza (było „Wszystko” i „Dla Twojej klasy”). „Sortuj:” jest wspólne dla obu części: przy przedmiotach takie jak w Plecaku, z „Poziomem”, którego tu nie było, a przy towarach „Kolejność”, „Liczba” i „Nazwa”.
+9. **„Ostatnie ruchy” i „Jak to działa?”** to dwa wiersze pod spodem, które otwierają okna, jak w Tablicy gildii. Zdanie, które stało na górze ekranu („Zostaw coś w skrzyni, a ktoś z gildii weźmie to, gdy zajrzy…”), jest teraz na początku „Jak to działa?”.
+10. **Lider i zastępcy** nie mają w tej skrzyni osobnych praw, tak jak dotąd.
+11. **Kod.** `src/client/guild-chest.js`. Części, kafelki przedmiotów i „Sortuj:” są wspólne ze Skrzynią Konta (`src/client/chest-panes.js`). Karta przedmiotu z Plecaka przyjmuje „Włóż” innej skrzyni (`itemSheet`, `chest`).
+12. **Testy:** `test/guild-chest-page.test.js` (ekran), `test/guild-chest-many.test.js` (wiele rzeczy naraz, także gdy kilka osób sięga po to samo). `tools/layout-check.cjs` zagląda do pełnej skrzyni, na karty, do zaznaczania i do okna „Dla kogo to zostawiasz?”.

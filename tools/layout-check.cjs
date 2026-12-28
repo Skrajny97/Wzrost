@@ -527,6 +527,21 @@ const TABS = {
     { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
     { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
+  // The Skrzynia Gildii in the same look (28.12.2026), full, with what waits for the
+  // character, for all and for the member of the longest name: "Weź zaznaczone" with
+  // one of its items marked; the pocket of the materials, by the million; and that of
+  // the Spiżarnia, with the character's own to mark, left again for the sheets SHEETS
+  // opens.
+  '#/gildia/chest': [
+    { name: `${said('Przedmioty')} › ${said('Weź zaznaczone')}`, tap: '[data-stash-take="pick"]', wait: 800 },
+    { name: `${said('Przedmioty')} › zaznaczony`, tap: '.chest-pane .salvage-pick' },
+    { name: `${said('Przedmioty')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
+    pocket('Materiały'),
+    pocket('Spiżarnia'),
+    { name: `${said('Spiżarnia')} › ${said('Włóż zaznaczone')}`, tap: '[data-stash-put="pick"]', wait: 800 },
+    { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
+    { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
+  ],
   // The Garbarnia's Sprzedaj, with a stack open under the tiles, and Przeszyj,
   // Wszebor's Przeszywanie materiału (#258); Jagna's Kup and Sprzedaj the same.
   '#/osada/tannery': [
@@ -669,6 +684,19 @@ const SHEETS = {
     { name: 'Wszystko', tap: '#sheet .chest-gold-quick--all', ready: '.chest-gold-field' },
     { name: 'za dużo', fill: '#chest-gold-amount', value: '99999999999', ready: '.chest-gold-warn:not([hidden])', words: true },
     { name: 'karta towaru', anew: true, tap: '.chest-pane .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
+  ],
+  // The Skrzynia Gildii (28.12.2026), at the pocket TABS leaves: a good's card, with who
+  // left it; "Włóż" of one's own, with how many and for whom, the member of the longest
+  // name among them; its last moves and rules; then an item's card, compared with what
+  // the character and the companion wear, and the bag's, with why it does not go in.
+  '#/gildia/chest': [
+    { name: 'karta towaru', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
+    { name: said('Włóż'), anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.guild-stash-picker', words: true },
+    { name: 'ostatnie ruchy', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.guild-stash-log', words: true },
+    { name: said('Jak to działa?'), anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.order-window p', words: true },
+    { name: said('Przedmioty'), anew: true, within: '.guild-stash', tap: pocket('Przedmioty').tap, script: true, ready: '.chest-pane' },
+    { name: 'karta przedmiotu', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.guild-stash-sheet-note', words: true },
+    { name: 'karta z plecaka', anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.sheet-actions', words: true },
   ],
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
@@ -1738,6 +1766,39 @@ async function main() {
   // And materials there, beside those on the Stół rozbiórki (above).
   for (const [kind, good, count] of [['pantry', 'zurek', 98765], ['pantry', 'roach', 1234567], ['material', 'material:common', 1234567], ['material', 'material:epic', 98765]]) {
     sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, '${kind}', '${good}', ${count} FROM characters WHERE name = '${name}'`);
+  }
+  // The Skrzynia Gildii full (28.12.2026): two items and a dish wait for the character, one
+  // of its own waits for the member of the longest name, who left the rest for all, and
+  // goods by the million, some for that member; then the last moves with that name.
+  {
+    const id = (one) => `(SELECT id FROM characters WHERE name = '${one}')`;
+    const guild = `(SELECT guild_id FROM guild_members WHERE character_id = ${id(name)})`;
+    const { capacity } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/guilds.json'), 'utf8')).chest;
+    const left = (data, by, forOne) => `(${guild}, '${data}', 1, ${id(by)}, '${by}', ${forOne ? id(forOne) : 'NULL'}, ${Date.now() - 3600000})`;
+    const goods = (kind, key, count) => JSON.stringify({ goods: { kind, key, count, traded: 0 } });
+    const move = (kind, who, forOne, data) => `(${guild}, '${kind}', '${who}', ${forOne ? `'${forOne}'` : 'NULL'}, '${data}', ${Date.now() - 3600000})`;
+    sql(
+      [
+        `INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at) VALUES ${[
+          left(longest, marked, name),
+          left(starred, marked, name),
+          left(longest, name, marked),
+          left(goods('pantry', 'zurek', 98765), marked, name),
+          left(goods('pantry', 'roach', 1234567), marked),
+          left(goods('pantry', 'zurek', 87654), marked, marked),
+          left(goods('material', 'material:common', 1234567), marked),
+          left(goods('material', 'material:epic', 98765), name, marked),
+        ].join(', ')}`,
+        `WITH RECURSIVE n(i) AS (SELECT 4 UNION ALL SELECT i + 1 FROM n WHERE i < ${capacity})
+          INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, put_at) SELECT ${guild}, CASE i % 3 WHEN 0 THEN '${longest}' ELSE '${starred}' END, 1, ${id(marked)}, '${marked}', ${Date.now() - 7200000} FROM n`,
+        `INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES ${[
+          move('war', '', null, longest),
+          move('put', marked, null, starred),
+          move('take', marked, null, goods('material', 'material:common', 1234567)),
+          move('put', name, marked, longest),
+        ].join(', ')}`,
+      ].join('; '),
+    );
   }
   const relations = { enchantress: 760, gamehost: 180, herbalist: 699, merchant: 1234567, innkeeper: 1399, headman: 30 };
   const setRelations = Object.entries(relations)

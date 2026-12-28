@@ -7692,41 +7692,10 @@ a.camp-level-button {
   height: 48px;
 }
 
-/* A thing of a chest in a row: its words beside its picture, and what one
-   does with it (the Skrzynia Gildii's items and those of the bag to put in,
-   guild-chest.js). */
+/* The picture of a chest or of the Plecak by its name (chest-panes.js). */
 .chest-art .sprite {
   width: 40px;
   height: 40px;
-}
-
-.chest-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chest-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.chest-item {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.chest-item--bag {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
 }
 
 .chest-note {

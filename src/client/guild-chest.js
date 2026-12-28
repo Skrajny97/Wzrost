@@ -109,8 +109,6 @@ export function mountGuildChest(container) {
   // the bar's sum, redrawn on each mark.
   let marking = null;
   let updateBar = () => {};
-  // Many things on their way, one after another: the screen waits for the last.
-  let busy = false;
   const root = h('div', { class: 'guild-stash' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   container.append(root);
 
@@ -130,10 +128,10 @@ export function mountGuildChest(container) {
   }
 
   // Who put the item in, for whom and when, and whether this character
-  // wears it (as in the Skrzynia Konta, screens/chest.js). Whether the Kowal
-  // has raised it already, once for good (a player's remark, 12.11.2026:
-  // „informacje czy było już ulepszane w kuźni”), its line above says, as
-  // every list's does (itemSummary), and its card in full.
+  // wears it (as in the Skrzynia Konta, screens/chest.js): on its card, and for
+  // a reader on its tile. Whether the Kowal has raised it already, once for
+  // good (a player's remark, 12.11.2026: „informacje czy było już ulepszane w
+  // kuźni”), the card says by itself (itemDetails).
   function note(item) {
     const { texts } = view;
     const forWhom = item.forYou ? texts.forYou : item.forName ? filled(texts.forOne, { name: item.forName }) : texts.forAll;
@@ -307,18 +305,18 @@ export function mountGuildChest(container) {
   const fullOfItems = () => view.count >= view.capacity;
 
   // What of a pane one may move, each with its key, its name for the bar, and
-  // the request that moves it (`send`), all of a stack at once.
+  // how the request that moves many names it (`mark`); all of a stack at once.
   function movable(chosen, put) {
     const things = thingsOf(chosen, put);
     if (put) {
       if (view.locked || (!chosen.kinds && fullOfItems())) return [];
       return chosen.kinds
-        ? things.map((good) => ({ key: `${good.kind}:${good.key}`, name: `${good.name} ×${formatNumber(good.count)}`, send: (forId) => ['/api/guild/chest/put-goods', { kind: good.kind, key: good.key, count: good.count, forId }] }))
-        : things.filter((item) => !whyNot(item)).map((item) => ({ key: item.id, name: itemTitle(item), send: (forId) => ['/api/guild/chest/put', { itemId: item.id, forId }] }));
+        ? things.map(({ kind, key, name, count }) => ({ key: `${kind}:${key}`, name: `${name} ×${formatNumber(count)}`, mark: { kind, key } }))
+        : things.filter((item) => !whyNot(item)).map((item) => ({ key: item.id, name: itemTitle(item), mark: item.id }));
     }
     return chosen.kinds
-      ? things.filter((stack) => freeOf(stack) > 0).map((stack) => ({ key: stackKey(stack), name: `${stack.name} ×${formatNumber(freeOf(stack))}`, send: () => ['/api/guild/chest/take-goods', { kind: stack.kind, key: stack.key, count: freeOf(stack), forId: stack.forId }] }))
-      : things.filter((item) => item.canTake && (!view.locked || item.own)).map((item) => ({ key: item.id, name: itemTitle(item), send: () => ['/api/guild/chest/take', { id: item.id }] }));
+      ? things.filter((stack) => freeOf(stack) > 0).map((stack) => ({ key: stackKey(stack), name: `${stack.name} ×${formatNumber(freeOf(stack))}`, mark: { kind: stack.kind, key: stack.key, forId: stack.forId } }))
+      : things.filter((item) => item.canTake && (!view.locked || item.own)).map((item) => ({ key: item.id, name: itemTitle(item), mark: item.id }));
   }
   const stackKey = (stack) => `${stack.kind}:${stack.key}:${stack.forId ?? ''}`;
 
@@ -470,33 +468,32 @@ export function mountGuildChest(container) {
     return bar.node;
   }
 
-  // The marked things moved one after another, as the server takes one at a
-  // time. One gone meanwhile is passed over; another refusal (a full bag, a
-  // full chest) stops the rest, whose marks stay, and says why.
+  // The marked things moved in one request (guild-chest-many.js on the server).
+  // The message says how many moved, what another member had taken meanwhile and
+  // what stayed for want of room; when none could move, the chest is read again.
   async function moveMany(things, put, forId = null) {
-    let done = 0;
-    let refused = null;
-    busy = true;
-    try {
-      for (const { key, send } of things) {
-        try {
-          view = await call('POST', ...send(forId));
-          marking?.marked.delete(key);
-          done += 1;
-        } catch (error) {
-          refused = error;
-          if (error.code !== 'gone') break;
-        }
-      }
-    } finally {
-      busy = false;
-    }
-    if (done === things.length) marking = null;
-    checkGuildTodo({ now: true });
-    if (!gone) render();
     const items = !chosenPocket().kinds;
-    const what = items ? countOf(done, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(done, 'towar', 'towary', 'towarów');
-    toast([done > 0 && (put ? t('Włożono {what}.', { what }) : t('Wyjęto {what}.', { what })), refused?.message].filter(Boolean).join(' '));
+    const marks = things.map(({ mark }) => mark);
+    let answer;
+    try {
+      answer = await call('POST', put ? '/api/guild/chest/put-many' : '/api/guild/chest/take-many', { ...(items ? { items: marks } : { goods: marks }), ...(put && { forId }) });
+    } catch (error) {
+      if ([404, 409].includes(error.status)) await load().catch(() => {});
+      throw error;
+    }
+    marking = null;
+    checkGuildTodo({ now: true });
+    show(answer);
+    const { count, gone: missing, full } = answer.moved;
+    const of = (number) => (items ? countOf(number, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(number, 'towar', 'towary', 'towarów'));
+    toast(
+      (put
+        ? [t('Włożono {what}.', { what: of(count) }), missing > 0 && t('Reszty nie masz już w plecaku.'), full && t('Reszta została w plecaku, bo w skrzyni zabrakło miejsca.')]
+        : [t('Wyjęto {what}.', { what: of(count) }), missing > 0 && t('{what} wziął już ktoś inny.', { what: of(missing) }), full && t('Reszta została w skrzyni, bo plecak jest pełny.')]
+      )
+        .filter(Boolean)
+        .join(' '),
+    );
   }
 
   // The bag's item in its card from the Plecak, with "Włóż do Skrzyni Gildii",
@@ -614,7 +611,6 @@ export function mountGuildChest(container) {
   const openHow = () => noteWindow({ look: 'list', label: view.texts.title, title: t('Jak to działa?') }, h('p', { text: view.texts.intro }), view.texts.how.map((line) => h('p', { text: line })));
 
   function render() {
-    if (busy) return;
     const { texts, log } = view;
     if (!view.guild) {
       fill(root, h('section', { class: 'card', 'aria-label': texts.title }, h('h2', { class: 'card-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild }), howItWorks(texts.intro, texts.how)));
@@ -646,11 +642,10 @@ export function mountGuildChest(container) {
     if (view && !gone && !stores) render();
   });
 
-  call('GET', '/api/guild/chest')
-    .then(show)
-    .catch((error) => {
-      if (!gone) fill(root, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Skrzyni Gildii.') }));
-    });
+  const load = () => call('GET', '/api/guild/chest').then(show);
+  load().catch((error) => {
+    if (!gone) fill(root, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Skrzyni Gildii.') }));
+  });
 
   return {
     unmount() {
