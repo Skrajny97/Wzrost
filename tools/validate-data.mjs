@@ -1235,6 +1235,7 @@ function checkReferences(data) {
   errors.push(...checkAchievements(data));
   errors.push(...checkGuildCrest(data));
   errors.push(...checkGuildWar(data));
+  errors.push(...checkGuildForum(data));
   errors.push(...checkWeeks(data, { stats }));
   errors.push(...checkPayments(data));
   errors.push(...checkInsight(data));
@@ -1523,6 +1524,18 @@ function checkGuildWar(data) {
   for (const [folder, id] of [['places', war.backdrop], ['boards', war.fightBoard], ['guild', war.banner]]) {
     if (!existsSync(new URL(`art/${folder}/${id}.png`, CLIENT_DIR))) errors.push(`guilds.json: wojny nie mają obrazka src/client/art/${folder}/${id}.png`);
   }
+  return errors;
+}
+
+// The guild's Forum (guilds.json, forum): an announcement is one of its topics
+// and is written on the guild's page too, so a post is as long there as here
+// (chat.json, noticeMaxLength), and the longest title goes in a line of the chat.
+function checkGuildForum(data) {
+  const errors = [];
+  const { forum, board } = data.guilds;
+  if (forum.post !== data.chat.rules.noticeMaxLength) errors.push(`guilds.json: forum.post (${forum.post}) i chat.json: rules.noticeMaxLength (${data.chat.rules.noticeMaxLength}) mają być równe`);
+  if (forum.title.min > forum.title.max) errors.push('guilds.json: forum.title.min nie może być większe niż max');
+  if (!board.places.some((place) => place.parts.includes('forum') && place.lineForum) || !board.partNames.forum) errors.push('guilds.json: Forum (forum) nie ma miejsca na planszy z linijką (lineForum) albo nazwy (partNames.forum)');
   return errors;
 }
 

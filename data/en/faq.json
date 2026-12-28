@@ -207,6 +207,10 @@
       "question": "How do I change the guild's crest?",
       "answer": "The leader and the deputies can change it. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall, and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag."
     },
+    "guild-forum": {
+      "question": "What is the guild Forum for?",
+      "answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAny guild member can start a guide or a talk. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by the leader and the deputies, on the Forum or, as before, in the “Guild” tab. They also pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
+    },
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Community, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."

@@ -68,6 +68,7 @@ import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApp
 import { setGuildCrest } from './guild-crest.js';
 import { describeCharacter, describeGuild } from './descriptions.js';
 import { getGuildTodo } from './guild-todo.js';
+import { answerForum, closeForumTopic, deleteForumPost, deleteForumTopic, editForumPost, listForum, openForumTopic, pinForumTopic, readForumTopic } from './guild-forum.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
 import { getGuildChest, getGuildChestPower, putGoodsInGuildChest, putInGuildChest, takeFromGuildChest, takeGoodsFromGuildChest } from './guild-chest.js';
@@ -862,6 +863,18 @@ const routes = [
   ['POST', '/api/guild/exchange', postGuildOffer],
   ['POST', '/api/guild/exchange/take', takeGuildOffer],
   ['POST', '/api/guild/exchange/withdraw', withdrawGuildOffer],
+  // The Forum of the guild, where GUILD_FORUM is on (guild-forum.js; 3757-1…4). A
+  // post there is reported, translated and moderated, and its writer hidden, by the
+  // chat's own addresses.
+  ['GET', '/api/guild/forum', listForum],
+  ['GET', '/api/guild/forum/topic', readForumTopic],
+  ['POST', '/api/guild/forum/topics', openForumTopic],
+  ['POST', '/api/guild/forum/topics/pin', pinForumTopic],
+  ['POST', '/api/guild/forum/topics/close', closeForumTopic],
+  ['POST', '/api/guild/forum/topics/delete', deleteForumTopic],
+  ['POST', '/api/guild/forum/posts', answerForum],
+  ['POST', '/api/guild/forum/posts/edit', editForumPost],
+  ['POST', '/api/guild/forum/posts/delete', deleteForumPost],
   // The Skrzynia Gildii (guild-chest.js).
   ['GET', '/api/guild/chest', getGuildChest],
   ['GET', '/api/guild/chest/power', getGuildChestPower],

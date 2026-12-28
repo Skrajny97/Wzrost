@@ -33,7 +33,8 @@
 // The posts of the talks with the author (insight-talks.js) are messages too,
 // of a channel for each topic, "insight:<id>": read and written there alone,
 // under the same words refused, silences, reports, hidden players and
-// moderation.
+// moderation. So are those of a guild's Forum (guild-forum.js), "forum:<id>",
+// where the announcements of its board are topics too.
 //
 // The game's servers have each a chat of its own. Only the comments under "Co
 // nowego?" are one for all of them, on server 0: a player of another server
@@ -50,6 +51,7 @@ import { describedGuildSql, describes } from './descriptions.js';
 import { inBook } from './house-visits.js';
 import { tell } from './door.js';
 import { chronicleShown } from './guild-chronicle.js';
+import { noticeTopics, noticesAdopted, ofForum, postCounted, postKept, postTaken, readsForum, topicIdSql as forumTopicSql } from './guild-topics.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { guildAsked, guildChannel, guildFrom, guildNews, guildOf } from './guilds.js';
 import { findMentions, mentionPeople, mentionsAsked, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
@@ -61,7 +63,7 @@ import { liveTrades, tradeNews } from './trades.js';
 import { ofTalk, readsTopic, topicBack, topicDown, topicIdSql } from './insight-topics.js';
 import { duelNews, duelsAsked } from './card-duel.js';
 import { duelNews as friendDuelNews } from './friend-duels.js';
-import { newsCommentsOn, thisServer } from './features.js';
+import { guildForumOn, newsCommentsOn, thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OF_WRITER, alsoThere, characterOfGuest, guestWrites, serverOfGuest } from './insight-guests.js';
@@ -139,7 +141,7 @@ const NOTICE = 'notice';
 const LEAD = 'lead';
 const APPLY = 'apply';
 const GUILD_KINDS = [GUILD, NOTICE, LEAD];
-const leadsGuild = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
+export const leadsGuild = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
 // Whether a guild's channel is a guild channel at all.
 const ofGuild = (channel) => [...GUILD_KINDS, APPLY].some((kind) => channel.startsWith(`${kind}:`));
 // Whether the character in `guild` (guildOf) reads `channel`, a guild's:
@@ -245,7 +247,7 @@ const pinView = (row) =>
   row ? { messageId: row.message_id, name: row.name, text: shownText(row.text), createdAt: row.created_at, pinnedBy: row.pinned_by_name ?? null, pinnedAt: row.pinned_at } : null;
 // SQL true while the character (bound twice: its id, then its guild's id)
 // leads the guild, as its leader or a deputy, at the moment of the write.
-const LEADS_NOW = "EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))";
+export const LEADS_NOW = "EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))";
 
 // The messages between two characters, either way (`m` is chat_messages).
 const PAIR = '((m.character_id = ? AND m.recipient_id = ?) OR (m.character_id = ? AND m.recipient_id = ?))';
@@ -348,7 +350,8 @@ const linesKept = (text) =>
 // the words around them and in the labels. Only the admin's may be longer
 // (adminMaxLength), and an announcement (noticeMaxLength). Another member's link in a guild's channel (`guild`)
 // hears who adds links there. A post of the talks with the author keeps its
-// lines too, and has its own most signs (`talk`, insight-talks.js).
+// lines too, and has its own most signs (`talk`, insight-talks.js), and so has one
+// of a guild's Forum (with `guild`, guild-forum.js).
 export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false, talk = 0 } = {}) {
   const empty = () => new ApiError(400, 'empty', talk ? 'Najpierw coś napisz.' : 'Napisz wiadomość.');
   if (typeof raw !== 'string') throw empty();
@@ -375,7 +378,7 @@ export function cleanText(raw, { admin = false, links = admin, guild = false, no
   };
   const masked = (part) => part.replace(WORD, (word) => (rude(word) ? '*'.repeat([...word].length) : word));
   if (!links) {
-    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', talk ? 'Linki może tu dodawać tylko autor gry.' : guild ? 'Linki na czacie gildii dodają tylko lider i zastępcy.' : 'Linki w czacie są niedozwolone.');
+    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', guild ? (talk ? 'Linki na Forum dodają tylko lider i zastępcy.' : 'Linki na czacie gildii dodają tylko lider i zastępcy.') : talk ? 'Linki może tu dodawać tylko autor gry.' : 'Linki w czacie są niedozwolone.');
     return masked(text);
   }
   // With links: the words between the links and the labels masked, the
@@ -635,10 +638,12 @@ export async function readChat(context) {
   // channels the reader's role there, for the pin and the links (#360).
   const pinned = !other && asked === GUILD ? group : null;
   const inGuild = Boolean(group) && ofGuild(group);
+  // The guild's board, whose announcements are topics of its Forum.
+  const board = !other && asked === NOTICE && guildForumOn() ? { guildId: groups.guild.id, characterId: character.id, userId } : null;
   // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
   const draws = withoutDraws('m.');
   const leads = inGuild && leadsGuild(groups.guild);
-  const [messages, hidden, blocked, reports, conversations, pin] = await db.batch([
+  const [messages, hidden, blocked, reports, conversations, more] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
@@ -653,12 +658,13 @@ export async function readChat(context) {
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
     conversationsOf(db, userId, character.id),
-    ...(pinned ? [pinOf(db, pinned, userId)] : []),
+    ...(pinned ? [pinOf(db, pinned, userId)] : board ? [noticeTopics(db, board, content().chat.rules.page)] : []),
   ]);
+  const topics = board && (await boardTopics(db, board, messages.results, more.results));
   return json({
     channel: other ? PRIVATE : group ? asked : channel.id,
     with: other && { id: other.id, name: other.name },
-    messages: messages.results.reverse().map((row) => messageView(row, userId, context.env, character.id, context.guest?.server)),
+    messages: messages.results.reverse().map((row) => ({ ...messageView(row, userId, context.env, character.id, context.guest?.server), ...(topics?.has(row.id) && { topic: topics.get(row.id) }) })),
     hidden: hidden.results.map((row) => row.id),
     conversations: conversations.results.map((row) => conversationView(row, character.id)),
     rulesAccepted: Boolean(account.chat_rules_at),
@@ -666,11 +672,25 @@ export async function readChat(context) {
     blocked: blocked.results,
     role,
     reports: role ? reports.results[0].count : undefined,
-    ...(pinned && { pin: pinView(pin.results[0]), canPin: leads }),
+    ...(pinned && { pin: pinView(more.results[0]), canPin: leads }),
     // Whether the reader adds links here, as the guild's leader or a deputy
     // (#360); the admin does everywhere.
     ...(leads && { canLink: true }),
   });
+}
+
+// The topics of the Forum the announcements of a board open (guild-topics.js), by
+// the message: its number, its title where it was written with one, how many
+// answered, whether an answer is new to the reader and whether it is closed. An
+// announcement without a topic was written by the game's version before the Forum,
+// and gets it now.
+async function boardTopics(db, reader, messages, asked) {
+  let rows = asked;
+  if (messages.some(({ id }) => !rows.some((row) => row.first_id === id))) {
+    await noticesAdopted(db, reader.guildId).run();
+    rows = (await noticeTopics(db, reader, content().chat.rules.page).all()).results;
+  }
+  return new Map(rows.map((row) => [row.first_id, { id: row.id, ...(row.title !== null && { title: row.title }), answers: row.answers, ...(row.fresh === 1 && { fresh: true }), ...(row.closed_at !== null && { closed: true }) }]));
 }
 
 // The channels whose reading a character keeps, besides the private
@@ -875,7 +895,9 @@ async function privateAllowed(db, userId, other) {
 // in the Wymiana also with items (ids from the bag) and stacks
 // ({kind, id, count} each, offeredStacks).
 // The channel keeps its last messages, a private conversation its last
-// privateKeep, and both the reported ones still waiting for the moderation.
+// privateKeep, and both the reported ones still waiting for the moderation. The
+// announcements of a guild's board are kept all, as each is a topic of its Forum
+// (guild-topics.js), made with it.
 // The characters it tags with "@" are kept with it (mentions.js); a
 // message refused tags nobody.
 export async function sendChat(context) {
@@ -905,7 +927,8 @@ export async function sendChat(context) {
   // gildii”), as the admin does everywhere.
   const guildHere = Boolean(group) && ofGuild(group);
   const leads = guildHere && leadsGuild(groups.guild);
-  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice: guildHere && group.startsWith(`${NOTICE}:`) });
+  const notice = guildHere && group.startsWith(`${NOTICE}:`);
+  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -925,13 +948,15 @@ export async function sendChat(context) {
          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)${entry ? ` AND ${TAKES_COMMENTS}` : ''}`,
       )
       .bind(other ? PRIVATE : (group ?? channel.id), userId, writer, guest?.guest ?? null, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000, ...(entry ? [entry] : [])),
-    db
-      .prepare(
-        `DELETE FROM chat_messages WHERE id IN (SELECT m.id FROM chat_messages m WHERE ${where}
-           AND m.id <= (SELECT m.id FROM chat_messages m WHERE ${where} ORDER BY m.id DESC LIMIT 1 OFFSET ?)
-           AND m.id NOT IN (SELECT message_id FROM chat_reports WHERE closed_at IS NULL))`,
-      )
-      .bind(...binds, ...binds, other ? privateKeep : keep),
+    notice && guildForumOn()
+      ? noticesAdopted(db, groups.guild.id)
+      : db
+          .prepare(
+            `DELETE FROM chat_messages WHERE id IN (SELECT m.id FROM chat_messages m WHERE ${where}
+               AND m.id <= (SELECT m.id FROM chat_messages m WHERE ${where} ORDER BY m.id DESC LIMIT 1 OFFSET ?)
+               AND m.id NOT IN (SELECT message_id FROM chat_reports WHERE closed_at IS NULL))`,
+          )
+          .bind(...binds, ...binds, other ? privateKeep : keep),
     // The writer's guild now, as the messages read later show it (a player,
     // 21.11.2026: „jak piszę wiadomość to nie widać nazwy gildii, wraca
     // dopiero po przełączeniu okna”).
@@ -989,6 +1014,8 @@ async function readable(db, character, userId, row, role = null) {
     if (!role) return false;
   } else if (ofNews(row.channel)) {
     if (!newsCommentsOn()) return false;
+  } else if (ofForum(row.channel)) {
+    if (!(await readsForum(db, character.id, row.channel))) return false;
   } else if (ofTalk(row.channel)) {
     // Whom the reader hides, the talks tell by themselves: never the author.
     return readsTopic(db, userId, row.channel, role);
@@ -1106,7 +1133,7 @@ export async function chatPeople(context) {
 // `character` is the one who asks, none for the moderation. A post of the
 // talks with the author is no message of the chat's to a player: the talks
 // have ways of their own to it (insight-talks.js); and none but a comment is
-// one to a guest.
+// one to a guest. A post of a guild's Forum is one to whoever reads its topic.
 async function namedMessage(db, body, character = null, guest = null) {
   const message = Number.isInteger(body.messageId)
     ? await db
@@ -1126,6 +1153,7 @@ async function namedMessage(db, body, character = null, guest = null) {
     (ofTalk(message.channel) ||
       (guest && !ofNews(message.channel)) ||
       (ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel)) ||
+      (ofForum(message.channel) && !(await readsForum(db, character.id, message.channel))) ||
       (ofParty(message.channel) && message.channel !== (await partyChannelOf(db, character.id))));
   if (!message || unseen || outside) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
   return message;
@@ -1144,7 +1172,8 @@ export async function reportChat(context) {
 }
 
 // The report of a message written down, with what enough of them do; also of a
-// post of the talks with the author, whose topic goes with its opening post.
+// post of the talks with the author, whose topic goes with its opening post, and of
+// one of a guild's Forum, whose topic counts it no more.
 export const reported = (db, messageId, userId, now) =>
   db.batch([
     db.prepare('INSERT OR IGNORE INTO chat_reports (message_id, user_id, created_at) VALUES (?, ?, ?)').bind(messageId, userId, now),
@@ -1156,6 +1185,7 @@ export const reported = (db, messageId, userId, now) =>
       .bind(now, messageId, messageId, content().chat.rules.hideAfterReports),
     db.prepare('DELETE FROM chat_pins WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND hidden_at IS NOT NULL)').bind(messageId, messageId),
     topicDown(db, messageId, now),
+    postCounted(db, messageId),
   ]);
 
 // POST /api/chat/block {messageId}: the player stops seeing the messages of
@@ -1200,13 +1230,15 @@ export async function unblockInChat(context) {
 // alone leaves the tabs), and off the pin of its guild's channel. Its
 // reports stay for the moderation, which sees it as deleted by its writer
 // (deleted_at, chatReports), so deleting hides nothing from the moderation,
-// and the moderation's "keep" does not bring it back.
+// and the moderation's "keep" does not bring it back. An announcement takes its
+// topic of the guild's Forum along (guild-topics.js, THERE); the other posts there
+// are taken down there (guild-forum.js), where a topic may go with them.
 export async function deleteChat(context) {
   const { session, character, db } = await requireChatter(context);
   const message = await namedMessage(db, await readJson(context.request), character, context.guest);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie usuniesz.');
   if (message.user_id !== session.userId) throw new ApiError(403, 'not_own', 'Usunąć możesz tylko własną wiadomość.');
-  if (message.hidden_at !== null) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
+  if (message.hidden_at !== null || ofForum(message.channel)) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
   await db.batch([
     db.prepare('UPDATE chat_messages SET hidden_at = ?, deleted_at = ? WHERE id = ? AND hidden_at IS NULL').bind(context.now, context.now, message.id),
     db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id),
@@ -1311,9 +1343,11 @@ export async function chatReports(context) {
   const rows = await db
     .prepare(
       `SELECT m.id, m.channel, m.name, m.text, m.created_at, m.hidden_at, m.deleted_at, u.login, u.google_sub, u.chat_moderator, u.chat_muted_until,
-         topic.title AS topic, topic.first_id = m.id AS opening, g.name AS guild_name, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
+         topic.title AS topic, topic.first_id = m.id AS opening, forum.title AS forum_topic, forum.first_id = m.id AS forum_opening,
+         g.name AS guild_name, COUNT(*) AS reports, MIN(r.created_at) AS reported_at
        FROM chat_reports r JOIN chat_messages m ON m.id = r.message_id JOIN users u ON u.id = m.user_id
          LEFT JOIN insight_topics topic ON topic.id = CASE WHEN m.channel LIKE 'insight:%' THEN ${topicIdSql('m.channel')} END
+         LEFT JOIN guild_topics forum ON forum.id = CASE WHEN m.channel LIKE 'forum:%' THEN ${forumTopicSql('m.channel')} ELSE (SELECT id FROM guild_topics WHERE first_id = m.id) END
          LEFT JOIN guilds g ON g.id = ${describedGuildSql('m.channel')}
        WHERE r.closed_at IS NULL
        GROUP BY m.id
@@ -1336,6 +1370,9 @@ export async function chatReports(context) {
       // A post of the talks with the author: its topic's title, and whether it
       // opens it, as the title is its writer's too and goes down with it.
       ...(ofTalk(row.channel) && { topic: row.topic, opening: row.opening === 1 }),
+      // The same of a guild's Forum, whose announcements have a title only where
+      // it was given one.
+      ...((ofForum(row.channel) || row.channel.startsWith(`${NOTICE}:`)) && { forum: true, topic: row.forum_topic ?? undefined, opening: !ofForum(row.channel) || row.forum_opening === 1 }),
       // A guild's description, with its name, or a character's.
       ...(describes(row.channel) && { describes: describes(row.channel), guildName: row.guild_name ?? undefined }),
       // An entry in the guest book of a Chata (house-visits.js).
@@ -1355,8 +1392,8 @@ export async function chatReports(context) {
 // "keep" brings it back (not onto the pin, and not one its writer deleted,
 // deleteChat), and both close its reports; "muteDay" and "muteForever"
 // silence the account that wrote it. A moderator decides on no message of
-// the admin or of another moderator. A topic of the talks with the author goes
-// down and comes back with its opening post.
+// the admin or of another moderator. A topic of the talks with the author, or of a
+// guild's Forum, goes down and comes back with its opening post.
 export async function moderateChat(context) {
   const { role, db } = await requireModeration(context);
   const body = await readJson(context.request);
@@ -1366,8 +1403,8 @@ export async function moderateChat(context) {
   const close = db.prepare('UPDATE chat_reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').bind(now, message.id);
   const mute = (until) => [db.prepare('UPDATE users SET chat_muted_until = MAX(COALESCE(chat_muted_until, 0), ?) WHERE id = ?').bind(until, message.user_id)];
   const actions = {
-    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id), topicDown(db, message.id, now)],
-    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ? AND deleted_at IS NULL').bind(message.id), close, topicBack(db, message.id)],
+    hide: () => [db.prepare('UPDATE chat_messages SET hidden_at = COALESCE(hidden_at, ?) WHERE id = ?').bind(now, message.id), close, db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id), topicDown(db, message.id, now), ...postTaken(db, message.id, now)],
+    keep: () => [db.prepare('UPDATE chat_messages SET hidden_at = NULL WHERE id = ? AND deleted_at IS NULL').bind(message.id), close, topicBack(db, message.id), ...postKept(db, message.id)],
     muteDay: () => mute(now + DAY),
     muteForever: () => mute(FOREVER),
   };

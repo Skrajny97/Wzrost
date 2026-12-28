@@ -216,8 +216,8 @@ const ROUTES = [
   // No tab of the bottom bar lights on it (`lit` names none).
   { pattern: /^#\/czat$/, nav: 'main', tab: null, lit: 'czat', mount: mountChatScreen },
   // The Gildia's own page, from its tab in the Społeczność, at one of its
-  // tabs (data/guilds.json, tabs).
-  { pattern: /^#\/gildia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'spolecznosc', part: () => 'guilds', mount: mountGuildPage },
+  // tabs (data/guilds.json, tabs), its Forum at one of its topics.
+  { pattern: /^#\/gildia(?:\/(?<tab>[a-z]+)(?:\/(?<id>\d{1,9}))?)?$/, nav: 'main', tab: null, lit: 'spolecznosc', part: () => 'guilds', mount: mountGuildPage },
   // A Wymiana with another player's character, from the Społeczność.
   { pattern: /^#\/wymiana$/, nav: 'main', tab: null, lit: 'spolecznosc', mount: mountTrade },
   { pattern: /^#\/dziennik(?:\/(?<tab>system))?$/, nav: 'main', tab: 'dziennik', mount: mountJournal },

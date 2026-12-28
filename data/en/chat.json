@@ -86,7 +86,7 @@
       "invalid": "The address must start with https:// or http:// and cannot contain spaces."
     },
     "rules": [
-      "Every player can see the chat. Write with respect: no swearing, insults, threats, adult content, spam or links. Only a guild's leader and deputies may add links in the guild chat.",
+      "Every player can see the chat. Write with respect: no swearing, insults, threats, adult content, spam or links. Only a guild's leader and deputies may add links in the guild chat and on the guild Forum.",
       "Only the two of you can see a private conversation, but the moderators will also read a reported message.",
       "Do not give out your personal details, such as your address, phone number or password.",
       "Report a message that breaks the rules: press it and choose “Report”. You can hide the messages of someone you do not want to read in the same way.",

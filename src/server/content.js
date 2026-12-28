@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
+import { guildDenOn, guildForumOn, guildGateOn, guildMapOn, guildTeamsOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -605,12 +605,13 @@ const oakContent = (game) => {
 };
 
 // A place of the Gildia's board as the page has it: its parts without the
-// Wojna where the guild wars are off and without Podbój where CONQUEST is
-// off (1434 A: the Namiot Wojenny's third part), its line naming what it
-// holds then.
-function boardPlace({ lineConquest, ...place }) {
-  const parts = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()));
-  return { ...place, parts, line: parts.includes('conquest') && lineConquest ? lineConquest : place.line };
+// Wojna where the guild wars are off, without Podbój where CONQUEST is
+// off (1434 A: the Namiot Wojenny's third part) and without the Forum where
+// GUILD_FORUM is, its line naming what it holds then.
+function boardPlace({ lineConquest, lineForum, ...place }) {
+  const parts = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()) && (part !== 'forum' || guildForumOn()));
+  const line = (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
+  return { ...place, parts, line };
 }
 
 // The draw's rules (data/community.json, discord.draw.rules) with its own

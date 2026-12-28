@@ -24,7 +24,7 @@ export function openVoteForm({ rules, vote = null, send }) {
   let scene = vote?.scene ?? rules.scenes[0];
 
   const title = h('input', { type: 'text', id: 'vote-title', autocomplete: 'off', maxlength: String(rules.title.max), value: start.title, placeholder: 'np. Co złowimy w Stawie Midasa?' });
-  const words = h('textarea', { id: 'vote-words', class: 'insight-words', rows: '3', maxlength: String(rules.words) });
+  const words = h('textarea', { id: 'vote-words', class: 'thread-words', rows: '3', maxlength: String(rules.words) });
   words.value = start.words;
   const today = serverNow();
   const until = h('input', { type: 'date', id: 'vote-until', min: dayValue(today), max: dayValue(today + rules.days * DAY), value: dayValue(vote?.open ? vote.endsAt - 1 : today + 7 * DAY) });
@@ -46,7 +46,7 @@ export function openVoteForm({ rules, vote = null, send }) {
   function choiceBox(choice, index) {
     const letter = String.fromCharCode(65 + index);
     const name = h('input', { type: 'text', id: `vote-name-${index}`, autocomplete: 'off', maxlength: String(rules.name), value: choice.name, placeholder: 'np. Ryby do Gotowania', onInput: () => (choice.name = name.value) });
-    const text = h('textarea', { id: `vote-text-${index}`, class: 'insight-words insight-words--short', rows: '2', maxlength: String(rules.sentence), placeholder: 'np. Nowe potrawy z ryb, w każdej krainie inne.', onInput: () => (choice.text = text.value) });
+    const text = h('textarea', { id: `vote-text-${index}`, class: 'thread-words insight-words--short', rows: '2', maxlength: String(rules.sentence), placeholder: 'np. Nowe potrawy z ryb, w każdej krainie inne.', onInput: () => (choice.text = text.value) });
     text.value = choice.text;
     const picked = h('span', { class: 'insight-make-picked' });
     const pictures = h('div', { class: 'insight-make-pictures' });
@@ -125,7 +125,7 @@ export function openVoteForm({ rules, vote = null, send }) {
     h('h2', { class: 'sheet-title', text: vote ? 'Popraw głosowanie' : 'Nowe głosowanie' }),
     h(
       'div',
-      { class: 'insight-form' },
+      { class: 'thread-form' },
       field('vote-title', 'Tytuł', title),
       field('vote-words', 'Kilka słów (można bez nich)', words, 'Pokażą się pod obrazkiem.'),
       h('details', { class: 'insight-make-pick' }, h('summary', {}, h('span', { text: 'Obrazek nad głosowaniem:' }), shown), scenes),
@@ -155,5 +155,5 @@ export function voteTools({ vote, rules, changed, removed }) {
     await call('POST', '/api/insight/votes/delete', { id });
     removed();
   };
-  return h('div', { class: 'insight-tools' }, h('p', { class: 'muted insight-note', text: vote.open ? 'Wynik widzisz od razu. Inni zobaczą go, gdy zagłosują.' : 'Wynik widzą wszyscy wspierający.' }), h('div', { class: 'insight-tools-row' }, small('Popraw', edit), vote.open && small('Zakończ teraz', end), small('Usuń', remove)));
+  return h('div', { class: 'insight-tools' }, h('p', { class: 'muted thread-note', text: vote.open ? 'Wynik widzisz od razu. Inni zobaczą go, gdy zagłosują.' : 'Wynik widzą wszyscy wspierający.' }), h('div', { class: 'insight-tools-row' }, small('Popraw', edit), vote.open && small('Zakończ teraz', end), small('Usuń', remove)));
 }

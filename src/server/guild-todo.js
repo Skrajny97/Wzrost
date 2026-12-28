@@ -25,7 +25,8 @@
 // or an attack left today while the guild strikes a guardian whose
 // territory it may still take (conquest.js), on its part of the Namiot
 // Wojenny; for the leader and the deputies an application to the guild waiting
-// (guild-applications.js), on the Członkowie. The page asks for it about once a minute (src/client/chat-news.js) and after its
+// (guild-applications.js), on the Członkowie; where GUILD_FORUM is on, a topic of the
+// Forum with something new since the member last looked at it (guild-topics.js). The page asks for it about once a minute (src/client/chat-news.js) and after its
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
@@ -38,25 +39,26 @@ import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
 import { expeditionView } from './guild-expedition.js';
 import { lastChest } from './guild-fame-chest.js';
-import { conquestOn, guildBoardOn, guildDenOn, guildMapOn } from './features.js';
+import { conquestOn, guildBoardOn, guildDenOn, guildForumOn, guildMapOn } from './features.js';
 import { helpTodo } from './guild-help.js';
 import { mapTodo } from './guild-map.js';
 import { requestsView } from './guild-requests.js';
 import { shrineTodo } from './guild-shrine.js';
+import { forumTodo } from './guild-topics.js';
 import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
 import { json } from './http.js';
 
 // GET /api/guild/todo: {todo: {trials, beast, expedition, requests,
-// chest, guild, seat, members, fame?, conquest?}, help, asked, cards?}, or {todo: null}
+// chest, guild, seat, members, fame?, conquest?, forum?}, help, asked, cards?}, or {todo: null}
 // outside a guild; each key of `todo` the id of the tab whose dot it lights
 // (`fame` the board's Sława strip), `help` how many builds and works the
 // character may help now, `asked` when the newest request it may give to
 // came to it, 0 with none: past the page's mark it lights the Prośby's too.
 export async function getGuildTodo(context) {
-  const { player, guild, db } = await guildPlayer(context);
+  const { session, player, guild, db } = await guildPlayer(context);
   if (!guild) return json({ todo: null });
   const board = guildBoardOn();
-  const [cards, trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map] = await Promise.all([
+  const [cards, trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map, forum] = await Promise.all([
     trialCards(db, player, context.now),
     trialsView(db, player, guild, context.now),
     // The bosses of the Leże stand on the same tab instead (GUILD_DEN).
@@ -74,6 +76,7 @@ export async function getGuildTodo(context) {
     applicationsTodo(db, guild, context.now),
     // The Mapa za Bramą: a chest to open or a seat to take now.
     guildMapOn() && mapTodo(db, player.row, guild, context.now),
+    forumTodo(db, player.row.id, session.userId),
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
@@ -98,6 +101,7 @@ export async function getGuildTodo(context) {
       members: applied,
       ...(board && { fame: fame?.state === 'ready' }),
       ...(conquestOn() && { conquest }),
+      ...(guildForumOn() && { forum }),
     },
     help,
     asked: requests.asked,

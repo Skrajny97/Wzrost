@@ -60019,6 +60019,479 @@ button.ranking-guild {
   }
 }
 
+/* Topics and their posts (threads.js), in the talks with the author and in the guild's
+   Forum. The System's ice-blue is what can be tapped and what is chosen, and gold what
+   stands out; the frames, the tabs and the line to write in are the game's. */
+.thread-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.thread-page p {
+  margin: 0;
+}
+
+.thread-note {
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* A list: its tabs, „Nowy temat” and the topics. */
+.thread-board,
+.thread-corner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.thread-corner-art {
+  display: none;
+}
+
+/* On a large screen a picture stands over the button, turned the other way round, so
+   that what it shows lies on the right: three pixels of the screen for one of its own. */
+.thread-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--picture) 0 100% / 378px auto no-repeat;
+  image-rendering: pixelated;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+/* Nothing to add on this list, or nothing more to show under it. */
+.thread-corner:not(:has(.thread-add)),
+.thread-after:empty {
+  display: none;
+}
+
+/* A dot in the corner of a tab, and of a topic, while something there is
+   new. */
+.thread-board .segmented-option,
+.thread-topic {
+  position: relative;
+}
+
+.thread-board .segmented-option > .community-dot,
+.thread-topic > .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.thread-board .segmented-option > .community-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.thread-topic > .community-dot {
+  top: -4px;
+  right: -4px;
+}
+
+.thread-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.thread-topics,
+.thread-post-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread-topic {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.thread-topic--gold {
+  border-color: rgba(217, 180, 90, 0.55);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.thread-topic-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.thread-topic-text > strong {
+  font-size: 17px;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.thread-topic-text > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.thread-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thread-chip {
+  gap: 5px;
+  padding: 2px 8px;
+}
+
+.thread-chip--gold {
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+}
+
+.thread-chip--quiet {
+  color: var(--text-muted);
+}
+
+/* A character that is gone leaves an empty frame. */
+.thread-face > svg {
+  color: var(--icon-muted);
+}
+
+/* A topic: its posts and the line to write in, which lies on the bottom bar as the
+   chat's does. */
+.thread-post {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+.thread-post-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.thread-post-body > p {
+  font-size: 16px;
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+
+/* The lines as they were written, and over a post's sheet the longest name in
+   two lines. */
+.thread-said {
+  white-space: pre-wrap;
+}
+
+:is(.chat-sheet, .thread-sheet).sheet-title {
+  overflow-wrap: anywhere;
+}
+
+.thread-edited {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* When a post was written, by its writer's name. */
+.thread-when {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* The longest name takes a second line, and its writer's mark follows it. */
+.thread-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-width: 0;
+}
+
+.thread-who > .chat-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* A post taken down leaves a line; over the answers since the last visit, what
+   they are. */
+.thread-post--gone {
+  border-style: dashed;
+  background: none;
+}
+
+.thread-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.thread-new::before,
+.thread-new::after {
+  flex: 1;
+  height: 1px;
+  background: rgba(217, 180, 90, 0.45);
+  content: '';
+}
+
+.thread-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.thread-more {
+  flex: none;
+  width: 44px;
+  min-height: 34px;
+  padding: 0;
+}
+
+.thread-others {
+  display: none;
+}
+
+.thread-posts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* Under the posts the line to write in, as high as its words up to a third of
+   the screen, or why there is none. */
+.thread-foot {
+  display: contents;
+}
+
+.thread-write textarea,
+.thread-words {
+  border: 1px solid var(--bark-line);
+  border-radius: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  /* 16 px keeps iOS from zooming in on focus. */
+  font-family: var(--font-system);
+  font-size: 16px;
+}
+
+.thread-write textarea {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 48px;
+  max-height: 34vh;
+  padding: 13px 10px 11px;
+  line-height: 22px;
+  resize: none;
+}
+
+.thread-write .chat-send {
+  align-self: flex-end;
+}
+
+.thread-write textarea:focus,
+.thread-words:focus {
+  outline: none;
+  border-color: var(--system);
+  box-shadow: 0 0 0 1px var(--system);
+}
+
+/* The window of a new topic or of a post corrected. */
+.thread-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.thread-words {
+  width: 100%;
+  min-height: 148px;
+  max-height: 42vh;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.thread-form .chat-field {
+  display: block;
+}
+
+.thread-rules p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.screen--game:has(.thread-write) {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+:root[data-layout='desktop'] .thread-board {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+:root[data-layout='desktop'] .thread-board > .thread-topics,
+:root[data-layout='desktop'] .thread-board > .thread-after {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .thread-board:not(:has(.thread-add)) > .news-tabs {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .thread-after > .button {
+  width: auto;
+}
+
+:root[data-layout='desktop'] .thread-board .thread-topic-text {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+:root[data-layout='desktop'] .thread-board .thread-topic-text > * {
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .thread-board .thread-topic-text > .thread-chips {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  margin-right: 6px;
+}
+
+:root[data-layout='desktop'] .thread {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* The other topics stay beside a long one as it is read, with room round them
+   for their dots. */
+:root[data-layout='desktop'] .thread-others {
+  position: sticky;
+  top: calc(var(--topbar-height, 72px) + 16px);
+  display: grid;
+  max-height: calc(100vh - var(--topbar-height, 72px) - 32px);
+  margin: -5px;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.thread-topic--here {
+  border-color: var(--system-line);
+  background: linear-gradient(rgba(143, 227, 239, 0.1), rgba(143, 227, 239, 0.1)), var(--surface);
+}
+
+.thread-topic--here:not(.thread-topic--gold) {
+  box-shadow: inset 3px 0 0 var(--system);
+}
+
+:root[data-layout='desktop'] .thread-write {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:root[data-layout='desktop'] .screen--game:has(.thread-write) {
+  padding-bottom: 48px;
+}
+
+@media (max-width: 1499px) {
+  :root[data-layout='desktop'] .thread-others .thread-face,
+  :root[data-layout='desktop'] .thread-others .thread-chips {
+    display: none;
+  }
+
+  :root[data-layout='desktop'] .thread-others .thread-topic {
+    padding: 10px 12px;
+  }
+
+  :root[data-layout='desktop'] .thread-others .thread-topic-text > strong {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1500px) {
+  :root[data-layout='desktop'] .screen--game:has(.thread-page) {
+    max-width: 1120px;
+  }
+
+  :root[data-layout='desktop'] .thread-page {
+    gap: 18px;
+  }
+
+  /* „Nowy temat” on the right, under the picture, the topics beside it. */
+  :root[data-layout='desktop'] .thread-board {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 14px 24px;
+    align-items: start;
+  }
+
+  :root[data-layout='desktop'] .thread-board > .thread-topics,
+  :root[data-layout='desktop'] .thread-board > .thread-after,
+  :root[data-layout='desktop'] .thread-board:not(:has(.thread-add)) > .news-tabs {
+    grid-column: 1;
+  }
+
+  /* The picture stands there also with nothing to add. */
+  :root[data-layout='desktop'] .thread-board > .thread-corner {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    gap: 14px;
+  }
+
+  :root[data-layout='desktop'] .thread-corner-art {
+    display: block;
+    height: 210px;
+    overflow: hidden;
+    border: 1px solid rgba(217, 180, 90, 0.6);
+    border-radius: 6px;
+    isolation: isolate;
+  }
+
+  :root[data-layout='desktop'] .thread {
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  :root[data-layout='desktop'] .thread-post {
+    padding: 14px;
+  }
+
+  :root[data-layout='desktop'] .thread-post-body > p {
+    font-size: 17px;
+  }
+}
+
 /* [Autorski Wgląd] */
 /* „Autorski Wgląd”: the subscription's card in the Sklep Systemu and its page
    before the purchase and once bought (screens/insight-pass.js), the talks
@@ -60293,12 +60766,6 @@ button.ranking-guild {
   text-wrap: balance;
 }
 
-.insight-note {
-  font-size: 14px;
-  line-height: 1.35;
-  text-wrap: pretty;
-}
-
 /* Once bought: that it works and until when, then the day's points and the
    month's skin with their buttons. */
 .insight-works {
@@ -60390,11 +60857,11 @@ button.ranking-guild {
   text-align: center;
 }
 
-.insight-resign > .insight-note {
+.insight-resign > .thread-note {
   text-wrap: balance;
 }
 
-.insight-resign > .insight-note + .quiet-button {
+.insight-resign > .thread-note + .quiet-button {
   margin-top: 6px;
 }
 
@@ -60414,127 +60881,6 @@ button.ranking-guild {
 .insight-test > p {
   flex-basis: 100%;
   text-align: center;
-}
-
-/* The talks: the tabs, „Nowy temat” and the topics. */
-.insight-talks,
-.insight-corner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.insight-corner-art {
-  display: none;
-}
-
-/* Nothing to add on this list, or nothing more to show under it. */
-.insight-corner:not(:has(.insight-add)),
-.insight-after:empty {
-  display: none;
-}
-
-/* A dot in the corner of a tab, and of a topic, while something there is
-   new. */
-.insight-talks .segmented-option,
-.insight-topic {
-  position: relative;
-}
-
-.insight-talks .segmented-option > .community-dot,
-.insight-topic > .community-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-}
-
-.insight-talks .segmented-option > .community-dot {
-  width: 7px;
-  height: 7px;
-}
-
-.insight-topic > .community-dot {
-  top: -4px;
-  right: -4px;
-}
-
-.insight-add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.insight-topics,
-.insight-post-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.insight-topic {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  height: 100%;
-  padding: 10px;
-  border-color: var(--bark-line);
-  border-radius: 6px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.insight-topic--answered {
-  border-color: rgba(217, 180, 90, 0.55);
-  box-shadow: inset 3px 0 0 var(--gold);
-}
-
-.insight-topic-text {
-  display: grid;
-  flex: 1;
-  justify-items: start;
-  gap: 4px;
-  min-width: 0;
-}
-
-.insight-topic-text > strong {
-  font-size: 17px;
-  line-height: 1.18;
-  text-wrap: balance;
-}
-
-.insight-topic-text > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.insight-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.insight-answered,
-.insight-closed {
-  gap: 5px;
-  padding: 2px 8px;
-}
-
-.insight-answered {
-  border-color: rgba(217, 180, 90, 0.6);
-  color: var(--gold);
-}
-
-.insight-closed {
-  color: var(--text-muted);
-}
-
-/* A character that is gone leaves an empty frame. */
-.insight-face > svg {
-  color: var(--icon-muted);
 }
 
 /* A vote's scene at its own size, the middle of it in the frame. */
@@ -60558,101 +60904,10 @@ button.ranking-guild {
   height: 189px;
 }
 
-/* A topic: its posts, the author's in gold, and the line to write in, which
-   lies on the bottom bar as the chat's does. */
-.insight-post {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px;
-  border-color: var(--bark-line);
-  border-radius: 6px;
-}
-
 .insight-post--author {
   border-color: var(--gold);
   background: rgba(217, 180, 90, 0.1);
   box-shadow: inset 3px 0 0 var(--gold), 0 0 16px rgba(217, 180, 90, 0.14);
-}
-
-.insight-post-body {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  min-width: 0;
-}
-
-.insight-post-body > p {
-  font-size: 16px;
-  line-height: 1.34;
-  overflow-wrap: anywhere;
-}
-
-/* The lines as they were written, and over a post's sheet the longest name in
-   two lines. */
-.insight-said {
-  white-space: pre-wrap;
-}
-
-.sheet-title.chat-sheet {
-  overflow-wrap: anywhere;
-}
-
-.insight-edited {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-/* When a post was written, by its writer's name. */
-.insight-when {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-/* The longest name takes a second line, and a moderator's mark follows it. */
-.insight-who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 6px;
-  min-width: 0;
-}
-
-.insight-who > .chat-name {
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-/* A post taken down leaves a line; over the answers since the last visit, what
-   they are. */
-.insight-post--gone {
-  border-style: dashed;
-  background: none;
-}
-
-.insight-new {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--gold);
-  font-size: 14px;
-}
-
-.insight-new::before,
-.insight-new::after {
-  flex: 1;
-  height: 1px;
-  background: rgba(217, 180, 90, 0.45);
-  content: '';
-}
-
-.insight-post-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 34px;
 }
 
 .insight-author {
@@ -60663,97 +60918,10 @@ button.ranking-guild {
   font-size: 18px;
 }
 
-.insight-more {
-  flex: none;
-  width: 44px;
-  min-height: 34px;
-  padding: 0;
-}
-
-.insight-others {
-  display: none;
-}
-
-.insight-posts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-
-/* Under the posts the line to write in, as high as its words up to a third of
-   the screen, or why there is none. */
-.insight-foot {
-  display: contents;
-}
-
-.insight-write textarea,
-.insight-words {
-  border: 1px solid var(--bark-line);
-  border-radius: 0;
-  background: var(--bg-deep);
-  color: var(--text);
-  /* 16 px keeps iOS from zooming in on focus. */
-  font-family: var(--font-system);
-  font-size: 16px;
-}
-
-.insight-write textarea {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 48px;
-  max-height: 34vh;
-  padding: 13px 10px 11px;
-  line-height: 22px;
-  resize: none;
-}
-
-.insight-write .chat-send {
-  align-self: flex-end;
-}
-
-.insight-write textarea:focus,
-.insight-words:focus {
-  outline: none;
-  border-color: var(--system);
-  box-shadow: 0 0 0 1px var(--system);
-}
-
 .insight-way-in {
   justify-self: start;
   width: auto;
   text-decoration: none;
-}
-
-/* The window of a new topic, of a post corrected and, for the author, of a
-   vote. */
-.insight-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-
-.insight-words {
-  width: 100%;
-  min-height: 148px;
-  max-height: 42vh;
-  padding: 10px 12px;
-  line-height: 1.4;
-  resize: vertical;
-}
-
-.insight-form .chat-field {
-  display: block;
-}
-
-.insight-rules p {
-  margin: 0 0 8px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.screen--game:has(.insight-write) {
-  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
 /* A vote: the place it is about (--scene, art/places) with its last day, under
@@ -60968,7 +61136,7 @@ button.ranking-guild {
   gap: 8px;
 }
 
-.insight-form input[type='date'] {
+.thread-form input[type='date'] {
   color-scheme: dark;
 }
 
@@ -60976,7 +61144,7 @@ button.ranking-guild {
   min-height: 70px;
 }
 
-.insight-form > .field > .insight-words {
+.thread-form > .field > .thread-words {
   min-height: 92px;
 }
 
@@ -61167,82 +61335,6 @@ button.ranking-guild {
   margin: 0;
 }
 
-:root[data-layout='desktop'] .insight-talks {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-}
-
-:root[data-layout='desktop'] .insight-talks > .insight-topics,
-:root[data-layout='desktop'] .insight-talks > .insight-after {
-  grid-column: 1 / -1;
-}
-
-:root[data-layout='desktop'] .insight-talks:not(:has(.insight-add)) > .news-tabs {
-  grid-column: 1 / -1;
-}
-
-:root[data-layout='desktop'] .insight-after > .button {
-  width: auto;
-}
-
-:root[data-layout='desktop'] .insight-talks .insight-topic-text {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 12px;
-}
-
-:root[data-layout='desktop'] .insight-talks .insight-topic-text > * {
-  grid-column: 1;
-}
-
-:root[data-layout='desktop'] .insight-talks .insight-topic-text > .insight-chips {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  margin-right: 6px;
-}
-
-:root[data-layout='desktop'] .insight-thread {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-/* The other topics stay beside a long one as it is read, with room round them
-   for their dots. */
-:root[data-layout='desktop'] .insight-others {
-  position: sticky;
-  top: calc(var(--topbar-height, 72px) + 16px);
-  display: grid;
-  max-height: calc(100vh - var(--topbar-height, 72px) - 32px);
-  margin: -5px;
-  padding: 5px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.insight-topic--here {
-  border-color: var(--system-line);
-  background: linear-gradient(rgba(143, 227, 239, 0.1), rgba(143, 227, 239, 0.1)), var(--surface);
-}
-
-.insight-topic--here:not(.insight-topic--answered) {
-  box-shadow: inset 3px 0 0 var(--system);
-}
-
-:root[data-layout='desktop'] .insight-write {
-  position: static;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-:root[data-layout='desktop'] .screen--game:has(.insight-write) {
-  padding-bottom: 48px;
-}
-
 :root[data-layout='desktop'] .insight-scene {
   min-height: 286px;
   padding: 18px 20px;
@@ -61258,21 +61350,6 @@ button.ranking-guild {
 :root[data-layout='desktop'] .insight-pond-words {
   padding: 14px 20px 20px;
   font-size: 17px;
-}
-
-@media (max-width: 1499px) {
-  :root[data-layout='desktop'] .insight-others .insight-face,
-  :root[data-layout='desktop'] .insight-others .insight-chips {
-    display: none;
-  }
-
-  :root[data-layout='desktop'] .insight-others .insight-topic {
-    padding: 10px 12px;
-  }
-
-  :root[data-layout='desktop'] .insight-others .insight-topic-text > strong {
-    font-size: 16px;
-  }
 }
 
 @media (min-width: 1500px) {
@@ -61298,8 +61375,7 @@ button.ranking-guild {
     padding: 20px 24px;
   }
 
-  :root[data-layout='desktop'] .insight-about .insight-desk,
-  :root[data-layout='desktop'] .insight-corner .insight-desk {
+  :root[data-layout='desktop'] .insight-about .insight-desk {
     --side: 378px;
   }
 
@@ -61343,55 +61419,6 @@ button.ranking-guild {
 
   :root[data-layout='desktop'] .insight-way-text {
     font-size: 16px;
-  }
-
-  /* „Nowy temat” on the right, under the desk, the topics beside it. */
-  :root[data-layout='desktop'] .insight-talks {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: 14px 24px;
-    align-items: start;
-  }
-
-  :root[data-layout='desktop'] .insight-talks > .insight-topics,
-  :root[data-layout='desktop'] .insight-talks > .insight-after,
-  :root[data-layout='desktop'] .insight-talks:not(:has(.insight-add)) > .news-tabs {
-    grid-column: 1;
-  }
-
-  /* The desk stands there also with nothing to add. */
-  :root[data-layout='desktop'] .insight-talks > .insight-corner {
-    display: grid;
-    grid-row: 1 / span 3;
-    grid-column: 2;
-    gap: 14px;
-  }
-
-  :root[data-layout='desktop'] .insight-corner-art {
-    display: block;
-    height: 210px;
-    overflow: hidden;
-    border: 1px solid rgba(217, 180, 90, 0.6);
-    border-radius: 6px;
-    isolation: isolate;
-  }
-
-  :root[data-layout='desktop'] .insight-corner .insight-desk {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  :root[data-layout='desktop'] .insight-thread {
-    grid-template-columns: 350px minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  :root[data-layout='desktop'] .insight-post {
-    padding: 14px;
-  }
-
-  :root[data-layout='desktop'] .insight-post-body > p {
-    font-size: 17px;
   }
 
   /* The whole height of the pond's picture, four pixels for one, and the
@@ -61453,6 +61480,189 @@ button.ranking-guild {
   }
 }
 /* [/Autorski Wgląd] */
+
+/* The guild's Forum (guild-forum.js), in the looks of topics and posts above. The
+   filters of its list keep to one line, each as wide as its word, and so do the kinds
+   of a new topic, all alike; in larger letters they go on in a second line. Each draws
+   the line on its left and over it, and the box those on the right and the bottom. */
+.guild-forum-kinds,
+.guild-forum-kind {
+  display: flex;
+  flex-wrap: wrap;
+  border-width: 0 1px 1px 0;
+}
+
+:is(.guild-forum-kinds, .guild-forum-kind) > .segmented-option {
+  flex: 1 0 auto;
+  border: solid var(--system-line);
+  border-width: 1px 0 0 1px;
+}
+
+.guild-forum-kind > .segmented-option {
+  flex-basis: 30%;
+}
+
+.guild-forum-kinds > .segmented-option {
+  min-height: 43px;
+  padding: 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.guild-forum-by::after {
+  content: '\00a0·\00a0';
+}
+
+/* A guide is long, so its window grows with it. */
+.thread-form:has(> .guild-forum-kind) .thread-words {
+  field-sizing: content;
+  min-height: 172px;
+}
+
+/* The guild's hall (art/squares/community-guilds.png) over „Nowy temat”, from its
+   banner to the open book. */
+.guild-forum .thread-picture {
+  background-position-y: -111px;
+}
+
+/* A title of many words, in smaller letters. */
+:root:not([data-layout='desktop']) .guild-forum-long .page-title {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+/* On a phone the day of a post under its writer, who may have a badge beside the name. */
+:root:not([data-layout='desktop']) .guild-forum .thread-when {
+  flex-basis: 100%;
+}
+
+/* An opening post, a guide of many lines, has its words under the face, over the
+   whole width. */
+.guild-forum-opening {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.guild-forum-opening > .thread-post-body {
+  display: contents;
+}
+
+.guild-forum-opening .thread-post-head {
+  align-self: center;
+}
+
+.guild-forum-opening .thread-post-body > :not(.thread-post-head) {
+  grid-column: 1 / -1;
+}
+
+.guild-forum-report {
+  flex: none;
+  min-height: 34px;
+  padding: 3px 10px;
+}
+
+/* The line of an opening post that is gone, with what the leader does with the topic. */
+.thread-post--gone > .thread-more {
+  margin: -5px 0 -5px auto;
+}
+
+/* An announcement on the guild's page with the way to its topic, beside what is done
+   with it where that fits in one line. */
+.guild-notice:has(> .guild-forum-way) {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+.guild-notice:has(> .guild-forum-way) > :not(.guild-forum-way, button, .guild-notice-actions) {
+  flex: 0 0 100%;
+}
+
+.guild-notice:has(> .guild-forum-way) > :is(button, .guild-notice-actions) {
+  align-self: center;
+}
+
+.guild-notice:has(> .guild-forum-way) > .guild-notice-more {
+  margin-right: auto;
+}
+
+.guild-notice-title {
+  margin-top: -6px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.guild-forum-way {
+  flex: 1 1 236px;
+  width: auto;
+  min-height: 40px;
+}
+
+.guild-forum-way > .community-dot {
+  flex: none;
+  order: 1;
+}
+
+.guild-forum-way > svg:last-child {
+  order: 2;
+}
+
+@media (max-width: 1499px) {
+  :root[data-layout='desktop'] .thread-others .guild-forum-by {
+    display: none;
+  }
+}
+
+/* Narrow phones: the place's four tabs in one line, and in the narrowest the four
+   filters too, who began a topic on a line of its own and two chips beside each other. */
+@media (max-width: 374px) {
+  .guild-place-tabs:has(> :nth-child(4)) {
+    gap: 4px;
+  }
+
+  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 351px) {
+  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
+    padding-inline: 8px;
+  }
+
+  .guild-forum-kinds .segmented-option {
+    padding: 0 2px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .guild-forum .guild-forum-by {
+    flex-basis: 100%;
+  }
+
+  .guild-forum .guild-forum-by::after {
+    content: none;
+  }
+
+  .guild-forum .thread-chips {
+    gap: 4px;
+  }
+
+  .guild-forum .thread-chips > .chip {
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 300px) {
+  .guild-place-tabs:has(> :nth-child(4)) {
+    gap: 2px;
+  }
+
+  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
+    padding-inline: 5px;
+  }
+}
 
 /* The interface in motion (ui-fx.js, board-fx.js; DECISIONS.md, „Animacje
    interfejsu i Osady”), where UI_FX is on (`ui-fx` on the root) and the
