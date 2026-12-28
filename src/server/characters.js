@@ -207,7 +207,7 @@ import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } fr
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { invasionNews, invasionNewsSql } from './invasions.js';
-import { houseAsked, houseBuilding, houseNews, houseNewsSql, houseRecount } from './house.js';
+import { houseBuilding, houseNews, houseNewsSql, houseOnCard, houseRecount } from './house.js';
 import { booksGone } from './house-visits.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
@@ -2965,11 +2965,8 @@ export async function characterProfile(context) {
     // What it says of itself (descriptions.js), to the session bound as ?2.
     characterDescriptionAsked(db, BY_NAME.id, OF_SESSION.account.replace('?1', '?2'), key, id),
     ...playerStatements(db, BY_NAME, key),
-    // Its Chata, for the way there (house.js), last, where HOUSE is on.
-    ...(houseOn() ? [houseAsked(db, BY_NAME.id, key)] : []),
   ]);
   const [looks, accounts, described, ...rows] = read;
-  const house = houseOn() ? (rows.pop().results[0] ?? null) : null;
   const own = looks.results[0]?.id ? looks.results[0] : null;
   const account = accounts.results[0];
   const player = await playerOf(db, rows, account);
@@ -3075,9 +3072,9 @@ export async function characterProfile(context) {
       role: chatRole(context.env, found),
       // Its guild, by name, tag and crest (guilds.js), or null.
       guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
-      // Its Chata to look into, with its Wystrój and its „Podoba mi się”
-      // (house.js), null without one; nothing of it where HOUSE is off.
-      ...(houseOn() && { house }),
+      // Its Chata to look into, with its Wystrój (house.js), null without one;
+      // nothing of it where HOUSE is off.
+      ...(houseOn() && { house: houseOnCard(player, context.now) }),
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: heroes.map((kind) => badgeView(kind, found.appearance)),

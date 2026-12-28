@@ -380,6 +380,8 @@ test('every sprite on the list has its file at its size, and every class has its
       'rift-honor',
       // The seal of the harsh wanted poster (wanted.js).
       'poster-seal',
+      // The Chata on „Odwiedź” (screens/house.js).
+      'house',
       'fir-branch',
       data('orbs').art,
       'rally-horn',

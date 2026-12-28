@@ -581,9 +581,23 @@ export async function takeGift(context) {
 
 // ---- For the rest of the game ----
 
-// What a character's card tells of its house (characterProfile in
-// characters.js), for the way there: null without one.
-export const houseAsked = (db, whose, value) => db.prepare(`SELECT decor, likes FROM houses WHERE character_id = ${whose} AND decor > 0`).bind(value);
+// A house stands from the moment the camp has built it. Its own row comes only with
+// its owner's first look or with the cron, a minute later at the most: until then its
+// Wystrój is counted as it is asked for, and whoever leaves something there begins
+// the row.
+export const decorShown = (decor, house, row) => decor || decorOf(house, row);
+export const houseBegun = (db, id, house, row) =>
+  db.prepare('INSERT INTO houses (character_id, state, decor, level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(id, JSON.stringify(houseState(house)), decorOf(house, row), house.level);
+
+// The Chata on a character's card (characterProfile in characters.js), null without
+// one; and whether a friend has one (community.js), by the camp's building in SQL.
+export function houseOnCard(player, now) {
+  const level = buildingLevel(player.buildings[HOUSE], now);
+  const { state, decor } = keptOf(player);
+  return level < 1 ? null : { decor: decorShown(decor, houseFrom(state && JSON.parse(state), level, now), player.row) };
+}
+export const houseBuilt = (whose) => (houseOn() ? `(SELECT json_object('level', level, 'endsAt', ends_at) FROM buildings WHERE character_id = ${whose} AND building_id = '${HOUSE}')` : 'NULL');
+export const houseStands = (built, now) => Boolean(built) && buildingLevel(JSON.parse(built), now) > 0;
 
 // Trophies won (trophiesWon in characters.js) raise the Wystrój: the write,
 // for their own batch, that has it counted anew.
@@ -614,7 +628,7 @@ export async function settleHouses(db, now) {
   await db.batch(
     due.map(({ house, version, ...one }) =>
       version === null
-        ? db.prepare('INSERT INTO houses (character_id, state, decor, level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(one.id, JSON.stringify(houseState(house)), decorOf(house, one), house.level)
+        ? houseBegun(db, one.id, house, one)
         : db.prepare('UPDATE houses SET decor = MAX(decor, ?), level = ?, recount_at = ? WHERE character_id = ? AND version = ?').bind(decorOf(house, one), house.level, house.build?.endsAt ?? null, one.id, version),
     ),
   );

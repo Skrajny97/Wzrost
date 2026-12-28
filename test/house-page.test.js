@@ -3,8 +3,8 @@
 // guest of the data has its pictures in the plan and on the disk. And the screen,
 // on just enough of a page (helpers/narrator-page.js): a room and what its next
 // level takes, a look tried on and bought, what the Wystrój gives, the guest,
-// the hunter's wall with its hundreds of trophies, somebody else's house, and
-// the dot on the Obóz.
+// the hunter's wall with its hundreds of trophies, somebody else's house and the
+// way there from a card and from the Znajomi, and the dot on the Obóz.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -649,6 +649,62 @@ describe('the screen of the Chata', () => {
     }
     answers['/api/house/camp/Jarzebina'] = { error: { code: 'no_house', message: 'Tu nie stoi jeszcze Chata.' } };
     says(await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' }), 'Tu nie stoi jeszcze Chata.', 'Powrót');
+  });
+
+  // The author, 28.12.2026: „przycisk "Odwiedź" z ikonką Chaty na karcie postaci i
+  // taki sam w "Znajomych"”.
+  test('„Odwiedź” leads there from the card of whoever has one, home from one’s own, and a card without one says so', async () => {
+    const { openProfile } = await import('../src/client/profile.js');
+    inCamp(3);
+    const profile = { id: 9, name: 'Jarzebina', classId: 'warrior', className: 'Wojownik', appearance: 'female', level: 80, classLevel: 60, equipment: [], skills: [], heroes: [], others: [], relation: { state: 'self' } };
+    const card = async (name, more) => {
+      answers[`/api/profile/${name}`] = { profile: { ...profile, name, ...more } };
+      await openProfile(name);
+      await settled();
+    };
+    await card('Jarzebina', { house: { decor: 1340 } });
+    says(sheet, 'Chata: Wystrój 1340');
+    const [button] = buttons(sheet, 'Odwiedź');
+    assert.deepEqual([button.getAttribute('aria-label'), button.find((one) => one.tagName === 'IMG')[0].getAttribute('src')], ['Odwiedź: Jarzebina', '/art/icons/house.png']);
+    button.click();
+    assert.deepEqual([globalThis.location.hash, sheet.open], ['#/chata/Jarzebina', false]);
+    // One's own leads to where it is furnished, not to a look from outside.
+    await card('Zorka', { house: { decor: 340 } });
+    assert.equal(buttons(sheet, 'Odwiedź').length, 0);
+    await press(sheet, 'Twoja Chata');
+    assert.deepEqual([globalThis.location.hash, sheet.open], ['#/chata', false]);
+    await card('Bolek', { house: null });
+    says(sheet, 'Nie ma jeszcze Chaty.');
+    assert.equal(buttons(sheet, 'Odwiedź').length, 0);
+    // Where the game has no houses, nothing of them.
+    await card('Bolek', {});
+    assert.ok(!words(sheet).includes('Chat'));
+  });
+
+  test('the same „Odwiedź” stands by a friend who has a Chata, and by no other', async () => {
+    const { mountFriends } = await import('../src/client/screens/friends.js');
+    inCamp(3);
+    state.character.features = ['community'];
+    const kept = state.content;
+    state.content = { ...kept, chat: { channels: [] }, community: { gift: { name: 'Upominek', claimsPerDay: 30, timePoints: 1 }, suggestions: { texts: {} } } };
+    const friend = (name, house) => ({ id: name.length, characterId: name.length, name, classId: 'warrior', level: 60, classLevel: 5, status: 'offline', lastSeen: null, sentToday: false, waiting: 0, house });
+    const list = async (...friends) => {
+      answers['/api/friends'] = { friends, incoming: [], outgoing: [], gifts: { waiting: 0, claimedToday: 0, claimsPerDay: 30 }, max: friends.length };
+      const container = globalThis.document.createElement('main');
+      const shown = mountFriends(container);
+      await settled();
+      shown.unmount();
+      return byClass(container, 'friend').map((row) => [row, byClass(row, 'friend-gift').map(words)]);
+    };
+    const [[one, own], [, other]] = await list(friend('Jarzebina', true), friend('Bolek', false));
+    assert.deepEqual([own, other], [['Wymiana', 'Wyślij', 'Odwiedź'], ['Wymiana', 'Wyślij']]);
+    await press(one, 'Odwiedź');
+    assert.equal(globalThis.location.hash, '#/chata/Jarzebina');
+    // As many columns as there are kinds of buttons.
+    const columns = async (...friends) => (await list(...friends))[0][0].parentNode;
+    assert.equal((await columns(friend('Jarzebina', true))).style.getPropertyValue('--buttons'), 3);
+    assert.ok(!(await columns(friend('Bolek', false))).classList.contains('friends-list--columns'));
+    state.content = kept;
   });
 
   test('a house that receives the visitor: the visit counts by itself, and the book takes an entry once the chat’s rules are accepted', async () => {

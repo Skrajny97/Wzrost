@@ -1920,7 +1920,8 @@ async function main() {
   // longest words, five of its two hundred trophies on the wall, a Wystrój in
   // five digits, hearts in four and a guest book of the longest entries. And
   // the house of the guild's member of the longest name, from the Ranking's
-  // list of them, which receives the character in its Świetlica.
+  // list of them, which receives the character in its Świetlica. In the Znajomi
+  // two friends, one with a Chata to visit and one without, and their cards.
   let houseNow = null;
   if (content.house) {
     const HOUSE = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/house.json'), 'utf8'));
@@ -1955,6 +1956,14 @@ async function main() {
           ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
           : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
       );
+    const friends = [0, 1].map((index) => `Rezerwowy${stamp}${index}`);
+    sql(
+      [
+        ...friends.map((friend) => `INSERT INTO friends (character_id, friend_id, created_at, accepted_at) VALUES (${of(name)}, ${of(friend)}, 1, 1)`),
+        `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${of(friends[0])}, '${HOUSE.building.id}', 1, 0, 1)`,
+      ].join('; '),
+    );
+    SHEETS['#/spolecznosc/znajomi'] = friends.map((friend, index) => ({ name: index === 0 ? 'karta z Chatą' : 'karta bez Chaty', anew: index > 0, tap: `.friend .chat-name:text-is("${friend}")`, script: true, ready: '.profile-friend', words: true }));
     const visit = `#/chata/${encodeURIComponent(mates[0])}`;
     SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
     TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);

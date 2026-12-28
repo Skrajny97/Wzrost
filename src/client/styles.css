@@ -6683,6 +6683,11 @@ button.chat-name {
   margin-block: -2px;
 }
 
+/* On a character's card, in the middle of its plate. */
+.name-button > .crest-line {
+  vertical-align: top;
+}
+
 .guild-champion {
   display: flex;
   align-items: center;
@@ -16532,44 +16537,64 @@ button.farm-plot {
   margin-top: 6px;
 }
 
-/* With the Pojedynki towarzyskie open a friend has three buttons
-   („Wymiana”, „Wyślij”, „Pojedynek”): on a phone they share one row in
-   three equal columns, each its icon over its word, instead of the third
-   going down to a row of its own. */
-@media (max-width: 479px) {
-  .friends-list--duels .friend-actions {
-    flex: 1 1 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .friends-list--duels .friend-actions > .friend-gift,
-  .friends-list--duels .friend-actions > .friend-sent {
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    min-width: 0;
-    min-height: 52px;
-    padding: 6px 4px;
-    text-align: center;
-  }
+/* A friend has up to four buttons („Wymiana”, „Wyślij”, „Pojedynek” with the
+   Pojedynki towarzyskie open, „Odwiedź”; `--buttons`), which keep their
+   columns from friend to friend, each as wide as the others, whatever stands
+   third („Pojedynek”, „Odpowiedz”, „Wyzwano”, or nothing beside a friend below
+   the Arena's level) and fourth. */
+.friends-list--columns .friend-actions {
+  display: grid;
+  grid-template-columns: repeat(var(--buttons), minmax(0, 1fr));
+  width: min(100%, 26em);
 }
 
-/* On wider screens the three keep their columns from friend to friend,
-   each as wide as the others, whatever stands third („Pojedynek”,
-   „Odpowiedz”, „Wyzwano”, or nothing beside a friend below the Arena's
-   level). */
-@media (min-width: 480px) {
-  .friends-list--duels .friend-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100%, 26em);
+.friends-list--columns .friend-actions > .friend-gift,
+.friends-list--columns .friend-actions > .friend-sent {
+  justify-content: center;
+  min-width: 0;
+}
+
+.friends-list--four .friend-actions > .friend-gift {
+  padding-inline: 8px;
+}
+
+/* On a phone, and on a tablet, whose page is no wider, they share one row under
+   the name, each its icon over its word, instead of the last going down to a
+   row of its own; four in letters a little smaller. */
+:root:not([data-layout='desktop']) .friends-list--columns .friend-actions {
+  flex: 1 1 100%;
+}
+
+:root:not([data-layout='desktop']) .friends-list--columns .friend-actions > :is(.friend-gift, .friend-sent) {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+:root:not([data-layout='desktop']) .friends-list--four .friend-actions > .friend-gift {
+  padding-inline: 2px;
+}
+
+:root:not([data-layout='desktop']) .friends-list--four .friend-actions > .button--world {
+  font-size: clamp(13px, 3.7vw, 15px);
+}
+
+/* On the narrowest phones four are two over two, each icon beside its word. */
+@media (max-width: 359px) {
+  :root:not([data-layout='desktop']) .friends-list--four .friend-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .friends-list--duels .friend-actions > .friend-gift,
-  .friends-list--duels .friend-actions > .friend-sent {
-    justify-content: center;
-    min-width: 0;
+  :root:not([data-layout='desktop']) .friends-list--four .friend-actions > :is(.friend-gift, .friend-sent) {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 44px;
+  }
+
+  :root:not([data-layout='desktop']) .friends-list--four .friend-actions > .button--world {
+    font-size: 15px;
   }
 }
 
@@ -47202,6 +47227,7 @@ button.core-socket:focus-visible {
 .profile-boss-title {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   margin: 2px 0 0;
   color: var(--champion-gold);
@@ -62591,6 +62617,28 @@ a.board-place:active > .board-place-name {
 
 .house p {
   margin: 0;
+}
+
+/* „Odwiedź”, the way to a Chata from its owner's card and from the Znajomi: its
+   picture before the word, or over it where a row's icons stand over theirs, no
+   higher in the row than they are. */
+.house-visit {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.house-visit > .sprite {
+  margin-block: -4px;
+}
+
+.profile-house {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: center;
 }
 
 /* The gold dot of the game's tabs over the Chata on the camp's board while something
