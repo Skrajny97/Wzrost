@@ -24955,7 +24955,7 @@ Autor: „Stwórz też rangę jak moderator "weteran" i daj ją wszystkim graczo
 6. **Dwa serwery.** Ranga jest jedna na oba, tak jak moderacja: nadana na którymkolwiek działa na obu, a „Przegląd rang” zawsze pokazuje Serwer 0.
 7. **Testy:** `test/veterans.test.js` (serwer i to, kogo wybiera migracja), `test/author-ranks-page.test.js` (Panel Autora i napis przy imieniu), `test/both-servers.test.js`.
 
-## Kącina i Laboratorium w kafelkach (3803–3805, 28.12.2026, od 0.8.102)
+## Kącina i Laboratorium w kafelkach (3803–3805, przyjęte 28.12.2026, od 0.8.102)
 
 Dwa ostatnie długie ekrany gildii i obrazki Placu Wymiany narysowane dla niego.
 
