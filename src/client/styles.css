@@ -700,6 +700,12 @@ a.combat-door:active .combat-door-scene {
   opacity: 0.78;
 }
 
+.part-row-art--whole {
+  padding: 6px 4px 4px;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
 .part-row-count {
   position: absolute;
   right: 3px;
@@ -16478,6 +16484,384 @@ button.farm-plot {
    class, "Wszystkie klasy" or one of them (24.11.2026), and under "Poziom
    Profesji" the profession, "Najwyższa" or one of them (975 B); side by
    side where two fit, one under another on a narrow phone. */
+/* The Wymiana's notes on the board (guild-exchange.js): who, then what is given and what
+   is wanted, each in its frame over its count. */
+.exchange-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.order-note.exchange-note--own {
+  --paper: linear-gradient(160deg, #fbe9b4, #e9c76a 60%, #d9ab4b);
+  --paper-edge: #f7d982;
+}
+
+/* Its own words start at the top, like the names of the others. */
+.order-face > .order-label.exchange-who {
+  justify-content: center;
+  margin: 0;
+  color: #5a3a08;
+}
+
+.exchange-deal {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+.exchange-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #2b1a05;
+}
+
+.exchange-side .order-pic {
+  --pixel: 1.5;
+}
+
+.exchange-side small {
+  color: #5a3a08;
+  font-size: 13px;
+}
+
+.exchange-side b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* The arrows between the two frames, over their edges on a small phone. */
+.exchange-arrow {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: #6b430c;
+  color: #fbe9b4;
+}
+
+.exchange-until {
+  color: #5a3a08;
+  font-size: 13px;
+  text-align: center;
+}
+
+.exchange-note .order-count {
+  text-align: center;
+}
+
+.exchange-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gold);
+}
+
+/* The window of a new offer: the two sides with their counts, then the pockets. */
+.exchange-new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.exchange-new-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 6px 9px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.exchange-new-side[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgb(217 180 90 / 28%);
+}
+
+.exchange-new-side small {
+  color: var(--text-muted);
+}
+
+.exchange-new-side[aria-pressed='true'] small {
+  color: var(--gold);
+}
+
+.exchange-new-side b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.exchange-new-art {
+  --pixel: 2;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+}
+
+.exchange-new-have {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.exchange-new-arrow {
+  color: var(--gold);
+}
+
+.exchange-new .trade-number {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.exchange-new #guild-offer-want {
+  grid-column: 3;
+}
+
+.exchange-store {
+  display: grid;
+  gap: 10px;
+}
+
+.exchange-pockets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.exchange-pocket-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.exchange-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  max-height: 232px;
+  overflow-y: auto;
+}
+
+.exchange-good {
+  --pixel: 1.5;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 3px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.exchange-good[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.exchange-good-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.exchange-new-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.guild-offer-sheet {
+  display: grid;
+  gap: 14px;
+}
+
+.exchange-post-art {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+}
+
+.exchange-closed > li {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(90 58 8 / 30%);
+  text-align: center;
+}
+
+/* The lands under the banner (guild-lands.js): each a tile with its own picture. */
+.lands-part {
+  display: grid;
+  gap: 10px;
+}
+
+.lands-part-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.land-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.land-tile {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: #0b0f0a;
+}
+
+.land-tile--lead,
+.land-tile--banner {
+  border-color: var(--gold);
+}
+
+.land-tile-scene {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background: var(--land-art) center / cover;
+  image-rendering: pixelated;
+}
+
+.land-tile--chase .land-tile-scene {
+  filter: brightness(0.72) saturate(0.8);
+}
+
+.land-tile-banner {
+  position: absolute;
+  top: 0;
+  right: 6px;
+}
+
+.land-tile-text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 7px 9px 9px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.land-tile-name {
+  font-size: 16px;
+}
+
+.land-tile-time {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 7px 2px;
+  border-radius: 5px;
+  background: rgb(8 11 7 / 82%);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.land-tile-bar {
+  display: block;
+  height: 5px;
+  margin: 2px 0 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #3a3527;
+}
+
+.land-tile-bar > i {
+  display: block;
+  height: 100%;
+  background: #8b7f63;
+}
+
+.land-tile--lead .land-tile-bar > i {
+  background: var(--gold);
+}
+
+.land-tile--lead .land-tile-state {
+  color: var(--gold);
+}
+
+/* The classes to pick from, each with its picture. */
+.ranking-classes {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ranking-class {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 1px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ranking-class[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ranking-class-art {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.ranking-class-art :is(img, svg) {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.ranking-class-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
 .ranking-choices {
   display: flex;
   flex-wrap: wrap;
@@ -18624,7 +19008,9 @@ a.settlement-place:active .settlement-place-art-box {
 
 .order-note .sprite,
 .order-window .sprite,
-.order-place .sprite {
+.order-place .sprite,
+.exchange-new-side .sprite,
+.exchange-good .sprite {
   flex: none;
   width: calc(var(--w, 32) * var(--pixel, 1) * 1px);
   height: calc(var(--h, 32) * var(--pixel, 1) * 1px);
@@ -47419,124 +47805,12 @@ button.core-socket:focus-visible {
   text-align: right;
 }
 
-/* The Krainy pod sztandarem (1200 A; guild-lands.js): the card of the
-   Wojna tab with the guild's banners and each land of the week, leading in
-   gold and chasing in red, and the banner on a land's card for every
-   player. */
-.lands-banners {
-  display: grid;
-  gap: 6px;
-  margin: 8px 0 4px;
-  padding: 8px 10px;
-  border: 1px solid rgba(217, 180, 90, 0.5);
-  background: rgba(217, 180, 90, 0.08);
-}
-
-.lands-banners-title,
+/* The Krainy pod sztandarem (1200 A; guild-lands.js): the tiles of the lands are further
+   down (.land-tile); here its bonus, and the banner on a land's card for every player. */
 .lands-bonus {
   margin: 0;
-}
-
-.lands-banners-title {
-  color: var(--gold);
-  font-size: 14px;
-}
-
-.lands-bonus {
   color: var(--leaf);
-  font-size: 13px;
-}
-
-.lands-banner-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lands-banner {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 4px;
-  border: 1px solid rgba(217, 180, 90, 0.7);
-  color: var(--gold);
-  font-size: 13px;
-}
-
-.lands-week {
-  margin: 12px 0 4px;
-  color: var(--gold);
-  font-size: 15px;
-}
-
-.lands-list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lands-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--gold);
-  background: rgba(13, 17, 11, 0.45);
-}
-
-.lands-row--chase {
-  border-left-color: var(--danger);
-}
-
-.lands-thumb {
-  flex: none;
-  width: 56px;
-  height: 40px;
-  border: 1px solid var(--bark-line);
-  background: var(--land-art, var(--bark)) center / cover no-repeat;
-  image-rendering: pixelated;
-}
-
-.lands-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* "Gołoborza" whole on a page narrower than a phone. */
-@media (max-width: 309px) {
-  .lands-thumb {
-    width: 40px;
-  }
-
-  .lands-row {
-    gap: 7px;
-  }
-}
-
-.lands-name {
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.lands-own {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.lands-state {
-  color: var(--gold);
-  font-size: 13px;
-}
-
-.lands-row--chase .lands-state {
-  color: var(--danger);
+  font-size: 14px;
 }
 
 .land-banner-chip {
@@ -47761,10 +48035,6 @@ button.core-socket:focus-visible {
   grid-area: who;
   align-items: flex-start;
   text-align: left;
-}
-
-:root[data-layout='desktop'] .lands-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* The World Boss (world-boss.js; 1222–1226 A): its card on its tab of the
