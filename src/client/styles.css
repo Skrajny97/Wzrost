@@ -24773,6 +24773,17 @@ button.tale-seal-face {
   }
 }
 
+/* No room for the bar beside its number on a page narrower than any phone. */
+@media (max-width: 299px) {
+  .oak-line--short {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .oak-line--short > .oak-bar {
+    display: none;
+  }
+}
+
 :root:not([data-layout='desktop']) .settlement-board-side > .oak-line {
   display: none;
 }
@@ -28046,6 +28057,13 @@ button.tcard-slot {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 8px;
+}
+
+@media (max-width: 299px) {
+  .cards-tier-actions > .button {
+    padding-inline: 4px;
+    letter-spacing: 0;
+  }
 }
 
 /* „Szybko o … zł” and „Szybki trening” under a table's buttons (1490 A):
@@ -66391,6 +66409,13 @@ a.board-place:active > .board-place-name {
   background: var(--gold);
 }
 
+@media (max-width: 379px) {
+  .seat-pocket-name {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
 @media (max-width: 359px) {
   .seat-pockets {
     gap: 5px;
@@ -66513,8 +66538,14 @@ a.board-place:active > .board-place-name {
 
 .shrine-patron-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
+}
+
+.shrine-patron-row > :last-child {
+  flex: 1 1 150px;
+  min-width: 0;
 }
 
 .shrine-bust {
