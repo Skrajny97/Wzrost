@@ -24753,6 +24753,14 @@ Autor: „też jakoś powinna ta obecność być odnotowywana, można by zrobić
 10. **Serwer:** `src/server/house-visitors.js` i migracja 0358 (tabela `house_visitors`, a w `houses` kolumna `visited_at`, od kiedy są goście, których gospodarz nie widział). Odwiedziny zapisuje sama odpowiedź, która pokazuje dom, więc strona nie wysyła nic więcej. Pierwsze spojrzenie danego dnia to jeden zapis, kolejne żaden, a gospodarz dostaje listę razem z domem, bez nowego pytania. Gdy zapis się nie uda, dom i tak się pokaże.
 11. **Testy:** `test/house-way.test.js` (droga na każdym poziomie domu), `test/house-visitors-api.test.js` i `test/house-page.test.js`. `tools/layout-check.cjs` ogląda listę i chodzących gości z imionami po 20 liter.
 
+## Rozbudowę izby w Chacie skracają Punkty Czasu (28.12.2026, 0.8.101)
+
+Autor: „Rozbudowa izb w Chacie nie pozwala przewijać punktami czasu - zrób to proszę jako hotfix szybki”.
+
+1. **Przyczyna.** Izby buduje się obok kolejki obozu i mają własny zapis (tabela `houses`), a „Przewiń” znało tylko budowy obozu. Całą Chatę, która stoi w kolejce obozu, dało się przewijać od początku.
+2. **Teraz** w oknie budowanej izby jest ten sam suwak z „Przewiń”, co przy budynkach: punkt za minutę, całość albo wybrana część. Opłacona w całości izba od razu ma nowy poziom, a okno pokazuje, co dalej. Po „Anuluj” okno izby wraca.
+3. **Kod:** cel `room` w `POST /api/time/skip` (`src/server/time.js`), `skipRoom` w `src/server/house.js` i `buildSkipped` w `src/engine/house.js`. Punkty i izba zmieniają się jednym zapisem, więc dwa stuknięcia naraz płacą raz, a budowa przerwana w tej samej chwili nie bierze nic. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.
+
 ## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
 
 Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.

@@ -14,6 +14,8 @@ import { chamberEntries, chamberSkip, construction, regenPerMinute, shiftQueue }
 import { content } from './content.js';
 import { buildQueue, characterView, currentHp, loadSettled, requirePlayer } from './characters.js';
 import { atomically, sameVersion } from './atomic.js';
+import { houseOn } from './features.js';
+import { skipRoom } from './house.js';
 import { ApiError, json, readJson } from './http.js';
 
 const MINUTE = 60000;
@@ -24,11 +26,23 @@ const SLACK = 2000;
 const nothing = (message) => new ApiError(409, 'nothing_to_skip', message);
 
 export async function skipWithTimePoints(context) {
-  const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  const spent = await spendTimePoints(context.env.DB, player, body.target, context.now, body.minutes ?? null);
+  const minutes = body.minutes ?? null;
+  // A room of the Chata is built beside the camp's buildings, in the house's own row.
+  if (body.target === 'room' && houseOn()) return skipRoom(context, (row) => toSpend(row, minutes));
+  const { session, player } = await requirePlayer(context);
+  const spent = await spendTimePoints(context.env.DB, player, body.target, context.now, minutes);
   // A build skipped to its end lets the next waiting one start at once.
   return json({ spent, character: characterView(await loadSettled(context.env.DB, session.userId, context.now), context.now) });
+}
+
+// The Punkty Czasu that may go on a wait: all there are, or as many as the slider
+// picked.
+function toSpend({ time_points: points }, minutes) {
+  if (points < 1) throw new ApiError(409, 'no_time_points', 'Nie masz Punktów Czasu.');
+  if (minutes === null) return points;
+  if (!Number.isSafeInteger(minutes) || minutes < 1) throw new ApiError(400, 'invalid_minutes', 'Nie wiadomo, o ile przewinąć.');
+  return Math.min(minutes, points);
 }
 
 // Points for the minutes left of a wait (`target`: activity, avatar, avatar2
@@ -37,12 +51,10 @@ export async function skipWithTimePoints(context) {
 // when the slider picked fewer (null: all it can).
 // The skipped introduction pays for its first exploration this way too.
 export async function spendTimePoints(db, player, target, now, minutes = null) {
-  if (player.row.time_points < 1) throw new ApiError(409, 'no_time_points', 'Nie masz Punktów Czasu.');
+  const available = toSpend(player.row, minutes);
   const plans = { activity: skipActivity, avatar: skipAvatar, avatar2: skipAvatar2, rest: skipRest, build: skipBuild };
   const chamber = typeof target === 'string' ? /^chamber:(\d+)$/.exec(target) : null;
   if (!chamber && (typeof target !== 'string' || !Object.hasOwn(plans, target))) throw new ApiError(400, 'invalid_target', 'Nie wiadomo, co przewinąć.');
-  if (minutes !== null && (!Number.isSafeInteger(minutes) || minutes < 1)) throw new ApiError(400, 'invalid_minutes', 'Nie wiadomo, o ile przewinąć.');
-  const available = minutes === null ? player.row.time_points : Math.min(minutes, player.row.time_points);
   const { spent, statements } = chamber ? skipChamber(db, player, now, available, Number(chamber[1])) : plans[target](db, player, now, available);
   // The batch holds only while the character is as read (atomic.js); then
   // the first statement pays, only if the wait is as seen here, and the

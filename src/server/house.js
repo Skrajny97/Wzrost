@@ -22,6 +22,7 @@ import { exchangeDrops, exchangeGrowth, knownGoods, withGuests } from '../engine
 import {
   beginBuild,
   buildBlock,
+  buildSkipped,
   cellarKeeps,
   dayPoints,
   giftsOf,
@@ -459,6 +460,25 @@ export async function cancelBuild(context) {
   const { build } = at.read.house;
   if (!build) throw refused('not_building');
   return gained(context, at, { ...at.read.house, build: null }, [goodsMoved(at.db, at.row.id, resourcesOf(build.cost, 1))], { refund: build.cost });
+}
+
+// POST /api/time/skip { target: 'room', minutes } (time.js): Punkty Czasu on the build
+// under way, as on one of the camp's (the author, 28.12.2026: „Rozbudowa izb w Chacie
+// nie pozwala przewijać punktami czasu”). `toSpend`: how many of a character's may go.
+export async function skipRoom(context, toSpend) {
+  const at = await atHouse(context);
+  if (!at.read.house.build) throw refused('not_building');
+  const { spent, house } = buildSkipped(at.read.house, context.now, toSpend(at.row));
+  return gained(
+    context,
+    at,
+    house,
+    [
+      assertion(at.db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [at.row.id, spent]),
+      at.db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ?').bind(spent, at.row.id),
+    ],
+    { spent },
+  );
 }
 
 // POST /api/house/look/buy { slot, look }: a look bought for good, and put on.
