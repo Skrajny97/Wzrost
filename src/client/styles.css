@@ -977,13 +977,13 @@ a.combat-door:active .combat-door-scene {
   .bag-sort-options--7 .segmented-option {
     padding: 0;
     font-size: 11px;
+    letter-spacing: -0.02em;
   }
 }
 
 @media (max-width: 317px) {
   .bag-sort-options--7 .segmented-option {
     font-size: 10px;
-    letter-spacing: -0.02em;
   }
 }
 
@@ -8411,12 +8411,19 @@ a.camp-level-button {
   white-space: nowrap;
 }
 
-/* A name longer than any Polish one ("Disassembly Table") in two lines. */
+/* A name longer than any Polish one ("Disassembly Table") in two lines, on a phone shorter
+   ones: "Storehouse" stands beside it. */
 .camp-plot-label > span:first-child {
   max-width: 8em;
   line-height: 1.12;
   text-align: center;
   white-space: normal;
+}
+
+@media (max-width: 379px) {
+  :lang(en) .camp-plot-label > span:first-child {
+    max-width: 6.4em;
+  }
 }
 
 .camp-plot-level {
@@ -18337,6 +18344,12 @@ button.farm-plot {
 
   .encyclopedia-pockets-open {
     display: block;
+  }
+}
+
+@media (max-width: 299px) {
+  .encyclopedia-pocket-count {
+    font-size: 9.4px;
   }
 }
 
@@ -58161,12 +58174,11 @@ button.rift-row:active {
   padding: 5px 10px 9px;
 }
 
-/* With "Usuń" beside the time no room is left for the name on a page narrower than any
-   phone. */
+/* With "Usuń" beside the time a page narrower than any phone has room for the name or for
+   the level. */
 @media (max-width: 299px) {
-  .change-comment > .chat-head {
-    flex-wrap: wrap;
-    row-gap: 0;
+  .change-comment > .chat-head > .chat-level {
+    display: none;
   }
 }
 
@@ -66563,6 +66575,10 @@ a.board-place:active > .board-place-name {
   .seat-pocket-name {
     font-size: 12px;
     letter-spacing: -0.02em;
+  }
+
+  :lang(en) .seat-pocket-name {
+    font-size: 11px;
   }
 }
 
