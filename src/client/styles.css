@@ -11019,12 +11019,15 @@ a.camp-level-button {
   white-space: pre;
 }
 
-/* The chat's one hint of where to set the account's name, over the line
-   to write in. */
+/* The chat's one hint of where to set the account's name, after the newest
+   message. */
+.chat-hint-place:empty {
+  display: none;
+}
+
 .chat-account-hint {
   display: grid;
   gap: 10px;
-  margin-bottom: 8px;
 }
 
 /* The account name's window: the rules under the field. */

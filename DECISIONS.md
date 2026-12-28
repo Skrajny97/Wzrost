@@ -24689,6 +24689,10 @@ Autor (28.12.2026): „Labirynt może zależeć nie tyle od siły drużyny co by
 11. **Gdzie jeszcze liczy się, kto walczy** (nie zmienione, do decyzji autora): walki zdarzeń po wyprawie, zdarzenia drużynowe i Postrach Krainy mają dwie tabele, `alone` i `together`, więc ten sam stwór jest dla samotnej postaci słabszy niż dla postaci z towarzyszami (ok. 1,6 raza na 100. poziomie, 2,3 raza od 238., a w zdarzeniach drużynowych do 3,5 raza). Pasek HP bossów Leża i strażników Podboju rośnie z tym, jak mocno biją członkowie gildii.
 12. **Testy:** `test/labyrinth.test.js` („the same creatures for every party of a class level”), `test/one-strength.test.js`, `test/towers.test.js`, `test/labyrinth-first-level.test.js` (od 80. poziomu z jednym albo dwoma towarzyszami, bo sam prawie nikt tam nie chodzi). Moc bez umiejętności formy (`bare` w `gearPower` i `companionPower`) była tylko dla `towerHelp`, więc też jej nie ma.
 
+## Czat: podpowiedź o nazwie konta nie zasłania wiadomości (28.12.2026, po 0.8.100)
+
+Jednorazowa podpowiedź „Nowość: nazwa konta…” (832 A) była przyklejona nad polem do pisania. Na małym telefonie (320 × 568) i w niskim oknie na komputerze (1366 px przy powiększeniu 125%) zasłaniała wszystkie wiadomości, dopóki gracz nie stuknął „Rozumiem” albo „Ustaw teraz”. Teraz stoi pod najnowszą wiadomością i odjeżdża razem z nimi przy przewijaniu. Czat otwiera się na samym dole, więc widać ją tak jak dotąd. Znalazło to rozszerzone sprawdzenie układu.
+
 ## Czat: pierwszy wiersz wiadomości zawsze jeden (28.12.2026, od 0.8.100)
 
 Autor pokazał kanał Administracja na telefonie: „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”. Od 27.12.2026 to, co się nie mieściło obok imienia, spadało do drugiego wiersza, żeby imię moderatora nie kończyło się na jednej literze. Spadała godzina, bo przy starszej wiadomości stoi z datą.
