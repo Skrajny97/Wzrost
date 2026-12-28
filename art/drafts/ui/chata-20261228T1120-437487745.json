@@ -1,0 +1,14 @@
+{
+  "id": "chata",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small cosy old slavic log cabin seen from the front with a little of its right side, a steep brown wooden shingle roof with a bright edge and two crossed boards at the top of its gable, a short grey stone chimney, walls of a few thick round warm brown logs with a stack of log ends at the corner, one dark plank door in the middle and one big window glowing warm yellow beside it, very simple big shapes readable at a very small size, the house alone, no ground, no grass, no snow, no trees, no smoke, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023649800055185955
+  },
+  "images": 1
+}
