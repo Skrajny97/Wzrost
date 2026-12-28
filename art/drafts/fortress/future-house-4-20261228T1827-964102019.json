@@ -1,0 +1,23 @@
+{
+  "id": "future-house-4",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a sci-fi base builder game, bright vivid colours, crisp dark outlines, a single isolated object on a plain background, part of a high-tech camp of the future inside a steel-walled compound, made of grey and white steel plates, dark machinery, glass and glowing cyan neon lights, standing directly on the floor with no floor tile, base or platform under it, no people and no figures, the fourth stage of a traveller's own home in the camp of the future: a tall steel house with an attic and, built on to its right side, a lower one-storey steel annexe with a solar roof of its own, a high steep roof with one small dormer window, a glass balcony under the gable, a porch with a solar roof and steel steps, a small green bush in a white pot by the wall, walls of light grey and white riveted steel plates with dark seams, vents and small cables, a gabled roof of dark blue solar panels in a steel frame with thin glowing cyan edges, a dark steel vent pipe with a glowing cyan ring in place of a chimney, a thin antenna, warm yellow light in the windows, a narrow yellow and black hazard stripe low on the wall, a cosy home and not a factory, built of steel, glass and neon only, no wood, no stone, no cloth, the whole house inside the picture",
+  "style": "src/client/art/camp-future/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/camp-board/future-house-4.png",
+      "usage": "this same house at this very stage as it stands on another board of the game: keep its idea, its parts and where they are, its proportions and its angle, and draw it anew with many more details of steel, glass and glowing cyan neon, in the pixel style of the other picture"
+    },
+    {
+      "path": "src/client/art/camp-future/quarters-3.png",
+      "usage": "a building of the camp of the future that stands beside this house: the same materials, colours, outlines, amount of detail and pixel style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08043977138731215
+  },
+  "images": 4
+}
