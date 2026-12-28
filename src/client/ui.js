@@ -130,7 +130,7 @@ export function messageStamp(at) {
 // The role by a name in the chat, „(admin)” or „(moderator)”, which is „(mod)” in
 // a narrow line (styles.css, .chat-role-rest).
 export const chatRole = (role) =>
-  role && h('span', { class: `chat-role chat-role--${role}` }, role === 'moderator' ? ['(mod', h('span', { class: 'chat-role-rest', text: 'erator' }), ')'] : `(${role})`);
+  role && h('span', { class: `chat-role chat-role--${role}` }, role === 'moderator' ? ['(', role.slice(0, 3), h('span', { class: 'chat-role-rest', text: role.slice(3) }), ')'] : `(${role})`);
 
 // A character's name in its frame's colour, with a soft glow (the Sklep
 // Systemu's "Kolor imienia jak ramka"), wherever its guild's tag goes with

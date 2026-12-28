@@ -1599,7 +1599,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light', 'frame-gate', 'bg-heart'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light', 'frame-gate', 'bg-heart', 'frame-carved-beam'],
   },
   // What the Aura Szczeliny (Najazdy) moves about the figure: its shards,
   // four of them a row each in six pictures of a turn (12 × 16), from

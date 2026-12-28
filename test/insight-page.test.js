@@ -104,6 +104,35 @@ describe('Rozmowy z autorem na stronie', () => {
     assert.equal(button(lapsed.screen, 'Pokaż starsze'), undefined);
   });
 
+  // The author, 28.12.2026 (3761): „gracze mogli tylko w Pomysłach tworzyć tematy,
+  // w Zapowiedziach i Głosowaniach nie”.
+  test('a subscriber begins something only in the Pomysły; the Zapowiedzi and the votes, empty or not, have no button of that, and the author has one in each', async () => {
+    const lists = [[{}, 'Nowy temat'], [{ page: 'zapowiedzi' }, 'Nowa zapowiedź'], [{ page: 'glosowania' }, 'Nowe głosowanie']];
+    const rules = { title: { min: 3, max: 80 }, words: 500, choices: { min: 2, max: 4 }, days: { min: 1, max: 14 }, scenes: ['art/places/arena'] };
+    const say = (me, topics, votes, make) => {
+      answers['/api/insight/talks?section=ideas'] = { section: 'ideas', topics, next: null, waits: {}, me: { ...me, opens: true } };
+      answers['/api/insight/talks?section=news'] = { section: 'news', topics, next: null, waits: {}, me: { ...me, opens: me.author } };
+      answers['/api/insight/votes'] = { votes, waits: {}, me, ...(make && { make }) };
+    };
+    for (const [topics, votes] of [[[], []], [[TOPIC], [VOTE]]]) {
+      say(ME, topics, votes);
+      const shown = [];
+      for (const [params] of lists) {
+        const { screen, all } = await open(params);
+        shown.push(all('thread-add').map((node) => node.textContent));
+        for (const words of ['Nowa zapowiedź', 'Nowe głosowanie']) assert.ok(!screen.textContent.includes(words), `${words}: ${screen.textContent}`);
+      }
+      assert.deepEqual(shown, [['Nowy temat'], [], []]);
+      say(AUTHOR, topics, votes, rules);
+      for (const [params, words] of lists) assert.deepEqual((await open(params)).all('thread-add').map((node) => node.textContent), [words]);
+    }
+    // An empty list says what it waits for, in the look of the page.
+    say(ME, [], []);
+    const empty = [];
+    for (const [params] of lists) empty.push((await open(params)).all('insight-none').map((node) => node.textContent.replaceAll('\u00a0', ' ')).join());
+    assert.deepEqual(empty, ['Nie ma jeszcze tematówZacznij od swojego pomysłu.', 'Nie ma jeszcze zapowiedziGdy autor coś zapowie, zobaczysz to tutaj.', 'Nie ma jeszcze głosowańPierwsze pojawi się, gdy autor zacznie nowy moduł.']);
+  });
+
   test('a topic: the author in gold without a name, the line over what is new, and an answer sent after the last post', async () => {
     const { screen, all, text } = await open({ page: 'temat', id: '5' });
     assert.match(text(), /Radomirawczoraj, \d+:\d\d.*Staw stoi w Obozie\..*Autor grydziś, \d+:\d\d.*Podoba mi się\..*Nowe odpowiedzi.*Mirogniew\(moderator\)dziś, \d+:\d\dKarp i szczupak\./);

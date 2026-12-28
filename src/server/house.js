@@ -8,20 +8,24 @@
 // Konta's too (at-hand.js); a build called off gives everything back. A look is
 // bought once and then changed freely. The guests are kept as the first look of
 // a day drew them, so nothing changes them, and each is answered once. What
-// others see of a house, and the Świetlica, is in house-visits.js.
+// others see of a house, and the Świetlica, is in house-visits.js. The Wystrój
+// brings more Punkty Czasu a day, and at its steps better guests and gifts, each
+// taken once (data/house.json, decor; the author, 28.12.2026).
 //
 // A house has a row of its own (`houses`) from the first look at it once it
 // stands, read in one go with its character. Every change is one batch that
 // holds only while the house, and the character where it pays or gets
 // something, are as read (atomic.js), so two taps at once do one thing.
 
-import { atticFind, atticItem } from '../engine/house-attic.js';
+import { atticFind, atticItem, houseItem } from '../engine/house-attic.js';
 import { exchangeDrops, exchangeGrowth, knownGoods, withGuests } from '../engine/house-guests.js';
 import {
   beginBuild,
   buildBlock,
   cellarKeeps,
   dayPoints,
+  giftsOf,
+  givenAt,
   hasLook,
   houseDecor,
   houseFrom,
@@ -41,10 +45,11 @@ import {
   visitsCounted,
   wallBlock,
   wallPlaces,
+  withGift,
   withLook,
   withLookBought,
 } from '../engine/house.js';
-import { buildMinutes, buildingLevel, campLevel, gearKey, goodStock, heldTrophies, itemName, laterPeriod, missingFor, newestTrophies, parseStack, plannedLevel, questPeriod, samePeriod, upgradeCost, wantsOf } from '../engine/index.js';
+import { achievementOf, buildMinutes, buildingLevel, campLevel, canUse, gearKey, goodStock, heldTrophies, itemName, laterPeriod, missingFor, newestTrophies, parseStack, plannedLevel, questPeriod, samePeriod, titleOf, upgradeCost, wantsOf } from '../engine/index.js';
 import { decimalText } from '../engine/text.js';
 import { itemInserts } from './arena-rewards.js';
 import { goodsAtHand } from './at-hand.js';
@@ -52,6 +57,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, cardsDropFor, sourceCards } from './cards.js';
 import { bagCapacityOf, bagPlaces, buildQueue, characterView, equippedItems, keptAndLoaded, knowingCharacter, loadPlayer, requirePlayer, settlementGoods, walletOf } from './characters.js';
 import { content } from './content.js';
+import { cosmeticsOfRow } from './cosmetics.js';
 import { houseOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
@@ -80,7 +86,7 @@ export async function houseReady(db, now) {
 }
 
 // A refusal by the name of its text (texts.errors in the data).
-const STATUS = { locked: 403, no_house: 404, no_entry: 404, no_book: 403, invalid_room: 400, invalid_look: 400, invalid_wall: 400, invalid_answer: 400 };
+const STATUS = { locked: 403, no_house: 404, no_entry: 404, no_book: 403, invalid_room: 400, invalid_look: 400, invalid_wall: 400, invalid_answer: 400, invalid_gift: 400 };
 export const refused = (code, vars = {}) => new ApiError(STATUS[code] ?? 409, code, rules().texts.errors[code].replace(/\{(\w+)\}/g, (whole, name) => vars[name] ?? whole));
 // The same for a Block of the engine, or nothing for none.
 function allowed(block) {
@@ -90,6 +96,14 @@ function allowed(block) {
 const trophiesOf = (row) => heldTrophies(JSON.parse(row.discovered ?? '{}'), content());
 // The Wystrój of a house with the trophies its character holds.
 const decorOf = (house, row) => houseDecor(house, trophiesOf(row).length, content());
+// The gifts of so much Wystrój, taken, waiting or to come (giftsOf in the engine).
+function giftsNow(house, decor, row) {
+  const titles = JSON.parse(row.achievements ?? '{}');
+  const { owned } = cosmeticsOfRow(row);
+  return giftsOf(house, decor, ({ achievement, cosmetic }) => Boolean(titles[achievement]) || owned.includes(cosmetic), content());
+}
+// Whom an item of the house is for (Wearer in the engine).
+const wearerOf = (player) => ({ level: player.row.level, classId: gearKey(player.row.class_id, player.row.evolution, content()), classLevel: player.row.class_level, wornSlots: equippedItems(player).map((worn) => worn.slot) });
 
 // ---- The house as it is now ----
 
@@ -235,7 +249,8 @@ const slotView = (house) => (slot) => ({
   name: slot.name,
   worn: slot.worn,
   put: slot.put,
-  looks: slot.looks.map((look) => ({ id: look.id, name: look.name, cost: look.cost ?? null, decor: lookDecor(look, content()), owned: hasLook(house, slot, look), worn: lookShown(house, slot) === look.id })),
+  // `gift`: the Wystrój a look is given at, which is never sold.
+  looks: slot.looks.map((look) => ({ id: look.id, name: look.name, cost: look.cost ?? null, decor: lookDecor(look, content()), owned: hasLook(house, slot, look), worn: lookShown(house, slot) === look.id, ...(look.gift && { gift: givenAt(slot.id, look.id, content()) }) })),
 });
 
 const goodView = ({ kind, key, count }) => ({ kind, key, name: goodLabel({ kind, key }), count, ...(kind === 'material' && { rarity: parseStack(key).rarityId }) });
@@ -282,44 +297,69 @@ function findView({ kind, key, count }) {
   return goodView({ kind, key, count });
 }
 
+// What the Wystrój gives (house-decor.js on the page): the day's Punkty Czasu,
+// those of the house's level and those of the Wystrój, one for each whole `each`;
+// and its steps in order, each with the guests who begin to look in or a gift.
+// The outline of an item not drawn yet is the best weapon the character can hold.
+function givesView(house, decor, row) {
+  const gifts = giftsNow(house, decor, row).map(({ id, at, name, timePoints, slot, look, rarity, cosmetic, achievement, taken, waits }) => {
+    const step = (kind, more) => ({ at, gift: { id, kind, ...more, taken, waits } });
+    if (timePoints) return step('time', { count: timePoints });
+    if (look) return step('look', { name, slot, look });
+    if (cosmetic) return step('frame', { name: name.replace('{name}', content().cosmeticsById[cosmetic].name), look: cosmetic });
+    if (achievement) return step('title', { name: name.replace('{title}', titleOf(achievementOf(achievement, content()), row.appearance)) });
+    const gear = gearKey(row.class_id, row.evolution, content());
+    return step('item', { name, color: content().raritiesById[rarity].color, look: content().bases.findLast((base) => base.slot === 'weapon' && canUse(base.id, gear, content(), row.class_level))?.id });
+  });
+  const guests = [...new Set(rules().guests.map((guest) => guest.from))].filter((at) => at > 0).map((at) => ({ at, guests: rules().guests.filter((guest) => guest.from === at).map(({ id, name }) => ({ id, name })) }));
+  const { house: own, decor: more } = dayPoints(house.level, decor, content());
+  return { daily: { house: own, decor: more, each: rules().decor.each }, steps: [...guests, ...gifts].sort((a, b) => a.at - b.at) };
+}
+
 // From when there is something to do in the house (`houseNews`), for the dot on
-// the Obóz's tab: { guest, points, attic }, each 0 while it waits, else the
-// moment it does, or null for never. Before the house stands, nothing; one that
-// is being built has its guest and its Punkty Czasu from the build's end on. With
-// them the look of the whole house (`look`), for the camp's board.
-function newsOf(house, built, now) {
+// the Obóz's tab: { guest, points, attic, gifts }, each 0 while it waits, else the
+// moment it does, or null for never (the next gift comes with the Wystrój, not
+// with the time). Before the house stands, nothing; one that is being built has
+// its guest and its Punkty Czasu from the build's end on. With them the look of
+// the whole house (`look`), for the camp's board.
+function newsOf(house, decor, { row, buildings }, now) {
   const look = lookShown(house, wholeSlot());
-  if (house.level < 1) return { guest: built?.endsAt ?? null, points: built?.endsAt ?? null, attic: null, look };
+  const { endsAt = null } = buildings[HOUSE] ?? {};
+  if (house.level < 1) return { guest: endsAt, points: endsAt, attic: null, gifts: null, look };
   const [day, week] = [today(now), thisWeek(now)];
   const come = house.guests.some((guest) => guest.day === day.key || laterPeriod(guest.day, day.key));
   return {
     guest: !come || waitingGuests(house).length > 0 ? 0 : day.endsAt,
     points: samePeriod(house.points, day.key) ? day.endsAt : 0,
     attic: levelOf(house, 'attic', content()) < 1 ? null : samePeriod(house.attic?.week, week.key) ? week.endsAt : 0,
+    gifts: giftsNow(house, decor, row).some((gift) => gift.waits) ? 0 : null,
     look,
   };
 }
 // The same with every answer about the character (playerStatements in
-// characters.js), in the one question of a request, only where HOUSE is on.
-export const houseNewsSql = (id) => (houseOn() ? `, (SELECT state FROM houses WHERE character_id = ${id}) AS house` : '');
-export function houseNews({ house, buildings }, now) {
-  const built = buildings[HOUSE];
-  return newsOf(houseFrom(house && JSON.parse(house), buildingLevel(built, now), now), built, now);
+// characters.js), in the one question of a request, only where HOUSE is on: its
+// house as kept (`player.house`).
+export const houseNewsSql = (id) => (houseOn() ? `, (SELECT json_object('state', state, 'decor', decor) FROM houses WHERE character_id = ${id}) AS house` : '');
+const keptOf = ({ house }) => (house ? JSON.parse(house) : { state: null, decor: 0 });
+export function houseNews(player, now) {
+  const { state, decor } = keptOf(player);
+  return newsOf(houseFrom(state && JSON.parse(state), buildingLevel(player.buildings[HOUSE], now), now), decor, player, now);
 }
 
 // The player's own house: what of it stands, and what waits in it.
 function houseView(player, { house, decor, likes }, now) {
-  const { points, attic } = newsOf(house, null, now);
+  const { points, attic } = newsOf(house, decor, player, now);
   return {
     level: house.level,
     decor,
+    gives: givesView(house, decor, player.row),
     likes,
     rooms: roomsOf(house, content()).map((room) => roomView(house, room)),
     build: house.build,
     looks: looksOf(house),
     slots: slotsOf(house, content()).map(slotView(house)),
     guests: guestsView(house, player, now),
-    points: { count: dayPoints(house.level, content()), at: points },
+    points: { count: dayPoints(house.level, decor, content()).count, at: points },
     attic: attic === null ? null : { at: attic, found: house.attic && samePeriod(house.attic.week, thisWeek(now).key) ? findView(house.attic) : null },
     visits: visitsCounted(house, content()),
     trophies: trophiesView(house, trophiesOf(player.row).length),
@@ -327,14 +367,14 @@ function houseView(player, { house, decor, likes }, now) {
 }
 
 // What every answer of the house says of it.
-const told = (player, read, now) => ({ house: houseView(player, read, now), houseNews: newsOf(read.house, player.buildings[HOUSE], now) });
+const told = (player, read, now) => ({ house: houseView(player, read, now), houseNews: newsOf(read.house, read.decor, player, now) });
 
 // The whole house among the buildings of the camp, as the camp's own screen has
 // them (campView in characters.js), or null where the character has none yet:
 // what it gives, and what comes with the next level, in words.
 export function houseBuilding(player, now) {
   if (!houseOn() || !rowUnlocked(HOUSE, player.row)) return null;
-  const { building, points } = rules();
+  const { building } = rules();
   const queue = buildQueue(player.row);
   const level = buildingLevel(player.buildings[HOUSE], now);
   const planned = plannedLevel(building, player.buildings, queue);
@@ -345,7 +385,7 @@ export function houseBuilding(player, now) {
     description: building.description,
     level,
     maxLevel: building.maxLevel,
-    effect: level > 0 ? building.gives.replace('{value}', String(points[level - 1])) : null,
+    effect: level > 0 ? building.gives.replace('{value}', String(dayPoints(level, keptOf(player).decor, content()).count)) : null,
     next: next && { level: next, effect: building.adds[next - 1], minutes: buildMinutes(building, next, plannedLevel(content().camp, player.buildings, queue), content()), cost: upgradeCost(building, next) },
     queued: queue.filter((entry) => entry.buildingId === HOUSE).map((entry) => entry.level),
   };
@@ -455,7 +495,7 @@ export async function takePoints(context) {
   const { house } = at.read;
   const day = today(context.now).key;
   if (samePeriod(house.points, day)) throw refused('points_taken');
-  const points = dayPoints(house.level, content());
+  const points = dayPoints(house.level, at.read.decor, content()).count;
   return gained(context, at, { ...house, points: day }, [at.db.prepare('UPDATE characters SET time_points = time_points + ?, version = version + 1 WHERE id = ?').bind(points, at.row.id)], { points });
 }
 
@@ -506,11 +546,37 @@ export async function searchAttic(context) {
   }
   if (find.kind === 'item') {
     if (bagPlaces(player) >= bagCapacityOf(player, now)) throw refused('bag_full');
-    const item = atticItem({ ...whose, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, wornSlots: equippedItems(player).map((worn) => worn.slot) }, content());
+    const item = atticItem({ id: row.id, week, ...wearerOf(player) }, content());
     const found = { kind: 'item', key: item.rarity, count: 1 };
     return searched(found, [goodsMoved(db, row.id, []), ...itemInserts(db, row, item, now)], { ...findView(found), name: itemName(item, content()) });
   }
   return searched(find, [goodsMoved(db, row.id, [find])], findView(find));
+}
+
+// POST /api/house/gift { gift }: a gift of the Wystrój that waits, once and for
+// good: Punkty Czasu; a look, to be put on like a bought one; an item drawn for
+// the character as it is now, into the bag, which has to have room for it; an
+// ornament, as bought in the Sklep Systemu; or a title, as claimed among the
+// Osiągnięcia, so that it can be worn at once.
+export async function takeGift(context) {
+  const at = await atHouse(context);
+  const { db, player, row, read } = at;
+  const { now } = context;
+  const { gift: id } = await readJson(context.request);
+  const gift = giftsNow(read.house, read.decor, row).find((one) => one.id === id);
+  if (!gift) throw refused('invalid_gift');
+  if (gift.taken) throw refused('gift_taken');
+  if (!gift.waits) throw refused('gift_early', { decor: gift.at });
+  const item = gift.rarity ? houseItem({ seed: `${row.id}:house-gift:${gift.id}`, rarity: gift.rarity, ...wearerOf(player) }, content()) : null;
+  if (item && bagPlaces(player) >= bagCapacityOf(player, now)) throw refused('gift_bag_full');
+  const also = [];
+  if (gift.timePoints) also.push({ sql: 'time_points = time_points + ?', binds: [gift.timePoints] });
+  if (gift.cosmetic) {
+    const cosmetics = cosmeticsOfRow(row);
+    also.push({ sql: 'cosmetics = ?', binds: [JSON.stringify({ ...cosmetics, owned: [...cosmetics.owned, gift.cosmetic] })] });
+  }
+  if (gift.achievement) also.push({ sql: 'achievements = ?', binds: [JSON.stringify({ ...JSON.parse(row.achievements ?? '{}'), [gift.achievement]: now })] });
+  return gained(context, at, withGift(read.house, gift), [goodsMoved(db, row.id, [], also), ...itemInserts(db, row, item, now)], { gift: { id: gift.id, ...(item && { item: itemName(item, content()) }) } });
 }
 
 // ---- For the rest of the game ----

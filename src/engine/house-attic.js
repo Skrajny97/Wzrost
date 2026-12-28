@@ -70,14 +70,21 @@ export function atticFind({ id, week, level, room, cards = true }, content) {
   return kind === 'card' ? { kind, count: 1 } : rng.pick(atticGoods(kind, { level, room }, content));
 }
 
+/** @typedef {{ level: number, classId: string, classLevel: number, wornSlots?: string[] }} Wearer Whom an item is for: its level, its class with the form's gear and the slots it wears. */
+
 /**
- * The item of a week whose find is one: of the character's class, level and a
- * slot it wears, the empty ones first, always of the rarity of the data.
- * @param {{ id: number | string, week: string, level: number, classId: string, classLevel: number, wornSlots?: string[] }} whose
+ * An item of a rarity from the house: of the character's class, level and a slot
+ * it wears, the empty ones first, the same for the same `seed`.
+ * @param {Wearer & { seed: string, rarity: string }} whose
  * @param {Content} content
  * @returns {Record<string, any>}
  */
-export function atticItem({ id, week, level, classId, classLevel, wornSlots = [] }, content) {
-  const { rarity: rarityId } = content.house.attic.legendary;
-  return randomItem(level, createRng(`${id}:${week}:attic-item`), content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots) }));
-}
+export const houseItem = ({ seed, rarity: rarityId, level, classId, classLevel, wornSlots = [] }, content) =>
+  randomItem(level, createRng(seed), content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots) }));
+
+/**
+ * The item of a week whose find is one, always of the rarity of the data.
+ * @param {Wearer & { id: number | string, week: string }} whose
+ * @param {Content} content
+ */
+export const atticItem = ({ id, week, ...wearer }, content) => houseItem({ ...wearer, seed: `${id}:${week}:attic-item`, rarity: content.house.attic.legendary.rarity }, content);

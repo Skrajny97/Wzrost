@@ -28,6 +28,7 @@ import { rewardGoodArt } from '../goods.js';
 import { leaveView, swapView } from '../history.js';
 import { HOUSE, paintLook, shapeOf } from '../house-art.js';
 import { commonParts, guestBook, signForm } from '../house-common.js';
+import { decorWindow, giftDot } from '../house-decor.js';
 import { housePicture, houseScene } from '../house-scene.js';
 import { wallParts } from '../house-wall.js';
 import { t } from '../i18n.js';
@@ -172,7 +173,7 @@ function mountOwn(container) {
           house.likes > 0 && [' ', h('span', { class: 'house-likes', title: t('Podoba mi się: {count}', { count: likes }) }, icon('heart', { size: 15 }), likes)],
         ],
         leave,
-        h('span', { class: 'house-badge' }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) })),
+        h('button', { type: 'button', class: 'house-badge house-badge--open', 'aria-haspopup': 'dialog', onClick: () => decorSheet() }, t('Wystrój'), ' ', h('strong', { text: formatNumber(house.decor) }), giftsWait() ? giftDot() : icon('chevron', { size: 14 })),
       ),
       view.element,
       raising,
@@ -218,6 +219,27 @@ function mountOwn(container) {
     const { points } = await act('points');
     playSound('collect');
     toast(t('Odebrano: {points}.', { points: countOf(points, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }));
+  }
+
+  // ---- the Wystrój ----
+
+  const giftsWait = () => Boolean(house.gives?.steps.some((step) => step.gift?.waits));
+
+  // What it gives and the road of its steps (house-decor.js), at the step `at`.
+  function decorSheet(at = null) {
+    if (!house.gives) return;
+    const see = (slot) => looksSheet(house.slots.find((one) => one.id === slot).room, slot);
+    openSheet(decorWindow({ decor: house.decor, ...house.gives, at, take: takeGift, see }));
+  }
+
+  // What goes to the counts or to the bag is told at once; a look, an ornament or
+  // a title by the window, which says where it is.
+  async function takeGift({ at, gift }) {
+    const { gift: got } = await act('gift', { gift: gift.id });
+    playSound(got.item ? 'chest' : 'collect');
+    if (gift.count) toast(t('Odebrano: {points}.', { points: countOf(gift.count, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }));
+    if (got.item) toast(t('{name}: w plecaku.', { name: got.item }));
+    decorSheet(at);
   }
 
   // ---- the whole house ----
@@ -419,10 +441,12 @@ function mountOwn(container) {
         if (list.isConnected) showSlot(slotId);
       });
     }
-    // What a look costs, or that it is the player's.
+    // What a look costs, or that it is the player's; one that is never sold leads to
+    // the Wystrój that gives it.
     function offer(slot, look, mine) {
       if (look.worn) return h('span', { class: 'house-look-own', text: slot.worn });
       if (look.owned) return h('button', { type: 'button', class: 'house-look-put', text: slot.put, 'aria-label': `${slot.put}: ${look.name}`, onClick: () => choose(look) });
+      if (look.gift) return h('button', { type: 'button', class: 'house-look-price house-look-gift', 'aria-haspopup': 'dialog', onClick: () => decorSheet(look.gift) }, look.gift <= house.decor ? t('Odbierz') : t('Za {decor} Wystroju', { decor: formatNumber(look.gift) }));
       return h(
         'button',
         { type: 'button', class: 'house-look-price', 'aria-label': t('Kup: {name}', { name: look.name }), onClick: () => buyLook(roomId, slot, look) },
@@ -468,7 +492,7 @@ function mountOwn(container) {
       // [Nowy Obóz]
       !roomId && state.content.campBoard && state.character.campStyle && h('p', { class: 'house-note', text: t('Twój Obóz ma teraz inny wygląd i Chata na planszy do niego pasuje. Ten wybrany tutaj zobaczysz w zwykłym Obozie.') }),
       // [/Nowy Obóz]
-      h('p', { class: 'house-note', text: t('Każdy nowy wygląd na stałe podnosi Wystrój.') }),
+      h('p', { class: 'house-note', text: t('Każdy kupiony wygląd na stałe podnosi Wystrój.') }),
     );
     showSlot(slotId);
   }
