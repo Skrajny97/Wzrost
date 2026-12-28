@@ -149,6 +149,25 @@ export function beginBuild(house, roomId, now, content) {
 }
 
 /**
+ * The house with Punkty Czasu spent on the build under way, one a minute of what it
+ * has left, at most `available` of them: it ends so much sooner, and its room is
+ * raised at once when they pay for all of it.
+ * @param {House & { build: Build }} house
+ * @param {number} now
+ * @param {number} available
+ * @returns {{ spent: number, house: House }}
+ */
+export function buildSkipped(house, now, available) {
+  const { build } = house;
+  const left = build.endsAt - now;
+  const minutes = Math.ceil(left / 60000);
+  const spent = Math.min(minutes, available);
+  const sooner = spent === minutes ? left : spent * 60000;
+  const moved = { ...house, build: { ...build, startedAt: build.startedAt - sooner, endsAt: build.endsAt - sooner } };
+  return { spent, house: houseFrom(moved, house.level, now) };
+}
+
+/**
  * The Punkty Czasu a house of this level and this Wystrój gives in a day, for
  * each of the two: by the level, and one for every whole `each` of the Wystrój.
  * Nothing before the house stands.

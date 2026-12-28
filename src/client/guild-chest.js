@@ -28,14 +28,14 @@
 // { unmount() }, which takes it away.
 
 import { amountPick } from './amount-pick.js';
-import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite } from './art.js';
+import { materialSprite } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
-import { materialIcon, materialTitle } from './craft-table.js';
+import { materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, formatPocket } from './format.js';
-import { rewardGoodArt } from './goods.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
+import { dishesApart, goodArt, pocketRow, POCKET_ART, tileGroups } from './pockets.js';
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { thingFacts } from './thing-card.js';
@@ -81,12 +81,12 @@ function keepTools(tools) {
 // page is open.
 const POCKETS = [
   { id: 'items', name: 'Przedmioty', art: () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' }) },
-  { id: 'materials', name: 'Materiały', kinds: ['material'], art: () => materialSprite('material:unique') },
-  { id: 'parts', name: 'Części i zwoje', kinds: ['part', 'scroll'], art: () => materialIcon('scraps') },
-  { id: 'herbs', name: 'Zioła', kinds: ['herb'], art: () => herbSprite('nettle') },
-  { id: 'potions', name: 'Mikstury', kinds: ['potion'], art: () => potionSprite('healing') },
-  { id: 'minerals', name: 'Minerały', kinds: ['mineral'], art: () => mineralSprite('quartz') },
-  { id: 'pantry', name: 'Spiżarnia', kinds: ['pantry'], art: () => pantrySprite('roach') },
+  { id: 'materials', name: 'Materiały', kinds: ['material'], art: POCKET_ART.material },
+  { id: 'parts', name: 'Części i zwoje', kinds: ['part', 'scroll'], art: POCKET_ART.part },
+  { id: 'herbs', name: 'Zioła', kinds: ['herb'], art: POCKET_ART.herb },
+  { id: 'potions', name: 'Mikstury', kinds: ['potion'], art: POCKET_ART.potion },
+  { id: 'minerals', name: 'Minerały', kinds: ['mineral'], art: POCKET_ART.mineral },
+  { id: 'pantry', name: 'Spiżarnia', kinds: ['pantry'], art: POCKET_ART.pantry },
 ];
 let pocket = 'items';
 
@@ -106,8 +106,6 @@ function ownGoods(kind) {
     .filter((one) => one.count > 0)
     .map(({ id, key = id, name, count, color, group }) => ({ kind, key, name, count, color, group }));
 }
-
-const goodArt = ({ kind, key }, size = 24) => (kind === 'material' ? materialIcon(key, size) : rewardGoodArt({ kind, id: key }, size));
 
 export function mountGuildChest(container) {
   let view = null;
@@ -279,66 +277,28 @@ export function mountGuildChest(container) {
   // something waits for this character; the chosen one named under them.
   function pocketsPart() {
     const { items, goods, count, capacity } = view;
-    return [
-      h(
-        'div',
-        { class: 'bag-pockets guild-stash-pockets', role: 'group', 'aria-label': t('Kieszenie Skrzyni Gildii') },
-        POCKETS.map(({ id, name, kinds, art }) => {
-          const inside = kinds ? goods.filter((stack) => kinds.includes(stack.kind)) : items;
-          const amount = kinds ? inside.reduce((sum, stack) => sum + stack.count, 0) : count;
-          return h(
-            'button',
-            {
-              type: 'button',
-              class: 'bag-pocket',
-              'aria-pressed': String(pocket === id),
-              'aria-label': `${t(name)}: ${formatNumber(amount)}`,
-              onClick: () => {
-                pocket = id;
-                render();
-              },
-            },
-            h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art()),
-            h('span', { class: 'bag-pocket-count' }, kinds ? formatPocket(amount) : [`${formatNumber(amount)}/`, h('wbr'), formatNumber(capacity)]),
-            inside.some((one) => one.forYou) && h('span', { class: 'guild-stash-pocket-dot', role: 'img', 'aria-label': t('czeka na Ciebie') }),
-          );
-        }),
-      ),
-      h('p', { class: 'bag-pocket-caption', text: t(POCKETS.find(({ id }) => id === pocket).name) }),
-    ];
+    return pocketRow({
+      pockets: POCKETS.map(({ id, name, kinds, art }) => {
+        const inside = kinds ? goods.filter((stack) => kinds.includes(stack.kind)) : items;
+        const amount = kinds ? inside.reduce((sum, stack) => sum + stack.count, 0) : count;
+        return {
+          id,
+          name: t(name),
+          art,
+          words: formatNumber(amount),
+          count: kinds ? formatPocket(amount) : [`${formatNumber(amount)}/`, h('wbr'), formatNumber(capacity)],
+          mark: inside.some((one) => one.forYou) && h('span', { class: 'guild-stash-pocket-dot', role: 'img', 'aria-label': t('czeka na Ciebie') }),
+        };
+      }),
+      chosen: pocket,
+      label: t('Kieszenie Skrzyni Gildii'),
+      look: 'guild-stash-pockets',
+      onPick: (id) => {
+        pocket = id;
+        render();
+      },
+    });
   }
-
-  // A good's tile, as in the bag: its picture, its rarity's frame and how
-  // many.
-  const tileOf = (good, onClick) =>
-    h(
-      'li',
-      {},
-      h(
-        'button',
-        {
-          type: 'button',
-          class: `slot slot--bag${good.kind === 'pantry' ? ' slot--pantry' : ''}`,
-          vars: good.color ? { '--rarity': good.color } : undefined,
-          title: good.name,
-          'aria-label': t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
-          onClick,
-        },
-        goodArt(good),
-        h('span', { class: 'slot-level', text: formatNumber(good.count) }),
-      ),
-    );
-
-  // Tiles under a title each, where there is more than one group of them:
-  // the Spiżarnia's dishes apart from its ingredients, as in the bag.
-  const tileGroups = (groups, onClick) => {
-    const some = groups.filter(([, goods]) => goods.length > 0);
-    return some.map(([title, goods]) => [some.length > 1 && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'bag-grid' }, goods.map((good) => tileOf(good, () => onClick(good))))]);
-  };
-  const dishesApart = (goods) => [
-    [t('Potrawy'), goods.filter((good) => good.group === 'dish')],
-    [t('Składniki'), goods.filter((good) => good.group !== 'dish')],
-  ];
 
   // What of a pocket's goods lies in the chest: for this character first,
   // then for all, then what waits for each other member.

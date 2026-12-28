@@ -88,6 +88,12 @@ export const MODULES = [
     on: (vars) => vars.HOUSE === 'on' || vars.BROTHERHOODS === 'on',
   },
   {
+    // The guild's Tablica in squares and notes (guild-notice-board.js).
+    mark: 'Tablica gildii',
+    on: (vars) => vars.NOTICE_TILES === 'on',
+    media: /^\/art\/(guild-notice\/|squares\/guild-(trials|requests)\.)/,
+  },
+  {
     // The choice of the server (screens/servers.js), once every player has it.
     mark: 'Serwery',
     on: (vars) => vars.SERVERS === 'on',

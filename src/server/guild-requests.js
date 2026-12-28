@@ -24,16 +24,22 @@
 // getting works then too. No line of the System's: the guild's chat has
 // none, and the Kronika tells of the guild's big moments only.
 //
+// All of these goods may be asked for, met before or not (the author, 28.12.2026:
+// „niech wszystko będzie dostępne, bo przecież i tak Skrzynia Gildii i Wymiana i
+// wszędzie nie ma tych ograniczeń w gruncie rzeczy”).
+//
 // Each gift runs as one batch whose first statement fails it unless the
 // request still takes it and the giver still has the pieces: the giver's
 // stack goes down, the asker's up, the request's count, the gift's row and
 // the giver's trial land together or not at all.
 
-import { knownStack, materialView, questPeriod } from '../engine/index.js';
+import { knownStack, materialView, questPeriod, stackKey } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { content } from './content.js';
+import { noticeTilesOn } from './features.js';
+import { lookOf } from './guild-map.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -49,6 +55,8 @@ const COLUMNS = { material: 'materials', herb: 'herbs', potion: 'potions', miner
 const jsonPath = (key) => `$."${key}"`;
 const changed = () => new ApiError(409, 'changed', errors().changed);
 const member = (context) => requireMember(context, errors());
+// What a face is drawn from (lookOf).
+const FACE = ', c.appearance, c.skin, c.evolution, c.cosmetics';
 // The character level both sides ask and give from: the players' Wymiana's (830 A).
 const minLevel = () => content().community.trade.minLevel;
 
@@ -83,28 +91,20 @@ function goodsView(kind, key) {
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
 
-// The goods the character knows, to ask for: those in its Encyklopedia and
-// those it holds, materials first, then herbs, potions and minerals, each
-// by name.
-function knownGoods(row) {
-  const pairs = new Map();
-  const add = (kind, key) => {
-    if (realGood(kind, key)) pairs.set(`${kind}|${key}`, [kind, key]);
+// The goods to ask for, every one the game has: materials first, then herbs, potions,
+// minerals, scrolls and the Spiżarnia's, each by name.
+function goodsToAsk() {
+  const { materials, rarities, herbs, potions, minerals, pantry } = content();
+  const idsOf = (list = []) => list.map(({ id }) => id);
+  const keys = {
+    material: materials.flatMap(({ id }) => idsOf(rarities).map((rarity) => stackKey(id, rarity))),
+    herb: idsOf(herbs),
+    potion: idsOf(potions),
+    mineral: idsOf(minerals),
+    scroll: Object.keys(SCROLL_COLUMNS).filter((key) => scrollById(key)),
+    pantry: idsOf(pantry),
   };
-  for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) {
-    const at = entry.indexOf(':');
-    add(entry.slice(0, at), entry.slice(at + 1));
-  }
-  for (const [kind, column] of Object.entries(COLUMNS)) for (const [key, count] of Object.entries(JSON.parse(row[column] ?? '{}'))) if (count > 0) add(kind, key);
-  // Every scroll may be asked for, held or not: there are only three.
-  for (const scroll of Object.keys(SCROLL_COLUMNS)) add('scroll', scroll);
-  // And every good of the Spiżarnia: it has no Encyklopedia to know it from.
-  for (const good of content().pantry ?? []) add('pantry', good.id);
-  const order = [...Object.keys(COLUMNS).filter((kind) => kind !== 'pantry'), 'scroll', 'pantry'];
-  const rank = (rarity) => content().rarities.findIndex((one) => one.id === rarity);
-  return [...pairs.values()]
-    .map(([kind, key]) => goodsView(kind, key))
-    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name, 'pl') || rank(a.rarity) - rank(b.rarity));
+  return Object.entries(keys).flatMap(([kind, list]) => list.map((key) => goodsView(kind, key)).sort((a, b) => a.name.localeCompare(b.name, 'pl')));
 }
 
 // "3 h 20 min", "20 min": the time until a moment, in whole minutes up.
@@ -146,10 +146,13 @@ export async function requestsView(db, player, guild, now) {
   const { row } = player;
   const { most, waitHours, openHours } = rules();
   const week = questPeriod('weekly', now, content());
+  // Whose face is on a note (NOTICE_TILES): who asks, and who gave.
+  const faces = noticeTilesOn() ? FACE : '';
+  const faceOf = (one) => faces && one.name && { look: lookOf(one) };
   const [open, latest, ranking] = await db.batch([
     db
       .prepare(
-        `SELECT r.*, c.name, c.class_id, c.user_id FROM guild_requests r
+        `SELECT r.*, c.name, c.class_id, c.user_id${faces} FROM guild_requests r
          JOIN characters c ON c.id = r.character_id
          JOIN guild_members m ON m.character_id = r.character_id AND m.guild_id = r.guild_id
          WHERE r.guild_id = ? AND r.state = 'open' AND r.ends_at > ? AND c.level >= ? ORDER BY r.created_at, r.id`,
@@ -173,7 +176,7 @@ export async function requestsView(db, player, guild, now) {
   const gifts = kept
     ? (
         await db
-          .prepare('SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id')
+          .prepare(`SELECT g.id, g.count, g.created_at, g.thanked_at, c.name, c.class_id${faces} FROM guild_gifts g LEFT JOIN characters c ON c.id = g.giver_id WHERE g.request_id = ? ORDER BY g.id`)
           .bind(kept.id)
           .all()
       ).results
@@ -201,6 +204,7 @@ export async function requestsView(db, player, guild, now) {
         characterId: request.character_id,
         name: request.name,
         classId: request.class_id,
+        ...faceOf(request),
         goods: goodsView(request.kind, request.good),
         count: request.count,
         given: request.given,
@@ -222,7 +226,7 @@ export async function requestsView(db, player, guild, now) {
       state: stateOf(shown, now),
       createdAt: shown.created_at,
       endsAt: shown.ends_at,
-      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
+      gifts: gifts.map((gift) => ({ id: gift.id, name: gift.name, classId: gift.class_id, ...faceOf(gift), count: gift.count, at: gift.created_at, thanked: gift.thanked_at !== null })),
     },
     // When this character may ask again: null now; while its request
     // hangs, it is taken back first.
@@ -230,7 +234,8 @@ export async function requestsView(db, player, guild, now) {
     waiting: Boolean(waiting),
     locked,
     asked: toGive.reduce((newest, request) => Math.max(newest, request.created_at, guild.joinedAt), 0),
-    known: knownGoods(row),
+    // (So named since it held what the character knew; pages open for long read it.)
+    known: goodsToAsk(),
     ranking: ranking.results.map((one) => ({ id: one.giver_id, name: one.name, classId: one.class_id, pieces: one.pieces, thanks: one.thanks, own: one.giver_id === row.id })),
     rules: { most, waitHours, openHours, kinds: rules().kinds },
     texts: cardTexts(),

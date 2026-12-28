@@ -76,6 +76,7 @@ let guildDen = false;
 let guildMap = false;
 let guildTeams = false;
 let guildForum = false;
+let noticeTiles = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
@@ -137,6 +138,7 @@ export function readFeatures(env) {
   guildMap = env.GUILD_MAP === 'on';
   guildTeams = env.GUILD_TEAMS === 'on';
   guildForum = env.GUILD_FORUM === 'on';
+  noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
@@ -385,6 +387,14 @@ export const guildTeamsOn = () => guildMapOn() && guildTeams;
 // from version 0.8.99 (the author accepted 3757-1…4). Off, the announcements are
 // on the guild's page alone, as before it; what was written waits.
 export const guildForumOn = () => guildBoard && guildForum;
+// The guild's Tablica in squares and notes, as the Osada's Tablica zleceń
+// (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w
+// kafelkach”; the author, 28.12.2026), in place of its two tabs, where
+// NOTICE_TILES is "on" and the Gildia is a board: in the game from version
+// 0.8.102 (the author accepted 3778–3780 and 3782). No rule or number hangs on
+// it: the answers only say besides what a note shows (a trial's short words, the
+// face of who asks).
+export const noticeTilesOn = () => guildBoard && noticeTiles;
 // The condensed screens of the Eksploracja (src/client/explore-compact.js;
 // DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:
 // „strasznie dużo scrolluje się w wyprawach”): one picture, one thing to do

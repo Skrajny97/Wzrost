@@ -11019,12 +11019,15 @@ a.camp-level-button {
   white-space: pre;
 }
 
-/* The chat's one hint of where to set the account's name, over the line
-   to write in. */
+/* The chat's one hint of where to set the account's name, after the newest
+   message. */
+.chat-hint-place:empty {
+  display: none;
+}
+
 .chat-account-hint {
   display: grid;
   gap: 10px;
-  margin-bottom: 8px;
 }
 
 /* The account name's window: the rules under the field. */
@@ -18598,7 +18601,8 @@ a.settlement-place:active .settlement-place-art-box {
 }
 
 .order-note--day .order-button:not(.order-button--short),
-.order-window--day .order-button {
+.order-window--day .order-button,
+.order-button--gold {
   border-color: #7a4f12;
   background: linear-gradient(#ffe49a, #d29a35);
   color: #3a2408;
@@ -18959,7 +18963,7 @@ a.settlement-place:active .settlement-place-art-box {
 }
 
 /* No planks behind the cross here, only the paper. */
-.sheet-body:has(> .order-swaps) .sheet-close {
+.sheet-body:has(> :is(.order-swaps, .order-window--list)) .sheet-close {
   border-color: #8a6a2c;
   color: #3a2408;
 }
@@ -19091,6 +19095,498 @@ a.settlement-place:active .settlement-place-art-box {
   width: 32px;
   height: 32px;
 }
+
+/* [Tablica gildii] */
+/* The guild's Tablica in squares and notes (guild-notice-board.js, NOTICE_TILES;
+   `notice` is its place on the gród, not the announcements, whose card and window
+   are .notice-card and .notice-window): the notes, places and windows above with
+   what only this one has. Its bar of the week is the Sława's strip (.fame-strip)
+   with a chest over each threshold. */
+.notice-page > p,
+.notice-board p {
+  margin: 0;
+}
+
+/* Who keeps it: the god's head and shoulders, its seal over the corner. */
+.notice-keeper .settlement-resident-bust {
+  position: relative;
+  height: 96px;
+  overflow: visible;
+}
+
+.notice-keeper .god-bust {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.notice-keeper-seal {
+  position: absolute;
+  right: -13px;
+  bottom: -11px;
+}
+
+.notice-keeper-board {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.notice-strip {
+  position: relative;
+  cursor: auto;
+}
+
+/* The bar's name and what comes next, on a line of its own where it does not fit
+   beside; or over the chest that waits, with its button beside them. */
+.notice-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.notice-strip-head--ready {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.notice-strip-head p {
+  margin: 0;
+}
+
+.notice-strip-head .order-do {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.notice-strip-head .order-button {
+  width: auto;
+  min-width: 104px;
+}
+
+.notice-strip .fame-strip-bar {
+  height: 66px;
+  margin: 2px 16px 0 0;
+}
+
+.notice-strip .fame-strip-track {
+  top: 38px;
+}
+
+.notice-strip .fame-strip-mark {
+  top: 36px;
+}
+
+.notice-strip .fame-strip-mark {
+  width: 32px;
+}
+
+.notice-chest {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+}
+
+.notice-chest .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+.notice-chest--ahead .sprite {
+  filter: grayscale(0.7) brightness(0.5);
+}
+
+.notice-chest--opened .sprite {
+  filter: brightness(0.8);
+}
+
+.notice-chest--ready {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 211, 106, 0.55), transparent 70%);
+}
+
+/* The notes two in a row, the finished ones three; on a computer four and six. */
+.notice-board {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.notice-board > * {
+  grid-column: 1 / -1;
+}
+
+.notice-board > .notice-note,
+.notice-board > .notice-place {
+  grid-column: span 3;
+}
+
+.notice-board > .notice-note--done {
+  grid-column: span 2;
+}
+
+.notice-board .notice-note .order-pics {
+  min-height: 0;
+}
+
+/* The bars of a row in one line, however many lines a name takes. */
+.notice-board .notice-note .order-line {
+  flex: 1;
+  grid-template-rows: 1fr;
+  align-content: stretch;
+  align-items: center;
+}
+
+.notice-seal {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+}
+
+.notice-note--locked .order-pic > .sprite {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.order-mark--lock {
+  background: #6b5a3c;
+}
+
+.notice-board > .notice-place {
+  min-height: 0;
+}
+
+.notice-caption {
+  color: #c9b283;
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.notice-board .notice-note--done {
+  padding: 9px 4px 7px;
+}
+
+.notice-note--done .order-face {
+  align-items: center;
+  gap: 5px;
+}
+
+.notice-note--done .order-pics,
+.notice-note--done .order-pic {
+  --pixel: 1;
+}
+
+.notice-note--done .order-name {
+  color: #5d4c33;
+  font-size: 13px;
+}
+
+.notice-note--done .order-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.notice-note--done .order-mark svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* A chest's contents and a line of the day's note in its ink. */
+.order-window .guild-chest {
+  gap: 2px 9px;
+  color: #3a2c14;
+}
+
+.order-window .guild-chest-system {
+  color: #5a3a08;
+}
+
+.notice-wait {
+  color: #5a3a08;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+/* The Prośby's notes: who asks beside the goods, and the frame in the colour of
+   the goods' rarity. */
+.notice-board .order-pic,
+.order-window .order-pic {
+  border-color: var(--rarity, #c0a56a);
+}
+
+.notice-note--ask .order-pics {
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-asker {
+  color: #5d4c33;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.notice-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.notice-page .combat-door-note {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.notice-page .settlement-resident-head {
+  margin-bottom: 0;
+}
+
+.notice-pair small {
+  color: #5a3a08;
+  font-size: 14px;
+}
+
+.order-note--wide.notice-note--own .order-foot {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.notice-gifts,
+.notice-rows,
+.notice-people {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-gift {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-gift-words {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.notice-gift-words :is(b, .chat-name) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.notice-gift-words small {
+  color: #5a3a08;
+  font-size: 13px;
+}
+
+.notice-gift .order-button {
+  width: auto;
+  min-width: 118px;
+}
+
+.notice-ask {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 14px;
+  text-align: left;
+}
+
+.notice-ask .sprite {
+  opacity: 1;
+}
+
+.notice-ask .order-do {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+/* Under a board: what else is there, each a tap away. */
+.notice-ways {
+  display: grid;
+  gap: 8px;
+}
+
+.notice-way {
+  text-align: left;
+}
+
+.notice-way > svg:first-child {
+  flex: none;
+  color: var(--accent);
+}
+
+.notice-way b {
+  display: block;
+}
+
+.notice-way small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* The windows' rows: a chest with what it holds, a name with its number. */
+.notice-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(107, 82, 51, 0.3);
+}
+
+.notice-row .order-pic {
+  --pixel: 1;
+  grid-row: span 2;
+  padding: 4px;
+}
+
+.notice-row .guild-chest {
+  grid-column: 2 / -1;
+}
+
+.notice-row .order-button {
+  width: auto;
+  min-width: 96px;
+}
+
+.notice-row--ahead {
+  opacity: 0.75;
+}
+
+/* The one to open now, golden as the day's note. */
+.notice-row--ready {
+  margin: 0 -8px;
+  padding: 8px;
+  border: 1px solid #f7d982;
+  background: linear-gradient(160deg, #fbe9b4, #e9c76a 60%, #d9ab4b);
+}
+
+.notice-row-state {
+  color: #5d4c33;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.notice-person {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(107, 82, 51, 0.3);
+}
+
+.notice-person b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-person span {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+  color: #5d4c33;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.notice-person--own {
+  margin: 0 -8px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.order-window .chat-name {
+  color: #6b3f06;
+}
+
+.order-window :is(p, h3) {
+  margin: 0;
+}
+
+.order-window .order-button--quiet {
+  border: 1px solid #a58a55;
+  background: none;
+  box-shadow: none;
+  color: #4c3510;
+}
+
+.order-window .order-button--quiet:disabled {
+  opacity: 0.4;
+}
+
+/* Who asks, as large as the goods beside them. */
+.order-stage > .gmap-face {
+  align-self: flex-end;
+  width: 104px;
+  height: 104px;
+  border: 2px solid #7a5a2c;
+}
+
+.order-title .chat-name {
+  font-size: 20px;
+}
+
+/* How many, then the button. */
+.notice-foot {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+}
+
+.notice-steps {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  text-align: center;
+}
+
+.notice-steps .order-button {
+  padding: 0;
+  font-size: 22px;
+}
+
+.notice-steps-count {
+  font-family: var(--font-system);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+:root[data-layout='desktop'] .notice-board {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .notice-board > .order-note--wide {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .notice-ways {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .notice-page .settlement-resident-head {
+  margin-bottom: 8px;
+}
+/* [/Tablica gildii] */
 
 /* The gifts for the standings with the Bractwa over them, till they are
    taken: the goods as pictures with their counts, "Odbierz". */

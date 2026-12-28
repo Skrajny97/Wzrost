@@ -133,6 +133,10 @@
     // "on": the guild's Forum in the Sala Narad (guild-forum.js; 3757-1…4), in
     // the game from version 0.8.99.
     "GUILD_FORUM": "on",
+    // "on": the guild's Tablica in squares and notes, as the Osada's Tablica
+    // zleceń (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w
+    // kafelkach”), in place of its two tabs, in the game from version 0.8.102.
+    "NOTICE_TILES": "on",
     // "on": Najazdy, the sixth square of the Walka (invasions.js; the
     // author's 3448), in the game from version 0.8.74.
     "INVASIONS": "on",
@@ -413,6 +417,8 @@
         "GUILD_TEAMS": "on",
         // The guild's Forum, as in the game.
         "GUILD_FORUM": "on",
+        // Its Tablica in squares and notes, as in the game.
+        "NOTICE_TILES": "on",
         // Najazdy, as in the game (3448).
         "INVASIONS": "on",
         // The Chata and the new boards of the camp, the Osada and the guild's

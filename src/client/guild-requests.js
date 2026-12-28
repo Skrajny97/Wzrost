@@ -19,6 +19,9 @@ import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-ne
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
+// [Tablica gildii]
+import { openAskWindow } from './guild-ask-window.js';
+// [/Tablica gildii]
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
@@ -27,7 +30,7 @@ import { openThing, thingFacts } from './thing-card.js';
 import { closeSheet, confirmAction, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
-const KINDS = ['material', 'herb', 'potion', 'mineral', 'scroll', 'pantry'];
+export const KINDS = ['material', 'herb', 'potion', 'mineral', 'scroll', 'pantry'];
 const rarityOf = (id) => state.content.rarities.find((rarity) => rarity.id === id);
 
 // The picture of goods: a material's, a herb's, a potion's or a mineral's.
@@ -64,7 +67,7 @@ function materialAt(material, rarityId) {
 }
 
 // How many pieces of the goods the character holds.
-function held(goods) {
+export function held(goods) {
   const character = state.character;
   if (goods.kind === 'herb') return character.herbs?.find((one) => one.id === goods.key)?.count ?? 0;
   if (goods.kind === 'potion') return character.potions?.find((one) => one.id === goods.key)?.count ?? 0;
@@ -81,6 +84,16 @@ function choices(known, { kind, key, name, rarity }) {
   if (key) return [known.find((goods) => goods.kind === kind && goods.key === key) ?? { kind, key, name, ...(kind === 'material' && materialFields(key)) }];
   if (!rarity) return known;
   return state.content.materials.map((material) => materialAt(material, rarity));
+}
+
+// The same in the order shown: a list of all the goods known by kind, a material or
+// a mineral by its rarity, then by name.
+export function askList(known, ask) {
+  const list = choices(known, ask);
+  if (ask.rarity || ask.key) return list;
+  const order = (id) => state.content.rarities.findIndex((one) => one.id === id);
+  const rarityOrdered = (kind) => kind === 'material' || kind === 'mineral';
+  return [...list].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (rarityOrdered(a.kind) ? order(a.rarity) - order(b.rarity) : 0) || a.name.localeCompare(b.name, 'pl'));
 }
 
 // A material's fields from its stack key, for goods the server did not list.
@@ -112,6 +125,9 @@ export function askGuildButton(ask) {
 // The sheet of a request: the goods and how many, or why the character
 // cannot ask now. `onAsked` gets the answer.
 export function openAskSheet(ask = {}, onAsked = null) {
+  // [Tablica gildii]
+  if (state.content.guildNotice) return void openAskWindow(ask, onAsked);
+  // [/Tablica gildii]
   const body = h('div', { class: 'guild-ask-sheet' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   openSheet(h('h2', { class: 'sheet-title', text: state.content.guildAsk }), body);
   call('GET', '/api/guild/requests')
@@ -131,16 +147,8 @@ function fillAskSheet(body, view, ask, onAsked) {
   const toCard = () => h('a', { class: 'button button--world', href: '#/gildia/requests', onClick: closeSheet, text: texts.title });
   if (view.waiting) return fill(body, h('p', { class: 'sheet-text', text: texts.askWaiting }), view.mine && h('p', { class: 'guild-mine-goods' }, goodsLine(view.mine.goods, h('span', { class: 'muted', text: ` × ${formatNumber(view.mine.count)}` }))), toCard());
   if (view.nextAt) return fill(body, h('p', { class: 'sheet-text', text: filled(texts.waitNext, { at: dateTimeFormat.format(new Date(view.nextAt)) }) }), toCard());
-  // A list of all the goods known goes in the order shown: by kind, a
-  // material or a mineral by its rarity, then by name.
   const mixed = !(ask.rarity || ask.key);
-  const order = (id) => state.content.rarities.findIndex((one) => one.id === id);
-  const rarityOrdered = (kind) => kind === 'material' || kind === 'mineral';
-  const list = mixed
-    ? [...choices(view.known, ask)].sort(
-        (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (rarityOrdered(a.kind) ? order(a.rarity) - order(b.rarity) : 0) || a.name.localeCompare(b.name, 'pl'),
-      )
-    : choices(view.known, ask);
+  const list = askList(view.known, ask);
   if (list.length === 0) return fill(body, h('p', { class: 'sheet-text', text: texts.noGoods }));
   let picked = list[0];
   // What the request starts at: what is missing, of the stack picked where

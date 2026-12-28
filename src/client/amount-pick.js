@@ -10,6 +10,29 @@ import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 
 /**
+ * The same for a few pieces, without the slider: a piece less or more at a tap, from
+ * `start` up to `most`. `parts`: the number between its two buttons. `look`: the
+ * number's class, `buttons`: theirs; `words`: how the number reads.
+ * @param {number} most
+ * @param {{ start?: number, look?: string, buttons?: string, words?: (count: number) => string }} [options]
+ */
+export function amountSteps(most, { start = 1, look = '', buttons = 'button button--world duration-step', words = formatNumber } = {}) {
+  let count = start;
+  const value = h('output', { class: look });
+  const step = (by, sign, name) => h('button', { type: 'button', class: buttons, 'aria-label': name, text: sign, onClick: () => set(count + by) });
+  const less = step(-1, '−', t('O sztukę mniej'));
+  const more = step(1, '+', t('O sztukę więcej'));
+  function set(next) {
+    count = next;
+    value.textContent = words(count);
+    less.disabled = count <= 1;
+    more.disabled = count >= most;
+  }
+  set(start);
+  return { parts: [less, value, more], count: () => count };
+}
+
+/**
  * The picker for a stack of `most` pieces, all of them at first.
  * @param {number} most
  * @param {{ label: string, onChange?: (count: number) => void }} options

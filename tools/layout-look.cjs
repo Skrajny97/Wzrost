@@ -179,6 +179,11 @@ async function lookCloser({ frame, reach, insets }) {
         .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh)
         .map(([x, y]) => document.elementFromPoint(x, y));
     };
+    // The nearest box round it that scrolls by itself, inside the window or page.
+    const listOf = (el) => {
+      for (let up = el.parentElement; up && up !== top && up !== document.body; up = up.parentElement) if (['auto', 'scroll'].includes(css(up).overflowY) && up.scrollHeight > up.clientHeight + 2) return up;
+      return null;
+    };
     // On a long screen of the same rows, every few of them.
     const every = Math.max(1, Math.ceil(controls.length / 130));
     for (const el of controls.filter((_, at) => at % every === 0)) {
@@ -187,13 +192,19 @@ async function lookCloser({ frame, reach, insets }) {
       const middle = rect.top + rect.height / 2;
       if (insets && (middle > vh - inside.bottom || middle < inside.top)) add('notch', el, `${words(el)}: ${place(rect)}`);
       let hit = hits(el);
-      // Under a bar in the middle of the screen, it may be free higher or lower.
-      const mover = sheet && sheet.scrollHeight > sheet.clientHeight + 2 ? sheet : window;
-      for (const share of [0.3, 0.15, 0.7]) {
-        if (hit.some((one) => good(el, one))) break;
-        const now = el.getBoundingClientRect();
-        mover.scrollBy({ top: now.top + now.height / 2 - vh * share, behavior: 'instant' });
-        hit = [...hits(el), ...hit];
+      // Under a bar in the middle of the screen, it may be free higher or lower:
+      // in the list of its own that it lies in (the chat's column on a
+      // computer), and then with the whole window or page.
+      const whole = sheet && sheet.scrollHeight > sheet.clientHeight + 2 ? sheet : window;
+      for (const mover of [listOf(el), whole]) {
+        if (!mover) continue;
+        const field = mover === window || mover === sheet ? { top: 0, height: vh } : mover.getBoundingClientRect();
+        for (const share of [0.3, 0.15, 0.7]) {
+          if (hit.some((one) => good(el, one))) break;
+          const now = el.getBoundingClientRect();
+          mover.scrollBy({ top: now.top + now.height / 2 - field.top - field.height * share, behavior: 'instant' });
+          hit = [...hits(el), ...hit];
+        }
       }
       // Things of one kind may lie in part one on another, as the Labirynt's rooms.
       const kin = hit[0]?.closest(`.${el.classList[0]}`);

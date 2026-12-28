@@ -7,7 +7,8 @@
 // on; thanks once; the week's ranking; a request's time running out; herbs
 // and potions only with room in the bag; a member who left has no request
 // hanging, and old requests go with their gifts; characters of one account
-// give each other nothing; both sides from character level 20 (830 A); and
+// give each other nothing; both sides from character level 20 (830 A); every
+// good of the game to ask for, met before or not (the author, 28.12.2026); and
 // a request the others may give to and have not seen lights their dots (the
 // author, 22.12.2026).
 
@@ -183,12 +184,10 @@ describe('the Prośby Gildii through the API', () => {
 
   test('a request for a gem or an ore: no room in the bag needed, the gift as goods of a trade', async () => {
     assert.equal((await ask('mistrz', { kind: 'mineral', key: 'glass', count: 1 })).data.error.code, 'invalid_goods');
-    // The minerals known: those held and those in the Encyklopedia.
     await setStacks('Mistrz', 'minerals', { amethyst: 1 });
-    await setStacks('Mistrz', 'discovered', { 'mineral:silver-ore': 1 });
-    const known = (await as('mistrz', 'GET', '/api/guild/requests')).data.known.filter((goods) => goods.kind === 'mineral');
+    const listed = (await as('mistrz', 'GET', '/api/guild/requests')).data.known.filter((goods) => goods.kind === 'mineral');
     assert.deepEqual(
-      known.map((goods) => [goods.key, goods.name, goods.rarity]),
+      listed.filter((goods) => ['amethyst', 'silver-ore'].includes(goods.key)).map((goods) => [goods.key, goods.name, goods.rarity]),
       [
         ['amethyst', 'Ametyst', 'unique'],
         ['silver-ore', 'Srebrny kruszec', 'common'],
@@ -205,6 +204,22 @@ describe('the Prośby Gildii through the API', () => {
     assert.deepEqual(await stacks('Druh', 'minerals'), {});
     assert.equal((await stacks('Mistrz', 'minerals')).amethyst, 3);
     assert.equal((await stacks('Mistrz', 'foreign_stacks'))['mineral:amethyst'], 2);
+  });
+
+  // The author, 28.12.2026: „niech wszystko będzie dostępne, bo przecież i tak Skrzynia
+  // Gildii i Wymiana i wszędzie nie ma tych ograniczeń w gruncie rzeczy.”
+  test('every good of the game may be asked for, whatever the character met, holds or can make', async () => {
+    await run("UPDATE characters SET professions = '{}', discovered = '{}', materials = '{}', herbs = '{}', potions = '{}', minerals = '{}', pantry = '{}' WHERE name = 'Mistrz'");
+    const { known } = (await as('mistrz', 'GET', '/api/guild/requests')).data;
+    const of = (kind) => known.filter((one) => one.kind === kind).map((one) => one.key).sort();
+    const all = (...lists) => lists.flatMap((list) => content[list].map((one) => one.id)).sort();
+    assert.deepEqual(of('material'), content.rarities.map((rarity) => `material:${rarity.id}`).sort());
+    assert.deepEqual([of('herb'), of('potion'), of('mineral')], [all('herbs'), all('potions'), all('minerals')]);
+    assert.deepEqual(of('pantry'), all('fish', 'crops', 'dishes'));
+    assert.equal(of('scroll').length, 3);
+    // The hardest to make, by a character that never brewed anything.
+    const asked = await ask('mistrz', { kind: 'potion', key: 'living-water', count: 1 });
+    assert.equal(asked.status, 200, JSON.stringify(asked.data).slice(0, 300));
   });
 
   test('a gift moves the giver\'s trial of the Próby Gildii on, in the same batch', async () => {
@@ -280,7 +295,6 @@ describe('the Prośby Gildii through the API', () => {
   test('a request of a member who left hangs no more; the requests closed before last week go with their gifts', async () => {
     await setStacks('Druh', 'materials', { 'material:common': 5 });
     const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 3 })).data;
-    // The goods to ask for: those the character holds or has in its Encyklopedia.
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.ok(seen.known.some((goods) => goods.kind === 'material' && goods.key === 'material:common'));
     assert.equal(seen.requests.length, 1);
