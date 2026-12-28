@@ -493,6 +493,12 @@ async function main() {
     console.log('Jak daleko dojdzie stąd ta sama drużyna (pięter więcej, ćwiartki), szansa na następne piętro, środkowy cios i ciosów');
     towers.forEach((set, index) => {
       for (const way of ['party', 'companions']) {
+        for (const [name, some] of [['z jednym pomocnikiem', (one) => one.helpers === 1], ['gracz i towarzysz', (one) => one.players === 1 && one.helpers === 2], ['dwóch graczy', (one) => one.players === 2]]) {
+          const list = all.filter((one) => one.way === way && one.best > 0 && some(one));
+          if (list.length < GROUP) continue;
+          const of = (key) => list.map((one) => one.sets[index][key]).filter(Number.isFinite);
+          console.log(`  WI ${set.name} | ${way} ${name}: ${list.length}, ×${quarters(list.map((one) => one.times))}, piętro ${quantile(list.map((one) => one.floor), 0.5)}, +${quarters(of('more'), 0)}; szansa ${Math.round(100 * mean(of('won')))}%; cios ${number(100 * quantile(of('blow'), 0.5), 0)}%, ciosów ${quantile(of('strikes'), 0.5)}; nie wygra następnego ${small(list.filter((one) => one.sets[index].more === 0).length)}`);
+        }
         for (const band of [[0, 0], ...FLOORS]) {
           const list = all.filter((one) => one.way === way && (band[1] === 0 ? true : one.floor >= band[0] && one.floor <= band[1]) && one.best > 0);
           if (list.length < GROUP) continue;
