@@ -2,7 +2,7 @@
 // Assets before this code runs; only /api/* and unknown paths reach the Worker.
 
 import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, setAccountName, setLanguage } from './accounts.js';
-import { authorPanel, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
+import { authorPanel, authorRanks, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
 import { answerNews, askedNews, authorNews, deleteNews, dismissDraft, editNews, latestNews, listNews, markNews, newsComments, newsEntry, publishNews, seeNews, voteNews } from './news.js';
 import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
 import { BUG_IMAGE, reportBug } from './bugs.js';
@@ -31,7 +31,7 @@ import {
   startTraining,
   wearGearSet,
 } from './fortress.js';
-import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, hiddenInChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, hiddenInChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, setVeteran, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 // The talks with the author and the votes of „Autorski Wgląd”.
 import {
   acceptTalkRules,
@@ -80,6 +80,7 @@ import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
 import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
+import { getGuildHall } from './guild-hall.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -324,6 +325,8 @@ const routes = [
   ['GET', '/api/author/skills/:id', authorSkillDemo],
   ['POST', '/api/author/chat/unmute', unmuteInChat],
   ['POST', '/api/author/chat/moderator', setModerator],
+  ['POST', '/api/author/chat/veteran', setVeteran],
+  ['GET', '/api/author/chat/ranks', authorRanks],
   ['GET', '/api/content', ({ request, env }) => json(publicContent(), 200, contentKept(request, env))],
   ['GET', '/api/character', getCharacter],
   // „Średnio w walce” of the Statystyki (real-damage.js in the engine).
@@ -819,6 +822,8 @@ const routes = [
   ['GET', '/api/guild/siege/replay', getSiegeReplay],
   ['GET', '/api/guild/fame-chest', getGuildFameChest],
   ['POST', '/api/guild/fame-chest/claim', claimFameChest],
+  // The Sala Narad's first page (guild-hall.js).
+  ['GET', '/api/guild/hall', getGuildHall],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],
   ['POST', '/api/guild/help', helpGuildMember],

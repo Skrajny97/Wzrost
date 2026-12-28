@@ -2,7 +2,8 @@
 // guild-notice-board.js where NOTICE_TILES is on, else the two tabs of before;
 // DECISIONS.md, „Tablica gildii w kafelkach”), for the author's review page: the
 // Tablica with its two squares, each of them opened, and every window a tap opens
-// there, on a phone and on computers.
+// there, on a phone and on computers. And of the Sala Narad (src/client/guild-hall.js;
+// „Sala Narad w kafelkach”): its first page and each of its parts (--only sala).
 //
 // A guild of twenty-four made anew in the local database, its people with old Slavic
 // names, no player's. The bars, thresholds, chests, requests and the words are the
@@ -78,6 +79,8 @@ const PEOPLE = {
   Unisław: ['member', 'warrior', 'male', 113],
 };
 const NAMES = Object.keys(PEOPLE);
+// Those in the game now beside the reader and the leader; the others share an account.
+const PLAYING = ['Witosława', 'Stojgniew', 'Lubomira', 'Radogost', 'Gniewomir'];
 
 // The week's board under Perun: every other trial of his domain, as the engine draws
 // them (drawTrialBoard). `mine`: how far the reader is with those open by Thursday.
@@ -102,6 +105,28 @@ const BOARD = [
 const OPEN = MONDAY_MORNING ? 4 : 10;
 // How many trials the others finished so far, by their place in PEOPLE.
 const DONE = [8, 7, 3, 6, 5, 4, 6, 5, 4, 6, 3, 5, 7, 4, 5, 8, 2, 6, 4, 3, 5, 4, 2, 5];
+
+// What the leader wrote on the guild's Forum, and when: after the reader's last look at it
+// a new talk, an answer to the guide and the newest announcement.
+const LOOKED = at(2, 22);
+const POSTS = [
+  ['notice', 'Kto głosował w Kącinie?', at(0, 19, 10), 'Głosy liczymy w niedzielę o północy. Zostało nam jeszcze pięć osób.'],
+  ['guide', 'Oblężenie krok po kroku', at(1, 20, 15), 'Tura trwa 4 godziny i w każdej masz jeden rozkaz. Niewydany przepada.'],
+  ['talk', 'Która ewolucja dla Maga?', at(2, 18, 4), 'Mam wybór między Druidem a Arcymagiem. Co polecacie, jeśli chodzę głównie sam?'],
+  ['talk', 'Kto idzie dziś za Bramę?', at(3, 9, 40), 'Brakuje nam Kleryka i jednej osoby do ataku. Ruszamy, jak tylko będzie komplet.'],
+  ['answer', 1, at(3, 10, 5), 'Dopisałem na końcu, co robić, gdy odcinek padnie w nocy.'],
+  ['notice', 'Jutro nowe oblężenie', at(3, 12, 5), 'Zaczynamy o północy. Wydajcie rozkaz już w pierwszej turze, wszyscy na Bramę.'],
+];
+// What the System wrote in the Kronika before the newest line, the Próby's.
+const CHRONICLE = [
+  [at(0, 0), 'patron', { god: 'perun' }],
+  [at(1, 21, 12), 'beastFell', { monster: 'strzyga', name: 'Radogost' }],
+  [at(2, 16, 30), 'laboratory', { technology: 'economy', level: 4 }],
+  [at(2, 20, 5), 'joined', { name: 'Unisław' }],
+  [at(3, 8, 44), 'conquestTaken', { territory: { kind: 'mine', copy: 2 }, name: 'Gniewomir' }],
+];
+// The reader's Znaki Gildii.
+const MARKS = { earned: 1240, spent: 880 };
 
 // What the others ask for: who, what, how many pieces, how many given, when.
 const REQUESTS = [
@@ -161,10 +186,12 @@ async function guild() {
   const others = one('SELECT id FROM users WHERE login = ?', `inni${stamp}`).id;
   for (const name of NAMES.filter((other) => ![LEADER, READER].includes(other))) {
     const [, classId, appearance, level] = PEOPLE[name];
+    const playing = PLAYING.indexOf(name);
+    if (playing >= 0) sql("INSERT INTO users (login, password_hash, created_at, seen_at) VALUES (?, 'x', 1, ?)", `gra${playing}${stamp}`, NOW);
     sql(
       `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, position, hp, hp_at, created_at, seen_at)
-       SELECT ?, 'aside', ?, ?, ?, ?, ?, ?, position, hp, hp_at, 1, ? FROM characters WHERE name = ?`,
-      others, name, name.toLowerCase(), classId, appearance, level, level - 40, NOW, READER,
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, position, hp, hp_at, 1, ? FROM characters WHERE name = ?`,
+      playing >= 0 ? one('SELECT id FROM users WHERE login = ?', `gra${playing}${stamp}`).id : others, playing >= 0 ? 'player' : 'aside', name, name.toLowerCase(), classId, appearance, level, level - 40, NOW, READER,
     );
   }
   for (const name of NAMES.filter((other) => other !== LEADER)) sql('INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, ?, 1)', id(name), guildId, PEOPLE[name][0]);
@@ -207,6 +234,23 @@ async function guild() {
     const own = request(READER, MINE.kind, MINE.good, MINE.count, MINE.gifts.reduce((sum, [, count]) => sum + count, 0), MINE.at);
     for (const [name, count, thanked] of MINE.gifts) gift(own, name, count, thanked, MINE.at + 2 * HOUR);
   }
+  // The Forum, as far as the reader has read it, and the Kronika, whose newest line is
+  // the Próby's threshold, written at the first look at what waits in the guild.
+  if (!MONDAY_MORNING) {
+    const topics = [];
+    let looked = false;
+    for (const [kind, title, when, text] of POSTS) {
+      if (when > LOOKED && !looked) looked = Boolean(await ask(cookies[READER], 'GET', '/api/guild/forum', undefined, LOOKED));
+      if (kind === 'answer') await ask(cookies[LEADER], 'POST', '/api/guild/forum/posts', { topic: topics[title], text }, when);
+      else topics.push((await ask(cookies[LEADER], 'POST', '/api/guild/forum/topics', { kind, title: LONG ? `${title} Czyli co i kiedy robimy razem w najbliższych tygodniach`.slice(0, 80) : title, text }, when)).data.id);
+    }
+    sql('INSERT INTO guild_marks (character_id, earned, spent, version) VALUES (?, ?, ?, 1)', reader, MARKS.earned * (LONG ? 1000 : 1), MARKS.spent);
+    const line = (when, key, params) =>
+      sql("INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT ?, user_id, id, name, level, class_id, '-', ?, 1, ? FROM characters WHERE name = ?", `guild:${guildId}`, when, JSON.stringify({ key, params }), LEADER);
+    for (const one of CHRONICLE) line(...one);
+    await ask(cookies[READER], 'GET', '/api/guild/todo');
+    if (LONG) line(NOW, 'conquestLost', { tag: 'WWWWW', guild: 'Najdłuższastrażnicagrodu', territory: { kind: 'mine', copy: 2 }, hours: 12 });
+  }
   if (LONG) sql(`UPDATE characters SET name = substr(name || 'wszechmocnawszechmocna', 1, 20), name_key = lower(substr(name || 'wszechmocnawszechmocna', 1, 20)) WHERE id IN (SELECT character_id FROM guild_members WHERE guild_id = ${guildId})`);
   if (ENGLISH) sql(`UPDATE users SET language = 'en' WHERE login LIKE 'tablica_${stamp}'`);
   if (SIMPLE) await ask(cookies[READER], 'POST', '/api/character/simple', { on: true });
@@ -244,6 +288,13 @@ const PICTURES = ({ reader }) => [
   // A chest of last week not opened yet.
   { name: '12-zeszly-tydzien', hash: TRIALS, ready: '.notice-strip', sizes: ['tel'], act: tap('.notice-strip'), before: `DELETE FROM guild_trial_chests WHERE character_id = ${reader} AND week = '${LAST}' AND threshold = 2`, after: `INSERT INTO guild_trial_chests (character_id, week, threshold, guild_id, claimed_at) SELECT character_id, '${LAST}', 2, guild_id, 1 FROM guild_members WHERE character_id = ${reader}` },
   { name: '13-jak-to-dziala', hash: TRIALS, ready: '.notice-way', sizes: [], act: tap('.notice-way', 1) },
+  // The Sala Narad and each of its parts.
+  { name: '21-sala-narad', hash: '#/gildia/hall', ready: '.guild-hall .combat-door-note', sizes: ['tel', '1366', '1920'], whole: true },
+  { name: '22-sala-czlonkowie', hash: '#/gildia/members', ready: '.guild-members--open', sizes: ['tel'] },
+  { name: '23-sala-gildia', hash: '#/gildia/guild', ready: '.guild-notice', sizes: ['tel'] },
+  { name: '24-sala-forum', hash: '#/gildia/forum', ready: '.thread-topic', sizes: ['tel'] },
+  { name: '25-sala-kronika', hash: '#/gildia/chronicle', ready: '.chronicle-line', sizes: ['tel'] },
+  { name: '26-sala-kram', hash: '#/gildia/stall', ready: '[data-shop="stall"]', sizes: ['tel'] },
 ];
 
 // What is out of place on the screen, or in the sheet over it.
@@ -266,13 +317,17 @@ function audit() {
     if (!said.trim() || !el.checkVisibility()) continue;
     const range = document.createRange();
     range.selectNodeContents(walker.currentNode);
-    for (const box of range.getClientRects()) if (box.width > 1) words.push({ said: said.trim().slice(0, 30), box });
+    // Only what shows: the lines a clamped text hides lie under what comes after it.
+    const frames = [];
+    for (let up = el; up && up !== within; up = up.parentElement) if (getComputedStyle(up).overflowY !== 'visible') frames.push(up.getBoundingClientRect());
+    const bottom = Math.min(...frames.map((frame) => frame.bottom));
+    for (const box of range.getClientRects()) if (box.width > 1 && box.top + 2 < bottom) words.push({ said: said.trim().slice(0, 30), node: walker.currentNode, box });
   }
   for (const [index, one] of words.entries()) {
     for (const other of words.slice(index + 1)) {
       const wide = Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left);
       const tall = Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top);
-      if (wide > 2 && tall > Math.min(one.box.height, other.box.height) / 2) found.push(`„${one.said}” leży na „${other.said}”`);
+      if (one.node !== other.node && wide > 2 && tall > Math.min(one.box.height, other.box.height) / 2) found.push(`„${one.said}” leży na „${other.said}”`);
     }
   }
   return found;

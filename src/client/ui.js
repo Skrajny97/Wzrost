@@ -127,10 +127,24 @@ export function messageStamp(at) {
   return h('time', { class: `chat-time${today ? '' : ' chat-time--day'}`, datetime: date.toISOString() }, today ? hour : [h('span', { text: shortDayFormat.format(date) }), ' ', h('span', { text: hour })]);
 }
 
-// The role by a name in the chat, „(admin)” or „(moderator)”, which is „(mod)” in
-// a narrow line (styles.css, .chat-role-rest).
-export const chatRole = (role) =>
-  role && h('span', { class: `chat-role chat-role--${role}` }, role === 'moderator' ? ['(', role.slice(0, 3), h('span', { class: 'chat-role-rest', text: role.slice(3) }), ')'] : `(${role})`);
+// The rank by a name: the role in the chat's moderation, or "veteran" (the author,
+// 28.12.2026), which has no power there and so is no role.
+const rankOf = ({ role, veteran }) => role ?? (veteran ? 'veteran' : null);
+const rankWord = (rank) => (rank === 'veteran' ? t('weteran') : rank);
+// It whole, „(moderator)”, beside a name on a card or in a list.
+export function rankMark(one, before = '') {
+  const rank = rankOf(one);
+  return rank && h('span', { class: `chat-role chat-role--${rank}`, text: `${before}(${rankWord(rank)})` });
+}
+// It by a name in the chat, „(admin)”, „(moderator)” or „(weteran)”, the last two „(mod)”
+// and „(wet.)” in a narrow line (styles.css, .chat-role-rest and .chat-role-dot).
+export function chatRole(one) {
+  const rank = rankOf(one);
+  if (!rank) return rank;
+  const word = rankWord(rank);
+  const cut = rank === 'admin' ? word : [word.slice(0, 3), h('span', { class: 'chat-role-rest', text: word.slice(3) }), rank === 'veteran' && h('span', { class: 'chat-role-dot', 'aria-hidden': 'true', text: '.' })];
+  return h('span', { class: `chat-role chat-role--${rank}` }, '(', cut, ')');
+}
 
 // A character's name in its frame's colour, with a soft glow (the Sklep
 // Systemu's "Kolor imienia jak ramka"), wherever its guild's tag goes with

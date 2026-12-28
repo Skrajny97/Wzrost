@@ -48,7 +48,7 @@ const playerTexts = () => ({ ...content().guilds.trials.texts.errors, noGuild: e
 // counted once.
 export async function marksOf(db, characterId, now) {
   const { current, previous } = weeksAround(now);
-  const weekStatements = (week) => memberFame(week).map(({ sql, binds }) => db.prepare(`SELECT COALESCE(SUM(points), 0) AS points FROM (${sql}) WHERE character_id = ?`).bind(...binds, characterId));
+  const weekStatements = (week) => memberFame(week, null, { ofOne: true }).map(({ sql, binds }) => db.prepare(`SELECT COALESCE(SUM(points), 0) AS points FROM (${sql}) WHERE character_id = ?`).bind(...binds, characterId));
   const [stored, frozen, ...parts] = await db.batch([
     db.prepare('SELECT earned, spent, version FROM guild_marks WHERE character_id = ?').bind(characterId),
     db.prepare('SELECT 1 AS done FROM guild_member_fame_weeks WHERE week = ?').bind(previous.key),

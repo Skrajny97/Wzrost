@@ -434,7 +434,7 @@ function mountTalk(id) {
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
-        chatRole(message.role),
+        chatRole(message),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         messageStamp(message.createdAt),
         h('button', { type: 'button', class: 'quiet-button', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),

@@ -4588,7 +4588,7 @@
             "offerForms",
             "hourForms",
             "post",
-            "postLead",
+            "postNote",
             "pantry",
             "pantryEmpty",
             "pantryGroups",
@@ -4600,7 +4600,9 @@
             "full",
             "level",
             "mine",
-            "mineEmpty",
+            "lead",
+            "own",
+            "closed",
             "states",
             "withdraw",
             "withdrawTitle",
@@ -5828,7 +5830,7 @@
       "description": "Gildia jako plansza (1348 A; src/server/guild-board.js, screens/guild.js), tylko tam, gdzie GUILD_BOARD jest włączone.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["art", "places", "notice", "partNames", "texts"],
+      "required": ["art", "places", "hall", "notice", "partNames", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "art": { "description": "Obrazek grodu: src/client/art/guild-board/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
@@ -5844,17 +5846,24 @@
               "name": { "type": "string", "minLength": 1 },
               "art": { "description": "Obrazek miejsca: guild-board/<art>.png, a Kąciny guild/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "parts": {
-                "description": "Części strony Gildii w tym miejscu, po kolei: members (Członkowie, sama lista członków z zaproszeniami, #448), id zakładek (tabs), siege (Oblężenie Grodów), shrine (Kącina), conquest (Podbój, 1434 A, tylko z CONQUEST) i forum (Forum gildii, tylko z GUILD_FORUM).",
+                "description": "Części strony Gildii w tym miejscu, po kolei: hall (pierwsza strona Sali Narad z kafelkami pozostałych), members (Członkowie, sama lista członków z zaproszeniami, #448), id zakładek (tabs), siege (Oblężenie Grodów), shrine (Kącina), conquest (Podbój, 1434 A, tylko z CONQUEST) i forum (Forum gildii, tylko z GUILD_FORUM).",
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": true,
-                "items": { "enum": ["members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum", "chronicle"] }
+                "items": { "enum": ["hall", "members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum", "chronicle"] }
               },
               "line": { "type": "string", "minLength": 1 },
               "lineConquest": { "description": "Linijka miejsca, gdy jest w nim Podbój (CONQUEST włączone).", "type": "string", "minLength": 1 },
               "lineForum": { "description": "Linijka miejsca, gdy jest w nim Forum (GUILD_FORUM włączone).", "type": "string", "minLength": 1 }
             }
           }
+        },
+        "hall": {
+          "description": "Pierwsza strona Sali Narad z kafelkami jej części (src/client/guild-hall.js).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texts"],
+          "properties": { "$comment": { "type": "string" }, "texts": { "$ref": "#/definitions/texts" } }
         },
         "notice": {
           "description": "Tablica w kafelkach (src/client/guild-notice-board.js), tylko tam, gdzie NOTICE_TILES jest włączone.",
@@ -5864,11 +5873,11 @@
           "properties": { "$comment": { "type": "string" }, "texts": { "$ref": "#/definitions/texts" } }
         },
         "partNames": {
-          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A).",
+          "description": "Nazwy części, których nie ma w tabs, i tych, które na planszy mają inną nazwę niż zakładka (war: same Krainy, 1382 A; guild: Ogłoszenia i pomoc, 3787 B).",
           "type": "object",
           "additionalProperties": false,
           "required": ["siege", "shrine"],
-          "properties": { "members": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" }, "chronicle": { "$ref": "#/definitions/text" } }
+          "properties": { "members": { "$ref": "#/definitions/text" }, "guild": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" }, "chronicle": { "$ref": "#/definitions/text" } }
         },
         "texts": { "$ref": "#/definitions/texts" }
       }

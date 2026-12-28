@@ -42,7 +42,7 @@ const WAIT_MS = 15000;
 // password: a word that no password matches says only that there is one.
 export const COPIED = [
   'login', 'email', 'password_hash', 'google_sub', 'apple_sub', 'email_confirmed_at', 'email_required', 'language',
-  'age_confirmed_at', 'age_required', 'adult_confirmed_at', 'adult_answered_at', 'purchases_blocked', 'referral_code', 'referred_by', 'rating_asked_at', 'chat_moderator',
+  'age_confirmed_at', 'age_required', 'adult_confirmed_at', 'adult_answered_at', 'purchases_blocked', 'referral_code', 'referred_by', 'rating_asked_at', 'chat_moderator', 'chat_veteran',
 ];
 // And once, as the account first comes there: when it was made, by which a
 // number given again to another person is told, and whether it skips the
@@ -54,9 +54,9 @@ const PASSWORD_HERE = 'server 0';
 // if asked without the number. The phones too: they are the account's, and
 // server 0 sends them what came due on every server (push.js). And the servers
 // to choose from. And "Co nowego?", which is one for every server, with the
-// author's hand on it, on the reports of errors, on the chat's moderators and on
+// author's hand on it, on the reports of errors, on the chat's ranks and on
 // the Salon Gier of the iPhone app (parlour.js).
-const ACCOUNT = /^\/(auth\/.+|me\/.+|account\/rating|push\/.+|discord\/.+|servers|news(\/(entry|seen|asked))?|author\/(news(\/.+)?|bugs\/.+|chat\/moderator|ios-parlour))$/;
+const ACCOUNT = /^\/(auth\/.+|me\/.+|account\/rating|push\/.+|discord\/.+|servers|news(\/(entry|seen|asked))?|author\/(news(\/.+)?|bugs\/.+|chat\/moderator|chat\/veteran|chat\/ranks|ios-parlour))$/;
 // Of it, what may change the row.
 const CHANGES = /^\/(auth|me|account)\//;
 // What is in one place for every server, on server 0, and goes by the character

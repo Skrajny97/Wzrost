@@ -307,7 +307,7 @@ const towersTrip = (hash, read) => (onCombatHome(hash) && towersTour(hash, read)
 // when no other chapter waits. Not on the character's screens either. It
 // leads to the Profesje tab, from where the narrator itself opens the
 // Systemowa Kopalnia and points at the digging, then opens the Systemowa
-// Szlifiernia, points at its jewellery and at its Oprawianie tab, names the
+// Szlifiernia, points at its jewellery and at its Oprawianie, names the
 // other three professions of that level (3054 A) and ends there. A character
 // that heard the ending before has the whole chapter behind it.
 const onMine = (hash) => hash === '#/profesje/gornictwo';

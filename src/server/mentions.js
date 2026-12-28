@@ -59,10 +59,10 @@ const GUILD_PREFIX = 'guild:';
 // phone notification goes for it: [{ characterId, written, push }].
 export async function findMentions(db, text, { userId, channel, recipientId = null }, now) {
   // None on a guild's board nor in its leaders' channel (998), nor in a
-  // party's channel, the moderation's (staff) or under an entry of "Co
+  // party's channel, the moderation's (staff), the veterans' or under an entry of "Co
   // nowego?" (news:<id>): they tag no one, so no
   // notification tells their words outside them.
-  if (channel.startsWith('notice:') || channel.startsWith('lead:') || channel.startsWith('party:') || channel.startsWith('news:') || channel === 'staff') return [];
+  if (channel.startsWith('notice:') || channel.startsWith('lead:') || channel.startsWith('party:') || channel.startsWith('news:') || channel === 'staff' || channel === 'veterans') return [];
   const places = mentionPlaces(text);
   if (places.length === 0) return [];
   const guild = channel.startsWith(GUILD_PREFIX);

@@ -19,9 +19,7 @@ import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-ne
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
-// [Tablica gildii]
 import { openAskWindow } from './guild-ask-window.js';
-// [/Tablica gildii]
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
@@ -125,9 +123,7 @@ export function askGuildButton(ask) {
 // The sheet of a request: the goods and how many, or why the character
 // cannot ask now. `onAsked` gets the answer.
 export function openAskSheet(ask = {}, onAsked = null) {
-  // [Tablica gildii]
   if (state.content.guildNotice) return void openAskWindow(ask, onAsked);
-  // [/Tablica gildii]
   const body = h('div', { class: 'guild-ask-sheet' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   openSheet(h('h2', { class: 'sheet-title', text: state.content.guildAsk }), body);
   call('GET', '/api/guild/requests')

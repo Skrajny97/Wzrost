@@ -36,6 +36,7 @@ import { noticeCard, offerNotice } from './guild-notice.js';
 import { lookAtWarLeague, warLeagueRunning } from './guild-war.js';
 import { BOARD_HEIGHT, BOARD_WIDTH, placeBox, placeDot, placeLabel } from './guild-board-art.js';
 import { leaveView, openView } from './history.js';
+import { partRow } from './part-row.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { narrate } from './narrator.js';
@@ -76,7 +77,7 @@ const partName = (board, part) =>
 // vote (guild-shrine.js), so it lights the Kącina, and the Laboratorium has
 // none, as its buildings had none.
 const NEWS_OF = { shrine: 'seat', seat: null };
-const partNews = (part) => {
+export const partNews = (part) => {
   const news = Object.hasOwn(NEWS_OF, part) ? NEWS_OF[part] : part;
   return Boolean(news) && (guildTodoNews(news) || (news === 'guild' && noticeNews()));
 };
@@ -262,17 +263,26 @@ function placeRow(board, place) {
   );
 }
 
-// A place: its name and what it holds over "Powrót", its parts' tabs when
+// The scenes of the parts of a place, in its row of pictures (part-row.js).
+const PART_ART = {
+  exchange: { art: 'market-sell' },
+  chest: { wide: '/art/guild/guild-treasury.png', whole: true },
+  siege: { art: 'tent-siege' },
+  war: { art: 'tent-lands', at: '50% 0' },
+  conquest: { art: 'tent-conquest' },
+};
+
+// A place: its name and what it holds over "Powrót", its parts as a row of pictures when
 // it has more than one, and the part shown.
 function mountPlace(container, board, place, asked, mounts) {
   const body = h('div', { class: 'guild-body' });
-  const tabs = place.parts.length > 1 && h('div', { class: 'chat-tabs market-tabs guild-place-tabs', role: 'tablist', 'aria-label': place.name });
+  const tabs = place.parts.length > 1 && h('div', { class: 'guild-place-tabs' });
   fill(
     container,
     h(
       'div',
       { class: 'page-heading page-heading--back' },
-      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: place.name }), h('p', { class: 'page-subtitle', text: place.line })),
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: place.name }), !tabs && h('p', { class: 'page-subtitle', text: place.line })),
       h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(PAGE, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
     ),
     tabs,
@@ -285,20 +295,9 @@ function mountPlace(container, board, place, asked, mounts) {
     if (!tabs || gone) return;
     fill(
       tabs,
-      place.parts.map((id) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chat-tab',
-            role: 'tab',
-            'data-guide': `guild-tab-${id}`,
-            'aria-selected': String(id === current),
-            onClick: () => id !== current && show(id),
-          },
-          h('span', { class: 'chat-tab-name', text: partName(board, id) }),
-          partNews(id) && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('do zrobienia') }),
-        ),
+      partRow(
+        place.parts.map((id) => ({ id, name: partName(board, id), ...PART_ART[id], guide: `guild-tab-${id}`, dot: partNews(id) ? t('do zrobienia') : null })),
+        { open: current, label: place.name, onPick: show },
       ),
     );
   }
