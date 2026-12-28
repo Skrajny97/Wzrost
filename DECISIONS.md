@@ -24929,3 +24929,14 @@ Autor: „Stwórz też rangę jak moderator "weteran" i daj ją wszystkim graczo
 5. **„Przegląd rang” w Panelu Autora** (`src/client/screens/author-ranks.js`): jedna lista wszystkich z rangą, najpierw moderatorzy, a dalej od tych, którzy byli w grze ostatnio. Przy każdym stoją dwa przełączniki, „Moderator” i „Weteran”, które działają od razu, a wiersz zostaje na miejscu, więc pomyłkę cofa drugie stuknięcie. Pole nad listą zawęża ją po imieniu, nazwie konta i loginie, a „Szukaj w całej grze” znajduje kogoś bez rangi. Te same przyciski stoją przy kontach w reszcie Panelu.
 6. **Dwa serwery.** Ranga jest jedna na oba, tak jak moderacja: nadana na którymkolwiek działa na obu, a „Przegląd rang” zawsze pokazuje Serwer 0.
 7. **Testy:** `test/veterans.test.js` (serwer i to, kogo wybiera migracja), `test/author-ranks-page.test.js` (Panel Autora i napis przy imieniu), `test/both-servers.test.js`.
+
+## Kącina i Laboratorium w kafelkach (3803–3805, 28.12.2026, od 0.8.102)
+
+Dwa ostatnie długie ekrany gildii i obrazki Placu Wymiany narysowane dla niego.
+
+1. **Laboratorium:** osiem technologii w kieszeniach, po cztery w rzędzie: ikona, poziom („12/30”), nazwa i pasek zbiórki na następny poziom. Pasek liczy złoto i zasób po równo. Preferowana ma złotą chorągiewkę i otwiera się pierwsza, a jeśli żadnej nie oznaczono, pierwsza z listy. Otwarta zostaje otwarta do końca wizyty w grze.
+2. **Pod kieszeniami** jest jedna karta otwartej technologii: co daje teraz i na następnym poziomie, zbiórka, wpłata i oznaczenie lidera. Wpłata nadal pyta o potwierdzenie, a złoto i zasób lecą do pasków jak dotąd.
+3. **Na dole trzy wiersze:** „Premie dla każdego członka” (okno z premiami wszystkich technologii), „Kto ile wpłacił” i „Jak to działa?”. Zdanie z listą wszystkich premii nad technologiami zniknęło.
+4. **Kącina:** na górze opiekun tygodnia z pieczęcią i premią. Pod nim trzech bogów obok siebie z liczbą głosów, prowadzący złotym napisem, Twój z ptaszkiem. Stuknięcie pokazuje pod nimi premię, próby, głosujących i „Głosuj”. Na komputerze ten opis stoi obok portretów.
+5. **Plac Wymiany:** Wymiana ma obrazek wagi z drewnem i kamieniem, a Skrzynia otwartą skrzynię pod sztandarem gildii (PixelLab, `market-exchange` i `market-chest` w `src/client/art/squares`).
+6. **Kod:** `src/client/guild-seat.js` i `src/client/guild-shrine.js`. Bez planszy grodu (`GUILD_BOARD` wyłączone) Siedziba wygląda tak samo, z czterema budynkami w kieszeniach. **Testy:** `test/guild-lab-shrine-page.test.js`.

@@ -66259,6 +66259,16 @@ a.board-place:active > .board-place-name {
   }
 }
 
+@media (max-width: 339px) {
+  .seat-pocket {
+    padding-inline: 0;
+  }
+
+  .seat-pocket-name {
+    font-size: 10.5px;
+  }
+}
+
 /* The technology open under them. */
 .guild-seat-top-row {
   display: flex;
