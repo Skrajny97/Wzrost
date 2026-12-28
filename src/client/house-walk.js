@@ -13,19 +13,22 @@
 
 import { walkerSheet } from './art.js';
 import { h } from './dom.js';
-import { STANDING, STILL, boxOf, floorOf, lengthOf, momentOf, walkedOf, wayThrough } from './house-way.js';
+import { EACH, STANDING, STILL, boxOf, floorOf, lengthOf, momentOf, slid, upsOf, walkedOf, wayThrough } from './house-way.js';
 import { motionOn } from './motion.js';
 import { once, pictureFrom, sized } from './pixel-scene.js';
 import { sheetUrl } from './scenes.js';
 import { state } from './state.js';
 
 /** @typedef {import('./house-way.js').Leg} Leg */
-/** @typedef {[number, number, number, number]} Box from the left and the top to the right and the bottom */
+/** @typedef {import('./house-way.js').Box} Box */
+/** @typedef {import('./house-way.js').Place} Place */
 /** @typedef {{ classId: string, appearance: string, skin?: string | null, evolution?: string | null, outfit?: string | null }} Look */
 
 // How long after one guest the next comes in, and how many rows the tallest needs.
 const APART = 6500;
 const TALL = 64;
+// How near the names of two may come side by side, in the house's pixels.
+const BESIDE = 6;
 
 // The walk of a look, once for all of it: its picture, its frames' size, the row under its
 // feet, its highest row, the middle of the feet as it stands, so that they stay where they
@@ -84,14 +87,15 @@ function enlarged(sheet, times) {
 /**
  * Who walks about a house on the page (house-scene.js): `over(house, places)` gives what
  * lies on its drawing, `begin(guests, { stays })` lets them in one after another, each
- * { look, name }, the name over him where there is one; where nothing moves only the last
- * of them stands there. `stays`: he goes round and round instead of once. `opened(open)`:
- * told as the door opens and as it shuts.
+ * { look, name }, the name over him where there is one, and never over another's (upsOf);
+ * where nothing moves only the last of them stands there. `stays`: he goes round and round
+ * instead of once. `opened(open)`: told as the door opens and as it shuts.
  * @param {{ opened?: (open: boolean) => void }} [told]
  */
 export function houseWalk({ opened = () => {} } = {}) {
   const canvas = /** @type {HTMLCanvasElement} */ (h('canvas', { class: 'house-walk', 'aria-hidden': 'true' }));
-  /** @type {{ sheet: Sheet, way: Leg[] | null, at: number, stays: boolean, name: HTMLElement | null }[]} */
+  /** @typedef {{ sheet: Sheet, way: Leg[] | null, at: number, stays: boolean, name: HTMLElement | null, size: number[], ups: number[], since: number, up: number | null }} Guest `size`: his name's; `ups`: how far up it goes turn by turn from where he was `since` (upsOf), and `up` how far it is, null while it is out of sight */
+  /** @type {Guest[]} */
   let guests = [];
   /** @type {string[]} */
   let rooms = [];
@@ -105,26 +109,42 @@ export function houseWalk({ opened = () => {} } = {}) {
   let over = false;
   let stands = '';
 
-  function paint() {
+  // Where the name of a guest lies alone in so many ms: over his head and never past the
+  // edge of the rooms, also as he goes through a wall between two of them.
+  /** @param {Guest} guest @param {number} ms @returns {Place} */
+  function nameAt({ sheet: { head, feet }, way, at, size: [wide, tall] }, ms) {
+    const now = way ? momentOf(way, at + ms) : STANDING;
+    if (!laid || !now || now.alpha === 0) return null;
+    const floor = rooms.filter((id) => floorOf(id) === now.floor).map(boxOf);
+    if (!floor.some(([x]) => now.x > x) || !floor.some(([x, , across]) => now.x < x + across)) return null;
+    const { left, top, px, times } = laid;
+    const x = Math.max(0, Math.min((canvas.width / times) * px - wide, (now.x - left) * px - wide / 2));
+    const y = (now.floor - (feet - head) / 2 - 3 - top) * px - tall;
+    return { floor: now.floor, box: [x, y, x + wide, y + tall] };
+  }
+  // How far up it belongs now.
+  /** @param {Guest} guest */
+  const upNow = ({ ups, at, since }) => ups[Math.min(ups.length - 1, Math.round((at - since) / EACH))] ?? 0;
+
+  // `passed`: how many ms after the last time; none as it is laid out anew.
+  /** @param {number} [passed] */
+  function paint(passed = Infinity) {
     const brush = canvas.getContext('2d');
     if (!laid || !brush) return;
     const { left, top, px, times } = laid;
     const moments = guests.map(({ way, at }) => (way ? momentOf(way, at) : STANDING));
     // Nothing is drawn anew while nobody moves.
-    const says = JSON.stringify(moments.map((now) => now && { ...now, x: Math.round(now.x * times) }));
+    const says = JSON.stringify([moments.map((now) => now && { ...now, x: Math.round(now.x * times) }), guests.map(upNow)]);
     if (says === stands) return;
     stands = says;
     brush.clearRect(0, 0, canvas.width, canvas.height);
     let door = false;
-    /** @type {Box[]} */
-    const named = [];
-    for (const [index, { sheet, name }] of guests.entries()) {
+    for (const [index, { sheet }] of guests.entries()) {
       const now = moments[index];
       const floor = now && now.alpha > 0 ? rooms.filter((id) => floorOf(id) === now.floor).map(boxOf) : [];
-      if (name) name.hidden = !floor.some(([x, , wide]) => now && now.x > x && now.x < x + wide);
       door ||= now?.open ?? false;
       if (!now || floor.length === 0) continue;
-      const { size, feet, middle, head } = sheet;
+      const { size, feet, middle } = sheet;
       const [side, high, half] = [size, feet, middle].map((length) => Math.round((length * times) / 2));
       // Only inside the rooms: a wall between two of them, cut across, stands in front.
       brush.save();
@@ -136,23 +156,40 @@ export function houseWalk({ opened = () => {} } = {}) {
       brush.scale(now.face, 1);
       brush.drawImage(enlarged(sheet, times), now.picture * side, 0, side, high, -half, -high, side, high);
       brush.restore();
-      if (name && !name.hidden) {
-        // Over his head, and never past the edge of the rooms.
-        const [wide, tall] = [name.offsetWidth, name.offsetHeight];
-        const x = Math.max(0, Math.min((canvas.width / times) * px - wide, (now.x - left) * px - wide / 2));
-        const y = (now.floor - (feet - head) / 2 - 3 - top) * px - tall;
-        name.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        named.push([x, y, x + wide, y + tall]);
-      }
+    }
+    /** @type {Box[]} */
+    const named = [];
+    for (const guest of guests) {
+      const { name } = guest;
+      if (!name) continue;
+      const place = nameAt(guest, 0);
+      name.hidden = !place;
+      guest.up = place && slid(guest.up, upNow(guest), passed);
+      if (!place || guest.up === null) continue;
+      // Drawn anew till it is there, though nobody moves.
+      if (guest.up !== upNow(guest)) stands = '';
+      const [x, y, right, bottom] = place.box;
+      name.style.transform = `translate(${x.toFixed(1)}px, ${(y - guest.up).toFixed(1)}px)`;
+      named.push([x, y - guest.up, right, bottom - guest.up]);
     }
     for (const { element, box } of plates) element.classList.toggle('is-crossed', named.some((one) => one[0] < box[2] && one[2] > box[0] && one[1] < box[3] && one[3] > box[1]));
     if (door !== open) opened((open = door));
   }
-  // Where the names of the rooms lie on the layer of the figures, once it is laid out.
+  // How large the names of the guests are and how high they go, and where those of the rooms
+  // lie on the layer of the figures, once it is laid out.
   function measure() {
     stands = '';
     plates = [];
-    if (!canvas.parentElement || names.children.length === 0) return;
+    if (!laid || !canvas.parentElement || names.children.length === 0) return;
+    const named = guests.filter(({ name }) => name);
+    for (const guest of named) {
+      if (!guest.name) continue;
+      guest.name.hidden = false;
+      guest.size = [guest.name.offsetWidth, guest.name.offsetHeight];
+    }
+    const turns = Math.ceil(Math.max(0, ...named.map(({ way, at }) => (way ? lengthOf(way) - at : 0))) / EACH) + 1;
+    const all = upsOf(named.map((guest) => Array.from({ length: turns }, (_, turn) => nameAt(guest, turn * EACH))), BESIDE * laid.px);
+    for (const [index, guest] of named.entries()) Object.assign(guest, { ups: all[index], since: guest.at });
     const { offsetLeft: x, offsetTop: y } = canvas;
     for (const element of /** @type {NodeListOf<HTMLElement>} */ (canvas.parentElement.querySelectorAll('.house-plate'))) {
       const [wide, high] = [element.offsetWidth / 2 + 2, element.offsetHeight / 2];
@@ -176,7 +213,7 @@ export function houseWalk({ opened = () => {} } = {}) {
       }
     }
     guests = guests.filter(({ way, name }) => way === null || way.length > 0 || name?.remove());
-    paint();
+    paint(passed);
     run();
   }
   function run() {
@@ -189,6 +226,7 @@ export function houseWalk({ opened = () => {} } = {}) {
     // The animations were turned off as they walked: the last of them stands.
     for (const { name } of guests.splice(0, guests.length - 1)) name?.remove();
     guests[0].way = null;
+    measure();
     paint();
   }
 
@@ -222,7 +260,7 @@ export function houseWalk({ opened = () => {} } = {}) {
         if (!sheet) continue;
         const plate = name ? h('span', { class: 'house-walk-name', text: name, hidden: true }) : null;
         if (plate) names.append(plate);
-        guests.push({ sheet, way: walk ? wayThrough(rooms, { leaves: !stays, reach: sheet.reach }) : null, at: -guests.length * APART, stays, name: plate });
+        guests.push({ sheet, way: walk ? wayThrough(rooms, { leaves: !stays, reach: sheet.reach }) : null, at: -guests.length * APART, stays, name: plate, size: [0, 0], ups: [0], since: 0, up: null });
       }
       measure();
       paint();
