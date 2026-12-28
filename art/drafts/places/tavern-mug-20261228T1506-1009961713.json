@@ -1,0 +1,14 @@
+{
+  "id": "tavern-mug",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a warm slavic log tavern at night, wooden barrels and shelves in the dark behind: one very big wooden beer mug with iron hoops standing on a heavy oak table, thick white foam running over its rim, a burning candle beside it, the big foaming mug big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-party.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

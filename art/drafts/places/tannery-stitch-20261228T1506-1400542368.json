@@ -1,0 +1,14 @@
+{
+  "id": "tannery-stitch",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a slavic tanner's log workshop at night, a big brown hide stretched on a wooden frame in the dark behind: a dark workbench with one big piece of brown leather, a long seam of glowing blue thread half sewn across it, a big curved iron needle standing in the seam and a wooden spool of blue thread beside it, a burning candle at the side, the leather with the glowing seam and the needle big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

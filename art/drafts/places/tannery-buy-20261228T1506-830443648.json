@@ -1,0 +1,14 @@
+{
+  "id": "tannery-buy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a slavic tanner's log workshop at night, a big brown hide stretched on a wooden frame in the dark behind: a wooden counter with a neat pile of thick rolled furs and leather hides tied with rope, a grey one, a brown one and a dark green one, an iron lantern hanging above, the pile of rolled furs big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

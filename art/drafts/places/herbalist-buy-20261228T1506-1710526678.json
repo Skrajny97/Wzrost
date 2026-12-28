@@ -1,0 +1,14 @@
+{
+  "id": "herbalist-buy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a small slavic herbalist's log hut at night, shelves with glass jars and hanging bunches of dried herbs in the dark behind: a wooden counter with three woven baskets standing side by side, the left one full of green leaves, the middle one full of red berries, the right one full of yellow flowers, a burning candle at the side, the three full baskets big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/hermit-growth.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

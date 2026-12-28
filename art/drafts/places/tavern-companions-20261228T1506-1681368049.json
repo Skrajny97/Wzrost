@@ -1,0 +1,14 @@
+{
+  "id": "tavern-companions",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a warm slavic log tavern at night, wooden barrels and shelves in the dark behind: a round wooden shield, a steel helmet, a longbow with a full quiver and a carved wooden staff leaning together against a heavy oak bench, an iron lantern hanging above them, the gear of three travellers waiting for work, the shield with the helmet and the bow big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-party.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

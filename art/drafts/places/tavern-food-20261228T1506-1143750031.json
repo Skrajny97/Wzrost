@@ -1,0 +1,14 @@
+{
+  "id": "tavern-food",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside a warm slavic log tavern at night, wooden barrels and shelves in the dark behind: a heavy oak table laid with a big round loaf of bread, a smoked fish on a wooden board, a steaming clay bowl of stew and a few carrots, strings of garlic hanging above, the loaf with the fish and the bowl big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-party.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
