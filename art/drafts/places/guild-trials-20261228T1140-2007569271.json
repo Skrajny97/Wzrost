@@ -1,0 +1,14 @@
+{
+  "id": "guild-trials",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside the log hall of a slavic guild at night: a sword, a farmer's sickle and a miner's pickaxe crossed together in front of a round wooden shield that hangs on the log wall, above them a plain dark teal cloth banner with a golden fringe, below them a carved oak post lying on two pegs with a row of deep notches cut in it to count the deeds done, two iron torches burning low on both sides, the crossed sword, sickle and pickaxe over the shield in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm lantern gold accents, no readable text, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/board-orders.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
