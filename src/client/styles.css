@@ -63848,7 +63848,6 @@ a.board-place:active > .board-place-name {
 
 .house-visitor-words .chat-name {
   max-width: 100%;
-  overflow-wrap: anywhere;
 }
 
 .house-visitor-words small {

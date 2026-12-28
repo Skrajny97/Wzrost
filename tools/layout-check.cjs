@@ -1934,7 +1934,9 @@ async function main() {
   // the attic searched, and at the one before it, its cellar being built and
   // the camp ready to raise it. Looks of its own, guests waiting with the
   // longest words, five of its two hundred trophies on the wall, a Wystrój in
-  // five digits, hearts in four and a guest book of the longest entries. And
+  // five digits, hearts in four and a guest book of the longest entries. A dozen
+  // characters have looked into it, two of the longest names since its host did,
+  // who walk about it with these over their heads. And
   // the house of the guild's member of the longest name, from the Ranking's
   // list of them, which receives the character in its Świetlica. In the Znajomi
   // two friends, one with a Chata to visit and one without, and their cards.
@@ -1966,12 +1968,19 @@ async function main() {
     const long = longer.repeat(3).slice(0, HOUSE.common.length);
     const held = JSON.stringify(Object.fromEntries(trophies.slice(0, 200).map((one) => [`trophy:${one.monster}`, 1])));
     sql(`UPDATE characters SET discovered = json_patch(COALESCE(discovered, '{}'), '${held}') WHERE name = '${name}'; ${kept(mates[0], top, { rooms: levels(top) }, 98765)}; ${signed(mates[1], mates[0], long)}; ${signed(mates[0], name, long)}; ${signed(mates[1], name, short)}`);
-    houseNow = (growing) =>
-      sql(
-        growing
-          ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
-          : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654),
-      );
+    const lookedIn = () =>
+      [
+        `DELETE FROM house_visitors WHERE house_id = ${of(name)}`,
+        `INSERT INTO house_visitors (house_id, character_id, came_at) SELECT ${of(name)}, id, ${Date.now()} - 5000000 * (id % 90 + 1) FROM (SELECT id FROM characters WHERE name LIKE 'Rezerwowy${stamp}%' LIMIT 10)`,
+        ...mates.map((mate, index) => `INSERT INTO house_visitors (house_id, character_id, came_at) VALUES (${of(name)}, ${of(mate)}, ${Date.now() - 60000 * (index + 1)})`),
+        `UPDATE houses SET visited_at = ${Date.now() - 3600000} WHERE character_id = ${of(name)}`,
+      ].join('; ');
+    houseNow = (growing) => {
+      const house = growing
+        ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
+        : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654);
+      sql(`${house}; ${lookedIn()}`);
+    };
     const friends = [0, 1].map((index) => `Rezerwowy${stamp}${index}`);
     sql(
       [
@@ -2004,6 +2013,7 @@ async function main() {
       { name: 'Anuluj', tap: '#sheet .sheet-actions .button--world', script: true, ready: '.house-look' },
       ...furnish('garden').slice(1).map((step, index) => (index === 0 ? { ...step, anew: true, tap: '[data-room="garden"]' } : step)),
       { name: 'wygląd domu', anew: true, tap: '.house-raise > .button--world', script: true, ready: '.house-look', words: true },
+      { name: 'Odwiedzili Cię', anew: true, tap: '.house-visitors', script: true, ready: '.house-visitor', words: true },
       // What its Wystrój gives: first a gift that waits, then the longest of them.
       { name: 'Wystrój', anew: true, tap: '.house-badge--open', script: true, ready: '.great-tile', words: true },
       { name: 'ramka za Wystrój', tap: '#sheet .great-tile:nth-child(9)', script: true, ready: '.great-next .button', words: true },
