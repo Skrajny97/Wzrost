@@ -33,11 +33,11 @@ import { oldBoards } from '../old-boards.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { systemPoints } from '../quests.js';
-import { call, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
+import { call, fullBeds, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, guided, meter, openSheet, toast, withButton } from '../ui.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
-import { blessingSection, claimTraining, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
+import { blessingSection, claimTraining, collectBeds, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
 import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 // [Chata]
@@ -756,6 +756,7 @@ function mountBoard(container, backHash, apart = null) {
       !underway && building.queued.length > 0 && h('span', { class: 'camp-plot-timer camp-plot-timer--queued', 'aria-hidden': 'true' }, icon('hourglass', { size: 12 }), t('w kolejce')),
       building.production && !building.production.paused && !state.character.camp.collector?.owned && bubble(building, place),
       building.training?.current && trainedBubble(building.training.current, place),
+      building.greenhouse && !state.character.camp.collector?.owned && bedsBubble(place),
       // [Chata]
       building.id === 'house' && houseDot(),
       // [/Chata]
@@ -826,6 +827,21 @@ function mountBoard(container, backHash, apart = null) {
     });
     ticks.push((now) => {
       button.hidden = training.endsAt > now;
+    });
+    return button;
+  }
+
+  // „Zbierz” over the Szklarnia the same way, once its herbs are full.
+  function bedsBubble(place) {
+    const button = h('button', {
+      type: 'button',
+      class: `camp-bubble camp-bubble--full${place === 'side' ? ' camp-bubble--side' : ''}`,
+      text: t('Zbierz'),
+      'aria-label': t('Zbierz zioła'),
+      onClick: (event) => withButton(event.currentTarget, collectBeds),
+    });
+    ticks.push((now) => {
+      button.hidden = fullBeds(state.character, now).length === 0;
     });
     return button;
   }

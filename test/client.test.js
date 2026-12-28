@@ -819,7 +819,7 @@ test('each "Testuj samouczki" row forgets its chapter\'s lines passed on the pag
 // after the report, not over it (664; narrator.test.js).
 test("the narrator hears of the character's change once the page is where it goes", () => {
   const app = readFileSync(join(CLIENT, 'app.js'), 'utf8');
-  const change = /\nonCharacterChange\(\(\) => \{([\s\S]*?)\n\}\);/.exec(app)[1];
+  const change = /\nonCharacterChange\(\(character, \{ stores \}\) => \{([\s\S]*?)\n\}\);/.exec(app)[1];
   assert.match(change, /narrateSoon\(\);/);
   assert.doesNotMatch(change, /narrate\(\);/);
 });

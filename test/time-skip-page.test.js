@@ -91,6 +91,18 @@ describe('"Przewiń" with its slider', () => {
     assert.equal(control(30, 0).element.hidden, true);
   });
 
+  // A player, 27.12.2026: „jeśli zmniejszę liczbę minut do przeskoku, to suwak
+  // po kilku sekundach przesuwa się z powrotem na maksimum”.
+  test('a smaller pick stays when the screen is drawn anew, and is not another wait\'s', () => {
+    control(60, 100).slide(20);
+    assert.deepEqual([control(60, 100).cost(), control(60, 100).label()], ['20', 'Przewiń o 20 min']);
+    // The HP at rest is whole, so the same wait ends a little apart each time.
+    assert.equal(control(60 - 1 / 3, 100).cost(), '20');
+    assert.equal(control(59, 100).cost(), '59');
+    control(60, 100).slide(60);
+    assert.equal(control(60, 100).cost(), '60');
+  });
+
   test('the request asks for the minutes picked, or for all with none', async () => {
     const answer = async () => {
       await settled();

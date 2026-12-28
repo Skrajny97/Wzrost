@@ -25,7 +25,7 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
-import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
+import { activityFinished, classTag, currentHp, fullBeds, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
 // [Chata]
 import { houseWaits } from './state.js';
 // [/Chata]
@@ -673,6 +673,7 @@ function campNow(now = serverNow()) {
   const waits = [
     fullStores(state.character, now).length > 0 && t('pełny magazyn'),
     trainedYard(state.character, now) && t('trening do odebrania'),
+    fullBeds(state.character, now).length > 0 && t('zioła do zebrania'),
     // [Chata]
     houseWaits(now) && t('coś czeka w Chacie'),
     // [/Chata]

@@ -750,6 +750,7 @@ function openGame() {
   // "Na górę" over a long screen scrolled down (19.11.2026).
   mountBackToTop();
   show('game');
+  for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, used, { capture: true, passive: true });
   buildTopbar(openSettings);
   setPointsWays({ openSettings, logout, given: route });
   route();
@@ -883,7 +884,7 @@ let storesRetryAt = 0;
 function watchStores(now) {
   if (now < storesRetryAt || !filledForCollector(state.character, now)) return;
   storesRetryAt = now + 30000;
-  call('GET', '/api/character').catch(() => {});
+  call('GET', '/api/character', undefined, { quiet: true }).catch(() => {});
 }
 
 // When an order on the Stół rozbiórki ends, the character is fetched
@@ -982,6 +983,7 @@ function route() {
   };
   const screen = candidate.mount(container, { params, navigate, backHash: lastTabHash, setPart, switchCharacter, openSettings }) ?? {};
   current = { route: candidate, screen, view };
+  inUse = false;
   // An inner region or a region can have its own music, and so can the camp
   // and the tabs with a music place (Umiejętności, Profesje). A report opened
   // right after its exploration plays the music of its result once; opened
@@ -1038,9 +1040,21 @@ function navigate(hash) {
 onCharacterChange((character) => setSnow(character?.winterLook ? (state.content?.winter?.snow ?? null) : null));
 
 // The open screen drawn anew with what has changed, the page where it was.
-const updateScreen = () => inPlace($('#screen'), () => current.screen.update?.());
+function updateScreen() {
+  inUse = false;
+  inPlace($('#screen'), () => current.screen.update?.());
+}
+// Whether the player has done anything since the open screen was drawn, there or
+// in its window: unfolded a list, moved a slider, picked a dish. Then a change of
+// nothing but the stores, which the page looks at every minute as the Zbieracz
+// Systemu takes them (watchStores), draws it anew no more; the camp's own screens
+// show them.
+let inUse = false;
+const used = () => {
+  inUse = true;
+};
 
-onCharacterChange(() => {
+onCharacterChange((character, { stores }) => {
   if (views.game.hidden || !current) return;
   updateTopbar();
   renderNav();
@@ -1048,7 +1062,7 @@ onCharacterChange(() => {
   // button on a phone.
   updateSide();
   updateChatBubble();
-  updateScreen();
+  if (!(stores && inUse && current.route.lit !== 'oboz')) updateScreen();
   // A moment later, at the page's address then: a chapter the claim of a
   // report brings begins after the report, not over it (664).
   narrateSoon();

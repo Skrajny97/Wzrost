@@ -24537,6 +24537,16 @@ Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rz
 4. Próby sprzed tej wersji się nie liczą, bo gra ich nie zapisywała.
 5. **Testy:** `test/ascension.test.js` (szansa pokazana i losowana, nowe liczenie po udanej próbie) i `test/companion-enchant.test.js` (przedmiot towarzysza).
 
+## Ekran w użyciu nie rysuje się od nowa i Szklarnia woła do zbioru (28.12.2026, od 0.8.98)
+
+Zgłoszenie gracza (27.12.2026): „Wybieram inne danie, zatwierdzam okienko o zmianie, ale po kilku sekundach system przywraca mi poprzednie danie”, „lista zwija się sama po kilku sekundach po rozwinięciu” i „jeśli zmniejszę liczbę minut do przeskoku, to suwak po kilku sekundach przesuwa się z powrotem na maksimum”.
+
+1. **Przyczyna.** Ze Zbieraczem Systemu strona co minutę pyta o postać, a gdy budynki napełniają się w różnych chwilach, nawet co 30 sekund. Każda odpowiedź rysowała otwarty ekran od nowa, a zmieniały się w niej tylko zapasy Obozu.
+2. **Teraz** taka odpowiedź odświeża górny pasek, a ekranu, na którym gracz czegoś dotknął, nie rusza (`sameButStores` w `src/client/state.js`, `inUse` w `src/client/app.js`). Tak samo Skrzynia Gildii, Bestia i okno zadań. Ekrany Obozu i Chaty, które pokazują zapasy, odświeżają się jak dotąd. Każda inna zmiana, także po działaniu gracza, dalej rysuje ekran od nowa.
+3. **Wybór przetrwa i takie odświeżenie:** danie wybrane zamiast obecnego posiłku i rozwinięte listy zostają, dopóki gracz nie wyjdzie z ekranu miejsca (`keptPicks` w `src/client/hunt-supplies.js`), a mniejsza liczba minut na suwaku „Przewiń”, dopóki trwa to samo czekanie (`src/client/time.js`).
+4. **Szklarnia** (gracz, 28.12.2026: „Fajnie by było jakby szklarnia też komunikowała kropką że jest już pełna i gotowa do zbioru”): gdy grządki są pełne, stoi nad nią „Zbierz”, a Obóz ma kropkę, tak jak przy treningu do odebrania. Dotyczy obu ziół. Ze Zbieraczem Systemu nic nie czeka, więc znaku nie ma.
+5. **Testy:** `test/stores-page.test.js`, `test/meal-picker-page.test.js`, `test/time-skip-page.test.js` i `test/camp-board.test.js`.
+
 ## Forum gildii (3757-1…4, przyjęte 28.12.2026, flaga GUILD_FORUM, od 0.8.99)
 
 Autor przekazał pomysł gracza (27.12.2026): „Proponuje dodać jakieś wewnętrzne forum w gildiach na wzór innych starych gier przeglądarkowych”, czyli jedno miejsce na ustalenia, poradniki i ogłoszenia. Cztery makiety (wejścia, lista, temat, nowy temat) przyjął bez uwag. Strona: `src/client/guild-forum.js`, serwer: `src/server/guild-forum.js` i `guild-topics.js` (migracja 0355), liczby: `data/guilds.json` → `forum`. Poniższe zasady wybrane przy budowaniu, najprostsze zgodne z czatem:
