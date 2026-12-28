@@ -54,7 +54,7 @@ export function useServer(vars = {}) {
   // And the guild's Forum (GUILD_FORUM, guild-forum.test.js), in the game from
   // 0.8.99: its part of the Sala Narad and the topics of the announcements.
   // And its Tablica in squares and notes (NOTICE_TILES, guild-notice-board.test.js),
-  // off in the game until the author says so: what its notes show besides.
+  // in the game from 0.8.102: what its notes show besides.
   // And the Bractwa module (BROTHERHOODS), off in the game until the author
   // says so: its Świat, its dot, trophies and events would change the other
   // tests'. Only its own tests turn it on.

@@ -1011,7 +1011,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     );
   // The narrator points here at the chat's rules (narrator.js).
   const footer = h('div', { class: 'chat-footer', 'data-guide': 'community-rules' });
-  const room = h('div', { class: 'chat-room' }, leadNote, empty, list, footer);
+  // The one hint of where to set the account's name (832 A) comes after the
+  // newest message and goes up with the messages: over the line to write in,
+  // always in sight, it hid the whole chat on a low screen.
+  const hintPlace = h('div', { class: 'chat-hint-place' });
+  const room = h('div', { class: 'chat-room' }, leadNote, empty, list, hintPlace, footer);
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
   const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy na czacie') });
@@ -1497,7 +1501,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, footer: null, pin: null, mail: null };
+  const shown = { notices: null, hint: null, footer: null, pin: null, mail: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
@@ -1525,10 +1529,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         ? t('Napisz do postaci {name}. Tę rozmowę widzicie tylko Wy dwoje.', { name: talk.name })
         : t('Nikt jeszcze nic nie napisał. Zacznij rozmowę!');
     const part = !account ? 'loading' : account.mutedUntil ? `muted:${account.mutedUntil}` : account.rulesAccepted ? 'form' : 'rules';
-    // The one hint of where to set the account's name (832 A), over the line
-    // to write in, where it is seen however far the messages go.
     const hint = part === 'form' && Boolean(state.user?.accountNameHint && !state.user.accountName);
-    if (changed('footer', `${part}|${hint}`)) fill(footer, hint && accountNameHint(render, shownAgain), footerPart(part));
+    if (changed('hint', hint)) fill(hintPlace, hint && accountNameHint(render, shownAgain));
+    if (changed('footer', part)) fill(footer, footerPart(part));
     if (focusLine && part === 'form') {
       focusLine = false;
       text.focus();

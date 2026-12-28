@@ -20,7 +20,7 @@ import { houseArt, materialSprite, navArt, resourceArt, timePointsArt } from '..
 import { houseOnGlade } from '../camp-art.js';
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
-import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
+import { constructionPanel, levelOf as levelWords, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
 import { campTitle, visitedBoard } from '../camp-visit.js';
 import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
 import { characterLook } from '../cosmetics.js';
@@ -45,6 +45,7 @@ import { oldBoards } from '../old-boards.js';
 // [/Nowy Obóz]
 import { playSound } from '../sound.js';
 import { call, costShortfall, serverNow, state, walletEntries } from '../state.js';
+import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
 
 const CAMP = '#/oboz';
@@ -448,16 +449,19 @@ function mountOwn(container) {
     return part;
   }
 
-  // The build under way: its time, a bar and the way to call it off.
+  // The build under way: its time, a bar, "Przewiń" for Punkty Czasu and the way to
+  // call it off.
   function buildPanel(build, room) {
     const countdown = h('p', { class: 'countdown', 'aria-live': 'off' });
     const progress = h('div', { class: 'bar-fill bar-fill--system' });
     const panel = systemPanel(t('Budowa: {name}, poziom {level}.', { name: room.name, level: build.level }), countdown, h('div', { class: 'bar bar--system' }, progress), h('p', { class: 'system-hint', text: t('Gotowe {when}.', { when: moment(build.endsAt) }) }));
+    const skipper = skipControl('room', (now) => build.endsAt - now, levelWords(room.name, build.level), { done: take, back: () => roomSheet(room.id) });
     clock(panel, (now) => {
       setTimer(countdown, formatCountdown(build.endsAt - now));
       growBar(progress, (now - build.startedAt) / (build.endsAt - build.startedAt));
+      skipper.update(now);
     });
-    return h('div', { class: 'stack' }, panel, h('button', { type: 'button', class: 'button button--world button--small', text: t('Przerwij budowę'), onClick: (event) => withButton(event.currentTarget, () => stopBuild(build, room)) }));
+    return h('div', { class: 'stack' }, panel, skipper.element, h('button', { type: 'button', class: 'button button--world button--small', text: t('Przerwij budowę'), onClick: (event) => withButton(event.currentTarget, () => stopBuild(build, room)) }));
   }
 
   async function stopBuild(build, room) {

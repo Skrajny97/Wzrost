@@ -309,50 +309,9 @@ export const anyMaterialKey = (rarityId) => stackKey(ANY, rarityId);
  */
 export const isAnyMaterial = ({ kind, key }) => kind === 'material' && parseStack(key).materialId === ANY;
 
-// The goods of the Profesje, in the orders' order: the work of the content that gives
-// each kind, and which of them a level of its profession knows, as its screen shows them.
-/** @type {[string, string, (level: number, content: Content) => Record<string, any>[]][]} */
-const PROFESSION_GOODS = [
-  ['herb', 'gathering', knownHerbs],
-  ['potion', 'brewing', knownPotions],
-  // The other Professions (#459; the author, 18.12.2026: „zlecenia na
-  // tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy
-  // Rybołówstwo bo sie powtarzaja mocno te zlecenia”).
-  ['fish', 'fishing', knownFish],
-  ['crop', 'farming', knownCrops],
-  ['dish', 'cooking', knownDishes],
-  ['mineral', 'mining', knownMinerals],
-];
-
-// What the character's own Profesje already get or make: of each profession open to it,
-// the goods its level knows. An order asks for these (question 89 A), and since
-// 28.12.2026 one may ask its guild for them alone (src/server/guild-requests.js).
-/**
- * @param {Character} character
- * @param {Content} content
- * @returns {{ kind: string, key: string }[]}
- */
-export const professionGoods = ({ level, professions }, content) =>
-  PROFESSION_GOODS.flatMap(([kind, work, known]) => {
-    const id = content[work]?.profession;
-    if (!id || !professionOpen(content.professionsById[id], level, content)) return [];
-    return known(professionState(professions, id).level, content).map((good) => ({ kind, key: good.id }));
-  });
-
-// The profession a kind of goods comes from, null for one of none (a material, a scroll).
-/**
- * @param {string} kind
- * @param {Content} content
- * @returns {Record<string, any> | null}
- */
-export function professionOfGoods(kind, content) {
-  const work = PROFESSION_GOODS.find(([one]) => one === kind)?.[1];
-  return work ? content.professionsById[content[work].profession] : null;
-}
-
 // The goods an order may ask for: only what the character can already get
-// (question 89 A): what its Profesje know, minerals up to mineralTop, any
-// materials of each
+// (question 89 A): the herbs its Zielarstwo knows, the potions its Alchemia
+// knows, any materials of each
 // species rarity of the ordinary creatures it has met (only the rarities
 // anyMaterial names), the camp's resources and the parts up to the board's
 // partRarity.
@@ -361,12 +320,33 @@ export function professionOfGoods(kind, content) {
  * @param {Content} content
  */
 export function orderGoods(character, content) {
+  const goods = [];
   const open = (/** @type {Record<string, any>} */ profession) => profession && professionOpen(content.professionsById[profession.profession], character.level, content);
+  if (open(content.gathering)) {
+    const level = professionState(character.professions, content.gathering.profession).level;
+    for (const herb of knownHerbs(level, content)) goods.push({ kind: 'herb', key: herb.id });
+  }
+  if (open(content.brewing)) {
+    const level = professionState(character.professions, content.brewing.profession).level;
+    for (const potion of knownPotions(level, content)) goods.push({ kind: 'potion', key: potion.id });
+  }
+  // The other Professions (#459; the author, 18.12.2026: „zlecenia na
+  // tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy
+  // Rybołówstwo bo sie powtarzaja mocno te zlecenia”): the fish, crops,
+  // dishes and minerals their levels know, minerals up to mineralTop.
   const top = rarityIndex(content.settlement.orders.mineralTop, content);
-  const goods = professionGoods(character, content).filter(({ kind, key }) => {
-    const rarity = kind === 'mineral' && content.mineralsById[key].rarity;
-    return !rarity || rarityIndex(rarity, content) <= top;
-  });
+  /** @type {[Record<string, any>, string, (level: number, content: Content) => Record<string, any>[]][]} */
+  const gathered = [
+    [content.fishing, 'fish', knownFish],
+    [content.farming, 'crop', knownCrops],
+    [content.cooking, 'dish', knownDishes],
+    [content.mining, 'mineral', (level, all) => knownMinerals(level, all).filter((/** @type {Record<string, any>} */ mineral) => !mineral.rarity || rarityIndex(mineral.rarity, all) <= top)],
+  ];
+  for (const [profession, kind, known] of gathered) {
+    if (!open(profession)) continue;
+    const level = professionState(character.professions, profession.profession).level;
+    for (const good of known(level, content)) goods.push({ kind, key: good.id });
+  }
   // The author: "Te zlecenie powinny być losowane dla danej postaci na dany
   // poziom, powinno ich być albo dużo albo ogólne (raczej ogólne)".
   const met = new Set();

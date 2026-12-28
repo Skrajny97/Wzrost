@@ -21,6 +21,7 @@ import { invasionPower } from '../src/engine/invasions.js';
 import { contentIn } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { answerGuest, buildRoom, buyLook, cancelBuild, chooseLook, getHouse, hangTrophies, searchAttic, takeGift, takePoints } from '../src/server/house.js';
+import { skipWithTimePoints } from '../src/server/time.js';
 import { content, newCharacter } from './helpers/content.js';
 import { DAY, FLAGS, HOUR, NOON, RICH, code, dayOf, discoveries, hadAll, setting } from './helpers/house.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
@@ -51,6 +52,8 @@ describe('the Chata, where HOUSE is on', () => {
     return data.house;
   };
   const send = (who, path, body, now = NOON) => call('POST', `/api/house/${path}`, { cookie: who.cookie, body, now });
+  const skip = (who, body = {}, now = NOON) => call('POST', '/api/time/skip', { cookie: who.cookie, body: { target: 'room', ...body }, now });
+  const pointsOf = async (who) => (await first('SELECT time_points AS points FROM characters WHERE id = ?', who.id)).points;
   const character = async (who, now = NOON) => (await call('GET', '/api/character', { cookie: who.cookie, now })).data;
   const inCamp = (who, path, body, now = NOON) => call('POST', `/api/camp/${path}`, { cookie: who.cookie, body, now });
   const cron = (now) => server.server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(now) });
@@ -189,6 +192,12 @@ describe('the Chata, where HOUSE is on', () => {
     await race(hangTrophies, 'wall', { trophies: trophies.slice(0, 2) });
     const [guest] = (await look(ala)).guests;
     await race(answerGuest, 'guest', { key: guest.key, accept: false });
+    // The build called off meanwhile takes no Punkty Czasu.
+    await send(ala, 'build', { room: 'cellar' });
+    const left = await points();
+    const DB = meanwhile(base, /UPDATE houses/, async () => assert.equal((await send(ala, 'cancel', {})).status, 200));
+    await assert.rejects(skipWithTimePoints({ env: { DB }, request: posted('/api/time/skip', ala.cookie, { target: 'room' }), now: NOON }), { status: 409 });
+    assert.deepEqual([DB.done, await points(), (await look(ala)).build], [true, left, null]);
   });
 
   test('a room called off gives everything back; one finished stands, and no room outgrows the house', async () => {
@@ -214,6 +223,35 @@ describe('the Chata, where HOUSE is on', () => {
     await stand(ala, TOP, { main: TOP });
     assert.deepEqual(await code(send(ala, 'build', { room: 'main' })), [409, 'max_level']);
     assert.equal(room(await look(ala), 'main').next, null);
+  });
+
+  // The author, 28.12.2026: „Rozbudowa izb w Chacie nie pozwala przewijać punktami czasu”.
+  test('Punkty Czasu shorten a room\u2019s build as one of the camp\u2019s: a part of it, then all, once however fast it is tapped', async () => {
+    await stand(ala, 3);
+    await character(ala);
+    await run('UPDATE characters SET time_points = 5000 WHERE id = ?', ala.id);
+    assert.deepEqual(await code(skip(ala)), [409, 'not_building']);
+    const whole = rules.minutes[0];
+    const { build } = (await send(ala, 'build', { room: 'main' })).data.house;
+    for (const wrong of [0, -1, 1.5, '3']) assert.deepEqual(await code(skip(ala, { minutes: wrong })), [400, 'invalid_minutes']);
+    const part = await skip(ala, { minutes: 5 });
+    assert.equal(part.status, 200, JSON.stringify(part.data));
+    assert.deepEqual([part.data.spent, part.data.character.timePoints, part.data.house.build.endsAt], [5, 4995, build.endsAt - 5 * 60_000]);
+    assert.deepEqual((await look(ala)).build, part.data.house.build);
+    // The camp's own build is another wait, and its points another's.
+    assert.equal((await inCamp(ala, 'build', { buildingId: 'house' })).status, 201);
+    const taps = await Promise.all([1, 2, 3].map(() => skip(ala)));
+    assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409, 409]);
+    const { data } = taps.find((one) => one.status === 200);
+    assert.deepEqual([data.spent, data.house.build, room(data.house, 'main').level, await pointsOf(ala)], [whole - 5, null, 2, 5000 - whole]);
+    assert.ok(data.character.camp.construction);
+    assert.deepEqual([(await look(ala)).build, room(await look(ala), 'main').level], [null, 2]);
+    // With fewer than the minutes left it ends so much sooner; with none nothing.
+    await run('UPDATE characters SET time_points = 7 WHERE id = ?', ala.id);
+    const next = (await send(ala, 'build', { room: 'cellar' })).data.house.build;
+    const few = await skip(ala);
+    assert.deepEqual([few.data.spent, few.data.house.build.endsAt, await pointsOf(ala)], [7, next.endsAt - 7 * 60_000, 0]);
+    assert.deepEqual(await code(skip(ala)), [409, 'no_time_points']);
   });
 
   test('without enough nothing happens; what the character lacks comes from the Skrzynia Konta', async () => {
@@ -781,6 +819,7 @@ describe('the Chata, where HOUSE is off', () => {
   const { run, first, player, stand } = setting(server);
 
   test('there is nothing of it, not even of houses built while it was on', async () => {
+    assert.deepEqual(await code(call('POST', '/api/time/skip', { cookie: ala.cookie, body: { target: 'room' }, now: NOON })), [400, 'invalid_target']);
     const ala = await player('Ala');
     const bolek = await player('Bolek');
     await stand(bolek, TOP, { main: 5, cellar: 5, hunter: 5 }, { decor: 900, likes: 3 });

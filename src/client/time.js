@@ -34,15 +34,16 @@ let kept = { target: '', end: 0, minutes: null };
 const SAME_WAIT = 45000;
 
 // The slider and the button for one kind of wait (target: activity, avatar,
-// avatar2, rest or build). `left` gives the milliseconds the wait has left at
+// avatar2, rest, build or room). `left` gives the milliseconds the wait has left at
 // a time; `update` keeps both right on every tick, and the whole hides when
 // there is nothing to skip or no points. The slider runs from one minute to
 // as many as the points skip now; it starts at the end, where it skips all
 // it can, and stays there as the wait runs down. A smaller choice stays as
 // it is, until the wait gets shorter than it.
-// `done` runs after a skip (the Komora Czasu's page loads the Osada again,
-// #548).
-export function skipControl(target, left, name, { done = null } = {}) {
+// `done` runs after a skip, with the server's answer (the Komora Czasu's page
+// loads the Osada again, #548); `back` after the question, whatever was answered,
+// where the control stood in a window, which the question took the place of.
+export function skipControl(target, left, name, { done = null, back = null } = {}) {
   const ends = () => serverNow() + left(serverNow());
   // The minutes chosen on the slider, or null for all it can skip.
   let chosen = kept.target === target && Math.abs(kept.end - ends()) < SAME_WAIT ? kept.minutes : null;
@@ -59,9 +60,14 @@ export function skipControl(target, left, name, { done = null } = {}) {
       'data-guide': `skip-${target}`,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          if (!(await skip(target, left, name, chosen))) return;
-          kept.minutes = null;
-          done?.();
+          try {
+            const answer = await skip(target, left, name, chosen);
+            if (!answer) return;
+            kept.minutes = null;
+            done?.(answer);
+          } finally {
+            back?.();
+          }
         }),
     },
     timePointsArt(20),
@@ -111,12 +117,13 @@ export function skipControl(target, left, name, { done = null } = {}) {
   return { element, update };
 }
 
-// Asks, then skips `chosen` minutes, or all it can (null).
+// Asks, then skips `chosen` minutes, or all it can (null): the server's answer, or
+// null for a "no".
 async function skip(target, left, name, chosen) {
   const now = serverNow();
   const { minutes, points, spend: most } = plan(left(now), now);
   const spend = chosen === null ? most : Math.min(chosen, most);
-  if (spend < 1) return false;
+  if (spend < 1) return null;
   const sure = await confirmAction({
     title: t('Przewinąć czas?'),
     text: t('{name}: {how}. To kosztuje {cost}, zostanie {left}.', {
@@ -127,9 +134,9 @@ async function skip(target, left, name, chosen) {
     }),
     confirmLabel: t('Przewiń'),
   });
-  if (!sure) return false;
-  const { spent } = await call('POST', '/api/time/skip', spend < most ? { target, minutes: spend } : { target });
+  if (!sure) return null;
+  const answer = await call('POST', '/api/time/skip', spend < most ? { target, minutes: spend } : { target });
   playSound('system');
-  toast(t('Przewinięto {time}.', { time: formatMinutes(spent) }));
-  return true;
+  toast(t('Przewinięto {time}.', { time: formatMinutes(answer.spent) }));
+  return answer;
 }

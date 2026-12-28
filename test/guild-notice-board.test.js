@@ -296,21 +296,22 @@ describe('the Tablica in squares and notes on the page', () => {
   // The author, 28.12.2026: „kliknięcie danego przedmiotu powinno otwierać pełną jego
   // kartę z gry, a nie tworzymy nowe ekrany. Ogólnie klimatycznie karta Poproś gildię też
   // powinna pasować bardziej do reszty rzeczy.”
-  test('„Poproś gildię”: the Plecak’s pockets and tiles with what the server lets it ask for; a tap opens the thing’s own card, with how many, „Poproś” and the way back', async () => {
+  test('„Poproś gildię”: the Plecak’s pockets and tiles with every good the server lists; a tap opens the thing’s own card, with how many, „Poproś” and the way back', async () => {
     const dish = { kind: 'pantry', key: 'borscht', name: 'Barszcz', group: 'dish' };
-    requests = { ...requests, mine: null, waiting: false, requests: [], known: [...requests.known, dish, { kind: 'pantry', key: 'roach', name: 'Płotka', group: 'fish' }] };
+    const material = { kind: 'material', key: 'material:common', name: 'Materiał pospolity', rarity: 'common' };
+    requests = { ...requests, mine: null, waiting: false, requests: [], known: [material, ...requests.known, dish, { kind: 'pantry', key: 'roach', name: 'Płotka', group: 'fish' }] };
     await open('requests');
     assert.match(screen.textContent, /Nikt z gildii o nic teraz nie prosi\./);
     await press(screen, 'Poproś gildię');
     // The game's own window: none of the notes' parchment.
     assert.deepEqual([under(dialog, 'order-window').length, under(dialog, 'bag-pocket').length], [0, REQUESTS.kinds.length]);
     assert.match(dialog.textContent, /^Poproś gildięWybierz, czego brakuje i ile sztuk\. Prośba zawiśnie na Tablicy, w Prośbach\./);
-    // The first pocket with anything in it, as its name under the row says.
+    // The first pocket is open, as its name under the row says.
     const [materials, herbs, potions] = under(dialog, 'bag-pocket');
     assert.deepEqual([materials, herbs, potions].map((one) => one.getAttribute('aria-label')), ['Materiały: 0', 'Zioła: 4', 'Mikstury: 0']);
+    assert.deepEqual([said(dialog, 'bag-pocket-caption'), under(dialog, 'slot--bag').map((one) => one.getAttribute('aria-label'))], [['Materiały'], ['Materiał pospolity, 0 szt.']]);
+    herbs.click();
     assert.deepEqual([said(dialog, 'bag-pocket-caption'), under(dialog, 'slot--bag').map((one) => one.getAttribute('aria-label'))], [['Zioła'], ['Żywokost, 4 szt.']]);
-    materials.click();
-    assert.deepEqual([said(dialog, 'bag-pocket-caption'), said(dialog, 'muted').at(-1)], [['Materiały'], 'Nie znasz jeszcze niczego z tej kieszeni.']);
     under(dialog, 'bag-pocket').at(-1).click();
     assert.deepEqual(said(dialog, 'bag-group-title'), ['Potrawy', 'Składniki']);
     under(dialog, 'bag-pocket')[2].click();

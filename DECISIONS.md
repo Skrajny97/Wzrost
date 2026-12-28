@@ -24355,6 +24355,14 @@ Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwoli
 4. **Serwer** (`src/server/camp-visit.js`, `GET /api/house/camp/<imię>`) mówi tylko o tym, co widać na planszy. Nie podaje surowców, kosztów, czasu budowy ani kolejki. Obóz ogląda się z Chaty, więc bez stojącej Chaty odpowiedzi nie ma, a wszystko idzie jednym zapytaniem do bazy.
 5. Miejsca skrzyni i Kamienia węgielnego oraz szerokość starej planszy na komputerze są wspólne dla własnego i cudzego Obozu (`camp-art.js`, `old-boards.js`).
 
+## Repozytorium na GitHubie zostaje otwarte (28.12.2026)
+
+Autor: „Na razie zostawiamy je otwarte za darmo.”
+
+1. **Koszt zamknięcia.** W otwartym repozytorium testy są za darmo. W zamkniętym minuta maszyny z Linuksem kosztuje 0,006 $, a z macOS 0,062 $, i maszyny mają 2 procesory zamiast 4. Od 15 do 28 grudnia 2026 zużycie wynosiło w przeliczeniu około 113 600 minut Linuksa i 1870 minut macOS miesięcznie, czyli co najmniej 800 $.
+2. **Gdy autor zechce je zamknąć,** najpierw odchudzić testy: gałąź robocza bez pełnego zestawu, przed wydaniem testy zmienionych części i pierwsze kroki, pełny zestaw raz na dobę, budowanie na iPhone’a tylko na potrzebę (szacunek: 50–70 $ miesięcznie).
+3. **Dopóki jest otwarte,** każdy może przeczytać kod, te notatki i dzienniki zadań. Dlatego kluczy, danych graczy, ich imion ani ważnych kodów podarunkowych nie ma ani w plikach, ani w dziennikach.
+
 ## Klimatyczny dzień na planszach (3773, przyjęty 28.12.2026, od 0.8.100)
 
 Autor: „Trzeba też zmniejszyć jasność/ekspozycję aktualnych Obozu i Osady, bo są strasznie oczojebne, za mało w nich klimatyczności”, „Tylko weź nie zrób nocy z tego, to ma być klimatyczny dzień a nie noc” i „planszę grodu też przygaś, w sensie zrób klimatyczną bardziej tak samo”. Przyjął porównanie „dziś” i „po zmianie” dla Obozu z Warownią, Osady i Obozu przyszłości; gród Gildii z Oblężeniem dostaje to samo.
@@ -24681,6 +24689,10 @@ Autor (28.12.2026): „Labirynt może zależeć nie tyle od siły drużyny co by
 11. **Gdzie jeszcze liczy się, kto walczy** (nie zmienione, do decyzji autora): walki zdarzeń po wyprawie, zdarzenia drużynowe i Postrach Krainy mają dwie tabele, `alone` i `together`, więc ten sam stwór jest dla samotnej postaci słabszy niż dla postaci z towarzyszami (ok. 1,6 raza na 100. poziomie, 2,3 raza od 238., a w zdarzeniach drużynowych do 3,5 raza). Pasek HP bossów Leża i strażników Podboju rośnie z tym, jak mocno biją członkowie gildii.
 12. **Testy:** `test/labyrinth.test.js` („the same creatures for every party of a class level”), `test/one-strength.test.js`, `test/towers.test.js`, `test/labyrinth-first-level.test.js` (od 80. poziomu z jednym albo dwoma towarzyszami, bo sam prawie nikt tam nie chodzi). Moc bez umiejętności formy (`bare` w `gearPower` i `companionPower`) była tylko dla `towerHelp`, więc też jej nie ma.
 
+## Czat: podpowiedź o nazwie konta nie zasłania wiadomości (28.12.2026, po 0.8.100)
+
+Jednorazowa podpowiedź „Nowość: nazwa konta…” (832 A) była przyklejona nad polem do pisania. Na małym telefonie (320 × 568) i w niskim oknie na komputerze (1366 px przy powiększeniu 125%) zasłaniała wszystkie wiadomości, dopóki gracz nie stuknął „Rozumiem” albo „Ustaw teraz”. Teraz stoi pod najnowszą wiadomością i odjeżdża razem z nimi przy przewijaniu. Czat otwiera się na samym dole, więc widać ją tak jak dotąd. Znalazło to rozszerzone sprawdzenie układu.
+
 ## Czat: pierwszy wiersz wiadomości zawsze jeden (28.12.2026, od 0.8.100)
 
 Autor pokazał kanał Administracja na telefonie: „Rozjeżdża się o wiersz przy długich nickach i nazwach kont”. Od 27.12.2026 to, co się nie mieściło obok imienia, spadało do drugiego wiersza, żeby imię moderatora nie kończyło się na jednej literze. Spadała godzina, bo przy starszej wiadomości stoi z datą.
@@ -24753,6 +24765,14 @@ Autor: „też jakoś powinna ta obecność być odnotowywana, można by zrobić
 10. **Serwer:** `src/server/house-visitors.js` i migracja 0358 (tabela `house_visitors`, a w `houses` kolumna `visited_at`, od kiedy są goście, których gospodarz nie widział). Odwiedziny zapisuje sama odpowiedź, która pokazuje dom, więc strona nie wysyła nic więcej. Pierwsze spojrzenie danego dnia to jeden zapis, kolejne żaden, a gospodarz dostaje listę razem z domem, bez nowego pytania. Gdy zapis się nie uda, dom i tak się pokaże.
 11. **Testy:** `test/house-way.test.js` (droga na każdym poziomie domu), `test/house-visitors-api.test.js` i `test/house-page.test.js`. `tools/layout-check.cjs` ogląda listę i chodzących gości z imionami po 20 liter.
 
+## Rozbudowę izby w Chacie skracają Punkty Czasu (28.12.2026, 0.8.101)
+
+Autor: „Rozbudowa izb w Chacie nie pozwala przewijać punktami czasu - zrób to proszę jako hotfix szybki”.
+
+1. **Przyczyna.** Izby buduje się obok kolejki obozu i mają własny zapis (tabela `houses`), a „Przewiń” znało tylko budowy obozu. Całą Chatę, która stoi w kolejce obozu, dało się przewijać od początku.
+2. **Teraz** w oknie budowanej izby jest ten sam suwak z „Przewiń”, co przy budynkach: punkt za minutę, całość albo wybrana część. Opłacona w całości izba od razu ma nowy poziom, a okno pokazuje, co dalej. Po „Anuluj” okno izby wraca.
+3. **Kod:** cel `room` w `POST /api/time/skip` (`src/server/time.js`), `skipRoom` w `src/server/house.js` i `buildSkipped` w `src/engine/house.js`. Punkty i izba zmieniają się jednym zapisem, więc dwa stuknięcia naraz płacą raz, a budowa przerwana w tej samej chwili nie bierze nic. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.
+
 ## Podarunki w Osadzie także ze Skrzyni Konta (28.12.2026, od 0.8.100)
 
 Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które dajemy w osadzie mogły by również czerpać ze skrzyni konta? Aktualnie musimy wyciągać dany items ze skrzyni konta żeby go podarować, na kilka postaci robi się to pracochłonne”.
@@ -24787,31 +24807,27 @@ Pomysł gracza, przyjęty przez autora: „wiadomości systemowe na chacie gildi
 7. **Obrazki** to grafiki, które gra już ma: stwór, technologia, budynek, bóg, miejsce za Bramą, wycinek mapy Podboju, a dla reszty ikona (`chronicle.icons` w `data/guilds.json`). Kolejna linijka potrzebuje więc tylko słów i czasem ikony, a `tools/validate-data.mjs` o nią zawoła.
 8. **Kod:** `readChronicle` i `trimChronicles` w `src/server/guild-chronicle.js`, strona w `src/client/guild-chronicle.js`. **Testy:** `test/guild-chronicle.test.js` i `test/guild-chronicle-page.test.js`.
 
-## Tablica gildii w kafelkach (3778–3780, przyjęte 28.12.2026)
+## Tablica gildii w kafelkach (3778–3780 i 3782, przyjęte 28.12.2026, od 0.8.102)
 
-Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. Zaczynamy od Tablicy w Gildii (zakładki Próby i Prośby), według Tablicy zleceń (3725). Działa za przełącznikiem `NOTICE_TILES`: na wersji testowej włączona, w grze od wdrożenia. Przyjęte: pierwsza strona (3778), Próby z oknem próby (3779) i Prośby z oknem prośby (3780). Pierwsze okno „Poproś gildię” (3781) autor odrzucił, a poprawione (3782) czeka na jego ocenę: punkt 6.
+Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. Zaczynamy od Tablicy w Gildii (zakładki Próby i Prośby), według Tablicy zleceń (3725). Działa za przełącznikiem `NOTICE_TILES`, włączonym na wersji testowej i w grze (od 0.8.102). Przyjęte: pierwsza strona (3778), Próby z oknem próby (3779) i Prośby z oknem prośby (3780). Pierwsze okno „Poproś gildię” (3781) autor odrzucił, a poprawione (3782) przyjął: punkt 6.
 
 1. **Pierwsza strona** (`#/gildia/notice`): na górze opiekun tygodnia z Kąciny ze swoją pieczęcią i tym, co daje, a pod nim pasek gildii z siedmioma skrzyniami. Niżej dwa kafelki z obrazkami, Próby i Prośby, każdy z tym, ile jest do zrobienia, i z kropką jak dawniej na zakładce. Zakładek nie ma, a adresy `#/gildia/trials` i `#/gildia/requests` zostają, więc prowadzą tam te same odnośniki.
 2. **Próby.** Każda wisi na deskach jako kartka: obrazek tego, czym się ją robi, kilka słów, pasek i liczba. Próby opiekuna mają jego woskową pieczęć. Zablokowana jest przygaszona, z kłódką. Pod nimi miejsce na jutrzejsze i małe kartki wykonanych. Stuknięcie kartki otwiera całość: pełne słowa, co się liczy, dlaczego jest zablokowana i „Idź” do miejsca, w którym się ją robi, jak przy zadaniach narratora.
 3. **Skrzynie.** „Otwórz” stoi od razu na pasku i otwiera je po kolei, od tych, które przepadną najwcześniej (z zeszłego tygodnia). Stuknięcie paska pokazuje wszystkie progi z tym, co jest w skrzyniach, także te z zeszłego tygodnia i z poprzedniej gildii.
 4. **Prośby.** Najpierw złota kartka z własną prośbą, z podarunkami i „Podziękuj” (albo miejsce z „Poproś gildię”), potem kartki innych: twarz proszącego, rzecz, ile już ma, ile masz Ty i „Pomóż”. Kartki, na które można dać, wiszą pierwsze.
 5. **„Pomóż” niczego nie daje, tylko otwiera okno prośby.** Autor (3780): „Przycisk nie powinien mówić "daj x", bo to mylące, a raczej "Pomóż" i wtedy otwierać kartę wyboru ile dajemy sztuk.” W oknie wybiera się liczbę przyciskami − i +, a dopiero „Daj” oddaje sztuki. Przed wzięciem ze Skrzyni Konta gra nadal pyta. Bez ani jednej sztuki „Pomóż” jest przygaszone, a stuknięcie kartki i tak ją otwiera.
-6. **„Poproś gildię” z rzeczy, które gra już ma (3782).** Autor, odrzucając jasne okno z własnym opisem rzeczy (3781): „(…) taką tabelę, tylko nie tak oczojebną można mu wyświetlić, z tym że kliknięcie danego przedmiotu powinno otwierać pełną jego kartę z gry, a nie tworzymy nowe ekrany. Ogólnie klimatycznie karta Poproś gildię też powinna pasować bardziej do reszty rzeczy.” Dlatego to zwykłe ciemne okno z kieszeniami i kafelkami Plecaka (`src/client/pockets.js`, wspólne ze Skrzynią Gildii). Stuknięcie kafelka otwiera zwykłą kartę tej rzeczy (`thing-card.js`), a pod nią jest liczba sztuk (− i +), „Poproś” i „Wróć do listy”. Pusta kieszeń mówi: „Nie znasz jeszcze niczego z tej kieszeni.” Przy zleceniu, na Kowadle, w Kuźni i u Zaklinaczki rzecz jest już wybrana, więc od razu otwiera się jej karta. O co wolno prosić, mówi następny rozdział.
+6. **„Poproś gildię” z rzeczy, które gra już ma (3782).** Autor, odrzucając jasne okno z własnym opisem rzeczy (3781): „(…) taką tabelę, tylko nie tak oczojebną można mu wyświetlić, z tym że kliknięcie danego przedmiotu powinno otwierać pełną jego kartę z gry, a nie tworzymy nowe ekrany. Ogólnie klimatycznie karta Poproś gildię też powinna pasować bardziej do reszty rzeczy.” Dlatego to zwykłe ciemne okno z kieszeniami i kafelkami Plecaka (`src/client/pockets.js`, wspólne ze Skrzynią Gildii). Stuknięcie kafelka otwiera zwykłą kartę tej rzeczy (`thing-card.js`), a pod nią jest liczba sztuk (− i +), „Poproś” i „Wróć do listy”. Przy zleceniu, na Kowadle, w Kuźni i u Zaklinaczki rzecz jest już wybrana, więc od razu otwiera się jej karta. O co wolno prosić, mówi następny rozdział.
 7. **„Wkład tygodnia”, „Dobroczyńcy tygodnia” i „Jak to działa?”** są pod deskami, każde w swoim oknie.
 8. **Krótkie słowa prób** (`trials.kinds[].short` w `data/guilds.json`, po polsku i po angielsku) mieszczą się na kartce. Nowy rodzaj próby potrzebuje ich też, a jego obrazek i droga „Idź” stoją w `src/client/guild-trial-notes.js`.
 9. **Grafiki z PixelLab:** dwa kafelki, pieczęcie czterech bogów, wieża, kowadło i zlecenie na kartkach prób oraz otwarta skrzynia. Reszta obrazków była w grze.
 10. **Kod:** `src/client/note-board.js` (kartka, miejsce, okno i licznik, także dla kolejnych takich ekranów), `src/client/guild-notice-board.js`, `guild-trial-notes.js`, `guild-request-notes.js` i `guild-ask-window.js`. Serwer dopisuje do odpowiedzi tylko krótkie słowa prób i wygląd proszących. W aplikacji na iPhone'a nic z tego nie ma, dopóki gra tego nie ma (`tools/ios-client.mjs`). **Testy:** `test/guild-notice-board.test.js`, a zdjęcia robi `tools/guild-notice-shots.cjs`.
 
-## Prośby Gildii: tylko to, co zna Twoja Profesja (3781, 28.12.2026)
+## Prośby Gildii: można prosić o wszystko (3782, przyjęte 28.12.2026)
 
-Autor: „Nie pamiętam czy prosić możemy gildię o wszystko, ale jeśli tak to chyba nie powinniśmy - pokazywać i udostępniać rzeczy, których gracz jeszcze nie odkrył Profesją.”
-
-1. **O zioła, minerały, ryby, plony, mikstury i potrawy** postać prosi dopiero od poziomu swojej Profesji, na którym sama je zdobywa albo wytwarza. Wcześniej wystarczyło mieć je w Encyklopedii albo w plecaku, a towary ze Spiżarni były na liście wszystkie. Profesja, która się jeszcze nie otworzyła, nie daje niczego.
-2. **Materiały i zwoje bez zmian.** Materiały nie pochodzą z żadnej Profesji, więc na liście są te z Encyklopedii i te, które postać ma. O trzy zwoje prosi każdy.
-3. **Ta sama zasada co w Tablicy zleceń** (89 A: zlecenia tylko na to, co postać może już zdobyć) i jedna funkcja dla obu: `professionGoods` w `src/engine/settlement.js`. Poziomy są te z Profesji, bez osobnej tabeli. O rzecz ze zlecenia można więc zawsze poprosić.
-4. **Serwer pilnuje tego sam:** „O tę rzecz poprosisz od 65. poziomu Zielarstwa.” Mówi o tym też „Jak to działa?”.
-5. **Bez zmian dla tych, którzy dają:** dać może każdy, kto ma rzecz, a prośby dodane wcześniej wiszą dalej.
-6. Zasada działa niezależnie od `NOTICE_TILES`. **Testy:** `test/guild-requests.test.js`.
+1. **Najpierw zakaz, potem zgoda.** Przy 3781 autor napisał: „Nie pamiętam czy prosić możemy gildię o wszystko, ale jeśli tak to chyba nie powinniśmy - pokazywać i udostępniać rzeczy, których gracz jeszcze nie odkrył Profesją.” Przy 3782, gdzie okno już tak działało, zmienił zdanie: „Dobrze, ale jednak niech wszystko będzie dostępne, bo przecież i tak Skrzynia Gildii i Wymiana i wszędzie nie ma tych ograniczeń w gruncie rzeczy.” Obowiązuje drugie.
+2. **Na liście są wszystkie takie rzeczy z gry:** materiał każdej rzadkości, zioła, mikstury, minerały, trzy zwoje i cała Spiżarnia, także te, których postać nie zna i nie umie zrobić. Wcześniej, do 0.8.100, materiały, zioła, mikstury i minerały pokazywały się dopiero, gdy były w Encyklopedii albo w plecaku.
+3. **Bez zmian:** o przedmioty i złoto prosić nie można, prosi i daje postać od 20. poziomu, naraz wisi jedna prośba.
+4. **Kod:** `goodsToAsk` w `src/server/guild-requests.js`. Działa niezależnie od `NOTICE_TILES`. **Testy:** `test/guild-requests.test.js`.
 
 ## Sala Narad w kafelkach (3786 i 3787 B, przyjęte 28.12.2026, od 0.8.102)
 
