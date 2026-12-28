@@ -97,7 +97,17 @@ function playDay({ character, equipped, companions, day, seed, game, today }) {
   const rng = engine.createRng(`${seed}:choices`);
   const order = game.labyrinth.walk.blessings.filter((id) => companions.length > 0 || game.labyrinth.blessings.find((one) => one.id === id)?.target !== 'companions');
   const fights = [];
+  // What the board shows at each level's entrance: its fights by colour.
+  const boards = [];
   for (let step = 0; step < 160 && !state.over; step++) {
+    if (state.row < 0 && !state.pending) {
+      const seen = { level: state.level, easy: 0, even: 0, deadly: 0 };
+      engine.labyrinthMap(state.day, state.level, game).rows.forEach((list, row) => list.forEach((one, room) => {
+        const colour = engine.roomDanger({ state, type: one.type, row, room, party, seed: `danger:${seed}` }, game);
+        if (colour) seen[colour] += 1;
+      }));
+      boards.push(seen);
+    }
     if (state.pending) {
       if (state.pending.kind === 'merchant') {
         const hurt = Object.values(state.hp).some((share) => share < 0.6);
@@ -127,7 +137,7 @@ function playDay({ character, equipped, companions, day, seed, game, today }) {
     }
     state = done.state;
   }
-  return { cleared: state.cleared, fit: party.fit, fights };
+  return { cleared: state.cleared, fit: party.fit, fights, boards, gains: state.gains };
 }
 
 // The strength a character meets today against the creatures' own numbers at
@@ -157,7 +167,7 @@ function labyrinthJob({ row, items, days }) {
   const fit = now >= 0 ? quantile(found[now].map((one) => one.fit), 0.5) : 1;
   return {
     part: 'labyrinth', classLevel: character.classLevel, level: character.level, classId: character.classId, companions: companions.length, power, fit, met: metToday(character, fit),
-    sets: found.map((list) => ({ cleared: list.map((one) => one.cleared), fights: list.flatMap((one) => one.fights) })),
+    sets: found.map((list) => ({ cleared: list.map((one) => one.cleared), fights: list.flatMap((one) => one.fights), boards: list.flatMap((one) => one.boards), gains: list.map((one) => one.gains) })),
   };
 }
 
@@ -399,6 +409,15 @@ async function main() {
         const list = inBand(lab, band);
         if (list.length < GROUP) continue;
         const fights = list.flatMap((one) => one.sets[index].fights);
+        const middle = quantile(list.map((one) => one.power / one.classLevel ** 2), 0.5);
+        for (const [name, some] of [['', list], [' słabsza połowa', list.filter((one) => one.power / one.classLevel ** 2 < middle)], [' mocniejsza połowa', list.filter((one) => one.power / one.classLevel ** 2 >= middle)]]) {
+          const told = [1, 2, 3, 4].map((level) => {
+            const seen = some.flatMap((one) => one.sets[index].boards).filter((one) => one.level === level);
+            const all = seen.reduce((sum, one) => sum + one.easy + one.even + one.deadly, 0);
+            return seen.length < 20 ? `${level}: -` : `${level}: ${['easy', 'even', 'deadly'].map((colour) => Math.round((100 * seen.reduce((sum, one) => sum + one[colour], 0)) / all)).join('/')}`;
+          });
+          console.log(`  PL ${set.name} | ${label(band)}${name}, walki zielone/żółte/czerwone na planszy: ${told.join('; ')}`);
+        }
         for (const type of ['fight', 'elite', 'guardian']) {
           const told = [1, 2, 3, 4].map((level) => {
             const some = fights.filter((one) => one.type === type && one.level === level);
@@ -417,6 +436,11 @@ async function main() {
         if (list.length < GROUP) return;
         const moves = change(list);
         const [then, after] = [base, index].map((at) => cleared(list.flatMap((one) => one.sets[at].cleared)));
+        const more = ['xp', 'gold', 'shards'].map((kind) => {
+          const [was, now_] = [base, index].map((at) => list.flatMap((one) => one.sets[at].gains).reduce((sum, one) => sum + one[kind], 0));
+          return `${Math.round((100 * now_) / was)}%`;
+        });
+        console.log(`  NG ${set.name} | ${title}: nagrody dnia wobec dzisiejszych: PD ${more[0]}, złoto ${more[1]}, Odłamki ${more[2]}`);
         console.log(`  ZM ${set.name} | ${title}: ${list.length}, średnio ${number(mean(moves))} poziomu, zyskuje pół i więcej ${small(moves.filter((one) => one >= 0.5).length)}, traci pół i więcej ${small(moves.filter((one) => one <= -0.5).length)}; dni ${then} -> ${after}`);
       };
       for (const band of BANDS) line(label(band), inBand(lab, band));
