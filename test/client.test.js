@@ -456,6 +456,8 @@ test('every sprite on the list has its file at its size, and every class has its
       // The Ranking's four parts and the Namiot Wojenny's three, drawn for them (3801, 3802).
       ...['characters', 'towers', 'guilds', 'houses'].map((id) => `ranking-${id}`),
       ...['siege', 'lands', 'conquest'].map((id) => `tent-${id}`),
+      // The Plac Wymiany's two (3805).
+      ...['exchange', 'chest'].map((id) => `market-${id}`),
       // The two of the guild's Tablica (guild-notice-board.js).
       ...data('guilds').board.places.find((place) => place.id === 'notice').parts.map((id) => `guild-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).

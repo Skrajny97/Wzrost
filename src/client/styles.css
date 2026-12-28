@@ -16649,12 +16649,6 @@ button.farm-plot {
   margin-top: 6px;
 }
 
-/* "Kto ile wpłacił" in the Siedziba: the Ranking członków on "Wpłaty". */
-.guild-seat-who {
-  align-self: flex-start;
-  gap: 6px;
-}
-
 .ranking-profession .sprite {
   width: 20px;
   height: 20px;
@@ -30275,19 +30269,6 @@ button.tcard-slot {
   margin-top: 6px;
 }
 
-.guild-seat-bonuses {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 16px;
-  line-height: 1.35;
-}
-
-.guild-seat-bonuses svg {
-  flex: none;
-  color: var(--gold);
-}
-
 .guild-seat .fold-part-art {
   display: flex;
   flex: none;
@@ -30463,144 +30444,6 @@ button.tcard-slot {
    leading ringed in gold. */
 .guild-shrine .guild-part {
   gap: 8px;
-}
-
-.guild-god {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.guild-god-art {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  justify-content: center;
-  width: 60px;
-  height: 80px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: radial-gradient(ellipse at 50% 70%, #2d3b24, #1a2416 70%);
-  color: var(--gold);
-}
-
-.guild-god-art .god-bust {
-  width: 60px;
-  height: 80px;
-}
-
-.guild-god--patron .guild-god-art {
-  width: 72px;
-  height: 96px;
-  border-color: var(--gold);
-}
-
-.guild-god--patron .guild-god-art .god-bust {
-  width: 72px;
-  height: 96px;
-}
-
-.guild-god-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.guild-god-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  font-size: 17px;
-}
-
-.guild-god-title {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.guild-god-bonus {
-  color: var(--gold);
-  font-family: var(--font-system);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.guild-god-domain {
-  color: var(--text-muted);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.guild-god-until {
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.guild-shrine-now {
-  font-size: 16px;
-}
-
-.guild-shrine-gods {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guild-shrine-god {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg-deep);
-}
-
-.guild-shrine-god--leading {
-  border-color: var(--bark-line);
-}
-
-.guild-shrine-god--mine {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.25) inset;
-}
-
-.guild-shrine-meter .meter-label {
-  align-items: center;
-}
-
-.guild-shrine-voters {
-  color: var(--text-muted);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.guild-shrine-cast {
-  align-self: flex-start;
-}
-
-.guild-shrine-status {
-  font-size: 15px;
-}
-
-.guild-shrine-status--tied {
-  color: var(--gold);
-}
-
-.guild-shrine-own {
-  color: var(--system-text);
-  font-family: var(--font-system);
-  font-size: 14px;
 }
 
 /* Pomoc przy budowach i pracy (guild-help.js, 1196 A and B), on the Gildia

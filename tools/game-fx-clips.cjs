@@ -267,8 +267,8 @@ async function chestRound(page, rec, chests, button) {
 let periods = null;
 const blows = {};
 
-// Each clip: its page, what shows it is ready, its folds open, what is not
-// the page's hidden, what is laid before the page opens (`lay`) and once it
+// Each clip: its page, what shows it is ready, what is not the page's
+// hidden, what is laid before the page opens (`lay`) and once it
 // stood (`prepare`, the page loaded anew after it), and its rounds
 // (`play`).
 const CLIPS = {
@@ -278,7 +278,6 @@ const CLIPS = {
   'lab-donate': {
     page: '/#/gildia/seat',
     ready: '.guild-seat-building',
-    folds: ['guild-seat-guild-banner'],
     lay: () => sql(labSql({ 'guild-banner': [2400, 90] })),
     async play(page, rec) {
       await labRound(page, rec, { gold: 1, resource: 0 });
@@ -527,17 +526,16 @@ async function main() {
       storageState: account.storage,
       bypassCSP: true,
     });
-    // The clip's folds open and what is not the page's hidden on every load.
+    // What is not the page's hidden on every load.
     await context.addInitScript(
-      ({ hidden, folds }) => {
-        for (const key of folds) localStorage.setItem(`insight-fold-${key}`, '1');
+      ({ hidden }) => {
         document.addEventListener('DOMContentLoaded', () => {
           const style = document.createElement('style');
           style.textContent = hidden;
           document.head.append(style);
         });
       },
-      { hidden: clip.hidden ?? HIDDEN, folds: clip.folds ?? [] },
+      { hidden: clip.hidden ?? HIDDEN },
     );
     const page = await context.newPage();
     const errors = [];

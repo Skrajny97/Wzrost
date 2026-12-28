@@ -1413,7 +1413,6 @@
             "intro",
             "how",
             "patron",
-            "patronNow",
             "patronNone",
             "until",
             "bonus",
@@ -1430,8 +1429,6 @@
             "leading",
             "tied",
             "noVotes",
-            "line",
-            "lineNone",
             "board",
             "report",
             "noGuild",
@@ -1454,14 +1451,6 @@
                 "type": "string",
                 "minLength": 1
               }
-            },
-            "patronNow": {
-              "type": "string",
-              "pattern": "\\{god\\}"
-            },
-            "line": {
-              "type": "string",
-              "pattern": "\\{god\\}"
             },
             "board": {
               "type": "string",
@@ -3751,8 +3740,7 @@
             "title",
             "intro",
             "how",
-            "bonuses",
-            "noBonuses",
+            "bonusesTitle",
             "level",
             "now",
             "next",

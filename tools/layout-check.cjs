@@ -730,6 +730,15 @@ const SHEETS = {
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
   '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
+  // The Laboratorium (guild-seat.js): another technology open under the pockets, by a tap
+  // on the page itself (`within`), then the bonuses of all of them and the rules.
+  '#/gildia/seat': [
+    { name: 'Werbunek', within: '#screen', tap: '.seat-pocket:last-child', ready: '.seat-pocket:last-child[aria-selected="true"]' },
+    { name: 'premie', tap: '.notice-way >> nth=0', script: true, ready: '.seat-bonuses', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.sheet-title', words: true },
+  ],
+  // The Kącina (guild-shrine.js): the god with the longest bonus looked at.
+  '#/gildia/shrine': [{ name: 'trzeci bóg', within: '#screen', tap: '.shrine-god:last-child', ready: '.shrine-god:last-child[aria-selected="true"]' }],
   // The Plac Wymiany (guild-exchange.js): an offer's window, its own one's, the closed
   // ones, then the window of a new offer, first on the resources, then on the dishes
   // wanted, whose names are the longest.
@@ -1902,6 +1911,14 @@ async function main() {
           minutes('black-bog', guild, 54321),
           banner('navia-marshes'),
           banner('fir-forest'),
+          // The Laboratorium's technologies on two-digit levels, one of them marked, and the
+          // Kącina's patron with votes for the next one of the longest names.
+          ...['guild-banner', 'guild-treasury', 'guild-forge', 'scouts-house', 'mechanics', 'economy', 'training', 'recruitment'].map(
+            (id, index) => `INSERT OR REPLACE INTO guild_seat (guild_id, building_id, gold, resource, preferred) VALUES (${guild}, '${id}', ${9876543 - index * 987654}, ${876543 - index * 87654}, ${index === 5 ? 1 : 0})`,
+          ),
+          `INSERT OR REPLACE INTO guild_patrons (guild_id, week, god_id, settled_at) VALUES (${guild}, '${week}', 'mokosz', ${now})`,
+          `INSERT OR REPLACE INTO guild_shrine_votes (guild_id, week, character_id, god_id, voted_at)
+            SELECT m.guild_id, '${week}', c.id, CASE c.id % 3 WHEN 0 THEN 'perun' WHEN 1 THEN 'weles' ELSE 'mokosz' END, ${now} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE m.guild_id = ${guild} AND c.name <> '${name}'`,
         ].join('; '),
       );
     }
