@@ -3,9 +3,12 @@
 // gifts not thanked for yet and "Podziękuj", or in its place "Poproś gildię" or when
 // it may ask again; under it a note for each of the others' requests, with the face
 // of who asks, the goods, how much of them is there already, what this character has
-// and "Daj", those it can give to first. A tap on a note opens the whole of it: what
-// the goods give, how many to give, all the gifts and "Wycofaj". Under the board the
-// "Dobroczyńcy tygodnia" and "Jak to działa?", each a tap away.
+// and "Pomóż", those it can give to first. "Pomóż" gives nothing by itself: as a tap
+// on the note, it opens the whole of it, with how many to give and "Daj" (the author,
+// 28.12.2026: „Przycisk nie powinien mówić "daj x", bo to mylące, a raczej "Pomóż" i
+// wtedy otwierać kartę wyboru ile dajemy sztuk.”). A tap on the own note opens all its
+// gifts and "Wycofaj". Under the board the "Dobroczyńcy tygodnia" and "Jak to
+// działa?", each a tap away.
 //
 // The same answers of the server as the tab of before (guild-requests.js), its words
 // (data/guilds.json, requests.texts) and a few of the board's own (board.notice.texts).
@@ -30,8 +33,8 @@ import { closeSheet, confirmAction, toast, withButton } from './ui.js';
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 // The picture of goods, and the colour of their rarity round it.
-export const goodsArt = ({ kind, key }) => (kind === 'scroll' ? sharp(scrollArt(key, 32)) : kind === 'pantry' ? sharp(pantrySprite(key)) : orderArt({ kind, key }));
-export const rarityOf = ({ rarity }) => state.content.rarities.find((one) => one.id === rarity)?.color ?? null;
+const goodsArt = ({ kind, key }) => (kind === 'scroll' ? sharp(scrollArt(key, 32)) : kind === 'pantry' ? sharp(pantrySprite(key)) : orderArt({ kind, key }));
+const rarityOf = ({ rarity }) => state.content.rarities.find((one) => one.id === rarity)?.color ?? null;
 
 /**
  * The Prośby's part of the Tablica: `take(view)` keeps the server's answer and
@@ -46,7 +49,7 @@ export function guildRequests({ words, apply }) {
   const asked = ({ count, goods }) => `${formatNumber(count)}\u00a0× ${goods.name}`;
   const others = () => view.requests.filter((request) => !request.own);
   // The most this character may give, with what the Skrzynia Konta adds (#534), and
-  // what "Daj" on the note gives: its own first, the chest's only without any.
+  // what the window starts at: its own first, the chest's only without any.
   const mostOf = (request) => Math.max(request.give, request.giveWithChest ?? 0);
   const giftOf = (request) => (request.give > 0 ? request.give : mostOf(request));
 
@@ -141,10 +144,12 @@ export function guildRequests({ words, apply }) {
     if (!view.requests.some((one) => one.id === request.id)) fxOrderDelivered(hanging);
   }
   const noteId = ({ id }) => `request-${id}`;
-  const giveButton = (request, count) =>
-    count > 0
-      ? h('button', { type: 'button', class: 'order-button', text: filled(words.give, { count: formatNumber(count) }), onClick: (event) => withButton(event.currentTarget, () => give(request, count)) })
-      : h('button', { type: 'button', class: 'order-button order-button--short', text: view.texts.give, disabled: true });
+  // "Pomóż"; dim while it has none of the goods, at hand or in the Skrzynia Konta,
+  // and then under the note's own button, so that a tap on it opens the note too.
+  function helpButton(request) {
+    if (giftOf(request) === 0) return h('button', { type: 'button', class: 'order-button order-button--short', text: words.help, disabled: true });
+    return h('div', { class: 'order-do' }, h('button', { type: 'button', class: 'order-button', 'aria-haspopup': 'dialog', 'aria-label': `${words.help}: ${request.name}`, text: words.help, onClick: () => openRequest(request) }));
+  }
 
   // "Masz: 12", and with the Skrzynia Konta's pieces a small chest by them.
   const haveLine = (request) =>
@@ -169,25 +174,27 @@ export function guildRequests({ words, apply }) {
         h('span', { class: 'notice-asker', text: request.name }),
         h('div', { class: 'order-line' }, h('b', { class: 'order-name', text: asked(request) }), fillBar(request.given, request.count), h('span', { class: 'notice-pair' }, countLine(`${formatNumber(request.given)} / ${formatNumber(request.count)}`), haveLine(request))),
       ],
-      h('div', { class: 'order-do' }, giveButton(request, giftOf(request))),
+      helpButton(request),
     );
 
   function openRequest(request) {
     const { texts } = view;
     const most = mostOf(request);
-    let count = giftOf(request);
-    const button = h('button', { type: 'button', class: 'order-button', onClick: (event) => withButton(event.currentTarget, () => give(request, count)) });
-    const choose = (next) => {
-      count = next;
-      button.textContent = filled(words.give, { count: formatNumber(count) });
-    };
-    choose(count);
+    const pick = stepper({ most, start: giftOf(request), label: view.texts.giveCount });
     noteWindow(
       { look: 'slot', stage: [faceOf(request, true), goodsArt(request.goods)], label: words.request, title: nameButton(request) },
       h('div', { class: 'order-line' }, h('b', { class: 'order-name', text: asked(request) }), fillBar(request.given, request.count), countLine(filled(texts.left, { left: formatNumber(request.left), count: formatNumber(request.count) }))),
       thingFacts(request.goods.kind, request.goods.key),
       fact([filled(texts.have, { have: formatNumber(request.have) }), request.inChest > 0 && filled(texts.inChest, { count: formatNumber(request.inChest) })].filter(Boolean).join(' · ')),
-      request.sameAccount ? fact(texts.sameAccount) : most > 0 && h('div', { class: 'notice-foot' }, most > 1 && stepper({ most, start: count, label: texts.giveCount, onChange: choose }), button),
+      request.sameAccount
+        ? fact(texts.sameAccount)
+        : most > 0 &&
+            h(
+              'div',
+              { class: 'notice-foot' },
+              pick.row,
+              h('button', { type: 'button', class: 'order-button', text: texts.give, onClick: (event) => withButton(event.currentTarget, () => give(request, pick.count())) }),
+            ),
     );
   }
 

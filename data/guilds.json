@@ -1365,7 +1365,7 @@
       "how": [
         "Naraz wisi jedna Twoja prośba, do {most} sztuk jednego materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni. Kolejną dodasz {wait} godzin po poprzedniej. Prośbę, na którą nikt nic jeszcze nie dał, wycofasz i od razu dodasz nową.",
         "Prośba wisi, aż ktoś ją spełni, aż ją wycofasz albo przez {open} godzin. Dane sztuki trafiają od razu do Ciebie, z imieniem dającego, a za każdy dar podziękujesz jednym stuknięciem.",
-        "O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
+        "O zioła, minerały, ryby, plony, mikstury i potrawy poprosisz, gdy poziom Twojej Profesji pozwala je zdobyć albo wytworzyć. O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
         "Dawanie nie przynosi złota ani nagród Systemu. Liczy się do rankingu Dobroczyńcy tygodnia i do Prób Gildii. Postacie jednego konta nic sobie nie dają."
       ],
       "ask": "Poproś gildię",
@@ -1422,6 +1422,7 @@
         "noGuild": "Nie należysz do gildii.",
         "invalidKind": "Poprosisz tylko o materiał, zioło, miksturę, minerał, zwój albo towar ze Spiżarni.",
         "invalidGoods": "Nie ma takiego towaru.",
+        "tooEarly": "O tę rzecz poprosisz od {level}. poziomu {profession}.",
         "invalidCount": "Poproś o 1 do {most} sztuk.",
         "open": "Twoja prośba wciąż wisi. Wycofaj ją, żeby poprosić o coś innego.",
         "wait": "Kolejną prośbę dodasz za {left}.",
@@ -2001,7 +2002,10 @@
         "trial": "Próba gildii",
         "patronTrial": "Próba opiekuna",
         "request": "Prośba",
-        "give": "Daj {count}"
+        "help": "Pomóż",
+        "askLead": "Wybierz, czego brakuje i ile sztuk. Prośba zawiśnie na Tablicy, w Prośbach.",
+        "askNone": "Nie znasz jeszcze niczego z tej kieszeni.",
+        "askWaiting": "Twoja prośba wciąż wisi na Tablicy gildii. Wycofaj ją tam, żeby poprosić o coś innego."
       }
     },
     "partNames": {

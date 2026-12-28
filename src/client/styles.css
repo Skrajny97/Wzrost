@@ -19378,13 +19378,16 @@ a.settlement-place:active .settlement-place-art-box {
 .notice-gift-words {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   min-width: 0;
   line-height: 1.15;
 }
 
-.notice-gift-words b {
+.notice-gift-words :is(b, .chat-name) {
+  max-width: 100%;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .notice-gift-words small {
@@ -19563,95 +19566,6 @@ a.settlement-place:active .settlement-place-art-box {
   font-family: var(--font-system);
   font-size: 18px;
   font-weight: 700;
-}
-
-/* „Poproś gildię”: the pockets by kind, the goods as their pictures and the one
-   picked. */
-.notice-ask-box {
-  display: grid;
-  gap: 10px;
-}
-
-.notice-pockets {
-  margin: 0;
-}
-
-.notice-pockets .bag-pocket {
-  border-color: #c0a56a;
-  background: #dccb98;
-  color: #5d4c33;
-}
-
-.notice-pockets .bag-pocket[aria-pressed='true'] {
-  border-color: #5a3b1f;
-  background: #f0d68c;
-  box-shadow: 0 0 0 1px #5a3b1f;
-  color: #2c2216;
-}
-
-.notice-pockets .bag-pocket-count {
-  font-size: 10px;
-  letter-spacing: 0;
-}
-
-/* Where the kinds' names do not fit their pockets, the chosen one is named under
-   them, as under the Plecak's. */
-.notice-ask-box .bag-pocket-caption {
-  display: none;
-  color: #5d4c33;
-}
-
-@media (max-width: 359px) {
-  .notice-pockets .bag-pocket-count {
-    display: none;
-  }
-
-  .notice-ask-box .bag-pocket-caption {
-    display: block;
-  }
-}
-
-.notice-goods {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: 6px;
-  max-height: 172px;
-  padding: 2px;
-  overflow-y: auto;
-}
-
-.notice-good {
-  position: relative;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.notice-good .order-pic {
-  --pixel: 1;
-  padding: 6px;
-}
-
-.notice-good[aria-pressed='true'] .order-pic {
-  box-shadow: 0 0 0 2px #5a3b1f;
-}
-
-.notice-good small {
-  position: absolute;
-  right: 3px;
-  bottom: 1px;
-  color: #3a2c14;
-  font-family: var(--font-system);
-  font-size: 11px;
-  font-weight: 700;
-  text-shadow: 0 0 2px #ead9ab, 0 0 2px #ead9ab, 0 0 3px #ead9ab;
-}
-
-.notice-picked {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
 }
 
 :root[data-layout='desktop'] .notice-board {

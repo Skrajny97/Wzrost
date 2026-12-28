@@ -4,9 +4,8 @@
 // note's window. For the boards of the guild's Tablica (guild-trial-notes.js,
 // guild-request-notes.js), so that both Tablice look like one family.
 
+import { amountSteps } from './amount-pick.js';
 import { h, icon } from './dom.js';
-import { formatNumber } from './format.js';
-import { t } from './i18n.js';
 import { openSheet } from './ui.js';
 
 // The signs of the marks named otherwise than their icons.
@@ -44,21 +43,10 @@ export const noteCard = ({ id, key = id, look = '', label, open }, face, foot = 
 /** A place on the planks without a note: what comes there, or what may hang there. */
 export const emptyPlace = (look, ...content) => h('div', { class: `order-place${look && ` ${look}`}` }, content);
 
-/** How many pieces, 1 to `most`, a piece less or more at a tap. */
-export function stepper({ most, start, label, onChange }) {
-  let count = start;
-  const value = h('output', { class: 'notice-steps-count', 'aria-label': label });
-  const step = (by, sign, name) => h('button', { type: 'button', class: 'order-button order-button--quiet', 'aria-label': name, text: sign, onClick: () => set(count + by) });
-  const [less, more] = [step(-1, '−', t('O sztukę mniej')), step(1, '+', t('O sztukę więcej'))];
-  function set(next) {
-    count = next;
-    value.textContent = formatNumber(count);
-    less.disabled = count <= 1;
-    more.disabled = count >= most;
-    onChange(count);
-  }
-  set(start);
-  return h('div', { class: 'notice-steps' }, less, value, more);
+/** How many pieces, 1 to `most`, in a note's window: the row, and the pieces chosen. */
+export function stepper({ most, start, label }) {
+  const { parts, count } = amountSteps(most, { start, look: 'notice-steps-count', buttons: 'order-button order-button--quiet' });
+  return { row: h('div', { class: 'notice-steps', role: 'group', 'aria-label': label }, parts), count };
 }
 
 /** A line of a window under its goods. */

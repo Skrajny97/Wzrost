@@ -47,13 +47,15 @@ export function thingFacts(kind, id) {
 }
 
 /**
- * A thing's card alone, under a tap on it: its picture, its name and its facts.
+ * A thing's card, under a tap on it: its picture, its name and its facts, and `under`
+ * them what one does with it there, or "Zamknij" alone.
  * @param {{ kind: string, key: string, name: string }} thing
  * @param {Node} art
+ * @param {unknown} [under]
  */
-export const openThing = ({ kind, key, name }, art) =>
+export const openThing = ({ kind, key, name }, art, under = null) =>
   openSheet(
     h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, art), h('span', { text: name })),
     thingFacts(kind, key),
-    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
+    under ?? h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
   );

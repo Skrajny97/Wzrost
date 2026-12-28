@@ -119,10 +119,10 @@ const GIVEN = [
 ];
 const STOCK = { materials: { 'material:common': 214, 'material:rare': 46, 'material:unique': 12 }, herbs: { comfrey: 38, 'st-johns-wort': 27, valerian: 14, cranberry: 9 }, potions: { healing: 0, mana: 6 }, minerals: { quartz: 18, agate: 7, 'silver-ore': 1 }, pantry: { perch: 11, turnip: 30 } };
 const CHEST = [['potion', 'healing', 9]];
-// What it knows to ask for.
+// What it may ask for: the materials of its Encyklopedia and what its Profesje reach.
 const data = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${name}.json`), 'utf8'));
-const { herbs, potions, minerals } = data('professions');
-const KNOWN = Object.fromEntries([...data('rarities').map(({ id }) => `material:material:${id}`), ...herbs.slice(0, 15).map(({ id }) => `herb:${id}`), ...potions.slice(0, 20).map(({ id }) => `potion:${id}`), ...minerals.slice(0, 10).map(({ id }) => `mineral:${id}`)].map((id) => [id, 1]));
+const KNOWN = Object.fromEntries(data('rarities').map(({ id }) => [`material:material:${id}`, 1]));
+const PROFESSIONS = Object.fromEntries(Object.entries({ herbalism: 62, alchemy: 55, crafting: 71, mining: 58, jewelcrafting: 44, fishing: 41, farming: 35, cooking: 29 }).map(([id, level]) => [id, { level, xp: 0 }]));
 
 const db = new DatabaseSync(process.env.SQLITE);
 db.exec('PRAGMA busy_timeout = 8000; PRAGMA foreign_keys = ON');
@@ -171,7 +171,7 @@ async function guild() {
   sql('UPDATE guild_members SET joined_at = 1 WHERE guild_id = ?', guildId);
   sql('UPDATE users SET seen_at = ? WHERE id IN (SELECT user_id FROM characters WHERE id IN (SELECT character_id FROM guild_members WHERE guild_id = ?))', NOW, guildId);
   const reader = id(READER);
-  sql(`UPDATE characters SET ${Object.keys(STOCK).map((column) => `${column} = ?`).join(', ')}, discovered = ? WHERE id = ?`, ...[...Object.values(STOCK), KNOWN].map((held) => JSON.stringify(held)), reader);
+  sql(`UPDATE characters SET ${Object.keys(STOCK).map((column) => `${column} = ?`).join(', ')}, discovered = ?, professions = ? WHERE id = ?`, ...[...Object.values(STOCK), KNOWN, PROFESSIONS].map((held) => JSON.stringify(held)), reader);
   for (const building of ['craft-table', 'anvil', 'quarters', 'loot-shed']) sql('INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, ?, 10, 0, 1)', reader, building);
   for (const [kind, good, count] of CHEST) sql('INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, ?, ?, ? FROM characters WHERE id = ?', kind, good, count, reader);
 
@@ -219,6 +219,7 @@ async function guild() {
 // --- The pictures ------------------------------------------------------------
 
 const [TABLICA, TRIALS, REQUESTED] = ['#/gildia/notice', '#/gildia/trials', '#/gildia/requests'];
+const pocketOf = async (page, index) => (await page.click('.notice-ask .order-button'), page.locator('dialog .bag-pocket').nth(index).click());
 const tap = (selector, index = 0) => (page) => page.locator(selector).nth(index).click({ position: { x: 12, y: 12 } });
 // `sizes`: those kept. `whole`: also the page as long as it is, where one would scroll
 // it. `before`: SQL run first, undone by `after`.
@@ -235,7 +236,10 @@ const PICTURES = ({ reader }) => [
   // Without a request of its own.
   ...[
     { name: '10-bez-prosby', ready: '.notice-ask', sizes: ['tel'] },
-    { name: '11-popros', ready: '.notice-ask', sizes: ['tel', '1366'], act: async (page) => (await page.click('.notice-ask .order-button'), await page.click('.notice-pockets .bag-pocket >> nth=1'), page.locator('.notice-good').nth(4).click()) },
+    // Its pockets, a thing's card out of them, and a pocket with nothing yet.
+    { name: '11-popros', ready: '.notice-ask', sizes: ['tel', '1366'], act: (page) => pocketOf(page, 1) },
+    { name: '14-popros-karta', ready: '.notice-ask', sizes: ['tel'], act: async (page) => (await pocketOf(page, 1), await page.locator('dialog .bag-grid .slot').nth(8).click(), await page.locator('dialog .duration-step').nth(1).click(), page.locator('dialog .duration-step').nth(1).click()) },
+    { name: '15-popros-spizarnia', ready: '.notice-ask', sizes: [], act: (page) => pocketOf(page, 5) },
   ].map((one) => ({ ...one, hash: REQUESTED, before: `UPDATE guild_requests SET state = 'cancelled' WHERE state = 'open' AND character_id = ${reader}`, after: `UPDATE guild_requests SET state = 'open' WHERE state = 'cancelled' AND character_id = ${reader}` })),
   // A chest of last week not opened yet.
   { name: '12-zeszly-tydzien', hash: TRIALS, ready: '.notice-strip', sizes: ['tel'], act: tap('.notice-strip'), before: `DELETE FROM guild_trial_chests WHERE character_id = ${reader} AND week = '${LAST}' AND threshold = 2`, after: `INSERT INTO guild_trial_chests (character_id, week, threshold, guild_id, claimed_at) SELECT character_id, '${LAST}', 2, guild_id, 1 FROM guild_members WHERE character_id = ${reader}` },

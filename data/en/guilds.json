@@ -1001,7 +1001,7 @@
       "how": [
         "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral, scroll or Pantry good. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
         "A request stays up until someone fills it, until you withdraw it, or for {open} hours. The pieces given come to you at once, with the giver's name, and you thank each gift with a single tap.",
-        "You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
+        "You can ask for herbs, minerals, fish, crops, potions and dishes once the level of your Profession lets you get or make them. You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
         "Giving brings no gold or System rewards. It counts towards the Benefactors of the week ranking and the Guild Trials. Characters of one account do not give each other anything."
       ],
       "ask": "Ask the guild",
@@ -1058,6 +1058,7 @@
         "noGuild": "You are not in a guild.",
         "invalidKind": "You can only ask for a material, herb, potion, mineral, scroll or Pantry good.",
         "invalidGoods": "There are no such goods.",
+        "tooEarly": "You can ask for this from level {level} of {profession}.",
         "invalidCount": "Ask for 1 to {most} pieces.",
         "open": "Your request is still up. Withdraw it to ask for something else.",
         "wait": "You can add the next request in {left}.",
@@ -1623,7 +1624,10 @@
         "trial": "Guild trial",
         "patronTrial": "Patron's trial",
         "request": "Request",
-        "give": "Give {count}"
+        "help": "Help",
+        "askLead": "Choose what you lack and how many. The request will go up on the Notice Board, under Requests.",
+        "askNone": "You do not know anything from this pocket yet.",
+        "askWaiting": "Your request is still up on the guild's Notice Board. Withdraw it there to ask for something else."
       }
     },
     "partNames": {

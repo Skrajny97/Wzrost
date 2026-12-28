@@ -24,12 +24,18 @@
 // getting works then too. No line of the System's: the guild's chat has
 // none, and the Kronika tells of the guild's big moments only.
 //
+// What a Profesja gives (herbs, potions, minerals, the Spiżarnia's goods) one asks for
+// only once its own level there gets or makes it (the author, 28.12.2026: „nie
+// powinniśmy - pokazywać i udostępniać rzeczy, których gracz jeszcze nie odkrył
+// Profesją”), as the Tablica zleceń asks (professionGoods in the engine). Giving is
+// open to everybody, and a request made before stays.
+//
 // Each gift runs as one batch whose first statement fails it unless the
 // request still takes it and the giver still has the pieces: the giver's
 // stack goes down, the asker's up, the request's count, the gift's row and
 // the giver's trial land together or not at all.
 
-import { knownStack, materialView, questPeriod } from '../engine/index.js';
+import { knownStack, materialView, professionGoods, professionOfGoods, questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
@@ -87,23 +93,34 @@ function goodsView(kind, key) {
 // A scroll is kept in a number column of its own (scroll-goods.js).
 const stockOf = (row, kind, key) => (kind === 'scroll' ? scrollHeld(row, key) : (JSON.parse(row[COLUMNS[kind]] ?? '{}')[key] ?? 0));
 
-// The goods the character knows, to ask for: those in its Encyklopedia and
-// those it holds, materials first, then herbs, potions and minerals, each
-// by name.
+// A good's kind among the professions' (professionGoods): the Spiżarnia's by its group.
+const kindAtWork = (kind, key) => (kind === 'pantry' ? content().pantryById[key].group : kind);
+const atWork = (row) => professionGoods({ level: row.level, professions: JSON.parse(row.professions ?? '{}') }, content());
+
+// Why the character may not ask for the goods yet, or null: its own Profesja does not get
+// or make them at its level.
+function tooEarly(row, kind, key) {
+  const work = kindAtWork(kind, key);
+  const profession = professionOfGoods(work, content());
+  if (!profession || atWork(row).some((good) => good.kind === work && good.key === key)) return null;
+  const { herbsById, potionsById, mineralsById, pantryById } = content();
+  const { level } = { herb: herbsById, potion: potionsById, mineral: mineralsById, pantry: pantryById }[kind][key];
+  return filled(errors().tooEarly, { level, profession: profession.genitive });
+}
+
+// The goods to ask for, materials first, then herbs, potions and minerals, each by name:
+// what the character's own Profesje get or make, the materials, which come from none of
+// them, in its Encyklopedia and those it holds, and every scroll, held or not: there are
+// only three.
 function knownGoods(row) {
   const pairs = new Map();
   const add = (kind, key) => {
     if (realGood(kind, key)) pairs.set(`${kind}|${key}`, [kind, key]);
   };
-  for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) {
-    const at = entry.indexOf(':');
-    add(entry.slice(0, at), entry.slice(at + 1));
-  }
-  for (const [kind, column] of Object.entries(COLUMNS)) for (const [key, count] of Object.entries(JSON.parse(row[column] ?? '{}'))) if (count > 0) add(kind, key);
-  // Every scroll may be asked for, held or not: there are only three.
+  for (const entry of Object.keys(JSON.parse(row.discovered ?? '{}'))) if (entry.startsWith('material:')) add('material', entry.slice('material:'.length));
+  for (const [key, count] of Object.entries(JSON.parse(row.materials ?? '{}'))) if (count > 0) add('material', key);
+  for (const { kind, key } of atWork(row)) add(Object.hasOwn(content().pantryById, key) ? 'pantry' : kind, key);
   for (const scroll of Object.keys(SCROLL_COLUMNS)) add('scroll', scroll);
-  // And every good of the Spiżarnia: it has no Encyklopedia to know it from.
-  for (const good of content().pantry ?? []) add('pantry', good.id);
   const order = [...Object.keys(COLUMNS).filter((kind) => kind !== 'pantry'), 'scroll', 'pantry'];
   const rank = (rarity) => content().rarities.findIndex((one) => one.id === rarity);
   return [...pairs.values()]
@@ -271,6 +288,8 @@ export async function askGuild(context) {
   if (row.level < minLevel()) throw new ApiError(403, 'requests_level', cardTexts().level);
   if (!rules().kinds.includes(body.kind)) throw new ApiError(400, 'invalid_kind', errors().invalidKind);
   if (!realGood(body.kind, body.key)) throw new ApiError(400, 'invalid_goods', errors().invalidGoods);
+  const early = tooEarly(row, body.kind, body.key);
+  if (early) throw new ApiError(409, 'too_early', early);
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) throw new ApiError(400, 'invalid_count', filled(errors().invalidCount, { most }));
   const now = context.now;
   const last = await db.prepare('SELECT * FROM guild_requests WHERE character_id = ? ORDER BY created_at DESC, id DESC LIMIT 1').bind(row.id).first();

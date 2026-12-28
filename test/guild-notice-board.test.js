@@ -6,8 +6,8 @@
 // enough of a page (helpers/narrator-page.js) it shows and does all that its two tabs
 // did: the bar with its chests and "Otwórz", last week's and another guild's chests,
 // every trial with its lock, note and patron, the character's request with its gifts,
-// "Podziękuj" and "Wycofaj", giving, also out of the Skrzynia Konta, asking, and the
-// two lists. The names are synthetic.
+// "Podziękuj" and "Wycofaj", "Pomóż" and giving, also out of the Skrzynia Konta,
+// asking, and the two lists. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -52,8 +52,8 @@ for (const [vars, on] of [
         assert.equal('short' in trial, on, trial.kind);
         if (on) assert.match(trial.short, new RegExp(`${trial.count}\u00a0`), trial.kind);
       }
-      const { mine } = (await as(asks, 'POST', '/api/guild/requests', { kind: 'herb', key: 'nettle', count: 5 })).data;
-      await run("UPDATE characters SET herbs = '{\"nettle\":3}' WHERE name = 'Daje'");
+      const { mine } = (await as(asks, 'POST', '/api/guild/requests', { kind: 'herb', key: 'comfrey', count: 5 })).data;
+      await run("UPDATE characters SET herbs = '{\"comfrey\":3}' WHERE name = 'Daje'");
       const [request] = (await as(gives, 'GET', '/api/guild/requests')).data.requests;
       const face = { classId: 'mage', appearance: 'female', skin: request.look?.skin, evolution: null, outfit: null, form: null };
       assert.deepEqual(request.look, on ? face : undefined);
@@ -245,9 +245,8 @@ describe('the Tablica in squares and notes on the page', () => {
     const [own, ...others] = under(screen, 'order-note');
     assert.match(own.textContent, /Twoja prośba5\u00a0× Żywokost3 \/ 5Wisi do .*Druh41 sztukaPodziękuj/);
     assert.deepEqual(others.map((note) => under(note, 'notice-asker')[0].textContent), ['Prosząca3', 'Prosząca2', 'Prosząca1']);
-    assert.deepEqual(others.map((note) => under(note, 'order-button')[0].textContent), ['Daj 5', 'Daj 5', 'Daj']);
+    assert.deepEqual(others.map((note) => under(note, 'order-button').map((button) => [button.textContent, button.getAttribute('disabled')])), [[['Pomóż', null]], [['Pomóż', null]], [['Pomóż', '']]]);
     assert.match(others[1].textContent, /Masz: 0 \+ 7/);
-    assert.equal(under(others[2], 'order-button')[0].getAttribute('disabled'), '');
     await press(own, 'Podziękuj');
     assert.deepEqual(sent.filter(([path]) => path !== '/api/chat/seen'), [['/api/guild/requests/thank', { giftId: 4 }]]);
     // Its window: every gift, and "Wycofaj" after the game asks.
@@ -260,24 +259,33 @@ describe('the Tablica in squares and notes on the page', () => {
     assert.deepEqual(sent, [['/api/guild/requests/cancel', {}]]);
   });
 
-  test('giving: „Daj” gives all it can at once, another number in the window, and out of the Skrzynia Konta only after the game asks', async () => {
+  // The author, 28.12.2026: „Przycisk nie powinien mówić "daj x", bo to mylące, a
+  // raczej "Pomóż" i wtedy otwierać kartę wyboru ile dajemy sztuk.”
+  test('giving: „Pomóż” gives nothing, it opens the window, where one chooses how many before „Daj”; out of the Skrzynia Konta only after the game asks', async () => {
     await open('requests');
     sent = [];
-    await press(under(screen, 'order-note')[1], 'Daj 5');
-    assert.deepEqual(sent, [['/api/guild/requests/give', { requestId: 3, count: 5 }]]);
-    sent = [];
-    await tapNote(1);
-    assert.match(dialog.textContent, /ProśbaProsząca38\u00a0× ŻywokostBrakuje: 5 z 8.*Masz: 9/s);
+    await press(under(screen, 'order-note')[1], 'Pomóż');
+    assert.deepEqual(sent, []);
+    assert.match(dialog.textContent, /ProśbaProsząca38\u00a0× ŻywokostBrakuje: 5 z 8.*Masz: 9.*−5\+Daj$/s);
     await press(dialog, '−');
     await press(dialog, '−');
-    await press(dialog, 'Daj 3');
+    assert.deepEqual(said(dialog, 'notice-steps-count'), ['3']);
+    await press(dialog, 'Daj');
     assert.deepEqual(sent, [['/api/guild/requests/give', { requestId: 3, count: 3 }]]);
     sent = [];
-    await press(under(screen, 'order-note')[2], 'Daj 5');
+    await press(under(screen, 'order-note')[2], 'Pomóż');
+    await press(dialog, 'Daj');
     assert.match(dialog.textContent, /Wziąć ze Skrzyni Konta\?/);
     assert.deepEqual(sent, []);
     await press(dialog, 'Weź i daj');
     assert.deepEqual(sent, [['/api/guild/requests/give', { requestId: 2, count: 5, fromChest: true }]]);
+    // With none of it the window tells of the goods alone; a last piece is a number too.
+    await tapNote(3);
+    assert.match(dialog.textContent, /Prosząca1.*Masz: 0$/s);
+    requests = { ...requests, requests: [request(4, { have: 1, give: 1, giveWithChest: 1 })] };
+    await open('requests');
+    await press(screen, 'Pomóż');
+    assert.match(dialog.textContent, /−1\+Daj$/);
     // One of the player's own account.
     requests = { ...requests, requests: [request(7, { sameAccount: true, give: 0, giveWithChest: 0 })] };
     await open('requests');
@@ -285,19 +293,58 @@ describe('the Tablica in squares and notes on the page', () => {
     assert.match(dialog.textContent, /To postać z Twojego konta\./);
   });
 
-  test('without a request „Poproś gildię” asks for any good known, kind by kind; or the note says when, or from which level', async () => {
-    requests = { ...requests, mine: null, waiting: false, requests: [] };
+  // The author, 28.12.2026: „kliknięcie danego przedmiotu powinno otwierać pełną jego
+  // kartę z gry, a nie tworzymy nowe ekrany. Ogólnie klimatycznie karta Poproś gildię też
+  // powinna pasować bardziej do reszty rzeczy.”
+  test('„Poproś gildię”: the Plecak’s pockets and tiles with what the server lets it ask for; a tap opens the thing’s own card, with how many, „Poproś” and the way back', async () => {
+    const dish = { kind: 'pantry', key: 'borscht', name: 'Barszcz', group: 'dish' };
+    requests = { ...requests, mine: null, waiting: false, requests: [], known: [...requests.known, dish, { kind: 'pantry', key: 'roach', name: 'Płotka', group: 'fish' }] };
     await open('requests');
     assert.match(screen.textContent, /Nikt z gildii o nic teraz nie prosi\./);
     await press(screen, 'Poproś gildię');
-    assert.deepEqual(said(dialog, 'bag-pocket'), ['Zioła', 'Mikstury']);
-    assert.match(dialog.textContent, /ŻywokostMasz: 4/);
-    under(dialog, 'bag-pocket')[1].click();
-    assert.match(dialog.textContent, /MiksturaMasz: 0/);
+    // The game's own window: none of the notes' parchment.
+    assert.deepEqual([under(dialog, 'order-window').length, under(dialog, 'bag-pocket').length], [0, REQUESTS.kinds.length]);
+    assert.match(dialog.textContent, /^Poproś gildięWybierz, czego brakuje i ile sztuk\. Prośba zawiśnie na Tablicy, w Prośbach\./);
+    // The first pocket with anything in it, as its name under the row says.
+    const [materials, herbs, potions] = under(dialog, 'bag-pocket');
+    assert.deepEqual([materials, herbs, potions].map((one) => one.getAttribute('aria-label')), ['Materiały: 0', 'Zioła: 4', 'Mikstury: 0']);
+    assert.deepEqual([said(dialog, 'bag-pocket-caption'), under(dialog, 'slot--bag').map((one) => one.getAttribute('aria-label'))], [['Zioła'], ['Żywokost, 4 szt.']]);
+    materials.click();
+    assert.deepEqual([said(dialog, 'bag-pocket-caption'), said(dialog, 'muted').at(-1)], [['Materiały'], 'Nie znasz jeszcze niczego z tej kieszeni.']);
+    under(dialog, 'bag-pocket').at(-1).click();
+    assert.deepEqual(said(dialog, 'bag-group-title'), ['Potrawy', 'Składniki']);
+    under(dialog, 'bag-pocket')[2].click();
+    under(dialog, 'slot--bag')[0].click();
+    await settled();
+    assert.match(dialog.textContent, /^MiksturaLeczy rany\.Masz: 0Ile sztuk−1 z 10\+Wróć do listyPoproś$/);
+    await press(dialog, 'Wróć do listy');
+    assert.deepEqual(said(dialog, 'bag-pocket-caption'), ['Mikstury']);
+    under(dialog, 'slot--bag')[0].click();
     await press(dialog, '+');
     sent = [];
     await press(dialog, 'Poproś');
     assert.deepEqual(sent, [['/api/guild/requests', { kind: 'potion', key: 'healing', count: 2 }]]);
+    assert.equal(dialog.open, false);
+  });
+
+  test('where the goods are named already, as by an order or on the Kowadło, their card alone, from what is missing', async () => {
+    requests = { ...requests, mine: null, waiting: false };
+    const { openAskSheet } = await import('../src/client/guild-requests.js');
+    openAskSheet({ kind: 'herb', key: 'comfrey', name: 'Żywokost', missing: 7 });
+    await settled();
+    assert.match(dialog.textContent, /^ŻywokostLeczy rany\.Masz: 4Ile sztuk−7 z 10\+AnulujPoproś$/);
+    openAskSheet({ kind: 'material', rarity: 'rare', missing: 40 });
+    await settled();
+    assert.match(dialog.textContent, /Masz: 0Ile sztuk−10 z 10\+AnulujPoproś$/);
+    // While a request of its own hangs it says so, with the way there.
+    requests = { ...requests, waiting: true };
+    openAskSheet({ kind: 'herb', key: 'comfrey', name: 'Żywokost', missing: 7 });
+    await settled();
+    assert.match(dialog.textContent, /Twoja prośba wciąż wisi na Tablicy gildii\..*Prośby Gildii$/);
+  });
+
+  test('without a request the board says when it may ask again, or from which level; the „Dobroczyńcy tygodnia” open under it', async () => {
+    requests = { ...requests, mine: null, waiting: false, requests: [] };
     requests = { ...requests, nextAt: 1 };
     await open('requests');
     assert.match(screen.textContent, /Kolejną prośbę dodasz od/);
