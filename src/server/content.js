@@ -681,6 +681,8 @@ export function publicContent() {
           art: game.guilds.board.art,
           places: game.guilds.board.places.map(boardPlace),
           partNames: game.guilds.board.partNames,
+          // The words of the Sala Narad's first page (src/client/guild-hall.js).
+          hall: game.guilds.board.hall.texts,
           shrineArt: game.guilds.shrine.id,
           texts: game.guilds.board.texts,
         }

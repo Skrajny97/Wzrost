@@ -80,6 +80,7 @@ import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
 import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
+import { getGuildHall } from './guild-hall.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
@@ -819,6 +820,8 @@ const routes = [
   ['GET', '/api/guild/siege/replay', getSiegeReplay],
   ['GET', '/api/guild/fame-chest', getGuildFameChest],
   ['POST', '/api/guild/fame-chest/claim', claimFameChest],
+  // The Sala Narad's first page (guild-hall.js).
+  ['GET', '/api/guild/hall', getGuildHall],
   // Pomoc przy budowach i przy pracy on the Gildia tab (guild-help.js, 1196 A and B).
   ['GET', '/api/guild/help', getGuildHelp],
   ['POST', '/api/guild/help', helpGuildMember],
