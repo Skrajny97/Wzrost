@@ -500,12 +500,18 @@ const TABS = {
     { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
     { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
-  // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
-  // (#258).
+  // The Garbarnia's Sprzedaj, with a stack open under the tiles, and Przeszyj,
+  // Wszebor's Przeszywanie materiału (#258); Jagna's Kup and Sprzedaj the same.
   '#/osada/tannery': [
     { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery-sell"] [data-shop-pick]', wait: 900 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
+  ],
+  '#/osada/herbalist': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 },
+    { name: said('Sprzedaj'), tap: '[data-guide="herbalist-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist-sell"] [data-shop-pick]', wait: 900 },
   ],
   '#/osada/arena/table': [
     TEAM_TABS[0],
@@ -539,7 +545,6 @@ const TABS = {
   // above. The Targowisko's necklaces with those far from the character's
   // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
-  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
   '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
@@ -621,7 +626,7 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so. Then the card of a
@@ -1952,7 +1957,7 @@ async function main() {
     // Of goods to Zbylut, and of gold to Szczęsny.
     for (const place of ['#/osada/tavern', '#/osada/casino']) {
       const before = SHEETS[place] ?? [];
-      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift-row > .button:first-child', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
   // The Chata (screens/house.js, where HOUSE is on), of two shapes in turn

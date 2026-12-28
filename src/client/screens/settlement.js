@@ -9,7 +9,7 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { goldArt, placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { oakLine, oakWaits, openOak, tradeAcorn } from '../oak.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
@@ -38,8 +38,9 @@ import { tavernFood } from '../tavern-food.js';
 import { orderArt, orderReady, ordersBoard } from '../order-notes.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitHeading, hermitPage } from '../hermit.js';
+import { partRow } from '../part-row.js';
 import { residentGifts } from '../resident-gifts.js';
-import { relationBlock, rewardGoods, rewardWaits, standingReward } from '../resident-relation.js';
+import { openRelation, relationBlock, rewardGoods, rewardWaits, standingReward } from '../resident-relation.js';
 import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
 import { squareDoors } from '../square-doors.js';
@@ -884,15 +885,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // standing that brings more.
   function herbalistShop() {
     const { shop, trade } = data.herbalist;
+    const dearer = t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.');
+    const relation =
+      shop.discount > 0
+        ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) })
+        : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.');
     return h(
       'section',
-      { class: 'stack', 'data-guide': 'herbalist-buy' },
-      h('h2', { class: 'section-title', text: t('Zioła Jagny') }),
-      h('p', {
-        class: 'muted',
-        text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel poprawia relację z nią: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
-      }),
-      tradeAcorn(trade),
+      { class: 'stack', 'data-guide': 'herbalist-buy', 'aria-label': t('Zioła Jagny') },
       shopTiles('herbalist', shop.goods, {
         key: (good) => good.key,
         art: (good) => stackArt(good, 32),
@@ -902,119 +902,67 @@ export function mountSettlement(container, { params = {} } = {}) {
         panel: herbPanel,
       }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
+      howItWorks(null, `${dearer} ${relation}`),
+      herbTrade(trade),
     );
   }
+
+  // The day's trade with Jagna: what it gave to the relation with her and to the acorn.
+  const herbTrade = (trade) => [h('p', { class: 'muted', text: `${t('Handel poprawia relację z nią: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }), tradeAcorn(trade)];
 
   // The Chata zielarki (part III, questions 120 A and 121 A): the tabs Kup
   // and Sprzedaj. In Sprzedaj Jagna buys the bag's herbs and potions for more
   // than the scrapper, and the trade raises the relation with her and the
   // herbalists' reputation up to the day's limit.
   function herbalistCard() {
-    const tabs = h(
-      'div',
-      { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Chata zielarki') },
-      [
-        ['buy', 'Kup'],
-        ['sell', 'Sprzedaj'],
-      ].map(([id, label]) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chat-tab',
-            role: 'tab',
-            'data-guide': `herbalist-tab-${id}`,
-            'aria-selected': String(herbalistTab === id),
-            onClick: () => {
-              herbalistTab = id;
-              render();
-            },
-          },
-          h('span', { class: 'chat-tab-name', text: t(label) }),
-        ),
-      ),
-    );
-    return h('div', { class: 'stack' }, tabs, herbalistTab === 'buy' ? herbalistShop() : herbalistSale());
+    const parts = [
+      { id: 'buy', name: t('Kup'), art: 'herbalist-buy', guide: 'herbalist-tab-buy' },
+      { id: 'sell', name: t('Sprzedaj'), art: 'herbalist-sell', guide: 'herbalist-tab-sell' },
+    ];
+    const pick = (id) => {
+      herbalistTab = id;
+      render();
+    };
+    return h('div', { class: 'stack' }, partRow(parts, { open: herbalistTab, label: t('Chata zielarki'), onPick: pick }), herbalistTab === 'buy' ? herbalistShop() : herbalistSale());
   }
 
-  // Selling to Jagna: as many pieces as chosen, one at first (the author:
-  // "Powinno się móc tez sprzedać pojedyncze sztuki tego co mam u Zielarki
-  // a nie tylko wszystko"), as at the scrapper's in the bag, on a slider
-  // beside "−" and "+" (#330).
-  function herbalistSellSheet(good) {
-    let count = 1;
-    const sell = h('button', { type: 'button', class: 'button button--system' });
-    const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
-    function set(next) {
-      count = Math.min(good.count, Math.max(1, next));
-      pieces.show(count);
-      sell.textContent = t('Sprzedaj za {gold} zł.', { gold: formatNumber(saleGold(good.price, count)) });
-    }
-    set(count);
-    sell.addEventListener('click', (event) =>
-      withButton(event.currentTarget, async () => {
-        const answer = await call('POST', '/api/settlement/herbalist', { kind: good.kind, id: good.id, count });
-        closeSheet();
-        apply(answer);
-        const { gold, points } = answer.sold;
-        toast(
-          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią +{points}.', { points })}` : ''}`,
-        );
-      }),
-    );
-    openSheet(
-      h('h2', { class: 'sheet-title', text: good.name }),
-      h('p', {
-        class: 'sheet-text',
-        text: t('Masz {count} szt. Jagna płaci {price} zł. za sztukę, złomiarz {scrap} zł.', {
-          count: formatNumber(good.count),
-          price: formatDecimal(good.price),
-          scrap: formatDecimal(good.scrap),
-        }),
-      }),
-      pieces.node,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), sell),
-    );
-  }
-
+  // Selling to Jagna: the bag's herbs and potions as tiles, as the food at the Karczma; a tap
+  // opens one with what it is and as many pieces as chosen on a slider (the author: "Powinno
+  // się móc tez sprzedać pojedyncze sztuki tego co mam u Zielarki a nie tylko wszystko").
   function herbalistSale() {
     const { premium, best, goods, trade } = data.herbalist;
+    const percent = Math.round(premium * 100);
+    const panel = (good) =>
+      buyPanel('herbalist-sell', {
+        art: stackArt({ kind: good.kind, key: good.id }, 32),
+        name: good.name,
+        meta: [h('strong', { class: 'shop-price', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) })],
+        facts: goodsFacts({ ...good, key: good.id }),
+        most: good.count,
+        price: good.price,
+        action: (count) => t('Sprzedaj za {gold} zł', { gold: formatNumber(saleGold(good.price, count)) }),
+        buy: async (count) => {
+          const answer = await call('POST', '/api/settlement/herbalist', { kind: good.kind, id: good.id, count });
+          apply(answer);
+          const { gold, points } = answer.sold;
+          toast(`${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią +{points}.', { points })}` : ''}`);
+        },
+      });
     return h(
       'section',
-      { class: 'stack', 'data-guide': 'herbalist-sell' },
-      h('h2', { class: 'section-title', text: t('Skup ziół i mikstur') }),
-      h('p', {
-        class: 'muted',
-        text: `${best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${t('Handel poprawia relację z nią: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
-      }),
-      tradeAcorn(trade),
+      { class: 'stack', 'data-guide': 'herbalist-sell', 'aria-label': t('Skup ziół i mikstur') },
       goods.length === 0
         ? h('p', { class: 'muted', text: t('W plecaku nie ma ziół ani mikstur.') })
-        : h(
-            'ul',
-            { class: 'settlement-goods' },
-            goods.map((good) =>
-              h(
-                'li',
-                { class: 'settlement-good' },
-                // The herb's or the potion's icon by its name (the author: "niech
-                // u Zielarki będą ikony danych przedmiotów przy ich nazwach").
-                h(
-                  'p',
-                  { class: 'settlement-good-name' },
-                  h('span', { class: 'potion-pick-art' }, stackArt({ kind: good.kind, key: good.id })),
-                  h('strong', { text: `${good.name} × ${formatNumber(good.count)}` }),
-                ),
-                h('p', { class: 'muted', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) }),
-                h('button', {
-                  type: 'button',
-                  class: 'button button--world button--small',
-                  text: t('Sprzedaj'),
-                  onClick: () => herbalistSellSheet(good),
-                }),
-              ),
-            ),
-          ),
+        : shopTiles('herbalist-sell', goods, {
+            key: (good) => `${good.kind}:${good.id}`,
+            art: (good) => [stackArt({ kind: good.kind, key: good.id }, 32), h('span', { class: 'slot-level', text: formatNumber(good.count) })],
+            price: (good) => [goldArt(12), formatDecimal(good.price)],
+            label: (good) => t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+            panel,
+            hint: t('Stuknij, co chcesz sprzedać.'),
+          }),
+      howItWorks(null, best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent })),
+      herbTrade(trade),
     );
   }
 
@@ -1602,44 +1550,35 @@ export function mountSettlement(container, { params = {} } = {}) {
   // professions' places behind their cards.
   const residentCard = (resident, backdrop, plays = false) => {
     const art = backdrop && placeArt(backdrop);
+    const cards =
+      plays &&
+      !cardsOpen &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'button button--world resident-cards-button',
+          'data-guide': 'resident-cards-button',
+          onClick: () => {
+            cardsOpen = true;
+            render();
+          },
+        },
+        icon('dice', { size: 18 }),
+        h('span', { text: t('Zagraj w karty') }),
+      );
+    const gifts = residentGifts(resident, data.gifts, apply, giftChest, { beside: cards, short: true });
     const card = h(
       'section',
       { class: `card settlement-resident${art ? ' place-card place-card--art' : ''}`, 'data-guide': 'resident-card' },
       h(
         'div',
         { class: 'settlement-resident-head' },
-        h('span', { class: 'settlement-resident-bust' }, residentBust(resident.id)),
-        h(
-          'div',
-          {},
-          h('p', { class: 'settlement-resident-name', text: `${resident.name}, ${resident.title}` }),
-          // In the simplified mode what the resident does, in one line, and
-          // the story under "Pełny opis" (#299).
-          simpleMode() && resident.brief
-            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }), { keep: 'story' })]
-            : h('p', { class: 'muted settlement-resident-story', text: resident.story }),
-        ),
+        h('button', { type: 'button', class: 'settlement-resident-bust', 'aria-haspopup': 'dialog', 'aria-label': `${resident.name}, ${resident.title}`, onClick: () => openRelation(resident, data) }, residentBust(resident.id)),
+        h('div', { class: 'settlement-resident-words' }, relationBlock(resident, data, { short: true }), h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: resident.greeting }) })),
       ),
-      relationBlock(resident, data),
       standingReward(resident, data, apply),
-      h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: resident.greeting }) }),
-      residentGifts(resident, data.gifts, apply, giftChest),
-      plays &&
-        !cardsOpen &&
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'button button--world resident-cards-button',
-            'data-guide': 'resident-cards-button',
-            onClick: () => {
-              cardsOpen = true;
-              render();
-            },
-          },
-          icon('dice', { size: 18 }),
-          h('span', { text: t('Zagraj w karty') }),
-        ),
+      gifts ?? cards,
     );
     if (art) card.style.setProperty('--place-art', `url("${art}")`);
     return card;
@@ -1674,25 +1613,11 @@ export function mountSettlement(container, { params = {} } = {}) {
   function trialHallTabs(place) {
     const trials = () => trialHallCards(data.trialHall, place, (hash) => (location.hash = hash));
     if (!labyrinthHere()) return trials();
-    const tab = (id, label) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chat-tab',
-          role: 'tab',
-          'data-guide': `trial-hall-tab-${id}`,
-          'aria-selected': String(trialHallTab === id),
-          onClick: () => trialHallTab !== id && pickTrialHallTab(id),
-        },
-        h('span', { class: 'chat-tab-name', text: label }),
-      );
-    return h(
-      'div',
-      { class: 'stack' },
-      h('div', { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': place.name }, tab('labyrinth', t('Labirynt')), tab('trials', t('Próby'))),
-      trialHallTab === 'labyrinth' ? labyrinthPanel() : trials(),
-    );
+    const parts = [
+      { id: 'labyrinth', name: t('Labirynt'), wide: '/art/places/labyrinth.png', at: '50% 50%', guide: 'trial-hall-tab-labyrinth' },
+      { id: 'trials', name: t('Próby'), wide: placeArt('trial-hall'), at: '84% 50%', guide: 'trial-hall-tab-trials' },
+    ];
+    return h('div', { class: 'stack' }, partRow(parts, { open: trialHallTab, label: place.name, onPick: pickTrialHallTab }), trialHallTab === 'labyrinth' ? labyrinthPanel() : trials());
   }
 
   function pickTrialHallTab(id) {
@@ -1706,39 +1631,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // narrator's lines open the tab that holds their place (narrator.js).
   function tavernTabs() {
     const names = data.tavern.tabs;
-    const shown = tavernTab;
-    const tab = (id, label, dot = null) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chat-tab',
-          role: 'tab',
-          'data-guide': `tavern-tab-${id}`,
-          'aria-selected': String(shown === id),
-          onClick: () => pickTavernTab(id),
-        },
-        h('span', { class: 'chat-tab-name', text: label }),
-        dot && h('span', { class: 'community-dot', role: 'img', 'aria-label': dot }),
-      );
     const body = {
       mug: () => tavernCard(),
       companions: () => companionsCard(),
       food: () => tavernFood(data.tavern.food, apply),
-    }[shown]();
+    }[tavernTab]();
     const name = data.places.find((place) => place.id === 'tavern')?.name;
-    return h(
-      'div',
-      { class: 'stack' },
-      h(
-        'div',
-        { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': name },
-        tab('mug', names.mug),
-        tab('companions', names.companions),
-        tab('food', names.food),
-      ),
-      body,
-    );
+    const parts = TAVERN_TABS.map((id) => ({ id, name: names[id], art: `tavern-${id}`, guide: `tavern-tab-${id}` }));
+    return h('div', { class: 'stack' }, partRow(parts, { open: tavernTab, label: name, onPick: pickTavernTab }), body);
   }
 
   function pickTavernTab(id) {

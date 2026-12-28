@@ -1102,6 +1102,16 @@ export const SPRITES = {
       // The Tablica zleceń's two (settlement.js).
       'board-orders',
       'board-wanted',
+      // The parts of the Karczma, the Chata zielarki and the Garbarnia
+      // (part-row.js).
+      'tavern-mug',
+      'tavern-companions',
+      'tavern-food',
+      'herbalist-buy',
+      'herbalist-sell',
+      'tannery-buy',
+      'tannery-sell',
+      'tannery-stitch',
       // The guild's Sala Narad's (guild-hall.js), its Gildia's the Społeczność's.
       'guild-members',
       'guild-forum',

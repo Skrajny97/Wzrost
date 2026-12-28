@@ -655,6 +655,129 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* A screen's parts as small pictures in a row, in place of its tabs
+   (part-row.js): the open one lit, the others a little dimmer, how much
+   waits in one in its picture's corner and a gold dot in the other. */
+.part-row {
+  display: grid;
+  grid-template-columns: repeat(var(--parts), minmax(0, 118px));
+  justify-content: center;
+  gap: 8px;
+}
+
+.part-row-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.part-row-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.part-row-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  image-rendering: pixelated;
+  opacity: 0.78;
+}
+
+.part-row-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  background: rgba(10, 8, 6, 0.88);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.part-row .community-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.part-row-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.part-row-tile[aria-selected='true'] {
+  color: var(--text);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-scene {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+}
+
+.part-row-tile[aria-selected='true'] .part-row-art {
+  opacity: 1;
+}
+
+@media (min-width: 700px) {
+  .part-row-name {
+    font-size: 15px;
+  }
+}
+
+/* Four of them have smaller names on a small phone, and on the narrowest ones
+   go two by two, each name beside its picture. */
+@media (max-width: 383px) {
+  .part-row[data-count='4'] .part-row-name {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .part-row[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part-row[data-count='4'] .part-row-tile {
+    flex-direction: row;
+  }
+
+  .part-row[data-count='4'] .part-row-scene {
+    flex: none;
+    width: 44px;
+  }
+
+  .part-row[data-count='4'] .part-row-name {
+    min-width: 0;
+    text-align: left;
+  }
+}
+
 /* Tabs in the bag's style, three in a row: the Rdzeń's Artefakty (core.js,
    with .core-tabs). The bag itself has pockets since 1878 A. */
 .bag-tabs {
@@ -18055,6 +18178,50 @@ a.settlement-place:active .settlement-place-art-box {
 .settlement-resident-name {
   font-weight: 600;
 }
+
+/* The short card of a resident: the bust, which opens the relation's window with their story,
+   beside it the relation and the greeting, and under them the gift of the day and the cards
+   side by side, so what the place is for stands on a phone's first screen. */
+.settlement-resident .settlement-resident-bust {
+  height: 112px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settlement-resident-words {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.settlement-resident-words .resident-relation {
+  padding: 6px 6px 8px 10px;
+}
+
+.settlement-resident-words .settlement-greeting {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.settlement-gift-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settlement-gift-row > .button {
+  flex: 1 1 auto;
+  width: auto;
+  padding-inline: 10px;
+}
+
+.settlement-gift-row > .resident-cards-button {
+  white-space: nowrap;
+}
+
 
 /* The relation with a resident on their card (resident-relation.js): the
    standing with the points beside it, a thin bar, full at the top standing, and

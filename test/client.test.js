@@ -440,6 +440,10 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
       // The Tablica zleceń's two (screens/settlement.js, BOARD_TABS).
       ...['orders', 'wanted'].map((id) => `board-${id}`),
+      // The parts of the Karczma, the Chata zielarki and the Garbarnia (part-row.js).
+      ...['mug', 'companions', 'food'].map((id) => `tavern-${id}`),
+      ...['buy', 'sell'].map((id) => `herbalist-${id}`),
+      ...['buy', 'sell', 'stitch'].map((id) => `tannery-${id}`),
       // The Targowisko's four (market-screens.js, 3173).
       ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The guild's Sala Narad's (guild-hall.js).

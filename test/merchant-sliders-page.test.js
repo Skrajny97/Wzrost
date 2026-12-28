@@ -7,9 +7,9 @@
 // to start with, "najwięcej" for as many as the gold allows (or as the
 // day's legendary pieces left), and "Kup za" shows the gold they take; a
 // second tap folds it, and where nothing can be bought the reason stands in
-// place of the slider; his Sprzedaj sheet the same, with "wszystkie" for
-// the whole stack. What the slider says goes to the server. DECISIONS.md,
-// „Suwaki u handlarzy” and „Sklepy jako kafelki”.
+// place of the slider; on Sprzedaj the character's materials are the same
+// tiles. What the slider says goes to the server. DECISIONS.md, „Suwaki u
+// handlarzy”, „Sklepy jako kafelki” and „Miejsca w Osadzie na kafelkach”.
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -65,8 +65,7 @@ beforeEach(() => {
   state.character = { ...state.character, gold: 1000, level: 40 };
 });
 
-// Where the count is chosen: the good open under the tiles on Kup, the
-// sheet on Sprzedaj.
+// Where the count is chosen: the good open under the tiles.
 let card;
 let root;
 const inSheet = (match) => root.find(match);
@@ -74,36 +73,29 @@ const button = (text) => inSheet((node) => node.tagName === 'BUTTON' && node.tex
 const labelled = (label) => inSheet((node) => node.getAttribute('aria-label') === label)[0];
 const slider = () => inSheet((node) => node.getAttribute('type') === 'range')[0];
 const shown = () => inSheet((node) => node.classList.contains('fire-trade-amount'))[0].textContent;
-const actions = () => inSheet((node) => node.classList.contains('sheet-actions'))[0].children.map((node) => node.textContent);
 // The slider moved to `count`, as a finger leaves it.
 const slide = (count) => {
   const range = slider();
   range.value = String(count);
   range.dispatchEvent({ type: 'input' });
 };
-// The tiles of Kup, the good open under them and its "Kup za".
+// The tiles, the good open under them and its "Kup za" or "Sprzedaj za".
 const tiles = () => card.find((node) => node.getAttribute('data-shop-pick') !== null);
 const panel = () => card.find((node) => node.getAttribute('data-shop-panel') !== null)[0] ?? null;
 const go = () => panel().find((node) => node.getAttribute('data-shop-go') !== null)[0] ?? null;
-// The card's tab `tab`: on Kup the tile of its good `row` (the first one at
-// first) opened afresh, with one on its slider; on Sprzedaj the sheet of the
-// `name` button of its row.
-function open(tab, name, { legendary, row = 0 } = {}) {
+// The card's part `tab`: the tile of its good `row` (the first one at first)
+// opened afresh, with one on its slider.
+function open(tab, { legendary, row = 0 } = {}) {
   card = tanneryCard(view(legendary), { tab, pick() {}, apply: (answer) => applied.push(answer), stitch() {} });
-  if (tab === 'buy') {
-    // A good left open by the test before is folded first.
-    if (tiles()[row].getAttribute('aria-pressed') === 'true') tiles()[row].click();
-    tiles()[row].click();
-    root = panel();
-    return;
-  }
-  root = dialog;
-  card.find((node) => node.tagName === 'BUTTON' && node.textContent === name && node.classList.contains('button--small'))[row].click();
+  // A good left open by the test before is folded first.
+  if (tiles()[row].getAttribute('aria-pressed') === 'true') tiles()[row].click();
+  tiles()[row].click();
+  root = panel();
 }
 
 describe("the merchants' sliders on the page", () => {
   test('buying from Wszebor: his material a tile with its price, opened under them with one at first, the slider, "−", and "najwięcej" as far as the gold goes; "Kup za" the gold, and the count chosen goes to the server', async () => {
-    open('buy', 'Kup');
+    open('buy');
     assert.equal(dialog.open, false);
     assert.deepEqual(
       tiles().map((tile) => [tile.getAttribute('aria-pressed'), tile.getAttribute('aria-label')]),
@@ -138,7 +130,7 @@ describe("the merchants' sliders on the page", () => {
   });
 
   test('a second tap on the open tile folds it, and the hint stands under the tiles again', () => {
-    open('buy', 'Kup');
+    open('buy');
     tiles()[0].click();
     assert.equal(tiles()[0].getAttribute('aria-pressed'), 'false');
     assert.equal(panel(), null);
@@ -147,7 +139,7 @@ describe("the merchants' sliders on the page", () => {
 
   test('without the gold for one piece the reason stands in place of the slider', () => {
     state.character = { ...state.character, gold: 20 };
-    open('buy', 'Kup');
+    open('buy');
     assert.equal(slider(), undefined);
     assert.equal(go(), null);
     assert.ok(inSheet((node) => node.textContent === 'Brakuje złota: jedna sztuka kosztuje 30 złota.').length > 0);
@@ -155,7 +147,7 @@ describe("the merchants' sliders on the page", () => {
 
   test('of the legendary materials the slider goes no further than the pieces left of the day', async () => {
     // The rare material's tile first, the legendary one after it.
-    open('buy', 'Kup', { legendary: { goods: [LEGEND], pieces: 5, left: 2, from: null }, row: 1 });
+    open('buy', { legendary: { goods: [LEGEND], pieces: 5, left: 2, from: null }, row: 1 });
     assert.equal(slider().getAttribute('max'), '2');
     assert.ok(inSheet((node) => node.textContent === 'Dziś zostało: 2 z 5').length > 0);
     button('najwięcej').click();
@@ -164,7 +156,7 @@ describe("the merchants' sliders on the page", () => {
   });
 
   test('with none of the day\'s legendary pieces left its tile dims and opens to why', () => {
-    open('buy', 'Kup', { legendary: { goods: [LEGEND], pieces: 5, left: 0, from: null }, row: 1 });
+    open('buy', { legendary: { goods: [LEGEND], pieces: 5, left: 0, from: null }, row: 1 });
     assert.deepEqual(
       tiles().map((tile) => tile.classList.contains('slot--locked')),
       [false, true],
@@ -173,20 +165,26 @@ describe("the merchants' sliders on the page", () => {
     assert.ok(inSheet((node) => node.textContent === 'Na dziś Wszebor nie sprzeda Ci już legendarnych materiałów. Wróć jutro.').length > 0);
   });
 
-  test('selling to Wszebor: one at first, the slider and "wszystkie" for the whole stack; "Sprzedaj za" the gold, and the count chosen goes to the server', async () => {
-    open('sell', 'Sprzedaj');
+  test('selling to Wszebor: the character’s materials as tiles, one at first, the slider and "najwięcej" for the whole stack; "Sprzedaj za" the gold, and the count chosen goes to the server', async () => {
+    open('sell');
+    assert.equal(dialog.open, false);
+    assert.deepEqual(
+      tiles().map((tile) => [tile.getAttribute('aria-pressed'), tile.getAttribute('aria-label')]),
+      [['true', 'Materiał rzadki, 12 szt.']],
+    );
     const range = slider();
     assert.deepEqual([range.getAttribute('min'), range.getAttribute('max')], ['1', '12']);
     assert.equal(shown(), '1 szt.');
-    assert.deepEqual(actions(), ['Anuluj', 'Sprzedaj za 2 zł.']);
+    assert.equal(go().textContent, 'Sprzedaj za 2 zł');
     slide(4);
-    assert.deepEqual(actions(), ['Anuluj', 'Sprzedaj za 10 zł.']);
+    assert.equal(go().textContent, 'Sprzedaj za 10 zł');
     labelled('Więcej').click();
     assert.equal(shown(), '5 szt.');
-    button('wszystkie').click();
+    button('najwięcej').click();
     assert.equal(shown(), '12 szt.');
     assert.equal(labelled('Więcej').disabled, true);
-    button('Sprzedaj za 30 zł.').click();
+    assert.equal(go().textContent, 'Sprzedaj za 30 zł');
+    go().click();
     await settled();
     assert.deepEqual(sent, [{ path: '/api/settlement/tannery', body: { key: 'material:rare', count: 12 } }]);
     assert.equal(page.toastBox.textContent, 'Wszebor płaci 30 zł.');

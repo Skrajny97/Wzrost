@@ -106,7 +106,7 @@ function goldSheet(resident, words, apply) {
 // or why there is no gift now. `words` are the data's gifts.texts, `apply`
 // takes the server's answer, `chest` is what the residents like of the
 // Skrzynia Konta (goodsTogether).
-export function residentGifts(resident, words, apply, chest = {}) {
+export function residentGifts(resident, words, apply, chest = {}, { beside = null, short: brief = false } = {}) {
   const { gift, present } = resident;
   if (!gift || !words) return null;
   const gold = gift.kind === 'gold';
@@ -134,13 +134,20 @@ export function residentGifts(resident, words, apply, chest = {}) {
             }),
         }),
       ),
-    h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: words.give,
-      disabled: gift.given || short,
-      onClick: () => (gold ? goldSheet : goodsSheet)(resident, words, apply, goods),
-    }),
-    h('p', { class: 'muted', text: reason }),
+    h(
+      'div',
+      { class: 'settlement-gift-row' },
+      h('button', {
+        type: 'button',
+        class: 'button button--world',
+        text: words.give,
+        disabled: gift.given || short,
+        onClick: () => (gold ? goldSheet : goodsSheet)(resident, words, apply, goods),
+      }),
+      beside,
+    ),
+    // On the short card what they like waits in the gift's window, and only why there is no
+    // gift now stays in sight.
+    (!brief || gift.given || short) && h('p', { class: 'muted', text: reason }),
   );
 }
