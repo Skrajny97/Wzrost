@@ -18169,6 +18169,50 @@ a.settlement-place:active .settlement-place-art-box {
   font-weight: 600;
 }
 
+/* The short card of a resident: the bust, which opens the relation's window with their story,
+   beside it the relation and the greeting, and under them the gift of the day and the cards
+   side by side, so what the place is for stands on a phone's first screen. */
+.settlement-resident .settlement-resident-bust {
+  height: 112px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settlement-resident-words {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.settlement-resident-words .resident-relation {
+  padding: 6px 6px 8px 10px;
+}
+
+.settlement-resident-words .settlement-greeting {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.settlement-gift-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settlement-gift-row > .button {
+  flex: 1 1 auto;
+  width: auto;
+  padding-inline: 10px;
+}
+
+.settlement-gift-row > .resident-cards-button {
+  white-space: nowrap;
+}
+
+
 /* The relation with a resident on their card (resident-relation.js): the
    standing with the points beside it, a thin bar, full at the top standing, and
    the best of what comes next; a tap opens its window. */

@@ -12,14 +12,15 @@
 // by rarity of #262. The Osada's place screen keeps the open tab as it
 // redraws.
 
-import { haveText, inChest, withChest } from './chest-goods.js';
+import { goldArt } from './art.js';
+import { inChest, withChest } from './chest-goods.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
 import { t } from './i18n.js';
 import { tradeAcorn } from './oak.js';
+import { partRow } from './part-row.js';
 import { call, state } from './state.js';
-import { closeSheet, openSheet, toast, withButton } from './ui.js';
-import { piecesPicker } from './craft-table.js';
+import { howItWorks, toast } from './ui.js';
 import { goodsColor, goodsFacts, goodsMeta, stackArt } from './screens/market.js';
 import { buyPanel, goldPrice, shopTiles } from './shop-tiles.js';
 
@@ -30,9 +31,11 @@ const TABS = [
   ['stitch', 'Przeszyj'],
 ];
 
-// The trade's reputation today out of the day's limit, under both tabs.
-const tradeLine = (trade) =>
-  `${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`;
+// The day's trade under every part: what it gave to the relation with him and to the acorn.
+const tradeWords = (trade) => [
+  h('p', { class: 'muted', text: `${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
+  tradeAcorn(trade),
+];
 
 // A rarity's adjective for many things ("rzadkie"), in the page's language.
 const rarityPlural = (id) => state.content.rarities?.find((rarity) => rarity.id === id)?.forms?.pl ?? id;
@@ -77,21 +80,13 @@ function shop(view, apply) {
       },
     });
   };
+  const relation =
+    offer.discount > 0
+      ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) })
+      : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.');
   return h(
     'section',
-    { class: 'stack' },
-    h('h2', { class: 'section-title', text: t('Towar Wszebora') }),
-    h('p', {
-      class: 'muted',
-      text: `${t('Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
-    }),
-    tradeAcorn(trade),
-    h('p', { class: 'muted', text: t('Kupione materiały pasują do zleceń z Tablicy zleceń.') }),
-    legendary.goods.length > 0 &&
-      h('p', {
-        class: 'muted',
-        text: t('Legendarnych materiałów kupisz u Wszebora razem najwyżej {pieces} szt. dziennie. Dziś zostało {left} szt.', { pieces: formatNumber(legendary.pieces), left: formatNumber(legendary.left) }),
-      }),
+    { class: 'stack', 'aria-label': t('Towar Wszebora') },
     shopTiles('tannery', [...offer.goods, ...legendary.goods], {
       key: (good) => good.key,
       art: (good) => stackArt(good, 32),
@@ -101,6 +96,11 @@ function shop(view, apply) {
       label: (good) => t('{name}: {gold} złota za sztukę', { name: good.name, gold: formatNumber(good.price) }),
       panel,
     }),
+    legendary.goods.length > 0 &&
+      h('p', {
+        class: 'muted',
+        text: t('Legendarnych materiałów kupisz u Wszebora razem najwyżej {pieces} szt. dziennie. Dziś zostało {left} szt.', { pieces: formatNumber(legendary.pieces), left: formatNumber(legendary.left) }),
+      }),
     offer.next &&
       h('p', {
         class: 'muted',
@@ -111,76 +111,50 @@ function shop(view, apply) {
         class: 'muted',
         text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też legendarne materiały, najwyżej {pieces} szt. dziennie.', { standing: legendary.from.standing, pieces: formatNumber(legendary.from.pieces) }),
       }),
+    howItWorks(null, [`${t('Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${relation}`, t('Kupione materiały pasują do zleceń z Tablicy zleceń.')]),
+    tradeWords(trade),
   );
 }
 
-// Selling to Wszebor: as many pieces as chosen, one at first, on a slider
-// beside "−" and "+", as to Jagna (#330).
-function sellSheet(good, apply) {
-  let count = 1;
-  const sell = h('button', { type: 'button', class: 'button button--system' });
-  const pieces = piecesPicker(good.count, t('Ile sztuk'), (next) => set(next));
-  function set(next) {
-    count = Math.min(good.count, Math.max(1, next));
-    pieces.show(count);
-    sell.textContent = t('Sprzedaj za {gold} zł.', { gold: formatNumber(saleGold(good.price, count)) });
-  }
-  set(count);
-  sell.addEventListener('click', (event) =>
-    withButton(event.currentTarget, async () => {
-      const answer = await call('POST', '/api/settlement/tannery', { key: good.key, count });
-      closeSheet();
-      apply(answer);
-      const { gold, points } = answer.sold;
-      toast(`${t('Wszebor płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nim +{points}.', { points })}` : ''}`);
-    }),
-  );
-  openSheet(
-    h('h2', { class: 'sheet-title', text: good.name }),
-    h('p', {
-      class: 'sheet-text',
-      text: t('Masz {count} szt. Wszebor płaci {price} zł. za sztukę, złomiarz {scrap} zł.', {
-        count: formatNumber(good.count),
-        price: formatDecimal(good.price),
-        scrap: formatDecimal(good.scrap),
-      }),
-    }),
-    pieces.node,
-    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), sell),
-  );
-}
-
-// The Sprzedaj tab: the character's materials, which he buys for more than the
-// scrapper, and for more again with a better relation, from the common one
-// up, as the Przeszyj tab lists them.
+// The part Sprzedaj: the character's materials as tiles, from the common one up, which he
+// buys for more than the scrapper, and for more again with a better relation. A tap opens
+// one with what it is and as many pieces as chosen on a slider (#330).
 function sale(view, apply) {
   const { premium, best, goods, trade } = view;
-  // The material's icon by its name, as at Jagna's, and the name in its
-  // rarity's colour, as in the bag, so what to sell shows at a glance (a
-  // player via the author, 12.11.2026).
-  const row = (good) =>
-    h(
-      'li',
-      { class: 'settlement-good' },
-      h(
-        'p',
-        { class: 'settlement-good-name' },
-        h('span', { class: 'potion-pick-art' }, stackArt(good)),
-        h('strong', { class: 'item-name', vars: { '--rarity': good.material.color }, text: `${good.name} × ${formatNumber(good.count)}` }),
-      ),
-      h('p', { class: 'muted', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) }),
-      h('button', { type: 'button', class: 'button button--world button--small', text: t('Sprzedaj'), onClick: () => sellSheet(good, apply) }),
-    );
+  const percent = Math.round(premium * 100);
+  const panel = (good) =>
+    buyPanel('tannery-sell', {
+      art: stackArt(good, 32),
+      color: good.material.color,
+      name: good.name,
+      meta: [h('strong', { class: 'shop-price', text: t('{price} zł. za sztukę, u złomiarza {scrap} zł.', { price: formatDecimal(good.price), scrap: formatDecimal(good.scrap) }) })],
+      facts: goodsFacts(good),
+      most: good.count,
+      price: good.price,
+      action: (count) => t('Sprzedaj za {gold} zł', { gold: formatNumber(saleGold(good.price, count)) }),
+      buy: async (count) => {
+        const answer = await call('POST', '/api/settlement/tannery', { key: good.key, count });
+        apply(answer);
+        const { gold, points } = answer.sold;
+        toast(`${t('Wszebor płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nim +{points}.', { points })}` : ''}`);
+      },
+    });
   return h(
     'section',
-    { class: 'stack', 'data-guide': 'tannery-sell' },
-    h('h2', { class: 'section-title', text: t('Skup materiałów') }),
-    h('p', {
-      class: 'muted',
-      text: `${best ? t('Wszebor płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Wszebor płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${tradeLine(trade)}`,
-    }),
-    tradeAcorn(trade),
-    goods.length === 0 ? h('p', { class: 'muted', text: t('Nie masz materiałów na sprzedaż.') }) : h('ul', { class: 'settlement-goods' }, goods.map(row)),
+    { class: 'stack', 'data-guide': 'tannery-sell', 'aria-label': t('Skup materiałów') },
+    goods.length === 0
+      ? h('p', { class: 'muted', text: t('Nie masz materiałów na sprzedaż.') })
+      : shopTiles('tannery-sell', goods, {
+          key: (good) => good.key,
+          art: (good) => [stackArt(good, 32), h('span', { class: 'slot-level', text: formatNumber(good.count) })],
+          color: (good) => good.material.color,
+          price: (good) => [goldArt(12), formatDecimal(good.price)],
+          label: (good) => t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+          panel,
+          hint: t('Stuknij, co chcesz sprzedać.'),
+        }),
+    howItWorks(null, best ? t('Wszebor płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Wszebor płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent })),
+    tradeWords(trade),
   );
 }
 
@@ -222,30 +196,24 @@ function stitching(view, open) {
   const order = view.stitch.others ? [...view.stitch.goods, ...view.stitch.others.filter((good) => inChest('material', good.key) > 0)] : view.stitch.goods;
   const rank = (good) => state.content.rarities.findIndex((one) => one.id === good.rarity);
   const goods = [...order].sort((a, b) => rank(a) - rank(b));
-  const row = (good) =>
-    h(
-      'li',
-      { class: 'settlement-good' },
-      stackName({ ...good, count: good.count + inChest('material', good.key) }),
-      inChest('material', good.key) > 0 && h('p', { class: 'muted', text: t('Masz: {have}', { have: haveText(good.count + inChest('material', good.key), inChest('material', good.key)) }) }),
-      good.gold === undefined
-        ? h('p', { class: 'muted', text: t('Wyżej tej rzadkości już nie ma.') })
-        : [
-            stitchChange(good.rarity, good.rarityName, good.next, good.nextName),
-            h('p', { class: 'muted', text: t('{gold} zł. za sztukę', { gold: formatNumber(good.gold) }) }),
-            h('button', { type: 'button', class: 'button button--world button--small', text: t('Przeszyj'), onClick: () => open(good) }),
-          ],
-    );
+  const all = (good) => good.count + inChest('material', good.key);
   return h(
     'section',
-    { class: 'stack', 'data-guide': 'tannery-stitch' },
-    h('h2', { class: 'section-title', text: t('Przeszywanie materiału') }),
-    h('p', {
-      class: 'muted',
-      text: `${t('Wszebor przeszywa materiały na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.')} ${tradeLine(view.trade)}`,
-    }),
-    tradeAcorn(view.trade),
-    goods.length === 0 ? h('p', { class: 'muted', text: t('Nie masz materiałów do przeszycia.') }) : h('ul', { class: 'settlement-goods' }, goods.map(row)),
+    { class: 'stack', 'data-guide': 'tannery-stitch', 'aria-label': t('Przeszywanie materiału') },
+    goods.length === 0
+      ? h('p', { class: 'muted', text: t('Nie masz materiałów do przeszycia.') })
+      : shopTiles('tannery-stitch', goods, {
+          key: (good) => good.key,
+          art: (good) => [stackArt(good, 32), h('span', { class: 'slot-level', text: formatNumber(all(good)) })],
+          color: (good) => good.material.color,
+          price: (good) => (good.gold === undefined ? null : goldPrice(good.gold)),
+          out: (good) => good.gold === undefined,
+          label: (good) => t('{name}, {count} szt.', { name: good.name, count: formatNumber(all(good)) }),
+          pick: (good) => (good.gold === undefined ? toast(t('Wyżej tej rzadkości już nie ma.')) : open(good)),
+          hint: t('Stuknij materiał, żeby przeszyć go na wyższą rzadkość.'),
+        }),
+    howItWorks(null, t('Wszebor przeszywa materiały na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.')),
+    tradeWords(view.trade),
   );
 }
 
@@ -254,24 +222,7 @@ function stitching(view, open) {
 // a trade answers with and `stitch` opens the Przeszywanie's sheet for a
 // stack.
 export function tanneryCard(view, { tab, pick, apply, stitch }) {
-  const tabs = h(
-    'div',
-    { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Garbarnia') },
-    TABS.map(([id, label]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chat-tab',
-          role: 'tab',
-          'data-guide': `tannery-tab-${id}`,
-          'aria-selected': String(tab === id),
-          onClick: () => pick(id),
-        },
-        h('span', { class: 'chat-tab-name', text: t(label) }),
-      ),
-    ),
-  );
+  const parts = TABS.map(([id, label]) => ({ id, name: t(label), art: `tannery-${id}`, guide: `tannery-tab-${id}` }));
   const open = { buy: () => shop(view, apply), sell: () => sale(view, apply), stitch: () => withChest(['material'], () => stitching(view, stitch)) };
-  return h('div', { class: 'stack' }, tabs, (open[tab] ?? open.buy)());
+  return h('div', { class: 'stack' }, partRow(parts, { open: tab, label: t('Garbarnia'), onPick: pick }), (open[tab] ?? open.buy)());
 }
