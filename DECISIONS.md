@@ -24876,3 +24876,15 @@ Dalszy ciąg słów autora: „Wszędzie tam gdzie są takie interfejsy zakładk
 4. **Towary od razu pod rzędem, wszędzie w kafelkach.** U Jagny i Wszebora także to, co się sprzedaje i przeszywa: dawniej lista wierszy z przyciskami. Stuknięcie rozwija rzecz z suwakiem, a przy przeszywaniu otwiera to samo okno co dotąd. Pod towarami jest „Jak to działa?” z objaśnieniem, a na końcu dzisiejszy handel i żołądź.
 5. **Grafiki.** Osiem małych scen z PixelLab w `src/client/art/squares` (`tavern-*`, `herbalist-*`, `tannery-*`). Sala prób ma sceny, które te miejsca już miały (`wide` i `at` w `partRow`).
 6. **Kod:** `residentCard`, `herbalistCard`, `tavernTabs` i `trialHallTabs` w `src/client/screens/settlement.js`, `src/client/tannery.js`, `src/client/tavern-food.js`, `pick` w `shopTiles` (`src/client/shop-tiles.js`). **Testy:** `test/osada-parts-page.test.js`, `test/resident-relation-page.test.js`, `test/merchant-sliders-page.test.js`.
+
+## Encyklopedia w kieszeniach (3797, przyjęta 28.12.2026, od 0.8.102)
+
+Kolejny ekran z listy zakładek do zamiany na kafelki.
+
+1. **Kieszenie zamiast dziesięciu szarych zakładek:** obrazek, ile z tej części jest odkryte („9/286”), nazwa i pasek. Na telefonach węższych niż 380 px nazwy nie mieszczą się w kieszeniach, więc nazwa otwartej części stoi pod nimi.
+2. **Skrzynia do odebrania:** kieszeń ma złotą ramkę i kropkę w lewym rogu. W prawym rogu ostatniej kolumny zasłaniała ją karta z krawędzi ekranu (23.12.2026).
+3. **Rangi i krainy mieszczą się w jednej linijce,** z paskiem odkrytych na dole. Rozwijają się tak samo jak dotąd.
+4. **Objaśnienia na dole:** uwaga o przedmiotach innych klas, zasady trofeów i „Jak to działa?”. Osobna linijka „Odkryte: 9 z 286” zniknęła, bo ta liczba jest na kieszeni.
+5. **Bestiariusz** liczy każdego stwora raz, także gdy żyje w kilku miejscach.
+6. **Grafiki:** same obrazki, które gra już miała (basior, poroże jelenia, miecz z Arkony, rewers karty i ikony z kieszeni Plecaka).
+7. **Kod:** `src/client/screens/encyclopedia.js`. Adresy części bez zmian. **Testy:** `test/encyclopedia-page.test.js`.
