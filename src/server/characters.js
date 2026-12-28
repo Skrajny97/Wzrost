@@ -1179,20 +1179,19 @@ export const buildingOpen = (building, row, stored = null, now = 0) =>
 
 // What the character holds of the goods the Osada's orders ask for, by the
 // column each kind is kept in, the parts of the Stół rozbiórki's orders
-// done by `now` among them, and the Warsztat's items in the bag by pattern
-// (`crafted`, their levels: an order counts them from its own level up),
+// done by `now` among them, and how many of the Warsztat's items and of the
+// jeweler's jewels (#459) there are in the bag by pattern (`crafted`, `jewels`),
 // but for its favourites, which no order takes (favorites.js).
 export function settlementGoods(row, items, now) {
   const stocks = Object.fromEntries(['herbs', 'potions', 'materials', 'resources', 'pantry', 'minerals'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
   stocks.parts = settleCrafting(craftingState(row), now).parts;
   const favorites = favoriteIds(row);
   const crafted = {};
-  // The jeweler's jewels too (#459), by their pattern, as the Warsztat's items.
   const jewels = {};
   for (const item of bagItems({ row, items })) {
     if (favorites.has(item.id)) continue;
-    if (item.crafted) crafted[item.base] = [...(crafted[item.base] ?? []), item.level];
-    if (item.jewel) jewels[item.base] = [...(jewels[item.base] ?? []), item.level];
+    if (item.crafted) crafted[item.base] = (crafted[item.base] ?? 0) + 1;
+    if (item.jewel) jewels[item.base] = (jewels[item.base] ?? 0) + 1;
   }
   return { ...stocks, crafted, jewels };
 }
