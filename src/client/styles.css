@@ -11497,6 +11497,15 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
+/* What the automat did not send of an account it silenced, one under another. */
+.chat-refusals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .chat-report-actions {
   display: flex;
   flex-wrap: wrap;

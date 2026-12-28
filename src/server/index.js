@@ -31,6 +31,7 @@ import {
   startTraining,
   wearGearSet,
 } from './fortress.js';
+import { decideSilence, sweepRefusals } from './chat-guard.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, hiddenInChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, setVeteran, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 // The talks with the author and the votes of „Autorski Wgląd”.
 import {
@@ -963,6 +964,8 @@ const routes = [
   ['POST', '/api/chat/unpin', unpinChat],
   ['GET', '/api/chat/reports', chatReports],
   ['POST', '/api/chat/moderate', moderateChat],
+  // A silence the automat set (chat-guard.js).
+  ['POST', '/api/chat/silence', decideSilence],
   // The talks with the author (insight-talks.js) and the votes before a new
   // module (insight-votes.js), only where INSIGHT is on and for those who have
   // or had „Autorski Wgląd”; the moderation of the posts is the chat's.
@@ -1116,6 +1119,8 @@ export default {
       () => announceRallies(env.DB, controller.scheduledTime),
       // The applications to the guilds past their time (guild-applications.js).
       () => sweepApplications(env.DB, controller.scheduledTime),
+      // The texts the chat's automat refused, a week old (chat-guard.js).
+      () => sweepRefusals(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
       // fought every evening at 20:00 (guild-wars.js), where they are on;
       // once the Oblężenia Grodów have taken the league's place (1382 A), no

@@ -142,6 +142,7 @@ export * from './time-chamber.js';
 export * from './resident-gifts.js';
 export * from './resident-relation.js';
 export * from './names.js';
+export { refusedTextKind } from './chat-guard.js';
 export * from './mentions.js';
 export * from './towers.js';
 export * from './portals.js';

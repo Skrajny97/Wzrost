@@ -9,7 +9,8 @@
 // comes. The open chat asks every few seconds for the messages after the
 // last one it has. A player writes once they accept the rules, once every few seconds,
 // with no links and with rude words masked (both lists, the Polish and the
-// English, in every channel); only the admin writes links,
+// English, in every channel); words that insult people for who they are, erotic
+// ones and threats are not sent at all (chat-guard.js). Only the admin writes links,
 // bare or with a label, "[Changelog - 1](https://…)", which the chat shows
 // as the label (the author: "Daj mi - adminowi możliwość dawania linków w
 // czacie" and "żebym mógł gdzies taki link podpisać jako Changelog - 1"),
@@ -43,9 +44,10 @@
 // comes to them by the door (door.js) as a guest, to addresses of their own
 // (/api/news/talk), and to nothing else of this chat.
 
-import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
+import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod, refusedTextKind } from '../engine/index.js';
 import { atOnce } from './at-once.js';
 import { isAuthor } from './author.js';
+import { WAITING_SILENCES, forgiven, playersText, silencesView } from './chat-guard.js';
 import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
@@ -333,8 +335,9 @@ const conversationView = (row, characterId) => ({
 // writes the date its own way.
 export function mutedText(until) {
   if (until >= FOREVER) return t('Czat jest dla Ciebie wyciszony na stałe.');
-  return t('Czat jest dla Ciebie wyciszony do {until}.', { until: (untilFormats[language()] ?? untilFormats.pl).format(new Date(until)) });
+  return t('Czat jest dla Ciebie wyciszony do {until}.', { until: untilWords(until) });
 }
+export const untilWords = (until) => (untilFormats[language()] ?? untilFormats.pl).format(new Date(until));
 
 // "admin" for the author's account, "moderator" for an account the author
 // named, null for everyone else. `row` has the account's login, google_sub
@@ -360,8 +363,20 @@ const linesKept = (text) =>
     .replace(/\n{4,}/g, '\n\n\n')
     .trim();
 
-// The message as it is kept: one line of visible signs (an announcement on
-// a guild's board keeps its lines, `notice`), within the length, without
+// Words that do not go out at all (data/chat.json, `guard`): the `kind` of what is in
+// them, and the `text`, for the moderation to see (chat-guard.js).
+export class RefusedText extends ApiError {
+  constructor(kind, text) {
+    super(400, 'refused', content().chat.texts.guard[kind]);
+    this.kind = kind;
+    this.text = text;
+  }
+}
+
+// The message as it is kept, for playersText (chat-guard.js), by which every text for
+// other players comes: one line of visible signs (an announcement on
+// a guild's board keeps its lines, `notice`), within the length, without what the
+// automat refuses (but the `author`'s own words) and without
 // links, with the words of data/chat.json turned into stars, of
 // both lists (words, wordsEn) in every channel and language. The
 // admin's (`admin`), and a guild leader's or deputy's in the guild's
@@ -373,7 +388,7 @@ const linesKept = (text) =>
 // hears who adds links there. A post of the talks with the author keeps its
 // lines too, and has its own most signs (`talk`, insight-talks.js), and so has one
 // of a guild's Forum (with `guild`, guild-forum.js).
-export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false, talk = 0 } = {}) {
+export function cleanText(raw, { author = false, admin = false, links = admin, guild = false, notice = false, talk = 0 } = {}) {
   const empty = () => new ApiError(400, 'empty', talk ? 'Najpierw coś napisz.' : 'Napisz wiadomość.');
   if (typeof raw !== 'string') throw empty();
   const seen = unseen(raw.normalize('NFC'));
@@ -387,6 +402,9 @@ export function cleanText(raw, { admin = false, links = admin, guild = false, no
   const limit = talk || (admin ? adminMaxLength : notice ? noticeMaxLength : maxLength);
   const shown = links ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
   if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', talk ? `Wpis może mieć najwyżej ${limit} znaków.` : `Wiadomość może mieć najwyżej ${limit} znaków.`);
+  // The addresses aside, whose letters are no words.
+  const refused = author ? null : refusedTextKind(links ? text.replace(ADMIN_LINK, (whole, label) => label ?? ' ') : text, content().chat.guard);
+  if (refused) throw new RefusedText(refused, text);
   const words = [...content().chat.words, ...(content().chat.wordsEn ?? [])];
   // A word whose rude part sits inside one of wordsAllowed stays as written
   // ("pushujący", "rushujemy": 19.11.2026, the chat starred a player's
@@ -607,7 +625,7 @@ export async function requireChatter(context, beside = () => []) {
 }
 
 // The moderation: the admin and the moderators, also below the chat's level.
-async function requireModeration(context) {
+export async function requireModeration(context) {
   const session = await requireSession(context);
   const account = await context.env.DB.prepare('SELECT login, google_sub, chat_moderator FROM users WHERE id = ?').bind(session.userId).first();
   const role = chatRole(context.env, account);
@@ -679,7 +697,8 @@ export async function readChat(context) {
       .bind(...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
-    db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
+    // With the silences of the automat nobody has looked at (chat-guard.js).
+    db.prepare(role ? `SELECT (SELECT COUNT(DISTINCT message_id) FROM chat_reports WHERE closed_at IS NULL) + ${WAITING_SILENCES} AS count` : 'SELECT NULL AS count'),
     conversationsOf(db, userId, character.id),
     ...(pinned ? [pinOf(db, pinned, userId)] : board ? [noticeTopics(db, board, content().chat.rules.page)] : []),
   ]);
@@ -955,7 +974,7 @@ export async function sendChat(context) {
   const guildHere = Boolean(group) && ofGuild(group);
   const leads = guildHere && leadsGuild(groups.guild);
   const notice = guildHere && group.startsWith(`${NOTICE}:`);
-  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice });
+  const text = await playersText({ db, now, userId, character, role }, other ? PRIVATE : (group ?? channel.id), body.text, { admin, links: admin || leads, guild: guildHere, notice });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -1284,7 +1303,7 @@ export async function deleteChat(context) {
 // dot anew; a translation of the old words goes. Not one somebody reported
 // and the moderation has not decided on: it reads the words reported.
 export async function editNotice(context) {
-  const { session, account, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
+  const { session, character, account, role, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
   const groups = await groupsFrom(db, read);
   // As a new one (sendChat).
   const body = await readJson(context.request, content().chat.rules.linkMaxLength * 6 + 1024);
@@ -1292,7 +1311,7 @@ export async function editNotice(context) {
   const { now } = context;
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
-  const text = cleanText(body.text, { admin: isAuthor(context.env, session.user), links: true, guild: true, notice: true });
+  const text = await playersText({ db, now, userId: session.userId, character, role }, board, body.text, { admin: isAuthor(context.env, session.user), links: true, guild: true, notice: true });
   const id = Number.isInteger(body.messageId) ? body.messageId : 0;
   const [changed, , found] = await db.batch([
     db
@@ -1367,7 +1386,8 @@ export async function unpinChat(context) {
 // GET /api/chat/reports: for the moderation, the messages with reports not
 // decided yet, the longest waiting first, those their writers deleted since
 // marked (`deleted`, deleteChat); the admin also sees the login of the
-// account that wrote each.
+// account that wrote each. And the accounts the automat has silenced since
+// (`silences`, chat-guard.js).
 export async function chatReports(context) {
   const { role, db } = await requireModeration(context);
   const rows = await db
@@ -1414,6 +1434,7 @@ export async function chatReports(context) {
       reportedAt: row.reported_at,
       mutedUntil: row.chat_muted_until > context.now ? row.chat_muted_until : null,
     })),
+    silences: await silencesView(context, role),
   });
 }
 
@@ -1451,7 +1472,7 @@ export async function unmuteInChat(context) {
   const { db } = await requireAdmin(context);
   const body = await readJson(context.request);
   if (typeof body.login !== 'string') throw new ApiError(400, 'invalid_login', 'Nie ma takiego konta.');
-  await db.prepare('UPDATE users SET chat_muted_until = NULL WHERE login = ?').bind(body.login).run();
+  await db.batch([db.prepare('UPDATE users SET chat_muted_until = NULL WHERE login = ?').bind(body.login), forgiven(db, body.login, context.now)]);
   return json({ ok: true });
 }
 

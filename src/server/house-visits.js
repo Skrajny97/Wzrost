@@ -20,7 +20,8 @@ import { levelOf, roomOf, roomsOf, visitsCounted } from '../engine/house.js';
 import { assertion, atomically } from './atomic.js';
 import { fortressRead, fortressSql } from './camp-visit.js';
 import { characterView, loadPlayer } from './characters.js';
-import { cleanText, mutedText, requireChatter } from './chat.js';
+import { playersText } from './chat-guard.js';
+import { mutedText, requireChatter } from './chat.js';
 import { content } from './content.js';
 import { decorShown, houseBegun, houseRead, houseSql, looksOf, refused, rules, today, wallView } from './house.js';
 import { CAME, noteVisit } from './house-visitors.js';
@@ -261,14 +262,14 @@ export async function getCommon(context) {
 
 // ---- Entries ----
 
-// An entry's words as the chat keeps them (cleanText), within the book's length.
-function entryOf(raw) {
+// An entry's words as the chat keeps them (playersText), within the book's length.
+async function entryOf(who, channel, raw) {
   const { length } = rules().common;
   const tooLong = () => new ApiError(400, 'too_long', `Wpis może mieć najwyżej ${length} znaków.`);
   if (typeof raw !== 'string' || raw.trim() === '') throw new ApiError(400, 'empty', 'Najpierw coś napisz.');
   let text;
   try {
-    text = cleanText(raw);
+    text = await playersText(who, channel, raw);
   } catch (error) {
     if (error.code === 'too_long') throw tooLong();
     if (error.code === 'link') throw new ApiError(400, 'link', 'W księdze gości nie może być linków.');
@@ -285,13 +286,13 @@ export async function signBook(context) {
   const db = context.env.DB;
   const { name, text: raw } = await readJson(context.request);
   const { key: day, startsAt } = today(now);
-  const { session, character, account, read } = await requireChatter(context, (id) => [askedOf(db, id, keyOf(name), day)]);
+  const { session, character, account, role, read } = await requireChatter(context, (id) => [askedOf(db, id, keyOf(name), day)]);
   const found = requireStanding(read[0].results[0], now);
   if (!found.received || visitsCounted(found.house, content()) === 0) throw refused('no_book');
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
-  const text = entryOf(raw);
   const channel = bookChannel(found.id);
+  const text = await entryOf({ db, now, userId: session.userId, character, role }, channel, raw);
   await atomically(
     db,
     [

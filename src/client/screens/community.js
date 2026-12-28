@@ -1598,8 +1598,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // messages of the moderation itself.
   const decide = (messageId, action) => call('POST', '/api/chat/moderate', { messageId, action });
   const canModerate = (writerRole) => account?.role === 'admin' || (account?.role === 'moderator' && !writerRole);
-  // What a decision did, in a toast (t()).
-  const DONE = { hide: 'Wiadomość usunięta.', keep: 'Wiadomość zostaje.', muteDay: 'Czat wyciszony na dobę.', muteForever: 'Czat wyciszony na stałe.' };
+  // What a decision did, in a toast (t()); the last two on a silence of the automat.
+  const DONE = {
+    hide: 'Wiadomość usunięta.', keep: 'Wiadomość zostaje.', muteDay: 'Czat wyciszony na dobę.', muteForever: 'Czat wyciszony na stałe.',
+    lift: 'Wyciszenie cofnięte. Te próby już się nie liczą.', right: 'Zdjęte z listy.',
+  };
 
   // The sheet of someone else's message.
   function actions(message) {
@@ -1655,10 +1658,58 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     );
   }
 
-  // The moderation's sheet of reported messages, the longest waiting first;
-  // after each decision the list is read anew.
+  // Who a line of the moderation's sheet is of: the name, the role and, for the
+  // admin, the login.
+  const reportHead = ({ name, role, login }) =>
+    h(
+      'p',
+      { class: 'chat-report-head' },
+      h('strong', { text: name }),
+      role && h('span', { class: `chat-role chat-role--${role}`, text: `(${role})` }),
+      login && h('span', { class: 'chat-report-login', text: login }),
+    );
+  // An account the automat silenced (src/server/chat-guard.js): each text it did not
+  // send, until when the silence lasts, and the decisions on it. One a person has set
+  // since a moderator does not take back.
+  function silenceLine(silence) {
+    const decision = (action) => async () => {
+      await call('POST', '/api/chat/silence', { id: silence.id, action });
+      toast(t(DONE[action]));
+      await openReports();
+      ask();
+    };
+    const when = (time) => dateTimeFormat.format(new Date(time));
+    return h(
+      'li',
+      { class: 'chat-report' },
+      reportHead(silence),
+      h(
+        'ul',
+        { class: 'chat-refusals' },
+        silence.attempts.map((one) => h('li', {}, h('p', { class: 'chat-report-text', text: one.text }), h('p', { class: 'chat-report-meta', text: [when(one.at), one.place, one.kind].filter(Boolean).join(' · ') }))),
+      ),
+      h('p', {
+        class: 'chat-report-meta',
+        text: silence.mutedUntil
+          ? [t('czat wyciszony {until}', { until: untilText(silence.mutedUntil) }), silence.byHand && t('ręcznie')].filter(Boolean).join(' · ')
+          : t('wyciszenie skończyło się {time}', { time: when(silence.until) }),
+      }),
+      canModerate(silence.role) &&
+        h(
+          'div',
+          { class: 'chat-report-actions' },
+          act(t('Słusznie'), decision('right'), 'world', 'button--small'),
+          (!silence.byHand || account?.role === 'admin') && act(t('Cofnij wyciszenie'), decision('lift'), 'world', 'button--small'),
+          !(silence.mutedUntil >= FOREVER) && act(t('Wycisz na stałe'), decision('muteForever'), 'danger', 'button--small'),
+        ),
+    );
+  }
+
+  // The moderation's sheet of reported messages, the longest waiting first, and
+  // under them the accounts the automat has silenced; after each decision the list
+  // is read anew.
   async function openReports() {
-    const { reports } = await call('GET', '/api/chat/reports');
+    const { reports, silences = [] } = await call('GET', '/api/chat/reports');
     const decision = (report, action) => async () => {
       await decide(report.messageId, action);
       toast(t(DONE[action]));
@@ -1669,7 +1720,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     openSheet(
       h('h2', { class: 'sheet-title chat-sheet', text: t('Zgłoszenia') }),
       reports.length === 0
-        ? h('p', { class: 'sheet-text', text: t('Nie ma zgłoszeń do sprawdzenia.') })
+        ? silences.length === 0 && h('p', { class: 'sheet-text', text: t('Nie ma zgłoszeń do sprawdzenia.') })
         : h(
             'ol',
             { class: 'chat-report-list' },
@@ -1677,13 +1728,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
               h(
                 'li',
                 { class: 'chat-report' },
-                h(
-                  'p',
-                  { class: 'chat-report-head' },
-                  h('strong', { text: report.name }),
-                  report.role && h('span', { class: `chat-role chat-role--${report.role}`, text: `(${report.role})` }),
-                  report.login && h('span', { class: 'chat-report-login', text: report.login }),
-                ),
+                reportHead(report),
                 h('p', { class: 'chat-report-text', text: report.text }),
                 h('p', {
                   class: 'chat-report-meta',
@@ -1737,6 +1782,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
               ),
             ),
           ),
+      silences.length > 0 && [h('p', { class: 'chat-sheet-label', text: t('Wyciszone przez automat') }), h('ol', { class: 'chat-report-list' }, silences.map(silenceLine))],
     );
   }
 
@@ -1749,7 +1795,12 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       'POST',
       '/api/chat',
       talk ? { with: talk.id, text: value } : { channel: channel.id, text: value, ...(items.length > 0 && { items }), ...(stacks.length > 0 && { stacks }) },
-    );
+    ).catch((problem) => {
+      // The automat silenced the chat for it: until when stands in place of the
+      // line, which comes back with these words in it.
+      if (problem.code === 'silenced') ask();
+      throw problem;
+    });
     text.value = '';
     countSigns();
     attached = [];

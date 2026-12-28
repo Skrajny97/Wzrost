@@ -81,14 +81,23 @@ const LOOKALIKES = {
   ł: 'l',
 };
 
-// A text in plain Latin letters and digits: lower case, without accents,
-// look-alike letters as those they show. Wide, raised or mathematical
-// letters (NFKD) read as the plain ones.
+// A text in plain Latin letters: lower case, without accents, look-alike
+// letters as those they show. Wide, raised or mathematical letters (NFKD) read
+// as the plain ones. What is no letter stays. The chat's automat reads the
+// messages by it too (chat-guard.js), and by the two below.
 /**
  * @param {string} text
  * @returns {string}
  */
-const plain = (text) => nameLook(text.normalize('NFKD').replace(/\p{M}/gu, '')).normalize('NFKD').replace(/\p{M}/gu, '').replace(/ł/g, 'l').replace(/[^a-z0-9]/g, '');
+export const plainText = (text) => nameLook(text.normalize('NFKD').replace(/\p{M}/gu, '')).normalize('NFKD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
+
+// A plain word with its digits as the letters they stand for, "1" as `one`.
+/**
+ * @param {string} word
+ * @param {string} one
+ * @returns {string}
+ */
+export const digitsAsLetters = (word, one) => [...word].map((sign) => (sign === '1' ? one : (LOOKALIKES[sign] ?? sign))).join('').replace(/[^a-z]/g, '');
 
 // The three readings of a word: as it is written, and with its digits as the
 // letters they stand for, "1" as "i" and as "l".
@@ -98,16 +107,17 @@ const plain = (text) => nameLook(text.normalize('NFKD').replace(/\p{M}/gu, '')).
  */
 function readings(word) {
   const written = plain(word);
-  const letters = (/** @type {string} */ one) => [...written].map((sign) => (sign === '1' ? one : (LOOKALIKES[sign] ?? sign))).join('').replace(/[^a-z]/g, '');
-  return [written, letters('i'), letters('l')];
+  return [written, digitsAsLetters(written, 'i'), digitsAsLetters(written, 'l')];
 }
+/** @param {string} text */
+const plain = (text) => plainText(text).replace(/[^a-z0-9]/g, '');
 
 // A pattern of the data as an expression, its spaces dropped: each letter
 // allowed more than once ("duuża"), "*" at an end any letters there.
 /** @param {string} pattern */
-const source = (pattern) => [...pattern.replaceAll(' ', '')].map((sign) => (sign === '*' ? '[a-z0-9]*' : /\d/.test(sign) ? sign : `${sign}+`)).join('');
+export const patternSource = (pattern) => [...pattern.replaceAll(' ', '')].map((sign) => (sign === '*' ? '[a-z0-9]*' : /\d/.test(sign) ? sign : `${sign}+`)).join('');
 /** @param {readonly string[]} patterns */
-const anyOf = (patterns) => (patterns.length > 0 ? new RegExp(`^(?:${patterns.map(source).join('|')})$`) : null);
+const anyOf = (patterns) => (patterns.length > 0 ? new RegExp(`^(?:${patterns.map(patternSource).join('|')})$`) : null);
 
 /** @typedef {{ id: string, words: string[], codes: string[], capitals: string[], tags: string[] }} NameKind */
 /** @typedef {{ any?: RegExp, allowed?: RegExp | null, kinds: { id: string, word: RegExp | null, run: RegExp | null, codes: Set<string>, capitals: Set<string>, tags: Set<string> }[] }} NameRules */
@@ -128,7 +138,7 @@ function rulesOf(names) {
     const { kinds } = names;
     const inside = [...new Set(kinds.flatMap((kind) => [...kind.words.map((word) => word.replaceAll('*', '')), ...[...kind.codes, ...kind.capitals].map((code) => code.toLowerCase())]))];
     rules = {
-      any: new RegExp(inside.map(source).join('|')),
+      any: new RegExp(inside.map(patternSource).join('|')),
       allowed: anyOf(names.allowed),
       kinds: names.kinds.map((kind) => ({
         id: kind.id,
@@ -207,7 +217,7 @@ function swears(words, chatWords) {
   if (chatWords.length === 0) return false;
   let found = swearing.get(chatWords);
   if (!found) {
-    const any = chatWords.map((word) => source(plain(word))).join('|');
+    const any = chatWords.map((word) => patternSource(plain(word))).join('|');
     found = { inside: new RegExp(any), start: new RegExp(`^(?:${any})`) };
     swearing.set(chatWords, found);
   }
