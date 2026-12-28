@@ -157,7 +157,7 @@ describe('the Tablica in squares and notes on the page', () => {
 
   test('its first page: the week’s patron with the guild’s bar, and two squares with how much there is to do and their dots', async () => {
     await open('notice');
-    assert.deepEqual(said(screen, 'settlement-resident-name'), ['Perun, opiekun tygodnia']);
+    assert.deepEqual(said(screen, 'settlement-resident-name'), ['Opiekun tygodnia: Perun']);
     assert.match(screen.textContent, /Tydzień pod opieką Peruna\./);
     assert.match(said(screen, 'fame-strip-head')[0], /Pasek gildii23 z 70/);
     assert.deepEqual(said(screen, 'combat-door'), ['PróbyDo zrobienia: 13', 'ProśbyDo spełnienia: 3']);

@@ -1,5 +1,5 @@
 // Pictures of the guild's Tablica, the Próby and the Prośby Gildii (src/client/
-// guild-notice-board.js where GUILD_TILES is on, else the two tabs of before;
+// guild-notice-board.js where NOTICE_TILES is on, else the two tabs of before;
 // DECISIONS.md, „Tablica gildii w kafelkach”), for the author's review page: the
 // Tablica with its two squares, each of them opened, and every window a tap opens
 // there, on a phone and on computers.
@@ -10,7 +10,7 @@
 // always the same Thursday evening of the server's clock (TEST_CLOCK, the X-Test-Now
 // header) and of the page's.
 //
-// Against a dev server started with --var TEST_CLOCK:on --var GUILD_TILES:on, from the
+// Against a dev server started with --var TEST_CLOCK:on --var NOTICE_TILES:on, from the
 // repo folder:
 //   NODE_PATH=$(npm root -g) SQLITE=<the server's database file> node tools/guild-notice-shots.cjs [base URL] [folder] [--only hub,trials] [--day monday] [--long] [--simple] [--lang en]
 // --only: the pictures whose names have it. --day monday: the week's first hour, with
@@ -253,6 +253,23 @@ function audit() {
   for (const el of within.querySelectorAll('*')) {
     const text = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
     if (text && getComputedStyle(el).display !== 'inline' && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) found.push(`„${text.slice(0, 40)}” wychodzi z ramki (${el.scrollWidth} px w ${el.clientWidth} px)`);
+  }
+  // Words lying on other words.
+  const words = [];
+  const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const { data: said, parentElement: el } = walker.currentNode;
+    if (!said.trim() || !el.checkVisibility()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walker.currentNode);
+    for (const box of range.getClientRects()) if (box.width > 1) words.push({ said: said.trim().slice(0, 30), box });
+  }
+  for (const [index, one] of words.entries()) {
+    for (const other of words.slice(index + 1)) {
+      const wide = Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left);
+      const tall = Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top);
+      if (wide > 2 && tall > Math.min(one.box.height, other.box.height) / 2) found.push(`„${one.said}” leży na „${other.said}”`);
+    }
   }
   return found;
 }

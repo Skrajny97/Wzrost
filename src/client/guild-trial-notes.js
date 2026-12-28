@@ -114,7 +114,7 @@ export function guildTrials({ words, apply }) {
       h('button', { type: 'button', class: 'order-open', 'aria-haspopup': 'dialog', 'aria-label': [`${texts.bar}: ${barText(bar)}`, line].join('. '), onClick: openChests }),
       h(
         'div',
-        { class: 'notice-strip-head' },
+        { class: `notice-strip-head${chest ? ' notice-strip-head--ready' : ''}` },
         h('p', { class: 'fame-strip-head', 'aria-hidden': 'true' }, h('span', { class: 'fame-strip-title', text: texts.bar }), h('strong', { class: 'fame-strip-value', text: barText(bar) })),
         h('p', { class: chest ? 'fame-strip-waiting' : 'fame-strip-next', 'aria-hidden': 'true' }, chest && h('span', { class: 'community-dot' }), h('span', { text: line })),
         chest && h('div', { class: 'order-do' }, openButton(chest)),

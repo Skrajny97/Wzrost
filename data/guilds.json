@@ -1989,7 +1989,7 @@
     "notice": {
       "$comment": "Tablica gildii w kafelkach (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w kafelkach”; autor, 28.12.2026), tylko tam, gdzie NOTICE_TILES jest włączone: zamiast dwóch zakładek opiekun tygodnia z paskiem gildii i dwa kafelki, Próby i Prośby, a na ich stronach kartki na deskach, jak na Tablicy zleceń w Osadzie. texts: słowa, których nie mają same Próby i Prośby (trials.texts i requests.texts); {…} wypełnia gra.",
       "texts": {
-        "keeper": "{god}, opiekun tygodnia",
+        "keeper": "Opiekun tygodnia: {god}",
         "keeperNone": "W tym tygodniu gildia nie ma opiekuna. Na przyszły tydzień wybierzecie go w Kącinie.",
         "toDo": "Do zrobienia: {count}",
         "allDone": "Na dziś wszystkie wykonane",
