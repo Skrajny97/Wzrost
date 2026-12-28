@@ -79,6 +79,7 @@ import {
   mentionNews,
   partyChannel,
   staffChannel,
+  veteransChannel,
   noticeNews,
   partyNews,
   onChatNews,
@@ -164,6 +165,15 @@ const STAFF = {
   },
 };
 
+// The veterans' channel, theirs and the moderation's (the author, 28.12.2026:
+// „dla Weteranów specjalną zakładkę czatu”).
+const VETERANS = {
+  id: 'veterans',
+  get name() {
+    return t('Weterani');
+  },
+};
+
 // A silence "na stałe" (chat.js).
 const FOREVER = 8.64e15;
 export const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {time}', { time: dateTimeFormat.format(new Date(until)) }));
@@ -171,7 +181,7 @@ export const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {
 // The chat's channels the character has, in the order of their tabs: the
 // player's own on this device (chat-order.js, 1039.3), else the game's, with
 // the guild's and the party's among them while the character is in one,
-// and the moderation's for the admin and the moderators.
+// the moderation's for the admin and the moderators, and the veterans'.
 export function chatTabs() {
   const chat = state.content.chat;
   return ordered([
@@ -180,6 +190,7 @@ export function chatTabs() {
     ...(leadChannel() ? [LEAD] : []),
     ...(partyChannel() ? [PARTY] : []),
     ...(staffChannel() ? [STAFF] : []),
+    ...(veteransChannel() ? [VETERANS] : []),
   ]);
 }
 
@@ -1254,7 +1265,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
-        chatRole(message.role),
+        chatRole(message),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         // A message that tags the player: "@" in gold, read out as words.
         message.mentioned && h('span', { class: 'chat-tagged', role: 'img', 'aria-label': tagWords.tagged, text: '@' }),

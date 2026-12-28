@@ -60,6 +60,9 @@ let party = null;
 // "staff") for the admin and the moderators, with its newest message by
 // someone else, or null for everyone else.
 let staff = null;
+// The veterans' channel the same (the tab Weterani, "veterans"), for whoever is let in
+// there: the veterans, the admin and the moderators.
+let veterans = null;
 // What waits in the character's guild (src/server/guild-todo.js): {trials,
 // beast, expedition, requests, chest}, each true when there is something to
 // do, or null.
@@ -148,12 +151,15 @@ export const partyChatNews = () => partyChannel() && party.latest > (channelSeen
 // chat like the party's.
 export const staffChannel = () => open() && Boolean(staff);
 export const staffChatNews = () => staffChannel() && staff.latest > (channelSeen.staff ?? 0);
+export const veteransChannel = () => open() && Boolean(veterans);
+export const veteransChatNews = () => veteransChannel() && veterans.latest > (channelSeen.veterans ?? 0);
 export const chatNews = () =>
   globalNews() ||
   guildChannelNews() ||
   leadNews() ||
   partyChatNews() ||
   staffChatNews() ||
+  veteransChatNews() ||
   conversations.some((entry) => conversationNews(entry.id, entry.latest)) ||
   anyMentionNews();
 // The light of a channel's tab: the Globalny's, the guild's, its leaders'
@@ -168,9 +174,11 @@ export const channelNews = (id) =>
         ? partyChatNews()
         : id === 'staff'
           ? staffChatNews()
-          : id === globalId()
-            ? globalNews()
-            : mentionNews(id);
+          : id === 'veterans'
+            ? veteransChatNews()
+            : id === globalId()
+              ? globalNews()
+              : mentionNews(id);
 // The newest message of a channel's tab (#433): the newest one of the
 // Globalny, the guild, its leaders, the party and the moderation, the
 // newest tag of the character in another channel. The chat's messages are
@@ -185,9 +193,11 @@ export const channelNewest = (id) =>
         ? (party?.latest ?? 0)
         : id === 'staff'
           ? (staff?.latest ?? 0)
-          : id === globalId()
-            ? Math.max(latest, tagged[id] ?? 0)
-            : (tagged[id] ?? 0);
+          : id === 'veterans'
+            ? (veterans?.latest ?? 0)
+            : id === globalId()
+              ? Math.max(latest, tagged[id] ?? 0)
+              : (tagged[id] ?? 0);
 // The newest tag of the character in the private conversation with `other`.
 export const conversationTagged = (other) => tagged.private[other] ?? 0;
 // The Globalny's tab keeps its place when news waits there (#433).
@@ -284,6 +294,8 @@ const lights = () =>
     partyChannel(),
     staffChatNews(),
     staffChannel(),
+    veteransChatNews(),
+    veteransChannel(),
     friendNews(),
     partyNews(),
     guildNews(),
@@ -324,6 +336,7 @@ onCharacterChange((character) => {
     guildInvites = 0;
     party = null;
     staff = null;
+    veterans = null;
     invites = 0;
     gifts = 0;
     unsent = 0;
@@ -564,6 +577,7 @@ export async function checkChat({ now = false } = {}) {
     guildInvites = answer.guildInvites ?? 0;
     party = answer.party ?? null;
     staff = answer.staff ?? null;
+    veterans = answer.veterans ?? null;
     trade = answer.trade ?? null;
     tagged = { ...answer.mentions, private: answer.mentions?.private ?? {} };
     // What the character read on its other devices.

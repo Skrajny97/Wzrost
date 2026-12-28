@@ -8,7 +8,7 @@
 
 import { classNameOf, giftLevel, giftReward, highestProfession, isUnlocked, questPeriod, zoneMidnight } from '../engine/index.js';
 import { characterView, loadPlayer } from './characters.js';
-import { chatRole, requireChatter } from './chat.js';
+import { chatRole, requireChatter, veteranPart } from './chat.js';
 import { content } from './content.js';
 import { titleText } from './achievements.js';
 import { nameColorOf } from './cosmetics.js';
@@ -102,7 +102,7 @@ export async function ranking(context) {
   const rowsFrom = (offset) =>
     db
       .prepare(
-        `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, u.login, u.google_sub, u.chat_moderator,
+        `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, u.login, u.google_sub, u.chat_moderator, u.chat_veteran,
                 c.cosmetics, c.title, c.achievements, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${worldBossTitleSql} AS boss_title${tower ? `, ${towerFloor(tower)} AS floor` : ''}${house ? ', h.decor' : ''}
          FROM characters c JOIN users u ON u.id = c.user_id${join}
          WHERE c.${OWN_CHARACTERS}${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
@@ -151,6 +151,7 @@ export async function ranking(context) {
       ...(tower && { floor: Number(row.floor) }),
       ...(house && { decor: row.decor }),
       role: chatRole(context.env, row),
+      ...veteranPart(context.env, row),
       own: row.id === character.id,
     })),
     place: own.results[0]?.place ?? null,

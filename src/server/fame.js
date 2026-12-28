@@ -30,7 +30,7 @@
 import { countedForm, fameSource, fameWeek, famePointsOf, famePreviousWeek, fameWinners, huntFame, questFame, upgradeFame, workFame } from '../engine/index.js';
 import { assertion, atomically, raced } from './atomic.js';
 import { characterView, loadPlayer } from './characters.js';
-import { chatRole, requireChatter } from './chat.js';
+import { chatRole, requireChatter, veteranPart } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildDenOn } from './features.js';
@@ -222,7 +222,7 @@ async function fameView(db, env, character, now) {
   const fame = await fameNotice(db, character.id, now);
   const current = fameWeek(now, content());
   const previous = famePreviousWeek(now, content());
-  const person = `c.id, c.name, c.class_id, c.cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, u.login, u.google_sub, u.chat_moderator`;
+  const person = `c.id, c.name, c.class_id, c.cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, u.login, u.google_sub, u.chat_moderator, u.chat_veteran`;
   const [top, own, last, waiting] = await db.batch([
     db
       .prepare(
@@ -250,6 +250,7 @@ async function fameView(db, env, character, now) {
     nameColor: nameColorOf(row.cosmetics),
     classId: row.class_id,
     role: chatRole(env, row),
+    ...veteranPart(env, row),
     points: row.points,
     own: row.id === character.id,
   });

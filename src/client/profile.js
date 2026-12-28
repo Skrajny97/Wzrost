@@ -27,7 +27,7 @@ import { t } from './i18n.js';
 import { CLASS_ICONS, SLOT_ICONS } from './icons.js';
 import { simpleMode } from './power.js';
 import { call, isUnlocked, state } from './state.js';
-import { closeSheet, confirmAction, framedName, guildTag, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, framedName, guildTag, openSheet, rankMark, toast, withButton } from './ui.js';
 import { classLines, gemFold, itemSummary, propertyLines, requirementLines, starsLine } from './screens/character.js';
 import { simpleSkillText, skillCardText, skillIcon } from './screens/skills.js';
 import { proposeTrade } from './screens/trade.js';
@@ -59,7 +59,7 @@ export async function openProfile(name, { onChange, mention } = {}) {
           { class: 'sheet-title chat-sheet' },
           framedName(h('span', { text: profile.name }), profile.nameColor),
           profile.guild && [' ', guildTag(profile.guild.tag)],
-          profile.role && h('span', { class: `chat-role chat-role--${profile.role}`, text: ` (${profile.role})` }),
+          rankMark(profile, ' '),
         ),
         // The title of an achievement it wears (achievements.js, 1036.3 B).
         profile.title && h('p', { class: 'profile-worn-title', text: `„${profile.title}”` }),

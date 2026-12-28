@@ -8,7 +8,7 @@
 // online pod zieloną kropka ilu graczy online jest"): the character each of
 // those accounts plays now, as the chat shows it.
 
-import { chatRole } from './chat.js';
+import { chatRole, veteranPart } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
@@ -64,7 +64,7 @@ export async function getOnlinePlayers(context) {
     db.prepare('SELECT COUNT(*) AS count FROM users WHERE seen_at >= ?').bind(since),
     db
       .prepare(
-        `SELECT c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.id AS user_id, u.login, u.google_sub, u.chat_moderator, u.account_name,
+        `SELECT c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.id AS user_id, u.login, u.google_sub, u.chat_moderator, u.chat_veteran, u.account_name,
                 ${tagAndCrestSql('c.id')} AS tag_and_crest
          FROM users u JOIN characters c ON c.user_id = u.id AND c.role = 'player'
          WHERE u.seen_at >= ?
@@ -81,6 +81,7 @@ export async function getOnlinePlayers(context) {
       nameColor: nameColorOf(row.cosmetics),
       ...tagAndCrest(row.tag_and_crest),
       role: chatRole(context.env, row),
+      ...veteranPart(context.env, row),
       classId: row.class_id,
       level: row.level,
       classLevel: row.class_level,

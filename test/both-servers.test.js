@@ -315,6 +315,18 @@ describe('what both servers have together', () => {
     assert.equal((await one(1, "SELECT chat_moderator FROM users WHERE login = 'pomocnik'")).chat_moderator, 1);
   });
 
+  test('a veteran the same: named once, one on both servers', async () => {
+    const named = async (server) => (await one(server, "SELECT chat_veteran FROM users WHERE login = 'obcy'")).chat_veteran;
+    const name = (server, veteran) => ask('POST', `${at(server)}/author/chat/veteran`, { cookie: author.cookie, body: { login: 'obcy', veteran } });
+    assert.equal((await name('1', true)).status, 200);
+    assert.deepEqual([await named(0), await named(1)], [1, 1]);
+    // The list of ranks is server 0's, whichever one it is asked on.
+    const { ranks } = await get('/api/s1/author/chat/ranks', author.cookie);
+    assert.deepEqual(ranks.filter(({ veteran }) => veteran).map(({ login }) => login), ['obcy']);
+    assert.equal((await name('0', false)).status, 200);
+    assert.deepEqual([await named(0), await named(1)], [0, 0]);
+  });
+
   test('the Salon Gier of the iPhone app is turned off once for both servers', async () => {
     const open = async (server) => (await get(`${at(server)}/author/ios-parlour`, author.cookie)).open;
     assert.deepEqual([await open('0'), await open('1')], [true, true]);

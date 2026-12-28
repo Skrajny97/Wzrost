@@ -10856,6 +10856,61 @@ a.camp-level-button {
   font-size: 13px;
 }
 
+/* "Przegląd rang" in the author's panel (author-ranks.js): a row for each account, its two
+   switches gold where the rank is given. */
+.segmented.author-rank-kinds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.author-rank-kinds .segmented-option {
+  padding: 0 4px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 379px) {
+  .author-rank-kinds .segmented-option {
+    padding: 0 1px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+
+.author-rank-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-rank-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.author-rank-who {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.author-rank-switches {
+  display: flex;
+  gap: 6px;
+}
+
+.author-rank[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgb(217 180 90 / 18%);
+  color: var(--gold);
+}
+
 /* The Panel autora's search (1027): the field and its button in a row,
    the button under the field on the narrowest phones. */
 .author-search-form {
@@ -11102,7 +11157,16 @@ a.camp-level-button {
   gap: 4px;
 }
 
+/* „(wet.)” of a veteran in a narrow line. */
+.chat-role-dot {
+  display: none;
+}
+
 @container (max-width: 439px) {
+  .chat-role-dot {
+    display: inline;
+  }
+
   .chat-role-rest {
     display: none;
   }
@@ -11211,6 +11275,10 @@ a.camp-level-button {
 
 .chat-role--moderator {
   color: var(--src-class);
+}
+
+.chat-role--veteran {
+  color: #d79a5b;
 }
 
 /* The moderation's sheet of reported messages, each with its decisions. */
