@@ -17568,11 +17568,164 @@ button.farm-plot {
   border-top: 1px solid var(--system-line);
 }
 
+/* The Encyklopedia's parts as pockets: each with a picture, how much of it is
+   discovered and a thin bar, gold where a chest waits. */
+.encyclopedia-pockets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+
+.encyclopedia-pocket {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px 9px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0b0f0a;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.encyclopedia-pocket[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: radial-gradient(circle at 50% 30%, rgba(224, 184, 76, 0.24), #0b0f0a 75%);
+  color: var(--gold);
+}
+
+.encyclopedia-pocket-art {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.encyclopedia-pocket-art :is(img, svg) {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.encyclopedia-pocket-count {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.encyclopedia-pocket-name {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.encyclopedia-pocket-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--bg-deep);
+}
+
+.encyclopedia-pocket-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* A small phone has no room for the names in the pockets: the open part's stands
+   under them. */
+.encyclopedia-pockets-open {
+  display: none;
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--gold);
+  text-align: center;
+}
+
+@media (max-width: 379px) {
+  .encyclopedia-pocket-name {
+    display: none;
+  }
+
+  .encyclopedia-pockets-open {
+    display: block;
+  }
+}
+
+/* A tier or a land folds as a card of one line, with a thin bar at its foot for how
+   much of it is discovered. */
+.encyclopedia-fold.encyclopedia-section,
+.encyclopedia-fold.encyclopedia-land {
+  position: relative;
+  display: block;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(23, 31, 20, 0.85);
+}
+
+.encyclopedia-fold.encyclopedia-ready {
+  border-color: var(--gold);
+}
+
+.encyclopedia-fold > .encyclopedia-fold-head {
+  position: relative;
+  min-height: 46px;
+  margin: 0 -12px;
+  padding: 6px 12px 8px;
+}
+
+.encyclopedia-fold > .encyclopedia-fold-head :is(h2, .section-title, .card-title) {
+  margin: 0;
+  font-size: 17px;
+}
+
+.encyclopedia-fold[open] > .encyclopedia-fold-body {
+  margin: 0;
+  padding: 10px 0 12px;
+}
+
+.encyclopedia-fold-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--bg-deep);
+}
+
+.encyclopedia-fold-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.encyclopedia-pocket--ready::after {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
 .encyclopedia {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 0;
 }
 
 .encyclopedia-summary,

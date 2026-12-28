@@ -16,7 +16,7 @@
 // Bestiariusz, each in the picture of its creature's old material.
 // [/Trofea]
 
-import { herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite } from '../art.js';
+import { herbSprite, itemSprite, materialSprite, mineralSprite, monsterSprite, pantrySprite, potionSprite } from '../art.js';
 // [Trofea]
 import { trophySprite } from '../art.js';
 // [/Trofea]
@@ -95,11 +95,27 @@ const ART = {
   // [/Trofea]
 };
 
+// The picture on each part's pocket.
+const POCKETS = {
+  bestiary: () => monsterSprite('alpha-wolf') ?? icon('paw', { size: 28 }),
+  // [Trofea]
+  trophies: () => trophySprite('stag-antler') ?? icon('paw', { size: 28 }),
+  // [/Trofea]
+  items: () => itemSprite({ base: 'arkona-sword' }) ?? icon('weapon', { size: 28 }),
+  potions: () => potionSprite('healing') ?? icon('flask', { size: 28 }),
+  herbs: () => herbSprite('nettle') ?? icon('leaf', { size: 28 }),
+  pantry: () => pantrySprite('roach') ?? icon('fish', { size: 28 }),
+  materials: () => materialIcon('material:unique', 28),
+  parts: () => materialIcon('scraps', 28),
+  minerals: () => mineralSprite('quartz') ?? icon('ore', { size: 28 }),
+  cards: () => h('img', { src: '/art/cards/back.png', alt: '', class: 'encyclopedia-pocket-card', decoding: 'async' }),
+};
+
 export function mountEncyclopedia(container, { params }) {
   let book = null;
   let gone = false;
   let tab = params.tab ?? DEFAULT_TAB;
-  const tabs = h('div', { class: 'segmented encyclopedia-tabs', role: 'group', 'aria-label': t('Zakładki Encyklopedii') });
+  const tabs = h('section', { class: 'card encyclopedia-pockets', role: 'group', 'aria-label': t('Zakładki Encyklopedii') });
   const body = h('div', { class: 'encyclopedia' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   // What counts as the character's own (ownDiscoveries in the engine),
   // folded under "Jak to działa?": players asked why goods given between
@@ -110,7 +126,7 @@ export function mountEncyclopedia(container, { params }) {
     t('Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.'),
     t('Gdy rozbierzesz na Stole rozbiórki przedmiot z wymiany, on sam się nie zapisze, ale części z gotowego zlecenia stołu liczą się już jako Twoje.'),
   ]);
-  fill(container, pageHeading(t('Encyklopedia')), how, tabs, body);
+  fill(container, pageHeading(t('Encyklopedia')), tabs, body, how);
 
   // The chests ready to open by the character's view, to fetch the book
   // again when one more waits.
@@ -145,38 +161,54 @@ export function mountEncyclopedia(container, { params }) {
 
   function renderTabs() {
     const ready = readyTabs();
-    // [Trofea]
-    // Eight tabs: three, three and two; nine, with the Spiżarnia's (3048 A):
-    // three rows of three; ten, with the trophies' too (#343): two rows of
-    // three and one of four (styles.css).
-    // [Trofea: else]
-    // // Eight tabs: three, three and two; nine, with the Spiżarnia's (3048 A):
-    // // three rows of three (styles.css).
-    // [/Trofea]
-    tabs.classList.toggle('encyclopedia-tabs--eight', book.tabs.length === 8);
-    tabs.classList.toggle('encyclopedia-tabs--nine', book.tabs.length === 9);
-    // [Trofea]
-    tabs.classList.toggle('encyclopedia-tabs--ten', book.tabs.length === 10);
-    // [/Trofea]
     fill(
       tabs,
-      book.tabs.map((each) =>
-        h('button', {
-          type: 'button',
-          class: `segmented-option${ready.has(each.id) ? ' encyclopedia-tab--ready' : ''}`,
-          'aria-pressed': each.id === tab,
-          'aria-label': ready.has(each.id) ? t('{name}: skrzynia do odebrania', { name: each.name }) : null,
-          text: each.name,
-          // The tab changes here, without a new request; the address
-          // keeps it for a reload.
-          onClick: () => {
-            tab = each.id;
-            history.replaceState(history.state, '', each.id === DEFAULT_TAB ? HOME : `${HOME}/${each.id}`);
-            render();
+      book.tabs.map((each) => {
+        const { found, all } = foundIn(each.id);
+        const waits = ready.has(each.id);
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: `encyclopedia-pocket${waits ? ' encyclopedia-pocket--ready' : ''}`,
+            'aria-pressed': String(each.id === tab),
+            'aria-label': waits ? t('{name}: skrzynia do odebrania', { name: each.name }) : `${each.name}: ${t('Odkryte: {found} z {all}', { found: formatNumber(found), all: formatNumber(all) })}`,
+            // The tab changes here, without a new request; the address
+            // keeps it for a reload.
+            onClick: () => {
+              tab = each.id;
+              history.replaceState(history.state, '', each.id === DEFAULT_TAB ? HOME : `${HOME}/${each.id}`);
+              render();
+            },
           },
-        }),
-      ),
+          h('span', { class: 'encyclopedia-pocket-art', 'aria-hidden': 'true' }, POCKETS[each.id]?.(book)),
+          h('span', { class: 'encyclopedia-pocket-count', text: `${formatNumber(found)}/${formatNumber(all)}` }),
+          h('span', { class: 'encyclopedia-pocket-name', text: each.name }),
+          h('span', { class: 'encyclopedia-pocket-bar', 'aria-hidden': 'true' }, h('span', { style: { width: `${all > 0 ? (found / all) * 100 : 0}%` } })),
+        );
+      }),
+      h('p', { class: 'encyclopedia-pockets-open', 'aria-hidden': 'true', text: book.tabs.find((each) => each.id === tab)?.name }),
     );
+  }
+
+  // How much of a part is discovered.
+  function foundIn(id) {
+    if (id === 'bestiary') {
+      const met = new Set(state.character.met ?? []);
+      const every = [...new Set(state.content.regions.flatMap((region) => [region, ...region.areas]).flatMap((place) => (place.dangers ?? []).map((danger) => danger.monsterId)))];
+      return { found: every.filter((one) => met.has(one)).length, all: every.length };
+    }
+    // [Trofea]
+    if (id === 'trophies') {
+      const every = book.trophies.lands.flatMap((land) => land.trophies);
+      return { found: every.filter((one) => one.found).length, all: every.length };
+    }
+    // [/Trofea]
+    if (id === 'cards') {
+      const every = book.cards.lands.flatMap((land) => land.cards);
+      return { found: every.filter((one) => one.found).length, all: every.length };
+    }
+    return book[id];
   }
 
   function render() {
@@ -278,8 +310,6 @@ export function mountEncyclopedia(container, { params }) {
     );
   }
 
-  const summary = (part) => h('p', { class: 'encyclopedia-summary' }, h('strong', { text: t('Odkryte: {found} z {all}', { found: formatNumber(part.found), all: formatNumber(part.all) }) }));
-
   // The chests of a tab's counts in one row, above its tiers.
   const countChests = (kind, chests) =>
     chests.length > 0 &&
@@ -324,6 +354,10 @@ export function mountEncyclopedia(container, { params }) {
     );
   }
 
+  // How much of a tier or a land is discovered, as a thin bar at the foot of its heading.
+  const foldBar = (entries, known = (entry) => entry.found) =>
+    h('span', { class: 'encyclopedia-fold-bar', 'aria-hidden': 'true' }, h('span', { style: { width: `${entries.length > 0 ? (entries.filter(known).length / entries.length) * 100 : 0}%` } }));
+
   // The gold dot of a folded heading whose chest waits.
   const headDot = (ready) => ready && [h('span', { class: 'encyclopedia-dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden', text: t('Skrzynia do odebrania') })];
 
@@ -335,6 +369,7 @@ export function mountEncyclopedia(container, { params }) {
     h('h2', { class: 'section-title encyclopedia-tier' }, `${tier.name} `, h('span', { class: 'muted', text: `· ${tier.range}` })),
     h('span', { class: 'encyclopedia-fold-count', text: `${tier.entries.filter((entry) => entry.found).length} ${t('z {max}', { max: tier.entries.length })}` }),
     headDot(ready),
+    foldBar(tier.entries),
   ];
 
   // The tier the character is in, or one with a chest to open, starts
@@ -347,8 +382,6 @@ export function mountEncyclopedia(container, { params }) {
   function itemsTab() {
     const part = book.items;
     return [
-      summary(part),
-      h('p', { class: 'muted', text: part.note }),
       part.tiers.map((tier) =>
         tierSection(
           'items',
@@ -380,6 +413,7 @@ export function mountEncyclopedia(container, { params }) {
           ),
         ),
       ),
+      h('p', { class: 'muted', text: part.note }),
     ];
   }
 
@@ -390,7 +424,6 @@ export function mountEncyclopedia(container, { params }) {
     const part = book[kind];
     const color = (entry) => (byRarity && entry.found ? rarityColor(entry.rarity) : null);
     return [
-      summary(part),
       countChests(kind, part.chests),
       part.tiers.map((tier) => tierSection(kind, part.tiers, tier, false, h('ul', { class: 'bag-grid' }, tier.entries.map((entry) => tile(kind, entry, color(entry)))))),
     ];
@@ -399,7 +432,7 @@ export function mountEncyclopedia(container, { params }) {
   // A tab without tiers: the material in each rarity (#295) and the parts.
   function flatTab(kind) {
     const part = book[kind];
-    return [summary(part), countChests(kind, part.chests), h('ul', { class: 'bag-grid' }, part.entries.map((entry) => tile(kind, entry, entry.found ? rarityColor(entry.rarity) : null)))];
+    return [countChests(kind, part.chests), h('ul', { class: 'bag-grid' }, part.entries.map((entry) => tile(kind, entry, entry.found ? rarityColor(entry.rarity) : null)))];
   }
 
   // The Spiżarnia (3048 A): the fish, the crops and the dishes, each part
@@ -409,7 +442,6 @@ export function mountEncyclopedia(container, { params }) {
     const part = book.pantry;
     if (!part) return itemsTab();
     return [
-      summary(part),
       countChests('pantry', part.chests),
       part.groups.map((group, index) =>
         foldable(
@@ -419,6 +451,7 @@ export function mountEncyclopedia(container, { params }) {
           [
             h('h2', { class: 'section-title encyclopedia-tier', text: group.name }),
             h('span', { class: 'encyclopedia-fold-count', text: `${group.entries.filter((entry) => entry.found).length} ${t('z {max}', { max: group.entries.length })}` }),
+            foldBar(group.entries),
           ],
           h('ul', { class: 'bag-grid' }, group.entries.map((entry) => tile('pantry', entry, null))),
         ),
@@ -442,7 +475,7 @@ export function mountEncyclopedia(container, { params }) {
         `bestiary:${region.id}`,
         waiting || (level >= region.minLevel && level <= region.maxLevel),
         `card encyclopedia-land${waiting ? ' encyclopedia-ready' : ''}`,
-        [h('h2', { class: 'card-title' }, region.name, h('span', { class: 'muted', text: ` · ${levels(region)}` })), headDot(waiting)],
+        [h('h2', { class: 'card-title' }, region.name, h('span', { class: 'muted', text: ` · ${levels(region)}` })), headDot(waiting), foldBar([region, ...region.areas].flatMap((place) => place.dangers ?? []), (danger) => met.has(danger.monsterId))],
         region.dangers?.length > 0 && [h('p', { class: 'muted', text: t('Cała kraina, poznane stwory: {found} z {all}', known(region)) }), bestiaryRow(region, true)],
         region.areas.map((area) =>
           h(
@@ -468,8 +501,6 @@ export function mountEncyclopedia(container, { params }) {
     if (!part) return itemsTab();
     const { level } = state.character;
     return [
-      h('p', { class: 'encyclopedia-summary' }, h('strong', { text: part.summary })),
-      part.how.map((line) => h('p', { class: 'muted', text: line })),
       countChests('trophies', part.chests),
       part.lands.map((land) =>
         foldable(
@@ -479,10 +510,12 @@ export function mountEncyclopedia(container, { params }) {
           [
             h('h2', { class: 'card-title' }, land.name, h('span', { class: 'muted', text: ` · ${t('poz. {min}–{max}', { min: land.minLevel, max: land.maxLevel })}` })),
             h('span', { class: 'encyclopedia-fold-count', text: land.count }),
+            foldBar(land.trophies),
           ],
           h('ul', { class: 'bag-grid' }, land.trophies.map((trophy) => tile('trophies', trophy, trophy.found ? rarityColor(trophy.rarity) : null))),
         ),
       ),
+      part.how.map((line) => h('p', { class: 'muted', text: line })),
     ];
   }
 
@@ -529,6 +562,7 @@ export function mountEncyclopedia(container, { params }) {
           [
             h('div', { class: 'encyclopedia-cards-land' }, h('h2', { class: 'card-title', text: land.name }), h('span', { class: 'encyclopedia-cards-levels', text: t('poz. {min}–{max}', { min: land.minLevel, max: land.maxLevel }) })),
             h('span', { class: 'encyclopedia-fold-count', text: land.count }),
+            foldBar(land.cards),
           ],
           h(
             'ul',
