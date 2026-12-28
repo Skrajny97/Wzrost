@@ -28,8 +28,8 @@
 import { decorationArt } from './art.js';
 // [Nowy Obóz]
 import { decorationFile, styleFile } from './camp-board.js';
-import { drawnLook, oldBoards } from './old-boards.js';
 // [/Nowy Obóz]
+import { drawnLook, oldBoards } from './old-boards.js';
 import { screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
