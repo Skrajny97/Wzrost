@@ -363,7 +363,7 @@ function lastSides({ explorer, mates = [], invader }, content) {
  * @param {Record<string, any>} whole
  * @param {number} penalty
  */
-function handicapped(whole, penalty) {
+export function handicapped(whole, penalty) {
   if (penalty === 0) return whole;
   const maxHp = Math.max(1, Math.round(whole.maxHp * (1 - penalty)));
   return { ...whole, maxHp, hp: maxHp, damageScale: whole.damageScale * (1 - penalty) };

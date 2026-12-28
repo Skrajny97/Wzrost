@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { questPeriod, withTeamWords } from '../src/engine/index.js';
+import { questPeriod, teamsOn, teamTrip, withTeamWords } from '../src/engine/index.js';
 import { content as gameContent } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { getFiveTrip, getGuildMap, settleMaps, sitDown } from '../src/server/guild-map.js';
@@ -19,7 +19,8 @@ import { useServer } from './helpers/server.js';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const rules = content.guilds.map;
-const texts = rules.teams.texts;
+// The words since any classes make a team (29.12.2026).
+const { texts } = teamsOn('2027-01-11', content).guilds.map.teams;
 const MAPA = { GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', SETTLEMENT: 'on', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on' };
 const FLAGS = { ...MAPA, GUILD_TEAMS: 'on' };
 const TAPS = [['POST', '/api/guild/team/found'], ['POST', '/api/guild/team/ask'], ['POST', '/api/guild/team/withdraw'], ['POST', '/api/guild/team/answer'], ['POST', '/api/guild/team/dismiss'], ['POST', '/api/guild/team/leave'], ['POST', '/api/guild/team/go'], ['GET', '/api/guild/team/chance'], ['GET', '/api/guild/team/trips']];
@@ -137,23 +138,21 @@ describe('the teams through the API', () => {
 
   test('a guild that can make no team sees whom it lacks', async () => {
     const alone = await view('ada');
-    assert.deepEqual(alone.week.small.lacks, ['healer']);
-    assert.equal(alone.week.small.text, 'Do wyprawy potrzeba obrońcy i uzdrowiciela. W Twojej gildii brakuje teraz Kleryka, który leczy.');
+    assert.deepEqual(alone.week.small.lacks, ['attack']);
+    assert.equal(alone.week.small.text, 'Do wyprawy potrzeba co najmniej dwóch osób, a w Twojej gildii nie ma jeszcze nikogo poza Tobą.');
     assert.deepEqual(alone.week.small.seats.map((one) => one?.name ?? null), ['Ada', null, null, null, null]);
     assert.equal(alone.week.small.invite, true);
     assert.equal(alone.week.places.length, 4);
     assert.equal(alone.week.own, undefined);
     const refused = await tap('ada', 'found');
     assert.deepEqual([refused.status, codeOf(refused), said(refused)], [409, 'small', alone.week.small.text]);
-    // A Kleryk too far away in levels is no help yet.
+    // One too far away in levels is no help yet.
     await member('borys', 200);
     const apart = await view('ada');
     assert.deepEqual(apart.week.small.lacks, []);
     assert.match(apart.week.small.text, /najwyżej 50 poziomów, a powyżej 100\. poziomu 75\.$/);
-    // Nor is one near enough who never heals (the author, 28.12.2026).
+    // Of any class near enough is one, also a Kleryk who never heals.
     await run("UPDATE characters SET class_level = 60, evolution = 'inquisitor' WHERE name = 'Borys'");
-    assert.deepEqual((await view('ada')).week.small.lacks, ['healer']);
-    await run("UPDATE characters SET evolution = NULL WHERE name = 'Borys'");
     const made = await view('ada');
     assert.equal(made.week.small, undefined);
     assert.deepEqual(made.week.teams, []);
@@ -169,10 +168,10 @@ describe('the teams through the API', () => {
     const founded = await tap('ada', 'found');
     assert.equal(founded.status, 201);
     const { own } = founded.data.week;
-    assert.deepEqual([own.leads, own.stop, own.lacks, own.done, own.lead], [true, 'lacks', ['healer'], 0, 0]);
+    assert.deepEqual([own.leads, own.stop, own.lacks, own.done, own.lead], [true, 'lacks', ['attack'], 0, 0]);
     assert.deepEqual(own.seats.map((one) => one?.name ?? null), ['Ada', null, null, null, null]);
     assert.equal(codeOf(await tap('ada', 'found')), 'inTeam');
-    assert.equal(said(await tap('ada', 'go')), texts.lacking.healer);
+    assert.equal(said(await tap('ada', 'go')), texts.lacking.attack);
     // Borys sees the seat the team keeps for a Kleryk.
     const seen = await view('borys');
     const [team] = seen.week.teams;
@@ -219,10 +218,6 @@ describe('the teams through the API', () => {
       ok(await tap(login, 'ask', { team: id }));
       ok(await tap('ada', 'answer', { character: await idOf(PEOPLE[login][0]), accept: true }));
     }
-    // Three strike; the seat left is a Kleryk's.
-    await member('gaja');
-    assert.deepEqual([(await view('gaja')).week.teams[0].seat, (await view('gaja')).week.teams[0].shut], [-1, 'noSeat']);
-    assert.equal(codeOf(await tap('gaja', 'ask', { team: id })), 'noSeat');
     await run("UPDATE characters SET class_level = 95 WHERE name = 'Borys'");
     assert.equal((await view('borys')).week.teams[0].shut, 'low');
     const far = await tap('borys', 'ask', { team: id });
@@ -233,6 +228,15 @@ describe('the teams through the API', () => {
     await run("UPDATE guild_team_members SET user_id = (SELECT user_id FROM characters WHERE name = 'Borys') WHERE character_id = ?", await idOf('Cela'));
     assert.equal((await view('borys')).week.teams[0].shut, 'account');
     assert.equal(codeOf(await tap('borys', 'ask', { team: id })), 'account');
+    // The seat a Kleryk would heal in is for anybody, and with it taken there is none.
+    await member('gaja');
+    assert.deepEqual([(await view('gaja')).week.teams[0].seat, (await view('gaja')).week.teams[0].shut], [1, null]);
+    ok(await tap('gaja', 'ask', { team: id }));
+    ok(await tap('ada', 'answer', { character: await idOf('Gaja'), accept: true }));
+    await member('franek');
+    assert.deepEqual([(await view('franek')).week.teams[0].seat, (await view('franek')).week.teams[0].shut], [-1, 'noSeat']);
+    const full = await tap('franek', 'ask', { team: id });
+    assert.deepEqual([codeOf(full), said(full)], ['noSeat', texts.errors.noSeat]);
   });
 
   test('a trip: the sign, the vote on the way, home after four hours with a chest, one a day, and the next place', async () => {
@@ -295,7 +299,7 @@ describe('the teams through the API', () => {
     assert.equal((await view('ada')).week.own.done, 2);
   });
 
-  test('at the end of the day who asked comes in, and a team with both roles goes by itself', async () => {
+  test('at the end of the day who asked comes in, and a team goes by itself', async () => {
     for (const login of ['borys', 'cela', 'dobek', 'ewa', 'gaja', 'franek']) await member(login);
     ok(await tap('ada', 'found'));
     ok(await tap('gaja', 'found'));
@@ -313,7 +317,7 @@ describe('the teams through the API', () => {
     assert.deepEqual(own.seats.map((one) => one?.name ?? null), ['Ada', 'Franek', 'Cela', 'Dobek', 'Borys']);
     assert.equal(own.away.backAt, at(1, 4));
     assert.equal((await rows('SELECT 1 FROM guild_team_requests')).length, 0);
-    // Ewa found no seat; Gaja has nobody to heal, so she stays.
+    // Ewa found no seat; Gaja has nobody to go with, so she stays.
     assert.equal((await view('ewa')).week.own, undefined);
     assert.deepEqual([(await view('gaja')).week.own.stop, (await rows('SELECT 1 FROM guild_fives')).length], ['lacks', 1]);
     // It went on Monday's account: on Tuesday it goes again, and by itself.
@@ -323,6 +327,63 @@ describe('the teams through the API', () => {
     await cron(at(2, 0));
     const days = await rows('SELECT day, left_at FROM guild_fives WHERE team_id = ? ORDER BY id', id);
     assert.deepEqual(days, [{ day: '2027-01-11', left_at: at(1, 0) }, { day: '2027-01-12', left_at: at(2, 0) }]);
+  });
+
+  // The author, 28.12.2026: „Ten hotfix będzie działał od jutra - jutrzejszej Bramy Wypraw”.
+  test('until the midnight of 29.12.2026 a team needs its roles; then any classes go, stronger or weaker by who they are, and each trip is played back by its own day', async () => {
+    const midnight = Date.UTC(2026, 11, 28, 23);
+    now = midnight - 3 * HOUR;
+    await run('DELETE FROM guild_maps');
+    for (const login of ['borys', 'cela', 'dobek', 'ewa', 'franek', 'gaja']) await member(login);
+    await active();
+    const joins = async (login, leader) => {
+      const { id } = (await view(leader)).week.own;
+      ok(await tap(login, 'ask', { team: id }));
+      ok(await tap(leader, 'answer', { character: await idOf(PEOPLE[login][0]), accept: true }));
+    };
+    ok(await tap('ada', 'found'));
+    for (const login of ['cela', 'dobek']) await joins(login, 'ada');
+    const before = (await view('ada')).week;
+    assert.deepEqual([before.anyone, before.own.makeup, before.own.lacks], [undefined, undefined, ['healer']]);
+    assert.equal(said(await tap('ada', 'go')), rules.teams.texts.lacking.healer);
+    ok(await tap('gaja', 'found'));
+    await joins('franek', 'gaja');
+    ok(await tap('gaja', 'go'));
+    // The end of the 28th is still that day's.
+    await cron(midnight);
+    assert.deepEqual((await rows('SELECT day FROM guild_fives')).map(({ day }) => day), ['2026-12-28']);
+    now = midnight + 60000;
+    const after = (await view('ada')).week;
+    assert.deepEqual([after.anyone, after.own.lacks, after.own.stop, after.own.makeup.hint], [true, [], null, true]);
+    // Two Wojownicy of one form would go weaker, one of every class goes twice as strong.
+    for (const login of ['borys', 'ewa']) await joins(login, 'ada');
+    assert.deepEqual((await view('ada')).week.own.makeup, { lines: ['Wzmocnienie: +100% HP i siły ciosów, bo każde z Was jest z innej klasy.'], weaker: false });
+    ok(await tap('ada', 'go'));
+    now = midnight + 9 * HOUR;
+    await cron(now);
+    const { road } = await first('SELECT road FROM guild_maps');
+    const guard = JSON.parse(road).places[0];
+    for (const [login, day, power] of [['gaja', '2026-12-28', 0], ['ada', '2026-12-29', 1]]) {
+      const five = await first('SELECT * FROM guild_fives WHERE day = ? AND place % 10 = 0', day);
+      const seen = ok(await as(login, 'GET', `/api/guild/map/trip?five=${five.id}`));
+      const again = teamTrip({ fighters: JSON.parse(five.crew), guard, seed: five.seed, power, record: true }, gameContent());
+      assert.deepEqual([seen.won, seen.fights[0].allies.map((one) => one.maxHp)], [again.won, again.fights[0].allies.map((one) => one.maxHp)], day);
+    }
+  });
+
+  test('two of one form make their team weaker, and its leader is told by how much', async () => {
+    for (const login of ['borys', 'cela', 'dobek', 'gaja']) await member(login);
+    await run("UPDATE characters SET evolution = 'guardian' WHERE name IN ('Ada', 'Gaja')");
+    ok(await tap('ada', 'found'));
+    const [{ id }] = await rows('SELECT id FROM guild_teams');
+    const lines = [];
+    for (const login of ['gaja', 'borys', 'cela', 'dobek']) {
+      ok(await tap(login, 'ask', { team: id }));
+      lines.push(ok(await tap('ada', 'answer', { character: await idOf(PEOPLE[login][0]), accept: true })).week.own.makeup);
+    }
+    const penalty = 'Kara: −25% HP i siły ciosów za powtórzone formy (Strażnik).';
+    assert.deepEqual(lines[0], { lines: [penalty], weaker: true });
+    assert.deepEqual(lines[3], { lines: ['Wzmocnienie: +50% HP i siły ciosów, bo macie Wojownika, Kleryka, który leczy, i troje atakujących.', penalty, 'Razem: +25% HP i siły ciosów.'], weaker: false });
   });
 
   test('on Sunday every team that passed the road strikes one boss: beaten, a reward for each and the great chest', async () => {
@@ -514,7 +575,7 @@ describe('the teams through the API', () => {
     await run("UPDATE guild_members SET role = 'member' WHERE character_id = ?", await idOf('Ada'));
     ok(await as('ada', 'POST', '/api/guild/leave'));
     const own = (await view('borys')).week.own;
-    assert.deepEqual([own.leads, own.lacks, own.away.votes.length, own.seats.map((one) => one?.name ?? null)], [true, ['guard'], 4, [null, 'Borys', null, null, null]]);
+    assert.deepEqual([own.leads, own.lacks, own.away.votes.length, own.seats.map((one) => one?.name ?? null)], [true, ['attack'], 4, [null, 'Borys', null, null, null]]);
     now = at(0, 13);
     assert.equal((await view('borys')).week.own.done, 1);
     for (const login of ['ada', 'borys', 'cela', 'dobek']) assert.equal((await view(login)).chests.length, 1, login);

@@ -26,9 +26,11 @@ import {
   teamChance,
   teamLacks,
   teamLevel,
+  teamMakeup,
   teamRoad,
   teamsLeaveAt,
   teamSeats,
+  teamsOn,
   teamTrip,
   trialDay,
   wholePercents,
@@ -107,6 +109,94 @@ describe('the seats', () => {
     assert.deepEqual(guildLacks([one('warrior', 40), one('mage', 40)], content), { roles: ['healer'], apart: false });
     assert.deepEqual(guildLacks([one('warrior', 40), one('cleric', 180)], content), { roles: [], apart: true });
     assert.equal(guildLacks([one('warrior', 40), one('cleric', 180), one('warrior', 150)], content), null);
+  });
+});
+
+// The author, 28.12.2026: „żeby jednak można było wyruszać w pięciu graczy o jakichkolwiek
+// klasach, ale żeby wojownik + kleryk + 3 atakujący dostawali wzmocnienie +50% a każda klasa
+// inna (linia Wojownika, Łucznika, Maga, Kleryka, Cienia) +100%”, „Ten hotfix będzie działał od
+// jutra”, and „za każdą powtórzoną formę -25% czyli 3 takie same formy = -50%”.
+describe('from 29.12.2026 any classes make a team', () => {
+  const open = teamsOn('2026-12-29', content);
+  const person = (id) => (content.evolutionsById[id] ? { classId: content.evolutionsById[id].classId, evolution: id } : { classId: id, evolution: null });
+  const people = (...ids) => ids.map(person);
+
+  test('until that day as before, from it by the new rules and words, the rest of the game the same', () => {
+    assert.equal(teamsOn('2026-12-28', content), content);
+    assert.equal(teamsOn('2027-03-01', content), open);
+    assert.notEqual(open, content);
+    assert.deepEqual([open.balance, open.guilds.map.band, open.guilds.map.teams.creatures], [content.balance, content.guilds.map.band, rules.creatures]);
+    const [before, now] = [rules.texts, open.guilds.map.teams.texts];
+    assert.equal(now.how.length, before.how.length);
+    assert.deepEqual(now.how.slice(2), before.how.slice(2));
+    assert.notEqual(now.how[0], before.how[0]);
+    assert.deepEqual([now.free.attack, now.free.guard, before.free.guard !== now.free.guard], ['wolne', 'wolne', true]);
+    assert.equal(now.errors.inTeam, before.errors.inTeam);
+    assert.equal(before.makeup, undefined);
+  });
+
+  test('everybody finds a seat while there is one, and two are enough to set out', () => {
+    const seat = (one, ...ids) => seatFor(people(...ids), person(one), open);
+    assert.equal(seat('archer', 'warrior', 'mage', 'mage', 'mage'), 1, 'where a healer sat');
+    assert.equal(seat('mage', 'mage', 'mage', 'mage', 'mage'), 1);
+    assert.equal(seat('mage', 'mage', 'mage', 'mage', 'mage', 'mage'), -1);
+    assert.equal(seat('priest', 'inquisitor', 'mage'), 1, 'who heals has the healer’s all the same');
+    assert.deepEqual(teamLacks(people('mage'), open), ['attack']);
+    assert.deepEqual(teamLacks(people('mage', 'mage'), open), []);
+    assert.deepEqual(teamLacks(people('shadow', 'mage', 'mage', 'archer', 'inquisitor'), open), []);
+  });
+
+  test('a guild needs two of near levels', () => {
+    const one = (classLevel) => ({ classId: 'mage', classLevel });
+    assert.deepEqual(guildLacks([one(40)], open), { roles: ['attack'], apart: false });
+    assert.deepEqual(guildLacks([one(40), one(180)], open), { roles: [], apart: true });
+    assert.equal(guildLacks([one(180), one(40), one(41)], open), null);
+  });
+
+  test('a full team is stronger by who is in it, each repeated form makes it weaker, and no more than by so much', () => {
+    const makeup = (...ids) => {
+      const { by, bonus, penalty, forms, all } = teamMakeup(people(...ids), open);
+      return [by, bonus, penalty, forms, all];
+    };
+    // Somebody of every class, whatever the Kleryk does.
+    assert.deepEqual(makeup('guardian', 'sniper', 'arcanist', 'inquisitor', 'assassin'), ['classes', 1, 0, [], 1]);
+    assert.deepEqual(makeup('guardian', 'priest', 'arcanist', 'elementalist', 'assassin'), ['roles', 0.5, 0, [], 0.5]);
+    // An Inkwizytor heals nobody (28.12.2026), and four have no bonus.
+    assert.deepEqual(makeup('guardian', 'inquisitor', 'arcanist', 'elementalist', 'assassin'), [null, 0, 0, [], 0]);
+    assert.deepEqual(makeup('guardian', 'priest', 'arcanist', 'assassin'), [null, 0, 0, [], 0]);
+    // Two of one form a quarter less, three a half; two pairs a half too.
+    assert.deepEqual(makeup('arcanist', 'arcanist'), [null, 0, 0.25, ['arcanist'], -0.25]);
+    assert.deepEqual(makeup('guardian', 'priest', 'arcanist', 'arcanist', 'assassin'), ['roles', 0.5, 0.25, ['arcanist'], 0.25]);
+    assert.deepEqual(makeup('guardian', 'priest', 'arcanist', 'arcanist', 'arcanist'), ['roles', 0.5, 0.5, ['arcanist'], 0]);
+    assert.deepEqual(makeup('sniper', 'sniper', 'arcanist', 'arcanist', 'assassin'), [null, 0, 0.5, ['sniper', 'arcanist'], -0.5]);
+    assert.deepEqual(makeup('arcanist', 'arcanist', 'arcanist', 'arcanist', 'priest'), [null, 0, 0.75, ['arcanist'], -0.75]);
+    assert.deepEqual(makeup('arcanist', 'arcanist', 'arcanist', 'arcanist', 'arcanist'), [null, 0, 0.75, ['arcanist'], -0.75]);
+    // The same line at another stage is another form; none has evolved: the class itself.
+    const [first, later] = [content.evolutionsById.arcanist, content.evolutions.find((one) => one.from === 'arcanist')];
+    assert.deepEqual(makeup(first.id, later.id), [null, 0, 0, [], 0]);
+    assert.deepEqual(makeup('mage', 'mage'), [null, 0, 0.25, ['mage'], -0.25]);
+    // Nothing of it before that day.
+    assert.equal(teamMakeup(people('guardian', 'sniper', 'arcanist', 'priest', 'assassin'), content).all, 0);
+  });
+
+  test('so much more, or less, HP and blows have all of them on the way and in the Serce, played back the same', () => {
+    const roster = rosterAt(105, content);
+    const fighters = teamOf(createRng('makeup'), roster);
+    const [guard] = someGuards(1, content);
+    const [boss] = allChampions(content);
+    const hpOf = (trip) => trip.fights[0].allies.map((unit) => unit.maxHp);
+    const trip = (power) => teamTrip({ fighters, guard, seed: 'makeup', power, record: true }, content);
+    const [plain, more, less] = [trip(0), trip(0.5), trip(-0.25)];
+    hpOf(plain).forEach((hp, index) => {
+      assert.ok(Math.abs(hpOf(more)[index] - hp * 1.5) <= 1 && Math.abs(hpOf(less)[index] - hp * 0.75) <= 1, `${hp}`);
+    });
+    assert.deepEqual(trip(0.5), more);
+    // The creatures are the same whoever comes.
+    assert.deepEqual(more.fights[0].enemies.map((unit) => unit.maxHp), plain.fights[0].enemies.map((unit) => unit.maxHp));
+    const strike = (power) => heartFight({ fighters, boss, teams: 1, weaker: 0, seed: 'makeup', power }, content).took;
+    assert.ok(strike(1) > strike(0) && strike(0) > strike(-0.75), `${strike(1)} ${strike(0)} ${strike(-0.75)}`);
+    const chance = (power) => teamChance({ fighters, guard, seed: 'makeup', power }, content);
+    assert.ok(chance(0.5) > chance(-0.5), `${chance(0.5)} ${chance(-0.5)}`);
   });
 });
 

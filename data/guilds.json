@@ -571,6 +571,38 @@
     "teams": {
       "$comment": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS; DECISIONS.md, „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”; 3705, 3729–3732, 27.12.2026). seats: miejsca drużyny po kolei, a classId to klasa, dla której jest miejsce; except: pierwsze formy, których cała linia nie robi tego, do czego jest to miejsce, i siada wśród atakujących (autor, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera”). places: ile miejsc ma droga przy tylu dniach przed niedzielą (od 0). fights: walki wyprawy po kolei, rest: część straconego HP, która wraca po każdej. groups i company: ile stworów spotyka w drodze drużyna 1, 2, 3, 4 i 5 osób i ile ich stoi przy strażniku (mniej osób, mniej przeciwników). Stwory mają poziom drużyny (średni poziom postaci), a ich liczby należą do poziomu i do stwora, nigdy do tego, kto przyszedł: ten sam stwór na tym samym poziomie jest taki sam dla każdego (autor, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”). creatures.strengthByLevel to wiersze [poziom stwora, ciosy, HP] na liczby, które stwór ma poza wyprawami (outsideTrips w data/monsters.json): places dla stworów miejsc, boss dla bossa w Sercu; guard: ile razy mocniejszy od innych stworów miejsca jest jego strażnik; own: ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna, a 0: nie pilnuje żadnego miejsca, bo jest za silny; champions: własne ciosy i HP każdego bossa na tle innych. Te liczby liczy tools/guild-teams-sim.mjs na zwykłych postaciach (sumy z gry z 23.12.2026) tak, żeby zwykła drużyna z obrońcą i uzdrowicielem wygrywała aims.place wypraw, a trzy takie drużyny aims.heart walk w Sercu, gdy połowę wygranych oddały gildii; boss bije tak, że połowa drużyn pada przed końcem ataku. chance: z tylu prób liczy się szansa wygranej, zaokrąglona do step procent. heart: wspólna walka w niedzielę o hour; w Sercu jest po jednym takim samym bossie na każdą drużynę, pasek pokazuje HP ich wszystkich, a każda rzecz zrobiona dla gildii zdejmuje deed HP jednego z nich, razem najwyżej weaker całego paska. silentDays: po tylu dniach bez dowódcy w grze dowodzi ktoś inny. lastHour: ostatnia godzina wyjścia w niedzielę, tak żeby każdy zdążył do Serca. chest: szansa na przedmiot w skrzyni miejsca, reszta jak na Mapie; nagroda za bossa losuje się jak przedmiot z wielkiej skrzyni (map.great). fame: Sława za miejsce drużyny i za bossa. genders: rodzaj nazwy bossa innej niż męska. words nakłada się po map.words, a texts to słowa ekranów; te, które ma już map.texts (skrzynie, walki, Kronika), są stamtąd.",
       "seats": [{ "role": "guard", "classId": "warrior" }, { "role": "healer", "classId": "cleric", "except": ["inquisitor"] }, { "role": "attack" }, { "role": "attack" }, { "role": "attack" }],
+      "open": {
+        "$comment": "Zasady Bramy od dnia from (autor, 28.12.2026: „żeby jednak można było wyruszać w pięciu graczy o jakichkolwiek klasach, ale żeby wojownik + kleryk + 3 atakujący dostawali wzmocnienie +50% a każda klasa inna (linia Wojownika, Łucznika, Maga, Kleryka, Cienia) +100%” i „za każdą powtórzoną formę -25% czyli 3 takie same formy = -50%”; DECISIONS.md, „Brama Wypraw: każda klasa, Wzmocnienie i Kara”). least: ile osób wystarczy, żeby wyruszyć. bonus: o jaką część HP i siły ciosów silniejsza jest pełna piątka: classes, gdy każdy jest z innej klasy, roles, gdy są w niej Wojownik, Kleryk, który leczy, i troje atakujących (liczy się jedno z dwojga, większe). penalty: o ile słabsza jest drużyna za każdą osobę w formie, którą ma już ktoś inny z drużyny (each), i ile najwyżej (most). texts nakłada się na texts poniżej, linie how według ich numerów od 0.",
+        "from": "2026-12-29",
+        "least": 2,
+        "bonus": { "roles": 0.5, "classes": 1 },
+        "penalty": { "each": 0.25, "most": 0.75 },
+        "texts": {
+          "free": { "guard": "wolne", "healer": "wolne" },
+          "small": {
+            "text": "Do wyprawy potrzeba co najmniej dwóch osób, a w Twojej gildii nie ma jeszcze nikogo poza Tobą.",
+            "apart": "Do wyprawy potrzeba co najmniej dwóch osób o podobnym poziomie klasy. Może ich dzielić najwyżej {spread} poziomów, a powyżej {above}. poziomu {highSpread}."
+          },
+          "lacking": { "attack": "Do wyprawy potrzeba co najmniej dwóch osób." },
+          "makeup": {
+            "classes": "Wzmocnienie: +{percent}% HP i siły ciosów, bo każde z Was jest z innej klasy.",
+            "roles": "Wzmocnienie: +{percent}% HP i siły ciosów, bo macie Wojownika, Kleryka, który leczy, i troje atakujących.",
+            "penalty": "Kara: −{percent}% HP i siły ciosów za powtórzone formy ({forms}).",
+            "all": "Razem: {percent}% HP i siły ciosów.",
+            "none": "Pełna piątka może dostać Wzmocnienie: +{roles}% HP i siły ciosów z Wojownikiem, Klerykiem, który leczy, i trojgiem atakujących albo +{classes}%, gdy każdy jest z innej klasy."
+          },
+          "sunday": { "states": { "attack": "za mało osób" } },
+          "how": {
+            "0": "Drużyna ma pięć miejsc, każde dla dowolnej klasy. Wyruszyć mogą już dwie osoby, a im mniej Was idzie, tym mniej przeciwników spotkacie.",
+            "1": "Pełna piątka może dostać Wzmocnienie: +{roles}% HP i siły ciosów, gdy jest w niej Wojownik, Kleryk, który leczy (każdy oprócz Inkwizytora i jego dalszych form), i troje atakujących, albo +{classes}%, gdy każdy jest z innej klasy: Wojownik, Łucznik, Mag, Kleryk i Cień. Za każdą powtórzoną formę jest Kara: −{each}% HP i siły ciosów, więc za trzy takie same −{three}%, a najwyżej −{most}%."
+          },
+          "errors": {
+            "noSeat": "W tej drużynie nie ma już miejsca.",
+            "noSeatFor": "W Twojej drużynie nie ma już miejsca.",
+            "goneToday": "Reszta drużyny była już dziś na wyprawie z inną drużyną. Wyruszycie jutro."
+          }
+        }
+      },
       "places": [1, 1, 2, 2, 3, 4, 4],
       "fights": [{ "kind": "road" }, { "kind": "road" }, { "kind": "road" }, { "kind": "guard" }],
       "rest": 0.3,
