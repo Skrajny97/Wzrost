@@ -20,6 +20,7 @@
 // fxLabDonation; DECISIONS.md, "Efekty w innych modułach", 1).
 
 import { goldArt, guildSeatSprite, resourceArt } from './art.js';
+import { haveText } from './chest-goods.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { fxLabDonation, guildFxOn } from './guild-fx.js';
@@ -173,14 +174,16 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
   }
 
   // The member's donation: a field for gold and one for the resource, each
-  // with what the character holds, the quick amounts and "Do poziomu",
+  // with what the character holds (of the resource with what lies in the
+  // Skrzynia Konta), the quick amounts and "Do poziomu",
   // what the next level still lacks of it; each up to what the character
   // holds and the building can still take. "Wpłać" asks first, as the
   // donation never comes back.
   function donationPart(building) {
     const { texts, rules } = view;
     const fields = KINDS.map((kind) => {
-      const have = building.have[kind];
+      const inChest = kind === 'resource' ? (building.have.inChest ?? 0) : 0;
+      const have = building.have[kind] + inChest;
       const most = Math.min(have, building.room[kind]);
       const lacking = Math.max(0, building.next.cost[kind] - building.next.collected[kind]);
       const id = `guild-seat-${building.id}-${kind}`;
@@ -203,7 +206,7 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
             'div',
             { class: 'guild-seat-field-head' },
             h('label', { for: id, class: 'guild-seat-field-name' }, kindArt(building, kind, 20), h('span', { text: kindName(building, kind) })),
-            h('span', { class: 'guild-ask-have', text: filled(texts.have, { have: formatNumber(have) }) }),
+            h('span', { class: 'guild-ask-have', text: filled(texts.have, { have: haveText(have, inChest) }) }),
           ),
           building.room[kind] === 0
             ? h('p', { class: 'guild-seat-note', text: filled(texts.enough, { what: genitive.charAt(0).toUpperCase() + genitive.slice(1) }) })

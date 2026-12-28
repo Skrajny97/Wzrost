@@ -64,6 +64,7 @@ import {
   activityOf,
   collectBox,
   doingText,
+  gainRow,
   jobOf,
   placeOf,
   professionOf,
@@ -189,9 +190,12 @@ export function mountWorkQueue(container, { params, navigate }) {
   // „Dalej” under a long choice, in sight over the bottom tabs.
   const nextBar = (...children) => h('div', { class: 'wq-nextbar' }, children);
   const row = (label, value) => h('p', { class: 'wq-row' }, h('span', { text: label }), h('b', { text: value }));
-  // How long the order takes, one piece of it too (`each`), and when it begins.
-  const timeRow = (minutes, each = null) =>
-    h('p', { class: 'wq-row' }, h('span', {}, t('Potrwa {time}', { time: formatMinutes(spanMinutes(minutes)) }), each !== null && h('small', { text: t('po {time} na sztukę', { time: formatMinutes(spanMinutes(workMinutes(1, each))) }) })), h('b', { text: startText(number) }));
+  // How long the order takes, one piece of it too (`each`), and when it begins; under it what it
+  // brings its profession.
+  const timeRow = (minutes, each = null) => [
+    h('p', { class: 'wq-row' }, h('span', {}, t('Potrwa {time}', { time: formatMinutes(spanMinutes(minutes)) }), each !== null && h('small', { text: t('po {time} na sztukę', { time: formatMinutes(spanMinutes(workMinutes(1, each))) }) })), h('b', { text: startText(number) })),
+    gainRow(professionOf(job), minutes),
+  ];
   const small = (text) => text && h('p', { class: 'muted small', text });
   // Where what an order lacks comes from, by the group of the good.
   const SOURCES = {

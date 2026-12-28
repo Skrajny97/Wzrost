@@ -416,6 +416,31 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     assert.equal(eleventh.data.bonuses.xp, 0.105);
   });
 
+  // A player, 28.12.2026, through the author: „czy wpłaty na ulepszenia na laboratorium w
+  // gildii również mógłby czerpać ze skrzyni konta?”.
+  test('the pieces of the resource the member lacks come from the Skrzynia Konta, the gold from its own alone', async () => {
+    await setWallet('Druh', 100000, { wood: 300 });
+    const { id, user_id: user } = await first("SELECT id, user_id FROM characters WHERE name = 'Druh'");
+    await run('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, ?, 0)', user, id, 'resource', 'wood', 500);
+    await run('UPDATE users SET chest_gold = 50000 WHERE id = ?', user);
+    const wooden = (await view('druh')).buildings.find((one) => one.resource.id === 'wood');
+    assert.deepEqual(wooden.have, { gold: 100000, resource: 300, inChest: 500 });
+    // More than both hold, and more gold than its own.
+    for (const [gold, resource, said] of [[0, 801, 'Masz tylko 800 drewna.'], [100001, 0, 'Masz tylko 100\u00a0000 złota.']]) {
+      const refused = await donate('druh', wooden.id, gold, resource);
+      assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [409, 'not_enough', said]);
+    }
+    const answer = await donate('druh', wooden.id, 0, 700);
+    assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 300));
+    assert.deepEqual(answer.data.fromChest, { resource: { wood: 400 } });
+    assert.deepEqual(answer.data.buildings.find((one) => one.id === wooden.id).have, { gold: 100000, resource: 0, inChest: 100 });
+    assert.equal((await first("SELECT SUM(count) AS count FROM chest_goods WHERE good = 'wood'")).count, 100);
+    // What its own covers takes nothing out of the chest.
+    await setWallet('Druh', 100000, { wood: 50 });
+    assert.equal((await donate('druh', wooden.id, 0, 50)).data.fromChest, undefined);
+    assert.equal((await first("SELECT SUM(count) AS count FROM chest_goods WHERE good = 'wood'")).count, 100);
+  });
+
   test('nobody donates past the 30th, more than it holds, or to no technology; only the leaders mark', async () => {
     const refused = async (login, body, status, code) => {
       const answer = await as(login, 'POST', '/api/guild/laboratory/donate', body);

@@ -2091,7 +2091,7 @@
       "title": "Laboratorium Gildii",
       "intro": "Technologie dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na technologię, którą sam wybierzesz.",
       "how": [
-        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na technologię, którą sam wybierze. Wpłaty nie wracają, także po wyjściu z gildii.",
+        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na technologię, którą sam wybierze. Gdy zabraknie mu zasobów, resztę bierze ze Skrzyni Konta. Wpłaty nie wracają, także po wyjściu z gildii.",
         "Technologie przejmują poziomy dawnych budynków Siedziby: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii, a Tropienie po Domu Zwiadowców.",
         "Każda technologia rośnie od zera do {max}. poziomu, a Werbunek do {recruitMax}. Technologia wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
         "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",

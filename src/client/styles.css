@@ -60285,6 +60285,10 @@ a.wq-job:active .wq-job-art {
   display: block;
   font-size: 13px;
 }
+/* What a work brings its profession: the gain in one line, how it stands now beside it. */
+.wq-row--gain b {
+  flex: none;
+}
 .wq-details {
   display: grid;
   gap: 7px;

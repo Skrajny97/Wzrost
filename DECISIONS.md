@@ -25085,7 +25085,7 @@ Autor: „Skarżą się pojedynczy gracze, że na komputerze Wieże nie działaj
 2. **Teraz** przycisk, szansa wygranej i powód blokady stoją zaraz pod nazwą piętra, a przeciwnicy i łupy pod nimi. Na telefonie bez zmian: tam „Wejdź” jest w pasku nad wieżą.
 3. **Sprawdzone** prawdziwymi kliknięciami w Chrome, Firefoksie i silniku Safari, w oknach laptopów i komputerów: 1100 × 620, 1280 × 600, 1366 × 650, 1536 × 730 i 1920 × 950. W 0.8.101 „Wejdź” kończyło się na 803–877 px, więc w każdym z tych okien poza ostatnim było niewidoczne. Teraz kończy się na 313–333 px i wchodzi się nim wszędzie. Samouczek Wież i okna powiększone w przeglądarce (układ telefonu) też działają. Próbę powtarza `tools/towers-click.cjs` (`mount-films.yml`, `what: towers`, na gałęzi roboczej), a kolejności w kolumnie pilnuje `test/review-screens.test.js`.
 
-## Wieże i Skrytka Rdzenia w kafelkach (3811 i 3812, czekają na ocenę, 28.12.2026)
+## Wieże i Skrytka Rdzenia w kafelkach (3811 i 3812 przyjęte, 28.12.2026, od 0.8.103)
 
 Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. To dwa ostatnie miejsca, które zostały z zakładkami po 0.8.102.
 
@@ -25093,3 +25093,22 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 2. **Skrytka Rdzenia:** kieszenie jak w Skrzyni Konta (`pockets.js`), z czterema nowymi ikonami (`art/core-sizes`): skrzynka ze wszystkimi Artefaktami, a dalej trzy, dwa i jeden kryształ, tyle, ile gniazd zajmuje Artefakt. W kieszeni leżą takie same kafelki jak w Syntezie: rysunek żywiołu w ramce rzadkości, ulepszenie, gniazda i pasek wylosowanych wartości. W trybie uproszczonym pod kafelkiem stoi jeszcze, ile Artefakt doda Mocy, a najlepsze są pierwsze. W zwykłym trybie zostaje „Sortuj”.
 3. **Stuknięcie** otwiera kartę Artefaktu z gry, tę samą, co przy Artefaktach w gniazdach. Po „Ulepsz” karta zostaje otwarta także w Skrytce (wcześniej tak było tylko przy wchłoniętych).
 4. **Testy:** `test/review-screens.test.js`, `test/core-size-tabs-page.test.js`, `test/core-sort-upgrade-page.test.js`, `test/core-range-page.test.js`.
+
+## Laboratorium Gildii bierze zasoby ze Skrzyni Konta (28.12.2026, od 0.8.103)
+
+Gracz zapytał, czy wpłaty na ulepszenia Laboratorium mogą czerpać także ze Skrzyni Konta, a autor przekazał to do zrobienia.
+
+1. **Zasoby** na technologię idą najpierw z własnych, a to, czego brakuje, ze Skrzyni Konta, tą samą drogą co w Profesjach, Obozie i na Kowadle (`at-hand.js`). Kłódka postaci zamyka tę drogę tak samo jak tam.
+2. **Złoto** zostaje własne, jak wszędzie: złoto ze Skrzyni Konta trzeba najpierw wyjąć.
+3. **Na ekranie** przy zasobie stoi razem to, co postać ma, i to, co leży w Skrzyni Konta („800, w tym 500 ze Skrzyni Konta”), a szybkie kwoty i „Do poziomu” liczą jedno i drugie.
+4. **Test:** `test/guild-lab.test.js`.
+
+## Ile poziomu Profesji da praca (28.12.2026, od 0.8.103)
+
+Gracz poprosił, żeby przy wyborze pracy było widać, o ile wzrośnie Jubilerstwo albo Rolnictwo. Autor: „chodzi ile poziomu Profesji wzrośnie (żeby pokazywało jeśli wbije się kolejny poziom albo ile kolejnego poziomu Profesji procent wleci)”.
+
+1. **W kolejce zleceń** pod czasem pracy jest drugi wiersz z nazwą Profesji: teraz („teraz 12. poziom i 23%”) i co da ta praca („+35% poziomu” albo „wejdzie na 13. poziom”). Zmienia się razem z suwakiem.
+2. **Prace zamówione wcześniej** liczą się najpierw: gdy ta sama Profesja ma już coś w kolejce postaci albo Awatara, wiersz mówi „po kolejce 12. poziom i 70%”.
+3. **Na ekranach samych Profesji** i przy oprawianiu stoi to samo jednym zdaniem: „Rolnictwo: +35% poziomu.” albo „Rolnictwo wejdzie na 13. poziom.”
+4. **Liczba jest prawdziwa:** serwer podaje, ile więcej doświadczenia daje tydzień i poboczny Intelekt (`xpShare`), a resztę strona liczy tak jak serwer. Na najwyższym poziomie Profesji wiersza nie ma.
+5. **Test:** `test/work-queue-page.test.js`.

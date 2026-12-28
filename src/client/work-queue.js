@@ -11,7 +11,7 @@
 
 import { placeArt } from './art.js';
 import { h, icon } from './dom.js';
-import { countOf, formatMinutes, formatNumber, timeFormat } from './format.js';
+import { countOf, formatDecimal, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { hasMinigame, playMinigame } from './minigame.js';
 import { workFigure } from './scenes.js';
@@ -140,6 +140,54 @@ export function whenText(number, minutes) {
 export function startText(number) {
   const worker = workerState(number);
   return !worker.queued ? t('ruszy od razu') : worker.endsAt === null ? t('poczeka w kolejce') : t('ruszy o {at}', { at: clock(worker.endsAt) });
+}
+
+// What a work of `minutes` brings its profession (a player, and the author on 28.12.2026: „żeby
+// pokazywało jeśli wbije się kolejny poziom albo ile kolejnego poziomu Profesji procent
+// wleci”): a point of its XP a minute, with the week's share and a side Intelekt's
+// (`xpShare`), as workGains on the server counts it. `before`, how the profession stands once
+// everything of it ordered earlier is collected (`queued`, whether anything is), and `after`,
+// with this work too: the level and the part of the next one, from 0 to 1. Null at the top.
+export function professionGain(id, minutes, character = state.character) {
+  const { list, xpShare = 1 } = character.professions;
+  const profession = list.find((one) => one.id === id);
+  if (!profession?.xpToNext) return null;
+  const needs = (level) => (level * profession.xpToNext) / profession.level;
+  const worked = ({ level, xp }, work) => {
+    const next = { level, xp: xp + Math.round(work * xpShare) };
+    while (next.level < profession.maxLevel && next.xp >= needs(next.level)) {
+      next.xp -= needs(next.level);
+      next.level += 1;
+    }
+    return next;
+  };
+  const earlier = worksOf(character).filter((work) => professionOf(jobOf(work)) === id);
+  const before = earlier.reduce((stand, work) => worked(stand, work.minutes), { level: profession.level, xp: profession.xp });
+  if (before.level >= profession.maxLevel) return null;
+  const stand = ({ level, xp }) => ({ level, part: level < profession.maxLevel ? xp / needs(level) : 0 });
+  return { name: profession.name, queued: earlier.length > 0, before: stand(before), after: stand(worked(before, minutes)), part: Math.round(minutes * xpShare) / needs(before.level) };
+}
+// A part of a level in percent: "35", or "0,8" of a little.
+const partText = (part) => (part > 0 && part < 0.1 ? formatDecimal(Math.max(1, Math.round(part * 1000)) / 10) : formatNumber(Math.floor(part * 100)));
+// The same in the order's own row, how the profession stands beside it, and in a line of a
+// profession's own form; null at the top.
+export function gainRow(id, minutes) {
+  const gain = professionGain(id, minutes);
+  if (!gain) return null;
+  const { name, queued, before, after, part } = gain;
+  const stand = { level: before.level, percent: partText(before.part) };
+  return h(
+    'p',
+    { class: 'wq-row wq-row--gain' },
+    h('span', {}, name, h('small', { text: queued ? t('po kolejce {level}. poziom i {percent}%', stand) : t('teraz {level}. poziom i {percent}%', stand) })),
+    h('b', { text: after.level > before.level ? t('wejdzie na {level}. poziom', { level: after.level }) : t('+{percent}% poziomu', { percent: partText(part) }) }),
+  );
+}
+export function gainLine(id, minutes) {
+  const gain = professionGain(id, minutes);
+  if (!gain) return null;
+  const { name, before, after, part } = gain;
+  return after.level > before.level ? t('{name} wejdzie na {level}. poziom.', { name, level: after.level }) : t('{name}: +{percent}% poziomu.', { name, percent: partText(part) });
 }
 
 // The item a gem is set in, where the character still has it at hand, with
