@@ -222,3 +222,33 @@ console.log(`Gildie z mniej niż pięcioma grającymi: ${few(small.length)}, w n
   const can = (heals, guards) => few(guilds.filter((list) => list.some((row) => row.class === 'cleric' && heals.includes(row.line)) && list.some((row) => row.class === 'warrior' && guards.includes(row.line))).length);
   console.log(`  gildii z co najmniej trzema takimi osobami ${few(guilds.length)}: z kompletem ról dziś ${can(allHeal, allGuard)}, bez Inkwizytora ${can(['healer', 'priest', 'none'], allGuard)}, z samym Strażnikiem jako obrońcą ${can(['healer', 'priest', 'none'], ['guardian', 'none'])}`);
 }
+
+// The teams by who is in them, by the rules in force from 29 December (the author,
+// 28.12.2026: any five may set out, +50% with the roles, +100% with five classes, −25% for
+// each repeated form): those there now, and those that set out since, with how many won.
+{
+  const { teamMakeup, teamsOn } = await import('../src/engine/index.js');
+  const { content } = await import('../src/server/content.js');
+  const game = teamsOn('2026-12-29', content());
+  const kindOf = (people) => {
+    const { by, penalty } = teamMakeup(people, game);
+    return { kind: people.length < 5 ? (people.length < 2 ? 'jedna osoba' : 'od dwóch do czterech osób') : by === 'classes' ? 'pięć klas' : by === 'roles' ? 'z rolami' : 'inna piątka', penalty };
+  };
+  const KINDS = ['pięć klas', 'z rolami', 'inna piątka', 'od dwóch do czterech osób', 'jedna osoba'];
+  const told = (list) => KINDS.map((kind) => [kind, list.filter((one) => one.kind === kind)]).filter(([, found]) => found.length > 0);
+  const seats = await select('SELECT m.team_id AS team, c.class_id AS classId, c.evolution AS evolution FROM guild_team_members m JOIN characters c ON c.id = m.character_id');
+  const now = Object.values(Object.groupBy(seats, (row) => row.team)).map(kindOf);
+  console.log('');
+  console.log(`drużyny Bramy według składu: ${told(now).map(([kind, found]) => `${kind} ${few(found.length)}`).join(', ')}; z Karą ${few(now.filter((one) => one.penalty > 0).length)}`);
+  const went = (
+    await select(
+      "SELECT f.won AS won, f.state AS state, (SELECT json_group_array(json_object('classId', json_extract(one.value, '$.character.classId'), 'evolution', json_extract(one.value, '$.character.evolution'))) FROM json_each(f.crew) one) AS people FROM guild_fives f WHERE f.place > 999 AND f.day >= '2026-12-29' AND f.crew IS NOT NULL",
+    )
+  ).map((row) => ({ ...row, ...kindOf(JSON.parse(row.people)) }));
+  const wonOf = (list) => {
+    const home = list.filter((one) => one.state === 'home');
+    return home.length < LEAST ? `wróciło ${few(home.length)}` : `wróciło ${home.length}, wygrało ${Math.round((100 * home.filter((one) => one.won === 1).length) / home.length)}%`;
+  };
+  console.log(`wyprawy drużyn od 29.12: ${few(went.length)}`);
+  for (const [kind, found] of told(went)) console.log(`  ${kind}: ${few(found.length)}, ${wonOf(found)}; z Karą ${few(found.filter((one) => one.penalty > 0).length)}`);
+}
