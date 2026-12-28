@@ -34,6 +34,8 @@ const LOOKS = [
     .map((skin) => ({ skin, winter: false, named: (name) => `${skin}-${name}` })),
 ];
 const buildings = [...content.buildings, content.house.building];
+// The looks the whole house has from outside, but the plain one.
+const OUTSIDE = content.house.slots.find((slot) => !slot.room).looks.slice(1).map((look) => look.id);
 const topOf = (building) => building.beyond?.maxLevel ?? building.maxLevel;
 const decorations = Object.entries(content.winter.decorations);
 
@@ -67,14 +69,31 @@ describe('what the camp’s new board is drawn from', () => {
       drawn(`${prefix}string`, plan.string.slice(2));
       drawn(`${prefix}lights`, plan.lights.slice(2));
     }
-    // The looks sold for the house, in summer and under the snow.
-    assert.deepEqual(CAMP.outside, content.house.slots.find((slot) => !slot.room).looks.slice(1).map((look) => look.id));
-    for (const outside of CAMP.outside) {
-      CAMP.skins.own.looks.house.slice(1).forEach(([, , ...size], at) => {
-        for (const { named } of LOOKS.slice(0, 2)) drawn(named(`house-${at + 1}-${outside}`), size.slice(0, 2));
-      });
+    // The house in each of its looks from outside, wherever it is drawn plain.
+    assert.deepEqual(CAMP.outside, OUTSIDE);
+    for (const outside of OUTSIDE) {
+      for (const { skin, named } of LOOKS) {
+        CAMP.skins[skin].looks.house.slice(1).forEach(([, , ...size], at) => drawn(named(`house-${at + 1}-${outside}`), size.slice(0, 2)));
+      }
     }
     assert.deepEqual(readdirSync(ART).map((file) => file.replace(/\.png$/, '')).sort(), [...known].sort());
+  });
+
+  // A rule of the author for every building of the camp, 28.12.2026: „Tylko jeszcze
+  // wersja pod Obóz przyszłości i Stary Obóz są potrzebne i trzeba te zasadę dopisać pod
+  // każdy budynek Obozu jak coś się z zewnątrz ma zmieniać”.
+  test('what changes on a building from outside is drawn on every board of the camp: the new one, the camp of the future and the old one, at every level', () => {
+    const changed = readdirSync(ART)
+      .map((file) => file.replace(/\.png$/, ''))
+      .filter((name) => !name.endsWith('-snow') && buildings.some(({ id }) => new RegExp(`^${id}-\\d+-[a-z]`).test(name)));
+    const levels = Array.from({ length: content.house.building.maxLevel }, (_, at) => at + 1);
+    assert.deepEqual(changed.filter((name) => name.startsWith('house-')).sort(), levels.flatMap((level) => OUTSIDE.map((look) => `house-${level}-${look}`)).sort());
+    for (const name of changed) {
+      const plain = /^.*?-\d+/.exec(name)[0];
+      // Each in the box of the plain one, so that it stands where that one does.
+      for (const { named } of LOOKS) assert.deepEqual(sizeOf(named(name)), sizeOf(named(plain)), named(name));
+      assert.deepEqual(sizeOf(`../camp/${name}`), sizeOf(`../camp/${plain}`), `${name} on the old board`);
+    }
   });
 
   test('every building of the game has its place, an empty one too, and a look for each of its levels', async () => {
@@ -136,8 +155,8 @@ describe('how a camp is painted', () => {
     const of = camp({ buildings: [standing(9, { id: 'campfire' }), standing(4, { id: 'sawmill', underway: true }), standing(0, { id: 'quarry' }), standing(2, { id: 'house', outside: 'red' })] });
     assert.deepEqual(names(of), ['plot', 'sawmill-2', 'scaffold-2', 'house-2-red', 'campfire-3']);
     assert.deepEqual(names({ ...of, winter: true }), ['plot-snow', 'sawmill-2-snow', 'scaffold-2-snow', 'house-2-red-snow', 'lights', 'campfire-3-snow']);
-    // In the look of the whole camp the house has that look, whatever is bought for it.
-    assert.deepEqual(names({ ...of, style: 'future', winter: true }), ['future-plot', 'future-sawmill-2', 'future-scaffold-2', 'future-house-2', 'future-lights', 'future-campfire-3']);
+    // The look of the whole camp draws the one bought for the house in its own way.
+    assert.deepEqual(names({ ...of, style: 'future', winter: true }), ['future-plot', 'future-sawmill-2', 'future-scaffold-2', 'future-house-2-red', 'future-lights', 'future-campfire-3']);
     // A look the board has not keeps the camp's own.
     assert.deepEqual(names({ ...of, style: 'some-other' }), names(of));
   });
@@ -283,7 +302,7 @@ describe('the camp’s screen with the new board', () => {
     character.camp.cornerstone.fortress = { stands: true };
     const container = await open();
     const drawn = painted(container);
-    assert.deepEqual([drawn[0], drawn.includes('future-lights'), drawn.includes('future-house-3')], ['future-ground-fort', true, true]);
+    assert.deepEqual([drawn[0], drawn.includes('future-lights'), drawn.includes('future-house-3-thatch')], ['future-ground-fort', true, true]);
     assert.ok(drawn.slice(1).every((name) => name.startsWith('future-')), String(drawn));
   });
 
@@ -363,7 +382,7 @@ describe('the camp’s screen with the new board', () => {
     // The chest and the Zbieracz have links of their own there.
     assert.deepEqual(seen.names, [['Tartak6', '#/oboz/sawmill'], ['Ognisko6', '#/oboz/campfire'], ['Kowadło', '#/oboz/anvil'], ['Kwatery2', '#/oboz/quarters'], ['Chata3', '#/chata'], ['Kamień węgielny', null]]);
     assert.deepEqual([byClass(container, 'camp-chest').length, byClass(container, 'camp-collector--drawn').length, byClass(container, 'camp-collector').length], [1, 0, 1]);
-    assert.match(svg(link(container, 'house'), 'camp-plot-art'), /href="\/art\/camp\/house-3\.png"/);
+    assert.match(svg(link(container, 'house'), 'camp-plot-art'), /href="\/art\/camp\/house-3-thatch\.png"/);
     // Larger than the others, and all of it on the board.
     const [house, mill] = ['house', 'sawmill'].map((id) => link(container, id).parentElement.style);
     assert.ok(parseFloat(house.width) > parseFloat(mill.width) && parseFloat(house.left) + parseFloat(house.width) < 100 && parseFloat(house.top) < 100);
@@ -395,8 +414,12 @@ describe('the camp’s screen with the new board', () => {
   test('a building’s own screen shows it as the old board does, the Chata too', async () => {
     state.character.campStyle = 'old';
     const own = await open({ building: 'house' });
-    assert.match(svg(byClass(own, 'building-art')[0], 'camp-plot-art'), /\/art\/camp\/house-3\.png/);
+    assert.match(svg(byClass(own, 'building-art')[0], 'camp-plot-art'), /\/art\/camp\/house-3-thatch\.png/);
     assert.equal(own.find((one) => one.tagName === 'CANVAS').length, 0);
+    // The plain one, once nothing is worn on it.
+    mounted.unmount();
+    state.houseNews.look = null;
+    assert.match(svg(byClass(await open({ building: 'house' }), 'building-art')[0], 'camp-plot-art'), /\/art\/camp\/house-3\.png/);
   });
 
   test('without the switch the camp keeps its old board, the Chata on it; in the look of the camp of the future, with no place for it there, a row leads to it', async () => {

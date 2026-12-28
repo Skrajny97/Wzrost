@@ -12,7 +12,6 @@ import { CAMP } from './camp-board-plan.js';
 import { buildingTier } from './camp-art.js';
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
-import { desktopLayout } from './layout-mode.js';
 import { fitBoard, paintPieces, pictureFrom, pixelScene, sized } from './pixel-scene.js';
 
 const fileOf = (name) => `/art/camp-board/${name}.png`;
@@ -31,8 +30,9 @@ function lookOf(camp, { id, level = 1, look = null }) {
   const wanted = level < 1 ? 0 : id === 'house' ? level : (look ?? buildingTier(level));
   return Math.min(wanted, looks.length - 1);
 }
-// The look bought for the house shows in the camp's own look, which alone draws it.
-const fileName = (camp, { id, outside }, look) => (look === 0 ? 'plot' : `${id}-${look}${skinOf(camp) === 'own' && CAMP.outside.includes(outside) ? `-${outside}` : ''}`);
+// The look of the house from outside shows in every look of the camp: each draws it
+// in a way of its own.
+const fileName = ({ id, outside }, look) => (look === 0 ? 'plot' : `${id}-${look}${CAMP.outside.includes(outside) ? `-${outside}` : ''}`);
 
 // Whether the board has a place for a building.
 export const onBoard = (id) => Object.hasOwn(CAMP.skins.own.looks, id);
@@ -59,7 +59,7 @@ export function raisedOver(camp, building) {
 function piecesOf(camp, building) {
   const look = lookOf(camp, building);
   const [x, y, columns, rows, before] = planOf(camp).looks[building.id][look];
-  const own = [nameIn(camp, fileName(camp, building, look)), x, y, columns, rows];
+  const own = [nameIn(camp, fileName(building, look)), x, y, columns, rows];
   if (!building.underway) return [own];
   const [wide, high] = planOf(camp).scaffolds[before - 1];
   return [own, [nameIn(camp, `scaffold-${before}`), x + Math.floor(columns / 2) - Math.floor(wide / 2), y + rows - high, wide, high]];
@@ -142,11 +142,10 @@ export function buildingAlone(camp, building) {
   return alone(pieces, box, { times: Math.max(1, Math.min(Math.round(2 * screenPixels()), Math.floor(across / box[2]))) });
 }
 
-/** The house where it stands in the camp, on its ground: for the window that picks its look, as large as there is room for `across`, with the list of the looks still in sight under it. */
+/** The house where it stands in the camp, on its ground, in the look of the camp worn: for the window that picks its look, as large as there is room for `across` and `down` the page. */
 const YARD = [188, 216, 164, 142];
-export function houseInCamp(camp, house, across) {
+export function houseInCamp(camp, house, { across, down }) {
   const [, , columns, rows] = YARD;
-  const down = (desktopLayout() ? 0.4 : 0.36) * window.innerHeight;
   const times = Math.max(1, Math.floor(Math.min(across / columns, down / rows) * screenPixels()));
   return alone([[groundOf(camp), 0, 0], ...piecesOf(camp, { ...house, id: 'house' })], YARD, { times });
 }

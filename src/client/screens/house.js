@@ -16,6 +16,7 @@
 
 import { materialSprite, resourceArt, timePointsArt } from '../art.js';
 // [Nowy Obóz]
+import { houseOnGlade } from '../camp-art.js';
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
 import { constructionPanel, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
@@ -32,8 +33,11 @@ import { decorWindow, giftDot } from '../house-decor.js';
 import { housePicture, houseScene } from '../house-scene.js';
 import { wallParts } from '../house-wall.js';
 import { t } from '../i18n.js';
-import { onLayoutChange } from '../layout-mode.js';
+import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { acornChip } from '../oak.js';
+// [Nowy Obóz]
+import { oldBoards } from '../old-boards.js';
+// [/Nowy Obóz]
 import { playSound } from '../sound.js';
 import { call, costShortfall, serverNow, state, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
@@ -278,8 +282,9 @@ function mountOwn(container) {
   }
 
   // What a look changes: its room or, for one of the whole house, the house where
-  // it stands in the camp (camp-board.js), without the snow that would cover its
-  // roof, and without that board the whole of it cut open.
+  // it stands in the camp the character has, in the look of the camp worn and on the
+  // old boards too, without the snow that would cover its roof; and without the new
+  // board the whole of it cut open.
   function pictureOfLook(roomId) {
     // [Nowy Obóz]
     if (!roomId && state.content.campBoard) return pictureInCamp();
@@ -295,7 +300,11 @@ function mountOwn(container) {
       const frame = element.parentElement;
       if (!frame) return;
       const { paddingLeft, paddingRight } = getComputedStyle(frame);
-      fill(element, houseInCamp({ level: state.character.camp.level.level }, { level: house.level, outside: drawn(over).looks[WHOLE] }, frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)));
+      // With the list of the looks still in sight under it.
+      const room = { across: frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), down: (desktopLayout() ? 0.4 : 0.36) * window.innerHeight };
+      const { camp, campStyle } = state.character;
+      const shown = { level: house.level, outside: drawn(over).looks[WHOLE] };
+      fill(element, oldBoards() ? houseOnGlade(camp.level.level, shown, room) : houseInCamp({ level: camp.level.level, style: campStyle }, shown, room));
     }
     pictures.push({ element, draw: () => draw() });
     return { element, draw };
@@ -489,9 +498,6 @@ function mountOwn(container) {
       piece.element,
       several && tabs,
       list,
-      // [Nowy Obóz]
-      !roomId && state.content.campBoard && state.character.campStyle && h('p', { class: 'house-note', text: t('Twój Obóz ma teraz inny wygląd i Chata na planszy do niego pasuje. Ten wybrany tutaj zobaczysz w zwykłym Obozie.') }),
-      // [/Nowy Obóz]
       h('p', { class: 'house-note', text: t('Każdy kupiony wygląd na stałe podnosi Wystrój.') }),
     );
     showSlot(slotId);

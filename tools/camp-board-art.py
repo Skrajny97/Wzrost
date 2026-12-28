@@ -88,10 +88,12 @@ def drawn_in(plan, art, skin):
             boxes.append(box(name, image, middle, foot, 0 if name in plan['flat'] else plan['lift'][at]))
             if look['level'] > 0:
                 boxes[-1].append(before(name))
-            if plain and building == plan['outside']['building']:
+            if building == plan['outside']['building']:
                 for other in plan['outside']['looks']:
+                    if not plain and opened(f"{own['folder']}{name}-{other}") is None:
+                        raise SystemExit(f"no drawing of {own['folder']}{name}-{other}: what changes on a building from outside shows in every look of the camp")
                     if save(f'{name}-{other}').size != image.size:
-                        raise SystemExit(f'{name}-{other}: another size than the plain one')
+                        raise SystemExit(f"{own['folder']}{name}-{other}: another size than the plain one")
             if building == 'campfire':
                 fires.append(glow(name, boxes[-1]))
         looks[building] = boxes
@@ -161,7 +163,7 @@ def main():
         f"  heights: {line(dict(camp=plan['heights']['camp'], fortress=plan['heights']['stronghold']))},",
         "  // The ground at each look of the camp's level, the Warownia's last.",
         f'  grounds: {js(GROUNDS)},',
-        '  // The looks of the house from outside, but the plain one.',
+        '  // The looks of the house from outside, but the plain one, each in every look of the camp.',
         f"  outside: {js(plan['outside']['looks'])},",
         "  // The lamps on winter's string: the middle of each and its colour.",
         f'  lamps: {js(lamps)},',

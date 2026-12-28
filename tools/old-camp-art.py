@@ -3,7 +3,9 @@
     python3 -I tools/old-camp-art.py
 
 Its five drawings, one for each of its levels: PixelLab's sketches (art/prompts.json, kind fortress, house-1 to house-5; the ones
-taken are in art/references/fortress), touched up and cut to their outline, into src/client/art/camp.
+taken are in art/references/fortress), touched up and cut to their outline, into src/client/art/camp. And each of them in every look
+the house has from outside (data/house.json, the slot of the whole house), house-<level>-<look>.png in the same folder: drawn over
+the finished ones, so they only have to fit the box of the plain one, and stand where it stands.
 
 And the ground under it: the old boards had no place left for one more building, so each of them, with the Osada and the Warownia's,
 under snow and without, gets a strip of glade more below the row of the Kwatery, as the Osada's strip once came below the Magazyn's
@@ -13,6 +15,7 @@ seams follow the grass, the fence and the leaves: src/client/art/board-home, boa
 The look's picture on the shop's tile, src/client/art/camp-board/style-old.png, is a piece of that board taken from the game by day,
 without the names: columns 96 to 342 and rows 206 to 575 of its units."""
 
+import json
 import os
 
 import numpy as np
@@ -91,6 +94,18 @@ def houses():
         print(f'camp/house-{level}.png', image.size)
 
 
+def looks():
+    slots = json.load(open(os.path.join(ROOT, 'data', 'house.json'), encoding='utf8'))['slots']
+    for look in next(slot for slot in slots if 'room' not in slot)['looks'][1:]:
+        for level in range(1, 6):
+            name = f"house-{level}-{look['id']}.png"
+            image = Image.open(os.path.join(SKETCHES, name)).convert('RGBA')
+            if image.size != Image.open(os.path.join(CLIENT, 'camp', f'house-{level}.png')).size:
+                raise SystemExit(f'{name}: another size than the plain one')
+            image.save(os.path.join(CLIENT, 'camp', name), optimize=True)
+            print(f'camp/{name}', image.size)
+
+
 # ---- The ground ----
 
 # The strip's rows, the row of the picture it comes in at, and how many rows around that one a seam may wander through.
@@ -154,4 +169,5 @@ def grounds():
 
 if __name__ == '__main__':
     houses()
+    looks()
     grounds()

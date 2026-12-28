@@ -198,6 +198,7 @@ test('every sprite on the list has its file at its size, and every class has its
   const { classArtIds } = await import('../src/client/class-art.js');
   const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
   const looks = data('appearances').map((look) => look.id);
+  const outside = data('house').slots.find((slot) => !slot.room).looks.slice(1).map((look) => look.id);
   const outfits = data('cosmetics').items.filter((item) => item.kind === 'outfit').map((item) => ({ id: item.look }));
   const companionLooks = [
     ...data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
@@ -303,11 +304,11 @@ test('every sprite on the list has its file at its size, and every class has its
     'board-fortress-future': ['fortress'],
     // The camp's buildings at their three looks, a fourth for those that go
     // on to level 20 in the Warownia (beyond, 618), the Chata at each of its
-    // levels, the Kamień węgielny Warowni and the Zbieracz Systemu's icon
+    // levels in each of its looks, the Kamień węgielny Warowni and the Zbieracz Systemu's icon
     // (data/camp.json).
     camp: [
       ...data('buildings').flatMap((building) => [1, 2, 3, ...(building.beyond ? [4] : [])].map((tier) => `${building.id}-${tier}`)),
-      ...Array.from({ length: data('house').building.maxLevel }, (_, index) => `house-${index + 1}`),
+      ...Array.from({ length: data('house').building.maxLevel }, (_, index) => index + 1).flatMap((level) => [`house-${level}`, ...outside.map((look) => `house-${level}-${look}`)]),
       ...(data('camp').cornerstone ? ['cornerstone-1'] : []),
       data('camp').collector.art,
     ],
