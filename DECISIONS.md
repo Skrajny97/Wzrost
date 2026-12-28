@@ -24571,4 +24571,6 @@ Autor przekazał pomysł gracza (27.12.2026): „Proponuje dodać jakieś wewnę
 
 **Wyłączenie flagi** chowa Forum: ogłoszenia działają jak przed nim, a wpisy czekają w bazie.
 
+**Wydanie:** 0.8.98 nie wyszła osobno. Wszystko z niej („Stary Obóz”, gwiazdki, ekran w użyciu i Szklarnia) weszło do gry razem z Forum jako 0.8.99, 28.12.2026 rano, na słowo autora: „tak wypychaj”.
+
 **Testy:** `test/guild-forum.test.js` (prawa, zasady, granice, dawne ogłoszenia, kropki, moderacja, odejścia, dwie ręce naraz, wiersze z bazy, dwa serwery), `test/guild-forum-page.test.js` (strona), `tools/guild-forum-shots.cjs` (obrazki prawdziwych ekranów) i `tools/layout-check.cjs`.
