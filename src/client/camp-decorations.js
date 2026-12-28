@@ -231,20 +231,20 @@ async function buyDecoration(button, decoration, words) {
   });
 }
 
-// The same cards in the Sklep Systemu's tab Obóz (screens/shop.js; the
-// author, 13.12.2026: „oczywiście nowy wyglad obozu do kupienia w Sklepie
-// Systemu?”), bought and switched on there as here.
-export function campStylesList(character) {
-  const words = state.content?.winter?.texts;
-  return words ? stylesPart(character, words) : null;
+// The looks of the whole camp: its own first, then those of the Sklep
+// Systemu, each with a picture of the camp in it; the same cards open in the
+// Sklep Systemu's part Obóz (screens/shop.js; the author, 13.12.2026:
+// „oczywiście nowy wyglad obozu do kupienia w Sklepie Systemu?”), bought and
+// switched on there as here.
+function stylesPart(character) {
+  return h('ul', { class: 'camp-style-list' }, campStyles(character).map((style) => campStyleCard(style, character)));
 }
 
-// The looks of the whole camp: its own first, then those of the Sklep
-// Systemu, each with a picture of the camp in it.
-function stylesPart(character, words) {
+export function campStyles(character) {
+  const words = state.content?.winter?.texts;
+  if (!words) return [];
   const styles = (state.content?.cosmetics?.items ?? []).filter((item) => item.kind === 'campStyle' && inShop(item, character));
-  const plain = { id: null, look: 'plain', name: words.stylePlain, description: words.stylePlainLine };
-  return h('ul', { class: 'camp-style-list' }, [plain, ...styles].map((style) => campStyleCard(style, character)));
+  return [{ id: null, kind: 'campStyle', look: 'plain', name: words.stylePlain, description: words.stylePlainLine }, ...styles];
 }
 
 // A look of the camp's card, here and in the Sklep Systemu's „Limitowane”
@@ -258,7 +258,7 @@ export function campStyleCard(style, character) {
 }
 
 // A piece of the camp's board in a look of the whole of it.
-function stylePicture(look) {
+export function stylePicture(look) {
   // [Nowy Obóz]
   if (state.content.campBoard) return styleFile(look);
   // [/Nowy Obóz]

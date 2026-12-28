@@ -38,8 +38,8 @@
 // large (epic-card.js).
 // [/Epickie skórki]
 
-import { formShown, mountArt, walkerSheet } from '../art.js';
-import { campStyleCard, campStylesList } from '../camp-decorations.js';
+import { formShown, mountArt, shopArt, walkerSheet } from '../art.js';
+import { campStyleCard, campStyles, stylePicture } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 // [Epickie skórki]
@@ -54,13 +54,15 @@ import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
+import { partRow } from '../part-row.js';
 import { ownPets, petPicker } from '../pet-picker.js';
 import { inIosApp, offersStore } from '../native-app.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
+import { pocketRow } from '../pockets.js';
 import { systemPoints } from '../quests.js';
 import { SHOP_VIEW, spaceOffers } from '../space-offers.js';
 import { call, state } from '../state.js';
-import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, lockLabel, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { bandPrint, isBand } from '../trail-bands.js';
 // [Autorski Wgląd]
 import { insightDoor } from './insight-pass.js';
@@ -238,6 +240,7 @@ export function mountShop(container, { params }) {
         icon(SYSTEM_POINTS_ICON, { size: 20 }),
         h('span', { text: t('Punkty Systemu:') }),
         h('strong', { text: formatNumber(character.systemPoints) }),
+        howItWorks(null, [h('p', { class: 'muted', text: texts.lead }), texts.rules].flat()),
       ),
       paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
       // Google Play's rules: in the app no word of another way of paying.
@@ -245,28 +248,20 @@ export function mountShop(container, { params }) {
       // [Autorski Wgląd]
       door,
       // [/Autorski Wgląd]
-      howItWorks(texts.lead, texts.rules),
-      h(
-        'div',
-        { class: 'shop-sections', role: 'group', 'aria-label': t('Działy Sklepu Systemu') },
-        (limited.length > 0 || lowered.length > 0) && h('div', { class: 'segmented shop-limited' }, limited.length > 0 && limitedButton(), lowered.length > 0 && loweredButton()),
-        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED && each !== LOWERED).map(tabButton)),
-      ),
+      h('div', { class: 'shop-sections' }, topRow(limited, lowered), partsRow(tabs.filter((each) => each !== LIMITED && each !== LOWERED), items, character)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
-      skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
+      skins && sidesRow(looks, sold, open, character),
       pets && picker.element,
       pets && sold.length > 0 && h('h2', { class: 'shop-more', text: t('Do kupienia') }),
-      tab.kind === 'campStyle' && campStylesList(character),
-      tab.kind !== 'campStyle' &&
-        (!skins || side) &&
+      (!skins || side) &&
         h(
           'ul',
-          { class: 'shop-items' },
+          { class: 'shop-goods' },
           tab.kind === 'space'
-            ? spaceOffers(character).map((offer) => spaceCard(offer, character))
+            ? spaceOffers(character).map((offer) => spaceTile(offer, character))
             : side === 'free'
-              ? looks.map((look) => formCard(look, character))
-              : sold.map((item) => (item.kind === 'campStyle' ? campStyleCard(item, character) : card(item, character))),
+              ? looks.map((look) => formTile(look, character))
+              : (tab.kind === 'campStyle' ? campStyles(character) : sold).map((item) => itemTile(item, character)),
         ),
     );
     if (pointed) showPointed();
@@ -303,64 +298,99 @@ export function mountShop(container, { params }) {
     history.replaceState(history.state, '', each === first ? HOME : `${HOME}/${each.id}`);
     render();
   }
-  const tabButton = (each) => h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': each === tab, text: t(each.name), onClick: () => openTab(each) });
+  // „Limitowane” and „Przecenione” over the other parts, each as a picture while it has
+  // something, with a dot while some of it is new to the player.
+  const topRow = (limited, lowered) =>
+    (limited.length > 0 || lowered.length > 0) &&
+    partRow(
+      [
+        limited.length > 0 && { id: LIMITED.id, name: t(LIMITED.name), art: 'shop-limited', count: limited.length, dot: limitedNews() ? t('nowe przedmioty') : null },
+        lowered.length > 0 && { id: LOWERED.id, name: t(LOWERED.name), art: 'shop-lowered', count: lowered.length, dot: loweredNews() ? t('nowe obniżki') : null },
+      ].filter(Boolean),
+      { open: tab.id, label: t('Działy Sklepu Systemu'), onPick: (id) => openTab(id === LIMITED.id ? LIMITED : LOWERED) },
+    );
 
-  // „Limitowane” across the top, in gold, with a dot while some of its goods
-  // are new to the player (another tab opened first, by its address).
-  function limitedButton() {
-    const fresh = limitedNews();
+  // The other parts, a pocket each with how many goods it has for the character.
+  const partsRow = (tabs, items, character) =>
+    pocketRow({
+      pockets: tabs.map((each) => {
+        const count = each.kind === 'space' ? spaceOffers(character).length : items.filter((item) => item.kind === each.kind && inShop(item, character)).length + (each.kind === 'outfit' ? (character.formLooks ?? []).length : 0);
+        return { id: each.id, name: t(each.name), art: () => shopArt(each.kind), count: formatNumber(count), words: formatNumber(count) };
+      }),
+      chosen: tab.id,
+      label: t('Działy Sklepu Systemu'),
+      look: 'shop-pockets',
+      named: true,
+      onPick: (id) => openTab(TABS.find((each) => each.id === id)),
+    });
+
+  // A good as a tile: its picture, its name, and its price or that the character has it; a tap
+  // opens its card in a window.
+  function goodTile({ id, art, name, worn = false, owned = false, until = null, price = null, pointed: marked = false }, open) {
+    const state_ = worn ? t('W użyciu') : owned ? t('Masz') : null;
     return h(
-      'button',
-      {
-        type: 'button',
-        class: `segmented-option${fresh ? ' shop-limited--ready' : ''}`,
-        'aria-pressed': tab === LIMITED,
-        'aria-label': fresh ? t('Limitowane, nowe przedmioty') : null,
-        onClick: () => openTab(LIMITED),
-      },
-      icon('hourglass', { size: 16 }),
-      h('span', { text: t(LIMITED.name) }),
+      'li',
+      {},
+      h(
+        'button',
+        { type: 'button', class: ['shop-good', worn && 'shop-good--worn', marked && 'shop-item--pointed'].filter(Boolean).join(' '), 'data-good': id, onClick: open },
+        h('span', { class: 'shop-good-art' }, art),
+        h('span', { class: 'shop-good-name', text: name }),
+        until,
+        state_ ? h('span', { class: 'shop-good-state' }, icon('check', { size: 14 }), state_) : h('span', { class: 'shop-price' }, price),
+      ),
     );
   }
+  const windowOf = (content) => openSheet(h('ul', { class: 'shop-items shop-items--one' }, content));
 
-  // „Przecenione” beside it, or across the top alone, with a dot while a
-  // Friday's goods are new to the player.
-  function loweredButton() {
-    const fresh = loweredNews();
-    return h(
-      'button',
+  function itemTile(item, character) {
+    const owned = item.id === null || character.cosmetics.owned.includes(item.id);
+    const sale = owned ? null : saleOf(item.id);
+    return goodTile(
       {
-        type: 'button',
-        class: `segmented-option${fresh ? ' shop-limited--ready' : ''}`,
-        'aria-pressed': tab === LOWERED,
-        'aria-label': fresh ? t('Przecenione, nowe obniżki') : null,
-        onClick: () => openTab(LOWERED),
+        id: item.id,
+        art: item.living ? preview({ ...item, living: false }, character) : item.kind === 'campStyle' ? campStylePicture(item) : preview(item, character),
+        name: item.name,
+        owned,
+        worn: (character.cosmetics[item.kind] ?? null) === item.id,
+        until: item.id !== null && limitedLabel(item, owned),
+        price: [icon(SYSTEM_POINTS_ICON, { size: 15 }), priceWas(sale), h('span', { text: t('{price} PS', { price: formatNumber(sale?.was ? sale.price : priceOf(item)) }) }), priceLowest(sale, 'span')],
       },
-      icon('tag', { size: 16 }),
-      h('span', { text: t(LOWERED.name) }),
+      () => windowOf(item.kind === 'campStyle' ? campStyleCard(item, character) : card(item, character)),
     );
   }
+  const formTile = (look, character) => {
+    const current = look.id === (character.evolution?.current?.id ?? null);
+    const worn = current ? !character.cosmetics.outfit && !character.cosmetics.form : character.cosmetics.form === look.id;
+    const { frame, background, aura, pet } = character.cosmetics;
+    return goodTile({ id: look.id, art: portraitBox({ ...characterLook(character), evolution: formShown({ classId: character.classId, form: look.id }), outfit: null }, { frame, background, aura, pet }, 'shop-preview'), name: look.name, owned: true, worn }, () => windowOf(formCard(look, character)));
+  };
+  const spaceTile = (offer, character) =>
+    goodTile(
+      { id: offer.kind, art: h('img', { src: `/${offer.art}`, alt: '', width: 32, height: 32, class: 'sprite shop-good-icon' }), name: offer.name, owned: offer.has, price: [icon(SYSTEM_POINTS_ICON, { size: 15 }), h('span', { text: t('{price} PS', { price: formatNumber(offer.price) }) })], pointed: offer.kind === pointed },
+      () => windowOf(spaceCard(offer, character)),
+    );
+  const campStylePicture = (item) => h('img', { src: stylePicture(item.look), alt: '', width: 96, height: 144, decoding: 'async', draggable: 'false' });
 
-  // „Darmowe” or „Płatne” in the tabs' look: a tap shows its list, the other
-  // one's in its place; one with nothing for the character stays off, with
-  // why under its name, as a locked part of the Walka (combat-modes.js).
-  const sideButton = (each, open) =>
-    h(
-      'button',
+  // „Darmowe” and „Płatne” as the character itself, in the look its evolution gave it last
+  // and in the first outfit there is; a tap shows its list, the other one's in its place. One
+  // with nothing for the character says why (1412).
+  const sidesRow = (looks, sold, open, character) => {
+    const { frame, background, aura, pet } = character.cosmetics;
+    const own = characterLook(character);
+    const shown = { free: { ...own, outfit: null }, paid: { ...own, outfit: sold[0]?.id ?? null } };
+    return partRow(
+      SIDES.map((each) => ({ id: each.id, name: t(each.name), figure: () => portraitBox(shown[each.id], { frame: null, background, aura, pet }, 'part-row-figure'), count: each.id === 'free' ? looks.length : sold.length, off: open[each.id] ? null : t(each.none) })),
       {
-        type: 'button',
-        class: 'segmented-option',
-        'data-side': each.id,
-        'aria-pressed': side === each.id,
-        disabled: !open,
-        onClick: () => {
-          side = each.id;
+        open: side,
+        label: t('Skórki darmowe i płatne'),
+        onPick: (id) => {
+          side = id;
           render();
         },
       },
-      t(each.name),
-      !open && [' ', each.lock ? lockLabel(t(each.none)) : h('span', { class: 'lock-label', text: t(each.none) })],
     );
+  };
 
   // A Rozszerzenie (space-offers.js): the places now and after it, or as
   // bought, and for the Profesje's queue how many hours ahead it goes; the

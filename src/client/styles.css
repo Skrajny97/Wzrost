@@ -33069,6 +33069,145 @@ p.gmap-sheet-line {
   list-style: none;
 }
 
+/* The Sklep Systemu in tiles: a good's picture, its name and its price, two in a row on a
+   phone; its card opens in a window. */
+.bag-pockets.shop-pockets {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (min-width: 620px) {
+  .bag-pockets.shop-pockets {
+    grid-template-columns: repeat(var(--pockets), minmax(0, 1fr));
+  }
+}
+
+.shop-sections {
+  display: grid;
+  gap: 12px;
+}
+.shop-pockets .bag-pocket-name {
+  font-size: clamp(10.4px, 2.85vw, 12px);
+  letter-spacing: -0.01em;
+}
+
+.shop-points > .how {
+  margin-left: auto;
+}
+
+/* The good's card in its window: the window is its frame, and the cross has its corner. */
+.shop-items--one > li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.shop-items--one :is(.shop-item-name, .camp-style-name) {
+  padding-right: 44px;
+  font-size: 20px;
+}
+
+.shop-items--one .shop-item-text > .button,
+.shop-items--one .camp-style-action {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+}
+
+.shop-pockets .bag-pocket-art,
+.shop-pockets .shop-part-art {
+  width: 40px;
+  height: 40px;
+}
+
+.shop-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 168px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-good {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(10, 8, 6, 0.45);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shop-good--worn {
+  border-color: var(--system-line);
+}
+
+.shop-good-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 160px;
+}
+
+.shop-good-art > img {
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.shop-good > .shop-until {
+  font-size: 12px;
+  text-align: left;
+}
+
+.shop-good .price-lowest {
+  flex: 0 0 100%;
+  text-align: center;
+}
+
+.part-row-figure {
+  width: 100%;
+}
+
+.part-row-off {
+  font-size: 12px;
+}
+
+.shop-good-icon {
+  width: 96px;
+  height: 96px;
+}
+
+.shop-good-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.shop-good > .shop-price {
+  justify-content: center;
+  margin-top: auto;
+}
+
+.shop-good-state {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: auto;
+  color: var(--leaf);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
 /* "Kup Punkty Systemu" by the points (screens/shop.js) and the page of the
    points bought for money (screens/shop-points.js): the packs two to a row,
    the two ticks, the button that buys and pays, the rules, the purchases. */
