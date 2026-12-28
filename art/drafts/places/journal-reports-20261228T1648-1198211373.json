@@ -1,0 +1,14 @@
+{
+  "id": "journal-reports",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, an adventurer's thick leather journal lying open on a wooden table in a tent at night, a small drawn map with a dotted path and a red cross on its left page and a sketch of a wolf's paw print on its right page, a feather quill in an ink pot, a dagger, a few gold coins and one burning candle around it, warm candle light on dark wood, the open journal big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

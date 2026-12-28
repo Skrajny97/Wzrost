@@ -1,0 +1,14 @@
+{
+  "id": "news-big",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a town herald's place at dusk: a big parchment proclamation with a large red wax seal and blank lines nailed to a wooden post board, a brass signal horn with a red ribbon hanging beside it and a burning lantern, dark blue evening sky and roofs of wooden houses behind, warm lantern light, the big sealed proclamation big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

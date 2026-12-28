@@ -1,0 +1,14 @@
+{
+  "id": "journal-system",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a big glowing cyan hexagonal crystal floating above an old stone pedestal in a dark ruined temple, thin rings of cyan light and small glowing hexagons around it, moss on the cracked stones, faint blue mist on the floor, cold cyan light in deep darkness, the hexagonal crystal big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

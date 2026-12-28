@@ -1,0 +1,14 @@
+{
+  "id": "news-all",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, a wooden writing desk with many small rolled scrolls, folded letters and little notes tied with string stacked in the pigeonholes of an old wooden letter rack, a brass bell and an ink pot in front of it, one burning candle, warm candle light on dark wood, the letter rack full of scrolls big and in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/community-ranking.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
