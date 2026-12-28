@@ -13,6 +13,7 @@ import { atticFind, atticItem, atticItemChance, houseItem, workHour } from '../s
 import { exchangeDrops, exchangeGrowth, gatheredInDay, goodGold, guestOf, guestsADay, knownGoods, withGuests } from '../src/engine/house-guests.js';
 import {
   beginBuild,
+  buildSkipped,
   buildBlock,
   cellarKeeps,
   dayPoints,
@@ -133,6 +134,17 @@ describe('the rooms', () => {
     assert.deepEqual([levelOf(at(endsAt - 1), 'main', content), levelOf(at(endsAt), 'main', content), at(endsAt).build], [1, 2, null]);
     assert.deepEqual(buildBlock(at(endsAt), 'main', content), { code: 'house_level', level: 3 });
     assert.equal(code(buildBlock(standing(TOP, { attic: TOP }), 'attic', content)), 'max_level');
+  });
+
+  test('Punkty Czasu bring a room\u2019s end nearer, one a minute, and raise it at once when they pay for all that is left', () => {
+    const building = beginBuild(standing(2), 'main', 0, content);
+    const { endsAt, cost } = building.build;
+    const some = buildSkipped(building, 30_000, 10);
+    assert.deepEqual([some.spent, some.house.build], [10, { room: 'main', level: 2, startedAt: -10 * MINUTE, endsAt: endsAt - 10 * MINUTE, cost }]);
+    // Half a minute of the first has passed: the minute begun is paid whole.
+    const all = buildSkipped(building, 30_000, 1e6);
+    assert.deepEqual([all.spent, all.house.build, levelOf(all.house, 'main', content)], [rules.minutes[0], null, 2]);
+    assert.deepEqual(building.build.endsAt, endsAt);
   });
 
   // The author, 27.12.2026 (3735): „zdecydowanie za dużo tych zasobów to wymaga

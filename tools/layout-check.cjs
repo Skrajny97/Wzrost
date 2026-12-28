@@ -99,6 +99,14 @@ const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 const { lookCloser } = require('./layout-look.cjs');
 const SWEEPS = require('./layout-sizes.cjs');
 
+// What a failed step says in one line: its first one, and of a tap that did not come
+// off what stood in its way, which Playwright tells further down.
+const reasonOf = (error) => {
+  const [first, ...rest] = error.message.split('\n').map((line) => line.replace(/\u001b\[\d+m/g, '').trim());
+  const why = rest.findLast((line) => /intercepts pointer events|outside of the viewport|not stable|not visible|not enabled/.test(line));
+  return why ? `${first} ${why.replace(/^- /, '').slice(0, 200)}` : first;
+};
+
 const args = process.argv.slice(2);
 const langAt = args.indexOf('--lang');
 const LANG = langAt >= 0 ? args.splice(langAt, 2)[1] : 'pl';
@@ -186,6 +194,7 @@ const SCREENS = [
   '#/profesje',
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   // A queue of orders in the Profesje (3197): one that stands, with orders of
   // the longest names, and the steps of a new order.
@@ -260,7 +269,8 @@ const SCREENS = [
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
-  // The Sala Narad's Członkowie, its first part (#448).
+  // The Sala Narad's first page (guild-hall.js), then its Członkowie (#448).
+  '#/gildia/hall',
   '#/gildia/members',
   '#/gildia/guild',
   '#/gildia/chronicle',
@@ -300,7 +310,7 @@ const SCREENS = [
 // the camp's buildings, the shop's other tabs, the Wgląd.
 const MORE = [
   '#/postac/ewolucja/drzewko',
-  ...['zielarstwo', 'alchemia', 'rzemieslnictwo', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
+  ...['zielarstwo', 'alchemia', 'gornictwo', 'rybolowstwo', 'rolnictwo', 'gotowanie', 'kolejka/postac/gotowanie'].map((one) => `#/profesje/${one}`),
   ...['sawmill', 'quarry', 'mine', 'midas-lake', 'campfire', 'loot-shed'].map((one) => `#/oboz/${one}`),
   ...['stable', 'tavern/food', 'trial-hall/labyrinth'].map((one) => `#/osada/${one}`),
   '#/wymiana',
@@ -329,6 +339,7 @@ const TRANSLATED = new Set([
   '#/postac/rdzen',
   '#/profesje',
   '#/profesje/awatar',
+  '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   '#/profesje/kolejka/postac',
   '#/profesje/kolejka/postac/nowe',
@@ -401,7 +412,8 @@ const TRANSLATED = new Set([
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
-  // The Sala Narad's Członkowie, its first part (#448).
+  // The Sala Narad's first page (guild-hall.js), then its Członkowie (#448).
+  '#/gildia/hall',
   '#/gildia/members',
   '#/gildia/guild',
   '#/gildia/chronicle',
@@ -459,6 +471,9 @@ const FOLDS = {
   // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
   '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
+  // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
+  '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
+  '#/profesje/jubilerstwo': '.folding-row:not([open]) > summary',
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
@@ -506,12 +521,18 @@ const TABS = {
     { name: `${said('Spiżarnia')} › zaznaczona`, tap: '.chest-pane .salvage-pick' },
     { name: `${said('Spiżarnia')} › ${said('Anuluj')}`, tap: '.mark-bar-buttons .button--world' },
   ],
-  // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
-  // (#258).
+  // The Garbarnia's Sprzedaj, with a stack open under the tiles, and Przeszyj,
+  // Wszebor's Przeszywanie materiału (#258); Jagna's Kup and Sprzedaj the same.
   '#/osada/tannery': [
     { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery-sell"] [data-shop-pick]', wait: 900 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
+  ],
+  '#/osada/herbalist': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 },
+    { name: said('Sprzedaj'), tap: '[data-guide="herbalist-tab-sell"]', wait: 800 },
+    { name: `${said('Sprzedaj')} › ${said('Ile sztuk')}`, tap: '[data-shop="herbalist-sell"] [data-shop-pick]', wait: 900 },
   ],
   '#/osada/arena/table': [
     TEAM_TABS[0],
@@ -545,7 +566,6 @@ const TABS = {
   // above. The Targowisko's necklaces with those far from the character's
   // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
-  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
   '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
@@ -559,27 +579,30 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.mark-bar-buttons .button--world' },
     pocket('Przedmioty'),
   ],
+  // The Rzemiosło's parts under their row of pictures (part-row.js, 3788).
+  '#/profesje/rzemieslnictwo': [said('Zwoje'), { name: said('Wymiana części'), tap: '[data-part="exchange"]' }, said('Przechowalnia')],
   // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first
   // place of an item, then its first known item; then the box of the
   // character's level off, for the slider of the jewellery's level (#321,
   // 13.12.2026); its Przechowalnia, with „Gotowe przedmioty trafiają:” at
-  // „Do plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
-  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
+  // „Do plecaka” and the line under it (30.11.2026), its Przemiana, then
+  // „Oprawianie”: the figure and „Z plecaka” under it (20.11.2026), last, for
+  // its sheet.
   '#/profesje/jubilerstwo': [
     { name: said('Miejsce przedmiotu'), tap: '.craft-steps .craft-step-tile' },
     { name: said('Przedmiot'), tap: '.craft-steps .craft-item-pick[data-pattern]' },
     { name: said('Poziom biżuterii'), tap: '#jewel-top-level' },
     said('Przechowalnia'),
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },
+    said('Przemiana'),
     said('Oprawianie'),
   ],
   // The Wieże's board (tower-board.js): the Wieża Przymierzy's switch and
-  // back, then on a computer the panel of the next floor beside the board
-  // (a step's `desktop`; a phone's is its sheet, in SHEETS).
+  // back. On a computer the next floor's panel stands beside the board from
+  // the start; a phone has it in a sheet, in SHEETS.
   '#/wieze': [
     { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-tower="party"]' },
     { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
-    { name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', desktop: true },
   ],
   // The Portale's map (portal-board.js): on a computer the panel of the
   // Portal Drewna beside the map, its next stage the 100th (a step's
@@ -628,7 +651,7 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so. Then the card of a
@@ -1103,8 +1126,13 @@ async function sweep({ view, size, names }, screen, frame, words) {
   await view.waitForFunction((where) => !/(?:Wczytywanie|Loading)…/.test(document.querySelector(where)?.innerText ?? ''), frame ?? '#screen', { timeout: 6000 }).catch(() => {});
   if (!frame) await closeSheets(view);
   const known = new Map();
-  for (const one of size.settings) {
+  // A window over the page first at the sizes of the computer's layout: one of the
+  // chat's or a character's card closes with the side column that a narrower page
+  // has not (screens/community.js), and is then not measured any more.
+  const narrow = ({ w = size.width }) => Number(w < 1100);
+  for (const one of frame ? [...size.settings].sort((a, b) => narrow(a) - narrow(b)) : size.settings) {
     await setTo(view, size, one);
+    if (frame && (await view.locator(`${frame}[open]`).count()) === 0) break;
     const found = [...(await view.evaluate(audit, frame)), ...(await view.evaluate(lookCloser, { frame, reach: Boolean(one.reach), insets: one.insets ?? null })), ...(await oddWords(view, frame))];
     for (const each of found) {
       const key = `${each.kind} ${each.where}`;
@@ -1225,7 +1253,7 @@ async function bothServers() {
       } catch (error) {
         problems += 1;
         console.log(`✖ ${size.name} po „${trail.at(-1) ?? 'niczym'}”`);
-        console.log(`    ${error.message.split('\n')[0]}`);
+        console.log(`    ${reasonOf(error)}`);
       }
       if (errors.length > 0) {
         problems += errors.length;
@@ -1955,7 +1983,7 @@ async function main() {
     // Of goods to Zbylut, and of gold to Szczęsny.
     for (const place of ['#/osada/tavern', '#/osada/casino']) {
       const before = SHEETS[place] ?? [];
-      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift-row > .button:first-child', script: true, ready: '.settlement-gift-worth', words: true }];
     }
   }
   // The Chata (screens/house.js, where HOUSE is on), of two shapes in turn
@@ -2124,7 +2152,7 @@ async function main() {
     } catch (error) {
       problems += 1;
       console.log(`✖ ${size.name} ${trail.join(' › ')}`);
-      console.log(`    start: ${error.message.split('\n')[0]}`);
+      console.log(`    start: ${reasonOf(error)}`);
     }
     if (startErrors.length > 0) {
       problems += startErrors.length;
@@ -2205,7 +2233,7 @@ async function main() {
         for (const step of steps) {
           if (step.when && (await view.locator(step.when).count()) === 0) continue;
           trail.push(step.name);
-          if (step.anew) {
+          if (step.anew && (await view.locator('#sheet[open]').count()) > 0) {
             await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
             await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
           }
@@ -2221,7 +2249,7 @@ async function main() {
           // With no window over it the page is looked at whole.
           await check(trail.join(' › '), step.within ? null : '#sheet', step.words);
         }
-        if (steps.length > 0 && !steps.at(-1).within) {
+        if (steps.length > 0 && !steps.at(-1).within && (await view.locator('#sheet[open]').count()) > 0) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
@@ -2229,7 +2257,7 @@ async function main() {
       } catch (error) {
         problems += 1;
         console.log(`✖ ${size.name} ${trail.join(' › ')}`);
-        console.log(`    sheet: #sheet — ${error.message.split('\n')[0]}`);
+        console.log(`    sheet: #sheet — ${reasonOf(error)}`);
         await view.reload();
         await view.waitForTimeout(1500);
         await settle(view);
@@ -2256,7 +2284,7 @@ async function main() {
       } catch (error) {
         problems += 1;
         console.log(`✖ ${size.name} ${trail.join(' › ')}`);
-        console.log(`    start: ${error.message.split('\n')[0]}`);
+        console.log(`    start: ${reasonOf(error)}`);
       }
       // Its points wait again for the next size, as those of new levels do.
       sql(`UPDATE characters SET points = '{"anew":{"points":{}}}' WHERE name = '${name}'`);

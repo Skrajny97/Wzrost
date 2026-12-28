@@ -389,16 +389,18 @@ export async function powersOf(db, rows) {
   );
 }
 
-// Whether any waits, for the guild's dots (guild-todo.js): not for a member who
-// does not decide.
-export async function applicationsTodo(db, guild, now) {
-  if (guild.role === 'member') return false;
-  const row = await db
-    .prepare(`SELECT 1 FROM guild_applications a WHERE a.guild_id = ? AND ${WAITING} AND NOT EXISTS (SELECT 1 FROM guild_members x WHERE x.character_id = a.character_id) LIMIT 1`)
+// How many wait for the leader and the deputies, for the Sala Narad's first page
+// (guild-hall.js), and whether any does, for the guild's dots (guild-todo.js): none for a
+// member who does not decide.
+export async function applicationsWaiting(db, guild, now) {
+  if (guild.role === 'member') return 0;
+  const { count } = await db
+    .prepare(`SELECT COUNT(*) AS count FROM guild_applications a WHERE a.guild_id = ? AND ${WAITING} AND NOT EXISTS (SELECT 1 FROM guild_members x WHERE x.character_id = a.character_id)`)
     .bind(guild.id, waitingSince(now))
     .first();
-  return row !== null;
+  return count;
 }
+export const applicationsTodo = async (db, guild, now) => (await applicationsWaiting(db, guild, now)) > 0;
 
 const settled = () => new ApiError(409, 'application_gone', 'To zgłoszenie już rozpatrzono albo gracz je wycofał.');
 

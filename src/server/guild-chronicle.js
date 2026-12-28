@@ -126,6 +126,11 @@ function lineView(row) {
   return { id: row.id, at: row.created_at, text: (key && chronicleText(key, params)) ?? row.text, ...(picture && { picture }) };
 }
 
+// A guild's newest line, to ask with others at once, and as the page shows it: for the
+// Sala Narad's first page (guild-hall.js).
+export const newestLineAsked = (db, guildId) => db.prepare('SELECT id, text, chronicle, created_at FROM chat_messages WHERE channel = ? AND system = 1 ORDER BY id DESC LIMIT 1').bind(`guild:${guildId}`);
+export const newestLineView = (row) => (row ? lineView(row) : null);
+
 // GET /api/guild/chronicle?before=<next>: the lines of the reader's guild, the
 // newest first, `shown` of them at once. `next`: where the older ones begin, or
 // null.

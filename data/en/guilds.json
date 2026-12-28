@@ -1001,7 +1001,7 @@
       "how": [
         "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral, scroll or Pantry good. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
         "A request stays up until someone fills it, until you withdraw it, or for {open} hours. The pieces given come to you at once, with the giver's name, and you thank each gift with a single tap.",
-        "You can ask for herbs, minerals, fish, crops, potions and dishes once the level of your Profession lets you get or make them. You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
+        "You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
         "Giving brings no gold or System rewards. It counts towards the Benefactors of the week ranking and the Guild Trials. Characters of one account do not give each other anything."
       ],
       "ask": "Ask the guild",
@@ -1058,7 +1058,6 @@
         "noGuild": "You are not in a guild.",
         "invalidKind": "You can only ask for a material, herb, potion, mineral, scroll or Pantry good.",
         "invalidGoods": "There are no such goods.",
-        "tooEarly": "You can ask for this from level {level} of {profession}.",
         "invalidCount": "Ask for 1 to {most} pieces.",
         "open": "Your request is still up. Withdraw it to ask for something else.",
         "wait": "You can add the next request in {left}.",
@@ -1087,7 +1086,7 @@
         "Here you see the builds in the Camp and the Stronghold and the profession work of your guild's members. Every member can help, except characters of the same account.",
         "Each help shortens a build or a work by {share}% of its time, but at least by {min}. One build or work takes at most {max} helps, and you help with it once.",
         "For each help you get {perHelp} of Fame for the guild, at most {cap} a week. The week starts on Monday at midnight.",
-        "When someone needs help, a yellow dot lights by the Guild tab and a help bubble pops up on the screen. Tapping the bubble or “Help everyone” helps at once with every build and work you still can.",
+        "When someone needs help, a yellow dot lights by “Announcements and help” in the Council Hall and a help bubble pops up on the screen. Tapping the bubble or “Help everyone” helps at once with every build and work you still can.",
         "At the top you see your own build and work, with the names of those who helped you."
       ],
       "mine": "Your build and work",
@@ -1610,6 +1609,19 @@
       "tent": { "name": "War Tent", "line": "Sieges and lands under the banner", "lineConquest": "Sieges, lands under the banner and Conquest" },
       "gate": { "name": "Expedition Gate", "line": "Guild Expedition" }
     },
+    "hall": {
+      "texts": {
+        "members": "{count} of {size}, online: {online}",
+        "applications": "Applications: {count}",
+        "guild": "Ranking and heroes",
+        "help": "Waiting for help: {count}",
+        "forum": "Topics: {count}",
+        "forumNew": "New: {count}",
+        "forumNone": "No topics yet",
+        "chronicleNone": "Still empty",
+        "stall": "Your Marks: {count}"
+      }
+    },
     "notice": {
       "texts": {
         "keeper": "{god}, patron of the week",
@@ -1626,12 +1638,12 @@
         "request": "Request",
         "help": "Help",
         "askLead": "Choose what you lack and how many. The request will go up on the Notice Board, under Requests.",
-        "askNone": "You do not know anything from this pocket yet.",
         "askWaiting": "Your request is still up on the guild's Notice Board. Withdraw it there to ask for something else."
       }
     },
     "partNames": {
       "members": "Members",
+      "guild": "Announcements and help",
       "siege": "Siege",
       "shrine": "Temple",
       "war": "Lands",

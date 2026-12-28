@@ -1,8 +1,8 @@
 // "Poproś gildię" where NOTICE_TILES is on, in the game's own look (the author,
 // 28.12.2026: „kliknięcie danego przedmiotu powinno otwierać pełną jego kartę z gry, a
 // nie tworzymy nowe ekrany. Ogólnie klimatycznie karta Poproś gildię też powinna pasować
-// bardziej do reszty rzeczy.”): the Plecak's pockets and tiles (pockets.js) with what the
-// character may ask for, which the server says; a tap on one opens its full card
+// bardziej do reszty rzeczy.”): the Plecak's pockets and tiles (pockets.js) with every good
+// of the game, as the server gives them; a tap on one opens its full card
 // (thing-card.js), and under it how many to ask for, "Poproś" and the way back to the
 // list. By an order, on the Kowadło, in the Kuźnia and at the Zaklinaczka, where the
 // goods are named already, the card alone. The same request as the sheet of before
@@ -43,11 +43,10 @@ export async function openAskWindow(ask = {}, onAsked = null) {
   const goods = askList(view.known, ask).map((one) => ({ ...one, count: held(one), color: colorOf(one) }));
   if (goods.length === 0) return say(texts.noGoods);
 
-  // Every pocket, also one with nothing to ask for yet; the goods named at the place
-  // that asks have none.
+  // The pockets of all the goods; those named at the place that asks have none.
   const inPocket = (kind) => goods.filter((one) => one.kind === kind);
   function openList() {
-    if (!KINDS.includes(pocket)) pocket = KINDS.find((kind) => inPocket(kind).length > 0);
+    pocket ??= KINDS[0];
     const inside = inPocket(pocket);
     openSheet(
       title(),
@@ -64,7 +63,7 @@ export async function openAskWindow(ask = {}, onAsked = null) {
           openList();
         },
       }),
-      inside.length > 0 ? tileGroups(pocket === 'pantry' ? dishesApart(inside) : [[null, inside]], openCard) : h('p', { class: 'muted', text: words.askNone }),
+      tileGroups(pocket === 'pantry' ? dishesApart(inside) : [[null, inside]], openCard),
     );
   }
 

@@ -7,9 +7,8 @@
 // on; thanks once; the week's ranking; a request's time running out; herbs
 // and potions only with room in the bag; a member who left has no request
 // hanging, and old requests go with their gifts; characters of one account
-// give each other nothing; both sides from character level 20 (830 A); what a
-// Profesja gives asked for only once the character's own level there gets or makes
-// it (the author, 28.12.2026); and
+// give each other nothing; both sides from character level 20 (830 A); every
+// good of the game to ask for, met before or not (the author, 28.12.2026); and
 // a request the others may give to and have not seen lights their dots (the
 // author, 22.12.2026).
 
@@ -185,16 +184,12 @@ describe('the Prośby Gildii through the API', () => {
 
   test('a request for a gem or an ore: no room in the bag needed, the gift as goods of a trade', async () => {
     assert.equal((await ask('mistrz', { kind: 'mineral', key: 'glass', count: 1 })).data.error.code, 'invalid_goods');
-    // The minerals its Górnictwo digs.
     await setStacks('Mistrz', 'minerals', { amethyst: 1 });
-    await setStacks('Mistrz', 'professions', { mining: { level: 15, xp: 0 } });
-    const known = (await as('mistrz', 'GET', '/api/guild/requests')).data.known.filter((goods) => goods.kind === 'mineral');
+    const listed = (await as('mistrz', 'GET', '/api/guild/requests')).data.known.filter((goods) => goods.kind === 'mineral');
     assert.deepEqual(
-      known.map((goods) => [goods.key, goods.name, goods.rarity]),
+      listed.filter((goods) => ['amethyst', 'silver-ore'].includes(goods.key)).map((goods) => [goods.key, goods.name, goods.rarity]),
       [
-        ['agate', 'Agat', 'rare'],
         ['amethyst', 'Ametyst', 'unique'],
-        ['quartz', 'Kwarc', 'common'],
         ['silver-ore', 'Srebrny kruszec', 'common'],
       ],
     );
@@ -211,53 +206,20 @@ describe('the Prośby Gildii through the API', () => {
     assert.equal((await stacks('Mistrz', 'foreign_stacks'))['mineral:amethyst'], 2);
   });
 
-  // The author, 28.12.2026: „nie powinniśmy - pokazywać i udostępniać rzeczy, których
-  // gracz jeszcze nie odkrył Profesją.”
-  test('what a Profesja gives is asked for from the level of one\'s own that gets or makes it, held and in the Encyklopedia or not; giving is open to everybody', async () => {
-    const level = { herbalism: 12, fishing: 28, farming: 1, alchemy: 10, cooking: 8 };
-    await setStacks('Mistrz', 'professions', Object.fromEntries(Object.entries(level).map(([id, reached]) => [id, { level: reached, xp: 0 }])));
-    for (const column of ['herbs', 'potions']) await setStacks('Mistrz', column, { [column === 'herbs' ? 'mistletoe' : 'jagna-balm']: 4 });
-    await setStacks('Mistrz', 'discovered', { 'herb:arnica': 1, 'potion:mana': 1, 'mineral:ruby': 1, 'material:material:epic': 1 });
-    await setStacks('Mistrz', 'materials', { 'material:common': 2 });
-    const { known, texts } = (await as('mistrz', 'GET', '/api/guild/requests')).data;
-    const of = (kind) => known.filter((one) => one.kind === kind).map((one) => one.key);
-    const upTo = (list, most) => content[list].filter((one) => one.level <= most).map((one) => one.id);
-    assert.deepEqual(of('herb').sort(), upTo('herbs', level.herbalism).sort());
-    assert.deepEqual(of('potion').sort(), upTo('potions', level.alchemy).sort());
-    assert.deepEqual(of('pantry').sort(), [...upTo('fish', level.fishing), ...upTo('crops', level.farming), ...upTo('dishes', level.cooking)].sort());
-    // One never practised is at its first level, as on its own screen.
-    assert.deepEqual(of('mineral').sort(), upTo('minerals', 1).sort());
-    // The materials come from no Profesja: the Encyklopedia's and those held. And the three scrolls.
-    assert.deepEqual([of('material').sort(), of('scroll').length], [['material:common', 'material:epic'], 3]);
-    assert.ok(texts.how.some((line) => line.includes('gdy poziom Twojej Profesji pozwala')));
-
-    // The server refuses the rest itself, and says from which level.
-    for (const [kind, key, words] of [
-      ['herb', 'mistletoe', 'O tę rzecz poprosisz od 65. poziomu Zielarstwa.'],
-      ['potion', 'mana', 'O tę rzecz poprosisz od 14. poziomu Alchemii.'],
-      ['mineral', 'ruby', 'O tę rzecz poprosisz od 80. poziomu Górnictwa.'],
-      ['pantry', 'zander', 'O tę rzecz poprosisz od 34. poziomu Rybołówstwa.'],
-      ['pantry', 'peas', 'O tę rzecz poprosisz od 3. poziomu Rolnictwa.'],
-      ['pantry', 'oat-kissel', 'O tę rzecz poprosisz od 12. poziomu Gotowania.'],
-    ]) {
-      const { status, data } = await ask('mistrz', { kind, key, count: 1 });
-      assert.deepEqual([status, data.error?.code, data.error?.message], [409, 'too_early', words], key);
-    }
-    assert.equal((await ask('mistrz', { kind: 'pantry', key: 'pike', count: 1 })).status, 200);
-
-    // A request made before the rule hangs on, and one whose Zielarstwo is young gives to it.
-    await run("UPDATE guild_requests SET kind = 'herb', good = 'mistletoe'");
-    await setStacks('Druh', 'herbs', { mistletoe: 1 });
-    const [hanging] = (await as('druh', 'GET', '/api/guild/requests')).data.requests;
-    assert.deepEqual([hanging.goods.key, hanging.give], ['mistletoe', 1]);
-    assert.equal((await give('druh', hanging.id, 1)).status, 200);
-  });
-
-  test('a Profesja not open to the character yet gives nothing to ask for', async () => {
-    await run("UPDATE characters SET level = 20, professions = '{\"fishing\":{\"level\":90,\"xp\":0}}' WHERE name = 'Mistrz'");
+  // The author, 28.12.2026: „niech wszystko będzie dostępne, bo przecież i tak Skrzynia
+  // Gildii i Wymiana i wszędzie nie ma tych ograniczeń w gruncie rzeczy.”
+  test('every good of the game may be asked for, whatever the character met, holds or can make', async () => {
+    await run("UPDATE characters SET professions = '{}', discovered = '{}', materials = '{}', herbs = '{}', potions = '{}', minerals = '{}', pantry = '{}' WHERE name = 'Mistrz'");
     const { known } = (await as('mistrz', 'GET', '/api/guild/requests')).data;
-    assert.deepEqual([...new Set(known.map((one) => one.kind))].sort(), ['herb', 'potion', 'scroll']);
-    assert.equal((await ask('mistrz', { kind: 'pantry', key: 'roach', count: 1 })).data.error.code, 'too_early');
+    const of = (kind) => known.filter((one) => one.kind === kind).map((one) => one.key).sort();
+    const all = (...lists) => lists.flatMap((list) => content[list].map((one) => one.id)).sort();
+    assert.deepEqual(of('material'), content.rarities.map((rarity) => `material:${rarity.id}`).sort());
+    assert.deepEqual([of('herb'), of('potion'), of('mineral')], [all('herbs'), all('potions'), all('minerals')]);
+    assert.deepEqual(of('pantry'), all('fish', 'crops', 'dishes'));
+    assert.equal(of('scroll').length, 3);
+    // The hardest to make, by a character that never brewed anything.
+    const asked = await ask('mistrz', { kind: 'potion', key: 'living-water', count: 1 });
+    assert.equal(asked.status, 200, JSON.stringify(asked.data).slice(0, 300));
   });
 
   test('a gift moves the giver\'s trial of the Próby Gildii on, in the same batch', async () => {
@@ -333,7 +295,6 @@ describe('the Prośby Gildii through the API', () => {
   test('a request of a member who left hangs no more; the requests closed before last week go with their gifts', async () => {
     await setStacks('Druh', 'materials', { 'material:common': 5 });
     const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 3 })).data;
-    // The goods to ask for: those the character holds or has in its Encyklopedia.
     const seen = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.ok(seen.known.some((goods) => goods.kind === 'material' && goods.key === 'material:common'));
     assert.equal(seen.requests.length, 1);
