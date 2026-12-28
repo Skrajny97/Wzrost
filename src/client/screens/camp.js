@@ -16,7 +16,7 @@
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
-import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
+import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, courtyardY, plotArt, stretchY, withHome } from '../camp-art.js';
 import { cancelButton, constructionPanel, levelOf, moment, nextLevel, resourceName, runningBuild, underWay, waitingNote } from '../camp-builds.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { costUse, haveText, inChest, withChest } from '../chest-goods.js';
@@ -29,6 +29,7 @@ import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
+import { oldBoards } from '../old-boards.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { systemPoints } from '../quests.js';
@@ -107,10 +108,32 @@ export function mountCamp(container, { params, backHash = '#/walka' }) {
     location.replace(CAMP);
     return {};
   }
-  // [Nowy Obóz]
-  if (drawnAnew() && desktopLayout() && window.matchMedia(BESIDE).matches) return mountBeside(container, id, backHash);
-  // [/Nowy Obóz]
-  return id ? mountPlace(container, id) : mountBoard(container, backHash);
+  let at = id;
+  const mount = () => {
+    // [Nowy Obóz]
+    if (drawnAnew() && desktopLayout() && window.matchMedia(BESIDE).matches) return mountBeside(container, at, backHash);
+    // [/Nowy Obóz]
+    return at ? mountPlace(container, at) : mountBoard(container, backHash);
+  };
+  let anew = drawnAnew();
+  let shown = mount();
+  return {
+    follow(next) {
+      if (!shown.follow?.(next)) return false;
+      at = next.building ?? null;
+      return true;
+    },
+    update() {
+      if (drawnAnew() === anew) return void shown.update?.();
+      // „Stary Obóz” put on or taken off under the board, in „Wygląd Obozu”: the
+      // other board, laid out its own way, takes the place of this one.
+      anew = !anew;
+      shown.unmount?.();
+      shown = mount();
+    },
+    tick: (now) => shown.tick?.(now),
+    unmount: () => shown.unmount?.(),
+  };
 }
 // The screen of a building, or of the Skrzynia Konta.
 const mountPlace = (container, id) => (id === CHEST ? mountChest(container, () => leaveView(CAMP, 1, HISTORY_KEY)) : mountBuilding(container, id));
@@ -168,14 +191,26 @@ const buildingOf = (id) =>
 // once the camp has turned into one.
 const tall = () => (state.character.camp.cornerstone?.fortress?.stands ? 'fortress' : Boolean(state.character.settlementOpen));
 // The look of the whole camp the character wears (#292), drawn over every
-// board and every look of the buildings (camp-art.js), or none.
-const campStyle = () => state.character.campStyle ?? null;
-// Whether the camp has its new board, where CAMP_BOARD is on.
+// board and every look of the buildings (camp-art.js), or none: „Stary Obóz” is the
+// camp's own, on the old boards.
+const campStyle = () => (oldBoards() ? null : (state.character.campStyle ?? null));
+// Whether the camp has its new board, where CAMP_BOARD is on: not for a character
+// that wears „Stary Obóz”.
 // [Nowy Obóz]
-const drawnAnew = () => Boolean(state.content.campBoard);
+const drawnAnew = () => Boolean(state.content.campBoard) && !oldBoards();
 // [Nowy Obóz: else]
 // const drawnAnew = () => false;
 // [/Nowy Obóz]
+// The old board's shape: with the band for the Chata (camp-art.js), once the
+// character has reached it, but not in the look of the camp of the future, whose old
+// board has no place for it.
+const shape = () => {
+  const board = tall();
+  // [Chata]
+  if (state.character.camp.house && !campStyle()) return withHome(board);
+  // [/Chata]
+  return board;
+};
 
 // The Kamień węgielny Warowni's window: what it is and how many buildings
 // stand at their highest level, and the camp's level, out of all; below,
@@ -400,7 +435,7 @@ function mountBoard(container, backHash, apart = null) {
       nothingBuilt &&
         h('p', { class: 'system-hint camp-hint', text: t('Wybierz pusty plac, żeby zobaczyć koszt budowy. Zasoby znajdziesz na eksploracjach.') }),
       // [Chata]
-      state.character.camp.house && !drawnAnew() && houseWay(running),
+      state.character.camp.house && !drawnAnew() && campStyle() && houseWay(running),
       // [/Chata]
       running && constructionPanel(running, ticks),
       queuePanel(),
@@ -457,16 +492,20 @@ function mountBoard(container, backHash, apart = null) {
   function campBoard(character, running) {
     const winter = Boolean(character.winterLook);
     const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map(({ spot, art }) => ({ spot, art }));
+    const standing = [...character.camp.buildings];
+    // [Chata]
+    if (shape() !== tall()) standing.push(character.camp.house);
+    // [/Chata]
     return h(
       'div',
       {
-        class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`,
+        class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}${shape() === tall() ? '' : ' camp-board--home'}${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`,
         role: 'group',
         'aria-label': tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'),
       },
-      boardArt(campOf().level, tall(), null, winter, campStyle()),
-      character.camp.buildings.map((building) => plot(building, running)),
-      campTouchesArt(tall(), shown, null, winter, campStyle()),
+      boardArt(campOf().level, shape(), null, winter, campStyle()),
+      standing.map((building) => plot(building, running)),
+      campTouchesArt(shape(), shown, null, winter, campStyle()),
       chestLink(),
       collectorLink(),
       tall() && cornerstone(),
@@ -485,7 +524,8 @@ function mountBoard(container, backHash, apart = null) {
   // the author: „Nie powinno tak być to już lepiej scrollować Warownię”),
   // where until 0.8.12 it stood in two parts side by side: as wide as each
   // of those parts was, so its buildings keep their size, with the top
-  // FORTRESS_FIT units of its height on the screen.
+  // FORTRESS_FIT units of its height on the screen. The Chata's band makes no
+  // board narrower either.
   const FORTRESS_FIT = 474;
   function fitBoard() {
     const board = container.querySelector('.camp-board');
@@ -544,6 +584,10 @@ function mountBoard(container, backHash, apart = null) {
     );
   }
 
+  // Where the Skrzynia Konta stands on the old board, in its units.
+  const chestSpot = () =>
+    tall() === 'fortress' ? { x: FORTRESS_CHEST_SPOT.x, y: courtyardY(FORTRESS_CHEST_SPOT.y, shape()) } : { x: CHEST_SPOT.x, y: stretchY(CHEST_SPOT.y, shape()) };
+
   // The Skrzynia Konta: the chest's picture with its name, like a plot.
   // Below the level it opens at (`chestLock`, the author: „miec kłódkę i
   // być zablokowana do 20 poziomu postaci”, 843) it has a padlock, and a
@@ -563,8 +607,8 @@ function mountBoard(container, backHash, apart = null) {
         style: drawn
           ? {}
           : {
-              left: `${((tall() === 'fortress' ? FORTRESS_CHEST_SPOT : CHEST_SPOT).x / BOARD_WIDTH) * 100}%`,
-              top: `${((tall() === 'fortress' ? FORTRESS_CHEST_SPOT.y : stretchY(CHEST_SPOT.y, tall())) / boardHeight(tall())) * 100}%`,
+              left: `${(chestSpot().x / BOARD_WIDTH) * 100}%`,
+              top: `${(chestSpot().y / boardHeight(shape())) * 100}%`,
             },
         onClick: (event) => {
           if (!lock) return openView(event, hash, HISTORY_KEY);
@@ -585,14 +629,14 @@ function mountBoard(container, backHash, apart = null) {
   function collectorLink({ drawn = null } = {}) {
     const collector = state.character.camp.collector;
     if (!collector || collector.owned) return null;
-    const chest = tall() === 'fortress' ? FORTRESS_CHEST_SPOT : { x: CHEST_SPOT.x, y: stretchY(CHEST_SPOT.y, tall()) };
+    const chest = chestSpot();
     return h(
       'button',
       {
         type: 'button',
         class: `camp-collector${drawn ? ' camp-collector--drawn' : ''}`,
         'aria-label': collector.name,
-        style: drawn ? {} : { left: `${((chest.x - COLLECTOR_GAP) / BOARD_WIDTH) * 100}%`, top: `${(chest.y / boardHeight(tall())) * 100}%` },
+        style: drawn ? {} : { left: `${((chest.x - COLLECTOR_GAP) / BOARD_WIDTH) * 100}%`, top: `${(chest.y / boardHeight(shape())) * 100}%` },
         onClick: () => collectorSheet(),
       },
       h('span', { class: 'camp-collector-art' }, drawn ?? campIcon(collector.art)),
@@ -629,7 +673,7 @@ function mountBoard(container, backHash, apart = null) {
         class: 'camp-plot-wrap',
         style: {
           left: `${((CORNERSTONE_SPOT.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
-          top: `${((CORNERSTONE_SPOT.y - PLOT_HEIGHT / 2) / boardHeight(tall())) * 100}%`,
+          top: `${((CORNERSTONE_SPOT.y - PLOT_HEIGHT / 2) / boardHeight(shape())) * 100}%`,
           width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
         },
       },
@@ -646,11 +690,12 @@ function mountBoard(container, backHash, apart = null) {
     );
   }
 
-  // A plot's place on the board in its units.
-  const spotOf = (id) => campPlots(tall())[id] ?? { x: BOARD_WIDTH / 2, y: boardHeight(tall()) / 2 };
+  // A plot's place on the board in its units, and how much larger than the others it is.
+  const spotOf = (id) => ({ scale: 1, ...(campPlots(shape())[id] ?? { x: BOARD_WIDTH / 2, y: boardHeight(shape()) / 2 }) });
 
   function plot(building, running) {
     const spot = spotOf(building.id);
+    const [width, height] = [PLOT_WIDTH * spot.scale, PLOT_HEIGHT * spot.scale];
     const underway = running?.buildingId === building.id;
     const empty = building.level === 0;
     return h(
@@ -658,9 +703,9 @@ function mountBoard(container, backHash, apart = null) {
       {
         class: 'camp-plot-wrap',
         style: {
-          left: `${((spot.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
-          top: `${((spot.y - PLOT_HEIGHT / 2) / boardHeight(tall())) * 100}%`,
-          width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
+          left: `${((spot.x - width / 2) / BOARD_WIDTH) * 100}%`,
+          top: `${((spot.y - height / 2) / boardHeight(shape())) * 100}%`,
+          width: `${(width / BOARD_WIDTH) * 100}%`,
         },
       },
       plotLink(building, running, [
@@ -895,7 +940,7 @@ function mountBuilding(container, id) {
         // [Nowy Obóz]
         !own && drawnAnew() && h('div', { class: `building-art${building.level < 1 ? ' building-art--ahead' : ''}` }, asDrawn(building, underway)),
         // [/Nowy Obóz]
-        !own && !drawnAnew() && id !== 'house' && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
+        !own && !drawnAnew() && (id !== 'house' || !campStyle()) && h('div', { class: 'building-art' }, plotArt(id, { level: building.level, building: underway, tier: building.look, style: campStyle() })),
         // In the simplified mode only what the building gives, in one line:
         // its description is short already, so a fold would not save room
         // (#299).

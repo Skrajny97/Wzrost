@@ -359,6 +359,13 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     const plain = await call('POST', '/api/cosmetics/wear', { cookie, now: noon(40), body: { kind: 'campStyle', id: null } });
     assert.equal(plain.status, 200, JSON.stringify(plain.data));
     assert.deepEqual([plain.data.character.campStyle, plain.data.character.cosmetics.campStyle], [null, null]);
+    // „Stary Obóz” changes nothing without the camp's new board (CAMP_BOARD), so
+    // without it nobody buys it.
+    await (await db()).prepare("UPDATE characters SET system_points = 700 WHERE name = 'Kolędniczka'").run();
+    const old = await call('POST', '/api/cosmetics/buy', { cookie, now: noon(40), body: { id: 'camp-style-old', price: 500 } });
+    assert.deepEqual([old.status >= 400, (await row()).system_points], [true, 700], JSON.stringify(old.data));
+    const { items } = (await call('GET', '/api/content', { cookie, now: noon(40) })).data.cosmetics;
+    assert.deepEqual(items.filter(({ kind }) => kind === 'campStyle').map(({ id }) => id), ['camp-style-future']);
   });
 
   test('„Zimowy wygląd”: refused before all the windows, earned by the 24th, kept; outside December the look only, while on', async () => {

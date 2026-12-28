@@ -139,7 +139,9 @@ async function lookCloser({ frame, reach, insets }) {
     const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const height = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const right = (height * el.naturalWidth) / el.naturalHeight;
-    if (Math.min(width, height) >= 12 && Math.abs(width - right) > Math.max(1.5, right * 0.045)) add('squashed', el, `${Math.round(width)}×${Math.round(height)} z ${el.naturalWidth}×${el.naturalHeight}: ${el.src.split('/').pop()}`);
+    // (Its own size is told in whole pixels, few of them for a picture drawn
+    // small for a screen of many.)
+    if (Math.min(width, height) >= 12 && Math.abs(width - right) > Math.max(1.5, right * 0.045, width / el.naturalWidth)) add('squashed', el, `${Math.round(width)}×${Math.round(height)} z ${el.naturalWidth}×${el.naturalHeight}: ${el.src.split('/').pop()}`);
   }
 
   if (sheet) {

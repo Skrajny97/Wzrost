@@ -50,6 +50,7 @@ import { chronicle } from './guild-chronicle.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
 import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
+import { teamsRemoval } from './guild-teams.js';
 import { OWN_CHARACTERS } from './roles.js';
 
 const rules = () => content().guilds;
@@ -715,6 +716,9 @@ export function guildRemoval(db, characters, binds, now) {
     ...offersReturned(db, characters, binds, now),
     ...chestReleased(db, characters, binds),
     db.prepare(`DELETE FROM guild_members WHERE character_id IN (${characters})`).bind(...binds),
+    // Its seat in a team of the Brama Wypraw (guild-teams.js); a trip on its
+    // way goes on, and what it wins is still the character's.
+    ...teamsRemoval(db, characters, binds),
     db.prepare(`DELETE FROM guild_invites WHERE character_id IN (${characters}) OR invited_by IN (${characters})`).bind(...binds, ...binds),
     db.prepare(
       `UPDATE guild_members SET role = 'leader', probation_until = NULL WHERE character_id IN (

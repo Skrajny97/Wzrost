@@ -262,7 +262,7 @@ export function campLooksView(row, now) {
     winterCamp: period ? true : null,
     winterLook: winterLookShown(stored, period, content()),
     winterLookSwitch: earned ? { on: stored?.lookOn === true } : null,
-    campDecorations: campDecorations(stored, content(), campBoardOn()).map((one) => {
+    campDecorations: campDecorations(stored, content(), eachItsPlace(row)).map((one) => {
       const decoration = winter().decorations[one.id];
       // A decoration from outside the calendar (the Wigilia's sleigh) says where it came from.
       return { ...one, name: decoration.name, art: decoration.art, gender: decoration.gender, ...(decoration.from ? { from: decoration.from } : {}) };
@@ -293,7 +293,7 @@ export async function switchCampDecoration(context) {
   if (typeof body.on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
   const stored = storedOf(player.row);
   if (!winterDecorationsOwned(stored, content()).includes(body.id)) throw new ApiError(404, 'no_decoration', words().decorNone);
-  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on, content(), campBoardOn()));
+  const character = await saveStored(context, session, player.row, campDecorationSwitched(stored, body.id, body.on, content(), eachItsPlace(player.row)));
   return json({ character });
 }
 
@@ -303,6 +303,11 @@ function campStyleOf(row) {
   const { campStyle } = cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content());
   return campStyle ? (content().cosmeticsById[campStyle]?.look ?? null) : null;
 }
+
+// Whether each of the camp's decorations has a place of its own, as on the new board
+// (CAMP_BOARD): not for a character that wears „Stary Obóz” (src/client/old-boards.js),
+// whose old board has one decoration in a place at a time.
+const eachItsPlace = (row) => campBoardOn() && campStyleOf(row) !== 'old';
 
 // POST /api/camp/decorations/buy { id }: a decoration of the camp for its
 // Punkty Systemu (#292; the author, 12.12.2026: „Będą one tanie po 50-100
@@ -325,7 +330,7 @@ export async function buyCampDecoration(context) {
       `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), winter = ?, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(decoration.price, decoration.price, JSON.stringify(campDecorationBought(stored, body.id, content(), campBoardOn())), row.id, row.version, decoration.price)
+    .bind(decoration.price, decoration.price, JSON.stringify(campDecorationBought(stored, body.id, content(), eachItsPlace(row))), row.id, row.version, decoration.price)
     .run();
   if (meta.changes !== 1) throw characterChanged();
   const character = characterView(await loadPlayer(db, session.userId), context.now);

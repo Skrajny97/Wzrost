@@ -45,7 +45,8 @@ describe('„Ozdoby Obozu”', () => {
     state.content = {
       ...state.content,
       winter: { texts: winter.texts, decorations: winter.decorations, decorationSpots: winter.decorationSpots, decorationSpotsByLook: winter.decorationSpotsByLook, decorationCategories: winter.decorationCategories },
-      cosmetics: { items: cosmetics.items },
+      // Without the camp's new board the server sells no „Stary Obóz”.
+      cosmetics: { items: cosmetics.items.filter((item) => item.switch !== 'campBoard') },
     };
     // The game's one sheet (index.html's #sheet), for the question before a purchase.
     dialog = globalThis.document.createElement('dialog');
@@ -198,7 +199,8 @@ describe('„Ozdoby Obozu”', () => {
   // Where CAMP_BOARD is on (camp-board.js; the author's 3713).
   test("with the camp's new board they are drawn as it draws them, each in a place of its own, and the looks are pieces of it", () => {
     const { board } = JSON.parse(readFileSync(new URL('../data/camp.json', import.meta.url), 'utf8'));
-    state.content.campBoard = board;
+    const sold = state.content.cosmetics;
+    Object.assign(state.content, { campBoard: board, cosmetics: { items: cosmetics.items } });
     try {
       const seen = (character) => {
         state.character = { id: 1, name: 'Próbna', systemPoints: 0, campDecorations: [decoration('snopek', 19, true)], cosmetics: { owned: [], campStyle: null }, ...character };
@@ -209,13 +211,22 @@ describe('„Ozdoby Obozu”', () => {
         buttonNamed(part, 'Ozdoby').click();
         return [part.find((node) => node.classList.contains('fold-part-line'))[0].textContent, look(rows[0]).slice(0, 3), look(rows[2]).slice(0, 3), styles];
       };
-      const styles = ['/art/camp-board/style-plain.png', '/art/camp-board/style-future.png'];
+      const styles = ['/art/camp-board/style-plain.png', '/art/camp-board/style-future.png', '/art/camp-board/style-old.png'];
       assert.deepEqual(seen({}), [board.line, ['/art/camp-board/snopek.png', 'Snopek', 'Miejsce: Przy Ognisku'], ['/art/camp-board/decor-well.png', 'Studnia', `Miejsce: ${board.places['decor-well']}`], styles]);
       assert.equal(seen({ winterLook: true })[1][0], '/art/camp-board/snopek-snow.png');
       // The camp of the future has no other places on it.
       assert.deepEqual(seen({ campStyle: 'future', winterLook: true })[2], ['/art/camp-board/future-decor-well.png', 'Studnia', `Miejsce: ${board.places['decor-well']}`]);
+      // „Stary Obóz” (old-boards.js) has the pictures and the places of the old board,
+      // and one decoration in a place; the looks of the camp stay what they are.
+      assert.deepEqual(seen({ campStyle: 'old' }), [
+        winter.texts.decorLine,
+        ['/art/winter/snopek.png', 'Snopek', 'Miejsce: Przy Ognisku'],
+        ['/art/camp-decor/decor-well.png', 'Studnia', 'Miejsce: Przy ścieżce do Kopalni'],
+        styles,
+      ]);
     } finally {
       delete state.content.campBoard;
+      state.content.cosmetics = sold;
     }
   });
 
@@ -243,7 +254,7 @@ describe('„Ozdoby Obozu”', () => {
       { method: 'POST', path: '/api/cosmetics/buy', body: { id: 'camp-style-future', price: 2000 } },
       { method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: 'camp-style-future' } },
     ]);
-    assert.equal(page.toastBox.textContent, 'Kupiono: Obóz przyszłości. Twój Obóz ma nowy wygląd.');
+    assert.equal(page.toastBox.textContent, 'Kupiono: Obóz przyszłości. Twój Obóz już tak wygląda.');
     // Worn, the camp's own look comes back on „Włącz”.
     state.character = { ...state.character, cosmetics: { owned: ['camp-style-future'], campStyle: 'camp-style-future' } };
     const again = campDecorationsPart();
@@ -311,5 +322,7 @@ describe("the camp board's touches", () => {
     assert.deepEqual(right(false), [270, 382]);
     assert.deepEqual(right(true), [270, 476]);
     assert.deepEqual(right('fortress'), [187, 384]);
+    // The Chata's band is above the one, below the other.
+    assert.deepEqual([right('home'), right('fortress-home')], [[270, 585], [187, 384]]);
   });
 });

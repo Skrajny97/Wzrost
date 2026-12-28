@@ -104,6 +104,14 @@ const buttons = (node) => all(node, (one) => ['BUTTON', 'A'].includes(one.tagNam
 const button = (node, name) => buttons(node).find((one) => (typeof name === 'string' ? plain(one.textContent) === name : name.test(plain(one.textContent))));
 const by = (node, attribute, value) => all(node, (one) => one.getAttribute(attribute) === value)[0];
 const rowsOf = (node) => all(node, (one) => one.classList.contains('mk-row')).map((one) => plain(one.textContent));
+// The same without their last word, the moment in small print ("1 sty, 11:20"
+// as well as "27 gru, 11:20").
+const untimed = (node) =>
+  all(node, (one) => one.classList.contains('mk-row')).map((row) => {
+    const moment = plain(all(row, (one) => one.classList.contains('mk-note')).at(-1).textContent);
+    assert.match(moment, /^\d{1,2} \p{L}+, \d\d:\d\d$/u);
+    return plain(row.textContent).slice(0, -moment.length);
+  });
 const says = (node, text) => plain(node.textContent).includes(text);
 const disabled = (one) => one.disabled === true || (one.disabled === undefined && one.getAttribute('disabled') !== null);
 const posts = () => sent.filter((one) => one.body).map(({ path, body }) => [path.replace('/api/market/', ''), body]);
@@ -320,6 +328,22 @@ describe('the offers of items in a list', () => {
     assert.deepEqual([sent.some((one) => one.path === '/api/items/77/equip'), dialog.open, page.toastBox.textContent], [true, false, 'Założone: Pierścień Żmii.']);
   });
 
+  // A player, 27.12.2026: the market told only the item's own level.
+  test('every item says from which level it is worn, by its level or by its Ranga, and its window says both', async () => {
+    const worn = (id, item, more = {}) => offer(id, { kind: 'item', item: ringItem(null, 'Pierścień Rysia', 350, item) }, { buyNow: 100, power: null, ...more });
+    screenOf = () => ITEMS([worn(1, { wearLevel: 300, classLevel: 250 }), worn(2, { wearLevel: 300, classLevel: 250 }, { equipBlock: 'class_level', wearers: [] }), worn(3, { wearLevel: 300 }, { equipBlock: 'wrong_class', wearers: [] }), worn(4, { wearLevel: 20, classLevel: 100 })]);
+    await mount('items', 'ring');
+    const lines = rowsOf(container);
+    assert.match(lines[0], /od poz\. 300100$/);
+    assert.match(lines[1], /od poz\. klasy 250100$/);
+    assert.match(lines[2], /dla innej klasyod poz\. 300100$/);
+    assert.match(lines[3], /od poz\. klasy 100100$/);
+    by(container, 'data-row', 'offer:2').click();
+    assert.ok(says(dialog, 'Założysz go od 300. poziomu postaci albo klasy.') && says(dialog, 'Jego Ranga wymaga 250. poziomu klasy.') && !says(dialog, 'Twoja klasa nie może go używać.'));
+    by(container, 'data-row', 'offer:3').click();
+    assert.ok(says(dialog, 'Twoja klasa nie może go używać.') && says(dialog, 'Założysz go od 300. poziomu postaci albo klasy.'));
+  });
+
   test('a full bag says where the item waits; too little gold and what nobody can wear yet are said', async () => {
     screenOf = () => ITEMS(OFFERS);
     postOf = (path, body) => ({ screen: ITEMS([]), bought: { price: body.price, waits: true } });
@@ -333,7 +357,7 @@ describe('the offers of items in a list', () => {
     panel.unmount();
     await mount('items', 'ring');
     by(container, 'data-row', 'offer:3').click();
-    assert.ok(disabled(button(dialog, 'Kup za 5000 zł')) && says(dialog, 'Brakuje Ci 4000 zł.') && says(dialog, 'Założysz go od poziomu 60.'));
+    assert.ok(disabled(button(dialog, 'Kup za 5000 zł')) && says(dialog, 'Brakuje Ci 4000 zł.') && says(dialog, 'Założysz go od 60. poziomu postaci albo klasy.'));
   });
 
   test('a bid: at least so much, and what it means; the leading one waits', async () => {
@@ -871,7 +895,7 @@ describe('one\'s own trade', () => {
     assert.match(rowsOf(dialog)[1], /^Krwawnik ×9prowadzisz · .+300$/);
     by(container, 'data-square', 'history').click();
     await settled();
-    assert.deepEqual(rowsOf(dialog).map((line) => line.replace(/\d{2} \p{L}+, \d\d:\d\d$/u, '')), ['Krwawniksprzedane 180 z 300 szt. · kilku graczy+1980', 'Pokrzywa ×5kupione · Zielarka−50', 'Pokrzywa ×5przegrana licytacja · wygrywa Handlarz · Twoja: 70 zł, wygrała 90 zł', 'Pokrzywa ×5wróciło bez kupca, reszta']);
+    assert.deepEqual(untimed(dialog), ['Krwawniksprzedane 180 z 300 szt. · kilku graczy+1980', 'Pokrzywa ×5kupione · Zielarka−50', 'Pokrzywa ×5przegrana licytacja · wygrywa Handlarz · Twoja: 70 zł, wygrała 90 zł', 'Pokrzywa ×5wróciło bez kupca, reszta']);
     button(dialog, 'Kupione').click();
     assert.equal(rowsOf(dialog).length, 2);
     button(dialog, 'Sprzedane').click();

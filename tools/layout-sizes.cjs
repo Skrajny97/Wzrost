@@ -12,12 +12,13 @@
 //   reach   each control is also looked for under the bars and past the edges.
 // Letters set large in the phone itself come to the game's app and to Chrome
 // as a narrower page, as many times narrower as they are larger, and so does
-// the game's own "Widok": those are the widths no phone has.
+// the game's own "Widok": those are the widths no phone has. The screen's pixels
+// stay as many, so there are more of them to each of the page's.
 
 const phones = [
-  { name: '277 (360 px, litery 130%)', w: 277, h: 600, reach: true },
-  { name: '288 (360 px, Widok 125%)', w: 288, h: 624 },
-  { name: '313 (360 px, litery 115%)', w: 313, h: 678 },
+  { name: '277 (360 px, litery 130%)', w: 277, h: 600, pixels: 2.6, reach: true },
+  { name: '288 (360 px, Widok 125%)', w: 288, h: 624, pixels: 2.5 },
+  { name: '313 (360 px, litery 115%)', w: 313, h: 678, pixels: 2.3 },
   { name: '320', w: 320, h: 568, reach: true },
   { name: '344 (zewnętrzny ekran składanego)', w: 344, h: 882 },
   { name: '360 niski', w: 360, h: 640, reach: true },
@@ -26,7 +27,7 @@ const phones = [
   { name: '390', w: 390, h: 844, reach: true },
   { name: '412', w: 412, h: 915 },
   { name: '430', w: 430, h: 932 },
-  { name: '480 (360 px, Widok 75%)', w: 480, h: 1040 },
+  { name: '480 (360 px, Widok 75%)', w: 480, h: 1040, pixels: 1.5 },
   { name: '360, same litery 115%', w: 360, h: 780, text: 115 },
   { name: '360, same litery 130%', w: 360, h: 780, text: 130, reach: true },
   { name: 'na boku 844', w: 844, h: 390, reach: true },

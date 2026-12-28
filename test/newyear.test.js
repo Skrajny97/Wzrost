@@ -157,11 +157,11 @@ describe('Niebo życzeń (server)', () => {
 
   test("the character's view: the event on, the wishes running with their premiums, and the week kept with an exploration", async () => {
     const at = async (now) => (await call('GET', '/api/character', { cookie, now })).data.character.newyear;
-    assert.deepEqual(await at(eve(9)), { on: true, eve: true, wishes: [] });
+    assert.deepEqual(await at(eve(9)), { on: true, eve: true, lit: false, wishes: [] });
     await call('POST', '/api/newyear', { cookie, now: newDay(20), body: { wish: 'luck', x: 50, y: 20 } });
     const wish = { id: 'luck', name: 'Szczęście', short: '+10% szansy na przedmiot w łupach', until: newDay(44) };
-    assert.deepEqual(await at(newDay(21)), { on: true, eve: false, wishes: [wish] });
-    assert.deepEqual(await at(newDay(30)), { on: false, eve: false, wishes: [wish] });
+    assert.deepEqual(await at(newDay(21)), { on: true, eve: false, lit: true, wishes: [wish] });
+    assert.deepEqual(await at(newDay(30)), { on: false, eve: false, lit: false, wishes: [wish] });
     assert.equal(await at(newDay(45)), null);
   });
 

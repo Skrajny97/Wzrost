@@ -56,7 +56,7 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative] [--sweep phones,computers]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative] [--look old] [--sweep phones,computers]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
@@ -67,6 +67,8 @@
 // --sizes: only the screens of these widths;
 // --screens: only these screens and those under them;
 // --view alternative: the Eksploracja in its long view (explore-compact.js);
+// --look old: the look of the whole camp the character wears (data/cosmetics.json,
+// campStyle), with „Stary Obóz” the old boards of the Obóz, the Osada and the gród;
 // --sweep phones,notches,tablets,computers: the page loaded once for each of
 // these, and every place looked at there in all the sizes and scalings a player
 // may have (tools/layout-sizes.cjs): folding phones and phones on their side, the
@@ -105,6 +107,10 @@ const LOCALE = { pl: 'pl-PL', en: 'en-US' }[LANG];
 const onlyAt = args.indexOf('--only');
 const WORDS = onlyAt >= 0 ? args.splice(onlyAt, 2)[1].split(',') : null;
 const ENGLISH = LANG === 'en' ? JSON.parse(fs.readFileSync(path.join(__dirname, '../data/en/strings.json'), 'utf8')) : {};
+// The Polish texts that read otherwise in English: one of them on an English page
+// has been left out of t(), Polish letters or not (27.12.2026: „Ranga”).
+const inEnglish = new Set(Object.values(ENGLISH));
+const UNSAID = Object.keys(ENGLISH).filter((polish) => ENGLISH[polish] && polish.length > 2 && !polish.includes('{') && !inEnglish.has(polish));
 // A text of the page as it shows in the language checked.
 const said = (polish) => ENGLISH[polish] || polish;
 // A pocket of the bag on the Postać tab (1878 A): a button with a picture
@@ -127,6 +133,8 @@ if (unknown) throw new Error(`Nie ma takich ekranów: ${unknown}. Są: ${Object.
 const LAUNCH = SWEEP ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {};
 const viewAt = args.indexOf('--view');
 const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
+const lookAt = args.indexOf('--look');
+const LOOK = lookAt >= 0 ? `camp-style-${args.splice(lookAt, 2)[1]}` : null;
 // Without an address where both servers start here, only the folder.
 const BASE = BOTH ? null : (args[0] ?? 'http://localhost:8787');
 const OUT = args[BOTH ? 0 : 1] ?? null;
@@ -716,8 +724,10 @@ const SHEETS = {
 
 // The Polish words on the screen, or in the sheet `frame`, for a look at
 // what is left to translate: each text with a Polish letter, but the names
-// the check gave (`names`).
-function polishWords({ frame, names }) {
+// the check gave (`names`), and each that is word for word one of the game's
+// Polish texts (`polish`).
+function polishWords({ frame, names, polish }) {
+  const known = new Set(polish);
   const root = frame ? document.querySelector(frame) : document.body;
   const found = new Set();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -726,7 +736,7 @@ function polishWords({ frame, names }) {
     if (!element || element.closest('[hidden], [aria-hidden="true"]') || getComputedStyle(element).display === 'none') continue;
     let text = node.textContent.trim();
     for (const name of names) text = text.replaceAll(name, '');
-    if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text)) found.add(node.textContent.trim().slice(0, 60));
+    if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text) || known.has(node.textContent.trim().replace(/\s+/g, ' '))) found.add(node.textContent.trim().slice(0, 60));
   }
   return [...found];
 }
@@ -1026,8 +1036,13 @@ async function setTo(view, size, { w = size.width, h = size.height, text = 100, 
   if (!consoles.has(view)) consoles.set(view, await view.context().newCDPSession(view));
   const browser = consoles.get(view);
   await view.setViewportSize({ width: w, height: h });
-  // (A window of Playwright's keeps to the pixels it was opened with.)
-  if (!size.mobile) await browser.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: pixels, mobile: false });
+  // (A window of Playwright's keeps to the pixels it was opened with; and what is
+  // drawn in whole pixels of the screen, as the boards, is laid out anew only for
+  // another width, so a pixel wider first.)
+  for (const width of [w + 1, w]) {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height: h, deviceScaleFactor: pixels, mobile: size.mobile });
+    await view.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }
   // A phone's browser draws a page wider than its screen smaller, and would keep
   // it so at the next size.
   if (size.mobile) await browser.send('Emulation.resetPageScaleFactor');
@@ -1061,7 +1076,7 @@ async function sweep({ view, size, names }, screen, frame, words) {
     console.log(`✖ ${size.name} ${screen}`);
     for (const { kind, where, text, at } of bad) console.log(`    ${kind}: ${where} — ${text} [${at.size === size.settings.length ? 'wszędzie' : [...at].join('; ')}]`);
   }
-  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names, polish: UNSAID })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
 }
 async function closeSheets(view) {
   for (let tries = 0; tries < 3 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
@@ -1083,7 +1098,7 @@ async function look({ view, size, names }, screen, frame, words = false) {
     if (OUT) await view.screenshot({ path: pictureOf(size.width, screen) });
   }
   for (const one of cut) console.log(`  … ${size.name} ${screen}: ${one.where} „${one.text}”`);
-  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
+  if (LANG === 'en' && words) for (const text of await view.evaluate(polishWords, { frame, names, polish: UNSAID })) console.log(`  pl ${size.name} ${screen}: „${text}”`);
 }
 
 // The places of a game of two servers (--servers), with characters of the
@@ -1239,12 +1254,16 @@ async function main() {
   sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = '${login}'`);
   await api('POST', '/api/auth/login', { identifier: login, password: 'pierwszekroki1' });
   if ((await api('POST', '/api/character', { name, classId: 'warrior', appearance: 'female' })) >= 400) throw new Error('Nie powstała postać.');
+  // The day's reward taken at once, or its window opens by itself over a page
+  // being looked at (daily-streak.js).
+  await api('POST', '/api/streak', {});
   sql(`UPDATE characters SET level = 146, class_level = 99, gold = 987654, system_points = 12345, time_points = 9876, tutorial = NULL WHERE name = '${name}'`);
   sql(`UPDATE characters SET resources = '${JSON.stringify({ wood: 123456, stone: 98765, 'iron-ore': 54321 })}' WHERE name = '${name}'`);
   // The camp's two decorations of Szczodre Gody, for „Ozdoby Obozu” under
   // the board (FOLDS opens it), and the winter look earned, for its switch
   // „Zimowy wygląd” in the Ustawienia (1.12.2026).
   sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
+  if (LOOK) sql(`UPDATE characters SET cosmetics = '${JSON.stringify({ owned: [LOOK], campStyle: LOOK })}' WHERE name = '${name}'`);
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
   // A Discord account linked for the draws, of the longest name Discord
@@ -2051,8 +2070,9 @@ async function main() {
       if (FOLDS[screen]) {
         // Each one opened leaves the selector, so always the first closed one;
         // one under the bars fixed over a short phone's page is tapped as a
-        // script would, as the tabs are.
-        for (let left = await view.locator(FOLDS[screen]).count(); left > 0; left -= 1) {
+        // script would, as the tabs are. (The page may be drawn anew meanwhile
+        // and have fewer of them.)
+        for (let left = await view.locator(FOLDS[screen]).count(); left > 0 && (await view.locator(FOLDS[screen]).count()) > 0; left -= 1) {
           const fold = view.locator(FOLDS[screen]).first();
           await fold.click({ timeout: 3000 }).catch(() => fold.evaluate((element) => element.click()));
         }

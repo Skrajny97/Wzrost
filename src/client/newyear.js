@@ -19,6 +19,7 @@ import { formatCountdown, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { motionOn } from './motion.js';
+import { narrateSoon, narratorLine } from './narrator.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
@@ -64,10 +65,12 @@ function openNewYear() {
   const clockValue = h('strong');
   const clock = h('div', { class: 'newyear-clock' }, clockLabel, clockValue);
   const lower = h('div', { class: 'newyear-lower' });
+  // It mostly opens by itself, so it is read from its title, without a frame
+  // on the cross.
   const root = h(
     'div',
     { class: 'newyear' },
-    h('header', { class: 'newyear-head' }, h('div', null, h('p', { class: 'newyear-label' }, icon('snowflake', { size: 14 }), h('span', { text: words().label })), h('h2', { class: 'sheet-title newyear-title', text: words().title })), clock),
+    h('header', { class: 'newyear-head' }, h('div', null, h('p', { class: 'newyear-label' }, icon('snowflake', { size: 14 }), h('span', { text: words().label })), h('h2', { class: 'sheet-title newyear-title', tabindex: '-1', autofocus: true, text: words().title })), clock),
     stage,
     lower,
   );
@@ -163,6 +166,12 @@ function openNewYear() {
     drawn.clear();
     names.replaceChildren();
     playSound('firework-midnight');
+    // With the animations off nothing bursts: the year alone stands in the sky.
+    if (!motionOn()) {
+      big.textContent = String(view.year);
+      big.hidden = false;
+      later(() => (big.hidden = true), 6000);
+    }
     const { wishes } = rules();
     const [left, right] = columns();
     const across = (share) => Math.round(left + (right - left) * share);
@@ -184,23 +193,22 @@ function openNewYear() {
       showing = false;
       root.classList.remove('newyear--show');
     }, 13500);
-    // Past midnight the event is at its second day: its firework waits. The
-    // page knows it by itself, so midnight asks nothing of the server.
-    if (view.eve) {
-      later(() => {
-        view = { ...view, eve: false, other: Boolean(view.lit), lit: null, until: null };
-        if (state.character.newyear) state.character.newyear.eve = false;
-        showTab();
+    // Past midnight the second day's firework waits, and the narrator says
+    // his word on the new year (narrator.js), only now, not over the show.
+    later(() => {
+      if (view.eve) {
+        turnYear();
         fillAll();
-      }, 13800);
-    }
+      }
+      narrateSoon();
+    }, 13800);
   }
 
   // The clock: the time left to midnight, the last ten seconds large in the
   // sky, then the show; on New Year's Day the year.
   let midnight = view.midnightAt;
   function tick() {
-    if (!view.eve) return;
+    if (!view.eve || showing) return;
     const left = midnight - serverNow();
     if (left <= 0) {
       big.hidden = true;
@@ -341,7 +349,20 @@ function openNewYear() {
     drawn.clear();
     dialog.classList.remove('sheet--newyear');
     shown = null;
+    // Closed in the middle of the show: the second day has come all the same,
+    // and the window does not open again by itself for it.
+    if (midnight === Infinity && view?.eve) turnYear();
+    narrateSoon();
   });
+}
+
+// The event at its second day: its firework waits. The page knows it by
+// itself, so midnight asks nothing of the server.
+function turnYear() {
+  view = { ...view, eve: false, other: Boolean(view.lit), lit: null, until: null };
+  const mine = state.character?.newyear;
+  if (mine) Object.assign(mine, { eve: false, lit: false });
+  showTab();
 }
 
 // The tab on the left edge on both days, gold and glowing while today's
@@ -368,7 +389,7 @@ async function load() {
   view = data.newyear;
   sky = data.sky;
   // The character's own view may come from before the event began.
-  if (view && state.character && !state.character.newyear?.on) state.character.newyear = { wishes: [], ...state.character.newyear, on: true, eve: view.eve };
+  if (view && state.character && !state.character.newyear?.on) state.character.newyear = { wishes: [], ...state.character.newyear, on: true, eve: view.eve, lit: Boolean(view.lit) };
   showTab();
 }
 
@@ -380,16 +401,30 @@ async function openFromTab() {
 }
 
 // The narrator's part before the window (narrator.js): during the
-// introduction it does not open by itself at all (its tab does), and the
-// day's own card comes first, for which the window waits a few seconds, no
-// longer, as another chapter may hold that card back.
+// introduction it does not open by itself at all (its tab does). It never
+// opens over another line of his, on the screen or due here: over a pointer it
+// hid the place lit up and the parchment, and he read on under it
+// (27.12.2026). Nor right after one, as another of the same part may follow:
+// only once he has been silent for QUIET seconds. The day's own card comes
+// before it too, but for that one the window waits CARD_WAIT seconds, no
+// longer, as another chapter may hold it back, and on a page nobody has
+// touched yet it waits for a touch.
+const QUIET = 3;
 const CARD_WAIT = 8;
+let quiet = 0;
 let waited = 0;
 function narratorFirst() {
   const read = state.character.tutorial;
   if (!Array.isArray(read)) return false;
   if (!read.includes('ending')) return true;
-  return !read.includes(view.eve ? 'newyear-eve' : 'newyear-midnight') && (waited += 1) <= CARD_WAIT;
+  const card = view.eve ? 'newyear-eve' : 'newyear-midnight';
+  const line = narratorLine();
+  if (line && line !== card) {
+    quiet = 0;
+    return true;
+  }
+  quiet += 1;
+  return read.includes(card) ? quiet < QUIET : (waited += 1) <= CARD_WAIT;
 }
 
 // The event's day by the Polish calendar and the server's clock: "eve",
@@ -421,8 +456,7 @@ function turnDay(day) {
     waited = 0;
     retryAt = Date.now() + Math.random() * ASK_SPREAD;
   } else if (day === 'day' && view.eve) {
-    view = { ...view, eve: false, other: Boolean(view.lit), lit: null, until: null };
-    if (mine) mine.eve = false;
+    turnYear();
     offered = false;
     waited = 0;
   }
@@ -450,6 +484,7 @@ export function offerNewYear() {
     picked = null;
     retryAt = 0;
     waited = 0;
+    quiet = 0;
     showTab();
   }
   // Not under an open window, which counts to midnight itself, nor on the

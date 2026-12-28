@@ -396,6 +396,11 @@ export const withDenWords = (guilds) => withGuildWords(withGateWords(guilds), gu
 /** @param {Record<string, any>} guilds @returns {Record<string, any>} */
 export const withMapWords = (guilds) => withGuildWords(withDenWords(guilds), guilds.map.words);
 
+// And where the Brama has its teams (GUILD_TEAMS; guild-teams.js): the words of
+// `map.teams.words` over those.
+/** @param {Record<string, any>} guilds @returns {Record<string, any>} */
+export const withTeamWords = (guilds) => withGuildWords(withMapWords(guilds), guilds.map.teams.words);
+
 // The guilds' data with `words` laid over it: each a text by its path, a
 // list's part by its number or its id ("board.places.gate.line").
 /**

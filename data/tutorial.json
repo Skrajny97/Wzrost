@@ -1581,6 +1581,13 @@
       "voice": "audio/narration/guild-map.mp3"
     },
     {
+      "id": "guild-teams",
+      "kind": "point",
+      "chapter": "guild",
+      "text": ["Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy."],
+      "voice": "audio/narration/guild-teams.mp3"
+    },
+    {
       "id": "guild-siege",
       "kind": "point",
       "chapter": "guild",

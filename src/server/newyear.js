@@ -129,18 +129,21 @@ export async function lightFirework(context) {
   });
 }
 
-// The event for the character's view: whether it is on now and whether it is
-// still the eve (for the narrator's lines), and the wishes
+// The event for the character's view: whether it is on now, whether it is
+// still the eve and whether today's firework is lit (for the narrator's
+// lines), and the wishes
 // running with their premiums in words and until when, as Andrzejki's omens
 // (andrzejkiView); null for neither.
 export function newYearOfCharacter(row, now) {
   if (!newYearOn()) return null;
   const day = newYearNow(now);
-  const wishes = wishEffects(storedOf(row), now, rules()).map(({ kind, value, wish, until }) => ({
+  const stored = storedOf(row);
+  const lit = Boolean(day && fireworksOf(stored, day.key)[day.eve ? 'eve' : 'day']);
+  const wishes = wishEffects(stored, now, rules()).map(({ kind, value, wish, until }) => ({
     id: wish,
     name: rules().wishes.find((one) => one.id === wish).name,
     short: weekEffectText({ kind, value }, content(), true),
     until,
   }));
-  return day || wishes.length > 0 ? { on: day !== null, eve: day?.eve ?? false, wishes } : null;
+  return day || wishes.length > 0 ? { on: day !== null, eve: day?.eve ?? false, lit, wishes } : null;
 }

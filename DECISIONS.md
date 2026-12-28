@@ -4483,7 +4483,14 @@ Autor (22.12.2026): „zbuduj propozycję eventu na Sylwestra i Nowy Rok (myśl�
 11. **Flaga.** Bez `NEWYEAR` nie ma niczego z tej listy: ani okna, ani osiągnięcia, ani towarów w ich dni (`switch` przy przedmiotach i osiągnięciu). `on` włącza całość w jej dni, a `test` (wersja testowa) gra oba dni w kółko, po pięć minut, z odliczaniem.
 12. **Przed 31 grudnia i po 1 stycznia.** Przed pierwszym dniem (`from` w `data/winter.json`) gra nie pokazuje niczego z wydarzenia, także osiągnięcia ani części w Samouczkach. Po 1 stycznia sprzedaż się kończy, a to, co ktoś kupił albo zdobył (strój, ramka, aura, tło, tytuł), zostaje na zawsze i można to zakładać i zdejmować. Dlatego `NEWYEAR` zostaje po wydarzeniu na `on`: bez niej gra nie zna nazw i wyglądu tych rzeczy.
 13. **Czas polski u każdego.** Dni liczy serwer według czasu polskiego, a odliczanie idzie według zegara serwera, więc zły zegar albo inna strefa w telefonie niczego nie zmienia. Tam, gdzie polska północ wypada o innej godzinie, nad zegarem stoi „Do północy w Polsce”. Strona otwarta od dawna sama pokazuje wydarzenie 31 grudnia, nowy fajerwerk 1 stycznia i chowa je 2 stycznia. Serwer pyta o to tylko raz, w pierwszą północ, rozłożone na 20 sekund.
-14. **Gdzie co jest.** `newyear` w `data/winter.json`, `src/engine/newyear.js`, `src/server/newyear.js` (`GET` i `POST /api/newyear`, `GET /api/newyear/sky`), `src/client/newyear.js` (okno i przycisk przy krawędzi), `src/client/fireworks.js`, `src/client/board-fireworks.js`, migracja 0220 (wspólne niebo), testy w `test/newyear.test.js` i `test/newyear-page.test.js`.
+14. **Gdzie co jest.** `newyear` w `data/winter.json`, `src/engine/newyear.js`, `src/server/newyear.js` (`GET` i `POST /api/newyear`, `GET /api/newyear/sky`), `src/client/newyear.js` (okno i przycisk przy krawędzi), `src/client/fireworks.js`, `src/client/board-fireworks.js`, migracja 0220 (wspólne niebo), testy w `test/newyear.test.js`, `test/newyear-page.test.js` i `test/newyear-narrator.test.js`.
+15. **Sprawdzone przed wydarzeniem (27.12.2026),** z zegarem serwera i przeglądarki ustawionym na 30 i 31 grudnia oraz 1, 2 i 4 stycznia. Początek i koniec, ceny i dni towarów, nagrody, osiągnięcie i koniec zimowego wyglądu o północy (także na otwartej stronie) są takie, jak wyżej. Poprawione:
+    - **Okno nie otwiera się na wskazówce narratora** ani między dwiema wskazówkami jednej części, tylko gdy narrator zamilknie (`narratorLine` w `src/client/narrator.js`). Wcześniej po ośmiu sekundach zasłaniało ją, a narrator czytał dalej pod spodem. Tak samo czekają okna Szczodrych Godów i prezentu od Mikołaja.
+    - **Wskazówka rozdziału nie pojawia się pod żadnym otwartym oknem,** tylko po jego zamknięciu. Zdarzało się to po pierwszym dotknięciu strony, które otwierało okno i odblokowywało głos narratora.
+    - **Karta narratora po północy przychodzi po pokazie.** Wcześniej zasłaniała rok na niebie po dwóch sekundach, u każdego, kto dotknął strony.
+    - **Karta w Sylwestra** prosi o fajerwerk tylko wtedy, gdy dzisiejszy jeszcze czeka (`lit` w `newyear` postaci).
+    - **Przy wyłączonych animacjach** o północy na niebie stoi sam rok, a cyfry odliczania świecą pełnym światłem.
+    - **Okno zamknięte w trakcie pokazu** nie otwiera się zaraz samo jeszcze raz, a otwarte samo nie ma ramki wokół krzyżyka.
 
 ## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
 
@@ -16420,7 +16427,7 @@ Autor 11.11.2026, ze zrzutem z portalu Autopay: „klikam Zapisz i nic sie nie d
 
 Autor odpowiedział na stronie ocen 11.11.2026 o 6:36: 804 A, 805 D, 806 A, 807 A i 808 A. Tego samego ranka autor przyjął też ostatecznie wszystkie pięć skórek w każdym odcieniu skóry (809.1–809.10: portrety, chód i jazda konno).
 
-1. **804 A: na start działalność nierejestrowana.** Przychód takiej działalności ma limit w każdym kwartale: 225% płacy minimalnej, w 2026 roku 10 813,50 zł. Gra pilnuje go sama (`quarterLimit` w `data/payments.json`, kwartały według polskiego zegara z `timeZone`). Zamówienie zapisuje się tylko wtedy, gdy przychód z kwartału razem z nim mieści się w limicie. Liczą się zakupy zapłacone i niezwrócone oraz zamówienia czekające na zapłatę. Serwer sprawdza to w tym samym poleceniu, które zapisuje zamówienie, więc dwa zamówienia naraz nie przekroczą limitu. Pakiet, który się nie mieści, ma w sklepie datę początku następnego kwartału („Ten pakiet będzie można kupić od 1.01.2027.”). Płaca minimalna tylko rośnie, więc limit z 2026 roku jest bezpieczny także w 2027, dopóki się go nie podniesie. `quarterLimit: null` wyłącza limit, gdy autor założy firmę. Panel autora pokazuje kwartał: zapłacone, czekające i limit.
+1. **804 A: na start działalność nierejestrowana.** Przychód takiej działalności ma limit w każdym kwartale: 225% płacy minimalnej, w 2026 roku 10 813,50 zł. Gra pilnuje go sama (`quarterLimit` w `data/payments.json`, kwartały według polskiego zegara z `timeZone`). Zamówienie zapisuje się tylko wtedy, gdy przychód z kwartału razem z nim mieści się w limicie. Liczą się zakupy zapłacone i niezwrócone oraz zamówienia czekające na zapłatę. Serwer sprawdza to w tym samym poleceniu, które zapisuje zamówienie, więc dwa zamówienia naraz nie przekroczą limitu. Pakiet, który się nie mieści, ma w sklepie datę początku następnego kwartału („Ten pakiet będzie można kupić od 1.01.2027.”). Płaca minimalna tylko rośnie, więc limit z 2026 roku jest bezpieczny także w 2027, dopóki się go nie podniesie. Limit na 2027 rok to 11 137,50 zł: `quarterLimit` zmienia się ręcznie z 1081350 na 1113750 razem z rokiem i kwotą w `$comment` tego pliku, dopiero 1 stycznia 2027 po północy czasu polskiego, bo zmiana działa od razu, także na trwający kwartał. Testy biorą limit z danych (27.12.2026 przeszły z nowym). `quarterLimit: null` wyłącza limit, gdy autor założy firmę. Panel autora pokazuje kwartał: zapłacone, czekające i limit.
 2. **805 D: Autopay.** To jedyna bramka dla działalności nierejestrowanej. Opłata na start 199 zł, BLIK i przelewy, bez kart, prowizja 1,25% + 0,34 zł od transakcji. Adapter w `src/server/payment-providers.js` jest zrobiony według dokumentacji Autopay (developers.autopay.pl, stan na 11.11.2026):
    - **Start płatności z serwera** (przedtransakcja, nagłówek `BmHeader: pay-bm-continue-transaction-url`). Serwer dostaje adres strony Autopay i tam odsyła gracza. Na tej stronie gracz wybiera BLIK albo bank (`GatewayID` 0). Link jest ważny tyle, ile czeka zamówienie (24 godziny). Spóźnioną zapłatę Autopay sam zwraca płacącemu.
    - **Powiadomienie ITN** (`POST /api/payments/notify/autopay`, pole `transactions` z XML w Base64). Serwer sprawdza podpis SHA-256 ze wszystkich wartości i klucza oraz numer serwisu. Odpowiada podpisanym XML: `CONFIRMED`, albo `NOTCONFIRMED` dla obcego zamówienia lub innej kwoty, wtedy Autopay ponawia. Punkty dopisuje pierwsze powiadomienie `SUCCESS`, a numer udanej płatności (remoteID) zostaje do zwrotu. Powiadomienia nie przechodzą przez sprawdzanie strony pochodzenia, bo mają własny podpis.
@@ -24415,8 +24422,10 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 1. **Skąd biorą się większe litery.** Aplikację ze Sklepu Play pokazuje Chrome, a nie WebView. Nowszy Chrome na Androidzie układa stronę na tyle węziej, na ile większe są litery ustawione w telefonie: ekran 360 px ma 313 px przy 115% i 277 px przy 130%. Tak samo działa „Widok” powyżej 100% w Ustawieniach gry. Same litery (bez szerokości) powiększają tylko przeglądarki wbudowane w inne aplikacje. Aplikacja na iPhone’a nie bierze wielkości liter z telefonu. (To, jak Chrome układa stronę, wiemy z ogólnej wiedzy o nim, a nie ze sprawdzenia na prawdziwym telefonie. Sprawdzone są same skutki: strony węższe i strony z samymi większymi literami w przeglądarce testowej.)
 2. **Najwęższa strona ma 276 px** (`NARROWEST` w `src/client/zoom.js`). Poniżej gra układa się na 276 px i jest rysowana trochę mniejsza, i tak większa niż bez ustawień. „+” przy „Widoku” kończy się tam, gdzie zabrakłoby miejsca (na ekranie 320 px na 115%).
 3. **Na stronie węższej niż telefon** (do 309 px) marginesy gry są o połowę węższe, a napisy w dolnych paskach mniejsze zamiast uciętych. Nowe ekrany sprawdzaj też na 277 px.
-4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px.
+4. **Górny pasek:** ciaśniejszy rząd jest na ekranach do 359 px (wcześniej do 340: na zewnętrznym ekranie składanego telefonu, 344 px, cała strona jeździła na boki) i do 389 px (wcześniej do 374). Na ekranie niższym niż 480 px, czyli na telefonie trzymanym bokiem, pasek odjeżdża w górę razem ze stroną, bo oba paski zabierały 238 z 360 px. Tak samo w niskim oknie na komputerze (do 600 px wysokości), gdy jest za wąskie na układ komputerowy, np. na laptopie 1366 px powiększonym do 125%. Zakładki na brzegach ekranu (seria dni, kalendarz, prezenty, „Niebo życzeń”) stoją tam między paskami, a nie od 38% wysokości w dół.
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
+6. **Komputer z paskiem przewijania.** W Windows pasek zabiera 15 px strony, a testy w przeglądarce domyślnie go chowają. Najciaśniej jest na 1280 px (ekran 1920 px przy 150%, małe laptopy), gdzie obok gry stoi jeszcze czat. Nowe plansze Osady i grodu mają tam nazwę nad planszą albo węższą kolumnę planszy (przy ekranie powiększonym do 125–150%), a od 1356 px wszystko obok siebie, jak zaprojektowano.
+7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
 
 ## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
 
@@ -24449,4 +24458,81 @@ Liczby autor przyjął słowami: „Jak będzie wszystko gotowe i przejdzie test
 13. **Dwie starsze reguły dalej patrzą na drużynę** i w 0.8.96 zostają bez zmian: `fit` Labiryntu (siła komnat mierzona pierwszą walką dnia) i `towerHelp` Wieży Przymierzy (stwory silniejsze o Moc pomocników). Towarzysze mają też własną krzywą według poziomu klasy (`companions.classLevelCurve`).
 14. **Nowe miejsca** potrzebują stworów z liczbami dobranymi do swojego poziomu. Mierzy się przegrane wyprawy na wszystkich trzech trudnościach, środkowy cios w % HP i długość walki, dla postaci z `tools/usual-characters.mjs`.
 
-6. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami.
+## Targowisko mówi, od którego poziomu zakłada się przedmiot (27.12.2026, od 0.8.97)
+
+Gracz napisał, że na liście ofert widać tylko poziom przedmiotu, a nie to, jaki poziom trzeba mieć, żeby go założyć. Autor przekazał to zrzutem.
+
+1. **Na liście** każdy przedmiot ma nad ceną „od poz. 300”, także ten, który postać może już założyć. Gdy więcej wymaga Ranga albo to ona zatrzymuje postać, stoi tam „od poz. klasy 250”. Napis jest czerwony, dopóki poziom postaci (albo towarzysza, dla którego się szuka) jest za niski. Przedmiot dla innej klasy mówi jedno i drugie.
+2. **W oknie oferty** oba wymagania stoją od razu pod nazwą: „Założysz go od 300. poziomu postaci albo klasy.” i „Jego Ranga wymaga 250. poziomu klasy.” To, które zatrzymuje, jest ostrzeżeniem.
+3. Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzona na 320, 384 i 1366 px i w trybie uproszczonym; test w `test/market-screens-page.test.js`.
+
+## Brama Wypraw z drużynami: jak działa (3729–3732, 27.12.2026, flaga GUILD_TEAMS, do gry w 0.8.97)
+
+Autor przyjął cztery ekrany (drużyny gildii, dowódca, członek i droga, niedziela) bez uwag. Zasady są z rozdziału „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”. Silnik: `src/engine/guild-teams.js`, serwer: `src/server/guild-teams.js` (migracja 0352), strona: `src/client/guild-teams.js`, liczby i słowa: `data/guilds.json` → `map.teams`. Bez flagi działa Mapa za Bramą jak dotąd.
+
+**Stwory bez mnożników zależnych od graczy.** Autor (27.12.2026): „Nie chcemy takich sztucznych mnożników, serio. I to jest ważna zasada do wszystkiego na przyszłość co robimy i co ruszymy w kwestiach balansu.” Ten sam stwór na tym samym poziomie jest taki sam dla każdego:
+1. Stwory mają poziom drużyny, czyli średni poziom postaci tych, którzy idą. Stoi przy strażniku („Strażnik: Wiedźma, poz. 223”).
+2. Brama jest modułem poza wyprawami, więc tak jak w Labiryncie, Portalach i Wieżach stwór ma w niej swoje liczby spoza wypraw (`outsideTrips` w `data/monsters.json`), a Brama własną tabelę siły według poziomu stwora (`creatures.strengthByLevel`): `places` dla stworów na drodze i strażników, `boss` dla bossa w Sercu. Klasa, ewolucja, ekwipunek i liczba graczy niczego w nich nie zmieniają (test „a creature of a level is the same for whoever comes”).
+3. **Jedne miejsca mają z natury mocniejsze stwory niż inne**, dlatego wyprawa do każdego strażnika ma jedną liczbę dla wszystkich swoich stworów (`own`, od 0,77 do 1,5). Bez niej z Krukiem w Kruczych Wykrotach wygrywałaby prawie każda drużyna, a z Kikimorą co trzecia. Każdy boss ma z tego samego powodu własne ciosy i HP (`champions`): Stolem bije lżej, bo jego cios trafia kilka osób naraz, a Rokita mocniej, bo trafia jedną. Te liczby wychodzą takie same na każdym poziomie.
+4. Mniejsza drużyna spotyka mniej stworów (`groups`, `company`), każdego tak samo silnego.
+5. W Sercu jest po jednym takim samym bossie na każdą drużynę, która tam dotarła, a pasek pokazuje HP ich wszystkich razem. Tak działa zasada autora „przeliczane na liczbę drużyn, także na jedną”. Boss ma przy sobie tylu samych co strażnik (dwóch, gdy idzie pięć osób), a atak trwa najwyżej 300 ruchów, jak każdy na wspólny pasek (`attackMoves`). Walki na drodze toczą się do końca.
+
+**Jak trudno jest w Bramie** (`tools/guild-teams-sim.mjs` na stworach i walkach z 0.8.96, zwykłe postacie z 23.12.2026, wygrane ze 100). „Zwykła” to dowolny Wojownik, dowolny Kleryk i trzy przypadkowe osoby:
+
+| Poziom | Zwykła piątka | 4 osoby | 3 osoby | 2 osoby | Strażnik z Uzdrowicielem albo Kapłanem | Barbarzyńca z Inkwizytorem |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14–30 | 69–72 | 65–72 | 71–73 | 33–43 | – | – |
+| 55–70 | 70–71 | 54–59 | 47–52 | 11–16 | 80–96 | 50–52 |
+| 105–155 | 68–72 | 60–67 | 52–55 | 20–21 | 94–97 | 30–32 |
+| 205–280 | 70–71 | 51–58 | 44–51 | 8–13 | 97–98 | 35–41 |
+
+Boss w Sercu pada zwykłym drużynom co drugi raz, gdy oddały gildii połowę wygranych: jednej 38–52 razy na 100, dwóm 43–60, trzem 45–59, a sześciu 44–72. Gdy nie oddały niczego, 8–33 razy, a gdy oddały wszystko, 55–93. Jedna drużyna z czterech osób pokonuje go z połową wygranych 18–29 razy na 100, a z trzech 6–9, bo boss jest tak samo silny dla każdej.
+
+Tydzień w zwykłej drużynie daje dalej około 20% więcej legendarnych i 36% więcej mitycznych przedmiotów niż reszta tygodnia (`tools/loot-flow.mjs --teams`), a dzisiejsza Mapa 15% i 25%. Powyżej 300. poziomu liczby są tylko przedłużeniem, bo takich postaci jest za mało.
+
+**Rozstrzygnięcia, których nie było w zasadach:**
+1. **Drużyny są stałe** i zostają na następne tygodnie, dopóki ktoś w nich jest. Postać jest w jednej drużynie, a zgłosić się może do wielu naraz.
+2. **Miejsca wynikają z klas** w kolejności dołączania: pierwszy Wojownik jest obrońcą, pierwszy Kleryk uzdrowicielem, reszta atakuje. Gdy uzdrowiciel odejdzie, zastępuje go drugi Kleryk z drużyny.
+3. **Koniec dnia** jest o północy, a w niedzielę o 16:00, żeby każdy zdążył wrócić na 20:00. Wtedy wchodzą zgłoszenia, kto pierwszy, ten lepszy, a drużyna z obrońcą i uzdrowicielem, która tego dnia nie wyruszyła, wyrusza sama.
+4. **Kto był już dziś na wyprawie** z inną drużyną, nie idzie drugi raz. Jeśli bez niego brakuje obrońcy albo uzdrowiciela, drużyna czeka do jutra.
+5. **Dowódca**, którego nie ma w grze od dwóch dni, oddaje drużynę temu, kto jest w niej najdłużej i zagląda do gry. Tak samo, gdy odejdzie z drużyny albo z gildii.
+6. **Kto opuści drużynę w trakcie wyprawy**, dostanie za nią skrzynię: jego echo idzie dalej. Dowódca może kogoś odprawić tylko między wyprawami, po stuknięciu w twarz.
+7. **Głos**, co zrobić po wygranej, można zmieniać do powrotu. Na początku każdy ma głos za osłabieniem bossa, a przy remisie wygrywa właśnie to.
+8. **Każda rzecz zrobiona dla gildii** zdejmuje 9% HP jednego bossa, razem najwyżej 36% całego paska.
+9. **Droga w krótszym tygodniu:** od poniedziałku i wtorku 4 miejsca, od środy 3, od czwartku i piątku 2, od soboty i niedzieli 1. Dotyczy to gildii założonej w środku tygodnia i tygodnia, w którym drużyny wchodzą do gry.
+10. **Wielka skrzynia** jest tym pełniejsza, im więcej HP bossa zabraliście i im dłuższy był tydzień. Po wygranej czeka od razu, a gdy boss wytrzyma, w poniedziałek. Własną nagrodę losuje się z takimi szansami jak przedmiot z wielkiej skrzyni.
+11. **Sława:** 10 za każde miejsce drużyny i 60 za bossa, więc gildia zbiera w tygodniu mniej więcej tyle co na Mapie.
+12. **Szansa wygranej** to 60 prób na obecnym składzie, zaokrąglonych do 5%. Zostaje zapisana, dopóki nie zmieni się skład, ekwipunek albo miejsce. Kosztuje 0,1–0,5 s pracy serwera i widzi ją tylko dowódca.
+13. **Strażnikiem miejsca nie bywa** 12 stworów zbyt silnych dla każdej drużyny (`own` równe 0), a przy strażniku nie stoi nikt jego gatunku, bo wyglądałby tak samo, a byłby słabszy.
+14. **Rodzaj nazwy bossa** (`genders`): „Baba Jaga pokonana!”, „Serce Pnia pokonane!”.
+
+**Wejście do gry w dowolnym dniu tygodnia.** Pierwsza minuta po wydaniu robi każdej gildii drogę na dni, które zostały. Piątki, które się zbierały, stają się drużynami, a dowodzi ten, kto usiadł pierwszy. Piątki w drodze też są już drużynami, ale tę wyprawę kończą po staremu. Po wyłączeniu flagi wraca Mapa, a wyprawy drużyn czekają.
+
+**Ekrany ponad przyjęte obrazki:** pierwsza drużyna w gildii, drużyna, która dziś już wyruszyła albo ostatnio przegrała, droga przebyta przed niedzielą (boss z „Walka w niedzielę o 20:00”), „Nikt nie dotarł do Serca”, skrzynie do otwarcia nad stroną, krótkie linie innych drużyn pod własną i mały przycisk „Twoja drużyna” pod listą w niedzielę (skład i wyjście z drużyny).
+
+**Narrator:** kwestia o Mapie (`guild-map`) milknie przy drużynach, a w jej miejscu jest jedna nowa (`guild-teams`, 3754, przyjęta 27.12.2026) dla każdego, kto wchodzi tam pierwszy raz: „Za Bramą co tydzień czeka nowa mapa. Dołącz do drużyny albo załóż własną, a co dzień wyruszycie w kolejne miejsce. W niedzielę zaatakujecie Serce mapy.” Trzy osobne kwestie (bez drużyny, dla członka i dla dowódcy) autor odrzucił: „Nie rozumiem w ogóle po co i dla kogo to rozdzielenie i jak ktos mialby miec na starcie od nowa tego modułu drużynę”. Nagrania wybrał autor ze słuchu (3756, 27.12.2026): po polsku drugie, po angielsku pierwsze.
+
+**Testy:** `test/guild-teams.test.js` (silnik), `test/guild-teams-api.test.js` (serwer: każdy dzień wydania, wyścigi, automaty, wyjście w trakcie wyprawy), `test/guild-teams-page.test.js` (strona).
+
+## „Stary Obóz”: powrót do starych plansz (27.12.2026, od 0.8.98)
+
+Autor: „Co do nowych plansz Obozu, osady itd. to daj opcję powrotu do starych wersji, tylko wygeneruj i dodaj Chatę w tej starszej wersji. Daj tę starszą wersję Obozu ukrytą za paywallem w postaci 500 Punktów Systemu i nazwiemy ten Obóz "Stary Obóz"”.
+
+1. **Drugi „Wygląd Obozu”** w Sklepie Systemu, obok „Obozu przyszłości”: 500 Punktów Systemu, na zawsze dla tej postaci, włączany i wyłączany w każdej chwili (`camp-style-old` w `data/cosmetics.json`). Sprzedaje się tylko tam, gdzie działa nowa plansza Obozu (`switch: campBoard`), bo bez niej niczego nie zmienia.
+2. **Wracają wszystkie plansze przerysowane w 0.8.96:** Obóz, Warownia, Osada i gród gildii, a z grodem pole oblężenia, żeby gildia nie miała dwóch zamków. Widzi je tylko ta postać, która nosi „Stary Obóz”. O to, którą planszę pokazać, wszystkie ekrany pytają w jednym miejscu: `src/client/old-boards.js`.
+3. **Chata w dawnym stylu** ma pięć rysunków, po jednym na poziom. Narysował je PixelLab w stylu Kwater, z Chatą z nowej planszy jako wzorem (`art/prompts.json`, `fortress`, `house-1` do `house-5`; szkice w `art/references/fortress`). `tools/old-camp-art.py` poprawia je i tnie do obrysu: zapala ciemne okna trzeciego poziomu, dodaje dym nad piątym i rozjaśnia wszystkie, bo stara plansza przygasza budynki. Kupiony wygląd domu (strzecha, dachówka, bielone ściany) widać tylko na nowej planszy, tak jak przy Obozie przyszłości.
+4. **Miejsce na Chatę:** na starych planszach nie zmieściłby się już żaden budynek, więc pod Kwaterami i Kamieniem węgielnym jest dodatkowy pas polany (`HOME_BAND` w `src/client/camp-art.js`), tak jak kiedyś doszedł pas Osady. Wszystko inne zostaje w dawnym układzie. Pas pojawia się razem z Chatą, od 50. poziomu postaci, a wcześniej plansza jest taka sama jak przed 0.8.96. To kawałek tego samego obrazka, wszyty tam, gdzie szwu nie widać, na każdej z ośmiu plansz: trzy wyglądy Obozu i Warownia, latem i zimą.
+5. **Zimą** bieleje sama ziemia, jak dawniej. Stare budynki nigdy nie miały śniegu, więc Chata też go nie ma.
+6. **Ozdoby** stoją tam, gdzie stały, i znów jedna w danym miejscu naraz. Po zdjęciu wyglądu każda wraca na swoje miejsce na nowej planszy.
+7. **Na komputerze** pas nie zwęża planszy: budynki są tej samej wielkości co dawniej, a jej dół przewija się ze stroną, jak w Warowni.
+8. **Testy:** `test/camp-board.test.js`, `test/osada-board.test.js` i `test/guild-court.test.js` (która postać widzi którą planszę), `test/client.test.js` (układ starej planszy z pasem i rysunki), `test/house-api.test.js` (zakup i ozdoby), a `tools/layout-check.cjs --look old` sprawdza stare plansze na wszystkich ekranach.
+
+## Gwiazdki: szansa rośnie z każdą nieudaną próbą (27.12.2026, od 0.8.98)
+
+Gracz napisał, że przy szansie 15% nie udało mu się siedemnaście prób z rzędu, a każda kosztuje dużo złota, i zaproponował, żeby nieudana próba podnosiła szansę następnej. Autor przekazał to zrzutem.
+
+1. **Każda nieudana próba** o tę samą gwiazdkę podnosi szansę następnej o jedną dziesiątą początkowej (`growth` w `data/settlement.json`): przy pierwszej 15%, 16,5%, 18% i tak dalej, przy piątej 5%, 5,5%, 6%.
+2. **Szansa zostaje przy przedmiocie** (`starTries`), także po sprzedaży, w skrzyniach i u towarzysza. Po udanej próbie następna gwiazdka zaczyna od swojej szansy.
+3. **Ile to zmienia:** pierwsza gwiazdka wchodzi średnio po 5 próbach zamiast 6,7, a 95 na 100 osób ma ją po 12 zamiast po 19. Piąta wchodzi średnio po 11,3 próbach zamiast 20. Komplet pięciu gwiazdek kosztuje średnio około 38% mniej złota (przedmiot z 272. poziomu: 16,8 zamiast 27,3 mln).
+4. Próby sprzed tej wersji się nie liczą, bo gra ich nie zapisywała.
+5. **Testy:** `test/ascension.test.js` (szansa pokazana i losowana, nowe liczenie po udanej próbie) i `test/companion-enchant.test.js` (przedmiot towarzysza).

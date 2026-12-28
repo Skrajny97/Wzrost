@@ -113,7 +113,7 @@ export const beastJoinHp = (level, share, content) => Math.max(0, Math.round(sha
  * @param {{ maxHp: number, regen?: number, rises?: number }} unit
  * @param {{ hp: number, maxHp: number }} bar
  */
-const ownShares = (unit, { hp, maxHp }) => ({
+export const ownShares = (unit, { hp, maxHp }) => ({
   healTo: hp,
   ...(unit.regen && { regen: (unit.regen * unit.maxHp) / maxHp }),
   ...(unit.rises && { rises: Math.min(unit.rises * unit.maxHp, hp) / maxHp }),
