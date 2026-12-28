@@ -1,0 +1,14 @@
+{
+  "id": "tower-party",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, the big wide arched double gate of an ancient round tower of blue-grey stone at night seen from the front and close, a band of glowing turquoise rune carvings running over the wide arch, the gate standing open with a dark opening behind it, burning torches on the wall on both sides, FIVE different weapons of one party resting together in a bundle against a round wooden shield in the middle of the threshold as the clear focal point: a sword, a longbow, a wooden staff with a blue crystal, a golden mace and a black dagger, a long red cloth pennant hanging over the gate, dark ivy on the stones, thin mist over the steps, blue-grey stone and warm orange light, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/combat-towers.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

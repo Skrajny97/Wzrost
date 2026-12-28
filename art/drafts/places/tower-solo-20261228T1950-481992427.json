@@ -1,0 +1,14 @@
+{
+  "id": "tower-solo",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square picture for a menu tile, the narrow arched doorway of an ancient round tower of blue-grey stone at night seen from the front and close, a band of glowing turquoise rune carvings running over the arch, a dark opening behind the door, ONE single burning torch on the wall beside it, ONE single plain steel sword standing upright with its tip in the stone threshold in front of the door as the clear focal point, dark ivy on the stones, thin mist over the steps, a few stars, blue-grey stone and warm orange light, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/combat-towers.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
