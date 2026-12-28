@@ -51,6 +51,13 @@ const setup = JSON.parse(readFileSync(new URL('./fit-census.json', import.meta.u
 // level), the rest of its rules as in the data or as the set says (`rules`).
 const labyrinthOf = (set, classLevel) => {
   if (set.today) return plain;
+  // The table as the game would have it: `groups` for the ordinary fights,
+  // `lone` for the elites and the guardians.
+  if (set.groups) {
+    const [groups, lone] = [set.groups, set.lone].map((table) => engine.strengthAt(classLevel, table).map((one) => one * (set.times ?? 1)));
+    const part = lone.map((one, index) => one / groups[index]);
+    return { ...plain, labyrinth: { ...plain.labyrinth, ...(set.rules ?? {}), fit: undefined, strengthByLevel: [[1, ...groups]], eliteStrength: part, guardianStrength: part } };
+  }
   const { eliteStrength, guardianStrength } = { ...plain.labyrinth, ...(set.rules ?? {}) };
   const [blow, hp] = engine.strengthAt(classLevel, set.table).map((one) => one * (set.times ?? 1));
   const [part] = engine.strengthAt(classLevel, set.lone);
@@ -90,7 +97,17 @@ function playDay({ character, equipped, companions, day, seed, game, today }) {
   const rng = engine.createRng(`${seed}:choices`);
   const order = game.labyrinth.walk.blessings.filter((id) => companions.length > 0 || game.labyrinth.blessings.find((one) => one.id === id)?.target !== 'companions');
   const fights = [];
+  // What the board shows at each level's entrance: its fights by colour.
+  const boards = [];
   for (let step = 0; step < 160 && !state.over; step++) {
+    if (state.row < 0 && !state.pending) {
+      const seen = { level: state.level, easy: 0, even: 0, deadly: 0 };
+      engine.labyrinthMap(state.day, state.level, game).rows.forEach((list, row) => list.forEach((one, room) => {
+        const colour = engine.roomDanger({ state, type: one.type, row, room, party, seed: `danger:${seed}` }, game);
+        if (colour) seen[colour] += 1;
+      }));
+      boards.push(seen);
+    }
     if (state.pending) {
       if (state.pending.kind === 'merchant') {
         const hurt = Object.values(state.hp).some((share) => share < 0.6);
@@ -120,7 +137,7 @@ function playDay({ character, equipped, companions, day, seed, game, today }) {
     }
     state = done.state;
   }
-  return { cleared: state.cleared, fit: party.fit, fights };
+  return { cleared: state.cleared, fit: party.fit, fights, boards, gains: state.gains };
 }
 
 // The strength a character meets today against the creatures' own numbers at
@@ -150,7 +167,7 @@ function labyrinthJob({ row, items, days }) {
   const fit = now >= 0 ? quantile(found[now].map((one) => one.fit), 0.5) : 1;
   return {
     part: 'labyrinth', classLevel: character.classLevel, level: character.level, classId: character.classId, companions: companions.length, power, fit, met: metToday(character, fit),
-    sets: found.map((list) => ({ cleared: list.map((one) => one.cleared), fights: list.flatMap((one) => one.fights) })),
+    sets: found.map((list) => ({ cleared: list.map((one) => one.cleared), fights: list.flatMap((one) => one.fights), boards: list.flatMap((one) => one.boards), gains: list.map((one) => one.gains) })),
   };
 }
 
@@ -351,6 +368,7 @@ async function main() {
     }
     console.log('Miara dzisiejsza, ćwiartki (25/50/75%): fit; cios i HP wobec własnych liczb stwora na poziomie klasy; część ciosu elity i strażnika');
     const measured = (title, list) => console.log(list.length < GROUP ? `  MI ${title}: mniej niż ${GROUP}` : `  MI ${title}: ${list.length}, fit ${quarters(list.map((one) => one.fit))}; cios ${quarters(list.map((one) => one.met.damage))}; HP ${quarters(list.map((one) => one.met.hp))}; elita ${number(quantile(list.map((one) => one.met.single), 0.5))}; poziom klasy ${quantile(list.map((one) => one.classLevel), 0.5)}, postaci ${quantile(list.map((one) => one.level), 0.5)}`);
+    for (const band of [[270, 999], [285, 999]]) measured(label(band), inBand(lab, band));
     for (const band of BANDS) {
       const list = inBand(lab, band);
       measured(label(band), list);
@@ -391,6 +409,15 @@ async function main() {
         const list = inBand(lab, band);
         if (list.length < GROUP) continue;
         const fights = list.flatMap((one) => one.sets[index].fights);
+        const middle = quantile(list.map((one) => one.power / one.classLevel ** 2), 0.5);
+        for (const [name, some] of [['', list], [' słabsza połowa', list.filter((one) => one.power / one.classLevel ** 2 < middle)], [' mocniejsza połowa', list.filter((one) => one.power / one.classLevel ** 2 >= middle)]]) {
+          const told = [1, 2, 3, 4].map((level) => {
+            const seen = some.flatMap((one) => one.sets[index].boards).filter((one) => one.level === level);
+            const all = seen.reduce((sum, one) => sum + one.easy + one.even + one.deadly, 0);
+            return seen.length < 20 ? `${level}: -` : `${level}: ${['easy', 'even', 'deadly'].map((colour) => Math.round((100 * seen.reduce((sum, one) => sum + one[colour], 0)) / all)).join('/')}`;
+          });
+          console.log(`  PL ${set.name} | ${label(band)}${name}, walki zielone/żółte/czerwone na planszy: ${told.join('; ')}`);
+        }
         for (const type of ['fight', 'elite', 'guardian']) {
           const told = [1, 2, 3, 4].map((level) => {
             const some = fights.filter((one) => one.type === type && one.level === level);
@@ -408,11 +435,26 @@ async function main() {
       const line = (title, list) => {
         if (list.length < GROUP) return;
         const moves = change(list);
-        console.log(`  ZM ${set.name} | ${title}: ${list.length}, średnio ${number(mean(moves))} poziomu, zyskuje pół i więcej ${small(moves.filter((one) => one >= 0.5).length)}, traci pół i więcej ${small(moves.filter((one) => one <= -0.5).length)}`);
+        const [then, after] = [base, index].map((at) => cleared(list.flatMap((one) => one.sets[at].cleared)));
+        const more = ['xp', 'gold', 'shards'].map((kind) => {
+          const [was, now_] = [base, index].map((at) => list.flatMap((one) => one.sets[at].gains).reduce((sum, one) => sum + one[kind], 0));
+          return `${Math.round((100 * now_) / was)}%`;
+        });
+        console.log(`  NG ${set.name} | ${title}: nagrody dnia wobec dzisiejszych: PD ${more[0]}, złoto ${more[1]}, Odłamki ${more[2]}`);
+        console.log(`  ZM ${set.name} | ${title}: ${list.length}, średnio ${number(mean(moves))} poziomu, zyskuje pół i więcej ${small(moves.filter((one) => one >= 0.5).length)}, traci pół i więcej ${small(moves.filter((one) => one <= -0.5).length)}; dni ${then} -> ${after}`);
       };
       for (const band of BANDS) line(label(band), inBand(lab, band));
       for (const count of [0, 1, 2]) line(`towarzyszy ${count}`, lab.filter((one) => one.companions === count));
       for (const cls of plain.classes) line(cls.name ?? cls.id, lab.filter((one) => one.classId === cls.id));
+      const WIDE = [[30, 44], [45, 79], [80, 199], [200, 999]];
+      for (const band of WIDE) {
+        const list = inBand(lab, band);
+        for (const count of [0, 1, 2]) line(`${label(band)} towarzyszy ${count}`, list.filter((one) => one.companions === count));
+        const might = (one) => one.power / one.classLevel ** 2;
+        const [low, high] = [0.25, 0.75].map((at) => quantile(list.map(might), at));
+        line(`${label(band)} najsłabsza ćwiartka`, list.filter((one) => might(one) < low));
+        line(`${label(band)} najmocniejsza ćwiartka`, list.filter((one) => might(one) >= high));
+      }
       const ratio = (one) => one.classLevel / one.level;
       line('poziom klasy dużo wyższy (1,15 raza i więcej)', lab.filter((one) => ratio(one) >= 1.15));
       line('poziom klasy niższy od postaci', lab.filter((one) => ratio(one) < 1));
