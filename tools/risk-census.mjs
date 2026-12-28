@@ -9,7 +9,8 @@
 // tools/risk-census.json: `k` makes every creature so many times stronger, in
 // its blows and its HP, `hard` and `hell` stand in for balance.challenge's,
 // `only` the difficulties to play, `alone` without the companions too, and
-// `since` leaves out the explorations begun before it (a release). Its strength among those of its levels is told by how
+// `since` leaves out the explorations begun before it (a release), `from` the characters
+// below that level. Its strength among those of its levels is told by how
 // many times stronger creatures of the usual difficulty it stands in the
 // place of its level, four hours, half of the time.
 // Takes nothing but SELECT. The repository and its logs are public: only
@@ -39,7 +40,7 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
-const { sets, since, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const { sets, since, from = 0, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
 const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
 function gameWith({ k = 1, hard = {}, hell = {} }) {
   const { balance, monstersById } = plain;
@@ -60,6 +61,7 @@ function play({ self, row, items: worn, activity }) {
   const me = trip && trip.roster.find((one) => one.id === self);
   if (options.party && !me) return null;
   const character = me ? me.character : engineCharacter(row);
+  if (character.level < from) return null;
   const items = me ? me.equipped : worn;
   // A trip's places and creatures go by its leader's level.
   const lead = trip ? trip.roster[0].character : character;
