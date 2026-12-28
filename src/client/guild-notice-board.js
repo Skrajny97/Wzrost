@@ -2,8 +2,8 @@
 // author, 28.12.2026: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne
 // musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w
 // Tablicy zleceń w Osadzie”; DECISIONS.md, „Tablica gildii w kafelkach”), in place of
-// its two tabs (guild-board.js, mountPlace) where NOTICE_TILES is on: mock-ups, off in
-// the game until the author accepts them.
+// its two tabs (guild-board.js, mountPlace) where NOTICE_TILES is on: in the game only
+// on the author's word.
 //
 // Its first page (#/gildia/notice), which the gród's Tablica opens: who keeps it, the
 // guild's patron of the week from the Kącina, with the guild's bar and its chests, and
@@ -93,8 +93,8 @@ export function mountNoticeBoard(container, part) {
     );
   }
 
-  // The two squares, each with how much there is to do and a dot while something
-  // waits to be taken: a chest, or a gift to thank for.
+  // The two squares, each with how much there is to do and the dot of its tab of before:
+  // a chest to open, a gift to thank for or a request not seen yet.
   function doors() {
     const count = (text, number) => filled(text, { count: formatNumber(number) });
     const toDo = told.trials && trials.toDo();
@@ -102,7 +102,7 @@ export function mountNoticeBoard(container, part) {
     return squareDoors(
       [
         { id: 'trials', art: 'guild-trials', name: nameOf('trials'), hash: `${GUILD}/trials`, note: told.trials && (toDo > 0 ? count(words.toDo, toDo) : words.allDone), dot: told.trials && trials.chests() > 0 ? t('do odebrania') : null },
-        { id: 'requests', art: 'guild-requests', name: nameOf('requests'), hash: `${GUILD}/requests`, note: told.requests && (toFill > 0 ? count(words.toFill, toFill) : words.nobody), dot: told.requests && requests.thanks() > 0 ? t('do zrobienia') : null },
+        { id: 'requests', art: 'guild-requests', name: nameOf('requests'), hash: `${GUILD}/requests`, note: told.requests && (toFill > 0 ? count(words.toFill, toFill) : words.nobody), dot: told.requests && requests.news() ? t('do zrobienia') : null },
       ],
       { label: place.name, guide: 'notice-door', open: (event, hash) => openView(event, hash, HISTORY_KEY) },
     );
@@ -124,7 +124,7 @@ export function mountNoticeBoard(container, part) {
   draw();
   for (const id of needed) load(id);
   checkGuildTodo({ now: true });
-  const stopNews = needed.includes('requests') ? requests.follow(() => load('requests')) : null;
+  const stopNews = needed.includes('requests') ? requests.follow(() => load('requests'), () => part === 'notice' && draw()) : null;
   return {
     unmount() {
       gone = true;

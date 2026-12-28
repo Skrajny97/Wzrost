@@ -11,7 +11,7 @@
 // (data/guilds.json, requests.texts) and a few of the board's own (board.notice.texts).
 
 import { heroArt, pantrySprite, scrollArt } from './art.js';
-import { pinNotes } from './board-fx.js';
+import { fxOrderDelivered, noteHanging, pinNotes } from './board-fx.js';
 import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-news.js';
 import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
@@ -135,8 +135,12 @@ export function guildRequests({ words, apply }) {
     const { texts } = view;
     const fromChest = count > request.have;
     if (fromChest && !(await confirmAction({ title: texts.chestTitle, text: filled(texts.chestText, { count: formatNumber(count - request.have) }), confirmLabel: texts.chestConfirm }))) return;
+    // The note as it hangs, stamped and falling once the last piece is given.
+    const hanging = noteHanging(noteId(request));
     await act('/api/guild/requests/give', { requestId: request.id, count, ...(fromChest && { fromChest: true }) });
+    if (!view.requests.some((one) => one.id === request.id)) fxOrderDelivered(hanging);
   }
+  const noteId = ({ id }) => `request-${id}`;
   const giveButton = (request, count) =>
     count > 0
       ? h('button', { type: 'button', class: 'order-button', text: filled(words.give, { count: formatNumber(count) }), onClick: (event) => withButton(event.currentTarget, () => give(request, count)) })
@@ -155,7 +159,7 @@ export function guildRequests({ words, apply }) {
   const requestNote = (request) =>
     noteCard(
       {
-        id: `request-${request.id}`,
+        id: noteId(request),
         look: 'notice-note notice-note--ask',
         label: [`${request.name}: ${asked(request)}`, filled(view.texts.left, { left: formatNumber(request.left), count: formatNumber(request.count) }), filled(view.texts.have, { have: formatNumber(request.have) }), request.inChest > 0 && filled(view.texts.inChest, { count: formatNumber(request.inChest) })].filter(Boolean).join('. '),
         open: () => openRequest(request),
@@ -189,13 +193,11 @@ export function guildRequests({ words, apply }) {
 
   function board() {
     const list = others().sort((a, b) => Number(giftOf(b) > 0) - Number(giftOf(a) > 0) || Number(b.give > 0) - Number(a.give > 0));
-    const planks = h(
-      'div',
-      { class: 'orders-board notice-board' },
-      h('div', { class: 'notice-own', 'data-guide': 'guild-requests' }, view.mine ? ownNote() : askPlace()),
-      list.map(requestNote),
-      list.length === 0 && emptyPlace('order-place--thin', h('p', { text: view.texts.empty })),
-    );
+    const notes = [view.mine ? ownNote() : askPlace(), ...list.map(requestNote)];
+    // The narrator's line about the Prośby rings the character's own and the first of
+    // the others' (narrator.js).
+    for (const note of notes.slice(0, 2)) note.setAttribute('data-guide', 'guild-requests');
+    const planks = h('div', { class: 'orders-board notice-board' }, notes, list.length === 0 && emptyPlace('order-place--thin', h('p', { text: view.texts.empty })));
     pinNotes(planks);
     return planks;
   }
@@ -224,11 +226,21 @@ export function guildRequests({ words, apply }) {
   return {
     take: (next) => (view = next),
     toFill: () => others().length,
-    thanks: () => thanksDue().length,
     // The others' requests on the page are seen: the dots a new one lights go out.
     seen: () => requestsSeen(view.asked),
-    // A request made while the page is open comes onto it.
-    follow: (load) => onChatNews(() => view && requestNews() && load()),
+    // Whether a gift waits for its thanks, or a request nobody here has seen yet.
+    news: () => thanksDue().length > 0 || requestNews(),
+    // A request made while the page is open comes onto it (`load`); `changed` hears of
+    // every other light of the chat's and the guild's.
+    follow(load, changed) {
+      let news = requestNews();
+      return onChatNews(() => {
+        const before = news;
+        news = requestNews();
+        if (news && !before) load();
+        else changed();
+      });
+    },
     page: () => [
       board(),
       h(

@@ -19094,8 +19094,10 @@ a.settlement-place:active .settlement-place-art-box {
 }
 
 /* [Tablica gildii] */
-/* The guild's Tablica in squares and notes (guild-notice-board.js, NOTICE_TILES):
-   the notes, places and windows above with what only this one has. Its bar of the
+/* The guild's Tablica in squares and notes (guild-notice-board.js, NOTICE_TILES;
+   `notice` is its place on the gród, not the announcements, whose card and window
+   are .notice-card and .notice-window): the notes, places and windows above with
+   what only this one has. Its bar of the
    week is the Sława's strip (.fame-strip) with a chest over each threshold. */
 .notice-page > p,
 .notice-board p {
@@ -19233,14 +19235,6 @@ a.settlement-place:active .settlement-place-art-box {
   position: absolute;
   top: 2px;
   right: 1px;
-}
-
-.notice-new {
-  position: absolute;
-  top: 9px;
-  left: 7px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
 }
 
 .notice-note--locked .order-pic > .sprite {

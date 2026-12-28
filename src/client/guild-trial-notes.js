@@ -2,10 +2,10 @@
 // board.js; NOTICE_TILES): the guild's bar of the week as a strip with its seven
 // chests, "Otwórz" while one waits, and behind a tap the window of the thresholds,
 // each chest with what it holds; and the board, with a note for each trial still
-// running (its picture, a few words, its bar, the wax seal of the
-// week's patron on those of his domain, „Nowa” on today's), a place for tomorrow's
-// and the finished ones small, under them. A tap on a note opens the whole of it:
-// the full words, what counts, why it is shut, and the way to where it is done.
+// running (its picture, a few words, its bar, the wax seal of the week's patron on
+// those of his domain), a place for tomorrow's and the finished ones small, under
+// them. A tap on a note opens the whole of it: the full words, what counts, why it is
+// shut, and "Idź", the way to where it is done, as the narrator's quests have it.
 // Under the board the "Wkład tygodnia" and "Jak to działa?", each a tap away.
 //
 // The same answers of the server as the tab of before (guild-trials.js), its words
@@ -165,9 +165,6 @@ export function guildTrials({ words, apply }) {
 
   // --- The board ---
 
-  // Today's trials are new until they are done; on Monday all of them are.
-  const isNew = (trial) => view.rules.opens && view.day.open > view.rules.opens.first && trial.index >= view.day.open - view.rules.opens.perDay;
-
   const sealOf = (trial) => trial.god && h('span', { class: 'notice-seal' }, godSeal(trial.god) ?? icon('spirit', { size: 18 }));
 
   const trialNote = (trial) =>
@@ -180,7 +177,6 @@ export function guildTrials({ words, apply }) {
         open: () => openTrial(trial),
       },
       [
-        isNew(trial) && h('span', { class: 'order-label notice-new', text: words.fresh }),
         sealOf(trial),
         h('div', { class: 'order-pics' }, framed(trialArt(trial), { mark: trial.lock ? 'lock' : null })),
         h('div', { class: 'order-line' }, h('b', { class: 'order-name', text: trial.short }), fillBar(trial.progress, trial.count), countLine(`${formatNumber(trial.progress)} / ${formatNumber(trial.count)}`)),
@@ -217,7 +213,7 @@ export function guildTrials({ words, apply }) {
     const done = all.filter((trial) => trial.state === 'done');
     const planks = h(
       'div',
-      { class: 'orders-board notice-board', 'data-guide': 'guild-trials-notes' },
+      { class: 'orders-board notice-board' },
       running().map(trialNote),
       day.soon > 0 && emptyPlace('notice-place', h('p', { text: filled(texts.soon, { count: formatNumber(day.soon) }) })),
       done.length > 0 && h('p', { class: 'notice-caption', text: filled(texts.boardLine, { done: formatNumber(done.length), open: formatNumber(all.length) }).replace(/\.$/, '') }),

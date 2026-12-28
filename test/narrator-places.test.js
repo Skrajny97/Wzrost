@@ -33,8 +33,9 @@ const pastAll = tutorial.lines.filter((line) => kept(line) && !PLACES.includes(l
 const beforeShop = pastAll.filter((id) => id !== 'shop-system');
 const words = (id) => tutorial.lines.find((line) => line.id === id).text[0];
 const mark = (id) => `[data-guide="${id}"]`;
-// The Próby's board: its title and the words under it.
-const BOARD_HEAD = `${mark('guild-trials-board')} .fold-part-summary, ${mark('guild-trials-board')} .fold-part > p:first-of-type`;
+// The Próby's board: its title and the words under it; on the Tablica in squares and
+// notes (NOTICE_TILES) the guild's bar over them.
+const BOARD_HEAD = `${mark('guild-trials-board')} .fold-part-summary, ${mark('guild-trials-board')} .fold-part > p:first-of-type, ${mark('guild-trials-week')}`;
 
 // The elements on the page for a place's selector, gone after each test.
 const drawn = [];

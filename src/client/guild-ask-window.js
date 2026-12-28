@@ -9,8 +9,9 @@
 import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
 import { fill, h } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
-import { choices, held, KINDS } from './guild-requests.js';
 import { goodsArt, rarityOf } from './guild-request-notes.js';
+import { askList, held, KINDS } from './guild-requests.js';
+import { t } from './i18n.js';
 import { fact, framed, noteWindow, stepper } from './note-board.js';
 import { sharp } from './sharp.js';
 import { call, state } from './state.js';
@@ -30,7 +31,7 @@ const POCKET_ART = {
 
 /** `ask`: what is missing there (guild-requests.js, askGuildButton); `onAsked` gets the answer. */
 export async function openAskWindow(ask = {}, onAsked = null) {
-  const box = h('div', { class: 'notice-ask-box' }, h('p', { class: 'muted', text: '…' }));
+  const box = h('div', { class: 'notice-ask-box' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   noteWindow({ look: 'list', title: state.content.guildAsk }, box);
   try {
     const view = await call('GET', '/api/guild/requests');
@@ -48,7 +49,7 @@ function fillAsk(box, view, ask, onAsked) {
   if (view.locked) return fill(box, fact(texts.level));
   if (view.waiting) return fill(box, fact(texts.askWaiting), toCard());
   if (view.nextAt) return fill(box, fact(filled(texts.waitNext, { at: dateTimeFormat.format(new Date(view.nextAt)) })), toCard());
-  const list = choices(view.known, ask);
+  const list = askList(view.known, ask);
   if (list.length === 0) return fill(box, fact(texts.noGoods));
   const kinds = KINDS.filter((kind) => list.some((one) => one.kind === kind));
   let picked = list.find((one) => one.kind === kinds[0]);
