@@ -40,7 +40,7 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
-const { sets, since, from = 0, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const { sets, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
 const stronger = (k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * k } });
 // The lowest level a creature is met at, by its lands.
 const metFrom = new Map();
@@ -209,6 +209,18 @@ async function main() {
     next();
   })));
   for (const [place, n] of wrong) console.log(`  nie policzone: ${count(n)} (${place})`);
+  // How many times stronger creatures those near each level of `curve` stand (a fifth of it
+  // to either side, the nearer the more), so that the creatures can follow it without steps.
+  for (const party of curve ? [false, true] : []) {
+    console.log(`== Ile razy silniejsze stwory wytrzymują, ${party ? 'w Przymierzu' : 'bez Przymierza'}, poziom po poziomie (środek; słabsza ćwiartka; ilu)`);
+    for (const level of curve) {
+      const near = results.filter((one) => one.party === party).map((one) => ({ ...one, weight: Math.max(0, 1 - Math.abs(one.level - level) / (0.2 * level)) })).filter((one) => one.weight > 0);
+      if (near.length < LEAST) { console.log(`  ${level}: za mało`); continue; }
+      const whole = near.reduce((sum, one) => sum + one.weight, 0);
+      const share = (part) => { let sum = 0; for (const one of [...near].sort((a, b) => a.stands - b.stands)) { sum += one.weight; if (sum >= part * whole) return one.stands; } return near.at(-1).stands; };
+      console.log(`  ${level}: ×${Math.exp(near.reduce((sum, one) => sum + one.weight * Math.log(one.stands), 0) / whole).toFixed(2)}; ×${share(0.25).toFixed(2)}; ${near.length}`);
+    }
+  }
   for (const party of [false, true]) {
   console.log(`== Te same postacie, każda na swoich krainach: ${results.filter((one) => one.party === party).length} (${party ? 'z Przymierzem, w składzie, w którym poszły' : 'bez Przymierza'}); przegrane ze 100, w nawiasie HP tych, które wróciły`);
   for (const band of BANDS) {
