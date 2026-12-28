@@ -9,6 +9,14 @@
 // fewer who strike it meets fewer creatures (`groups`). The levels of a team
 // stay as near as those of a band of the Mapa (levelsFit).
 //
+// From the day `open.from` (teamsOn; the author, 28.12.2026: „żeby jednak można było
+// wyruszać w pięciu graczy o jakichkolwiek klasach, ale żeby wojownik + kleryk + 3
+// atakujący dostawali wzmocnienie +50% a każda klasa inna […] +100%” and „za każdą
+// powtórzoną formę -25%”) every seat is for anybody and `least` of them set out. What
+// the roles were for, a full team is stronger by, and each form there is more than once
+// makes it weaker (teamMakeup): by so much more or less HP and blows of all in it, as
+// the Wzmocnienie and the Kara of the Najazdy (invasions.js).
+//
 // Each team has a trip of its own along the guild's road of the week
 // (teamRoad): places in the week's land, one after another, a trip a day, a
 // place won opening the next. A trip is its fights one after another, the
@@ -39,6 +47,7 @@ import { gateRarities } from './guild-gate.js';
 import { fiveLevel, landGuards } from './guild-map.js';
 import { evolutionLine } from './evolutions.js';
 import { encounterCombatants } from './hunt.js';
+import { handicapped } from './invasions.js';
 import { randomItem } from './items.js';
 import { createRng, shuffled } from './rng.js';
 
@@ -50,14 +59,40 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {{ name?: string, character: Record<string, any>, equipped?: Record<string, any>[], trophies?: Record<string, any> }} Fighter A member's copy with its gear. */
 /** @typedef {Warden & { kind: string }} RoadPlace */
 /** @typedef {{ landId: string, days: number, places: RoadPlace[], boss: Warden }} Road */
+/** @typedef {{ from: string, least: number, bonus: { roles: number, classes: number }, penalty: { each: number, most: number }, texts: Record<string, any> }} Opened */
 
 /**
  * @param {Content} content
- * @returns {{ seats: TeamSeat[], places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
+ * @returns {{ seats: TeamSeat[], anyone?: Opened, places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
  */
 const rules = (content) => content.guilds.map.teams;
 
 const HOUR = 3600000;
+
+// The words `over` in their places among `texts`.
+/** @param {any} texts @param {any} over @returns {any} */
+const laidOver = (texts, over) =>
+  typeof over !== 'object' ? over : Object.entries(over).reduce((all, [key, own]) => Object.assign(all, { [key]: laidOver(all[key], own) }), Array.isArray(texts) ? [...texts] : { ...texts });
+
+// The game as the Brama has it on the day `key` ("2026-12-29"): from `open.from` on by
+// the rules of `open`, with its words. Before that day as it was.
+/** @type {WeakMap<object, Content>} */
+const opened = new WeakMap();
+/**
+ * @param {string} key
+ * @param {Content} content
+ * @returns {Content}
+ */
+export function teamsOn(key, content) {
+  const { guilds } = content;
+  const { open, ...teams } = guilds.map.teams;
+  if (!open || key < open.from) return content;
+  const known = opened.get(guilds);
+  if (known) return known;
+  const anyone = Object.create(content, { guilds: { value: { ...guilds, map: { ...guilds.map, teams: { ...teams, anyone: open, texts: laidOver(teams.texts, open.texts) } } } } });
+  opened.set(guilds, anyone);
+  return anyone;
+}
 
 // --- Who sits where ------------------------------------------------------
 
@@ -116,19 +151,47 @@ export function teamSeats(people, content) {
  * @returns {number}
  */
 export function seatFor(people, one, content) {
-  const { taken, spare } = seated([...people, one], content);
+  const all = [...people, one];
+  if (rules(content).anyone) return teamSeats(all, content)?.indexOf(people.length) ?? -1;
+  const { taken, spare } = seated(all, content);
   return spare.length > 0 ? -1 : taken.indexOf(people.length);
 }
 
-// The roles a team has nobody for: without them it does not set out.
+// The roles a team has nobody for: without them it does not set out. Where every seat is
+// for anybody, somebody more ("attack") while fewer than `least` are in it.
 /**
  * @param {Seater[]} people
  * @param {Content} content
  * @returns {Role[]}
  */
 export function teamLacks(people, content) {
+  const { anyone } = rules(content);
+  if (anyone) return people.length < anyone.least ? ['attack'] : [];
   const { taken } = seated(people, content);
   return rules(content).seats.filter(({ classId }, seat) => classId && taken[seat] === null).map(({ role }) => role);
+}
+
+// What a team is stronger and weaker by for who is in it, as parts of the HP and the
+// blows of all of them, `all` together: a full one by `bonus`, with somebody of every
+// class ("classes") or else one who guards, one who heals and three who strike ("roles");
+// any by `penalty` for each who is of a form another one of it is already (`forms`: the
+// forms there are more than one of). Nothing while the seats have roles.
+/**
+ * @param {Seater[]} people
+ * @param {Content} content
+ * @returns {{ bonus: number, by: 'classes' | 'roles' | null, penalty: number, forms: string[], all: number }}
+ */
+export function teamMakeup(people, content) {
+  const { anyone, seats } = rules(content);
+  if (!anyone) return { bonus: 0, by: null, penalty: 0, forms: [], all: 0 };
+  const full = people.length === seats.length;
+  const { taken } = seated(people, content);
+  const by = full && new Set(people.map(({ classId }) => classId)).size === seats.length ? 'classes' : full && seats.every(({ classId }, seat) => !classId || taken[seat] !== null) ? 'roles' : null;
+  const forms = people.map(({ classId, evolution }) => evolution ?? classId);
+  const again = forms.filter((form, index) => forms.indexOf(form) < index);
+  const bonus = by ? anyone.bonus[by] : 0;
+  const penalty = Math.min(anyone.penalty.most, anyone.penalty.each * again.length);
+  return { bonus, by, penalty, forms: [...new Set(again)], all: bonus - penalty };
 }
 
 // Whether class levels are near enough for one team: as near as a band of
@@ -152,6 +215,13 @@ export function levelsFit(levels, content) {
  * @returns {{ roles: Role[], apart: boolean } | null}
  */
 export function guildLacks(members, content) {
+  const { anyone } = rules(content);
+  if (anyone) {
+    if (members.length < anyone.least) return { roles: ['attack'], apart: false };
+    // So many of them near enough: the nearest stand side by side in the order of levels.
+    const levels = members.map(({ classLevel }) => classLevel).sort((a, b) => a - b);
+    return levels.some((_, index) => index + anyone.least <= levels.length && levelsFit(levels.slice(index, index + anyone.least), content)) ? null : { roles: [], apart: true };
+  }
   const asked = rules(content).seats.filter(({ classId }) => classId);
   const roles = asked.filter((seat) => !members.some((one) => canTakeSeat(seat, one, content))).map(({ role }) => role);
   if (roles.length > 0) return { roles, apart: false };
@@ -205,15 +275,17 @@ export const heartStrikesAt = (endsAt, content) => endsAt - (24 - rules(content)
 
 // --- A trip --------------------------------------------------------------
 
-// The fighters of a team as they go, each with its Sala trofeów's bonuses.
+// The fighters of a team as they go, each with its Sala trofeów's bonuses and so much
+// stronger or weaker as the team's makeup says (`power`: teamMakeup's `all`).
 /**
  * @param {Fighter[]} fighters
  * @param {Record<string, any>} area
+ * @param {number} power
  * @param {Content} content
  */
-const unitsOf = (fighters, area, content) =>
+const unitsOf = (fighters, area, power, content) =>
   fighters.map(({ name = '', character, equipped, trophies = {} }, index) => {
-    const unit = playerCombatant(/** @type {any} */ ({ character, equipped, name, area, id: `a${index}` }), content);
+    const unit = handicapped(playerCombatant(/** @type {any} */ ({ character, equipped, name, area, id: `a${index}` }), content), -power);
     return Object.keys(trophies).length > 0 ? { ...unit, trophies } : unit;
   });
 
@@ -268,15 +340,15 @@ function foesOf({ chief = null, champion = false, strength = [1, 1], others, are
 // after each, who fell too. Won when the last one is. With `record` the
 // fights to play back.
 /**
- * @param {{ fighters: Fighter[], guard: Warden, seed: unknown, record?: boolean }} trip
+ * @param {{ fighters: Fighter[], guard: Warden, seed: unknown, power?: number, record?: boolean }} trip
  * @param {Content} content
  */
-export function teamTrip({ fighters, guard, seed, record = false }, content) {
+export function teamTrip({ fighters, guard, seed, power = 0, record = false }, content) {
   const { fights: plan, rest, groups, company, creatures } = rules(content);
   const rng = createRng(`${seed}:trip`);
   const area = content.areasById[guard.areaId];
   const level = teamLevel(fighters.map(({ character }) => /** @type {any} */ (character)));
-  const units = unitsOf(fighters, area, content);
+  const units = unitsOf(fighters, area, power, content);
   const others = placeStrength({ level, guard: guard.monsterId }, content);
   const strength = [others[0] * creatures.guard.damage, others[1] * creatures.guard.hp];
   // Fewer of them for fewer who go.
@@ -309,14 +381,14 @@ export function teamTrip({ fighters, guard, seed, record = false }, content) {
 // `chance.step`, never none and never all: from trial trips of its own to
 // that very place, `chance.trips` of them.
 /**
- * @param {{ fighters: Fighter[], guard: Warden, seed: unknown }} trip
+ * @param {{ fighters: Fighter[], guard: Warden, seed: unknown, power?: number }} trip
  * @param {Content} content
  * @returns {number}
  */
-export function teamChance({ fighters, guard, seed }, content) {
+export function teamChance({ fighters, guard, seed, power = 0 }, content) {
   const { trips, step } = rules(content).chance;
   let won = 0;
-  for (let trip = 0; trip < trips; trip++) if (teamTrip({ fighters, guard, seed: `${seed}:chance:${trip}` }, content).won) won += 1;
+  for (let trip = 0; trip < trips; trip++) if (teamTrip({ fighters, guard, seed: `${seed}:chance:${trip}`, power }, content).won) won += 1;
   return Math.min(100 - step, Math.max(step, Math.round((100 * won) / trips / step) * step));
 }
 
@@ -347,15 +419,15 @@ export const bossHp = ({ boss, level }, content) => bossOf({ boss, level, count:
 // the bar (ownShares, guild-beast.js). `took`: the part of the bar the team
 // took.
 /**
- * @param {{ fighters: Fighter[], boss: Warden, teams: number, weaker: number, seed: unknown, record?: boolean }} strike
+ * @param {{ fighters: Fighter[], boss: Warden, teams: number, weaker: number, seed: unknown, power?: number, record?: boolean }} strike
  * @param {Content} content
  */
-export function heartFight({ fighters, boss, teams, weaker, seed, record = false }, content) {
+export function heartFight({ fighters, boss, teams, weaker, seed, power = 0, record = false }, content) {
   const { company } = rules(content);
   const rng = createRng(`${seed}:heart`);
   const area = content.areasById[boss.areaId];
   const level = teamLevel(fighters.map(({ character }) => /** @type {any} */ (character)));
-  const allies = unitsOf(fighters, area, content);
+  const allies = unitsOf(fighters, area, power, content);
   const [chief, ...own] = bossOf({ boss, level, count: company[Math.min(allies.length, company.length) - 1] }, rng, content);
   const hp = Math.max(1, Math.round(chief.maxHp * teams * (1 - weaker)));
   const foe = { ...chief, maxHp: hp, hp, ...ownShares(/** @type {any} */ (chief), { hp, maxHp: hp }), boss: true };

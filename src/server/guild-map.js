@@ -74,7 +74,7 @@ import { wayLook } from './cosmetics.js';
 import { toHex } from './encoding.js';
 import { guildMapOn, guildTeamsOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
-import { HEART, placeAt, settleGuildTeams, settleTeams, teamsPage, teamsTodo } from './guild-teams.js';
+import { HEART, crewPower, placeAt, settleGuildTeams, settleTeams, teamsPage, teamsTodo } from './guild-teams.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -1124,7 +1124,7 @@ export async function getFiveTrip(context) {
   if (!five) throw refused('noFive', {}, 404);
   const place = placeOfFive(five);
   const crew = JSON.parse(five.crew);
-  const trip = five.place === HEART ? strikeAgain(five, place, crew) : five.place > HEART ? teamTrip({ fighters: crew, guard: place, seed: five.seed, record: true }, content()) : fiveTrip({ fighters: crew, guard: place, strength: five.strength, seed: five.seed, record: true }, content());
+  const trip = five.place === HEART ? strikeAgain(five, place, crew) : five.place > HEART ? teamTrip({ fighters: crew, guard: place, seed: five.seed, power: crewPower(crew, five.day), record: true }, content()) : fiveTrip({ fighters: crew, guard: place, strength: five.strength, seed: five.seed, record: true }, content());
   if (trip.won !== (five.won === 1)) throw refused('otherRules');
   return json({
     five: id,
@@ -1143,7 +1143,7 @@ export async function getFiveTrip(context) {
 // all of them (`heart`), while it takes as much off the boss as it did.
 function strikeAgain(five, boss, fighters) {
   const { won, weaker, teams } = JSON.parse(five.heart);
-  const { took, level, fight } = heartFight({ fighters, boss, teams: teams.length, weaker, seed: five.seed, record: true }, content());
+  const { took, level, fight } = heartFight({ fighters, boss, teams: teams.length, weaker, seed: five.seed, power: crewPower(fighters, five.day), record: true }, content());
   return { won: Math.abs(took - five.strength) < 1e-6 ? won : !won, level, fights: [fight] };
 }
 

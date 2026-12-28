@@ -21,6 +21,8 @@
 //   node tools/guild-teams-sim.mjs --own each            `creatures.own` from it: how many times stronger than on the others
 //   … --every-boss > bosses, then --own bosses           `creatures.champions`, the same of those in the Serce
 //   node tools/guild-teams-sim.mjs --nights              how often 1, 2, 3 and 6 teams beat the boss, with nothing, 18% and 36% off
+//   node tools/guild-teams-sim.mjs --open                the teams of any classes there are since 29.12.2026, with their Wzmocnienie
+//                                                        and Kara (teamMakeup): how often they win, and beat the boss alone with 18% off
 //   … --levels 60,225 --guards 6 --trips 150 --set rest=0.4
 
 import { readFileSync } from 'node:fs';
@@ -107,6 +109,15 @@ export const MAKES = {
   'Barbarzyńca i Inkwizytor': { guard: (form) => form.line === 'barbarian', healer: (form) => form.line === 'inquisitor' },
   'bez trzech od ciosów': { rest: (form) => form.classId === 'warrior' || form.classId === 'cleric' },
   'losowa piątka': { guard: () => true, healer: () => true },
+};
+const ANYBODY = { guard: () => true, healer: () => true };
+const OPEN_MAKES = {
+  'Wojownik, Kleryk, który leczy, i 3': { healer: (form) => form.classId === 'cleric' && form.line !== 'inquisitor' },
+  'pięć klas': { classes: true },
+  'dowolna piątka': ANYBODY,
+  '4 osoby': { ...ANYBODY, count: 4 },
+  '3 osoby': { ...ANYBODY, count: 3 },
+  '2 osoby': { ...ANYBODY, count: 2 },
 };
 
 // Every guard there is (the strong creatures of each land and their elites,
@@ -292,6 +303,20 @@ function main(args) {
           return percent(won / nights);
         });
         return `${teams} druż. ${wins.join('/')}`;
+      });
+      console.log(`${level}: ${line.join(' | ')}`);
+      continue;
+    }
+    if (args.includes('--open')) {
+      const open = engine.teamsOn(content.guilds.map.teams.open.from, content);
+      const powerOf = (team) => engine.teamMakeup(team.map(({ character }) => ({ classId: character.classId, evolution: character.evolution })), open).all;
+      const line = Object.entries(OPEN_MAKES).map(([name, { classes, ...make }]) => {
+        const rng = engine.createRng(`open:${name}:${level}`);
+        const drawn = () => (classes ? CLASSES.map((classId) => pick(rng, roster.filter((form) => form.classId === classId))) : teamOf(rng, roster, make));
+        const wins = (count, one) => percent(Array.from({ length: count }, (_, index) => { const fighters = drawn(); return one({ fighters, power: powerOf(fighters) }, index); }).filter(Boolean).length / count);
+        const road = wins(trips, (team, trip) => engine.teamTrip({ ...team, guard: guards[trip % guards.length], seed: `open:${level}:${trip}` }, content).won);
+        const heart = wins(Math.round(trips / 2), (team, night) => engine.heartFight({ ...team, boss: champions[night % champions.length], teams: 1, weaker: HALF, seed: `open:${level}:${night}` }, content).took >= 1);
+        return `${name} ${road}, Serce ${heart}`;
       });
       console.log(`${level}: ${line.join(' | ')}`);
       continue;

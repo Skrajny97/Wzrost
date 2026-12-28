@@ -50,7 +50,7 @@ const MINUTE = 60000;
 // The seats of a five in their order (data/guilds.json, map.teams.seats).
 const SEATS = ['guard', 'healer', 'attack', 'attack', 'attack'];
 // How a team stands before Sunday's fight, the nearest to it first.
-const STATES = ['ready', 'away', 'guard', 'healer', 'road', 'late'];
+const STATES = ['ready', 'away', 'guard', 'healer', 'attack', 'road', 'late'];
 const ROLE_ICONS = { guard: 'shield', healer: 'heart', attack: 'sword' };
 // From here on the picture stands beside the parts (styles.css, @container).
 const WIDE = 898;
@@ -131,7 +131,7 @@ export function mountGuildTeams(container) {
     return element;
   }
   const crown = (size) => icon('crown', { size });
-  const roleFace = (one, role, big = false) => roundFace(one, { big, free: ROLE_ICONS[role] });
+  const roleFace = (one, role, big = false) => roundFace(one, { big, free: view.week?.anyone ? 'person' : ROLE_ICONS[role] });
   const faces = (seats) => h('span', { class: 'gmap-faces', 'aria-hidden': 'true' }, seats.map((one, index) => roleFace(one, SEATS[index])));
   const levelsText = ({ from, to }) => filled(from === to ? view.texts.level : view.texts.levels, { from, to });
 
@@ -144,8 +144,9 @@ export function mountGuildTeams(container) {
     return openProfile(one.name).catch((error) => toast(error.message));
   }
 
-  // A five under the names of its roles: each with its name and class level,
-  // the own team's leader with a crown; a free seat says whom it waits for.
+  // A five under the names of its roles, or without them where every seat is for
+  // anybody: each with its name and class level, the own team's leader with a
+  // crown; a free seat says whom it waits for.
   // `lit`: the seat that waits for the player, or that nobody can take.
   function five(seats, { lead = -1, lit = -1, own = false, lacking = false } = {}) {
     const { texts } = view;
@@ -163,7 +164,7 @@ export function mountGuildTeams(container) {
         one ? h('button', { type: 'button', class: 'gteam-seat', onClick: () => personTap(one, own) }, inside) : inside,
       );
     };
-    return h('div', { class: 'gteam-five' }, h('ul', { class: 'gteam-roles' }, role('guard'), role('healer'), role('attack')), h('ul', { class: 'gmap-chairs' }, seats.map(seat)));
+    return h('div', { class: 'gteam-five' }, !view.week.anyone && h('ul', { class: 'gteam-roles' }, role('guard'), role('healer'), role('attack')), h('ul', { class: 'gmap-chairs' }, seats.map(seat)));
   }
 
   // --- The picture ------------------------------------------------------------
@@ -286,7 +287,7 @@ export function mountGuildTeams(container) {
         { class: 'card gmap-card gteam-card gteam-card--small' },
         landPart({ sunday: true }),
         part('find', title(texts.small.title), line(text), invite && button(texts.small.button, () => (location.hash = '#/gildia/members'))),
-        part('have', h('h3', { class: 'gteam-over', text: texts.small.have }), five(seats, { lit: lacks.length > 0 ? SEATS.indexOf(lacks[0]) : -1, lacking: true })),
+        part('have', h('h3', { class: 'gteam-over', text: texts.small.have }), five(seats, { lit: lacks.length === 0 ? -1 : week.anyone ? seats.indexOf(null) : SEATS.indexOf(lacks[0]), lacking: true })),
       ),
     ];
   }
@@ -318,6 +319,10 @@ export function mountGuildTeams(container) {
     );
   }
 
+  // What makes the own team stronger or weaker, in the server's words, one under
+  // another; or, muted, what would.
+  const makeupLines = ({ makeup }) => makeup && h('div', { class: `gteam-makeup${makeup.weaker ? ' gteam-makeup--weaker' : ''}` }, makeup.lines.map((text) => line(text, Boolean(makeup.hint))));
+
   // The own team in a sheet, where the page shows something else: the five,
   // and who asks to join.
   function teamSheet() {
@@ -325,7 +330,7 @@ export function mountGuildTeams(container) {
     const draw = () => {
       const { own } = view.week ?? {};
       if (!own) return closeSheet();
-      fill(box, h('h2', { class: 'sheet-title', text: view.texts.mine }), five(own.seats, { lead: own.lead, own: true }), own.lacks.map((role) => line(view.texts.lacking[role], false)));
+      fill(box, h('h2', { class: 'sheet-title', text: view.texts.mine }), five(own.seats, { lead: own.lead, own: true }), makeupLines(own), own.lacks.map((role) => line(view.texts.lacking[role], false)));
     };
     draw();
     redraw = () => (box.isConnected ? draw() : (redraw = null));
@@ -430,7 +435,7 @@ export function mountGuildTeams(container) {
         landPart({ done: own.done }),
         away && wayPart(),
         placePart(),
-        !away && part('five', title(texts.mine), five(own.seats, { lead: own.lead, own: true })),
+        !away && part('five', title(texts.mine), five(own.seats, { lead: own.lead, own: true }), makeupLines(own)),
         leads && (own.asking.length > 0 || (!away && own.seats.includes(null))) && askPart(),
         !away && (leads ? goPart() : waitPart()),
         away && votePart(),
