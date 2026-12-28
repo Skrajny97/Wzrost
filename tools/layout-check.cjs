@@ -523,7 +523,7 @@ const TABS = {
     { name: `${ARENA.texts.tabTable} › ${ARENA.cards.texts.boardCards}`, tap: '[data-guide="arena-board-cards"]', wait: 1500 },
   ],
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
-  '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
+  '#/spolecznosc/ranking': [said('Poziom Profesji'), { name: GUILDS_TAB, tap: '[data-part="guilds"]', wait: 900 }],
   // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
   '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
   // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
@@ -730,6 +730,17 @@ const SHEETS = {
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
   '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
+  // The Plac Wymiany (guild-exchange.js): an offer's window, its own one's, the closed
+  // ones, then the window of a new offer, first on the resources, then on the dishes
+  // wanted, whose names are the longest.
+  '#/gildia/exchange': [
+    { name: 'cudza oferta', tap: '.exchange-note:not(.exchange-note--own) .order-open >> nth=0', script: true, ready: '.exchange-stage', words: true },
+    { name: 'Twoja oferta', anew: true, tap: '.exchange-note--own .order-open', script: true, ready: '.exchange-stage', words: true },
+    { name: 'Zakończone oferty', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.exchange-closed', words: true },
+    { name: 'Wystaw ofertę', anew: true, tap: '.guild-offer-post', script: true, ready: '.exchange-good', words: true },
+    { name: 'Potrawy', tap: '.exchange-new-side >> nth=1', ready: '.exchange-new-side:nth-of-type(2)[aria-pressed="true"]', words: true },
+    { name: 'Potrawy', tap: '.exchange-pockets > .bag-pocket:last-child', ready: '.exchange-pockets > .bag-pocket:last-child[aria-pressed="true"]', words: true },
+  ],
   '#/gildia/members': [
     { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
     { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
@@ -1861,6 +1872,39 @@ async function main() {
     const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
     const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
     sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
+    // The Plac Wymiany's offers with the longest goods and the biggest counts: two of the
+    // member of the longest name, one's own and a closed one; and the Krainy, the guild
+    // leading in one land, chasing another in the next and alone in the third, with two
+    // banners of its own this week (guild-exchange.js, guild-lands.js).
+    {
+      const now = Date.now();
+      const hour = 3600000;
+      const who = (one) => `(SELECT id FROM characters WHERE name = '${one}')`;
+      const guild = `(SELECT guild_id FROM guild_members WHERE character_id = ${who(name)})`;
+      const offer = (poster, give, giveCount, want, wantCount, ago, state = 'open') =>
+        `INSERT INTO guild_offers (guild_id, character_id, give, give_count, want, want_count, state, created_at, ends_at, closed_at, taker_id) VALUES (${guild}, ${who(poster)}, '${give}', ${giveCount}, '${want}', ${wantCount}, '${state}', ${now - ago * hour}, ${now + (48 - ago) * hour}, ${state === 'open' ? 'NULL' : now - hour}, ${state === 'taken' ? who(marked) : 'NULL'})`;
+      const { questPeriod, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const week = questPeriod('weekly', now, buildContent(loadData())).key;
+      const minutes = (land, whose, count) => `INSERT OR REPLACE INTO guild_land_minutes (week, land_id, guild_id, character_id, minutes, updated_at) VALUES ('${week}', '${land}', ${whose}, ${whose === guild ? who(name) : 'NULL'}, ${count}, ${now})`;
+      const banner = (land) => `INSERT OR REPLACE INTO guild_land_banners (week, land_id, guild_id, minutes, created_at) VALUES ('${week}', '${land}', ${guild}, 98765, ${now})`;
+      const others = "(SELECT id FROM guilds WHERE tag = 'WW')";
+      sql(
+        [
+          offer(marked, 'pantry:buckwheat-zander', 100000, 'gold', 100000, 3),
+          offer(marked, 'gold', 98765, 'pantry:millet-crucian', 87654, 5),
+          offer(name, 'stone', 98765, 'pantry:fish-cabbage', 76543, 2),
+          offer(name, 'wood', 100000, 'gold', 99999, 30, 'taken'),
+          minutes('navia-marshes', guild, 98765),
+          minutes('navia-marshes', others, 87654),
+          minutes('pine-dunes', guild, 12345),
+          minutes('pine-dunes', others, 98765),
+          minutes('black-bog', guild, 54321),
+          banner('navia-marshes'),
+          banner('fir-forest'),
+        ].join('; '),
+      );
+    }
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name
@@ -2033,7 +2077,7 @@ async function main() {
     SCREENS.splice(SCREENS.indexOf('#/oboz/skrzynia-konta') + 1, 0, '#/chata', visit, `#/oboz/${HOUSE.building.id}`);
     TRANSLATED.add('#/chata').add(visit).add(`#/oboz/${HOUSE.building.id}`);
     // Before the guilds, whose card the sheet after the tabs opens.
-    TABS['#/spolecznosc/ranking'].splice(-1, 0, said('Chaty'));
+    TABS['#/spolecznosc/ranking'].splice(-1, 0, { name: said('Chaty'), tap: '[data-part="houses"]', wait: 900 });
     // A room of the house's last level is not there on the sizes with the one before.
     const inRoom = (id, more) => ({ anew: true, when: `[data-room="${id}"]`, tap: `[data-room="${id}"]`, script: true, ready: '.house-picture', words: true, ...more });
     const furnish = (id) => [
