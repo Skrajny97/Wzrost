@@ -9,12 +9,14 @@
 // chooses and sees (Trudna, Piekielna) makes a creature stronger. Outside
 // the trips each module has a table of its own by the creature's level
 // (strengthByLevel) on the numbers the creature has there (outsideTrips), the
-// same for everyone too. The last two rules of the modules that looked at who
-// fights went on 28.12.2026: the Labirynt's `fit`, measured with the party on
-// the day's first fight, and towerHelp of the Wieża Przymierzy, by the
-// helpers' Moc („Labirynt może zależeć nie tyle od siły drużyny co być jakoś
-// proceduralnie generowany pod poziom klasy”, „Wieża Przymierzy z kolei
-// mogłaby bez problemu być na sztywno ustawiona, tak samo jak Wieża Solo”).
+// same for everyone too. The last two rules that fitted a module's creatures
+// to the party's strength went on 28.12.2026: the Labirynt's `fit`, measured
+// with the party on the day's first fight, and towerHelp of the Wieża
+// Przymierzy, by the helpers' Moc („Labirynt może zależeć nie tyle od siły
+// drużyny co być jakoś proceduralnie generowany pod poziom klasy”, „Wieża
+// Przymierzy z kolei mogłaby bez problemu być na sztywno ustawiona, tak samo
+// jak Wieża Solo”). The events, the party's events and the Postrachy still
+// have two tables, one for who comes alone and one for who comes with others.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
