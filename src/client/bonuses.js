@@ -1,13 +1,14 @@
-// The bonuses at work now: the strengthening potions and the strengthenings
-// of events, such as the blue mushroom's (characters.js on the server gives
-// them by kind; two of one kind make one bonus). Each with what it does and
+// The bonuses at work now: the strengthening potions, the strengthenings of
+// events, such as the blue mushroom's, and the Ołtarz Systemu's blessing
+// (characters.js on the server gives them by kind; two of one kind make one
+// bonus). Each with what it does and
 // the fights of explorations it has left, above the character on Postać and
 // before "Wyrusz" (the author: "powinny byc bonusy przed wyprawą napisane
 // gdzieś i w oknie postaci, najlepiej nad postacią jakie aktualne są
 // obecne"; "2 mikstury -> 4 walki i tak będziemy to wyświetlać i opisywać,
 // wszędzie").
 
-import { dishSprite, oakSprite, potionSprite } from './art.js';
+import { dishSprite, labyrinthArt, oakSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes } from './format.js';
 import { t } from './i18n.js';
@@ -20,6 +21,10 @@ export const activeBuffs = (character) => (character?.buffs ?? []).filter((buff)
 export const fightsLeft = (fights) => countOf(fights, 'walka', 'walki', 'walk');
 
 const leftText = (fights) => t('jeszcze {fights}', { fights: fightsLeft(fights) });
+
+// Its picture: the potion's, an altar with its light for the Ołtarz's
+// blessing, a sign for what an event did.
+const buffArt = ({ kind, potion }) => (kind === 'blessing' ? labyrinthArt('room-altar', 32, icon('spirit', { size: 24 })) : (potionSprite(potion) ?? icon(kind === 'curse' || kind === 'wounds' ? 'spirit' : 'flask', { size: 24 })));
 
 // The list, or null while no bonus works. A bonus's words are its name, a
 // colon and what it does (data/professions.json, buffLabels).
@@ -49,7 +54,7 @@ export function bonusList(character) {
         return h(
           'li',
           { class: 'bonus-row' },
-          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, potionSprite(buff.potion) ?? icon(buff.kind === 'curse' || buff.kind === 'wounds' ? 'spirit' : 'flask', { size: 24 })),
+          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, buffArt(buff)),
           h(
             'span',
             { class: 'bonus-text' },

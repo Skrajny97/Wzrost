@@ -56109,6 +56109,61 @@ button.rift-row:active {
   font-size: 15px;
 }
 
+/* The Punkty Czasu for the Honor (rift-honor.js), on the great chests' road's tiles. */
+.rift-honor-road {
+  margin: 4px 0 6px;
+}
+
+.rift-honor-road .great-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+  .rift-honor-road .great-tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.rift-step .great-tile-art {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.rift-step .great-tile-art b {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.rift-step--rank .great-tile-art {
+  border-color: var(--gold);
+}
+
+.rift-step--taken .great-tile-art > :not(.great-check) {
+  opacity: 0.55;
+}
+
+.rift-step-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #10150d;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.rift-step-large {
+  display: grid;
+  place-items: center;
+}
+
 .rift-purse {
   display: flex;
   align-items: center;

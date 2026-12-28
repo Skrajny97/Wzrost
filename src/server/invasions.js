@@ -22,6 +22,7 @@ import {
   explorerPower,
   foreseenSide,
   honorRank,
+  honorSteps,
   invaderPenalty,
   invasionBand,
   invasionChance,
@@ -489,6 +490,23 @@ const hasMount = (row) => mountStage(JSON.parse(row.settlement ?? '{}'), content
 // A rank's or a title's name in the character's form.
 const named = (name, appearance) => (Array.isArray(name) ? name[appearance === 'female' ? 1 : 0] : name);
 
+// The Punkty Czasu for the Honor: what waits to be taken, and the places as the
+// rewards show them (the last SHOWN_STEPS), each with the rank it brings, if any.
+const SHOWN_STEPS = 12;
+const honorDue = (rift) => honorSteps(rift.honor ?? 0, content()).filter((step) => step.honor <= (rift.honor ?? 0) && step.honor > (rift.honor_taken ?? 0));
+const pointsOf = (steps) => steps.reduce((sum, step) => sum + step.timePoints, 0);
+function honorGiftsView(rift, row) {
+  const honor = rift.honor ?? 0;
+  const steps = honorSteps(honor, content()).slice(-SHOWN_STEPS);
+  return {
+    waiting: pointsOf(honorDue(rift)),
+    steps: steps.map((step) => {
+      const rank = rules().ranks.find((one) => one.honor === step.honor);
+      return { ...step, state: step.honor <= (rift.honor_taken ?? 0) ? 'taken' : step.honor <= honor ? 'waiting' : 'ahead', ...(rank && { rank: named(rank.name, row.appearance) }) };
+    }),
+  };
+}
+
 // GET /api/invasions' answer, from the module's rows and the character.
 function view({ rift, trips, own }, player, now) {
   const { row } = player;
@@ -514,6 +532,7 @@ function view({ rift, trips, own }, player, now) {
     rank: { id: rank.id, name: named(rank.name, row.appearance) },
     next: next && { id: next.id, name: named(next.name, row.appearance), honor: next.honor },
     share,
+    honorGifts: honorGiftsView(rift, row),
     shards: rift.shards ?? 0,
     targets: within.slice(0, target.shown).map(({ ratio: _, reach: __, ...one }) => one),
     beyond: targets.length - within.length,
@@ -529,17 +548,19 @@ function view({ rift, trips, own }, player, now) {
 // What lights the module's dot on the Walka (GET /api/character): 'choice'
 // until the character has chosen whether its Szczelina is open (one choice
 // early in the game, the author), then how many of its invasions have an
-// answer it has not seen or a reward it has not taken. The two numbers behind
-// it are read with the character, in the one question of every request
-// (characters.js, playerStatements), only where the module is here.
+// answer it has not seen or a reward it has not taken, with one more while
+// Punkty Czasu for its Honor wait. The numbers behind it are read with the
+// character, in the one question of every request (characters.js,
+// playerStatements), only where the module is here.
 export const invasionNewsSql = (id) =>
   invasionsHere()
-    ? `, EXISTS (SELECT 1 FROM rifts WHERE character_id = ${id}) AS rift_chosen,
+    ? `, (SELECT honor FROM rifts WHERE character_id = ${id}) AS rift_honor, (SELECT honor_taken FROM rifts WHERE character_id = ${id}) AS rift_honor_taken,
        (SELECT COUNT(*) FROM invasions WHERE invader_id = ${id} AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS invasions_waiting`
     : '';
 export function invasionNews(row, read) {
   if (!invasionsHere() || !rowUnlocked('arena', row)) return 0;
-  return read?.rift_chosen ? read.invasions_waiting : 'choice';
+  if (!read || read.rift_honor === null) return 'choice';
+  return read.invasions_waiting + (honorDue({ honor: read.rift_honor, honor_taken: read.rift_honor_taken }).length > 0 ? 1 : 0);
 }
 
 // The page's answer for the character of `row`: `player`, it as it is, or a
@@ -556,7 +577,7 @@ async function answer(db, row, player, now, extra = () => ({})) {
   const invasions = view(rows, loaded, now);
   const seen = invasions.history.filter((one) => one.waiting && one.result !== 'won').map((one) => one.id);
   if (seen.length > 0) await db.prepare('UPDATE invasions SET invader_done_at = ? WHERE id IN (SELECT value FROM json_each(?))').bind(now, JSON.stringify(seen)).run();
-  return json({ invasions, invasionNews: invasions.open === null ? 'choice' : invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra(loaded) });
+  return json({ invasions, invasionNews: invasions.open === null ? 'choice' : invasions.history.filter((one) => one.waiting && one.result === 'won').length + (invasions.honorGifts.waiting > 0 ? 1 : 0), ...extra(loaded) });
 }
 
 // ---- The routes ----
@@ -638,9 +659,9 @@ async function targetNow(db, player, id, now) {
 const MADE = `SELECT COUNT(*) FROM invasions WHERE invader_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none'`;
 
 // GET /api/invasions/targets/:id: one exploration within reach for its
-// window, with the penalty or the strengthening its trial fights found; the
-// chance only where the limit of those leaves one side the stronger (null
-// otherwise).
+// window, with the penalty or the strengthening its trial fights found and
+// the chance that leaves: one in two but where the limits of those leave one
+// side the stronger. Always told (the author, 28.12.2026).
 export async function getTarget(context) {
   const { player } = await requirePlayer(context);
   requireInvasions(player.row);
@@ -648,8 +669,8 @@ export async function getTarget(context) {
   const { trip, fighter } = await targetNow(db, player, Number(context.params.id), context.now);
   const ratio = await triedRatio(db, trip, player.row, fighter);
   if (ratio === null) throw error(409, 'goneError');
-  const { ratio: _, reach: __, side: ___, chance, ...target } = targetView(trip, ratio, context.now);
-  return json({ target: { ...target, chance: chance === 50 ? null : chance } });
+  const { ratio: _, reach: __, side: ___, ...target } = targetView(trip, ratio, context.now);
+  return json({ target });
 }
 
 // POST /api/invasions/attack { id, penalty }: the exploration under way of
@@ -719,6 +740,30 @@ export async function claimInvasion(context) {
     () => error(409, 'nothingError'),
   );
   return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ claimed: { id, ...prizeView(prize, true) }, text: texts().claimed, character: characterView(after, now) }));
+}
+
+// POST /api/invasions/honor: the Punkty Czasu for the Honor, all that wait at
+// once.
+export async function claimHonor(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireInvasions(row);
+  const db = context.env.DB;
+  const now = context.now;
+  const rift = await db.prepare('SELECT honor, honor_taken FROM rifts WHERE character_id = ?').bind(row.id).first();
+  const due = rift ? honorDue(rift) : [];
+  if (due.length === 0) throw error(409, 'nothingError');
+  const points = pointsOf(due);
+  await atomically(
+    db,
+    [
+      assertion(db, '(SELECT honor_taken FROM rifts WHERE character_id = ?) = ?', [row.id, rift.honor_taken]),
+      db.prepare('UPDATE rifts SET honor_taken = ? WHERE character_id = ?').bind(due.at(-1).honor, row.id),
+      db.prepare('UPDATE characters SET time_points = time_points + ?, version = version + 1 WHERE id = ?').bind(points, row.id),
+    ],
+    () => error(409, 'nothingError'),
+  );
+  return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ points, character: characterView(after, now) }));
 }
 
 // GET /api/invasions/fights/:id: the last fight of one of the character's

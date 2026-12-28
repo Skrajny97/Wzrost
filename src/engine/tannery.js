@@ -258,7 +258,9 @@ export function tanneryStock(points, level, content) {
 // species' own). Since 1659 A (0.7.20) `growth`
 // is 1, no surcharge for the grades: the author chose it after a player's
 // complaint about the price, so a piece's next stitch costs twice the one
-// before, by its rarity alone (it was 2, four times). Never less than the
+// before, by its rarity alone (it was 2, four times). Since 0.8.100 it takes
+// 20 minutes and not 30 (the author, 28.12.2026: „powinno być około 1,5 razy
+// tańsze”): a friend of his bought the rarer piece for as much. Never less than the
 // most anyone in the game pays for a piece of the new stack (buyCeiling),
 // so no stitch pays back in gold. `target` is the stack the pieces go to;
 // `reason` "top": no rarity above.

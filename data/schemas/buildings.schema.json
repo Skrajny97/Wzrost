@@ -41,6 +41,13 @@
         "description": "Tylko Ołtarz Systemu (blessing): błogosławieństwa do wyboru raz dziennie, xp, gold i luck (+bonus XP, złota albo szans na rzadsze przedmioty).",
         "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "enum": ["xp", "gold", "luck"] }, "name": { "type": "string", "minLength": 1 } } }
       },
+      "atWork": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "all"],
+        "description": "Tylko Ołtarz Systemu (blessing): słowa błogosławieństwa wśród aktywnych bonusów ({blessing} to jego nazwa) i nazwa wszystkich trzech naraz.",
+        "properties": { "label": { "type": "string", "pattern": "\\{blessing\\}" }, "all": { "type": "string", "minLength": 1 } }
+      },
       "looks": {
         "type": "array",
         "minItems": 1,

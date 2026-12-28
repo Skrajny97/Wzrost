@@ -546,6 +546,9 @@ describe('the Ołtarz Systemu in the game', () => {
     assert.equal((await choose('fame')).data.error.code, 'invalid_blessing');
     assert.equal((await choose('xp')).status, 201);
     assert.deepEqual((await altar()).blessing.current, { kind: 'xp', left: 8, today: true });
+    // Among the bonuses at work, as the potions (the author, 28.12.2026).
+    const atWork = async () => (await call('GET', '/api/character', { cookie })).data.character.buffs;
+    assert.deepEqual(await atWork(), [{ kind: 'blessing', fights: 8, bonus: 0.1, label: 'Błogosławieństwo Ołtarza: +10% XP', potion: null }]);
     assert.equal((await choose('gold')).data.error.code, 'blessed_today');
     // An exploration takes it along and its report uses up the fights it worked in.
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60 } })).status, 201);
@@ -555,6 +558,7 @@ describe('the Ołtarz Systemu in the game', () => {
     const fought = report.fights.length;
     assert.ok(fought > 0);
     assert.equal((await state()).blessing.left, Math.max(0, 8 - fought));
+    assert.deepEqual((await atWork()).map((buff) => buff.fights), [8 - fought].filter((left) => left > 0));
   });
 
   test('without the altar there is nothing to choose', async () => {

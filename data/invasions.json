@@ -17,6 +17,22 @@
     { "id": "conqueror", "honor": 500, "name": ["Pogromca", "Pogromczyni"] },
     { "id": "ruler", "honor": 1200, "name": ["Władca Szczeliny", "Władczyni Szczeliny"] }
   ],
+  "honorGifts": {
+    "steps": [
+      { "honor": 25, "timePoints": 15 },
+      { "honor": 50, "timePoints": 25 },
+      { "honor": 100, "timePoints": 35 },
+      { "honor": 150, "timePoints": 45 },
+      { "honor": 200, "timePoints": 60 },
+      { "honor": 300, "timePoints": 75 },
+      { "honor": 400, "timePoints": 90 },
+      { "honor": 500, "timePoints": 120 },
+      { "honor": 700, "timePoints": 140 },
+      { "honor": 900, "timePoints": 160 },
+      { "honor": 1200, "timePoints": 200 }
+    ],
+    "later": { "every": 300, "timePoints": 200 }
+  },
   "shop": [
     { "id": "title-invader", "kind": "title", "shards": 50, "honor": 0, "name": ["Najeźdźca", "Najeźdźczyni"], "description": "Tytuł przy imieniu Twojej postaci." },
     { "id": "title-guardian", "kind": "title", "shards": 50, "honor": 0, "name": ["Strażnik Szczeliny", "Strażniczka Szczeliny"], "description": "Tytuł przy imieniu Twojej postaci." },
@@ -106,6 +122,12 @@
     "toRank": "{left} Honoru do rangi: {rank}",
     "topRank": "Najwyższa ranga",
     "honorNote": "Honor dostajesz za wygrane Najazdy i obrony. Za Najazd na dużo słabszą drużynę jest go mniej.",
+    "honorGifts": "Punkty Czasu za Honor",
+    "honorNext": "Następny próg: {honor} Honoru",
+    "honorAt": "Próg: {honor} Honoru",
+    "honorRank": "Nowa ranga: {rank}",
+    "honorWaits": "Do odebrania",
+    "honorTaken": "Odebrane",
     "buy": "Weź",
     "owned": "Masz",
     "fromHonor": "od {honor} Honoru",

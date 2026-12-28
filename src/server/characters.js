@@ -697,7 +697,9 @@ export const buffsOf = (row, now) => storedBuffs(JSON.parse(row.buffs ?? '{}'), 
 // fights of explorations they have left, their bonus, the words for it and
 // the first potion of the kind for its picture. The fights go when a report
 // is claimed, so they stay as they are on an exploration, and one with each
-// entry of the Wieże (towers.js, #525).
+// entry of the Wieże (towers.js, #525). The Ołtarz Systemu's blessing works the
+// same way, so it stands among them (the author, 28.12.2026: „powinno wyświetlać się
+// tam gdzie buffy i nerfy z mikstur czy zdarzeń”).
 function activeBuffs(player, now) {
   const buffs = buffsOf(player.row, now);
   const active = [];
@@ -707,6 +709,12 @@ function activeBuffs(player, now) {
     const { bonus } = buffs[kind];
     const potion = content().potions.find((one) => timedKind(one) === kind)?.id ?? null;
     active.push({ kind, fights, bonus, label: content().potionUse.buffLabels[kind].replace('{bonus}', Math.round(bonus * 100)), potion });
+  }
+  const blessing = blessingOf(player.row);
+  if (blessing) {
+    const { blessings, atWork } = content().buildings.find((building) => building.effect.kind === 'blessing');
+    const name = blessing.kind === 'all' ? atWork.all : blessings.find((one) => one.id === blessing.kind)?.name;
+    active.push({ kind: 'blessing', fights: blessing.fights, bonus: blessing.bonus, label: atWork.label.replace('{blessing}', name), potion: null });
   }
   return active;
 }

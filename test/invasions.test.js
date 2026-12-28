@@ -16,6 +16,7 @@ import {
   explorerPower,
   foreseenSide,
   honorRank,
+  honorSteps,
   invaderPenalty,
   invasionBand,
   invasionChance,
@@ -357,6 +358,17 @@ describe('what it brings', () => {
     assert.deepEqual([honorRank(1e6, content).next, honorRank(1e6, content).share], [null, 1]);
   });
 
+  test('the Punkty Czasu for the Honor grow with every place, one at each rank, and go on past the last', () => {
+    const { steps, later } = rules.honorGifts;
+    assert.deepEqual(honorSteps(0, content), steps);
+    for (let index = 1; index < steps.length; index += 1) assert.ok(steps[index].timePoints > steps[index - 1].timePoints);
+    for (const rank of rules.ranks.slice(1)) assert.ok(steps.some((step) => step.honor === rank.honor), rank.id);
+    const last = steps.at(-1).honor;
+    assert.equal(honorSteps(last - 1, content).length, steps.length);
+    assert.deepEqual(honorSteps(last, content).slice(steps.length), [{ honor: last + later.every, timePoints: later.timePoints }]);
+    assert.equal(honorSteps(last + 2 * later.every, content).at(-1).honor, last + 3 * later.every);
+  });
+
   test('a month of it: a title in about a week, the steed in about three months of almost daily play, the weakest not left behind', () => {
     const { players } = season({}, content);
     const weekly = (group) => average(group.map((player) => player.shards)) / 4;
@@ -514,7 +526,7 @@ describe('through the API', () => {
     assert.equal(status, 200, JSON.stringify(data));
     const { target } = data;
     assert.deepEqual((await card(ala, bolek)).data.target, target);
-    assert.deepEqual([target.id, target.name, target.party, target.chance], [bolek.id, 'Bolek', [], null]);
+    assert.deepEqual([target.id, target.name, target.party, target.chance], [bolek.id, 'Bolek', [], 50]);
     assert.ok(target.penalty >= -100 && target.penalty <= 90, `${target.penalty}`);
     assert.equal(target.toll, Math.round(1000 * rules.toll * (1 - Math.max(0, target.penalty) / 100)) / 10);
     // Nothing of what the exploration will bring or how it ends.
@@ -815,6 +827,36 @@ describe('through the API', () => {
       assert.equal((await attack(ala, bolek)).data.error.code, 'goneError');
       await run('UPDATE rift_trips SET power = ?', power);
     }
+  });
+
+  // The author, 28.12.2026: „Za kolejne poziomy Honoru i Rangi w Nagrodach z
+  // Najazdu powinny być do odebrania rosnące Punkty Czasu”.
+  test('the Punkty Czasu for the Honor: a dot while they wait, all of them at once, each once', async () => {
+    const { steps } = rules.honorGifts;
+    const take = () => call('POST', '/api/invasions/honor', { cookie: ala.cookie, now: NOON });
+    const dot = async () => (await call('GET', '/api/character', { cookie: ala.cookie, now: NOON })).data.invasionNews;
+    assert.equal((await take()).data.error.code, 'nothingError', 'before the first choice');
+    await gate(ala, true);
+    assert.deepEqual([(await look(ala)).honorGifts.waiting, await dot(), (await take()).status], [0, 0, 409]);
+    // The Honor it has already counts too.
+    await run('UPDATE rifts SET honor = ? WHERE character_id = ?', steps[1].honor + 1, ala.id);
+    const { honorGifts } = await look(ala);
+    const due = steps[0].timePoints + steps[1].timePoints;
+    assert.deepEqual([honorGifts.waiting, await dot()], [due, 1]);
+    assert.deepEqual(honorGifts.steps.slice(0, 3).map((step) => step.state), ['waiting', 'waiting', 'ahead']);
+    assert.equal(honorGifts.steps[1].rank, rules.ranks[1].name[1]);
+    const points = () => first('SELECT time_points FROM characters WHERE id = ?', ala.id);
+    const before = (await points()).time_points;
+    // Two taps at once pay once.
+    const taps = await Promise.all([take(), take()]);
+    assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409], JSON.stringify(taps.map((one) => one.data.error)));
+    const taken = taps.find((one) => one.status === 200).data;
+    assert.deepEqual([taken.points, taken.invasions.honorGifts.waiting, taken.invasionNews], [due, 0, 0]);
+    assert.equal((await points()).time_points - before, due);
+    assert.equal((await take()).status, 409);
+    // The next place alone, once its Honor is there.
+    await run('UPDATE rifts SET honor = ? WHERE character_id = ?', steps[2].honor, ala.id);
+    assert.equal((await take()).data.points, steps[2].timePoints);
   });
 
   test('the rewards: the Odłamki and the Honor they ask for, a title to wear', async () => {
