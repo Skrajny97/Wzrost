@@ -46,26 +46,24 @@
 // character's own (see manyButtons).
 
 import { amountPick } from '../amount-pick.js';
-import { encyclopediaArt, goldArt, itemSprite, materialSprite, resourceArt } from '../art.js';
+import { encyclopediaArt, goldArt, materialSprite, resourceArt } from '../art.js';
 import { cardAtLevel, cardFace } from '../cards.js';
+import { chestItemTile, chestPane, chestSortRow, packArt, pieces, sortGoods } from '../chest-panes.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber, formatPocket } from '../format.js';
 import { ownGoods } from '../guild-chest.js';
 import { t } from '../i18n.js';
-import { itemIcon } from '../icons.js';
-import { itemTip } from '../item-tip.js';
 import { markBar, markOf, markRoom, showMarked } from '../marking.js';
 import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } from '../pockets.js';
 import { call, state, walletEntries } from '../state.js';
 import { openThing } from '../thing-card.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bagItemTile, bagMeter, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, sortButtons, sortedTiles, upgradeBadge, waitBadge } from './character.js';
+import { bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, sortedTiles } from './character.js';
 
 // The pockets in the Plecak's order, the scrolls with the parts, as both come
 // from the Warsztat (guild-chest.js), then what the bag does not hold: the
 // camp's resources and Talia Systemu's cards. The one open last stays while
 // the game is open.
-const packArt = () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' });
 const POCKETS = [
   { id: 'items', name: 'Przedmioty', kinds: [], art: packArt },
   { id: 'materials', name: 'Materiały', kinds: ['material'], art: POCKET_ART.material },
@@ -78,30 +76,6 @@ const POCKETS = [
   { id: 'cards', name: 'Karty', kinds: ['card', 'effect-card'], art: () => h('span', { class: 'trade-cards-back' }) },
 ];
 let openPocket = 'items';
-
-// The order of a pocket's goods (the author, 16.11.2026: „Powinna też być
-// opcja sortowania tych przedmiotów przy wybieraniu”): the game's, as the
-// server and the bag give them, the most pieces first, or by name; one choice
-// for both panes, kept on the device. The items follow the bag's own
-// "Sortuj:" (screens/character.js).
-const GOOD_SORTS = [
-  { id: 'order', label: 'Kolejność' },
-  { id: 'count', label: 'Liczba' },
-  { id: 'name', label: 'Nazwa' },
-];
-const GOOD_SORT_KEY = 'insight-chest-goods-sort';
-let goodSort = 'order';
-try {
-  const kept = localStorage.getItem(GOOD_SORT_KEY);
-  if (GOOD_SORTS.some((one) => one.id === kept)) goodSort = kept;
-} catch {
-  // Without storage the game's order.
-}
-function sortGoods(goods) {
-  if (goodSort === 'count') return [...goods].sort((a, b) => b.count - a.count);
-  if (goodSort === 'name') return [...goods].sort((a, b) => a.name.localeCompare(b.name));
-  return goods;
-}
 
 // The frame of a good of the chest, which the server tells by its rarity
 // alone: a material's or a part's, a card's from its face, and a mineral's as
@@ -121,7 +95,6 @@ const ownOf = (kind) =>
     : ownGoods(kind);
 
 const goodKey = (good) => `${good.kind}:${good.key}`;
-const pieces = (goods) => goods.reduce((sum, good) => sum + good.count, 0);
 
 // `onBack` leads back to the camp's board.
 export function mountChest(container, onBack) {
@@ -180,25 +153,6 @@ export function mountChest(container, onBack) {
       },
     });
 
-  // "Sortuj:" for both panes: the bag's own for the items, else GOOD_SORTS.
-  const sortRow = ({ id }) =>
-    id === 'items'
-      ? bagSortRow('items', render)
-      : sortButtons({
-          orders: GOOD_SORTS.map((one) => ({ id: one.id, label: t(one.label) })),
-          chosen: goodSort,
-          label: t('Kolejność towarów'),
-          onPick: (sort) => {
-            goodSort = sort;
-            try {
-              localStorage.setItem(GOOD_SORT_KEY, sort);
-            } catch {
-              // Kept while the page is open.
-            }
-            render();
-          },
-        });
-
   // --- The two panes ------------------------------------------------------
 
   // A tile's mark of the pane being marked (marking.js).
@@ -223,7 +177,7 @@ export function mountChest(container, onBack) {
       const free = new Set(movable(pocket, put).map(({ key }) => key));
       const items = (put ? pocket.own : pocket.inside).filter((item) => !mark || free.has(item.id));
       const tap = (item) => (mark ? marked(item.id) : { onClick: () => (put ? itemSheet(item, { equipped: false, chest: shown }) : chestItemSheet(item, character)) });
-      return h('ul', { class: 'bag-grid' }, sortedTiles('items', items, (item) => h('li', {}, put ? bagItemTile(item, tap(item)) : chestTile(item, character, tap(item)))));
+      return h('ul', { class: 'bag-grid' }, sortedTiles('items', items, (item) => h('li', {}, put ? bagItemTile(item, tap(item)) : chestItemTile(item, note(item, character), tap(item)))));
     }
     // The cards in the server's order: they have no "Sortuj:".
     const goods = pocket.id === 'cards' ? pocket.inside : sortGoods(put ? pocket.own : pocket.inside);
@@ -252,20 +206,9 @@ export function mountChest(container, onBack) {
     const places = id !== 'items' ? null : put ? { used: character.bagUsed ?? things.length, capacity: character.bagCapacity } : { used: things.length, capacity: chest.slots };
     const collection = put && id === 'cards';
     const title = !put ? t('W skrzyni') : collection ? filled(words().collection, { count: formatNumber(things.length) }) : id === 'resources' ? t('Twoje zasoby') : t('Plecak');
-    const count = places?.capacity
-      ? h('span', { class: `section-count${places.used >= places.capacity ? ' section-count--full' : ''}`, text: `(${formatNumber(places.used)}/${formatNumber(places.capacity)})` })
-      : !places && !collection && things.length > 0 && h('span', { class: 'section-count', text: t('{count} szt.', { count: formatNumber(pieces(things)) }) });
-    return h(
-      'section',
+    return chestPane(
       // The narrator points at the chest's on the first look (narrator.js).
-      { class: `chest-pane ornate ${put ? 'bag--pack' : 'card'}`, 'aria-label': title, ...(!put && { 'data-guide': 'account-chest' }) },
-      h(
-        'div',
-        { class: 'chest-head' },
-        h('span', { class: 'chest-art', 'aria-hidden': 'true' }, !put ? materialSprite('chest') : ['resources', 'cards'].includes(id) ? pocket.art() : packArt()),
-        h('h2', { class: 'section-title' }, title, count && [' ', count]),
-        places?.capacity && bagMeter(places.used, places.capacity),
-      ),
+      { put, title, places, count: !places && !collection && things.length > 0 ? pieces(things) : null, ...(put && ['resources', 'cards'].includes(id) && { art: pocket.art() }), ...(!put && { frame: { 'data-guide': 'account-chest' } }) },
       collection
         ? ownCards(things)
         : things.length === 0
@@ -297,41 +240,6 @@ export function mountChest(container, onBack) {
         : t('Wybierz towary do wyjęcia. Wyjdą w całości, ze wszystkimi sztukami. Ponowny wybór odznacza towar.');
 
   // --- Przedmioty ---------------------------------------------------------
-
-  // An item of the chest in the bag's tile: its picture, its upgrade and
-  // the padlock with the level it waits for, dimmed when the class cannot
-  // wear it; its card beside it on a computer (item-tip.js).
-  function chestTile(item, character, { onClick, pick = null }) {
-    const wait = waitOf(item, character);
-    return itemTip(
-      h(
-        'button',
-        {
-          type: 'button',
-          class: `slot slot--bag${pick === null ? '' : ' salvage-pick'}${item.usable ? '' : ' chest-tile--other'}`,
-          vars: { '--rarity': item.color },
-          'aria-pressed': pick === null ? null : String(pick),
-          'aria-label': [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level }), note(item, character)].filter(Boolean).join(', '),
-          onClick,
-        },
-        itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-        upgradeBadge(item),
-        waitBadge(wait),
-        pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
-      ),
-      item,
-    );
-  }
-
-  // The level an item of the chest waits for, as the bag's padlock shows
-  // it: its Tier's class level or its own above the level lock, the higher.
-  function waitOf(item, character) {
-    if (!item.usable) return null;
-    const ofClass = item.wornFrom && item.wornFrom > character.classLevel ? item.wornFrom : 0;
-    const ofLock = levelLocked(item, character) ? item.wearLevel : 0;
-    const level = Math.max(ofClass, ofLock);
-    return level > 0 ? { level } : null;
-  }
 
   // An item's card from the chest, as the Skrzynia Gildii's (guild-chest.js):
   // its properties, who put it in and whether this character wears it, how
@@ -816,7 +724,7 @@ export function mountChest(container, onBack) {
         'div',
         { class: 'chest-body' },
         row,
-        h('div', { class: 'chest-tools' }, caption, several && !marking && sortRow(pocket)),
+        h('div', { class: 'chest-tools' }, caption, several && !marking && chestSortRow(pocket.id === 'items', render)),
         h('div', { class: 'chest-panes' }, marking ? pane(pocket, character, marking.put) : [pane(pocket, character, false), pane(pocket, character, true)]),
       ),
       h(

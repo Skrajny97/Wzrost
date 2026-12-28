@@ -7712,41 +7712,10 @@ a.camp-level-button {
   height: 48px;
 }
 
-/* A thing of a chest in a row: its words beside its picture, and what one
-   does with it (the Skrzynia Gildii's items and those of the bag to put in,
-   guild-chest.js). */
+/* The picture of a chest or of the Plecak by its name (chest-panes.js). */
 .chest-art .sprite {
   width: 40px;
   height: 40px;
-}
-
-.chest-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chest-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.chest-item {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.chest-item--bag {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
 }
 
 .chest-note {
@@ -36660,50 +36629,25 @@ p.gmap-sheet-line {
   color: var(--system-text);
 }
 
-/* The Skrzynia Gildii (guild-chest.js): the chest's picture with its count
-   and what waits for the character, the items as in the Skrzynia Konta
-   (those for the character lit at the edge), "Włóż z plecaka" and the log
-   of the last moves; in "Włóż" the members to pick in a scrolling box. */
-.guild-stash p {
-  margin: 0;
-}
-
-.guild-stash .how-more > p + p {
-  margin-top: 6px;
-}
-
-.guild-stash-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.guild-stash-counts {
+/* The Skrzynia Gildii (guild-chest.js) in the pockets, panes and tiles of the
+   Skrzynia Konta (.chest-body): a dot on a pocket where something waits for the
+   character, how much waits by the pocket's name, whom a thing waits for under
+   its tile, and under the panes the rows of "Ostatnie ruchy" and "Jak to
+   działa?"; in "Włóż" the members to pick in a scrolling box. */
+.guild-stash {
   display: grid;
-  gap: 2px;
+  gap: 12px;
   min-width: 0;
 }
 
-.guild-stash-count {
-  color: var(--system-text);
-  font-family: var(--font-system);
-  font-size: 14px;
+:where(.guild-stash) p {
+  margin: 0;
 }
 
-.guild-stash-waiting {
-  color: var(--gold);
-  font-weight: 700;
+.guild-stash .chest-body {
+  margin-top: 0;
 }
 
-.guild-stash-list {
-  margin: 4px 0;
-}
-
-/* "Wszystko" / "Dla Twojej klasy" and "Sortuj:" over the chest's items
-   (#421). */
-/* The chest's pockets, the Plecak's (.bag-pockets), over the whole card, with
-   a dot where something waits for the character. */
 .guild-stash-pockets {
   grid-auto-columns: minmax(0, 1fr);
 }
@@ -36723,37 +36667,54 @@ p.gmap-sheet-line {
   box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.9);
 }
 
-.guild-stash-goods {
-  display: grid;
-  gap: 10px;
+/* By the pocket's name, clear of the tab on the screen's right edge. */
+.guild-stash-waiting {
+  margin: 0 auto 0 0;
+  color: var(--gold);
+  font-weight: 700;
 }
 
-.guild-stash-tools {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
+/* The pocket's name, how much waits and "Sortuj:" in one line where they fit. */
+.guild-stash-line {
+  column-gap: 14px;
 }
 
-.guild-stash-tools .bag-sort {
-  margin: 0;
+/* "Weź zaznaczone" and the chip "Dla Twojej klasy" in one row. */
+.guild-stash-actions {
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
-.guild-stash-row--yours {
-  margin-left: -8px;
-  padding-left: 6px;
-  border-left: 2px solid var(--gold);
-}
-
-.guild-stash-row .button,
-.guild-stash-waits {
+.guild-stash-actions .market-filter {
   flex: none;
 }
 
-.guild-stash-waits {
-  max-width: 40%;
+/* What waits for another member: its name under the tile, so in wider places. */
+.guild-stash .chest-pane .bag-grid:not(.salvage-grid):has(.guild-stash-for) {
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+}
+
+.guild-stash .bag-grid > li:has(.guild-stash-for) {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.guild-stash-for {
+  overflow: hidden;
+  max-width: 100%;
   color: var(--text-muted);
-  font-size: 13px;
-  text-align: right;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guild-stash-names {
+  flex: none;
+  text-align: center;
 }
 
 .guild-stash-sheet-note {
@@ -36801,6 +36762,14 @@ p.gmap-sheet-line {
   color: var(--rarity, var(--text));
   font-family: var(--font-world);
   font-weight: 700;
+}
+
+/* On the parchment of its window a rarity's colour is darker, so that the
+   lightest are read too, and the brightest one's shine is ink. */
+.order-window .guild-stash-move-item,
+.order-window .guild-stash-move-item[data-shine] {
+  background: none;
+  color: color-mix(in srgb, var(--rarity, #2b1d0e) 55%, #2b1d0e);
 }
 
 .guild-stash-move-who {
