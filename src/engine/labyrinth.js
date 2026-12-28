@@ -11,10 +11,10 @@
 // only fights, no elites before map.eliteFromRow, at most map.merchantMost
 // merchants and at least map.springLeast springs a level). The character
 // fights with up to two companions from the Kwatery, chosen as for the
-// Portale (850 A), against creatures halfway between the character's level
-// and its class's of the day's start (labyrinthCharLevel; the author,
-// 13.11.2026), of every land at or below it, times the Labirynt level's
-// strength. HP goes from fight to fight (852 A): only springs, the
+// Portale (850 A), against creatures of its class level of the day's start
+// (labyrinthCharLevel; the author, 28.12.2026), of every land at or below
+// it, as strong for every party (labyrinthStrength), times the Labirynt
+// level's strength. HP goes from fight to fight (852 A): only springs, the
 // merchant and some blessings heal, and a fight not won ends the day's
 // Labirynt, the rewards taken staying. After an elite, a guardian and at an
 // altar the party chooses one of three blessings (853 A), which last to the
@@ -52,11 +52,12 @@ import { weekFactor, weekFighter } from './weeks.js';
  * each row of the level, the levels cleared, whether the day's Labirynt is
  * over (`fainted`, or `done` with Piekielny cleared), the companions who go
  * (their ids, as at the start), each fighter's HP as a share of its maximum
- * (the character's under `me`), the character's level the creatures have,
- * the blessings taken, a choice waiting, the day's rewards, the seed of
- * the day's draws, how many times it was started again (resetLabyrinth)
- * and then the place of the defeat (`lost`: the level and the row of the
- * fight lost, the furthest the party got that day).
+ * (the character's under `me`), the level of the creatures (`charLevel`:
+ * labyrinthCharLevel of the day's start), the blessings taken, a choice
+ * waiting, the day's rewards, the seed of the day's draws, how many times it
+ * was started again (resetLabyrinth) and then the place of the defeat
+ * (`lost`: the level and the row of the fight lost, the furthest the party
+ * got that day).
  * @typedef {{
  *   day: string, level: number, row: number, room: number | null, path: number[], cleared: number,
  *   over: null | 'fainted' | 'done', team: string[], hp: Record<string, number>, charLevel: number,
@@ -223,9 +224,9 @@ export function labyrinthAreas(level, content) {
   return open.length > 0 ? open : [areas[0]];
 }
 
-// Who waits in a room of the day's map for a character of `charLevel`:
-// the creatures of one inner region of the lands at or below its level, at
-// its level, a group of its usual ones in a fight, its elite in an elite's
+// Who waits in a room of the day's map for a Labirynt of `charLevel`:
+// the creatures of one inner region of the lands at or below that level, at
+// that level, a group of its usual ones in a fight, its elite in an elite's
 // room, a champion (an elite where none is near) as the guardian. The same
 // for every character of the level that day.
 /**
@@ -257,139 +258,30 @@ export function labyrinthFoes({ day, level, row, room, type, charLevel }, conten
   return { areaId: area.id, encounter: { elite: false, members: group.monsters.map((/** @type {string} */ monsterId) => ({ monsterId, level: charLevel })) } };
 }
 
-// How strong the creatures of a room are, [damage, HP]: the Labirynt's at
-// their level (strengthByLevel in data/labyrinth.json), times the level's
-// strength (Piekielny twice the third's, 854 A), an elite's and a
-// guardian's on top, a strong room's (`strong`, strongRooms), and times
-// `fit`, how much stronger they are against this party (labyrinthFit; 1
-// for the Labirynt as it is for everyone); against a party with companions
-// (`withCompanions`: companions go with the character that day, those the
-// fit is measured with) the blows of an elite and a guardian, lone
-// creatures, only as many times as singleBlows says.
+// How strong the creatures of a room are, [damage, HP], the same for every
+// party: by their level the Labirynt's own table (strengthByLevel in
+// data/labyrinth.json: `groups` for an ordinary fight, `lone` for an elite
+// and a guardian, who last longer and strike one fighter at a time), times
+// the level's strength (Piekielny twice the third's, 854 A) and a strong
+// room's (`strong`, strongRooms). Nothing of who comes counts: gear, the
+// Rdzeń, companions and blessings are the party's own edge (the author,
+// 28.12.2026: „Labirynt może zależeć nie tyle od siły drużyny co być jakoś
+// proceduralnie generowany pod poziom klasy”). From 25.11.2026 (1253) to
+// then the creatures were measured to the party in the day's first fight.
 /**
  * @param {number} level
  * @param {string} type
  * @param {number} charLevel
  * @param {Content} content
- * @param {number} [fit]
  * @param {boolean} [strong]
- * @param {boolean} [withCompanions]
  * @returns {[number, number]}
  */
-export function labyrinthStrength(level, type, charLevel, content, fit = 1, strong = false, withCompanions = false) {
-  const [atLevel, hpAtLevel] = strengthAt(charLevel, rules(content).strengthByLevel);
+export function labyrinthStrength(level, type, charLevel, content, strong = false) {
+  const { groups, lone } = rules(content).strengthByLevel;
+  const [atLevel, hpAtLevel] = strengthAt(charLevel, type === 'elite' || type === 'guardian' ? lone : groups);
   const [damage, hp] = labyrinthLevel(level, content).strength;
-  const [moreDamage, moreHp] = type === 'elite' ? rules(content).eliteStrength : type === 'guardian' ? rules(content).guardianStrength : [1, 1];
   const [strongDamage, strongHp] = strong && rules(content).strongRooms ? rules(content).strongRooms.strength : [1, 1];
-  const blows = withCompanions && (type === 'elite' || type === 'guardian') ? singleBlows(fit, content) : fit;
-  return [atLevel * damage * moreDamage * strongDamage * blows, hpAtLevel * hp * moreHp * strongHp * fit];
-}
-
-// How many times stronger the blows of a lone creature, an elite or a
-// guardian, are against a party whose fit is `fit` (fit.single in
-// data/labyrinth.json): as the fit up to fit.single.from, and past it
-// only as fit.single.from × (fit / fit.single.from) ** fit.single.power;
-// its HP stays the whole fit. The fit is measured in an ordinary fight,
-// whose creatures fall in a few blows, so it grows with how fast the party
-// kills more than with how much it can take, while a lone creature lasts a
-// long fight and strikes one member at a time. Since the companions wear
-// nine items (1287 B, 1.12.2026) a party's fit is about twice what it was,
-// and with blows as strong as the whole fit the guardian took a
-// companion's whole HP in one blow (a moderator, level 263, 3.12.2026:
-// the guardian of Poziom 2 not beaten for days). Only for a party with
-// companions (labyrinthStrength's `withCompanions`): the character alone
-// was not hit by that, so it meets them as before. The fit itself where the
-// data has no fit.single.
-/**
- * @param {number} fit
- * @param {Content} content
- * @returns {number}
- */
-export function singleBlows(fit, content) {
-  const single = rules(content).fit?.single;
-  if (!single || fit <= single.from) return fit;
-  return single.from * (fit / single.from) ** single.power;
-}
-
-// The Labirynt against the party (fit in data/labyrinth.json; 1253, a
-// player of level 107: „Labirynt jest nudny i nie ważne jaką drogę
-// wybierasz i tak wszystko jest na zielono”): how many times stronger its
-// creatures are, in their blows and their HP alike (with companions, an
-// elite's and a guardian's blows less, singleBlows), so that a party
-// stronger than the Labirynt needs meets them stronger too, and the board
-// shows every party a mix of easy and harder fights. The party is measured
-// as it is now, its gear, Rdzeń and the day's companions, at full HP and
-// without blessings, trophies or the week's: in the day's reference fight
-// (level 1, row 0, room 0, the same creatures for everyone that day) the
-// strength at which it loses fit.cost of its HP on average (a fight not won
-// all of it), by FIT_STEPS steps of a bisection in log space between 1 and
-// FIT_MOST, FIT_SAMPLES fights each, seeded by the day's seed, so the same
-// party gets the same answer all day; then fit.share of it, never less than
-// fit.least. The blessings, the HP kept along the way and the trophies stay
-// the party's own edge. Measured anew with each fight and each look at the
-// board, so a change of gear changes it at once and the creatures always
-// meet the party that fights them. 1 where the data has no fit.
-// The HP the party loses there is what its members took, less the HP
-// healed back in the fight (a Kleryk's heals, a potion, a lifesteal) only
-// as fit.heals of it, for a party with companions (1 where the data has no
-// fit.heals; the character alone counts all of it, as before). The
-// reference fight is short and its creatures fall in a few blows, so a
-// healer tops the whole party up by its end and the party seemed to lose
-// almost nothing: a Kleryk's party with companions was measured as the
-// strongest of all and met the hardest creatures (a moderator, level 263,
-// 3.12.2026: „połowa stworów na czerwono/pomarańczowo na 2 poziomie” at
-// full HP). Half of it puts a healer's party level with the others'
-// (DECISIONS.md, „Labirynt: leczenie liczy się w połowie”).
-const FIT_SAMPLES = 2;
-const FIT_STEPS = 6;
-const FIT_MOST = 32;
-
-/**
- * @param {LabyrinthState} state
- * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[] }} party
- * @param {Content} content
- * @returns {number}
- */
-export function labyrinthFit(state, party, content) {
-  const fit = rules(content).fit;
-  if (!fit) return 1;
-  const plan = labyrinthFoes({ day: state.day, level: 1, row: 0, room: 0, type: 'fight', charLevel: state.charLevel }, content);
-  const area = content.areasById[plan.areaId];
-  const rested = { ...state, hp: Object.fromEntries(Object.keys(state.hp).map((key) => [key, 1])), blessings: [] };
-  const allies = labyrinthFighters(rested, { character: party.character, equipped: party.equipped, name: party.name, companions: party.companions, area }, content).map((fighter) => fighter.unit);
-  const before = allies.reduce((sum, unit) => sum + unit.hp, 0);
-  const [damage, hp] = labyrinthStrength(1, 'fight', state.charLevel, content);
-  const heals = allies.length > 1 ? fit.heals ?? 1 : 1;
-  /** @param {number} times */
-  const cost = (times) => {
-    let lost = 0;
-    for (let i = 0; i < FIT_SAMPLES; i++) {
-      const enemies = encounterCombatants(plan.encounter, content, { strength: [damage * times, hp * times], outside: true });
-      const fight = simulateFight({ allies: allies.map((unit) => ({ ...unit })), enemies, rng: createRng(`${state.seed}:fit:${i}`), content, trait: area.trait });
-      if (fight.won !== true) {
-        lost += 1;
-        continue;
-      }
-      const lostHp = allies.reduce((sum, unit) => {
-        const net = unit.hp - Math.max(0, fight.units.find((/** @type {{ id: string }} */ one) => one.id === unit.id)?.hp ?? 0);
-        const taken = Math.min(unit.hp, Math.max(net, fight.taken?.[unit.id] ?? 0));
-        return sum + taken - heals * (taken - net);
-      }, 0);
-      lost += Math.min(1, lostHp / before);
-    }
-    return lost / FIT_SAMPLES;
-  };
-  let low = 0;
-  let high = Math.log(FIT_MOST);
-  for (let step = 0; step < FIT_STEPS; step++) {
-    const middle = (low + high) / 2;
-    if (cost(Math.exp(middle)) < fit.cost) low = middle;
-    else high = middle;
-  }
-  // A party that loses that much already at the Labirynt's own strength
-  // stays at it; one that never does gets the most.
-  const times = low === 0 ? 1 : high === Math.log(FIT_MOST) ? FIT_MOST : Math.exp((low + high) / 2);
-  return Math.max(fit.least, times * fit.share);
+  return [atLevel * damage * strongDamage, hpAtLevel * hp * strongHp];
 }
 
 // Whether a room of the day's map is a strong room (labyrinthMap).
@@ -508,18 +400,19 @@ function blessed(unit, boons) {
 /** @param {Record<string, any>} companion */
 const companionKey = (companion) => String(companion.id);
 
-// The level a character's Labirynt of the day is made for: halfway between
-// the character's level and its class level, rounded down (the author,
-// 13.11.2026: "Niech w Labiryncie daje przeciwników z poziomem równo miedzy
-// klasą a postacią"; from 12.11 it was the higher of the two).
-// The creatures stand at it, come from the lands at or below it (the lands
-// open by the class level) and are as strong as `strengthByLevel` says; the
-// gold of the fights, elites, treasures and the merchant is measured by it.
+// The level a character's Labirynt of the day is made for: its class level as
+// the day's Labirynt starts (the author, 28.12.2026: „pod poziom klasy”; from
+// 13.11.2026 it was halfway between the character's level and its class's,
+// before that the higher of the two). The creatures stand at it, come from
+// the lands at or below it (the lands open by the class level) and are as
+// strong as `strengthByLevel` says; the gold of the fights, elites, treasures
+// and the merchant is measured by it. A day started goes on at its level,
+// though the class grows.
 /**
  * @param {{ level: number, classLevel?: number | null }} character
  * @returns {number}
  */
-export const labyrinthCharLevel = (character) => Math.floor((character.level + (character.classLevel ?? character.level)) / 2);
+export const labyrinthCharLevel = (character) => character.classLevel ?? character.level;
 
 // A fresh Labirynt of `day` for a character of `charLevel` (labyrinthCharLevel)
 // with its companions of now: everyone at full HP, on the first level's
@@ -720,7 +613,7 @@ const DEADLY_LOSSES = 0.25;
 const EASY_COST = 0.4;
 
 /**
- * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, fit?: number }, seed: string }} options
+ * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null }, seed: string }} options
  * @param {Content} content
  * @returns {string | null} One of DANGER_LEVELS, or null for a room without a fight.
  */
@@ -734,7 +627,7 @@ export function roomDanger({ state, type, row, room, party, seed }, content) {
   if (!standing.some((fighter) => fighter.key === 'me')) return 'deadly';
   const allies = standing.map((fighter) => (fighter.key === 'me' && Object.keys(trophies).length > 0 ? { ...fighter.unit, trophies } : fighter.unit));
   const before = allies.reduce((sum, unit) => sum + unit.hp, 0);
-  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content), fighters.length > 1);
+  const strength = labyrinthStrength(state.level, type, state.charLevel, content, strongRoom(state, row, room, content));
   let fought = 0;
   let lost = 0;
   let cost = 0;
@@ -829,7 +722,7 @@ export function roomRefusal(state, map, target) {
 /**
  * @param {LabyrinthState} state
  * @param {{ row: number, room: number }} target
- * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null, fit?: number }} party
+ * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null }} party
  * @param {string} seed
  * @param {Content} content
  */
@@ -973,7 +866,7 @@ export const leaveMerchant = (state) => (state.pending?.kind === 'merchant' && !
 // (`cards`). Before the place of the defeat (spentRoom), no XP, gold nor
 // cards.
 /**
- * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null, fit?: number }, seed: string }} options
+ * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null }, seed: string }} options
  * @param {Content} content
  * @returns {Record<string, any>}
  */
@@ -988,7 +881,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
   const me = fighters[0];
   const standing = fighters.filter((fighter) => fighter.unit.hp > 0);
   const allies = standing.map((fighter) => (fighter.key === 'me' && Object.keys(trophies).length > 0 ? { ...fighter.unit, trophies } : fighter.unit));
-  const strength = labyrinthStrength(state.level, type, state.charLevel, content, party.fit ?? labyrinthFit(state, party, content), strongRoom(state, row, room, content), fighters.length > 1);
+  const strength = labyrinthStrength(state.level, type, state.charLevel, content, strongRoom(state, row, room, content));
   const enemies = encounterCombatants(plan.encounter, content, { strength, outside: true });
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
   const won = fight.won === true;
@@ -1011,10 +904,8 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
     const tuning = content.balance.hunt;
     const pace = explorationPace(rules(content).rewardMinutes, content);
     const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
-    // The companions take none of its XP here (1289, 1.12.2026): the
-    // Labirynt already makes its creatures to the strength of the whole
-    // party (labyrinthFit), so a companion along is no gain to pay for.
-    // Before, xpCost each, as on an exploration.
+    // The companions take none of its XP (1289, 1.12.2026), as anywhere in
+    // the game now (settlement.companions.xpCost).
     let fightXp = 0;
     let fightGold = 0;
     for (const enemy of enemies) {

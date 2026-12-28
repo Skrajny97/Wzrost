@@ -34,7 +34,6 @@ import {
   labyrinthCharLevel,
   labyrinthDay,
   labyrinthFighters,
-  labyrinthFit,
   labyrinthFoes,
   labyrinthLevel,
   labyrinthLevels,
@@ -98,9 +97,9 @@ function storedState(row, day) {
 }
 
 // Today's Labirynt: the one kept, or a new one with the companions going now
-// and the level halfway between the character's and its class's (not saved until
-// a room is entered). A request
-// of a day already gone for the character (laterPeriod) changes nothing.
+// and the creatures at the character's class level (labyrinthCharLevel; not
+// saved until a room is entered). A request of a day already gone for the
+// character (laterPeriod) changes nothing.
 function todayOf(player, now) {
   const day = labyrinthDay(now, content());
   let stored;
@@ -182,9 +181,6 @@ function labyrinthView(player, state, now, waiting = 0) {
   const ahead = state.over ? new Set() : roomsAhead(map, state.row, state.room);
   const monsterIds = [...new Set(foes.flat().flatMap((list) => (list ?? []).map((foe) => foe.monsterId)))];
   const party = { character, equipped, name: player.row.name, companions, trophies: monsterIds.length > 0 ? trophiesFor(player, now, monsterIds) : {}, week: weekFor(player.row, now) };
-  // The Labirynt against this party (labyrinthFit), measured once for the
-  // whole board, as each fight measures it again.
-  if (ahead.size > 0) party.fit = labyrinthFit(state, party, content());
   const dangerSeed = `danger:${state.day}:${player.row.id}`;
   const dangerOf = (row, index, type) => (ahead.has(`${row}:${index}`) ? roomDanger({ state, type, row, room: index, party, seed: dangerSeed }, content()) : null);
   const spentOf = (row, type) => REWARDING.includes(type) && spentRoom(state, state.level, row);

@@ -110,11 +110,10 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // Przymierze beside it, and companions who could go instead (`alone`).
   const choosing = () => Boolean(tower().alone);
   const wayNow = () => (choosing() ? way : 'party');
-  // Those who go in the way chosen, how many times stronger they make the
-  // creatures (`help`, #435) and why they may not go in (`missing`).
+  // Those who go in the way chosen and why they may not go in (`missing`).
   const climb = () => {
     const own = tower();
-    return wayNow() === 'companions' ? { partners: [], companions: own.alone.companions, help: own.alone.help, missing: own.alone.missing } : own;
+    return wayNow() === 'companions' ? { partners: [], companions: own.alone.companions, missing: own.alone.missing } : own;
   };
   const chanceKey = () => `${tower().id}:${wayNow()}:${tower().top}`;
   const startOf = (floor) => Math.floor((floor - 1) / CHUNK) * CHUNK + 1;
@@ -502,22 +501,9 @@ export function mountTowerBoard(container, { navigate, heading }) {
     ];
   }
 
-  // The System's strength on a floor, and in the Wieża Przymierzy how each
-  // helper adds to it (perFighter by its share of the character's Moc,
-  // towerHelp in the engine, #435) and what it comes to with those who go
-  // in the way chosen, as the fight takes it.
-  function strengthText(strength) {
-    const base = t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(strength) });
-    if ((tower().size ?? [1, 1])[1] === 1) return base;
-    const going = climb();
-    return [
-      base,
-      t('Każdy, kto walczy obok Ciebie, dokłada do tego najwyżej {share}%, a gdy jest słabszy od Ciebie, odpowiednio mniej.', { share: formatNumber(Math.round(view.perFighter * 100)) }),
-      !going.missing && going.help > 1 && t('Z Twoim składem: ×{now}.', { now: formatDecimal(strength * going.help) }),
-    ]
-      .filter(Boolean)
-      .join(' ');
-  }
+  // The System's strength on a floor of the tower shown, the same for
+  // whoever climbs it (towerStrength in the engine).
+  const strengthText = (strength) => t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(strength[tower().id]) });
 
   // Into the tower, on the first floor not won yet (the server picks it):
   // its report opens at once, as the report's "Następny poziom" does.
@@ -688,7 +674,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
       howItWorks(
         t('Wejście to jedna walka na pierwszym niezdobytym piętrze, a wynik widzisz od razu.'),
         t(
-          'Postać walczy z pełnym HP i nie pije mikstur leczenia ani many. Działają za to mikstury wzmacniające, bonusy i klątwy z wydarzeń oraz błogosławieństwo Ołtarza Systemu: każde wejście to jedna walka i zabiera z nich po jednej. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro z tymi samymi stworami. Każde piętro ma stały skład, ten sam dla wszystkich: od 2 do 5 stworów z różnych krain. Piętro 1 ma poziom {first}, każde następne o jeden więcej, aż do {cap}, a z każdym piętrem System coraz mocniej wzmacnia stwory. Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz. Co {chestEvery}. piętro daje skrzynię Wieży, a czempion zostawia trofeum tylko za pierwszym zwycięstwem na swoim piętrze. Im wyżej, tym większa szansa na rzadsze przedmioty i materiały, a przedmioty mają Twój poziom. Wieża Przymierzy ma te same piętra, ale własny postęp, a stwory są w niej silniejsze z każdym walczącym po Twojej stronie. Otwartych pięter jest {open}, a z początkiem każdego miesiąca dochodzi {more} nowych.',
+          'Postać walczy z pełnym HP i nie pije mikstur leczenia ani many. Działają za to mikstury wzmacniające, bonusy i klątwy z wydarzeń oraz błogosławieństwo Ołtarza Systemu: każde wejście to jedna walka i zabiera z nich po jednej. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro z tymi samymi stworami. Każde piętro ma stały skład, ten sam dla wszystkich: od 2 do 5 stworów z różnych krain. Piętro 1 ma poziom {first}, każde następne o jeden więcej, aż do {cap}, a z każdym piętrem System coraz mocniej wzmacnia stwory. Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz. Co {chestEvery}. piętro daje skrzynię Wieży, a czempion zostawia trofeum tylko za pierwszym zwycięstwem na swoim piętrze. Im wyżej, tym większa szansa na rzadsze przedmioty i materiały, a przedmioty mają Twój poziom. Wieża Przymierzy ma te same piętra, ale własny postęp i silniejsze stwory, takie same dla każdej drużyny. Otwartych pięter jest {open}, a z początkiem każdego miesiąca dochodzi {more} nowych.',
           {
             first: view.firstFloorLevel,
             cap: view.levelCap,

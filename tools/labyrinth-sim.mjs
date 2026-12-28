@@ -163,8 +163,8 @@ function lookAtBoard({ state, map, rooms, party, seed, into }, content) {
 }
 
 // One day of the Labirynt for a player: the levels it clears. The
-// creatures stand halfway between the character's and the class's level
-// (labyrinthCharLevel, the author 13.11.2026). `danger`: newDanger's
+// creatures stand at its class level (labyrinthCharLevel), as strong for
+// every party (28.12.2026). `danger`: newDanger's
 // counts to add the board's colours to (--danger), or null; `picks` the
 // player who picks the rooms (PLAYERS); `confirm`: asked before a strong
 // room, the player picks another open room when there is one (--confirm);
@@ -173,9 +173,6 @@ function playDay({ player, companions, day, seed, danger = null, picks = 'carefu
   let state = engine.newLabyrinth({ day, charLevel: engine.labyrinthCharLevel(player.character), companions, seed });
   const rng = engine.createRng(`${seed}:choices`);
   const party = { character: player.character, equipped: player.equipped, name: 'Symulacja', companions };
-  // The Labirynt against the party (labyrinthFit): the same all day, as the
-  // party's gear does not change here, so measured once.
-  party.fit = engine.labyrinthFit(state, party, content);
   // The blessings taken first (--blessings, or the whole walk's own), or
   // none: one of the three at random.
   party.order = blessings === 'walk' || (blessings === null && picks === 'walk') ? walkOrder(content, companions) : typeof blessings === 'string' && blessings !== 'random' ? blessings.split(',') : null;

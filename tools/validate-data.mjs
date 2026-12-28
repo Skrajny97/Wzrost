@@ -2782,8 +2782,9 @@ function checkResidentGifts(data) {
 // another land (1393 A), so the lands must have enough ordinary creatures
 // for the largest floor, elites for the elites' floors and champions for
 // the champions' and the bosses' ones; the reference creature of the group
-// factor an ordinary creature of a land; the strength's points by a growing
-// floor, the strength never falling, its tail not below 0 (1397 C).
+// factor an ordinary creature of a land; each tower's points of the strength
+// by a growing floor, the strength never falling, its tail not below 0
+// (1397 C).
 function checkTowers(data) {
   const errors = [];
   const { floors, strength, group } = data.towers;
@@ -2804,12 +2805,19 @@ function checkTowers(data) {
   if (withChampion < floors.bossChampions) errors.push(`towers.json: ${floors.bossChampions} czempionów piętra z różnych krain, a krain z czempionem jest ${withChampion}`);
   if (withOrdinary < floors.guards[1] + 1) errors.push(`towers.json: obstawa czempiona do ${floors.guards[1]} stworów z różnych krain, a krain ze zwykłymi stworami jest ${withOrdinary}`);
   if (!lands.some((land) => land.ordinary.has(group.reference))) errors.push(`towers.json: group.reference ${group.reference} nie jest zwykłym stworem żadnej krainy`);
-  strength.points.forEach(([floor, power], index) => {
-    if (index === 0) return;
-    const [before, was] = strength.points[index - 1];
-    if (floor <= before) errors.push(`towers.json: strength.points: piętra muszą rosnąć (${before}, ${floor})`);
-    if (power < was) errors.push(`towers.json: strength.points: siła nie może maleć (piętro ${floor})`);
-  });
+  for (const { id } of data.towers.towers) {
+    const points = strength.points[id];
+    if (!points) {
+      errors.push(`towers.json: strength.points nie ma wieży "${id}"`);
+      continue;
+    }
+    points.forEach(([floor, power], index) => {
+      if (index === 0) return;
+      const [before, was] = points[index - 1];
+      if (floor <= before) errors.push(`towers.json: strength.points.${id}: piętra muszą rosnąć (${before}, ${floor})`);
+      if (power < was) errors.push(`towers.json: strength.points.${id}: siła nie może maleć (piętro ${floor})`);
+    });
+  }
   if (data.towers.levelCap < data.towers.firstFloorLevel) errors.push(`towers.json: levelCap ${data.towers.levelCap} niższy niż firstFloorLevel ${data.towers.firstFloorLevel}`);
   // More gold by the floor's level (loot.goldCurve, classLevelFactor): by
   // rising level, never less than without it.

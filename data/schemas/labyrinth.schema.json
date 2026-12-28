@@ -3,8 +3,13 @@
   "title": "Labirynt Systemu i Rdzeń",
   "type": "object",
   "additionalProperties": false,
-  "required": ["rewardMinutes", "strengthByLevel", "levels", "eliteStrength", "guardianStrength", "map", "rooms", "spring", "merchant", "reset", "walk", "rewards", "reportsKept", "blessings", "texts", "core"],
+  "required": ["rewardMinutes", "strengthByLevel", "levels", "map", "rooms", "spring", "merchant", "reset", "walk", "rewards", "reportsKept", "blessings", "texts", "core"],
   "definitions": {
+    "strengthPoints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+    },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "pair": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } },
     "range": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
@@ -16,10 +21,14 @@
     "$comment": { "type": "string" },
     "rewardMinutes": { "type": "integer", "minimum": 1, "description": "Zwykła walka płaci PD i złotem jak jedna walka wyprawy tylu minut." },
     "strengthByLevel": {
-      "type": "array",
-      "description": "Siła stworów według ich poziomu, na ich liczby spoza wypraw (outsideTrips w monsters.json): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim. Te same dla każdego, kto walczy (strengthAt w src/engine/combatant.js).",
-      "minItems": 1,
-      "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } }
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups", "lone"],
+      "description": "Siła stworów według ich poziomu, czyli poziomu klasy z początku dnia, na ich liczby spoza wypraw (outsideTrips w monsters.json): punkty [poziom stwora, obrażenia, HP] albo [poziom, jedno i drugie], między punktami liniowo, przed pierwszym jak w pierwszym, za ostatnim jak w ostatnim (strengthAt w src/engine/combatant.js). Te same dla każdej drużyny. groups: zwykła walka; lone: samotna elita i strażnik.",
+      "properties": {
+        "groups": { "$ref": "#/definitions/strengthPoints" },
+        "lone": { "$ref": "#/definitions/strengthPoints" }
+      }
     },
     "levels": {
       "type": "array",
@@ -34,7 +43,7 @@
           "id": { "$ref": "#/definitions/id" },
           "name": { "type": "string", "minLength": 1 },
           "hell": { "type": "boolean" },
-          "strength": { "$ref": "#/definitions/pair", "description": "[obrażenia, HP] stworów razy tyle co na najnowszym miejscu eksploracji poziomu postaci." },
+          "strength": { "$ref": "#/definitions/pair", "description": "[obrażenia, HP] stworów razy tyle, na strengthByLevel." },
           "strongRooms": { "type": "boolean", "description": "Czy poziom ma silne komnaty (strongRooms niżej). Bez tego pola ma. Poziom 1 ich nie ma od 26.11.2026 (autor: „ludzie padają jak muchy na pierwszym poziomie już”)." },
           "shards": {
             "type": "object",
@@ -57,35 +66,6 @@
               "goldMinutes": { "type": "integer", "minimum": 0 }
             }
           }
-        }
-      }
-    },
-    "eliteStrength": { "$ref": "#/definitions/pair" },
-    "guardianStrength": { "$ref": "#/definitions/pair" },
-    "fit": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["cost", "share", "least"],
-      "description": "Labirynt na miarę drużyny (1253, labyrinthFit): siła stworów, przy której drużyna w pełnym HP i bez błogosławieństw traci w dziennej walce odniesienia (1. poziom, 1. rząd, 1. komnata) średnio cost swojego HP, razy share, nie mniej niż least. Bez fit Labirynt jest taki sam dla każdej drużyny.",
-      "properties": {
-        "cost": { "$ref": "#/definitions/share" },
-        "share": { "type": "number", "exclusiveMinimum": 0 },
-        "least": { "type": "number", "exclusiveMinimum": 0 },
-        "single": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["from", "power"],
-          "description": "Cios samotnego stwora, elity i strażnika, w drużynie z towarzyszami dnia (singleBlows, 3.12.2026): rośnie z siłą na miarę drużyny do from razy, a dalej jak from × (siła / from) do potęgi power. HP rośnie z całą siłą. Postać sama i Labirynt bez single: cios z całą siłą, jak w zwykłej walce.",
-          "properties": {
-            "from": { "type": "number", "minimum": 1 },
-            "power": { "type": "number", "minimum": 0, "maximum": 1 }
-          }
-        },
-        "heals": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Ile HP odzyskanego w walce odniesienia (leczenie, mikstury, wysysanie życia) odejmuje się od HP straconego przez drużynę z towarzyszami dnia (labyrinthFit, 3.12.2026): 1 w całości, 0 wcale. Postać sama i Labirynt bez heals: w całości."
         }
       }
     },

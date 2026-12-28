@@ -79,7 +79,7 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
 
   describe('the towers', () => {
     // As GET /api/towers gives the endless Wieże (src/server/towers.js).
-    const next = { floor: 1, level: 50, kind: 'regular', strength: 3.49, members: [{ monsterId: 'wolf', name: 'Wilk', level: 50, elite: false, champion: false }], chest: false, trophy: false, gold: 120 };
+    const next = { floor: 1, level: 50, kind: 'regular', strength: { solo: 3.49, party: 5.07 }, members: [{ monsterId: 'wolf', name: 'Wilk', level: 50, elite: false, champion: false }], chest: false, trophy: false, gold: 120 };
     const towers = {
       firstFloorLevel: 50,
       levelCap: 500,
@@ -87,7 +87,6 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
       chestEvery: 10,
       eliteEvery: 10,
       bossEvery: 100,
-      perFighter: 0.5,
       trophiesFrom: 150,
       open: { floors: 1000, next: { floors: 1100, at: Date.now() + HOUR } },
       loot: null,
