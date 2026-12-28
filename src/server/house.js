@@ -328,7 +328,7 @@ function givesView(house, decor, row) {
 function newsOf(house, decor, visited, { row, buildings }, now) {
   const look = lookShown(house, wholeSlot());
   const { endsAt = null } = buildings[HOUSE] ?? {};
-  if (house.level < 1) return { guest: endsAt, points: endsAt, attic: null, gifts: null, look };
+  if (house.level < 1) return { guest: endsAt, points: endsAt, attic: null, gifts: null, visitors: null, look };
   const [day, week] = [today(now), thisWeek(now)];
   const come = house.guests.some((guest) => guest.day === day.key || laterPeriod(guest.day, day.key));
   return {
