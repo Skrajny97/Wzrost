@@ -51,11 +51,11 @@ const ORDERS = [
 const TAB_KEY = 'insight-ranking-tab';
 // The scene of each ranking in the row of pictures (part-row.js).
 const PART_ART = {
-  characters: { art: 'community-ranking' },
-  towers: { art: 'combat-towers' },
-  guilds: { art: 'community-guilds' },
+  characters: { art: 'ranking-characters' },
+  towers: { art: 'ranking-towers', at: '50% 0' },
+  guilds: { art: 'ranking-guilds', at: '50% 0' },
   // [Chata]
-  houses: { wide: '/art/camp/house-3.png', whole: true },
+  houses: { art: 'ranking-houses' },
   // [/Chata]
 };
 // The Wieże wear the icon they have in the Walka (combat-modes.js).
@@ -285,7 +285,7 @@ function mountCharacterRanking(container, tab) {
                 list.load(0);
               },
             },
-            h('span', { class: 'ranking-class-art', 'aria-hidden': 'true' }, one.id ? (classSprite(one.id) ?? classArt(one.id)) : icon('person', { size: 30 })),
+            h('span', { class: 'ranking-class-art', 'aria-hidden': 'true' }, classSprite(one.id ?? 'every') ?? classArt(one.id)),
             h('span', { class: 'ranking-class-name', 'aria-hidden': 'true', text: one.id ? one.name : t('Wszystkie') }),
           ),
         ),

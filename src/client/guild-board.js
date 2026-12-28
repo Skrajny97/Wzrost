@@ -267,9 +267,9 @@ function placeRow(board, place) {
 const PART_ART = {
   exchange: { art: 'market-sell' },
   chest: { wide: '/art/guild/guild-treasury.png', whole: true },
-  siege: { wide: '/art/places/guild-keep.png', at: '72% 50%' },
-  war: { wide: '/art/guild/guild-banner.png', whole: true },
-  conquest: { wide: '/art/conquest/no-mans-land.png', at: '50% 30%' },
+  siege: { art: 'tent-siege' },
+  war: { art: 'tent-lands', at: '50% 0' },
+  conquest: { art: 'tent-conquest' },
 };
 
 // A place: its name and what it holds over "Powrót", its parts as a row of pictures when

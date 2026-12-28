@@ -30181,124 +30181,12 @@ button.tcard-slot {
   font-size: 13px;
 }
 
-/* The Wymiana (guild-exchange.js): an offer as "Daje X · Chce Y", each side
-   with its resource's picture and kept whole; on a narrow phone the second
-   side goes under the first. Each side starts with its dot, and the sides
-   stand 18 px left of their line, where the line's box hides the dot of
-   the side that begins it. Under the offer: the time it hangs, what the
-   character holds and the offer's button. The sheet of a new offer picks
-   the resources from three buttons side by side, as the list of "Poproś
-   gildię" lights the picked one. */
-.guild-exchange-deal {
-  overflow: hidden;
-}
-
-.guild-exchange-sides {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin-left: -18px;
-}
-
-.guild-exchange-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.guild-exchange-side::before {
-  content: '·';
-  width: 12px;
-  text-align: center;
-}
-
-.guild-exchange-label,
-.guild-exchange-side::before {
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
-.guild-exchange-amount {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.guild-offer-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-
-.guild-offer--closed .guild-exchange-deal {
-  opacity: 0.7;
-}
-
 .guild-offer-post {
   align-self: flex-start;
   margin-top: 4px;
 }
 
-/* Three resources and gold: two to a row. */
-.guild-exchange-picker {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-}
-
-.guild-exchange-choice {
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 4px;
-  text-align: center;
-}
-
-.guild-exchange-choice:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* The Spiżarnia's goods under the resources, folded. */
-.guild-exchange-pantry {
-  margin-top: 4px;
-}
-
-.guild-exchange-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
-}
-
 /* In a wide sheet, three goods to a row. */
-@media (min-width: 600px) {
-  .guild-exchange-group .guild-exchange-picker {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.guild-exchange-group-title {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.guild-exchange-name {
-  font-size: 15px;
-  line-height: 1.2;
-}
-
 /* The Siedziba Gildii (guild-seat.js, 616 A): its cards one under another,
    the guild's bonuses on top, then a card for each building folded under
    its picture at its drawn 128 × 96, on the dark ground of the camp's
@@ -49955,7 +49843,7 @@ button.core-socket:focus-visible {
   gap: 6px;
 }
 
-/* A place's parts under its heading, as the Osada's places' tabs. */
+/* A place's parts under its heading, a row of pictures (part-row.js). */
 .guild-place-tabs {
   margin-bottom: 4px;
 }
@@ -63148,40 +63036,9 @@ button.ranking-guild {
   }
 }
 
-/* On a phone the tabs of the Sala Narad share one line, all of them in sight, the dot
-   of one in its corner. */
-@media (max-width: 460px) {
-  .guild-place-tabs:has(> :nth-child(4)) {
-    gap: 4px;
-    margin-top: -4px;
-    padding-top: 4px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    position: relative;
-    flex: 1 0 auto;
-    justify-content: center;
-    padding-inline: 4px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) .community-dot {
-    position: absolute;
-    top: -3px;
-    right: 6px;
-  }
-}
-
 /* The narrowest phones: the four filters in one line too, who began a topic on a line
    of its own and two chips beside each other. */
 @media (max-width: 351px) {
-  .guild-place-tabs:has(> :nth-child(4)) {
-    gap: 3px;
-  }
-
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    font-size: 14px;
-  }
-
   .guild-forum-kinds .segmented-option {
     padding: 0 2px;
     font-size: 11px;
@@ -63202,13 +63059,6 @@ button.ranking-guild {
 
   .guild-forum .thread-chips > .chip {
     padding-inline: 6px;
-  }
-}
-
-@media (max-width: 300px) {
-  .guild-place-tabs:has(> :nth-child(4)) > .chat-tab {
-    padding-inline: 2px;
-    font-size: 13px;
   }
 }
 

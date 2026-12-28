@@ -942,7 +942,7 @@ export const SPRITES = {
   // drawn in PixelLab in their style: the class tiles of the Rzemiosło.
   classes: {
     size: 48,
-    ids: ['warrior', 'archer', 'mage', 'cleric', 'shadow'],
+    ids: ['warrior', 'archer', 'mage', 'cleric', 'shadow', 'every'],
   },
   // The gems and ores of Górnictwo (data/professions.json, minerals), 32×32,
   // drawn in PixelLab (545).
@@ -1078,6 +1078,10 @@ export const SPRITES = {
       'community-guilds',
       'community-party',
       'community-fame',
+      'ranking-characters',
+      'ranking-towers',
+      'ranking-guilds',
+      'ranking-houses',
       'professions-herbalism',
       'professions-alchemy',
       'professions-crafting',
@@ -1126,6 +1130,9 @@ export const SPRITES = {
       // [Tablica gildii]
       // And the guild's Tablica's (guild-notice-board.js).
       'guild-trials',
+      'tent-siege',
+      'tent-lands',
+      'tent-conquest',
       'guild-requests',
       // [/Tablica gildii]
       'hermit-growth',
