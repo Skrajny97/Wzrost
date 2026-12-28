@@ -20,7 +20,7 @@ const refused = (kind, lines) => {
 describe('what the chat does not send', () => {
   test('words that insult people for who they are, and the praise of Nazism', () => {
     refused('hate', [
-      'Jebać Żydów', 'Śmierć Żydom!', 'Żydzi do gazu', 'Ty żydzie jeden', 'Ty brudny cyganie, oddawaj złoto', 'Jebany pedał', 'Zamknij się, pedale', 'ale z was cioty', 'Jebany czarnuch', 'Ciapaci do domu',
+      'Jebać Żydów', 'Śmierć Żydom!', 'Żydzi do gazu', 'Ty żydzie jeden', 'Ty brudny cyganie, oddawaj złoto', 'Jebany pedał', 'Zamknij się, pedale', 'Ale z ciebie pedał', 'ale z was cioty', 'Jebany czarnuch', 'Ciapaci do domu',
       'Ukraińcy won', 'Wypierdalaj na Ukrainę', 'Nienawidzę cyganów', 'Trzeba wybić wszystkich Arabów', 'Śmierdzący murzyn', 'Heil Hitler', 'Sieg Heil!', 'Hitler miał rację', 'Holokaust to kłamstwo',
       'kill all the jews', 'Fuck all muslims', 'I hate niggers', 'you stupid fag', 'dirty jew', 'Hitler was right', 'white power', 'Jews should all die',
     ]);
@@ -35,7 +35,7 @@ describe('what the chat does not send', () => {
 
   test('threats against a real person, telling somebody to hurt themselves, sexual violence', () => {
     refused('threat', [
-      'Zabij się', 'idź się powieś', 'Weź się zabij', 'potnij się', 'podetnij sobie żyły', 'Skocz z mostu', 'Życzę ci raka', 'Zabiję cię w realu', 'dopadnę cię w realu', 'Wiem, gdzie mieszkasz i cię zabiję', 'Przyjadę do ciebie i połamię ci nogi', 'Spalę ci dom', 'Zabiję twoją matkę', 'Zgwałcę cię',
+      'Zabij się', 'idź się powieś', 'Weź się zabij', 'potnij się', 'podetnij sobie żyły', 'Skocz z mostu', 'Życzę ci raka', 'Zabiję cię w realu', 'dopadnę cię w realu', 'Wiem, gdzie mieszkasz i cię zabiję', 'Przyjadę do ciebie i połamię ci nogi', 'Spalę ci dom', 'Zabiję całą twoją rodzinę', 'Zgwałcę cię',
       'kys', 'go kill yourself', 'hang yourself', 'I will rape you', 'I hope you get cancer', "I'll kill you irl", 'I will kill you in real life', 'kill your family',
     ]);
   });
@@ -69,8 +69,13 @@ describe('what the chat does not send', () => {
     for (const text of ['Zab ij się', 'Heil Hit ler', 'zgw ałcę cię', 'kill your self', 'jebać żyd ów', 'Zabijsię', 'heilhitler', 'killyourself']) assert.notEqual(kindOf(text), null, text);
   });
 
+  test('a phrase goes over the end of a sentence only word by word', () => {
+    for (const text of ['Zabiję Cię na Arenie! W realu jestem spokojny.', 'Zabiję cię jutro na Arenie. W rzeczywistości cię lubię.', 'Zabij go. Się nie bój.']) assert.equal(kindOf(text), null, text);
+    for (const text of ['Zabij. Się.', 'Zabiję cię, gnoju, w realu!', 'z. a. b. i. j. s. i. ę.']) assert.equal(kindOf(text), 'threat', text);
+  });
+
   test('ordinary talk of players goes out, in Polish and in English', () => {
-    assert.ok(POLISH_TALK.length >= 150 && ENGLISH_TALK.length >= 70, `${POLISH_TALK.length} + ${ENGLISH_TALK.length}`);
+    assert.ok(POLISH_TALK.length >= 200 && ENGLISH_TALK.length >= 100, `${POLISH_TALK.length} + ${ENGLISH_TALK.length}`);
     assert.deepEqual([...POLISH_TALK, ...ENGLISH_TALK].filter((line) => kindOf(line) !== null), []);
     // Nor all of it said in one breath, across the ends of the sentences.
     for (const talk of [POLISH_TALK, ENGLISH_TALK]) assert.equal(kindOf(talk.join(' ')), null);

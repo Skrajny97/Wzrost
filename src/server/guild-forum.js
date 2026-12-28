@@ -21,7 +21,8 @@
 // each topic it opened (guild_topic_reads) and at its last look at the list
 // (guild_members.forum_seen). The numbers are in data/guilds.json (forum).
 
-import { chatRole, cleanText, leadsGuild, LEADS_NOW, mutedText, requireChatter, shownText } from './chat.js';
+import { playersText } from './chat-guard.js';
+import { chatRole, leadsGuild, LEADS_NOW, mutedText, requireChatter, shownText } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildForumOn } from './features.js';
@@ -217,7 +218,7 @@ function postView(row, { env, userId, moderates }) {
     ...(row.edited_at !== null && { edited: true }),
     ...(row.user_id === userId && { own: true }),
     // Only the leader, the deputies and the admin get an address through
-    // (cleanText), so any there shows as a link.
+    // (playersText), so any there shows as a link.
     ...(/https?:\/\//i.test(row.text) && { links: true }),
     ...(moderates && chatRole(env, row) && { staff: true }),
     // The language it is written in, where the chat translates.
@@ -313,19 +314,21 @@ const topicRead = (db, characterId, id, postId) =>
 // --- What is written ---------------------------------------------------------
 
 // A title in one line and a post with its lines, as the chat keeps words
-// (cleanText): the rude ones starred, an address only in a post of who may write it.
-function cleanTitle(raw) {
+// (playersText): the rude ones starred, an address only in a post of who may write
+// it. `channel`: the topic's, for the moderation; a new one has no number yet.
+const writerOf = (who) => ({ ...who, role: who.moderates });
+async function cleanTitle(who, channel, raw) {
   const { min, max } = rules().title;
   const line = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim() : '';
   const { length } = [...line];
   if (length < min || length > max) throw new ApiError(400, 'invalid_title', `Tytuł musi mieć od ${min} do ${max} znaków.`);
   try {
-    return cleanText(line, { guild: true, talk: max });
+    return await playersText(writerOf(who), channel, line, { guild: true, talk: max });
   } catch (error) {
     throw error.code === 'link' ? new ApiError(400, 'link', 'W tytule nie może być linku.') : error;
   }
 }
-const cleanPost = (raw, { links, moderates }) => cleanText(raw, { admin: moderates === 'admin', links, guild: true, talk: rules().post });
+const cleanPost = (who, channel, raw) => playersText(writerOf(who), channel, raw, { admin: who.moderates === 'admin', links: who.links, guild: true, talk: rules().post });
 
 // The account wrote no post here since ?: how often one may write.
 const NOT_LATELY = `NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND ${ofPostSql('channel')})`;
@@ -351,8 +354,9 @@ export async function openForumTopic(context) {
   const notice = kind === 'notice';
   requireWriter(who);
   if (notice && !who.leads) throw new ApiError(403, 'no_lead', 'Ogłoszenia piszą lider i zastępcy.');
-  const title = cleanTitle(body.title);
-  const text = cleanPost(body.text, who);
+  const channel = notice ? noticeChannel(guild.id) : forumChannel('new');
+  const title = await cleanTitle(who, channel, body.title);
+  const text = await cleanPost(who, channel, body.text);
   const { topicsPerDay } = rules();
   const allowed = notice ? LEADS_NOW : MEMBER_NOW;
   const [made] = await db.batch([
@@ -388,7 +392,7 @@ export async function answerForum(context) {
   const who = await requireMember(context);
   const { db, now, userId, character, guild } = who;
   requireWriter(who);
-  const text = cleanPost(body.text, who);
+  const text = await cleanPost(who, forumChannel(id), body.text);
   const [sent, , , hides, posts] = await db.batch([
     db
       .prepare(
@@ -444,8 +448,9 @@ export async function editForumPost(context) {
   if (post.user_id !== userId) throw new ApiError(403, 'not_own', 'Poprawić możesz tylko własny wpis.');
   const notice = post.opening && post.kind === 'notice';
   if (notice && !who.leads) throw new ApiError(403, 'no_lead', 'Ogłoszenia piszą lider i zastępcy.');
-  const title = post.opening && post.title !== null ? cleanTitle(body.title) : null;
-  const text = cleanPost(body.text, who);
+  const channel = notice ? noticeChannel(guild.id) : forumChannel(post.topic_id);
+  const title = post.opening && post.title !== null ? await cleanTitle(who, channel, body.title) : null;
+  const text = await cleanPost(who, channel, body.text);
   const [changed] = await db.batch([
     db
       .prepare(

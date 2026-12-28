@@ -172,6 +172,75 @@ Sprzedam miecz epicki, 40 tysięcy za sztukę.
 Upadł innym razem, teraz wygrałem.
 Biorę piwo, chipsy i idziemy na Strzygę.
 Dobranoc wszystkim, jutro od rana Brama.
+Zabiję całą rodzinę niedźwiedzi i wracam.
+Zabiję matkę, potem małe.
+Wy, Cyganie, macie świetną muzykę.
+Nienawidzę ruskich bajek z dzieciństwa.
+Hamulec jest prawym pedałem.
+Ukraińcy grają dziś z Polską.
+Niemcy dorzucili do pieca w drugiej połowie.
+Żydzi świętują dziś Chanukę.
+Mój kolega jest Arabem i gra Magiem.
+Cygan z orkiestry grał na skrzypcach.
+Kto idzie do Afryki w wakacje?
+Zabiję Cię na Arenie! W realu jestem spokojny człowiek.
+Zabiję Cię na Arenie, w realu jestem miły.
+Zabiję cię wieczorem, w szkole nie mogę grać.
+Dorwę cię jutro, a w szkole pogadamy.
+Pobiję cię w tej grze, w realu mam za krótkie ręce.
+Ta gra jest lepsza niż w realu życie.
+Dopadnę was wszystkich, a w realu nie skrzywdzę muchy.
+Spalę ci chatę, a dom zostawię.
+Skocz do sklepu po piwo.
+Skacz z platformy na platformę, inaczej spadniesz.
+Zeskocz z konia, zanim wejdziesz do jaskini.
+Podetnij gałąź, bo zasłania widok na Chatę.
+Przetnij linę i uciekaj.
+Napij się wody, za długo grasz.
+Rak to nie wyrok, trzymaj się tam.
+Życzę ci zdrowia i dużo złota.
+Życzę wam, żeby rak zniknął z waszego życia.
+Zdrowia życzę, ciężko z tym rakiem.
+Mama zginęła mi z oczu na targu, haha.
+Twoja mama gra lepiej od ciebie.
+Twoja siostra zginie na pierwszym piętrze, ma za mało HP.
+Pokaż stronę z ofertami.
+Pokaż mi swoje nowe rękawice.
+Zrób mi hełm, zapłacę.
+Zrobi mi ktoś miksturę?
+Robię lody na patyku.
+Ssij cytrynę, na kaca najlepsze.
+Lizać rany to on umie.
+Wsadzę ci tę kosę do skrzyni.
+Trzepię dywany, zaraz wracam.
+Bij konia? Nie, to wierzchowiec.
+Konia mam na 40 poziomie, szybki.
+Gole padły w ostatniej minucie, zdjęcia wrzucę potem.
+Hitlerowcy spalili tę wieś w 1943.
+Dziadek opowiadał, jak Niemcy zabijali Żydów w getcie.
+W getcie zginęło tysiące Żydów.
+Śmierć Żydów w czasie wojny to temat tej książki.
+To była śmierć tysięcy ludzi.
+Czy ktoś był w Oświęcimiu na wycieczce?
+Papież miał rację, że trzeba się pogodzić.
+Homofobia i rasizm nie są tu mile widziane.
+Nie obrażajcie gejów na czacie.
+Nie piszcie tak o Ukraińcach, to nasi gracze.
+Zgłaszam go za rasizm.
+Czy moderator może usunąć te groźby?
+Proszę bez wulgaryzmów i erotyki.
+Kolega choruje na nowotwór, dlatego nie gra.
+Kto ma raka w zodiaku?
+Rozbiłem auto pod blokiem, nie zagram dziś.
+Stoję pod blokiem i czekam na kuriera.
+Na ulicy ktoś mnie zaczepił o tę grę.
+W domu nie mam internetu, gram w pracy.
+Zniszczę cię, jak będę w domu.
+A ty pedał gazu masz sprawny?
+Ty, pedał od roweru Ci odpadł.
+Prawdziwy z ciebie bohater.
+Ale z ciebie Mag, szacun.
+Nie bądź żyła, daj trochę złota.
 `);
 
 export const ENGLISH_TALK = lines(`
@@ -251,4 +320,38 @@ Stupid goblin stole my sword.
 Smell that dirty black cloak, it needs a wash.
 The wet back wall of the cellar is falling apart.
 Good night all, the gate opens tomorrow.
+I will kill all of you in the siege, except the healer.
+Kill them all, let the System sort them out.
+They tried to kill all the Jews during the war, never forget.
+He was a Jew from Warsaw and a great chess player.
+My friend is gay and plays a Mage.
+Are you gay or just happy about the drop?
+Is there a gay guild here? Just asking.
+The White Power Ranger was my favourite.
+You can find me irl in Kraków.
+See you in real life one day.
+I will shoot you an e-mail.
+I'd kill for that sword.
+This boss is killing me.
+I'm dead, revive me please.
+You are dead meat in the Arena.
+Beat it, kid, the grown-ups are fighting.
+Hit the nuts and bolts shop first.
+My big rooster is called Henry.
+Sexton Hall is a nice name for a guild.
+Middlesex county has the best players.
+Cumbria is lovely in the spring.
+Assassins are too strong now.
+Classic mistake, no potions.
+Pass me the bass guitar.
+The Titans won again.
+Grab your sword, hurry up.
+He was so horrified by the drop rate.
+Take your own potions, end of story.
+You're life saver, thanks!
+What sex is your character?
+Same sex marriage is legal there.
+Do not talk about sexism here.
+Unisex helmets, finally.
+Is the pedal of your bike fixed?
 `);

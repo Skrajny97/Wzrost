@@ -14,7 +14,7 @@
 // waiting any more.
 //
 // The words are a message of the chat in a channel of the guild's own that no
-// tab shows (apply:<id>): cleaned and starred as any other (chat.js, cleanText),
+// tab shows (apply:<id>): refused, cleaned and starred as any other (chat-guard.js),
 // reported to the moderation and hidden in the same way. They go with the
 // application, but for a reported one, which waits for the moderation.
 
@@ -22,7 +22,8 @@ import { classNameOf, isUnlocked, powerJudge } from '../engine/index.js';
 import { PHONES } from './apns.js';
 import { assertion, atomically } from './atomic.js';
 import { engineCharacter, requirePlayer, simpleOn } from './characters.js';
-import { cleanText, mutedText } from './chat.js';
+import { playersText } from './chat-guard.js';
+import { chatRole, mutedText } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { descriptionView, guildDescriptionAsked } from './descriptions.js';
@@ -119,7 +120,7 @@ export async function applicationsView(db, characterId, now) {
 // Whether the account may write in the chat, and so add its words: 'open', or why
 // not.
 const wordState = (account, now) => (account.chat_muted_until > now ? 'muted' : account.chat_rules_at ? 'open' : 'rules');
-const accountOf = (db, userId) => db.prepare('SELECT chat_rules_at, chat_muted_until FROM users WHERE id = ?').bind(userId).first();
+const accountOf = (db, userId) => db.prepare('SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until FROM users WHERE id = ?').bind(userId).first();
 
 // What the guilds are to one who may apply (`g`): how many members and how many
 // applications waiting; whether a leader or a deputy of another account played
@@ -251,8 +252,8 @@ export async function applyToGuild(context) {
   const stands = refusal(guild, cap, (await applicationsView(db, row.id, now)).own, row.level, now);
   if (stands?.state === 'waiting') return sent();
   if (stands) throw refusedError(stands, guild, cap);
-  const word = await wordOf(db, session.userId, body.word, now);
   const channel = applyChannel(id);
+  const word = await wordOf(context, session.userId, row, channel, body.word);
   const made = 'EXISTS (SELECT 1 FROM guild_applications WHERE guild_id = ? AND character_id = ? AND created_at = ? AND message_id IS NULL)';
   const [, written] = await db.batch([
     // What is left of an earlier one gives way: past its time, or accepted by a
@@ -296,14 +297,15 @@ export async function applyToGuild(context) {
 
 // The player's words as the chat keeps them: none typed is none; a silenced
 // account, and one that has not agreed to the chat's rules, adds none.
-async function wordOf(db, userId, value, now) {
+async function wordOf({ env, now }, userId, character, channel, value) {
   if (typeof value !== 'string' || value.trim() === '') return null;
+  const db = env.DB;
   const account = await accountOf(db, userId);
   if (wordState(account, now) === 'muted') throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
   if (wordState(account, now) === 'rules') throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   const { wordLength } = rules();
   if ([...value.replace(/\s+/g, ' ').trim()].length > wordLength) throw new ApiError(400, 'too_long', `Możesz dopisać najwyżej ${wordLength} znaków.`);
-  return cleanText(value);
+  return playersText({ db, now, userId, character, role: chatRole(env, account) }, channel, value);
 }
 
 // POST /api/guild/withdraw { guildId }: the character takes its application back.

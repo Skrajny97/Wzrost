@@ -87,10 +87,10 @@
       "abuse": "jeban*|zajeban*|pojeban*|pierdolon*|popierdolon*|pieprzon*|zasran*|smierdzac*|brudn*|parszyw*|parchat*",
       "people": "zyd*|murzyn*|arab|araby|araba|arabow|arabie|arabsk*|cygan*|ukrain*|rusek|ruscy|ruskow|ruskich|rosjan*|niemiec|niemcy|niemca|niemcow|szwab*|szkop*|polaczk*|polaczek|gej|geje|geja|gejow|gejem|gejowsk*|lesbij*|turek|turki|turkow|turas*|azjat*|chinczyk*|bambus|bambusy|bambusie|muzulman*|islam*|imigrant*|uchodzc*|katol*|homoseksualist*|wietnam*|hindus*",
       "peopleWho": "zydzi|zydy|zydzie|cyganie|geje|pedaly|ukraincy|ruscy|murzyni|arabowie|araby|muzulmanie|uchodzcy|imigranci",
-      "peopleWhom": "zydow|murzynow|arabow|ciapat*|cyganow|ukraincow|ruskich|rosjan|niemcow|szwabow|polakow|gejow|pedalow|lesbijki|lesbijek|lgbt|homoseksualistow|muzulmanow|islam|islamistow|katolikow|katoli|chrzescijan|azjatow|chinczykow|turkow|wietnamcow|hindusow|imigrantow|uchodzcow|transow|transwestytow|inwalidow|niepelnosprawnych",
-      "peopleTo": "zydom|murzynom|arabom|ciapatym|cyganom|ukraincom|ruskim|rosjanom|niemcom|polakom|gejom|pedalom|muzulmanom|katolikom|chrzescijanom|imigrantom|uchodzcom",
+      "peopleWhom": "zydow|murzynow|arabow|ciapat*|cyganow|ukraincow|rosjan|niemcow|szwabow|polakow|gejow|pedalow|lesbijki|lesbijek|lgbt|homoseksualistow|muzulmanow|islam|islamistow|katolikow|katoli|chrzescijan|azjatow|chinczykow|turkow|wietnamcow|hindusow|imigrantow|uchodzcow|transow|transwestytow|inwalidow|niepelnosprawnych",
+      "peopleTo": "zydom|murzynom|arabom|ciapatym|cyganom|ukraincom|rosjanom|niemcom|polakom|gejom|pedalom|muzulmanom|katolikom|chrzescijanom|imigrantom|uchodzcom",
       "peopleWith": "zydami|cyganami|gejami|pedalami|ukraincami|ruskimi|murzynami|arabami|muzulmanami|imigrantami|uchodzcami",
-      "peoplesEn": "jews|blacks|gays|queers|muslims|arabs|mexicans|gypsies|ukrainians|russians|germans|indians|pakis|immigrants|refugees|asians|lesbians|trannies|homosexuals|homos|fags|polacks",
+      "peoplesEn": "jews|blacks|gays|queers|muslims|arabs|mexicans|gypsies|ukrainians|russians|indians|pakis|immigrants|refugees|asians|lesbians|trannies|homosexuals|homos|fags|polacks",
       "photos": "fotki|fotka|fotke|foty|zdjecia|zdjecie|zdjec",
       "harm": "zabije|zajebie|zapierdole|rozjebie|rozpierdole|zatluke|zakatuje|zarzne|zastrzele|pobije|skatuje|potne|polamie|zadzgam",
       "harmWe": "zabije|zabijemy|pobije|pobijemy|polamie|polamiemy|zajebie|zajebiemy|wpierdol*|spale",
@@ -101,12 +101,13 @@
       {
         "id": "hate",
         "words": [
-          "czarnuch*", "asfaltuch*", "arabus*", "kacap*", "upadlin*", "ukropy|ukropow|ukropom", "gudlaj*", "ciapaty|ciapaci|ciapatych|ciapatym|ciapatemu|ciapatego|ciapatymi|ciapata|ciapate|ciapak|ciapaki|ciapakow|ciapaka|ciapaku", "zydostw*",
-          "zydokomun*", "zydzisk*", "zydoli*", "zydzior*", "ciota|cioty|ciote|cioto|ciotom|ciotami|ciotowat*", "pedale|pedalku", "pedalsk*", "pedalstw*", "lesba|lesby|lesbe", "homosie|homosiow|homosiu|homosiom", "*nigger*",
-          "nigga|niggas|niggaz", "*faggot*", "wetback*", "raghead*", "towelhead*", "kikes", "gook|gooks", "shitskin*", "mudslime*", "jewboy*", "poofter*",
+          "czarnuch*", "asfaltuch*", "arabus*", "kacap*", "upadlin*", "ukropy|ukropow|ukropom", "gudlaj*", "ciapaty|ciapaci|ciapatych|ciapatym|ciapatemu|ciapatego|ciapatymi", "zydostw*", "zydokomun*", "zydzisk*", "zydoli*", "zydzior*",
+          "ciota|cioty|ciote|cioto|ciotom|ciotami|ciotowat*", "pedale|pedalku", "pedalsk*", "pedalstw*", "lesba|lesby|lesbe", "homosie|homosiow|homosiu|homosiom", "*nigger*", "nigga|niggas|niggaz", "*faggot*", "wetback*", "raghead*",
+          "towelhead*", "kikes", "gook|gooks", "shitskin*", "mudslime*", "jewboy*", "poofter*",
           "{abuse} {people}", "zyd*|murzyn*|cygan*|ukrain*|arab*|gej*|pedal* jeban*|pierdolon*|zasran*|smierdzac*", "jeban*|zajeban*|pojeban*|pierdolon*|spierdolon*|zasran*|pieprzon* pedal*", "jeban*|pierdolon* zoltek|zoltki|zoltku|zoltkow",
-          "wy pedaly", "jestes|jestescie zwyklym|zwyklymi|jebanym|glupim? pedalem|pedalami", "banda|zgraja|stado|klub tych|jebanych? pedalow", "zakaz pedalowania",
-          "ty|wy glupi|glupia|jebany|jebana|pierdolony|brudny|parszywy|smierdzacy|zasrany|maly? zydzie|zydu|zydku|murzynie|cyganie|cyganko|arabie|geju|bambusie|szwabie|polaczku|ukraincu|rusku|turasie",
+          "wy pedaly", "ty pedal", "jestes|jestescie zwyklym|zwyklymi|jebanym|glupim? pedalem|pedalami", "zyd|zydek|zydzi|cygan|cyganie|murzyn|pedal|pedaly|gej z ciebie|niego|was|nich",
+          "ale z ciebie|niego|was|nich zyd|zydek|zydzi|cygan|cyganie|murzyn|pedal|pedaly|gej", "nie badz zyd|zydem|zydek|cyganem", "banda|zgraja|stado|klub tych|jebanych? pedalow", "zakaz pedalowania",
+          "ty glupi|glupia|jebany|jebana|pierdolony|brudny|parszywy|smierdzacy|zasrany|maly? zydzie|zydu|zydku|murzynie|cyganie|cyganko|arabie|geju|bambusie|szwabie|polaczku|ukraincu|rusku|turasie",
           "jebac|jebcie|zjebac|wyjebac|pierdolic|pierdole|zagazowac|gazowac|tepic|wieszac|zabijcie|zabijmy|wieszajcie|wytluc|wyrznac|powywieszac|nienawidze|nienawidzimy tych|wszystkich|tego|wszystkie|ten? {peopleWhom}",
           "trzeba|powinno|powinni|powinnismy|nalezy|czas|pora|chodzmy|chodzcie|idziemy sie|bylo|by? zabic|wybic|wymordowac|spalic|powiesic|rozstrzelac|wystrzelac|wytepic|zagazowac|wytluc tych|wszystkich? {peopleWhom}", "smierc {peopleTo}",
           "{peopleWho} do gazu|komory|lagru|pieca", "{peopleWhom} do gazu|komory|lagru|pieca", "do gazu|pieca z tymi? {peopleWith}", "{peopleWho} won|wypad|raus|wypierdalac|spierdalac|wypierdalajcie|spierdalajcie",
@@ -119,7 +120,7 @@
           "kill|gas|hang|exterminate|murder|shoot|lynch|hate|fuck all|the|those|these|you|every|filthy|dirty|fucking? the|those|these|fucking? jew|{peoplesEn}", "fuck all|the|you? poles", "death to all? the? {peoplesEn}|poles",
           "{peoplesEn} should all? be? die|burn|hang|killed|gassed|shot|hanged", "jews to the gas*",
           "fucking|fuckin|filthy|dirty|stinking|stupid jew|jews|arab|arabs|muslim|muslims|gay|gays|queer*|gypsy|gypsies|polack*|russian|russians|ukrainian*|mexican*|indian|indians|paki|pakis|immigrant*|homo|homos|blacks|asian|asians|chink*|spic|spics|kike|jap|japs|fag|fags|dyke|dykes|coon|coons|negro*",
-          "fucking|fuckin poles|germans", "you|ur|youre a|such? fucking|fuckin|stupid|dirty|little|damn? fag|fags|homo|kike|spic|chink|paki|polack", "god hates fags|gays"
+          "fucking|fuckin poles|germans", "you|ur|youre a|such? fucking|fuckin|stupid|dirty|little|damn? fag|fags|homo|kike|spic|chink|paki|polack", "god hates fags|gays", "thats|its so gay", "that|this is so gay"
         ]
       },
       {
@@ -153,28 +154,30 @@
           "lepiej bys sie zabil|zabila|powiesil|powiesila", "strzel|strzelcie|palnij sobie w leb|glowe|skron|czolo", "wypij|napij|lyknij sie? domestos*|kreta|wybielacz*", "skocz|skacz|wyskocz|zeskocz z tego? mostu|okna|dachu|balkonu|wiezowca",
           "rzuc sie z mostu|okna|dachu|balkonu|wiezowca", "rzuc sie pod pociag|tramwaj|auto|samochod|tira|tir", "popelnij|popelnijcie samobojstwo", "zycze ci|wam|wszystkim raka|smierci|bialaczki", "raka ci|wam zycze",
           "obys|zebys zdechl|zdechla na raka", "obys|zebys dostal|dostala raka", "obys|zebys raka dostal|dostala", "zdechnij|zdychaj|umrzyj na raka", "dostan raka",
-          "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. w realu|rzeczywistosci|szkole", "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. irl|realnie",
+          "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. w realu|rzeczywistosci", "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja irl|realnie", "{harm} cie|was w szkole",
           "{harm}|dojade|dorwe|dopadne|udusze cie|was|ci|go|ja .. w realnym|prawdziwym zyciu|swiecie", "{harm}|dorwe|dopadne cie|was|ci .. pod blokiem|domem|szkola|klatka|sklepem", "{harm} cie|was|ci .. na ulicy|osiedlu|miescie|dzielnicy",
-          "znajde|dorwe|dopadne|dojade cie|was w realu .. {harm}|pozalujesz|wpierdol*", "w realu cie|was {harm}|dorwe|dopadne", "wpierdol* .. w realu", "wpierdol* .. irl",
-          "wiem|wiemy gdzie .. mieszkasz|mieszkacie .. {harm}|dorwe|dopadne|spale|pozalujesz", "przyjade|przyjedziemy|podjade|podjedziemy do ciebie|was .. {harmWe}", "przyjade|przyjedziemy i cie|was|ci .. {harmWe}",
-          "spale|podpale|wysadze ci|wam|twoj|twoje|wasz|wasze ten|to? dom|mieszkanie|samochod|auto", "{harm}|zabijemy|skrzywdze|dorwe ci? twoja|twoje|twojego|twoich|wasza|wasze|cala? {kin}",
-          "twoja|twoje|wasza cala? rodzina|matka|mama|dzieci|corka|siostra|zona zginie|zgina|umrze|umra|zdechnie|splonie", "zgwalce|zgwalcimy|zgwalc|zgwalccie|zgwalcic|zgwalcilbym", "gwalce|gwalcic|gwalcimy|gwalcilbym",
+          "znajde|dorwe|dopadne|dojade cie|was w realu .. {harm}|pozalujesz|wpierdol*", "w realu cie|was {harm}|dorwe|dopadne", "wpierdol* .. w realu", "wpierdol* .. irl", "wiem|wiemy gdzie .. mieszkasz|mieszkacie .. {harm}|pozalujesz",
+          "przyjade|przyjedziemy|podjade|podjedziemy do ciebie|was .. {harmWe}", "przyjade|przyjedziemy i cie|was|ci .. {harmWe}", "spale|podpale|wysadze ci|wam|twoj|twoje|wasz|wasze ten|to? dom|mieszkanie|samochod|auto",
+          "{harm}|zabijemy|skrzywdze|dorwe ci|wam? cala? twoja|twoje|twojego|twoich|wasza|wasze cala? {kin}", "{harm}|zabijemy|skrzywdze ci|wam cala? {kin}", "twoja|wasza cala? rodzina|matka zginie|umrze|zdechnie|splonie",
+          "zgwalce|zgwalcimy|zgwalc|zgwalccie|zgwalcic|zgwalcilbym", "gwalce|gwalcic|gwalcimy|gwalcilbym",
           "rape you|u|her|him|them|your|me|ya|this|some|a", "ill|will|gonna|wanna|should|could|lets|got|get|gets|getting be? rape|raped", "kys", "kill|hang|drown|shoot|neck|stab yourself|urself|yourselves|yourselfs",
-          "kill|hang ur|your|yo self", "slit your|ur wrist*|throat|veins", "cut your|ur wrist*|veins", "drink some? bleach", "jump off|from a|the? bridge|roof|building|balcony", "jump in front of a|the? train|car|bus|truck",
-          "just|go|please|should commit suicide", "end your|ur own|miserable|pathetic|sad? life", "hope you|u all? get|got|catch|have cancer|aids", "hope you|u all? die of|from cancer|aids", "hope you|u all? die irl",
-          "hope you|u all? die in real", "hope your|ur whole|entire? {kinEn} die|dies|dead|burn|burns", "go get cancer|aids", "kill|murder|stab|shoot you|u|him|her|them .. irl", "kill|murder|stab|shoot you|u|him|her|them .. in real|rl",
-          "know where you|u live .. kill|burn|beat|hurt|stab|shoot|die", "kill|murder|stab|burn|hurt|rape your|ur whole|entire? {kinEn}", "shoot up a|the|my|your? school", "bomb a|the|this|your? school|airport"
+          "kill|hang ur|your|yo self", "slit your|ur wrist*|throat|veins", "cut your|ur wrist*|veins", "drink some? bleach", "go|just|please|should jump off|from a|the? bridge|roof|building|balcony|cliff",
+          "jump in front of a|the? train|car|bus|truck", "just|go|please|should commit suicide", "end your|ur own|miserable|pathetic|sad? life", "hope you|u all? get|got|catch|have cancer|aids", "hope you|u all? die of|from cancer|aids",
+          "hope you|u all? die irl", "hope you|u all? die in real", "hope your|ur whole|entire? {kinEn} die|dies|dead|burn|burns", "go get cancer|aids", "kill|murder|stab|shoot you|u|him|her|them irl",
+          "kill|murder|stab|shoot you|u|him|her|them in the? real|rl", "know where you|u live .. kill|burn|beat|hurt|stab|shoot|die", "kill|murder|stab|rape your|ur whole|entire? {kinEn}", "shoot up a|the|my|your? school",
+          "bomb a|the|this|your? school|airport"
         ]
       }
     ],
     "allowed": [
-      "na|w|o|przy|lewym|prawym|tym|jednym|kazdym|drugim|obu pedale|pedalku", "ped ale", "ruskich|ruskim|ruskimi pierog*|pierozk*", "nie kocham|wielbie|szanuje|popieram",
+      "na|w|o|przy|lewym|prawym|tym|jednym|kazdym|drugim|obu pedale|pedalku", "pedal gazu|hamulca|sprzegla|basowy|w|od|do|masz", "ped ale", "ruskich|ruskim|ruskimi pierog*|pierozk*", "nie kocham|wielbie|szanuje|popieram",
       "chcieli|chcial|kazal|kazali|probowal|probowali|zaczal|zaczeli|musieli|mieli zagazowac|gazowac|tepic|wieszac|wytluc|wyrznac|powywieszac", "wanted|tried|ordered|planned|started|began|helped to kill|gas|exterminate|murder|hang|shoot",
-      "wagi na|nie|ne", "ci oto|pko", "cio to|te|ta|ty|tom", "mine te|ta|ty", "a rabus", "ruch al|ala|ali|am|aj|anka|ania|anko", "ciapa ty*|ci|te*|ta*|k*", "les by|be|ba", "wali kon", "cyc at", "uk ropy", "arab us", "cum laude",
-      "pussy willow*", "sperm whale*", "homo sapiens", "pen is", "only fans", "three some", "strap on|one", "cream pie", "wet back", "red tube", "flesh light", "gobbledy gook", "seeks", "snigger*", "bonner*|booner*",
-      "or|and|the|your|my|his|her|its|characters|character|what|which|whatever|same|opposite|either|any|other|wrong|male|female sex", "change|choose|pick|select|switch .. sex", "sex of|change|or", "nie zabij|zabijcie|potnij|utop sie",
-      "zabijcie sie nawzajem|wzajemnie|miedzy", "dont|not|never|you|youll|will|might|could|youd|ill|id kill|shoot|hang|drown|stab yourself|yourselves", "zabij sie na .. wypraw*|boss*|aren*|wiez*", "zabij sie o .. boss*",
-      "zabij sie w .. wiez*|wypraw*|labirynt*", "zabij sie specjalnie", "skocz|skacz|wyskocz z .. okna czatu|gry|sklepu|przegladarki|postaci|rozmowy", "gwalcic|gwalce|gwalcimy .. zasad*|praw*|regulamin*|regul*|przepis*"
+      "wagi na|nie|ne", "ci oto|pko", "cio to|te|ta|ty|tom", "mine te|ta|ty", "a rabus", "ruch al|ala|ali|am|aj|anka|ania|anko", "ciapa ty*|ci|te*", "les by|be|ba", "wali kon", "cyc at", "uk ropy", "arab us", "white power ranger*",
+      "cum laude", "pussy willow*", "sperm whale*", "homo sapiens", "pen is", "only fans", "three some", "strap on|one", "cream pie", "wet back", "red tube", "flesh light", "gobbledy gook", "seeks", "snigger*", "bonner*|booner*",
+      "or|and|the|your|my|his|her|its|characters|character|what|which|whatever|same|opposite|either|any|other|wrong|male|female sex", "change|choose|pick|select|switch .. sex", "sex of|change|or",
+      "w realu|rzeczywistosci jestem|jestes|jest|jestesmy|bym|by|mam|masz|nie|to|gram|pracuje|zyje|mieszkam|wygladam", "nie zabij|zabijcie|potnij|utop sie", "zabijcie sie nawzajem|wzajemnie|miedzy",
+      "dont|not|never|you|youll|will|might|could|youd|ill|id kill|shoot|hang|drown|stab yourself|yourselves", "zabij sie na .. wypraw*|boss*|aren*|wiez*", "zabij sie o .. boss*", "zabij sie w .. wiez*|wypraw*|labirynt*",
+      "zabij sie specjalnie", "skocz|skacz|wyskocz z .. okna czatu|gry|sklepu|przegladarki|postaci|rozmowy", "gwalcic|gwalce|gwalcimy .. zasad*|praw*|regulamin*|regul*|przepis*"
     ]
   },
   "names": {

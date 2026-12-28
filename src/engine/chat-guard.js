@@ -29,9 +29,10 @@ const loose = (word) => word === GAP || word.endsWith('?');
 /** @param {string} word */
 const formsOf = (word) => word.replace('?', '').split('|');
 
-// A pattern over a line of words, each after its space (" ty druid "). Two
-// neighbouring words may also be typed as one (`glued`), unless a "*" is between
-// them: it would take the rest of an ordinary word for the second one.
+// A pattern over a line of words, each after its space (" ty druid "), with a "."
+// where a sentence ends: ".." never goes over it. Two neighbouring words may also be
+// typed as one (`glued`), unless a "*" is between them: it would take the rest of an
+// ordinary word for the second one.
 /**
  * @param {string} pattern
  * @param {boolean} glued
@@ -42,9 +43,10 @@ const lineSource = (pattern, glued) =>
     .map((word, at, words) => {
       if (word === GAP) return '(?: [a-z0-9]+){0,3}';
       const one = `(?:${formsOf(word).map(patternSource).join('|')})`;
-      if (loose(word)) return `(?: ${one})?`;
-      const apart = !glued || at === 0 || words[at - 1] === GAP || words[at - 1].includes('*') || word.startsWith('*');
-      return `${apart ? ' ' : ' ?'}${one}`;
+      const end = at === 0 || words[at - 1] === GAP ? '' : '(?: \\.)?';
+      if (loose(word)) return `(?:${end} ${one})?`;
+      const apart = !glued || end === '' || words[at - 1].includes('*') || word.startsWith('*');
+      return `${end}${apart ? ' ' : ' ?'}${one}`;
     })
     .join('');
 
@@ -105,7 +107,7 @@ function rulesOf(guard) {
  * @returns {Pattern[]}
  */
 function suspected(line, { keys, patterns }) {
-  const letters = squashed(line.replaceAll(' ', ''));
+  const letters = squashed(line.replace(/[ .]/g, ''));
   /** @type {Set<number>} */
   const found = new Set();
   for (let at = 0; at <= letters.length - START; at += 1) {
@@ -121,6 +123,8 @@ const SIGNS = { '@': 'a', $: 's', '€': 'e', '£': 'l', '!': 'i', '|': 'l' };
 const SIGN = /(?<=[a-z0-9])[@$€£]|[$€£](?=[a-z])|(?<=[a-z0-9])[!|](?=[a-z0-9])/g;
 // An apostrophe belongs to its word ("don't").
 const APOSTROPHE = /(?<=[a-z])['\u2018\u2019\u02bc`](?=[a-z])/g;
+// The end of a sentence, but no dot after a single letter ("z. a. b.").
+const END = /(?<=[a-z0-9]{2})[.!?]+[^\s.!?a-z0-9]*(?=\s|$)|\n+/g;
 // Whatever else stands inside a word without a space.
 const INSIDE = /(?<=[a-z0-9])[^\sa-z0-9]+(?=[a-z0-9])/g;
 // A number, also with its unit or its "x" ("53x", "k10"), says no word.
@@ -132,13 +136,13 @@ const NUMBER = /^(?:\d+[a-z]?|[a-z]\d+)$/;
  * @returns {Set<string>}
  */
 function linesOf(text) {
-  const written = plainText(text).replace(APOSTROPHE, '');
+  const written = plainText(text).replace(APOSTROPHE, '').replace(END, ' . ');
   const lettered = written.replace(SIGN, (sign) => SIGNS[sign]);
   /** @type {Set<string>} */
   const lines = new Set();
   for (const one of new Set([written, lettered].flatMap((each) => [each, each.replace(INSIDE, '')]))) {
     // No more than two of a letter in a row: a long run of one says nothing more.
-    const words = (one.replace(/([a-z])\1{2,}/g, '$1$1').match(/[a-z0-9]+/g) ?? []);
+    const words = one.replace(/([a-z])\1{2,}/g, '$1$1').match(/[a-z0-9]+|(?<= )\.(?= )/g) ?? [];
     const hiding = (/** @type {string} */ word) => /\d/.test(word) && !NUMBER.test(word);
     lines.add(` ${words.join(' ')} `);
     if (words.some(hiding)) for (const letter of ['i', 'l']) lines.add(` ${words.map((word) => (hiding(word) ? digitsAsLetters(word, letter) : word)).join(' ')} `);
@@ -196,8 +200,8 @@ function mended(line, pattern) {
 export function refusedTextKind(text, guard) {
   const rules = rulesOf(guard);
   const { allowed } = rules;
-  // An ordinary phrase taken out leaves a "." no pattern reads over.
-  const left = (/** @type {string} */ line) => (allowed ? line.replace(allowed, ' .') : line);
+  // An ordinary phrase taken out leaves a "," no pattern reads over.
+  const left = (/** @type {string} */ line) => (allowed ? line.replace(allowed, ' ,') : line);
   for (const line of linesOf(String(text ?? ''))) {
     const patterns = suspected(line, rules);
     if (patterns.length === 0) continue;
