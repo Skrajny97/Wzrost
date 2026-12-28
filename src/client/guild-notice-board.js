@@ -38,6 +38,13 @@ export const NOTICE_PARTS = ['notice', 'trials', 'requests'];
 // drawn at once and does not jump; `of`: whose they are.
 let told = { of: null };
 
+// The board itself, as on the gród's planks, for a week without a patron.
+// [Nowy Gród]
+const BOARD = '/art/guild-court/notice.png';
+// [Nowy Gród: else]
+// const BOARD = '/art/guild-board/guild-notice.png';
+// [/Nowy Gród]
+
 export function mountNoticeBoard(container, part) {
   const words = state.content.guildNotice;
   const { places, partNames } = state.content.guildBoard;
@@ -81,7 +88,7 @@ export function mountNoticeBoard(container, part) {
       h(
         'div',
         { class: 'settlement-resident-head' },
-        h('span', { class: 'settlement-resident-bust' }, patron ? [godBust(patron.id), h('span', { class: 'notice-keeper-seal' }, godSeal(patron.id))] : h('img', { class: 'notice-keeper-board', src: '/art/guild-court/notice.png', alt: '', draggable: 'false' })),
+        h('span', { class: 'settlement-resident-bust' }, patron ? [godBust(patron.id), h('span', { class: 'notice-keeper-seal' }, godSeal(patron.id))] : h('img', { class: 'notice-keeper-board', src: BOARD, alt: '', draggable: 'false' })),
         h(
           'div',
           {},

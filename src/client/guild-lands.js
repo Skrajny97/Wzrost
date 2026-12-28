@@ -27,65 +27,59 @@ function stateText(land, texts) {
   return filled(land.gap > 0 ? texts.chase : texts.tieLose, vars);
 }
 
-// A land's picture, small, beside its name.
-function landThumb(id) {
-  const thumb = h('span', { class: 'lands-thumb', 'aria-hidden': 'true' });
-  const art = landArt(id);
-  if (art) thumb.style.setProperty('--land-art', `url("${art}")`);
-  return thumb;
+// The guild's part of the minutes it and its rival spent there, in percent.
+function share(land) {
+  if (land.state === 'alone') return 100;
+  const rival = land.state === 'lead' ? land.own - land.gap : land.own + land.gap;
+  return Math.round((land.own / Math.max(1, land.own + rival)) * 100);
+}
+
+// A land as a tile: its own picture with the guild's time there, its name over it, and under it what the guild has
+// there (`lines`); `look`: 'banner' for one under the guild's banner, with the banner in
+// its corner, 'lead' or 'chase' in the week that runs.
+function landTile(land, look, ...lines) {
+  const scene = h('span', { class: 'land-tile-scene', 'aria-hidden': 'true' }, look === 'banner' ? h('span', { class: 'land-tile-banner' }, landBannerArt(30)) : h('span', { class: 'land-tile-time', text: formatMinutes(land.own) }));
+  const art = landArt(land.id);
+  if (art) scene.style.setProperty('--land-art', `url("${art}")`);
+  return h('li', { class: `land-tile land-tile--${look}` }, scene, h('span', { class: 'land-tile-text' }, h('strong', { class: 'land-tile-name', text: land.name }), lines));
 }
 
 export function guildLandsCard() {
-  const card = h('section', { class: 'card guild-lands', 'aria-labelledby': 'guild-lands-title' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
+  const card = h('section', { class: 'stack guild-lands' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
 
   function render(answer) {
     const { texts } = answer;
     if (!answer.guild) {
-      fill(card, h('h2', { class: 'card-title', id: 'guild-lands-title' }, landBannerArt(22), texts.title), h('p', { class: 'muted', text: texts.lead }));
+      fill(card, h('h2', { class: 'card-title' }, landBannerArt(22), texts.title), h('p', { class: 'muted', text: texts.lead }));
       return;
     }
-    const bonus = filled(texts.bonus, { bonus: texts.bonusPercent });
+    const part = (title, ...content) => h('section', { class: 'card lands-part' }, h('h2', { class: 'lands-part-title', text: title }), content);
     fill(
       card,
-      h('h2', { class: 'card-title', id: 'guild-lands-title' }, landBannerArt(22), texts.title),
-      h('p', { class: 'muted', text: texts.lead }),
-      h(
-        'div',
-        { class: 'lands-banners' },
-        h('p', { class: 'lands-banners-title', text: texts.banners }),
-        answer.banners.length === 0
-          ? h('p', { class: 'muted', text: texts.noBanners })
-          : [
-              h(
-                'ul',
-                { class: 'lands-banner-list' },
-                answer.banners.map((land) => h('li', { class: 'lands-banner' }, landBannerArt(16), h('span', { text: land.name }))),
-              ),
-              h('p', { class: 'lands-bonus', text: bonus }),
-            ],
-      ),
-      h('h3', { class: 'lands-week', text: texts.week }),
-      answer.lands.length === 0
-        ? h('p', { class: 'muted', text: texts.empty })
-        : h(
-            'ul',
-            { class: 'lands-list' },
-            answer.lands.map((land) =>
-              h(
-                'li',
-                { class: `lands-row lands-row--${land.state === 'chase' ? 'chase' : 'lead'}` },
-                landThumb(land.id),
-                h(
-                  'span',
-                  { class: 'lands-text' },
-                  h('strong', { class: 'lands-name', text: land.name }),
-                  h('span', { class: 'lands-own', text: filled(texts.yours, { minutes: formatMinutes(land.own) }) }),
-                  h('span', { class: 'lands-state', text: stateText(land, texts) }),
+      part(
+        texts.week,
+        answer.lands.length === 0
+          ? h('p', { class: 'muted', text: texts.empty })
+          : h(
+              'ul',
+              { class: 'land-tiles' },
+              answer.lands.map((land) =>
+                landTile(
+                  land,
+                  land.state === 'chase' ? 'chase' : 'lead',
+                  h('span', { class: 'land-tile-bar', role: 'img', 'aria-label': filled(texts.yours, { minutes: formatMinutes(land.own) }) }, h('i', { style: { width: `${share(land)}%` } })),
+                  h('span', { class: 'land-tile-state', text: stateText(land, texts) }),
                 ),
               ),
             ),
-          ),
-      howItWorks(null, texts.how),
+      ),
+      part(
+        texts.banners,
+        answer.banners.length === 0
+          ? h('p', { class: 'muted', text: texts.noBanners })
+          : [h('p', { class: 'lands-bonus', text: filled(texts.bonus, { bonus: texts.bonusPercent }) }), h('ul', { class: 'land-tiles' }, answer.banners.map((land) => landTile(land, 'banner')))],
+      ),
+      howItWorks(texts.lead, texts.how),
     );
   }
 

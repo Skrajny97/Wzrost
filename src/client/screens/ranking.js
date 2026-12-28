@@ -22,12 +22,14 @@
 // into sight. The tabs have the look of the Społeczność's row of parts, and
 // the one shown last on the device opens first.
 
-import { professionSprite } from '../art.js';
+import { classSprite, professionSprite } from '../art.js';
+import { classArt } from '../class-art.js';
 import { crestMark } from '../crest.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
+import { partRow } from '../part-row.js';
 import { pickList } from '../pick-list.js';
 import { openProfile } from '../profile.js';
 import { rankingPage } from '../ranking-pages.js';
@@ -47,6 +49,15 @@ const ORDERS = [
 ];
 
 const TAB_KEY = 'insight-ranking-tab';
+// The scene of each ranking in the row of pictures (part-row.js).
+const PART_ART = {
+  characters: { art: 'ranking-characters' },
+  towers: { art: 'ranking-towers', at: '50% 0' },
+  guilds: { art: 'ranking-guilds', at: '50% 0' },
+  // [Chata]
+  houses: { art: 'ranking-houses' },
+  // [/Chata]
+};
 // The Wieże wear the icon they have in the Walka (combat-modes.js).
 const TAB_ICONS = { characters: 'person', towers: 'evolution', guilds: 'banner' };
 // [Chata]
@@ -132,7 +143,7 @@ export function mountRanking(container) {
   }
   // [/Chata]
   const ids = Object.keys(icons);
-  const row = h('div', { class: `community-tabs ranking-tabs${ids.length > 3 ? ' ranking-tabs--four' : ''}`, role: 'tablist', 'aria-label': t('Ranking') });
+  const row = h('div', { class: 'ranking-parts' });
   const body = h('div', { class: 'ranking-body' });
   fill(container, row, body);
   let current = null;
@@ -147,25 +158,7 @@ export function mountRanking(container) {
     part?.unmount();
     fill(body);
     part = id === 'guilds' ? mountGuildRanking(body) : mountCharacterRanking(body, id);
-    fill(
-      row,
-      ids.map((tab) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            class: 'community-tab',
-            'aria-selected': String(tab === current),
-            onClick: () => {
-              if (tab !== current) show(tab);
-            },
-          },
-          icon(icons[tab], { size: 20, className: 'community-icon' }),
-          h('span', { class: 'community-name', text: names[tab] }),
-        ),
-      ),
-    );
+    fill(row, partRow(ids.map((tab) => ({ id: tab, name: names[tab], ...PART_ART[tab] })), { open: current, label: t('Ranking'), onPick: show }));
   }
   let kept = null;
   try {
@@ -274,11 +267,29 @@ function mountCharacterRanking(container, tab) {
   function drawChoices(professions) {
     fill(
       choices,
-      choiceList('ranking-class', t('Klasa'), [{ id: null, name: t('Wszystkie klasy') }, ...state.content.classes], classId, (id) => {
-        if (id === classId) return;
-        classId = id;
-        list.load(0);
-      }),
+      h(
+        'div',
+        { class: 'ranking-classes', role: 'group', 'aria-label': t('Klasa') },
+        [{ id: null, name: t('Wszystkie klasy') }, ...state.content.classes].map((one) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'ranking-class',
+              'aria-pressed': String(one.id === classId),
+              'aria-label': one.name,
+              onClick: () => {
+                if (one.id === classId) return;
+                classId = one.id;
+                drawChoices(professions);
+                list.load(0);
+              },
+            },
+            h('span', { class: 'ranking-class-art', 'aria-hidden': 'true' }, classSprite(one.id ?? 'every') ?? classArt(one.id)),
+            h('span', { class: 'ranking-class-name', 'aria-hidden': 'true', text: one.id ? one.name : t('Wszystkie') }),
+          ),
+        ),
+      ),
       by === 'profession' &&
         professions &&
         choiceList('ranking-profession', t('Profesja'), [{ id: null, name: t('Najwyższa') }, ...professions], profession, (id) => {

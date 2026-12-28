@@ -1148,7 +1148,7 @@
       "offerForms": ["offer", "offers", "offers"],
       "hourForms": ["hour", "hours", "hours"],
       "post": "Post an offer",
-      "postLead": "Choose what you give and what you want in return: a resource, gold or a good from the Pantry. What you give leaves your stores at once and waits in the offer.",
+      "postNote": "What you give leaves your stock at once and waits in the offer.",
       "pantry": "From the Pantry",
       "pantryEmpty": "You have nothing in the Pantry to exchange.",
       "pantryGroups": {
@@ -1164,7 +1164,9 @@
       "full": "You can post at most {offers} at a time. Withdraw one or wait for an exchange.",
       "level": "The guild Exchange opens at character level {level}.",
       "mine": "Your offers",
-      "mineEmpty": "You have no offers now.",
+      "lead": "Too much stone and not enough wood? Post an offer, and someone from the guild will take it.",
+      "own": "Your offer",
+      "closed": "Finished offers",
       "states": {
         "open": "Up until {until}.",
         "taken": "Exchanged with {name}.",

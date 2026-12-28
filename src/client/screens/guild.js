@@ -62,9 +62,7 @@ import { mountGuildSiege } from '../guild-siege.js';
 import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
 import { hallOf, mountGuildHall } from '../guild-hall.js';
-// [Tablica gildii]
 import { mountNoticeBoard, NOTICE_PARTS } from '../guild-notice-board.js';
-// [/Tablica gildii]
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
@@ -173,11 +171,9 @@ export function mountGuildPage(container, context) {
   const board = state.content.guildBoard;
   const { tab, id: topic } = context?.params ?? {};
   if (state.character.guildTag && tab === 'forum' && topic && board?.places.some(({ parts }) => parts.includes(tab))) return mountForumTopic(container, Number(topic));
-  // [Tablica gildii]
   // Its Tablica in squares and notes, where NOTICE_TILES is on (the server gives
   // its words only there).
   if (board && state.character.guildTag && state.content.guildNotice && NOTICE_PARTS.includes(tab)) return mountNoticeBoard(container, tab);
-  // [/Tablica gildii]
   // Its Sala Narad: the first page with a square for each of its parts, or a part.
   const hall = board && state.character.guildTag && hallOf(board, tab);
   if (hall) return mountGuildHall(container, hall, tab, BOARD_MOUNTS);
