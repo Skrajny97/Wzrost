@@ -24574,3 +24574,13 @@ Autor przekazał pomysł gracza (27.12.2026): „Proponuje dodać jakieś wewnę
 **Wydanie:** 0.8.98 nie wyszła osobno. Wszystko z niej („Stary Obóz”, gwiazdki, ekran w użyciu i Szklarnia) weszło do gry razem z Forum jako 0.8.99, 28.12.2026 rano, na słowo autora: „tak wypychaj”.
 
 **Testy:** `test/guild-forum.test.js` (prawa, zasady, granice, dawne ogłoszenia, kropki, moderacja, odejścia, dwie ręce naraz, wiersze z bazy, dwa serwery), `test/guild-forum-page.test.js` (strona), `tools/guild-forum-shots.cjs` (obrazki prawdziwych ekranów) i `tools/layout-check.cjs`.
+
+## Pierwsza niedziela z Nemezis i ostatni tydzień starej Mapy (sprawdzone 28.12.2026 rano)
+
+Zapowiedziane sprawdzenie po pierwszym pełnym tygodniu (`tools/map-census.mjs`, `tools/gate-census.mjs`):
+
+1. **Nemezis 27.12** przyszła do 12 gildii i padła w 6, zwykle koło 10:53 rano, po około 2,3 ataku na policzonego członka. Biło ją trzy czwarte policzonych. Pozostałe sześć gildii jej nie pokonało.
+2. **Stara Mapa, ostatni tydzień** (do niedzieli, przed nową Bramą z 0.8.97): 12 gildii z co najmniej dwiema grającymi osobami. Wygrywały 87% wypraw, a przy drzwiach Serca 83%. Prawie każda otworzyła drogę do Serca: co ósma do czwartku, najwięcej w piątek. Część wielkiej skrzyni zebrało 81%, zadania gildii zrobiło 81%.
+3. **Poniedziałek** ruszył o północy tak, jak miał: boss dnia czeka w 13 gildiach (pierwszy z HP większym o 10%, do 10:28 padł w mniej niż trzech), a w nowej Bramie jest 45 drużyn z 93 osobami, 6 z obrońcą i uzdrowicielem.
+4. **Zmian siły nie trzeba:** Nemezis pada w połowie gildii, a HP wszystkich bossów urosło już o 10% (0.8.94). Następne liczenie Leża 30.12 i po Nemezis 3.01.
+5. **Serwer:** 27.12 było 826 tysięcy żądań, a 28.12 do 10:28 jeszcze 186 tysięcy, w obu dniach bez błędów.
