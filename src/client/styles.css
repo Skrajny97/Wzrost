@@ -62853,19 +62853,19 @@ a.board-place:active > .board-place-name {
    already, so it is only dimmed under the marks, more under the snow, where the marks
    of the rings still closed are light. */
 .siege-field--drawn > .siege-field-ground {
-  filter: saturate(0.75) brightness(0.8);
+  filter: saturate(0.75) brightness(0.84);
 }
 
 .siege-field--drawn > .siege-field-hall {
-  filter: saturate(0.75) brightness(0.85);
+  filter: saturate(0.75) brightness(0.89);
 }
 
 .siege-field--snow > .siege-field-ground {
-  filter: saturate(0.8) brightness(0.55);
+  filter: saturate(0.8) brightness(0.68);
 }
 
 .siege-field--snow > .siege-field-hall {
-  filter: saturate(0.8) brightness(0.72);
+  filter: saturate(0.8) brightness(0.85);
 }
 
 .siege-field--snow .siege-mark--locked {

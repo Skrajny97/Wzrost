@@ -24360,10 +24360,11 @@ Autor: „Skoro pozwalamy oglądać Chatę to z jej pozycji możemy też pozwoli
 Autor: „Trzeba też zmniejszyć jasność/ekspozycję aktualnych Obozu i Osady, bo są strasznie oczojebne, za mało w nich klimatyczności”, „Tylko weź nie zrób nocy z tego, to ma być klimatyczny dzień a nie noc” i „planszę grodu też przygaś, w sensie zrób klimatyczną bardziej tak samo”. Przyjął porównanie „dziś” i „po zmianie” dla Obozu z Warownią, Osady i Obozu przyszłości; gród Gildii z Oblężeniem dostaje to samo.
 
 1. **Śnieg nie razi.** Rysunki są te same, zmieniły się tony w planach plansz (`art/references/{camp5,osada,grod}/board/board.json`). Nowe pole `dim` (`tools/scene_art.py`) ścisza tylko to, co jaśniejsze od progu, więc śnieg ciemnieje, a budynki zostają czytelne. Jasny śnieg ma teraz około 160 zamiast 200 na 255.
-2. **Dzień** maluje się na planszy razem z rysunkiem (`src/client/board-light.js`): trochę słońca od lewej góry, chłodny cień po przeciwnej stronie, miękkie cienie chmur (`tools/board-light.py`) i ciemniejsze brzegi. Nic się nie rusza, więc gra na tym nie zwalnia.
+2. **Dzień** maluje się na planszy razem z rysunkiem (`src/client/board-light.js`): trochę słońca od lewej góry, chłodny cień po przeciwnej stronie, miękkie cienie chmur (`tools/board-light.py`) i ciemniejsze brzegi. Nic się nie rusza. Światło maluje się raz, przy otwarciu planszy: na procesorze spowolnionym czterokrotnie i bez karty graficznej zajmuje to około 0,2 s. Plansza, na której nic się nie zmieniło, nie maluje się drugi raz (`says` w `paintPieces`).
 3. **Okna, lampy i ogniska** mają o każdej porze delikatny blask w pikselach rysunku. Gdzie świecą, znajduje samo narzędzie w rysunkach wymienionych w planie (`shines`, `fires`).
 4. **Pory dnia zostają** („system dnia i nocy funkcjonuje przecież w grze”): świt, zmierzch i noc nakładają się jak dotąd, a pochodnie zapalają się o zmierzchu. Filtry tych pór są trochę jaśniejsze (noc 0,78 zamiast 0,62), żeby po ściszeniu rysunków noc wyglądała jak przedtem. W nocy nie ma słońca ani chmur.
-5. **Stary Obóz** zostaje bez zmian, bo to dawne plansze.
+5. **Oblężenie** na grodzie zostaje tak jasne, jak było: samo ścisza planszę pod znakami odcinków, więc po ściszeniu rysunków ścisza ją mniej.
+6. **Stary Obóz** zostaje bez zmian, bo to dawne plansze.
 
 ## Nowa plansza Obozu i Warowni (3672, 3673, 3698–3702, 3711, 3713–3715 i 3724, przyjęte 27.12.2026, od 0.8.96)
 
