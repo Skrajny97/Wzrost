@@ -1175,17 +1175,15 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
 // (powerGear: the final numbers, all the attributes, 1698 A):
 // the simplified mode's number on its page and by its items, as the
 // character's own (powerOf; the author, 12.12.2026: „trzeba jeszcze
-// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears;
-// `bare`: by its numbers alone (gearPower).
+// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears.
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
  * @param {Item[] | null} [gear]
- * @param {{ bare?: boolean }} [options]
  * @returns {number}
  */
-export function companionPower(companion, owner, content, gear = null, { bare = false } = {}) {
+export function companionPower(companion, owner, content, gear = null) {
   const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
   const unit = companionCombatant({ ...at, gear: powerGear(at.gear ?? [], content) }, { level: at.level, classLevel: at.classLevel }, content);
   const balance = content.balance;
@@ -1213,12 +1211,10 @@ export function companionPower(companion, owner, content, gear = null, { bare = 
       hpGrowth: hpGrowth(level, balance),
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
-      ...(!bare && {
-        shield: manaShield(unit),
-        guard: summonGuard(unit),
-        calls: summonBlows({ summonForce: unit.summonForce, skills: unit.skills, evolution: companionForm(at, content)?.id }, content),
-        form: formPower(companionForm(at, content)?.id, at.classId, content),
-      }),
+      shield: manaShield(unit),
+      guard: summonGuard(unit),
+      calls: summonBlows({ summonForce: unit.summonForce, skills: unit.skills, evolution: companionForm(at, content)?.id }, content),
+      form: formPower(companionForm(at, content)?.id, at.classId, content),
     },
     content,
   );

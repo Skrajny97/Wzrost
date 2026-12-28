@@ -188,7 +188,8 @@
       "xp": { "name": "+10% XP" },
       "gold": { "name": "+10% gold" },
       "luck": { "name": "+10% chance of rarer items" }
-    }
+    },
+    "atWork": { "label": "The Altar's blessing: {blessing}", "all": "+10% XP, gold and chance of rarer items" }
   },
   "greenhouse": {
     "name": "Greenhouse",

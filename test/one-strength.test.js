@@ -9,10 +9,12 @@
 // chooses and sees (Trudna, Piekielna) makes a creature stronger. Outside
 // the trips each module has a table of its own by the creature's level
 // (strengthByLevel) on the numbers the creature has there (outsideTrips), the
-// same for everyone too. Two rules of the modules still look at who fights,
-// and are older than this one: the Labirynt's `fit`, measured with the party
-// on the day's first fight, and towerHelp of the Wieża Przymierzy, by the
-// helpers' Moc.
+// same for everyone too. The last two rules of the modules that looked at who
+// fights went on 28.12.2026: the Labirynt's `fit`, measured with the party on
+// the day's first fight, and towerHelp of the Wieża Przymierzy, by the
+// helpers' Moc („Labirynt może zależeć nie tyle od siły drużyny co być jakoś
+// proceduralnie generowany pod poziom klasy”, „Wieża Przymierzy z kolei
+// mogłaby bez problemu być na sztywno ustawiona, tak samo jak Wieża Solo”).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -24,8 +26,11 @@ import {
   combatantView,
   encounterCombatants,
   guildBeastFight,
+  labyrinthFight,
+  labyrinthMap,
   labyrinthStrength,
   monsterCombatant,
+  newLabyrinth,
   outsideTrips,
   portalFight,
   simulateHunt,
@@ -131,6 +136,7 @@ describe('one creature, one strength', () => {
     }
     for (const rule of ['newestPlace', 'huntCurve', 'classLevelCurve', 'mythGame', 'perPlayer', 'soloGrowth']) assert.equal(content.balance.monsters[rule], undefined, rule);
     assert.equal(content.balance.challenge.strength, undefined);
+    assert.deepEqual([content.labyrinth.fit, content.towers.perFighter], [undefined, undefined]);
   });
 });
 
@@ -157,11 +163,30 @@ describe('outside the trips: a table of the module by the creature\'s level', ()
     for (const level of [80, 220]) same(each(180).map((one) => stands(guildBeastFight({ ...one, beast: { monsterId: lair.champion, areaId: lair.id, level, hp: 1e9, maxHp: 1e9 }, seed: 'b' }, content).replay.enemies)), `beast ${level}`);
     const [boss] = content.worldBosses.bosses.slice(6);
     same(each(180).map((one) => stands(worldBossFight({ ...one, boss: { id: boss.id, region: boss.region, level: 170, hp: 1e9, maxHp: 1e9 }, seed: 'w' }, content).replay.enemies)), 'world boss');
-    // The Labirynt's own part, before the fit measured with the party.
-    assert.deepEqual(
-      labyrinthStrength(1, 'fight', 140, content),
-      strengthAt(140, content.labyrinth.strengthByLevel).map((times, index) => times * content.labyrinth.levels[0].strength[index]),
-    );
+  });
+
+  test('the Labirynt of a day and a floor of the Wieża Przymierzy: the same creatures for whoever comes, alone or with companions, with weak helpers or strong ones', () => {
+    const [low, high] = [60, 400].map((classLevel) => player(classLevel));
+    const companions = (one) => companionsOf({ companions: 2, bond: 3, variant: 'realistic' }, one.level, 1, content);
+    // A Labirynt of one level, whoever fights in it: its table alone.
+    const day = '2026-12-29';
+    const last = labyrinthMap(day, 2, content).rows.length - 1;
+    for (const [type, row] of /** @type {const} */ ([['fight', 0], ['guardian', last]])) {
+      const seen = [...each(180).map((one) => ({ one, going: [] })), { one: high, going: companions(high) }, { one: low, going: companions(low) }, { one: { ...low, equipped: [] }, going: [] }].map(({ one, going }) => {
+        const state = { ...newLabyrinth({ day, charLevel: 140, companions: going, seed: `l:${going.length}` }), level: 2 };
+        return stands(labyrinthFight({ state, type, row, room: 0, party: { ...one, name: 'Próba', companions: going }, seed: 'l' }, content).fights[0].enemiesView);
+      });
+      same(seen, `labyrinth ${type}`);
+      assert.deepEqual(
+        labyrinthStrength(1, type, 140, content),
+        strengthAt(140, content.labyrinth.strengthByLevel[type === 'fight' ? 'groups' : 'lone']).map((times, index) => times * content.labyrinth.levels[0].strength[index]),
+      );
+    }
+    for (const floor of [5, 120, 300]) {
+      const helped = [{ partners: [low] }, { partners: [high] }, { partners: [low, low] }, { partners: [high, high] }, { companions: companions(low) }, { companions: companions(high).slice(0, 1) }, { partners: [high], companions: companions(low).slice(0, 1) }];
+      const seen = [low, high].flatMap((one) => helped.map((helpers) => towerSides({ ...one, name: 'Próba', floor, ...helpers }, content).enemies.map((unit) => [unit.monsterId, unit.maxHp, unit.weapon.min * unit.damageScale, unit.weapon.max * unit.damageScale])));
+      same(seen, `floor ${floor} of the Wieża Przymierzy`);
+    }
   });
 
   test('on the numbers a creature has there: those of before for every creature whose trip numbers hold its place\'s strength', () => {

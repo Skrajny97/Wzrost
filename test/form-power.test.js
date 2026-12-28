@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { combatValues, companionPower, exactPower, gearPower, playerCombatant, powerGear, summonGuard, towerHelp } from '../src/engine/index.js';
+import { combatValues, companionPower, exactPower, gearPower, playerCombatant, powerGear, summonGuard } from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { atEvolution, balanceMark, linesOf, playerAs } from '../tools/form-power.mjs';
 import { loadData } from '../tools/validate-data.mjs';
@@ -126,15 +126,14 @@ describe('the strength of the forms in the Moc', () => {
     assert.equal(summonGuard({ maxHp: 1000, maxMana: 500, feat: null, skills: [one, { params: { hpFrom: 'mana', hp: 0.4 } }] }), summonGuard({ maxHp: 1000, maxMana: 500, feat: null, skills: [one] }));
   });
 
-  test('the character\'s Moc has its form in it, a companion\'s the same, and the Wieża Przymierzy weighs the helpers by the numbers alone', () => {
+  test('the character\'s Moc has its form in it, a companion\'s the same', () => {
     const { character, equipped, plan } = arcanist();
     const values = valuesOf({ character, equipped });
     assert.equal(gearPower(character, equipped, content), Math.round(power('arcanist') * exactPower({ ...values, form: 1 }, content)));
     const owner = { level: character.level, classLevel: character.classLevel };
     const companions = companionsOf(plan, character.level, 0, content);
-    for (const companion of companions) assert.ok(companionPower(companion, owner, content) > companionPower(companion, owner, content, null, { bare: true }), companion.classId);
-    const { shares } = towerHelp({ character, equipped, companions }, content);
-    const own = gearPower(character, equipped, content, { bare: true });
-    assert.deepEqual(shares, companions.map((companion) => Math.min(1, companionPower(companion, owner, content, null, { bare: true }) / own)));
+    // Of a form of no number each has less.
+    const none = { ...content, formPower: Object.fromEntries(Object.keys(content.formPower).map((id) => [id, 1])) };
+    for (const companion of companions) assert.ok(companionPower(companion, owner, content) > companionPower(companion, owner, none), companion.classId);
   });
 });

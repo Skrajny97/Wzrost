@@ -573,8 +573,8 @@
     "aims": {"places": [0.9, 0.85, 0.8, 0.8], "door": 0.78},
     "measure": {"fives": 24, "trips": 200, "first": 20, "step": 0.06, "kept": 0.5},
     "teams": {
-      "$comment": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS; DECISIONS.md, „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”; 3705, 3729–3732, 27.12.2026). seats: miejsca drużyny po kolei, a classId to klasa, dla której jest miejsce. places: ile miejsc ma droga przy tylu dniach przed niedzielą (od 0). fights: walki wyprawy po kolei, rest: część straconego HP, która wraca po każdej. groups i company: ile stworów spotyka w drodze drużyna 1, 2, 3, 4 i 5 osób i ile ich stoi przy strażniku (mniej osób, mniej przeciwników). Stwory mają poziom drużyny (średni poziom postaci), a ich liczby należą do poziomu i do stwora, nigdy do tego, kto przyszedł: ten sam stwór na tym samym poziomie jest taki sam dla każdego (autor, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”). creatures.strengthByLevel to wiersze [poziom stwora, ciosy, HP] na liczby, które stwór ma poza wyprawami (outsideTrips w data/monsters.json): places dla stworów miejsc, boss dla bossa w Sercu; guard: ile razy mocniejszy od innych stworów miejsca jest jego strażnik; own: ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna, a 0: nie pilnuje żadnego miejsca, bo jest za silny; champions: własne ciosy i HP każdego bossa na tle innych. Te liczby liczy tools/guild-teams-sim.mjs na zwykłych postaciach (sumy z gry z 23.12.2026) tak, żeby zwykła drużyna z obrońcą i uzdrowicielem wygrywała aims.place wypraw, a trzy takie drużyny aims.heart walk w Sercu, gdy połowę wygranych oddały gildii; boss bije tak, że połowa drużyn pada przed końcem ataku. chance: z tylu prób liczy się szansa wygranej, zaokrąglona do step procent. heart: wspólna walka w niedzielę o hour; w Sercu jest po jednym takim samym bossie na każdą drużynę, pasek pokazuje HP ich wszystkich, a każda rzecz zrobiona dla gildii zdejmuje deed HP jednego z nich, razem najwyżej weaker całego paska. silentDays: po tylu dniach bez dowódcy w grze dowodzi ktoś inny. lastHour: ostatnia godzina wyjścia w niedzielę, tak żeby każdy zdążył do Serca. chest: szansa na przedmiot w skrzyni miejsca, reszta jak na Mapie; nagroda za bossa losuje się jak przedmiot z wielkiej skrzyni (map.great). fame: Sława za miejsce drużyny i za bossa. genders: rodzaj nazwy bossa innej niż męska. words nakłada się po map.words, a texts to słowa ekranów; te, które ma już map.texts (skrzynie, walki, Kronika), są stamtąd.",
-      "seats": [{ "role": "guard", "classId": "warrior" }, { "role": "healer", "classId": "cleric" }, { "role": "attack" }, { "role": "attack" }, { "role": "attack" }],
+      "$comment": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS; DECISIONS.md, „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”; 3705, 3729–3732, 27.12.2026). seats: miejsca drużyny po kolei, a classId to klasa, dla której jest miejsce; except: pierwsze formy, których cała linia nie robi tego, do czego jest to miejsce, i siada wśród atakujących (autor, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera”). places: ile miejsc ma droga przy tylu dniach przed niedzielą (od 0). fights: walki wyprawy po kolei, rest: część straconego HP, która wraca po każdej. groups i company: ile stworów spotyka w drodze drużyna 1, 2, 3, 4 i 5 osób i ile ich stoi przy strażniku (mniej osób, mniej przeciwników). Stwory mają poziom drużyny (średni poziom postaci), a ich liczby należą do poziomu i do stwora, nigdy do tego, kto przyszedł: ten sam stwór na tym samym poziomie jest taki sam dla każdego (autor, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”). creatures.strengthByLevel to wiersze [poziom stwora, ciosy, HP] na liczby, które stwór ma poza wyprawami (outsideTrips w data/monsters.json): places dla stworów miejsc, boss dla bossa w Sercu; guard: ile razy mocniejszy od innych stworów miejsca jest jego strażnik; own: ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna, a 0: nie pilnuje żadnego miejsca, bo jest za silny; champions: własne ciosy i HP każdego bossa na tle innych. Te liczby liczy tools/guild-teams-sim.mjs na zwykłych postaciach (sumy z gry z 23.12.2026) tak, żeby zwykła drużyna z obrońcą i uzdrowicielem wygrywała aims.place wypraw, a trzy takie drużyny aims.heart walk w Sercu, gdy połowę wygranych oddały gildii; boss bije tak, że połowa drużyn pada przed końcem ataku. chance: z tylu prób liczy się szansa wygranej, zaokrąglona do step procent. heart: wspólna walka w niedzielę o hour; w Sercu jest po jednym takim samym bossie na każdą drużynę, pasek pokazuje HP ich wszystkich, a każda rzecz zrobiona dla gildii zdejmuje deed HP jednego z nich, razem najwyżej weaker całego paska. silentDays: po tylu dniach bez dowódcy w grze dowodzi ktoś inny. lastHour: ostatnia godzina wyjścia w niedzielę, tak żeby każdy zdążył do Serca. chest: szansa na przedmiot w skrzyni miejsca, reszta jak na Mapie; nagroda za bossa losuje się jak przedmiot z wielkiej skrzyni (map.great). fame: Sława za miejsce drużyny i za bossa. genders: rodzaj nazwy bossa innej niż męska. words nakłada się po map.words, a texts to słowa ekranów; te, które ma już map.texts (skrzynie, walki, Kronika), są stamtąd.",
+      "seats": [{ "role": "guard", "classId": "warrior" }, { "role": "healer", "classId": "cleric", "except": ["inquisitor"] }, { "role": "attack" }, { "role": "attack" }, { "role": "attack" }],
       "places": [1, 1, 2, 2, 3, 4, 4],
       "fights": [{ "kind": "road" }, { "kind": "road" }, { "kind": "road" }, { "kind": "guard" }],
       "rest": 0.3,
@@ -665,7 +665,7 @@
         "midnight": "o północy",
         "at": "o {until}",
         "roles": { "guard": "obrońca", "healer": "uzdrowiciel", "attack": "atakujący" },
-        "free": { "mine": "dla Ciebie", "guard": "dla Wojow\u00adnika", "healer": "dla Kleryka", "attack": "wolne", "lacking": "brakuje" },
+        "free": { "mine": "dla Ciebie", "guard": "dla Wojow\u00adnika", "healer": "dla Kleryka, który leczy", "attack": "wolne", "lacking": "brakuje" },
         "leader": { "male": "dowódca", "female": "dowódczyni" },
         "levels": "poz. {from}–{to}",
         "passed": "droga: {done} z {all}",
@@ -683,14 +683,14 @@
           "account": "jest w niej Twoja druga postać",
           "full": "w komplecie",
           "guard": "szuka Wojownika",
-          "healer": "szuka Kleryka",
-          "both": "szuka Wojownika i Kleryka"
+          "healer": "szuka uzdrowiciela",
+          "both": "szuka Wojownika i uzdrowiciela"
         },
         "found": { "text": "Możesz też założyć własną drużynę i nią dowodzić.", "first": "W Twojej gildii nie ma jeszcze drużyny. Załóż pierwszą i nią dowodź.", "button": "Załóż drużynę" },
         "small": {
           "title": "Jeszcze nie możecie wyruszyć",
           "text": "Do wyprawy potrzeba obrońcy i uzdrowiciela. W Twojej gildii brakuje teraz {who}.",
-          "who": { "guard": "Wojownika", "healer": "Kleryka" },
+          "who": { "guard": "Wojownika", "healer": "Kleryka, który leczy" },
           "and": " i ",
           "apart": "Do wyprawy potrzeba obrońcy i uzdrowiciela o podobnym poziomie klasy. Może ich dzielić najwyżej {spread} poziomów, a powyżej {above}. poziomu {highSpread}.",
           "have": "Kogo już macie",
@@ -707,7 +707,7 @@
         "counting": "Szansa wygranej: …",
         "go": "Wyruszamy",
         "alone": "Bez Twojego znaku drużyna wyruszy {when}.",
-        "lacking": { "guard": "Bez obrońcy nie wyruszycie. Może nim być każdy Wojownik.", "healer": "Bez uzdrowiciela nie wyruszycie. Może nim być każdy Kleryk." },
+        "lacking": { "guard": "Bez obrońcy nie wyruszycie. Może nim być każdy Wojownik.", "healer": "Bez uzdrowiciela nie wyruszycie. Może nim być każdy Kleryk oprócz Inkwizytora i jego dalszych form." },
         "went": "Dziś Twoja drużyna już wyruszyła. Następna wyprawa jutro.",
         "waits": "{name} da znak do wyruszenia. Jeśli tego nie zrobi, wyruszycie sami {when}.",
         "off": "Drużyna wyruszyła! Wróci o {until}.",
@@ -754,7 +754,7 @@
           "part": "Gdy boss wytrzyma, wielka skrzynia przyjdzie w poniedziałek. Im więcej HP mu zabierzecie, tym więcej w niej będzie."
         },
         "how": [
-          "Drużyna ma pięć miejsc: dla obrońcy, uzdrowiciela i trojga atakujących. Obrońcą może być każdy Wojownik, uzdrowicielem każdy Kleryk, a atakującym każda klasa.",
+          "Drużyna ma pięć miejsc: dla obrońcy, uzdrowiciela i trojga atakujących. Obrońcą może być każdy Wojownik, uzdrowicielem każdy Kleryk oprócz Inkwizytora i jego dalszych form, a atakującym każda klasa.",
           "Bez obrońcy albo uzdrowiciela drużyna nie wyruszy. Atakujących może być mniej niż troje, wtedy spotkacie mniej przeciwników.",
           "W jednej drużynie poziomy klas mogą się różnić najwyżej o {spread}, a powyżej {above}. poziomu o {highSpread}.",
           "Kto założy drużynę, ten nią dowodzi: przyjmuje zgłoszenia i daje znak do wyruszenia. Zgłoszenia bez odpowiedzi wchodzą same na koniec dnia, dopóki są wolne miejsca, a drużyna wyrusza wtedy bez znaku.",

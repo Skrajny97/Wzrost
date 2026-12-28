@@ -68,6 +68,18 @@ export const powerLine = (verdict, { who = 'character', empty = false } = {}) =>
 // to a tap (guild-chest-open.js).
 export const itemPower = (power) => h('p', { class: 'item-stats item-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} `, power.change !== undefined && powerChange(power.change));
 
+// An item's Moc now and after a work on it, with the change („Moc przedmiotu: 340 →
+// 365 +25”): the Kowadło's next upgrade, the smith's raise of its level. `power`: the
+// Moc after it (`item`) and by how much it grows (`change`).
+export const raisedPower = ({ item, change }) =>
+  h(
+    'p',
+    { class: 'simple-anvil' },
+    h('span', { text: t('Moc przedmiotu: {now} → {after}', { now: formatNumber(item - change), after: formatNumber(item) }) }),
+    ' ',
+    powerChange(change),
+  );
+
 // The card of what an item gives (1690 A, accepted by the author on
 // 12.12.2026): its Moc, how much stronger its wearer is with it than with
 // its slot empty, big, and beside it by how much that is more or less than

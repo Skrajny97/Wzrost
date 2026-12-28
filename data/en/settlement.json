@@ -151,8 +151,8 @@
     "smith": {
       "name": "Żelisław",
       "title": "smith",
-      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them and the less he charges. He belongs to the Brotherhood of Smiths.",
-      "brief": "Sells scrolls for the Anvil and reforges items to a higher rarity.",
+      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items: to a higher rarity and to a higher level. The better he knows someone, the rarer the items he forges for them and the less he charges. He belongs to the Brotherhood of Smiths.",
+      "brief": "Sells scrolls for the Anvil and reforges items to a higher rarity and level.",
       "greetings": [
         "What are you after? Speak quickly, the iron's cooling.",
         "Ah, a familiar face. My scrolls are fresh and the hearth is hot.",

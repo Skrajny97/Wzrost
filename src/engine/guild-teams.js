@@ -37,6 +37,7 @@ import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { ownShares } from './guild-beast.js';
 import { gateRarities } from './guild-gate.js';
 import { fiveLevel, landGuards } from './guild-map.js';
+import { evolutionLine } from './evolutions.js';
 import { encounterCombatants } from './hunt.js';
 import { randomItem } from './items.js';
 import { createRng, shuffled } from './rng.js';
@@ -44,13 +45,15 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {import('./guild-map.js').Guard} Warden */
 /** @typedef {'guard' | 'healer' | 'attack'} Role */
+/** @typedef {{ role: Role, classId?: string, except?: string[] }} TeamSeat */
+/** @typedef {{ classId: string, evolution?: string | null }} Seater Who sits: its class and the form it has now. */
 /** @typedef {{ name?: string, character: Record<string, any>, equipped?: Record<string, any>[], trophies?: Record<string, any> }} Fighter A member's copy with its gear. */
 /** @typedef {Warden & { kind: string }} RoadPlace */
 /** @typedef {{ landId: string, days: number, places: RoadPlace[], boss: Warden }} Road */
 
 /**
  * @param {Content} content
- * @returns {{ seats: { role: Role, classId?: string }[], places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
+ * @returns {{ seats: TeamSeat[], places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
  */
 const rules = (content) => content.guilds.map.teams;
 
@@ -58,44 +61,74 @@ const HOUR = 3600000;
 
 // --- Who sits where ------------------------------------------------------
 
-// Who of a team sits in which seat, by its members' classes in the order
-// they joined: the first Wojownik guards, the first Kleryk heals, the others
-// strike. For each seat the member's number, null for a free one; null for
-// all of it when they do not fit in five seats this way. Worked out anew each
-// time, so another Kleryk of the team takes over from one who left.
+// Whether one can do what a seat of its own class is for: a Kleryk heals, but for the
+// line of the Inkwizytor (`except`: the first form of a line), which only strikes
+// (the author, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć
+// roli healera”).
 /**
- * @param {string[]} classIds
+ * @param {TeamSeat} seat
+ * @param {Seater} one
  * @param {Content} content
- * @returns {(number | null)[] | null}
+ * @returns {boolean}
  */
-export function teamSeats(classIds, content) {
-  const left = classIds.map((_, index) => index);
-  const own = rules(content).seats.map(({ classId }) => {
-    const at = classId ? left.findIndex((index) => classIds[index] === classId) : -1;
+export const canTakeSeat = ({ classId, except = [] }, one, content) =>
+  classId === one.classId && !(except.length > 0 && evolutionLine(one, content).some(({ id }) => except.includes(id)));
+
+// Who of a team sits in which seat, in the order they joined: the first Wojownik
+// guards, the first Kleryk who heals does, the others strike. `spare`: those left
+// without a seat this way. Worked out anew each time, so another Kleryk of the team
+// takes over from one who left.
+/**
+ * @param {Seater[]} people
+ * @param {Content} content
+ * @returns {{ taken: (number | null)[], spare: number[] }}
+ */
+function seated(people, content) {
+  const left = people.map((_, index) => index);
+  const own = rules(content).seats.map((seat) => {
+    const at = seat.classId ? left.findIndex((index) => canTakeSeat(seat, people[index], content)) : -1;
     return at < 0 ? null : left.splice(at, 1)[0];
   });
   const taken = rules(content).seats.map(({ classId }, seat) => (classId ? own[seat] : (left.shift() ?? null)));
-  return left.length > 0 ? null : taken;
+  return { taken, spare: left };
 }
 
-// The seat of a team for one more of a class, -1 for none.
+// For each seat of a team its member's number, null for a free one; null for all of
+// it when there are more of them than seats. One who took another path since it
+// joined, so that the team has a fourth to strike, waits in the seat nobody does the
+// work of (teamLacks) until somebody makes room.
 /**
- * @param {string[]} classIds
- * @param {string} classId
+ * @param {Seater[]} people
+ * @param {Content} content
+ * @returns {(number | null)[] | null}
+ */
+export function teamSeats(people, content) {
+  const { taken, spare } = seated(people, content);
+  const all = taken.map((index) => index ?? spare.shift() ?? null);
+  return spare.length > 0 ? null : all;
+}
+
+// The seat of a team for one more, -1 for none.
+/**
+ * @param {Seater[]} people
+ * @param {Seater} one
  * @param {Content} content
  * @returns {number}
  */
-export const seatFor = (classIds, classId, content) => teamSeats([...classIds, classId], content)?.indexOf(classIds.length) ?? -1;
+export function seatFor(people, one, content) {
+  const { taken, spare } = seated([...people, one], content);
+  return spare.length > 0 ? -1 : taken.indexOf(people.length);
+}
 
 // The roles a team has nobody for: without them it does not set out.
 /**
- * @param {string[]} classIds
+ * @param {Seater[]} people
  * @param {Content} content
  * @returns {Role[]}
  */
-export function teamLacks(classIds, content) {
-  const taken = teamSeats(classIds, content);
-  return rules(content).seats.filter(({ classId }, seat) => classId && (taken?.[seat] ?? null) === null).map(({ role }) => role);
+export function teamLacks(people, content) {
+  const { taken } = seated(people, content);
+  return rules(content).seats.filter(({ classId }, seat) => classId && taken[seat] === null).map(({ role }) => role);
 }
 
 // Whether class levels are near enough for one team: as near as a band of
@@ -110,21 +143,21 @@ export function levelsFit(levels, content) {
   return levels.length === 0 || Math.max(...levels) - lowest <= (lowest > highSpread.above ? highSpread.spread : spread);
 }
 
-// What keeps a guild from making any team: the roles whose class nobody in
-// it has (`roles`), or, with all of them there, their levels too far apart
+// What keeps a guild from making any team: the roles nobody in it can do
+// (`roles`), or, with all of them there, their levels too far apart
 // (`apart`); null when it can make one.
 /**
- * @param {{ classId: string, classLevel: number }[]} members
+ * @param {(Seater & { classLevel: number })[]} members
  * @param {Content} content
  * @returns {{ roles: Role[], apart: boolean } | null}
  */
 export function guildLacks(members, content) {
   const asked = rules(content).seats.filter(({ classId }) => classId);
-  const roles = asked.filter(({ classId }) => !members.some((one) => one.classId === classId)).map(({ role }) => role);
+  const roles = asked.filter((seat) => !members.some((one) => canTakeSeat(seat, one, content))).map(({ role }) => role);
   if (roles.length > 0) return { roles, apart: false };
   // One of each, all of them near enough.
   /** @param {number} seat @param {number[]} levels @returns {boolean} */
-  const near = (seat, levels) => levelsFit(levels, content) && (seat === asked.length || members.some((one) => one.classId === asked[seat].classId && near(seat + 1, [...levels, one.classLevel])));
+  const near = (seat, levels) => levelsFit(levels, content) && (seat === asked.length || members.some((one) => canTakeSeat(asked[seat], one, content) && near(seat + 1, [...levels, one.classLevel])));
   return near(0, []) ? null : { roles: [], apart: true };
 }
 

@@ -23,12 +23,13 @@ import { characterLook, portraitBox } from './cosmetics.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { squares, square } from './explore-compact.js';
-import { dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
+import { countOf, dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narrate } from './narrator.js';
 import { openProfile } from './profile.js';
 import { say } from './pvp-arena.js';
+import { honorRoad } from './rift-honor.js';
 import { walkScene } from './scenes.js';
 import { playSound } from './sound.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from './state.js';
@@ -303,8 +304,7 @@ export function mountInvasions(container, { params = {} } = {}) {
         'dl',
         { class: 'rift-odds' },
         h('div', {}, h('dt', { text: own.name }), h('dd', { text: own.value })),
-        // Where the limit of either leaves one side the stronger.
-        one.chance !== null && h('div', {}, h('dt', { text: texts.chance }), h('dd', { class: `threat--${one.threat}`, text: say(texts.about, { chance: one.chance }) })),
+        h('div', {}, h('dt', { text: texts.chance }), h('dd', { class: `threat--${one.threat}`, text: say(texts.about, { chance: one.chance }) })),
       ),
       h('p', { class: 'sheet-text', text: own.text }),
       h('h3', { class: 'rift-heading', text: texts.win }),
@@ -426,7 +426,7 @@ export function mountInvasions(container, { params = {} } = {}) {
   const waitingOnes = () => view.history.filter((one) => one.waiting && one.result === 'won');
   const squaresRow = () =>
     squares([
-      square({ id: 'rift-rewards', guide: 'rift-rewards', art: riftShardArt(32), name: view.texts.rewards, value: formatNumber(view.shards), href: REWARDS_PAGE }),
+      square({ id: 'rift-rewards', guide: 'rift-rewards', art: riftShardArt(32), name: view.texts.rewards, value: formatNumber(view.shards), dot: view.honorGifts.waiting > 0, href: REWARDS_PAGE }),
       square({ id: 'rift-fights', art: navArt('walka'), name: t('Walki'), value: view.underway.length > 0 ? say(view.texts.going, { count: view.underway.length }) : '', dot: waitingOnes().length > 0, onClick: historySheet }),
       square({ id: 'rift-rules', art: scrollArt('encyclopedia', 32), name: t('Zasady'), onClick: rulesSheet }),
       view.open && square({ id: 'rift-gate', art: scrollArt('system-orb', 32), name: t('Szczelina'), value: t('otwarta'), onClick: gateSheet }),
@@ -520,6 +520,16 @@ export function mountInvasions(container, { params = {} } = {}) {
     );
   }
 
+  const takeHonor = (button) =>
+    withButton(button, () =>
+      orAgain(async () => {
+        const answer = await call('POST', '/api/invasions/honor');
+        playSound('collect');
+        toast(t('Odebrano: {points}.', { points: countOf(answer.points, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu') }));
+        apply(answer);
+      }),
+    );
+
   function rewardsCard() {
     const { texts, honor, rank, next, share, shards, shop } = view;
     const bar = h('span', { class: 'rift-bar-fill' });
@@ -537,6 +547,7 @@ export function mountInvasions(container, { params = {} } = {}) {
           h('div', { class: 'rift-honor-text' }, h('p', { class: 'rift-honor-rank' }, h('strong', { text: rank.name }), h('span', { text: say(texts.honorCount, { count: honor }) })), h('span', { class: 'rift-bar' }, bar), h('p', { class: 'muted', text: next ? say(texts.toRank, { left: next.honor - honor, rank: next.name }) : texts.topRank })),
         ),
         h('p', { class: 'muted rift-honor-note', text: texts.honorNote }),
+        honorRoad(view, texts, takeHonor),
         h('p', { class: 'rift-purse' }, riftShardArt(32), h('strong', { text: formatNumber(shards) }), h('span', { text: texts.shards })),
         h('ul', { class: 'rift-goods' }, shop.map(goodTile)),
       ),

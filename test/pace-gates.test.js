@@ -40,6 +40,7 @@ const GATES = {
   'a material stitched': [place('tannery'), 'POST', '/api/settlement/tannery/stitch', { key: 'x' }],
   'the scrolls of the Kuźnia': [place('forge'), 'POST', '/api/settlement/forge/scrolls', { count: 0 }],
   'an item reforged to a higher rarity': [place('forge'), 'POST', '/api/settlement/forge/raise', { itemId: 0 }],
+  'an item reforged to a higher level': [place('forge'), 'POST', '/api/settlement/forge/level', { itemId: 0 }],
   'a mug at the Karczma': [place('tavern'), 'POST', '/api/settlement/tavern', {}],
   'a companion hired': [place('tavern'), 'POST', '/api/settlement/hire', { id: 'x' }],
   'the candidates drawn anew': [place('tavern'), 'POST', '/api/settlement/redraw', {}],

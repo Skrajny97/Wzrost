@@ -34,7 +34,6 @@ import {
   labyrinthCharLevel,
   labyrinthDay,
   labyrinthFighters,
-  labyrinthFit,
   labyrinthFoes,
   labyrinthLevel,
   labyrinthLevels,
@@ -98,9 +97,9 @@ function storedState(row, day) {
 }
 
 // Today's Labirynt: the one kept, or a new one with the companions going now
-// and the level halfway between the character's and its class's (not saved until
-// a room is entered). A request
-// of a day already gone for the character (laterPeriod) changes nothing.
+// and the creatures at the character's class level (labyrinthCharLevel; not
+// saved until a room is entered). A request of a day already gone for the
+// character (laterPeriod) changes nothing.
 function todayOf(player, now) {
   const day = labyrinthDay(now, content());
   let stored;
@@ -162,9 +161,8 @@ const REWARDING = ['fight', 'elite', 'treasure', 'guardian'];
 // the blessings taken, a choice waiting (with the merchant's prices), the
 // day's rewards, the level's completion reward while its guardian still
 // gives it, whether the party is still before the place of the defeat
-// (`behind`), the Artefakty waiting in the Skrytka Rdzenia (`waiting`) and
-// the words of the rooms.
-function labyrinthView(player, state, now, waiting = 0) {
+// (`behind`) and the words of the rooms.
+function labyrinthView(player, state, now) {
   const map = labyrinthMap(state.day, state.level, content());
   const reachable = state.over || state.pending ? [] : reachableRooms(map, state.row, state.room);
   const character = engineCharacter(player.row);
@@ -182,9 +180,6 @@ function labyrinthView(player, state, now, waiting = 0) {
   const ahead = state.over ? new Set() : roomsAhead(map, state.row, state.room);
   const monsterIds = [...new Set(foes.flat().flatMap((list) => (list ?? []).map((foe) => foe.monsterId)))];
   const party = { character, equipped, name: player.row.name, companions, trophies: monsterIds.length > 0 ? trophiesFor(player, now, monsterIds) : {}, week: weekFor(player.row, now) };
-  // The Labirynt against this party (labyrinthFit), measured once for the
-  // whole board, as each fight measures it again.
-  if (ahead.size > 0) party.fit = labyrinthFit(state, party, content());
   const dangerSeed = `danger:${state.day}:${player.row.id}`;
   const dangerOf = (row, index, type) => (ahead.has(`${row}:${index}`) ? roomDanger({ state, type, row, room: index, party, seed: dangerSeed }, content()) : null);
   const spentOf = (row, type) => REWARDING.includes(type) && spentRoom(state, state.level, row);
@@ -250,7 +245,6 @@ function labyrinthView(player, state, now, waiting = 0) {
     behind: !state.over && spentRoom(state, state.level, state.row + 1),
     // The Artefakty in the Skrytka Rdzenia, not absorbed yet (940): the page
     // offers to take them there.
-    waiting,
     // After a fight lost: the tries left today to start again, for free.
     reset: state.over === 'fainted' ? { left: resetsLeft(state, content()) } : null,
     rooms: rules().rooms.map((room) => roomView(room.id)),
@@ -258,21 +252,11 @@ function labyrinthView(player, state, now, waiting = 0) {
   };
 }
 
-// The Artefakty waiting in the character's Skrytka Rdzenia (core.js), once
-// the Rdzeń is open: the Labirynt's rewards come at once, room by room, and
-// only these wait for the player, to be absorbed in the Rdzeń (940, the
-// author, 14.11.2026: "powinna być opcja odbioru nagród").
-async function waitingArtifacts(db, row) {
-  if (!coreOf(row).open) return 0;
-  const found = await db.prepare('SELECT COUNT(*) AS count FROM core_artifacts WHERE character_id = ?').bind(row.id).first();
-  return found?.count ?? 0;
-}
-
 export async function getLabyrinth(context) {
   const { player } = await requirePlayer(context);
   requireLabyrinth(player.row);
   const state = todayOf(player, context.now);
-  return json({ labyrinth: labyrinthView(player, state, context.now, await waitingArtifacts(context.env.DB, player.row)) });
+  return json({ labyrinth: labyrinthView(player, state, context.now) });
 }
 
 // POST /api/labyrinth/order {order}: „Co najpierw?” of „Idź dalej sam” (the
@@ -294,8 +278,7 @@ export async function setLabyrinthOrder(context) {
 // The page after a change: the Labirynt and the character as saved.
 async function answer(context, session, extra = {}) {
   const after = await loadPlayer(context.env.DB, session.userId);
-  const waiting = await waitingArtifacts(context.env.DB, after.row);
-  return json({ ...extra, labyrinth: labyrinthView(after, todayOf(after, context.now), context.now, waiting), character: characterView(after, context.now) });
+  return json({ ...extra, labyrinth: labyrinthView(after, todayOf(after, context.now), context.now), character: characterView(after, context.now) });
 }
 
 // A request names the room it enters as the page saw it: the level, the

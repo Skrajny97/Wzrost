@@ -3,7 +3,7 @@
   "title": "Wieże Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strengthByLevel", "strength", "group", "perFighter", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
+  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strengthByLevel", "strength", "group", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
   "properties": {
     "$comment": { "type": "string" },
     "towers": {
@@ -60,13 +60,17 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["points", "tail"],
-      "description": "Siła Systemu na piętrze, mnożnik obrażeń i HP stworów (1397 C, krzywa C).",
+      "description": "Siła Systemu na piętrze, mnożnik obrażeń i HP stworów (1397 C, krzywa C), osobna dla każdej wieży, a w niej ta sama dla każdego, kto wchodzi.",
       "properties": {
         "points": {
-          "type": "array",
-          "minItems": 1,
-          "description": "Punkty [piętro, siła], piętra rosnąco, siła nie maleje; między nimi log-liniowo, przed pierwszym jak w pierwszym.",
-          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "exclusiveMinimum": 0 }] }
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["solo", "party"],
+          "description": "Według id wieży (towers) punkty [piętro, siła], piętra rosnąco, siła nie maleje; między nimi log-liniowo, przed pierwszym jak w pierwszym. W Wieży Przymierzy (party) większa niż na tym samym piętrze Wieży Solo, bo nikt nie wchodzi tam sam.",
+          "properties": {
+            "solo": { "$ref": "#/definitions/floorPoints" },
+            "party": { "$ref": "#/definitions/floorPoints" }
+          }
         },
         "tail": { "type": "number", "minimum": 0, "description": "O tyle siła rośnie z każdym piętrem za ostatnim punktem (0,005: ×1,005 na piętro)." }
       }
@@ -81,7 +85,6 @@
         "reference": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Stwór miary (zwykły stwór z monsters.json)." }
       }
     },
-    "perFighter": { "type": "number", "minimum": 0, "description": "W Wieży Przymierzy stwory są najwyżej o tyle silniejsze z każdym walczącym obok postaci: o tyle, gdy ma co najmniej Moc postaci, a słabszy w proporcji do swojej Mocy (#435; 1400 B: 0,5, czyli 1,5 raza przy dwóch równych walczących i 2 razy przy trzech)." },
     "open": {
       "type": "object",
       "additionalProperties": false,
@@ -194,6 +197,11 @@
     }
   },
   "definitions": {
+    "floorPoints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "exclusiveMinimum": 0 }] }
+    },
     "variants": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
     "sureItems": {
       "type": "object",

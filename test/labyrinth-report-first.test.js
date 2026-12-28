@@ -53,7 +53,6 @@ const view = (fields) => ({
   blessings: [],
   pending: null,
   gains: { xp: 0, gold: 0, shards: 0, artifacts: 0 },
-  waiting: 0,
   reset: null,
   rooms,
   ...fields,
@@ -70,7 +69,6 @@ const secondLevel = () =>
     path: [],
     pending: { kind: 'blessing', from: 'guardian', choices: [blessing('might', 'Moc Systemu'), blessing('mist', 'Mgła'), blessing('care', 'Opieka')] },
     gains: { xp: 0, gold: 0, shards: 0, artifacts: 1 },
-    waiting: 1,
   });
 const guardianWon = () => ({
   room: {
@@ -78,7 +76,7 @@ const guardianWon = () => ({
     won: true,
     gains: { xp: 0, gold: 0, shards: 0 },
     artifact: { name: 'Mały Artefakt ziemi', element: 'earth', color: '#9c7a4a', rarityColor: '#5aa0e0', rarityName: 'rzadki' },
-    lines: ['Strażnik zostawia Artefakt: Mały Artefakt ziemi. Czeka w Skrytce Rdzenia.', 'Poziom 1 zdobyty.'],
+    lines: ['Strażnik zostawia Artefakt: Mały Artefakt ziemi. Trafił już do Rdzenia.', 'Poziom 1 zdobyty.'],
     reportId: REPORT_ID,
     over: null,
   },
@@ -195,6 +193,30 @@ describe('the sheet', () => {
     dialog.dispatchEvent({ type: 'close' });
     assert.equal(dialog.textContent, '');
   });
+});
+
+describe('the way out of the board', () => {
+  // The author, 28.12.2026: once all was done, „Wyjdź” led to the last tab, and
+  // Postać's „Powrót” back to the board, so there was no way out of the two; and
+  // „Odbierz Artefakty” spoke of taking what was in the Rdzeń already.
+  const gains = { xp: 500, gold: 90, shards: 4, artifacts: 1 };
+  for (const [state_, fields] of [
+    ['on the way', {}],
+    ['a fight lost', { over: 'fainted', reachable: [], reset: { left: 1 } }],
+    ['all of it done', { level: 4, levels: levels(4), over: 'done', reachable: [] }],
+  ]) {
+    test(`${state_}: every „Wyjdź” leads to the Sala prób, and nothing offers to take the Artefakty`, async () => {
+      answers = { 'GET /api/labyrinth': () => ({ labyrinth: view({ gains, ...fields }) }) };
+      const navigated = [];
+      const { screen } = await board(navigated);
+      const out = buttons(screen, 'Wyjdź');
+      assert.equal(out.length, fields.over ? 2 : 1);
+      out.forEach((button) => button.click());
+      assert.deepEqual(navigated, out.map(() => '#/osada/trial-hall/labyrinth'));
+      assert.ok(!screen.textContent.includes('Odbierz'), screen.textContent);
+      assert.ok(screen.textContent.includes('Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.'));
+    });
+  }
 });
 
 describe("the Labirynt's fights with their report first", () => {

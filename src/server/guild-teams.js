@@ -32,6 +32,7 @@
 
 import {
   bossHp,
+  canTakeSeat,
   classNameOf,
   guildLacks,
   heartFight,
@@ -127,7 +128,7 @@ function teamsFrom([teams, people, asking, trips]) {
     // Never, as whoever leaves the guild leaves its team (teamsRemoval).
     if (own.length === 0) return [];
     const went = trips.results.filter((one) => one.team_id === team.id);
-    const seats = teamSeats(own.map((one) => one.class_id), content()) ?? teamRules().seats.map(() => null);
+    const seats = teamSeats(classesOf(own), content()) ?? teamRules().seats.map(() => null);
     return {
       ...team,
       people: own,
@@ -142,7 +143,9 @@ function teamsFrom([teams, people, asking, trips]) {
 const teamsOf = async (db, guildId, week) => teamsFrom(await db.batch(teamReads(db, guildId, week)));
 // How many of the week's trips did the guild's deed, of teams gone since too.
 const deedsDone = (trips) => trips.filter((one) => one.place >= OWN && one.state === 'home' && one.deed === 'guild').length;
-const classesOf = (people) => people.map((one) => one.class_id);
+// Its class and the form it has now, which say what it can do in a team.
+const classOf = (one) => ({ classId: one.class_id, evolution: one.evolution });
+const classesOf = (people) => people.map(classOf);
 const leaderOf = (team) => team.people.find((one) => one.character_id === team.leader_id) ?? team.people[0];
 const passed = (map, team) => team.done >= map.road.places.length;
 const wentOn = (team, day) => team.trips.some((one) => one.day === day && one.place !== HEART);
@@ -152,7 +155,7 @@ const wentOn = (team, day) => team.trips.some((one) => one.day === day && one.pl
 // to each of the others', who may have grown apart themselves.
 function shutTo(team, one) {
   if (team.people.some((other) => other.user_id === one.user_id)) return 'account';
-  if (seatFor(classesOf(team.people), one.class_id, content()) < 0) return 'noSeat';
+  if (seatFor(classesOf(team.people), classOf(one), content()) < 0) return 'noSeat';
   return team.people.every((other) => levelsFit([other.class_level, one.class_level], content())) ? null : 'levels';
 }
 
@@ -201,7 +204,7 @@ async function roadOfWeek(db, guild, now) {
       db.prepare("SELECT id, state FROM guild_fives WHERE map_id = ? AND team_id IS NULL AND state <> 'home' ORDER BY id").bind(map.id),
       db
         .prepare(
-          `SELECT s.five_id, s.character_id, s.user_id, s.sat_at, c.class_id, c.class_level FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
+          `SELECT s.five_id, s.character_id, s.user_id, s.sat_at, c.class_id, c.class_level, c.evolution FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
            JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at JOIN guild_members g ON g.character_id = c.id AND g.guild_id = f.guild_id
            WHERE f.map_id = ? AND f.team_id IS NULL AND f.state <> 'home' AND s.character_id NOT IN (SELECT character_id FROM guild_team_members) ORDER BY s.sat_at, s.character_id`,
         )
@@ -490,7 +493,7 @@ export const teamsRemoval = (db, characters, binds) => [
 
 // The guild's week and its teams with everything due done, read in one go, and
 // once more only when something was due or the week had no road yet: the
-// characters in the guild by their classes (`roster`), the people of the
+// characters in the guild by their classes and forms (`roster`), the people of the
 // character's own trip on its way and of the strikes at the Serce (`struck`),
 // and with `chests` its chests, whatever its guild now (guild-map.js).
 async function weekOf(db, row, guild, now, { chests = false, way = false } = {}) {
@@ -500,7 +503,7 @@ async function weekOf(db, row, guild, now, { chests = false, way = false } = {})
     db.batch([
       ...dueReads(db, now, guild.id),
       db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guild.id, week),
-      db.prepare('SELECT c.id, c.class_id, c.class_level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ?').bind(guild.id),
+      db.prepare('SELECT c.id, c.class_id, c.class_level, c.evolution FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ?').bind(guild.id),
       db
         .prepare(
           `SELECT s.five_id, s.character_id, s.vote, s.claimed_at, s.reward, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution, c.cosmetics
@@ -565,7 +568,7 @@ function whyShut(code, one = null) {
   return refused(one && code === 'noSeat' ? 'noSeatFor' : one && code === 'account' ? 'accountOf' : code, one ? { name: one.name } : {});
 }
 const bandWords = () => ({ spread: rules().band.spread, above: rules().band.highSpread.above, highSpread: rules().band.highSpread.spread });
-const asSeat = (row) => ({ character_id: row.id, user_id: row.user_id, class_id: row.class_id, class_level: row.class_level, name: row.name });
+const asSeat = (row) => ({ character_id: row.id, user_id: row.user_id, class_id: row.class_id, class_level: row.class_level, evolution: row.evolution, name: row.name });
 
 // POST /api/guild/team/found: a team of its own, which it leads.
 export const foundTeam = (context) =>
@@ -573,7 +576,7 @@ export const foundTeam = (context) =>
     context,
     ({ own, roster, row, db, guild, now }) => {
       if (own) throw refused('inTeam');
-      const lacks = guildLacks(roster.map((one) => ({ classId: one.class_id, classLevel: one.class_level })), content());
+      const lacks = guildLacks(roster.map((one) => ({ ...classOf(one), classLevel: one.class_level })), content());
       if (lacks) throw new ApiError(409, 'small', smallText(lacks));
       return [
         db.prepare('INSERT INTO guild_teams (guild_id, leader_id, created_at, due_at) VALUES (?, ?, ?, ?)').bind(guild.id, row.id, now, teamDue(now)),
@@ -757,7 +760,7 @@ function teamView(map, team, row, mine) {
     done: team.done,
     passed: passed(map, team),
     ...(team.away && { backAt: team.away.back_at }),
-    ...(mine && { seat: shut ? -1 : seatFor(classesOf(team.people), row.class_id, content()), shut: shut === 'levels' ? (levels.from < row.class_level ? 'low' : 'high') : shut, asked: team.asking.some((one) => one.character_id === row.id) }),
+    ...(mine && { seat: shut ? -1 : seatFor(classesOf(team.people), classOf(row), content()), shut: shut === 'levels' ? (levels.from < row.class_level ? 'low' : 'high') : shut, asked: team.asking.some((one) => one.character_id === row.id) }),
   };
 }
 
@@ -851,7 +854,7 @@ async function smallView(db, { roster }, row, guild, lacks) {
   const add = (list) => {
     for (const one of list) if (!people.some((other) => other.character_id === one.id) && shutTo({ people }, { ...one, character_id: one.id }) === null) people.push({ ...one, character_id: one.id });
   };
-  for (const { classId } of teamRules().seats) if (classId && !people.some((one) => one.class_id === classId)) add(near.filter((one) => one.class_id === classId).slice(0, 1));
+  for (const seat of teamRules().seats) if (seat.classId && !people.some((one) => canTakeSeat(seat, classOf(one), content()))) add(near.filter((one) => canTakeSeat(seat, classOf(one), content())).slice(0, 1));
   add(near);
   const { results } = await db.prepare('SELECT id AS character_id, name, class_level, class_id, appearance, skin, evolution, cosmetics FROM characters WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(people.map((one) => one.character_id))).all();
   const seats = teamSeats(classesOf(people), content()).map((at) => (at === null ? null : personView(results.find((one) => one.character_id === people[at].character_id), row)));
@@ -897,7 +900,7 @@ export async function teamsPage(db, player, guild, now) {
   const week = { ...(await weekOf(db, row, guild, now, { chests: true, way: true })), now };
   const { map, date, teams, roster, won, great, road } = week;
   const own = ownTeam(teams, row);
-  const lacks = own || map.heart ? null : guildLacks(roster.map((one) => ({ classId: one.class_id, classLevel: one.class_level })), content());
+  const lacks = own || map.heart ? null : guildLacks(roster.map((one) => ({ ...classOf(one), classLevel: one.class_level })), content());
   const land = content().regionsById[map.land_id];
   const complete = teams.filter((team) => teamLacks(classesOf(team.people), content()).length === 0).length;
   const percent = numberText(Math.round((1000 * teamRules().heart.deed) / Math.max(1, complete)) / 10);

@@ -9,6 +9,7 @@
 // with him, and the Bractwo Kowali's reputation lowers his gold prices.
 // The numbers are in data/settlement.json (`forge`).
 
+import { budget, weaponDamage } from './formulas.js';
 import { affixShare, affixValue } from './items.js';
 import { standingOf } from './settlement.js';
 
@@ -108,4 +109,66 @@ export function raiseRarity(item, rng, content) {
   const affix = rng.weighted(pool);
   affixes.push({ id: affix.id, kind, stat: affix.stat, value: affixValue(affix.stat, share, tuning) });
   return { ...item, rarity: next.id, affixes, raised: true };
+}
+
+// --- The level of an item ----------------------------------------------------
+
+// Raising an item's level to its owner's (players' proposal the author passed on,
+// 28.12.2026: „mądra propozycja mechaniki pewnej”): once per item, as with the
+// rarity, for gold and materials of its rarity by how many levels it goes up.
+
+// What raising `item` to `level` takes, or why it cannot be raised: `reason` is
+// "leveled" (once per item) or "level" (it is there already). Gold by the levels it
+// goes up, the level it comes to and its rarity, and a piece of materials of its own
+// rarity for every few of them.
+/**
+ * @param {Item} item
+ * @param {number} level
+ * @param {number} reputation
+ * @param {Content} content
+ */
+export function levelOffer(item, level, reputation, content) {
+  if (item.leveled) return { reason: 'leveled' };
+  const up = level - item.level;
+  if (up <= 0) return { reason: 'level' };
+  const { goldPerLevel, levelsPerPiece } = content.settlement.forge.level;
+  return { to: level, gold: Math.round(goldPerLevel * level * up * content.raritiesById[item.rarity].sell * (1 - forgeDiscount(reputation, content))), materials: Math.ceil(up / levelsPerPiece), material: item.rarity };
+}
+
+// An item as it would be at `level`: what follows the level grows as it does for a new
+// find, the bonus its base drew stays the same number, and its rarity, affixes,
+// upgrade, stars, gems and element stay. No number of it ever falls. `leveled`: that it
+// was raised, with the level it had and the upgrades and stars paid at that level, whose
+// gold a sale gives back as it was paid (sellPrice).
+/**
+ * @param {Item} item
+ * @param {number} level
+ * @param {Content} content
+ * @returns {Item}
+ */
+export function raiseLevel(item, level, content) {
+  const base = content.basesById[item.base];
+  const tuning = content.balance.items;
+  const plain = content.rarities[0].budget;
+  /** @param {number} at The numbers of the base alone at a level. */
+  const numbers = (at) => {
+    const share = budget(at, plain, content.balance);
+    if (base.kind === 'weapon') {
+      const average = weaponDamage(share, base.damageFactor, content.balance);
+      return { min: Math.max(1, Math.round(average * (1 - base.variance))), max: Math.round(average * (1 + base.variance)) };
+    }
+    const value = Math.max(1, Math.round(base.kind === 'armor' ? share * tuning.armorPerBudget * base.armorFactor : share * tuning.statPerBudget * base.statFactor));
+    return { min: value, max: value };
+  };
+  const [before, after] = [numbers(item.level), numbers(level)];
+  const [old, next] = [affixShare(item.level, item.rarity, content), affixShare(level, item.rarity, content)];
+  return {
+    ...item,
+    level,
+    ...(item.damage && { damage: { min: item.damage.min + after.min - before.min, max: item.damage.max + after.max - before.max } }),
+    ...(item.armor !== undefined && { armor: item.armor + after.min - before.min }),
+    ...(item.implicit && { implicit: { ...item.implicit, value: item.implicit.value + after.min - before.min } }),
+    affixes: item.affixes.map((/** @type {Affix} */ affix) => ({ ...affix, value: Math.max(affix.value, affix.value + affixValue(affix.stat, next, tuning) - affixValue(affix.stat, old, tuning)) })),
+    leveled: { level: item.level, upgrade: item.upgrade ?? 0, stars: item.stars ?? 0 },
+  };
 }

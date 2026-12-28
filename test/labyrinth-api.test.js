@@ -87,11 +87,11 @@ describe('the Labirynt Systemu through the API', () => {
     for (const row of labyrinth.map.slice(0, -1)) assert.ok(row.length >= 2 && row.length <= 3);
     assert.ok(labyrinth.map[0].every((room) => room.type === 'fight'));
     assert.deepEqual(labyrinth.reachable, labyrinth.map[0].map((_, index) => index));
-    // The creatures of the rooms that can be entered are named, halfway
-    // between the character's level (30) and its class level (50): the
-    // author, 13.11.2026.
-    assert.equal(labyrinth.charLevel, 40);
-    assert.ok(labyrinth.map[0].every((room) => room.foes.length > 0 && room.foes.every((foe) => foe.level === 40)));
+    // The creatures of the rooms that can be entered are named, at the
+    // character's class level (50), not at its own (30): the author,
+    // 28.12.2026.
+    assert.equal(labyrinth.charLevel, 50);
+    assert.ok(labyrinth.map[0].every((room) => room.foes.length > 0 && room.foes.every((foe) => foe.level === 50)));
     // At the entrance every fight of the level has its danger against the
     // party (899 A), the other rooms none; the elites and the treasures
     // show the level's Odłamki.
@@ -110,12 +110,12 @@ describe('the Labirynt Systemu through the API', () => {
     assert.deepEqual(labyrinth.map.map((row) => row.map((room) => room.type)), labyrinthMap(today(), 1, content).rows.map((row) => row.map((room) => room.type)));
     const unlock = content.unlocks.find((one) => one.id === 'labyrinth');
     assert.equal(unlock.level, 30);
-    // With the class below the character, halfway too, rounded down; a
-    // Labirynt not yet entered follows the levels of now.
+    // With the class below the character, at the class's too; a Labirynt not
+    // yet entered follows the class level of now.
     await set('class_level = 21');
     const lower = await get();
-    assert.equal(lower.charLevel, 25);
-    assert.ok(lower.map[0].every((room) => room.foes.every((foe) => foe.level === 25)));
+    assert.equal(lower.charLevel, 21);
+    assert.ok(lower.map[0].every((room) => room.foes.every((foe) => foe.level === 21)));
   });
 
   test('a fight in the first row: its report at once, the HP carried on, the XP and gold given; only rooms the room leads to', async () => {
@@ -313,8 +313,6 @@ describe('the Labirynt Systemu through the API', () => {
 
   test('the guardian: an Artefakt into the Skrytka, the Rdzeń open, a choice of three blessings, then the next level', async () => {
     await makeClimber(await db(), (await (await db()).prepare('SELECT id FROM characters').first()).id);
-    // Nothing waits in the Skrytka while the Rdzeń is shut (940).
-    assert.equal((await get()).waiting, 0);
     const last = content.labyrinth.map.rows;
     const map = labyrinthMap(today(), 1, content);
     await set('labyrinth = ?', JSON.stringify(stateOf({ row: last - 1, room: 0, path: Array(last).fill(0), charLevel: 30 })));
@@ -346,13 +344,11 @@ describe('the Labirynt Systemu through the API', () => {
     // It keeps the place in its rarity's range it drew (16.12.2026).
     const { roll } = JSON.parse(rows.results[0].data);
     assert.ok(roll >= 0 && roll <= 1 && Math.round(roll * 100) / 100 === roll, String(roll));
-    // The Artefakt waits in the Skrytka, and the page says so (940); absorbed
-    // in the Rdzeń, it waits no more.
-    assert.equal(won.labyrinth.waiting, 1);
-    assert.equal((await get()).waiting, 1);
+    // The Artefakt is in the Rdzeń at once, so the Labirynt speaks of nothing to
+    // take there (the author, 28.12.2026).
+    assert.ok(!('waiting' in won.labyrinth) && !('waiting' in (await get())));
     const stored = (await call('GET', '/api/core', { cookie })).data.core.stored[0];
     assert.equal((await call('POST', '/api/core/absorb', { cookie, body: { id: stored.id } })).status, 200);
-    assert.equal((await get()).waiting, 0);
     // No room before the choice; then the blessing is the day's.
     assert.equal((await enter({ level: 2, row: 0, room: 0 })).data.error.code, 'choice_waiting');
     assert.equal((await call('POST', '/api/labyrinth/blessing', { cookie, body: { id: 'none' } })).data.error.code, 'no_blessing');

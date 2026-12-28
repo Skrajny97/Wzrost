@@ -7,14 +7,19 @@
 // trade has its own.
 
 import {
+  canUse,
   createRng,
   forgeDiscount,
   forgeTopRarity,
+  gearKey,
   heldOfRarity,
   itemName,
   piecesOfRarity,
   laterPeriod,
   questPeriod,
+  itemLines,
+  levelOffer,
+  raiseLevel,
   raiseOffer,
   raiseRarity,
   rarityNeedView,
@@ -22,7 +27,7 @@ import {
   tradePoints,
   tradeView,
 } from '../engine/index.js';
-import { characterView, loadPlayer, requirePlayer, requireUnworn, settlementBoard } from './characters.js';
+import { characterView, loadPlayer, powerCounter, requirePlayer, requireUnworn, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
 import { toHex } from './encoding.js';
@@ -67,7 +72,8 @@ function osada(after, now) {
 // What the page needs: the scroll's price and the ones left today, the
 // highest rarity the relation lets him reach, the Bractwo's discount, and
 // for each item, worn, worn by a hired companion (since 1.12.2026) or in
-// the bag (serviceItems), what raising it takes or why it cannot be raised.
+// the bag (serviceItems), what raising it takes or why it cannot be raised,
+// and what the raise of its level takes (`up`), where it can be done.
 export function forgeView(player, stored, now) {
   const { row } = player;
   const relation = stored.relations?.[forge().resident] ?? 0;
@@ -94,6 +100,10 @@ export function forgeView(player, stored, now) {
       // The pieces of the item's rarity the character holds in all and
       // those the raise would take, as at the Zaklinaczka (rarityNeedView).
       const need = offer.material && rarityNeedView(materials, { rarity: offer.material, count: offer.materials }, content());
+      // The raise of its level to the character's (its numbers before and after
+      // come when the item is opened: levelNumbers).
+      const up = levelOffer(item, row.level, reputation, content());
+      const pieces = up.to && rarityNeedView(materials, { rarity: up.material, count: up.materials }, content());
       return {
         id: item.id,
         name: itemName(item, content()),
@@ -105,6 +115,10 @@ export function forgeView(player, stored, now) {
         ...(offer.material && { materialName: content().raritiesById[offer.material].name }),
         ...(offer.top && { topName: content().raritiesById[offer.top].name }),
         ...(need && { have: need.have, takes: need.takes }),
+        level: item.level,
+        ...(up.to && {
+          up: { ...up, materialName: content().raritiesById[up.material].name, have: pieces.have, takes: pieces.takes },
+        }),
       };
     }),
   };
@@ -148,18 +162,48 @@ export async function buyScrolls(context) {
   return json({ bought: { count: body.count, gold, points, kind: steady ? 'steady' : 'ward' }, settlement: osada(after, context.now), character: characterView(after, context.now) });
 }
 
-// What raising `item` takes (raiseOffer, at the relation with the smith and
-// the Bractwo's reputation in the Osada `stored`), with the pieces of
+// The smith's two works on an item, each once on it: a rarity up (raiseRarity)
+// and the raise of its level to the character's (raiseLevel; the players'
+// proposal, 3762-A, 28.12.2026). `offer`: what it takes, or the `reason` it
+// cannot be done; `refusals`: the words for each reason; `work`: the item after
+// it; `fields`: what of the item it changes, `mark` among them, the sign that it
+// was done; `told`: the work as the page shows it, under `answer`.
+const RARITY = {
+  answer: 'raised',
+  mark: 'raised',
+  fields: ['rarity', 'affixes', 'raised'],
+  offer: (item, row, relation, reputation) => raiseOffer(item, relation, reputation, content()),
+  refusals: {
+    raised: () => 'Ten przedmiot kowal już raz przekuł.',
+    top: () => 'Wyżej tej rzadkości już nie ma.',
+    relation: ({ top }) => `Na razie kowal przekuwa przedmioty najwyżej do rzadkości „${content().raritiesById[top].name}”. Lepsza relacja z nim pozwoli iść wyżej.`,
+  },
+  work: (item, offer, roll) => raiseRarity(item, createRng(roll), content()),
+  told: (before, after) => ({ before: before.rarity, beforeName: content().raritiesById[before.rarity].name, after: after.rarity, afterName: content().raritiesById[after.rarity].name }),
+};
+const LEVEL = {
+  answer: 'leveled',
+  mark: 'leveled',
+  fields: ['level', 'damage', 'armor', 'implicit', 'affixes', 'leveled'],
+  offer: (item, row, relation, reputation) => levelOffer(item, row.level, reputation, content()),
+  refusals: {
+    leveled: () => 'Ten przedmiot kowal już raz przekuł na wyższy poziom.',
+    level: () => 'Ten przedmiot nie ma niższego poziomu niż Ty.',
+  },
+  work: (item, offer) => raiseLevel(item, offer.to, content()),
+  told: (before, after) => ({ before: before.level, after: after.level }),
+};
+
+// What a work on `item` takes (at the relation with the smith and the
+// Bractwo's reputation in the Osada `stored`), with the pieces of
 // materials it would take, the most plentiful first, those the character
 // lacks from the Skrzynia Konta (`hand`, goodsAtHand); or why it cannot be
-// raised now, in his words, as for any item.
-async function raiseTerms(db, stored, found, item, now) {
+// done now, in his words, as for any item.
+async function workTerms(db, work, stored, found, item, now) {
   const relation = stored.relations?.[forge().resident] ?? 0;
   const reputation = perksBy(stored)[forge().brotherhood] ?? 0;
-  const offer = raiseOffer(item, relation, reputation, content());
-  if (offer.reason === 'raised') throw new ApiError(409, 'raised', 'Ten przedmiot kowal już raz przekuł.');
-  if (offer.reason === 'top') throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');
-  if (offer.reason === 'relation') throw new ApiError(409, 'relation', `Na razie kowal przekuwa przedmioty najwyżej do rzadkości „${content().raritiesById[offer.top].name}”. Lepsza relacja z nim pozwoli iść wyżej.`);
+  const offer = work.offer(item, found.row, relation, reputation);
+  if (offer.reason) throw new ApiError(409, offer.reason, work.refusals[offer.reason](offer));
   const hand = await goodsAtHand(db, found, wantOfRarity({ rarity: offer.material, count: offer.materials }), now);
   const { row } = hand.player;
   const materials = JSON.parse(row.materials ?? '{}');
@@ -180,52 +224,45 @@ export function requireNoChoice(stored, player, id) {
   if (pendingOf(stored, player.items)?.item.id === id) throw new ApiError(409, 'choose_first', 'Najpierw wybierz afiks z poprzedniego zaklęcia.');
 }
 
-// The raise as the page shows it: the item (by its id in the lists) and its
-// rarity before and after, the gold and the points of the relation and the
-// reputation it gave.
-const raisedView = (id, before, after, gold, points) => ({
-  itemId: id,
-  name: itemName(after, content()),
-  before: before.rarity,
-  beforeName: content().raritiesById[before.rarity].name,
-  after: after.rarity,
-  afterName: content().raritiesById[after.rarity].name,
-  gold,
-  points,
-});
+// A work done, as the page shows it: the item (by its id in the lists), what it
+// changed, the gold and the points of the relation and the reputation it gave.
+const doneView = (work, id, before, after, gold, points) => ({ itemId: id, name: itemName(after, content()), ...work.told(before, after), gold, points });
 
-// POST /api/settlement/forge/raise { itemId }: one rarity up, once per item,
-// for gold and pieces of materials of the item's rarity, any of them added
-// up, the most plentiful material first (piecesOfRarity in the engine). A
-// worn item waits for the return from an exploration. With
-// { companionId, slot } in place of the item, the one a hired companion
-// wears (raiseOnCompanion).
-export async function raiseAtForge(context) {
+// POST /api/settlement/forge/raise and /api/settlement/forge/level { itemId }:
+// one of his works on an item of the character's, for gold and pieces of
+// materials of the item's rarity, any of them added up, the most plentiful
+// material first (piecesOfRarity in the engine). A worn item waits for the
+// return from an exploration. With { companionId, slot } in place of the item,
+// the one a hired companion wears (workOnCompanion).
+export const raiseAtForge = (context) => workAtForge(context, RARITY);
+export const levelAtForge = (context) => workAtForge(context, LEVEL);
+
+async function workAtForge(context, work) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row, 'forge');
   const body = await readJson(context.request);
-  if (body.companionId !== undefined) return raiseOnCompanion(context, session, player, body);
-  const item = player.items.find((candidate) => String(candidate.id) === String(body.itemId));
-  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
+  if (body.companionId !== undefined) return workOnCompanion(context, work, session, player, body);
+  const item = ownItem(player, body.itemId);
   requireUnworn(player, item, context.now);
   const stored = settlementOf(row);
   requireNoChoice(stored, player, item.id);
   const db = context.env.DB;
-  const { offer, taken, hand } = await raiseTerms(db, stored, player, item, context.now);
+  const { offer, taken, hand } = await workTerms(db, work, stored, player, item, context.now);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const raised = raiseRarity(item, createRng(roll), content());
+  const done = work.work(item, offer, roll);
   const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
   const pay = takenOff('materials', taken);
+  const fields = work.fields.filter((field) => done[field] !== undefined);
   // As at the Zaklinaczka: the item changes only if it and the character are
-  // as seen here, and the payment only if this raise was saved.
+  // as seen here, and the payment only if this work was saved.
   await hand.run([
     db
       .prepare(
-        `UPDATE items SET data = json_set(data, '$.rarity', ?, '$.affixes', json(?), '$.raised', json('true'), '$.lastRoll', ?)
-         WHERE id = ? AND character_id = ? AND json_extract(data, '$.raised') IS NULL AND (SELECT version FROM characters WHERE id = ?) = ?`,
+        `UPDATE items SET data = json_set(data, ${fields.map((field) => `'$.${field}', json(?)`).join(', ')}, '$.lastRoll', ?)
+         WHERE id = ? AND character_id = ? AND json_extract(data, '$.${work.mark}') IS NULL AND (SELECT version FROM characters WHERE id = ?) = ?`,
       )
-      .bind(raised.rarity, JSON.stringify(raised.affixes), roll, item.id, row.id, row.id, row.version),
+      .bind(...fields.map((field) => JSON.stringify(done[field])), roll, item.id, row.id, row.id, row.version),
     db
       .prepare(
         `UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1
@@ -236,41 +273,64 @@ export async function raiseAtForge(context) {
   ], changed);
   const after = await loadPlayer(db, session.userId);
   const saved = after.items.find((candidate) => candidate.id === item.id);
-  if (saved?.lastRoll !== roll || saved.rarity !== raised.rarity) throw changed();
-  return json({ ...hand.told, raised: raisedView(saved.id, item, saved, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+  if (saved?.lastRoll !== roll || !saved[work.mark]) throw changed();
+  return json({ ...hand.told, [work.answer]: doneView(work, saved.id, item, saved, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
 }
 
-// The raise of the item a hired companion wears (gracz (poz. 213),
+function ownItem(player, id) {
+  const item = player.items.find((candidate) => String(candidate.id) === String(id));
+  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
+  return item;
+}
+
+// The same on the item a hired companion wears (gracz (poz. 213),
 // 1.12.2026: „możliwość ulepszania zaklinania przedmiotów prosto z
-// ekwipunku towarzyszy”), by the rules of the character's own items: once
-// per item, up to the rarity the relation with the smith allows, for the
-// same gold and materials, not while the Zaklinaczka's affixes wait for a
-// choice on it, with the relation's and the reputation's growth. While the
-// companion is away on an exploration it waits, as at the Kowadło on its
-// page; one in the Kwatery is served also while the character explores.
-// The item, kept in the Osada's record, and the payment are saved in one
-// statement, only while the character is as read, so two taps at once make
-// and pay one raise.
-async function raiseOnCompanion(context, session, player, body) {
+// ekwipunku towarzyszy”), by the rules of the character's own items: each work
+// once per item, for the same gold and materials, not while the Zaklinaczka's
+// affixes wait for a choice on it, with the relation's and the reputation's
+// growth. While the companion is away on an exploration it waits, as at the
+// Kowadło on its page; one in the Kwatery is served also while the character
+// explores. The item, kept in the Osada's record, and the payment are saved in
+// one statement, only while the character is as read, so two taps at once make
+// and pay one work.
+async function workOnCompanion(context, work, session, player, body) {
   const { row } = player;
   const stored = settlementOf(row);
   const { companion, slot, item, id } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
   requireNoChoice(stored, player, id);
   const db = context.env.DB;
-  const { offer, taken, hand } = await raiseTerms(db, stored, player, item, context.now);
+  const { offer, taken, hand } = await workTerms(db, work, stored, player, item, context.now);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const raised = { ...raiseRarity(item, createRng(roll), content()), lastRoll: roll };
+  const done = { ...work.work(item, offer, roll), lastRoll: roll };
   const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
   const pay = takenOff('materials', taken);
-  const saved = JSON.stringify(companionChanged(next, companion, slot, raised));
+  const saved = JSON.stringify(companionChanged(next, companion, slot, done));
   const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
       .bind(offer.gold, saved, ...pay.binds, row.id, row.version, offer.gold, ...pay.enoughBinds),
-    ...settingFollows(db, row, companion.id, slot, item, raised, saved),
+    ...settingFollows(db, row, companion.id, slot, item, done, saved),
   ], changed);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
-  return json({ ...hand.told, raised: raisedView(id, item, raised, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+  return json({ ...hand.told, [work.answer]: doneView(work, id, item, done, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+}
+
+// GET /api/settlement/forge/level?itemId= (or companionId and slot): the
+// numbers of an item as it is and raised to the character's level, for his
+// window; and for the simplified mode the item's Moc with them, where whoever
+// wears it can (powerCounter): after the raise, and by how much it grows.
+export async function levelNumbers(context) {
+  const { player } = await requirePlayer(context);
+  requireOpen(player.row, 'forge');
+  const asked = Object.fromEntries(new URL(context.request.url).searchParams);
+  const who = asked.companionId ?? 'me';
+  const item = who === 'me' ? ownItem(player, asked.itemId) : companionItemOf(settlementOf(player.row), asked).item;
+  const raised = raiseLevel(item, Math.max(item.level, player.row.level), content());
+  const [was, will] = [item, raised].map((one) => itemLines(one, content()));
+  const key = gearKey(player.row.class_id, player.row.evolution, content());
+  const counter = who !== 'me' || canUse(item.base, key, content(), player.row.class_level) ? powerCounter(player, who) : null;
+  const [before, after] = counter ? [item, raised].map((one) => counter.of(one).item) : [];
+  return json({ lines: was.map((line, index) => ({ label: line.label, was: line.text, will: will[index].text })), ...(counter && { power: { item: after, change: after - before } }) });
 }
