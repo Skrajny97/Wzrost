@@ -2909,6 +2909,10 @@
     "0.8.99": {
       "title": "Version 0.8.99",
       "body": "- The guild Forum in the Council Hall: announcements, guides and talks in one place, and you can answer under every topic.\n- The Old Camp waits in the System Shop for 500 System Points. It brings back the old boards of the Camp, the Stronghold, the Settlement and the guild's fort, with your House in the Camp too.\n- Stars at the Enchantress: each failed try raises the chance of the next one, until the star is set.\n- The Greenhouse shows that its herbs wait to be collected: “Collect” over the building and a dot on the Camp.\n- The dish you picked, unfolded lists and the slider of the skipped time no longer go back by themselves."
+    },
+    "0.8.100": {
+      "title": "Version 0.8.100",
+      "body": "- Gifts in the Settlement: you can also give what lies in the Account Chest, without taking it out.\n- Guild: the newest announcement opens by itself when you enter the guild's fort, and then stays on a card above the board.\n- Guild chat: it now has only players' messages. You will find the System's entries in the new Chronicle in the Council Hall."
     }
   }
 }

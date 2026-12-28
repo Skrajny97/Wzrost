@@ -67,6 +67,7 @@ import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, tha
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { setGuildCrest } from './guild-crest.js';
 import { describeCharacter, describeGuild } from './descriptions.js';
+import { readChronicle, trimChronicles } from './guild-chronicle.js';
 import { getGuildTodo } from './guild-todo.js';
 import { answerForum, closeForumTopic, deleteForumPost, deleteForumTopic, editForumPost, listForum, openForumTopic, pinForumTopic, readForumTopic } from './guild-forum.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
@@ -863,6 +864,8 @@ const routes = [
   ['POST', '/api/guild/exchange', postGuildOffer],
   ['POST', '/api/guild/exchange/take', takeGuildOffer],
   ['POST', '/api/guild/exchange/withdraw', withdrawGuildOffer],
+  // The System's lines about the guild, the Kronika (guild-chronicle.js).
+  ['GET', '/api/guild/chronicle', readChronicle],
   // The Forum of the guild, where GUILD_FORUM is on (guild-forum.js; 3757-1…4). A
   // post there is reported, translated and moderated, and its writer hidden, by the
   // chat's own addresses.
@@ -1094,8 +1097,8 @@ export default {
       // The guilds' boards of the Próby Gildii drawn as the week starts and
       // their trials of the day opened for every member (guild-trials.js).
       () => openGuildTrials(env.DB, controller.scheduledTime),
-      // The guilds' rallies started: the Kronika's line of each in its
-      // guild's chat (guild-rally.js, 1199 A; the phones hear it from
+      // The guilds' rallies started: the line of each in its guild's
+      // Kronika (guild-rally.js, 1199 A; the phones hear it from
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
       // The applications to the guilds past their time (guild-applications.js).
@@ -1163,6 +1166,8 @@ export default {
       // every hour, their chests' items into the member's Skrzynia Konta
       // (guilds.js, #403).
       () => dissolveAbandonedGuilds(env.DB, controller.scheduledTime),
+      // The oldest lines of the guilds' Kroniki, once a day (guild-chronicle.js).
+      () => trimChronicles(env.DB, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {

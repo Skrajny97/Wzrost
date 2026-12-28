@@ -264,6 +264,7 @@ const SCREENS = [
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -403,6 +404,7 @@ const TRANSLATED = new Set([
   // The Sala Narad's Członkowie, its first part (#448).
   '#/gildia/members',
   '#/gildia/guild',
+  '#/gildia/chronicle',
   '#/gildia/seat',
   '#/gildia/shrine',
   '#/gildia/siege',
@@ -1797,6 +1799,11 @@ async function main() {
         { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
       ];
     }
+    // Its Kronika (guild-chronicle.js), lines of several days, two of them with the
+    // member of the longest name.
+    const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
+    const rival = { tag: 'WWWWW', guild: 'Nightwatch of the North' };
+    sql([told(260000000, 'warWon', { ...rival, won: 12, lost: 3 }), told(90000000, 'laboratory', { technology: 'economy', level: 10 }), told(3600000, 'conquestWonBars', { territory: { kind: 'mine', copy: 2 }, name: marked, ...rival }), told(60000, 'gateFell', { monster: 'zmij', name: marked })].join('; '));
     // Podbój's Ziemie Niczyje (CONQUEST, 1415–1436), the Namiot Wojenny's
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name

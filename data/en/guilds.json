@@ -838,7 +838,7 @@
       "lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the Beast and the guardians hit {percent}% harder.",
       "how": [
         "The leader or a deputy sets the hour of the rally: right away or on the hour, at most a day ahead. The guild has at most one rally a day.",
-        "When the rally starts, every member gets a phone notification, and a System line appears in the guild chat.",
+        "When the rally starts, every member gets a phone notification, and the System writes it down in the Chronicle in the Council Hall.",
         "For {minutes} minutes, all members' attacks on the Beast, the Expedition's guardian and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time, in Conquest too.",
         "Whoever misses it loses nothing: their attacks stay for the rest of the day."
       ],
@@ -1600,7 +1600,7 @@
   },
   "board": {
     "places": {
-      "hall": { "name": "Council Hall", "line": "Members, announcements, ranking and the Stall", "lineForum": "Members, announcements, the Forum and the Stall" },
+      "hall": { "name": "Council Hall", "line": "Members, announcements, ranking, the Chronicle and the Stall", "lineForum": "Members, announcements, the Forum, the Chronicle and the Stall" },
       "shrine": { "name": "Temple", "line": "The patron of the week and the vote" },
       "laboratory": { "name": "Laboratory", "line": "Technologies with bonuses for every member" },
       "notice": { "name": "Notice Board", "line": "Guild Trials and Requests" },
@@ -1615,7 +1615,8 @@
       "shrine": "Temple",
       "war": "Lands",
       "conquest": "Conquest",
-      "forum": "Forum"
+      "forum": "Forum",
+      "chronicle": "Chronicle"
     },
     "texts": {
       "lead": "Your guild's fort. Tap a place to go in.",

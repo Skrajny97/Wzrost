@@ -34,7 +34,9 @@
 // of a channel for each topic, "insight:<id>": read and written there alone,
 // under the same words refused, silences, reports, hidden players and
 // moderation. So are those of a guild's Forum (guild-forum.js), "forum:<id>",
-// where the announcements of its board are topics too.
+// where the announcements of its board are topics too. The System's lines about a
+// guild are messages of its channel, but no part of the chat (ofChannel): they are
+// read in the Kronika of its Sala Narad (guild-chronicle.js).
 //
 // The game's servers have each a chat of its own. Only the comments under "Co
 // nowego?" are one for all of them, on server 0: a player of another server
@@ -50,7 +52,6 @@ import { nameColorOf } from './cosmetics.js';
 import { describedGuildSql, describes } from './descriptions.js';
 import { inBook } from './house-visits.js';
 import { tell } from './door.js';
-import { chronicleShown } from './guild-chronicle.js';
 import { noticeTopics, noticesAdopted, ofForum, postCounted, postKept, postTaken, readsForum, topicIdSql as forumTopicSql } from './guild-topics.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { guildAsked, guildChannel, guildFrom, guildNews, guildOf } from './guilds.js';
@@ -152,6 +153,13 @@ function readsGuildChannel(guild, channel) {
   const [kind, id] = channel.split(':');
   return [...GUILD_KINDS, APPLY].includes(kind) && Number(id) === guild.id && (![LEAD, APPLY].includes(kind) || leadsGuild(guild));
 }
+
+// The messages of a channel (`m`, its id bound) in SQL. Of a guild's own one only
+// what people write: the System's lines there are the Kronika's
+// (guild-chronicle.js; a player, 28.12.2026: „bardzo ciężko rozmawia się z kimś
+// na chacie”), so the chat shows none of them, counts none as unread and drops no
+// message for them. An index of its own (0356) passes them over.
+const ofChannel = (channel) => `m.channel = ?${channel.startsWith(`${GUILD}:`) ? ' AND m.system = 0' : ''}`;
 
 // The guild channel a request names, `kind` of GUILD_KINDS: the one of the
 // asking character's guild, which only its members read and write in; the
@@ -401,13 +409,11 @@ export function shownText(text) {
   return String(text).replace(ADMIN_LINK, (whole, label) => label ?? '');
 }
 
-// A message of the System (the Loteria's result in the Globalny,
-// casino.js; the Kronika's lines in a guild's channel, guild-chronicle.js,
-// in the reader's language) shows as the System's: its words and time
-// only. `readerId`: the character that reads, whom the message may tag
-// (mentions.js); `from`: the server it plays on.
+// A message of the System (the Loteria's result in the Globalny, casino.js)
+// shows as the System's: its words and time only. `readerId`: the character that
+// reads, whom the message may tag (mentions.js); `from`: the server it plays on.
 const messageView = (row, userId, env, readerId, from) =>
-  row.system ? { id: row.id, system: true, text: chronicleShown(row), createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId, from);
+  row.system ? { id: row.id, system: true, text: row.text, createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId, from);
 
 // Whether the page shows the message's addresses as links (links.js): the
 // admin's anywhere, and any in a guild's channels, where nobody but its
@@ -629,7 +635,7 @@ export async function readChat(context) {
   // the moderation's.
   const group = other ? null : await groupChannelFor(db, groups, asked, false, role);
   const channel = other || group ? null : channelOf(asked);
-  const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : 'm.channel = ?';
+  const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : ofChannel(group ?? channel.id);
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
   const after = whole(url.searchParams.get('after'));
   const from = whole(url.searchParams.get('from'));
@@ -646,7 +652,7 @@ export async function readChat(context) {
   const [messages, hidden, blocked, reports, conversations, more] = await db.batch([
     db
       .prepare(
-        `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
+        `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
@@ -747,12 +753,12 @@ export async function latestChat(context) {
   const { guild, party } = await groupsFrom(db, [inGuildRow, inPartyRow]);
   const [state] = own.results;
   // The System's messages light it for everyone, the winner too.
-  const draws = withoutDraws();
+  const draws = withoutDraws('m.');
   const newest = (channel, { sql, binds } = { sql: '', binds: [] }) =>
     db
       .prepare(
-        `SELECT MAX(id) AS id FROM chat_messages
-         WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))${sql}`,
+        `SELECT MAX(m.id) AS id FROM chat_messages m
+         WHERE ${ofChannel(channel)} AND m.hidden_at IS NULL AND (m.system = 1 OR (m.user_id != ? AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))${sql}`,
       )
       .bind(channel, session.userId, session.userId, ...binds);
   const leading = leadsGuild(guild);
@@ -936,7 +942,7 @@ export async function sendChat(context) {
   const stacks = goods && JSON.stringify(goods);
   const tags = await findMentions(db, shownText(text), { userId, channel: other ? PRIVATE : (group ?? channel.id), recipientId: other?.id ?? null }, now);
   const { everySeconds, keep, privateKeep } = content().chat.rules;
-  const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : 'm.channel = ?';
+  const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : ofChannel(group ?? channel.id);
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
   // The entry a comment is written under: still there at the write, too.
   const entry = group && ofNews(group) ? whole(group.slice(NEWS.length + 1)) : 0;

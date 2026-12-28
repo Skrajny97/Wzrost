@@ -21,8 +21,8 @@
 // takes the bag's places (the potions none since #337), and the stock
 // stays at hand during an exploration and a profession's work
 // (DECISIONS.md, "Plecak poza obozem i mikstury na drogę"), so giving and
-// getting works then too. No line in the guild's chat: the chat has no
-// System lines, as for the Bestia Gildii.
+// getting works then too. No line of the System's: the guild's chat has
+// none, and the Kronika tells of the guild's big moments only.
 //
 // Each gift runs as one batch whose first statement fails it unless the
 // request still takes it and the giver still has the pieces: the giver's

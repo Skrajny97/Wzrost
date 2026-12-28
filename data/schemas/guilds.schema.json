@@ -449,12 +449,25 @@
       }
     },
     "chronicle": {
-      "description": "Kronika Gildii (1195 A; src/server/guild-chronicle.js): słowa linijek Systemu w kanale gildii na czacie.",
+      "description": "Kronika Gildii (1195 A; src/server/guild-chronicle.js): słowa linijek Systemu o gildii, ile ich naraz pokazuje strona i ikony tych, które nie mają własnego obrazka.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["texts"],
+      "required": ["shown", "icons", "texts"],
       "properties": {
         "$comment": { "type": "string" },
+        "shown": { "type": "integer", "minimum": 1 },
+        "icons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["icon", "keys"],
+            "properties": {
+              "icon": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "keys": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
         "texts": {
           "type": "object",
           "required": ["beastFell", "guardianFell", "guardianLast", "gateFell", "gateLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory", "conquestTaken", "conquestWon", "conquestLost", "conquestEnded"],
@@ -5828,7 +5841,7 @@
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": true,
-                "items": { "enum": ["members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum"] }
+                "items": { "enum": ["members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum", "chronicle"] }
               },
               "line": { "type": "string", "minLength": 1 },
               "lineConquest": { "description": "Linijka miejsca, gdy jest w nim Podbój (CONQUEST włączone).", "type": "string", "minLength": 1 },
@@ -5841,7 +5854,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["siege", "shrine"],
-          "properties": { "members": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" } }
+          "properties": { "members": { "$ref": "#/definitions/text" }, "siege": { "$ref": "#/definitions/text" }, "shrine": { "$ref": "#/definitions/text" }, "war": { "$ref": "#/definitions/text" }, "conquest": { "$ref": "#/definitions/text" }, "forum": { "$ref": "#/definitions/text" }, "chronicle": { "$ref": "#/definitions/text" } }
         },
         "texts": { "$ref": "#/definitions/texts" }
       }

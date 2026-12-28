@@ -26,7 +26,7 @@
 // attack the player picks "Cios" or "Podcięcie" (1203), and the classes of
 // the day (1197) and the guild's rally (1199 A) make it hit harder
 // (guild-strike.js); the hit that fells the beast writes the Kronika's line
-// in the guild's chat (1195 A, guild-chronicle.js).
+// (1195 A, guild-chronicle.js).
 
 import {
   GATE_STAGE,

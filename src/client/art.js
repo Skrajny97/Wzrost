@@ -1850,7 +1850,7 @@ export function resourceArt(id, size) {
 }
 // The coin of gold and the hourglass of Punkty Czasu at just `size`, by a
 // number in a line of text, or their line icons while they have no sprite.
-function iconArt(id, size, fallback) {
+export function iconArt(id, size, fallback) {
   const art = sprite('icons', id, 'sprite--resource');
   if (!art) return icon(fallback, { size });
   art.width = size;
@@ -1968,6 +1968,15 @@ export const guildBoardArt = (id) => (available['guild-board'].has(id) ? `/art/g
 export const technologySprite = (id) => sprite('laboratory', id, 'sprite--technology');
 // The address of Podbój's map (1423 A), or null while there is none.
 export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/${id}.png` : null);
+// A piece of a larger picture about its point `at`, 48 of its pixels each way, as
+// the smallest pictures are drawn: by a line of the Kronika (guild-chronicle.js) a
+// place of Podbój off its map, one of the Mapa za Bramą, and a god's face.
+const PIECE = 48;
+const pieceOf = (src, [x, y]) =>
+  h('img', { src, alt: '', width: PIECE, height: PIECE, class: 'sprite sprite--piece', style: { objectPosition: `${PIECE / 2 - x}px ${PIECE / 2 - y}px` }, decoding: 'async', draggable: 'false' });
+export const conquestPiece = (id, at) => (conquestArt(id) ? pieceOf(conquestArt(id), at) : null);
+export const mapPlacePiece = (kind) => pieceOf(`/art/map-places/${kind}.png`, [64, 64]);
+export const godFace = (godId) => (available['guild/gods'].has(godId) ? pieceOf(`/art/guild/gods/${godId}.png`, [48, 44]) : null);
 // The figure of an event and the address of its scene, or null while there
 // is none. A scene is a picture of its own, or a land's, or a place's, whose
 // square picture shows its middle (.event-scene).

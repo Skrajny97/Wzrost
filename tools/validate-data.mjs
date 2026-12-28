@@ -1236,6 +1236,7 @@ function checkReferences(data) {
   errors.push(...checkGuildCrest(data));
   errors.push(...checkGuildWar(data));
   errors.push(...checkGuildForum(data));
+  errors.push(...checkGuildChronicle(data));
   errors.push(...checkWeeks(data, { stats }));
   errors.push(...checkPayments(data));
   errors.push(...checkInsight(data));
@@ -1536,6 +1537,28 @@ function checkGuildForum(data) {
   if (forum.post !== data.chat.rules.noticeMaxLength) errors.push(`guilds.json: forum.post (${forum.post}) i chat.json: rules.noticeMaxLength (${data.chat.rules.noticeMaxLength}) mają być równe`);
   if (forum.title.min > forum.title.max) errors.push('guilds.json: forum.title.min nie może być większe niż max');
   if (!board.places.some((place) => place.parts.includes('forum') && place.lineForum) || !board.partNames.forum) errors.push('guilds.json: Forum (forum) nie ma miejsca na planszy z linijką (lineForum) albo nazwy (partNames.forum)');
+  return errors;
+}
+
+// The Kronika's lines (guilds.json, chronicle), each with a picture beside it: of
+// what it names (guild-chronicle.js, chroniclePicture), else an icon of the game's;
+// and its part of the Sala Narad.
+function checkGuildChronicle(data) {
+  const errors = [];
+  const { chronicle, board } = data.guilds;
+  // „hero” is one of the names in „heroes”, no line of its own.
+  const lines = Object.keys(chronicle.texts).filter((key) => key !== 'hero');
+  const iconed = chronicle.icons.flatMap(({ keys }) => keys);
+  for (const key of lines) {
+    const pictured = /\{(monster|building|technology|god|place|territory)\}/.test(chronicle.texts[key]);
+    const icons = iconed.filter((one) => one === key).length;
+    if (icons !== (pictured ? 0 : 1)) errors.push(`guilds.json: linijka Kroniki "${key}" ${pictured ? 'ma już własny obrazek, więc ikony (icons) nie potrzebuje' : `ma mieć jedną ikonę (icons), a ma ${icons}`}`);
+  }
+  for (const key of iconed) if (!lines.includes(key)) errors.push(`guilds.json: ikona Kroniki "${key}" nie ma swojej linijki (texts)`);
+  for (const { icon } of chronicle.icons) {
+    if (!existsSync(new URL(`art/icons/${icon}.png`, CLIENT_DIR))) errors.push(`guilds.json: Kronika nie ma obrazka src/client/art/icons/${icon}.png`);
+  }
+  if (!board.places.some((place) => place.parts.includes('chronicle')) || !board.partNames.chronicle) errors.push('guilds.json: Kronika (chronicle) nie ma miejsca na planszy albo nazwy (partNames.chronicle)');
   return errors;
 }
 

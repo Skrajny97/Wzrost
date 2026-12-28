@@ -312,11 +312,12 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
       `beast:${beast.id}`,
     );
     assert.equal((await lines()).filter((line) => line.chronicle_key === `beast:${beast.id}`).length, 1);
-    // The chat shows it as the System's.
-    const chat = (await as('magini', 'GET', '/api/chat?channel=guild')).data;
-    const shown = chat.messages.filter((message) => message.system);
-    assert.deepEqual(shown.map((message) => message.text), ['Nowy członek gildii: Magini.', 'Nowy członek gildii: Trzecia.', fallLines[0].text]);
-    assert.ok(shown.every((message) => !message.mentioned && message.own === false));
+    // The Kronika shows it over those before it, with the beast by it, and the chat
+    // none of them (guild-chronicle.test.js).
+    const told = (await as('magini', 'GET', '/api/guild/chronicle')).data.lines;
+    assert.deepEqual(told.map((line) => line.text), [fallLines[0].text, 'Nowy członek gildii: Trzecia.', 'Nowy członek gildii: Magini.']);
+    assert.deepEqual(told[0].picture, { monster: beast.monster_id });
+    assert.deepEqual((await as('magini', 'GET', '/api/chat?channel=guild')).data.messages, []);
     // In English for a reader in English (the line keeps its key).
     const kept = JSON.parse(fallLines[0].chronicle);
     assert.equal(kept.key, 'beastFell');
