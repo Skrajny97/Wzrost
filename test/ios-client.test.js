@@ -130,7 +130,7 @@ test('the guild’s Forum is whole in the app, and no icon was cut away that som
 // The Chata: its screen, the pictures it is drawn from and what it is called
 // from, the camp, the cards, the Ranking and the dot; and with it the trophies,
 // which the game has once it has either of the two modules (NAMES above).
-const HOUSE = [/screens\/house|house-(art|common|decor|plan|scene|wall)\b|\/art\/house\//, /\b(mountHouse|visitHouse|enterHouse|decorWindow|houseWay|houseNews|houseWaits|content\.house|camp\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|czeka w Chacie|do Chaty/, /\.house-|class: 'house/];
+const HOUSE = [/screens\/house|house-(art|common|decor|plan|scene|visitors?|walk|wall|way)\b|\/art\/house\//, /\b(mountHouse|visitHouse|enterHouse|decorWindow|visitorsBadge|visitorsWindow|wayThrough|houseWalk|houseWay|houseNews|houseWaits|content\.house|camp\.house|by=houses?|names\.houses)\b/, /\/api\/house\b|#\\?\/chata\b|'Chat[ay]'|czeka w Chacie|do Chaty/, /\.house-|class: 'house/];
 const house = (text) => text.split('\n').flatMap((line, at) => HOUSE.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
 test('without the Chata nothing of it is in the app’s code, nor its pictures in its list; the trophies come with either module', () => {

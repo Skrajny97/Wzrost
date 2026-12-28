@@ -4,13 +4,15 @@
 // on just enough of a page (helpers/narrator-page.js): a room and what its next
 // level takes, a look tried on and bought, what the Wystrój gives, the guest,
 // the hunter's wall with its hundreds of trophies, somebody else's house and the
-// way there from a card and from the Znajomi, and the dot on the Obóz.
+// way there from a card and from the Znajomi, who walks about it and who has looked
+// in, and the dot on the Obóz.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 
 import { HOUSE } from '../src/client/house-plan.js';
+import { lengthOf, wayThrough } from '../src/client/house-way.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
@@ -78,10 +80,17 @@ describe('what the Chata is drawn from', () => {
   // The author, 27.12.2026 (3684): „bielone ściany na przykład nie zmieniają
   // wyglądu drzwi i tego co tam jest nad nimi”.
   test('the walls of a look are all of them: the room’s and the entrance’s with its door', () => {
-    const places = (look) => drawn.filter((layer) => layer.slot === 'main-walls' && layer.look === look).map(({ art, x, y }) => [x, y, ...sizeOf(art)]);
-    const [first, ...others] = slots.find(({ id }) => id === 'main-walls').looks.map(({ id }) => places(id));
+    const { looks } = slots.find(({ id }) => id === 'main-walls');
+    const places = (look, open) => drawn.filter((layer) => layer.slot === 'main-walls' && layer.look === look && Boolean(layer.open) === open).map(({ art, x, y }) => [x, y, ...sizeOf(art)]);
+    const [first, ...others] = looks.map(({ id }) => places(id, false));
     assert.equal(first.length, 2);
     for (const other of others) assert.deepEqual(other, first);
+    // And each has its door standing open for whoever comes in, inside its entrance.
+    const [x, y, wide, high] = first[0];
+    for (const { id } of looks) {
+      const [door, ...more] = places(id, true);
+      assert.ok(more.length === 0 && door[0] > x && door[1] > y && door[0] + door[2] < x + wide && door[1] + door[3] <= y + high, `${id}: ${door}`);
+    }
   });
 
   test('every room has its place, every guest his picture, and no picture is there for nothing', () => {
@@ -109,12 +118,13 @@ describe('the screen of the Chata', () => {
   let answers;
   let mounted;
   let painted;
+  let motion;
   const saved = {};
 
   before(async () => {
     await page.ready;
     ({ state } = page);
-    state.content = { ...state.content, house: true, rarities: RARITIES, resources: content.resources, chat: content.chat.rules && { rules: ['Bądź miły.'] } };
+    state.content = { ...state.content, house: true, rarities: RARITIES, resources: content.resources, chat: content.chat.rules && { rules: ['Bądź miły.'] }, animations };
     for (const name of ['Image', 'HTMLElement', 'SVGElement', 'history', 'location', 'HashChangeEvent']) saved[name] = globalThis[name];
     const Node = globalThis.Node;
     globalThis.HTMLElement ??= Node;
@@ -134,10 +144,17 @@ describe('the screen of the Chata', () => {
     };
     Node.prototype.getContext = function getContext() {
       return {
-        clearRect: () => (this.pieces = []),
-        drawImage: (picture) => (this.pieces ??= []).push(picture.src ?? 'trophy'),
+        clearRect: () => {
+          this.pieces = [];
+          this.pictures = [];
+        },
+        drawImage: (picture) => {
+          (this.pieces ??= []).push(picture.src ?? 'trophy');
+          (this.pictures ??= []).push(picture);
+        },
         getImageData: () => ({ data: new Uint8ClampedArray(8 * 8 * 4).fill(255) }),
         putImageData() {},
+        ...Object.fromEntries(['save', 'restore', 'beginPath', 'rect', 'clip', 'translate', 'scale'].map((name) => [name, () => {}])),
       };
     };
     painted = (node) => (node.find((one) => one.tagName === 'CANVAS')[0].pieces ?? []).map((src) => src.split('/').pop().replace('.png', ''));
@@ -149,6 +166,7 @@ describe('the screen of the Chata', () => {
       return new Response(JSON.stringify(answer?.error ? { error: answer.error } : (answer ?? {})), { status: answer?.error ? 409 : 200 });
     };
     screen = await import('../src/client/screens/house.js');
+    motion = await import('../src/client/motion.js');
   });
   after(() => {
     delete globalThis.Node.prototype.getContext;
@@ -554,10 +572,10 @@ describe('the screen of the Chata', () => {
     assert.equal(globalThis.location.hash, '#/chata/Bolek');
   });
 
-  test('the dot on the Obóz: while a guest, the Punkty Czasu, the attic or a gift wait, and not before', async () => {
+  test('the dot on the Obóz: while a guest, the Punkty Czasu, the attic, a gift or a new visitor wait, and not before', async () => {
     const { houseWaits } = await import('../src/client/state.js');
-    const none = { guest: null, points: null, attic: null, gifts: null };
-    for (const [news, now, waits] of [[null, 5, false], [none, 5, false], [{ ...none, guest: 0 }, 5, true], [{ ...none, points: 9 }, 5, false], [{ ...none, points: 9 }, 9, true], [{ guest: 9, points: 9, attic: 0 }, 5, true], [{ ...none, look: 'carved' }, 5, false], [{ guest: 9, points: 9, attic: 9, gifts: 0 }, 5, true]]) {
+    const none = { guest: null, points: null, attic: null, gifts: null, visitors: null };
+    for (const [news, now, waits] of [[null, 5, false], [none, 5, false], [{ ...none, guest: 0 }, 5, true], [{ ...none, points: 9 }, 5, false], [{ ...none, points: 9 }, 9, true], [{ ...none, visitors: 0 }, 5, true], [{ guest: 9, points: 9, attic: 0 }, 5, true], [{ ...none, look: 'carved' }, 5, false], [{ guest: 9, points: 9, attic: 9, gifts: 0 }, 5, true]]) {
       state.houseNews = news;
       assert.equal(houseWaits(now), waits, JSON.stringify([news, now]));
     }
@@ -636,11 +654,10 @@ describe('the screen of the Chata', () => {
         decorations: [{ spot: 'east', art: 'decor-well' }],
       };
       for (const [style, board] of [[null, 'camp-scene'], ['old', 'camp-board']]) {
-        Object.assign(state.content, { campBoard: content.camp.board, animations });
+        state.content.campBoard = content.camp.board;
         answers['/api/house/camp/Jarzebina'] = { camp: { ...camp, style } };
         const container = await open(houseOf(), { name: 'Jarzebina', camp: 'oboz' });
         delete state.content.campBoard;
-        delete state.content.animations;
         says(container, title, 'Poziom 10', 'Tartak12', 'Kopalnia9', 'Chata5');
         assert.ok(!words(container).includes('Kamieniołom'), words(container));
         assert.deepEqual([byClass(container, board).length, container.find((one) => ['A', 'BUTTON'].includes(one.tagName)).map(words)], [1, ['Powrót']], String(style));
@@ -705,6 +722,110 @@ describe('the screen of the Chata', () => {
     assert.equal((await columns(friend('Jarzebina', true))).style.getPropertyValue('--buttons'), 3);
     assert.ok(!(await columns(friend('Bolek', false))).classList.contains('friends-list--columns'));
     state.content = kept;
+  });
+
+  // Whoever stands or walks in the house: the pictures of their walks, by their names,
+  // under the canvases they are enlarged on; and a wait for the first of them.
+  const drawnFrom = (picture) => picture.src ?? drawnFrom(picture.pictures[0]);
+  const walkers = (container) => (byClass(container, 'house-walk')[0].pictures ?? []).map((large) => drawnFrom(large).match(/walkers\/([\w-]+)\.png/)[1]);
+  const names = (container) => byClass(container, 'house-walk-name').filter((one) => !one.hidden).map(words);
+  const until = async (come) => {
+    for (let turn = 0; turn < 200 && !come(); turn += 1) await settled();
+  };
+
+  // The author, 28.12.2026: „postać odwiedzająca chodzi po tym domu, jej skin w trakcie
+  // oglądania go”.
+  test('whoever looks into a house is there himself, in the look he wears, and stands where nothing moves', async () => {
+    answers['/api/house/visit/Jarzebina'] = { visit: visit() };
+    inCamp(3);
+    Object.assign(state.character, { classId: 'archer', appearance: 'female', evolution: { current: { id: 'druid' } }, cosmetics: { form: 'archer' } });
+    const container = await open(houseOf(), { name: 'Jarzebina' });
+    await until(() => walkers(container).length > 0);
+    assert.deepEqual([walkers(container), names(container)], [['archer-female'], []]);
+    assert.ok(!painted(container).some((art) => art.startsWith('door-open')));
+    // The way to its camp is still there beside him.
+    assert.equal(buttons(container, 'Obóz').length, 1);
+    // A look without a walk of its own leaves the house as it is.
+    mounted.unmount();
+    Object.assign(state.character, { classId: 'nobody', evolution: null, cosmetics: {} });
+    const alone = await open(houseOf(), { name: 'Jarzebina' });
+    await settled();
+    assert.deepEqual([walkers(alone), painted(alone).includes('entrance-logs')], [[], true]);
+  });
+
+  const visitor = (name, more = {}) => ({ name, level: 60, className: 'Druidka', look: { classId: 'mage', appearance: 'female', skin: null, evolution: 'druid', outfit: null, form: null }, at: Date.now() - 7_200_000, house: true, ...more });
+
+  // „jak posiadacz sprawdza Chatę to widzi jak przechodzi raz po domu ten właśnie skin i
+  // może zobaczyć też w jakimś miejscu osobnym kto go odwiedził”.
+  test('the host sees who came: the faces beside the house with a dot, and behind them each in his look, when he came and the ways back to him', async () => {
+    const container = await open(houseOf({ visitors: [visitor('Lubomira', { fresh: true }), visitor('Bolek', { house: false, at: Date.now() - 100_000_000 }), ...Array.from({ length: 10 }, (_, index) => visitor(`Dawny ${index}`))] }));
+    const [faces] = byClass(container, 'house-visitors');
+    assert.deepEqual([byClass(faces, 'house-visitors-face').length, byClass(faces, 'community-dot').length, faces.getAttribute('aria-label')], [3, 1, 'Odwiedzili Cię, ktoś nowy']);
+    // The new one stands in the house, as nothing moves, with the name over the head.
+    await until(() => walkers(container).length > 0);
+    assert.deepEqual([walkers(container), names(container)], [['druid-female'], ['Lubomira']]);
+    faces.click();
+    says(sheet, 'Odwiedzili Cię');
+    const rows = () => byClass(sheet, 'house-visitor');
+    assert.equal(rows().length, 10);
+    assert.match(words(rows()[0]), /^LubomiraDruidka · poz\. 60Nowy gość · 2 godz\. temuOdwiedź$/);
+    assert.match(words(rows()[1]), /^BolekDruidka · poz\. 60wczoraj$/);
+    await press(sheet, 'Pokaż kolejne (2)');
+    assert.equal(rows().length, 12);
+    // Seen, so without the dot.
+    assert.equal(byClass(byClass(container, 'house-visitors')[0], 'community-dot').length, 0);
+    await press(rows()[0], 'Odwiedź');
+    assert.deepEqual([globalThis.location.hash, sheet.open], ['#/chata/Lubomira', false]);
+    // Another answer of the server leaves the list as it was, and a house nobody has
+    // looked into has none.
+    answers['/api/house/points'] = { house: houseOf({ points: { count: 6, at: Date.now() + 1e7 } }), points: 6 };
+    mounted.unmount();
+    const waiting = await open(houseOf({ visitors: [visitor('Lubomira')], points: { count: 6, at: 0 } }));
+    byClass(waiting, 'house-points')[0].click();
+    await settled();
+    assert.equal(byClass(waiting, 'house-visitors').length, 1);
+    mounted.unmount();
+    assert.equal(byClass(await open(houseOf({ visitors: [] })), 'house-visitors').length, 0);
+  });
+
+  test('those who came since walk through the house once, one after another, the first of the last three first, through the door that opens for them', async (context) => {
+    const frames = [];
+    let now = 0;
+    context.mock.method(performance, 'now', () => now);
+    context.mock.method(Math, 'random', () => 0);
+    globalThis.requestAnimationFrame = (run) => frames.push(run);
+    globalThis.cancelAnimationFrame = () => {};
+    motion.setMotion('on');
+    try {
+      const container = await open(houseOf({ level: 5, visitors: ['Czwarty', 'Trzeci', 'Drugi', 'Pierwszy'].map((name) => visitor(name, { fresh: true })) }));
+      await until(() => frames.length > 0);
+      const pass = async (ms) => {
+        for (let gone = 0; gone < ms; gone += 50) {
+          now += 50;
+          for (const run of frames.splice(0)) run(now);
+        }
+        await settled();
+      };
+      const opened = () => painted(container).includes('door-open-logs');
+      // The last three of the four, 6.5 s apart; the first of all is only on the list.
+      assert.deepEqual(byClass(container, 'house-walk-name').map(words), ['Drugi', 'Trzeci', 'Czwarty']);
+      await pass(600);
+      assert.deepEqual([names(container), opened()], [['Drugi'], true]);
+      await pass(2_000);
+      assert.deepEqual([names(container), opened()], [['Drugi'], false]);
+      await pass(5_000);
+      assert.deepEqual(names(container), ['Drugi', 'Trzeci']);
+      await pass(6_000);
+      assert.ok(names(container).includes('Czwarty'), names(container).join());
+      // Each once, and then nobody is there.
+      await pass(lengthOf(wayThrough(content.house.rooms.map(({ id }) => id), { leaves: true, random: () => 0 })));
+      assert.deepEqual([walkers(container), byClass(container, 'house-walk-name').length, opened(), frames.length], [[], 0, false, 0]);
+    } finally {
+      motion.setMotion('off');
+      mounted.unmount();
+      delete globalThis.requestAnimationFrame;
+      delete globalThis.cancelAnimationFrame;
+    }
   });
 
   test('a house that receives the visitor: the visit counts by itself, and the book takes an entry once the chat’s rules are accepted', async () => {
