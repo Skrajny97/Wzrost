@@ -61664,6 +61664,152 @@ button.ranking-guild {
   }
 }
 
+/* The newest announcement over the guild's gród (guild-notice.js): a slim card in the
+   gold of a pinned topic, and the window it opens in while it is new. */
+.guild-newest:empty {
+  display: none;
+}
+
+.notice-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px 9px 12px;
+  border: 1px solid rgba(217, 180, 90, 0.55);
+  border-radius: 6px;
+  background: radial-gradient(120% 180% at 0% 0%, rgba(217, 180, 90, 0.14), transparent 62%), var(--surface);
+  box-shadow: inset 3px 0 0 var(--gold);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notice-card:is(:hover, :active) {
+  background: radial-gradient(120% 180% at 0% 0%, rgba(217, 180, 90, 0.22), transparent 62%), var(--bark);
+}
+
+.notice-card > svg,
+.notice-card-seal {
+  flex: none;
+  color: var(--gold);
+}
+
+.notice-card-seal {
+  display: grid;
+  place-items: center;
+}
+
+.notice-card-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notice-card-text > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Who wrote it and when: in a line with a dot between, and under each other where that
+   is too long, the dot cut off then. */
+.notice-card-by {
+  column-gap: 14px;
+  overflow-x: clip;
+}
+
+.notice-card-by > span {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.notice-card-by > span + span::before {
+  position: absolute;
+  left: -14px;
+  width: 14px;
+  content: '·';
+  text-align: center;
+}
+
+/* In the narrow column beside the gród on a laptop its words need the room. */
+@container court-side (max-width: 260px) {
+  .notice-card {
+    gap: 6px;
+    padding-right: 8px;
+  }
+
+  .notice-card-seal {
+    display: none;
+  }
+
+  .notice-card-by > span {
+    font-size: 13px;
+  }
+}
+
+.notice-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.notice-window p {
+  margin: 0;
+}
+
+.notice-window .chat-name {
+  min-height: 0;
+}
+
+.notice-window .sheet-title {
+  overflow-wrap: anywhere;
+}
+
+/* What it is, over its title. */
+.notice-window > .notice-window-label {
+  margin: 0 44px -10px 0;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.notice-window .thread-post {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Its two ways out stay in sight under a long one; the words of the one to the Forum
+   are longer. */
+.sheet-body:has(> .notice-window) {
+  padding-bottom: 0;
+}
+
+.notice-window-ways {
+  position: sticky;
+  bottom: 0;
+  grid-auto-flow: row;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+.notice-window-ways::before {
+  position: absolute;
+  inset: -20px 0 100%;
+  background: linear-gradient(transparent, var(--surface));
+  content: '';
+  pointer-events: none;
+}
+
 /* The interface in motion (ui-fx.js, board-fx.js; DECISIONS.md, „Animacje
    interfejsu i Osady”), where UI_FX is on (`ui-fx` on the root) and the
    „Animacje” are not off (`calm`). What flies over the page: */

@@ -706,7 +706,7 @@ const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...G
 // What a character has read, as POST /api/chat/seen keeps it: the newest
 // message of each channel and of each private conversation, by the other
 // character's id.
-function seenOf(text) {
+export function seenOf(text) {
   let seen;
   try {
     seen = JSON.parse(text ?? '{}');

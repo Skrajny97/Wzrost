@@ -24582,3 +24582,14 @@ Pomysł gracza, przyjęty przez autora: „Czy w ramach QoL podarunki które daj
 3. **Brakujący szczegół: bez osobnego pytania** „Wziąć ze Skrzyni Konta?”, które stoi przy zleceniach i Prośbach Gildii. Podarunek to jedna sztuka wybrana w okienku, które od razu mówi, skąd ją bierze.
 4. **Serwer:** `goodsAtHand` w `giveToResident` (`src/server/resident-gifts.js`), wszystko w jednej transakcji, więc ta sama sztuka nie pójdzie dwa razy. Strona dostaje zawartość skrzyni (`giftChest`) z tego samego odczytu, który robi dla zleceń, bez nowego zapytania.
 5. **Testy:** `test/resident-gifts.test.js` i `test/resident-gifts-page.test.js`.
+
+## Najnowsze ogłoszenie na stronie gildii (28.12.2026, od 0.8.100)
+
+Pomysł gracza, przyjęty przez autora: „zdecydowana mniejszość graczy klika w "sale narad" przez co nie widzą ogłoszeń. Stąd propozycja aby najnowsze ogłoszenie znajdowało się w jakimś widocznym panelu, który otwierałby się w momencie wejścia w okno gildii.”
+
+1. **Okienko.** Kto wchodzi na stronę gildii (`#/gildia`) i nie czytał najnowszego ogłoszenia, temu otwiera się ono samo: tytuł, kto napisał (z „Lider” albo „Zastępca”), kiedy, cała treść, „Zamknij” i przycisk do tematu na Forum. Przy długiej treści oba przyciski zostają na widoku.
+2. **Raz na ogłoszenie, na każdym urządzeniu.** Zamknięte jest przeczytane, tak samo jak po spojrzeniu na tablicę ogłoszeń (`chat_seen.notice`). Własne się nie otwiera. Gdy nowych jest kilka, otwiera się tylko najnowsze, a po jego zamknięciu starsze też nie są już nowe, bo gra pamięta tylko numer ostatniego przeczytanego.
+3. **Nie wchodzi w drogę innym okienkom.** Czeka, aż zamknie się to, które już jest otwarte (np. Nagroda za kolejne dni), aż skończy narrator, zniknie komunikat gry i gracz skończy pisać na czacie obok. Tamte okienka też czekają na nie. Kto w tym czasie wyjdzie ze strony gildii, zobaczy je następnym razem.
+4. **Karta nad grodem** zostaje potem na stałe: tytuł (bez tytułu pierwszy wiersz), kto i kiedy. Stuknięcie otwiera temat na Forum. Bez ogłoszenia nie ma karty.
+5. **Bez nowych zapytań:** ogłoszenie przychodzi z tym, o co strona grodu i tak pyta przy wejściu (`GET /api/guild/fame-chest`, `notice`). Działa tam, gdzie Forum (GUILD_FORUM).
+6. **Kod:** `newestNoticeAsked` w `src/server/guild-forum.js` i `src/client/guild-notice.js`. **Testy:** `test/guild-notice.test.js` i `test/guild-notice-page.test.js`.
