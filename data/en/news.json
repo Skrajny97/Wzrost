@@ -2941,7 +2941,7 @@
     },
     "0.8.106": {
       "title": "Version 0.8.106",
-      "body": "- The Stable: from character level 200 Mirosław sells you one of his three best horses. Each shortens explorations as much as the Steed and gives something more. On the War Mount you deal 20% more damage on explorations and take 20% less. The Pack Mount makes work in the Professions 10% shorter, yours and your Avatars'. The All-round Mount gives half of each. You choose only once, for good, so take your time and look at all three.\n- The Stable's screen: the mounts now stand on tiles, and a tap on a tile shows the mount's whole card."
+      "body": "- The Stable: from character level 200 Mirosław sells you one of his three best horses. Each shortens explorations as much as the Steed and gives something more. On the War Mount you deal 20% more damage on explorations and take 20% less. The Pack Mount makes work in the Professions 10% shorter, yours and your Avatars'. The All-round Mount gives half of each. You choose only once, for good, so take your time and look at all three.\n- The Stable's screen: the mounts now stand on tiles, and a tap on a tile shows the mount's whole card.\n- The descriptions of the skills that low HP wakes now say plainly when they work and after how many of your character's turns they can work again. You need not heal first: it is enough that your HP is below the mark.\n- The chance of defeat on a one-minute exploration now counts the target of your wanted poster too. It used to leave the target out, so even with a dangerous one it showed “below 1%”."
     }
   }
 }
