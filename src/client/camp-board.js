@@ -114,8 +114,8 @@ const lightOf = (camp) => ({ width: CAMP.width, rows: rowsOf(camp), hour: camp.h
 
 // Two names of a row may run into each other where the letters are larger than the board's
 // own, as a phone's owner may set them: then those of two words stand in two lines
-// (styles.css). A pixel or two of their frames is no matter.
-const NAMES_MEET = 3;
+// (styles.css).
+const NAMES_MEET = 1;
 function partNames(element) {
   element.classList.remove('camp-scene--tight');
   const names = [...element.querySelectorAll('.camp-plot-label')].map((name) => name.getBoundingClientRect());

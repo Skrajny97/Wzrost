@@ -64372,6 +64372,12 @@ button.ranking-guild {
   transform: translateX(clamp(1px - var(--middle), -50% + var(--aside, 0px), var(--across) - 100% - 1px - var(--middle)));
 }
 
+/* Never narrower than its longest word: with a phone's larger letters "Disassembly" ran over the
+   level, as the width in em does not grow with them. */
+.camp-scene .camp-plot-label > span:first-child {
+  min-width: min-content;
+}
+
 /* The Skrzynia Konta has no level beside its name, so it stays in one line in English too. */
 .camp-scene:not(.camp-scene--tight) .camp-plot:not([data-guide]) > .camp-plot-label > span:first-child {
   max-width: none;
@@ -64383,12 +64389,15 @@ button.ranking-guild {
   max-width: min-content;
 }
 
-/* Two neighbours of one word each, a little apart for the same reason. */
+/* Two neighbours of one word each, a little apart for the same reason, and those beside the
+   Skrzynia Konta, which met its name by a pixel or two at normal letters. */
 .camp-scene [data-guide='plot-shrine'] .camp-plot-label {
   --aside: calc(0.013 * var(--across));
 }
 
-.camp-scene [data-guide='plot-loot-shed'] .camp-plot-label {
+.camp-scene [data-guide='plot-loot-shed'] .camp-plot-label,
+.camp-scene [data-guide='plot-training-yard'] .camp-plot-label,
+.camp-scene [data-guide='plot-craft-table'] .camp-plot-label {
   --aside: calc(-0.013 * var(--across));
 }
 
