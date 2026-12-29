@@ -25213,3 +25213,9 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 7. **Przy okazji:** karta przedmiotu pod myszą na komputerze pokazuje się też nad oknami (dotąd była pod nimi), a materiał dodany do wiadomości ma nad polem pisania swój obrazek zamiast młotka.
 8. **Serwer bez zmian:** przy wysyłaniu dalej sprawdza, czy postać to wszystko ma.
 9. **Kod i testy:** `src/client/offer-window.js`; pole liczby to opcja `typed` w `amount-pick.js`. Test: `test/chat-offer-page.test.js`, a `tools/layout-check.cjs` otwiera to okno w kanale Wymiana.
+
+## Chata: furtka pasująca do płotu (3815, czeka na ocenę, 29.12.2026)
+
+Gracz (zrzut autora, 29.12.2026): „W chacie mogli by dodać zmianę wyglądu uliczki. Niezależnie od kupionego płotu uliczka zostaje z desek.” Przy płocie plecionym, ze sztachet i przy kamiennym murku stała ta sama furtka z desek. Teraz każda jest taka jak jej płot: pleciona z tej samej wikliny, z trzech sztachet z przerwami i kuta z żelaznych prętów przy murku. Furtka przy żerdziach zostaje, bo już była z żerdzi. Furtka należy do płotu: kto ma płot, ma ją za darmo, bez osobnego miejsca i bez ceny. Samą ścieżkę zmienia się jak dotąd w miejscu „Ścieżka” (cztery wyglądy).
+
+Skrzydła narysował PixelLab (`chata-gates`, `chata-gate-wattle`, `chata-gate-pickets` w `art/prompts.json` na gałęzi roboczej), dwa z nich ze szkicu zrobionego z samego płotu, żeby miały te same piksele i kolory. Słupek zostaje dawny. Skrzydło kończy się w obrębie planszy (wiersz 441), dlatego plecione jest niższe o cztery wiersze, a sztachety o dwa.
