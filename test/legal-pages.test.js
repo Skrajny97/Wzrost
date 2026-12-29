@@ -124,7 +124,8 @@ test('„Autorski Wgląd”: its terms are there only where it is on, accepted b
     const html = pages.get(name);
     const text = plain(html);
     assert.ok(!/[{}]/.test(html), name);
-    assert.ok(html.includes(`<html lang="${lang}">`) && html.includes(`href="/${other}"`) && html.includes('noindex'));
+    // Open to everyone since 29.12.2026, so in the search too.
+    assert.ok(html.includes(`<html lang="${lang}">`) && html.includes(`href="/${other}"`) && !html.includes('noindex'));
     assert.equal(html.match(/<!--/g).length, 1);
     assert.match(html, /<!-- Accepted by the author on 27\.12\.2026/);
     // The version accepted with a purchase is the date on the page.

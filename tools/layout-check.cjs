@@ -743,7 +743,10 @@ const SHEETS = {
   // several sellers, and what sells of it only as a whole; the sale of an item
   // and of a herb; what one's own offer brought, the bids, the history and
   // the places; the merchant's goods and who he is.
-  '#/osada/market': [{ name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true }],
+  '#/osada/market': [
+    { name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true },
+    { name: 'relacja', anew: true, tap: '.resident-relation', ready: '.relation-parts', words: true },
+  ],
   '#/osada/market/auctions': [
     { name: 'przedmiot', tap: '[data-row^="offer:"]:has-text("350")', script: true, ready: '#market-bid', words: true },
     { name: 'towar', anew: true, tap: '[data-row^="offer:"]:has-text("×")', script: true, ready: '#market-bid', words: true },
@@ -782,7 +785,7 @@ const SHEETS = {
   ],
   '#/osada/market/merchants': [
     { name: 'towar Gościwita', tap: '[data-stall]', script: true, ready: '.shop-price', words: true },
-    { name: 'O nim', anew: true, tap: '[data-square="about"]', ready: '.sheet-title', words: true },
+    { name: 'O nim', anew: true, tap: '[data-market="about"]', ready: '.sheet-title', words: true },
   ],
   // "Parametry dodatkowe" (with the side stats, 1218).
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose

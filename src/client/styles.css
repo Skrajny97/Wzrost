@@ -11532,10 +11532,6 @@ a.camp-level-button {
   gap: 6px;
 }
 
-.chat-form-row input {
-  width: 0;
-}
-
 /* "@" and the start of a name: the characters to tag, in a list over the
    line, the chosen one in the System's light. */
 .chat-mentions {
@@ -11597,6 +11593,21 @@ a.camp-level-button {
 .chat-form-row {
   display: flex;
   gap: 8px;
+}
+
+/* With more than a line of words the box to write in has a row of its own, as
+   wide as the form, over the buttons (growing-box.js). */
+.chat-form-row--tall {
+  flex-wrap: wrap;
+}
+
+.chat-form-row--tall .chat-field {
+  flex: 1 0 100%;
+  order: -1;
+}
+
+.chat-form-row--tall .chat-send {
+  margin-left: auto;
 }
 
 .chat-attach {
@@ -11750,11 +11761,14 @@ a.camp-level-button {
   margin: 4px 0 8px;
 }
 
-.chat-form input {
+/* As high as its words, up to a third of the screen. */
+.chat-form textarea {
   flex: 1;
+  width: 0;
   min-width: 0;
-  min-height: 48px;
-  padding: 8px 10px;
+  height: 48px;
+  max-height: 34vh;
+  padding: 13px 10px 11px;
   border: 1px solid var(--bark-line);
   border-radius: 0;
   background: var(--bg-deep);
@@ -11762,9 +11776,28 @@ a.camp-level-button {
   /* 16 px keeps iOS from zooming in on focus. */
   font-family: var(--font-system);
   font-size: 16px;
+  line-height: 22px;
+  resize: none;
 }
 
-.chat-form input:focus {
+.chat-field-hint {
+  position: absolute;
+  inset: 1px 11px auto;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 16px;
+  line-height: 46px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chat-form textarea:not(:placeholder-shown) ~ .chat-field-hint {
+  display: none;
+}
+
+.chat-form textarea:focus {
   outline: none;
   border-color: var(--system);
   box-shadow: 0 0 0 1px var(--system);
@@ -35222,15 +35255,6 @@ p.gmap-sheet-line {
   margin: 0;
 }
 
-/* The line to write in gives way in the narrow column, "Wyślij" stays. */
-.side .chat-form {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.side .chat-form input {
-  width: 0;
-}
-
 /* The row in the column that holds the link too (the admin's, with the
    pouch in the Wymiana, and a guild leader's or deputy's in the guild's
    channels, #360): its buttons narrower, as on the narrowest phones, so the
@@ -48961,20 +48985,22 @@ button.core-socket:focus-visible {
 }
 
 /* The two towers' tiles, low, so that they take little from the board: each name beside its
-   picture (part-row.js). */
+   picture (part-row.js), or under it where its longest word has no room there (a narrow
+   phone, larger letters). */
 .tower-board-switch .part-row {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .tower-board-switch .part-row-tile {
-  flex-direction: row;
-  gap: 8px;
+  flex-flow: row wrap;
+  gap: 4px 8px;
   text-align: left;
 }
 
 .tower-board-switch .part-row-scene {
   flex: none;
   width: 72px;
+  margin-inline: auto;
 }
 
 .tower-board-switch .part-row-art {
@@ -48990,8 +49016,16 @@ button.core-socket:focus-visible {
 }
 
 .tower-board-switch .part-row-name {
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: 15px;
   text-align: left;
+}
+
+@media (max-width: 374px) {
+  .tower-board-switch .part-row-name {
+    text-align: center;
+  }
 }
 
 /* The way in on a phone, under the switch: "Wejdź" on the character's
@@ -49012,15 +49046,6 @@ button.core-socket:focus-visible {
 
 :root[data-layout='desktop'] .tower-board-go {
   display: none;
-}
-
-/* On the narrowest phones "Wieża Przymierzy" on one line too. */
-@media (max-width: 374px) {
-  .tower-board-switch .segmented-option {
-    padding: 0 4px;
-    font-size: 12px;
-    letter-spacing: 0.02em;
-  }
 }
 
 .tower-board-wrap {
@@ -55916,16 +55941,21 @@ button.siege-tag {
 
 /* The longest name of one word ("Niepowstrzymana") inside its path on a
    narrow phone. */
+@media (max-width: 389px) {
+  .evo-node-name {
+    letter-spacing: -0.3px;
+  }
+}
+
 @media (max-width: 359px) {
   .evo-node-name {
     font-size: 11px;
-    letter-spacing: -0.2px;
   }
 }
 
 @media (max-width: 309px) {
   .evo-node-name {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 }
 
@@ -58822,7 +58852,6 @@ button.rift-row:active {
 
 .mk-grid--five .ex-square-name {
   font-size: 12px;
-  white-space: nowrap;
 }
 
 /* "Druga ręka" inside its square on a 360 px phone: the letters a hair
@@ -59247,6 +59276,12 @@ button.rift-row:active {
 .mk-bag-tile .slot {
   width: 54px;
   height: 54px;
+}
+
+/* A long price in two lines rather than over the next one (larger letters). */
+.mk-bag-tile .mk-gold {
+  margin-inline: -3px;
+  white-space: normal;
 }
 
 .mk-bag-tile--off {
@@ -61873,13 +61908,11 @@ button.ranking-guild {
   gap: 14px;
 }
 
-/* Under the posts the line to write in, as high as its words up to a third of
-   the screen, or why there is none. */
+/* Under the posts the line to write in, or why there is none. */
 .thread-foot {
   display: contents;
 }
 
-.thread-write textarea,
 .thread-words {
   border: 1px solid var(--bark-line);
   border-radius: 0;
@@ -61890,22 +61923,6 @@ button.ranking-guild {
   font-size: 16px;
 }
 
-.thread-write textarea {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 48px;
-  max-height: 34vh;
-  padding: 13px 10px 11px;
-  line-height: 22px;
-  resize: none;
-}
-
-.thread-write .chat-send {
-  align-self: flex-end;
-}
-
-.thread-write textarea:focus,
 .thread-words:focus {
   outline: none;
   border-color: var(--system);
@@ -64913,27 +64930,23 @@ a.board-place:active > .board-place-name {
   font-size: 15px;
 }
 
+/* The goods' picture beside their words, or over them where the longest word has no
+   room there (larger letters): "3200 kamienia" broke in the middle of it. */
 .house-deal > div > span {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+  justify-content: center;
   min-width: 0;
+  text-align: center;
 }
 
 .house-deal strong {
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: clamp(14px, 4.2vw, 17px);
   line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-/* The goods' picture over their words on a page narrower than a phone (larger
-   letters): "3200 kamienia" beside it broke in the middle of the word. */
-@media (max-width: 317px) {
-  .house-deal > div > span {
-    flex-direction: column;
-    text-align: center;
-  }
 }
 
 /* How much of what he asks for there is, and what the oak gets of it. */
