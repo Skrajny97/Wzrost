@@ -173,7 +173,7 @@ async function openFriends() {
       text:
         friends.length > 0
           ? t('W grze teraz: {count} z {all}. „Napisz” otwiera prywatną rozmowę na czacie.', { count: formatNumber(friendsCount), all: formatNumber(friends.length) })
-          : t('Nie masz jeszcze znajomych. Zaprosisz ich w Społeczności, w części Znajomi.'),
+          : t('Nie masz jeszcze znajomych. Zaprosisz ich w zakładce Gracze, w części Znajomi.'),
     }),
     friends.length > 0 && h('ul', { class: 'online-players online-friends' }, friends.map(friendRow)),
     h(

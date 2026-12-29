@@ -576,7 +576,7 @@ export async function inviteToGuild(context) {
   if (invited.meta.changes !== 1 && !(await db.prepare('SELECT 1 AS waiting FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guild.id, target.id).first())) {
     throw (await inviteRefusal(db, guild.id, cap)) ?? guildChanged();
   }
-  return guildAnswer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Gildii.', { name: target.name }) });
+  return guildAnswer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w zakładce Gracze, w części Gildia.', { name: target.name }) });
 }
 
 function guildIdOf(body) {

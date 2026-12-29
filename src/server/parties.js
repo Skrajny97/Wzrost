@@ -370,7 +370,7 @@ export async function inviteToParty(context) {
       // Another request made one meanwhile.
       throw partyChanged();
     }
-    return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Przymierzu.', { name: target.name }) });
+    return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w zakładce Gracze, w części Przymierze.', { name: target.name }) });
   }
   const waiting = await db.prepare('SELECT COUNT(*) AS count FROM party_invites WHERE party_id = ?').bind(party.id).first();
   if (waiting.count >= MAX_INVITES) throw new ApiError(409, 'too_many_invites', `Na odpowiedź czeka już ${MAX_INVITES} zaproszeń.`);
@@ -378,7 +378,7 @@ export async function inviteToParty(context) {
     .prepare('INSERT OR IGNORE INTO party_invites (party_id, character_id, invited_by, created_at) VALUES (?, ?, ?, ?)')
     .bind(party.id, target.id, player.row.id, context.now)
     .run();
-  return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Przymierzu.', { name: target.name }) });
+  return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w zakładce Gracze, w części Przymierze.', { name: target.name }) });
 }
 
 // A party's id from a request.

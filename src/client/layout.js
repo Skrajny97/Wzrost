@@ -56,10 +56,12 @@ const MAIN_TABS = [
   { id: 'walka', label: 'Walka', icon: 'swords', href: '#/walka' },
   { id: 'profesje', label: 'Profesje', icon: 'leaf', href: '#/profesje', unlock: 'professions' },
   { id: 'osada', label: 'Osada', icon: 'house', href: '#/osada', unlock: 'settlement' },
-  { id: 'spolecznosc', label: 'Społeczność', icon: 'people', href: '#/spolecznosc', unlock: 'community' },
+  { id: 'spolecznosc', label: 'Gracze', icon: 'people', href: '#/spolecznosc', unlock: 'community' },
 ];
 // The Dziennik is at the top of the settings (app.js); the Społeczność took
-// its place in the bar.
+// its place in the bar. Its tab has the short name in every layout (the author,
+// 29.12.2026: „na widoku Podstawowym tez zmien nazwe zakladki Spolecznosci na
+// Gracze”); the screen it opens keeps its own.
 
 // On a computer the camp is a tab of the menu like the others, under Walka
 // (508 A; the player: "obóz dodany, w tym górnym HUD, wydaje się być mało
@@ -68,10 +70,9 @@ const CAMP_TAB = { id: 'oboz', label: 'Obóz', icon: 'tent', href: '#/oboz' };
 const DESKTOP_TABS = [...MAIN_TABS.slice(0, 2), CAMP_TAB, ...MAIN_TABS.slice(2)];
 // Unless the player has it below („Układ menu” in the Ustawienia, campBelow in shortcut.js; the
 // author, 29.12.2026: „Obóz jest na dole na pasku obok Społeczności, której pewnie trzeba będzie
-// zmienić nazwę na krótszą”): six tabs, and „Społeczność” has no room in a sixth of a phone. Its
-// short name („Ja myślę, że Gracze będzie okey”) is only here; the screen keeps the whole one.
-const COMMUNITY_SHORT = 'Gracze';
-const SIX_TABS = [...MAIN_TABS.slice(0, -1), CAMP_TAB, { ...MAIN_TABS.at(-1), label: COMMUNITY_SHORT }];
+// zmienić nazwę na krótszą”): six tabs, and „Społeczność” had no room in a sixth of a phone, so
+// its tab got its short name („Ja myślę, że Gracze będzie okey”).
+const SIX_TABS = [...MAIN_TABS.slice(0, -1), CAMP_TAB, MAIN_TABS.at(-1)];
 
 const CHARACTER_TABS = [
   { id: 'back', label: 'Powrót', icon: 'back' },
