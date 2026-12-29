@@ -88,19 +88,60 @@
  ],
  "own": [
   {
-   "name": "dzis",
+   "name": "28",
    "forms": {
-    "frost-god": {},
-    "seer": {},
-    "all-seeing": {},
-    "winter-incarnate": {}
+    "seer": {
+     "skill:fate-reversal.cooldown": 28
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 28
+    }
+   }
+  },
+  {
+   "name": "24",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 24
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 24
+    }
+   }
+  },
+  {
+   "name": "36",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 36
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 36
+    }
+   }
+  },
+  {
+   "name": "48",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 48
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 48
+    }
+   }
+  },
+  {
+   "name": "900",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 900
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 900
+    }
    }
   }
  ],
- "all": [
-  {
-   "name": "dzis",
-   "set": {}
-  }
- ]
+ "all": []
 }

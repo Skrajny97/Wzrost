@@ -126,6 +126,70 @@
   {
    "name": "calosc",
    "set": {}
+  },
+  {
+   "name": "c24",
+   "on": "calosc",
+   "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 24
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 24
+     }
+    }
+   }
+  },
+  {
+   "name": "c36",
+   "on": "calosc",
+   "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 36
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 36
+     }
+    }
+   }
+  },
+  {
+   "name": "c48",
+   "on": "calosc",
+   "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 48
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 48
+     }
+    }
+   }
+  },
+  {
+   "name": "c900",
+   "on": "calosc",
+   "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 900
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 900
+     }
+    }
+   }
   }
  ]
 }
