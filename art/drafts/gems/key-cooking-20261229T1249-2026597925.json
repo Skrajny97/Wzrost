@@ -1,0 +1,14 @@
+{
+  "id": "key-cooking",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an ornate magical key lying diagonally, its big head at the upper right and its bit with two square teeth at the lower left, a thick straight shaft of dark night-blue star metal with a thin glowing cyan line along it, the head of the key is a small round copper cauldron with a wisp of pale steam, the key alone, large, filling the picture from corner to corner, no ground, no background, single inventory item icon, bold clean dark outline, bold readable shape, few strong colours",
+  "style": "art/references/keys/mining.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
