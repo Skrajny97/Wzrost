@@ -49960,7 +49960,8 @@ button.core-socket:focus-visible {
 
 .guild-board-heading .page-title {
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 /* The guild's name with its crest (crest-window.js, 3460): the small banner
@@ -56011,6 +56012,13 @@ button.siege-tag {
 
 .craft-step-tiles:has(.sprite--class, .sprite--bust) .craft-step-name {
   overflow-wrap: break-word;
+}
+
+/* Their figures ask for no room of their own: five of them are wider than a
+   page of 313 px. */
+.craft-step-tiles:has(.sprite--class, .sprite--bust) .craft-step-art {
+  width: 0;
+  min-width: 100%;
 }
 
 .craft-step-tiles[data-count='6'] {
