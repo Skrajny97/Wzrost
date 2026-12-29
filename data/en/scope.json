@@ -1211,6 +1211,7 @@
   "src/client/guild-request-notes.js",
   "src/client/guild-ask-window.js",
   "src/client/pockets.js",
+  "src/client/offer-window.js",
   "src/client/guild-board-art.js",
   "src/client/guild-fame-chest.js",
   "src/client/guild-forum.js",

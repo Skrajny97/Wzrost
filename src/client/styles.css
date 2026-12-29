@@ -11782,18 +11782,84 @@ a.camp-level-button {
   padding-left: 6px;
 }
 
-/* The goods in the sheet that picks them: a row to tap, and under a picked
-   one the number of pieces to show. */
-.chat-offer-tabs {
-  margin: 4px 0 8px;
+/* "Do oferty" (offer-window.js): the marking of the two chests in a window, its bar at
+   the window's bottom. As high whatever the pocket holds, so that the pockets stay where
+   they are under the finger. */
+.sheet:has(.chat-offer) {
+  height: min(92vh, 760px);
+  height: min(92dvh, 760px);
+  max-height: none;
 }
 
-.chat-good-row .trade-stack-name {
+:root[data-layout='desktop'] .sheet:has(.chat-offer) {
+  height: min(88vh, 720px);
+}
+
+.sheet:has(.chat-offer) > .sheet-body {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+
+.chat-offer {
+  flex: 1 0 auto;
+  gap: 14px;
+  min-height: 0;
+}
+
+.chat-offer > .mark-bar {
+  bottom: 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+:root[data-layout='desktop'] .chat-offer > .mark-bar {
+  bottom: 0;
+  margin: auto calc(-1 * var(--gutter)) 0;
+  padding: 10px var(--gutter);
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+/* The names on their plates, each the way to the thing's card. A long list scrolls in the
+   bar, its last line fading to show that there is more. */
+.chat-offer .mark-names:not(:empty) {
+  display: block;
+  max-height: 132px;
+  margin: 0 0 -8px;
+  padding: 0 0 10px;
+  overflow: hidden auto;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 10px), transparent);
+}
+
+.chat-offer .mark-name {
+  margin: 2px;
+}
+
+.chat-offer .name-button {
+  max-width: 100%;
   color: var(--rarity, var(--text));
+  text-align: center;
 }
 
-.chat-good-amount {
-  margin: 4px 0 8px;
+/* No room for more: the tiles without a mark dim. */
+.chat-offer-full .salvage-pick[aria-pressed='false'] {
+  opacity: 0.4;
+}
+
+/* In a low window more room for the tiles: smaller words on top, the pane without its
+   head, as the pocket is named right over it, and two lines of names. */
+@media (max-height: 760px) {
+  .chat-offer > .sheet-text {
+    font-size: 15px;
+  }
+
+  .chat-offer .chest-head {
+    display: none;
+  }
+
+  .chat-offer .mark-names:not(:empty) {
+    max-height: 74px;
+  }
 }
 
 /* As high as its words, up to a third of the screen. */

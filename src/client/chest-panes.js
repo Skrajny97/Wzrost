@@ -3,7 +3,8 @@
 // the game's cards and the character's own in the Plecak's, each with its picture and how
 // much is in it; an item of the chest in the bag's tile; and one "Sortuj:" for both panes.
 // For the Skrzynia Konta (screens/chest.js) and the Skrzynia Gildii (guild-chest.js), whose
-// pockets and tiles of goods come from pockets.js and whose marking from marking.js.
+// pockets and tiles of goods come from pockets.js and whose marking from marking.js; and
+// the character's pane alone for the chat's "Do oferty" (offer-window.js).
 
 import { itemSprite, materialSprite } from './art.js';
 import { h, icon } from './dom.js';

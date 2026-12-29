@@ -25199,3 +25199,17 @@ Autor o limicie kwartału: „raczej nie mam szansy przekroczyć, więc ja bym g
 2. Zdania o obu limitach zniknęły z Regulaminu zakupu, z regulaminu zakupu na iPhonie i z regulaminu Autorskiego Wglądu, po polsku i po angielsku. Regulaminy mają datę 29 grudnia 2026.
 3. Panel autora ma część „Sprzedaż” (`author-sales.js`, `salesOf` w `src/server/payments.js`): ten kwartał razem i miesiąc po miesiącu, z podziałem na Google Play i Stripe, a pod nim poprzedni kwartał, jeśli coś się w nim sprzedało. Liczą się płatności zapłacone i niezwrócone (z oddanej w części ta część, która została), w cenach z gry, według polskiego dnia zapłaty; płatności testowe się nie liczą.
 4. Kod limitów jeszcze jest, ale niczego nie zatrzymuje. Do wycięcia przy spokojnej okazji.
+
+## „Do oferty” w kieszeniach i kafelkach (3813, przyjęte 29.12.2026, od 0.8.104)
+
+Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. To ostatnie takie okno: otwiera je sakiewka przy polu pisania w kanale Wymiana, a gracz wybiera w nim, co pokaże jego wiadomość. Miało dwie zakładki, „Przedmioty” i „Materiały”, i długą listę wierszy.
+
+1. **Kieszenie i kafelki** są takie jak w Skrzyni Konta i Skrzyni Gildii. Przedmioty są zawsze, a Materiały, Zioła, Mikstury, Minerały i Zasoby obozu, gdy postać coś z nich ma. Kieszeń mówi, ile w niej jest i ile rzeczy z niej zaznaczono. „Sortuj:” jest to samo co w skrzyniach, a ostatnio otwarta kieszeń zostaje do zamknięcia gry.
+2. **Zaznaczanie.** Stuknięcie zaznacza przedmiot albo go odznacza, jak w „Zaznacz do sprzedaży” i w ofercie Wymiany z graczem. Towar otwiera swoją kartę, która mówi, co daje, i pyta, ile sztuk pokazać (na początku wszystkie). Znaki zostają przy zmianie kieszeni, więc przedmioty i towary zaznacza się razem.
+3. **Liczba sztuk** ma suwak, −, + i „wszystkie”, jak w skrzyniach, a oprócz tego pole do wpisania. W dawnym oknie liczbę się wpisywało, a sam suwak nie trafi w 200 z miliona.
+4. **Limity są te same** (3 przedmioty i 5 rodzajów towarów, `rules` w `data/chat.json`) i widać je od początku: mówi o nich zdanie na górze, a pasek na dole liczy „Przedmioty: 1 z 3 · Towary: 2 z 5”. Gdy nie ma już miejsca, niezaznaczone kafelki bledną, a stuknięcie mówi dlaczego.
+5. **Pasek na dole** to wspólny pasek zaznaczania. Nazwy zaznaczonych stoją w nim na plakietkach, ostatnia na początku, a stuknięcie nazwy otwiera pełną kartę tej rzeczy z „Odznacz”. „Dodaj do oferty (3)” wkłada wszystko do wiadomości. Gdy wiadomość już coś pokazuje, okno otwiera się ze znakami, a przycisk mówi „Zmień ofertę (3)” albo „Wyczyść ofertę”.
+6. **Brakujące szczegóły.** Zamknięta karta zawsze wraca do okna, ze znakami i w tym samym miejscu listy. Okno ma stałą wysokość, żeby kieszenie nie uciekały spod palca. Na niskim ekranie nie ma nagłówka „Plecak”, żeby zostało więcej miejsca na kafelki.
+7. **Przy okazji:** karta przedmiotu pod myszą na komputerze pokazuje się też nad oknami (dotąd była pod nimi), a materiał dodany do wiadomości ma nad polem pisania swój obrazek zamiast młotka.
+8. **Serwer bez zmian:** przy wysyłaniu dalej sprawdza, czy postać to wszystko ma.
+9. **Kod i testy:** `src/client/offer-window.js`; pole liczby to opcja `typed` w `amount-pick.js`. Test: `test/chat-offer-page.test.js`, a `tools/layout-check.cjs` otwiera to okno w kanale Wymiana.

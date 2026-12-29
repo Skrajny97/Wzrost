@@ -32,10 +32,11 @@ function hide() {
 function show(element) {
   const item = items.get(element);
   if (!item || !render) return;
-  if (!card) {
-    card = h('div', { class: 'item-tip', role: 'tooltip', hidden: true });
-    document.body.append(card);
-  }
+  card ??= h('div', { class: 'item-tip', role: 'tooltip', hidden: true });
+  // For a tile in a window the card stands in the window too: nothing of the
+  // page shows over it.
+  const place = element.closest('dialog') ?? document.body;
+  if (card.parentNode !== place) place.append(card);
   card.replaceChildren(render(item));
   card.hidden = false;
   const box = element.getBoundingClientRect();
