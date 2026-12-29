@@ -169,3 +169,19 @@ for (const [name, from, to] of TIMES) {
     console.log(`    ${size}: zaczętych ${few(of.length)}, zdobytych ${share(won.length, of.length)}, ataków ${spread(won.map((one) => one.attacks))}`);
   }
 }
+
+// How high the characters have climbed in both Wieże (the author, 29.12.2026: „Mieliśmy też od
+// 1 stycznia zwiększyć zasięg Wież”): those in the game within the last 14 days, by class level;
+// the highest is that of the third from the top, so nobody's own.
+const climbers = await select(
+  `SELECT c.class_level AS level, CAST(COALESCE(json_extract(c.towers, '$.best.solo'), 0) AS INTEGER) AS solo, CAST(COALESCE(json_extract(c.towers, '$.best.party'), 0) AS INTEGER) AS party
+   FROM characters c JOIN users u ON u.id = c.user_id WHERE c.level >= 50 AND COALESCE(u.seen_at, 0) >= ?`,
+  [now - 14 * DAY],
+);
+console.log('\n== Wieże: najwyższe zdobyte piętro postaci grających w ostatnich 14 dniach (kwartyle; trzecie od góry)');
+for (const [low, high] of [[50, 999], [50, 99], [100, 199], [200, 299], [300, 999]]) {
+  for (const tower of ['solo', 'party']) {
+    const of = climbers.filter((one) => one.level >= low && one.level <= high && one[tower] > 0).map((one) => one[tower]).sort((one, other) => other - one);
+    console.log(`  poziom klasy ${low}–${high > 900 ? '' : high}, ${tower === 'solo' ? 'Solo' : 'Przymierzy'}: postaci ${few(of.length)}, ${spread(of)}; trzecie od góry ${of.length >= BARS ? of[2] : '-'}`);
+  }
+}
