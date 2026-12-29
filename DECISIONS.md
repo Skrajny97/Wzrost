@@ -25221,6 +25221,7 @@ Autor: „I możesz włączyć Autorski Wgląd wraz ze skórką dedykowaną. Akt
 1. `INSIGHT_FOR` jest puste: stronę i zakup widzi każdy gracz, oprócz aplikacji na iPhone’a, w której nadal nie ma z tego nic.
 2. Przedmiot z `months` w `data/insight.json` jest teraz od swojego miesiąca aż do miesiąca następnego: Płaszcz Narratora od grudnia 2026 do końca stycznia 2027, Zbroja Systemu od 1 lutego 2027. Kto ma wtedy Autorski Wgląd choć przez chwilę, dostaje go na zawsze, raz. Gdy następnego nie ma jeszcze w danych, zostaje ostatni. Strona mówi, do kiedy jest obecny i od kiedy kolejny.
 3. Regulamin Autorskiego Wglądu nie chowa się już przed wyszukiwarkami. Stripe i Google Play sprawdzone jeszcze raz tego samego dnia (`stripe-check`, `play-check`).
+4. Autorski Wgląd jest na konto (autor, 29.12.2026: „Powinno byc na konto”): Rozmowy, głosowania i przedmiot miesiąca ma każda postać konta, a dzienne 80 Punktów Systemu dostaje ta, którą gracz je odbierze. Od 0.8.108 mówią o tym strona zakupu i FAQ.
 
 ## Bez limitów sprzedaży, a w Panelu autora sumy kwartału i miesięcy (29.12.2026, od 0.8.103)
 
