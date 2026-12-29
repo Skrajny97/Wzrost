@@ -12,10 +12,7 @@ import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { walletEntries } from './state.js';
 
-// The kinds in the order lists show them.
-export const GOODS_KINDS = ['material', 'mineral', 'herb', 'potion', 'resource'];
-
-// A kind's heading over its goods in a list.
+// The name of all the goods of a kind, as of its pocket (offer-window.js).
 export const goodsHeading = (kind) =>
   ({ material: t('Materiały'), mineral: t('Minerały'), herb: t('Zioła'), potion: t('Mikstury'), resource: t('Zasoby obozu') })[kind];
 
@@ -39,7 +36,8 @@ export function goodsArt(good, size) {
 }
 
 // The goods the character has, kind after kind: {kind, id, name, count},
-// and the rarity's colour where it has one.
+// and the rarity's colour where it has one; `key`, the same as `id`, for the
+// pockets' tiles and a material's picture.
 export function ownedGoods(character) {
   const resources = walletEntries(character).filter((entry) => entry.id !== 'gold' && entry.amount > 0);
   return [
@@ -55,7 +53,9 @@ export function ownedGoods(character) {
     ...(character.herbs ?? []).map((herb) => ({ kind: 'herb', id: herb.id, name: herb.name, count: herb.count })),
     ...(character.potions ?? []).map((potion) => ({ kind: 'potion', id: potion.id, name: potion.name, count: potion.count })),
     ...resources.map((entry) => ({ kind: 'resource', id: entry.id, name: entry.name, count: entry.amount })),
-  ].filter((good) => good.count > 0);
+  ]
+    .filter((good) => good.count > 0)
+    .map((good) => ({ ...good, key: good.id }));
 }
 
 // How many of a good the character has, 0 for none.
