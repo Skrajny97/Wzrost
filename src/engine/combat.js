@@ -737,9 +737,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Cud: the moment a member of the party faints, a member with the miracle
   // and mana for it (the fainted one too) raises it, once a fight. Aura
   // życia (3006 A) and Przeznaczenie have a Cud of their own (`miracle`)
-  // beside what they do, Przeznaczenie's without mana, as Cud itself. Raising the fallen does not come back as the other
-  // skills do (29.12.2026): it is never lost, as it waits for a fall, and the
-  // forms the Uzdrowiciel grows into raise by their traits, once as well.
+  // beside what they do, Przeznaczenie's without mana, as Cud itself. Raising
+  // the fallen does not come back as the other skills do (29.12.2026): it is
+  // never lost, as it waits for a fall, and the forms the Uzdrowiciel grows
+  // into raise by their traits, once as well.
   const miracle = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     for (const saint of units) {
       if (saint.side !== unit.side || (saint.hp <= 0 && saint !== unit)) continue;
@@ -908,6 +909,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     evade: (unit) => unit.evade?.hits > 0,
   };
 
+  // The mana a shield made of it takes when there is enough: its share of the
+  // maximum, but no more than what it may hold asks for.
+  const shieldMana = (/** @type {Unit} */ unit, /** @type {Params} */ p) => Math.min(Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil((p.most ? p.most * unit.maxHp : Infinity) / p.ratio));
+
   // A wound skill wakes the moment HP falls below its mark, and again by a
   // later wound below it: at most every `cooldown` of its user's moves, once
   // the one before it is over. Once a fight until 29.12.2026 (a player: „nie
@@ -920,6 +925,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // Taniec cieni and Taniec ostrzy do nothing against casters alone (the
       // audit of 23.12.2026: they woke, took their mana and dodged nothing).
       if (skill.kind === 'evade' && !units.some((foe) => foe.side !== unit.side && foe.hp > 0 && strikesPhysically(foe))) continue;
+      // A shield made of mana comes back only with mana for a good part of it
+      // (balance.combat.shieldAgain): the other skills leave next to none in
+      // a long fight, and a shield of a few points would but waste it.
+      if (skill.params.pool && skill.ready > 0 && unit.mana < (tuning.shieldAgain ?? 0) * shieldMana(unit, skill.params)) continue;
       if (!manaFor(unit, skill.mana, t)) continue;
       skill.ready = unit.moves + skill.cooldown;
       unit.mana -= skill.mana;
@@ -985,11 +994,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // The forms' shields hold up to a share of the maximum HP (`most`,
           // 23.12.2026: with every point in Mądrość one held 1.6 times the
           // HP) and take no more mana than that asks for.
-          const most = p.most ? p.most * unit.maxHp : Infinity;
-          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil(most / p.ratio));
+          const taken = Math.min(unit.mana, shieldMana(unit, p));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(Math.min(taken * p.ratio, most)),
+            points: Math.round(Math.min(taken * p.ratio, p.most ? p.most * unit.maxHp : Infinity)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),

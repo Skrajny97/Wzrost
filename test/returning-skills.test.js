@@ -111,6 +111,31 @@ describe('a skill woken by low HP', () => {
     });
   }
 
+  for (const one of woken.filter(({ params }) => params.pool)) {
+    test(`${one.name} takes what mana there is the first time, and comes back only with mana for half of it`, () => {
+      // (Without its trait no mana comes back in a fight, so what is left of
+      // it is what the next shield may take.)
+      const unit = { ...fighter([one.id]), feat: undefined };
+      const { params } = unit.skills[0];
+      const whole = Math.min(Math.round(unit.maxMana * params.pool), Math.ceil((params.most * unit.maxHp) / params.ratio));
+      const shields = (mana) => {
+        const hurt = { ...unit, hp: Math.round(unit.maxHp * (one.params.below - 0.05)), mana };
+        return fight([hurt], [foe(unit, 0.03)], `pula:${one.id}`).flatMap((event) => (event.actor === 'a0' && event.skill === one.id && event.kind === 'skill' ? [event.shield] : []));
+      };
+      const share = content.balance.combat.shieldAgain;
+      assert.ok(share > 0 && share < 1);
+      const small = shields(Math.round(0.1 * whole));
+      assert.equal(small.length, 1, 'the first takes even a little');
+      assert.ok(small[0] > 0 && small[0] < 0.12 * whole * params.ratio, `${small[0]}`);
+      const [first, ...later] = shields(Math.round((1 + share - 0.05) * whole));
+      assert.ok(first > 0.95 * whole * params.ratio, `${first}`);
+      assert.deepEqual(later, [], 'too little mana for another');
+      const [, second, ...none] = shields(Math.round((1 + share + 0.05) * whole));
+      assert.ok(second > share * whole * params.ratio && second < 0.7 * whole * params.ratio, `${second} of ${whole * params.ratio}`);
+      assert.deepEqual(none, []);
+    });
+  }
+
   test('it does not wake above its mark, however long since the last one', () => {
     // Healed whole at the start of each of its moves.
     const unit = { ...fighter(['ice-heart']), regen: 1 };
