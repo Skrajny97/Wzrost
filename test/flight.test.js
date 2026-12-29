@@ -1,14 +1,16 @@
 // A long flight in the Walka scene, put together from its layers
 // (src/client/flight.js; the Smok, data/animations.json walk.mounts.dragon),
 // and the long walks of the Turoń and the Bies, put together likewise
-// (tools/walk-rig.py).
+// (tools/walk-rig.py); and the walks of the Stajnia's horses in armour and
+// under packs, a row of pictures each as the Rumak's (tools/gait-rig.py).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawsAsSafari, lightAround, putLayer, readNumbers, sizesOf } from '../src/client/flight.js';
+import { coloursOf } from './helpers/png.js';
 
-const mounts = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk.mounts;
+const { mounts, pathSpeed } = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk;
 const { dragon } = mounts;
 const sheet = async (file) => {
   const bytes = readFileSync(new URL(`../src/client/${file}`, import.meta.url));
@@ -75,6 +77,90 @@ test('the Turoń, the Bies, the Rumak ze Szczeliny and the bear walk without a s
     });
   }
 });
+
+// The horses in harness (the author, 29.12.2026): the pictures of each, the box
+// of its head, of what is tied to its saddle and of the plate on its breast,
+// where nothing else goes over them.
+const HARNESSED = {
+  war: { pictures: '7d1dafb9d64aaf84a75783fe2ddbb6fcbe7d1f57063bb00b3265c749105ffa4f', head: [121, 14, 143, 45], saddle: [59, 37, 80, 50], plate: [94, 60, 112, 72] },
+  pack: { pictures: '14b11b6c9284e66af9494af57d723abeacf58884fbfab1a060f089fb8af05c59', head: [132, 16, 153, 46], saddle: [39, 27, 76, 44] },
+  all: { pictures: '757e09c7b4b69088e78ea91b4275c3ce51c8ed0b3023e59aea7ec0796bf24a44', head: [122, 12, 141, 44], saddle: [39, 32, 80, 44], plate: [104, 62, 112, 70] },
+};
+
+for (const [id, { pictures, head, saddle, plate }] of Object.entries(HARNESSED)) {
+  test(`the ${id} walks evenly: its hooves keep to the road, its head and its packs are the same in every picture`, () => {
+    const { file, width, height, frames, fps, seats, hooves } = mounts[id];
+    const rows = coloursOf(file);
+    // A number for each colour, 0 where it is clear.
+    const drawn = Array.from({ length: frames }, (_, index) => rows.map((row) => row.slice(index * width, (index + 1) * width).map(([r, g, b, a]) => (a === 0 ? 0 : a === 255 ? 1 + r * 65536 + g * 256 + b : NaN))));
+    assert.ok(drawn.every((picture) => picture.every((row) => !row.includes(NaN))), 'a half-clear pixel');
+    assert.equal(new Set(drawn.map((picture) => JSON.stringify(picture))).size, frames, 'two pictures alike');
+    const plates = [];
+    drawn.forEach((picture, index) => {
+      const next = drawn[(index + 1) % frames];
+      const moved = picture.reduce((sum, row, y) => sum + row.filter((colour, x) => colour !== next[y][x]).length, 0);
+      assert.ok(moved > 1000 && moved < 7000, `from picture ${index} to the next ${moved} pixels change`);
+      // In one piece, within its frame, on the road as a horse.
+      const left = picture.map((row) => row.map(Boolean));
+      const start = left.findIndex((row) => row.includes(true));
+      const todo = [[start, left[start].indexOf(true)]];
+      left[start][todo[0][1]] = false;
+      while (todo.length > 0) {
+        const [y, x] = todo.pop();
+        for (let dy = -1; dy <= 1; dy += 1)
+          for (let dx = -1; dx <= 1; dx += 1)
+            if (left[y + dy]?.[x + dx]) {
+              left[y + dy][x + dx] = false;
+              todo.push([y + dy, x + dx]);
+            }
+      }
+      assert.ok(left.every((row) => !row.includes(true)), `loose pixels in picture ${index}`);
+      assert.ok(!picture[0].some(Boolean) && picture.every((row) => !row[0] && !row[width - 1]), `picture ${index} is cut off`);
+      const lowest = picture.findLastIndex((row) => row.some(Boolean));
+      assert.ok(lowest >= height - 9 && lowest <= height - 4, `picture ${index} ends in row ${lowest} of ${height}`);
+      // The rider neither jumps nor hops.
+      const [before, after] = [seats[(index + frames - 1) % frames], seats[(index + 1) % frames]];
+      assert.ok(Math.abs(after[1] - seats[index][1]) <= 1 && after[0] === seats[index][0], `the rider jumps after picture ${index}`);
+      assert.ok(before[1] !== after[1] || seats[index][1] === before[1], `the rider hops in picture ${index}`);
+      // The head and what is tied to the saddle go whole, each pixel of them.
+      const whole = ([x0, y0, x1, y1], dx, dy) => {
+        for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) if (drawn[0][y][x] && picture[y + dy]?.[x + dx] !== drawn[0][y][x]) return false;
+        return true;
+      };
+      assert.ok(whole(saddle, 0, seats[index][1] - seats[0][1]), `the saddle of picture ${index} is another one`);
+      assert.ok([-3, -2, -1, 0, 1, 2, 3].some((dx) => [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].some((dy) => whole(head, dx, dy))), `the head of picture ${index} is another one`);
+      if (plate) plates.push([-3, -2, -1, 0, 1, 2, 3].find((dy) => whole(plate, 0, dy)));
+    });
+    // The plate goes up and down with the breast, never for a single picture.
+    assert.ok(!plates.includes(undefined), 'the plate on the breast is another one in some picture');
+    assert.ok(plates.every((at, index) => at === plates.at(index - 1) || plates.at(index - 1) !== plates[(index + 1) % frames]), `the plate on the breast hops: ${plates}`);
+    // Each hoof goes back with the road from the picture it comes down in, for
+    // half of the stride, as wide as it came: a near one is seen whole.
+    assert.equal(fps, 24);
+    for (const [fall, x, y] of hooves.falls) {
+      const sole = (picture, at) => {
+        const row = drawn[picture][y];
+        assert.ok(row[at], `no hoof at ${at}, ${y} of picture ${picture}`);
+        let [from, to] = [at, at];
+        while (row[from - 1]) from -= 1;
+        while (row[to + 1]) to += 1;
+        return [from, to];
+      };
+      // (The hooves of the near side come down in the first half of the stride.)
+      const near = fall < frames / 2;
+      const [from, to] = sole(fall, x);
+      for (let after = 1; after <= frames / 2; after += 1) {
+        const picture = (fall + after) % frames;
+        const back = (after * pathSpeed) / fps;
+        const [left, right] = sole(picture, Math.round(x - back));
+        if (near) assert.ok(Math.abs(from - back - left) <= 1 && Math.abs(to - back - right) <= 1, `the hoof at ${left}-${right}, ${y} of picture ${picture} slides`);
+      }
+    }
+    const all = createHash('sha256');
+    for (const picture of drawn) all.update(JSON.stringify(picture));
+    assert.equal(all.digest('hex'), pictures, 'other pictures than those shown to the author');
+  });
+}
 
 test("a flight's canvases hold it with its light, to whole sixes (far-view.js)", () => {
   const rider = { src: '/rider.png', width: 96, height: 104, rises: [0, 3, 7] };

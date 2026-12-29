@@ -1638,7 +1638,7 @@ export const SPRITES = {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
+    ids: ['pony', 'horse', 'steed', 'war', 'all', 'pack', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128

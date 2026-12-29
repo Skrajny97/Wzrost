@@ -4776,6 +4776,24 @@ Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że tera
    - Wodze Renifera i Jelenia leżą na tym samym arkuszu co wierzchowiec.
    - Światło aury ma płótno w połowie wielkości, bo i tak jest rozmyte. Różnicy nie widać.
 
+## Chody trzech nowych wierzchowców (29.12.2026)
+
+Autor wybrał rysunki trzech nowych koni do Stajni: bojowego w grawerowanej zbroi, jucznego z pakunkami i wszechstronnego. O jucznym dodał: „tylko trzeba wyżej jeźdźca osadzić”. Chód każdego powstaje tak jak u Konia, Kuca i Rumaka: z jego własnego rysunku, pociętego na części, które program porusza (`tools/gait-rig.py`, plany WAR, PACK i ALL). Krok ma 24 obrazki, 24 na sekundę. Kolory i wielkość są takie jak na wybranym rysunku.
+
+1. **Każdy idzie po swojemu.**
+   - **Bojowy** idzie dumnie: wysoko podnosi przednie nogi, a szyję niesie spokojnie. Blachy są sztywne i idą razem z ciałem, a pięć płytek na szyi rusza się jedna po drugiej. Nogi wychodzą spod szkarłatnego sukna, którego dolny brzeg ugina się najwyżej o piksel.
+   - **Juczny** stąpa nisko i ciężko, a głową kiwa najmocniej z całej trójki. Cały ładunek idzie z siodłem. Końce liny i ziół podążają za nim o piksel, a dzwonki na napierśniku kołyszą się o piksel, jeden po drugim.
+   - **Wszechstronny** idzie lekko i sięga przednimi nogami daleko do przodu. Srebrny napierśnik, miecz, kilof, koc i sakwy są sztywne. O piksel poruszają się tylko końce dwóch wiszących pasków.
+2. **Wspólne dla wszystkich trzech.**
+   - Są cztery takty chodu. Kopyto na ziemi cofa się równo z drogą, a uniesiona noga zgina się w kolanie i nad kopytem.
+   - Grzywa, ogon i strzemię ruszają się trochę później niż koń. Dalsze nogi są ciemniejsze od bliższych.
+   - Głowa w każdym obrazku jest taka jak na rysunku, piksel w piksel.
+   - Jeździec siedzi w siodle tak głęboko jak na Rumaku (5–6 pikseli pod najniższym punktem górnej krawędzi siodła), więc na jucznym nie zapada się między pakunki.
+3. **Zbroja i pakunki idą całymi pikselami (brakujący szczegół).** Wygina się tylko sierść, grzywa i ogon. Gdyby wyginały się też grawerunek blach, krata na derce albo gałązki ziół, migałyby w każdym obrazku.
+4. **To, czego nie widać na rysunku (brakujący szczegół).** Góra nóg jest na rysunkach schowana pod suknem, blachami i pakunkami, a w ruchu trochę spod nich wychodzi. Została więc dorobiona w kolorach sierści, która jest obok.
+5. **Trzy drobiazgi z rysunków (brakujący szczegół).** W chodzie jucznego kosmyk na końcu ogona jest wypełniony włosiem: na rysunku to puste kółko z cienkiej kreski, która w ruchu za każdym razem wyglądałaby inaczej. W chodzie wszechstronnego nie ma jednego luźnego szarego piksela przy tylnym kopycie. W Stajni każdy z trzech stoi dokładnie taki jak na wybranym rysunku, a nie jak w jednym z obrazków chodu (`"picture": "start"` w `art/mounts.json`).
+6. **Test.** `test/flight.test.js` sprawdza w każdym obrazku, czy kopyta cofają się z drogą, czy głowa i pakunki są takie same, czy nic nie jest ucięte i czy nie ma luźnych ani półprzezroczystych pikseli. Pilnuje też, żeby gra miała dokładnie te obrazki, które są na filmach dla autora.
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.
