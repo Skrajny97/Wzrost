@@ -7,8 +7,11 @@
 // Each mount bought raises the relation with Mirosław; the Stajnia gives no
 // brotherhood's reputation (the author named none). Each standing of that
 // relation above the first strengthens the mount (#394, relationShare).
+// The last of the mounts is one of three kinds (`kinds`, 29.12.2026), taken
+// once and for good: the engine refuses a second (mountBlock), and of two
+// taken at the same moment the version of the character lets one through.
 
-import { mountBlock, mountOf, mountPrice, mountStage, mountView, opensAt, relationShare } from '../engine/index.js';
+import { isKind, mountBlock, mountOf, mountPrice, mountStage, mountView, opensAt, relationShare } from '../engine/index.js';
 import { content } from './content.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
@@ -25,7 +28,9 @@ import { requireOpen, settlementOf, settlementView } from './settlement.js';
 // own (`own`) and the relation's (`relation`, #394), for the one it has at
 // the relation it has, and for one above at the relation the purchase
 // raises; one below is the mount's own. A mount that has stayed open to the
-// character shows the level it was open from (opensAt in the engine).
+// character shows the level it was open from (opensAt in the engine). The
+// kinds of the last mount are told the same way, with what each gives besides
+// and the koniuszy's words on it, and the words of the choice (`choice`).
 export function stableView(row, stored) {
   const { stable, residents } = content().settlement;
   if (!stable) return null;
@@ -33,22 +38,26 @@ export function stableView(row, stored) {
   const points = stored.relations?.[stable.resident] ?? 0;
   const now = relationShare(points, content());
   const after = relationShare(points + stable.relationGain, content());
+  const chosen = isKind(stage, content());
+  const told = (mount, own) => {
+    const sold = own > stage && !(chosen && isKind(own, content()));
+    const relation = own === stage ? now : sold ? after : 0;
+    return {
+      stage: own,
+      ...mount,
+      level: opensAt(mount, keptLevel(row)),
+      shorter: Math.round((mount.shorter + relation) * 10000) / 10000,
+      own: mount.shorter,
+      relation,
+      ...(sold && { price: mountPrice(own, stage, content()) }),
+    };
+  };
   return {
     stage,
     groom: residents.find((resident) => resident.id === stable.resident)?.name ?? '',
     step: stable.relationShorter ?? 0,
-    mounts: stable.mounts.map((mount, index) => {
-      const relation = index + 1 === stage ? now : index + 1 > stage ? after : 0;
-      return {
-        stage: index + 1,
-        ...mount,
-        level: opensAt(mount, keptLevel(row)),
-        shorter: Math.round((mount.shorter + relation) * 10000) / 10000,
-        own: mount.shorter,
-        relation,
-        ...(index + 1 > stage && { price: mountPrice(index + 1, stage, content()) }),
-      };
-    }),
+    mounts: stable.mounts.map((mount, index) => told(mount, index + 1)),
+    ...(stable.kinds && { kinds: stable.kinds.map((mount, index) => told(mount, stable.mounts.length + index + 1)), choice: stable.choice }),
   };
 }
 

@@ -178,6 +178,13 @@
 // a mark (`rally`), and points more of the chances of a critical blow
 // (`critChance`) and of a dodge (`dodgeChance`). None of them draws a
 // random number, so a fight without them goes as before.
+//
+// A character riding a mount trained for a fight (stable.js) takes less of
+// everything: `takes` is the part of each blow and of each effect over time
+// it takes (0.9 is a tenth less), as if the creatures were so much weaker
+// against it (a stance's `taken` counts the blows alone, not the poison). A
+// summon takes the blow meant for its summoner by the same part, as it does
+// by its armour. No random number here either.
 
 import { damageOf } from './damage-kinds.js';
 import { armorPierce, cappedChance, critChance, reduction, spellPower } from './formulas.js';
@@ -362,7 +369,7 @@ const blankFighter = () => ({
   fallen: undefined, rallied: undefined, rally: undefined, openedCrit: undefined, firstSureUsed: undefined, stood: undefined, watched: undefined,
   reborn: undefined, rescued: undefined, foreseen: undefined, souls: undefined, sundered: undefined, elementResist: undefined, coreMagicPierce: undefined, coreArmorPierce: undefined,
   rallyBelow: undefined, openingShield: undefined, openingCrit: undefined, firstSure: undefined, firstStrike: undefined, lifesteal: undefined,
-  wound: undefined, ward: undefined, weak: undefined, groupFactor: undefined, vengeance: undefined, rises: undefined, shapes: undefined,
+  wound: undefined, ward: undefined, takes: undefined, weak: undefined, groupFactor: undefined, vengeance: undefined, rises: undefined, shapes: undefined,
   shapeTurn: undefined, hidden: undefined, ambush: undefined, wanted: undefined, monsterId: undefined, classId: undefined, appearance: undefined,
   skin: undefined, evolution: undefined, companion: undefined, companionForm: undefined, outfit: undefined, form: undefined,
 });
@@ -1059,7 +1066,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const resisted = dot.element ? reduction(unit.magicResist, dot.sourceLevel, balance) : 0;
       // Zimowy oddech and Toksyny shelter from their element.
       const shelter = evolving && unit.shelter ? 1 - (unit.shelter[dot.element] ?? 0) : 1;
-      const raw = Math.max(1, Math.round(dot.perTick * (dot.element ? (dot.spellPower ?? 1) : 1) * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter));
+      const raw = Math.max(1, Math.round(dot.perTick * (dot.element ? (dot.spellPower ?? 1) : 1) * (1 - resisted) * (1 + (unit.weak?.[dot.element] ?? 0)) * shelter * (unit.takes ?? 1)));
       const absorbed = absorb(unit, raw);
       shieldTook(dot.source, absorbed);
       const amount = bearable(unit, raw - absorbed);
@@ -1614,7 +1621,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
-    const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
+    const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]) * (owner.takes ?? 1);
     const amount = Math.max(1, Math.round(struck));
     // What a skill's blow has left once the summon falls (below).
     const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
@@ -1917,6 +1924,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         amount = Math.max(1, Math.round(amount * evolved(actor, target, move, category, [element]) * shelter));
       }
     }
+    if (target.takes) amount = Math.max(1, Math.round(amount * target.takes));
     // Czary Welesa (the place's trait `spellBonus`): a spell, on both sides,
     // strikes harder by the share.
     if (category === 'magical' && trait?.spellBonus) amount = Math.max(1, Math.round(amount * (1 + trait.spellBonus)));

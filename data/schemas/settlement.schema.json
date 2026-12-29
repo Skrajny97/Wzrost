@@ -666,6 +666,40 @@
               "level": { "type": "integer", "minimum": 1, "description": "Od którego poziomu postaci można go kupić." }
             }
           }
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Ostatni stopień ponad mounts (autor, 29.12.2026: „wybrać swój rodzaj konia można tylko raz […] Jeden wybór”): postać wybiera jeden z tych rodzajów, raz na zawsze, w scenie z koniuszym (choice), za cenę mniejszą o wierzchowca, którego ma. Każdy skraca wyprawy co najmniej jak najlepszy z mounts i daje coś jeszcze: damage i taken albo work. Rodzaj zapisuje się w postaci numerem po ostatnim z mounts (4, 5, 6), według miejsca na tej liście, więc jej kolejności się nie zmienia, a do mounts nic się nie dopisuje. Wszystkie od jednego poziomu.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "genitive", "line", "shorter", "gold", "level"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "Id, pod którym leżą jego obrazki, jak w mounts." },
+              "name": { "type": "string", "minLength": 1 },
+              "genitive": { "type": "string", "minLength": 1, "description": "Jak pytanie przed wyborem mówi o nim jako o tym, którego już się nie kupi (jucznego)." },
+              "line": { "type": "string", "minLength": 1, "description": "Zdanie koniuszego o nim, do gracza." },
+              "shorter": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "O jaką część krócej czeka się na koniec wyprawy, jak w mounts." },
+              "damage": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "O jaką część więcej obrażeń zadaje postać w każdej walce swoich wypraw." },
+              "taken": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "O jaką część mniej obrażeń postać w tych walkach otrzymuje." },
+              "work": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "O jaką część krótsza jest każda praca w Profesjach, postaci i Awatarów; dodaje się do Mechaniki z Laboratorium Gildii." },
+              "gold": { "type": "integer", "minimum": 1, "description": "Cena w złocie." },
+              "level": { "type": "integer", "minimum": 1, "description": "Od którego poziomu postaci można go wybrać (w grze według mounts w data/pace.json)." }
+            }
+          }
+        },
+        "choice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "about", "opening", "closing"],
+          "description": "Słowa wyboru jednego z kinds: name i about na kaflu w Stajni, zanim postać wybierze; opening mówi koniuszy, gdy otwiera się scena (z ostrzeżeniem, że wybiera się raz), a closing, gdy podaje wodze.",
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "about": { "type": "string", "minLength": 1 },
+            "opening": { "type": "string", "minLength": 1 },
+            "closing": { "type": "string", "minLength": 1 }
+          }
         }
       }
     },

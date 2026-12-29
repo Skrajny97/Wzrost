@@ -45,6 +45,7 @@ import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
 import { workHaste } from './guild-lab.js';
+import { mountFor } from './mounts.js';
 import { insertOrder, requirePlace } from './work-orders.js';
 
 // A JSON path for an id with a hyphen.
@@ -158,8 +159,10 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // here is the statement before's own. The work keeps the week of the year
 // it begins in (`week`, weeks.js), whose share of its XP it gets, and the
 // levels it begins with (startLevels). `haste`: the Laboratorium Gildii's
-// Mechanika's share faster (guild-lab.js, workHaste): the work ends that
-// much sooner, its minutes and what they give the same (workSpan).
+// Mechanika's share faster and the mount's (guild-lab.js, workHaste): the
+// work ends that much sooner, its minutes and what they give the same
+// (workSpan). The mount and its share stay with the work (`mount`), so its
+// card tells which of the two made it shorter and by how much.
 //
 // `queued`: the work is an order of the queue (work-orders.js) and begins
 // when its turn comes, with the week and the levels of that moment. `mark`:
@@ -169,7 +172,8 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // the item by a `mark`, lost it here, and came back. `alone`: nothing is
 // written with it, so nothing of the character is asked.
 export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options: chosen, haste = 0, queued = false, mark = null, alone = false }) {
-  const options = { ...chosen, ...(mark && { mark }) };
+  const { id, work = 0 } = (haste > 0 && mountFor(row)) || {};
+  const options = { ...chosen, ...(mark && { mark }), ...(work > 0 && { mount: { id, work } }) };
   if (queued) return insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options });
   const week = weekFor(row, now);
   const columns = ['character_id', 'kind', 'region_id', 'minutes', 'started_at', 'ends_at', 'seed', ...(avatar ? [] : ['hp_at_start']), 'options'];

@@ -52,6 +52,9 @@
     "settlement": {
       "label": "Go to the Settlement"
     },
+    "stable": {
+      "label": "Go to the Stable"
+    },
     "hermit": {
       "label": "Go to the Hermit"
     },
@@ -109,6 +112,10 @@
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level, usually at most about a third of what the next level needs.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "horse": {
+      "question": "Which horse should I choose at the Stable?",
+      "answer": "From character level {horseLevel} the stablemaster will show you his three best horses. You choose one, once and for good, and nothing will change that later.\nEach of them shortens explorations as the Steed does and gives something more:\n- the War Mount: in the fights of your explorations you deal more damage and take less,\n- the All-round Mount: the same, only less, and slightly shorter work in the Professions,\n- the Pack Mount: shorter work in the Professions, yours and your Avatars'.\nChoose the War Mount if you care about explorations, and the Pack Mount if about the Professions. The stablemaster will tell you exactly how much each of them gives before you choose.\nIn fights the horse helps only you. Your companions and your allies' echoes fight as always. The horse does not help in the Arena, the Towers, the Portals or Invasions, and it does not shorten Cultivation."
     },
     "work-queue": {
       "question": "How do I set up several works in the Professions one after another?",

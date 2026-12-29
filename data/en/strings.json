@@ -2412,6 +2412,7 @@
   "Nie ma takiego wierzchowca.": "There is no such mount.",
   "Masz już tego wierzchowca.": "You already have this mount.",
   "Masz już lepszego wierzchowca.": "You already have a better mount.",
+  "Swojego konia masz już na zawsze. Wybiera się go tylko raz.": "Your horse is yours for good. You choose it only once.",
   "{name}: od {level}. poziomu postaci.": "{name}: from character level {level}.",
   "+{xp} XP, +{gold} złota.": "+{xp} XP, +{gold} gold.",
   "Osady jeszcze nie ma.": "There is no Settlement yet.",

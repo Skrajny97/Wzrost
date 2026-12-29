@@ -31,7 +31,7 @@ Silnik gry to deterministyczne, czyste funkcje: ten sam stan, czas i ziarno loso
 | `party-events.js` | zdarzenia drużynowe na koniec wyprawy drużyny: losowanie z ziarna wyprawy, opcje lidera, wynik dla każdego na jego poziomie, jedna walka całej drużyny, premia drużyny na następną wyprawę i raport członka |
 | `quests.js` | zadania dzienne i tygodniowe narratora |
 | `settlement.js`, `companions.js`, `market.js` | Osada: reputacja, relacje, Tablica zleceń, usługi mieszkańców, towarzysze i Targowisko |
-| `stable.js` | Stajnia w Osadzie: wierzchowce kupowane na stałe, po kolei, i krótsze czekanie na koniec wyprawy |
+| `stable.js` | Stajnia w Osadzie: wierzchowce kupowane na stałe, krótsze czekanie na koniec wyprawy, a na końcu jeden z trzech rodzajów konia, wybierany raz na zawsze: do walki na wyprawach, do pracy w profesjach albo do obu po trochu |
 | `casino.js` | Salon Gier w Osadzie: Loteria (los na dobę, pula i losowanie zwycięzcy) i Koło Fortuny (szansa ze stawki, dzienna pula nagród postaci i jej wartość) |
 | `tannery.js` | Garbarnia w Osadzie: skóry, które garbarz skupuje i sprzedaje |
 | `resident-gifts.js` | podarunki dla mieszkańców Osady (raz dziennie to, co lubią, albo złoto, za relację; rzadsza sztuka daje więcej) i cotygodniowy podarek od mieszkańca z relacją Przyjaciel |
