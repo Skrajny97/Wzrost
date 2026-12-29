@@ -100,7 +100,7 @@ function placesOf(character) {
 }
 
 // One character: its trips, by set, place, difficulty, length and company.
-function play({ self, row, items: worn, activity }) {
+function play({ self, row, items: worn, activity, real: chosen }) {
   const options = JSON.parse(activity.options ?? '{}');
   const trip = options.party?.seed && options.party.roster?.length > 1 ? options.party : null;
   const me = trip && trip.roster.find((one) => one.id === self);
@@ -147,7 +147,11 @@ function play({ self, row, items: worn, activity }) {
       const area = places.open.at(-1 - below);
       return area ? go(game, area, 240, hard, companions, trips, `smooth:${below}`) : null;
     }));
-    return { level: lead.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, cells };
+    // What the exploration they really chose brings an hour, against the usual hour of their level.
+    const hour = engine.xpPerHour(character.level, plain);
+    const area = plain.areasById[chosen.area];
+    const went = area && !area.safe ? go(plain, area, chosen.minutes, chosen.hard, companions, trips, 'went') : null;
+    return { level: lead.level, own: character.level, party: Boolean(trip), size: trip ? trip.roster.length : 0, with: companions.length, cells, hour, went: went && { hard: chosen.hard, lost: went.lost / went.all, xp: went.xp / went.all / (chosen.minutes / 60) / hour } };
   }
   const rows = [];
   for (const [index, set] of sets.entries()) {
@@ -220,7 +224,7 @@ async function main() {
       // Each member of a trip has its own row: the trip once.
       if (options.quarry || (options.party?.seed && parties.has(options.party.seed))) continue;
       if (options.party?.seed) parties.add(options.party.seed);
-      jobs.push({ self: one.character_id, row: { ...row, id: 0 }, items, activity: { seed: one.seed, options: one.options } });
+      jobs.push({ self: one.character_id, row: { ...row, id: 0 }, items, activity: { seed: one.seed, options: one.options }, real: { area: one.region_id, minutes: one.minutes, hard: hard === 'Piekielna' ? 'hell' : hard === 'Trudna' } });
     }
   }
   const count = (n) => (n > 0 && n < 3 ? '<3' : `${n}`);
@@ -269,6 +273,19 @@ async function main() {
     }
   }
   if (smooth) {
+    // Experience an hour with companions and in a Przymierze (the author, 29.12.2026: „czy z
+    // towarzyszami jest więcej expa niż z przymierzem?”): in the same place and difficulty, and
+    // of the exploration each really chose; 1 is the usual hour of the character's level.
+    for (const [low, high] of [[30, 59], [60, 99], [100, 199], [200, 999], [30, 999]]) {
+      const line = [false, true].map((party) => {
+        const own = results.filter((one) => one.party === party && one.level >= low && one.level <= high && (party || one.with > 0));
+        const at = (cell, set) => { const list = own.filter((one) => one.cells[set][cell]); return list.length >= LEAST ? mean(list, (one) => one.cells[set][cell].xp / one.cells[set][cell].all / 4 / one.hour).toFixed(2) : '-'; };
+        const went = own.filter((one) => one.went);
+        const share = (hard) => `${Math.round(100 * mean(went, (one) => (one.went.hard === hard ? 1 : 0)))}%`;
+        return `${party ? 'w Przymierzu' : 'z towarzyszami'} (${own.length}): ta sama najwyższa kraina ${[0, 1, 3].map((cell) => at(cell, 0)).join(' / ')}, po zmianie ${[0, 1, 3].map((cell) => at(cell, 1)).join(' / ')}; naprawdę wybrane ${went.length >= LEAST ? `${mean(went, (one) => one.went.xp).toFixed(2)}, zwykła ${share(false)}, Trudna ${share(true)}, Piekielna ${share('hell')}` : '-'}`;
+      });
+      console.log(`== Doświadczenie na godzinę, poziomy ${low}–${high > 900 ? '' : high} (zwykła / Trudna / Piekielna)\n  ${line.join('\n  ')}`);
+    }
     // By narrower bands of levels: explorations lost of 100, and the best experience of an
     // exploration among the cells (a lost one gives none) against that of the first curve.
     for (const party of [false, true]) {
