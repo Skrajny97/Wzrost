@@ -484,6 +484,8 @@ test('every sprite on the list has its file at its size, and every class has its
       // The two parts of the Dziennik and of "Co nowego?" (3806, 3807).
       ...['reports', 'system'].map((id) => `journal-${id}`),
       ...['big', 'all'].map((id) => `news-${id}`),
+      // The new mounts' picture among the bigger changes (0.8.106).
+      'stable-horse',
       // The two on top of the Sklep Systemu (3809).
       ...['limited', 'lowered'].map((id) => `shop-${id}`),
       // The two of the guild's Tablica (guild-notice-board.js).

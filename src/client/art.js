@@ -1177,6 +1177,7 @@ export const SPRITES = {
       'journal-system',
       'news-big',
       'news-all',
+      'stable-horse',
       // The two on top of the Sklep Systemu (screens/shop.js).
       'shop-limited',
       'shop-lowered',
