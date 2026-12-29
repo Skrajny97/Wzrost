@@ -128,26 +128,6 @@
    "set": {}
   },
   {
-   "name": "c24",
-   "on": "calosc",
-   "own": {
-    "seer": {
-     "set": {
-      "skill:fate-reversal.cooldown": 24
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 24,
-      "skill:destiny.miracle": [
-       0.25,
-       0.45
-      ]
-     }
-    }
-   }
-  },
-  {
    "name": "c28",
    "on": "calosc",
    "own": {
@@ -158,31 +138,57 @@
     },
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 28,
-      "skill:destiny.miracle": [
-       0.25,
-       0.45
-      ]
+      "skill:destiny.cooldown": 28
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-heart.cooldown": 20,
+      "skill:ice-heart.hits": 4
      }
     }
    }
   },
   {
-   "name": "c22",
+   "name": "c36",
    "on": "calosc",
    "own": {
     "seer": {
      "set": {
-      "skill:fate-reversal.cooldown": 22
+      "skill:fate-reversal.cooldown": 36
      }
     },
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 22,
-      "skill:destiny.miracle": [
-       0.25,
-       0.45
-      ]
+      "skill:destiny.cooldown": 36
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-heart.cooldown": 24,
+      "skill:ice-heart.hits": 4
+     }
+    }
+   }
+  },
+  {
+   "name": "c40",
+   "on": "calosc",
+   "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 40
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 40
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-heart.cooldown": 32,
+      "skill:ice-heart.hits": 4
      }
     }
    }
