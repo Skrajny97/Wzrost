@@ -136,8 +136,8 @@ describe('the Skrzynia Konta at hand through the API', () => {
     await store(other, 'herb', HERB, NEED);
     const short = await post('/api/professions/brew', { recipe: POTION.id, count: 3 });
     assert.equal(short.status, 400, JSON.stringify(short.data));
-    // The most it could make counts both.
-    assert.match(short.data.error.message, /od 1 do 2\./);
+    // What is short is named, with how much three take (last-work.js).
+    assert.equal(short.data.error.message, `Brakuje: ${content.herbsById[HERB].name} (potrzeba ${NEED * 3}).`);
     assert.deepEqual([(await held('herbs'))[HERB], await stored('herb', HERB)], [NEED, NEED]);
     // Selling goes from the bag alone.
     assert.equal((await post('/api/herbs/sell', { herbId: HERB, count: NEED + 1 })).status >= 400, true);
