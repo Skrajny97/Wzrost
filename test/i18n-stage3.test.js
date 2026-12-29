@@ -188,7 +188,7 @@ describe('English where ENGLISH is on (the test version)', () => {
     assert.equal(far.data.error.message, 'Basia has class level 61, and a character with class level from 1 to 60 can join this pact now.');
     await (await db()).prepare("UPDATE characters SET class_level = 30 WHERE name = 'Basia'").run();
     const party = await ask('POST', '/api/party/invite', { cookie: anna, lang: 'en', body: { name: 'Basia' } });
-    assert.equal(party.data.text, 'Invitation sent. Basia will accept it in the Community, on the Pact tab.');
+    assert.equal(party.data.text, 'Invitation sent. Basia will accept it in the Players tab, under Pact.');
     await (await db()).prepare("UPDATE characters SET class_level = 61 WHERE name = 'Anna'").run();
     const joining = await ask('POST', '/api/party/accept', { cookie: basia, lang: 'en', body: { partyId: party.data.party.id } });
     assert.equal(joining.data.error.message, 'You have class level 30, and a character with class level from 31 to 91 can join this pact now.');

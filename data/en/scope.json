@@ -1144,6 +1144,7 @@
     "src/client/screens/professions.js",
     "src/client/screens/work-queue.js",
     "src/client/work-queue.js",
+    "src/client/work-state.js",
     "src/client/work-parts.js",
     "src/client/setting-form.js",
     "src/client/farm-field.js",

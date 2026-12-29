@@ -19,7 +19,10 @@ import { hasMinigame, playMinigame } from './minigame.js';
 import { workFigure } from './scenes.js';
 import { DOING, activityFinished, call, reportCache, serverNow, state } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
+import { activityOf, endedOf, isWork, queueOf, workerState, workersOf } from './work-state.js';
 import { PROFESSIONS_HOME, cropIcon, dishIcon, fishIcon, herbIcon, jewelIcon, mineralIcon, patternIcon, potionIcon } from './work-parts.js';
+
+export { activityOf, endedCount, endedOf, workerState, workersOf } from './work-state.js';
 
 export const QUEUE_HOME = `${PROFESSIONS_HOME}/kolejka`;
 
@@ -57,7 +60,6 @@ export const JOBS = [
 ];
 export const professionOf = (job) => job.profession ?? job.id;
 export const jobOf = (work) => (work.set ? JOBS.find((job) => job.id === 'setting') : JOBS.find((job) => job.kind === work.kind && job.id !== 'setting')) ?? JOBS[0];
-const isWork = (activity) => Boolean(activity) && JOBS.some((job) => job.kind === activity.kind);
 // A work's square, on the tiles of the queue.
 export const jobArt = (job) => squareArt(job.art ?? `professions-${professionOf(job)}`);
 
@@ -69,66 +71,11 @@ export function placeOf(profession, character = state.character) {
   return place ? placeArt(place.id) : null;
 }
 
-// The worker's own activity, whatever it is.
-export const activityOf = (number, character = state.character) =>
-  (number === 0 ? character?.activity : number === 1 ? character?.professions?.avatar?.activity : character?.professions?.avatar?.second?.activity) ?? null;
-
-// The queues the server gave with the character. One read before them (a
-// page of the version before, its character still shown) has none: its
-// workers do one work at a time, as they did. So does the character alone,
-// at its Kultywacja, where the Profesje are not shown.
-function queueOf(character) {
-  const { professions } = character ?? {};
-  if (professions?.queue) return professions.queue;
-  const owned = [Boolean(character), Boolean(professions?.avatar?.owned), Boolean(professions?.avatar?.second?.owned)];
-  return { places: 1, workers: [0, 1, 2].filter((worker) => owned[worker]).map((worker) => ({ worker, done: [], waiting: [], left: 0 })) };
-}
-
-// The workers the character has, by their numbers.
-export const workersOf = (character = state.character) => queueOf(character).workers.map((one) => one.worker);
-
 // All the works of all the workers: under way, waiting and ended.
 export const worksOf = (character = state.character) =>
   queueOf(character).workers.flatMap(({ worker, done, waiting }) => [...done, ...[activityOf(worker, character)].filter(isWork), ...waiting]);
 
-// How a worker stands now: `running`, its work under way (or null); `ended`,
-// what is ready to collect, the last one too when it has ended; `waiting`;
-// `away`, an exploration instead; `idle`, nothing at all under way; `stands`,
-// orders wait with nothing to go on after; `taken` of `places`; `takes`,
-// whether it takes one more order, and `queued`, whether that order goes
-// behind others; `endsAt`, when the last of them ends.
-export function workerState(number, character = state.character, now = serverNow()) {
-  const queue = queueOf(character);
-  const { done, waiting, left } = queue.workers.find((one) => one.worker === number) ?? { done: [], waiting: [], left: 0 };
-  const activity = activityOf(number, character);
-  const work = isWork(activity) ? activity : null;
-  const finished = Boolean(work) && activityFinished(work, now);
-  const running = work && !finished ? work : null;
-  const away = activity && !work ? activity : null;
-  const ended = [...done, ...(finished ? [work] : [])];
-  const taken = done.length + waiting.length + (work ? 1 : 0);
-  const stands = waiting.length > 0 && !work;
-  return {
-    number,
-    running,
-    ended,
-    waiting,
-    away,
-    stands,
-    idle: !running && !away,
-    left,
-    taken,
-    places: queue.places,
-    // An order behind a work that ended, or with nothing at all, begins at once.
-    queued: Boolean(running) || waiting.length > 0,
-    takes: !away && taken < queue.places && (!(running || waiting.length > 0) || left > 0),
-    endsAt: waiting.at(-1)?.endsAt ?? (waiting.length > 0 ? null : (running?.endsAt ?? null)),
-  };
-}
 export const anyoneTakes = (character) => workersOf(character).some((number) => workerState(number, character).takes);
-// The works ready to collect, of everyone, and how many there are.
-export const endedOf = (character = state.character, now = serverNow()) => workersOf(character).flatMap((number) => workerState(number, character, now).ended);
-export const endedCount = (character = state.character, now = serverNow()) => endedOf(character, now).length;
 
 // Who has a Kultywacja, by its number: under way, in its queue, or ended and
 // not claimed yet; null when nobody does. The others can neither begin nor

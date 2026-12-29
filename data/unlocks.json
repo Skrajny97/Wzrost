@@ -21,7 +21,7 @@
     "id": "community",
     "name": "Społeczność",
     "level": 5,
-    "message": "Odblokowano Społeczność i czat. W zakładce Społeczność znajdziesz znajomych, ranking i gildie, a na czacie porozmawiasz z innymi graczami."
+    "message": "Odblokowano Społeczność i czat. W zakładce Gracze znajdziesz znajomych, ranking i gildie, a na czacie porozmawiasz z innymi graczami."
   },
   {
     "id": "skills",
@@ -108,13 +108,13 @@
     "id": "party",
     "name": "Przymierze",
     "level": 10,
-    "message": "Odblokowano Przymierze. Załóż je albo przyjmij zaproszenie w zakładce Społeczność, w części Przymierze, i wyruszaj na wyprawy z echami sprzymierzeńców."
+    "message": "Odblokowano Przymierze. Załóż je albo przyjmij zaproszenie w zakładce Gracze, w części Przymierze, i wyruszaj na wyprawy z echami sprzymierzeńców."
   },
   {
     "id": "guild",
     "name": "Gildia",
     "level": 30,
-    "message": "Odblokowano zakładanie Gildii. Załóż ją w zakładce Społeczność, w części Gildia."
+    "message": "Odblokowano zakładanie Gildii. Załóż ją w zakładce Gracze, w części Gildia."
   },
   {
     "id": "hunts-1h",

@@ -1244,6 +1244,17 @@ test("a rival's hero used up reads the same at the Arena's Karty and at a live t
 // button (.quiet-button), a row with a chevron (wayRow in ui.js) or a name on
 // its plate (.name-button, .chat-name). Underlined stay the addresses that
 // the author and the players write, and one phrase he asked to underline.
+// The narrator speaks on every page, the first of them too, and half of the pages' tests load
+// his code: it needs none of the game's screens (on 29.12.2026 one import brought all of them).
+test('the narrator reaches none of the screens by his imports', () => {
+  const seen = new Set([join(CLIENT, 'narrator.js')]);
+  for (const file of seen) {
+    for (const [, from] of readFileSync(file, 'utf8').matchAll(/^(?:import|export)\s[^;]*?from '(\.[^']+)'/gm)) seen.add(join(dirname(file), from));
+  }
+  assert.ok(seen.size > 20, `${seen.size}`);
+  assert.deepEqual([...seen].map((file) => relative(CLIENT, file)).filter((file) => file.startsWith('screens/') || file === 'layout.js'), []);
+});
+
 test('nothing in the game looks like an underlined link but the written addresses', () => {
   const styles = readFileSync(join(CLIENT, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim().replace(/\s+/g, ' '), body]);

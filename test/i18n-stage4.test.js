@@ -216,7 +216,7 @@ describe('English where ENGLISH is on (the test version)', () => {
     assert.equal(made.data.text, 'Guild Leśni Bracia [LB] founded.');
     assert.equal(made.data.guild.members[0].roleName, 'leader');
     const invited = await ask('POST', '/api/guild/invite', { cookie: leader, lang: 'en', body: { name: 'Druh' } });
-    assert.equal(invited.data.text, 'Invitation sent. Druh will accept it in the Community, on the Guild tab.');
+    assert.equal(invited.data.text, 'Invitation sent. Druh will accept it in the Players tab, under Guild.');
     const guildId = invited.data.guild.id;
     assert.equal((await ask('POST', '/api/guild/accept', { cookie: druh, lang: 'en', body: { guildId } })).data.text, 'You are in the guild. Its channel waits in the Chat, on the “Guild” tab.');
     const druhId = (await (await db()).prepare("SELECT id FROM characters WHERE name = 'Druh'").first()).id;

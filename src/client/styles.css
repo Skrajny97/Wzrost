@@ -276,6 +276,7 @@ button {
 @media (max-width: 374px) {
   .page-heading--back .page-title {
     font-size: 24px;
+    letter-spacing: -0.03em;
   }
 }
 
@@ -56016,6 +56017,12 @@ button.siege-tag {
 
 /* Five classes in a row on a narrow phone, and on a page narrower still (larger
    letters). */
+@media (max-width: 383px) {
+  .craft-step-name {
+    letter-spacing: -0.03em;
+  }
+}
+
 @media (max-width: 359px) {
   .craft-step-name {
     font-size: 9.6px;
