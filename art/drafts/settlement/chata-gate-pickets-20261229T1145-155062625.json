@@ -1,0 +1,14 @@
+{
+  "id": "chata-gate-pickets",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a little gate of the garden of an old slavic cottage, seen from the front, on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted browns, light and crisp dark outlines as the picket fence at its right, seamless, just where and as large as it is sketched. The gate has one narrow leaf that hangs on the post at its left and stands half open, turned towards us, so its lower right corner stands lowest. The leaf is a piece of the very same fence: upright pointed wooden pickets, each with a light left side, a darker right side and a crisp dark outline all around it, nailed on two crosswise rails that run a little down to the right; between the pickets narrow gaps where the green shows. No solid board, no wickerwork. Nothing else: no grass, no shadows, no path, no letters; around the gate only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/gate-pickets.png",
+  "mask": "art/inputs/chata/gate-pickets-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
