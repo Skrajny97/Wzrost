@@ -328,7 +328,8 @@ describe("the camp board's touches", () => {
     assert.deepEqual(right(false), [270, 382]);
     assert.deepEqual(right(true), [270, 476]);
     assert.deepEqual(right('fortress'), [187, 384]);
-    // The Chata's band is above the one, below the other.
-    assert.deepEqual([right('home'), right('fortress-home')], [[270, 585], [187, 384]]);
+    // The Chata's band moves the one down; in the Warownia the Chata stands where the
+    // other was, so it has a place across the road, in the row below.
+    assert.deepEqual([right('home'), right('fortress-home')], [[270, 585], [140, 481]]);
   });
 });
