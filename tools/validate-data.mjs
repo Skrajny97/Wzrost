@@ -1479,7 +1479,7 @@ function checkPayments(data) {
   for (let i = 1; i < packs.length; i += 1) {
     if (packs[i].points <= packs[i - 1].points || packs[i].price <= packs[i - 1].price) errors.push(`payments.json: pakiet ${packs[i].id} musi dawać więcej punktów za więcej pieniędzy niż ${packs[i - 1].id}`);
   }
-  if (packs.some((pack) => pack.price > monthlyLimit)) errors.push('payments.json: limit miesięczny mniejszy niż cena pakietu');
+  if (monthlyLimit !== null && packs.some((pack) => pack.price > monthlyLimit)) errors.push('payments.json: limit miesięczny mniejszy niż cena pakietu');
   const { quarterLimit, timeZone } = data.payments;
   if (quarterLimit !== null && packs.some((pack) => pack.price > quarterLimit)) errors.push('payments.json: limit kwartalny mniejszy niż cena pakietu');
   try {
@@ -1499,7 +1499,7 @@ export function checkInsight(data) {
   const { currency, price, months } = data.insight;
   const { monthlyLimit, quarterLimit } = data.payments;
   if (currency !== data.payments.currency) errors.push('insight.json: inna waluta niż w payments.json');
-  if (price > monthlyLimit || (quarterLimit !== null && price > quarterLimit)) errors.push('insight.json: cena ponad limitem zakupów z payments.json');
+  if ([monthlyLimit, quarterLimit].some((limit) => limit !== null && price > limit)) errors.push('insight.json: cena ponad limitem zakupów z payments.json');
   const items = new Map(data.cosmetics.items.map((item) => [item.id, item]));
   months.forEach(({ month, item }, index) => {
     if (index > 0 && month <= months[index - 1].month) errors.push(`insight.json: miesiące mają iść po kolei, każdy raz (${month})`);

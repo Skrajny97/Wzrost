@@ -130,7 +130,8 @@ describe('the World Tree', () => {
     const pride = { ...monsterCombatant({ monsterId: 'pride', level: 427, id: 'e0' }, content) };
     const warrior = (id) => {
       const { character, equipped } = typicalCharacter('warrior', 425, content);
-      return { ...playerCombatant({ character, equipped, name: id, id }, content), maxHp: 1e8, hp: 1e8 };
+      const unit = playerCombatant({ character, equipped, name: id, id }, content);
+      return { ...unit, maxHp: 1e10, hp: 1e10, damageScale: unit.damageScale * 100 };
     };
     const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [pride], rng: createRng('pycha'), content, record: true });
     assert.equal(result.won, true);

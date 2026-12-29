@@ -10923,6 +10923,41 @@ a.camp-level-button {
   font-size: 13px;
 }
 
+/* „Sprzedaż”: a line for the quarter and for each of its months, with what it brought
+   at its end and the ways it came by under it. */
+.author-sales-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-sales-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.author-sales-row strong {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 17px;
+}
+
+.author-sales-row--whole strong {
+  font-size: 22px;
+}
+
+.author-sales-row .muted {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+
 .author-accounts {
   display: grid;
   gap: 8px;
@@ -62518,7 +62553,10 @@ button.ranking-guild {
 
 /* The month's thing as in the Sklep Systemu: on the character's portrait, in
    the picture's own size, and beside it its words and the button. */
+/* The words beside the portrait, or under it where they have little room there. */
 .insight-row--skin {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding-top: 14px;
@@ -62526,6 +62564,7 @@ button.ranking-guild {
 }
 
 .insight-row--skin > .insight-row-text {
+  flex: 1 1 140px;
   gap: 12px;
   justify-items: start;
 }
@@ -62535,6 +62574,7 @@ button.ranking-guild {
 }
 
 .insight-skin {
+  flex: none;
   width: 98px;
   border-color: rgba(217, 180, 90, 0.5);
 }

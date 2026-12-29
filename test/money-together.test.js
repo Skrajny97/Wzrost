@@ -132,75 +132,25 @@ describe('the money of both servers counted as one', () => {
     }
   }
 
-  test("an account's limit is one: what it ordered on one server counts on the other", async () => {
+  test('what an account ordered on one server is known on the other, and one given up counts no more', async () => {
     const who = await player('oszczedny');
-    for (let bought = 0; bought < 6; bought += 1) assert.equal((await order(0, who, 'ps-2500')).status, 201);
-    assert.equal((await shop(1, who)).spent, 6 * 6099);
-    const refused = await order(1, who, 'ps-2500');
-    assert.deepEqual([refused.status, refused.data.error.code], [409, 'monthly_limit']);
-    assert.match(refused.data.error.message, /zostało 34,06/);
-    // The one refused is not in the ledger, and nobody could pay it.
-    assert.deepEqual([(await all(1, 'SELECT id FROM purchases')).length, stripe.sessions.size], [0, 6]);
-
+    for (let bought = 0; bought < 3; bought += 1) assert.equal((await order(0, who, 'ps-2500')).status, 201);
+    assert.equal((await shop(1, who)).spent, 3 * 6099);
     assert.equal((await order(1, who, 'ps-1000')).status, 201);
-    const back = await order(0, who, 'ps-500');
-    assert.deepEqual([back.status, back.data.error.code], [409, 'monthly_limit']);
-    assert.match(back.data.error.message, /zostało 9,07/);
-    assert.equal((await order(0, who, 'ps-250')).status, 201);
-    assert.deepEqual([(await shop(0, who)).spent, (await shop(1, who)).spent], [39702, 39702]);
-
-    // Another account has its own, and one given up on server 1 counts no more
-    // once its shop is opened.
-    const free = await player('rozrzutna');
-    assert.equal((await order(0, free, 'ps-2500')).status, 201);
+    assert.deepEqual([(await shop(0, who)).spent, (await shop(1, who)).spent], [20796, 20796]);
     const [{ public_id: given }] = await all(1, "SELECT public_id FROM purchases WHERE status = 'pending'");
     assert.equal((await ask('POST', '/api/s1/payments/cancel', { cookie: who.cookie, body: { orderId: given } })).status, 200);
-    assert.equal((await shop(1, who)).spent, 39702 - 2499);
-    assert.equal((await order(0, who, 'ps-1000')).status, 201);
+    assert.equal((await shop(1, who)).spent, 3 * 6099);
   });
 
-  test("the quarter's limit is one for the game", async () => {
-    const [first, second] = [await player('pierwszy'), await player('druga')];
-    // Room for one pack of 11,99 and one of 6,09, and for none of 24,99.
-    await sold(1, rules.quarterLimit - 1199 - 609 - 100);
-    const available = async (at, who) => (await shop(at, who)).packs.map((pack) => pack.available);
-    assert.deepEqual(await available(0, first), [true, true, true, true], 'not told yet');
+  test('the author reads what the other server sold in the quarter', async () => {
+    await sold(1, 123456);
     await cron(other(), minute(3));
-    assert.deepEqual(await available(0, first), [true, true, false, false]);
-    assert.equal((await shop(0, first)).resumesAt, quarterAt(Date.now(), rules).endsAt);
-    const refused = await order(0, first, 'ps-1000');
-    assert.deepEqual([refused.status, refused.data.error.code], [409, 'sales_paused']);
-    assert.equal((await order(0, first, 'ps-500')).status, 201);
-    const there = await order(1, second, 'ps-500');
-    assert.deepEqual([there.status, there.data.error.code], [409, 'sales_paused']);
-    assert.equal((await order(1, second, 'ps-250')).status, 201);
-    for (const at of [0, 1]) assert.equal((await order(at, first, 'ps-250')).status, 409, AT[at]);
-    // The author reads how much of it the other server took.
+    assert.equal((await order(0, await player('pierwszy'), 'ps-500')).status, 201);
     const author = await player('szef');
     await (await bases())[0].prepare("UPDATE users SET google_sub = 'autor' WHERE login = 'szef'").run();
     const sums = (await ask('GET', '/api/author/payments', { cookie: author.cookie })).data.quarter;
-    assert.deepEqual([sums.paid, sums.waiting, sums.elsewhere], [0, 1199, rules.quarterLimit - 1199 - 100]);
-  });
-
-  test('of two orders at one moment, one on each server, never both pass where there is room for one', async () => {
-    const who = await player('dwureki');
-    let passed = 0;
-    for (let round = 0; round < 12; round += 1) {
-      for (const database of await bases()) await database.batch([database.prepare('DELETE FROM purchases'), database.prepare("DELETE FROM server_settings WHERE key LIKE 'taken%'")]);
-      // 60,99 zł left of the account's 400, or of the game's quarter.
-      if (round % 2) await sold(round % 4 === 1 ? 0 : 1, rules.monthlyLimit - 6099, { userId: who.id });
-      else await sold(round % 4 === 0 ? 0 : 1, rules.quarterLimit - 6099);
-      // As the ten minutes' telling left it.
-      await cron(other(), minute(3));
-      const answers = await Promise.all([order(0, who, 'ps-2500'), order(1, who, 'ps-2500'), ...(round % 3 ? [] : [order(1, who, 'ps-2500')])]);
-      const good = answers.filter(({ status }) => status === 201).length;
-      assert.ok(good <= 1, `round ${round}: ${answers.map(({ status }) => status)}`);
-      for (const { status, data } of answers) if (status !== 201) assert.ok(['monthly_limit', 'sales_paused'].includes(data.error.code), JSON.stringify(data));
-      const waiting = [...(await all(0, "SELECT 1 FROM purchases WHERE status = 'pending'")), ...(await all(1, "SELECT 1 FROM purchases WHERE status = 'pending'"))];
-      assert.equal(waiting.length, good, 'only what can be paid stays in a ledger');
-      passed += good;
-    }
-    assert.ok(passed > 0, 'and mostly one does');
+    assert.deepEqual([sums.paid, sums.waiting, sums.elsewhere, sums.limit], [0, 1199, 123456, null]);
   });
 
   test('words that come out of turn never hide what was sold later', async () => {
@@ -230,13 +180,12 @@ describe('the money of both servers counted as one', () => {
     const english = { headers: { 'Accept-Language': 'en' } };
     await without(0, 'insight_renewals', async () => assert.match((await order(1, who, 'ps-250', english)).data.error.message, /^[\x20-\x7e]+$/));
 
-    // Server 1 away: what it last said still counts.
-    await sold(1, rules.monthlyLimit - 6099 - 609, { userId: who.id });
+    // Server 1 away: what it last said is still known.
+    await sold(1, 30000, { userId: who.id });
     await cron(other(), minute(3));
     await without(1, 'purchases', async () => {
       assert.equal((await order(0, who, 'ps-1000')).status, 201);
-      const refused = await order(0, who, 'ps-2500');
-      assert.deepEqual([refused.status, refused.data.error.code], [409, 'monthly_limit']);
+      assert.equal((await shop(0, who)).spent, 30000 + 609 + 2499);
     });
   });
 
@@ -382,26 +331,6 @@ describe('the money of both servers counted as one', () => {
       assert.deepEqual(Object.keys(quarters).map(Number).sort(), [quarter.startsAt, quarter.endsAt].sort());
       assert.ok(quarters[quarter.endsAt] >= 2 * 4999, value);
     });
-  });
-
-  test('a renewal is ended a week ahead where the game has filled the quarter it falls in', async () => {
-    const who = await player('odnawiajaca');
-    const { data } = await ask('POST', '/api/s1/insight/order', { cookie: who.cookie, body: { way: 'monthly', via: 'web', terms: true, adult: true, now: true } });
-    assert.equal((await event('checkout.session.completed', stripe.pay(data.orderId, Date.now()))).status, 200);
-    const now = minute(37, 60);
-    const due = now + 2 * DAY;
-    const quarter = quarterAt(due, rules);
-    await (await bases())[1].prepare('UPDATE insight_renewals SET next_at = ?, look_at = NULL').bind(due).run();
-    const stop = async () => (await all(1, 'SELECT stop FROM insight_renewals'))[0].stop;
-    await cron(other(), now);
-    assert.equal(await stop(), null);
-    // The payment of server 1 falls in this quarter, or in the next one; the
-    // game's own takes all of that one with what it has sold or is to renew.
-    const full = JSON.stringify({ number: 9e15, quarters: { [quarter.startsAt]: rules.quarterLimit }, accounts: {} });
-    if (quarter.startsAt === quarterAt(now, rules).startsAt) await sold(0, rules.quarterLimit);
-    else await (await bases())[1].prepare("INSERT OR REPLACE INTO server_settings (key, value) VALUES ('taken_s0', ?)").bind(full).run();
-    await cron(other(), now);
-    assert.equal(await stop(), 'quarter');
   });
 
   test("a purchase at Apple goes to its order's server, and the phone is done with it", async () => {

@@ -123,6 +123,12 @@
       "hash": "#/sklep"
     },
     {
+      "id": "insight",
+      "label": "Przejdź do Autorskiego Wglądu",
+      "hash": "#/sklep/wglad",
+      "switch": "insight"
+    },
+    {
       "id": "tutorials",
       "label": "Przejdź do Samouczków",
       "hash": "#/samouczki"
@@ -415,6 +421,14 @@
       "screen": "shop",
       "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
       "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy. W Profesjach powiększysz za nie kolejkę zleceń."
+    },
+    {
+      "id": "insight",
+      "topic": "account",
+      "switch": "insight",
+      "screen": "insight",
+      "question": "Co daje Autorski Wgląd i jak z niego zrezygnować?",
+      "answer": "To wsparcie gry na 30 dni. Znajdziesz go w Sklepie Systemu. Dopóki działa:\n- w Rozmowach piszesz wprost do autora gry,\n- głosujesz, zanim powstaną nowe moduły,\n- za każdy dzień dostajesz 80 Punktów Systemu, także za ten, w którym nie grasz,\n- dostajesz strój albo inny przedmiot, którego nie ma w Sklepie. Zostaje z Tobą na zawsze.\nMożesz kupić go raz albo z odnawianiem. Odnawianie wyłączysz w każdej chwili przyciskiem „Zrezygnuj z odnawiania” na stronie Autorskiego Wglądu, a opłacone dni działają do końca. Masz też 14 dni na odstąpienie od umowy."
     },
     {
       "id": "rate-changes",

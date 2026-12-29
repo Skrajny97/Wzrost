@@ -176,16 +176,20 @@ describe('buying it', () => {
   });
 
   test("within the account's limit, and the quarter's; the next one's too when it renews", () => {
-    assert.equal(code({ spent: limits.monthlyLimit - rules.price }), null);
-    assert.equal(code({ spent: limits.monthlyLimit - rules.price + 1 }), 'monthly_limit');
-    const room = limits.quarterLimit;
+    // The game has had none of its own since 29.12.2026; the rules can still hold them.
+    assert.equal(insightBlock(order({ spent: 10 ** 9, taken: 10 ** 9, next: { taken: 10 ** 9, charges: 3 } })), null);
+    const limited = { ...limits, monthlyLimit: 40000, quarterLimit: 1081350 };
+    const code = (more) => insightBlock(order({ limits: limited, ...more }))?.code ?? null;
+    assert.equal(code({ spent: limited.monthlyLimit - rules.price }), null);
+    assert.equal(code({ spent: limited.monthlyLimit - rules.price + 1 }), 'monthly_limit');
+    const room = limited.quarterLimit;
     assert.equal(code({ taken: room - rules.price * 3 }), null);
     // No room for the renewals: only once; no room for one: not at all.
     assert.equal(code({ taken: room - rules.price * 3 + 1 }), 'renewals_full');
     assert.equal(code({ taken: room - rules.price, way: 'once' }), null);
     assert.equal(code({ taken: room - rules.price + 1, way: 'once' }), 'sales_paused');
     assert.equal(code({ next: { taken: room - rules.price * 3 + 1, charges: 3 } }), 'renewals_full');
-    assert.match(insightBlock(order({ taken: room })).message, /od 1\.04\.2027\.$/);
-    assert.equal(renewalsFit(order({ limits: { ...limits, quarterLimit: null }, taken: room * 9 })), true);
+    assert.match(insightBlock(order({ limits: limited, taken: room })).message, /od 1\.04\.2027\.$/);
+    assert.equal(renewalsFit(order({ taken: room * 9 })), true);
   });
 });

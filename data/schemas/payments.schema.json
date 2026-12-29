@@ -64,8 +64,11 @@
       }
     },
     "monthlyLimit": {
-      "description": "Najwięcej, ile konto płaci w ostatnich limitDays dniach, w groszach.",
-      "type": "integer",
+      "description": "Najwięcej, ile konto płaci w ostatnich limitDays dniach, w groszach. null: bez limitu.",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 100
     },
     "limitDays": {
@@ -102,7 +105,7 @@
       "minLength": 1
     },
     "quarterLimit": {
-      "description": "Najwięcej, ile gra przyjmie w kwartale, w groszach: limit przychodu działalności nierejestrowanej (804 A). null: bez limitu (firma).",
+      "description": "Najwięcej, ile gra przyjmie w kwartale, w groszach: null: bez limitu, a sprzedaż kwartału i jego miesięcy pokazuje Panel autora.",
       "type": [
         "integer",
         "null"

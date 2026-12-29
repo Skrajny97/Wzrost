@@ -25202,3 +25202,12 @@ Autor: „I możesz włączyć Autorski Wgląd wraz ze skórką dedykowaną. Akt
 1. `INSIGHT_FOR` jest puste: stronę i zakup widzi każdy gracz, oprócz aplikacji na iPhone’a, w której nadal nie ma z tego nic.
 2. Przedmiot z `months` w `data/insight.json` jest teraz od swojego miesiąca aż do miesiąca następnego: Płaszcz Narratora od grudnia 2026 do końca stycznia 2027, Zbroja Systemu od 1 lutego 2027. Kto ma wtedy Autorski Wgląd choć przez chwilę, dostaje go na zawsze, raz. Gdy następnego nie ma jeszcze w danych, zostaje ostatni. Strona mówi, do kiedy jest obecny i od kiedy kolejny.
 3. Regulamin Autorskiego Wglądu nie chowa się już przed wyszukiwarkami. Stripe i Google Play sprawdzone jeszcze raz tego samego dnia (`stripe-check`, `play-check`).
+
+## Bez limitów sprzedaży, a w Panelu autora sumy kwartału i miesięcy (29.12.2026, od 0.8.103)
+
+Autor o limicie kwartału: „raczej nie mam szansy przekroczyć, więc ja bym go w ogóle wywalił i tak sam pilnuję obu źródeł przychodu (…) ewentualnie możesz dodać w Panelu Autora łączne przeprowadzone do skutku transakcje w danym kwartale, łącznie i w miesiącu”. O limicie konta: „limit 400 złotych na 30 dni też można ściągnąć - po co on ma być”.
+
+1. `quarterLimit` i `monthlyLimit` w `data/payments.json` są puste (null). Paczki i Autorski Wgląd sprzedają się zawsze, a odnowienia nie kończą się z powodu limitu. Zostają: zakupy tylko dla pełnoletnich, 14 dni na odstąpienie, wstrzymanie zakupów po cofnięciu płatności przez bank.
+2. Zdania o obu limitach zniknęły z Regulaminu zakupu, z regulaminu zakupu na iPhonie i z regulaminu Autorskiego Wglądu, po polsku i po angielsku. Regulaminy mają datę 29 grudnia 2026.
+3. Panel autora ma część „Sprzedaż” (`author-sales.js`, `salesOf` w `src/server/payments.js`): ten kwartał razem i miesiąc po miesiącu, z podziałem na Google Play i Stripe, a pod nim poprzedni kwartał, jeśli coś się w nim sprzedało. Liczą się płatności zapłacone i niezwrócone (z oddanej w części ta część, która została), w cenach z gry, według polskiego dnia zapłaty; płatności testowe się nie liczą.
+4. Kod limitów jeszcze jest, ale niczego nie zatrzymuje. Do wycięcia przy spokojnej okazji.

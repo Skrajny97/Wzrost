@@ -77,7 +77,7 @@ test('a sentence changed on the page and not here stops the deployment, on eithe
 });
 
 test('the iPhone’s purchase terms: of its version, in both languages, with no other store or way of paying', () => {
-  const { appTermsVersion, packs, monthlyLimit } = JSON.parse(read('data/payments.json'));
+  const { appTermsVersion, packs } = JSON.parse(read('data/payments.json'));
   for (const [name, other, lang, word] of [
     [OWN[0], OWN[1], 'pl', 'Poproś o zwrot'],
     [OWN[1], OWN[0], 'en', 'Ask for a refund'],
@@ -90,8 +90,9 @@ test('the iPhone’s purchase terms: of its version, in both languages, with no 
     assert.ok(!/Google|Stripe|Android|Play Store|Sklep\w* Play|przeglądar|browser|BLIK/i.test(text), name);
     assert.ok(!/href="\/(zakupy|purchases|)"/.test(html), name);
     assert.ok(text.includes(word) && text.includes('Apple Distribution International Ltd.'));
-    for (const pack of packs) assert.ok(text.includes(String(pack.points)) && text.includes((pack.price / 100).toFixed(2).replace('.', lang === 'pl' ? ',' : '.')));
-    assert.ok(text.includes(String(monthlyLimit / 100)));
+    // The price is the App Store's; its own stood only in the words on the limit.
+    for (const pack of packs) assert.ok(text.includes(String(pack.points)));
+    assert.ok(!/400 zł|PLN 400/.test(text), 'no limit of purchases (29.12.2026)');
   }
   // The button's English name is the game's own.
   assert.equal(JSON.parse(read('data/en/strings.json'))['Poproś o zwrot'], 'Ask for a refund');
@@ -116,7 +117,7 @@ const withPass = (more = {}, today = '2027-01-10', insight = files.insight) => l
 test('„Autorski Wgląd”: its terms are there only where it is on, accepted by the author, with the numbers it is sold by', () => {
   assert.ok(PASS.every((name) => !on('2027-02-01', { INSIGHT: '' }).has(name)));
   const pages = withPass();
-  const { rules, limits } = files.insight;
+  const { rules } = files.insight;
   for (const [name, other, lang] of [
     [PASS[0], PASS[1], 'pl'],
     [PASS[1], PASS[0], 'en'],
@@ -132,8 +133,9 @@ test('„Autorski Wgląd”: its terms are there only where it is on, accepted b
     const date = new Date(`${rules.termsVersion}T00:00:00Z`).toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
     assert.ok(text.includes(date), date);
     const price = (rules.price / 100).toFixed(2);
-    const said = lang === 'pl' ? [`${price.replace('.', ',')} zł za ${rules.days} dni`, `po ${rules.pointsPerDay} na każdy z ${rules.days} dni`, `Przez ${rules.withdrawalDays} dni od zapłaty`, `1/${rules.days} ceny za każdy rozpoczęty dzień`, `najwyżej ${rules.graceDays} dni`, `najwyżej ${limits.monthlyLimit / 100} zł w ciągu ${limits.limitDays} dni`] : [`PLN ${price} for ${rules.days} days`, `${rules.pointsPerDay} for each of ${rules.days} days`, `For ${rules.withdrawalDays} days from payment`, `1/${rules.days} of the price for each day begun`, `at most ${rules.graceDays} more days`, `at most PLN ${limits.monthlyLimit / 100} on purchases in the game within ${limits.limitDays} days`];
+    const said = lang === 'pl' ? [`${price.replace('.', ',')} zł za ${rules.days} dni`, `po ${rules.pointsPerDay} na każdy z ${rules.days} dni`, `Przez ${rules.withdrawalDays} dni od zapłaty`, `1/${rules.days} ceny za każdy rozpoczęty dzień`, `najwyżej ${rules.graceDays} dni`] : [`PLN ${price} for ${rules.days} days`, `${rules.pointsPerDay} for each of ${rules.days} days`, `For ${rules.withdrawalDays} days from payment`, `1/${rules.days} of the price for each day begun`, `at most ${rules.graceDays} more days`];
     for (const words of [...said, String(rules.days * rules.pointsPerDay)]) assert.ok(text.includes(words), `${name}: ${words}`);
+    assert.ok(!/najwyżej 400 zł|at most PLN 400|kwarta|quarter of the year/.test(text), 'no limit of purchases (29.12.2026)');
     // The app from the Sklep Play opens them too: no way of paying but Google's.
     assert.ok(!/Stripe|BLIK|Przelewy|Apple|przeglądar|browser|karta kredyt|insightrpg\.com\/(?!$)/i.test(text), name);
     // The seller as the other terms name him: by the point that does, and no more.
