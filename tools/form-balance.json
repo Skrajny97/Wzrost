@@ -124,83 +124,8 @@
  ],
  "variants": [
   {
-   "name": "calosc",
+   "name": "draft",
    "set": {}
-  },
-  {
-   "name": "m40",
-   "on": "calosc",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 28,
-      "skill:destiny.miracle": [
-       0.2222,
-       0.4
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "m35",
-   "on": "calosc",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 28,
-      "skill:destiny.miracle": [
-       0.1944,
-       0.35
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "m30",
-   "on": "calosc",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 28,
-      "skill:destiny.miracle": [
-       0.1667,
-       0.3
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "n40",
-   "on": "calosc",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 36,
-      "skill:destiny.miracle": [
-       0.2222,
-       0.4
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "n35",
-   "on": "calosc",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 36,
-      "skill:destiny.miracle": [
-       0.1944,
-       0.35
-      ]
-     }
-    }
-   }
   }
  ]
 }

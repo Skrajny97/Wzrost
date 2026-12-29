@@ -88,77 +88,19 @@
  ],
  "own": [
   {
-   "name": "calosc",
+   "name": "dzis",
    "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 28,
-     "skill:destiny.miracle": [
-      0.25,
-      0.45
-     ]
-    }
-   }
-  },
-  {
-   "name": "m40",
-   "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 28,
-     "skill:destiny.miracle": [
-      0.2222,
-      0.4
-     ]
-    }
-   }
-  },
-  {
-   "name": "m35",
-   "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 28,
-     "skill:destiny.miracle": [
-      0.1944,
-      0.35
-     ]
-    }
-   }
-  },
-  {
-   "name": "m30",
-   "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 28,
-     "skill:destiny.miracle": [
-      0.1667,
-      0.3
-     ]
-    }
-   }
-  },
-  {
-   "name": "n40",
-   "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 36,
-     "skill:destiny.miracle": [
-      0.2222,
-      0.4
-     ]
-    }
-   }
-  },
-  {
-   "name": "n35",
-   "forms": {
-    "all-seeing": {
-     "skill:destiny.cooldown": 36,
-     "skill:destiny.miracle": [
-      0.1944,
-      0.35
-     ]
-    }
+    "frost-god": {},
+    "seer": {},
+    "all-seeing": {},
+    "winter-incarnate": {}
    }
   }
  ],
- "all": []
+ "all": [
+  {
+   "name": "dzis",
+   "set": {}
+  }
+ ]
 }
