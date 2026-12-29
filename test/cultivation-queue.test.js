@@ -68,7 +68,7 @@ describe('a Kultywacja in the queue of orders', () => {
     assert.deepEqual(times([...queueOf(next).done, next.activity]), [['herbs', 60, at(0), at(60)], ['cultivation', 120, at(60), at(180)], ['herbs', 30, at(180), at(210)]]);
     const { data } = await collect(24 * 60);
     assert.deepEqual(data.reports.map((report) => [report.kind, report.minutes]), [['herbs', 60], ['cultivation', 120], ['herbs', 30]]);
-    assert.deepEqual(data.reports[1].cultivation, { xp: 120, levelBefore: 0, levelAfter: 0, bonus: 0 });
+    assert.deepEqual(data.reports[1].cultivation, { xp: 120, levelBefore: 0, levelAfter: 0, bonus: 0, work: 0 });
     assert.equal(data.reports[1].xp, kept(120));
     assert.equal((await own()).cultivation_xp, 120);
     assert.deepEqual([(await rows('reports')).length, (await rows('work_orders')).length, (await rows('activities')).length], [3, 0, 0]);

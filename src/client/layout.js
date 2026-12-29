@@ -33,7 +33,7 @@ import { houseWaits } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
 import { campBelow, shortcutButton, updateShortcut } from './shortcut.js';
-import { endedCount } from './work-queue.js';
+import { endedCount } from './work-state.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';

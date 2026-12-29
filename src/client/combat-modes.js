@@ -27,7 +27,7 @@ import { squareArt } from './art.js';
 import { $$, fill, h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { activityFinished, isUnlocked, state, unlockInfo } from './state.js';
-import { endedOf } from './work-queue.js';
+import { endedOf } from './work-state.js';
 
 // The board's address.
 export const COMBAT_HUB = '#/walki';
