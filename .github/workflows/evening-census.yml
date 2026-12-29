@@ -164,7 +164,9 @@ jobs:
       matrix:
         include:
           - rules: now
-            times: --reports 2026-12-29T11:57:00Z
+            times: --reports 2026-12-29T15:23:00Z
+          - rules: '0.8.103'
+            times: --reports 2026-12-29T11:57:00Z --to 2026-12-29T15:23:00Z
           - rules: '0.8.102'
             times: --reports 2026-12-28T19:54:00Z --to 2026-12-29T11:57:00Z
     steps:
@@ -180,7 +182,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ "${{ matrix.rules }}" != now ]; then
-            git fetch -q --depth=1 origin 54eae729c143d9cf0b5862c2876ff92b42ce5bc2
+            [ "${{ matrix.rules }}" = 0.8.103 ] && at=332f0c2ef969d9dbbf0b4b892435ed9ba908caef || at=54eae729c143d9cf0b5862c2876ff92b42ce5bc2
+            git fetch -q --depth=1 origin $at
             git worktree add -q old-game FETCH_HEAD
             ln -s ../node_modules old-game/node_modules
             cp tools/threat-census.mjs old-game/tools/

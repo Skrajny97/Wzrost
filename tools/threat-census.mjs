@@ -136,7 +136,7 @@ function weigh({ row, items: worn, activity, self }) {
     then, form: character.evolution ?? character.classId, shown: found.shown, easy: found.easy && found.shown === 0, runs, lost, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
     any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
     metReal: activity.metReal, version: activity.after ? 'now' : 'before',
-    foe: activity.foe ?? null, first: activity.first ?? false, hell: activity.hell ?? false, poster: activity.poster ?? false, harsh: activity.harsh ?? false, grown: activity.maxThen ? full / activity.maxThen : null, level: character.level,
+    foe: activity.foe ?? null, first: activity.first ?? false, hell: activity.hell ?? false, poster: activity.poster ?? false, harsh: activity.harsh ?? false, grown: activity.maxThen ? full / activity.maxThen : null, went: activity.went ?? null, now: activity.now ?? null, hired: activity.hired ?? null, times: activity.times ?? null, level: character.level,
   };
 }
 
@@ -247,6 +247,13 @@ async function main() {
       if (by.length === 0) continue;
       console.log(`    ${name} (${count(by)}${name === 'poszukiwany' ? `, groźny ${count(by.filter((one) => one.harsh))}` : ''}): ${STEPS.map(([step, from, to]) => `${step} ${count(by.filter((one) => one.shown >= from && one.shown < to))}`).join(', ')}`);
     }
+    // How those lost to the wanted at „poniżej 1%” differ from those who beat
+    // it there: how many fought then and would now, and the target's HP
+    // against what its poster's says.
+    const middle = (list, of) => (list.length < 3 ? '-' : (list.reduce((sum, one) => sum + of(one), 0) / list.length).toFixed(2));
+    for (const [name, list] of [['przegrane z poszukiwanym', low.filter((one) => one.poster)], ['pokonany poszukiwany', results.filter((one) => !one.fell && one.shown < 0.01 && one.poster)]]) {
+      console.log(`    ${name} przy „poniżej 1%” (${count(list)}): walczyło wtedy średnio ${middle(list, (one) => one.went)}, dziś poszłoby ${middle(list, (one) => one.now)} (z najętymi ${middle(list, (one) => Math.max(one.now, one.hired))}); mniej osób niż dziś ${count(list.filter((one) => one.went < Math.max(one.now, one.hired)))}, tyle samo ${count(list.filter((one) => one.went === one.now))}; HP celu ${middle(list, (one) => one.times ?? 1)} raza tego z listu; maks. HP postaci dziś ${middle(list, (one) => one.grown ?? 1)} raza tego co wtedy; z Przymierzem ${count(list.filter((one) => one.party > 0))}`);
+    }
     console.log(`    pokazane „poniżej 1%”: w pierwszej walce ${count(low.filter((one) => one.first))}, dziś więcej HP niż wtedy o ponad 3% ${count(low.filter((one) => one.grown > 1.03))}, poziom do 29 ${count(low.filter((one) => one.level < 30))}, od 200 ${count(low.filter((one) => one.level >= 200))}, zwykły stwór ${count(low.filter((one) => one.foe === 'zwykły stwór'))}, wymagające ${count(low.filter((one) => one.foe === 'wymagające spotkanie'))}, poszukiwany ${count(low.filter((one) => one.foe === 'poszukiwany'))}`);
     const groups = { 'z Przymierzem': (one) => one.party > 0, 'z towarzyszami': (one) => one.party === 0 && one.companions > 0, samotnie: (one) => one.party === 0 && one.companions === 0, 'Trudne i Piekielne': (one) => one.hard, 'od czterech godzin': (one) => one.minutes >= 240, 'ruszyły poniżej 95% HP': (one) => one.hp < 0.95, 'rozegrane na nowo przegrywają co najmniej 5%': (one) => one.any >= 0.05 };
     console.log(`  z nich „poniżej 1%”: ${Object.entries(groups).map(([name, test]) => `${name} ${count(low.filter(test))}`).join(', ')}`);
@@ -319,6 +326,7 @@ async function fromReports(select, jobs, gone) {
 
   // The wanted a report met, as its poster had it: the harsh one (`harsh`) is
   // told by its HP, which the report's fight keeps.
+  const hpOfTarget = (one, target) => engine.encounterCombatants(engine.wantedEncounter(target, plain), plain, { strength: engine.challengeStrength(one.hell ? 'hell' : Boolean(one.hard), one.level, plain) })[0].maxHp;
   function targetOf(one, met) {
     const at = (harsh) => ({ id: 'x', kind: 'creature', areaId: one.area, monsterId: met.monster, name: 'x', female: false, level: met.level, ...(harsh && { harsh: true }) });
     const hard = one.hell ? 'hell' : Boolean(one.hard);
@@ -385,7 +393,7 @@ async function fromReports(select, jobs, gone) {
       self: one.c,
       row,
       items: worn.get(one.c) ?? [],
-      activity: { region_id: one.area, minutes: one.minutes, seed: `report:${one.id}`, share, avoid_rare: again.avoidRare ? 1 : 0, seek_rare: again.seekRare ? 1 : 0, tracked: null, options: JSON.stringify(options), faint_at: one.result === 'fainted' ? 1 : null, metReal: false, after: true, foe: foe(one), first: one.fights === 1, hell: Boolean(one.hell), poster: Boolean(poster), harsh: Boolean(poster?.harsh), maxThen: one.most },
+      activity: { region_id: one.area, minutes: one.minutes, seed: `report:${one.id}`, share, avoid_rare: again.avoidRare ? 1 : 0, seek_rare: again.seekRare ? 1 : 0, tracked: null, options: JSON.stringify(options), faint_at: one.result === 'fainted' ? 1 : null, metReal: false, after: true, foe: foe(one), first: one.fights === 1, hell: Boolean(one.hell), poster: Boolean(poster), harsh: Boolean(poster?.harsh), maxThen: one.most, went: one.allies ?? 1, now: crew.length + 1 + going.length, hired: crew.length > 0 ? 0 : companionsGoing({ row, activity: null }, one.started, true).length + 1, times: target ? target.hp / hpOfTarget(one, poster) : null },
     });
   }
   console.log(`  ważone: ${jobs.length}, w tym każda przegrana; bez Przymierza, z którym poszły: ${some(alone)}`);
