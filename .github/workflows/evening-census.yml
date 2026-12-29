@@ -164,7 +164,7 @@ jobs:
       matrix:
         include:
           - rules: now
-            times: --reports 2026-12-29T15:23:00Z --others 60 --met 60
+            times: --reports 2026-12-28T19:54:00Z --others 40 --met 40
           - rules: '0.8.103'
             times: --reports 2026-12-29T11:57:00Z --to 2026-12-29T15:23:00Z --others 40 --met 40
           - rules: '0.8.102'

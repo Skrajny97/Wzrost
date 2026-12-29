@@ -292,7 +292,7 @@ async function main() {
       console.log(`    spotkany w pierwszej walce odtworzonej wyprawy: ${spread((one) => (one.target.first > 0 ? one.target.firstLost / one.target.first : 0))}`);
       console.log(`    szansa ze wszystkich prób: ${spread((one) => one.target.whole)}`);
       const wrong = low.filter((one) => share(one) >= 0.05);
-      console.log(`    z nich przegrywa co najmniej 5 na 100: ${some(wrong.length)}; z Przymierzem ${some(wrong.filter((one) => one.party > 0).length)}; po 40 próbach bez wątpliwości ${some(wrong.filter((one) => one.easy).length)}; unika elit ${some(wrong.filter((one) => !one.sure).length)}`);
+      console.log(`    z nich przegrywa co najmniej 5 na 100: ${some(wrong.length)}; z Przymierzem ${some(wrong.filter((one) => one.party > 0).length)}; minutowych ${some(wrong.filter((one) => one.minutes === 1).length)}, do 10 minut ${some(wrong.filter((one) => one.minutes > 1 && one.minutes <= 10).length)}; po 40 próbach bez wątpliwości ${some(wrong.filter((one) => one.easy).length)}; unika elit ${some(wrong.filter((one) => !one.sure).length)}`);
     }
   }
   table('spotkany zwykły poszukiwany', results.filter((one) => one.poster && !one.harsh));
