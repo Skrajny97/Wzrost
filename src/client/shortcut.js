@@ -33,7 +33,7 @@ import { isUnlocked, keepChoice, keptChoice, placeOpen, state } from './state.js
 import { houseWaits } from './state.js';
 // [/Chata]
 import { closeSheet, openSheet, systemPanel, toast } from './ui.js';
-import { endedCount } from './work-queue.js';
+import { endedCount } from './work-state.js';
 
 // A place's picture: its file, how wide the file is, and the square of it that fills the
 // frame, as the left edge, the top one and the side in the file's own pixels. Past the
