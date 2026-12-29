@@ -25247,7 +25247,7 @@ Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz 
 
 Autor: „Zgłoszenia z czatu dla moderatorów powinny wisieć cały czas i się przesuwać wraz z czatem tak jak menu czatu”. Przycisk „Zgłoszenia czekają: N” stał nad wiadomościami i uciekał w górę razem z nimi. Teraz stoi pod kanałami, w tym samym pasku, który trzyma się góry przy przewijaniu (`reportsBar` w `src/client/screens/community.js`), na ekranie Czatu i w kolumnie z boku na komputerze. Widzą go jak dotąd tylko autor i moderatorzy, i tylko wtedy, gdy coś czeka.
 
-## Obóz: na górze to, w co się klika (3817, czeka na ocenę, 29.12.2026)
+## Obóz: na górze to, w co się klika (3817, przyjęte 29.12.2026, od 0.8.104)
 
 Gracz (zrzut autora, 29.12.2026): „niektóre budynki powinny być "wyżej", a niektóre "niżej". Dajmy na przykład Magazyn, stół rozbiórki i kowadło. Po co to u góry? Mógłbyś na przykład dać Skrzynie konta, Plac treningowy, szklarnie, strażnice lub ołtarz systemu”, „budynki które działają tylko pasywnie to na dole”. Autor: „Mądre - budynki w które trzeba klikać, poza zasobowymi - powinny byc na gorze planszy, by nie trzeba byly scrollować / pasywne mogłyby być niżej” i „Wtedy trzeba zmienić wszystkie rodzaje Obozów (5 ich chyba jest)”.
 
@@ -25255,3 +25255,4 @@ Gracz (zrzut autora, 29.12.2026): „niektóre budynki powinny być "wyżej", a 
 - **Obóz i Warownia mają osobne układy.** W Obozie nie ma jeszcze budynków Warowni, więc na górze stoją Stół rozbiórki, Skrzynia Konta, Kowadło, Skup złomu, Chata i Kwatery. W Warowni najlepsze miejsca biorą jej budynki. Na nowej planszy miejsca Obozu są w `places`, a przesunięcia Warowni w `stronghold` (`art/references/camp5/board/board.json`, `tools/camp-board-art.py`, `placeOf` w `src/client/camp-board.js`). Na starych planszach miejsca są w `placesOf`, a to, co na nich stoi, w `STANDING` (`src/client/camp-art.js`), osobno dla każdego kształtu planszy; ścieżki idą do zajętych miejsc.
 - **Najniższa stara plansza** (bez Osady, do 20. poziomu postaci) mieści się na ekranie w całości, więc Skrzynia Konta zostaje na niej przy bramie.
 - **Chata** mieści się w Obozie każdego poziomu i na starych planszach ma większe miejsce niż inne budynki, teraz o jeden rząd wyżej. Studnia z ozdób przesunęła się o osiem pikseli w górę, żeby nie zasłaniał jej Kamień węgielny.
+- **Świecące ścieżki nowego Obozu przyszłości** kończą się przy budynkach (uwaga autora do 3817: „popraw w nowym obozie przyszłości ścieżki, bo za daleko wchodzą”). Boczne biegły pod budynkami aż na ich drugą stronę; teraz urywają się w kolumnach 138 i 414 na wszystkich czterech tłach (`art/references/camp5/board/future/ground-*.png`).
