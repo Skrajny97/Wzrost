@@ -1,0 +1,14 @@
+{
+  "id": "stable-inside-wide",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the inside of an old Slavic log stable in the evening, seen straight on, lit by two iron lanterns: at the far left and at the far right the back wall of dark horizontal logs goes on in the same rows and sinks into deep brown shadow towards the edges of the picture, on each side one old leather horse collar and one coiled rope hang from a wooden peg high on the wall, below them bare logs, and the floor of worn wooden planks with a little thin straw goes on to both lower corners, empty; the half-door of the middle stall is made of plain dark vertical planks like the doors beside it, with nothing hanging on it; the same muted dark browns, the same size of pixels, no people, no animals, no saddles, no text, no frame",
+  "style": "src/client/art/places/system-grove.png",
+  "input": "art/references/places/stable-inside.png",
+  "mask": "art/references/places/stable-inside-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}
