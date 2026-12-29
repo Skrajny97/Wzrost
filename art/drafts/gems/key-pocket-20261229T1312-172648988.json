@@ -1,0 +1,14 @@
+{
+  "id": "key-pocket",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a plain simple old key lying diagonally, its head at the upper right and its bit with two square teeth at the lower left, the head is only a plain round open ring of the same dark night-blue star metal as the shaft, with an empty hole in its middle, no gem, no leaves, no decoration at all, a thick straight shaft of dark night-blue star metal with a thin glowing cyan line along it, the key alone, large, filling the picture from corner to corner, no ground, no background, single inventory item icon, bold clean dark outline, bold readable shape, few strong colours",
+  "style": "art/references/keys/mining.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
