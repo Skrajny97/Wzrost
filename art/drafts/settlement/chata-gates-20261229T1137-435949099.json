@@ -1,0 +1,14 @@
+{
+  "id": "chata-gates",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, three little gates of the garden of an old slavic cottage, seen from the front, on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted natural colours, light and crisp dark outlines as in the rest of the picture, seamless, each just where and as large as it is sketched. Each gate has one narrow leaf that hangs on the post at its left and stands half open, turned towards us, so its lower right corner stands lowest; each leaf is of the same make as the fence at its right. The first leaf is a small wattle panel: brown withies woven over and under three thin upright stakes, in a thin frame of round sticks. The second leaf is of three upright pointed pickets on two crosswise rails, with gaps between the pickets where the green shows. The third leaf, beside the wall of grey field stones, is a wrought iron gate: thin black iron bars with small spear tips on two crosswise bars, a little shine on the iron, and the green showing between the bars. No leaf is of solid boards. Nothing else: no grass, no shadows, no path, no people, no letters; between and around the things only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/gates.png",
+  "mask": "art/inputs/chata/gates-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
