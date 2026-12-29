@@ -86,9 +86,10 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     // Without a profession, no place in this order; an unknown order is by level.
     assert.equal((await call('GET', '/api/ranking?by=profession', { cookie: ewa })).data.place, null);
     assert.equal((await call('GET', '/api/ranking?by=gold', { cookie: ewa })).data.by, 'level');
-    // The professions to pick from come with the order, the game's own.
+    // The professions to pick from come with the order, the game's own, and
+    // the Kultywacja after them.
     assert.deepEqual(byProfession.profession, null);
-    assert.deepEqual(byProfession.professions.map(({ id }) => id), content.professions.map(({ id }) => id));
+    assert.deepEqual(byProfession.professions.map(({ id }) => id), [...content.professions.map(({ id }) => id), 'cultivation']);
   });
 
   test('the Ranking by the Kultywacja, picked after the professions: its level, only those who have one, and no part of the highest profession', async () => {
