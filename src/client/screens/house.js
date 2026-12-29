@@ -22,7 +22,7 @@ import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
 import { constructionPanel, levelOf as levelWords, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
 import { campTitle, visitedBoard } from '../camp-visit.js';
-import { atHand, chestTold, costUse, withChest } from '../chest-goods.js';
+import { atHand, chestTold, chestUse, costUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { characterLook } from '../cosmetics.js';
 import { materialIcon } from '../craft-table.js';
 import { screenPixels } from '../crest.js';
@@ -119,6 +119,8 @@ const missingText = (lacking) => t('Brakuje: {missing}', { missing: lacking.join
 const goodArt = ({ kind, key }, size) => (kind === 'material' ? materialIcon(key, size) : rewardGoodArt({ kind, id: key }, size));
 // So many pieces of a good in words: "1500 drewna", "4 × Dziurawiec".
 const goodWords = ({ kind, key, name, count }) => (kind === 'resource' ? `${formatNumber(count)}\u00a0${resourceNamed(key)?.genitive ?? name}` : `${formatNumber(count)}\u00a0× ${name}`);
+// The goods of the Spiżarnia lie in the Skrzynia Konta as one kind.
+const PANTRY = new Set(['dish', 'fish', 'crop']);
 // The button that gives a guest one of the camp's resources.
 const GIVE = { wood: () => t('Daj drewno'), stone: () => t('Daj kamień'), 'iron-ore': () => t('Daj rudę') };
 
@@ -649,7 +651,12 @@ function mountOwn(container) {
     const shown = at < shapeOf(house).places;
     const piece = pictureOf(shown ? { at } : { id: roomOf('guest') ? 'guest' : 'main' });
     const { asks, leaves, acorn } = guest;
-    const short = asks.count - asks.have;
+    // What he asks for may lie in the Skrzynia Konta too (a player, 29.12.2026).
+    const stock = PANTRY.has(asks.kind) ? 'pantry' : asks.kind;
+    const chest = inChest(stock, asks.key);
+    const have = asks.have + chest;
+    const short = asks.count - have;
+    const uses = short > 0 ? '' : chestUse([{ name: asks.name, count: asks.count, have, chest }]);
     const answer = (accept) => (event) =>
       withButton(event.currentTarget, async () => {
         const { left, acorn: share } = await act('guest', { key, accept });
@@ -666,7 +673,8 @@ function mountOwn(container) {
       piece.element,
       h('blockquote', { class: 'house-says', text: guest.says }),
       h('div', { class: 'house-deal' }, good(t('Prosi o'), asks), good(t('Zostawi Ci'), leaves)),
-      h('p', { class: 'house-deal-note' }, h('span', { text: t('Masz: {count}', { count: formatNumber(asks.have) }) }), acorn > 0 && acornChip(acorn)),
+      h('p', { class: 'house-deal-note' }, h('span', { text: t('Masz: {count}', { count: haveText(have, chest) }) }), acorn > 0 && acornChip(acorn)),
+      uses && h('p', { class: 'house-note', text: uses }),
       h(
         'div',
         { class: 'sheet-actions' },
@@ -676,6 +684,7 @@ function mountOwn(container) {
       h('p', { class: 'house-note', text: t('Jutro zajrzy ktoś inny.') }),
     );
     piece.draw();
+    chestTold([stock], () => piece.element.isConnected && guestSheet(key));
   }
 
   // Once a build has ended the server says what it brought; asked a moment too

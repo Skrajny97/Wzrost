@@ -180,13 +180,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       open: (event, hash) => openView(event, hash, HISTORY_KEY),
       swap: (hash) => swapView({ preventDefault() {} }, hash),
       back: (hash) => leaveView(hash ?? SETTLEMENT, 1, HISTORY_KEY),
-      gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply, giftChest),
-      relation: () => {
-        const now = data.residents.find((one) => one.id === resident.id);
-        return { block: relationBlock(now, data), reward: standingReward(now, data, apply) };
-      },
-      rewardWaits: () => rewardWaits(resident.id, data),
-      plays: playsCards(place, resident),
+      // Gościwit's card on its first page, as the residents' in the other places (the author,
+      // 29.12.2026: „to jedyny z NPC, który nie otwiera się od razu jak wchodzi się do lokacji”).
+      host: () => residentCard(data.residents.find((one) => one.id === resident.id), place.backdrop, playsCards(place, resident), `${MARKET}/${RESIDENT_CARDS}`),
       // The dot of the place on the board follows what waits there.
       onWaiting: (waiting) => {
         if (data?.market) data.market.waiting = waiting;
@@ -1547,21 +1543,23 @@ export function mountSettlement(container, { params = {} } = {}) {
   // 818.2), and "Zagraj w karty" where the resident plays cards (904 B,
   // mock-up 910.1) until its table opens under the card; the place's room
   // dim behind, where it has one (the Salon Gier's, 550.5 D), as the
-  // professions' places behind their cards.
-  const residentCard = (resident, backdrop, plays = false) => {
+  // professions' places behind their cards. `cardsAt`: where its card table is a view of its
+  // own (the Targowisko's), else it opens under the card.
+  const residentCard = (resident, backdrop, plays = false, cardsAt = null) => {
     const art = backdrop && placeArt(backdrop);
     const cards =
       plays &&
       !cardsOpen &&
       h(
-        'button',
+        cardsAt ? 'a' : 'button',
         {
-          type: 'button',
+          ...(cardsAt ? { href: cardsAt } : { type: 'button' }),
           class: 'button button--world resident-cards-button',
           'data-guide': 'resident-cards-button',
-          onClick: () => {
+          onClick: (event) => {
+            if (cardsAt) return openView(event, cardsAt, HISTORY_KEY);
             cardsOpen = true;
-            render();
+            return render();
           },
         },
         icon('dice', { size: 18 }),
@@ -1957,7 +1955,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     fill(
       container,
       // From Gościwit's card table back to where it was opened.
-      placeHeading(place, resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }), place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT),
+      placeHeading(place, resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }), place.id === 'market' ? MARKET : SETTLEMENT),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
       // screen, while an evening is on (andrzejki.js; the author, 24.11.2026:

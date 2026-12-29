@@ -87,11 +87,8 @@ async function mount(tab = null, sub = null, more = {}) {
     open: (event, hash) => opened.push(hash),
     swap: (hash) => opened.push(`swap ${hash}`),
     back: (hash) => opened.push(`back ${hash}`),
-    gifts: () => globalThis.document.createElement('div'),
-    // The relation as his card shows it (resident-relation-page.test.js).
-    relation: () => ({ block: Object.assign(globalThis.document.createElement('button'), { textContent: 'Relacja: Obcy 10 / 50' }), reward: null }),
-    rewardWaits: () => false,
-    plays: true,
+    // Gościwit's card as the residents' everywhere (screens/settlement.js).
+    host: () => Object.assign(globalThis.document.createElement('section'), { textContent: 'Karta Gościwita' }),
     onWaiting: () => {},
     ...more,
   });
@@ -140,18 +137,17 @@ describe('the Targowisko from square to square', () => {
     assert.deepEqual(opened.at(-1), 'back null');
   });
 
-  test("a reward for a new standing with Gościwit waits at „Kupcy”: the dot on its square, and on his card under the relation", async () => {
-    const dots = () => all(container, (one) => one.classList.contains('community-dot')).map((one) => one.getAttribute('aria-label'));
+  // The author, 29.12.2026, of the gifts: „to jedyny z NPC, który nie otwiera się od razu jak
+  // wchodzi się do lokacji (…) a powinien”.
+  test('Gościwit’s card stands on the first page at once, over the squares, and on no other page', async () => {
     await mount();
-    assert.deepEqual(dots(), []);
+    const text = plain(container.textContent);
+    assert.ok(text.includes('Karta Gościwita') && text.indexOf('Karta Gościwita') < text.indexOf('Kupuję'), text.slice(0, 200));
+    assert.deepEqual(all(container, (one) => one.classList.contains('community-dot')).length, 0);
     panel.unmount();
-    await mount(null, null, { rewardWaits: () => true });
-    assert.deepEqual(dots(), ['czeka nagroda']);
-    panel.unmount();
-    const reward = Object.assign(globalThis.document.createElement('div'), { textContent: 'Nagroda za stopień Znajomy:' });
     screenOf = () => ({ at: 'merchants', team: [], merchant: { endsAt: Date.now() + HOUR, discount: 0, slower: 0, goods: [] }, wanderer: { goods: null, startsAt: Date.now() + HOUR } });
-    await mount('merchants', null, { relation: () => ({ block: Object.assign(globalThis.document.createElement('button'), { textContent: 'Relacja: Znajomy 60 / 250' }), reward }) });
-    assert.ok(says(container, 'Relacja: Znajomy 60 / 250Nagroda za stopień Znajomy:'));
+    await mount('merchants');
+    assert.ok(!says(container, 'Karta Gościwita'));
   });
 
   test('what waits stands over the squares and is collected there; an outbid offer, no place left, nothing on sale', async () => {
@@ -904,12 +900,12 @@ describe('one\'s own trade', () => {
     assert.ok(says(dialog, 'Naraz wystawisz 5 ofert.') && says(dialog, 'dziś 3 z 30 punktów.'));
   });
 
-  test('"Kupcy": the goods of the day, the wandering trader, the gifts, the cards and who he is', async () => {
+  test('"Kupcy": the goods of the day, the wandering trader and who he is', async () => {
     const stall = { at: 'merchants', team: [], merchant: { endsAt: Date.now() + HOUR, discount: 0.05, slower: 0.15, goods: [{ ...herb('yarrow', 'Krwawnik', 1), id: 'a', price: 20, left: 5 }, { ...herb('nettle', 'Pokrzywa', 1), id: 'b', price: 9, left: 0 }] }, wanderer: { startsAt: 0, endsAt: Date.now() + HOUR, goods: [{ id: 'w', price: 800, bought: false, item: ringItem(null, 'Pierścień Wędrowca', 30), wearers: ['me'], wearFrom: [] }] } };
     screenOf = () => stall;
     postOf = (path, body) => ({ screen: stall, bought: { name: 'Krwawnik', count: body.count, price: body.price } });
     await mount('merchants');
-    for (const words of ['Gościwit, kupiec', 'Relacja: Obcy 10 / 50', 'Dziś u Gościwita', 'Wędrowny handlarz']) assert.ok(says(container, words), words);
+    for (const words of ['Dziś u Gościwita', 'Wędrowny handlarz']) assert.ok(says(container, words), words);
     by(container, 'data-stall', 'a').click();
     button(dialog, 'Kup za 20 zł').click();
     await settled();
@@ -919,16 +915,12 @@ describe('one\'s own trade', () => {
     assert.deepEqual(posts().map(([path, { at, ...body }]) => [path, body]), [['resident', { from: 'merchant', id: 'a', count: 1, price: 20 }], ['resident', { from: 'wanderer', id: 'w', price: 800 }]]);
     by(container, 'data-stall', 'b').click();
     assert.ok(says(dialog, 'Na dziś wykupione.'));
-    by(container, 'data-square', 'gift').click();
-    assert.ok(says(dialog, 'Podaruj'));
-    by(container, 'data-square', 'about').click();
+    by(container, 'data-market', 'about').click();
     for (const words of ['Przyjechał z karawaną.', 'Patrz i wybieraj.', 'ceny są niższe o 5%']) assert.ok(says(dialog, words), words);
-    by(container, 'data-square', 'cards').click();
-    assert.deepEqual(opened, ['#/osada/market/cards']);
     panel.unmount();
     screenOf = () => ({ ...stall, wanderer: { startsAt: Date.now() + HOUR, endsAt: 0, goods: null } });
-    await mount('merchants', null, { plays: false });
-    assert.ok(says(container, 'Przychodzi raz w tygodniu na jeden dzień.') && !by(container, 'data-square', 'cards'));
+    await mount('merchants');
+    assert.ok(says(container, 'Przychodzi raz w tygodniu na jeden dzień.'));
   });
 
   test('a server that does not answer: said at first, and later the screen stays', async () => {

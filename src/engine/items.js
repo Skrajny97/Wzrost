@@ -436,29 +436,63 @@ export function regearItem(item, key, content) {
   const shareOf = (one, drawn) => (one.bonus && one.bonus.max > one.bonus.min ? Math.max(0, Math.min(1, (drawn - one.bonus.min) / (one.bonus.max - one.bonus.min))) : 0);
   /** @param {Record<string, any>} one @param {number} share */
   const bonusAt = (one, share) => (one.bonus ? Math.round(one.bonus.min + share * (one.bonus.max - one.bonus.min)) : 0);
-  const tuning = content.balance.items;
-  const baseShare = budget(item.level, content.rarities[0].budget, content.balance);
-  /** @param {Record<string, any>} one */
-  const numbers = (one) => {
-    if (one.kind === 'weapon') {
-      const average = weaponDamage(baseShare, one.damageFactor, content.balance);
-      return { min: Math.max(1, Math.round(average * (1 - one.variance))), max: Math.round(average * (1 + one.variance)) };
-    }
-    if (one.kind === 'armor') return { min: Math.max(1, Math.round(baseShare * tuning.armorPerBudget * one.armorFactor)), max: 0 };
-    return { min: Math.max(1, Math.round(baseShare * tuning.statPerBudget * one.statFactor)), max: 0 };
-  };
-  const drawn = (old.kind === 'weapon' ? (item.damage?.min ?? 0) : old.kind === 'armor' ? (item.armor ?? 0) : (item.implicit?.value ?? 0)) - numbers(old).min;
-  const bonus = bonusAt(base, shareOf(old, drawn));
+  const bonus = bonusAt(base, shareOf(old, drawnBonus(item, old, content)));
   const { damage, armor, implicit, element, ...kept } = item;
   /** @type {Item} */
   const next = { ...kept, base: base.id, regeared: { from: old.id } };
-  const made = numbers(base);
+  const made = baseNumbers(base, item.level, content);
   if (base.kind === 'weapon') {
     next.damage = { min: made.min + bonus, max: Math.max(made.min, made.max) + bonus };
     if (base.elements) next.element = base.elements.includes(element) ? element : base.elements[(item.level ?? 0) % base.elements.length];
   } else if (base.kind === 'armor') next.armor = made.min + bonus;
   else next.implicit = { stat: base.stat, value: made.min + bonus };
   return next;
+}
+
+// The main number of a base at an item level, before the bonus it draws: a weapon's damage
+// from `min` to `max`, else the armour or its own stat, both the same.
+/**
+ * @param {Record<string, any>} base
+ * @param {number} level
+ * @param {Content} content
+ */
+export function baseNumbers(base, level, content) {
+  const tuning = content.balance.items;
+  const share = budget(level, content.rarities[0].budget, content.balance);
+  if (base.kind === 'weapon') {
+    const average = weaponDamage(share, base.damageFactor, content.balance);
+    return { min: Math.max(1, Math.round(average * (1 - base.variance))), max: Math.round(average * (1 + base.variance)) };
+  }
+  const value = Math.max(1, Math.round(base.kind === 'armor' ? share * tuning.armorPerBudget * base.armorFactor : share * tuning.statPerBudget * base.statFactor));
+  return { min: value, max: value };
+}
+
+// The bonus an item of `base` drew (generateItem): what its main number has over the base's.
+/**
+ * @param {Item} item
+ * @param {Record<string, any>} base
+ * @param {Content} content
+ * @returns {number}
+ */
+const drawnBonus = (item, base, content) =>
+  (base.kind === 'weapon' ? (item.damage?.min ?? 0) : base.kind === 'armor' ? (item.armor ?? 0) : (item.implicit?.value ?? 0)) - baseNumbers(base, item.level, content).min;
+
+// How high in its base's range that bonus was drawn, from 0 to 1, for the bar on its card as
+// an Artefakt has (a player, 29.12.2026: „czy przedmioty na tym samym poziomie i z tej samej
+// rangi losują zakres np. obrażeń? Jeśli tak to dobrze by było, żeby była taka informacja jak
+// np. obecnie przy artefaktach”). It is the one number of an item that is drawn: its affixes'
+// follow its level and rarity. Null for a base of the first Ranga, which draws none, and for an
+// item whose number is out of the range, made before its base's numbers were changed.
+/**
+ * @param {Item} item
+ * @param {Content} content
+ * @returns {number | null}
+ */
+export function itemRoll(item, content) {
+  const base = content.basesById[item.base];
+  if (!base?.bonus || base.bonus.max <= base.bonus.min) return null;
+  const share = (drawnBonus(item, base, content) - base.bonus.min) / (base.bonus.max - base.bonus.min);
+  return share >= 0 && share <= 1 ? share : null;
 }
 
 // Why a character of `classId` at `classLevel` and `level` cannot wear
@@ -1201,6 +1235,7 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
   const tier = content.encyclopedia.tiers.findLast((/** @type {{ classLevel: number }} */ one) => one.classLevel <= classLevel);
   const gem = gemView(item.gem, content);
   const wearFrom = wearLevelFor(item.level ?? 1, content);
+  const roll = itemRoll(item, content);
   return {
     name: itemName(item, content),
     base: item.base,
@@ -1219,6 +1254,8 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     rarityName: rarity.name,
     color: rarity.color,
     properties: itemProperties(item, content),
+    // How high its main number, the first of its properties, was drawn.
+    ...(roll === null ? {} : { roll: Math.round(roll * 100) / 100 }),
     lines: itemLines(item, content),
     // Its numbers without its upgrade (the Kowadło's "+N"), for the box
     // "Bez ulepszeń" over the comparisons a page draws itself: the

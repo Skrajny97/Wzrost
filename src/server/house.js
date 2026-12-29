@@ -528,9 +528,10 @@ export async function takePoints(context) {
 
 // POST /api/house/guest { key, accept }: the guest of that key, as the page
 // shows it, gets what it asks for and leaves its good, or is refused; gone
-// either way. It takes the character's own goods alone, as everything given away
-// does, and what it leaves is no find of the character's (foreign). The exchange
-// ripens the acorns of the oak of the Bractwa, once it is awake.
+// either way. What the character lacks of it comes from the Skrzynia Konta, as the
+// gifts to the residents do (a player, 29.12.2026), and what it leaves is no find of
+// the character's (foreign). The exchange ripens the acorns of the oak of the Bractwa,
+// once it is awake.
 export async function answerGuest(context) {
   const at = await atHouse(context);
   const { player, row, read } = at;
@@ -541,12 +542,15 @@ export async function answerGuest(context) {
   const house = { ...read.house, guests: read.house.guests.map((one) => (one === guest ? { ...one, answer: accept ? 'given' : 'refused' } : one)) };
   if (!accept) return changed(context, at, house);
   const { ask, leave } = guest;
-  if (goodStock(ask, settlementGoods(row, player.items, context.now), content()) < ask.count) throw refused('not_enough_guest');
+  const hand = await goodsAtHand(at.db, player, wantsOf(FOREIGN[ask.kind] ?? ask.kind, { [ask.key]: ask.count }), context.now);
+  if (goodStock(ask, settlementGoods(hand.player.row, player.items, context.now), content()) < ask.count) throw refused('not_enough_guest');
   const others = foreign({ [FOREIGN[leave.kind] ?? leave.kind]: { [leave.key]: leave.count } });
   const drops = exchangeDrops(read.house, content());
   const also = [{ sql: `foreign_stacks = ${others.sql}`, binds: others.binds }];
   if (oakAwake(row)) also.push({ sql: 'settlement = ?', binds: [JSON.stringify(withDrops(row, JSON.parse(row.settlement ?? '{}'), drops))] });
-  return gained(context, at, house, [goodsMoved(at.db, row.id, [{ ...ask, count: -ask.count }, leave], also)], { left: goodView(leave), acorn: acornOf(row, drops) });
+  const next = withHouse(read, house, row);
+  await hand.run([sameVersion(at.db, row), goodsMoved(at.db, row.id, [{ ...ask, count: -ask.count }, leave], also), ...houseWrites(at.db, row, next)]);
+  return both(await loadPlayer(at.db, at.session.userId), next, context.now, { left: goodView(leave), acorn: acornOf(row, drops), ...hand.told });
 }
 
 // POST /api/house/attic: the attic searched, once a calendar week: what it

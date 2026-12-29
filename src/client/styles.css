@@ -40204,6 +40204,10 @@ button.core-socket {
   display: grid;
   gap: 5px;
 }
+/* And under an item's main number. */
+.item-roll {
+  margin-bottom: 6px;
+}
 
 button.core-socket:focus-visible {
   outline: 2px solid var(--system);
@@ -59261,30 +59265,7 @@ button.rift-row:active {
   font-size: 17px;
 }
 
-/* Gościwit. */
-.mk-folk {
-  display: flex;
-  gap: 12px;
-}
-
-.mk-folk > div {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
-}
-
-.mk-folk-bust {
-  flex: none;
-  width: 96px;
-  height: 128px;
-  overflow: hidden;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-}
-
 @media (max-width: 309px) {
-  .mk-folk .ex-square-name,
   .ex-squares .ex-square-name {
     font-size: 11px;
   }

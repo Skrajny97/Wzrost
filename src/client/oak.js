@@ -350,17 +350,14 @@ export function openOak({ data, apply, reload, orderArt, go }) {
 
   // What brings the next acorn nearest: an order, the week's, a wanted poster
   // or a gift, each a tap that leads there: to the Tablica, its Poszukiwani, or
-  // the resident's place (the merchant stands among those of the Targowisko).
+  // the resident's place.
   const KINDS = {
     order: { said: (name) => t('Zlecenie: {name}', { name }), art: (one) => orderArt(one.good), at: () => 'board' },
     weekly: { said: (name) => t('Zlecenie tygodnia: {name}', { name }), art: (one) => orderArt(one.good), at: () => 'board' },
     wanted: { said: (name) => t('List gończy: {name}', { name }), art: (one) => monsterSprite(one.monsterId), at: () => 'board/wanted' },
     gift: { said: (name) => t('Podarunek: {name}', { name }), art: (one) => residentBust(one.resident), at: (one) => placeOf(one.resident) },
   };
-  const placeOf = (resident) => {
-    const { id } = data().places.find((place) => place.resident === resident);
-    return id === 'market' ? 'market/merchants' : id;
-  };
+  const placeOf = (resident) => data().places.find((place) => place.resident === resident).id;
   function drawSoon() {
     const tiles = data().oak.soon.map((one) => {
       const { said, art: draw, at: place } = KINDS[one.kind];

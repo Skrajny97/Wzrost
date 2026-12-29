@@ -934,11 +934,12 @@
       "description": "Podbój (1415–1428; src/server/conquest.js, src/client/guild-conquest.js): mapa Ziem Niczyich z dziewięcioma rodzajami terytoriów, liczby zasad i słowa strony. Za przełącznikiem CONQUEST, wyłączonym w grze, póki autor go nie włączy.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["art", "attacksPerDay", "maxHeld", "holdHours", "bonusHours", "protectionHours", "defenders", "guildsPerCopy", "minActive", "activeDays", "package", "kinds", "texts"],
+      "required": ["art", "attacksPerDay", "leastAttacks", "maxHeld", "holdHours", "bonusHours", "protectionHours", "defenders", "guildsPerCopy", "minActive", "activeDays", "package", "kinds", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "art": { "type": "string", "pattern": "^[a-z0-9-]+$" },
         "attacksPerDay": { "type": "integer", "minimum": 1 },
+        "leastAttacks": { "type": "number", "exclusiveMinimum": 0, "description": "The least a guardian's HP is, in usual attacks: a small guild does not fell one with a single attack." },
         "maxHeld": { "type": "integer", "minimum": 1 },
         "holdHours": { "type": "number", "exclusiveMinimum": 0 },
         "bonusHours": { "type": "number", "exclusiveMinimum": 0 },

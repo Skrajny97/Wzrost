@@ -63,6 +63,8 @@ before(async () => {
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     page.sent.push({ method: options.method ?? 'GET', path: String(path), body });
+    // The Targowisko's first page with nothing on sale (market-screens-page.test.js has the rest).
+    if (String(path).startsWith('/api/market/')) return new Response(JSON.stringify({ screen: { at: 'home', numbers: { limit: 5, open: 0 }, trade: {}, waiting: { gold: 0, sold: 0, returned: 0, won: 0, bought: 0 }, offers: 0, better: 0, bids: { bids: 0, outbid: 0 }, merchants: {} } }), { status: 200 });
     if (options.method !== 'POST') return new Response(JSON.stringify({ settlement: osada() }), { status: 200 });
     const reward = { brotherhood: 'Bractwo Zielarzy', ...waits[body.brotherhood] };
     delete waits[body.brotherhood];
@@ -166,10 +168,13 @@ describe('the reward for a new standing', () => {
     assert.equal(under(screen, 'settlement-gift-present').length, 0);
   });
 
-  test("Gościwit's waits on the Targowisko's „Kupcy”, whose square has the dot", async () => {
+  test("Gościwit's waits on his card at the Targowisko, on its first page as the others' in their places", async () => {
     waits = { merchants: REWARD };
     await open();
     assert.deepEqual([dots(), await drawnDots()], [['osada-market'], ['osada-market']]);
+    await open('market');
+    const [card] = under(screen, 'settlement-resident');
+    assert.ok(card && under(card, 'settlement-gift-present').length === 1 && under(card, 'resident-relation').length === 1, plain(screen.textContent));
     const { relationBlock, rewardWaits, standingReward } = await import('../src/client/resident-relation.js');
     assert.deepEqual(['merchant', 'herbalist', 'hermit', undefined].map((id) => rewardWaits(id, osada())), [true, false, false, false]);
     assert.ok(relationBlock(resident('merchant'), osada()).textContent.includes('Stały klient: na Targowisku naraz 7 ofert'));

@@ -25112,3 +25112,33 @@ Gracz poprosił, żeby przy wyborze pracy było widać, o ile wzrośnie Jubilers
 3. **Na ekranach samych Profesji** i przy oprawianiu stoi to samo jednym zdaniem: „Rolnictwo: +35% poziomu.” albo „Rolnictwo wejdzie na 13. poziom.”
 4. **Liczba jest prawdziwa:** serwer podaje, ile więcej doświadczenia daje tydzień i poboczny Intelekt (`xpShare`), a resztę strona liczy tak jak serwer. Na najwyższym poziomie Profesji wiersza nie ma.
 5. **Test:** `test/work-queue-page.test.js`.
+
+## Podbój: słabsi strażnicy (29.12.2026, od 0.8.103)
+
+Autor: „Strażnicy Podboju nie mogą być tak silni, skoro graczy tak łatwo tłuc”.
+
+1. **Policzone w grze** (`tools/guards-census.mjs` na gałęzi roboczej, od 0.8.95 do 29.12). Terytorium innej gildii zdobywa się zwykle trzema atakami jednej osoby, w około minutę (28% z 95 zaczętych). Cały pasek strażnika to 32–51 ataków na zwykłym terytorium, 40–55 w Skarbcu i Obelisku i 28–86 w Kopalni, Kuźni i Ołtarzu, przy około 38 aktywnych członkach. Biły 3–4 osoby, więc padło 18%, 13% i 9% zaczętych.
+2. **Teraz** pasek to 0,08, 0,12 albo 0,17 prawdziwego ataku na aktywnego członka (`conquest.kinds[].attacks`, było 0,7, 1 i 1,3), czyli w takiej gildii około 4, 6 i 8 ataków. Zasada z 1425 A i 3734 zostaje: liczy się prawdziwa siła członków, a słabszy zbija z paska tyle samo co mocny.
+3. **Najmniej dwa zwykłe ataki** (`leastAttacks`), żeby w małej gildii strażnik nie padał od jednego, jak przed 3734.
+4. **Paski już zaczęte** od 0.8.95 zmniejszyły się w tej samej proporcji, a zbita część została zbita (migracja 0361).
+5. Obrońcy-gracze bez zmian: walka jak na Arenie, HP z karty.
+
+## Goście w Chacie biorą ze Skrzyni Konta (29.12.2026, od 0.8.103)
+
+Gracz zapytał, czy goście w Chacie mogą brać też ze Skrzyni Konta, a autor przekazał to do zrobienia. To, czego postaci brakuje, idzie ze skrzyni tą samą drogą co prezenty mieszkańców (`at-hand.js`), a okienko gościa mówi, ile postać ma razem ze skrzynią i co z niej weźmie. Wcześniej gość brał tylko to, co postać miała przy sobie.
+
+## Ile wylosowało się na przedmiocie (29.12.2026, od 0.8.103)
+
+Gracz zapytał, czy przedmioty tego samego poziomu i Rangi losują np. obrażenia, i poprosił o informację jak przy Artefaktach.
+
+1. **Co się losuje:** tylko premia bazy od drugiej Rangi (`bonus` w `data/item-bases.json`), dodawana do głównej liczby przedmiotu: obrażeń, pancerza albo statystyki biżuterii i kołczanów. Na poziomie, od którego zaczyna się Ranga, najlepsza sztuka jest lepsza od najgorszej o 9–15%, a od Rangi z 200. poziomu o 17–27%. Wartości afiksów się nie losują, losuje się tylko, które trafią na przedmiot.
+2. **Na karcie** pod główną liczbą stoi „Wylosowana wartość: 63% zakresu” i pasek w kolorze rzadkości, taki sam jak przy Artefakcie: w plecaku, na Targowisku, na cudzej postaci i wszędzie, gdzie jest karta przedmiotu.
+3. **Liczy to serwer** (`itemRoll`). Ulepszenie, kamień, podbicie poziomu u Kowala i przerobienie przedmiotu na inną formę nie zmieniają wylosowanej części. Przedmiot pierwszej Rangi niczego nie losuje, a taki, którego liczba wypada poza zakresem, bo jest starszy niż dzisiejsze liczby bazy, paska nie ma.
+4. **Test:** `test/item-roll.test.js`.
+
+## Gościwit na pierwszej stronie Targowiska (29.12.2026, od 0.8.103)
+
+Autor: „Trzeba też wyciągnąć Gościwita bo to jedyny z NPC, który nie otwiera się od razu jak wchodzi się do lokacji, jeśli chodzi o możliwość Podarunków - a powinien”.
+
+1. Na „Co chcesz zrobić?” nad kafelkami stoi jego karta, ta sama co u pozostałych mieszkańców: relacja, powitanie, „Podaruj”, „Zagraj w karty” i nagroda za nowy stopień.
+2. W „Kupcach” zostają jego towar dnia, wędrowny handlarz i „O Gościwicie i jego cenach”. Podarunki, karty i relacja nie powtarzają się już w dwóch miejscach, a Dąb Bractw prowadzi po prostu na Targowisko.

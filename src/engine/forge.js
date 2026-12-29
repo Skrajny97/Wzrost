@@ -9,8 +9,7 @@
 // with him, and the Bractwo Kowali's reputation lowers his gold prices.
 // The numbers are in data/settlement.json (`forge`).
 
-import { budget, weaponDamage } from './formulas.js';
-import { affixShare, affixValue } from './items.js';
+import { affixShare, affixValue, baseNumbers } from './items.js';
 import { standingOf } from './settlement.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -149,18 +148,7 @@ export function levelOffer(item, level, reputation, content) {
 export function raiseLevel(item, level, content) {
   const base = content.basesById[item.base];
   const tuning = content.balance.items;
-  const plain = content.rarities[0].budget;
-  /** @param {number} at The numbers of the base alone at a level. */
-  const numbers = (at) => {
-    const share = budget(at, plain, content.balance);
-    if (base.kind === 'weapon') {
-      const average = weaponDamage(share, base.damageFactor, content.balance);
-      return { min: Math.max(1, Math.round(average * (1 - base.variance))), max: Math.round(average * (1 + base.variance)) };
-    }
-    const value = Math.max(1, Math.round(base.kind === 'armor' ? share * tuning.armorPerBudget * base.armorFactor : share * tuning.statPerBudget * base.statFactor));
-    return { min: value, max: value };
-  };
-  const [before, after] = [numbers(item.level), numbers(level)];
+  const [before, after] = [baseNumbers(base, item.level, content), baseNumbers(base, level, content)];
   const [old, next] = [affixShare(item.level, item.rarity, content), affixShare(level, item.rarity, content)];
   return {
     ...item,

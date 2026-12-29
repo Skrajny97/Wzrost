@@ -23,7 +23,7 @@
 // screen (screens/settlement.js) mounts all of it once and keeps it through its
 // own redraws.
 
-import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, residentBust, scrollArt } from './art.js';
+import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
 import { ALL, categoriesOf, inCategory, shownCategory } from './categories.js';
 import { sureToBind } from './binding.js';
 import { costOf, mostOf } from './market-plan.js';
@@ -182,7 +182,7 @@ function mainNumbers(item) {
 // wear it.
 const itemFacts = (item, how = {}) => itemEntry({ ...item, price: undefined }, 'market', new Set(), { notes: false, fold: false, ...how });
 
-export function mountMarket(container, { at: startAt, open, swap, back, place, resident, gifts, relation, rewardWaits, plays, onWaiting }) {
+export function mountMarket(container, { at: startAt, open, swap, back, place, resident, host, onWaiting }) {
   let at = startAt;
   // The page it was opened from.
   let from = null;
@@ -638,7 +638,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
 
   function home() {
     const screen = page();
-    if (!screen) return [heading(place.name, t('Co chcesz zrobić?')), waitWords()];
+    if (!screen) return [heading(place.name, t('Co chcesz zrobić?')), host(), waitWords()];
     const { waiting, numbers, better, offers, bids, merchants } = screen;
     const free = Math.max(0, numbers.limit - numbers.open);
     const what = [waiting.sold > 0 && t('sprzedane: {count}', { count: waiting.sold }), waiting.won > 0 && t('wygrane: {count}', { count: waiting.won }), waiting.bought > 0 && t('kupione: {count}', { count: waiting.bought }), waiting.returned > 0 && t('wróciło: {count}', { count: waiting.returned })].filter(Boolean);
@@ -651,6 +651,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           h('div', { class: 'mk-wait-words' }, h('strong', {}, waiting.gold > 0 ? [coin(formatNumber(waiting.gold), 'mk-gold--big'), ' ', t('czeka na Ciebie')] : t('Coś na Ciebie czeka')), h('span', { text: what.join(', ') })),
           h('button', { type: 'button', class: 'button button--system', 'data-market': 'collect', text: t('Odbierz'), onClick: collect }),
         ),
+      host(),
       h(
         'div',
         { class: 'mk-doors' },
@@ -659,7 +660,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             { id: 'buy', art: 'market-buy', name: t('Kupuję'), hash: `${MARKET}/buy`, note: offers === 0 ? t('nikt nic nie wystawia') : better > 0 ? t('lepsze niż Twoje: {count}', { count: formatNumber(better) }) : t('ofert: {count}', { count: formatNumber(offers) }) },
             { id: 'sell', art: 'market-sell', name: t('Sprzedaję'), hash: `${MARKET}/sell`, note: free > 0 ? t('wolne miejsca: {free} z {all}', { free, all: numbers.limit }) : t('miejsca zajęte: {all} z {all}', { all: numbers.limit }) },
             { id: 'mine', art: 'market-mine', name: t('Moje oferty'), hash: `${MARKET}/mine`, note: bids.outbid > 0 ? t('przebito Twoją ofertę') : t('wystawione: {count}', { count: numbers.open }), dot: bids.outbid > 0 ? t('przebito Twoją ofertę') : null },
-            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień'), dot: rewardWaits() ? t('czeka nagroda') : resident?.present ? t('czeka podarunek') : null },
+            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień') },
           ],
           { label: place.name, guide: 'market-door', open },
         ),
@@ -1263,38 +1264,18 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     );
   }
 
-  // "Kupcy": Gościwit with his gifts and his cards, his goods of the day, and
-  // the wandering trader on his.
+  // "Kupcy": Gościwit's goods of the day, and the wandering trader on his. His gifts, his
+  // cards and the relation with him are on his card, on the first page (home).
   function merchants() {
     const screen = page();
     const title = t('Kupcy');
     if (!screen) return [heading(title), waitWords()];
     const { merchant, wanderer } = screen;
-    const { block, reward } = relation();
     const tile = (good, goods, out, sheet) =>
       h('button', { type: 'button', class: `mk-bag-tile${out ? ' mk-bag-tile--off' : ''}`, 'data-stall': good.id, 'aria-label': `${nameOf(goods)}: ${gold(good.price)}`, onClick: () => sheet(good) }, slotArt(goods), coin(shortGold(good.price)));
     return [
       heading(title, t('Nowy towar co dzień')),
       card(
-        h(
-          'div',
-          { class: 'mk-folk' },
-          h('span', { class: 'mk-folk-bust', 'aria-hidden': 'true' }, residentBust(resident.id)),
-          h(
-            'div',
-            {},
-            h('strong', { text: `${resident.name}, ${resident.title}` }),
-            h(
-              'div',
-              { class: 'ex-squares' },
-              gifts && square({ id: 'gift', art: icon('gift', { size: 26 }), name: t('Podaruj'), dot: Boolean(resident.present), onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('Podaruj') }), gifts()) }).element,
-              plays && square({ id: 'cards', art: icon('dice', { size: 26 }), name: t('Zagraj w karty'), short: t('Karty'), href: `${MARKET}/cards`, onClick: go(`${MARKET}/cards`), guide: 'resident-cards-button' }).element,
-              square({ id: 'about', art: scrollArt('steady-scroll', 32), name: t('O nim'), onClick: about }).element,
-            ),
-          ),
-        ),
-        block,
-        reward,
         label(t('Dziś u Gościwita'), h('span', {}, t('nowe za '), clock(merchant.endsAt))),
         h('div', { class: 'mk-bag', 'data-shop': 'merchant' }, merchant.goods.map((good) => tile(good, good, good.left < 1, merchantSheet))),
         label(t('Wędrowny handlarz'), wanderer.goods && h('span', {}, t('odejdzie za '), clock(wanderer.endsAt))),
@@ -1305,6 +1286,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             : // The author's words (1.11.2026).
               h('p', { class: 'muted', text: t('W tym tygodniu już go tu nie uświadczysz. Wyczekuj w kolejnym.') }),
       ),
+      h('p', { class: 'mk-foot' }, h('button', { type: 'button', class: 'quiet-button', 'data-market': 'about', onClick: about }, icon('help', { size: 16 }), t('O Gościwicie i jego cenach'))),
     ];
   }
   function about() {
