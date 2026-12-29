@@ -929,16 +929,31 @@ const giftOf = (db, userId, days, from, now) => [
   ...membership(db, userId),
 ];
 
+// Whether and how the pass of a row of `members` below goes on: it renews, its
+// payment is late, it runs to its end after a renewal was given up, it was bought
+// once or given by the author; or it is over.
+function memberState(row, now) {
+  if (row.paid_until <= now) return 'ended';
+  if (row.renewal === 'late' || row.renewal === 'held') return 'late';
+  if (row.renewal === 'active' && !row.stop) return 'renews';
+  if (row.renewal === 'active' || row.renewal === 'ending') return 'ending';
+  return row.payments > 0 ? 'once' : 'gift';
+}
+
 // GET /api/author/insight: for the author, how many accounts have the pass, how
 // many of them renew it, whose payment is late, the refunds the gateway has not
-// done yet, and the days he gave.
+// done yet, the days he gave, and `members`: who has it or had it (the author,
+// 29.12.2026: „Chciałbym móc też sprawdzić ile jest i kto kupił Autorski
+// Wgląd”), those who have it now first, each with the character in play or the
+// one played last, its payments that stand (none of a free test) and the way
+// the last of them came by.
 export async function authorInsight(context) {
   requireInsight();
   const session = await requireSession(context);
   if (!isAuthor(context.env, session.user)) throw notFound();
   const db = context.env.DB;
   const { now } = context;
-  const [counts, refunds, gifts] = await db.batch([
+  const [counts, refunds, gifts, members] = await db.batch([
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM insight_members WHERE paid_until > ?) AS active, (SELECT COUNT(*) FROM insight_members) AS ever,
@@ -950,11 +965,34 @@ export async function authorInsight(context) {
       `SELECT p.id, p.starts_at, p.ends_at, p.days, (SELECT name FROM characters WHERE user_id = p.user_id AND ${OWN_CHARACTERS} ORDER BY id LIMIT 1) AS name
        FROM insight_passes p WHERE p.purchase_id IS NULL ORDER BY p.id DESC LIMIT 30`,
     ),
+    db
+      .prepare(
+        `SELECT u.login, u.account_name, m.since, m.paid_until, c.name, c.level, r.status AS renewal, r.stop,
+           (SELECT COUNT(*) FROM purchases WHERE user_id = m.user_id AND ${PASS_ROWS} AND status = 'paid' AND sandbox = 0) AS payments,
+           (SELECT provider FROM purchases WHERE user_id = m.user_id AND ${PASS_ROWS} AND status = 'paid' AND sandbox = 0 ORDER BY id DESC LIMIT 1) AS provider
+         FROM insight_members m JOIN users u ON u.id = m.user_id
+         LEFT JOIN characters c ON c.id =
+           (SELECT o.id FROM characters o WHERE o.user_id = m.user_id AND o.${OWN_CHARACTERS} ORDER BY o.role = 'player' DESC, o.seen_at DESC, o.id LIMIT 1)
+         LEFT JOIN insight_renewals r ON r.id = (SELECT MAX(id) FROM insight_renewals WHERE user_id = m.user_id AND status NOT IN ('pending', 'ended'))
+         ORDER BY m.paid_until > ? DESC, m.since DESC, m.user_id LIMIT 1000`,
+      )
+      .bind(now),
   ]);
   return json({
     ...counts.results[0],
     currency: insight.currency,
     refunds: refunds.results.map((row) => ({ orderId: row.public_id, amount: row.refund_amount ?? row.price, state: row.refund_state, provider: row.provider })),
+    members: members.results.map((row) => ({
+      login: row.login,
+      accountName: row.account_name ?? null,
+      name: row.name ?? null,
+      level: row.level ?? null,
+      since: row.since,
+      until: row.paid_until,
+      state: memberState(row, now),
+      payments: row.payments,
+      provider: row.provider ?? null,
+    })),
     gifts: gifts.results.map((row) => ({ id: row.id, name: row.name, days: row.days, startsAt: row.starts_at, endsAt: row.ends_at, works: row.starts_at <= now && row.ends_at > now })),
   });
 }

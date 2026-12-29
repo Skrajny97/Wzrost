@@ -25264,3 +25264,12 @@ Gracz (zrzut autora, 29.12.2026): „niektóre budynki powinny być "wyżej", a 
 - **Najniższa stara plansza** (bez Osady, do 20. poziomu postaci) mieści się na ekranie w całości, więc Skrzynia Konta zostaje na niej przy bramie.
 - **Chata** mieści się w Obozie każdego poziomu i na starych planszach ma większe miejsce niż inne budynki, teraz o jeden rząd wyżej. Studnia z ozdób przesunęła się o osiem pikseli w górę, żeby nie zasłaniał jej Kamień węgielny.
 - **Świecące ścieżki nowego Obozu przyszłości** kończą się przy budynkach (uwaga autora do 3817: „popraw w nowym obozie przyszłości ścieżki, bo za daleko wchodzą”). Boczne biegły pod budynkami aż na ich drugą stronę; teraz urywają się w kolumnach 138 i 414 na wszystkich czterech tłach (`art/references/camp5/board/future/ground-*.png`).
+
+## Panel autora: kto ma Autorski Wgląd (29.12.2026, od 0.8.104)
+
+Autor: „Chciałbym móc też sprawdzić ile jest i kto kupił Autorski Wgląd”.
+
+1. **Gdzie.** Ustawienia, Panel autora, przycisk „Autorski Wgląd”. Obok liczby tych, którzy mają go teraz, i odnowień stoi teraz „Kupili”: konta z choć jedną płatnością, która nie została zwrócona. Darmowe zakupy próbne się nie liczą.
+2. **Lista.** „Kto ma teraz”, a pod nią „Kto miał wcześniej”: imię postaci granej teraz albo ostatnio, jej poziom, konto, od kiedy, do kiedy, ile było płatności i skąd (Stripe albo Google Play). Obok stoi, co dalej: odnawia się, nie odnowi się, kupiony jednorazowo, zaległa płatność albo dany przez autora.
+3. **Tylko autor** dostaje te dane z serwera, a adresów e-mail w nich nie ma.
+4. **Kod:** `members` w `authorInsight` (`src/server/insight-pass.js`), `src/client/screens/author-insight.js`. **Test:** `test/insight-pass.test.js`.

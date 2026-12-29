@@ -1,7 +1,7 @@
 // The Panel autora's part of „Autorski Wgląd” (src/server/insight-pass.js),
-// where it is on: how many accounts have it and how many renew it, some days
-// of it given to a player by his character's name, and the refunds the
-// gateway has not done yet.
+// where it is on: how many accounts have it, how many of them bought it and
+// how many renew it, who they are, some days of it given to a player by his
+// character's name, and the refunds the gateway has not done yet.
 
 import { h } from '../dom.js';
 import { countOf, dayFormat, formatMoney, formatNumber } from '../format.js';
@@ -9,6 +9,8 @@ import { call, state } from '../state.js';
 import { confirmAction, toast, withButton } from '../ui.js';
 
 const day = (ms) => dayFormat.format(new Date(ms));
+// How many rows a list shows at first, and more with each tap.
+const PAGE = 50;
 
 export function createInsightPart(render) {
   let insight = null;
@@ -99,16 +101,72 @@ export function createInsightPart(render) {
       }),
     );
 
+  // Who has it, and under them who had it: how it goes on and since when
+  // (the author, 29.12.2026: „Chciałbym móc też sprawdzić ile jest i kto kupił
+  // Autorski Wgląd”).
+  const HOW = {
+    renews: (one) => `odnawia się ${day(one.until)}`,
+    late: () => 'zaległa płatność',
+    ending: (one) => `nie odnowi się, do ${day(one.until)}`,
+    once: (one) => `jednorazowo, do ${day(one.until)}`,
+    gift: (one) => `od Ciebie, do ${day(one.until)}`,
+    ended: (one) => `do ${day(one.until)}`,
+  };
+  const memberRow = (one) =>
+    h(
+      'li',
+      { class: 'author-rank-row' },
+      h(
+        'div',
+        { class: 'author-rank-who' },
+        h('strong', { text: one.name ?? one.accountName ?? one.login }),
+        h('span', {
+          class: 'muted small',
+          text: [
+            one.level !== null && `poz. ${one.level}`,
+            one.accountName && one.name && `konto: ${one.accountName}`,
+            one.login === state.user?.login && 'Twoje konto',
+            `od ${day(one.since)}`,
+            one.payments > 0 && `${countOf(one.payments, 'płatność', 'płatności', 'płatności')} (${one.provider === 'google-play' ? 'Google Play' : 'Stripe'})`,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        }),
+      ),
+      h('span', { class: `author-gift-state${one.state === 'ended' || one.state === 'late' ? '' : ' author-gift-state--open'}`, text: HOW[one.state](one) }),
+    );
+  // As many as are shown so far of each list.
+  const shown = { now: PAGE, before: PAGE };
+  function memberList(id, members) {
+    const left = members.length - shown[id];
+    return [
+      h('ul', { class: 'author-rank-rows' }, members.slice(0, shown[id]).map(memberRow)),
+      left > 0 &&
+        h('button', {
+          type: 'button',
+          class: 'button button--world button--small',
+          text: `Pokaż kolejne (${formatNumber(Math.min(left, PAGE))})`,
+          onClick: () => {
+            shown[id] += PAGE;
+            render();
+          },
+        }),
+    ];
+  }
+
   function part() {
     if (!open || !insight) return null;
+    const members = { now: insight.members.filter((one) => one.state !== 'ended'), before: insight.members.filter((one) => one.state === 'ended') };
     form ??= newForm();
     const tile = (label, value, note) => h('li', { class: 'author-count' }, h('span', { class: 'author-count-label', text: label }), h('strong', { text: formatNumber(value) }), note && h('span', { class: 'author-count-note', text: note }));
     return h(
       'section',
       { class: 'card stack author-insight', 'aria-label': 'Autorski Wgląd' },
       h('h2', { class: 'card-title', text: 'Autorski Wgląd' }),
-      h('ul', { class: 'author-counts', 'aria-label': 'Liczby' }, tile('Mają teraz', insight.active, `kiedykolwiek: ${formatNumber(insight.ever)}`), tile('Odnawia się', insight.renewing), tile('Zaległa płatność', insight.late)),
+      h('ul', { class: 'author-counts author-counts--two', 'aria-label': 'Liczby' }, tile('Kupili', insight.members.filter((one) => one.payments > 0).length), tile('Mają teraz', insight.active, `kiedykolwiek: ${formatNumber(insight.ever)}`), tile('Odnawia się', insight.renewing), tile('Zaległa płatność', insight.late)),
       insight.refunds.length > 0 && [h('h3', { class: 'author-news-head', text: 'Zwroty' }), h('ul', { class: 'author-gift-list' }, insight.refunds.map(refundRow))],
+      members.now.length > 0 && [h('h3', { class: 'author-news-head', text: 'Kto ma teraz' }), memberList('now', members.now)],
+      members.before.length > 0 && [h('h3', { class: 'author-news-head', text: 'Kto miał wcześniej' }), memberList('before', members.before)],
       h('h3', { class: 'author-news-head', text: 'Daj graczowi' }),
       form,
       insight.gifts.length > 0 && h('ul', { class: 'author-gift-list' }, insight.gifts.map(giftRow)),
