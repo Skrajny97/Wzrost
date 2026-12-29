@@ -1,0 +1,23 @@
+{
+  "id": "mount-pack-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "a big packhorse used as a riding mount, the strongest and most expensive draught horse of an old Slavic stable, drawn small and whole in the middle of the picture, exactly as tall and as long on the picture as the black horse of the reference, with a wide empty margin on every side: the ears, the whole muzzle, the whole tail and all four whole hooves are inside the image; a broad heavy powerful body with a thick neck, a round rump and strong legs, a warm golden dun coat with a lighter belly, a cream white long mane and tail, long cream feathered fetlocks and broad dark hooves, a calm friendly dark eye, a white blaze on the face; it carries all that the crafts need, neatly tied behind the saddle on the rump: a big bulging brown leather pack with a rolled moss green blanket on it, a miner's pickaxe strapped to its side, a small copper pot, a bundle of green herbs and a coil of rope hanging on the flank; a brown leather saddle with one stirrup in the middle of the back, free of any load, over a moss green woollen saddle cloth with a cream and red geometric Slavic embroidery border, a broad leather breast collar with small brass bells, a leather bridle with reins from the bit to the saddle, patient and strong, standing still on all four legs, seen exactly from the side in profile facing right, all four legs visible from the elbow and the stifle down to the hooves, the empty saddle has no rider, the horse alone, nothing floating or flying around it, no rider, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/steed.png",
+      "usage": "the size and the layout: the packhorse is exactly as tall and as long as this horse, from the ears to the hooves and from the muzzle to the tail, with the saddle, the stirrup, the back and each of the four legs in the same places; draw a golden dun packhorse, not this black horse"
+    },
+    {
+      "path": "art/references/mounts/pack-look.png",
+      "usage": "only the look: the colours of the coat, the mane, the feathered legs, the saddle, the saddle cloth, the breast collar with bells and the packs; here the horse is far too large and its muzzle and hooves are cut off, so draw it whole and much smaller"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
