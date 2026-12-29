@@ -3737,7 +3737,7 @@
     {
       "id": "0.8.108",
       "title": "Wersja 0.8.108",
-      "body": "- W Profesjach jest nowy przycisk „Powtórz ostatnie”. Jednym stuknięciem zlecisz postaci albo Awatarowi dokładnie tę samą pracę co ostatnio. Znajdziesz go też w kolejce zleceń.\n- Gdy zabraknie Ci czegoś na mikstury albo potrawy, gra napisze, czego i ile potrzeba."
+      "body": "- W Profesjach jest nowy przycisk „Powtórz ostatnie”. Jednym stuknięciem zlecisz postaci albo Awatarowi dokładnie tę samą pracę co ostatnio. Znajdziesz go też w kolejce zleceń.\n- Gdy zabraknie Ci składników na mikstury albo potrawy, gra napisze, czego brakuje i ile potrzeba.\n- Przy bardzo dużych literach w telefonie długie słowa w nagłówkach nie łamią się już w połowie."
     }
   ]
 }

@@ -2950,7 +2950,7 @@
     },
     "0.8.108": {
       "title": "Version 0.8.108",
-      "body": "- There is a new “Repeat last” button in the Professions. One tap gives your character or an Avatar exactly the same work as the last time. You will find it in the queue of orders too.\n- When you are short of something for potions or dishes, the game tells you what it is and how much you need."
+      "body": "- There is a new “Repeat last” button in the Professions. One tap gives your character or an Avatar exactly the same work as the last time. You will find it in the queue of orders too.\n- When you are short of ingredients for potions or dishes, the game tells you what is missing and how much you need.\n- With very large text set on your phone, long words in the headings no longer break in the middle."
     }
   }
 }
