@@ -83,7 +83,7 @@ test('the Turoń, the Bies, the Rumak ze Szczeliny and the bear walk without a s
 // where nothing else goes over them.
 const HARNESSED = {
   war: { pictures: '7d1dafb9d64aaf84a75783fe2ddbb6fcbe7d1f57063bb00b3265c749105ffa4f', head: [121, 14, 143, 45], saddle: [59, 37, 80, 50], plate: [94, 60, 112, 72] },
-  pack: { pictures: '14b11b6c9284e66af9494af57d723abeacf58884fbfab1a060f089fb8af05c59', head: [132, 16, 153, 46], saddle: [39, 27, 76, 44] },
+  pack: { pictures: '5721424391f4c6aac17251cdee0339516a3252343f6568098b4b36b5da15c88b', head: [132, 16, 153, 46], saddle: [39, 27, 76, 44] },
   all: { pictures: '757e09c7b4b69088e78ea91b4275c3ce51c8ed0b3023e59aea7ec0796bf24a44', head: [122, 12, 141, 44], saddle: [39, 32, 80, 44], plate: [104, 62, 112, 70] },
 };
 

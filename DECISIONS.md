@@ -4788,7 +4788,7 @@ Autor wybrał rysunki trzech nowych koni do Stajni: bojowego w grawerowanej zbro
    - Są cztery takty chodu. Kopyto na ziemi cofa się równo z drogą, a uniesiona noga zgina się w kolanie i nad kopytem.
    - Grzywa, ogon i strzemię ruszają się trochę później niż koń. Dalsze nogi są ciemniejsze od bliższych.
    - Głowa w każdym obrazku jest taka jak na rysunku, piksel w piksel.
-   - Jeździec siedzi w siodle tak głęboko jak na Rumaku (5–6 pikseli pod najniższym punktem górnej krawędzi siodła), więc na jucznym nie zapada się między pakunki.
+   - Jeździec siedzi w siodle tak głęboko jak na Rumaku (5–6 pikseli pod najniższym punktem górnej krawędzi siodła), więc na jucznym nie zapada się między pakunki. Siedzi na środku siodła: stopa jest przy strzemieniu, a dłonie przy łęku, też jak na Rumaku.
 3. **Zbroja i pakunki idą całymi pikselami (brakujący szczegół).** Wygina się tylko sierść, grzywa i ogon. Gdyby wyginały się też grawerunek blach, krata na derce albo gałązki ziół, migałyby w każdym obrazku.
 4. **To, czego nie widać na rysunku (brakujący szczegół).** Góra nóg jest na rysunkach schowana pod suknem, blachami i pakunkami, a w ruchu trochę spod nich wychodzi. Została więc dorobiona w kolorach sierści, która jest obok.
 5. **Trzy drobiazgi z rysunków (brakujący szczegół).** W chodzie jucznego kosmyk na końcu ogona jest wypełniony włosiem: na rysunku to puste kółko z cienkiej kreski, która w ruchu za każdym razem wyglądałaby inaczej. W chodzie wszechstronnego nie ma jednego luźnego szarego piksela przy tylnym kopycie. W Stajni każdy z trzech stoi dokładnie taki jak na wybranym rysunku, a nie jak w jednym z obrazków chodu (`"picture": "start"` w `art/mounts.json`).
