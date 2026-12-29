@@ -98,7 +98,7 @@ const SHORTCUT_GROUPS = [
     ],
   },
   {
-    name: 'Społeczność',
+    name: 'Gracze',
     places: [
       { id: 'ranking', name: 'Ranking', hash: '#/spolecznosc/ranking', art: doorSquare('community-ranking', 30, 8, 66), open: () => isUnlocked('community') },
       { id: 'chat', name: 'Czat', hash: '#/czat', sign: 'chat', open: () => isUnlocked('community'), waits: chatNews },

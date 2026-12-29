@@ -218,6 +218,6 @@ export function openHorseChoice({ kinds, choice }, { groom, gold, trade, gives, 
   const ratio = screenPixels();
   const times = Math.max(1, Math.floor((Math.min(900, window.innerWidth - 64) * ratio) / STABLE.width));
   dialog.style.setProperty('--horse-window', `${(STABLE.width * times) / ratio}px`);
-  say([heading(t('Wybierz swojego konia')), said(choice.opening, true), line(t('Obejrzyj je spokojnie. To jeszcze nie jest wybór.'), 'muted')]);
+  say([heading(t('Wybierz swojego konia')), said(choice.opening, true)]);
   follow(scene.element, scene.draw);
 }

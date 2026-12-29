@@ -75,7 +75,7 @@ export function updateSide() {
     };
   } else if (!shown.chat) {
     const level = unlockInfo('community')?.level;
-    fill(shown.chatBody, h('p', { class: 'muted side-note', text: level ? t('Czat otworzy się razem ze Społecznością, na poziomie {level}.', { level }) : t('Czat otworzy się razem ze Społecznością.') }));
+    fill(shown.chatBody, h('p', { class: 'muted side-note', text: level ? t('Czat otworzy się razem z zakładką Gracze, na poziomie {level}.', { level }) : t('Czat otworzy się razem z zakładką Gracze.') }));
   }
 }
 

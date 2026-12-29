@@ -324,7 +324,7 @@ export async function inviteFriend(context) {
   // would be a trade (the author's 177 A).
   if (target.user_id === session.userId) throw new ApiError(400, 'self', `${target.name} to Twoja postać. Swoich postaci nie zaprosisz.`);
   if (!isUnlocked('community', target.level, content())) {
-    throw new ApiError(409, 'locked', `${target.name} nie ma jeszcze Społeczności. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
+    throw new ApiError(409, 'locked', `${target.name} nie ma jeszcze zakładki Gracze. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
   }
   // Refused when either of the two has hidden the other in the chat, as an
   // invitation to a guild or a party is (the author's 921 A, 13.11.2026: a

@@ -265,7 +265,7 @@ export function mountTrade(container, { backHash }) {
       fill(
         body,
         h('p', { class: 'sheet-text', text: t('Nie trwa żadna wymiana. Zaproponujesz ją w karcie postaci innego gracza albo na liście Znajomych.') }),
-        h('a', { class: 'button button--world', href: '#/spolecznosc', text: t('Społeczność') }),
+        h('a', { class: 'button button--world', href: '#/spolecznosc', text: t('Gracze') }),
       );
       return;
     }

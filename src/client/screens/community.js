@@ -228,7 +228,7 @@ export const sectionHash = (id) => (id === GUILD_PAGE_SECTION ? '#/gildia' : SEC
 // part its address names (`params.section`), with "Powrót" to the board; a
 // word no open part has shows the board.
 export function mountCommunity(container, context) {
-  if (!isUnlocked('community')) return lockedScreen('community', 'Społeczność')(container, context);
+  if (!isUnlocked('community')) return lockedScreen('community', 'Gracze')(container, context);
   const sections = state.content.community.sections;
   const asked = OLD_SLUGS[context.params?.section] ? SECTION_SLUGS[OLD_SLUGS[context.params.section]] : context.params?.section;
   const named = asked && sections.find((section) => !section.soon && SECTION_SLUGS[section.id] === asked);
@@ -253,7 +253,7 @@ export function mountCommunity(container, context) {
 // The narrator points at the squares, and at the Przymierze's from the
 // level it opens at (narrator.js).
 function communityBoard(container, sections, trade) {
-  const heading = pageHeading(t('Społeczność'));
+  const heading = pageHeading(t('Gracze'));
   const discord = discordButton();
   const doors = h('div', { class: 'community-doors', 'data-guide': 'community-doors' });
   const render = () =>
@@ -268,7 +268,7 @@ function communityBoard(container, sections, trade) {
           dot: !section.soon && SECTION_NEWS[section.id]?.() && t('nowe'),
           soon: Boolean(section.soon),
         })),
-        { label: t('Części Społeczności'), guide: 'community-door', open: () => {} },
+        { label: t('Części zakładki Gracze'), guide: 'community-door', open: () => {} },
       ),
     );
   fill(container, discord ? h('div', { class: 'community-heading' }, heading, discord) : heading, trade, doors);

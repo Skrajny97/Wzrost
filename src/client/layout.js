@@ -61,7 +61,7 @@ const MAIN_TABS = [
 // The Dziennik is at the top of the settings (app.js); the Społeczność took
 // its place in the bar. Its tab has the short name in every layout (the author,
 // 29.12.2026: „na widoku Podstawowym tez zmien nazwe zakladki Spolecznosci na
-// Gracze”); the screen it opens keeps its own.
+// Gracze”), and so has the screen it opens.
 
 // On a computer the camp is a tab of the menu like the others, under Walka
 // (508 A; the player: "obóz dodany, w tym górnym HUD, wydaje się być mało

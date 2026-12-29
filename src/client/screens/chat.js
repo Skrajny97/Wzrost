@@ -23,7 +23,7 @@ import { mountChat } from './community.js';
 import { lockedScreen } from './locked.js';
 
 export function mountChatScreen(container, context) {
-  if (!isUnlocked('community')) return lockedScreen('community', 'Społeczność')(container, context);
+  if (!isUnlocked('community')) return lockedScreen('community', 'Gracze')(container, context);
   const bar = h('div', { class: 'chat-screen-bar' });
   const body = h('div', { class: 'community-body' });
   const heading = h('div', { class: 'community-heading' }, pageHeading(t('Czat')));

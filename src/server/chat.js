@@ -609,7 +609,7 @@ export async function requireChatter(context, beside = () => []) {
   const character = guest ? guest.character : characters.results[0];
   if (!character) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   if (!(guest ? guest.community : isUnlocked('community', character.level, content()))) {
-    throw new ApiError(403, 'locked', `Społeczność odblokujesz na poziomie postaci ${content().unlocksById.community.level}.`);
+    throw new ApiError(403, 'locked', `Zakładkę Gracze odblokujesz na poziomie postaci ${content().unlocksById.community.level}.`);
   }
   const account = guest ? alsoThere(accounts.results[0], guest) : accounts.results[0];
   // The account and the character in play are seen (the character's own
@@ -927,7 +927,7 @@ export async function setChatSettings(context) {
 // and not between two players when either hides the other.
 async function privateAllowed(db, userId, other) {
   if (!isUnlocked('community', other.level, content())) {
-    throw new ApiError(409, 'locked', `${other.name} nie ma jeszcze Społeczności. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
+    throw new ApiError(409, 'locked', `${other.name} nie ma jeszcze zakładki Gracze. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
   }
   const [hiding, hidden] = await db.batch([
     db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, other.user_id),

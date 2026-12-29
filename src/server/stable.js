@@ -11,7 +11,7 @@
 // once and for good: the engine refuses a second (mountBlock), and of two
 // taken at the same moment the version of the character lets one through.
 
-import { isKind, mountBlock, mountOf, mountPrice, mountStage, mountView, opensAt, relationShare } from '../engine/index.js';
+import { gendered, isKind, mountBlock, mountOf, mountPrice, mountStage, mountView, opensAt, relationShare } from '../engine/index.js';
 import { content } from './content.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
@@ -30,7 +30,8 @@ import { requireOpen, settlementOf, settlementView } from './settlement.js';
 // raises; one below is the mount's own. A mount that has stayed open to the
 // character shows the level it was open from (opensAt in the engine). The
 // kinds of the last mount are told the same way, with what each gives besides
-// and the koniuszy's words on it, and the words of the choice (`choice`).
+// and the koniuszy's words on it, and the words of the choice (`choice`), in
+// the form for a woman or a man.
 export function stableView(row, stored) {
   const { stable, residents } = content().settlement;
   if (!stable) return null;
@@ -57,7 +58,7 @@ export function stableView(row, stored) {
     groom: residents.find((resident) => resident.id === stable.resident)?.name ?? '',
     step: stable.relationShorter ?? 0,
     mounts: stable.mounts.map((mount, index) => told(mount, index + 1)),
-    ...(stable.kinds && { kinds: stable.kinds.map((mount, index) => told(mount, stable.mounts.length + index + 1)), choice: stable.choice }),
+    ...(stable.kinds && { kinds: stable.kinds.map((mount, index) => told(mount, stable.mounts.length + index + 1)), choice: { ...stable.choice, opening: gendered(stable.choice.opening, row.appearance) } }),
   };
 }
 

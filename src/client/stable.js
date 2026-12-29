@@ -9,7 +9,7 @@
 
 import { goldArt } from './art.js';
 import { screenPixels } from './crest.js';
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 import { formatDecimal, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { paintAlone, paintPieces, pictureFrom, sized } from './pixel-scene.js';
@@ -148,46 +148,58 @@ function headsDrawn(kinds) {
   return canvas;
 }
 
-// A tile: its picture, name and lines, and at its foot the price or a word.
-const tileOf = (art, name, lines, foot) => [
-  h('span', { class: 'stable-tile-art' }, art),
-  h('strong', { class: 'stable-tile-name', text: name }),
-  h('span', { class: 'stable-tile-gives' }, lines.map((line) => line && h('span', { text: line }))),
-  h('span', { class: 'stable-tile-foot' }, foot),
-];
+// A tile: its picture, name and lines, and at its foot the price or a word. One
+// `locked` is grey under a padlock and takes no tap, as the game's other squares
+// (the author, 29.12.2026: „Powinien on być wyszarzony i zablokowany aż do czasu
+// odpowiedniego poziomu”).
+function tileOf({ id, art, name, lines, foot, locked = false, look = '', onTap }) {
+  const parts = [
+    h('span', { class: 'stable-tile-art' }, art, locked && h('span', { class: 'stable-tile-lock' }, icon('lock', { size: 24 }))),
+    h('strong', { class: 'stable-tile-name', text: name }),
+    h('span', { class: 'stable-tile-gives' }, lines.map((line) => line && h('span', { text: line }))),
+    h('span', { class: 'stable-tile-foot' }, foot),
+  ];
+  const drawn = { class: `stable-tile${look}${locked ? ' stable-tile--locked' : ''}`, 'data-mount': id };
+  return locked ? h('div', drawn, parts) : h('button', { type: 'button', ...drawn, 'aria-haspopup': 'dialog', onClick: onTap }, parts);
+}
 
 function mountTile(mount, { stage, guide, apply }) {
   const own = mount.stage === stage;
+  const past = mount.stage < stage;
+  const locked = !own && !past && state.character.level < mount.level;
   const lines = [
     t('Wyprawy krótsze o {percent}', { percent: percent(mount.shorter) }),
     mount.damage > 0 && t('+{damage} obrażeń, −{taken} otrzymywanych', { damage: percent(mount.damage), taken: percent(mount.taken) }),
     mount.work > 0 && t('Prace krótsze o {percent}', { percent: percent(mount.work) }),
   ];
-  const foot = own ? h('span', { class: 'chip chip--success', text: t('Twój') }) : mount.stage < stage ? t('Masz już lepszego') : [goldArt(16), formatNumber(mount.price)];
+  const foot = own ? h('span', { class: 'chip chip--success', text: t('Twój') }) : past ? t('Masz już lepszego') : locked ? t('Od {level}. poziomu postaci', { level: mount.level }) : [goldArt(16), formatNumber(mount.price)];
   return h(
     'li',
     { 'data-guide': guide },
-    h(
-      'button',
-      { type: 'button', class: `stable-tile${own ? ' stable-tile--own' : mount.stage < stage ? ' stable-tile--past' : ''}`, 'data-mount': mount.id, 'aria-haspopup': 'dialog', onClick: () => openMount(mount, stage, apply) },
-      tileOf(mountDrawn(mount.id), mount.name, lines, foot),
-    ),
+    tileOf({ id: mount.id, art: mountDrawn(mount.id), name: mount.name, lines, foot, locked, look: own ? ' stable-tile--own' : past ? ' stable-tile--past' : '', onTap: () => openMount(mount, stage, apply) }),
   );
 }
 
 // The place of the last horse before the choice: the three heads in the dark of
-// the stable. Below its level it only says from which it opens.
+// the stable, and a tap opens the scene (the author, 29.12.2026: „na kliknięcie
+// kafelka typu "Wierzchowiec wyspecjalizowany"”), from its level on.
 function lastPlace({ stage, kinds, choice }, groom, apply) {
   const [{ level }] = kinds;
   const { level: own, gold } = state.character;
   const locked = own < level;
-  const tile = tileOf(headsDrawn(kinds), choice.name, [choice.about], locked ? t('Od {level}. poziomu postaci', { level }) : t('Zobacz konie'));
   return h(
     'li',
     {},
-    locked
-      ? h('div', { class: 'stable-tile stable-tile--last stable-tile--locked', 'data-mount': 'last' }, tile)
-      : h('button', { type: 'button', class: 'stable-tile stable-tile--last', 'data-mount': 'last', 'aria-haspopup': 'dialog', onClick: () => openHorseChoice({ kinds, choice }, { groom, gold, trade: stage > 0, gives: horseGives, apply }) }, tile),
+    tileOf({
+      id: 'last',
+      art: headsDrawn(kinds),
+      name: choice.name,
+      lines: [choice.about],
+      foot: locked ? t('Od {level}. poziomu postaci', { level }) : t('Zobacz konie'),
+      locked,
+      look: ' stable-tile--last',
+      onTap: () => openHorseChoice({ kinds, choice }, { groom, gold, trade: stage > 0, gives: horseGives, apply }),
+    }),
   );
 }
 

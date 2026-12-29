@@ -100,9 +100,9 @@
       "skippedText": "Explanation skipped. The Professions wait in the Professions tab."
     },
     "community": {
-      "title": "Community",
+      "title": "Players",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Community waits in the Players tab."
+      "skippedText": "Explanation skipped. Friends, the Ranking and the Guild wait in the Players tab."
     },
     "crafting": {
       "title": "Crafting",

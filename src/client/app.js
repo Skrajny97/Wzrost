@@ -1836,7 +1836,7 @@ async function openTutorialTests() {
       ),
       row(t('Objaśnienie Szybkiego Polowania'), t('Od {level}. poziomu postaci.', from('quick-hunts')), repeatQuickHuntsTour, told && isUnlocked('quick-hunts')),
       row(t('Objaśnienie Portali'), t('Od {level}. poziomu postaci. Pokonane stopnie zostają.', from('portals')), repeatPortalsTour, told && isUnlocked('portals')),
-      row(t('Objaśnienie Społeczności'), t('Od {level}. poziomu postaci.', from('community')), repeatCommunityTour, told && isUnlocked('community')),
+      row(t('Objaśnienie zakładki Gracze'), t('Od {level}. poziomu postaci.', from('community')), repeatCommunityTour, told && isUnlocked('community')),
       row(t('Objaśnienie Umiejętności'), t('Od {level}. poziomu klasy. Postać zapomni wybrane umiejętności.', from('skills')), repeatSkillsTour, told && isUnlocked('skills')),
       row(t('Objaśnienie Profesji'), t('Od {level}. poziomu postaci. Poziomy profesji zostają.', from('professions')), repeatProfessionsTour, told && Boolean(state.character.professions)),
       row(t('Objaśnienie Rzemiosła'), t('Od {level}. poziomu postaci. Poziomy profesji zostają.', from('crafting')), repeatCraftingTour, told && Boolean(state.character.professions?.workshop)),
@@ -1850,7 +1850,7 @@ async function openTutorialTests() {
       row(t('Gildia'), t('W gildii, przy pierwszym spojrzeniu na jej stronę i na każdą jej zakładkę.'), repeatGuildTour, told && Boolean(state.character.guildTag)),
       row(t('Warownia'), t('Gdy obóz jest Warownią, przy wejściu do obozu.'), repeatFortressTour, told && Boolean(state.character.camp?.cornerstone?.fortress?.stands)),
       row(t('Kamień węgielny'), t('Po objaśnieniu Osady, przy wejściu do obozu, dopóki obóz nie jest Warownią.'), repeatCornerstoneTour, told && Boolean(state.character.settlementOpen && state.character.camp?.cornerstone?.fortress && !state.character.camp.cornerstone.fortress.stands)),
-      row(t('Przymierze'), t('Od {level}. poziomu postaci, przy wejściu do Społeczności.', from('party')), repeatPartyTour, told && isUnlocked('party')),
+      row(t('Przymierze'), t('Od {level}. poziomu postaci, przy wejściu do zakładki Gracze.', from('party')), repeatPartyTour, told && isUnlocked('party')),
       row(t('Trudna wyprawa'), t('Od {level}. poziomu postaci, przy wejściu na miejsce wyprawy.', { level: state.content.hardFrom }), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       // [Bractwa]
@@ -2083,8 +2083,8 @@ async function repeatQuickHuntsTour() {
 // Test mode: the narrator's Społeczność chapter from the start (testing.js).
 async function repeatCommunityTour() {
   const sure = await confirmAction({
-    title: t('Objaśnienie Społeczności od nowa?'),
-    text: t('Narrator objaśni Społeczność od początku.'),
+    title: t('Objaśnienie zakładki Gracze od nowa?'),
+    text: t('Narrator objaśni zakładkę Gracze od początku.'),
     confirmLabel: t('Od nowa'),
   });
   if (!sure) return;
@@ -2259,7 +2259,7 @@ async function repeatCornerstoneTour() {
 async function repeatPartyTour() {
   const sure = await confirmAction({
     title: t('Przymierze od nowa?'),
-    text: t('Narrator powie o Przymierzu przy następnym wejściu do Społeczności.'),
+    text: t('Narrator powie o Przymierzu przy następnym wejściu do zakładki Gracze.'),
     confirmLabel: t('Od nowa'),
   });
   if (!sure) return;
