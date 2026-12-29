@@ -1406,7 +1406,10 @@ async function bothServers() {
 
 async function main() {
   const browser = await chromium.launch(LAUNCH);
-  const stamp = Date.now().toString(36).slice(-5);
+  // Of the clock, in consonants: with the letters and digits of base 36 the
+  // name now and then held a word the game refuses („…łomiej38…” reads as a
+  // swear word), and five of sixteen checks had no character (29.12.2026).
+  const stamp = [...String(Date.now()).slice(-5)].map((digit) => 'bcdghlmnpr'[digit]).join('');
   // The longest login, 24 characters, for the Ustawienia's Konto and E-mail.
   const login = `uklad${stamp}_ekranu_gracza`;
   // A long name of 20 characters with Polish letters.
