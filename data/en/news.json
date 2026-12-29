@@ -2943,6 +2943,10 @@
       "title": "Version 0.8.106",
       "body": "- The Stable: from character level 200 you can buy one of three new mounts from Mirosław. Each shortens explorations as much as the Steed and gives you something more.\n- War Mount: on explorations you deal 20% more damage and take 20% less.\n- Pack Mount: work in the Professions, yours and your Avatars', takes 10% less time.\n- All-round Mount: gives you both, but only half as much.\n- You can have only one of them and you can't swap it later, so choose carefully.\n- The Stable looks different too. Every mount has its own tile: tap it to see what it gives and how much it costs.\n- Skills that switch on at low HP now have more precise descriptions. They tell you below what percentage of HP the skill works and after how many of your character's turns it can switch on again. You don't need to heal first.\n- The chance of defeat on a one-minute exploration now includes the target of your wanted poster. It used to leave the target out, so the game showed “below 1%” even when it was easy to lose.",
       "big": { "name": "New mounts in the Stable", "question": "How do you like the new mounts?" }
+    },
+    "0.8.107": {
+      "title": "Version 0.8.107",
+      "body": "- The comment field under an entry in “What's new?” and the fields for inviting by name look like the rest of the game again. They lost their look by mistake in version 0.8.103."
     }
   }
 }

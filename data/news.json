@@ -3728,6 +3728,11 @@
       "title": "Wersja 0.8.106",
       "body": "- Stajnia: od 200. poziomu postaci kupisz u Mirosława jednego z trzech nowych wierzchowców. Każdy skraca wyprawy tak samo jak Rumak, a do tego daje coś jeszcze.\n- Wierzchowiec bojowy: na eksploracji zadajesz o 20% więcej obrażeń, a otrzymujesz o 20% mniej.\n- Wierzchowiec juczny: praca w Profesjach, Twoja i Twoich Awatarów, trwa o 10% krócej.\n- Wierzchowiec wszechstronny: daje jedno i drugie, ale o połowę mniej.\n- Możesz mieć tylko jednego z nich i później nie wymienisz go na innego, więc dobrze się zastanów.\n- Zmienił się też wygląd Stajni. Każdy wierzchowiec ma swój kafelek: stuknij w niego, żeby zobaczyć, co daje i ile kosztuje.\n- Umiejętności, które włączają się przy niskim HP, mają teraz dokładniejsze opisy. Dowiesz się z nich, poniżej ilu procent HP umiejętność działa i po ilu ruchach postaci może włączyć się ponownie. Nie musisz się przedtem leczyć.\n- Szansa porażki na minutowej eksploracji uwzględnia już poszukiwanego z listu gończego. Wcześniej go pomijała, więc gra pokazywała „poniżej 1%”, nawet gdy łatwo było z nim przegrać.",
       "big": { "name": "Nowe wierzchowce w Stajni", "art": "art/squares/stable-horse", "question": "Jak Ci się podobają nowe wierzchowce?" }
+    },
+    {
+      "id": "0.8.107",
+      "title": "Wersja 0.8.107",
+      "body": "- Pole komentarza pod wpisem w „Co nowego?” i pola do zapraszania po imieniu znowu wyglądają jak reszta gry. W wersji 0.8.103 przez pomyłkę straciły swój wygląd."
     }
   ]
 }
