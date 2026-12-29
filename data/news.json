@@ -3732,7 +3732,7 @@
     {
       "id": "0.8.107",
       "title": "Wersja 0.8.107",
-      "body": "- Pole komentarza pod wpisem w „Co nowego?” i pola do zapraszania po imieniu znowu wyglądają jak reszta gry. W wersji 0.8.103 przez pomyłkę straciły swój wygląd.\n- Kanał „Wymiana” na czacie nazywa się teraz „Handel”."
+      "body": "- Zakładka „Wymiana” na czacie nazywa się teraz „Handel”.\n- Pole komentarza pod „Co nowego?” i pola zaproszeń do znajomych, przymierza i gildii znowu wyglądają tak, jak powinny. Od wersji 0.8.103 były szare i nie pasowały do reszty gry.\n- Stajnia, lista znajomych i ranking mieszczą się teraz na ekranie także przy bardzo dużych literach w telefonie."
     }
   ]
 }

@@ -25425,7 +25425,7 @@ Autor: „Zgłaszają gracze, że pokazuje często zagrożenie mniejsze niż 1% 
 Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jako Większą zmianę bez dodatkowego pytania”, a potem: „kilkukrotnie przejrzyj, żeby było dobrze zredagowane, bez kalek językowych i nienaturalności”.
 
 1. Wpis 0.8.106 dopisuje migracja `migrations/0362_news_0_8_106.sql`, tuż przed wejściem wersji, tak jak zrobiłoby to „Opublikuj” w Panelu autora: po polsku i po angielsku, jako większa zmiana z nazwą „Nowe wierzchowce w Stajni”, obrazkiem i pytaniem. Nie dopisuje go tam, gdzie nic jeszcze nie opublikowano (nowa gra, testy), ani drugi raz.
-2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej.
+2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej. Przy 0.8.107 powiedział to samo („wdrażaj 0.8.107 i wpisz co nowego sam”), więc wpis dopisała migracja 0363, jako zwykły, bez większej zmiany.
 3. Obrazek (`art/squares/stable-horse.png`) złożony jest z przyjętych rysunków: konia bojowego i stajni ze scenki wyboru.
 4. Kwestia narratora z 5. poziomu (3833) mówi teraz „zakładkę Gracze” i ma nowe nagrania w obu językach. Autor pozwolił dołączyć je od razu do 0.8.106; do odsłuchania stoją na stronie ocen.
 
