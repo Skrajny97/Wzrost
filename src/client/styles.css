@@ -17650,9 +17650,15 @@ button.farm-plot {
   padding-inline: 2px;
 }
 
+/* Close together, so that „Pojedynek” stays whole with larger letters set in the phone. */
+:root:not([data-layout='desktop']) .friends-list--four .friend-actions {
+  gap: 4px;
+}
+
 :root:not([data-layout='desktop']) .friends-list--four .friend-actions > .button--world {
   padding-inline: 0;
   font-size: clamp(13px, 3.7vw, 15px);
+  letter-spacing: -0.02em;
 }
 
 /* On the narrowest phones four are two over two, each icon beside its word. */
