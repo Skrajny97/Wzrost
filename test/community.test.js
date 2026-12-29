@@ -91,6 +91,23 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     assert.deepEqual(byProfession.professions.map(({ id }) => id), content.professions.map(({ id }) => id));
   });
 
+  test('the Ranking by the Kultywacja, picked after the professions: its level, only those who have one, and no part of the highest profession', async () => {
+    const database = await db();
+    const set = (name, level, xp) => database.prepare('UPDATE characters SET cultivation_level = ?, cultivation_xp = ? WHERE name = ?').bind(level, xp, name).run();
+    await player('Ewa', { level: 30 });
+    await set('Ala', 12, 30);
+    await set('Ola', 12, 90);
+    const { data } = await call('GET', '/api/ranking?by=profession&profession=cultivation', { cookie: players.ala });
+    assert.equal(data.profession, 'cultivation');
+    assert.deepEqual(data.rows.map(({ name, profession }) => [name, profession]), [
+      ['Ola', { id: 'cultivation', level: 12 }],
+      ['Ala', { id: 'cultivation', level: 12 }],
+    ]);
+    assert.deepEqual([data.place, data.total], [2, 2]);
+    assert.deepEqual(data.professions.at(-1), { id: 'cultivation', name: 'Kultywacja' });
+    assert.deepEqual((await call('GET', '/api/ranking?by=profession', { cookie: players.ala })).data.rows, []);
+  });
+
   test('the Ranking by one profession picked (975 B): its level, only those who have worked in it', async () => {
     const database = await db();
     const set = (name, professions) => database.prepare('UPDATE characters SET professions = ? WHERE name = ?').bind(JSON.stringify(professions), name).run();

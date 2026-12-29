@@ -105,9 +105,13 @@ const percent = (share) => `+${formatNumber(Math.round(share * 1000) / 10)}%`;
 // " · poziom 120 → 131" after the XP, or nothing without a new level.
 const newLevels = (before, after) => (after > before ? ` · ${t('poziom {before} → {after}', { before, after })}` : '');
 
-// The Kultywacja's bonus, "+7% XP postaci z wypraw", here and on the
-// Statystyki under the Profesje (screens/stats.js, #400).
-export const cultivationBonusText = (view) => t('{share} XP postaci z wypraw', { share: percent(view.bonus) });
+// The Kultywacja's bonus, "+7% XP postaci z wypraw", and past its hundredth
+// level what the works in the Profesje bring more, here and on the Statystyki
+// under the Profesje (screens/stats.js, #400).
+export const cultivationBonusText = (view) =>
+  view.work > 0
+    ? t('{share} XP postaci z wypraw i {work} XP z pracy w Profesjach', { share: percent(view.bonus), work: percent(view.work) })
+    : t('{share} XP postaci z wypraw', { share: percent(view.bonus) });
 
 // The Eksploracja's line while a Kultywacja runs or its report waits, as a
 // profession's work has its own, with the way to its tab.
@@ -159,10 +163,12 @@ function levelsList(character, plan) {
 // one short line of what it gives and what it does not, with the whole first
 // paragraph first under "Jak to działa?" (#299).
 const about = (view, plan) => {
-  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw i więcej XP postaci z medytacji.', {
+  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji. Każdy poziom do {turn}. daje {per} XP postaci z wypraw, a każdy następny {work} XP z pracy w Profesjach, dla postaci i dla Profesji. Im wyższy poziom, tym więcej XP postaci daje też medytacja.', {
     factor: formatDecimal(plan.factor),
     place: plan.area.name,
     per: percent(view.perLevel),
+    turn: view.turn,
+    work: percent(view.perWork),
   });
   const rest = [
     t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
@@ -170,8 +176,9 @@ const about = (view, plan) => {
       max: formatMinutes(plan.lengths.at(-1).minutes),
     }),
     t('Kultywacja nigdy nie da postaci wyższego poziomu niż klasa: daje najwyżej tyle XP, ile w chwili odbioru raportu brakuje do poziomu klasy. Gdy poziomy się zrównają, medytacja rozwija już tylko poziom Kultywacji.'),
-    t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, każdy następny trochę dłużej, aż do {last} na poziom {max}. Premia działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
+    t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, a każdy następny trochę dłużej. Od {turn}. poziomu ten czas rośnie szybciej, a ostatni, {max}., zajmuje {last}. Premia z wypraw działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
       max: view.maxLevel,
+      turn: view.turn,
       first: formatMinutes(view.firstMinutes),
       last: formatMinutes(view.lastMinutes),
     }),

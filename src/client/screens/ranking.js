@@ -69,7 +69,7 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(va
 
 // A profession's level with its icon beside it.
 const professionLevel = (profession) =>
-  profession && h('span', { class: 'ranking-profession' }, professionSprite(profession.id) ?? icon('leaf', { size: 14 }), formatNumber(profession.level));
+  profession && h('span', { class: 'ranking-profession' }, professionSprite(profession.id) ?? icon(profession.id === 'cultivation' ? 'spirit' : 'leaf', { size: 14 }), formatNumber(profession.level));
 
 // Scrolls the page so `element` shows between the bars that stay over it
 // (the top bar above, a phone's menu below): its top just below the top

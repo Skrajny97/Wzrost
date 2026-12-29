@@ -224,7 +224,7 @@ import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
-import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
+import { cultivationBusy, cultivationPlace, cultivationView, cultivationWork } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { acornWaits, boardOak, leafOf, oakNotes, oakView, osadaLeaves, osadaOakOn } from './oak.js';
@@ -2821,9 +2821,10 @@ export function characterView(player, now) {
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
       haste: player.guildBonuses?.work ?? 0,
-      // The share of its minutes a work begun now gives its profession: the week's and a side
-      // Intelekt's (workGains in professions.js), for what the order says it brings.
-      xpShare: weekFactorFor(row, now, 'profession-xp') * (1 + sideStats(character, totals, content()).professionXp),
+      // The share of its minutes a work begun now gives its profession: the week's, a side
+      // Intelekt's and the Kultywacja's (workGains in professions.js), for what the order says
+      // it brings.
+      xpShare: weekFactorFor(row, now, 'profession-xp') * (1 + sideStats(character, totals, content()).professionXp) * (1 + (cultivationWork(row)?.share ?? 0)),
       ...((professions.workshop || professions.jewelcrafting) && {
         storage: { items: (player.stored ?? []).map(itemOf).reverse(), toBag: Boolean(row.made_to_bag) },
       }),

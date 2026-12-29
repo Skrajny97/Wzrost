@@ -302,6 +302,8 @@
   "cultivationBonus": ["Kultywacja (poziom {level}): +{share}% XP postaci z wyprawy, +{xp} XP."],
   "yardClassXp": ["Plac treningowy (poziom {level}): +{share}% XP klasy z wyprawy, +{xp} XP."],
   "cultivationLevelUp": ["Kultywacja osiągnęła poziom {level}: +{share}% XP postaci z wypraw i więcej XP postaci z medytacji."],
+  "cultivationWorkLevelUp": ["Kultywacja osiągnęła poziom {level}: +{share}% XP z pracy w Profesjach i więcej XP postaci z medytacji."],
+  "cultivationWork": ["Kultywacja (poziom {level}): +{share}% XP postaci i Profesji z tej pracy."],
   "pushBuildTitle": ["Koniec budowy"],
   "pushBuildBody": ["{building}: poziom {level} gotowy."],
   "pushStoreTitle": ["Pełny magazyn"],
