@@ -24,7 +24,7 @@ const ALL = {
   Walka: ['portals', 'towers', 'invasions', 'arena', 'labyrinth'],
   Osada: ['board', 'oak', 'market', 'tavern', 'cards'],
   Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest'],
-  Społeczność: ['ranking', 'chat', 'news'],
+  Gracze: ['ranking', 'chat', 'news'],
 };
 // A character that has everything, and one of the first level.
 const old = (more = {}) => ({
