@@ -153,14 +153,19 @@ for (const size of [0.7, 1, 1.3]) {
 }
 const duels = await select(
   `SELECT a.territory_id AS territory, a.tenure, a.guild_id AS guild, MIN(a.at) AS first, MAX(a.at) AS last, COUNT(*) AS attacks, COUNT(DISTINCT a.character_id) AS people,
-     (SELECT COUNT(*) FROM conquest_breaks b WHERE b.territory_id = a.territory_id AND b.tenure = a.tenure AND b.guild_id = a.guild_id) AS broken
-   FROM conquest_attacks a WHERE a.at >= ? AND a.defender_id IS NOT NULL AND a.kind IN ('strike', 'undercut') GROUP BY a.territory_id, a.tenure, a.guild_id`,
+     COUNT(DISTINCT a.defender_id) AS struck, t.kind, t.copy
+   FROM conquest_attacks a JOIN conquest_territories t ON t.id = a.territory_id WHERE a.at >= ? AND a.defender_id IS NOT NULL AND a.kind IN ('strike', 'undercut') GROUP BY a.territory_id, a.tenure, a.guild_id`,
   [TIMES[0][1]],
 );
 for (const [name, from, to] of TIMES) {
   const mine = duels.filter((one) => one.first >= from && one.first < to);
-  const taken = mine.filter((one) => one.broken >= conquest.defenders);
+  // The guild that emptied the last bar holds the territory from that blow on.
+  const taken = mine.filter((one) => [-1, 0, 1].some((off) => held.has(`${one.kind}:${one.copy}:${one.guild}:${Math.round(one.last / 1000) + off}`)));
   console.log(`\n== Terytoria innych gildii, trzech obrońców-graczy, ${name}: zaczętych ${few(mine.length)}, zdobytych ${share(taken.length, mine.length)}`);
   console.log(`  ile ataków na zdobyte: ${spread(taken.map((one) => one.attacks))}; osób ${spread(taken.map((one) => one.people))}; aktywnych ${spread(taken.map((one) => active[one.guild]?.members ?? 0))}; minut ${spread(taken.map((one) => (one.last - one.first) / 60000))}`);
-  console.log(`  ataków na jednego pokonanego obrońcę: ${spread(mine.filter((one) => one.broken > 0).map((one) => one.attacks / one.broken), 1)}`);
+  for (const size of [0.7, 1, 1.3]) {
+    const of = mine.filter((one) => kinds[one.kind]?.attacks === size);
+    const won = of.filter((one) => taken.includes(one));
+    console.log(`    ${size}: zaczętych ${few(of.length)}, zdobytych ${share(won.length, of.length)}, ataków ${spread(won.map((one) => one.attacks))}`);
+  }
 }
