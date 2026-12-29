@@ -166,7 +166,7 @@ describe('the line of a player', () => {
       }
       return [200, reading({ mutedUntil: muted })];
     };
-    const line = body.find((one) => one.tagName === 'INPUT')[0];
+    const line = body.find((one) => one.tagName === 'TEXTAREA')[0];
     line.value = words;
     body.find((one) => one.tagName === 'FORM')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
     await settled();

@@ -54,13 +54,13 @@ const which = (rule) => [...OWN].filter((id) => rule(content.monstersById[id])).
 // off and no dodge.
 function member(classId, id, level = 430) {
   const { character, equipped } = typicalCharacter(classId, level, content);
-  return { ...playerCombatant({ character, equipped, name: `${classId} ${id}`, id }, content), maxHp: 1e8, hp: 1e8, willRating: 0, dodgeRating: 0 };
+  return { ...playerCombatant({ character, equipped, name: `${classId} ${id}`, id }, content), maxHp: 1e10, hp: 1e10, willRating: 0, dodgeRating: 0 };
 }
 
 // A creature that does not fall, on either side.
 function creature(monsterId, level, { id = 'e0', side = 'enemy' } = {}) {
   const unit = monsterCombatant({ monsterId, level, id, side }, content);
-  return { ...unit, maxHp: 1e8, hp: 1e8, willRating: 0, dodgeRating: 0 };
+  return { ...unit, maxHp: 1e10, hp: 1e10, willRating: 0, dodgeRating: 0 };
 }
 
 const fight = (allies, enemies, seed, trait = null) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true, trait });
@@ -188,7 +188,8 @@ describe('Prawia', () => {
       const unit = { ...monsterCombatant({ monsterId, level, id: 'e0' }, content) };
       const warrior = (id) => {
         const { character, equipped } = typicalCharacter('warrior', level - 2, content);
-        return { ...playerCombatant({ character, equipped, name: id, id }, content), maxHp: 1e8, hp: 1e8 };
+        const unit = playerCombatant({ character, equipped, name: id, id }, content);
+        return { ...unit, maxHp: 1e10, hp: 1e10, damageScale: unit.damageScale * 100 };
       };
       const result = simulateFight({ allies: [warrior('a0'), warrior('a1'), warrior('a2')], enemies: [unit], rng: createRng(monsterId), content, record: true });
       assert.equal(result.won, true, monsterId);

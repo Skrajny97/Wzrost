@@ -6,7 +6,7 @@
 
 import { monsterSprite, placeArt } from './art.js';
 import { signChip, signedArea } from './day-signs.js';
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { acornChip } from './oak.js';
@@ -21,6 +21,46 @@ const SEAL = '/art/icons/poster-seal.png';
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // "[female|male]" in the texts, by the target's gender.
 const gendered = (text, female) => text.replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (_, she, he) => (female ? she : he));
+
+/**
+ * The strip of the poster in hand (the character's `wanted`, characters.js): its target
+ * and where to seek it, a tap away from its place (`way`, null where it leads nowhere;
+ * `open`, how it goes there), and once the target has fallen the way to its bounty on
+ * the Tablica (a player's remark, 12.11.2026: „w okienku wypraw fajnie byłoby widzieć,
+ * które zlecenie na elitę obecnie mamy wybrane z tablicy zleceń”).
+ */
+export function wantedStrip(poster, way = null, open = null) {
+  const link = poster.beaten ? '#/osada/board/wanted' : way;
+  return h(
+    link ? 'a' : 'div',
+    {
+      class: `wanted-strip${poster.beaten ? ' wanted-strip--beaten' : ''}`,
+      ...(link && { href: link }),
+      ...(link && !poster.beaten && open && { onClick: (event) => open(event, link) }),
+    },
+    h('span', { class: 'wanted-strip-art' }, monsterSprite(poster.monsterId)),
+    h(
+      'span',
+      { class: 'wanted-strip-text' },
+      h('span', { class: 'wanted-strip-label', text: poster.label }),
+      h('strong', { class: 'wanted-strip-name', text: poster.name }),
+      h('span', { class: 'wanted-strip-note', text: poster.note }),
+    ),
+    link && icon('chevron', { size: 20 }),
+  );
+}
+
+/**
+ * The same in the report of the exploration the target fell in, while its bounty waits
+ * (a moderator, 29.12.2026: „po zakonczeniu wyprawy i znalezieniu poszukiwanego w
+ * raporcie (…) nie wyswietla sie ze jest pokonany (…) przydaloby sie jakies info lub
+ * odsylacz do tablicy od razu w ekranie raportu”), or null.
+ */
+export function fallenStrip(report) {
+  const poster = state.character?.wanted;
+  const fell = (fight) => fight.wanted && fight.won && fight.enemies.some((enemy) => enemy.monsterId === poster.monsterId);
+  return poster?.beaten && report.fights?.some(fell) ? wantedStrip(poster) : null;
+}
 
 // One poster: what it says and what can be done with it now.
 function posterCard(poster, view, apply, label = null) {

@@ -94,6 +94,7 @@ import { recrest } from '../crest.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
+import { enterSends, fitWords } from '../growing-box.js';
 import { GOODS_KINDS, goodsArt, goodsHeading, goodsKindName, ownedCount, ownedGoods } from '../goods.js';
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
 import { faqMarks, linkedText, namesFaq } from '../links.js';
@@ -528,13 +529,13 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const links = () => admin || (canLink && !talk);
   // The most signs a message may have as the chat shows it.
   const limit = admin ? chat.adminMaxLength : chat.maxLength;
-  const text = h('input', {
-    type: 'text',
+  const text = h('textarea', {
     id: `${id}-text`,
+    rows: '1',
     maxlength: String(admin ? chat.linkMaxLength : chat.maxLength),
     autocomplete: 'off',
     enterkeyhint: 'send',
-    placeholder: placeholder(),
+    placeholder: ' ',
     'aria-label': t('Wiadomość'),
     'aria-describedby': `${id}-count`,
   });
@@ -557,7 +558,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     // telling how near the most they are.
     if (used > 0 && counter.offsetWidth > field.clientWidth - 8) counter.textContent = String(used);
   }
-  const field = h('span', { class: 'chat-field' }, text, counter);
+  // What to write, over the empty line: ended with "…" where it has no room, as a box
+  // of several lines does not end its own.
+  const boxHint = h('span', { class: 'chat-field-hint', 'aria-hidden': 'true', text: placeholder() });
+  const field = h('span', { class: 'chat-field' }, text, boxHint, counter);
   const sendButton = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Wyślij') });
   const attachButton = h(
     'button',
@@ -595,7 +599,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         if (!shown) return toast(words.noLabel);
         if (!/^https?:\/\/[^\s()]+$/i.test(target)) return toast(words.invalid);
         text.value = `${text.value.trim()} [${shown}](${target})`.trim();
-        countSigns();
+        wordsChanged();
         closeSheet();
         text.focus();
       },
@@ -649,6 +653,14 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     attachedList,
     formRow,
   );
+  // After every change of its words the line is as high as they are, the newest
+  // messages still in sight over it, and counts them.
+  function wordsChanged() {
+    const [follow, high] = [atBottom(), form.offsetHeight];
+    fitWords(text, formRow);
+    if (follow && form.offsetHeight !== high) toBottom();
+    countSigns();
+  }
 
   // "@" and the start of a name before the caret: the characters that may
   // be tagged in the tab shown whose names start so, a tap putting the whole
@@ -734,7 +746,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     if (!typed) return;
     const next = withMention(text.value, typed.start, text.selectionStart ?? text.value.length, person.name);
     text.value = next.value;
-    countSigns();
+    wordsChanged();
     text.focus();
     text.setSelectionRange(next.caret, next.caret);
     chosen = 0;
@@ -742,10 +754,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
   text.setAttribute('aria-controls', suggestions.id);
   text.setAttribute('aria-expanded', 'false');
+  enterSends(text, () => sendButton.click());
   text.addEventListener('input', () => {
     chosen = 0;
     suggest();
-    countSigns();
+    wordsChanged();
   });
   text.addEventListener('click', suggest);
   text.addEventListener('keyup', (event) => {
@@ -775,7 +788,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   function tag(name) {
     if (talk && talk.name.toLowerCase() !== name.toLowerCase()) switchTo(chatTabs()[0], null);
     text.value = appendMention(text.value, name);
-    countSigns();
+    wordsChanged();
     closeSuggestions();
     if (!form.isConnected) {
       focusLine = true;
@@ -1181,7 +1194,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     loaded = false;
     error = null;
     delay = chat.pollSeconds.min;
-    text.placeholder = placeholder();
+    boxHint.textContent = placeholder();
     renderAttached();
     renderTabs();
     render();
@@ -1545,6 +1558,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     if (changed('footer', part)) fill(footer, footerPart(part));
     if (focusLine && part === 'form') {
       focusLine = false;
+      wordsChanged();
       text.focus();
       text.setSelectionRange(text.value.length, text.value.length);
     }
@@ -1805,7 +1819,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       throw problem;
     });
     text.value = '';
-    countSigns();
+    wordsChanged();
     attached = [];
     goods = [];
     renderAttached();

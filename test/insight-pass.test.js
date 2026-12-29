@@ -508,24 +508,24 @@ describe("the month's thing of „Autorski Wgląd”", () => {
     return (await handler({ request, env, now, params: {} })).json();
   };
   const wear = (now, id) => ask(wearPassThing, now, { id });
-  const things = async (now) => (await ask(getPass, now)).pass.things.map(({ month, owned, worn }) => [month, owned, worn]);
+  const things = async (now) => (await ask(getPass, now)).pass.things.map(({ item, owned, worn }) => [item, owned, worn]);
   const owned = async () => Object.fromEntries((await rows('SELECT name, cosmetics FROM characters')).map((row) => [row.name, JSON.parse(row.cosmetics ?? '{}').owned ?? []]));
 
   test("each month's in its month, worn at once and kept for good, for every character of the account", async () => {
     await buy(cookie, T0);
-    assert.deepEqual((await ask(getPass, T0 + HOUR)).pass.monthThing, { item: 'frame-rift', first: true });
-    assert.deepEqual((await ask(getPass, JANUARY)).pass.monthThing, { item: 'aura-rift', first: false });
-    assert.deepEqual(await things(T0 + HOUR), [['2026-12', false, false]]);
+    assert.deepEqual((await ask(getPass, T0 + HOUR)).pass.monthThing, { item: 'frame-rift', until: Date.UTC(2026, 11, 31, 23) });
+    assert.deepEqual((await ask(getPass, JANUARY)).pass.monthThing, { item: 'aura-rift', until: null });
+    assert.deepEqual(await things(T0 + HOUR), [['frame-rift', false, false]]);
     // Not January's yet, nor a thing of no month.
     for (const id of ['aura-rift', 'mount-rift', 'nic', undefined]) await assert.rejects(wear(T0 + HOUR, id), { status: 404 });
     const { character } = await wear(T0 + HOUR, 'frame-rift');
     assert.deepEqual([character.cosmetics.frame, character.cosmetics.owned], ['frame-rift', ['frame-rift']]);
-    assert.deepEqual(await things(T0 + HOUR), [['2026-12', true, true]]);
-    assert.deepEqual(await things(JANUARY), [['2027-01', false, false]], "December's is his already");
+    assert.deepEqual(await things(T0 + HOUR), [['frame-rift', true, true]]);
+    assert.deepEqual(await things(JANUARY), [['aura-rift', false, false]], "December's is his already");
     // Another of his characters takes both.
     await setup.call('POST', '/api/character', { cookie, body: { name: 'Druga', classId: 'mage', appearance: 'female' } });
     await settled();
-    assert.deepEqual(await things(JANUARY), [['2026-12', false, false], ['2027-01', false, false]]);
+    assert.deepEqual(await things(JANUARY), [['frame-rift', false, false], ['aura-rift', false, false]]);
     await wear(JANUARY, 'frame-rift');
     await wear(JANUARY, 'aura-rift');
     assert.deepEqual(await owned(), { Kupiec: ['frame-rift'], Druga: ['frame-rift', 'aura-rift'] });

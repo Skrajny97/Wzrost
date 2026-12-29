@@ -48,6 +48,7 @@ import { rewardGoodsRow } from '../goods.js';
 import { compactPages, drawer, square, squares } from '../explore-compact.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
 import { invasionLine } from '../invasions.js';
+import { fallenStrip } from '../wanted.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
 const materialsText = (materials) => materials.map((material) => (material.count > 1 ? `${material.label} ×${material.count}` : material.label)).join(', ');
@@ -342,6 +343,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       skipLines(report.skips).map((line) => h('p', { class: 'report-party', text: line })),
       report.portal?.series ? seriesCard(report) : summaryCard(report),
       partyPartsSection(report),
+      fallenStrip(report),
       report.invasion && invasionLine(report.invasion, () => watchInvasion(tabList)),
       report.event && eventCard(report.event),
       report.system.length > 0 && guided(systemPanel(...report.system, ...[pointsBox(report)].filter(Boolean)), 'report-system'),
@@ -462,6 +464,8 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
             ),
           (!lost || summary.kept) && h('div', { class: 'report-haul' }, goods),
           finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
+          // The target of a wanted poster that fell, on the way to its bounty.
+          fallenStrip(report),
           // The Najeźdźca at its end (invasions.js), if one came.
           report.invasion &&
             invasionLine(report.invasion, () => {

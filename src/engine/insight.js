@@ -108,9 +108,29 @@ export function monthOf(ms, timeZone) {
   return `${year}-${String(month).padStart(2, '0')}`;
 }
 
-// The months' things of the account: of every month in which one of its
-// passes worked, up to now, but for a pass given back (`kept` false), whose
-// thing goes with it.
+// A month's thing is there from its month until the month of the next one: the
+// first for two of them, December and January (the author, 29.12.2026: „Aktualna
+// będzie do końca stycznia, a kolejna wejdzie 1 lutego”).
+
+// The thing there is at `now`, and until when (the midnight the next one comes at,
+// null while none is named); null before the first.
+/**
+ * @param {number} now
+ * @param {InsightRules} rules
+ * @param {string} timeZone
+ * @returns {{ item: string, until: number | null } | null}
+ */
+export function currentThing(now, { months }, timeZone) {
+  const month = monthOf(now, timeZone);
+  const come = months.filter((one) => one.month <= month).length;
+  if (come === 0) return null;
+  const [year, number] = (months[come]?.month ?? '').split('-').map(Number);
+  return { item: months[come - 1].item, until: number ? zoneMidnight(Date.UTC(year, number - 1, 1, 12), timeZone, 0) : null };
+}
+
+// The things of the account: each that was there while one of its passes
+// worked, up to now, but for a pass given back (`kept` false), whose thing goes
+// with it.
 /**
  * @param {InsightPass[]} passes
  * @param {number} now
@@ -118,9 +138,9 @@ export function monthOf(ms, timeZone) {
  * @param {string} timeZone
  * @returns {InsightMonth[]}
  */
-export function passThings(passes, now, rules, timeZone) {
+export function passThings(passes, now, { months }, timeZone) {
   const spans = passes.filter((pass) => pass.kept !== false && pass.startsAt <= now).map((pass) => ({ from: monthOf(pass.startsAt, timeZone), to: monthOf(Math.max(pass.startsAt, Math.min(now, pass.endsAt - 1)), timeZone) }));
-  return rules.months.filter(({ month }) => spans.some(({ from, to }) => from <= month && month <= to));
+  return months.filter(({ month }, at) => spans.some(({ from, to }) => month <= to && !(months[at + 1]?.month <= from)));
 }
 
 // How many payments a renewed pass takes from `from` (all since ever without

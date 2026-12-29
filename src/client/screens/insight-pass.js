@@ -258,15 +258,23 @@ export function mountInsightPass(container) {
       monthThing && {
         icon: 'gift',
         title: t('Co miesiąc coś wyjątkowego'),
-        text: monthThing.first
-          ? t('Przedmiot, którego nie ma w Sklepie. Zostaje z Tobą na zawsze. Na początek {thing}.', { thing: thingName(monthThing.item) })
-          : t('Przedmiot, którego nie ma w Sklepie. Zostaje z Tobą na zawsze. W tym miesiącu {thing}.', { thing: thingName(monthThing.item) }),
+        text: monthThing.until
+          ? t('Przedmiot, którego nie ma w Sklepie. Zostaje z Tobą na zawsze. Do {date} {thing}, a od {from} kolejny.', { date: day(monthThing.until - 1), thing: thingName(monthThing.item), from: day(monthThing.until) })
+          : t('Przedmiot, którego nie ma w Sklepie. Zostaje z Tobą na zawsze. Teraz {thing}.', { thing: thingName(monthThing.item) }),
       },
     ];
     return about(
       h('p', { class: 'insight-lead', text: tied(t('Wspierasz Insight i masz wpływ na to, co w nim powstaje.')) }),
-      gains.filter(Boolean).map((gain) => h('li', { class: 'insight-row' }, mark(gain.icon), h('div', { class: 'insight-row-text' }, h('strong', { text: tied(gain.title) }), h('p', { class: 'muted', text: tied(gain.text) })))),
+      [...gains.filter(Boolean).map((gain) => h('li', { class: 'insight-row' }, mark(gain.icon), h('div', { class: 'insight-row-text' }, h('strong', { text: tied(gain.title) }), h('p', { class: 'muted', text: tied(gain.text) })))), thingShown(monthThing)].filter(Boolean),
     );
+  }
+
+  // The thing of now on the character's own portrait, with its words: what one gets,
+  // seen before it is paid for.
+  function thingShown(monthThing) {
+    const item = monthThing && itemOf(monthThing.item);
+    if (!item || !state.character) return null;
+    return h('li', { class: 'insight-row insight-row--skin' }, thingArt(item), h('div', { class: 'insight-row-text' }, h('strong', { text: tied(item.name) }), item.description && h('p', { class: 'muted', text: tied(item.description) })));
   }
 
   const check = (id, label) => {
@@ -521,23 +529,33 @@ export function mountInsightPass(container) {
     );
   }
 
-  // The months' things: this one's, and those of the months before that this
-  // character has not taken, each on its own portrait as in the Sklep Systemu.
+  // A thing on the character's own portrait, as in the Sklep Systemu; an outfit of
+  // another class is not put on it.
+  const otherClass = (item, character) => Boolean(item?.kind === 'outfit' && item.classId && item.classId !== character.classId);
+  function thingArt(item) {
+    const { character } = state;
+    const { frame, background, aura, pet } = character.cosmetics;
+    const look = characterLook(character);
+    return portraitBox(item?.kind === 'outfit' && !otherClass(item, character) ? { ...look, outfit: item.id } : look, { frame, background, aura, pet, ...(item && ['frame', 'background', 'aura', 'pet'].includes(item.kind) && { [item.kind]: item.id }) }, 'insight-skin');
+  }
+
+  // The months' things: the one there is now, with the day the next comes, and those
+  // of before that this character has not taken, each on its own portrait as in the
+  // Sklep Systemu.
   function thingRows() {
     const { character } = state;
-    return pass.things.map(({ month, item: id, worn }) => {
+    return pass.things.map(({ item: id, worn }) => {
       const item = itemOf(id);
-      const { frame, background, aura, pet } = character.cosmetics;
-      const look = characterLook(character);
-      const other = item?.kind === 'outfit' && item.classId && item.classId !== character.classId;
+      const other = otherClass(item, character);
       return h(
         'li',
         { class: 'insight-row insight-row--skin' },
-        portraitBox(item?.kind === 'outfit' && !other ? { ...look, outfit: id } : look, { frame, background, aura, pet, ...(item && ['frame', 'background', 'aura', 'pet'].includes(item.kind) && { [item.kind]: id }) }, 'insight-skin'),
+        thingArt(item),
         h(
           'div',
           { class: 'insight-row-text' },
-          h('strong', { text: tied(`${monthName(month)}: ${thingName(id)}.`) }),
+          h('strong', { text: tied(item?.name ?? '') }),
+          id === pass.monthThing?.item && pass.monthThing.until && h('p', { class: 'muted', text: tied(t('Od {date} kolejny przedmiot.', { date: day(pass.monthThing.until) })) }),
           other
             ? h('p', { class: 'muted', text: t('To rzecz dla innej klasy. Założy ją inna Twoja postać.') })
             : worn
@@ -691,9 +709,4 @@ const itemOf = (id) => state.content.cosmetics.items.find((item) => item.id === 
 const thingName = (id) => {
   const name = itemOf(id)?.name ?? '';
   return language() === 'pl' ? name.charAt(0).toLocaleLowerCase('pl') + name.slice(1) : name;
-};
-// "2027-01" as „Styczeń”.
-const monthName = (month) => {
-  const name = new Intl.DateTimeFormat(language() === 'pl' ? 'pl-PL' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, Number(month.slice(5)) - 1, 1)));
-  return name.charAt(0).toLocaleUpperCase('pl') + name.slice(1);
 };
