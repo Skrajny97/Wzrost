@@ -90,8 +90,9 @@ export function guildPerks(donated) {
 export const anvilDiscountWith = (player, discount) => guildAnvilDiscount(discount, player.guildBonuses?.anvil ?? 0, content());
 
 // The Mechanika's share faster of a work in a profession the character (or
-// its Awatar) begins now.
-export const workHaste = (player) => player.guildBonuses?.work ?? 0;
+// its Awatar) begins now; none of a Kultywacja's (`kind`), which is no
+// profession.
+export const workHaste = (player, kind = null) => (kind === 'cultivation' ? 0 : (player.guildBonuses?.work ?? 0));
 
 // The Gospodarka's share more of what a camp's production building gives
 // at its collection: of the resources' buildings, not the Staw Midasa's

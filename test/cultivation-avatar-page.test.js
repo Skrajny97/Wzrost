@@ -32,6 +32,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     await page.ready;
     ({ state } = page);
     kept = { content: state.content, character: state.character };
+    globalThis.window.scrollTo = () => {};
     state.content = { ...state.content, unlocks: [{ id: 'cultivation', name: 'Kultywacja', level: 20 }] };
     screen = await import('../src/client/cultivation.js');
     format = await import('../src/client/format.js');

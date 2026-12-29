@@ -183,21 +183,24 @@ export const workerFree = (avatar, queued) => (queued ? '? IS NOT NULL' : `NOT E
 // start holds only while it is as read: a healing potion drunk or a level
 // that heals at the same moment is not undone (the code review, 13.11.2026;
 // atomic.js). An Awatar's leaves the character be, and two taps at once
-// start one work, as its table holds one for each character.
-export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options }) {
+// start one work, as its table holds one for each character. A Kultywacja
+// begins the same way (cultivation.js): `only`, what more has to hold then,
+// the statements at the head of the batch.
+export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options, only = [] }) {
   const now = context.now;
   const db = context.env.DB;
   const { row } = player;
-  if (queued) requirePlace(player, avatar, minutes, now);
+  if (queued) requirePlace(player, avatar, minutes, now, kind);
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // `begun`: when it really began, for the Próby Gildii (takenBefore).
-  const work = { kind, placeId, minutes, now, seed, hp, haste: workHaste(player), queued, mark, options: { ...options, begun: now } };
+  const work = { kind, placeId, minutes, now, seed, hp, haste: workHaste(player, kind), queued, mark, options: { ...options, begun: now } };
   try {
     await db.batch(
       avatar && !queued
-        ? [insertWork(db, avatar, row, { ...work, alone: true })]
+        ? [...only, insertWork(db, avatar, row, { ...work, alone: true })]
         : [
+            ...only,
             sameVersion(db, row),
             db.prepare(`UPDATE characters SET version = version + 1${queued ? '' : ', hp = ?, hp_at = ?'} WHERE id = ?`).bind(...(queued ? [] : [hp, now]), row.id),
             insertWork(db, avatar, row, work),

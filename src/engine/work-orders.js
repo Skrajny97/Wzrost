@@ -1,7 +1,9 @@
 // @ts-check
 // The queue of orders in the Profesje (data/professions.json: orders; the
 // author, 22.12.2026, 3139-3143 all A and the look 3197): the works of a
-// character, and of each of its Awatary Systemu, one after another. A work
+// character, and of each of its Awatary Systemu, one after another, and since
+// 29.12.2026 its Kultywacje among them (cultivation.js; the author:
+// „Kultywacja powinna móc też być kolejkowana w zleceniach”). A work
 // under way that ends with an order waiting behind it gives it its place at
 // that very moment, whoever looks and when, and waits itself for its report
 // among the ended ones; the last of them ends as every work did, and waits
@@ -29,27 +31,36 @@ const HOUR = 3600000;
 // the one before it ends, but never before it was added: one added behind a
 // work that had ended, its report still waiting, begins as it is added. With
 // no work before them the orders wait on (a queue stopped by „Przerwij”).
+// An order that can no longer go on as its turn comes (`goes`) leaves the
+// queue (`gone`), and the one behind it begins in its place.
 /**
  * @template {WorkTimes} T
  * @template {WaitingOrder} W
  * @param {T | null} running
  * @param {W[]} waiting
  * @param {number} now
- * @returns {{ done: (T | (W & WorkTimes))[], running: T | (W & WorkTimes) | null, waiting: W[] }}
+ * @param {(order: W) => boolean} [goes]
+ * @returns {{ done: (T | (W & WorkTimes))[], running: T | (W & WorkTimes) | null, waiting: W[], gone: W[] }}
  */
-export function chainWorks(running, waiting, now) {
+export function chainWorks(running, waiting, now, goes = () => true) {
   /** @type {(T | (W & WorkTimes))[]} */
   const done = [];
+  /** @type {W[]} */
+  const gone = [];
   /** @type {T | (W & WorkTimes) | null} */
   let head = running;
   const left = [...waiting];
   while (head && head.endsAt <= now && left.length > 0) {
     const next = /** @type {W} */ (left.shift());
+    if (!goes(next)) {
+      gone.push(next);
+      continue;
+    }
     const startedAt = Math.max(head.endsAt, next.addedAt);
     done.push(head);
     head = { ...next, startedAt, endsAt: startedAt + next.span };
   }
-  return { done, running: head, waiting: left };
+  return { done, running: head, waiting: left, gone };
 }
 
 // When each order waiting begins and ends, after the work that ends at

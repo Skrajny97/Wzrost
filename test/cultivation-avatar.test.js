@@ -113,8 +113,9 @@ describe('Kultywacja by an Awatar Systemu', () => {
       cultivationLevel: 0,
       avatar: true,
     });
+    // While it has one, only the Awatar may take the next, behind it (29.12.2026).
     assert.equal(cultivation.plan, undefined);
-    assert.equal(cultivation.avatarPlan, undefined);
+    assert.deepEqual(cultivation.avatarPlan.from, { level: cultivation.running.level, cultivationLevel: 0 });
   });
 
   test("the claim gives the Kultywacja's XP whole and the character XP as the character's own would, in a report naming the Awatar", async () => {
@@ -232,9 +233,9 @@ describe('Kultywacja by an Awatar Systemu', () => {
     // At work, it does not meditate; the character may.
     assert.equal((await as('POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60, avatar: true })).status, 201);
     refused(await meditate(60, true), 'busy', texts.busy[0]);
+    // Asked for with the queue, it goes behind its work (cultivation-queue.test.js), so its plan stays.
     const view = (await character()).cultivation;
-    assert.ok(view.plan);
-    assert.equal(view.avatarPlan, undefined);
+    assert.ok(view.plan && view.avatarPlan);
     assert.equal((await meditate(60)).status, 201);
     // Without an Awatar bought, none meditates.
     await (await sql('UPDATE characters SET avatar_at = NULL, avatar2_at = NULL')).run();

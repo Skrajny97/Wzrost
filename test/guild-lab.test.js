@@ -544,6 +544,11 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     assert.equal(gathered.status, 201, JSON.stringify(gathered.data));
     const gathering = await first("SELECT a.minutes, a.started_at, a.ends_at FROM activities a JOIN characters c ON c.id = a.character_id WHERE c.name = 'Druh'");
     assert.equal(gathering.ends_at - gathering.started_at, 54 * 60000);
+    // A Kultywacja is no profession: it lasts as long as it was chosen, also in the queue (29.12.2026).
+    await run("UPDATE characters SET level = 20, class_level = 30 WHERE name = 'Druh'");
+    const queued = await as('druh', 'POST', '/api/cultivation', { minutes: 60, queue: 'behind-the-herbs' });
+    assert.equal(queued.status, 201, JSON.stringify(queued.data));
+    assert.equal(queued.data.character.professions.queue.workers[0].waiting[0].span, 60 * 60000);
   });
 
   test("the Gospodarka gives more of the camp's resources as they are collected, not the Staw Midasa's gold", async () => {

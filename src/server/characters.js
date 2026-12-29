@@ -1523,8 +1523,8 @@ export const avatarAsked = (body) => (body?.avatar === 2 ? 2 : body?.avatar === 
 // for a work too, as it is one slot (the author, 26.11.2026: „żeby użycie
 // go zajmowało też slot tego z Profesji”), and says so in its own words.
 //
-// With `queue` (every work of a profession, and no Kultywacja) a worker busy
-// with a work takes the next one as an order of its queue (work-orders.js)
+// With `queue` (every work of a profession, and a Kultywacja) a worker busy
+// with one of them takes the next as an order of its queue (work-orders.js)
 // when the request asks for it: `queue` in the body is the order's mark, a
 // word the page makes anew for each order. The mark stays with the order, so
 // a request sent twice adds it once. The answer has `queued`, whether the

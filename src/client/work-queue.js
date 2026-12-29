@@ -2,14 +2,16 @@
 // the look the author accepted on 22.12.2026, 3197): what each worker does,
 // what waits behind it and what is ready to collect, for the Profesje tab,
 // the screens of the professions (screens/professions.js) and the queue's
-// own (screens/work-queue.js).
+// own (screens/work-queue.js). Since 29.12.2026 a Kultywacja stands among them
+// (cultivation.js; the author: „Kultywacja powinna móc też być kolejkowana w
+// zleceniach”), begun on its own card or added here.
 //
 // A worker is told by its number: 0 the character, 1 the Awatar Systemu, 2
 // the second Awatar. The work under way is where it always was (the
 // character's activity, the Awatar's own); the server's `professions.queue`
 // has what ended before it and what waits behind it.
 
-import { placeArt } from './art.js';
+import { placeArt, squareArt } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatDecimal, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -38,8 +40,9 @@ export const queueHash = (number, ...steps) => [QUEUE_HOME, WORKERS[number].slug
 export const workerOfSlug = (slug) => WORKERS.findIndex((worker) => worker.slug === slug);
 
 // The works to order, in the order of their squares under „Jaka praca?”: a
-// setting has a square of its own, as the author's players asked for it.
-// `after`: „ruszy o 1:20, po Oprawianiu”.
+// setting has a square of its own, as the author's players asked for it, and
+// the Kultywacja, which is no profession, stands last (`art`: its square on the
+// Walka). `after`: „ruszy o 1:20, po Oprawianiu”.
 export const JOBS = [
   { id: 'herbalism', kind: 'herbs', slug: 'zielarstwo', name: 'Zielarstwo', after: 'po Zielarstwie' },
   { id: 'mining', kind: 'minerals', slug: 'gornictwo', name: 'Górnictwo', after: 'po Górnictwie' },
@@ -50,14 +53,18 @@ export const JOBS = [
   { id: 'farming', kind: 'crops', slug: 'rolnictwo', name: 'Rolnictwo', after: 'po Rolnictwie' },
   { id: 'cooking', kind: 'dishes', slug: 'gotowanie', name: 'Gotowanie', after: 'po Gotowaniu' },
   { id: 'fishing', kind: 'fish', slug: 'rybolowstwo', name: 'Rybołówstwo', after: 'po Rybołówstwie' },
+  { id: 'cultivation', kind: 'cultivation', slug: 'kultywacja', name: 'Kultywacja', after: 'po Kultywacji', art: 'combat-cultivation' },
 ];
 export const professionOf = (job) => job.profession ?? job.id;
 export const jobOf = (work) => (work.set ? JOBS.find((job) => job.id === 'setting') : JOBS.find((job) => job.kind === work.kind && job.id !== 'setting')) ?? JOBS[0];
 const isWork = (activity) => Boolean(activity) && JOBS.some((job) => job.kind === activity.kind);
+// A work's square, on the tiles of the queue.
+export const jobArt = (job) => squareArt(job.art ?? `professions-${professionOf(job)}`);
 
 // The picture of the place a profession works in, behind its scene.
 const VIEWS = { herbalism: 'gathering', alchemy: 'brewing', crafting: 'workshop' };
 export function placeOf(profession, character = state.character) {
+  if (profession === 'cultivation') return squareArt('combat-cultivation');
   const place = character?.professions?.[VIEWS[profession] ?? profession]?.place;
   return place ? placeArt(place.id) : null;
 }
@@ -68,12 +75,12 @@ export const activityOf = (number, character = state.character) =>
 
 // The queues the server gave with the character. One read before them (a
 // page of the version before, its character still shown) has none: its
-// workers do one work at a time, as they did.
+// workers do one work at a time, as they did. So does the character alone,
+// at its Kultywacja, where the Profesje are not shown.
 function queueOf(character) {
   const { professions } = character ?? {};
-  if (!professions) return { places: 1, workers: [] };
-  if (professions.queue) return professions.queue;
-  const owned = [true, Boolean(professions.avatar?.owned), Boolean(professions.avatar?.second?.owned)];
+  if (professions?.queue) return professions.queue;
+  const owned = [Boolean(character), Boolean(professions?.avatar?.owned), Boolean(professions?.avatar?.second?.owned)];
   return { places: 1, workers: [0, 1, 2].filter((worker) => owned[worker]).map((worker) => ({ worker, done: [], waiting: [], left: 0 })) };
 }
 
@@ -86,10 +93,10 @@ export const worksOf = (character = state.character) =>
 
 // How a worker stands now: `running`, its work under way (or null); `ended`,
 // what is ready to collect, the last one too when it has ended; `waiting`;
-// `away`, an exploration or a Kultywacja instead; `idle`, nothing at all
-// under way; `stands`, orders wait with nothing to go on after; `taken` of
-// `places`; `takes`, whether it takes one more order, and `queued`, whether
-// that order goes behind others; `endsAt`, when the last of them ends.
+// `away`, an exploration instead; `idle`, nothing at all under way; `stands`,
+// orders wait with nothing to go on after; `taken` of `places`; `takes`,
+// whether it takes one more order, and `queued`, whether that order goes
+// behind others; `endsAt`, when the last of them ends.
 export function workerState(number, character = state.character, now = serverNow()) {
   const queue = queueOf(character);
   const { done, waiting, left } = queue.workers.find((one) => one.worker === number) ?? { done: [], waiting: [], left: 0 };
@@ -119,13 +126,31 @@ export function workerState(number, character = state.character, now = serverNow
   };
 }
 export const anyoneTakes = (character) => workersOf(character).some((number) => workerState(number, character).takes);
-// How many works are ready to collect, of everyone.
-export const endedCount = (character = state.character) => workersOf(character).reduce((sum, number) => sum + workerState(number, character).ended.length, 0);
+// The works ready to collect, of everyone, and how many there are.
+export const endedOf = (character = state.character, now = serverNow()) => workersOf(character).flatMap((number) => workerState(number, character, now).ended);
+export const endedCount = (character = state.character, now = serverNow()) => endedOf(character, now).length;
+
+// Who has a Kultywacja, by its number: under way, in its queue, or ended and
+// not claimed yet; null when nobody does. The others can neither begin nor
+// order one meanwhile (meditationsOf on the server).
+export const meditatorOf = (character = state.character) =>
+  workersOf(character).find((number) => {
+    const { running, ended, waiting } = workerState(number, character);
+    return [running, ...ended, ...waiting].some((work) => work?.kind === 'cultivation');
+  }) ?? null;
 
 const clock = (at) => timeFormat.format(new Date(at));
-// A work's minutes as the guild's Mechanika shortens them (workSpan in the
-// engine).
-export const spanMinutes = (minutes) => Math.ceil(minutes * (1 - (state.character?.professions?.haste ?? 0)));
+// The share sooner the guild's Mechanika ends a profession's work, and no
+// Kultywacja (workHaste on the server), and the minutes of one as it
+// shortens them (workSpan in the engine).
+export const hasteOf = (job) => (job?.id === 'cultivation' ? 0 : (state.character?.professions?.haste ?? 0));
+export const spanMinutes = (minutes, job = null) => Math.ceil(minutes * (1 - hasteOf(job)));
+// How long an order behind what a worker does may last yet, in minutes of
+// that work; without an end for one that begins at once.
+export function minutesLeftFor(number, job = null, character = state.character) {
+  const { queued, left } = workerState(number, character);
+  return queued ? Math.floor(left / 60000 / (1 - hasteOf(job)) + 1e-6) : Infinity;
+}
 
 // When a work of `minutes` for the worker begins and how long it takes, in a
 // sentence.
@@ -140,6 +165,17 @@ export function whenText(number, minutes) {
 export function startText(number) {
   const worker = workerState(number);
   return !worker.queued ? t('ruszy od razu') : worker.endsAt === null ? t('poczeka w kolejce') : t('ruszy o {at}', { at: clock(worker.endsAt) });
+}
+// What becomes of a work given to a busy worker, for the note under the choice
+// of who works; nothing for a free one.
+export function queueNote(number) {
+  const worker = workerState(number);
+  if (!worker.queued) return '';
+  if (worker.endsAt === null) return t('Kolejka stoi. To zlecenie poczeka w niej, aż ją wznowisz.');
+  const last = worker.waiting.at(-1) ?? worker.running;
+  const meditates = worker.running?.kind === 'cultivation';
+  const busy = number === 0 ? (meditates ? t('Postać medytuje.') : t('Postać pracuje.')) : meditates ? t('Awatar medytuje.') : t('Awatar pracuje.');
+  return `${busy} ${t('To zlecenie ruszy o {at}, {after}.', { at: clock(worker.endsAt), after: t(jobOf(last).after) })}`;
 }
 
 // What a work of `minutes` brings its profession (a player, and the author on 28.12.2026: „żeby
@@ -223,6 +259,8 @@ export function workText(work) {
       return `${names(work.fish)}, ${time}`;
     case 'crops':
       return `${names(work.plots)}, ${time}`;
+    case 'cultivation':
+      return `${t('Medytacja')}, ${time}`;
     default:
       return `${work.placeName}, ${time}`;
   }
@@ -281,8 +319,7 @@ export async function sendWork(number, path, body) {
 // first where any of the works has one (3141 A). One report opens as it
 // always did; of more, their sum (the queue's „Odebrane zlecenia”).
 export async function collectAll(navigate) {
-  const works = workersOf().flatMap((number) => workerState(number).ended);
-  const played = await playMinigame(works.find(hasMinigame) ?? null, false, { all: true });
+  const played = await playMinigame(endedOf().find(hasMinigame) ?? null, false, { all: true });
   const { reports } = await call('POST', '/api/professions/queue/collect', played ? { minigame: played } : {});
   for (const report of reports) reportCache.set(String(report.id), report);
   if (reports.length === 0) {
@@ -300,12 +337,14 @@ export async function collectAll(navigate) {
 
 // „Odbierz wszystko” with how many works it takes; „Odbierz raport” for one.
 export function collectBox(navigate) {
-  const count = endedCount();
+  const ended = endedOf();
+  const count = ended.length;
+  const oneGame = ended.filter(hasMinigame).length > 1;
   return h(
     'div',
     { class: 'wq-all' },
     h('button', { type: 'button', class: 'button button--system', 'data-collect': '', text: count === 1 ? t('Odbierz raport') : t('Odbierz wszystko'), onClick: (event) => withButton(event.currentTarget, () => collectAll(navigate)) }),
-    count > 1 && h('p', { text: `${worksCount(count)}, ${t('jedna minigra dla wszystkich')}` }),
+    count > 1 && h('p', { text: [worksCount(count), oneGame && t('jedna minigra dla wszystkich')].filter(Boolean).join(', ') }),
   );
 }
 export const worksCount = (count) => countOf(count, 'zlecenie', 'zlecenia', 'zleceń');
@@ -347,7 +386,7 @@ export function workersRow(character) {
     const bar = h('span', { class: 'wq-bar', hidden: !running });
     const until = running ?? away;
     const readyText = countOf(ended.length, 'gotowe', 'gotowe', 'gotowych');
-    const now = running ? t(jobOf(running).name) : away ? (away.kind === 'cultivation' ? t('Kultywacja') : t('na wyprawie')) : ready ? readyText : number === 0 ? t('wolna') : t('wolny');
+    const now = running ? t(jobOf(running).name) : away ? t('na wyprawie') : ready ? readyText : number === 0 ? t('wolna') : t('wolny');
     const next =
       running && ended.length > 0
         ? t('{count} już gotowe', { count: ended.length })
@@ -434,6 +473,8 @@ export function stopWords(activity, avatar) {
       return { label: t('Przerwij kopanie'), title: t('Przerwać kopanie?'), text: avatar ? t('Awatar wróci od razu, bez urobku, złota i doświadczenia.') : t('Postać wróci od razu, bez urobku, złota i doświadczenia.') };
     case 'fish':
       return { label: t('Przerwij połów'), title: t('Przerwać połów?'), text: avatar ? t('Awatar wróci od razu, bez ryb i bez doświadczenia.') : t('Postać wróci od razu, bez ryb i bez doświadczenia.') };
+    case 'cultivation':
+      return { label: t('Przerwij Kultywację'), title: t('Przerwać Kultywację?'), text: avatar ? t('Awatar przestanie medytować od razu, bez doświadczenia.') : t('Twoja postać przestanie medytować od razu, bez doświadczenia.') };
     case 'crops':
       return { label: t('Przerwij uprawę'), title: t('Przerwać uprawę?'), text: avatar ? t('Awatar wróci od razu, bez plonów i bez doświadczenia.') : t('Postać wróci od razu, bez plonów i bez doświadczenia.') };
     default:
