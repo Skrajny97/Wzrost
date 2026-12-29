@@ -75,6 +75,14 @@ export const challengeOpen = (hard, who, content) =>
 // every companion (companionCombatant); false gives a blow all from the
 // weapon. `summonTimes`: how many times harder its summons strike beside what
 // its mana or its Percepcja gives them (a companion's, companionCombatant).
+// A character on an exploration may ride a mount trained for a fight
+// (`riding`, { damage, taken }, stable.js: mountRiding): its share more
+// damage goes into the damage scale, as the guild's strikes do
+// (guild-beast.js), so every blow, effect and summon of any class is that
+// many times as strong, and into what a healer's own healing strikes a foe
+// for (`smite`), which goes by no scale; its share less of what the character
+// takes is `takes` in combat.js. Nothing but an exploration gives a character
+// a `riding`, so it counts nowhere else.
 /**
  * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, statBase?: boolean, summonTimes?: number }} fighter
  * @param {Content} content
@@ -164,7 +172,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // mana, Krok cienia's speed, and the shelter of Zimowy oddech and Toksyny
   // (a share less of the damage of their element, blows and effects).
   const evolution = evolutionOf(character, content);
-  const feat = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
+  const trait = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
+  const riding = character.riding ?? null;
+  const harder = 1 + (riding?.damage ?? 0);
+  const feat = trait && harder !== 1 && trait.smite ? { ...trait, smite: trait.smite * harder } : trait;
   // The mana a level gives a class that lives without Mądrość, and the speed
   // of a class that lives without Zręczność (levelShare; levelMana and
   // ownSpeed in classes.json): its skills and its moves without points in
@@ -239,7 +250,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     hp: Math.min(hp ?? hpMax, hpMax),
     weapon,
     scalingValue: totals[weapon.scaling],
-    damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')),
+    damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')) * harder,
     // As many times stronger its blows without a skill (a side Siła).
     ...(force('plain') > 0 && { plainPower: 1 + force('plain') }),
     armor,
@@ -306,6 +317,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // start and HP back once a fight below a mark.
     ...(core?.damage && { damageBonus: core.damage }),
     ...(core?.lifesteal && { lifesteal: core.lifesteal }),
+    ...(riding && riding.taken > 0 && { takes: 1 - riding.taken }),
     // The Rdzeń's pierces and wounds (#532, combat.js).
     ...(core?.armorPierce && { coreArmorPierce: core.armorPierce }),
     ...(core?.magicPierce && { coreMagicPierce: core.magicPierce }),

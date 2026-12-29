@@ -91,7 +91,7 @@ import {
   fightsBeaten,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
-import { huntWait, mountStage, relationShorter } from '../engine/stable.js';
+import { huntWait, mountRiding, mountStage, relationShorter } from '../engine/stable.js';
 import { finishBrewing } from './brewing.js';
 import { content } from './content.js';
 import { osadaOf } from './fresh-start.js';
@@ -141,6 +141,7 @@ import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
 import { minigameOutcome } from './minigame.js';
+import { ridingOf } from './mounts.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
 import { finishCrafting } from './workshop.js';
@@ -393,6 +394,14 @@ function askedChallenge(params, character) {
   return challengeOpen(hard, character, content()) ? hard : false;
 }
 
+// The character of `row` as it would set out now: with what its mount gives in
+// the fights (ridingOf), which is an exploration's alone, so nothing else that
+// asks for the character has it (engineCharacter).
+function setOutCharacter(row) {
+  const riding = ridingOf(row);
+  return { ...engineCharacter(row), ...(riding && { riding }) };
+}
+
 // ?area=… asks for one inner region, which keeps each request within the CPU
 // limit, ?land=… for each open inner region of one region. Without either
 // the answer covers the inner region of each region that fits the
@@ -405,7 +414,7 @@ function askedChallenge(params, character) {
 // own.
 export async function huntOptions(context) {
   const { player } = await requirePlayer(context);
-  const character = engineCharacter(player.row);
+  const character = setOutCharacter(player.row);
   const equipped = equippedItems(player);
   const { hp, maxHp } = currentHp(player, context.now);
   const params = new URL(context.request.url).searchParams;
@@ -596,7 +605,7 @@ export async function huntYieldView(context) {
   const now = context.now;
   const row = player.row;
   const params = new URL(context.request.url).searchParams;
-  const character = engineCharacter(row);
+  const character = setOutCharacter(row);
   const area = areaFor(params.get('area') ?? '', character.level, content());
   if (!area) throw new ApiError(400, 'invalid_area', 'Nie ma takiego miejsca.');
   if (!areaOpenFor(area, character.classLevel, earlyAreaOf(row), content())) throw areaLocked(area);
@@ -921,6 +930,10 @@ export async function beginHunt(
   // mount is.
   const stage = quick ? 0 : (mount ?? (crew ? 0 : mountStage(kept, content())));
   const endsAt = startsAt + huntWait(minutes, stage, content(), haste, stage > 0 ? relationShorter(kept, content()) : 0) - shortcut * 60000;
+  // A mount that helps in a fight does so on every exploration that sets out
+  // with it, a Szybkie and a Błyskawiczne polowanie too, and is kept with it:
+  // one on its way when the character gets the mount goes on without it.
+  const riding = ridingOf(player.row);
 
   // The Ołtarz's blessing of the day, for its first fights (fortress.js): on
   // an exploration of its own and on a trip with the copies of the others,
@@ -974,6 +987,7 @@ export async function beginHunt(
     ...(quick && { quick }),
     ...(flash && { flash }),
     ...(quarry && { quarry }),
+    ...(riding && { mount: riding }),
     // What the player chose as it set out, which "Wyrusz ponownie" on its
     // report sets out with again (#359; the author, 15.12.2026: „"Wyrusz
     // ponownie" ma obejmować te same ustawienia dokładnie (włącznie z
@@ -1051,7 +1065,7 @@ export async function beginHunt(
   ];
   // What it set out with, for the roster of a Drużyna's trip (parties.js),
   // and when it began: a Szybkie or a Błyskawiczne polowanie `minutes` ago.
-  const setup = { windows, trophies, taken, healBelow: healBelow ?? content().potionUse.healBelow, tracked, unknown, rumor, rareMore, avoidRare, seekRare, wanted: sought, startsAt };
+  const setup = { windows, trophies, taken, healBelow: healBelow ?? content().potionUse.healBelow, tracked, unknown, rumor, rareMore, avoidRare, seekRare, wanted: sought, startsAt, riding };
   if (defer) return { ...setup, statements, draft };
   try {
     await db.batch(statements);
@@ -1479,7 +1493,9 @@ function huntBasics(row, activity) {
   // class's levels as it set out (beginHunt, 924 A); the XP and the levels
   // the report brings still go onto the character as it is now (applyHunt).
   // An exploration begun before 0.3.24 keeps none and counts them as now.
-  const fighter = options.levels ? { ...character, level: options.levels.level, classLevel: options.levels.classLevel } : character;
+  // And what the mount it set out with gives in them (ridingOf).
+  const riding = mountRiding(options.mount ?? null);
+  const fighter = { ...character, ...(options.levels && { level: options.levels.level, classLevel: options.levels.classLevel }), ...(riding && { riding }) };
   // region_id holds the inner region (or a whole region, from before them).
   const area = areaFor(activity.region_id, fighter.level, content());
   // A Drużyna's trip: its fights from the trip's roster and seed, the same

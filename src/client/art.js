@@ -1624,9 +1624,10 @@ export const SPRITES = {
       'perk-two-blessings', 'perk-two-meals', 'perk-weekly-gem', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
     ],
   },
-  // The Stajnia's mounts (data/settlement.json, stable.mounts, by id), saddled
-  // and seen from the side, cut to their outline, on their cards in the
-  // Stajnia, and the look a mount can wear from the Sklep Systemu
+  // The Stajnia's mounts (data/settlement.json, stable.mounts and
+  // stable.kinds, by id), saddled and seen from the side, cut to their
+  // outline, on their tiles and cards in the Stajnia, and the look a mount can
+  // wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
   // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
   // Turoń and the Bies), or from the Najazdy ("rift", the Rumak ze Szczeliny)

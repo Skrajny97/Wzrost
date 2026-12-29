@@ -422,7 +422,7 @@ test('every sprite on the list has its file at its size, and every class has its
     // them, one for each walk.
     mounts: [
       ...new Set([
-        ...data('settlement').stable.mounts.map((mount) => mount.id),
+        ...[...data('settlement').stable.mounts, ...data('settlement').stable.kinds].map((mount) => mount.id),
         ...Object.keys(data('animations').walk.mounts),
         ...data('cosmetics').items.filter((item) => item.kind === 'mountSkin').map((item) => item.art),
       ]),

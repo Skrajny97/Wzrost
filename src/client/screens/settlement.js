@@ -1976,7 +1976,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       residentsTable(),
       !place.soon && resident && !compact && services(resident),
       // The Stajnia's mounts (327 A), under Mirosław's card.
-      place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, apply),
+      place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, resident, apply),
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
       // with its report at once, each in its tab.
       place.id === 'trial-hall' && !place.soon && trialHallTabs(place),

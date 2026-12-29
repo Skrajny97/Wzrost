@@ -1,7 +1,7 @@
 // A drawing painted from its pieces in whole pixels of the screen: each of its own
 // takes the same whole number of them, so that none comes out wider than the one
-// beside it: the Chata cut open, and the boards of the camp (camp-board.js) and of the
-// places (place-board.js).
+// beside it: the Chata cut open, the boards of the camp and of the places, and the
+// horses of the Stajnia (stable.js).
 
 import { screenPixels } from './crest.js';
 import { fill, h } from './dom.js';

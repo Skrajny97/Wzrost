@@ -87,9 +87,9 @@ export const meditatorOf = (character = state.character) =>
   }) ?? null;
 
 const clock = (at) => timeFormat.format(new Date(at));
-// The share sooner the guild's Mechanika ends a profession's work, and no
-// Kultywacja (workHaste on the server), and the minutes of one as it
-// shortens them (workSpan in the engine).
+// The share sooner the guild's Mechanika and the mount end a profession's
+// work, and no Kultywacja (workHaste on the server), and the minutes of one as
+// they shorten them (workSpan in the engine).
 export const hasteOf = (job) => (job?.id === 'cultivation' ? 0 : (state.character?.professions?.haste ?? 0));
 export const spanMinutes = (minutes, job = null) => Math.ceil(minutes * (1 - hasteOf(job)));
 // How long an order behind what a worker does may last yet, in minutes of

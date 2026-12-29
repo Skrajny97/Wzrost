@@ -104,8 +104,10 @@ export function checkPace(data, vars = { gra: varsOf(), 'wersja testowa': varsOf
     if (times !== (place === 'board' ? 0 : 1)) said(`miejsce ${place} jest w ${times} modułach${place === 'board' ? ', a tablica otwiera się razem z Osadą' : ''}`);
   }
   if (modules.find((module) => module.places.includes(pace.freeResetUntil))?.classLevel === undefined) said(`freeResetUntil: "${pace.freeResetUntil}" nie otwiera się na poziomie klasy`);
-  const mounts = data.settlement.stable.mounts.map((mount) => mount.id);
+  const { stable } = data.settlement;
+  const mounts = [...stable.mounts, ...(stable.kinds ?? [])].map((mount) => mount.id);
   if (Object.keys(pace.mounts).sort().join() !== [...mounts].sort().join()) said(`mounts: mają tam być ${mounts.join(', ')}`);
+  if (new Set((stable.kinds ?? []).map((mount) => pace.mounts[mount.id])).size > 1) said('mounts: rodzaje ostatniego wierzchowca otwierają się na jednym poziomie');
   if (pace.levels.xp.length !== maxLevel) said(`levels.xp ma ${pace.levels.xp.length} liczb, a poziomów jest ${maxLevel}`);
   if (pace.harder.hell < pace.harder.hard) said('Piekielna wyprawa otwiera się przed Trudną');
   if (pace.youngChests.until <= pace.youngChests.fullTo) said('youngChests: until musi być powyżej fullTo');
@@ -2720,7 +2722,9 @@ function checkSettlement(data, { rarities }) {
 
 // The Stajnia (327 A): its koniuszy lives in the Osada, in a place on the
 // board, and each next mount, bought after the one before, is quicker,
-// dearer and from a level no lower.
+// dearer and from a level no lower. The kinds of the last one (`kinds`) each
+// have an id of its own among them all, shorten the wait no less than the best
+// of those before, cost more, open at one level, and give something besides.
 function checkStable(data) {
   const errors = [];
   const { stable, residents, places } = data.settlement;
@@ -2733,6 +2737,16 @@ function checkStable(data) {
       errors.push(`settlement.json: wierzchowiec ${mount.name} musi być szybszy i droższy od poprzedniego, od poziomu nie niższego`);
     }
   });
+  const kinds = stable.kinds ?? [];
+  const best = stable.mounts.at(-1);
+  uniqueIds(errors, 'settlement', [...stable.mounts, ...kinds]);
+  for (const mount of kinds) {
+    if (mount.shorter < best.shorter || mount.gold <= best.gold || mount.level < best.level) errors.push(`settlement.json: ${mount.name} musi skracać wyprawy co najmniej jak ${best.name}, kosztować więcej i być od poziomu nie niższego`);
+    if (!(mount.damage > 0) && !(mount.work > 0)) errors.push(`settlement.json: ${mount.name} nic nie daje ponad ${best.name}: brak damage i work`);
+    if (mount.damage > 0 !== mount.taken > 0) errors.push(`settlement.json: ${mount.name}: damage i taken idą razem, bo gra mówi o nich jednym zdaniem`);
+  }
+  if (new Set(kinds.map((mount) => mount.level)).size > 1) errors.push('settlement.json: stable.kinds: wszystkie rodzaje mają być od jednego poziomu');
+  if (kinds.length > 0 !== Boolean(stable.choice)) errors.push('settlement.json: stable.choice są słowami wyboru jednego z kinds: albo są obie rzeczy, albo żadna');
   return errors;
 }
 
@@ -3324,7 +3338,7 @@ function checkCosmetics(data) {
     }
   }
   const inside = ([x, y]) => x < FRAME.width && y < FRAME.height;
-  const mounts = new Set((data.settlement.stable?.mounts ?? []).map((mount) => mount.id));
+  const mounts = new Set([...(data.settlement.stable?.mounts ?? []), ...(data.settlement.stable?.kinds ?? [])].map((mount) => mount.id));
   for (const item of data.cosmetics.items) {
     // What comes with others comes with some that are sold, of its own kind.
     for (const other of item.needs ?? []) if (byId.get(other)?.kind !== item.kind || byId.get(other)?.price === undefined) errors.push(`cosmetics.json: ${item.id}: needs: ${other} to nie przedmiot tego rodzaju na sprzedaż`);

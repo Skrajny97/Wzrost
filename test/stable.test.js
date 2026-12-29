@@ -60,7 +60,8 @@ describe('the Stajnia in the engine', () => {
     assert.equal(mountStage({}, content), 0);
     assert.equal(mountStage(null, content), 0);
     assert.equal(mountStage({ mount: 2 }, content), 2);
-    assert.equal(mountStage({ mount: 9 }, content), stable.mounts.length);
+    // After the third come the kinds of the last mount (test/mounts.test.js).
+    assert.equal(mountStage({ mount: 9 }, content), stable.mounts.length + stable.kinds.length);
     assert.equal(mountStage({ mount: 'tak' }, content), 0);
     assert.equal(mountView({}, content), null);
     assert.deepEqual(mountView({ mount: 1 }, content), { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.05 });
@@ -103,12 +104,12 @@ describe('the Stajnia in the engine', () => {
     // Each stage costs as much as the stages up to it did one by one.
     assert.deepEqual([mountPrice(1, 0, content), mountPrice(2, 0, content), mountPrice(3, 0, content)], [2500, 32500, 182500]);
     assert.deepEqual([mountPrice(2, 1, content), mountPrice(3, 1, content), mountPrice(3, 2, content)], [30000, 180000, 150000]);
-    assert.equal(mountPrice(4, 0, content), null);
+    assert.equal(mountPrice(7, 0, content), null);
     assert.equal(mountBlock(3, 2, { level: 100, gold: 150000 }, content), null);
     assert.equal(mountBlock(3, 0, { level: 100, gold: 150000 }, content).code, 'not_enough_gold');
     assert.equal(mountBlock(1, 1, rich, content).code, 'owned');
     assert.equal(mountBlock(1, 2, rich, content).code, 'owned');
-    assert.equal(mountBlock(4, 3, rich, content).code, 'invalid_mount');
+    assert.equal(mountBlock(7, 3, rich, content).code, 'invalid_mount');
     assert.equal(mountBlock('1', 0, rich, content).code, 'invalid_mount');
     assert.equal(mountBlock(1, 0, { level: 19, gold: 2500 }, content).code, 'locked');
     assert.equal(mountBlock(1, 0, { level: 20, gold: 2499 }, content).code, 'not_enough_gold');
@@ -157,7 +158,7 @@ describe('the Stajnia through the API', () => {
 
     assert.equal((await buy(1)).data.error.code, 'not_enough_gold');
     assert.equal((await buy(2)).data.error.code, 'locked');
-    assert.equal((await buy(4)).status, 400);
+    assert.equal((await buy(7)).status, 400);
     await set('gold = 2500');
     const first = await buy(1);
     assert.equal(first.status, 200);

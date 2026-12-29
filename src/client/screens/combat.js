@@ -56,7 +56,7 @@ import {
 import { pointsTripLine } from '../stat-points.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
-import { formatWait, rideText, stableNote, tripWait } from '../stable.js';
+import { formatWait, rideHelps, rideText, stableNote, tripWait } from '../stable.js';
 import { afterSheet, closeSheet, confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 import { fxChestTile } from '../game-fx.js';
 import { simpleMode } from '../power.js';
@@ -241,6 +241,8 @@ const buildKey = (character) =>
     Object.values(character.equipment),
     character.skills,
     character.companionsKey ?? null,
+    // The mount, for what it gives in the fights (stable.js in the engine).
+    character.mount?.stage ?? 0,
     // A wanted poster taken, given back or fulfilled (22.12.2026).
     character.wanted ?? null,
   ]);
@@ -928,6 +930,7 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
           ? [h('p', { class: 'system-hint', text: `${quickerRide(activity)}.` })]
           : []),
+        ...(activity.mount ? [h('p', { class: 'system-hint', text: rideHelps(activity.mount) })] : []),
         // A trip with the copies of the others (1.12.2026, parties.js).
         ...(activity.party?.copies && activity.party.names?.length > 1
           ? [h('p', { class: 'system-hint', text: t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }) })]
@@ -963,6 +966,7 @@ export function mountCombat(container, { params, navigate }) {
       activity.hell && t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.'),
       activity.tracksQuests && t('Postać tropi stwory z zadań.'),
       shorter && `${quickerRide(activity)}.`,
+      activity.mount && rideHelps(activity.mount),
       activity.party?.copies &&
         activity.party.names?.length > 1 &&
         t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }),

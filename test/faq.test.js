@@ -315,6 +315,7 @@ describe('the numbers in the starting answers', () => {
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
     insight: [insight.days, insight.pointsPerDay, insight.withdrawalDays],
+    horse: [settlement.stable.kinds[0].level],
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],
     // Those of the parts still switched off too (`switch`).
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
