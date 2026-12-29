@@ -33,6 +33,7 @@ import { houseWaits } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
 import { campBelow, shortcutButton, updateShortcut } from './shortcut.js';
+import { endedCount } from './work-queue.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -659,8 +660,8 @@ const achievementsWaiting = () => Boolean(state.character) && (state.achievement
 // The Awatar Systemu's work, once done, lights the Profesje tab too. The
 // Walka tab lights while any square of its board does (combatNews: an
 // exploration's or a Kultywacja's report, the Awatar's too, or a Skrzynia
-// Bossa; #423), so an Awatar's Kultywacja, whose report waits in the
-// Walka, lights the Walka and not the Profesje, where no square would.
+// Bossa; #423). A Kultywacja's report lights both since 29.12.2026: it waits in
+// the Walka and, as an order of the queues, under „Kto pracuje” too.
 const TIMED = {
   walka: { label: 'Walka', kinds: ['hunt', 'cultivation'], doing: 'eksploracja' },
   profesje: { label: 'Profesje', kinds: Object.keys(WORK_SCREENS), doing: 'praca' },
@@ -682,12 +683,9 @@ function tabTime(id, now = serverNow()) {
   const avatarRunning = Boolean(avatar);
   const byAvatar = !ownRunning && avatarRunning;
   const work = byAvatar ? avatar : own;
-  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now)) || ordersDone();
+  const ready = id === 'walka' ? Boolean(combatNews()) : Boolean(state.character?.professions) && endedCount(state.character, now) > 0;
   return { work, running: ownRunning || avatarRunning, ready, byAvatar };
 }
-// Whether an order of a queue in the Profesje ended and waits for its report
-// while the queue goes on (work-queue.js).
-const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).some((one) => one.done.length > 0);
 // The build under way in the camp and whether a production building's
 // store is full and waits: the tent in the top bar shows both on a phone,
 // the camp's tab in the menu on a computer.

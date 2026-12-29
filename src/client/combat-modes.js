@@ -26,7 +26,8 @@
 import { squareArt } from './art.js';
 import { $$, fill, h, icon } from './dom.js';
 import { t } from './i18n.js';
-import { activityFinished, isUnlocked, meditationOf, state, unlockInfo } from './state.js';
+import { activityFinished, isUnlocked, state, unlockInfo } from './state.js';
+import { endedOf } from './work-queue.js';
 
 // The board's address.
 export const COMBAT_HUB = '#/walki';
@@ -61,12 +62,12 @@ function edgeLock(full = false) {
 // exploration's report to claim, a Skrzynia Bossa to open
 // (state.worldBossChests, from GET /api/character and the World Boss's
 // answers) and a Kultywacja's report. The Kultywacja's report is the
-// character's or an Awatar's (meditationOf, 26.11.2026): either waits on
-// its tab.
+// character's or an Awatar's (26.11.2026), also of one whose queue of orders
+// went on to something else (work-queue.js): each waits on its tab.
 const MODE_NEWS = {
   explore: () => state.character.activity?.kind === 'hunt' && activityFinished(state.character.activity) && t('raport czeka'),
   'world-boss': () => (state.worldBossChests ?? 0) > 0 && t('czeka do odebrania'),
-  cultivation: () => activityFinished(meditationOf(state.character)?.activity) && t('raport czeka'),
+  cultivation: () => endedOf().some((work) => work.kind === 'cultivation') && t('raport czeka'),
   invasions: () => (state.invasionNews === 'choice' ? t('czeka na Twój wybór') : (state.invasionNews ?? 0) > 0 && t('czeka do odebrania')),
 };
 

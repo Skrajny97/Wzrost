@@ -10,8 +10,8 @@
 // meditation has ended, never on a part still locked; a part whose unlock
 // the deployment lacks left out. An Awatar's Kultywacja ended lights the
 // Kultywacja as the character's does (26.11.2026). The Walka tab lights
-// while any square does, an Awatar's Kultywacja the Walka and not the
-// Profesje (#423, 17.12.2026). A part's
+// while any square does (#423, 17.12.2026), and a Kultywacja ended lights the
+// Profesje too, as an order of the queues (29.12.2026). A part's
 // screen has its name with "Powrót" to the board; until a second part
 // opens, the Walka tab goes straight to the Eksploracja under the Walka's
 // name, and the board's address leads there.
@@ -146,7 +146,7 @@ describe("the Walka's board of squares", () => {
     );
   });
 
-  test("the Walka tab lights while any square does; an Awatar's Kultywacja ended lights the Walka, not the Profesje (#423)", async () => {
+  test("the Walka tab lights while any square does (#423); an Awatar's Kultywacja ended lights the Walka and the Profesje, where its queue is", async () => {
     const layout = await import('../src/client/layout.js');
     page.places.set('#nav-main', [globalThis.document.createElement('nav')]);
     page.places.set('#nav-character', [globalThis.document.createElement('nav')]);
@@ -181,12 +181,15 @@ describe("the Walka's board of squares", () => {
     assert.equal(lit(walka), true);
     assert.equal(walka.getAttribute('aria-label'), 'Walka, czeka do odebrania');
     state.worldBossChests = 0;
-    // The Awatar's Kultywacja ended: the Walka lights, the Profesje not;
-    // its work in a profession ended lights the Profesje alone.
+    // The Awatar's Kultywacja ended: the Walka lights, and the Profesje, where
+    // it is an order of its queue as a work is; its work in a profession
+    // ended lights the Profesje alone.
+    setUp(null, { kind: 'cultivation', endsAt: Date.now() + 60000 });
+    ({ walka, profesje } = tabs());
+    assert.deepEqual([lit(walka), lit(profesje)], [false, false]);
     setUp(null, { kind: 'cultivation', endsAt: Date.now() - 5000 });
     ({ walka, profesje } = tabs());
-    assert.equal(lit(walka), true);
-    assert.equal(lit(profesje), false);
+    assert.deepEqual([lit(walka), lit(profesje)], [true, true]);
     setUp(null, { kind: 'herbs', endsAt: Date.now() - 5000 });
     ({ walka, profesje } = tabs());
     assert.equal(lit(walka), false);
@@ -209,6 +212,16 @@ describe("the Walka's board of squares", () => {
     withAvatars(null, { kind: 'cultivation', endsAt: Date.now() - 5000 });
     assert.equal(door(shown().doors, 'cultivation').dot, 'raport czeka');
     withAvatars({ kind: 'herbs', endsAt: Date.now() - 5000 });
+    assert.equal(door(shown().doors, 'cultivation').dot, null);
+  });
+
+  test("a Kultywacja ended lights the Kultywacja also while the queue it was in goes on to something else (29.12.2026)", () => {
+    state.worldBossChests = 0;
+    character(ALL, { kind: 'herbs', endsAt: Date.now() + 60000 });
+    const queue = (done) => ({ places: 3, workers: [{ worker: 0, done, waiting: [], left: 0 }] });
+    state.character.professions = { avatar: { owned: false, activity: null }, queue: queue([{ id: 1, kind: 'cultivation', endsAt: Date.now() - 5000 }]) };
+    assert.equal(door(shown().doors, 'cultivation').dot, 'raport czeka');
+    state.character.professions.queue = queue([{ id: 1, kind: 'herbs', endsAt: Date.now() - 5000 }]);
     assert.equal(door(shown().doors, 'cultivation').dot, null);
   });
 

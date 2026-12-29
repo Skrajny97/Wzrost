@@ -1,7 +1,8 @@
 // The player's requests to the queues of orders in the Profesje
 // (work-orders.js keeps them, src/engine/work-orders.js has the rules). An
-// order is added by the profession's own start with `queue` in its request
-// (requireWorker in characters.js). Here: an order taken out of the queue,
+// order is added by the profession's own start, or the Kultywacja's
+// (cultivation.js), with `queue` in its request (requireWorker in
+// characters.js). Here: an order taken out of the queue,
 // a queue that stands going on, everything that ended collected at once with
 // its one mini-game, and more places bought for Punkty Systemu.
 

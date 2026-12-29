@@ -214,24 +214,27 @@ export function cultivationMinutes(content) {
  * after it, and the Kultywacja's XP with its level after it. With `share`
  * below 1 the same for an Awatar Systemu meditating (cultivationKept): its
  * share of the character XP, at that pace to the class (`rate`,
- * `minutes`), and the Kultywacja's XP whole.
+ * `minutes`), and the Kultywacja's XP whole. `paceLevel`: the Kultywacja's
+ * level its XP is counted at, where `character` and `progress` are as other
+ * Kultywacje, not claimed yet, will leave them (a queue's, work-orders.js).
  * @param {Levels} character
  * @param {Progress} progress
  * @param {number[]} durations
  * @param {Content} content
  * @param {number} [share]
+ * @param {number} [paceLevel]
  */
-export function cultivationPlan(character, progress, durations, content, share = 1) {
+export function cultivationPlan(character, progress, durations, content, share = 1, paceLevel = progress.level) {
   const { level, xp, classLevel } = character;
   const area = newestArea(classLevel, content);
-  const rate = cultivationRate(classLevel, content, progress.level);
+  const rate = cultivationRate(classLevel, content, paceLevel);
   const cap = xpToLevel(level, xp, classLevel, content);
   const { maxLevel } = content.balance.progression;
   const toNext = (/** @type {number} */ at) => xpToNext(at, content);
   return {
     open: cap > 0,
     possible: cap > 0 || progress.level < content.balance.cultivation.maxLevel,
-    factor: content.balance.cultivation.xpFactor * cultivationMeditation(progress.level, content),
+    factor: content.balance.cultivation.xpFactor * cultivationMeditation(paceLevel, content),
     area: { id: area.id, name: area.name },
     share,
     rate: Math.round(rate * share),

@@ -22,7 +22,7 @@ describe('the queue of orders in the engine', () => {
   test('each order begins as the one before it ends, however late anyone looks', () => {
     const queue = [order('second', 30), order('third', 60)];
     // The work goes on: nothing moves.
-    assert.deepEqual(chainWorks(work(0, 10), queue, 9 * MINUTE), { done: [], running: work(0, 10), waiting: queue });
+    assert.deepEqual(chainWorks(work(0, 10), queue, 9 * MINUTE), { done: [], running: work(0, 10), waiting: queue, gone: [] });
     // The first ended 5 minutes ago.
     const second = chainWorks(work(0, 10), queue, 15 * MINUTE);
     assert.deepEqual(second.done.map((one) => one.id), ['first']);
@@ -40,12 +40,24 @@ describe('the queue of orders in the engine', () => {
   test('an order never begins before it was added, and a queue with no work under way stands', () => {
     const late = chainWorks(work(0, 10), [order('late', 30, 50 * MINUTE)], 55 * MINUTE);
     assert.equal(late.running.startedAt, 50 * MINUTE);
-    assert.deepEqual(chainWorks(null, [order('waits', 30)], 24 * HOUR), { done: [], running: null, waiting: [order('waits', 30)] });
+    assert.deepEqual(chainWorks(null, [order('waits', 30)], 24 * HOUR), { done: [], running: null, waiting: [order('waits', 30)], gone: [] });
     assert.deepEqual(plannedTimes(10 * MINUTE, [order('a', 30), order('b', 60)]), [
       { startedAt: 10 * MINUTE, endsAt: 40 * MINUTE },
       { startedAt: 40 * MINUTE, endsAt: 100 * MINUTE },
     ]);
     assert.deepEqual(plannedTimes(null, [order('a', 30)]), [null]);
+  });
+
+  test('an order that can no longer go on as its turn comes leaves the queue, and the next begins in its place', () => {
+    const goes = (one) => !one.id.startsWith('useless');
+    const queue = [order('useless', 30), order('second', 60), order('useless too', 30)];
+    // Till its turn it waits, and so does the one behind the work under way.
+    assert.deepEqual(chainWorks(work(0, 10), queue, 9 * MINUTE, goes).gone, []);
+    const next = chainWorks(work(0, 10), queue, 15 * MINUTE, goes);
+    assert.deepEqual([next.running.id, next.running.startedAt, next.gone.map((one) => one.id), next.waiting.map((one) => one.id)], ['second', 10 * MINUTE, ['useless'], ['useless too']]);
+    // With nothing after it, the last work waits for its report where it is.
+    const last = chainWorks(next.running, next.waiting, 24 * HOUR, goes);
+    assert.deepEqual([last.done, last.running, last.gone.map((one) => one.id), last.waiting], [[], next.running, ['useless too'], []]);
   });
 
   // The author, 22.12.2026, on a player's idea: „mądre z tym ograniczeniem

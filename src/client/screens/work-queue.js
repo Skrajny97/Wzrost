@@ -5,13 +5,16 @@
 // work, what of, how much. What is chosen stays in the forms' last choices
 // (work-parts.js), so the professions' own screens and the queue remember
 // the same. „Co oprawić?” is the Oprawianie's own figure (setting-form.js),
-// „Co posiać?” the Systemowe Pole's own board (farm-field.js).
+// „Co posiać?” the Systemowe Pole's own board (farm-field.js). A Kultywacja
+// stands among the works too (29.12.2026), with its scene and the choice of its
+// time as on its own card (cultivation.js), for a character that has it open.
 
-import { classSprite, goldArt, itemSprite, navArt, scrollArt, squareArt, timePointsArt } from '../art.js';
+import { classSprite, goldArt, itemSprite, navArt, scrollArt, timePointsArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { atHand, chestTold, inChest, withChest } from '../chest-goods.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
 import { pantryTitle, stockStrip, tierLine } from '../craft-tiles.js';
+import { cultivationFoot, cultivationGains, cultivationPlanOf, keepLength, mayMeditate, startLength } from '../cultivation.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { farmExpected, farmField } from '../farm-field.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
@@ -65,7 +68,10 @@ import {
   collectBox,
   doingText,
   gainRow,
+  jobArt,
   jobOf,
+  meditatorOf,
+  minutesLeftFor,
   placeOf,
   professionOf,
   queueHash,
@@ -193,7 +199,7 @@ export function mountWorkQueue(container, { params, navigate }) {
   // How long the order takes, one piece of it too (`each`), and when it begins; under it what it
   // brings its profession.
   const timeRow = (minutes, each = null) => [
-    h('p', { class: 'wq-row' }, h('span', {}, t('Potrwa {time}', { time: formatMinutes(spanMinutes(minutes)) }), each !== null && h('small', { text: t('po {time} na sztukę', { time: formatMinutes(spanMinutes(workMinutes(1, each))) }) })), h('b', { text: startText(number) })),
+    h('p', { class: 'wq-row' }, h('span', {}, t('Potrwa {time}', { time: formatMinutes(spanMinutes(minutes, job)) }), each !== null && h('small', { text: t('po {time} na sztukę', { time: formatMinutes(spanMinutes(workMinutes(1, each))) }) })), h('b', { text: startText(number) })),
     gainRow(professionOf(job), minutes),
   ];
   const small = (text) => text && h('p', { class: 'muted small', text });
@@ -229,12 +235,11 @@ export function mountWorkQueue(container, { params, navigate }) {
   }
 
   // How long an order for this queue may last yet, in minutes of work.
-  const minutesLeft = () => {
-    const worker = workerState(number);
-    if (!worker.queued) return Infinity;
-    return Math.floor(worker.left / 60000 / (1 - (character().professions.haste ?? 0)) + 1e-6);
+  const minutesLeft = () => minutesLeftFor(number, job);
+  const tooLong = () => {
+    const { hours } = character().professions.queue;
+    return h('p', { class: 'herb-room herb-room--full', text: job.id === 'cultivation' ? t('Cała kolejka może trwać najwyżej {hours} h. Kultywacja już się nie zmieści.', { hours }) : t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours }) });
   };
-  const tooLong = () => h('p', { class: 'herb-room herb-room--full', text: t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) });
   // The most of a work of `each` minutes a piece that fits there.
   function mostInQueue(most, each) {
     const left = minutesLeft();
@@ -279,7 +284,8 @@ export function mountWorkQueue(container, { params, navigate }) {
   // and „Przerwij” beside it.
   function runningCard(work, index) {
     const avatar = workerAvatar(number);
-    const scene = workScene(work.profession, work, { avatar: Boolean(avatar) });
+    const profession = professionOf(jobOf(work));
+    const scene = workScene(profession, work, { avatar: Boolean(avatar) });
     const stage = scene?.element.querySelector('.scene-stage');
     const shelf = scene?.element.querySelector('.scene-shelf');
     const countdown = h('p', { class: 'countdown', 'aria-live': 'off' });
@@ -299,7 +305,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       }
     };
     ticks.push(tick);
-    const place = placeOf(work.profession);
+    const place = placeOf(profession);
     return h(
       'section',
       { class: 'card wq-run', 'aria-label': t(jobOf(work).name) },
@@ -335,8 +341,9 @@ export function mountWorkQueue(container, { params, navigate }) {
   // The first of the works ready to collect, with nothing under way: its
   // scene still, and the button for all.
   function endedCard(work) {
-    const place = placeOf(work.profession);
-    const scene = workScene(work.profession, work, { avatar: number > 0 });
+    const profession = professionOf(jobOf(work));
+    const place = placeOf(profession);
+    const scene = workScene(profession, work, { avatar: number > 0 });
     scene?.update(1);
     return h(
       'section',
@@ -353,8 +360,8 @@ export function mountWorkQueue(container, { params, navigate }) {
   }
   const endedRow = (work) => h('div', { class: 'wq-more wq-more--done' }, h('span', { class: 'wq-check wq-check--in' }, icon('check', { size: 16 })), h('span', {}, h('strong', { text: t(jobOf(work).name) }), h('small', { text: workText(work) })), h('b', { text: t('gotowe') }));
 
-  // Orders waiting with nothing to go on after: the character came back
-  // from its work, or an Awatar meditated.
+  // Orders waiting with nothing to go on after: the character was called
+  // back from its work.
   const standsCard = () =>
     h(
       'section',
@@ -364,7 +371,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     );
 
   function orderTile(order, index, done) {
-    const art = squareArt(`professions-${professionOf(jobOf(order))}`);
+    const art = jobArt(jobOf(order));
     const time = done ? t('gotowe') : order.startedAt === null ? t('potrwa {time}', { time: formatMinutes(Math.ceil(order.span / 60000)) }) : t('od {from} do {to}', { from: clock(order.startedAt), to: clock(order.endsAt) });
     const body = [
       h('span', { class: 'wq-scene', vars: art ? { '--scene': `url("${art}")` } : {} }, h('span', { class: 'wq-number' }, done ? icon('check', { size: 15 }) : String(index + 1)), h('span', { class: 'wq-thing' }, workArt(order))),
@@ -502,17 +509,50 @@ export function mountWorkQueue(container, { params, navigate }) {
         { class: 'wq-picks wq-picks--jobs' },
         JOBS.map((one) => {
           const profession = list.find((each) => each.id === professionOf(one));
-          if (!profession || profession.soon) return null;
-          const art = squareArt(`professions-${professionOf(one)}`);
+          const cultivation = one.id === 'cultivation';
+          if (cultivation ? !character().cultivation : !profession || profession.soon) return null;
+          // Why it is no work for now: its level, or who has the one Kultywacja.
+          const shut = cultivation ? hasIt() : profession.locked && t('od poz. {level}', { level: profession.unlockLevel });
+          const art = jobArt(one);
           const body = [
-            h('span', { class: 'wq-job-art', vars: art ? { '--scene': `url("${art}")` } : {} }, one.id === 'setting' && h('span', { class: 'wq-gem' }, mineralIcon('sapphire')), profession.locked && icon('lock', { size: 24 })),
+            h('span', { class: 'wq-job-art', vars: art ? { '--scene': `url("${art}")` } : {} }, one.id === 'setting' && h('span', { class: 'wq-gem' }, mineralIcon('sapphire')), shut && icon('lock', { size: 24 })),
             h('strong', { text: t(one.name) }),
-            profession.locked && h('small', { text: t('od poz. {level}', { level: profession.unlockLevel }) }),
+            shut && h('small', { text: shut }),
           ];
-          return profession.locked ? h('span', { class: 'wq-job wq-pick--off' }, body) : h('a', { class: 'wq-job', href: queueHash(number, one.slug), 'data-job': one.id }, body);
+          return shut ? h('span', { class: 'wq-job wq-pick--off' }, body) : h('a', { class: 'wq-job', href: queueHash(number, one.slug), 'data-job': one.id }, body);
         }),
       ),
     );
+  }
+
+  // Another one has a Kultywacja, so this one cannot take any: who, in a few words.
+  function hasIt() {
+    const other = meditatorOf();
+    if (other === null || other === number) return null;
+    return [t('ma ją już postać'), t('ma ją już Awatar'), t('ma ją już Drugi Awatar')][other];
+  }
+
+  // --- The Kultywacja -------------------------------------------------------
+
+  function showCultivation() {
+    const plan = cultivationPlanOf(number);
+    const every = plan.lengths.map((length) => length.minutes);
+    if (!plan.possible) {
+      return step(t('Jak długo?'), queueHash(number, NEW), orderCard(null, h('p', { class: 'wq-about', text: t('Twoja postać dogoniła klasę, a Kultywacja ma najwyższy poziom: medytacja nic teraz nie da.') })), cultivationFoot(plan));
+    }
+    return timeStep({
+      back: queueHash(number, NEW),
+      art: null,
+      allowed: every,
+      // As long as chosen last, or as the queue still has room for.
+      choice: { minutes: Math.min(startLength(plan), allowedMinutes(every).at(-1) ?? 0) },
+      keep: keepLength,
+      title: 'Czas Kultywacji',
+      facts: (minutes) => cultivationGains(plan, minutes),
+      begin: (minutes) => t('Medytuj · {time}', { time: formatMinutes(minutes) }),
+      foot: cultivationFoot(plan),
+      send: (minutes) => add('/api/cultivation', { minutes }),
+    });
   }
 
   // --- Potions and dishes --------------------------------------------------
@@ -723,13 +763,16 @@ export function mountWorkQueue(container, { params, navigate }) {
 
   // The last step of a work by time: a slider of the times the queue still
   // has room for, what it should bring (again once the Skrzynia Konta's goods
-  // of the kind `kept` are told), and the button.
-  function timeStep({ back, art, allowed: every, choice, key, title, facts, kept = null, notes = [], foot = null, send }) {
+  // of the kind `kept` are told), and the button. The time chosen goes into the
+  // form's last choice (`key`), or as `keep` has it; `begin`: the button's words
+  // for one that begins at once, where it has its own.
+  function timeStep({ back, art, allowed: every, choice, key, keep = (minutes) => saveChoice(key, { ...loadChoice(key), minutes }), title, facts, kept = null, notes = [], foot = null, begin = null, send }) {
     const allowed = allowedMinutes(every);
     const usual = allowed.indexOf(choice.minutes) === -1 ? Math.max(0, allowed.indexOf(60)) : allowed.indexOf(choice.minutes);
     if (allowed.length === 0) return step(t('Jak długo?'), back, orderCard(art, tooLong()), foot);
     let minutes = allowed[usual];
     const below = h('div', { class: 'wq-facts' });
+    const button = addButton();
     const picker = minutesPicker(
       allowed,
       usual,
@@ -737,15 +780,15 @@ export function mountWorkQueue(container, { params, navigate }) {
       (next) => {
         minutes = next;
         fill(below, facts(minutes), timeRow(minutes));
+        if (begin && !workerState(number).queued) button.textContent = begin(minutes);
       },
       () => {},
     );
     picker.start();
     if (kept) chestTold([kept], () => fill(below, facts(minutes), timeRow(minutes)));
-    const button = addButton();
     button.addEventListener('click', () =>
       withButton(button, () => {
-        saveChoice(key, { ...loadChoice(key), minutes });
+        keep(minutes);
         return send(minutes);
       }),
     );
@@ -1174,7 +1217,10 @@ export function mountWorkQueue(container, { params, navigate }) {
     const points = reports.reduce((sum, report) => sum + (report.summary?.timePoints ?? 0), 0);
     const level = Math.max(0, ...reports.filter((report) => report.summary?.levelAfter > report.summary?.levelBefore).map((report) => report.summary.levelAfter));
     const levels = new Map();
-    for (const { profession } of reports) if (profession.levelAfter > profession.levelBefore) levels.set(profession.name, profession.levelAfter);
+    for (const { profession } of reports) if (profession?.levelAfter > profession?.levelBefore) levels.set(profession.name, profession.levelAfter);
+    // The Kultywacje: their own XP together, with the level it brought.
+    const grown = reports.flatMap((report) => report.cultivation ?? []);
+    const cultivated = [`+${count(grown.reduce((sum, one) => sum + one.xp, 0))} XP`, grown.at(-1)?.levelAfter > grown[0]?.levelBefore && t('poziom {level}', { level: count(grown.at(-1).levelAfter) })].filter(Boolean).join(', ');
     const game = reports.find((report) => report.minigame)?.minigame;
     const shared = reports.find((report) => report.minigame?.bonus?.includes('%') && !['items', 'jewels'].includes(report.kind));
     const line = (label, value) => h('li', {}, h('span', { text: label }), value && h('b', { text: value }));
@@ -1196,6 +1242,7 @@ export function mountWorkQueue(container, { params, navigate }) {
           line(t('XP postaci'), `+${count(xp)}`),
           points > 0 && line(t('Punkty Czasu'), `+${count(points)}`),
           level > 0 && line(t('Postać'), t('poziom {level}', { level: count(level) })),
+          grown.length > 0 && line(t('Kultywacja'), cultivated),
           [...levels].map(([label, value]) => line(label, t('poziom {level}', { level: count(value) }))),
         ),
         h('a', { class: 'button button--system', href: PROFESSIONS_HOME, text: t('Gotowe') }),
@@ -1231,7 +1278,10 @@ export function mountWorkQueue(container, { params, navigate }) {
     if (params.step && (!workerState(number).takes || (!job && params.step !== NEW))) return location.replace(queueHash(number));
     if (!params.step) showQueue();
     else if (params.step === NEW) showJobs();
-    else {
+    else if (job.id === 'cultivation') {
+      if (!mayMeditate(number)) return location.replace(queueHash(number, NEW));
+      showCultivation();
+    } else {
       const profession = character().professions.list.find((one) => one.id === professionOf(job));
       if (!profession || profession.locked || profession.soon) return location.replace(queueHash(number, NEW));
       const [first, second] = steps;
