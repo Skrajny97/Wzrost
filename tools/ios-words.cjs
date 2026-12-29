@@ -4,8 +4,8 @@
 // through a stand-in of the app's own way to the server (native-app.js),
 // marked as the app's. A character in the middle of the game goes to every
 // address the screens lead to, taps every tab, opens every fold, the
-// Ustawienia and the „Co nowego?”, and what it reads there may hold none of
-// those words (ELSEWHERE), in Polish and in English.
+// Ustawienia and the window of the shortcut in the top bar, and what it reads
+// there may hold none of those words (ELSEWHERE), in Polish and in English.
 //
 // Needs the game running locally (npm run dev, or wrangler dev) from this
 // folder and Playwright with its Chromium, as tools/first-steps.cjs:
@@ -85,7 +85,7 @@ function said() {
         quiet = 0;
       }
     }
-    for (const [button, name] of [['.settings-button', 'Ustawienia'], ['.news-button', 'Co nowego?']]) {
+    for (const [button, name] of [['.settings-button', 'Ustawienia'], ['.shortcut-button', 'Skrót na górnym pasku']]) {
       await page.click(button);
       await page.waitForTimeout(900);
       await look(name);

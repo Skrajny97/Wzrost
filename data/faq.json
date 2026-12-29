@@ -435,7 +435,14 @@
       "topic": "other",
       "screen": "news",
       "question": "Gdzie napisać, co myślę o zmianach w grze?",
-      "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz {communityLevel}. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+      "answer": "W „Co nowego?”: stuknij ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz {communityLevel}. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+    },
+    {
+      "id": "top-shortcut",
+      "topic": "other",
+      "screen": "settings",
+      "question": "Jak zmienić skrót na górnym pasku?",
+      "answer": "Przytrzymaj przez chwilę ikonę skrótu obok zębatki i wybierz inne miejsce. Na komputerze możesz też kliknąć ją prawym przyciskiem myszy. To samo okno otworzysz w Ustawieniach, przy „Skrót na górnym pasku”.\nDo wyboru masz miejsca, które Twoja postać już odblokowała. Każda postać ma własny skrót, na każdym urządzeniu osobny."
     },
     {
       "id": "oak",
