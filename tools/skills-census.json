@@ -2,8 +2,11 @@
  "base": {},
  "own": [
   {
-   "name": ".30",
+   "name": "20 .3",
    "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 20
+    },
     "all-seeing": {
      "skill:destiny.cooldown": 20,
      "skill:destiny.miracle": [
@@ -14,36 +17,67 @@
    }
   },
   {
-   "name": ".25",
+   "name": "22 .45",
    "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 22
+    },
     "all-seeing": {
-     "skill:destiny.cooldown": 20,
+     "skill:destiny.cooldown": 22,
      "skill:destiny.miracle": [
-      0.1389,
-      0.25
+      0.25,
+      0.45
      ]
     }
    }
   },
   {
-   "name": ".20",
+   "name": "24 .45",
    "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 24
+    },
     "all-seeing": {
-     "skill:destiny.cooldown": 20,
+     "skill:destiny.cooldown": 24,
      "skill:destiny.miracle": [
-      0.1111,
-      0.2
+      0.25,
+      0.45
+     ]
+    }
+   }
+  },
+  {
+   "name": "28 .45",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 28
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 28,
+     "skill:destiny.miracle": [
+      0.25,
+      0.45
+     ]
+    }
+   }
+  },
+  {
+   "name": "32 .45",
+   "forms": {
+    "seer": {
+     "skill:fate-reversal.cooldown": 32
+    },
+    "all-seeing": {
+     "skill:destiny.cooldown": 32,
+     "skill:destiny.miracle": [
+      0.25,
+      0.45
      ]
     }
    }
   }
  ],
- "all": [
-  {
-   "name": "po",
-   "set": {}
-  }
- ],
+ "all": [],
  "watch": [
   "class:warrior",
   "class:archer",

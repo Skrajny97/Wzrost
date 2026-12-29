@@ -128,45 +128,60 @@
    "set": {}
   },
   {
-   "name": "d1",
+   "name": "c24",
    "on": "calosc",
    "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 24
+     }
+    },
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 20,
+      "skill:destiny.cooldown": 24,
       "skill:destiny.miracle": [
-       0.1389,
-       0.25
+       0.25,
+       0.45
       ]
      }
     }
    }
   },
   {
-   "name": "d2",
+   "name": "c28",
    "on": "calosc",
    "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 28
+     }
+    },
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 20,
+      "skill:destiny.cooldown": 28,
       "skill:destiny.miracle": [
-       0.1111,
-       0.2
+       0.25,
+       0.45
       ]
      }
     }
    }
   },
   {
-   "name": "d3",
+   "name": "c22",
    "on": "calosc",
    "own": {
+    "seer": {
+     "set": {
+      "skill:fate-reversal.cooldown": 22
+     }
+    },
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 18,
+      "skill:destiny.cooldown": 22,
       "skill:destiny.miracle": [
-       0.1389,
-       0.25
+       0.25,
+       0.45
       ]
      }
     }
