@@ -38,7 +38,7 @@ export const PLOT_HEIGHT = 75;
 // With the Osada the board grows taller, as the Osada's does (the author:
 // "253 A, ale bedzie trzeba chyba planszę obozu rozbudować, żeby gdzies te
 // Kwatery zmieścić"): a band of glade TALL_BAND high lies across it at
-// TALL_CUT, below the row of the Magazyn and the Kopalnia, and all below it
+// TALL_CUT, below the third row (`c`, placesOf), and all below it
 // moves down. The ground's pictures have the same band drawn in
 // (board-tall/camp-<look>).
 const TALL_CUT = 370;
@@ -71,76 +71,66 @@ export const courtyardY = (y, tall) => (homely(tall) ? y + HOME_BAND : y);
 const movePoints = (points, move) => points.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${move(Number(y))}`);
 const stretchPoints = (points, tall) => (tall ? movePoints(points, (y) => stretchY(y, tall)) : points);
 
-// Rows of plots 92 apart: a name hangs below its plot, and the narrator's
-// ring stands 6 off the plot it lights. The campfire is the middle of the
-// camp, the Kowadło above it, and the road out runs down from it to the gap
-// in the fence and the gate of the palisade.
-export const CAMP_PLOTS = {
-  sawmill: { x: 88, y: 140 },
-  anvil: { x: 184, y: 132 },
-  quarry: { x: 280, y: 140 },
-  'midas-lake': { x: 86, y: 232 },
-  campfire: { x: 184, y: 246 },
-  'scrap-bench': { x: 282, y: 236 },
-  'loot-shed': { x: 88, y: 326 },
-  mine: { x: 278, y: 326 },
-  // Left of the road out, clear of the trees at the glade's lower edge.
-  'craft-table': { x: 118, y: 418 },
+// The places of a board, row by row from the top, 92 apart: a name hangs below its
+// plot, and the narrator's ring stands 6 off the plot it lights. The campfire (`b2`) is
+// the middle of the camp, and the road out runs down from it to the gap in the fence and
+// the gate of the palisade, with a place at either side of its end (`gate1`, clear of the
+// trees at the glade's lower edge, and `gate2`, on the open grass at the end of its path in
+// every look of the ground: further right, the forest of the first look reaches the glade).
+// The row `d` lies in the Osada's band and `e` in the Chata's; with a Chata on the board it
+// stands at the right of the former, larger than the others (`scale`), as the house outgrows
+// every other building. `f` to `h3` are the Warownia's, the middle ones a little higher so
+// that the long names below them stand apart.
+const placesOf = (tall) => {
+  const court = (x, y) => ({ x, y: courtyardY(y, tall) });
+  return {
+    a1: { x: 88, y: 140 },
+    a2: { x: 184, y: 132 },
+    a3: { x: 280, y: 140 },
+    b1: { x: 86, y: 232 },
+    b2: { x: 184, y: 246 },
+    b3: { x: 282, y: 236 },
+    c1: { x: 88, y: 326 },
+    c3: { x: 278, y: 326 },
+    d1: { x: 96, y: 418 },
+    d3: homely(tall) ? { x: 252, y: 427, scale: 1.25 } : { x: 266, y: 418 },
+    e1: { x: 96, y: 519 },
+    e3: { x: 266, y: 527 },
+    f1: court(88, 516),
+    f2: court(184, 496),
+    f3: court(280, 516),
+    g1: court(88, 608),
+    g2: court(184, 588),
+    g3: court(280, 608),
+    gate1: { x: 118, y: stretchY(418, tall) },
+    gate2: walled(tall) ? court(206, 662) : { x: 238, y: stretchY(406, tall) },
+    h3: court(284, 702),
+  };
 };
 
-// The plots in the band of the taller board, for the Osada's buildings.
-const TALL_PLOTS = {
-  // The Kwatery, where the companions hired in the Karczma sleep, below the
-  // Magazyn.
-  quarters: { x: 96, y: 418 },
+// What stands in each of them, on each board: at the top, in reach without scrolling, what
+// one comes to the camp to tap, and lower what works by itself (a player and the author,
+// 29.12.2026; DECISIONS.md, „Obóz: na górze to, w co się klika”). The lowest board, without
+// the Osada, shows it all at once, so its chest stays by the gate. No building: the Skrzynia
+// Konta and the Kamień węgielny Warowni.
+const CAMP_TOP = { 'craft-table': 'a1', chest: 'a2', anvil: 'a3', 'scrap-bench': 'b1', campfire: 'b2', quarters: 'b3', sawmill: 'c1', quarry: 'c3', mine: 'd1' };
+const FORTRESS_TOP = { 'training-yard': 'a1', chest: 'a2', 'system-altar': 'a3', greenhouse: 'b1', campfire: 'b2', armory: 'b3', quarters: 'c1', watchtower: 'c3', 'craft-table': 'd1' };
+const STANDING = {
+  low: { 'craft-table': 'a1', anvil: 'a2', 'scrap-bench': 'a3', sawmill: 'b1', campfire: 'b2', quarry: 'b3', mine: 'c1', 'loot-shed': 'c3', 'midas-lake': 'gate1', chest: 'gate2' },
+  tall: { ...CAMP_TOP, 'loot-shed': 'd3', 'midas-lake': 'gate1', cornerstone: 'gate2' },
+  home: { ...CAMP_TOP, house: 'd3', 'midas-lake': 'e1', 'loot-shed': 'e3', cornerstone: 'gate2' },
+  fortress: { ...FORTRESS_TOP, anvil: 'd3', 'scrap-bench': 'f1', 'trophy-hall': 'f2', 'midas-lake': 'f3', quarry: 'g1', sawmill: 'g2', mine: 'g3', 'loot-shed': 'gate1', cornerstone: 'gate2', shrine: 'h3' },
+  'fortress-home': { ...FORTRESS_TOP, house: 'd3', 'scrap-bench': 'e1', anvil: 'e3', 'midas-lake': 'f1', cornerstone: 'f2', sawmill: 'f3', quarry: 'g1', 'trophy-hall': 'g2', mine: 'g3', 'loot-shed': 'gate1', shrine: 'h3' },
 };
+const standingOn = (tall) => STANDING[tall === true ? 'tall' : tall || 'low'];
 
-// The plots of the Warownia's buildings in its two bands, three in a row
-// like the camp's top rows: the Ołtarz Systemu in the middle of the
-// courtyard and the Strażnica over the road from the gate below it, both a
-// little higher than the buildings beside them so that the long names below
-// them stand apart; the Kapliczka, the shrine by the gate, right of the
-// road in the row by the bottom gate, the Skrzynia Konta between it and the
-// road (screens/camp.js).
-const FORTRESS_PLOTS = {
-  'training-yard': { x: 88, y: 516 },
-  'system-altar': { x: 184, y: 496 },
-  armory: { x: 280, y: 516 },
-  'trophy-hall': { x: 88, y: 608 },
-  watchtower: { x: 184, y: 588 },
-  greenhouse: { x: 280, y: 608 },
-  shrine: { x: 284, y: 702 },
+// The plots of the buildings on a board, and the places of what is no building there.
+export const campPlots = (tall) => {
+  const places = placesOf(tall);
+  return Object.fromEntries(Object.entries(standingOn(tall)).flatMap(([id, place]) => (['chest', 'cornerstone'].includes(id) ? [] : [[id, places[place]]])));
 };
-
-// The Chata's plot, by the road in the band of its own, across it from the Kwatery:
-// larger than the others (`scale`), as the house outgrows every other building.
-const HOME_PLOTS = {
-  house: { x: 255, y: 519, scale: 1.25 },
-};
-
-// The plots on the board, the taller one with the Osada and the Warownia's.
-const movedPlots = (plots, move) => Object.fromEntries(Object.entries(plots).map(([id, spot]) => [id, { ...spot, y: move(spot.y) }]));
-export const campPlots = (tall) =>
-  tall
-    ? {
-        ...movedPlots(CAMP_PLOTS, (y) => stretchY(y, tall)),
-        ...TALL_PLOTS,
-        ...(walled(tall) && movedPlots(FORTRESS_PLOTS, (y) => courtyardY(y, tall))),
-        ...(homely(tall) && HOME_PLOTS),
-      }
-    : CAMP_PLOTS;
-
-// What stands there and is no building, in the board's units. The Skrzynia Konta by
-// the road out, across it from the Stół rozbiórki; on the taller board it moves down
-// with the plots below the Osada's band. It stands on the open grass at the end of
-// its path in every look of the ground: further right, the forest of the first look
-// reaches the glade (the author: "Tu gdzie Skrzynia Konta jest to brzydko wygląda
-// jeszcze"). In the Warownia the Kapliczka stands there, so the chest stands by the
-// road between it and the Strażnica.
-export const chestSpot = (tall) => (walled(tall) ? { x: 206, y: courtyardY(662, tall) } : { x: 238, y: stretchY(406, tall) });
-// The Kamień węgielny Warowni on the board with the Osada, in its band across the
-// road from the Kwatery (the author's "435 A").
-export const CORNERSTONE_SPOT = { x: 266, y: 418 };
+export const chestSpot = (tall) => placesOf(tall)[standingOn(tall).chest];
+export const cornerstoneSpot = (tall) => placesOf(tall)[standingOn(tall).cornerstone];
 
 // The size of a building's drawing at a level.
 // The fourth look at level 20, which only the resource buildings reach, in
@@ -538,8 +528,8 @@ const BOULDERS = [[318, 38, 14], [342, 60, 10], [296, 30, 8], [244, 42, 9], [232
 // The paths from the campfire to the plots: a dark edge and a lighter middle.
 // The road out runs from the fire down to the gap in the fence and the gate
 // of the palisade at the bottom; the paths below the band move down with
-// their plots on the taller board, and the Kwatery's and the Kamień
-// węgielny's leave the road in the band.
+// their places on the taller board, and those of the row in the band (`d`,
+// placesOf) leave the road there.
 const PATHS = [
   'M182 545 Q174 480 184 280',
   'M184 228 Q182 202 184 178',
@@ -549,22 +539,30 @@ const PATHS = [
   'M206 252 Q236 248 246 246',
   'M180 330 Q152 330 128 336',
   'M188 330 Q214 330 238 336',
-  'M180 424 Q164 424 150 428',
 ].join(' ');
-// To the Skrzynia Konta (screens/camp.js), ending under the chest; in the
-// Warownia the chest stands by the road itself.
-const CHEST_PATH = ' M188 410 Q210 410 234 412';
-const TALL_PATHS = ' M180 424 Q156 424 134 428 M188 424 Q212 424 230 428';
-// In the Warownia the road from the gate runs on through the Strażnica's
-// gateway and past the Ołtarz Systemu, and a path leaves it for each
-// building beside them and for the Kapliczka.
+// To the places at either side of the road's end, where something stands there;
+// in the Warownia the right one lies by the road itself.
+const GATE_PATHS = { gate1: ' M180 424 Q164 424 150 428', gate2: ' M188 410 Q210 410 234 412' };
+const TALL_PATHS = ' M180 424 Q156 424 134 428';
+const RIGHT_PATH = ' M188 424 Q212 424 230 428';
+// In the Warownia the road from the gate runs on past what stands in the middle of
+// its courtyard, and a path leaves it for each building beside them and for the
+// Kapliczka.
 const FORTRESS_PATHS = ' M176 524 Q152 524 128 530 M192 524 Q216 524 240 530 M176 616 Q152 616 128 622 M192 616 Q216 616 240 622 M190 718 Q222 718 246 720';
-// To the steps of the Chata's porch.
-const HOME_PATH = ' M186 548 Q202 548 218 556';
+// To the steps of the Chata's porch, and to the two places in its band.
+const HOME_PATH = ' M186 456 Q202 456 215 464 M180 525 Q156 525 134 529 M188 533 Q212 533 230 537';
 // `gateX`: where the road from the bottom starts, the middle of the gate of
 // the board's picture (GATES).
-const boardPaths = (tall, gateX = 182) =>
-  `${stretchPoints(gateX === 182 ? PATHS : PATHS.replace('M182 545', `M${gateX} 545`), tall)}${walled(tall) ? movePoints(FORTRESS_PATHS, (y) => courtyardY(y, tall)) : stretchPoints(CHEST_PATH, tall)}${tall ? TALL_PATHS : ''}${homely(tall) ? HOME_PATH : ''}`;
+const boardPaths = (tall, gateX = 182) => {
+  const taken = Object.values(standingOn(tall));
+  const gates = Object.entries(GATE_PATHS).filter(([place]) => taken.includes(place) && !(walled(tall) && place === 'gate2'));
+  return [
+    stretchPoints(`${gateX === 182 ? PATHS : PATHS.replace('M182 545', `M${gateX} 545`)}${gates.map(([, path]) => path).join('')}`, tall),
+    walled(tall) && movePoints(FORTRESS_PATHS, (y) => courtyardY(y, tall)),
+    tall && TALL_PATHS,
+    tall && (homely(tall) ? HOME_PATH : RIGHT_PATH),
+  ].filter(Boolean).join('');
+};
 const paths = (edge, middle, extra = '', tall = false, gateX = 182) => {
   const d = boardPaths(tall, gateX);
   return `<g fill="none" stroke-linecap="round"${extra}><path d="${d}" stroke="${edge}" stroke-width="16"></path><path d="${d}" stroke="${middle}" stroke-width="10"></path></g>`;
@@ -685,8 +683,8 @@ function board(level, tall, winter = false, style = null) {
 // the fire (the author, 1.12.2026: „zostaje ona z nim na zawsze”), and
 // those sold for Punkty Systemu (#292) in the places found free on every
 // board, at every look of the buildings: the lanterns on both sides of the
-// road below the campfire, by the side paths to the Magazyn and the
-// Kopalnia, by the fence beside the Stół rozbiórki and right of the road.
+// road below the campfire, by the side paths of the row under it, by the
+// fence at the bottom left and right of the road.
 // In the winter look (`winter`, 1044.3, Szczodre Gody) the string carries
 // lights, twinkling one after another (styles.css, .camp-light; still with
 // the game's calm look, motion.js), with or without the podłaźniczka;
@@ -703,7 +701,8 @@ const LIGHT_COLORS = ['#ffd56b', '#ff7a5c', '#8ee6a8', '#8cc4ff'];
 // of the board stands close above or below it, so that it reaches no
 // further under the name than before. On the Warownia's
 // board a place that would stand on its buildings moves up into the
-// Osada's band, beside the road (`fortress`, in that board's own units).
+// Osada's band, beside the road, and with the Chata there into the band
+// below it (`fortress`, `fortress-home`, in those boards' own units).
 // `poles`: where the string hangs and its two poles stand; `pole` and
 // `string`, how they are drawn.
 const DECORATION_LOOKS = {
@@ -715,7 +714,7 @@ const DECORATION_LOOKS = {
       west: { x: 155, y: 358, size: 28 },
       east: { x: 211, y: 358, size: 28 },
       fence: { x: 57, y: 420, size: 30 },
-      right: { x: 290, y: 398, size: 32, grow: 'down', fortress: { x: 207, y: 400 } },
+      right: { x: 290, y: 398, size: 32, grow: 'down', fortress: { x: 207, y: 400 }, 'fortress-home': { x: 160, y: 497 } },
     },
     poles: { left: 146, right: 222, top: 206, sag: 224, ground: 276 },
     pole: { color: WOOD, width: 2.2, edge: null, cap: null },
@@ -724,20 +723,18 @@ const DECORATION_LOOKS = {
   // The camp of the future (#292; the author, 1726: „musisz zmienić
   // rozmieszczenie ozdób w nim”): its floor of steel leaves free the square
   // before the reactor, the two yards by the road below the branch to the
-  // Magazyn and the Kopalnia, the floor above the reactor, the corner left
-  // of the Stół rozbiórki, the strip along the south wall right of the road
-  // and, along the north wall, the floor between the Tartak and the Kowadło
-  // and between the Kowadło and the Kamieniołom. The lanterns light the
+  // third row, the floor above the reactor, the corner at the bottom left,
+  // the strip along the south wall right of the road and, along the north
+  // wall, the floor between the three of the top row. The lanterns light the
   // square on both sides of the road; the string hangs on two steel poles
   // over the road below the branch, every part of it above TALL_CUT, so
   // that it keeps its height on the taller boards; the snopek stands above
   // the reactor, right of the road; the flower bed stands by the south
   // wall, right of the road; and, where the author marked them on the board
   // (13.12.2026: „trzeba zmienić miejsce tak jak zaznaczyłem”), the well or
-  // the System's crystal stands by the north wall between the Tartak and
-  // the Kowadło, and the sleigh or the Światowid between the Kowadło and
-  // the Kamieniołom: above TALL_CUT, so in the same place on every board,
-  // the Osada's and the Warownia's too.
+  // the System's crystal stands by the north wall left of the middle of the
+  // top row, and the sleigh or the Światowid right of it: above TALL_CUT, so
+  // in the same place on every board, the Osada's and the Warownia's too.
   future: {
     spots: {
       'fire-string': { at: 0.2, size: 26 },
@@ -792,7 +789,7 @@ export function campTouches(tall, decorations = [], winter = false, style = null
       const at = point(spot.at);
       return [{ glow, src, x: at.x - size / 2, top: at.y - 1, size, turn: false, strung: true }];
     }
-    const own = walled(tall) && spot.fortress ? spot.fortress : null;
+    const own = spot[tall] ?? null;
     const middle = own ? own.y : y(spot.y);
     const xs = spot.pair ?? [own ? own.x : spot.x];
     const top = spot.grow === 'down' ? middle - spot.size / 2 : spot.grow === 'up' ? middle + spot.size / 2 - size : middle - size / 2;
@@ -970,10 +967,11 @@ export const plotArt = (buildingId, state) => svgElement('0 0 100 80', 'camp-plo
 
 // [Chata]
 /** The Chata where it stands on its glade, `house` its level, its look from outside and the look of the whole camp worn (`style`): for the window that picks that look, as houseInCamp (camp-board.js) shows it on the new board. */
-const HOME_YARD = [186, 464, 138, 110];
+const HOME_YARD = [138, 110];
 export function houseOnGlade(campLevel, house, { across, down }) {
-  const [left, top, columns, rows] = HOME_YARD;
-  const { x, y, scale } = HOME_PLOTS.house;
+  const [columns, rows] = HOME_YARD;
+  const { x, y, scale } = campPlots('home').house;
+  const [left, top] = [x - columns / 2, y - rows / 2];
   const [width, height] = [PLOT_WIDTH * scale, PLOT_HEIGHT * scale];
   const plot = `<svg x="${x - width / 2}" y="${y - height / 2}" width="${width}" height="${height}" viewBox="0 0 100 80">${plotMarkup('house', house)}</svg>`;
   const piece = svgElement(`${left} ${top} ${columns} ${rows}`, 'house-on-glade', `${board(campLevel, 'home', false, house.style)}${plot}`);

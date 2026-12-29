@@ -3,7 +3,7 @@
 // since 24.12.2026 the Skrzynia Gildii too (guild-chest.js), going in and out
 // (a player's words: „Przy zabieraniu rzeczy powinna być możliwość
 // zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu
-// zabiera”).
+// zabiera”). The chat's "Do oferty" (offer-window.js) asks so how many to show.
 
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
@@ -35,15 +35,34 @@ export function amountSteps(most, { start = 1, look = '', buttons = 'button butt
 /**
  * The picker for a stack of `most` pieces, all of them at first.
  * @param {number} most
- * @param {{ label: string, onChange?: (count: number) => void }} options
+ * @param {{ label: string, onChange?: (count: number) => void, start?: number, typed?: boolean }} options
  *   `label` names the slider for a screen reader; `onChange` hears of every
- *   choice, the first one too.
+ *   choice, the first one too; `start`: another number to begin with; `typed`:
+ *   the number in a field with the label beside it, to write it in too, as no
+ *   slider stops at 200 of a million (offer-window.js).
  * @returns {{ parts: HTMLElement[], count: () => number }} what goes in the
  *   sheet, and the pieces chosen
  */
-export function amountPick(most, { label, onChange = () => {} }) {
-  let count = most;
+export function amountPick(most, { label, onChange = () => {}, start = most, typed = false }) {
+  let count = start;
   const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
+  const field =
+    typed &&
+    h('input', {
+      type: 'number',
+      class: 'trade-number',
+      min: 1,
+      max: most,
+      step: 1,
+      inputmode: 'numeric',
+      // It stays as it is being written, and what is no number of pieces
+      // leaves the last one chosen.
+      onInput: () => {
+        const written = Number(field.value);
+        if (Number.isInteger(written) && written >= 1) set(written, true);
+      },
+      onBlur: () => set(count),
+    });
   const slider = h('input', {
     type: 'range',
     class: 'duration-slider fire-trade-slider',
@@ -58,13 +77,14 @@ export function amountPick(most, { label, onChange = () => {} }) {
   const step = (sign, name) => h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': name, text: sign < 0 ? '−' : '+', onClick: () => set(count + sign) });
   const less = step(-1, t('O sztukę mniej'));
   const more = step(1, t('O sztukę więcej'));
-  function set(next) {
+  function set(next, writing = false) {
     count = Math.min(most, Math.max(1, next));
     const words = t('{count} szt.', { count: formatNumber(count) });
     slider.value = String(count);
     slider.setAttribute('aria-valuetext', words);
     slider.style.setProperty('--fill', `${((count - 1) / Math.max(1, most - 1)) * 100}%`);
     value.textContent = words;
+    if (field && !writing) field.value = String(count);
     less.disabled = count <= 1;
     more.disabled = count >= most;
     onChange(count);
@@ -72,7 +92,9 @@ export function amountPick(most, { label, onChange = () => {} }) {
   set(count);
   return {
     parts: [
-      h('p', { class: 'fire-trade-pick' }, value),
+      field
+        ? h('label', { class: 'trade-field' }, h('span', { class: 'trade-field-label', text: label }), field, h('span', { class: 'muted trade-field-most', text: t('z {max}', { max: formatNumber(most) }) }))
+        : h('p', { class: 'fire-trade-pick' }, value),
       h('div', { class: 'duration-row' }, less, slider, more),
       h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(most) })),
     ],

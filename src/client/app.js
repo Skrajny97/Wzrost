@@ -96,6 +96,7 @@ import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
 import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
+import { shortcutRow } from './shortcut.js';
 import { ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomMost, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
@@ -147,7 +148,8 @@ const ROUTES = [
   // Najazdy (invasions.js), with their rewards a view deeper.
   { pattern: /^#\/najazdy(?:\/(?<part>nagrody))?$/, nav: 'main', tab: 'walka', part: () => 'invasions', mount: mountInvasions },
   { pattern: /^#\/kultywacja$/, nav: 'main', tab: 'walka', part: () => 'cultivation', music: 'cultivation', mount: mountCultivation },
-  { pattern: /^#\/postac$/, nav: 'character', tab: 'equipment', mount: mountCharacter },
+  // The Postać, or it at its Plecak (from the shortcut in the top bar, shortcut.js).
+  { pattern: /^#\/postac(?:\/(?<at>plecak))?$/, nav: 'character', tab: 'equipment', mount: mountCharacter },
   { pattern: /^#\/postac\/statystyki$/, nav: 'character', tab: 'stats', mount: mountStats },
   { pattern: /^#\/postac\/umiejetnosci$/, nav: 'character', tab: 'skills', music: 'skills', mount: mountSkills },
   { pattern: /^#\/postac\/ewolucja$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolution },
@@ -780,7 +782,7 @@ function openGame() {
     // A queue of orders whose work ended goes on (work-queue.js).
     watchWorkQueues(now);
     watchQuests(now);
-    // A new entry of "Co nowego?" lights the scroll's dot (news.js).
+    // A new entry of "Co nowego?" lights the ways to it (news.js).
     watchNews(now);
     // An achievement's reward waiting lights Postać's dot, asked every few
     // minutes (achievements.js).
@@ -1644,6 +1646,8 @@ function openSettings() {
         h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
       ),
       state.character && compactOffered() && exploreViewRow(),
+      // The place on the top bar beside these settings (shortcut.js).
+      state.character && shortcutRow(),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),

@@ -7,7 +7,8 @@ artist's raw drawings, and the plan of where each of them stands
 
 FOLDER (art/references/camp5/board by default) holds the drawings and board.json,
 the artist's plan: the size of the board without the Warownia and with it, the
-middle and the foot of each building (`places`), how many rows higher its first
+middle and the foot of each building (`places`) and of those that stand elsewhere
+once the camp is a Warownia (`stronghold`), how many rows higher its first
 looks stand (`lift`, but not for those in `flat`) and a few of them moved
 (`moved`), the looks (`looks`), the scaffold before each of them (`scaffolds`), the
 decorations' places, where a picture shines (`glows`), which buildings have windows,
@@ -157,8 +158,8 @@ def main():
     skins = {skin: drawn_in(plan, art, skin) for skin in ['own', *plan['skins']]}
     for look, state in STYLES.items():
         art.keep(piece_of(plan, state), None, f'style-{look}', 'painted')
-    # The card of „Stary Obóz” is old-camp-art.py's.
-    art.close(['style-old'])
+    # The cards of „Stary Obóz” and „Stary obóz przyszłości” are old-camp-art.py's.
+    art.close(['style-old', 'style-old-future'])
     lights = plan['winter']['lights']
     lamps = [[lights['x'] + x, lights['y'] + y, colour] for x, y, colour in lights['lamps']]
     named = lambda name: js(name) if '-' in name else name
@@ -179,6 +180,9 @@ def main():
         f"  outside: {js(plan['outside']['looks'])},",
         "  // The lamps on winter's string: the middle of each and its colour.",
         f'  lamps: {js(lamps)},',
+        "  // How far from its place in the camp a building stands in the Warownia, whose own",
+        '  // buildings take the places at the top: [columns, rows].',
+        f"  stronghold: {line({name: [at - was for at, was in zip(place, plan['places'][name])] for name, place in plan['stronghold'].items()})},",
         "  // The camp's own look and each look of the whole camp. `looks`: the boxes of",
         '  // a building [first column, first row, columns, rows, its scaffold], first of',
         '  // its empty place (null: it has none), then of each of its looks; its name lies',

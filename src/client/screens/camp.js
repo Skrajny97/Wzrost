@@ -16,7 +16,7 @@
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
-import { BOARD_WIDTH, CORNERSTONE_SPOT, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, chestSpot, cornerstoneArt, plotArt, withHome } from '../camp-art.js';
+import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, chestSpot, cornerstoneArt, cornerstoneSpot, plotArt, withHome } from '../camp-art.js';
 import { cancelButton, constructionPanel, levelOf, moment, nextLevel, resourceName, runningBuild, underWay, waitingNote } from '../camp-builds.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { costUse, haveText, inChest, withChest } from '../chest-goods.js';
@@ -568,7 +568,6 @@ function mountBoard(container, backHash, apart = null) {
         class: [drawn ? 'camp-plot' : 'camp-chest', lock && 'camp-chest--locked', open === CHEST && 'camp-plot--open'].filter(Boolean).join(' '),
         href: hash,
         'aria-label': lock ? t('Skrzynia Konta, zablokowana do {level}. poziomu postaci', { level: lock.level }) : t('Skrzynia Konta'),
-        // Beside the Magazyn on either board, at the top of the taller one's band.
         style: drawn
           ? {}
           : {
@@ -622,13 +621,14 @@ function mountBoard(container, backHash, apart = null) {
   // The Kamień węgielny Warowni, like a plot: a tap shows how far the camp
   // is from the Warownia.
   function cornerstone() {
+    const spot = cornerstoneSpot(shape());
     return h(
       'div',
       {
         class: 'camp-plot-wrap',
         style: {
-          left: `${((CORNERSTONE_SPOT.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
-          top: `${((CORNERSTONE_SPOT.y - PLOT_HEIGHT / 2) / boardHeight(shape())) * 100}%`,
+          left: `${((spot.x - PLOT_WIDTH / 2) / BOARD_WIDTH) * 100}%`,
+          top: `${((spot.y - PLOT_HEIGHT / 2) / boardHeight(shape())) * 100}%`,
           width: `${(PLOT_WIDTH / BOARD_WIDTH) * 100}%`,
         },
       },

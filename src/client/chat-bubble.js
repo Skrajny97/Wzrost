@@ -13,7 +13,8 @@
 // trzeba gdzieś opcję czatu na główny ekran, może dodatkowo pod ilość
 // graczy online, żeby wskoczył dymek”), which brings it back popping in at
 // its place. It lights when the chat has something new
-// (chat-news.js); the Społeczność tab does not light for the chat any more,
+// (chat-news.js) and while an entry of "Co nowego?" waits, which the Czat's title
+// opens (news.js); the Społeczność tab does not light for the chat any more,
 // which is no part of it (the author: „tylko z zakładki”). It is not there on
 // a computer with the chat's column (side.js), before the narrator has told
 // the chat's rules, on the Czat itself, nor while the narrator points at a
@@ -31,6 +32,7 @@ import { anyMentionNews, chatNews, onChatNews, onPrivateMessage, privateNews, wa
 import { $, h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
+import { newsWaiting, onNewsDot } from './news.js';
 import { isUnlocked, state } from './state.js';
 import { toast } from './ui.js';
 
@@ -139,12 +141,14 @@ function stand() {
 
 function light() {
   const news = chatNews();
+  // A new entry of "Co nowego?" behind the Czat's title.
+  const entry = !news && newsWaiting();
   if (back) {
-    back.classList.toggle('chat-back--news', news);
-    back.setAttribute('aria-label', news ? t('Przywróć kółko czatu, nowe wiadomości') : t('Przywróć kółko czatu'));
+    back.classList.toggle('chat-back--news', news || entry);
+    back.setAttribute('aria-label', news ? t('Przywróć kółko czatu, nowe wiadomości') : entry ? t('Przywróć kółko czatu, nowy wpis w „Co nowego?”') : t('Przywróć kółko czatu'));
   }
   if (!shown) return;
-  shown.button.classList.toggle('chat-bubble--news', news);
+  shown.button.classList.toggle('chat-bubble--news', news || entry);
   // The conversations where a private message waits, on the envelope.
   const letters = privateNews().length;
   shown.mail.hidden = letters === 0;
@@ -153,7 +157,7 @@ function light() {
   const tag = news && anyMentionNews() ? state.content?.chat?.mentions?.texts.news : null;
   shown.button.setAttribute(
     'aria-label',
-    letters > 0 ? t('Czat, prywatne wiadomości czekają: {count}', { count: letters }) : tag ? `${t('Czat')}, ${tag}` : news ? t('Czat, nowe wiadomości') : t('Czat'),
+    letters > 0 ? t('Czat, prywatne wiadomości czekają: {count}', { count: letters }) : tag ? `${t('Czat')}, ${tag}` : news ? t('Czat, nowe wiadomości') : entry ? t('Czat, nowy wpis w „Co nowego?”') : t('Czat'),
   );
 }
 
@@ -347,6 +351,7 @@ export function updateChatBubble() {
 }
 
 onChatNews(light);
+onNewsDot(light);
 onPrivateMessage(showSay);
 window.addEventListener('hashchange', updateChatBubble);
 window.addEventListener('resize', stand);
