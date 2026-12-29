@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'insight' && inputs.what != 'house'
+    if: inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'insight' && inputs.what != 'house'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -151,6 +151,42 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/guards-census.mjs
+
+  # The explorations finished and claimed, from their reports: how many are
+  # lost, to what, and what the game had shown before them; the ones before
+  # 0.8.103 (the creatures on one curve) under the rules of 0.8.102.
+  defeats:
+    if: inputs.what == 'defeats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rules: now
+            times: --reports 2026-12-29T11:57:00Z
+          - rules: '0.8.102'
+            times: --reports 2026-12-28T19:54:00Z --to 2026-12-29T11:57:00Z
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przegrane wyprawy z raportów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ matrix.rules }}" != now ]; then
+            git fetch -q --depth=1 origin 54eae729c143d9cf0b5862c2876ff92b42ce5bc2
+            git worktree add -q old-game FETCH_HEAD
+            ln -s ../node_modules old-game/node_modules
+            cp tools/threat-census.mjs old-game/tools/
+            cd old-game
+          fi
+          node tools/threat-census.mjs ${{ matrix.times }}
 
   threat:
     if: inputs.what == 'threat'
