@@ -986,7 +986,7 @@ export function mountCombat(container, { params, navigate }) {
       points: pointsTripLine(),
       ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
       news: news.list,
-      poster: state.character.wanted && (state.character.wanted.beaten || state.character.wanted.areaId === activity.areaId) && wantedStrip(state.character, true),
+      poster: state.character.wanted && (state.character.wanted.beaten || state.character.wanted.areaId === activity.areaId) && posterStrip(state.character, true),
       about,
       skip: skipper.element,
       onCancel: () => cancel.click(),
