@@ -1,0 +1,336 @@
+{
+ "base": {
+  "skill:unyielding.cooldown": 900,
+  "skill:mana-shield.cooldown": 900,
+  "skill:shadow-dance.cooldown": 900,
+  "skill:indomitable.cooldown": 900,
+  "skill:mana-mirror.cooldown": 900,
+  "skill:blade-dance.cooldown": 900,
+  "skill:ambush-shot.cooldown": 900,
+  "skill:unbending.cooldown": 900,
+  "skill:ice-armor.cooldown": 900,
+  "skill:divine-shield.cooldown": 900,
+  "skill:unbroken.cooldown": 900,
+  "skill:elemental-shield.cooldown": 900,
+  "skill:ice-heart.cooldown": 900,
+  "skill:fate-reversal.cooldown": 900,
+  "skill:destiny.cooldown": 900,
+  "skill:ice-heart.hits": 4
+ },
+ "own": [
+  {
+   "name": "raz",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 900
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 900
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 900
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 900
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 900
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 900
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 900
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 900
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 900
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 900
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 900
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 900
+    },
+    "healer": {
+     "skill:miracle.once": true
+    }
+   }
+  },
+  {
+   "name": "co 30",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 30
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 30
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 30
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 30
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 30
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 30
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 30
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 30
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 30
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 30
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 30
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 30
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 30
+    }
+   }
+  },
+  {
+   "name": "co 24",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 24
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 24
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 24
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 24
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 24
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 24
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 24
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 24
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 24
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 24
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 24
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 24
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 24
+    }
+   }
+  },
+  {
+   "name": "co 20",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 20
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 20
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 20
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 20
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 20
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 20
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 20
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 20
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 20
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 20
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 20
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 20
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 20
+    }
+   }
+  },
+  {
+   "name": "co 16",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 16
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 16
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 16
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 16
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 16
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 16
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 16
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 16
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 16
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 16
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 16
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 16
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 16
+    }
+   }
+  },
+  {
+   "name": "co 12",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 12
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 12
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 12
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 12
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 12
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 12
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 12
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 12
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 12
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 12
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 12
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 12
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 12
+    }
+   }
+  },
+  {
+   "name": "co 8",
+   "forms": {
+    "class:warrior+unyielding": {
+     "skill:unyielding.cooldown": 8
+    },
+    "class:mage+mana-shield": {
+     "skill:mana-shield.cooldown": 8
+    },
+    "class:shadow+shadow-dance": {
+     "skill:shadow-dance.cooldown": 8
+    },
+    "guardian": {
+     "skill:indomitable.cooldown": 8
+    },
+    "arcanist": {
+     "skill:mana-mirror.cooldown": 8
+    },
+    "night-dancer": {
+     "skill:blade-dance.cooldown": 8
+    },
+    "sniper": {
+     "skill:ambush-shot.cooldown": 8
+    },
+    "bastion": {
+     "skill:unbending.cooldown": 8
+    },
+    "winter-lord": {
+     "skill:ice-armor.cooldown": 8
+    },
+    "high-priest": {
+     "skill:divine-shield.cooldown": 8
+    },
+    "colossus": {
+     "skill:unbroken.cooldown": 8
+    },
+    "elemental-avatar": {
+     "skill:elemental-shield.cooldown": 8
+    },
+    "healer": {
+     "skill:miracle.once": null,
+     "skill:miracle.cooldown": 8
+    }
+   }
+  }
+ ]
+}
