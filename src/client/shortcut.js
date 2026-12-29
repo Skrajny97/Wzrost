@@ -254,7 +254,7 @@ function openShortcuts(note = null) {
       placePicture(place),
       h('span', { class: 'shortcut-name', text: t(place.name) }),
     );
-  openSheet(
+  const sheet = openSheet(
     h('h2', { class: 'sheet-title', text: t('Skrót na górnym pasku') }),
     note && systemPanel(note),
     h('p', { class: 'muted shortcut-lead', text: t('Wybierz miejsce, a wejdziesz tam jednym stuknięciem.') }),
@@ -267,6 +267,8 @@ function openShortcuts(note = null) {
     ),
     h('button', { type: 'button', class: 'quiet-button shortcut-none', 'aria-pressed': String(!now), text: t('Bez skrótu'), onClick: () => take(null, t('Na górnym pasku nie ma już skrótu.')) }),
   );
+  // From its top, also after the Ustawienia, scrolled as far down as their row for it.
+  sheet.scrollTop = 0;
 }
 
 // "Skrót na górnym pasku" in the Ustawienia (app.js): the place chosen, whose tap opens the
