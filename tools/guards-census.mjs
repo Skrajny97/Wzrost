@@ -185,3 +185,29 @@ for (const [low, high] of [[50, 999], [50, 99], [100, 199], [200, 299], [300, 99
     console.log(`  poziom klasy ${low}–${high > 900 ? '' : high}, ${tower === 'solo' ? 'Solo' : 'Przymierzy'}: postaci ${few(of.length)}, ${spread(of)}; trzecie od góry ${of.length >= BARS ? of[2] : '-'}`);
   }
 }
+
+// How high the items' main numbers were drawn (itemRoll, 0.8.103), and of how many the number
+// lies out of the range of its base, so that their cards say nothing: a sample of the items.
+{
+  const engine = await import('../src/engine/index.js');
+  const { content: game } = await import('../src/server/content.js');
+  const content = game();
+  const [{ top }] = await select('SELECT MAX(id) AS top FROM items');
+  const sums = new Map();
+  for (let part = 0; part < 12; part++) {
+    const rows = await select('SELECT data FROM items WHERE id >= ? ORDER BY id LIMIT 500', [Math.floor((top * part) / 12)]);
+    for (const { data } of rows) {
+      const item = JSON.parse(data);
+      const base = content.basesById[item.base];
+      if (!base) continue;
+      const key = base.bonus ? `Ranga od ${base.classLevel}. poziomu` : 'Ranga I';
+      const sum = sums.get(key) ?? { from: base.classLevel ?? 0, all: 0, said: 0, share: 0 };
+      sums.set(key, sum);
+      const roll = engine.itemRoll(item, content);
+      sum.all += 1;
+      if (roll !== null) { sum.said += 1; sum.share += roll; }
+    }
+  }
+  console.log('\n== Wylosowana wartość przedmiotów (próbka)');
+  for (const [key, sum] of [...sums].sort((one, other) => one[1].from - other[1].from)) if (sum.all >= BARS) console.log(`  ${key}: przedmiotów ${sum.all}, w zakresie ${share(sum.said, sum.all)}, średnio ${sum.said ? Math.round((100 * sum.share) / sum.said) : '-'}% zakresu`);
+}
