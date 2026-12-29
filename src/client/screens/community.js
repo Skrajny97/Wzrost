@@ -909,7 +909,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // Under the tabs, a private message waiting in another conversation
   // (renderMail, #397), in sight however far the messages go.
   const mailBar = h('div', { class: 'chat-mail', hidden: true });
-  fill(bar, tabs, pinBar, mailBar);
+  // The reports that wait for the moderators, there too, at hand however far the
+  // messages go (the author, 29.12.2026: „Zgłoszenia z czatu dla moderatorów
+  // powinny wisieć cały czas i się przesuwać wraz z czatem tak jak menu czatu”).
+  const reportsBar = h('div', { class: 'chat-reports-bar', hidden: true });
+  fill(bar, tabs, reportsBar, pinBar, mailBar);
   fill(container, notices, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
@@ -1388,15 +1392,16 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, hint: null, footer: null, pin: null, mail: null };
+  const shown = { notices: null, reports: null, hint: null, footer: null, pin: null, mail: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
     const reports = account?.role ? account.reports : 0;
-    if (changed('notices', `${error}|${reports}`)) {
+    if (changed('notices', String(error))) fill(notices, error && h('p', { class: 'chat-error', role: 'status', text: error }));
+    if (changed('reports', reports)) {
+      reportsBar.hidden = !(reports > 0);
       fill(
-        notices,
-        error && h('p', { class: 'chat-error', role: 'status', text: error }),
+        reportsBar,
         reports > 0 &&
           h('button', {
             type: 'button',

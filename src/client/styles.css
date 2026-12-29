@@ -11158,8 +11158,11 @@ a.camp-level-button {
   margin-top: auto;
 }
 
-.chat-reports {
-  align-self: flex-start;
+/* The moderators' way to the reports, under the rooms' tabs in the strip that
+   stays under the top bar. */
+.chat-reports-bar {
+  display: flex;
+  margin-top: 8px;
 }
 
 .chat-list {

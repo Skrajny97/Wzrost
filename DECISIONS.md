@@ -25242,3 +25242,7 @@ Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz 
 11. **Kropka nowego wpisu „Co nowego?”** nie ginie razem ze zwojem. Przy „Nowościach” obok tytułu Czatu jest jak dotąd, a na telefonie nowy wpis zapala teraz też okrągły przycisk czatu, albo jego zakładkę przy krawędzi ekranu, gdy przycisk jest schowany. Postać przed poziomem Społeczności nie ma jeszcze Czatu i wejdzie do „Co nowego?” skrótem.
 12. **FAQ:** odpowiedź o ocenianiu zmian prowadzi już tylko do ikony zwoju przy tytule Czatu, a nowe pytanie mówi, jak zmienić skrót.
 13. **Kod:** `src/client/shortcut.js`, `onNewsDot` w `src/client/news.js`, `light` w `src/client/chat-bubble.js`. **Test:** `test/top-shortcut-page.test.js`.
+
+## Czat: zgłoszenia dla moderatorów cały czas pod ręką (29.12.2026, od 0.8.104)
+
+Autor: „Zgłoszenia z czatu dla moderatorów powinny wisieć cały czas i się przesuwać wraz z czatem tak jak menu czatu”. Przycisk „Zgłoszenia czekają: N” stał nad wiadomościami i uciekał w górę razem z nimi. Teraz stoi pod kanałami, w tym samym pasku, który trzyma się góry przy przewijaniu (`reportsBar` w `src/client/screens/community.js`), na ekranie Czatu i w kolumnie z boku na komputerze. Widzą go jak dotąd tylko autor i moderatorzy, i tylko wtedy, gdy coś czeka.
