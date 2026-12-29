@@ -11,7 +11,10 @@
 // Printed for a form and a change: how many characters, their share of the
 // duels won, how much it moved (the mean of the characters' own differences
 // and its error), the share of the duels nobody won and how long they are.
-// `pairs`: also the pairs of forms with the most duels nobody won.
+// The fourth and the fifth stage, where hardly anyone is yet: the characters
+// of the third grown to class levels of theirs, their gear with them (as
+// tools/form-balance.mjs), each in the next form of its line, against one
+// another in the same way.
 // Only reads. The repository and its logs are public: only forms and means
 // over at least LEAST characters.
 // Run by .github/workflows/form-balance.yml (tool: skills).
@@ -21,6 +24,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import * as engine from '../src/engine/index.js';
 import { evolvedSkills } from './evolution-sim.mjs';
 import { put } from './proposal-variants.mjs';
+import { typicalCharacter } from './simulate.mjs';
 import { loadData } from './validate-data.mjs';
 
 const LEAST = 3;
@@ -70,6 +74,40 @@ function asForm({ character: own, equipped }, formId, turn, content, led = null)
   const character = { ...own, classId: form.classId, evolution: form.id ?? null, position: content.classesById[form.classId].position, skills, points: {} };
   character.points = engine.autoDistribute(character, content);
   return { character, equipped: equipped.map((item) => { const fit = engine.regearItem(item, key, content) ?? item; return { ...fit, affixes: (fit.affixes ?? []).map((affix) => (stat[affix.stat] ? { ...affix, stat: stat[affix.stat] } : affix)) }; }) };
+}
+
+// A character of the third stage grown to a class level: as many levels above
+// or below the model's as it is now, its gear as much higher.
+const CLASS_LEVELS = { 4: [306, 325, 350, 385], 5: [406, 430, 460, 495] };
+function grownInto(stage, people, content) {
+  const pace = Array.from({ length: 50 }, (_, step) => (step + 1) * 10).map((level) => [typicalCharacter('mage', level, content).character.classLevel, level]);
+  const levelAt = (classLevel) => {
+    const next = pace.findIndex(([one]) => one >= classLevel);
+    if (next <= 0) return pace.at(next)[1];
+    const [[a, x], [b, y]] = [pace[next - 1], pace[next]];
+    return x + ((y - x) * (classLevel - a)) / Math.max(1, b - a);
+  };
+  const base = (level) => engine.budget(level, content.rarities[0].budget, content.balance);
+  const scaled = (value, share) => (value === undefined ? undefined : Math.round(value * share));
+  return people.map(({ user, character, equipped }, place) => {
+    const classLevel = Math.max(CLASS_LEVELS[stage][place % 4], character.classLevel);
+    const ahead = Math.max(-30, Math.min(30, character.level - levelAt(character.classLevel)));
+    const level = Math.min(content.balance.progression.maxLevel, Math.round(levelAt(classLevel) + ahead));
+    const by = level - character.level;
+    let form = character.evolution;
+    while (stageOf(form, content) < stage) form = content.evolutions.find((one) => one.from === form).id;
+    const one = {
+      character: { ...character, level, classLevel },
+      equipped: equipped.map((item) => {
+        const next = Math.max(1, (item.level ?? 1) + by);
+        const share = base(next) / base(item.level ?? 1);
+        const affixes = engine.affixShare(item.level ?? 1, item.rarity ?? 'rare', content);
+        const more = affixes > 0 ? engine.affixShare(next, item.rarity ?? 'rare', content) / affixes : share;
+        return { ...item, level: next, ...(item.damage && { damage: { min: scaled(item.damage.min, share), max: scaled(item.damage.max, share) } }), ...(item.armor !== undefined && { armor: scaled(item.armor, share) }), ...(item.implicit && { implicit: { ...item.implicit, value: scaled(item.implicit.value, share) } }), affixes: (item.affixes ?? []).map((affix) => ({ ...affix, value: scaled(affix.value, more) })) };
+      }),
+    };
+    return { user, ...asForm(one, form, place, content) };
+  });
 }
 
 if (!isMainThread) {
@@ -136,15 +174,23 @@ async function main() {
     people = [];
     for (const { id } of plain.classes) for (const path of [0, 1, 2]) for (const level of [30, 34, 44, 62, 70, 120, 128, 230, 240]) people.push({ user: people.length, ...(({ character, equipped }) => ({ character, equipped }))(playerOf('realistic', id, level, plain, path)) });
   } else people = await (await import('./arena-draft.mjs')).arena();
+  // Those of the later stages after the others, each stage by itself.
+  const place = people.map(() => 0);
+  const third = people.filter((one) => stageOf(one.character.evolution, plain) >= 3);
+  for (const stage of PLAN.grown ?? []) for (const one of grownInto(stage, third, plain)) {
+    people.push(one);
+    place.push(stage);
+  }
   const close = (one, two) => Math.abs(one.character.level - two.character.level) <= Math.max(5, 0.08 * Math.max(one.character.level, two.character.level));
-  const rivals = people.map((one, i) => people.map((two, j) => [two, j]).filter(([two, j]) => j !== i && two.user !== one.user && close(one, two))
+  const rivals = people.map((one, i) => people.map((two, j) => [two, j]).filter(([two, j]) => j !== i && place[j] === place[i] && two.user !== one.user && close(one, two))
     .sort(([two, j], [three, k]) => Math.abs(two.character.level - one.character.level) - Math.abs(three.character.level - one.character.level) || j - k).slice(0, 10).map(([, j]) => j));
   const stages = people.map((one) => stageOf(one.character.evolution, plain));
-  console.log(`=== skills, postaci ${people.length}`);
+  console.log(`=== skills, postaci ${place.filter((stage) => stage === 0).length}, wyrośniętych ${place.filter((stage) => stage > 0).length}`);
   const sent = people.map(({ character, equipped }) => ({ character, equipped }));
   const jobs = [];
   const add = (job) => rivals[job.me].length > 0 && jobs.push(job);
-  const least = (stage) => people.map((_, me) => me).filter((me) => stages[me] === stage && (stage > 0 || people[me].character.level >= 25));
+  // (The few of the later stages who are in the game already stay out where the grown ones stand for them.)
+  const least = (stage) => people.map((_, me) => me).filter((me) => stages[me] === stage && place[me] === ((PLAN.grown ?? []).includes(stage) ? stage : 0) && (stage > 0 || people[me].character.level >= 25));
   const formStage = (form) => (form.startsWith(BEFORE) ? 0 : stageOf(form, plain));
   const named = (form) => { const [id, led] = form.split('+'); return { form: id, led: led ?? null }; };
   for (const { name, forms } of PLAN.own ?? []) for (const [form, set] of Object.entries(forms)) {
@@ -152,7 +198,7 @@ async function main() {
     for (const me of least(formStage(id))) add({ kind: 'own', name, tag: form, form: id, led, me, sets: [PLAN.base, set] });
   }
   for (const { name, set } of PLAN.all ?? []) {
-    for (const me of people.keys()) add({ kind: 'now', name, tag: people[me].character.evolution ?? `${BEFORE}${people[me].character.classId}`, form: null, led: null, me, sets: [PLAN.base, set] });
+    for (const me of people.keys()) if (place[me] === 0) add({ kind: 'now', name, tag: people[me].character.evolution ?? `${BEFORE}${people[me].character.classId}`, form: null, led: null, me, sets: [PLAN.base, set] });
     for (const form of PLAN.watch ?? []) {
       const { form: id, led } = named(form);
       for (const me of least(formStage(id))) add({ kind: 'as', name, tag: form, form: id, led, me, sets: [PLAN.base, set] });

@@ -271,6 +271,8 @@ function measure({ fighter, index, form, classLevel, variant }) {
   // `drop`: the form without its first (0) or its second (1) skill, against
   // the others as they are.
   if (variant.drop !== undefined && content.evolutionsById[form]) one.character.skills = Object.fromEntries(Object.entries(one.character.skills).filter(([id]) => id !== content.evolutionsById[form].skills[variant.drop]));
+  // `instead`: another skill in the place of one of the form's ({ skill: other }), at its own top level.
+  for (const [id, other] of Object.entries(variant.instead ?? {})) if (one.character.skills[id]) one.character.skills = { ...Object.fromEntries(Object.entries(one.character.skills).filter(([own]) => own !== id)), [other]: engine.topLevel(content.skillsById[other], content) };
   const rivals = formsAt(STAGE).filter((id) => id !== form);
   const lines = { warrior: formsAt(STAGE).filter((id) => classOf(id) === 'warrior').at(-1), archer: formsAt(STAGE).find((id) => classOf(id) === 'archer') };
   const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));

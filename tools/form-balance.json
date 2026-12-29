@@ -141,9 +141,12 @@
     "skill:ice-heart.cooldown": 900,
     "skill:ice-heart.hits": 4,
     "skill:fate-reversal.cooldown": 900,
-    "skill:destiny.cooldown": 900,
-    "skill:miracle.once": true
+    "skill:destiny.cooldown": 900
    }
+  },
+  {
+   "name": "plain",
+   "set": {}
   },
   {
    "name": "dzis",
@@ -203,11 +206,7 @@
    "on": "plain"
   },
   {
-   "name": "plain",
-   "set": {}
-  },
-  {
-   "name": "w-raz",
+   "name": "x-raz",
    "own": {
     "class:warrior": {
      "set": {
@@ -268,229 +267,206 @@
      "set": {
       "skill:elemental-shield.cooldown": 900
      }
-    },
-    "healer": {
-     "set": {
-      "skill:miracle.once": true
-     }
     }
    }
   },
   {
-   "name": "w-20",
+   "name": "x-1",
    "own": {
-    "class:warrior": {
-     "set": {
-      "skill:unyielding.cooldown": 20
-     }
-    },
-    "class:mage": {
-     "set": {
-      "skill:mana-shield.cooldown": 20
-     }
-    },
-    "class:shadow": {
-     "set": {
-      "skill:shadow-dance.cooldown": 20
-     }
-    },
-    "guardian": {
-     "set": {
-      "skill:indomitable.cooldown": 20
-     }
-    },
-    "arcanist": {
-     "set": {
-      "skill:mana-mirror.cooldown": 20
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "skill:blade-dance.cooldown": 20
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:ambush-shot.cooldown": 20
-     }
-    },
     "bastion": {
      "set": {
-      "skill:unbending.cooldown": 20
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "skill:ice-armor.cooldown": 20
+      "skill:unbending.cooldown": 22
      }
     },
     "high-priest": {
      "set": {
-      "skill:divine-shield.cooldown": 20
+      "skill:divine-shield.cooldown": 22
      }
     },
     "colossus": {
      "set": {
-      "skill:unbroken.cooldown": 20
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:elemental-shield.cooldown": 20
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:miracle.once": null,
-      "skill:miracle.cooldown": 20
-     }
-    }
-   }
-  },
-  {
-   "name": "w-16",
-   "own": {
-    "class:warrior": {
-     "set": {
-      "skill:unyielding.cooldown": 16
-     }
-    },
-    "class:mage": {
-     "set": {
-      "skill:mana-shield.cooldown": 16
-     }
-    },
-    "class:shadow": {
-     "set": {
-      "skill:shadow-dance.cooldown": 16
+      "skill:unbroken.cooldown": 22
      }
     },
     "guardian": {
      "set": {
-      "skill:indomitable.cooldown": 16
-     }
-    },
-    "arcanist": {
-     "set": {
-      "skill:mana-mirror.cooldown": 16
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "skill:blade-dance.cooldown": 16
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:ambush-shot.cooldown": 16
-     }
-    },
-    "bastion": {
-     "set": {
-      "skill:unbending.cooldown": 16
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "skill:ice-armor.cooldown": 16
-     }
-    },
-    "high-priest": {
-     "set": {
-      "skill:divine-shield.cooldown": 16
-     }
-    },
-    "colossus": {
-     "set": {
-      "skill:unbroken.cooldown": 16
+      "skill:indomitable.cooldown": 22
      }
     },
     "elemental-avatar": {
      "set": {
-      "skill:elemental-shield.cooldown": 16
+      "skill:elemental-shield.cooldown": 22
      }
     },
-    "healer": {
+    "arcanist": {
      "set": {
-      "skill:miracle.once": null,
-      "skill:miracle.cooldown": 16
+      "skill:mana-mirror.cooldown": 18
      }
-    }
-   }
-  },
-  {
-   "name": "w-12",
-   "own": {
-    "class:warrior": {
+    },
+    "night-dancer": {
      "set": {
-      "skill:unyielding.cooldown": 12
+      "skill:blade-dance.cooldown": 18
+     }
+    },
+    "sniper": {
+     "set": {
+      "skill:ambush-shot.cooldown": 18
      }
     },
     "class:mage": {
      "set": {
-      "skill:mana-shield.cooldown": 12
+      "skill:mana-shield.cooldown": 18
      }
     },
     "class:shadow": {
      "set": {
-      "skill:shadow-dance.cooldown": 12
+      "skill:shadow-dance.cooldown": 18
      }
     },
-    "guardian": {
+    "class:warrior": {
      "set": {
-      "skill:indomitable.cooldown": 12
-     }
-    },
-    "arcanist": {
-     "set": {
-      "skill:mana-mirror.cooldown": 12
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "skill:blade-dance.cooldown": 12
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:ambush-shot.cooldown": 12
-     }
-    },
-    "bastion": {
-     "set": {
-      "skill:unbending.cooldown": 12
+      "skill:unyielding.cooldown": 18
      }
     },
     "winter-lord": {
      "set": {
-      "skill:ice-armor.cooldown": 12
-     }
-    },
-    "high-priest": {
-     "set": {
-      "skill:divine-shield.cooldown": 12
-     }
-    },
-    "colossus": {
-     "set": {
-      "skill:unbroken.cooldown": 12
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:elemental-shield.cooldown": 12
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:miracle.once": null,
-      "skill:miracle.cooldown": 12
+      "skill:ice-armor.cooldown": 18
      }
     }
    }
   },
   {
-   "name": "z0",
+   "name": "x-2",
+   "own": {
+    "bastion": {
+     "set": {
+      "skill:unbending.cooldown": 24
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:divine-shield.cooldown": 24
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:unbroken.cooldown": 24
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:indomitable.cooldown": 24
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:elemental-shield.cooldown": 24
+     }
+    },
+    "arcanist": {
+     "set": {
+      "skill:mana-mirror.cooldown": 14
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:blade-dance.cooldown": 14
+     }
+    },
+    "sniper": {
+     "set": {
+      "skill:ambush-shot.cooldown": 14
+     }
+    },
+    "class:mage": {
+     "set": {
+      "skill:mana-shield.cooldown": 14
+     }
+    },
+    "class:shadow": {
+     "set": {
+      "skill:shadow-dance.cooldown": 14
+     }
+    },
+    "class:warrior": {
+     "set": {
+      "skill:unyielding.cooldown": 14
+     }
+    },
+    "winter-lord": {
+     "set": {
+      "skill:ice-armor.cooldown": 14
+     }
+    }
+   }
+  },
+  {
+   "name": "x-3",
+   "own": {
+    "bastion": {
+     "set": {
+      "skill:unbending.cooldown": 28
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:divine-shield.cooldown": 28
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:unbroken.cooldown": 28
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:indomitable.cooldown": 28
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:elemental-shield.cooldown": 28
+     }
+    },
+    "arcanist": {
+     "set": {
+      "skill:mana-mirror.cooldown": 22
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:blade-dance.cooldown": 22
+     }
+    },
+    "sniper": {
+     "set": {
+      "skill:ambush-shot.cooldown": 22
+     }
+    },
+    "class:mage": {
+     "set": {
+      "skill:mana-shield.cooldown": 22
+     }
+    },
+    "class:shadow": {
+     "set": {
+      "skill:shadow-dance.cooldown": 22
+     }
+    },
+    "class:warrior": {
+     "set": {
+      "skill:unyielding.cooldown": 22
+     }
+    },
+    "winter-lord": {
+     "set": {
+      "skill:ice-armor.cooldown": 22
+     }
+    }
+   }
+  },
+  {
+   "name": "y0",
    "own": {
     "frost-god": {
      "set": {
@@ -506,23 +482,7 @@
    }
   },
   {
-   "name": "z1",
-   "own": {
-    "frost-god": {
-     "set": {
-      "skill:ice-heart.hits": 4,
-      "skill:ice-heart.cooldown": 20
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:fate-reversal.cooldown": 40
-     }
-    }
-   }
-  },
-  {
-   "name": "z2",
+   "name": "y1",
    "own": {
     "frost-god": {
      "set": {
@@ -532,151 +492,107 @@
     },
     "seer": {
      "set": {
-      "skill:fate-reversal.cooldown": 30
+      "skill:fate-reversal.cooldown": 32
      }
     }
    }
   },
   {
-   "name": "z3",
+   "name": "y2",
    "own": {
     "frost-god": {
      "set": {
       "skill:ice-heart.hits": 4,
-      "skill:ice-heart.cooldown": 12
+      "skill:ice-heart.cooldown": 14
      }
     },
     "seer": {
      "set": {
-      "skill:fate-reversal.cooldown": 24
+      "skill:fate-reversal.cooldown": 28
      }
     }
    }
   },
   {
-   "name": "z4",
+   "name": "y3",
    "own": {
     "frost-god": {
      "set": {
       "skill:ice-heart.hits": 5,
-      "skill:ice-heart.cooldown": 20
+      "skill:ice-heart.cooldown": 24
      }
     },
     "seer": {
      "set": {
-      "skill:fate-reversal.cooldown": 20
+      "skill:fate-reversal.cooldown": 26
      }
     }
    }
   },
   {
-   "name": "z5",
+   "name": "y4",
    "own": {
     "frost-god": {
      "set": {
-      "skill:ice-heart.hits": 3,
-      "skill:ice-heart.cooldown": 12
+      "skill:ice-heart.hits": 4,
+      "skill:ice-heart.cooldown": 24
      }
     },
     "seer": {
      "set": {
-      "skill:fate-reversal.cooldown": 16
+      "skill:fate-reversal.cooldown": 36
      }
     }
    }
   },
   {
-   "name": "z6",
-   "own": {
-    "frost-god": {
-     "set": {
-      "skill:ice-heart.hits": 3,
-      "skill:ice-heart.cooldown": 16
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:fate-reversal.cooldown": 35
-     }
-    }
-   }
-  },
-  {
-   "name": "p0",
+   "name": "q0",
    "own": {
     "all-seeing": {
      "set": {
       "skill:destiny.cooldown": 900,
       "skill:destiny.miracle": [
-       0.25,
-       0.45
+       0.1667,
+       0.3
       ]
      }
     }
    }
   },
   {
-   "name": "p1",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 40,
-      "skill:destiny.miracle": [
-       0.25,
-       0.45
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "p2",
+   "name": "q1",
    "own": {
     "all-seeing": {
      "set": {
       "skill:destiny.cooldown": 30,
       "skill:destiny.miracle": [
-       0.25,
-       0.45
+       0.1667,
+       0.3
       ]
      }
     }
    }
   },
   {
-   "name": "p3",
+   "name": "q2",
    "own": {
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 24,
+      "skill:destiny.cooldown": 30,
       "skill:destiny.miracle": [
-       0.25,
-       0.45
+       0.1389,
+       0.25
       ]
      }
     }
    }
   },
   {
-   "name": "p4",
+   "name": "q3",
    "own": {
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 20,
-      "skill:destiny.miracle": [
-       0.25,
-       0.45
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "p5",
-   "own": {
-    "all-seeing": {
-     "set": {
-      "skill:destiny.cooldown": 24,
+      "skill:destiny.cooldown": 28,
       "skill:destiny.miracle": [
        0.1944,
        0.35
@@ -686,11 +602,25 @@
    }
   },
   {
-   "name": "p6",
+   "name": "q4",
    "own": {
     "all-seeing": {
      "set": {
-      "skill:destiny.cooldown": 16,
+      "skill:destiny.cooldown": 24,
+      "skill:destiny.miracle": [
+       0.1389,
+       0.25
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "q5",
+   "own": {
+    "all-seeing": {
+     "set": {
+      "skill:destiny.cooldown": 36,
       "skill:destiny.miracle": [
        0.1944,
        0.35
@@ -698,6 +628,51 @@
      }
     }
    }
+  },
+  {
+   "name": "serce12",
+   "own": {
+    "winter-incarnate": {
+     "set": {
+      "skill:ice-heart.hits": 4,
+      "skill:ice-heart.cooldown": 12
+     }
+    }
+   },
+   "instead": {
+    "winter-cloak": "ice-heart"
+   }
+  },
+  {
+   "name": "serce16",
+   "own": {
+    "winter-incarnate": {
+     "set": {
+      "skill:ice-heart.hits": 4,
+      "skill:ice-heart.cooldown": 16
+     }
+    }
+   },
+   "instead": {
+    "winter-cloak": "ice-heart"
+   }
+  },
+  {
+   "name": "plaszcz",
+   "own": {
+    "winter-incarnate": {
+     "set": {}
+    }
+   }
+  },
+  {
+   "name": "bez",
+   "own": {
+    "winter-incarnate": {
+     "set": {}
+    }
+   },
+   "drop": 1
   }
  ]
 }
