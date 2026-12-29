@@ -18434,7 +18434,7 @@ button.farm-plot {
 
 .shortcut-name {
   width: max-content;
-  max-width: max(100% + var(--past), 9.9ch);
+  max-width: max(100% + var(--past), 10.3ch);
   line-height: 1.1;
   text-align: center;
   text-wrap: balance;
@@ -55468,6 +55468,15 @@ button.siege-tag {
 
   .bag-pocket-count {
     font-size: 10px;
+  }
+}
+
+/* With the keys there are eight of them: in the narrowest column of a computer's three (1280 to
+   1366 px wide) in two rows of four, as "36,5 tys." broke into four lines in one. */
+@media (min-width: 1280px) and (max-width: 1399px) {
+  :root[data-layout='desktop'] .bag-pockets--many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 72px));
   }
 }
 
