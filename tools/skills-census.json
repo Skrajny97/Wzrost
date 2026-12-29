@@ -88,57 +88,74 @@
  ],
  "own": [
   {
-   "name": "28",
+   "name": "calosc",
    "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 28
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 28
+     "skill:destiny.cooldown": 28,
+     "skill:destiny.miracle": [
+      0.25,
+      0.45
+     ]
     }
    }
   },
   {
-   "name": "24",
+   "name": "m40",
    "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 24
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 24
+     "skill:destiny.cooldown": 28,
+     "skill:destiny.miracle": [
+      0.2222,
+      0.4
+     ]
     }
    }
   },
   {
-   "name": "36",
+   "name": "m35",
    "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 36
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 36
+     "skill:destiny.cooldown": 28,
+     "skill:destiny.miracle": [
+      0.1944,
+      0.35
+     ]
     }
    }
   },
   {
-   "name": "48",
+   "name": "m30",
    "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 48
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 48
+     "skill:destiny.cooldown": 28,
+     "skill:destiny.miracle": [
+      0.1667,
+      0.3
+     ]
     }
    }
   },
   {
-   "name": "900",
+   "name": "n40",
    "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 900
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 900
+     "skill:destiny.cooldown": 36,
+     "skill:destiny.miracle": [
+      0.2222,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "name": "n35",
+   "forms": {
+    "all-seeing": {
+     "skill:destiny.cooldown": 36,
+     "skill:destiny.miracle": [
+      0.1944,
+      0.35
+     ]
     }
    }
   }
