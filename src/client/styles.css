@@ -8952,14 +8952,14 @@ a.camp-level-button {
   justify-content: center;
   gap: 2px;
   padding: 6px 4px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
 .exchange-option-name {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 /* The resource's picture over its name where the two do not fit beside each
