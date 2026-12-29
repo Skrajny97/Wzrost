@@ -102,7 +102,7 @@ export function stableCard({ stage, step = 0, mounts, kinds = [], choice = null 
     ),
     h(
       'ul',
-      { class: 'stable-tiles' },
+      { class: 'stable-tiles', vars: { '--mount-px': String(mountPixel(1).px) } },
       // The narrator lights the first of them: the whole list is taller
       // than a phone's screen, and nothing would be lit (27.12.2026).
       mounts.map((mount, index) => mountTile(mount, { stage, guide: index === 0 ? 'stable-mounts' : undefined, apply })),
@@ -111,14 +111,26 @@ export function stableCard({ stage, step = 0, mounts, kinds = [], choice = null 
   );
 }
 
-// The mounts' pictures, a pixel of the drawing about `size` of the page's, in
-// whole pixels of the screen (pixel-scene.js).
+// How large the mounts' pictures come out where a pixel of theirs should take
+// about `size` of the page's: how many of the screen's it takes (`times`), and of
+// the page's (`px`). A whole number of the screen's; where that would be much
+// more or less, as on a computer set to 150%, it is drawn larger and brought down
+// to `size` (`soft`), as sharp.js does with the figures.
+export function mountPixel(size, ratio = screenPixels()) {
+  const own = ratio * size;
+  const times = Math.max(1, Math.round(own));
+  return times / own > 0.9 && times / own < 1.17 ? { times, px: times / ratio } : { times: Math.ceil(own), px: size, soft: true };
+}
 const mountPicture = (id) => pictureFrom(`/art/mounts/${id}.png`);
-const wholePixels = (size) => Math.max(1, Math.round(screenPixels() * size));
+const asLarge = (canvas, { times, px, soft }) => Object.assign(canvas.style, { width: `${(canvas.width / times) * px}px`, height: `${(canvas.height / times) * px}px`, ...(soft && { imageRendering: 'auto' }) });
 function mountDrawn(id, size = 1) {
   // Without a size till it is drawn, or it would push the page wider.
   const canvas = h('canvas', { class: 'mount-art', width: 0, height: 0, 'aria-hidden': 'true' });
-  paintAlone(canvas, mountPicture(id), wholePixels(size)).catch(() => {});
+  const pixel = mountPixel(size);
+  paintAlone(canvas, mountPicture(id), pixel.times).then(
+    () => asLarge(canvas, pixel),
+    () => {},
+  );
   return canvas;
 }
 
@@ -127,10 +139,10 @@ function mountDrawn(id, size = 1) {
 const HEADS = { step: 45, height: 58 };
 function headsDrawn(kinds) {
   const canvas = h('canvas', { class: 'mount-art stable-heads', 'aria-hidden': 'true' });
-  const times = wholePixels(1);
-  const [width, height] = [HEADS.step * kinds.length * times, HEADS.height * times];
-  sized(canvas, width, height);
-  Object.assign(canvas.style, { width: `${width / screenPixels()}px`, height: `${height / screenPixels()}px` });
+  const pixel = mountPixel(1);
+  const { times } = pixel;
+  sized(canvas, HEADS.step * kinds.length * times, HEADS.height * times);
+  asLarge(canvas, pixel);
   const heads = kinds.map(({ id }, index) => mountPicture(id).then((picture) => [picture, HEADS.step * (index + 1) - picture.naturalWidth, 0]));
   paintPieces(canvas, heads.reverse(), { times });
   return canvas;

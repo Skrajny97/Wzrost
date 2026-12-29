@@ -894,10 +894,10 @@ export function mountProfessions(container, { params, navigate }) {
     // A work the guild's Mechanika or the mount ends sooner (workSpan in the
     // engine; `mount`, as the work keeps it): its time as it was chosen and
     // as it runs, so 8 h of herbs ending in 7 h 12 min is no riddle (gracz
-    // (poz. 135), 3.12.2026), to the second: 1% off
-    // 15 min read "15 min zamiast 15 min" (the author, 6.12.2026: „Nie
-    // pokazuje sekund ta linia przez co nie informuje wcale”). A skip moves
-    // its start and end together, so their span stays the work's own.
+    // (poz. 135), 3.12.2026), to the second: 1% off 15 min read "15 min
+    // zamiast 15 min" (the author, 6.12.2026: „Nie pokazuje sekund ta linia
+    // przez co nie informuje wcale”). A skip moves its start and end
+    // together, so their span stays the work's own.
     const span = activity.endsAt - activity.startedAt;
     const share = 1 - span / (activity.minutes * 60000);
     const shorter = Math.round(share * 1000) / 10;

@@ -236,6 +236,14 @@ describe('the drawing of the stable', () => {
     }
   });
 
+  test('on the tiles a pixel of a horse is a whole number of the screen’s where that comes near one of the page’s, and else just one of them', async () => {
+    const { mountPixel } = await import('../src/client/stable.js');
+    const told = (ratio, size) => { const { times, px, soft = false } = mountPixel(size, ratio); return [times, Math.round(px * 1000) / 1000, soft]; };
+    assert.deepEqual([1, 2, 2.625, 2.8125, 3, 4].map((ratio) => told(ratio, 1)), [[1, 1, false], [2, 1, false], [3, 1.143, false], [3, 1.067, false], [3, 1, false], [4, 1, false]]);
+    // A computer set to 125 or 150%.
+    assert.deepEqual([told(1.25, 1), told(1.5, 1), told(1.25, 2), told(1.5, 2)], [[2, 1, true], [2, 1, true], [3, 2, true], [3, 2, false]]);
+  });
+
   test('as large as lets the three stand in the window, on every screen', async () => {
     const { stablePixel } = await import('../src/client/stable-choice.js');
     // The screen’s pixels across: phones of 320, 360, 375, 384, 390, 412, 414 and 430 px, and a computer’s window of 800.

@@ -25874,7 +25874,8 @@ button.tale-seal-face {
 }
 
 /* The Stajnia's mounts as tiles (stable.js): two in a row on a phone, all four
-   on a computer. The tallest horse is 116 pixels high. */
+   on a computer. The tallest horse is 116 of its own pixels high, each of them
+   `--mount-px` of the page's. */
 .stable-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -25890,7 +25891,7 @@ button.tale-seal-face {
 
 .stable-tile {
   display: grid;
-  grid-template-rows: 116px auto auto 1fr;
+  grid-template-rows: calc(116px * var(--mount-px, 1)) auto auto 1fr;
   gap: 4px;
   justify-items: center;
   width: 100%;
