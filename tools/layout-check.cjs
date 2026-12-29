@@ -206,6 +206,7 @@ const SCREENS = [
   // A queue of orders in the Profesje (3197): one that stands, with orders of
   // the longest names, and the steps of a new order.
   '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/awatar',
   '#/profesje/kolejka/postac/nowe',
   '#/profesje/kolejka/postac/alchemia',
   '#/profesje/kolejka/postac/oprawianie',
@@ -350,6 +351,7 @@ const TRANSLATED = new Set([
   '#/profesje/rzemieslnictwo',
   '#/profesje/jubilerstwo',
   '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/awatar',
   '#/profesje/kolejka/postac/nowe',
   '#/profesje/kolejka/postac/alchemia',
   '#/profesje/kolejka/postac/oprawianie',
@@ -1797,6 +1799,10 @@ async function main() {
       `INSERT INTO work_orders (character_id, worker, kind, region_id, minutes, span, seed, options, added_at) SELECT id, 0, '${kind}', '${place}', ${minutes}, ${minutes * 60000}, 'queue-${kind}', '${JSON.stringify(options)}', 1 FROM characters WHERE name = '${name}'`,
     );
   }
+  // And an Awatar who does nothing, with „Powtórz ostatnie” under it and in
+  // its queue (29.12.2026): many pieces of the longest name.
+  const lastWorks = { w1: { kind: 'items', base: 'jungingen-misericorde', rarity: 'legendary', count: 120 } };
+  sql(`UPDATE characters SET avatar_at = COALESCE(avatar_at, 1), prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.works', json('${JSON.stringify(lastWorks)}')) WHERE name = '${name}'`);
   const gems = { quartz: 123456, agate: 234567, amethyst: 345678, emerald: 456789, sapphire: 567890, ruby: 678901, diamond: 987654 };
   sql(`UPDATE characters SET minerals = '${JSON.stringify(gems)}', professions = json_set(COALESCE(professions, '{}'), '$.jewelcrafting', json('{"level":200,"xp":0}')) WHERE name = '${name}'`);
   // The bag's six tabs with big numbers (24.11.2026): the herbs in their
