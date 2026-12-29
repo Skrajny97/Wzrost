@@ -71,6 +71,11 @@ console.log(`== Wieczór w liczbach (${today}, ${new Date(now + HOUR).toISOStrin
 const guilds = await one("SELECT COUNT(DISTINCT m.guild_id) AS guilds, COUNT(*) AS members FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside') AND c.seen_at > ?", [now - DAY]);
 console.log(`  gildii z kimś w grze przez ostatnią dobę: ${few(guilds.guilds)}, ich członków w grze: ${few(guilds.members)}`);
 
+// The newest entries of „Co nowego?”: published or not, and their votes (sums).
+for (const row of await select("SELECT draft, big, name IS NOT NULL AND art IS NOT NULL AND question IS NOT NULL AND body_en IS NOT NULL AS whole, (SELECT COUNT(*) FROM news_votes v WHERE v.news_id = n.id) AS votes, (SELECT COUNT(*) FROM news_votes v WHERE v.news_id = n.id AND v.vote = 1) AS up FROM news n ORDER BY id DESC LIMIT 4")) {
+  console.log(`„Co nowego?” ${row.draft ?? 'własny wpis'}: opublikowane, ${row.big ? 'większa zmiana' : 'zwykły wpis'}${row.big ? (row.whole ? ', cała' : ', niepełna') : ''}; głosów ${row.votes >= 8 ? `${row.votes}, w górę ${Math.round((100 * row.up) / row.votes)}%` : '<8'}`);
+}
+
 const map = await one('SELECT COUNT(*) AS maps FROM guild_maps WHERE week = ?', [week]);
 const fives = await one(
   `SELECT COUNT(*) AS fives, COUNT(DISTINCT f.guild_id) AS guilds, COALESCE(SUM(f.state = 'waiting'), 0) AS waiting, COALESCE(SUM(f.state = 'road'), 0) AS road, COALESCE(SUM(f.state = 'home'), 0) AS home, COALESCE(SUM(f.state = 'home' AND f.won = 1), 0) AS won

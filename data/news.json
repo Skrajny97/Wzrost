@@ -45,7 +45,8 @@
     "art/maps/black-bog",
     "art/invasions/rift",
     "art/camp-board/house-5",
-    "art/camp-board/house-5-carved"
+    "art/camp-board/house-5-carved",
+    "art/squares/stable-horse"
   ],
   "drafts": [
     {
@@ -3725,7 +3726,8 @@
     {
       "id": "0.8.106",
       "title": "Wersja 0.8.106",
-      "body": "- Stajnia: od 200. poziomu postaci Mirosław sprzeda Ci jednego z trzech najlepszych koni. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze. Na bojowym zadajesz na eksploracji o 20% więcej obrażeń i otrzymujesz o 20% mniej. Juczny skraca o 10% prace w Profesjach, Twoje i Awatarów. Wszechstronny daje połowę jednego i połowę drugiego. Wybierasz tylko raz, na zawsze, więc spokojnie obejrzyj wszystkie trzy.\n- Ekran Stajni: wierzchowce stoją teraz w kafelkach, a stuknięcie w kafelek pokazuje całą kartę wierzchowca.\n- Opisy umiejętności, które budzi niskie HP, mówią teraz wprost, kiedy działają i po ilu ruchach postaci włączą się ponownie. Nie musisz się wcześniej wyleczyć: wystarczy, że masz HP poniżej progu.\n- Szansa porażki na minutowej eksploracji liczy teraz też poszukiwanego z Twojego listu gończego. Dotąd go pomijała, więc nawet przy groźnym liście pokazywała „poniżej 1%”."
+      "body": "- Stajnia: od 200. poziomu postaci kupisz u Mirosława jednego z trzech nowych wierzchowców. Każdy skraca wyprawy tak samo jak Rumak, a do tego daje coś jeszcze.\n- Wierzchowiec bojowy: na eksploracji zadajesz o 20% więcej obrażeń, a otrzymujesz o 20% mniej.\n- Wierzchowiec juczny: praca w Profesjach, Twoja i Twoich Awatarów, trwa o 10% krócej.\n- Wierzchowiec wszechstronny: daje jedno i drugie, ale o połowę mniej.\n- Możesz mieć tylko jednego z nich i później nie wymienisz go na innego, więc dobrze się zastanów.\n- Zmienił się też wygląd Stajni. Każdy wierzchowiec ma swój kafelek: stuknij w niego, żeby zobaczyć, co daje i ile kosztuje.\n- Umiejętności, które włączają się przy niskim HP, mają teraz dokładniejsze opisy. Dowiesz się z nich, poniżej ilu procent HP umiejętność działa i po ilu ruchach postaci może włączyć się ponownie. Nie musisz się przedtem leczyć.\n- Szansa porażki na minutowej eksploracji uwzględnia już poszukiwanego z listu gończego. Wcześniej go pomijała, więc gra pokazywała „poniżej 1%”, nawet gdy łatwo było z nim przegrać.",
+      "big": { "name": "Nowe wierzchowce w Stajni", "art": "art/squares/stable-horse", "question": "Jak Ci się podobają nowe wierzchowce?" }
     }
   ]
 }

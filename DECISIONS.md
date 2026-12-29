@@ -25431,3 +25431,12 @@ Autor: „Zgłaszają gracze, że pokazuje często zagrożenie mniejsze niż 1% 
 2. **Poprawka.** Na eksploracji z jedną walką liczy się gorsza z dwóch: walka z elitą albo czempionem i walka z poszukiwanym (`lone` w `src/engine/threat.js`: 100 próbnych walk od wyruszenia). Dłuższe eksploracje liczyły go zawsze i zostają bez zmian, a dłuższa nigdy nie pokazuje mniej niż krótsza.
 3. **Policzone na zakończonych wyprawach** (`tools/threat-census.mjs --reports` na gałęzi roboczej, z raportów w Dzienniku; samych wypraw w drodze nie wystarczy, bo przegrana kończy się wcześniej i szybko z nich znika): od 28 grudnia wieczorem do 29 grudnia po południu gracze przegrali 44 z 7094 wypraw. Groźny poszukiwany wygrał 9 ze 177 spotkań, zwykły 5 z 478. Wszystkie wyprawy, przy których „poniżej 1%” było nieprawdą, trwały minutę i miały groźny list. Po poprawce prawie wszystkie przegrane z groźnym mają szansę porażki od 20% w górę, a ze 128 wypraw z groźnym listem, przy których zostaje „poniżej 1%”, żadna nie przegrywa częściej niż w 5 spotkaniach na 100. Najeźdźcy na końcu wyprawy (146 wygranych w tym czasie) szansa nie liczy, a raport mówi o nim wprost.
 4. **Test:** `test/threat-trips.test.js` („an exploration of a single fight counts the wanted target too, as often as it really wins”).
+
+## „Co nowego?” opublikowane razem z wersją (29.12.2026, 0.8.106)
+
+Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jako Większą zmianę bez dodatkowego pytania”, a potem: „kilkukrotnie przejrzyj, żeby było dobrze zredagowane, bez kalek językowych i nienaturalności”.
+
+1. Wpis 0.8.106 dopisuje migracja `migrations/0362_news_0_8_106.sql`, tuż przed wejściem wersji, tak jak zrobiłoby to „Opublikuj” w Panelu autora: po polsku i po angielsku, jako większa zmiana z nazwą „Nowe wierzchowce w Stajni”, obrazkiem i pytaniem. Nie dopisuje go tam, gdzie nic jeszcze nie opublikowano (nowa gra, testy), ani drugi raz.
+2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej.
+3. Obrazek (`art/squares/stable-horse.png`) złożony jest z przyjętych rysunków: konia bojowego i stajni ze scenki wyboru.
+4. Kwestia narratora z 5. poziomu (3833) mówi teraz „zakładkę Gracze” i ma nowe nagrania w obu językach. Autor pozwolił dołączyć je od razu do 0.8.106; do odsłuchania stoją na stronie ocen.
