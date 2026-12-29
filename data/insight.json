@@ -6,7 +6,7 @@
   "pointsPerDay": 80,
   "withdrawalDays": 14,
   "graceDays": 7,
-  "termsVersion": "2026-12-26",
+  "termsVersion": "2026-12-29",
   "playId": "autorski_wglad",
   "months": [
     { "month": "2026-12", "item": "narrator-cloak" },

@@ -11,6 +11,7 @@ import rawEnFaq from '../data/en/faq.json' with { type: 'json' };
 import rawFaq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
 import house from '../data/house.json' with { type: 'json' };
+import insight from '../data/insight.json' with { type: 'json' };
 import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
@@ -313,6 +314,7 @@ describe('the numbers in the starting answers', () => {
     'blow-takes': [1000, 69, 310],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
+    insight: [insight.days, insight.pointsPerDay, insight.withdrawalDays],
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],
     // Those of the parts still switched off too (`switch`).
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],

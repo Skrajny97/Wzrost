@@ -73,6 +73,9 @@
     "shop": {
       "label": "Go to the System Shop"
     },
+    "insight": {
+      "label": "Go to Author's Insight"
+    },
     "tutorials": {
       "label": "Go to the Tutorials"
     },
@@ -234,6 +237,10 @@
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
       "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue. In the Professions they extend your queue of orders."
+    },
+    "insight": {
+      "question": "What does Author's Insight give and how do I cancel it?",
+      "answer": "It supports the game for 30 days. You will find it in the System Shop. While it works:\n- you write straight to the game's author in the Talks,\n- you vote before new modules are made,\n- you get 80 System Points for every day, also for one you do not play,\n- you get an outfit or another item that is not in the Shop. It stays with you for good.\nYou can buy it once or renewed. You can turn the renewal off at any time with “Cancel renewal” on the page of Author's Insight, and the days paid for work to their end. You also have 14 days to withdraw from the contract."
     },
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",

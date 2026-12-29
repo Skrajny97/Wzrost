@@ -12,7 +12,6 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 
 import insight from '../data/insight.json' with { type: 'json' };
-import payments from '../data/payments.json' with { type: 'json' };
 import { readFeatures } from '../src/server/features.js';
 import { getPass, passTaken, wearPassThing, withdrawPass } from '../src/server/insight-pass.js';
 import { KEY, WEBHOOK, fakeStripe } from './helpers/fake-stripe.js';
@@ -24,7 +23,6 @@ const MONTH = 30 * DAY;
 // 26 December 2026, 18:30 Polish time.
 const T0 = Date.UTC(2026, 11, 26, 17, 30);
 // It grows with the minimum wage (1.01.2027), and only the data says it.
-const LIMIT = payments.quarterLimit;
 
 const stripe = await fakeStripe();
 after(() => stripe.close());
@@ -114,7 +112,7 @@ describe('„Autorski Wgląd” renewed every 30 days', () => {
     assert.match(form.cancel_url, /\/api\/payments\/return\?przerwana=1&strona=wglad$/);
     // The consents are kept with the order, with the version of its own terms.
     const [{ consents }] = await rows('SELECT consents FROM purchases');
-    assert.deepEqual(JSON.parse(consents), { terms: '2026-12-26', adult: true, start: true, at: T0 });
+    assert.deepEqual(JSON.parse(consents), { terms: '2026-12-29', adult: true, start: true, at: T0 });
     // It waits, on its own page alone; nothing works until Stripe says so.
     const waiting = await get(cookie, T0 + 1000);
     assert.deepEqual([waiting.state, waiting.waiting.orderId], ['new', data.orderId]);
@@ -570,53 +568,21 @@ describe("the quarter's room for „Autorski Wgląd”", () => {
       .bind(`dane-${price}-${at}`, price, at, at)
       .run();
 
-  test('sold renewed only with room for every payment of this quarter and the next; once while there is room for one', async () => {
+  // The author, 29.12.2026, of both limits: „ja bym go w ogóle wywalił” and „po co on ma być”.
+  test('sold and renewed however much the game sold in the quarter and the account bought', async () => {
     const cookie = await buyer();
-    await taken(LIMIT - 3 * 4999 + 1);
+    await taken(50000000);
     const page = await get(cookie, NOW);
-    assert.deepEqual([page.blocks.monthly.code, page.blocks.once], ['renewals_full', null]);
-    assert.equal((await order(cookie, NOW)).data.error.code, 'renewals_full');
-    assert.equal((await order(cookie, NOW, { way: 'once' })).status, 201);
-    await taken(3 * 4999 - 4999);
-    const full = await get(cookie, NOW);
-    assert.deepEqual([full.blocks.monthly.code, full.blocks.once.code], ['sales_paused', 'sales_paused']);
-    assert.equal(full.resumesAt, Date.UTC(2027, 2, 31, 22));
-    assert.match((await order(cookie, NOW, { way: 'once' })).data.error.message, /od 1\.04\.2027/);
-  });
-
-  test('what the renewals are to take is kept for them: the packs are not sold over it', async () => {
-    const cookie = await buyer();
-    await buy(cookie, NOW);
-    // Two more payments are to come in the quarter, 4 February and 6 March.
-    await taken(LIMIT - 3 * 4999 - 600);
+    assert.deepEqual(page.blocks, { monthly: null, once: null });
+    const { subscription } = await buy(cookie, NOW);
+    await call('POST', '/api/insight/stop', { cookie, now: NOW + HOUR, body: {} });
+    assert.equal((await call('POST', '/api/insight/resume', { cookie, now: NOW + 2 * HOUR, body: {} })).status, 200);
+    // A week before its next payment, where a full quarter used to end it.
+    await cron(minuteOf(NOW + 60000 + MONTH - 7 * DAY, 37));
+    assert.equal(subscription.status, 'active');
     const other = await buyer('druga', 'Druga');
     const shop = (await call('GET', '/api/payments', { cookie: other, now: NOW })).data;
-    assert.ok(shop.packs.every((pack) => !pack.available));
-    const refused = await call('POST', '/api/payments/order', { cookie: other, now: NOW, body: { packId: 'ps-250', terms: true, adult: true, via: 'web' } });
-    assert.equal(refused.data.error.code, 'sales_paused');
-    // He stops: their room is free again.
-    await call('POST', '/api/insight/stop', { cookie, now: NOW + HOUR, body: {} });
-    const again = await call('POST', '/api/payments/order', { cookie: other, now: NOW + HOUR, body: { packId: 'ps-250', terms: true, adult: true, via: 'web' } });
-    assert.equal(again.status, 201);
-    // And while a pack took it, he cannot turn the renewals back on.
-    await taken(2 * 4999, NOW + HOUR);
-    assert.equal((await call('POST', '/api/insight/resume', { cookie, now: NOW + 2 * HOUR, body: {} })).data.error.code, 'renewals_full');
-  });
-
-  test('a renewal the quarter has no room for is ended a week ahead, charged for nothing, and its page says why', async () => {
-    const cookie = await buyer();
-    const { subscription } = await buy(cookie, NOW);
-    const end = NOW + 60000 + MONTH;
-    await taken(LIMIT - 4999, NOW + DAY);
-    await cron(minuteOf(end - 8 * DAY, 37));
-    assert.equal(subscription.status, 'active', 'not yet');
-    await cron(minuteOf(end - 7 * DAY, 37));
-    assert.equal(subscription.status, 'canceled');
-    const page = await get(cookie, end - 6 * DAY);
-    assert.deepEqual([page.state, page.until, page.renewal.stop, page.renewal.resumable, page.resumesAt], ['active', end, 'quarter', false, Date.UTC(2027, 2, 31, 22)]);
-    assert.equal(stripe.renew(subscription.id), null);
-    assert.equal((await get(cookie, end + HOUR)).state, 'ended');
-    assert.equal((await rows("SELECT COUNT(*) AS count FROM purchases WHERE pack_id = 'insight-monthly'"))[0].count, 1);
+    assert.ok(shop.packs.every((pack) => pack.available));
   });
 
   test("a renewal's payment counts to the quarter it came in, and the author's record has it", async () => {

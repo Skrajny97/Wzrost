@@ -354,14 +354,13 @@ export function mountShopPoints(container) {
   }
 
   function rules() {
-    const left = Math.max(0, shop.monthlyLimit - shop.spent);
     return h(
       'ul',
       { class: 'points-rules muted' },
       h('li', { text: throughPlay() ? t('Płacisz przez Google Play.') : way() === 'web' ? t('Płacisz na stronie Stripe: kartą, BLIK-iem, Apple Pay albo Google Pay.') : t('Płacisz BLIK-iem albo przelewem na stronie Autopay.') }),
       h('li', { text: t('Punkty trafiają do tej postaci zaraz po potwierdzeniu płatności.') }),
       h('li', { text: t('W Sklepie Systemu najpierw wydajesz punkty zdobyte w grze. Kupione, których nie wydasz, możesz zwrócić przez {days} dni od zapłaty.', { days: shop.withdrawalDays }) }),
-      h('li', { text: t('Limit zakupów: {limit} na {days} dni. Zostało: {left}.', { limit: formatMoney(shop.monthlyLimit, shop.currency), days: shop.limitDays, left: formatMoney(left, shop.currency) }) }),
+      shop.monthlyLimit !== null && h('li', { text: t('Limit zakupów: {limit} na {days} dni. Zostało: {left}.', { limit: formatMoney(shop.monthlyLimit, shop.currency), days: shop.limitDays, left: formatMoney(Math.max(0, shop.monthlyLimit - shop.spent), shop.currency) }) }),
     );
   }
 

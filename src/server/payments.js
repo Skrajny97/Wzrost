@@ -384,12 +384,13 @@ export async function orderPoints(context) {
 function roomFor({ userId, quarter, next, now }, price, charges) {
   const { quarterLimit, monthlyLimit } = rules;
   return {
-    sql: `(? IS NULL OR ${TAKEN} + ? <= ?) AND ${SPENT} + ? <= ?${next ? ` AND (? IS NULL OR ${COMING} + ? <= ?)` : ''}`,
+    sql: `(? IS NULL OR ${TAKEN} + ? <= ?) AND (? IS NULL OR ${SPENT} + ? <= ?)${next ? ` AND (? IS NULL OR ${COMING} + ? <= ?)` : ''}`,
     values: [
       quarterLimit,
       ...takenValues(quarter, now),
       price * charges,
       quarterLimit,
+      monthlyLimit,
       ...spentValues(userId, now),
       price,
       monthlyLimit,
@@ -1278,12 +1279,39 @@ const backOf = (row) => row.refund_amount ?? row.price;
 // The day in Poland a time falls on, as YYYY-MM-DD.
 const polishDay = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: rules.timeZone }).format(new Date(ms));
 
+// What was paid and kept (of one given back in part, what was kept) in the
+// quarter and in the one before it, the newest first, by the Polish month of
+// the payment and by its gateway: what the author counts his revenue by, who
+// keeps its limit himself (29.12.2026: „łączne przeprowadzone do skutku
+// transakcje w danym kwartale, łącznie i w miesiącu”).
+async function salesOf(db, quarter) {
+  const quarters = [quarter, quarterAt(quarter.startsAt - 1, rules)];
+  const { results } = await db
+    .prepare(
+      `SELECT provider, paid_at, price - CASE status WHEN 'refunded' THEN COALESCE(refund_amount, price) ELSE 0 END AS kept
+       FROM purchases WHERE sandbox = 0 AND status IN ('paid', 'refunding', 'refunded') AND paid_at >= ?`,
+    )
+    .bind(quarters[1].startsAt)
+    .all();
+  const kept = results.filter((row) => row.kept > 0);
+  const summed = (rows) => {
+    const by = {};
+    for (const row of rows) by[row.provider] = (by[row.provider] ?? 0) + row.kept;
+    return { count: rows.length, sum: rows.reduce((sum, row) => sum + row.kept, 0), by };
+  };
+  return quarters.map(({ startsAt, endsAt }) => {
+    const rows = kept.filter((row) => row.paid_at >= startsAt && row.paid_at < endsAt);
+    const months = Map.groupBy(rows, (row) => polishDay(row.paid_at).slice(0, 7));
+    return { startsAt, endsAt, ...summed(rows), months: [...months].sort(([one], [other]) => one.localeCompare(other)).map(([month, all]) => ({ month, ...summed(all) })) };
+  });
+}
+
 // GET /api/author/payments: for the author only, the sales of the last 30
 // days by Polish day (the record the bookkeeping needs: number, gross
-// amount, country, gateway, refunds), the quarter against the limit of an
-// unregistered activity (paid and kept, waiting for the payment, the
+// amount, country, gateway, refunds), the quarter's sums and months (salesOf),
+// the quarter as an order counts it (paid and kept, waiting for the payment, the
 // renewals of „Autorski Wgląd” still to come in it, what the game's other
-// server took of it, the limit), and the purchases that wait for a hand:
+// server took of it, the limit, if any), and the purchases that wait for a hand:
 // refunds the gateway has not confirmed, paid ones whose character is gone.
 export async function authorPayments(context) {
   const session = await requireSession(context);
@@ -1291,7 +1319,7 @@ export async function authorPayments(context) {
   const db = context.env.DB;
   const since = context.now - 30 * DAY;
   const quarter = quarterAt(context.now, rules);
-  const { paid, waiting, renewals, elsewhere } = await quarterSums(db, quarter, context.now);
+  const [{ paid, waiting, renewals, elsewhere }, sales] = await Promise.all([quarterSums(db, quarter, context.now), salesOf(db, quarter)]);
   const { results } = await db
     .prepare(
       `SELECT p.public_id, p.pack_id, p.points, p.price, p.currency, p.country, p.provider, p.status, p.refund_state, p.refund_amount, p.sandbox, p.created_at, p.paid_at, p.closed_at,
@@ -1328,6 +1356,7 @@ export async function authorPayments(context) {
   return json({
     currency: rules.currency,
     quarter: { startsAt: quarter.startsAt, endsAt: quarter.endsAt, limit: rules.quarterLimit, paid, waiting, renewals, elsewhere },
+    sales,
     days: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)),
     // „Autorski Wgląd” is the account's, not a character's.
     waiting: results.filter((row) => row.status === 'refunding' || (row.status === 'paid' && !isPass(row) && !row.character_kept)).map(authorView),

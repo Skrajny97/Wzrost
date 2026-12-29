@@ -155,14 +155,14 @@
     ],
     "zakupy": [
       {
-        "old": "<p class=\"doc-date\">Obowiązuje od 9 grudnia 2026 r.</p>",
-        "new": "<p class=\"doc-date\">Obowiązuje od 9 grudnia 2026 r.</p>\n    <p>Zakupy w aplikacji na iPhone’a opisuje osobny <a href=\"/zakupy-iphone\">Regulamin zakupu na iPhonie</a>.</p>"
+        "old": "<p class=\"doc-date\">Obowiązuje od 29 grudnia 2026 r.</p>",
+        "new": "<p class=\"doc-date\">Obowiązuje od 29 grudnia 2026 r.</p>\n    <p>Zakupy w aplikacji na iPhone’a opisuje osobny <a href=\"/zakupy-iphone\">Regulamin zakupu na iPhonie</a>.</p>"
       }
     ],
     "purchases": [
       {
-        "old": "<p class=\"doc-date\">In force from 9 December 2026.</p>",
-        "new": "<p class=\"doc-date\">In force from 9 December 2026.</p>\n    <p>Purchases in the iPhone app have their own <a href=\"/purchases-iphone\">Terms of Purchase on the iPhone</a>.</p>"
+        "old": "<p class=\"doc-date\">In force from 29 December 2026.</p>",
+        "new": "<p class=\"doc-date\">In force from 29 December 2026.</p>\n    <p>Purchases in the iPhone app have their own <a href=\"/purchases-iphone\">Terms of Purchase on the iPhone</a>.</p>"
       }
     ],
     "pomoc": [

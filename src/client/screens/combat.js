@@ -71,6 +71,7 @@ import { bannerChip, bannerLine, bannerTag } from '../guild-lands.js';
 import { signBrief, signCard, signChip, signChipText, signedArea } from '../day-signs.js';
 import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
+import { wantedStrip } from '../wanted.js';
 import { compactPages, drawer, finishedPage, landScene, line, placePage, placeScene, runningPage, split, square, squares } from '../explore-compact.js';
 
 // Shown through t(), as the page loads its English after this module.

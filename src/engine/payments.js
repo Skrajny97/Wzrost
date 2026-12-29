@@ -22,7 +22,7 @@ import { zoneClock, zoneMidnight } from './quests.js';
 
 /** @typedef {{ id: string, points: number, price: number }} Pack */
 /**
- * @typedef {{ currency: string, monthlyLimit: number, limitDays: number, withdrawalDays: number, adultOnly: boolean,
+ * @typedef {{ currency: string, monthlyLimit: number | null, limitDays: number, withdrawalDays: number, adultOnly: boolean,
  *   termsVersion: string, appTermsVersion: string, pendingHours: number, timeZone: string, quarterLimit: number | null, packs: Pack[] }} Rules
  */
 /** @typedef {{ status: string, price: number, points?: number, createdAt: number, paidAt?: number | null }} Purchase */
@@ -98,7 +98,7 @@ export function orderBlock({ rules, pack, consents, spent, blocked, taken = 0, q
   if (blocked) return { code: 'purchases_blocked', message: 'Zakupy na tym koncie są wstrzymane. Napisz do nas, a wyjaśnimy sprawę.' };
   if (consents?.terms !== true) return { code: 'terms_required', message: 'Zaakceptuj regulamin, żeby kupić.' };
   if (rules.adultOnly && consents?.adult !== true) return { code: 'adult_required', message: 'Punkty Systemu mogą kupować tylko osoby pełnoletnie.' };
-  if (spent + pack.price > rules.monthlyLimit) {
+  if (rules.monthlyLimit !== null && spent + pack.price > rules.monthlyLimit) {
     const left = money(Math.max(0, rules.monthlyLimit - spent), rules.currency);
     return { code: 'monthly_limit', message: `Limit zakupów to ${money(rules.monthlyLimit, rules.currency)} na ${rules.limitDays} dni. Do wykorzystania zostało ${left}.` };
   }
