@@ -135,7 +135,7 @@ beforeEach(async () => {
   globalThis.document.body.append(bar, body);
   shown = mountChat(body, { bar });
   await settled();
-  await press(named('chat-tab', bar).find((one) => plain(one) === 'Wymiana'));
+  await press(named('chat-tab', bar).find((one) => plain(one) === 'Handel'));
   await openWindow();
 });
 afterEach(async () => {
