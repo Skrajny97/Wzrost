@@ -10902,6 +10902,10 @@ a.camp-level-button {
   list-style: none;
 }
 
+.author-counts--two {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
 .author-count {
   display: grid;
   gap: 2px;
