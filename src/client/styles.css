@@ -7421,9 +7421,9 @@ button.chat-name {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 6px;
+  column-gap: 5px;
   min-height: 40px;
-  padding: 4px 8px;
+  padding: 4px 6px 4px 7px;
   border: 1px solid var(--bark-line);
   color: var(--text-muted);
   font-family: var(--font-system);
