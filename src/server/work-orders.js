@@ -171,9 +171,10 @@ export async function advanceWorks(db, now, most = 25) {
 }
 
 // Whether the works of `table` have an order waiting behind them, in SQL
-// over the alias `a` of its row (push.js).
+// over the alias `a` of its row (push.js). Behind an exploration a queue only
+// stands, and its end is told all the same (29.12.2026).
 export const waitingBehind = (table) =>
-  `EXISTS (SELECT 1 FROM work_orders o WHERE o.character_id = a.character_id AND o.worker = ${WORKERS.findIndex((avatar) => workTable(avatar) === table)} AND o.started_at IS NULL)`;
+  `(a.kind != 'hunt' AND EXISTS (SELECT 1 FROM work_orders o WHERE o.character_id = a.character_id AND o.worker = ${WORKERS.findIndex((avatar) => workTable(avatar) === table)} AND o.started_at IS NULL))`;
 
 // The places of the character's queues, and how many a worker's works take:
 // the ended ones and the one under way too.

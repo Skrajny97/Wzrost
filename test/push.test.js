@@ -396,5 +396,15 @@ describe('the notice of a queue with a Kultywacja in it', () => {
     assert.deepEqual(await heard(), []);
     await run(251);
     assert.deepEqual((await heard()).map(([tag, , , when]) => [tag, when]), [['avatar-herbs', at(250)]]);
+
+    // An exploration while the character's own queue stands: its end is told (it was not).
+    await ask('POST', '/api/professions/queue/collect', { cookie, body: {}, now: at(252) });
+    pushService.received.length = 0;
+    await order('/api/professions/gather', { herbs: ['comfrey'] }, 260);
+    await order('/api/professions/gather', { herbs: ['comfrey'] }, 260);
+    assert.ok((await ask('POST', '/api/hunts/cancel', { cookie, body: {}, now: at(261) })).status < 300);
+    assert.equal((await ask('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 }, now: at(262) })).status, 201);
+    await run(268);
+    assert.deepEqual((await heard()).map(([tag]) => tag), ['hunt']);
   });
 });
