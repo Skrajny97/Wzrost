@@ -1,0 +1,14 @@
+{
+  "id": "chata-gate-wattle",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a little gate of the garden of an old slavic cottage, seen from the front, on a plain flat olive green background, exactly the same fine pixel art, the same size of pixels, the same muted browns, light and crisp dark outlines as the wattle fence at its right, seamless, just where and as large as it is sketched. The gate has one narrow leaf that hangs on the post at its left and stands half open, turned towards us, so its lower right corner stands lowest. The leaf is a piece of the very same wattle as the fence: two thick upright round stakes with cut light tops, one by the post and one at its free end, and between and around them six rows of thick brown withies woven over and under the stakes, each withy two pixels thick with a light upper edge, dark gaps between the rows. No net, no fine mesh, no boards. Nothing else: no grass, no shadows, no path, no letters; around the gate only the plain flat olive green",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/chata/gate-wattle.png",
+  "mask": "art/inputs/chata/gate-wattle-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
