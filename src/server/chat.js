@@ -516,7 +516,7 @@ const offeredItem = (item) => {
 // channel that has items, at most rules.items of them, none twice.
 async function offeredItems(db, channel, characterId, ids) {
   if (ids === undefined || (Array.isArray(ids) && ids.length === 0)) return null;
-  if (!channel?.items) throw new ApiError(400, 'no_items_here', 'Przedmioty pokażesz tylko w kanale Wymiana.');
+  if (!channel?.items) throw new ApiError(400, 'no_items_here', 'Przedmioty pokażesz tylko w kanale Handel.');
   const most = content().chat.rules.items;
   if (!Array.isArray(ids) || !ids.every(Number.isInteger) || new Set(ids).size !== ids.length) throw new ApiError(400, 'bad_items', 'Nie ma takich przedmiotów.');
   if (ids.length > most) throw new ApiError(400, 'too_many_items', `Jedna wiadomość pokaże najwyżej ${most} przedmioty.`);
@@ -567,7 +567,7 @@ function stacksPart(raw) {
 // pieces than the writer has now.
 async function offeredStacks(db, channel, characterId, asked) {
   if (asked === undefined || (Array.isArray(asked) && asked.length === 0)) return null;
-  if (!channel?.items) throw new ApiError(400, 'no_items_here', 'Materiały pokażesz tylko w kanale Wymiana.');
+  if (!channel?.items) throw new ApiError(400, 'no_items_here', 'Materiały pokażesz tylko w kanale Handel.');
   const most = content().chat.rules.stacks;
   const shaped =
     Array.isArray(asked) &&

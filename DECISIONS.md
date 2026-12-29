@@ -25428,3 +25428,7 @@ Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jak
 2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej.
 3. Obrazek (`art/squares/stable-horse.png`) złożony jest z przyjętych rysunków: konia bojowego i stajni ze scenki wyboru.
 4. Kwestia narratora z 5. poziomu (3833) mówi teraz „zakładkę Gracze” i ma nowe nagrania w obu językach. Autor pozwolił dołączyć je od razu do 0.8.106; do odsłuchania stoją na stronie ocen.
+
+## Czat: kanał „Handel” (29.12.2026, od 0.8.107)
+
+Autor: „zmień nazwę zakładki wymiana na czacie na handel”. Kanał `trade` nazywa się teraz „Handel” na zakładce, w komunikatach czatu i w polityce prywatności. Po angielsku zostaje „Trade”. Wymiana między graczami, wymiana zasobów w Gildii i wymiana części w Warsztacie nazywają się jak dotąd, bo to co innego niż kanał czatu.

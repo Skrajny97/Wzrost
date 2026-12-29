@@ -2946,7 +2946,7 @@
     },
     "0.8.107": {
       "title": "Version 0.8.107",
-      "body": "- The comment field under an entry in “What's new?” and the fields for inviting by name look like the rest of the game again. They lost their look by mistake in version 0.8.103."
+      "body": "- The comment field under an entry in “What's new?” and the fields for inviting by name look like the rest of the game again. They lost their look by mistake in version 0.8.103.\n- In Polish, the Trade channel of the chat is now called “Handel”."
     }
   }
 }
