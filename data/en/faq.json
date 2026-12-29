@@ -241,7 +241,7 @@
     },
     "top-shortcut": {
       "question": "How do I change the shortcut in the top bar?",
-      "answer": "Hold the shortcut's icon beside the gear for a moment and choose another place. On a computer you can also right-click it. The same window opens from the Settings, at “Shortcut in the top bar”.\nYou can choose from the places your character has already unlocked. Every character has a shortcut of its own, separate on every device."
+      "answer": "Hold the shortcut's icon beside the gear for a moment and choose another place. On a computer you can also right-click it. The same window opens from the Settings, at “Shortcut in the top bar”.\nYou can choose from the places your character has already unlocked. Every character has a shortcut of its own, separate on every device.\nOn a phone you can have two shortcuts. In the Settings, at “Menu layout”, choose “Alternative”. The Camp is then at the bottom of the screen, and the top bar has room for a second shortcut."
     },
     "oak": {
       "question": "What does the Brotherhood Oak give?",

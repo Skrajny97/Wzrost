@@ -96,7 +96,7 @@ import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
 import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
-import { shortcutRow } from './shortcut.js';
+import { shortcutRows } from './shortcut.js';
 import { ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomMost, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
@@ -1646,8 +1646,13 @@ function openSettings() {
         h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
       ),
       state.character && compactOffered() && exploreViewRow(),
-      // The place on the top bar beside these settings (shortcut.js).
-      state.character && shortcutRow(),
+      // The Obóz up there or below, and the places on the top bar beside these settings
+      // (shortcut.js).
+      state.character &&
+        shortcutRows(() => {
+          updateTopbar();
+          renderNav();
+        }),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),

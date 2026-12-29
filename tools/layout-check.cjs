@@ -680,6 +680,17 @@ const SHEETS = {
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
   '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
+  // The Obóz on a phone's bar below (29.12.2026): the row in the Ustawienia with both
+  // shortcuts, the six tabs, one with the build's time, and two empty shortcuts over them;
+  // then the tent again, for the screens that follow.
+  '#/oboz': [
+    { name: 'Układ menu', phone: true, tap: '.topbar .settings-button', ready: '.status-row--menu' },
+    { name: 'Alternatywny', phone: true, tap: '.status-row--menu .segmented-option:last-child', ready: '.status-row--menu .segmented-option:last-child[aria-pressed="true"]', words: true },
+    { name: 'sześć zakładek', phone: true, within: '#nav-main', tap: '#sheet .sheet-close', ready: '.nav-item[data-tab="oboz"]', words: true },
+    { name: 'Drugi skrót', phone: true, tap: '.topbar .camp-button + .shortcut-button', ready: '.shortcut-places', words: true },
+    { name: 'Podstawowy', phone: true, anew: true, tap: '.topbar .settings-button', ready: '.status-row--menu' },
+    { name: 'z powrotem', phone: true, tap: '.status-row--menu .segmented-option:first-child', ready: '.status-row--menu .segmented-option:first-child[aria-pressed="true"]' },
+  ],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so. Then the card of a
@@ -837,7 +848,7 @@ const SHEETS = {
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
     // The places for the player's own shortcut in the top bar (29.12.2026).
-    { name: 'Skrót na górnym pasku', anew: true, tap: '.topbar .shortcut-button', ready: '.shortcut-places', words: true },
+    { name: 'Skrót na górnym pasku', anew: true, tap: '.topbar .shortcut-button:not([hidden])', ready: '.shortcut-places', words: true },
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
     // What of the Materiały lies elsewhere, over the pocket's own: on the
     // Stół rozbiórki and in the Skrzynia Konta, both in big numbers

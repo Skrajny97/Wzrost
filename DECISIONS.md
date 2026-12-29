@@ -344,7 +344,7 @@ Zmiany poniżej wynikają z odpowiedzi autora na pytania z poprzedniej rundy. Na
 
 ### Obóz
 
-3. **Przycisk Obóz w prawym górnym rogu.** Zgodnie z życzeniem autora obóz nie jest częścią Osady. Ma własny przycisk z ikoną namiotu i napisem „Obóz” w górnym pasku, między złotem a ustawieniami. Podczas budowy przycisk pokazuje czas do końca. Ekran obozu ma adres `#/oboz` i przycisk „Powrót” do ostatniej zakładki, jak raport. Obóz jest dostępny od pierwszej minuty gry.
+3. **Przycisk Obóz w prawym górnym rogu.** Zgodnie z życzeniem autora obóz nie jest częścią Osady. Ma własny przycisk z ikoną namiotu i napisem „Obóz” w górnym pasku, między złotem a ustawieniami. Podczas budowy przycisk pokazuje czas do końca. Ekran obozu ma adres `#/oboz` i przycisk „Powrót” do ostatniej zakładki, jak raport. Obóz jest dostępny od pierwszej minuty gry. (Od 29.12.2026 gracz może go mieć na dolnym pasku, zob. „Menu alternatywne: Obóz na dole i dwa skróty na górze”.)
 4. **Trzy budynki na start**, każdy do poziomu 10 (`data/buildings.json`):
    - Ognisko: odpoczynek między wyprawami szybszy o 10% na poziom,
    - Szałas na łupy: plecak większy o 5 miejsc na poziom,
@@ -25213,3 +25213,20 @@ Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz 
 11. **Kropka nowego wpisu „Co nowego?”** nie ginie razem ze zwojem. Przy „Nowościach” obok tytułu Czatu jest jak dotąd, a na telefonie nowy wpis zapala teraz też okrągły przycisk czatu, albo jego zakładkę przy krawędzi ekranu, gdy przycisk jest schowany. Postać przed poziomem Społeczności nie ma jeszcze Czatu i wejdzie do „Co nowego?” skrótem.
 12. **FAQ:** odpowiedź o ocenianiu zmian prowadzi już tylko do ikony zwoju przy tytule Czatu, a nowe pytanie mówi, jak zmienić skrót.
 13. **Kod:** `src/client/shortcut.js`, `onNewsDot` w `src/client/news.js`, `light` w `src/client/chat-bubble.js`. **Test:** `test/top-shortcut-page.test.js`.
+
+## Menu alternatywne: Obóz na dole i dwa skróty na górze (3816, przyjęte 29.12.2026, od 0.8.104)
+
+Autor: „Trzeba też zrobić opcję menu alternatywnego, do wyboru dla graczy, w którym Obóz jest na dole na pasku obok Społeczności, której pewnie trzeba będzie zmienić nazwę na krótszą […] Dzięki temu zwolni się miejsce w rogu i będą tam wtedy dwa miejsca na wybrane przez gracza odnośniki do miejsc”. O nazwie: „Ja myślę, że Gracze będzie okey”. Menu przyjął z jednym życzeniem: „I tę nową ikonkę Obozu daj tam na górę nawet w widoku podstawowym.”
+
+1. **Wybór jest w Ustawieniach,** w wierszu „Układ menu”: „Podstawowy” (dzisiejszy) albo „Alternatywny”. Nikomu nic się samo nie zmienia, a nowy gracz ma podstawowy. Wybór jest osobny dla każdej postaci i urządzenia, jak skrót. Paski zmieniają się od razu, jeszcze przy otwartych Ustawieniach.
+2. **Tylko w układzie na telefon.** Komputer ma Obóz w menu po lewej, więc tam nie ma ani tego wiersza, ani drugiego skrótu.
+3. **Na dole jest sześć zakładek:** Postać, Walka, Profesje, Osada, Obóz, Gracze. Obóz ma złoty namiot z menu na komputerze (`art/nav/camp.png`) oraz czas budowy i kropkę jak namiot na górze.
+4. **„Gracze” to krótka nazwa tylko na tym pasku** (`COMMUNITY_SHORT` w `src/client/layout.js`, po angielsku „Players”). „Społeczność” nie mieści się w szóstej części telefonu. Sam ekran, FAQ, „Co nowego?” i narrator mówią dalej „Społeczność”.
+5. **Drugi skrót stoi tam, gdzie był namiot.** Oba wybiera się, zmienia i czyści osobno, tak samo jak ten jeden w podstawowym menu. W Ustawieniach każdy ma własny wiersz.
+6. **To samo miejsce nie stoi dwa razy.** W oknie wyboru miejsce z drugiego skrótu jest przygaszone. Stuknięte przechodzi tutaj, a tamten skrót dostaje to, co było w tym.
+7. **Powrót do podstawowego** chowa drugi skrót, ale zapamiętuje jego miejsce.
+8. **Narrator** podświetla zakładkę zamiast namiotu, którego wtedy nie ma. Na Postaci, gdzie na dole są jej własne zakładki, czeka, aż gracz wróci do głównego menu, tak samo jak przy innych zakładkach.
+9. **Najwęższe telefony** (do 340 px, także 360 px z literami powiększonymi o 15%): w czasie budowy Obóz świeci na niebiesko, ale nie pokazuje czasu, tak samo jak dziś namiot. Przy trzech czasach naraz angielskie napisy zajęłyby 319 z 320 px. Litery zostają tak duże jak dziś.
+10. **Złoty namiot jest też na górnym pasku w podstawowym menu,** zamiast namiotu z samych linii. Napis „OBÓZ” albo czas budowy, kropka i podświetlenie w Obozie zostają. Namiot stoi w polu dawnej ikony, więc pasek jest tak samo wysoki i szeroki jak przedtem. Każdy jego piksel zajmuje tyle samo całych pikseli ekranu (`sizeTent`), a kropka wisi obok czubka, żeby go nie zasłaniać.
+11. **Do 340 px namiot nie ma napisu,** więc w czasie budowy ma wokół siebie niebieskie światło. Dawny namiot z linii robił się wtedy cały niebieski.
+12. **Kod:** `campBelow` i `shortcutRows` w `src/client/shortcut.js`, `SIX_TABS` i `sizeTent` w `src/client/layout.js`, `.nav--six` i `.camp-art` w `styles.css`. **Test:** `test/camp-below-page.test.js` i kroki przy `#/oboz` w `tools/layout-check.cjs`.

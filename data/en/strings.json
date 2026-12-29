@@ -6206,8 +6206,12 @@
   "Wybierz miejsce, a wejdziesz tam jednym stuknięciem.": "Choose a place and get there with one tap.",
   "Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.": "Done. Hold the icon to change the shortcut.",
   "Bez skrótu": "No shortcut",
-  "Na górnym pasku nie ma już skrótu.": "There is no shortcut in the top bar any more.",
+  "Skrót usunięty.": "Shortcut removed.",
   "Miejsce, do którego wejdziesz jednym stuknięciem z każdego ekranu. Zmienisz je też, gdy przytrzymasz ikonę na pasku.": "A place you can get to with one tap from any screen. You can also change it by holding its icon in the bar.",
   "Przywróć kółko czatu, nowy wpis w „Co nowego?”": "Bring back the chat bubble, new entry in “What's new?”",
-  "Czat, nowy wpis w „Co nowego?”": "Chat, new entry in “What's new?”"
+  "Czat, nowy wpis w „Co nowego?”": "Chat, new entry in “What's new?”",
+  "Gracze": "Players",
+  "Drugi skrót na górnym pasku": "Second shortcut in the top bar",
+  "Układ menu": "Menu layout",
+  "W podstawowym Obóz jest na górnym pasku. W alternatywnym jest na dole, a na górze masz dwa skróty zamiast jednego.": "Basic has the Camp in the top bar. Alternative has it at the bottom, with two shortcuts at the top instead of one."
 }

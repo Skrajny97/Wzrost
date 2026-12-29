@@ -13,12 +13,19 @@
 //
 // The gold dot on the picture is one the game knows of anyway and only where it is of that
 // very place, never the whole Osada's on one of its places.
+//
+// On a phone the bar has two of them once the player moves the Obóz to the bar below („Układ
+// menu” in the Ustawienia; the author, 29.12.2026: „opcję menu alternatywnego, do wyboru dla
+// graczy, w którym Obóz jest na dole na pasku obok Społeczności […] Dzięki temu zwolni się
+// miejsce w rogu i będą tam wtedy dwa miejsca na wybrane przez gracza odnośniki do miejsc”):
+// the second stands where the tent did. The tabs themselves are in layout.js.
 
 import { h, icon } from './dom.js';
 import { chatNews, guildTodoNews, noticeNews } from './chat-news.js';
 import { combatModeList, combatModeNews } from './combat-modes.js';
 import { crestMark, screenPixels } from './crest.js';
 import { t } from './i18n.js';
+import { desktopLayout } from './layout-mode.js';
 import { newsWaiting } from './news.js';
 import { follow, sharp } from './sharp.js';
 import { isUnlocked, keepChoice, keptChoice, placeOpen, state } from './state.js';
@@ -101,19 +108,33 @@ const SHORTCUT_GROUPS = [
 ];
 const SHORTCUT_PLACES = SHORTCUT_GROUPS.flatMap(({ places }) => places);
 
-// The choice of the character played now: read once from the device, then as it was last
-// set, so that without storage it lasts until the page is closed.
-const SHORTCUT_KEY = 'wzrost.shortcut';
-let keptShortcut = { of: null, id: null };
-function chosenPlace() {
+// What the character played now has chosen, read once from the device and then as it was last
+// set, so that without storage it lasts until the page is closed: the place of the shortcut
+// beside the settings, that of the second one, and the menu.
+const SHORTCUT_KEYS = ['wzrost.shortcut', 'wzrost.shortcut-2'];
+const MENU_KEY = 'wzrost.menu';
+let keptShortcuts = { of: null, ids: [], menu: null };
+function ownShortcuts() {
   const { id: of } = state.character;
-  if (keptShortcut.of !== of) keptShortcut = { of, id: keptChoice(SHORTCUT_KEY) };
-  return SHORTCUT_PLACES.find(({ id }) => id === keptShortcut.id) ?? null;
+  if (keptShortcuts.of !== of) keptShortcuts = { of, ids: SHORTCUT_KEYS.map((key) => keptChoice(key)), menu: keptChoice(MENU_KEY) };
+  return keptShortcuts;
 }
-function choosePlace(id) {
-  keptShortcut = { of: state.character.id, id };
-  keepChoice(SHORTCUT_KEY, id);
+const chosenPlace = (which) => SHORTCUT_PLACES.find(({ id }) => id === ownShortcuts().ids[which]) ?? null;
+function keepPlace(which, id) {
+  ownShortcuts().ids[which] = id;
+  keepChoice(SHORTCUT_KEYS[which], id);
 }
+// No place stands on the bar twice: chosen for one shortcut, it leaves the other, which takes
+// what this one had, also while the other is out of sight.
+function choosePlace(which, id) {
+  const { ids } = ownShortcuts();
+  if (id !== null && ids[1 - which] === id) keepPlace(1 - which, ids[which]);
+  keepPlace(which, id);
+}
+
+// Whether the Obóz is a tab of the bar below, and the top bar has the second shortcut in its
+// place. A computer has the camp in its menu anyway.
+export const campBelow = () => Boolean(state.character) && !desktopLayout() && ownShortcuts().menu === 'camp';
 
 // The picture of `place` in its frame, or with none the empty slot; how large the frame is
 // says styles.css.
@@ -142,22 +163,26 @@ function crestIn(frame) {
 
 // --- In the top bar ----------------------------------------------------------
 
-// The button in the top bar, the picture on it and how its place stands now.
-let slot = null;
+// The buttons in the top bar, each with the picture on it and how its place stands now.
+const slots = [null, null];
 
-export function shortcutButton() {
+export function shortcutButton(which = 0) {
   const button = h('button', { type: 'button', class: 'icon-button shortcut-button' });
-  tapOrHold(button, goThere, () => openShortcuts());
-  slot = { button, picture: null, stands: null };
+  tapOrHold(button, () => goThere(which), () => openShortcuts(which));
+  slots[which] = { button, picture: null, stands: null };
   updateShortcut();
   return button;
 }
 
 // Asked every second (layout.js), drawn only when something has changed.
 export function updateShortcut() {
-  if (!slot || !state.character) return;
+  if (!state.character) return;
+  if (slots[1]) slots[1].button.hidden = !campBelow();
+  for (const [which, slot] of slots.entries()) if (slot && !slot.button.hidden) showPlace(slot, chosenPlace(which));
+}
+
+function showPlace(slot, place) {
   const { button } = slot;
-  const place = chosenPlace();
   const picture = [place?.id, place?.crest && state.character.guildCrest].join();
   if (picture !== slot.picture) button.replaceChildren(h('span', { class: 'shortcut-slot' }, placePicture(place)));
   const closed = Boolean(place) && !place.open();
@@ -165,7 +190,7 @@ export function updateShortcut() {
   const here = Boolean(place) && location.hash === place.hash;
   const stands = [place?.id, closed, waits, here].join();
   const same = stands === slot.stands;
-  slot = { button, picture, stands };
+  Object.assign(slot, { picture, stands });
   if (same) return;
   button.classList.toggle('shortcut-button--closed', closed);
   button.classList.toggle('shortcut-button--ready', waits);
@@ -175,12 +200,12 @@ export function updateShortcut() {
   button.title = place ? `${name}\n${t('Przytrzymaj, żeby zmienić skrót')}` : name;
 }
 
-function goThere() {
-  const place = chosenPlace();
-  if (!place) return openShortcuts();
+function goThere(which) {
+  const place = chosenPlace(which);
+  if (!place) return openShortcuts(which);
   if (!place.open()) {
     const gone = place.hash.startsWith('#/gildia') && !state.character.guildTag;
-    return openShortcuts(t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: t(place.name) }));
+    return openShortcuts(which, t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: t(place.name) }));
   }
   // Already there: to the top of the page.
   if (location.hash === place.hash) window.scrollTo(0, 0);
@@ -237,12 +262,15 @@ function tapOrHold(button, tap, held) {
 
 // --- The window --------------------------------------------------------------
 
-// The places to choose from, a row of pictures for each group with one open, and „Bez
-// skrótu”. `note`: why the place chosen before cannot be entered now.
-function openShortcuts(note = null) {
-  const now = chosenPlace();
+// The places to choose from for one of the shortcuts, a row of pictures for each group with
+// one open, and „Bez skrótu”. The place the other one has is dimmed, and moves here when it is
+// tapped. `note`: why the place chosen before cannot be entered now.
+const shortcutTitle = (which) => (which === 1 ? t('Drugi skrót na górnym pasku') : t('Skrót na górnym pasku'));
+function openShortcuts(which, note = null) {
+  const now = chosenPlace(which);
+  const beside = campBelow() ? chosenPlace(1 - which) : null;
   const take = (id, said) => {
-    choosePlace(id);
+    choosePlace(which, id);
     closeSheet();
     updateShortcut();
     toast(said);
@@ -250,12 +278,18 @@ function openShortcuts(note = null) {
   const tile = (place) =>
     h(
       'button',
-      { type: 'button', class: 'shortcut-tile', 'aria-pressed': String(place === now), 'data-place': place.id, onClick: () => take(place.id, t('Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.')) },
+      {
+        type: 'button',
+        class: `shortcut-tile${place === beside ? ' shortcut-tile--beside' : ''}`,
+        'aria-pressed': String(place === now),
+        'data-place': place.id,
+        onClick: () => take(place.id, t('Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.')),
+      },
       placePicture(place),
       h('span', { class: 'shortcut-name', text: t(place.name) }),
     );
   const sheet = openSheet(
-    h('h2', { class: 'sheet-title', text: t('Skrót na górnym pasku') }),
+    h('h2', { class: 'sheet-title', text: shortcutTitle(which) }),
     note && systemPanel(note),
     h('p', { class: 'muted shortcut-lead', text: t('Wybierz miejsce, a wejdziesz tam jednym stuknięciem.') }),
     h(
@@ -265,25 +299,59 @@ function openShortcuts(note = null) {
         .filter(({ open }) => open.length > 0)
         .map(({ name, open }) => h('section', { 'aria-label': t(name) }, h('h3', { class: 'shortcut-group', text: t(name) }), h('div', { class: 'shortcut-places' }, open.map(tile)))),
     ),
-    h('button', { type: 'button', class: 'quiet-button shortcut-none', 'aria-pressed': String(!now), text: t('Bez skrótu'), onClick: () => take(null, t('Na górnym pasku nie ma już skrótu.')) }),
+    h('button', { type: 'button', class: 'quiet-button shortcut-none', 'aria-pressed': String(!now), text: t('Bez skrótu'), onClick: () => take(null, t('Skrót usunięty.')) }),
   );
   // From its top, also after the Ustawienia, scrolled as far down as their row for it.
   sheet.scrollTop = 0;
 }
 
-// "Skrót na górnym pasku" in the Ustawienia (app.js): the place chosen, whose tap opens the
-// window.
-export function shortcutRow() {
-  const place = chosenPlace();
+// --- In the Ustawienia (app.js) ----------------------------------------------
+
+// „Układ menu” on a phone, and the place of every shortcut the bar has. `redraw` draws both
+// bars anew.
+export function shortcutRows(redraw) {
+  const [first, second] = [0, 1].map(shortcutRow);
+  if (desktopLayout()) return first;
+  const show = () => {
+    second.hidden = !campBelow();
+    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String((index === 1) === campBelow())));
+  };
+  const buttons = [null, 'camp'].map((menu) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: menu ? t('Alternatywny') : t('Podstawowy'),
+      onClick: () => {
+        ownShortcuts().menu = menu;
+        keepChoice(MENU_KEY, menu);
+        show();
+        redraw();
+      },
+    }),
+  );
+  show();
+  const menuRow = h(
+    'div',
+    { class: 'status-row status-row--hinted status-row--motion status-row--menu' },
+    h('dt', { id: 'menu-label', text: t('Układ menu') }),
+    h('dd', {}, h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'menu-label', 'aria-describedby': 'menu-hint' }, buttons)),
+    h('dd', { class: 'status-hint', id: 'menu-hint', text: t('W podstawowym Obóz jest na górnym pasku. W alternatywnym jest na dole, a na górze masz dwa skróty zamiast jednego.') }),
+  );
+  return [menuRow, first, second];
+}
+
+// The place chosen, whose tap opens the window.
+function shortcutRow(which) {
+  const place = chosenPlace(which);
   return h(
     'div',
     { class: 'status-row status-row--hinted' },
-    h('dt', { id: 'shortcut-label', text: t('Skrót na górnym pasku') }),
+    h('dt', { text: shortcutTitle(which) }),
     h(
       'dd',
       {},
-      h('button', { type: 'button', class: 'button button--world button--small shortcut-set', 'aria-describedby': 'shortcut-hint', onClick: () => openShortcuts() }, place && placePicture(place), place ? t(place.name) : t('Wybierz')),
+      h('button', { type: 'button', class: 'button button--world button--small shortcut-set', 'aria-describedby': 'shortcut-hint', onClick: () => openShortcuts(which) }, place && placePicture(place), place ? t(place.name) : t('Wybierz')),
     ),
-    h('dd', { class: 'status-hint', id: 'shortcut-hint', text: t('Miejsce, do którego wejdziesz jednym stuknięciem z każdego ekranu. Zmienisz je też, gdy przytrzymasz ikonę na pasku.') }),
+    which === 0 && h('dd', { class: 'status-hint', id: 'shortcut-hint', text: t('Miejsce, do którego wejdziesz jednym stuknięciem z każdego ekranu. Zmienisz je też, gdy przytrzymasz ikonę na pasku.') }),
   );
 }
