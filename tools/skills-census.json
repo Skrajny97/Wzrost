@@ -1,166 +1,38 @@
 {
- "base": {
-  "skill:unyielding.cooldown": 900,
-  "skill:mana-shield.cooldown": 900,
-  "skill:shadow-dance.cooldown": 900,
-  "skill:indomitable.cooldown": 900,
-  "skill:mana-mirror.cooldown": 900,
-  "skill:blade-dance.cooldown": 900,
-  "skill:ambush-shot.cooldown": 900,
-  "skill:unbending.cooldown": 900,
-  "skill:ice-armor.cooldown": 900,
-  "skill:divine-shield.cooldown": 900,
-  "skill:unbroken.cooldown": 900,
-  "skill:elemental-shield.cooldown": 900,
-  "skill:ice-heart.cooldown": 900,
-  "skill:fate-reversal.cooldown": 900,
-  "skill:destiny.cooldown": 900,
-  "skill:ice-heart.hits": 4
- },
+ "base": {},
  "own": [
   {
-   "name": "k0",
+   "name": ".30",
    "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 3,
-     "skill:ice-heart.cooldown": 900
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 900,
-     "skill:fate-reversal.mana": 20
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 900,
-     "skill:destiny.mana": 22,
-     "skill:destiny.miracle": [
-      0.1667,
-      0.3
-     ]
-    }
-   }
-  },
-  {
-   "name": "k1",
-   "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 3,
-     "skill:ice-heart.cooldown": 16
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 28,
-     "skill:fate-reversal.mana": 20
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 28,
-     "skill:destiny.mana": 22,
-     "skill:destiny.miracle": [
-      0.25,
-      0.45
-     ]
-    }
-   }
-  },
-  {
-   "name": "k2",
-   "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 3,
-     "skill:ice-heart.cooldown": 14
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 24,
-     "skill:fate-reversal.mana": 20
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 24,
-     "skill:destiny.mana": 22,
-     "skill:destiny.miracle": [
-      0.2222,
-      0.4
-     ]
-    }
-   }
-  },
-  {
-   "name": "k3",
-   "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 3,
-     "skill:ice-heart.cooldown": 12
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 20,
-     "skill:fate-reversal.mana": 20
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 24,
-     "skill:destiny.mana": 22,
-     "skill:destiny.miracle": [
-      0.1944,
-      0.35
-     ]
-    }
-   }
-  },
-  {
-   "name": "k4",
-   "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 4,
-     "skill:ice-heart.cooldown": 24
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 18,
-     "skill:fate-reversal.mana": 20
-    },
     "all-seeing": {
      "skill:destiny.cooldown": 20,
-     "skill:destiny.mana": 22,
      "skill:destiny.miracle": [
-      0.1944,
-      0.35
+      0.1667,
+      0.3
      ]
     }
    }
   },
   {
-   "name": "k5",
+   "name": ".25",
    "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 4,
-     "skill:ice-heart.cooldown": 20
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 16,
-     "skill:fate-reversal.mana": 20
-    },
     "all-seeing": {
      "skill:destiny.cooldown": 20,
-     "skill:destiny.mana": 22,
      "skill:destiny.miracle": [
-      0.1667,
-      0.3
+      0.1389,
+      0.25
      ]
     }
    }
   },
   {
-   "name": "k6",
+   "name": ".20",
    "forms": {
-    "frost-god": {
-     "skill:ice-heart.hits": 4,
-     "skill:ice-heart.cooldown": 16
-    },
-    "seer": {
-     "skill:fate-reversal.cooldown": 14,
-     "skill:fate-reversal.mana": 20
-    },
     "all-seeing": {
-     "skill:destiny.cooldown": 16,
-     "skill:destiny.mana": 22,
+     "skill:destiny.cooldown": 20,
      "skill:destiny.miracle": [
-      0.1667,
-      0.3
+      0.1111,
+      0.2
      ]
     }
    }
@@ -168,46 +40,8 @@
  ],
  "all": [
   {
-   "name": "raz",
-   "set": {
-    "skill:ice-heart.hits": 3,
-    "skill:ice-heart.cooldown": 900,
-    "skill:fate-reversal.cooldown": 900,
-    "skill:fate-reversal.mana": 20,
-    "skill:destiny.cooldown": 900,
-    "skill:destiny.mana": 22,
-    "skill:destiny.miracle": [
-     0.1667,
-     0.3
-    ]
-   }
-  },
-  {
-   "name": "F3",
-   "set": {
-    "skill:unyielding.cooldown": 24,
-    "skill:indomitable.cooldown": 24,
-    "skill:unbending.cooldown": 24,
-    "skill:unbroken.cooldown": 24,
-    "skill:mana-shield.cooldown": 18,
-    "skill:mana-mirror.cooldown": 18,
-    "skill:shadow-dance.cooldown": 18,
-    "skill:blade-dance.cooldown": 18,
-    "skill:ice-armor.cooldown": 14,
-    "skill:elemental-shield.cooldown": 28,
-    "skill:divine-shield.cooldown": 22,
-    "skill:ambush-shot.cooldown": 14,
-    "skill:ice-heart.hits": 3,
-    "skill:ice-heart.cooldown": 12,
-    "skill:fate-reversal.cooldown": 20,
-    "skill:fate-reversal.mana": 20,
-    "skill:destiny.cooldown": 20,
-    "skill:destiny.mana": 22,
-    "skill:destiny.miracle": [
-     0.1944,
-     0.35
-    ]
-   }
+   "name": "po",
+   "set": {}
   }
  ],
  "watch": [
