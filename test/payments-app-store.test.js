@@ -252,10 +252,12 @@ describe('Punkty Systemu in the iPhone app', () => {
     assert.equal((await ask('GET', '/api/payments', { cookie })).data.spent, cases.length * 609);
   });
 
-  test('the limits count what is bought there too', async () => {
+  // No limit of purchases since 29.12.2026.
+  test('an account buys there as much as it wants', async () => {
     const cookie = await player('Bogacz');
     for (let index = 0; index < 6; index += 1) await give(cookie, bought((await order(cookie, 'ps-2500')).data.mark, { product: 'ps_2500' }));
-    assert.equal((await order(cookie, 'ps-2500')).data.error.code, 'monthly_limit');
+    assert.equal((await order(cookie, 'ps-2500')).status, 201);
+    assert.equal((await ask('GET', '/api/payments', { cookie })).data.spent, 7 * 6099);
   });
 
   test('the app shows no purchase of another way, and the money of its own comes back through Apple only', async () => {
