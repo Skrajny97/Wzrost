@@ -37,7 +37,7 @@
     "guild": {
       "title": "Guild",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Guild waits in the Community."
+      "skippedText": "Explanation skipped. The Guild waits in the Players tab."
     },
     "fortress": {
       "title": "Stronghold",
@@ -92,7 +92,7 @@
     "party": {
       "title": "Pact",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Pact waits in the Community."
+      "skippedText": "Explanation skipped. The Pact waits in the Players tab."
     },
     "professions": {
       "title": "Professions",
@@ -102,7 +102,7 @@
     "community": {
       "title": "Community",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Community waits in the Community tab."
+      "skippedText": "Explanation skipped. The Community waits in the Players tab."
     },
     "crafting": {
       "title": "Crafting",

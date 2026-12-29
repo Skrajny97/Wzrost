@@ -25303,7 +25303,7 @@ Autor: „Trzeba też zrobić opcję menu alternatywnego, do wyboru dla graczy, 
 1. **Wybór jest w Ustawieniach,** w wierszu „Układ menu”: „Podstawowy” (dzisiejszy) albo „Alternatywny”. Nikomu nic się samo nie zmienia, a nowy gracz ma podstawowy. Wybór jest osobny dla każdej postaci i urządzenia, jak skrót. Paski zmieniają się od razu, jeszcze przy otwartych Ustawieniach.
 2. **Tylko w układzie na telefon.** Komputer ma Obóz w menu po lewej, więc tam nie ma ani tego wiersza, ani drugiego skrótu.
 3. **Na dole jest sześć zakładek:** Postać, Walka, Profesje, Osada, Obóz, Gracze. Obóz ma złoty namiot z menu na komputerze (`art/nav/camp.png`) oraz czas budowy i kropkę jak namiot na górze.
-4. **„Gracze” to krótka nazwa tylko na tym pasku** (`COMMUNITY_SHORT` w `src/client/layout.js`, po angielsku „Players”). „Społeczność” nie mieści się w szóstej części telefonu. Sam ekran, FAQ, „Co nowego?” i narrator mówią dalej „Społeczność”.
+4. **„Gracze” to krótka nazwa tylko na tym pasku** (`COMMUNITY_SHORT` w `src/client/layout.js`, po angielsku „Players”). „Społeczność” nie mieści się w szóstej części telefonu. Sam ekran, FAQ, „Co nowego?” i narrator mówią dalej „Społeczność”. (Od 0.8.105 tak samo jest w każdym układzie: „Zakładka Gracze”.)
 5. **Drugi skrót stoi tam, gdzie był namiot.** Oba wybiera się, zmienia i czyści osobno, tak samo jak ten jeden w podstawowym menu. W Ustawieniach każdy ma własny wiersz.
 6. **To samo miejsce nie stoi dwa razy.** W oknie wyboru miejsce z drugiego skrótu jest przygaszone. Stuknięte przechodzi tutaj, a tamten skrót dostaje to, co było w tym.
 7. **Powrót do podstawowego** chowa drugi skrót, ale zapamiętuje jego miejsce.
@@ -25363,3 +25363,12 @@ Autor (29.12.2026): „Kultywacja powinna móc też być kolejkowana w zleceniac
 11. **Wdrożenie** bez migracji. Zlecenie od razu zapisuje, ile dałoby w chwili dodania, więc poprzednia wersja, która przez kilka minut odpowiada obok nowej, też je dobrze zacznie.
 12. **Kod:** `isWork`, `begun` i `chainFrom` w `src/server/work-orders.js`, `meditationsOf` i `cultivationStart` w `src/server/cultivation.js` (start idzie przez wspólne `beginWork`), `chainWorks` w `src/engine/work-orders.js`; na stronie `src/client/cultivation.js`, `src/client/work-queue.js` i `src/client/screens/work-queue.js`.
 13. **Testy:** `test/cultivation-queue.test.js`, `test/cultivation-queue-page.test.js`, `test/work-orders.test.js`, `test/combat-modes-page.test.js`, `test/guild-lab.test.js`, `test/push.test.js`. Obejrzane na 320, 384, 1366 i 1920 px, po polsku i po angielsku.
+
+## Zakładka Gracze (29.12.2026)
+
+Autor po wydaniu 0.8.104: „na widoku Podstawowym tez zmien nazwe zakladki Spolecznosci na Gracze i puść to jako hotfix”.
+
+1. **Zakładka nazywa się „Gracze” w każdym układzie:** w Podstawowym i Alternatywnym na telefonie, a także w menu na komputerze, żeby jedna rzecz nie miała dwóch nazw. Po angielsku „Players”.
+2. **Teksty, które prowadzą do zakładki,** mówią „w zakładce Gracze”: odblokowanie Społeczności, Przymierza i Gildii, FAQ, pominięte objaśnienia, wysłane zaproszenia, brak znajomych i Wieża Przymierzy.
+3. **Ekran, który się po niej otwiera, dalej ma tytuł „Społeczność”,** tak jak w układzie Alternatywnym od 0.8.104, i tak nazywa go narrator w nagraniu.
+4. **Kod i testy:** `MAIN_TABS` w `src/client/layout.js`, `test/camp-below-page.test.js`.

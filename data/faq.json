@@ -313,7 +313,7 @@
       "topic": "players",
       "screen": "guild",
       "question": "Jak dołączyć do gildii albo założyć własną?",
-      "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota."
+      "answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota."
     },
     {
       "id": "guild-den",
@@ -383,7 +383,7 @@
       "topic": "players",
       "screen": "party",
       "question": "Jak grać razem ze znajomymi?",
-      "answer": "Załóż Przymierze w Społeczności, od {partyLevel}. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
+      "answer": "Załóż Przymierze w zakładce Gracze, od {partyLevel}. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
     },
     {
       "id": "invasions",

@@ -158,9 +158,9 @@ async function climbersFor(db, player, tower, now, way = 'party') {
   const companions = hired.slice(0, places);
   const missing =
     1 + partners.length < tower.members[0]
-      ? t('Do Wieży Przymierzy wchodzi się z przymierzem: co najmniej {count} postacie graczy. Przymierze założysz w Społeczności.', { count: tower.members[0] })
+      ? t('Do Wieży Przymierzy wchodzi się z przymierzem: co najmniej {count} postacie graczy. Przymierze założysz w zakładce Gracze.', { count: tower.members[0] })
       : 1 + partners.length + companions.length < least
-        ? t('Do Wieży Przymierzy nie wchodzi się w pojedynkę: obok Ciebie musi walczyć co najmniej {count} z Twoich sprzymierzeńców albo towarzyszy z Kwater. Przymierze założysz w Społeczności, a towarzysza zwerbujesz w Karczmie w Osadzie.', {
+        ? t('Do Wieży Przymierzy nie wchodzi się w pojedynkę: obok Ciebie musi walczyć co najmniej {count} z Twoich sprzymierzeńców albo towarzyszy z Kwater. Przymierze założysz w zakładce Gracze, a towarzysza zwerbujesz w Karczmie w Osadzie.', {
             count: least - 1,
           })
         : null;

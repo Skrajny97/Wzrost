@@ -17,7 +17,7 @@ import { narratorPage, settled, tutorial } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 
-const TODAY = ['Postać', 'Walka', 'Profesje', 'Osada', 'Społeczność'];
+const TODAY = ['Postać', 'Walka', 'Profesje', 'Osada', 'Gracze'];
 const SIX = ['Postać', 'Walka', 'Profesje', 'Osada', 'Obóz', 'Gracze'];
 const EMPTY = 'Dodaj skrót do ulubionego miejsca';
 const character = (more = {}) => ({
@@ -249,7 +249,7 @@ describe('the Obóz on the bar below', () => {
     menu('Alternatywny');
     stored.set('insight.layout', 'desktop');
     draw();
-    assert.deepEqual(tabs(), ['Postać', 'Walka', 'Obóz', 'Profesje', 'Osada', 'Społeczność']);
+    assert.deepEqual(tabs(), ['Postać', 'Walka', 'Obóz', 'Profesje', 'Osada', 'Gracze']);
     assert.equal(nav.classList.contains('nav--six'), false);
     assert.equal(buttons().length, 1);
     assert.deepEqual(settings(), ['Skrót na górnym pasku']);

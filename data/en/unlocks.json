@@ -10,7 +10,7 @@
   },
   "community": {
     "name": "Community",
-    "message": "Community and chat unlocked. In the Community tab you will find friends, the ranking and guilds, and in the chat you can talk with other players."
+    "message": "Community and chat unlocked. In the Players tab you will find friends, the ranking and guilds, and in the chat you can talk with other players."
   },
   "portals": {
     "name": "Portals",
@@ -70,11 +70,11 @@
   },
   "party": {
     "name": "Pact",
-    "message": "Pact unlocked. Found one or accept an invitation in the Community tab, in the Pact section, and set out on explorations with your allies' echoes."
+    "message": "Pact unlocked. Found one or accept an invitation in the Players tab, in the Pact section, and set out on explorations with your allies' echoes."
   },
   "guild": {
     "name": "Guild",
-    "message": "Creating a Guild unlocked. Create one in the Community tab, in the Guild section."
+    "message": "Creating a Guild unlocked. Create one in the Players tab, in the Guild section."
   },
   "hunts-1h": {
     "name": "Explorations up to 1 hour",

@@ -39,7 +39,7 @@
       "title": "Społeczność",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Społeczność czeka w zakładce Społeczność."
+      "skippedText": "Objaśnienie pominięte. Społeczność czeka w zakładce Gracze."
     },
     "crafting": {
       "title": "Rzemiosło",
@@ -92,7 +92,7 @@
       "title": "Gildia",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Gildia czeka w Społeczności."
+      "skippedText": "Objaśnienie pominięte. Gildia czeka w zakładce Gracze."
     },
     "fortress": {
       "title": "Warownia",
@@ -103,7 +103,7 @@
       "title": "Przymierze",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Przymierze czeka w Społeczności."
+      "skippedText": "Objaśnienie pominięte. Przymierze czeka w zakładce Gracze."
     },
     "cornerstone": {
       "title": "Kamień węgielny",
