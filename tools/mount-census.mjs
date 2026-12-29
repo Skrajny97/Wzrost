@@ -217,7 +217,7 @@ function tell(results, beside, turns) {
   const head = `    ${' '.repeat(40)}${signed}`;
   const cellsOf = (own, place, name = null) => own.flatMap((one) => cellsAt(one, place).filter((index) => name === null || one.cells[index].name === name).map((index) => [one, index]));
 
-  console.log(`== Konie ponad Rumakiem: ${results.length} postaci od ${from}. poziomu, wyprawy ${minutes / 60} h, każde pole po ${turns} razy. „±10” to +10% zadawanych i −10% otrzymywanych obrażeń, tylko dla tego, kto wyrusza (bojowy: ±4, ±6, ±8, ±10; wszechstronny: połowa z tego). Podróż zawsze krótsza o ${Math.round(100 * shorter)}%. XP: 1 to zwykła godzina poziomu postaci; przegrana nic nie daje i zabiera XP jak w grze.`);
+  console.log(`== Konie ponad Rumakiem: ${results.length} postaci od ${from}. poziomu, wyprawy ${minutes / 60} h, każde pole po ${turns} razy. „±10” to +10% zadawanych i −10% otrzymywanych obrażeń, tylko dla tego, kto wyrusza. Podróż zawsze krótsza o ${Math.round(100 * shorter)}%. XP: 1 to zwykła godzina poziomu postaci; przegrana nic nie daje i zabiera XP jak w grze.`);
   for (const { title, own } of crowds) {
     console.log(`\n  ${title}: ${own.length} postaci, z towarzyszami ${count3(own, (one) => one.with > 0)}, w Przymierzu ${count3(own, (one) => one.size > 1)}\n${head}`);
     for (const place of [...PLACES, CHOSEN]) {
