@@ -41,22 +41,25 @@ import { useServer } from './helpers/server.js';
 const MINUTE = 60000;
 const { stable } = content.settlement;
 const steed = stable.mounts.at(-1);
-// The number each kind is stored by, and what it costs; the all-round one
-// between the two (the author, 29.12.2026).
+// The kinds, the all-round one between the two (the author, 29.12.2026), and
+// the number each is stored by. Their shares and their price are the data's
+// alone, so these tests hold whatever the author sets there.
+const [war, all, pack] = stable.kinds;
 const [WAR, ALL, PACK] = [4, 5, 6];
-const PRICE = 10000000;
+const PRICE = war.gold;
 const friend = { [stable.resident]: 1400 };
+// The report's line of what a mount gave in the fights.
+const percents = (share) => String(Math.round(share * 1000) / 10).replace('.', ',');
+const lineOf = ({ name, damage, taken }) => `${name}: +${percents(damage)}% zadawanych i −${percents(taken)}% otrzymywanych obrażeń.`;
 
 describe('the kinds of the last mount in the engine', () => {
-  test('three of them, 10 000 000 gold each, fifty levels above the Rumak, each as quick as it and with something of its own', () => {
-    assert.deepEqual(
-      stable.kinds.map(({ id, name, shorter, damage, taken, work, gold, level }) => [id, name, shorter, damage, taken, work, gold, level]),
-      [
-        ['war', 'Wierzchowiec bojowy', steed.shorter, 0.1, 0.1, undefined, PRICE, steed.level + 50],
-        ['all', 'Wierzchowiec wszechstronny', steed.shorter, 0.05, 0.05, 0.05, PRICE, steed.level + 50],
-        ['pack', 'Wierzchowiec juczny', steed.shorter, undefined, undefined, 0.1, PRICE, steed.level + 50],
-      ],
-    );
+  test('three of them, fifty levels above the Rumak, each as quick as it and with something of its own', () => {
+    assert.deepEqual(stable.kinds.map(({ id, name }) => [id, name]), [['war', 'Wierzchowiec bojowy'], ['all', 'Wierzchowiec wszechstronny'], ['pack', 'Wierzchowiec juczny']]);
+    for (const { shorter, gold, level } of stable.kinds) assert.deepEqual([shorter, gold, level], [steed.shorter, PRICE, steed.level + 50]);
+    // One for the fights, one for the works, and one for both that does less of each.
+    assert.deepEqual([war.work, pack.damage, pack.taken], [undefined, undefined, undefined]);
+    assert.ok(war.damage > all.damage && war.taken > all.taken && pack.work > all.work);
+    assert.ok(all.damage > 0 && all.taken > 0 && all.work > 0);
     // In the game too (data/pace.json), and for nobody sooner: they were never open at a lower level.
     const { mounts, kinds } = buildContent(withPace(loadData(), '0')).settlement.stable;
     for (const { level, before } of kinds) assert.deepEqual([level, before], [mounts.at(-1).level + 50, undefined]);
@@ -101,12 +104,12 @@ describe('the kinds of the last mount in the engine', () => {
     const view = (mount) => mountView({ mount, relations: friend }, content);
     const { shorter, own, relation } = view(3);
     assert.deepEqual([shorter, own, relation], [0.19, 0.15, 0.04]);
-    assert.deepEqual(view(WAR), { stage: 4, id: 'war', name: 'Wierzchowiec bojowy', shorter, own, relation, damage: 0.1, taken: 0.1 });
-    assert.deepEqual(view(PACK), { stage: 6, id: 'pack', name: 'Wierzchowiec juczny', shorter, own, relation, work: 0.1 });
-    assert.deepEqual(view(ALL), { stage: 5, id: 'all', name: 'Wierzchowiec wszechstronny', shorter, own, relation, damage: 0.05, taken: 0.05, work: 0.05 });
+    assert.deepEqual(view(WAR), { stage: 4, id: 'war', name: war.name, shorter, own, relation, damage: war.damage, taken: war.taken });
+    assert.deepEqual(view(PACK), { stage: 6, id: 'pack', name: pack.name, shorter, own, relation, work: pack.work });
+    assert.deepEqual(view(ALL), { stage: 5, id: 'all', name: all.name, shorter, own, relation, damage: all.damage, taken: all.taken, work: all.work });
     for (const stage of [WAR, ALL, PACK]) assert.equal(huntWait(60, stage, content, 0, relation), 60 * MINUTE * 0.81);
     // In the fights only the two that help there.
-    assert.deepEqual([1, 2, 3, WAR, ALL, PACK].map((stage) => mountRiding(view(stage))), [null, null, null, { id: 'war', damage: 0.1, taken: 0.1 }, { id: 'all', damage: 0.05, taken: 0.05 }, null]);
+    assert.deepEqual([1, 2, 3, WAR, ALL, PACK].map((stage) => mountRiding(view(stage))), [null, null, null, { id: 'war', damage: war.damage, taken: war.taken }, { id: 'all', damage: all.damage, taken: all.taken }, null]);
     assert.equal(mountRiding(null), null);
   });
 
@@ -227,7 +230,7 @@ describe('what the one for a fight gives there', () => {
       const { system } = huntReport({ hunt: { ...hunt, riding: of }, applied, character: one.character, areaId: area.id, startedAt: 0, endsAt: 1 }, content);
       return system.filter((text) => text.includes('Wierzchowiec'));
     };
-    assert.deepEqual(line(RIDING), ['Wierzchowiec bojowy: +10% zadawanych i −10% otrzymywanych obrażeń.']);
+    assert.deepEqual(line({ id: 'war', damage: war.damage, taken: war.taken }), [lineOf(war)]);
     assert.deepEqual(line({ id: 'all', damage: 0.055, taken: 0.05 }), ['Wierzchowiec wszechstronny: +5,5% zadawanych i −5% otrzymywanych obrażeń.']);
     assert.deepEqual(line(undefined), []);
   });
@@ -270,17 +273,17 @@ describe('the last mount through the API', () => {
     assert.deepEqual(
       view.kinds.map(({ stage, id, level, gold, price, shorter, damage = 0, taken = 0, work = 0 }) => [stage, id, level, gold, price, shorter, damage, taken, work]),
       [
-        [4, 'war', 200, PRICE, PRICE - steed.gold, 0.16, 0.1, 0.1, 0],
-        [5, 'all', 200, PRICE, PRICE - steed.gold, 0.16, 0.05, 0.05, 0.05],
-        [6, 'pack', 200, PRICE, PRICE - steed.gold, 0.16, 0, 0, 0.1],
+        [4, 'war', 200, PRICE, PRICE - steed.gold, 0.16, war.damage, war.taken, 0],
+        [5, 'all', 200, PRICE, PRICE - steed.gold, 0.16, all.damage, all.taken, all.work],
+        [6, 'pack', 200, PRICE, PRICE - steed.gold, 0.16, 0, 0, pack.work],
       ],
     );
     assert.deepEqual(view.choice, stable.choice);
     const { status, data } = await choose(PACK);
     assert.equal(status, 200, JSON.stringify(data));
-    assert.deepEqual(data.bought, { stage: PACK, name: 'Wierzchowiec juczny', shorter: 0.16, gold: PRICE - steed.gold });
+    assert.deepEqual(data.bought, { stage: PACK, name: pack.name, shorter: 0.16, gold: PRICE - steed.gold });
     assert.equal(data.character.gold, PRICE + steed.gold);
-    assert.deepEqual(data.character.mount, { stage: PACK, id: 'pack', name: 'Wierzchowiec juczny', shorter: 0.16, own: 0.15, relation: 0.01, work: 0.1 });
+    assert.deepEqual(data.character.mount, { stage: PACK, id: 'pack', name: pack.name, shorter: 0.16, own: 0.15, relation: 0.01, work: pack.work });
     assert.deepEqual([data.settlement.stable.stage, data.settlement.stable.kinds.map((kind) => kind.price)], [PACK, [undefined, undefined, undefined]]);
     const { mount, relations } = await stored();
     assert.deepEqual([mount, relations], [PACK, { [stable.resident]: stable.relationGain }]);
@@ -326,20 +329,20 @@ describe('the last mount through the API', () => {
     assert.equal((await choose(WAR)).status, 200);
     assert.deepEqual([(await options()).mount, (await character()).activity.mount], [undefined, undefined]);
     await as('POST', '/api/test/skip-time');
-    const line = 'Wierzchowiec bojowy: +10% zadawanych i −10% otrzymywanych obrażeń.';
+    const helps = { id: 'war', damage: war.damage, taken: war.taken };
     const first = (await as('POST', '/api/hunts/claim')).data;
-    assert.ok(!first.report.system.includes(line));
+    assert.ok(!first.report.system.includes(lineOf(war)));
     // The Moc knows nothing of it, nor does what else reads the character (the Arena, the Wieże, the Portale).
     assert.equal(first.character.level === 200 ? first.character.power?.total : power, power);
     assert.equal(engineCharacter(await row()).riding, undefined);
     const went = (await as('POST', '/api/hunts', { areaId: AREA, minutes: 60 })).data.character.activity;
-    assert.deepEqual((await options()).mount, { id: 'war', damage: 0.1, taken: 0.1 });
-    assert.deepEqual(went.mount, { id: 'war', damage: 0.1, taken: 0.1, name: 'Wierzchowiec bojowy' });
+    assert.deepEqual((await options()).mount, helps);
+    assert.deepEqual(went.mount, { ...helps, name: war.name });
     // The Rumak's wait, and the 1% of a Znajomy since the choice.
     assert.deepEqual([before.endsAt - before.startedAt, went.endsAt - went.startedAt], [60 * MINUTE * 0.85, 60 * MINUTE * 0.84]);
     await as('POST', '/api/test/skip-time');
     const { report } = (await as('POST', '/api/hunts/claim')).data;
-    assert.ok(report.system.includes(line), report.system.join('\n'));
+    assert.ok(report.system.includes(lineOf(war)), report.system.join('\n'));
     assert.equal(report.minutes, 60);
   });
 
@@ -347,7 +350,7 @@ describe('the last mount through the API', () => {
     await set(`settlement = '{"mount":${ALL}}'`);
     const quick = await as('POST', '/api/hunts/quick', { areaId: AREA });
     assert.equal(quick.status, 200, JSON.stringify(quick.data));
-    assert.ok(quick.data.report.system.includes('Wierzchowiec wszechstronny: +5% zadawanych i −5% otrzymywanych obrażeń.'));
+    assert.ok(quick.data.report.system.includes(lineOf(all)));
     await set(`settlement = '{"mount":${PACK}}', hp = 9999999`);
     const other = await as('POST', '/api/hunts/quick', { areaId: AREA });
     assert.ok(!other.data.report.system.some((text) => text.includes('Wierzchowiec')), other.data.report.system.join('\n'));
@@ -377,7 +380,7 @@ describe('the last mount through the API', () => {
     const went = await as('POST', '/api/party/hunt', { areaId: AREA, minutes: 60 });
     assert.equal(went.status, 201, JSON.stringify(went.data));
     const { party, mount } = await options();
-    assert.deepEqual(mount, { id: 'war', damage: 0.1, taken: 0.1 });
+    assert.deepEqual(mount, { id: 'war', damage: war.damage, taken: war.taken });
     assert.deepEqual(party.roster.map((one) => one.character.riding ?? null), [mount, null]);
     // How each looks on the way: on its own mount.
     assert.deepEqual(party.looks.map((look) => look.mount), ['war', 'war']);
@@ -394,12 +397,13 @@ describe('the last mount through the API', () => {
     assert.deepEqual([(await character()).professions.haste, span((await gather()).activity)], [0, 60 * MINUTE]);
     // The work begun keeps its end; the next ones are shorter.
     await set(`settlement = '{"mount":${PACK}}'`);
-    assert.deepEqual([(await character()).professions.haste, (await character()).activity.mount, span((await character()).activity)], [0.1, undefined, 60 * MINUTE]);
+    const hour = (share) => 60 * MINUTE * (1 - share);
+    assert.deepEqual([(await character()).professions.haste, (await character()).activity.mount, span((await character()).activity)], [pack.work, undefined, 60 * MINUTE]);
     const avatars = (await gather({ avatar: true })).professions.avatar.activity;
-    const pack = { id: 'pack', work: 0.1, name: 'Wierzchowiec juczny' };
-    assert.deepEqual([avatars.minutes, span(avatars), avatars.mount], [60, 54 * MINUTE, pack]);
+    const carrier = { id: 'pack', work: pack.work, name: pack.name };
+    assert.deepEqual([avatars.minutes, span(avatars), avatars.mount], [60, hour(pack.work), carrier]);
     const waiting = (await gather({ queue: 'the-next-one' })).professions.queue.workers[0].waiting[0];
-    assert.deepEqual([waiting.span, waiting.mount], [54 * MINUTE, pack]);
+    assert.deepEqual([waiting.span, waiting.mount], [hour(pack.work), carrier]);
     const meditation = (await as('POST', '/api/cultivation', { minutes: 60, queue: 'and-then-sit' })).data.character.professions.queue.workers[0].waiting[1];
     assert.deepEqual([meditation.span, meditation.mount], [60 * MINUTE, undefined]);
     // With the guild's Mechanika at its 10th level (10%) the two are added.
@@ -411,7 +415,8 @@ describe('the last mount through the API', () => {
     const { gold, resource } = laboratoryCostTo(10, content);
     await (await db()).prepare("INSERT INTO guild_seat (guild_id, building_id, gold, resource) SELECT id, 'mechanics', ?, ? FROM guilds").bind(gold, resource).run();
     const both = await gather();
-    assert.deepEqual([both.professions.haste, span(both.activity), both.activity.mount], [0.2, 48 * MINUTE, pack]);
+    assert.ok(Math.abs(both.professions.haste - (0.1 + pack.work)) < 1e-9);
+    assert.deepEqual([span(both.activity), both.activity.mount], [hour(both.professions.haste), carrier]);
     // The one for the fights does nothing here.
     await (await db()).prepare('DELETE FROM activities').run();
     await set(`settlement = '{"mount":${WAR}}'`);

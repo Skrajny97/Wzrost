@@ -568,13 +568,13 @@
       { "id": "steed", "name": "Rumak", "description": "Silny i szybki. Przeskoczy zwalony pień, a w lesie nie zna strachu.", "shorter": 0.15, "gold": 182500, "level": 100 }
     ],
     "kinds": [
-      { "id": "war", "name": "Wierzchowiec bojowy", "genitive": "bojowego", "line": "Nie spłoszy go ani szczęk broni, ani ryk potwora. A jak trzeba, to sam kopnie.", "shorter": 0.15, "damage": 0.1, "taken": 0.1, "gold": 10000000, "level": 150 },
-      { "id": "all", "name": "Wierzchowiec wszechstronny", "genitive": "wszechstronnego", "line": "Lubię go najbardziej, tylko tamtym nie mów. Stanie do walki i poniesie juki, choć w obu rzeczach trochę im ustępuje.", "shorter": 0.15, "damage": 0.05, "taken": 0.05, "work": 0.05, "gold": 10000000, "level": 150 },
+      { "id": "war", "name": "Wierzchowiec bojowy", "genitive": "bojowego", "line": "Nie spłoszy go ani szczęk broni, ani ryk potwora. A jak trzeba, to sam kopnie.", "shorter": 0.15, "damage": 0.2, "taken": 0.2, "gold": 10000000, "level": 150 },
+      { "id": "all", "name": "Wierzchowiec wszechstronny", "genitive": "wszechstronnego", "line": "Lubię go najbardziej, tylko tamtym nie mów. Stanie do walki i poniesie juki, choć w obu rzeczach trochę im ustępuje.", "shorter": 0.15, "damage": 0.1, "taken": 0.1, "work": 0.05, "gold": 10000000, "level": 150 },
       { "id": "pack", "name": "Wierzchowiec juczny", "genitive": "jucznego", "line": "Zapakujesz na niego pół lasu, a on nawet nie sapnie. Przy takim koniu każda robota idzie szybciej.", "shorter": 0.15, "work": 0.1, "gold": 10000000, "level": 150 }
     ],
     "choice": {
       "name": "Jeden z trzech",
-      "about": "Do wypraw, do wszystkiego po trochu albo do Profesji. Wybierasz raz na zawsze.",
+      "about": "Na eksplorację, do wszystkiego po trochu albo do Profesji. Wybierasz raz na zawsze.",
       "opening": "Takich koni mam tylko trzy, a sprzedam ci jednego. Namyśl się dobrze, bo wybierasz raz na zawsze. Koń to nie buty, potem go nie wymienisz.",
       "closing": "Dbaj o niego, a on zadba o ciebie. I nie podchodź od tyłu, bo kopnie."
     }

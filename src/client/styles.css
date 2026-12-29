@@ -25872,6 +25872,258 @@ button.tale-seal-face {
   image-rendering: pixelated;
 }
 
+/* The Stajnia's mounts as tiles (stable.js): two in a row on a phone, all four
+   on a computer. The tallest horse is 116 pixels high. */
+.stable-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-layout='desktop'] .stable-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stable-tile {
+  display: grid;
+  grid-template-rows: 116px auto auto 1fr;
+  gap: 4px;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px 1px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+
+button.stable-tile {
+  cursor: pointer;
+}
+
+.stable-tile--own {
+  border-color: rgba(167, 196, 127, 0.6);
+}
+
+.stable-tile--last {
+  border-color: rgba(201, 161, 74, 0.55);
+}
+
+.stable-tile-art {
+  align-self: end;
+}
+
+.stable-tile-art .mount-art {
+  margin: 0 auto;
+}
+
+.stable-tile > :not(.stable-tile-art) {
+  padding-inline: 7px;
+}
+
+.stable-tile-name {
+  margin-top: 4px;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.stable-tile-gives {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.stable-tile-gives > span {
+  text-wrap: balance;
+}
+
+.stable-tile-foot {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  align-self: end;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.stable-tile--past .mount-art,
+.stable-tile--locked .stable-heads {
+  opacity: 0.5;
+}
+
+.stable-tile--past .stable-tile-foot,
+.stable-tile--locked .stable-tile-foot {
+  color: var(--text-muted);
+}
+
+/* The heads of the three horses to choose from, out of the dark. */
+.stable-heads {
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+/* A mount's card. */
+.mount-window {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.mount-window > .mount-art {
+  margin: 4px auto 0;
+}
+
+.mount-window > p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.horse-title {
+  padding: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.horse-title:focus {
+  outline: none;
+}
+
+.horse-gives {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+/* The choice of the last horse (stable-choice.js): the stable from edge to edge
+   of the window, the cross over it, and the words under it. */
+:root[data-layout='desktop'] .sheet:has(.horse-choice) {
+  width: calc(var(--horse-window, 800px) + 2px);
+  max-width: calc(100vw - 32px);
+}
+
+.sheet-body:has(> .horse-choice) .sheet-close {
+  z-index: 2;
+  background: radial-gradient(circle, rgba(13, 10, 9, 0.85) 38%, transparent 70%);
+  color: #f3e6c4;
+}
+
+.horse-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.horse-stable {
+  position: relative;
+  overflow: hidden;
+  margin: -20px calc(-1 * var(--gutter)) 0;
+  background: #110d0d;
+}
+
+.horse-inside {
+  display: block;
+}
+
+.horse-stand {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(var(--x, 0), var(--y, 0));
+}
+
+.horse-stand > canvas {
+  display: block;
+}
+
+.is-moving > .horse-stand {
+  transition: transform 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
+}
+
+.horse-stand.is-back {
+  filter: brightness(0.42);
+}
+
+.horse-stand.is-gone {
+  opacity: 0;
+}
+
+.calm .is-moving > .horse-stand {
+  transition: none;
+}
+
+.horse-words {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.horse-words > p,
+.horse-told > .horse-gives {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.horse-told {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+}
+
+:root[data-layout='desktop'] .horse-told {
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+
+.horse-said {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+}
+
+.horse-said p {
+  margin: 0;
+}
+
+.horse-groom {
+  flex: none;
+  width: 72px;
+  height: 80px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: #151d12;
+}
+
+.horse-groom > .resident-bust {
+  display: block;
+  margin: -4px 0 0 -13px;
+}
+
+.horse-words > .horse-warning {
+  color: var(--gold);
+}
+
 .settlement-actions--stack {
   grid-template-columns: 1fr;
 }

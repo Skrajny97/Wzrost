@@ -7,12 +7,16 @@
 // A mount's share (`shorter`) is the whole one: its own and what the
 // relation with Mirosław adds (#394), as the server gives it.
 
-import { mountArt } from './art.js';
+import { goldArt } from './art.js';
+import { screenPixels } from './crest.js';
 import { h } from './dom.js';
-import { formatMinutes, formatNumber } from './format.js';
+import { formatDecimal, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
+import { paintAlone, paintPieces, pictureFrom, sized } from './pixel-scene.js';
+import { playSound } from './sound.js';
+import { openHorseChoice } from './stable-choice.js';
 import { call, state } from './state.js';
-import { confirmAction, howItWorks, toast, withButton } from './ui.js';
+import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 // The wait of an exploration of `minutes` with `mount` ({ shorter }, the
 // whole share), in milliseconds; the full length without one.
@@ -41,62 +45,41 @@ export const rideText = (time, { mount, shortcut }) =>
   mount && shortcut ? t('Z wierzchowcem i krótszą drogą: {time}', { time }) : shortcut ? t('Krótszą drogą: {time}', { time }) : mount ? t('Z wierzchowcem: {time}', { time }) : '';
 export const stableNote = (minutes, { mount = null, oak = null }) => rideText(formatWait(tripWait(minutes, { mount, oak })), { mount: Boolean(mount), shortcut: shortcutOf(minutes, oak) > 0 });
 
-const percent = (share) => `${Math.round(share * 100)}%`;
+const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
 
-// The Stajnia's mounts on its screen (`stable` of the Osada's view): each
-// with its words, its share of the wait, its price and level, the one the
-// character has marked. Any one above it can be bought at once (the author,
-// 2.12.2026: „pozwól kupować z pominięciem poprzedniego etapu”), for its
-// price less the character's mount (`price`, mountPrice in the engine), and
-// its button says what is missing. A share is the whole one, with what the
-// relation with the koniuszy adds (`relation`, #394) said apart, and
-// „Jak to działa?” says what each standing of it adds (`step`). `apply`
-// takes the server's answer, as the Osada's other places do.
-export function stableCard({ stage, step = 0, mounts }, apply) {
-  const { level, gold } = state.character;
-  // What a mount costs this character, as the server counts it.
-  const priceOf = (mount) => mount.price ?? mount.gold;
-  const buy = (mount) => async (event) => {
-    const button = event.currentTarget;
-    const sure = await confirmAction({
-      title: t('Kupić wierzchowca?'),
-      text: t('{name} za {gold} zł. Każda wyprawa będzie krótsza o {percent}.', { name: mount.name, gold: formatNumber(priceOf(mount)), percent: percent(mount.shorter) }),
-      confirmLabel: t('Kup'),
-    });
-    if (!sure) return;
-    withButton(button, async () => {
-      const answer = await call('POST', '/api/settlement/stable', { stage: mount.stage });
-      apply(answer);
-      // An exploration going on keeps its end; the next one goes quicker.
-      const away = state.character.activity?.kind === 'hunt' && !state.character.activity.finished;
-      toast(
-        `${t('Nowy wierzchowiec: {name}. Wyprawy są krótsze o {percent}.', { name: mount.name, percent: percent(mount.shorter) })}${away ? ` ${t('Działa od następnej wyprawy.')}` : ''}`,
-      );
-    });
-  };
-  const status = (mount) => {
-    if (mount.stage < stage) return h('p', { class: 'muted', text: t('Masz już lepszego.') });
-    if (mount.stage === stage) return null;
-    const price = priceOf(mount);
-    const low = level < mount.level;
-    const short = gold < price;
-    return [
-      h('p', {
-        class: 'muted',
-        text:
-          stage > 0
-            ? t('Cena: {gold} zł, z Twoim wierzchowcem w rozliczeniu. Od {level}. poziomu postaci.', { gold: formatNumber(price), level: mount.level })
-            : t('Cena: {gold} zł. Od {level}. poziomu postaci.', { gold: formatNumber(price), level: mount.level }),
-      }),
-      h('button', {
-        type: 'button',
-        class: 'button button--world button--small',
-        text: low ? t('Od {level}. poziomu postaci', { level: mount.level }) : short ? t('Brakuje złota') : t('Kup ({gold} zł.)', { gold: formatNumber(price) }),
-        disabled: low || short,
-        onClick: buy(mount),
-      }),
-    ];
-  };
+// What the mount gives in the fights of the exploration it set out on
+// (`activity.mount`), in the words of the report.
+export const rideHelps = ({ name, damage, taken }) => t('{mount}: +{damage} zadawanych i −{taken} otrzymywanych obrażeń.', { mount: name, damage: percent(damage), taken: percent(taken) });
+
+// What a mount gives, each thing in a line of its own: the shorter journey, and
+// of one of the kinds of the last horse what it gives in the fights and at work
+// (`damage`, `taken`, `work`; stable.js in the engine).
+const horseGives = (mount) =>
+  h(
+    'ul',
+    { class: 'horse-gives' },
+    h('li', { text: t('Wyprawy krótsze o {percent}', { percent: percent(mount.shorter) }) }),
+    mount.damage > 0 && h('li', { text: t('Na eksploracji zadajesz o {damage} więcej obrażeń i otrzymujesz o {taken} mniej.', { damage: percent(mount.damage), taken: percent(mount.taken) }) }),
+    mount.work > 0 && h('li', { text: t('Prace w Profesjach, Twoje i Awatarów, krótsze o {percent}.', { percent: percent(mount.work) }) }),
+  );
+
+// The Stajnia's mounts on its screen (`stable` of the Osada's view), as tiles
+// (the author, 29.12.2026): the three travel horses and, as the last, the place
+// of the horse chosen once and for good. A tile has the picture, the name, what
+// it gives in a line and the price, or that it is the character's; a tap opens
+// the mount's card with the rest and the purchase. Any one above the
+// character's can be bought at once (the author, 2.12.2026: „pozwól kupować z
+// pominięciem poprzedniego etapu”), for its price less the character's mount
+// (`price`, mountPrice in the engine), and the button says what is missing. A
+// share is the whole one, with what the relation with the koniuszy adds
+// (`relation`, #394) said apart, and „Jak to działa?” says what each standing
+// of it adds (`step`). The last place says beforehand that one chooses but
+// once, and opens the scene of the choice (stable-choice.js) from its level on;
+// after it, it shows the horse chosen. `groom`: the koniuszy, a resident of the
+// Osada; `apply` takes the server's answer, as the Osada's other places do.
+export function stableCard({ stage, step = 0, mounts, kinds = [], choice = null }, groom, apply) {
+  const chosen = kinds.find((kind) => kind.stage === stage) ?? null;
+  const [war, all, pack] = kinds;
   return h(
     'section',
     { class: 'stack' },
@@ -110,27 +93,132 @@ export function stableCard({ stage, step = 0, mounts }, apply) {
         t('Nagrody, doświadczenie i walki są jak za pełny czas wyprawy.'),
         t('Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.'),
         step > 0 && t('Każdy stopień relacji z koniuszym skraca wyprawy z wierzchowcem o dodatkowy {percent}.', { percent: percent(step) }),
+        pack && t('Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni. Wybór jest jeden i na zawsze. Każdy z nich skraca wyprawy tak jak Rumak i daje coś jeszcze.', { level: war.level }),
+        pack && t('Bojowy: w walkach na eksploracji zadajesz o {damage} więcej obrażeń i otrzymujesz o {taken} mniej.', { damage: percent(war.damage), taken: percent(war.taken) }),
+        pack && t('Wszechstronny: w tych walkach zadajesz o {damage} więcej obrażeń i otrzymujesz o {taken} mniej, a prace w Profesjach są krótsze o {work}.', { damage: percent(all.damage), taken: percent(all.taken), work: percent(all.work) }),
+        pack && t('Juczny: prace w Profesjach, Twoje i Awatarów, są krótsze o {work}.', { work: percent(pack.work) }),
+        pack && t('W walkach koń pomaga tylko Tobie. Towarzysze i echa sprzymierzeńców walczą jak zawsze.'),
       ].filter(Boolean),
     ),
     h(
       'ul',
-      { class: 'settlement-goods' },
+      { class: 'stable-tiles' },
       // The narrator lights the first of them: the whole list is taller
       // than a phone's screen, and nothing would be lit (27.12.2026).
-      mounts.map((mount, index) =>
-        h(
-          'li',
-          { class: 'card settlement-good', 'data-guide': index === 0 ? 'stable-mounts' : undefined },
-          // The mount itself (the author: "wygenerować grafiki wierzchowców i
-          // wkleić do stajni"), at the size it trots in the Walka scene.
-          mountArt(mount.id),
-          h('p', {}, h('strong', { text: mount.name }), mount.stage === stage && [' ', h('span', { class: 'chip chip--success', text: t('Twój') })]),
-          h('p', { class: 'muted', text: mount.description }),
-          h('p', { text: t('Wyprawy krótsze o {percent}: godzinna trwa {time}.', { percent: percent(mount.shorter), time: formatWait(stableWait(60, mount)) }) }),
-          mount.relation > 0 && h('p', { class: 'muted', text: t('W tym {percent} za relację z koniuszym.', { percent: percent(mount.relation) }) }),
-          status(mount),
-        ),
-      ),
+      mounts.map((mount, index) => mountTile(mount, { stage, guide: index === 0 ? 'stable-mounts' : undefined, apply })),
+      choice && (chosen ? mountTile(chosen, { stage, apply }) : lastPlace({ stage, kinds, choice }, groom, apply)),
+    ),
+  );
+}
+
+// The mounts' pictures, a pixel of the drawing about `size` of the page's, in
+// whole pixels of the screen (pixel-scene.js).
+const mountPicture = (id) => pictureFrom(`/art/mounts/${id}.png`);
+const wholePixels = (size) => Math.max(1, Math.round(screenPixels() * size));
+function mountDrawn(id, size = 1) {
+  // Without a size till it is drawn, or it would push the page wider.
+  const canvas = h('canvas', { class: 'mount-art', width: 0, height: 0, 'aria-hidden': 'true' });
+  paintAlone(canvas, mountPicture(id), wholePixels(size)).catch(() => {});
+  return canvas;
+}
+
+// The heads of the horses to choose from, side by side, the first the nearest:
+// `step` columns for each, out of the dark (styles.css).
+const HEADS = { step: 45, height: 58 };
+function headsDrawn(kinds) {
+  const canvas = h('canvas', { class: 'mount-art stable-heads', 'aria-hidden': 'true' });
+  const times = wholePixels(1);
+  const [width, height] = [HEADS.step * kinds.length * times, HEADS.height * times];
+  sized(canvas, width, height);
+  Object.assign(canvas.style, { width: `${width / screenPixels()}px`, height: `${height / screenPixels()}px` });
+  const heads = kinds.map(({ id }, index) => mountPicture(id).then((picture) => [picture, HEADS.step * (index + 1) - picture.naturalWidth, 0]));
+  paintPieces(canvas, heads.reverse(), { times });
+  return canvas;
+}
+
+// A tile: its picture, name and lines, and at its foot the price or a word.
+const tileOf = (art, name, lines, foot) => [
+  h('span', { class: 'stable-tile-art' }, art),
+  h('strong', { class: 'stable-tile-name', text: name }),
+  h('span', { class: 'stable-tile-gives' }, lines.map((line) => line && h('span', { text: line }))),
+  h('span', { class: 'stable-tile-foot' }, foot),
+];
+
+function mountTile(mount, { stage, guide, apply }) {
+  const own = mount.stage === stage;
+  const lines = [
+    t('Wyprawy krótsze o {percent}', { percent: percent(mount.shorter) }),
+    mount.damage > 0 && t('+{damage} obrażeń, −{taken} otrzymywanych', { damage: percent(mount.damage), taken: percent(mount.taken) }),
+    mount.work > 0 && t('Prace krótsze o {percent}', { percent: percent(mount.work) }),
+  ];
+  const foot = own ? h('span', { class: 'chip chip--success', text: t('Twój') }) : mount.stage < stage ? t('Masz już lepszego') : [goldArt(16), formatNumber(mount.price)];
+  return h(
+    'li',
+    { 'data-guide': guide },
+    h(
+      'button',
+      { type: 'button', class: `stable-tile${own ? ' stable-tile--own' : mount.stage < stage ? ' stable-tile--past' : ''}`, 'data-mount': mount.id, 'aria-haspopup': 'dialog', onClick: () => openMount(mount, stage, apply) },
+      tileOf(mountDrawn(mount.id), mount.name, lines, foot),
+    ),
+  );
+}
+
+// The place of the last horse before the choice: the three heads in the dark of
+// the stable. Below its level it only says from which it opens.
+function lastPlace({ stage, kinds, choice }, groom, apply) {
+  const [{ level }] = kinds;
+  const { level: own, gold } = state.character;
+  const locked = own < level;
+  const tile = tileOf(headsDrawn(kinds), choice.name, [choice.about], locked ? t('Od {level}. poziomu postaci', { level }) : t('Zobacz konie'));
+  return h(
+    'li',
+    {},
+    locked
+      ? h('div', { class: 'stable-tile stable-tile--last stable-tile--locked', 'data-mount': 'last' }, tile)
+      : h('button', { type: 'button', class: 'stable-tile stable-tile--last', 'data-mount': 'last', 'aria-haspopup': 'dialog', onClick: () => openHorseChoice({ kinds, choice }, { groom, gold, trade: stage > 0, gives: horseGives, apply }) }, tile),
+  );
+}
+
+// A mount's card in the game's window: what it is and gives, and the purchase.
+function openMount(mount, stage, apply) {
+  const { level, gold } = state.character;
+  const buy = async () => {
+    apply(await call('POST', '/api/settlement/stable', { stage: mount.stage }));
+    playSound('coin');
+    closeSheet();
+    // An exploration going on keeps its end; the next one goes quicker.
+    const away = state.character.activity?.kind === 'hunt' && !state.character.activity.finished;
+    toast(
+      `${t('Nowy wierzchowiec: {name}. Wyprawy są krótsze o {percent}.', { name: mount.name, percent: percent(mount.shorter) })}${away ? ` ${t('Działa od następnej wyprawy.')}` : ''}`,
+    );
+  };
+  const low = level < mount.level;
+  const short = mount.price - gold;
+  const price = { gold: formatNumber(mount.price ?? 0), level: mount.level };
+  openSheet(
+    h(
+      'div',
+      { class: 'mount-window' },
+      mountDrawn(mount.id, 2),
+      h('h2', { class: 'sheet-title horse-title', text: mount.name }),
+      h('p', { class: 'muted', text: mount.description ?? t('„{line}”', { line: mount.line }) }),
+      horseGives(mount),
+      h('p', { class: 'muted', text: t('Godzinna wyprawa trwa z nim {time}.', { time: formatWait(stableWait(60, mount)) }) }),
+      mount.relation > 0 && h('p', { class: 'muted', text: t('W tym {percent} za relację z koniuszym.', { percent: percent(mount.relation) }) }),
+      mount.stage < stage
+        ? h('p', { class: 'muted', text: t('Masz już lepszego.') })
+        : mount.stage === stage
+          ? h('p', { class: 'muted', text: mount.description ? t('Twój wierzchowiec.') : t('Twój koń, wybrany raz na zawsze.') })
+          : [
+              h('p', { text: stage > 0 ? t('Cena: {gold} zł, z Twoim wierzchowcem w rozliczeniu. Od {level}. poziomu postaci.', price) : t('Cena: {gold} zł. Od {level}. poziomu postaci.', price) }),
+              h('button', {
+                type: 'button',
+                class: 'button button--system',
+                text: low ? t('Od {level}. poziomu postaci', { level: mount.level }) : short > 0 ? t('Brakuje Ci {gold} zł', { gold: formatNumber(short) }) : t('Kup za {gold} zł', { gold: price.gold }),
+                disabled: low || short > 0,
+                onClick: (event) => withButton(event.currentTarget, buy),
+              }),
+            ],
     ),
   );
 }

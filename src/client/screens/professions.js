@@ -159,14 +159,22 @@ export function hiddenRarities(rarities, professionId) {
 // work in the genitive, "zbierania").
 const levelHead = (profession) => [h('strong', { text: t('Poziom {level}', { level: profession.level }) }), h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` })];
 const levelBar = ({ xp, xpToNext }) => h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${xpToNext === 0 ? 100 : (xp / xpToNext) * 100}%` } }));
+// What ends the works of the professions sooner, by name: the guild's Mechanika,
+// the character's mount (`mount`: its name and its share of the `share`, `work`),
+// or both, whose shares are added (workHaste on the server).
+function hasteBy(share, mount) {
+  const own = mount?.work ?? 0;
+  const names = [share - own > 0.0005 && t('Mechanika Gildii'), own > 0 && mount.name].filter(Boolean);
+  return names.length > 1 ? t('{first} i {last}', { first: names[0], last: names[1] }) : names[0];
+}
 function levelLines(profession, work) {
-  const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
+  const haste = state.character?.professions?.haste ?? 0;
   return [
     h('p', { class: 'muted', text: profession.xpToNext === 0 ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
     h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
-    // The guild's Mechanika: every work here ends that much sooner, the
-    // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
-    haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
+    // Every work here ends that much sooner, the character's and the
+    // Awatar's (gracz (poz. 135), 3.12.2026).
+    haste > 0 && h('p', { class: 'muted', text: t('{what}: praca w profesjach trwa o {share}% krócej.', { what: hasteBy(haste, state.character.mount), share: formatDecimal(Math.round(haste * 1000) / 10) }) }),
   ];
 }
 export const levelCard = (profession, work) =>
@@ -883,14 +891,16 @@ export function mountProfessions(container, { params, navigate }) {
   // back; `extra`, what follows them and goes on with the time (the
   // Systemowe Pole's plants), { element, update(done) }.
   function workUnderWay(activity, what, label, cancel, avatar, extra = null) {
-    // A work the guild's Mechanika ends sooner (workSpan in the engine): its
-    // time as it was chosen and as it runs, so 8 h of herbs ending in 7 h 12
-    // min is no riddle (gracz (poz. 135), 3.12.2026), to the second: 1% off
+    // A work the guild's Mechanika or the mount ends sooner (workSpan in the
+    // engine; `mount`, as the work keeps it): its time as it was chosen and
+    // as it runs, so 8 h of herbs ending in 7 h 12 min is no riddle (gracz
+    // (poz. 135), 3.12.2026), to the second: 1% off
     // 15 min read "15 min zamiast 15 min" (the author, 6.12.2026: „Nie
     // pokazuje sekund ta linia przez co nie informuje wcale”). A skip moves
     // its start and end together, so their span stays the work's own.
     const span = activity.endsAt - activity.startedAt;
-    const shorter = Math.round((1 - span / (activity.minutes * 60000)) * 1000) / 10;
+    const share = 1 - span / (activity.minutes * 60000);
+    const shorter = Math.round(share * 1000) / 10;
     const timer = {
       activity,
       countdown: h('p', { class: 'countdown', 'aria-live': 'off' }),
@@ -914,7 +924,7 @@ export function mountProfessions(container, { params, navigate }) {
           ? [
               h('p', {
                 class: 'system-hint',
-                text: t('Mechanika Gildii skraca tę pracę o {share}%: potrwa {time} zamiast {full}.', { share: formatDecimal(shorter), time: formatWait(span), full: formatMinutes(activity.minutes) }),
+                text: t('{what}: praca krótsza o {share}%, potrwa {time} zamiast {full}.', { what: hasteBy(share, activity.mount), share: formatDecimal(shorter), time: formatWait(span), full: formatMinutes(activity.minutes) }),
               }),
             ]
           : []),

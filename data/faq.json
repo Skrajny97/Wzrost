@@ -195,7 +195,7 @@
       "topic": "start",
       "screen": "stable",
       "question": "Którego konia wybrać w Stajni?",
-      "answer": "Od {horseLevel}. poziomu postaci koniuszy pokaże Ci trzy najlepsze konie. Wybierasz jednego, raz na zawsze, i nic tego później nie zmieni.\nKażdy z nich skraca wyprawy tak jak Rumak i daje coś jeszcze:\n- bojowy: w walkach na wyprawach zadajesz więcej obrażeń i otrzymujesz mniej,\n- wszechstronny: to samo, tylko mniej, a do tego trochę krótsze prace w Profesjach,\n- juczny: krótsze prace w Profesjach, Twoje i Awatarów.\nWybierz bojowego, jeśli zależy Ci na wyprawach, a jucznego, jeśli na Profesjach. Ile dokładnie daje każdy z nich, powie Ci koniuszy, zanim wybierzesz.\nW walkach koń pomaga tylko Tobie. Towarzysze i echa sprzymierzeńców walczą jak zawsze. Na Arenie, w Wieżach, Portalach i Najazdach koń nie pomaga, a Kultywacji nie skraca."
+      "answer": "Od {horseLevel}. poziomu postaci koniuszy pokaże Ci trzy najlepsze konie. Wybierasz jednego, raz na zawsze, i nic tego później nie zmieni.\nKażdy z nich skraca wyprawy tak jak Rumak i daje coś jeszcze:\n- bojowy: w walkach na eksploracji zadajesz więcej obrażeń i otrzymujesz mniej,\n- wszechstronny: to samo, tylko mniej, a do tego trochę krótsze prace w Profesjach,\n- juczny: krótsze prace w Profesjach, Twoje i Awatarów.\nWybierz bojowego, jeśli zależy Ci na eksploracji, a jucznego, jeśli na Profesjach. Ile dokładnie daje każdy z nich, powie Ci koniuszy, zanim wybierzesz.\nW walkach koń pomaga tylko Tobie. Towarzysze i echa sprzymierzeńców walczą jak zawsze. Poza eksploracją koń w walkach nie pomaga, a Kultywacji nie skraca."
     },
     {
       "id": "work-queue",

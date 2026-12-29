@@ -1624,7 +1624,7 @@ export const SPRITES = {
       'perk-two-blessings', 'perk-two-meals', 'perk-weekly-gem', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
     ],
   },
-  // The Stajnia's mounts (data/settlement.json, stable.mounts, by id), saddled
+  // The Stajnia's mounts (data/settlement.json, stable.mounts and stable.kinds, by id), saddled
   // and seen from the side, cut to their outline, on their cards in the
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
@@ -1638,7 +1638,7 @@ export const SPRITES = {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
+    ids: ['pony', 'horse', 'steed', 'war', 'all', 'pack', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
