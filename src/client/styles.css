@@ -1588,6 +1588,22 @@ a.combat-door:active .combat-door-scene {
   color: var(--system);
 }
 
+/* The golden tent (art/nav/camp.png) in the room of the line icon that stood here, so the
+   bar keeps its size: little more than the picture's transparent edges reach out of it. How
+   large the picture is says sizeTent in layout.js. */
+.camp-art {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.camp-art > .nav-art {
+  max-width: none;
+  height: auto;
+}
+
 /* A countdown's digit (setTimer in dom.js): a box as wide as the System
    font's widest digit, the "0" (0.644 em), so a countdown keeps its width
    and place each second also where a phone draws bold text; a bolder digit
@@ -1626,7 +1642,8 @@ a.combat-door:active .combat-door-scene {
   font-weight: 700;
 }
 
-/* A full store waits in the camp: a gold dot on the tent. */
+/* A full store waits in the camp: a gold dot beside the tent's tip, however wide the
+   button is. */
 .camp-button--ready {
   position: relative;
   color: var(--gold);
@@ -1636,7 +1653,7 @@ a.combat-door:active .combat-door-scene {
   content: '';
   position: absolute;
   top: 4px;
-  right: 8px;
+  left: calc(50% + 5px);
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -18254,6 +18271,26 @@ button.farm-plot {
   border-color: var(--system);
 }
 
+/* Two of them, on a phone with the Obóz below: a little apart from each other, and from
+   the gold where there is room. */
+@media (max-width: 480px) {
+  .shortcut-button:not([hidden]) + .shortcut-button {
+    margin-left: 4px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 480px) {
+  .camp-button[hidden] + .shortcut-button {
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: 309px) {
+  .shortcut-button:not([hidden]) + .shortcut-button {
+    margin-left: 2px;
+  }
+}
+
 /* Its place is closed to the character now. */
 .shortcut-button--closed .shortcut-frame {
   filter: grayscale(1);
@@ -18288,6 +18325,8 @@ button.farm-plot {
 
 .shortcut-groups {
   --side: 48px;
+  --past: 18px;
+  --letters: 12px;
   display: grid;
   gap: 8px;
 }
@@ -18298,10 +18337,20 @@ button.farm-plot {
   line-height: 1.2;
 }
 
+/* Four in a row where only the letters are enlarged, in another app's own browser, and a
+   long word (the oak's English name has one of 9.8ch) would lie on the name beside it. The
+   empty edge of such a name's box may then reach a pixel past the window, which does not
+   slide for it. */
+.sheet:has(.shortcut-groups) {
+  overflow-x: hidden;
+}
+
 .shortcut-places {
   display: grid;
-  grid-template-columns: repeat(5, var(--side));
+  grid-template-columns: repeat(auto-fill, var(--side));
   justify-content: space-between;
+  gap: 8px max((100% - 5 * var(--side)) / 4 - 0.5px, 9.9ch - var(--side));
+  font-size: var(--letters);
 }
 
 .shortcut-tile {
@@ -18328,8 +18377,7 @@ button.farm-plot {
 
 .shortcut-name {
   width: max-content;
-  max-width: calc(100% + 16px);
-  font-size: 12px;
+  max-width: max(100% + var(--past), 9.9ch);
   line-height: 1.1;
   text-align: center;
   text-wrap: balance;
@@ -18345,6 +18393,11 @@ button.farm-plot {
   color: var(--gold);
 }
 
+/* The place the other shortcut has: on the bar already. */
+.shortcut-tile--beside {
+  opacity: 0.45;
+}
+
 .shortcut-none {
   align-self: center;
 }
@@ -18352,11 +18405,8 @@ button.farm-plot {
 @media (max-width: 359px) {
   .shortcut-groups {
     --side: 46px;
-  }
-
-  .shortcut-name {
-    max-width: calc(100% + 12px);
-    font-size: 11px;
+    --past: 12px;
+    --letters: 11px;
   }
 }
 
@@ -18364,11 +18414,8 @@ button.farm-plot {
 @media (max-width: 309px) {
   .shortcut-groups {
     --side: 44px;
-  }
-
-  .shortcut-name {
-    max-width: calc(100% + 9px);
-    font-size: 10px;
+    --past: 9px;
+    --letters: 10px;
   }
 }
 
@@ -18382,11 +18429,8 @@ button.farm-plot {
 
 :root[data-layout='desktop'] .shortcut-groups {
   --side: 54px;
-}
-
-:root[data-layout='desktop'] .shortcut-name {
-  max-width: calc(100% + 46px);
-  font-size: 13.5px;
+  --past: 46px;
+  --letters: 13.5px;
 }
 
 /* In the Ustawienia, on the button with the place chosen. */
@@ -36712,10 +36756,15 @@ p.gmap-sheet-line {
   }
 }
 
-/* The narrowest phones: the tent without its word. */
+/* The narrowest phones: the tent without its word, and so with the System's light round it
+   while something is being built. */
 @media (max-width: 340px) {
   .camp-label {
     display: none;
+  }
+
+  .camp-button--busy .camp-art {
+    filter: drop-shadow(0 0 3px var(--system));
   }
 
   .camp-button {
@@ -36774,6 +36823,40 @@ p.gmap-sheet-line {
 .nav--main,
 .nav--character {
   grid-auto-columns: minmax(min-content, 1fr);
+}
+
+/* Six tabs, with the Obóz among them (campBelow in shortcut.js): a little room kept
+   between two times side by side, and on a narrow phone all the room the words leave
+   shared equally between them, with the dots nearer their pictures, or the last one
+   would stand past the edge of the screen. */
+.nav--six .nav-item {
+  padding: 0 3px;
+}
+
+.nav--six.nav--tight {
+  grid-auto-columns: minmax(min-content, auto);
+}
+
+@media (max-width: 359px) {
+  .nav--six {
+    grid-auto-columns: minmax(min-content, auto);
+  }
+
+  .nav--six .nav-item {
+    padding: 0 1px;
+  }
+
+  .nav--six .nav-item--ready .nav-icon::after {
+    right: -2px;
+  }
+}
+
+/* The narrowest phones: the Obóz without its time, as the tent up there without its word
+   (campTimed in layout.js). */
+@media (max-width: 340px) {
+  .nav--six .nav-item[data-tab='oboz'] .nav-label {
+    font-family: inherit;
+  }
 }
 
 /* Only the letters enlarged, in another app's own browser: smaller words, so
