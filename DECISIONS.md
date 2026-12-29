@@ -4782,12 +4782,13 @@ Autor wybrał rysunki trzech nowych koni do Stajni: bojowego w grawerowanej zbro
 
 1. **Każdy idzie po swojemu.**
    - **Bojowy** idzie dumnie: wysoko podnosi przednie nogi, a szyję niesie spokojnie. Blachy są sztywne i idą razem z ciałem, a pięć płytek na szyi rusza się jedna po drugiej. Nogi wychodzą spod szkarłatnego sukna, którego dolny brzeg ugina się najwyżej o piksel.
-   - **Juczny** stąpa nisko i ciężko, a głową kiwa najmocniej z całej trójki. Cały ładunek idzie z siodłem. Końce liny i ziół podążają za nim o piksel, a dzwonki na napierśniku kołyszą się o piksel, jeden po drugim.
+   - **Juczny** stąpa nisko i ciężko. Cały ładunek idzie z siodłem. Końce liny i ziół podążają za nim o piksel, a dzwonki na napierśniku kołyszą się o piksel, jeden po drugim.
    - **Wszechstronny** idzie lekko i sięga przednimi nogami daleko do przodu. Srebrny napierśnik, miecz, kilof, koc i sakwy są sztywne. O piksel poruszają się tylko końce dwóch wiszących pasków.
 2. **Wspólne dla wszystkich trzech.**
    - Są cztery takty chodu. Kopyto na ziemi cofa się równo z drogą, a uniesiona noga zgina się w kolanie i nad kopytem.
    - Grzywa, ogon i strzemię ruszają się trochę później niż koń. Dalsze nogi są ciemniejsze od bliższych.
    - Głowa w każdym obrazku jest taka jak na rysunku, piksel w piksel.
+   - Głowa kiwa się spokojnie, o dwa piksele zamiast czterech. Autor przyjął chody (3828–3830) i o bojowym dodał: „troche za mocno ruszą tą głową moim zdaniem”. Spokojniej niesie ją teraz cała trójka (`nod` i `steady` w `tools/gait-rig.py`).
    - Jeździec siedzi w siodle tak głęboko jak na Rumaku (5–6 pikseli pod najniższym punktem górnej krawędzi siodła), więc na jucznym nie zapada się między pakunki. Siedzi na środku siodła: stopa jest przy strzemieniu, a dłonie przy łęku, też jak na Rumaku.
 3. **Zbroja i pakunki idą całymi pikselami (brakujący szczegół).** Wygina się tylko sierść, grzywa i ogon. Gdyby wyginały się też grawerunek blach, krata na derce albo gałązki ziół, migałyby w każdym obrazku.
 4. **To, czego nie widać na rysunku (brakujący szczegół).** Góra nóg jest na rysunkach schowana pod suknem, blachami i pakunkami, a w ruchu trochę spod nich wychodzi. Została więc dorobiona w kolorach sierści, która jest obok.

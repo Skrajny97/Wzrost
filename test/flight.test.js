@@ -82,9 +82,9 @@ test('the Turoń, the Bies, the Rumak ze Szczeliny and the bear walk without a s
 // of its head, of what is tied to its saddle and of the plate on its breast,
 // where nothing else goes over them.
 const HARNESSED = {
-  war: { pictures: '7d1dafb9d64aaf84a75783fe2ddbb6fcbe7d1f57063bb00b3265c749105ffa4f', head: [121, 14, 143, 45], saddle: [59, 37, 80, 50], plate: [94, 60, 112, 72] },
-  pack: { pictures: '5721424391f4c6aac17251cdee0339516a3252343f6568098b4b36b5da15c88b', head: [132, 16, 153, 46], saddle: [39, 27, 76, 44] },
-  all: { pictures: '757e09c7b4b69088e78ea91b4275c3ce51c8ed0b3023e59aea7ec0796bf24a44', head: [122, 12, 141, 44], saddle: [39, 32, 80, 44], plate: [104, 62, 112, 70] },
+  war: { pictures: '8f3a255f40cf4d0398c7e0ffa46f33289917231b71c7b4e549e1c4a059f5a895', head: [121, 14, 143, 45], saddle: [59, 37, 80, 50], plate: [94, 60, 112, 72] },
+  pack: { pictures: '24b59d82ff5616c85e7a77469d5d371dd019b01393382a2786160c2305815221', head: [132, 16, 153, 46], saddle: [39, 27, 76, 44] },
+  all: { pictures: '57cdf7035445cf01cb1e6d0ec69d0ec0982cbadbfe5bac8f8627c8a04bd71cfe', head: [122, 12, 141, 44], saddle: [39, 32, 80, 44], plate: [104, 62, 112, 70] },
 };
 
 for (const [id, { pictures, head, saddle, plate }] of Object.entries(HARNESSED)) {
