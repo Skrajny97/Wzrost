@@ -239,12 +239,14 @@ describe('the shortcut in the top bar', () => {
   });
 
   test('its row in the Ustawienia says what is chosen and opens the window', () => {
-    let row = shortcut.shortcutRow();
-    assert.match(row.textContent, /^Skrót na górnym paskuWybierz/);
-    named(row, 'shortcut-set')[0].click();
+    const row = () => shortcut.shortcutRows(() => {}).find((one) => named(one, 'shortcut-set').length > 0);
+    assert.match(row().textContent, /^Skrót na górnym paskuWybierz/);
+    // Tapped far down in the Ustawienia, the window opens from its top.
+    sheet().scrollTop = 900;
+    named(row(), 'shortcut-set')[0].click();
+    assert.equal(sheet().scrollTop, 0);
     pick('news');
-    row = shortcut.shortcutRow();
-    assert.match(row.textContent, /^Skrót na górnym paskuCo nowego\?/);
+    assert.match(row().textContent, /^Skrót na górnym paskuCo nowego\?/);
   });
 
   test('the gold dot: a new entry of „Co nowego?”, and of other places only what waits in that very one', async () => {

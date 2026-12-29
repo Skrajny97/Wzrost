@@ -457,14 +457,21 @@ export function mountTowerBoard(container, { navigate, heading }) {
 
   // A floor's title, its creatures, what waits there, the System's strength
   // and what a win pays, then the way in (`sheet`: in a phone's sheet, else
-  // in the panel).
-  function floorParts(lineup, sheet) {
-    const floor = lineup.floor;
+  // in the panel). `lineup`: null until it has come, and then only the title
+  // and the way in, with `note` for the rest.
+  function floorParts(floor, lineup, { sheet = false, note = null } = {}) {
     const status = statusOf(floor);
     const chips = [
       status === 'next' && h('span', { class: 'chip tower-board-chip tower-board-chip--own', text: t('Twoje piętro') }),
       status === 'cleared' && h('span', { class: 'chip tower-board-chip tower-board-chip--cleared', text: t('zdobyte') }),
     ].filter(Boolean);
+    // In a computer's column the way in stands first, under the floor's name: at its end
+    // it was under the edge of a laptop's screen, with why it waits (28.12.2026, the
+    // author: „na komputerze Wieże nie działają, że nic nie da się kliknąć”).
+    const entry = status === 'cleared' ? h('p', { class: 'muted tower-board-done', text: t('To piętro masz już za sobą.') }) : wayIn(floor, status);
+    const title = lineup ? t('Piętro {floor} · poz. {level}', { floor: formatNumber(floor), level: lineup.level }) : t('Piętro {floor}', { floor: formatNumber(floor) });
+    const head = [h('h2', { class: sheet ? 'sheet-title' : 'card-title', text: title }), chips.length > 0 && h('p', { class: 'tower-board-chips' }, chips), !sheet && entry];
+    if (!lineup) return [...head, note];
     const creatures = lineup.members.map((member) =>
       h(
         'li',
@@ -489,14 +496,8 @@ export function mountTowerBoard(container, { navigate, heading }) {
       ),
     );
     const waits = status === 'cleared' ? [] : waitsOn(lineup);
-    // In a computer's column the way in stands first, under the floor's name: at its end
-    // it was under the edge of a laptop's screen, with why it waits (28.12.2026, the
-    // author: „na komputerze Wieże nie działają, że nic nie da się kliknąć”).
-    const entry = status === 'cleared' ? h('p', { class: 'muted tower-board-done', text: t('To piętro masz już za sobą.') }) : wayIn(floor, status);
     return [
-      h('h2', { class: sheet ? 'sheet-title' : 'card-title', text: t('Piętro {floor} · poz. {level}', { floor: formatNumber(floor), level: lineup.level }) }),
-      chips.length > 0 && h('p', { class: 'tower-board-chips' }, chips),
-      !sheet && entry,
+      ...head,
       h('h3', { class: 'tower-board-subtitle', text: t('Przeciwnicy') }),
       h('ul', { class: 'danger-list tower-board-creatures' }, creatures),
       waits.length > 0 && h('p', { class: 'tower-waits', text: t('Czeka: {gifts}.', { gifts: waits.join(', ') }) }),
@@ -638,22 +639,30 @@ export function mountTowerBoard(container, { navigate, heading }) {
     }
     lineupOf(floor)
       .then((lineup) => {
-        if (!gone && lineup) openSheet(h('div', { class: 'tower-board-sheet' }, floorParts(lineup, true)));
+        if (!gone && lineup) openSheet(h('div', { class: 'tower-board-sheet' }, floorParts(floor, lineup, { sheet: true })));
       })
       .catch(() => {});
   }
 
+  // The panel beside the board: the floor's name and the way in at once, as an old computer
+  // may wait long for the lineups or never get them (29.12.2026: a player saw only the
+  // switch of the two towers), and who waits there with them.
   function drawPanel() {
     const floor = selected ?? ownFloor();
-    if (floor > opened()) {
-      fill(panel, h('h2', { class: 'card-title', text: t('Piętro {floor}', { floor: formatNumber(floor) }) }), wayIn(floor, statusOf(floor)));
-      return;
-    }
+    const known = lineupNow(floor);
+    const show = (lineup, note) => {
+      if (!gone && floor === (selected ?? ownFloor())) fill(panel, floorParts(floor, lineup, { note }));
+    };
+    show(known, floor <= opened() && h('p', { class: 'muted', text: t('Wczytywanie…') }));
+    if (known || floor > opened()) return;
     lineupOf(floor)
-      .then((lineup) => {
-        if (!gone && lineup && floor === (selected ?? ownFloor())) fill(panel, floorParts(lineup, false));
-      })
-      .catch((error) => fill(panel, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Wież.') })));
+      .then((lineup) => lineup && show(lineup))
+      .catch((error) => {
+        show(null, [
+          h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Wież.') }),
+          h('button', { type: 'button', class: 'button button--world button--small', text: t('Spróbuj ponownie'), onClick: drawPanel }),
+        ]);
+      });
   }
 
   // The way in on a phone, in the board's bar: "Wejdź" on the character's
@@ -776,6 +785,8 @@ export function mountTowerBoard(container, { navigate, heading }) {
       // computer the floor's panel drawn with it.
       refit();
       centre(ownFloor());
+      // The floors at once, not only with the page's next frame.
+      draw();
     })
     .catch((error) => {
       if (!gone) fill(container, ...heading(), systemPanel(error.message ?? t('Nie udało się wczytać Wież.')));

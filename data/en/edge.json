@@ -1,4 +1,20 @@
 {
   "$comment": "The Edge of the Universe (data/edge.json).",
-  "name": "Edge of the Universe"
+  "name": "Edge of the Universe",
+  "keys": {
+    "list": {
+      "herbalism": { "name": "Herbalist's Key", "description": "Its leaves never wither, though nobody waters them." },
+      "alchemy": { "name": "Alchemist's Key", "description": "The liquid inside glows when you look at the stars." },
+      "crafting": { "name": "Crafter's Key", "description": "Still hot, as if someone had only just put the hammer down." },
+      "mining": { "name": "Miner's Key", "description": "The ore it was made of lies in no mine." },
+      "jewelcrafting": { "name": "Jeweller's Key", "description": "Its stone reflects a sky that is not above you." },
+      "fishing": { "name": "Fisher's Key", "description": "The fish on it sometimes moves its tail." },
+      "farming": { "name": "Farmer's Key", "description": "These ears of grain ripened without the sun." },
+      "cooking": { "name": "Cook's Key", "description": "Steam still rises from the cauldron." },
+      "cultivation": { "of": "Cultivation", "name": "Key of Cultivation", "description": "The calmer you breathe, the brighter it glows." }
+    },
+    "found": ["You receive the {key}. You will find it in your backpack, in the “Keys” pocket."],
+    "earned": ["For level {level} of {of}"],
+    "fits": "Somewhere there is a gate it fits."
+  }
 }

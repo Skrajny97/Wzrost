@@ -232,6 +232,9 @@ export function closeSheet() {
   if (dialog.open) dialog.close();
 }
 
+// Whether a sheet is on show now.
+export const sheetOpen = () => Boolean(sheet()?.open);
+
 // Calls `then` once the sheet on show closes; the close of the one before
 // it, still on its way, does not count.
 export function afterSheet(then) {

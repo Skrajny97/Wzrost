@@ -3,12 +3,40 @@
   "title": "Skraj Wszechświata: na razie sam kafelek w Walce",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "seenFrom", "level", "classLevel"],
+  "required": ["name", "seenFrom", "level", "classLevel", "keys"],
   "properties": {
     "$comment": { "type": "string" },
     "name": { "type": "string", "minLength": 1, "description": "Nazwa modułu na kafelku." },
     "seenFrom": { "type": "integer", "minimum": 1, "description": "Od tego poziomu postaci widać kafelek." },
     "level": { "type": "integer", "minimum": 1, "description": "Poziom postaci, który otwiera moduł." },
-    "classLevel": { "type": "integer", "minimum": 1, "description": "Poziom klasy, który otwiera moduł, razem z poziomem postaci." }
+    "classLevel": { "type": "integer", "minimum": 1, "description": "Poziom klasy, który otwiera moduł, razem z poziomem postaci." },
+    "keys": {
+      "type": "object",
+      "description": "Klucze do bram: po jednym z każdej Profesji i z Kultywacji.",
+      "additionalProperties": false,
+      "required": ["professionLevel", "cultivationLevel", "list", "found", "earned", "fits"],
+      "properties": {
+        "professionLevel": { "type": "integer", "minimum": 1, "description": "Poziom Profesji, który daje jej klucz." },
+        "cultivationLevel": { "type": "integer", "minimum": 1, "description": "Poziom Kultywacji, który daje jej klucz." },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "description"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+$", "description": "Profesja (data/professions.json) albo cultivation." },
+              "of": { "type": "string", "minLength": 1, "description": "Dopełniacz do słów earned; Profesja ma swój w data/professions.json (genitive)." },
+              "name": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1, "description": "Jedno zdanie na karcie klucza." }
+            }
+          }
+        },
+        "found": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\{key\\}" }, "description": "Słowa Systemu, gdy klucz przychodzi." },
+        "earned": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\{level\\}" }, "description": "Za co jest klucz, pod nazwą na jego karcie." },
+        "fits": { "type": "string", "minLength": 1, "description": "Zdanie na karcie każdego klucza." }
+      }
+    }
   }
 }

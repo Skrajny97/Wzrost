@@ -13,6 +13,7 @@ import {
   applyHunt,
   areaUnlocked,
   cultivationBonus,
+  cultivationWorkBonus,
   cultivationGain,
   cultivationHours,
   cultivationKept,
@@ -31,6 +32,7 @@ import {
   xpToLevel,
   xpToNext,
 } from '../src/engine/index.js';
+import pace from '../data/pace.json' with { type: 'json' };
 import { content } from './helpers/content.js';
 import { project, VARIANTS } from '../tools/level-gap-sim.mjs';
 
@@ -128,21 +130,35 @@ describe("Kultywacja: its own levels and their bonus", () => {
     );
   });
 
-  test('a point of its XP a minute; level 100 is the top, nothing past it', () => {
+  test('past the hundredth each level takes longer by more, with no step at it, the last one as long as that of a Profesja', () => {
+    assert.deepEqual([99, 100, 101, 149, 199].map((level) => cultivationXpToNext(level, content)), [1200, 1230, 1255, 2590, 3980]);
+    for (let level = 101; level < 200; level += 1) assert.ok(cultivationXpToNext(level, content) > cultivationXpToNext(level - 1, content), `level ${level}`);
+    const paced = pace.professionMinutes;
+    assert.equal(cultivationXpToNext(199, content), 199 * paced);
+    // Days of meditation: 50 to the hundredth, 179 to the 180th, which brings its key, 231 to the last.
+    assert.deepEqual([100, 180, 200].map((level) => Math.round(cultivationHours(level, content) / 24)), [50, 179, 231]);
+  });
+
+  test('a point of its XP a minute; level 200 is the top, nothing past it', () => {
     assert.deepEqual(cultivationProgress(fresh, 240, content), { level: 1, xp: 0, gained: 240 });
     assert.deepEqual(cultivationProgress(fresh, 60, content), { level: 0, xp: 60, gained: 60 });
     assert.deepEqual(cultivationProgress({ level: 1, xp: 240 }, 30, content), { level: 2, xp: 20, gained: 30 });
-    assert.equal(cultivationXpToNext(100, content), 0);
+    assert.equal(cultivationXpToNext(200, content), 0);
     // Ten minutes short of the top: those ten count, the rest is lost.
-    assert.deepEqual(cultivationProgress({ level: 99, xp: 1200 - 10 }, 240, content), { level: 100, xp: 0, gained: 10 });
-    assert.deepEqual(cultivationProgress({ level: 100, xp: 0 }, 240, content), { level: 100, xp: 0, gained: 0 });
+    assert.deepEqual(cultivationProgress({ level: 199, xp: 3980 - 10 }, 240, content), { level: 200, xp: 0, gained: 10 });
+    // One who stood at the top of before goes on from there.
+    assert.deepEqual(cultivationProgress({ level: 100, xp: 0 }, 240, content), { level: 100, xp: 240, gained: 240 });
+    assert.deepEqual(cultivationProgress({ level: 200, xp: 0 }, 240, content), { level: 200, xp: 0, gained: 0 });
   });
 
-  test('each level gives +1% character XP from explorations, +100% at level 100', () => {
+  test("each level to the hundredth gives +1% character XP from explorations, each past it +1% XP of a profession's work", () => {
     assert.equal(cultivationBonus(0, content), 0);
     assert.equal(cultivationBonus(1, content), 0.01);
     assert.equal(cultivationBonus(37, content), 0.37);
     assert.equal(cultivationBonus(100, content), 1);
+    assert.equal(cultivationBonus(200, content), 1);
+    assert.deepEqual([0, 50, 100].map((level) => cultivationWorkBonus(level, content)), [0, 0, 0]);
+    assert.deepEqual([101, 180, 200].map((level) => cultivationWorkBonus(level, content)), [0.01, 0.8, 1]);
   });
 
   test("an exploration's character XP gets the share more, the class's XP not; the report tells it", () => {
@@ -292,11 +308,11 @@ describe('Kultywacja: the plan for the card', () => {
   });
 
   test('at equal levels with the Kultywacja at its top, a meditation would give nothing', () => {
-    const plan = cultivationPlan({ level: 120, xp: 0, classLevel: 120 }, { level: 100, xp: 0 }, [30], content);
+    const plan = cultivationPlan({ level: 120, xp: 0, classLevel: 120 }, { level: 200, xp: 0 }, [30], content);
     assert.equal(plan.possible, false);
-    assert.deepEqual(plan.lengths, [{ minutes: 30, xp: 0, level: 120, cultivationXp: 0, cultivationLevel: 100 }]);
+    assert.deepEqual(plan.lengths, [{ minutes: 30, xp: 0, level: 120, cultivationXp: 0, cultivationLevel: 200 }]);
     // With the class ahead it still gives the character XP.
-    assert.equal(cultivationPlan({ level: 110, xp: 0, classLevel: 120 }, { level: 100, xp: 0 }, [30], content).possible, true);
+    assert.equal(cultivationPlan({ level: 110, xp: 0, classLevel: 120 }, { level: 200, xp: 0 }, [30], content).possible, true);
   });
 });
 

@@ -112,6 +112,17 @@ function shinesOn(camp, cold = '') {
 }
 const lightOf = (camp) => ({ width: CAMP.width, rows: rowsOf(camp), hour: camp.hour, sun: camp.winter || skinOf(camp) !== 'own' ? 0.5 : 0.3, warm: shinesOn(camp), cold: shinesOn(camp, ' cold') });
 
+// Two names of a row may run into each other where the letters are larger than the board's
+// own, as a phone's owner may set them: then those of two words stand in two lines
+// (styles.css).
+const NAMES_MEET = 1;
+function partNames(element) {
+  element.classList.remove('camp-scene--tight');
+  const names = [...element.querySelectorAll('.camp-plot-label')].map((name) => name.getBoundingClientRect());
+  const meet = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) >= NAMES_MEET && one.top < other.bottom && other.top < one.bottom;
+  if (names.some((one, at) => names.slice(at + 1).some((other) => meet(one, other)))) element.classList.add('camp-scene--tight');
+}
+
 /**
  * The board: its element and `draw(camp)`, with the light of the camp's `hour`
  * (dayPart, scenes.js). `over(camp, places)`: what the page lays on it, over its
@@ -119,18 +130,21 @@ const lightOf = (camp) => ({ width: CAMP.width, rows: rowsOf(camp), hour: camp.h
  */
 export function campScene({ label, over, again }) {
   const { element, draw } = pixelScene({ kind: 'camp-scene', label, again });
+  document.fonts?.ready.then(() => partNames(element));
   return {
     element,
     draw(camp) {
       const skin = skinOf(camp);
       element.className = `pixel-scene camp-scene camp-board--${camp.hour}${skin === 'own' ? '' : ` camp-board--style-${skin}`}`;
-      return draw({
+      const painted = draw({
         width: CAMP.width,
         rows: rowsOf(camp),
         fit: (own, room, phone, ratio) => fitBoard(CAMP, own, phone, ratio),
         over: (places) => [lightsOf(camp, places), fireOf(camp, places), over(camp, places)],
         paint: (canvas, place) => paint(canvas, [[groundOf(camp), 0, 0], ...thingsOf(camp)], place, lightOf(camp)),
       });
+      partNames(element);
+      return painted;
     },
   };
 }

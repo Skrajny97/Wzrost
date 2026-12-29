@@ -34,6 +34,7 @@
 
 import {
   cultivationBonus,
+  cultivationWorkBonus,
   cultivationGain,
   cultivationKept,
   cultivationMinutes,
@@ -45,6 +46,7 @@ import {
   newestArea,
   playerCombatant,
 } from '../engine/index.js';
+import { keyLines } from '../engine/edge-keys.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, avatarWorkOf, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
@@ -119,6 +121,22 @@ const progressOf = (row) => {
 // "7" or "1.5": a share in percent, for the System's lines.
 const percent = (share) => Math.round(share * 1000) / 10;
 
+// What the System says of a new level: its bonus to the explorations, or past
+// `turn` the one to the works in the Profesje.
+const levelLine = (level) => {
+  const work = cultivationWorkBonus(level, content());
+  return say(content().texts, work > 0 ? 'cultivationWorkLevelUp' : 'cultivationLevelUp', 0, { level, share: percent(work > 0 ? work : cultivationBonus(level, content())) });
+};
+
+// The share more XP a character's work in the Profesje gives, its own and the
+// profession's, by its Kultywacja's level, for workGains (professions.js), or
+// null up to the level from which it grows (cultivationWorkBonus).
+export function cultivationWork(row) {
+  const { level } = progressOf(row);
+  const share = cultivationWorkBonus(level, content());
+  return share > 0 ? { level, share } : null;
+}
+
 // The share more character XP a character's explorations give, by its
 // Kultywacja's level, for applyHunt (hunts.js), or null at level 0.
 export function cultivationShare(row) {
@@ -143,13 +161,18 @@ export function cultivationView(player) {
   const { row, activity } = player;
   if (!isUnlocked(CULTIVATION, row.level, content())) return null;
   const progress = progressOf(row);
-  const { maxLevel, levelBonus } = content().balance.cultivation;
+  const { maxLevel, levelBonus, turn, workBonus } = content().balance.cultivation;
   const base = {
     level: progress.level,
     xp: progress.xp,
     xpToNext: cultivationXpToNext(progress.level, content()),
     maxLevel,
     bonus: cultivationBonus(progress.level, content()),
+    // What the levels past `turn` add instead, to the XP of the works in the
+    // Profesje, and what each of them gives.
+    work: cultivationWorkBonus(progress.level, content()),
+    turn: turn.level,
+    perWork: workBonus,
     // A level's share more of the explorations' character XP, and the first
     // and the last level's minutes, for "Jak to działa?". The meditation's
     // own growth with the level is in its XP alone (#381).
@@ -282,11 +305,12 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
     classLevel: row.class_level,
     // The Kultywacja's own XP and levels, and its share more character XP
     // from explorations at its level now.
-    cultivation: { xp: grown.gained, levelBefore: progress.level, levelAfter: grown.level, bonus: cultivationBonus(grown.level, content()) },
+    cultivation: { xp: grown.gained, levelBefore: progress.level, levelAfter: grown.level, bonus: cultivationBonus(grown.level, content()), work: cultivationWorkBonus(grown.level, content()) },
     summary,
     system: [
       ...after.messages,
-      ...(grown.level > progress.level ? [say(content().texts, 'cultivationLevelUp', 0, { level: grown.level, share: percent(cultivationBonus(grown.level, content())) })] : []),
+      ...(grown.level > progress.level ? [levelLine(grown.level)] : []),
+      ...keyLines(CULTIVATION, progress.level, grown.level, content()),
     ],
   };
   const listed = {

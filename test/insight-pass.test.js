@@ -652,6 +652,35 @@ describe('who has „Autorski Wgląd”: the switches, the iPhone app, and the d
     assert.equal((await state('new', T0 + 2000)).state, 'active');
   });
 
+  test('the author sees who has it, who had it, how it goes on and how many payments stand', async () => {
+    const members = async (now) => (await call('GET', '/api/author/insight', { cookie: boss, now })).data.members.map((one) => [one.name, one.state, one.payments, one.provider, one.until]);
+    assert.deepEqual(await members(T0), []);
+    // Bought once by the author's own account, given to a player.
+    const { orderId } = (await post(boss, T0, 'order', { way: 'once', via: 'web', terms: true, adult: true, now: true })).data;
+    stripe.pay(orderId, T0);
+    assert.equal((await get(boss, T0 + 1000)).state, 'active');
+    // A player is told nothing of it.
+    assert.equal((await call('GET', '/api/author/insight', { cookie, now: T0 + 1000 })).status, 404);
+    await call('POST', '/api/author/insight', { cookie: boss, now: T0 + 2000, body: { name: 'Kupiec', days: 3 } });
+    const now = await members(T0 + DAY);
+    assert.deepEqual(
+      now.map(([name, state, payments, provider]) => [name === 'Kupiec' ? name : 'author', state, payments, provider]),
+      [
+        ['Kupiec', 'gift', 0, null],
+        ['author', 'once', 1, 'stripe'],
+      ],
+    );
+    // Over for the player, who stays on the list under those who have it.
+    const later = await members(T0 + 5 * DAY);
+    assert.deepEqual(
+      later.map(([name, state]) => [name === 'Kupiec' ? name : 'author', state]),
+      [
+        ['author', 'once'],
+        ['Kupiec', 'ended'],
+      ],
+    );
+  });
+
   test("a refund Stripe did not take waits in the author's panel, asked for again every hour, until he closes it", async () => {
     const { orderId } = (await post(boss, T0, 'order', { way: 'once', via: 'web', terms: true, adult: true, now: true })).data;
     stripe.pay(orderId, T0);

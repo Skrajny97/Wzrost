@@ -344,7 +344,7 @@ Zmiany poniżej wynikają z odpowiedzi autora na pytania z poprzedniej rundy. Na
 
 ### Obóz
 
-3. **Przycisk Obóz w prawym górnym rogu.** Zgodnie z życzeniem autora obóz nie jest częścią Osady. Ma własny przycisk z ikoną namiotu i napisem „Obóz” w górnym pasku, między złotem a ustawieniami. Podczas budowy przycisk pokazuje czas do końca. Ekran obozu ma adres `#/oboz` i przycisk „Powrót” do ostatniej zakładki, jak raport. Obóz jest dostępny od pierwszej minuty gry.
+3. **Przycisk Obóz w prawym górnym rogu.** Zgodnie z życzeniem autora obóz nie jest częścią Osady. Ma własny przycisk z ikoną namiotu i napisem „Obóz” w górnym pasku, między złotem a ustawieniami. Podczas budowy przycisk pokazuje czas do końca. Ekran obozu ma adres `#/oboz` i przycisk „Powrót” do ostatniej zakładki, jak raport. Obóz jest dostępny od pierwszej minuty gry. (Od 29.12.2026 gracz może go mieć na dolnym pasku, zob. „Menu alternatywne: Obóz na dole i dwa skróty na górze”.)
 4. **Trzy budynki na start**, każdy do poziomu 10 (`data/buildings.json`):
    - Ognisko: odpoczynek między wyprawami szybszy o 10% na poziom,
    - Szałas na łupy: plecak większy o 5 miejsc na poziom,
@@ -25286,3 +25286,62 @@ Gracz (zrzut autora, 29.12.2026): „niektóre budynki powinny być "wyżej", a 
 - **Najniższa stara plansza** (bez Osady, do 20. poziomu postaci) mieści się na ekranie w całości, więc Skrzynia Konta zostaje na niej przy bramie.
 - **Chata** mieści się w Obozie każdego poziomu i na starych planszach ma większe miejsce niż inne budynki, teraz o jeden rząd wyżej. Studnia z ozdób przesunęła się o osiem pikseli w górę, żeby nie zasłaniał jej Kamień węgielny.
 - **Świecące ścieżki nowego Obozu przyszłości** kończą się przy budynkach (uwaga autora do 3817: „popraw w nowym obozie przyszłości ścieżki, bo za daleko wchodzą”). Boczne biegły pod budynkami aż na ich drugą stronę; teraz urywają się w kolumnach 138 i 414 na wszystkich czterech tłach (`art/references/camp5/board/future/ground-*.png`).
+
+## Panel autora: kto ma Autorski Wgląd (29.12.2026, od 0.8.104)
+
+Autor: „Chciałbym móc też sprawdzić ile jest i kto kupił Autorski Wgląd”.
+
+1. **Gdzie.** Ustawienia, Panel autora, przycisk „Autorski Wgląd”. Obok liczby tych, którzy mają go teraz, i odnowień stoi teraz „Kupili”: konta z choć jedną płatnością, która nie została zwrócona. Darmowe zakupy próbne się nie liczą.
+2. **Lista.** „Kto ma teraz”, a pod nią „Kto miał wcześniej”: imię postaci granej teraz albo ostatnio, jej poziom, konto, od kiedy, do kiedy, ile było płatności i skąd (Stripe albo Google Play). Obok stoi, co dalej: odnawia się, nie odnowi się, kupiony jednorazowo, zaległa płatność albo dany przez autora.
+3. **Tylko autor** dostaje te dane z serwera, a adresów e-mail w nich nie ma.
+4. **Kod:** `members` w `authorInsight` (`src/server/insight-pass.js`), `src/client/screens/author-insight.js`. **Test:** `test/insight-pass.test.js`.
+
+## Menu alternatywne: Obóz na dole i dwa skróty na górze (3816, przyjęte 29.12.2026, od 0.8.104)
+
+Autor: „Trzeba też zrobić opcję menu alternatywnego, do wyboru dla graczy, w którym Obóz jest na dole na pasku obok Społeczności, której pewnie trzeba będzie zmienić nazwę na krótszą […] Dzięki temu zwolni się miejsce w rogu i będą tam wtedy dwa miejsca na wybrane przez gracza odnośniki do miejsc”. O nazwie: „Ja myślę, że Gracze będzie okey”. Menu przyjął z jednym życzeniem: „I tę nową ikonkę Obozu daj tam na górę nawet w widoku podstawowym.”
+
+1. **Wybór jest w Ustawieniach,** w wierszu „Układ menu”: „Podstawowy” (dzisiejszy) albo „Alternatywny”. Nikomu nic się samo nie zmienia, a nowy gracz ma podstawowy. Wybór jest osobny dla każdej postaci i urządzenia, jak skrót. Paski zmieniają się od razu, jeszcze przy otwartych Ustawieniach.
+2. **Tylko w układzie na telefon.** Komputer ma Obóz w menu po lewej, więc tam nie ma ani tego wiersza, ani drugiego skrótu.
+3. **Na dole jest sześć zakładek:** Postać, Walka, Profesje, Osada, Obóz, Gracze. Obóz ma złoty namiot z menu na komputerze (`art/nav/camp.png`) oraz czas budowy i kropkę jak namiot na górze.
+4. **„Gracze” to krótka nazwa tylko na tym pasku** (`COMMUNITY_SHORT` w `src/client/layout.js`, po angielsku „Players”). „Społeczność” nie mieści się w szóstej części telefonu. Sam ekran, FAQ, „Co nowego?” i narrator mówią dalej „Społeczność”.
+5. **Drugi skrót stoi tam, gdzie był namiot.** Oba wybiera się, zmienia i czyści osobno, tak samo jak ten jeden w podstawowym menu. W Ustawieniach każdy ma własny wiersz.
+6. **To samo miejsce nie stoi dwa razy.** W oknie wyboru miejsce z drugiego skrótu jest przygaszone. Stuknięte przechodzi tutaj, a tamten skrót dostaje to, co było w tym.
+7. **Powrót do podstawowego** chowa drugi skrót, ale zapamiętuje jego miejsce.
+8. **Narrator** podświetla zakładkę zamiast namiotu, którego wtedy nie ma. Na Postaci, gdzie na dole są jej własne zakładki, czeka, aż gracz wróci do głównego menu, tak samo jak przy innych zakładkach.
+9. **Najwęższe telefony** (do 340 px, także 360 px z literami powiększonymi o 15%): w czasie budowy Obóz świeci na niebiesko, ale nie pokazuje czasu, tak samo jak dziś namiot. Przy trzech czasach naraz angielskie napisy zajęłyby 319 z 320 px. Litery zostają tak duże jak dziś.
+10. **Złoty namiot jest też na górnym pasku w podstawowym menu,** zamiast namiotu z samych linii. Napis „OBÓZ” albo czas budowy, kropka i podświetlenie w Obozie zostają. Namiot stoi w polu dawnej ikony, więc pasek jest tak samo wysoki i szeroki jak przedtem. Każdy jego piksel zajmuje tyle samo całych pikseli ekranu (`sizeTent`), a kropka wisi obok czubka, żeby go nie zasłaniać.
+11. **Do 340 px namiot nie ma napisu,** więc w czasie budowy ma wokół siebie niebieskie światło. Dawny namiot z linii robił się wtedy cały niebieski.
+12. **Kod:** `campBelow` i `shortcutRows` w `src/client/shortcut.js`, `SIX_TABS` i `sizeTent` w `src/client/layout.js`, `.nav--six` i `.camp-art` w `styles.css`. **Test:** `test/camp-below-page.test.js` i kroki przy `#/oboz` w `tools/layout-check.cjs`.
+
+## Niskie i szerokie okno: górny pasek w dwóch rzędach zamiast czterech (29.12.2026, od 0.8.104)
+
+Gracz na starszym komputerze widział w Wieżach tylko przełącznik obu wież, bez postaci i bez „Wejdź”. Autor: „Z tymi wieżami w przeglądarce na komputerze u gościa dalej jest problem. U mnie działa normalnie.”
+
+1. **Przyczyna.** W oknie węższym niż 1100 px gra ma układ z telefonu, a przy małym ekranie albo powiększonej stronie takie okno jest też niskie (na przykład 911 × 440). Górny pasek zabierał w nim 170 px, a dolny 68, więc „Wejdź” wypadało pod dolnym paskiem. Od 0.8.103, z kafelkami wież, stało jeszcze niżej.
+2. **Teraz** w oknie do 600 px wysokości i od 780 px szerokości paski HP, many i XP stoją obok poziomów i złota, a nie pod nimi. Każdy ekran ma o 52 px więcej miejsca, a „Wejdź” widać bez przewijania od 400 px wysokości. To samo działa na telefonie i tablecie trzymanym poziomo. Zwykły telefon i komputer wyglądają jak dotąd.
+3. **Sprawdzone.** Wieże w sześciu starych wersjach silnika Opery i Chrome (Chromium 99–120) rysują się dobrze (`tools/old-browser.cjs`, `mount-films.yml`, `what: old`, na gałęzi roboczej). Listy blokad reklam (EasyList, EasyPrivacy, polskie, AdGuard) nie ruszają niczego w Wieżach. EasyPrivacy blokowała za to obrazki statystyk, bo leżały w folderze `stats`, więc teraz leżą w `stat-icons`.
+4. **Dodatkowo na komputerze** nazwa piętra i „Wejdź” stoją obok wieży od razu, a przeciwnicy dochodzą, gdy serwer przyśle skład pięter. Wcześniej cała ta karta czekała na skład i bez niego była pusta. Gdy skład nie dojdzie, gra mówi dlaczego i daje „Spróbuj ponownie”. Piętra z postacią rysują się też bez czekania na kolejną klatkę przeglądarki (`drawPanel`, `floorParts` w `src/client/tower-board.js`, test w `test/review-screens.test.js`).
+
+## Klucze do Skraju Wszechświata (3818–3821, 29.12.2026, od 0.8.104)
+
+Autor: „Niektórzy mają już Poziom Profesji 160 prawie, więc trzeba zbudować ten moduł z kluczami do Skraju Wszechświata na 180 Poziomie Profesji. Na razie same klucze możemy zrobić w sumie.” Pomysł z 27.12.2026: „Strażnicy Bram przed potyczką będą wymagali danego klucza”, „Będzie trzeba stworzyć kategorię "klucze", które nie będą nigdzie pokazywane, tylko w plecaku, jak już ktoś pierwszy zdobędzie”.
+
+1. **Dziewięć kluczy** (`data/edge.json`, `keys`): po jednym z każdej Profesji od jej 180. poziomu i ostatni z Kultywacji od jej 180. poziomu.
+2. **Klucz to poziom.** Poziomy nigdy nie spadają, więc gra nie zapisuje kluczy osobno, tylko liczy je z poziomów (`keysOf` w `src/engine/edge-keys.js`). Kto wbił poziom wcześniej, ma swój klucz od razu, na obu serwerach tak samo. Klucza nie da się sprzedać, oddać ani zgubić.
+3. **Kto nie ma klucza, ten o nich nie słyszy.** Serwer nie wysyła mu ani nazw, ani kieszeni, a „Co nowego?”, FAQ, samouczki i Encyklopedia o kluczach milczą.
+4. **W plecaku** z pierwszym kluczem dochodzi ostatnia kieszeń, „Klucze”, ze zwykłym kluczem bez ozdób na obrazku (uwaga autora do 3819: „musi mieć osobną ikonkę bez jakichkolwiek ozdobników - zwykły klucz tego samego stylu”). Stuknięcie w klucz otwiera kartę: za co jest, zdanie o nim i „Gdzieś jest brama, do której pasuje.” W najwęższej kolumnie komputera (okno od 1280 do 1399 px) osiem kieszeni stoi w dwóch rzędach po cztery, bo w jednym liczby łamały się na cztery wiersze.
+5. **Chwila zdobycia.** System mówi o kluczu w raporcie z pracy albo z medytacji, a nad raportem otwiera się karta klucza. Gdy na ekranie jest inne okno, na przykład podsumowanie wielu prac naraz, karta czeka, aż je zamkniesz.
+6. **Rysunki** z PixelLab, 32 × 32. Pierwszy był Klucz Górnika, a pozostałe powstały na jego wzór (`art/references/keys/mining.png`), żeby wyglądały jak jeden zestaw.
+7. **Na później** zostają bramy, ich Strażnicy i Administrator (rozdział „Skraj Wszechświata: kafelek zawczasu”).
+8. **Kod:** `src/engine/edge-keys.js`, `keysView` w `src/server/characters.js`, `src/client/edge-keys.js`. **Testy:** `test/edge-keys.test.js`, `test/edge-keys-page.test.js`.
+
+## Kultywacja do 200. poziomu (3821, 29.12.2026, od 0.8.104)
+
+Autor w uwadze do 3821-B: „Zwiększamy maksymalny poziom Kultywacji do 200, a kolejne jej poziomy od 100ego dają bonus do doświadczenia uzyskiwanego z Profesji (i postaci i samej Profesji)”, „na 180 poziomie Kultywacji wpada klucz”, „w rankingu Profesji pojawia się też ranking Kultywacji”, „Od 100ego poziomu Kultywacji wzrost jej poziomu spowalnia również”, „Kultywacja powinna móc też być kolejkowana w zleceniach”.
+
+1. **Ile trwa poziom.** Do setnego nic się nie zmienia (od 4 do 20 godzin medytacji). Potem każdy poziom jest dłuższy od poprzedniego o około 28 minut zamiast 10, bez skoku na setnym, a dwusetny trwa 66 godzin i 20 minut, dokładnie tyle, co ostatni poziom Profesji. Do 100. poziomu jest 50 dni medytacji, do 180. 179 dni, a do 200. 231. Dla porównania 180. poziom Profesji to 224 dni pracy (`turn`, `lastLevelMinutes` w `data/balance.json`). Długość dobrałem sam, autorowi podałem ją w czacie.
+2. **Premia.** Do setnego poziomu każdy daje jak dotąd +1% XP postaci z wypraw, razem +100%, i na tym ta premia się kończy. Każdy następny daje +1% XP z pracy w Profesjach, dla postaci i dla Profesji, do +100% na dwusetnym (`workBonus`, liczbę też dobrałem sam). Liczy się także praca Awatarów. Medytacja daje więcej XP postaci z każdym poziomem, jak dotąd.
+3. **Gdzie gra o tym mówi.** Karta Kultywacji i Statystyki pokazują obie premie, raport z pracy mówi „Kultywacja (poziom 150): +50% XP postaci i Profesji z tej pracy.”, a zapowiedź zlecenia od razu liczy więcej.
+4. **Ranking.** Pod „Poziom Profesji” na liście Profesji jest na końcu Kultywacja: postacie z choć jednym jej poziomem, od najwyższego. „Najwyższa” liczy dalej same Profesje.
+5. **Kto stał na 100. poziomie,** idzie od niego dalej. Osiągnięcie „Pełnia” zostaje przy setnym.
+6. **Kod:** `cultivationXpToNext`, `cultivationWorkBonus` w `src/engine/cultivation.js`, `cultivationWork` w `src/server/cultivation.js`, `workGains` w `src/server/professions.js`, `CULTIVATION_ORDER` w `src/server/community.js`. **Testy:** `test/cultivation.test.js`, `test/cultivation-api.test.js`, `test/community.test.js`.

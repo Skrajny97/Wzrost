@@ -1244,6 +1244,7 @@ function checkReferences(data) {
   errors.push(...checkWorldBosses(data, { monsters }));
   errors.push(...checkInvasions(data, { rarities }));
   errors.push(...checkHouse(data));
+  errors.push(...checkEdge(data));
   return errors;
 }
 
@@ -1287,6 +1288,20 @@ function checkInvasions(data, { rarities }) {
     if (!rarities.has(chest[key])) errors.push(`invasions.json: nie ma rzadkości ${chest[key]} (chest.${key})`);
     else if (data.rarities.findIndex((rarity) => rarity.id === chest[key]) >= top) errors.push(`invasions.json: chest.${key} jest mityczna albo boska`);
   }
+  return errors;
+}
+
+// The keys to the gates of the Skraj Wszechświata (edge.json): one of each Profesja and one
+// of the Kultywacja, at levels they have.
+function checkEdge(data) {
+  const errors = [];
+  const { professionLevel, cultivationLevel, list } = data.edge.keys;
+  uniqueIds(errors, 'edge (keys)', list);
+  const from = [...data.professions.professions.map((profession) => profession.id), 'cultivation'];
+  for (const id of from) if (!list.some((key) => key.id === id)) errors.push(`edge.json: nie ma klucza z ${id}`);
+  for (const { id } of list) if (!from.includes(id)) errors.push(`edge.json: nie ma profesji ${id}`);
+  if (data.professions.professions.some((profession) => profession.maxLevel < professionLevel)) errors.push('edge.json: professionLevel wyżej niż ostatni poziom Profesji');
+  if (data.balance.cultivation.maxLevel < cultivationLevel) errors.push('edge.json: cultivationLevel wyżej niż ostatni poziom Kultywacji');
   return errors;
 }
 

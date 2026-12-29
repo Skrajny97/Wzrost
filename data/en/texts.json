@@ -302,6 +302,8 @@
   "cultivationBonus": ["Cultivation (level {level}): +{share}% Character XP from the exploration, +{xp} XP."],
   "yardClassXp": ["Training Yard (level {level}): +{share}% Class XP from the exploration, +{xp} XP."],
   "cultivationLevelUp": ["Cultivation reached level {level}: +{share}% Character XP from explorations and more Character XP from meditation."],
+  "cultivationWorkLevelUp": ["Cultivation reached level {level}: +{share}% XP from work in the Professions and more Character XP from meditation."],
+  "cultivationWork": ["Cultivation (level {level}): +{share}% Character and Profession XP from this work."],
   "pushBuildTitle": ["Build complete"],
   "pushBuildBody": ["{building}: level {level} ready."],
   "pushStoreTitle": ["Store full"],
