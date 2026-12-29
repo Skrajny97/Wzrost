@@ -79,7 +79,7 @@ jobs:
           case "$TOOL" in
             arena) node tools/arena-draft.mjs ;;
             replay) PROPOSAL=1 node tools/arena-replay.mjs ;;
-            skills) node tools/skills-census.mjs ;;
+            skills) SKILLS_PLAN="${VARIANTS:-skills-census.json}" node tools/skills-census.mjs ;;
             risk) RISK_PLAN=risk-skills.json node tools/risk-census.mjs ;;
             worth) node tools/stat-worth.mjs ;;
             *) node tools/form-balance.mjs ;;
