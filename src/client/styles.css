@@ -961,6 +961,23 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* The Kowadło's seven on a phone, four over three as on a tablet, but each at least as wide as
+   its word: with larger letters "Najnowsze" lay on "Rzadkość" (29.12.2026). */
+@media (max-width: 480px) {
+  .bag-sort-options--7 {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: clip;
+  }
+
+  .bag-sort-options--7 .segmented-option:nth-child(n) {
+    flex: 1 0 22%;
+    margin: -1px 0 0 -1px;
+    border: solid var(--system-line);
+    border-width: 1px 0 0 1px;
+  }
+}
+
 /* The Kowadło's four in a row on a small phone and on a page narrower still. */
 @media (max-width: 379px) {
   .bag-sort-options--7 .segmented-option {
@@ -2885,6 +2902,14 @@ a.segmented-option {
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 10px;
+}
+
+/* Two buttons with a large number in one of them ("Wyjmij 9 876 543 210 złota") on a page
+   narrower than any phone's: one with larger letters. */
+@media (max-width: 299px) {
+  .sheet-actions > .button {
+    padding-inline: 6px;
+  }
 }
 
 /* Character creation */
@@ -16775,6 +16800,13 @@ button.farm-plot {
 }
 
 .ranking-who--parts > .chat-name {
+  max-width: 100%;
+}
+
+/* The tag over the crest where the cell is too narrow for both in a row (larger letters). */
+.ranking-who--parts .tag-and-crest {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   max-width: 100%;
 }
 
