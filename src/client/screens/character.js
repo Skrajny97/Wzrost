@@ -856,7 +856,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
       showPotions && ['potions', t('Mikstury'), potionSprite(potions[0]?.id ?? 'healing'), potionCount],
       showMinerals && ['minerals', t('Minerały'), mineralSprite(minerals[0]?.id ?? 'quartz'), mineralCount],
       showPantry && ['pantry', t('Spiżarnia'), pantrySprite(pantry[0]?.id ?? 'roach'), pantryCount],
-      keys.length > 0 && ['keys', t('Klucze'), keySprite(keys[0].id), keys.length],
+      keys.length > 0 && ['keys', t('Klucze'), keySprite('pocket'), keys.length],
     ].filter(Boolean);
     const pocket = ([id, label, art, amount]) =>
       h(

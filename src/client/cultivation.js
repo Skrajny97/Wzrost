@@ -2,7 +2,7 @@
 // the character meditates for 10 minutes to 8 hours, as long as a
 // profession's work, chosen on the same slider. While its class is ahead
 // it gets character XP, up to the class's level, and every meditation
-// grows the Kultywacja's own level (0–100), each level a share more
+// grows the Kultywacja's own level (0–200), each level a share more
 // character XP from explorations. It has a screen of its own
 // (#/kultywacja, mountCultivation), a tab of the Walka since 24.11.2026
 // (combat-modes.js; the author: „Postrach Krainy i Kultywacja powinny byc

@@ -6,7 +6,7 @@
   "classLevel": 500,
   "keys": {
     "professionLevel": 180,
-    "cultivationLevel": 90,
+    "cultivationLevel": 180,
     "list": [
       { "id": "herbalism", "name": "Klucz Zielarza", "description": "Jego listki nie więdną, choć nikt ich nie podlewa." },
       { "id": "alchemy", "name": "Klucz Alchemika", "description": "Płyn w środku świeci, gdy patrzysz w gwiazdy." },

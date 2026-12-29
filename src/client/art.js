@@ -985,10 +985,10 @@ export const SPRITES = {
     ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore', 'silver-ore', 'gold-ore', 'star-ore'],
   },
   // The keys to the gates of the Skraj Wszechświata (data/edge.json, keys), 32×32, drawn
-  // in PixelLab.
+  // in PixelLab, and the plain one of their pocket.
   keys: {
     size: 32,
-    ids: ['herbalism', 'alchemy', 'crafting', 'mining', 'jewelcrafting', 'fishing', 'farming', 'cooking', 'cultivation'],
+    ids: ['herbalism', 'alchemy', 'crafting', 'mining', 'jewelcrafting', 'fishing', 'farming', 'cooking', 'cultivation', 'pocket'],
   },
   // The fish of Rybołówstwo (data/professions.json, fish), 32×32, drawn in
   // PixelLab (1001, 1057).

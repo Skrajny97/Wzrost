@@ -54,7 +54,7 @@ describe('Kultywacja', () => {
   test("the card plans each length, 10 minutes to 8 hours as a profession's work, up to the class level, with the Kultywacja at level 0", async () => {
     const { data } = await as('mnich', 'GET', '/api/character');
     const { plan, ...own } = data.character.cultivation;
-    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 1200 });
+    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 200, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 3980 });
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
     assert.equal(plan.factor, content.balance.cultivation.xpFactor);
@@ -132,7 +132,7 @@ describe('Kultywacja', () => {
     const after = await row('Rowny');
     assert.deepEqual([after.level, after.xp, after.cultivation_level, after.cultivation_xp], [before.level, before.xp, 0, 60]);
     // The Kultywacja at its top and the levels equal: nothing to gain.
-    await (await sql('UPDATE characters SET cultivation_level = 100, cultivation_xp = 0 WHERE name = ?', 'Rowny')).run();
+    await (await sql('UPDATE characters SET cultivation_level = 200, cultivation_xp = 0 WHERE name = ?', 'Rowny')).run();
     assert.equal((await as('rowny', 'GET', '/api/character')).data.character.cultivation.plan.possible, false);
     answer = await meditate('rowny', 60);
     assert.equal(answer.status, 409);
