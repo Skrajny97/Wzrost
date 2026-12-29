@@ -25246,3 +25246,11 @@ Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz 
 ## Czat: zgłoszenia dla moderatorów cały czas pod ręką (29.12.2026, od 0.8.104)
 
 Autor: „Zgłoszenia z czatu dla moderatorów powinny wisieć cały czas i się przesuwać wraz z czatem tak jak menu czatu”. Przycisk „Zgłoszenia czekają: N” stał nad wiadomościami i uciekał w górę razem z nimi. Teraz stoi pod kanałami, w tym samym pasku, który trzyma się góry przy przewijaniu (`reportsBar` w `src/client/screens/community.js`), na ekranie Czatu i w kolumnie z boku na komputerze. Widzą go jak dotąd tylko autor i moderatorzy, i tylko wtedy, gdy coś czeka.
+
+## Bractwa i Teren Bractw odpadają (29.12.2026)
+
+Autor: „Bractwa z Terenem Bractw jako moduł całkowicie odpadają, zostawiamy sobie jednak te assety i w ogóle.”
+
+- **Nie wraca.** Wcześniejsze plany, układy i makiety Bractw w tym pliku są już tylko zapisem. Moduł był w grze przez godzinę 25.12.2026 (0.8.80), a potem tylko na wersji testowej. Teraz flaga `BROTHERHOODS` jest pusta w obu miejscach.
+- **Zostają** grafiki, nagrania, teksty i kod modułu, w repozytorium i za pustą flagą, do wykorzystania przy innych rzeczach.
+- **Dąb Bractw** w Osadzie i relacje z mieszkańcami to osobne, przyjęte rzeczy i nic się w nich nie zmienia.

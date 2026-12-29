@@ -433,8 +433,8 @@
         "CAMP_BOARD": "on",
         "OSADA_BOARD": "on",
         "COURT_BOARD": "on",
-        // The Teren Bractw, on the test version alone (25.12.2026).
-        "BROTHERHOODS": "on",
+        // Dropped as a module (the author, 29.12.2026), on the test version too.
+        "BROTHERHOODS": "",
         "INSIGHT": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
