@@ -295,8 +295,8 @@ async function fromReports(select, jobs, gone) {
          json_extract(data, '$.summary.hpStart') AS hp, json_extract(data, '$.summary.maxHp') AS most, json_extract(data, '$.summary.levelBefore') AS level, json_extract(data, '$.summary.classLevelBefore') AS class_level,
          json_extract(data, '$.invasion.won') AS defended, json_array_length(data, '$.fights') AS fights, json_extract(data, '$.fights[#-1].won') AS won, json_extract(data, '$.fights[#-1].elite') AS elite,
          json_extract(data, '$.fights[#-1].champion') AS champion, json_extract(data, '$.fights[#-1].tough') AS tough, json_extract(data, '$.fights[#-1].wanted') AS wanted, json_array_length(data, '$.fights[#-1].allies') AS allies,
-         json_extract(data, '$.fights[#-1].enemies[0].monsterId') AS monster, json_extract(data, '$.fights[#-1].enemies[0].level') AS foe_level, json_extract(data, '$.fights[#-1].enemiesView[0].maxHp') AS foe_hp,
-         (SELECT json_object('won', json_extract(f.value, '$.won'), 'hp', json_extract(f.value, '$.enemiesView[0].maxHp'), 'monster', json_extract(f.value, '$.enemies[0].monsterId'), 'level', json_extract(f.value, '$.enemies[0].level')) FROM json_each(data, '$.fights') f WHERE json_extract(f.value, '$.wanted') = 1 LIMIT 1) AS met_wanted,
+         json_extract(data, '$.fights[#-1].enemies[0].monsterId') AS monster, json_extract(data, '$.fights[#-1].enemies[0].level') AS foe_level, json_extract(data, '$.fights[#-1].enemies[0].maxHp') AS foe_hp,
+         (SELECT json_object('won', json_extract(f.value, '$.won'), 'hp', json_extract(f.value, '$.enemies[0].maxHp'), 'monster', json_extract(f.value, '$.enemies[0].monsterId'), 'level', json_extract(f.value, '$.enemies[0].level')) FROM json_each(data, '$.fights') f WHERE json_extract(f.value, '$.wanted') = 1 LIMIT 1) AS met_wanted,
          json_type(data, '$.event') AS event
        FROM reports WHERE kind = 'hunt' AND id > ? AND created_at > ? ORDER BY id LIMIT 200`,
       [last, from],
