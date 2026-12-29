@@ -898,7 +898,7 @@
       "nameFemale": "Wieszczka",
       "description": "Widzi, co nadejdzie, zanim się stanie. Wróg uderza tam, gdzie drużyny już nie ma.",
       "strong": "Chroni drużynę: pomaga jej unikać ciosów i kontratakować.",
-      "weak": "Leczy drużynę tylko raz na walkę.",
+      "weak": "Rzadko leczy drużynę.",
       "growth": { "wisdom": 5, "intellect": 3 },
       "hp": 1.12,
       "weaponDamage": 2.65,
@@ -1130,7 +1130,7 @@
       "nameFemale": "Wszechwidząca",
       "description": "Widzi wszystko, co było, jest i będzie. Ciosy wrogów spadają tam, gdzie drużyny już dawno nie ma.",
       "strong": "Sprawia, że cała drużyna mocniej bije i rzadziej obrywa.",
-      "weak": "Leczy tylko raz na walkę, gdy ktoś z drużyny padnie.",
+      "weak": "Rzadko leczy drużynę.",
       "growth": { "wisdom": 6, "intellect": 3 },
       "hp": 1.12,
       "weaponDamage": 2.79,
@@ -1246,10 +1246,11 @@
       "name": "Niezłomny",
       "style": "obrona",
       "description": "Strażnik nie cofa się ani o krok. Każdy cios, który przyjmie, wraca do tego, kto go zadał.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
-      "brief": "Raz na walkę, gdy robi się groźnie, leczy rany i mocno się broni.",
+      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+      "brief": "Gdy robi się groźnie, leczy rany i mocno się broni.",
       "kind": "guard",
       "mana": 14,
+      "cooldown": 24,
       "params": { "below": 0.5, "heal": [0.14, 0.17], "armor": [2.562, 3.05], "turns": [4, 5], "reflect": [0.125, 0.185] }
     },
     {
@@ -1285,12 +1286,11 @@
       "name": "Strzał z ukrycia",
       "style": "atak",
       "description": "Zanim wróg zorientuje się, skąd padł strzał, jest już po wszystkim.",
-      "effect": "Raz na walkę, w pierwszym ruchu: strzał za {power%} obrażeń we wroga z największym HP.",
-      "brief": "W pierwszym ruchu walki oddaje mocny strzał we wroga z największym HP.",
+      "effect": "Strzał za {power%} obrażeń we wroga z największym HP. Działa w pierwszym ruchu walki, potem najwyżej co {cooldown}. ruch.",
+      "brief": "Na początku walki, a potem co jakiś czas, oddaje mocny strzał we wroga z największym HP.",
       "kind": "strike",
-      "once": true,
       "mana": 14,
-      "cooldown": 1,
+      "cooldown": 18,
       "params": { "power": [2.06, 3.6], "opener": true, "target": "strongest" }
     },
     {
@@ -1408,10 +1408,11 @@
       "name": "Lustro many",
       "style": "obrona",
       "description": "Osłona nie tylko zatrzymuje ciosy. Oddaje ich część temu, kto je zadał.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
-      "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
+      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
+      "brief": "Gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
       "kind": "shield",
       "mana": 0,
+      "cooldown": 18,
       "params": { "below": 0.5, "pool": 0.3, "ratio": [2.1, 2.7], "reflect": [0.14, 0.33], "most": [0.42, 0.5] }
     },
     {
@@ -1567,10 +1568,11 @@
       "name": "Taniec ostrzy",
       "style": "unik",
       "description": "Nocny Tancerz wiruje między ostrzami wrogów, a każdy chybiony cios kończy się jego kontrą.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}, najwyżej do 95%. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga. Działa tylko na ciosy fizyczne.",
-      "brief": "Raz na walkę, gdy robi się groźnie, unika ciosów, kontruje i tnie losowych wrogów.",
+      "effect": "Gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}, najwyżej do 95%. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga. Działa tylko na ciosy fizyczne.",
+      "brief": "Gdy robi się groźnie, unika ciosów, kontruje i tnie losowych wrogów.",
       "kind": "evade",
       "mana": 14,
+      "cooldown": 20,
       "params": { "below": 0.5, "dodge": [0.693, 0.825], "counter": [1.994, 2.417], "hits": [5, 6], "blades": [0.25, 0.6] }
     },
     {
@@ -1647,10 +1649,11 @@
       "name": "Niezachwiany",
       "style": "obrona",
       "description": "Bastion nie ugnie się pod żadnym ciosem. Rany się zasklepiają, a napastnik dostaje swoje z powrotem.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
-      "brief": "Raz na walkę, gdy robi się groźnie, leczy rany, mocniej się broni i odbija ciosy.",
+      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+      "brief": "Gdy robi się groźnie, leczy rany, mocniej się broni i odbija ciosy.",
       "kind": "guard",
       "mana": 16,
+      "cooldown": 24,
       "params": { "below": 0.5, "heal": [0.1814, 0.252], "armor": [2.972, 3.586], "turns": [5, 6], "reflect": [0.2016, 0.3528] }
     },
     {
@@ -1793,10 +1796,11 @@
       "name": "Lodowa zbroja",
       "style": "obrona",
       "description": "Pan Zimy okrywa się lodem. Kto w niego uderzy, czuje, jak drętwieją mu ręce.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
-      "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
+      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
+      "brief": "Gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
       "kind": "shield",
       "mana": 0,
+      "cooldown": 16,
       "params": { "below": 0.85, "pool": 0.3472, "ratio": [2.6, 3.3], "slow": [0.43, 0.6], "most": [0.24, 0.3] }
     },
     {
@@ -1902,10 +1906,11 @@
       "name": "Boska ochrona",
       "style": "obrona",
       "description": "Nad drużyną rozpościera się złota kopuła. Ciosy wrogów odbijają się od niej jak od skały.",
-      "effect": "Raz na walkę, gdy HP samej postaci spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
-      "brief": "Raz na walkę, gdy robi się groźnie, okrywa całą drużynę tarczą.",
+      "effect": "Gdy HP samej postaci spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
+      "brief": "Gdy robi się groźnie, okrywa całą drużynę tarczą.",
       "kind": "shield",
       "mana": 20,
+      "cooldown": 24,
       "params": { "below": 0.75, "party": true, "guard": [0.3, 0.42] }
     },
     {
@@ -2050,10 +2055,11 @@
       "name": "Nieprzełamany",
       "style": "obrona",
       "description": "Kolos przyjmuje ciosy, które powaliłyby mur. Rany się zamykają, a napastnik pada od własnej siły.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
-      "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
+      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+      "brief": "Gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
       "kind": "guard",
       "mana": 18,
+      "cooldown": 24,
       "params": { "below": 0.7, "heal": [0.24, 0.31], "armor": [3.47, 3.66], "turns": [6, 7], "reflect": [0.36, 0.38] }
     },
     {
@@ -2170,10 +2176,11 @@
       "name": "Tarcza żywiołów",
       "style": "obrona",
       "description": "Wokół Awatara krążą ogień, lód i błyskawica. Kto po niego sięgnie, poczuje któryś z nich.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
-      "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
+      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
+      "brief": "Gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
       "kind": "shield",
       "mana": 0,
+      "cooldown": 28,
       "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.18, 0.22] }
     },
     {
@@ -2605,11 +2612,12 @@
       "name": "Lodowe serce",
       "style": "obrona",
       "description": "Gdy rana jest za głęboka, serce zamienia się w lód, a lód w pancerz.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, postać zamyka się w lodowym pancerzu: przez {turns|swój ruch|swoje ruchy|swoich ruchów} przyjmuje o {reduction%} mniej obrażeń, a kto ją uderzy, ten z szansą {freezeChance%} zamarza i traci najbliższy ruch.",
-      "brief": "Raz na walkę, gdy robi się groźnie, przyjmuje mniej obrażeń, a napastnicy mogą zamarznąć.",
+      "effect": "Gdy HP spadnie poniżej {below%}, postać zamyka się w lodowym pancerzu: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} przyjmuje o {reduction%} mniej obrażeń, a kto ją uderzy, ten z szansą {freezeChance%} zamarza i traci najbliższy ruch. Zamrożony wróg nie zużywa pancerza.",
+      "brief": "Gdy robi się groźnie, kilka następnych ciosów rani słabiej, a napastnicy mogą zamarznąć.",
       "kind": "guard",
       "mana": 18,
-      "params": { "below": 0.6, "turns": 4, "reduction": [0.488, 0.7541], "freezeChance": [0.18, 0.34], "freezeLabel": "zamarznięty" }
+      "cooldown": 16,
+      "params": { "below": 0.6, "hits": 4, "reduction": [0.488, 0.7541], "freezeChance": [0.18, 0.34], "freezeLabel": "zamarznięty" }
     },
     {
       "id": "oak-of-ages",
@@ -2715,12 +2723,12 @@
       "name": "Odwrócenie losu",
       "style": "kontrola",
       "description": "Gdy los drużyny wisi na włosku, wieszcz odwraca go jak klepsydrę.",
-      "effect": "Raz na walkę, gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
-      "brief": "Raz na walkę, gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i przez kilka ruchów mocniej uderza.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
+      "brief": "Gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i przez kilka ruchów mocniej uderza.",
       "kind": "heal",
-      "once": true,
-      "mana": 0,
-      "params": { "party": true, "heal": [0.18, 0.22], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.045, 0.055], "afterChorus": [0.22, 0.25] }
+      "mana": 20,
+      "cooldown": 28,
+      "params": { "party": true, "firstFree": true, "heal": [0.18, 0.22], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.045, 0.055], "afterChorus": [0.22, 0.25] }
     },
     {
       "id": "soul-harvest",
@@ -3110,11 +3118,12 @@
       "name": "Przeznaczenie",
       "style": "kontrola",
       "description": "Przeznaczenie miało inny koniec, ale Wszechwidzący przewraca kartę w księdze losu. Poległy wstaje, a wrogowie stają jak wryci.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
-      "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
-      "kind": "miracle",
-      "mana": 0,
-      "params": { "hp": [0.25, 0.45], "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28] }
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca przeznaczenie: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń. Raz na walkę, gdy ktoś z drużyny padnie, od razu wstaje z {miracle%} maks. HP.",
+      "brief": "Gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i mocniej uderza. Raz na walkę poległy z drużyny wstaje.",
+      "kind": "heal",
+      "mana": 22,
+      "cooldown": 28,
+      "params": { "party": true, "firstFree": true, "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28], "miracle": [0.25, 0.45] }
     },
     {
       "id": "book-of-fate",

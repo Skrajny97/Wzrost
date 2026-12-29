@@ -153,8 +153,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.match(english.skills['mountain-wrath'].effect, /without a miss, and a single enemy \{single%\}, ignoring \{armorIgnore%\} of the armour of those struck\./);
     // Since #414 a heal goes out when it would not be wasted: someone misses
     // at least what it gives back; since #508 its card names that number.
-    assert.match(skill('fate-reversal').effect, /^Raz na walkę, gdy komuś z drużyny brakuje co najmniej \{heal%\} HP,/);
-    assert.match(english.skills['fate-reversal'].effect, /^Once a fight, when someone in the party is missing at least \{heal%\} HP,/);
+    assert.match(skill('fate-reversal').effect, /^Gdy komuś z drużyny brakuje co najmniej \{heal%\} HP,/);
+    assert.match(english.skills['fate-reversal'].effect, /^When someone in the party is missing at least \{heal%\} HP,/);
     for (const id of ['psalm', 'life-aura']) {
       assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{healTotal%\} HP,/, id);
       assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);

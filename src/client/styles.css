@@ -961,6 +961,23 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* The Kowadło's seven on a phone, four over three as on a tablet, but each at least as wide as
+   its word: with larger letters "Najnowsze" lay on "Rzadkość" (29.12.2026). */
+@media (max-width: 480px) {
+  .bag-sort-options--7 {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: clip;
+  }
+
+  .bag-sort-options--7 .segmented-option:nth-child(n) {
+    flex: 1 0 22%;
+    margin: -1px 0 0 -1px;
+    border: solid var(--system-line);
+    border-width: 1px 0 0 1px;
+  }
+}
+
 /* The Kowadło's four in a row on a small phone and on a page narrower still. */
 @media (max-width: 379px) {
   .bag-sort-options--7 .segmented-option {
@@ -2885,6 +2902,14 @@ a.segmented-option {
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 10px;
+}
+
+/* Two buttons with a large number in one of them ("Wyjmij 9 876 543 210 złota") on a page
+   narrower than any phone's: one with larger letters. */
+@media (max-width: 299px) {
+  .sheet-actions > .button {
+    padding-inline: 6px;
+  }
 }
 
 /* Character creation */
@@ -7396,9 +7421,9 @@ button.chat-name {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 6px;
+  column-gap: 5px;
   min-height: 40px;
-  padding: 4px 8px;
+  padding: 4px 6px 4px 7px;
   border: 1px solid var(--bark-line);
   color: var(--text-muted);
   font-family: var(--font-system);
@@ -8927,14 +8952,14 @@ a.camp-level-button {
   justify-content: center;
   gap: 2px;
   padding: 6px 4px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
 .exchange-option-name {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 /* The resource's picture over its name where the two do not fit beside each
@@ -16778,6 +16803,13 @@ button.farm-plot {
   max-width: 100%;
 }
 
+/* The tag over the crest where the cell is too narrow for both in a row (larger letters). */
+.ranking-who--parts .tag-and-crest {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 /* With large letters set in the phone the cell has no room for the crest too:
    it ran under the next column. */
 @media (max-width: 317px) {
@@ -18402,7 +18434,7 @@ button.farm-plot {
 
 .shortcut-name {
   width: max-content;
-  max-width: max(100% + var(--past), 9.9ch);
+  max-width: max(100% + var(--past), 10.3ch);
   line-height: 1.1;
   text-align: center;
   text-wrap: balance;
@@ -50354,6 +50386,11 @@ button.core-socket:focus-visible {
   margin-top: 8px;
 }
 
+/* The panel beside the board before the floor's creatures come, or when they do not. */
+.tower-board-enter + .muted {
+  margin-top: 12px;
+}
+
 .tower-board-enter p {
   margin: 0;
 }
@@ -55431,6 +55468,15 @@ button.siege-tag {
 
   .bag-pocket-count {
     font-size: 10px;
+  }
+}
+
+/* With the keys there are eight of them: in the narrowest column of a computer's three (1280 to
+   1366 px wide) in two rows of four, as "36,5 tys." broke into four lines in one. */
+@media (min-width: 1280px) and (max-width: 1399px) {
+  :root[data-layout='desktop'] .bag-pockets--many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 72px));
   }
 }
 
@@ -64326,18 +64372,32 @@ button.ranking-guild {
   transform: translateX(clamp(1px - var(--middle), -50% + var(--aside, 0px), var(--across) - 100% - 1px - var(--middle)));
 }
 
+/* Never narrower than its longest word: with a phone's larger letters "Disassembly" ran over the
+   level, as the width in em does not grow with them. */
+.camp-scene .camp-plot-label > span:first-child {
+  min-width: min-content;
+}
+
+/* The Skrzynia Konta has no level beside its name, so it stays in one line in English too. */
+.camp-scene:not(.camp-scene--tight) .camp-plot:not([data-guide]) > .camp-plot-label > span:first-child {
+  max-width: none;
+}
+
 /* Where two names of a row would run into each other, with a phone's own larger letters
    (partNames in camp-board.js), those of two words stand in two lines. */
 .camp-scene--tight .camp-plot-label > span:first-child {
   max-width: min-content;
 }
 
-/* Two neighbours of one word each, a little apart for the same reason. */
+/* Two neighbours of one word each, a little apart for the same reason, and those beside the
+   Skrzynia Konta, which met its name by a pixel or two at normal letters. */
 .camp-scene [data-guide='plot-shrine'] .camp-plot-label {
   --aside: calc(0.013 * var(--across));
 }
 
-.camp-scene [data-guide='plot-loot-shed'] .camp-plot-label {
+.camp-scene [data-guide='plot-loot-shed'] .camp-plot-label,
+.camp-scene [data-guide='plot-training-yard'] .camp-plot-label,
+.camp-scene [data-guide='plot-craft-table'] .camp-plot-label {
   --aside: calc(-0.013 * var(--across));
 }
 
@@ -64415,6 +64475,11 @@ button.ranking-guild {
   width: max-content;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+/* Where the name above has a second line (.camp-scene--tight), clear of it. */
+.camp-scene--tight .camp-signs {
+  top: calc(16px - var(--raised));
 }
 
 .camp-signs > .camp-plot-timer,

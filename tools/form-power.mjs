@@ -85,7 +85,7 @@ export function balanceMark(data) {
       ...pick(form, ['id', 'from', 'as', 'autoPoints', 'gear', 'growth', 'hp', 'perClassLevel', 'scaling', 'skills', 'statDamage', 'statGives', 'weaponDamage']),
       trait: pick(form.trait, ['kind', 'params']),
     })),
-    skills: [...skills, ...data.evolutions.skills].map((skill) => pick(skill, ['id', 'from', 'kind', 'mana', 'manaShare', 'cooldown', 'once', 'classLevel', 'params'])),
+    skills: [...skills, ...data.evolutions.skills].map((skill) => pick(skill, ['id', 'from', 'kind', 'mana', 'manaShare', 'cooldown', 'classLevel', 'params'])),
     balance: pick(data.balance, ['combat', 'character', 'statRule', 'skills', 'progression', 'sideStats']),
   };
   // (The words some parameters carry choose a sentence and nothing else.)

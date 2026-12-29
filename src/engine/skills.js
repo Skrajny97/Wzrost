@@ -28,7 +28,7 @@ import { counted, decimalText, word } from './text.js';
 /**
  * @typedef {{
  *   id: string, name: string, classId: string, classLevel: number, kind: string, mana: number, manaShare?: number,
- *   params: Record<string, any>, effect: string, cooldown?: number, once?: boolean, maxLevel?: number,
+ *   params: Record<string, any>, effect: string, cooldown?: number, maxLevel?: number,
  *   evolution?: string, from?: string, path?: string, style?: string, rarity?: string, description?: string,
  *   brief?: string, strong?: string, weak?: string,
  * }} Skill A skill of data/skills.json, or an evolution's (content.js).
@@ -39,11 +39,15 @@ import { counted, decimalText, word } from './text.js';
 // a fight, and the moment its HP falls below the skill's mark; a stance
 // (evolutions) wakes at the start of the character's move, besides its blow,
 // and lasts a few of its moves. Harmonia żywiołów (harmony) works from the
-// start of a fight.
+// start of a fight. All but those from the start of a fight come back after
+// their cooldown (29.12.2026, the author: „inne umiejętności jednorazowe też
+// trzeba zaadresować”); Cud (miracle) raises the fallen once a fight.
 export const ACTIVE_KINDS = new Set(['strike', 'sweep', 'heal', 'summon', 'mark', 'whirl']);
 export const START_KINDS = new Set(['buff', 'coat', 'riposte', 'harmony']);
 export const WOUND_KINDS = new Set(['guard', 'shield', 'evade']);
 export const STANCE_KINDS = new Set(['stance']);
+/** @param {{ kind: string }} skill */
+export const comesBack = (skill) => !START_KINDS.has(skill.kind) && skill.kind !== 'miracle';
 
 /**
  * @param {string} classId
@@ -156,7 +160,7 @@ const knownOf = (pool, learned) =>
 /**
  * @param {Character} character
  * @param {Content} content
- * @returns {{ id: string, name: string, kind: string, mana: number, manaShare?: number, cooldown: number, once: boolean, level: number, params: Record<string, any> }[]}
+ * @returns {{ id: string, name: string, kind: string, mana: number, manaShare?: number, cooldown: number, level: number, params: Record<string, any> }[]}
  */
 export function learnedSkills(character, content) {
   return Object.entries(character.skills ?? {})
@@ -173,7 +177,6 @@ export function learnedSkills(character, content) {
         mana: def.mana,
         ...(def.manaShare ? { manaShare: def.manaShare } : {}),
         cooldown: def.cooldown ?? 1,
-        once: def.once === true,
         level,
         params: skillParams(def, level, content),
       };
@@ -453,11 +456,12 @@ export function skillMana(mana, maxMana, content, rule = manaCostRule(content)) 
   return Math.max(mana, baseMana(mana, rule) + Math.round(maxMana * rule.share));
 }
 
-// The line about the cost and how often the skill works; a mana shield
-// costs its share of mana at the skill's level (`params`, skillParams), and
-// a skill marked `once` works once a fight. `maxMana`: the character's,
-// for what the skill costs it (skillMana), with the parts of the cost when
-// the share of the maximum mana counts; without it, the skill's own cost.
+// The line about the cost and how often the skill works: from the start of a
+// fight, once a fight (Cud alone) or at most every few moves; a mana shield
+// costs its share of mana at the skill's level (`params`, skillParams).
+// `maxMana`: the character's, for what the skill costs it (skillMana), with
+// the parts of the cost when the share of the maximum mana counts; without
+// it, the skill's own cost.
 /**
  * @param {Skill} skill
  * @param {Content} content
@@ -466,17 +470,15 @@ export function skillMana(mana, maxMana, content, rule = manaCostRule(content)) 
  * @returns {string}
  */
 export function skillCost(skill, content, params = skill.params, maxMana = null) {
-  if (typeof params.pool === 'number') return content.texts.skillCostPool[0].replace('{pool}', `${Math.round(params.pool * 100)}%`);
-  // The Arkanista's line summons out of a share of its maximum mana (934 A,
-  // 935 A), times the rule's manaShareFactor (combatant.js).
-  if (typeof skill.manaShare === 'number') {
-    const share = skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1);
-    return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
-  }
-  // A rescue that must come whatever is left of the mana (Cud,
-  // Przeznaczenie, Odwrócenie losu).
-  if (skill.once && skill.mana === 0) return content.texts.skillCostFree[0];
-  const key = skill.once ? 'skillCostOnce' : ACTIVE_KINDS.has(skill.kind) || STANCE_KINDS.has(skill.kind) ? 'skillCostActive' : START_KINDS.has(skill.kind) ? 'skillCostStart' : 'skillCostOnce';
+  // A share of the maximum mana: what a mana shield takes, or what the
+  // Arkanista's line summons out of (934 A, 935 A), times the rule's
+  // manaShareFactor (combatant.js).
+  const share = typeof params.pool === 'number' ? params.pool : typeof skill.manaShare === 'number' ? skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1) : null;
+  if (share !== null) return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
+  // A rescue that must come whatever is left of the mana (Cud).
+  if (skill.mana === 0) return content.texts.skillCostFree[0];
+  // Odwrócenie losu and Przeznaczenie take none the first time in a fight.
+  const key = params.firstFree ? 'skillCostFirstFree' : comesBack(skill) ? 'skillCostActive' : 'skillCostStart';
   // A skill with a cost pays a share of it and a share of the maximum mana
   // (balance.skills.manaCost, 1045 B; skillMana), never less than its own.
   const rule = manaCostRule(content);

@@ -879,7 +879,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
       { class: 'bag bag--pack ornate', 'aria-labelledby': 'bag-title' },
       h('div', { class: 'bag-head bag-head--meter' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count), bagMeter(used, capacity)),
       bagActions(bag),
-      h('div', { class: 'bag-pockets', role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocket)),
+      h('div', { class: `bag-pockets${pockets.length > 7 ? ' bag-pockets--many' : ''}`, role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocket)),
       h('p', { class: 'bag-pocket-caption', text: pockets.find(([id]) => id === shown)?.[1] ?? '' }),
       POCKET_GOODS[shown] ? withChest([POCKET_GOODS[shown]], () => h('div', { class: 'bag-pocket-body' }, elsewhere(shown), grids[shown]())) : (grids[shown] ?? grids.items)(),
     );
