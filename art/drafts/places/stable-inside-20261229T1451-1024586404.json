@@ -1,0 +1,14 @@
+{
+  "id": "stable-inside",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, wide straight-on view of the inside of an old Slavic log stable in the evening, the best stable of a village by the forest road: across the upper half a back wall of dark weathered logs with three wide open wooden stalls side by side in one straight even row, all three the same size and at the same height, dark and empty inside with a little hay in a rack, carved wooden posts between them with an iron horseshoe nailed on each; bridles, ropes and horse collars hang on pegs, a folded striped woollen blanket lies over a rail, at the far left and at the far right edge a saddle on a wooden stand and a barrel; two iron lanterns hang from a thick beam and give warm golden light, thin dust in the light; the whole lower half of the picture is one wide empty floor of worn wooden planks strewn with thin straw, seen a little from above, completely free of any thing from the left edge to the right edge, as a stage where three horses will stand; calm muted dark palette of browns and greys with soft lantern gold, not bright, the scene fills the whole canvas edge to edge, no animals, no horses, no people, no readable text, no border, no white bars",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}
