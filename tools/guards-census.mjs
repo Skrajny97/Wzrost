@@ -211,3 +211,19 @@ for (const [low, high] of [[50, 999], [50, 99], [100, 199], [200, 299], [300, 99
   console.log('\n== Wylosowana wartość przedmiotów (próbka)');
   for (const [key, sum] of [...sums].sort((one, other) => one[1].from - other[1].from)) if (sum.all >= BARS) console.log(`  ${key}: przedmiotów ${sum.all}, w zakresie ${share(sum.said, sum.all)}, średnio ${sum.said ? Math.round((100 * sum.share) / sum.said) : '-'}% zakresu`);
 }
+
+// Whether „Autorski Wgląd” can be bought now: how many more payments of it fit in the limit
+// of this quarter, only as „brak”, „1–9” or „10 i więcej”, never a sum (0.8.103).
+{
+  const { quarterAt } = await import('../src/engine/payments.js');
+  const { readFileSync } = await import('node:fs');
+  const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+  const [limits, insight] = [read('payments'), read('insight')];
+  const quarter = quarterAt(now, limits);
+  const [{ taken }] = await select(
+    "SELECT COALESCE(SUM(price - CASE status WHEN 'refunded' THEN COALESCE(refund_amount, price) ELSE 0 END), 0) AS taken FROM purchases WHERE sandbox = 0 AND ((status IN ('paid', 'refunding', 'refunded') AND paid_at >= ?) OR (status IN ('pending', 'failed') AND created_at >= ? AND created_at > ?))",
+    [quarter.startsAt, quarter.startsAt, now - limits.pendingHours * 3600000],
+  );
+  const room = Math.floor((limits.quarterLimit - taken) / insight.price);
+  console.log(`\n== Autorski Wgląd: miejsce w limicie tego kwartału na kolejne płatności: ${room < 1 ? 'brak' : room < 10 ? '1–9' : '10 i więcej'}`);
+}
