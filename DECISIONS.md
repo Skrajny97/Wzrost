@@ -25142,3 +25142,35 @@ Autor: „Trzeba też wyciągnąć Gościwita bo to jedyny z NPC, który nie otw
 
 1. Na „Co chcesz zrobić?” nad kafelkami stoi jego karta, ta sama co u pozostałych mieszkańców: relacja, powitanie, „Podaruj”, „Zagraj w karty” i nagroda za nowy stopień.
 2. W „Kupcach” zostają jego towar dnia, wędrowny handlarz i „O Gościwicie i jego cenach”. Podarunki, karty i relacja nie powtarzają się już w dwóch miejscach, a Dąb Bractw prowadzi po prostu na Targowisko.
+
+## Stwory na jednej gładkiej krzywej (29.12.2026, od 0.8.103)
+
+Autor (28.12.2026) o propozycji, żeby stwory od 215. poziomu wzmocnić o 60%: „Nie możesz po prostu zmodyfikować tamtejszych stworów? (…) Jeśli tak to wzmocnij, ale trochę przykre to takie, wolałbym wszystko wygładzone i rosnące a nie jakieś ściany i nagle trudniej jest tak skokowo od jakiegoś poziomu.” Po opisie wyniku (29.12.2026): „Ta krzywa stworów może wejść w 0.8.103”.
+
+1. **Jak było.** Siła krainy (pierwiastek z HP razy cios średniej walki) skakała: od 105. poziomu była prawie 3 razy większa niż na 100., od 35. ponad 2 razy większa niż na 30., od 205. i od 55. o dwie trzecie większa, a od 320. nawet malała. Do tego co kraina wahała się o 10–20%. Od około 250. poziomu gracze rosną szybciej niż stwory: trójka w Przymierzu nie przegrywała Piekielnej w najwyższej krainie w ogóle.
+2. **Zasada.** Zmieniły się tylko liczby samych stworów (`hpFactor` i `attack.damageFactor` w `data/monsters.json`, 351 z 376), bez żadnego mnożnika ani reguły. Każda kraina od 11–15 leży na jednej krzywej, osobno HP i osobno cios, a stwory w krainie dalej różnią się między sobą tak jak dotąd. Elity mają tyle razy więcej co średnio ich krainy. Krainy 1–10 bez zmian. Reszta gry (Wieże, Portale, Labirynt, Leże, Podbój, zdarzenia) ma własne liczby (`outsideTrips`) i niczego nie odczuje.
+3. **Krzywa** (siła według poziomu krainy): 15: 62, 20: 97, 25: 137, 30: 190, 35: 285, 40: 405, 45: 555, 50: 745, 60: 1255, 70: 1900, 80: 2530, 90: 3260, 100: 4750, 110: 7500, 120: 10680, 130: 12950, 150: 16920, 175: 24420, 200: 37250, 225: 61580, 250: 115380, 275: 219000, 300: 389500, 320: 549000, 350: 733500, 400: 989000, 500: 1620000. Każda następna kraina jest więc mocniejsza od poprzedniej: do 50. poziomu o 35–55%, potem coraz mniej, około 100. poziomu o 18–26% (tam gracze mają drugą ewolucję i sami rosną najszybciej), od 130. do 200. o 7–9%, od 205. do 300. o 10–14%, a wyżej coraz mniej, do 3%. HP przypada na cios od 6,5 w pierwszych krainach do 2,3 w ostatnich, też równo.
+4. **Policzone na prawdziwych postaciach** (`tools/risk-census.mjs` na gałęzi roboczej, ostatnie wyprawy ponad 350 postaci w ich własnym składzie i z ich ekwipunkiem, 4 godziny, przegrane ze 100, przed → po):
+
+   | Poziomy | Piekielna w najwyższej krainie | 10 poziomów niżej | 20 niżej | Trudna w najwyższej | Zwykła w najwyższej |
+   | --- | --- | --- | --- | --- | --- |
+   | 21–25 | 92 → 94 | – | – | 64 → 65 | 13 → 14 |
+   | 26–29 | 79 → 85 | – | – | 43 → 33 | 24 → 16 |
+   | 30–39 | 96 → 82 | 28 → 19 | – | 50 → 29 | 25 → 9 |
+   | 40–49 | 92 → 81 | 47 → 20 | 4 → 0 | 43 → 21 | 11 → 2 |
+   | 50–59 | 88 → 75 | 49 → 14 | 2 → 0 | 18 → 5 | 1 → 0 |
+   | 60–69 | 85 → 84 | 66 → 38 | 15 → 4 | 15 → 12 | 1 → 3 |
+   | 70–84 | 86 → 83 | 55 → 51 | 33 → 24 | 19 → 32 | 1 → 3 |
+   | 85–99 | 84 → 71 | 42 → 49 | 18 → 24 | 17 → 22 | 8 → 2 |
+   | 100–124 | 78 → 76 | 60 → 54 | 38 → 25 | 28 → 28 | 4 → 2 |
+   | 125–199 | 75 → 82 | 69 → 75 | 50 → 54 | 12 → 18 | 1 → 2 |
+   | od 200 | 52 → 72 | 32 → 43 | 14 → 16 | 1 → 8 | 0 → 0 |
+
+   W Przymierzu: na 30–59. poziomie 59 → 43 i 49 → 40, na 60–99. bez większej zmiany (29 → 31, 18 → 21, 35 → 26), na 100–124. 39 → 55, na 125–199. 45 → 45, a od 240. poziomu 0–1 → 12. Od 250. poziomu jest mało postaci bez Przymierza, więc liczby stamtąd są przybliżone, a krain od 330. nikt jeszcze nie odwiedza: krzywa rośnie tam łagodnie i trzeba ją sprawdzić, gdy ktoś dojdzie.
+5. **Tempo.** Najlepsza wyprawa daje na godzinę tyle doświadczenia co dotąd (od ×0,9 do ×1,1), tylko na 30–39. poziomie o około jedną trzecią więcej, bo znika ściana, przez którą Trudna i Piekielna były tam poza zasięgiem.
+6. **Poszukiwani** nie są słabsi od zwykłych stworów swojej krainy: 71 odmian dostało nowe liczby (`wanted.variants`), od 230. poziomu tyle razy mocniejsze od krainy co przedtem, w granicach 1,1–1,6 na zwykłym liście i 2,4–3,4 na groźnym.
+7. **Testy** oszacowania zagrożenia (`test/threat-trips.test.js`) mierzą teraz postacie z 180. i 250. poziomu zamiast z 300., bo modelowy gracz na 300. poziomie jest dużo słabszy od prawdziwych.
+
+## Wieże od stycznia (29.12.2026)
+
+Autor: „Mieliśmy też od 1 stycznia zwiększyć zasięg Wież - a to już niedługo, jakiś pomysł co z tym zrobimy?”. To już jest w grze od przebudowy z 2.12.2026 (1396 A, `towers.open`): 1000 pięter na start, a od 1.01.2027 o północy same dochodzi 100 pierwszego dnia każdego miesiąca. Policzone 29.12: połowa wspinających się stoi do 74. piętra Wieży Solo i do 92. Wieży Przymierzy, a trzecia postać od góry na 684. i 717. Siła pięter rośnie równo: powyżej 300. piętra o 12–20% co 20 pięter, od 500. o około 10%.
