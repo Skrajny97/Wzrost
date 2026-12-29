@@ -90,6 +90,7 @@ describe('the words of other shops and phones', () => {
     'insight-news.js': 'what is new in them, not in the app’s code either',
     'screens/author-insight.js': 'the author’s panel',
     'screens/author.js': 'the author’s panel',
+    'screens/author-sales.js': 'the author’s panel',
     'screens/author-changes.js': 'the author’s panel',
     'smoothness.js': 'the phone and browser named for the author’s panel',
     'smoothness-words.js': 'the author’s panel',

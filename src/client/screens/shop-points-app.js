@@ -152,14 +152,13 @@ export function mountShopPointsApp(container) {
   }
 
   function rules() {
-    const left = Math.max(0, shop.monthlyLimit - shop.spent);
     return h(
       'ul',
       { class: 'points-rules muted' },
       h('li', { text: t('Sprzedaje i pobiera zapłatę Apple, z Twojego Konta Apple.') }),
       h('li', { text: t('Punkty trafiają do tej postaci zaraz po potwierdzeniu płatności.') }),
       h('li', { text: t('O zwrot pieniędzy poprosisz Apple przyciskiem przy zakupie. Po zwrocie gra zabiera kupione punkty.') }),
-      h('li', { text: t('Limit zakupów: {limit} na {days} dni. Zostało: {left}.', { limit: formatMoney(shop.monthlyLimit, shop.currency), days: shop.limitDays, left: formatMoney(left, shop.currency) }) }),
+      shop.monthlyLimit !== null && h('li', { text: t('Limit zakupów: {limit} na {days} dni. Zostało: {left}.', { limit: formatMoney(shop.monthlyLimit, shop.currency), days: shop.limitDays, left: formatMoney(Math.max(0, shop.monthlyLimit - shop.spent), shop.currency) }) }),
     );
   }
 

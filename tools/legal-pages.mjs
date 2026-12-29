@@ -65,7 +65,7 @@ export function legalPages({ insight, ...asked }) {
 
 // The terms of „Autorski Wgląd” with the numbers it is sold by, and the other
 // pages, as they are by now, with its name on them.
-function withInsight(pages, page, { rules, limits, changes, own }) {
+function withInsight(pages, page, { rules, changes, own }) {
   for (const name of ['autorski-wglad', 'authors-insight']) {
     const english = ENGLISH.has(name);
     const price = (rules.price / 100).toFixed(2);
@@ -77,8 +77,6 @@ function withInsight(pages, page, { rules, limits, changes, own }) {
       total: rules.days * rules.pointsPerDay,
       withdrawal: rules.withdrawalDays,
       grace: rules.graceDays,
-      limit: limits.monthlyLimit / 100,
-      limitDays: limits.limitDays,
     };
     const html = own(name).replace(/\{thing:([^{}]*)\}/g, (_, text) => (rules.months.length > 0 ? text : ''));
     pages.set(name, html.replace(/\{(\w+)\}/g, (whole, key) => {
@@ -142,7 +140,6 @@ export const files = {
   own: (name) => readFileSync(new URL(`legal/iphone/${name}.html`, ROOT), 'utf8'),
   insight: {
     rules: JSON.parse(readFileSync(new URL('data/insight.json', ROOT), 'utf8')),
-    limits: JSON.parse(readFileSync(new URL('data/payments.json', ROOT), 'utf8')),
     changes: JSON.parse(readFileSync(new URL('legal/insight/changes.json', ROOT), 'utf8')),
     own: (name) => readFileSync(new URL(`legal/insight/${name}.html`, ROOT), 'utf8'),
   },

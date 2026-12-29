@@ -649,7 +649,8 @@ function mountOwn(container) {
     if (!guest) return;
     const at = placed(house.guests).indexOf(guest);
     const shown = at < shapeOf(house).places;
-    const piece = pictureOf(shown ? { at } : { id: roomOf('guest') ? 'guest' : 'main' });
+    // Low enough for the buttons under it on a computer's low screen.
+    const piece = pictureOf(shown ? { at } : { id: roomOf('guest') ? 'guest' : 'main' }, { most: 0.4 });
     const { asks, leaves, acorn } = guest;
     // What he asks for may lie in the Skrzynia Konta too (a player, 29.12.2026).
     const stock = PANTRY.has(asks.kind) ? 'pantry' : asks.kind;

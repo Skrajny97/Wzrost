@@ -71,6 +71,7 @@ import { bannerChip, bannerLine, bannerTag } from '../guild-lands.js';
 import { signBrief, signCard, signChip, signChipText, signedArea } from '../day-signs.js';
 import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
+import { wantedStrip } from '../wanted.js';
 import { compactPages, drawer, finishedPage, landScene, line, placePage, placeScene, runningPage, split, square, squares } from '../explore-compact.js';
 
 // Shown through t(), as the page loads its English after this module.
@@ -721,7 +722,7 @@ export function mountCombat(container, { params, navigate }) {
         omenLines(character),
         combatHeading('explore'),
         testTools(),
-        activity ? [activityCard(activity), wantedStrip(character)] : regionList(character),
+        activity ? [activityCard(activity), posterStrip(character)] : regionList(character),
       );
       return;
     }
@@ -1063,7 +1064,7 @@ export function mountCombat(container, { params, navigate }) {
       // The poster in hand with its target's picture, as on the old screen (the
       // author, 22.12.2026: „List gończy w nowej Eksploracji musi być podpisany
       // ikonką stwora też, najlepiej starym paskiem tak naprawdę”).
-      wantedStrip(character),
+      posterStrip(character),
       h('nav', { class: 'combat-doors ex-land-doors', 'aria-label': t('Krainy') }, h('div', { class: 'combat-doors-row' }, near.map(landTile))),
       h('div', { class: 'ex-lines' }, all.element),
     ];
@@ -1202,7 +1203,7 @@ export function mountCombat(container, { params, navigate }) {
       h(
         'div',
         { class: 'ex-body' },
-        region.areas.some((place) => place.id === sought) && wantedStrip(character),
+        region.areas.some((place) => place.id === sought) && posterStrip(character),
         squares([
           dangers.length > 0 &&
             square({
@@ -1270,13 +1271,13 @@ export function mountCombat(container, { params, navigate }) {
       shut.length > 0 &&
       foldedLands(shut, t('Kolejne krainy ({count})', { count: shut.length }), t('od poz. klasy {level}', { level: shut[0].areas[0].unlockClassLevel }), true);
     if (!introOver(character) || !yours) {
-      return [wantedStrip(character), ...open.map((candidate) => regionLink(candidate, character, candidate === yours)), later];
+      return [posterStrip(character), ...open.map((candidate) => regionLink(candidate, character, candidate === yours)), later];
     }
     const at = open.indexOf(yours);
     const earlier = open.slice(0, at);
     return [
       tripCard(character, open),
-      wantedStrip(character),
+      posterStrip(character),
       ...open.slice(at).map((candidate) => regionLink(candidate, character, candidate === yours)),
       earlier.length > 0 &&
         foldedLands(
@@ -1489,35 +1490,13 @@ export function mountCombat(container, { params, navigate }) {
     if (answer) rememberTrip(areaId, minutes, character, pact);
   }
 
-  // The wanted poster in hand from the Osada's Tablica zleceń (the
-  // character's `wanted`, characters.js): its target and where to seek it,
-  // a tap away from its place, and once the target has fallen, the way to
-  // its bounty on the Tablica (a player's remark, 12.11.2026: „w okienku
-  // wypraw fajnie byłoby widzieć, które zlecenie na elitę obecnie mamy
-  // wybrane z tablicy zleceń”). On its own place's screen (`here`) it
-  // leads nowhere while its target stands.
-  function wantedStrip(character, here = false) {
+  // The wanted poster in hand (wanted.js), a tap away from its place; on that
+  // place's own screen (`here`) it leads nowhere while its target stands.
+  function posterStrip(character, here = false) {
     const poster = character.wanted;
     if (!poster) return null;
     const land = state.content.regions.find((candidate) => candidate.areas.some((place) => place.id === poster.areaId));
-    const link = poster.beaten ? '#/osada/board/wanted' : !here && land ? `${HOME}/${land.id}/${poster.areaId}` : null;
-    return h(
-      link ? 'a' : 'div',
-      {
-        class: `wanted-strip${poster.beaten ? ' wanted-strip--beaten' : ''}`,
-        ...(link && { href: link }),
-        ...(link && !poster.beaten && { onClick: (event) => openView(event, link) }),
-      },
-      h('span', { class: 'wanted-strip-art' }, monsterSprite(poster.monsterId)),
-      h(
-        'span',
-        { class: 'wanted-strip-text' },
-        h('span', { class: 'wanted-strip-label', text: poster.label }),
-        h('strong', { class: 'wanted-strip-name', text: poster.name }),
-        h('span', { class: 'wanted-strip-note', text: poster.note }),
-      ),
-      link && icon('chevron', { size: 20 }),
-    );
+    return wantedStrip(poster, !here && land ? `${HOME}/${land.id}/${poster.areaId}` : null, openView);
   }
 
   function regionLink(candidate, character, yours = false) {
@@ -2453,7 +2432,7 @@ export function mountCombat(container, { params, navigate }) {
         marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText(), eliteTrail(area.id) && t('Ślad elity')],
         openCreatures: () =>
           dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), chestButton(area))),
-        poster: character.wanted?.areaId === area.id && wantedStrip(character, true),
+        poster: character.wanted?.areaId === area.id && posterStrip(character, true),
         gauge,
         threatAlone,
         watchLine,
@@ -2536,7 +2515,7 @@ export function mountCombat(container, { params, navigate }) {
         ),
         h('p', { class: 'region-description', text: area.description }),
         area.dangers?.length > 0 && bestiaryRow(area),
-        character.wanted?.areaId === area.id && wantedStrip(character, true),
+        character.wanted?.areaId === area.id && posterStrip(character, true),
         levelNote,
         // From the strong inner regions on (content.js, 438.2 A).
         area.companionsAdvice && h('p', { class: 'region-warning', text: area.companionsAdvice }),

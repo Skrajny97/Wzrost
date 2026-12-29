@@ -291,18 +291,25 @@ test('the withdrawal says the days and the sum before it is done, and sends the 
 });
 
 test("the month's thing, only where there is one: before buying, and once bought on the character, to wear", async () => {
-  const items = [{ id: 'patron', kind: 'frame', name: 'Ramka wspierającego', art: 'cosmetics/frame-rift', effect: { kind: 'shine', points: [] }, window: [0, 0, 10, 10] }];
-  server.pass = { ...OFFER, monthThing: { item: 'patron', first: true } };
-  const before = await open({ items });
-  assert.match(before.text(), /Co miesiąc coś wyjątkowegoPrzedmiot, którego nie ma w Sklepie\. Zostaje z Tobą na zawsze\. Na początek ramka wspierającego\./);
+  const items = [{ id: 'patron', kind: 'frame', name: 'Ramka wspierającego', description: 'Złota, z piórem.', art: 'cosmetics/frame-rift', effect: { kind: 'shine', points: [] }, window: [0, 0, 10, 10] }];
+  const until = Date.UTC(2027, 0, 31, 23);
+  server.pass = { ...OFFER, monthThing: { item: 'patron', until } };
+  let before = await open({ items });
+  assert.match(before.text(), /Co miesiąc coś wyjątkowegoPrzedmiot, którego nie ma w Sklepie\. Zostaje z Tobą na zawsze\. Do 31 stycznia ramka wspierającego, a od 1 lutego kolejny\.Ramka wspierającegoZłota, z piórem\./);
+  assert.equal(before.all('insight-skin').length, 1, 'on the character, before it is paid for');
   before.leave();
-  server.pass = { ...BOUGHT, things: [{ month: '2027-01', item: 'patron', owned: false, worn: false }] };
+  server.pass = { ...OFFER, monthThing: { item: 'patron', until: null } };
+  before = await open({ items });
+  assert.match(before.text(), /na zawsze\. Teraz ramka wspierającego\./);
+  before.leave();
+  const now = { ...BOUGHT, monthThing: { item: 'patron', until } };
+  server.pass = { ...now, things: [{ item: 'patron', owned: false, worn: false }] };
   const { text, button, leave } = await open({ items });
-  assert.match(text(), /Styczeń: ramka wspierającego\.Załóż/);
-  server.answers['/api/insight/wear'] = () => [{ pass: { ...BOUGHT, things: [{ month: '2027-01', item: 'patron', owned: true, worn: true }] } }];
+  assert.match(text(), /Ramka wspierającegoOd 1 lutego kolejny przedmiot\.Załóż/);
+  server.answers['/api/insight/wear'] = () => [{ pass: { ...now, things: [{ item: 'patron', owned: true, worn: true }] } }];
   await tap(button('Załóż'));
   assert.deepEqual(posts(), [{ method: 'POST', path: '/api/insight/wear', body: { id: 'patron' } }]);
-  assert.match(text(), /Styczeń: ramka wspierającego\.W użyciu/);
+  assert.match(text(), /Ramka wspierającegoOd 1 lutego kolejny przedmiot\.W użyciu/);
   leave();
 });
 

@@ -25168,9 +25168,34 @@ Autor (28.12.2026) o propozycji, żeby stwory od 215. poziomu wzmocnić o 60%: �
 
    W Przymierzu: na 30–59. poziomie 59 → 43 i 49 → 40, na 60–99. bez większej zmiany (29 → 31, 18 → 21, 35 → 26), na 100–124. 39 → 55, na 125–199. 45 → 45, a od 240. poziomu 0–1 → 12. Od 250. poziomu jest mało postaci bez Przymierza, więc liczby stamtąd są przybliżone, a krain od 330. nikt jeszcze nie odwiedza: krzywa rośnie tam łagodnie i trzeba ją sprawdzić, gdy ktoś dojdzie.
 5. **Tempo.** Najlepsza wyprawa daje na godzinę tyle doświadczenia co dotąd (od ×0,9 do ×1,1), tylko na 30–39. poziomie o około jedną trzecią więcej, bo znika ściana, przez którą Trudna i Piekielna były tam poza zasięgiem.
-6. **Poszukiwani** nie są słabsi od zwykłych stworów swojej krainy: 71 odmian dostało nowe liczby (`wanted.variants`), od 230. poziomu tyle razy mocniejsze od krainy co przedtem, w granicach 1,1–1,6 na zwykłym liście i 2,4–3,4 na groźnym.
-7. **Testy** oszacowania zagrożenia (`test/threat-trips.test.js`) mierzą teraz postacie z 180. i 250. poziomu zamiast z 300., bo modelowy gracz na 300. poziomie jest dużo słabszy od prawdziwych.
+6. **Poszukiwani** mają wobec elity swojego miejsca tyle samo HP i taki sam cios co przedtem, na zwykłym i na groźnym liście (`wanted.variants`, 97 odmian). Są więc nadal „tak silni jak elity ze swoich miejsc”, a groźny dużo silniejszy.
+7. **Testy** oszacowania zagrożenia (`test/threat-trips.test.js`) mierzą teraz postacie z 180. i 250. poziomu zamiast z 300., bo modelowy gracz na 300. poziomie jest dużo słabszy od prawdziwych. Testy stworów Nawii i Prawii mają w swoich walkach postacie, które nie padają.
 
 ## Wieże od stycznia (29.12.2026)
 
-Autor: „Mieliśmy też od 1 stycznia zwiększyć zasięg Wież - a to już niedługo, jakiś pomysł co z tym zrobimy?”. To już jest w grze od przebudowy z 2.12.2026 (1396 A, `towers.open`): 1000 pięter na start, a od 1.01.2027 o północy same dochodzi 100 pierwszego dnia każdego miesiąca. Policzone 29.12: połowa wspinających się stoi do 74. piętra Wieży Solo i do 92. Wieży Przymierzy, a trzecia postać od góry na 684. i 717. Siła pięter rośnie równo: powyżej 300. piętra o 12–20% co 20 pięter, od 500. o około 10%.
+Autor: „Mieliśmy też od 1 stycznia zwiększyć zasięg Wież - a to już niedługo, jakiś pomysł co z tym zrobimy?”. To już jest w grze od przebudowy z 2.12.2026 (1396 A, `towers.open`): 1000 pięter na start, a od 1.01.2027 o północy same dochodzi 100 pierwszego dnia każdego miesiąca. Policzone 29.12: połowa wspinających się stoi do 74. piętra Wieży Solo i do 92. Wieży Przymierzy, a trzecia postać od góry na 684. i 717. Siła pięter rośnie równo: powyżej 300. piętra o 12–20% co 20 pięter, od 500. o około 10%. Autor (29.12.2026): „Przy Wieżach zostajemy przy tych 100 piętrach i zdaniu w Co nowego?”, więc 1 stycznia dochodzi zdanie o 1100 piętrach, a więcej się nie zmienia.
+
+## Czat: pole wiadomości rośnie z tekstem (29.12.2026, od 0.8.103)
+
+Moderator: „Czy podczas pisania wiadomości okno mogło by się rozwijać? Często jak muszę złapać myśl to się muszę wracać do tego co napisałem już”. Pole na czacie, na telefonie i w kolumnie na komputerze, jest teraz polem na kilka wierszy (`src/client/growing-box.js`). Jeden wiersz stoi między dzwonkiem a „Wyślij” jak dotąd. Gdy słowa się w nim nie mieszczą, pole zajmuje własny rząd na całą szerokość i rośnie z tekstem, najwyżej do jednej trzeciej ekranu, a najnowsze wiadomości zostają nad nim w widoku. Enter i „Wyślij” na klawiaturze telefonu wysyłają jak dotąd, a tekst wklejony w kilku wierszach idzie w jednym. Tak samo rośnie pole odpowiedzi na Forum gildii i w Rozmowach z autorem.
+
+## Raport z wyprawy: poszukiwany pokonany (29.12.2026, od 0.8.103)
+
+Moderator: „po zakończeniu wyprawy i znalezieniu poszukiwanego w raporcie (na uproszczonym widoku) nie wyświetla się, że jest pokonany (…) przydałoby się jakieś info lub odsyłacz do tablicy od razu w ekranie raportu”. Raport wyprawy, na której padł poszukiwany z Twojego listu, pokazuje ten sam pasek co ekran Walki: kto padł, „Pokonany! Nagroda czeka u sołtysa.” i wejście prosto na Tablicę zleceń (`fallenStrip` w `src/client/wanted.js`). Jest w krótkim i w pełnym widoku, dopóki nagroda czeka.
+
+## Autorski Wgląd otwarty dla wszystkich (29.12.2026, od 0.8.103)
+
+Autor: „I możesz włączyć Autorski Wgląd wraz ze skórką dedykowaną. Aktualna będzie do końca stycznia, a kolejna wejdzie 1 lutego”.
+
+1. `INSIGHT_FOR` jest puste: stronę i zakup widzi każdy gracz, oprócz aplikacji na iPhone’a, w której nadal nie ma z tego nic.
+2. Przedmiot z `months` w `data/insight.json` jest teraz od swojego miesiąca aż do miesiąca następnego: Płaszcz Narratora od grudnia 2026 do końca stycznia 2027, Zbroja Systemu od 1 lutego 2027. Kto ma wtedy Autorski Wgląd choć przez chwilę, dostaje go na zawsze, raz. Gdy następnego nie ma jeszcze w danych, zostaje ostatni. Strona mówi, do kiedy jest obecny i od kiedy kolejny.
+3. Regulamin Autorskiego Wglądu nie chowa się już przed wyszukiwarkami. Stripe i Google Play sprawdzone jeszcze raz tego samego dnia (`stripe-check`, `play-check`).
+
+## Bez limitów sprzedaży, a w Panelu autora sumy kwartału i miesięcy (29.12.2026, od 0.8.103)
+
+Autor o limicie kwartału: „raczej nie mam szansy przekroczyć, więc ja bym go w ogóle wywalił i tak sam pilnuję obu źródeł przychodu (…) ewentualnie możesz dodać w Panelu Autora łączne przeprowadzone do skutku transakcje w danym kwartale, łącznie i w miesiącu”. O limicie konta: „limit 400 złotych na 30 dni też można ściągnąć - po co on ma być”.
+
+1. `quarterLimit` i `monthlyLimit` w `data/payments.json` są puste (null). Paczki i Autorski Wgląd sprzedają się zawsze, a odnowienia nie kończą się z powodu limitu. Zostają: zakupy tylko dla pełnoletnich, 14 dni na odstąpienie, wstrzymanie zakupów po cofnięciu płatności przez bank.
+2. Zdania o obu limitach zniknęły z Regulaminu zakupu, z regulaminu zakupu na iPhonie i z regulaminu Autorskiego Wglądu, po polsku i po angielsku. Regulaminy mają datę 29 grudnia 2026.
+3. Panel autora ma część „Sprzedaż” (`author-sales.js`, `salesOf` w `src/server/payments.js`): ten kwartał razem i miesiąc po miesiącu, z podziałem na Google Play i Stripe, a pod nim poprzedni kwartał, jeśli coś się w nim sprzedało. Liczą się płatności zapłacone i niezwrócone (z oddanej w części ta część, która została), w cenach z gry, według polskiego dnia zapłaty; płatności testowe się nie liczą.
+4. Kod limitów jeszcze jest, ale niczego nie zatrzymuje. Do wycięcia przy spokojnej okazji.

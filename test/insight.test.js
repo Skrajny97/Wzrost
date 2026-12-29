@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { chargesBetween, insightBlock, monthOf, passDaysOpen, passPoints, passRefund, passRefundEnds, passThings, quarterAt, renewalsFit } from '../src/engine/index.js';
+import { chargesBetween, currentThing, insightBlock, monthOf, passDaysOpen, passPoints, passRefund, passRefundEnds, passThings, quarterAt, renewalsFit } from '../src/engine/index.js';
 import { checkInsight, loadData } from '../tools/validate-data.mjs';
 
 const TZ = 'Europe/Warsaw';
@@ -98,6 +98,23 @@ describe("the month's thing", () => {
     assert.deepEqual(things([], BOUGHT), []);
   });
 
+  // The author, 29.12.2026: „Aktualna będzie do końca stycznia, a kolejna wejdzie 1 lutego”.
+  test('each is there until the month of the next one, the last with no end; the first of the game for December and January', () => {
+    const long = { ...rules, months: [months[0], months[2]] };
+    const of = (passes, now) => passThings(passes, now, long, TZ).map(({ item }) => item);
+    const FEBRUARY = Date.UTC(2027, 0, 31, 23);
+    assert.equal(currentThing(at(2026, 11, 30), long, TZ), null);
+    assert.deepEqual(currentThing(BOUGHT, long, TZ), { item: 'a', until: FEBRUARY });
+    assert.deepEqual(currentThing(FEBRUARY - 1, long, TZ), { item: 'a', until: FEBRUARY });
+    assert.deepEqual(currentThing(FEBRUARY, long, TZ), { item: 'c', until: null });
+    // One bought in January has December's too, once, and none of November.
+    assert.deepEqual(of([pass({ startsAt: at(2027, 1, 10), endsAt: at(2027, 1, 20) })], at(2027, 1, 12)), ['a']);
+    assert.deepEqual(of([pass({ startsAt: at(2026, 11, 1), endsAt: at(2026, 11, 20) })], at(2027, 1, 12)), []);
+    assert.deepEqual(of([pass({ startsAt: at(2027, 1, 20), endsAt: at(2027, 2, 19) })], at(2027, 2, 1)), ['a', 'c']);
+    assert.deepEqual(of([pass({ startsAt: at(2027, 5, 1), endsAt: at(2027, 5, 31) })], at(2027, 5, 2)), ['c']);
+    assert.deepEqual(rules.months, [{ month: '2026-12', item: 'narrator-cloak' }, { month: '2027-02', item: 'system-armour' }]);
+  });
+
   test('a pass given back gives none; one ending as the month begins gives none of it', () => {
     assert.deepEqual(things([pass({ kept: false })], at(2027, 1, 2)), []);
     const toNewYear = pass({ endsAt: Date.UTC(2026, 11, 31, 23) });
@@ -159,16 +176,20 @@ describe('buying it', () => {
   });
 
   test("within the account's limit, and the quarter's; the next one's too when it renews", () => {
-    assert.equal(code({ spent: limits.monthlyLimit - rules.price }), null);
-    assert.equal(code({ spent: limits.monthlyLimit - rules.price + 1 }), 'monthly_limit');
-    const room = limits.quarterLimit;
+    // The game has had none of its own since 29.12.2026; the rules can still hold them.
+    assert.equal(insightBlock(order({ spent: 10 ** 9, taken: 10 ** 9, next: { taken: 10 ** 9, charges: 3 } })), null);
+    const limited = { ...limits, monthlyLimit: 40000, quarterLimit: 1081350 };
+    const code = (more) => insightBlock(order({ limits: limited, ...more }))?.code ?? null;
+    assert.equal(code({ spent: limited.monthlyLimit - rules.price }), null);
+    assert.equal(code({ spent: limited.monthlyLimit - rules.price + 1 }), 'monthly_limit');
+    const room = limited.quarterLimit;
     assert.equal(code({ taken: room - rules.price * 3 }), null);
     // No room for the renewals: only once; no room for one: not at all.
     assert.equal(code({ taken: room - rules.price * 3 + 1 }), 'renewals_full');
     assert.equal(code({ taken: room - rules.price, way: 'once' }), null);
     assert.equal(code({ taken: room - rules.price + 1, way: 'once' }), 'sales_paused');
     assert.equal(code({ next: { taken: room - rules.price * 3 + 1, charges: 3 } }), 'renewals_full');
-    assert.match(insightBlock(order({ taken: room })).message, /od 1\.04\.2027\.$/);
-    assert.equal(renewalsFit(order({ limits: { ...limits, quarterLimit: null }, taken: room * 9 })), true);
+    assert.match(insightBlock(order({ limits: limited, taken: room })).message, /od 1\.04\.2027\.$/);
+    assert.equal(renewalsFit(order({ taken: room * 9 })), true);
   });
 });

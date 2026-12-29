@@ -8,6 +8,7 @@
 
 import { chatLength, lengthState } from './chat-length.js';
 import { fill, h, icon } from './dom.js';
+import { fitWords } from './growing-box.js';
 import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
 import { untilText, withWays } from './screens/community.js';
@@ -253,25 +254,24 @@ export function writeSheet({ heading, label, confirm, me, over = null, title = n
 }
 
 /**
- * The line to write an answer in, under the posts: as high as its words, up to a part
- * of the screen (styles.css). `typed(words)` hears every change, and `send(button)` is
+ * The line to write an answer in, under the posts: as high as its words
+ * (growing-box.js). `typed(words)` hears every change, and `send(button)` is
  * run for one that says something. → `{ element, field, write(words) }`.
  */
 export function answerLine({ id, me, typed, send }) {
   const field = h('textarea', { id, rows: '1', autocomplete: 'off', placeholder: t('Twoja odpowiedź'), 'aria-label': t('Twoja odpowiedź'), maxlength: mostTyped(me) });
   const button = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Wyślij') });
-  const counter = counted(field, me);
+  const row = h('div', { class: 'chat-form-row' }, h('span', { class: 'chat-field' }, field, counted(field, me)), button);
   field.addEventListener('input', () => {
     typed(field.value);
-    field.style.height = '';
-    if (field.scrollHeight > field.clientHeight) field.style.height = `${field.scrollHeight + 2}px`;
+    fitWords(field, row);
   });
   const submit = (event) => {
     event.preventDefault();
     if (field.value.trim()) send(button);
   };
   return {
-    element: h('div', { class: 'chat-footer thread-write' }, h('form', { class: 'chat-form', onSubmit: submit }, h('div', { class: 'chat-form-row' }, h('span', { class: 'chat-field' }, field, counter), button))),
+    element: h('div', { class: 'chat-footer thread-write' }, h('form', { class: 'chat-form', onSubmit: submit }, row)),
     field,
     write(words) {
       field.value = words;

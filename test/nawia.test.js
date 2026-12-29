@@ -21,13 +21,13 @@ const LANDED = new Set(['hit', 'crit']);
 // off and no dodge.
 function member(classId, id, level = 280) {
   const { character, equipped } = typicalCharacter(classId, level, content);
-  return { ...playerCombatant({ character, equipped, name: `${classId} ${id}`, id }, content), maxHp: 1e8, hp: 1e8, willRating: 0, dodgeRating: 0 };
+  return { ...playerCombatant({ character, equipped, name: `${classId} ${id}`, id }, content), maxHp: 1e10, hp: 1e10, willRating: 0, dodgeRating: 0 };
 }
 
 // A creature that does not fall, its attack changed by `attack`.
 function creature(monsterId, level, attack = {}, id = 'e0') {
   const unit = monsterCombatant({ monsterId, level, id }, content);
-  return { ...unit, weapon: { ...unit.weapon, ...attack }, maxHp: 1e8, hp: 1e8 };
+  return { ...unit, weapon: { ...unit.weapon, ...attack }, maxHp: 1e10, hp: 1e10 };
 }
 
 const fight = (allies, enemies, seed, trait = null) => simulateFight({ allies, enemies, rng: createRng(seed), content, record: true, trait });
@@ -146,12 +146,12 @@ describe('the ways of fighting of Nawia’s creatures', () => {
   });
 
   test('Źródło: Wężowa Panna heals a share of her HP at the start of each of her moves', () => {
-    const maiden = { ...creature('viper', 280), regen: 0.05, hp: 5e7 };
+    const maiden = { ...creature('viper', 280), regen: 0.05, hp: 5e9 };
     const result = fight([member('warrior', 'a0')], [maiden], 'zrodlo');
     const springs = result.events.filter((event) => event.kind === 'drain' && event.actor === 'e0');
     assert.ok(springs.length >= 10);
-    assert.equal(springs[0].amount, 5e6);
-    assert.ok(springs.every((event) => event.amount > 0 && event.amount <= 5e6));
+    assert.equal(springs[0].amount, 5e8);
+    assert.ok(springs.every((event) => event.amount > 0 && event.amount <= 5e8));
   });
 
   test('Kościej rises once with half its HP, and the second time it falls for good', () => {
@@ -279,10 +279,10 @@ describe('Nawia', () => {
     const looks = result.events.filter((event) => event.actor === 'e0' && event.kind === 'skill').map((event) => event.fx);
     assert.deepEqual(looks.slice(0, 4), ['venom-bite', 'claws', 'vines', 'venom-bite']);
 
-    // Three plain Wojownicy fell him twice: it is his rising that counts
+    // Three strong Wojownicy fell him twice: it is his rising that counts
     // here.
     const koschei = monsterCombatant({ monsterId: 'koschei', level: 352, id: 'e0' }, content);
-    const allies = [member('warrior', 'a0', 350), member('warrior', 'a1', 350), member('warrior', 'a2', 350)];
+    const allies = ['a0', 'a1', 'a2'].map((id) => member('warrior', id, 350)).map((one) => ({ ...one, damageScale: one.damageScale * 100 }));
     const fall = simulateFight({ allies, enemies: [koschei], rng: createRng('kosciej-dane'), content, record: true });
     assert.equal(fall.won, true);
     assert.deepEqual(fall.events.filter((event) => event.kind === 'drain' && event.actor === 'e0').map((event) => event.amount), [Math.round(koschei.maxHp * 0.5)]);

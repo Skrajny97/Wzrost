@@ -11,6 +11,7 @@ import { createArena } from '../arena.js';
 import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
 import { createRanksPart } from './author-ranks.js';
+import { createSalesPart } from './author-sales.js';
 // [Autorski Wgląd]
 import { createInsightPart } from './author-insight.js';
 // [/Autorski Wgląd]
@@ -46,6 +47,10 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   // [/Autorski Wgląd]
   // Who has a rank in the chat, to give and take back (author-ranks.js).
   const ranks = createRanksPart(() => {
+    if (!gone) render();
+  });
+  // What was sold, by quarter and month (author-sales.js).
+  const sales = createSalesPart(() => {
     if (!gone) render();
   });
   const ratings = createChangeRatings({ read: () => news, write: (answer) => (news = answer), render: () => render() });
@@ -576,6 +581,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
               // [Autorski Wgląd]
               [insight.toggle(), insight.part()],
               // [/Autorski Wgląd]
+              [sales.toggle(), sales.part()],
               [namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), numbers(), search(), funnel(panel.funnel, panel.servers), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
             ],
       h('button', {

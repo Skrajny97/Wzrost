@@ -37,7 +37,7 @@ import {
   chargesBetween,
   insightBlock,
   isPassPack,
-  monthOf,
+  currentThing,
   passDaysOpen,
   passPoints,
   passRefund,
@@ -166,7 +166,7 @@ export function passGiven(db, row, notice, token, now) {
   ];
 }
 
-// What the months of `passes` (the account's rows) give by now.
+// The months' things that `passes` (the account's rows) gave by now.
 const thingsOf = (passes, now) => passThings(passes.map(asPass), now, insight, TIME_ZONE);
 
 // A payment that went back whole, or that the bank took back, for takeBack's
@@ -577,8 +577,7 @@ async function passView(context, session, player) {
   const ways = waysFor(env, session.user);
   const wayView = (way) => way && way.gateway.passWays?.length > 0 && { provider: way.name, ways: way.gateway.passWays };
   const cosmetics = cosmeticsOfRow(player.row);
-  const month = monthOf(now, TIME_ZONE);
-  const monthThing = insight.months.find((one) => one.month === month);
+  const monthThing = currentThing(now, insight, TIME_ZONE);
   const withdrawal = withdrawalOf(passes, now);
   const passRows = purchases.filter((row) => isPassPack(row.pack_id));
   // Google Play's order waits once the app has bought it there, and Google may
@@ -601,14 +600,13 @@ async function passView(context, session, player) {
     worksUntil: member.until,
     renewal: renewal ? renewalView(renewal, env, now) : null,
     points: passPoints(passes.map(asPass), now, insight, TIME_ZONE),
-    // This month's thing, and those of the months before that this character
-    // has not taken yet.
+    // The thing there is now, and those of before that this character has not
+    // taken yet.
     things: thingsOf(passes, now)
-      .map(({ month: of, item }) => ({ month: of, item, owned: cosmetics.owned.includes(item), worn: cosmetics[content().cosmeticsById[item].kind] === item }))
-      .filter((thing) => thing.month === month || !thing.owned),
-    // The thing of the month under way, where there is one, for the page before
-    // buying; `first`: no month before it had any.
-    monthThing: monthThing ? { item: monthThing.item, first: monthThing === insight.months[0] } : null,
+      .map(({ item }) => ({ item, owned: cosmetics.owned.includes(item), worn: cosmetics[content().cosmeticsById[item].kind] === item }))
+      .filter((thing) => thing.item === monthThing?.item || !thing.owned),
+    // The thing there is now, and `until` when, for the page before buying too.
+    monthThing,
     withdrawal: withdrawal && { used: withdrawal.used, back: withdrawal.back, provider: withdrawal.row.provider, ends: withdrawal.ends },
     waiting: waiting ? { orderId: waiting.public_id, provider: waiting.provider, createdAt: waiting.created_at } : null,
     refund: back ? { back: back.refund_amount ?? back.price, provider: back.provider, done: back.status === 'refunded' } : null,

@@ -19,6 +19,8 @@ import { useServer } from './helpers/server.js';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const pack = (id) => packOf(rules, id);
+// The game has had no limit of its own since 29.12.2026; the rules can still hold one.
+const LIMITED = { ...rules, monthlyLimit: 40000, quarterLimit: 1081350 };
 
 describe('payments in the engine', () => {
   test('a pack by its id; nothing for another', () => {
@@ -35,10 +37,12 @@ describe('payments in the engine', () => {
     assert.equal(orderBlock({ ...ok, consents: { adult: true } }).code, 'terms_required');
     assert.equal(orderBlock({ ...ok, consents: { terms: true } }).code, 'adult_required');
     assert.equal(orderBlock({ ...ok, blocked: true }).code, 'purchases_blocked');
-    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 1198 }).code, 'monthly_limit');
-    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 1199 }), null);
+    assert.deepEqual([rules.monthlyLimit, rules.quarterLimit], [null, null]);
+    assert.equal(orderBlock({ ...ok, spent: 10 ** 9, taken: 10 ** 9 }), null);
+    assert.equal(orderBlock({ ...ok, rules: LIMITED, spent: 40000 - 1198 }).code, 'monthly_limit');
+    assert.equal(orderBlock({ ...ok, rules: LIMITED, spent: 40000 - 1199 }), null);
     const zl = (grosze) => new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(grosze / 100);
-    assert.equal(orderBlock({ ...ok, spent: rules.monthlyLimit - 500 }).message, `Limit zakupów to ${zl(40000)} na 30 dni. Do wykorzystania zostało ${zl(500)}.`);
+    assert.equal(orderBlock({ ...ok, rules: LIMITED, spent: 40000 - 500 }).message, `Limit zakupów to ${zl(40000)} na 30 dni. Do wykorzystania zostało ${zl(500)}.`);
     assert.match(zl(40000), /^400,00\s+zł$/);
   });
 
@@ -68,12 +72,12 @@ describe('payments in the engine', () => {
 
   test('a pack is sold while the quarter has room for it, and again from the next quarter', () => {
     const quarter = quarterAt(Date.UTC(2026, 10, 11, 6), rules);
-    const ok = { rules, pack: pack('ps-500'), consents: { terms: true, adult: true }, spent: 0, blocked: false, quarter };
-    assert.equal(orderBlock({ ...ok, taken: rules.quarterLimit - 1199 }), null);
-    const paused = orderBlock({ ...ok, taken: rules.quarterLimit - 1198 });
+    const ok = { rules: LIMITED, pack: pack('ps-500'), consents: { terms: true, adult: true }, spent: 0, blocked: false, quarter };
+    assert.equal(orderBlock({ ...ok, taken: LIMITED.quarterLimit - 1199 }), null);
+    const paused = orderBlock({ ...ok, taken: LIMITED.quarterLimit - 1198 });
     assert.equal(paused.code, 'sales_paused');
     assert.equal(paused.message, 'Ten pakiet będzie można kupić od 1.01.2027.');
-    assert.equal(quarterFits({ ...rules, quarterLimit: null }, 10 ** 9, pack('ps-2500')), true);
+    assert.equal(quarterFits(rules, 10 ** 9, pack('ps-2500')), true);
   });
 
   test('spending takes the won points first, the bought last', () => {
@@ -243,40 +247,21 @@ describe('payments through the test gateway', () => {
     assert.equal((await call('GET', '/api/payments', { cookie })).data.blocked, true);
   });
 
-  test('the limit stops an order over it', async () => {
-    // As many of the biggest pack as the limit holds, and the rest of it
-    // too small for one more of the smallest (1331 B: 60.99 and 6.09 PLN).
-    const most = Math.floor(rules.monthlyLimit / 6099);
-    for (let i = 0; i < most; i += 1) assert.equal((await order({ packId: 'ps-2500' })).status, 201);
-    for (let i = 0; i < Math.floor((rules.monthlyLimit - most * 6099) / 609); i += 1) assert.equal((await order()).status, 201);
-    const over = await order();
-    assert.equal(over.status, 409);
-    assert.equal(over.data.error.code, 'monthly_limit');
-  });
-
-  test("the quarter's limit stops the packs that no longer fit until the next quarter", async () => {
-    // Others' purchases paid this quarter, 7 zł short of the limit: room
-    // for the smallest pack only (1331 B: 6.09 PLN).
+  // The author, 29.12.2026: „limit 400 złotych na 30 dni też można ściągnąć - po co on
+  // ma być”, and of the quarter's „ja bym go w ogóle wywalił”.
+  test('an account buys as much as it wants, however much the game has sold in the quarter', async () => {
     const now = Date.now();
     await (await db())
       .prepare(
         `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at, paid_at)
          VALUES ('inni', 999, 999, 'ps-2500', 2500, ?, 'PLN', 'test', 'paid', '{}', ?, ?)`,
       )
-      .bind(rules.quarterLimit - 700, now, now)
+      .bind(5000000, now, now)
       .run();
+    for (let i = 0; i < 8; i += 1) assert.equal((await order({ packId: 'ps-2500' })).status, 201);
     const shop = (await call('GET', '/api/payments', { cookie })).data;
-    assert.deepEqual(
-      shop.packs.map((one) => one.available),
-      [true, false, false, false],
-    );
-    assert.ok(shop.resumesAt > now);
-    assert.equal((await order()).status, 201);
-    // The first order waits for its payment, so it counts.
-    const over = await order();
-    assert.equal(over.status, 409);
-    assert.equal(over.data.error.code, 'sales_paused');
-    assert.match(over.data.error.message, /^Ten pakiet będzie można kupić od \d{1,2}\.\d{2}\.\d{4}\.$/);
+    assert.deepEqual([shop.monthlyLimit, shop.resumesAt, shop.spent], [null, null, 8 * 6099]);
+    assert.ok(shop.packs.every((one) => one.available));
   });
 
   test('an order unpaid for longer than it waits closes, and a payment that still comes credits it', async () => {
@@ -295,29 +280,15 @@ describe('payments through the test gateway', () => {
     assert.deepEqual(await points(), { system_points: 350, system_points_paid: 250 });
   });
 
-  test('orders at once never pass the limit of the last days together', async () => {
-    const all = await Promise.all(Array.from({ length: 16 }, () => order({ packId: 'ps-2500' })));
-    const made = all.filter((one) => one.status === 201).length;
-    const refused = all.filter((one) => one.status === 409);
-    assert.equal(made + refused.length, 16);
-    assert.ok(refused.every((one) => one.data.error.code === 'monthly_limit'), JSON.stringify(refused.map((one) => one.data.error.code)));
-    const { sum } = await (await db()).prepare("SELECT SUM(price) AS sum FROM purchases WHERE status = 'pending'").first();
-    assert.ok(sum <= rules.monthlyLimit, `${sum} > ${rules.monthlyLimit}`);
-    assert.equal(made, Math.floor(rules.monthlyLimit / 6099));
-  });
-
-  test('an order whose try of paying failed still counts against the limits while it can be paid', async () => {
+  test('an order whose try of paying failed can still be paid, once', async () => {
     const made = [];
-    // As many of the biggest pack as the limit holds (1331 B: 60.99 PLN each).
-    const most = Math.floor(rules.monthlyLimit / 6099);
-    for (let i = 0; i < most; i += 1) made.push((await order({ packId: 'ps-2500' })).data.orderId);
+    for (let i = 0; i < 3; i += 1) made.push((await order({ packId: 'ps-2500' })).data.orderId);
     for (const id of made) assert.equal(await notify({ orderId: id, ref: `f-${id}`, status: 'failed', amount: 6099, currency: 'PLN' }), 200);
     assert.ok((await Promise.all(made.map(purchase))).every((one) => one.status === 'failed'));
-    assert.equal((await order({ packId: 'ps-2500' })).data.error.code, 'monthly_limit');
-    assert.equal((await call('GET', '/api/payments', { cookie })).data.spent, most * 6099);
+    assert.equal((await call('GET', '/api/payments', { cookie })).data.spent, 3 * 6099);
     // Paid another way after all: each once.
     for (const id of made) await paid(id, { ref: `s-${id}`, amount: 6099 });
-    assert.deepEqual(await points(), { system_points: 100 + most * 2500, system_points_paid: most * 2500 });
+    assert.deepEqual(await points(), { system_points: 100 + 3 * 2500, system_points_paid: 3 * 2500 });
   });
 
   test("a second payment of an order already paid credits nothing and waits for the author to give it back", async () => {
@@ -421,6 +392,26 @@ describe('payments through the test gateway', () => {
     assert.equal(record.purchases[0].status, 'paid');
     assert.equal(record.quarter.paid, 609);
     assert.equal(record.quarter.waiting, 0);
-    assert.equal(record.quarter.limit, rules.quarterLimit);
+    assert.equal(record.quarter.limit, null);
+    // What the author counts his revenue by: this quarter and the one before, month by
+    // month and by the way of paying; what went back is no revenue, nor a tester's.
+    const [now, before] = record.sales;
+    const { provider } = await purchase(data.orderId);
+    assert.deepEqual([now.count, now.sum, now.by, now.months.length, now.months[0].sum], [1, 609, { [provider]: 609 }, 1, 609]);
+    assert.deepEqual([before.count, before.sum, before.months, before.endsAt], [0, 0, [], now.startsAt]);
+    const add = async (id, price, status, at, back = null, sandbox = 0) =>
+      (await db())
+        .prepare("INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at, paid_at, refund_amount, sandbox) VALUES (?, 999, 999, 'ps-500', 500, ?, 'PLN', 'google-play', ?, '{}', ?, ?, ?, ?)")
+        .bind(id, price, status, at, at, back, sandbox)
+        .run();
+    const HOUR_BEFORE = before.endsAt - HOUR;
+    await add('dawniej', 1199, 'paid', HOUR_BEFORE);
+    await add('czesc', 4999, 'refunded', HOUR_BEFORE, 4000);
+    await add('calosc', 1199, 'refunded', HOUR_BEFORE);
+    await add('bank', 1199, 'charged_back', HOUR_BEFORE);
+    await add('proba', 1199, 'paid', HOUR_BEFORE, null, 1);
+    await add('wczesniej', 1199, 'paid', before.startsAt - 1);
+    const old = (await call('GET', '/api/author/payments', { cookie: author })).data.sales[1];
+    assert.deepEqual([old.count, old.sum, old.by, old.months.map((one) => [one.count, one.sum])], [2, 2198, { 'google-play': 2198 }, [[2, 2198]]]);
   });
 });
