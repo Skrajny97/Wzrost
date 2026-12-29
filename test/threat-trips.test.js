@@ -204,6 +204,43 @@ describe('the estimate\'s explorations', () => {
     assert.deepEqual(threatSamples(inputOf(one, { wanted: { ...wanted, areaId: 'spider-gully' }, whole: true }), one.local), samples);
   });
 
+  // Players, 29.12.2026: „pokazuje często zagrożenie mniejsze niż 1% a i tak
+  // przegrywają”. Those gone for a minute after a harsh target: the page said
+  // „z poszukiwanym poniżej 1%” of the elite's fight alone, and 5 of 22 such
+  // targets met that afternoon won.
+  test('an exploration of a single fight counts the wanted target too, as often as it really wins', () => {
+    const single = Object.keys(chances()).map(Number).find((minutes) => explorationPace(minutes, content).fights === 1);
+    assert.ok(single, 'a length with a single fight');
+    const next = Object.keys(chances()).map(Number).find((minutes) => explorationPace(minutes, content).fights > 1);
+    let between = 0;
+    for (const [classId, level, harsh] of [['warrior', 210, true], ['cleric', 140, false], ['mage', 110, false], ['archer', 230, false], ['shadow', 170, false]]) {
+      const who = realistic(classId, level, 0, { alone: true });
+      const bare = { healing: null };
+      const wanted = { ...posterFor(who.area), female: false, ...(harsh && { harsh: true }) };
+      const listed = threatSamples(inputOf(who, { ...bare, wanted }), who.local);
+      const plain = faintChances(inputOf(who, bare), who.local, threatSamples(inputOf(who, bare), who.local))[single];
+      let [met, lost] = [0, 0];
+      for (let seed = 0; met < 200; seed++) {
+        const hunt = simulateHunt({ character: who.character, equipped: who.equipped, hp: who.maxHp, name: 'Próba', areaId: who.area.id, minutes: single, wanted, brief: true, seed: `single:${seed}` }, who.local);
+        if (!hunt.fights[0].wanted) continue;
+        met += 1;
+        lost += hunt.result === 'fainted' ? 1 : 0;
+      }
+      for (const avoidRare of [false, true]) {
+        const told = faintChances(inputOf(who, { ...bare, avoidRare }), who.local, listed);
+        assert.ok(told[single] >= lost / met - 0.12, `${classId} ${level}: ${told[single]} against ${lost / met}`);
+        if (avoidRare) near(told[single], lost / met, 0.12, `${classId} ${level}, the elites avoided`);
+        else assert.ok(told[single] >= Math.max(plain, faintChances(inputOf(who, { ...bare, avoidRare: true }), who.local, listed)[single]) - 1e-9);
+        assert.ok(told[next] >= told[single]);
+      }
+      between += lost > 0 && lost < met ? 1 : 0;
+      if (harsh) assert.ok(lost / met > 0.9, `the harsh target wins: ${lost / met}`);
+    }
+    assert.ok(between > 0, 'one of them wins some and loses some');
+    // Without a poster, or with one for another place, as before.
+    assert.ok(samples.trips.every((went) => !('lone' in went)));
+  });
+
   test('a place without an elite and a champion, or a safe one, is as it is: no sure meeting, the same avoided or not', () => {
     const { area, local } = one;
     for (const changed of [{ ...area, elite: null, champion: null }, { ...area, safe: true }]) {

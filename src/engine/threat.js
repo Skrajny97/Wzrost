@@ -27,7 +27,11 @@
 // into both sets for sure, beside the elite or the champion: simulateHunt
 // meets it in 18% of the fights, so in more than four of five long
 // explorations, and avoiding the elites does not avoid it. Until 22.12.2026
-// the estimate knew nothing of it.
+// the estimate knew nothing of it. The shortest exploration has a single
+// fight, so it meets the one or the other, never both: it is told the worse
+// of the two (`lone`). Until 29.12.2026 it was told the elite's alone, and a
+// party gone for a minute after a harsh target saw „z poszukiwanym poniżej
+// 1%” and lost (players and the author: „to nie był wyjątek”).
 //
 // A Drużyna's trip counts the whole party as it would go (gracz (poz. 95),
 // 24.11.2026: „żeby system przeliczał ryzyko wyprawy dla drużyny razem z
@@ -77,7 +81,7 @@ import { weekFighter } from './weeks.js';
  *   defeat, and, where they were fought again (steadied), each sure fight's
  *   chance of being lost, by its place among them.
  */
-/** @typedef {{ minutes: number, fights: number, avoiding: Trip[], meeting: Trip[] | null }} ThreatTrips Explorations of `minutes`: without elites and champions, and with one for sure (null in a safe place and in one without either). */
+/** @typedef {{ minutes: number, fights: number, avoiding: Trip[], meeting: Trip[] | null, lone?: Trip[] }} ThreatTrips Explorations of `minutes`: without elites and champions, and with one for sure (null in a safe place and in one without either). */
 /** @typedef {{ foe: 'elite' | 'champion' | null, wanted: boolean, trips: ThreatTrips[] }} ThreatSamples What the chances are counted from (threatSamples). */
 /**
  * @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], areaId: string, hp?: number | null, hpShare?: number | null, companions?: Record<string, any>[], partners?: Partner[],
@@ -429,11 +433,12 @@ function tripsOf(minutes, party, foe, content, whole) {
    * @param {number} trip
    * @param {{ meets: number, seeks: number, odds: Record<string, any> }} plan
    * @param {{ state: State, path: string, before: State[], low: number[] }} from
+   * @param {number} [until] how many fights it has, all by default
    * @returns {Trip & { before: State[], low: number[] }}
    */
-  const walked = (trip, plan, { state, path, before, low }) => {
+  const walked = (trip, plan, { state, path, before, low }, until = fights) => {
     let faint = false;
-    for (let fight = path.length; fight < fights; fight++) {
+    for (let fight = path.length; fight < until; fight++) {
       const { rng, encounter: drawn } = drawnFor(trip, fight, plan.odds);
       const met = fight === plan.meets;
       const encounter = met ? /** @type {Record<string, any>} */ (sure) : fight === plan.seeks ? wantedEncounter(/** @type {any} */ (target), content) : drawn;
@@ -462,10 +467,10 @@ function tripsOf(minutes, party, foe, content, whole) {
   const calmTrip = (trip) => (calmTrips[trip] ??= walked(trip, { meets: -1, seeks: planOf(trip).seeks, odds: calm }, { state: start(), path: '', before: [], low: [] }));
   // Every exploration of a kind, or the first of them where they leave no
   // doubt (QUICK_TRIPS).
-  /** @param {(trip: number) => Trip & { before: State[], low: number[] }} tripOf */
-  const gone = (tripOf) => {
+  /** @param {(trip: number) => Trip & { before: State[], low: number[] }} tripOf @param {number} [until] */
+  const gone = (tripOf, until = fights) => {
     const first = STRATA.slice(0, whole ? THREAT_TRIPS : QUICK_TRIPS).map(tripOf);
-    const easy = first.every((one) => one.path.length === fights && one.low.every((left) => left > STEADY_BELOW));
+    const easy = first.every((one) => one.path.length === until && one.low.every((left) => left > STEADY_BELOW));
     return easy ? first : [...first, ...STRATA.slice(first.length).map(tripOf)];
   };
   const without = gone(calmTrip);
@@ -481,6 +486,9 @@ function tripsOf(minutes, party, foe, content, whole) {
         return walked(trip, { meets, seeks, odds: pace }, { state: copyOf(other.before[same]), path: other.path.slice(0, same), before: other.before.slice(0, same), low: other.low.slice(0, same) });
       })
     : null;
+  // The wanted target's fight alone, as an exploration of a single fight
+  // meets it: beside the shortest of the lengths, which such one is cut from.
+  const lone = target && minutes <= THREAT_TRIP_MINUTES[0] ? gone((trip) => walked(trip, { meets: -1, seeks: 0, odds: calm }, { state: start(), path: '', before: [], low: [] }, 1), 1) : null;
 
   // Near zero, each sure fight again from where the exploration stood before
   // it, with other numbers: its chance of being lost from all of them.
@@ -503,7 +511,7 @@ function tripsOf(minutes, party, foe, content, whole) {
   };
   /** @param {(Trip & { before: State[], low: number[] })[]} trips @returns {Trip[]} */
   const kept = (trips) => steadied(trips).map(({ path, meets, seeks, faint, risks }) => ({ path, meets, seeks, faint, risks }));
-  return { minutes, fights, avoiding: kept(without), meeting: meeting && kept(meeting) };
+  return { minutes, fights, avoiding: kept(without), meeting: meeting && kept(meeting), ...(lone && { lone: kept(lone) }) };
 }
 
 // The odds of each kind of encounter of a fight at `pace` (rollEncounter):
@@ -591,10 +599,12 @@ export function faintChances(input, content, samples) {
     const calm = { avoidRare: true };
     const alone = avoidRare || !went.meeting;
     const chance = lostShare(alone ? went.avoiding : /** @type {Trip[]} */ (went.meeting), pace.fights, odds(withRareOdds(pace, alone ? calm : { seekRare, rumor, more: rareMore }, content)), odds(alone ? withRareOdds(wentPace, calm, content) : wentPace));
+    // With a single fight, the wanted target's own where that is the worse.
+    const sought = pace.fights === 1 && went.lone ? lostShare(went.lone, 1, odds(pace), odds(pace)) : 0;
     // No longer exploration is shown safer than a shorter one: the lengths
     // stand on different samples, and where the chance hardly rises with
     // the length one of them may come a few points lower by chance.
-    shorter = Math.min(1, Math.max(shorter, chance));
+    shorter = Math.min(1, Math.max(shorter, chance, sought));
     result[minutes] = shorter;
   }
   return result;

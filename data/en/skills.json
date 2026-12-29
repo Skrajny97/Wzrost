@@ -25,7 +25,7 @@
     "name": "Unyielding",
     "style": "defence",
     "description": "When things turn dangerous, the warrior braces behind the shield and does not take a single step back.",
-    "effect": "When HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns.",
+    "effect": "When HP is below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. It can work again after {cooldown} of the character's turns at the earliest.",
     "brief": "When things get dangerous, it heals wounds and braces itself.",
     "strong": "Helps you survive hard fights.",
     "weak": "Deals no damage."
@@ -88,7 +88,7 @@
     "name": "Mana Shield",
     "style": "defence",
     "description": "The mage surrounds themselves with a magic shield built upon their own mana.",
-    "effect": "When HP falls below {below%}, uses up to {pool%} of max mana and turns it into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield takes blows until it is spent.",
+    "effect": "When HP is below {below%}, uses up to {pool%} of max mana and turns it into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield takes blows until it is spent. It can work again after {cooldown} of the character's turns at the earliest, if there is mana for at least half of the shield.",
     "brief": "When things get dangerous, it turns mana into a shield.",
     "strong": "Helps you survive hard fights.",
     "weak": "Deals no damage."
@@ -151,7 +151,7 @@
     "name": "Shadow Dance",
     "style": "dodge",
     "description": "The Shadow blurs in motion. Enemy blows cut only air.",
-    "effect": "When HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage. It works on physical blows only.",
+    "effect": "When HP is below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage. It works on physical blows only. It can work again after {cooldown} of the character's turns at the earliest.",
     "brief": "When things get dangerous, it dodges blows and strikes back.",
     "strong": "Helps you survive hard fights.",
     "weak": "Lasts only a few enemy blows."

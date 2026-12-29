@@ -3725,7 +3725,7 @@
     {
       "id": "0.8.106",
       "title": "Wersja 0.8.106",
-      "body": "- Stajnia: od 200. poziomu postaci Mirosław sprzeda Ci jednego z trzech najlepszych koni. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze. Na bojowym zadajesz na eksploracji o 20% więcej obrażeń i otrzymujesz o 20% mniej. Juczny skraca o 10% prace w Profesjach, Twoje i Awatarów. Wszechstronny daje połowę jednego i połowę drugiego. Wybierasz tylko raz, na zawsze, więc spokojnie obejrzyj wszystkie trzy.\n- Ekran Stajni: wierzchowce stoją teraz w kafelkach, a stuknięcie w kafelek pokazuje całą kartę wierzchowca."
+      "body": "- Stajnia: od 200. poziomu postaci Mirosław sprzeda Ci jednego z trzech najlepszych koni. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze. Na bojowym zadajesz na eksploracji o 20% więcej obrażeń i otrzymujesz o 20% mniej. Juczny skraca o 10% prace w Profesjach, Twoje i Awatarów. Wszechstronny daje połowę jednego i połowę drugiego. Wybierasz tylko raz, na zawsze, więc spokojnie obejrzyj wszystkie trzy.\n- Ekran Stajni: wierzchowce stoją teraz w kafelkach, a stuknięcie w kafelek pokazuje całą kartę wierzchowca.\n- Opisy umiejętności, które budzi niskie HP, mówią teraz wprost, kiedy działają i po ilu ruchach postaci włączą się ponownie. Nie musisz się wcześniej wyleczyć: wystarczy, że masz HP poniżej progu.\n- Szansa porażki na minutowej eksploracji liczy teraz też poszukiwanego z Twojego listu gończego. Dotąd go pomijała, więc nawet przy groźnym liście pokazywała „poniżej 1%”."
     }
   ]
 }
