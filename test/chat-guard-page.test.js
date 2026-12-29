@@ -29,6 +29,7 @@ let sent;
 let answers;
 let mountChat;
 let shown;
+let strip = null;
 let dialog;
 
 before(async () => {
@@ -80,6 +81,7 @@ async function open(answer) {
   const bar = globalThis.document.createElement('div');
   globalThis.document.body.append(bar, body);
   shown = mountChat(body, { bar });
+  strip = bar;
   await settled();
   return body;
 }
@@ -98,7 +100,10 @@ async function windowOf(silences, { role = 'moderator', reports = [] } = {}) {
     if (path === '/api/chat/silence') lists.silences.shift();
     return [200, method === 'GET' ? reading({ role, reports: lists.silences.length + lists.reports.length }) : { ok: true }];
   });
-  const waiting = named(body, 'chat-reports');
+  // In the strip with the rooms' tabs, which stays while the messages scroll
+  // (the author, 29.12.2026), not over the messages.
+  const waiting = named(strip, 'chat-reports');
+  assert.equal(named(body, 'chat-reports').length, 0);
   assert.equal(waiting.length, silences.length + reports.length > 0 ? 1 : 0);
   if (waiting.length === 0) return null;
   assert.equal(plain(waiting[0]), `Zgłoszenia czekają: ${silences.length + reports.length}`);

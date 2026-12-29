@@ -106,88 +106,126 @@
  },
  "places": {
   "quarry": [
+   440,
+   502
+  ],
+  "loot-shed": [
+   442,
+   648
+  ],
+  "craft-table": [
    120,
    186
   ],
-  "loot-shed": [
-   270,
-   180
-  ],
-  "craft-table": [
-   432,
-   180
-  ],
   "midas-lake": [
    112,
-   340
+   792
   ],
   "house": [
    268,
    350
   ],
   "sawmill": [
-   438,
-   340
-  ],
-  "mine": [
    100,
    502
+  ],
+  "mine": [
+   110,
+   658
   ],
   "campfire": [
    270,
    494
   ],
   "anvil": [
-   440,
-   502
+   436,
+   180
   ],
   "quarters": [
-   110,
-   658
+   442,
+   340
   ],
   "scrap-bench": [
-   436,
-   648
+   116,
+   345
   ],
   "chest": [
-   330,
-   684
+   278,
+   178
   ],
   "collector": [
-   295,
-   680
+   243,
+   174
   ],
   "cornerstone": [
-   112,
-   792
+   322,
+   688
   ],
   "training-yard": [
-   436,
-   794
+   125,
+   186
   ],
   "trophy-hall": [
-   96,
-   952
-  ],
-  "system-altar": [
-   270,
-   946
-  ],
-  "armory": [
-   440,
-   952
-  ],
-  "greenhouse": [
    108,
    1100
   ],
+  "system-altar": [
+   432,
+   180
+  ],
+  "armory": [
+   440,
+   340
+  ],
+  "greenhouse": [
+   112,
+   345
+  ],
   "watchtower": [
-   339,
-   1100
+   440,
+   502
   ],
   "shrine": [
    468,
    1110
+  ]
+ },
+ "stronghold": {
+  "quarry": [
+   96,
+   952
+  ],
+  "loot-shed": [
+   330,
+   1100
+  ],
+  "craft-table": [
+   101,
+   658
+  ],
+  "midas-lake": [
+   438,
+   794
+  ],
+  "sawmill": [
+   270,
+   946
+  ],
+  "mine": [
+   440,
+   952
+  ],
+  "anvil": [
+   440,
+   648
+  ],
+  "quarters": [
+   105,
+   502
+  ],
+  "scrap-bench": [
+   112,
+   792
   ]
  },
  "lift": [
@@ -799,7 +837,7 @@
   "decor-well": {
    "at": [
     344,
-    610
+    602
    ]
   },
   "decor-flowerbed": {
@@ -2002,7 +2040,7 @@
     {
      "src": "decor-well",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie",
@@ -2249,7 +2287,7 @@
     {
      "src": "decor-well",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie",
@@ -2485,7 +2523,7 @@
     {
      "src": "decor-well",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie",
@@ -2721,7 +2759,7 @@
     {
      "src": "decor-well",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie",
@@ -3045,7 +3083,7 @@
     {
      "src": "decor-well",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie",
@@ -4466,7 +4504,7 @@
     {
      "src": "decor-well-snow",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie-snow",
@@ -4714,7 +4752,7 @@
     {
      "src": "decor-well-snow",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie-snow",
@@ -4951,7 +4989,7 @@
     {
      "src": "decor-well-snow",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie-snow",
@@ -5188,7 +5226,7 @@
     {
      "src": "decor-well-snow",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie-snow",
@@ -5513,7 +5551,7 @@
     {
      "src": "decor-well-snow",
      "x": 325,
-     "y": 566
+     "y": 558
     },
     {
      "src": "sanie-snow",
@@ -6039,7 +6077,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -6276,7 +6314,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -6690,7 +6728,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -6927,7 +6965,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -7352,7 +7390,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -7600,7 +7638,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -8113,7 +8151,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",
@@ -8438,7 +8476,7 @@
     {
      "src": "future/decor-well",
      "x": 324,
-     "y": 572
+     "y": 564
     },
     {
      "src": "future/sanie",

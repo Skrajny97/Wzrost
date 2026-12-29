@@ -12,14 +12,14 @@
     "places": {
       "podlaznniczka": "Above the Campfire",
       "snopek": "By the Campfire",
-      "sanie": "By the road, next to the Quarters",
+      "sanie": "By the road past the Campfire, on the left",
       "decor-lanterns": "By the road from the Campfire",
-      "decor-well": "By the road, next to the Scrapyard",
-      "decor-flowerbed": "By the road, across from the Account Chest",
+      "decor-well": "By the road past the Campfire, on the right",
+      "decor-flowerbed": "By the road, across from the Cornerstone",
       "decor-scarecrow": "By the lower road, on the right",
       "decor-beehive": "By the lower road, on the left",
-      "decor-crystal": "By the road, next to the Cornerstone",
-      "decor-idol": "By the road, past the Account Chest"
+      "decor-crystal": "Past the Cornerstone, on the left",
+      "decor-idol": "Past the Cornerstone, on the right"
     }
   },
   "fortress": {

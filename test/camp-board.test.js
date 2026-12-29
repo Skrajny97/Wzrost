@@ -118,15 +118,20 @@ describe('what the camp’s new board is drawn from', () => {
 
   // By the drawings' own boxes and the longest names there are, about 8.4 of the
   // drawing's columns to a letter at the letters' size on a phone 360 px wide.
-  test('no decoration meets a building or a name in any look of the camp, nor one name another, in both languages', () => {
+  test('no decoration meets a building or a name in any look of the Obóz and of the Warownia, nor one name another, in both languages', () => {
     const PLATE = { column: 8.4, sides: 14, rows: 28, under: 2 };
     const namesIn = {
       pl: (building) => (building.id === content.house.hall.id ? content.house.hall.name : building.name),
       en: (building) => (building.id === content.house.hall.id ? enHouse.hall.name : building.id === 'house' ? enHouse.building.name : enBuildings[building.id].name),
     };
     const meet = ([x, y, wide, high], [left, top, columns, rows]) => x < left + columns && left < x + wide && y < top + rows && top < y + high;
-    for (const [skin, plan] of Object.entries(CAMP.skins)) {
-      const boxes = Object.entries(plan.looks).flatMap(([id, looks]) => looks.map((box, look) => box && { id, look, box: box.slice(0, 4) }).filter(Boolean));
+    // The Warownia's own stand in it alone, and many of the camp's elsewhere than in the camp.
+    const shapes = Object.entries(CAMP.skins).flatMap(([skin, plan]) => [false, true].map((fortress) => [`${skin}${fortress ? ', the Warownia' : ''}`, plan, fortress]));
+    for (const [skin, plan, fortress] of shapes) {
+      const boxes = Object.entries(plan.looks).filter(([id]) => fortress || !buildings.find((one) => one.id === id)?.fortress).flatMap(([id, looks]) => {
+        const [across, down] = (fortress && CAMP.stronghold[id]) || [0, 0];
+        return looks.map((box, look) => box && { id, look, box: [box[0] + across, box[1] + down, box[2], box[3]] }).filter(Boolean);
+      });
       const parts = Object.values(plan.decorations).flat();
       for (const nameOf of Object.values(namesIn)) {
         const plates = boxes.flatMap(({ id, look, box: [x, y, wide, high] }) => {
@@ -146,6 +151,30 @@ describe('what the camp’s new board is drawn from', () => {
   });
 });
 
+describe('the order of the buildings', () => {
+  // The author, 29.12.2026: „budynki w które trzeba klikać, poza zasobowymi - powinny byc na gorze planszy, by nie trzeba byly scrollować / pasywne mogłyby być niżej”.
+  const foot = (fortress, id) => {
+    const [, y, , rows] = board.boxOf({ level: 10, fortress, style: null }, { id, level: 10 });
+    return y + rows;
+  };
+  const feet = (fortress, ids) => ids.map((id) => foot(fortress, id));
+  const ALONE = ['midas-lake', 'sawmill', 'quarry', 'mine', 'loot-shed'];
+
+  test('in the Warownia what one comes to tap every day fills the rows seen without scrolling, over all the rest', () => {
+    const daily = feet(true, ['chest', 'house', 'training-yard', 'system-altar', 'greenhouse', 'armory', 'quarters', 'watchtower']);
+    const less = feet(true, ['craft-table', 'anvil', 'scrap-bench']);
+    const alone = feet(true, [...ALONE, 'trophy-hall', 'shrine']);
+    assert.ok(Math.max(...daily) <= 502 && Math.max(...daily) < Math.min(...less));
+    assert.ok(Math.max(...less) <= Math.min(...alone), `${less} | ${alone}`);
+  });
+
+  test('in the Obóz the ones to tap stand over those that work by themselves, the chest in the middle of the top row', () => {
+    const tapped = feet(false, ['chest', 'house', 'craft-table', 'anvil', 'scrap-bench', 'quarters']);
+    assert.ok(Math.max(...tapped) < Math.min(...feet(false, ALONE)));
+    for (const fortress of [false, true]) assert.equal(foot(fortress, 'chest'), Math.min(...tapped));
+  });
+});
+
 describe('how a camp is painted', () => {
   const standing = (level, more = {}) => ({ ...more, level });
   const camp = (more = {}) => ({ level: 10, fortress: false, winter: false, style: null, buildings: [], decorations: [], ...more });
@@ -153,10 +182,10 @@ describe('how a camp is painted', () => {
 
   test('from the back to the front, the scaffold right before the building it is raised for', () => {
     const of = camp({ buildings: [standing(9, { id: 'campfire' }), standing(4, { id: 'sawmill', underway: true }), standing(0, { id: 'quarry' }), standing(2, { id: 'house', outside: 'red' })] });
-    assert.deepEqual(names(of), ['plot', 'sawmill-2', 'scaffold-2', 'house-2-red', 'campfire-3']);
-    assert.deepEqual(names({ ...of, winter: true }), ['plot-snow', 'sawmill-2-snow', 'scaffold-2-snow', 'house-2-red-snow', 'lights', 'campfire-3-snow']);
+    assert.deepEqual(names(of), ['house-2-red', 'plot', 'campfire-3', 'sawmill-2', 'scaffold-2']);
+    assert.deepEqual(names({ ...of, winter: true }), ['house-2-red-snow', 'plot-snow', 'lights', 'campfire-3-snow', 'sawmill-2-snow', 'scaffold-2-snow']);
     // The look of the whole camp draws the one bought for the house in its own way.
-    assert.deepEqual(names({ ...of, style: 'future', winter: true }), ['future-plot', 'future-sawmill-2', 'future-scaffold-2', 'future-house-2-red', 'future-lights', 'future-campfire-3']);
+    assert.deepEqual(names({ ...of, style: 'future', winter: true }), ['future-house-2-red', 'future-plot', 'future-lights', 'future-campfire-3', 'future-sawmill-2', 'future-scaffold-2']);
     // A look the board has not keeps the camp's own.
     assert.deepEqual(names({ ...of, style: 'some-other' }), names(of));
   });
@@ -191,14 +220,19 @@ describe('how a camp is painted', () => {
   });
 
   test('what shows over a building begins under the name above it and the button in the corner', () => {
-    const of = camp({ buildings: [standing(20, { id: 'quarry' }), standing(10, { id: 'midas-lake' }), standing(20, { id: 'mine' }), standing(10, { id: 'loot-shed' })] });
-    const starts = Object.fromEntries(of.buildings.map((building) => [building.id, board.boxOf(of, building)[1] - board.raisedOver(of, building)]));
+    // The camp's left column from its third row down, with one across the board from it.
+    const of = camp({ buildings: [standing(20, { id: 'sawmill' }), standing(20, { id: 'mine' }), standing(10, { id: 'midas-lake' }), standing(10, { id: 'quarry' })] });
+    const startOf = (drawn, building) => board.boxOf(drawn, building)[1] - board.raisedOver(drawn, building);
+    const starts = Object.fromEntries(of.buildings.map((building) => [building.id, startOf(of, building)]));
     const under = (id) => {
       const [, y, , rows] = board.boxOf(of, of.buildings.find((building) => building.id === id));
       return y + rows + 28;
     };
-    assert.ok(starts.quarry >= 50 && starts['midas-lake'] >= under('quarry') && starts.mine >= under('midas-lake'), JSON.stringify(starts));
-    assert.equal(starts['loot-shed'], board.boxOf(of, of.buildings[3])[1] - 26);
+    assert.ok(starts.mine >= under('sawmill') && starts['midas-lake'] >= under('mine'), JSON.stringify(starts));
+    assert.equal(starts.quarry, board.boxOf(of, of.buildings[3])[1] - 26);
+    // The Plac treningowy, the Warownia's first, has the button of the corner over it.
+    const yard = standing(10, { id: 'training-yard' });
+    assert.ok(startOf(camp({ fortress: true, buildings: [yard] }), yard) >= 50);
   });
 });
 

@@ -25254,3 +25254,25 @@ Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz 
 11. **Kropka nowego wpisu „Co nowego?”** nie ginie razem ze zwojem. Przy „Nowościach” obok tytułu Czatu jest jak dotąd, a na telefonie nowy wpis zapala teraz też okrągły przycisk czatu, albo jego zakładkę przy krawędzi ekranu, gdy przycisk jest schowany. Postać przed poziomem Społeczności nie ma jeszcze Czatu i wejdzie do „Co nowego?” skrótem.
 12. **FAQ:** odpowiedź o ocenianiu zmian prowadzi już tylko do ikony zwoju przy tytule Czatu, a nowe pytanie mówi, jak zmienić skrót.
 13. **Kod:** `src/client/shortcut.js`, `onNewsDot` w `src/client/news.js`, `light` w `src/client/chat-bubble.js`. **Test:** `test/top-shortcut-page.test.js`.
+
+## Czat: zgłoszenia dla moderatorów cały czas pod ręką (29.12.2026, od 0.8.104)
+
+Autor: „Zgłoszenia z czatu dla moderatorów powinny wisieć cały czas i się przesuwać wraz z czatem tak jak menu czatu”. Przycisk „Zgłoszenia czekają: N” stał nad wiadomościami i uciekał w górę razem z nimi. Teraz stoi pod kanałami, w tym samym pasku, który trzyma się góry przy przewijaniu (`reportsBar` w `src/client/screens/community.js`), na ekranie Czatu i w kolumnie z boku na komputerze. Widzą go jak dotąd tylko autor i moderatorzy, i tylko wtedy, gdy coś czeka.
+
+## Bractwa i Teren Bractw odpadają (29.12.2026)
+
+Autor: „Bractwa z Terenem Bractw jako moduł całkowicie odpadają, zostawiamy sobie jednak te assety i w ogóle.”
+
+- **Nie wraca.** Wcześniejsze plany, układy i makiety Bractw w tym pliku są już tylko zapisem. Moduł był w grze przez godzinę 25.12.2026 (0.8.80), a potem tylko na wersji testowej. Teraz flaga `BROTHERHOODS` jest pusta w obu miejscach.
+- **Zostają** grafiki, nagrania, teksty i kod modułu, w repozytorium i za pustą flagą, do wykorzystania przy innych rzeczach.
+- **Dąb Bractw** w Osadzie i relacje z mieszkańcami to osobne, przyjęte rzeczy i nic się w nich nie zmienia.
+
+## Obóz: na górze to, w co się klika (3817, przyjęte 29.12.2026, od 0.8.104)
+
+Gracz (zrzut autora, 29.12.2026): „niektóre budynki powinny być "wyżej", a niektóre "niżej". Dajmy na przykład Magazyn, stół rozbiórki i kowadło. Po co to u góry? Mógłbyś na przykład dać Skrzynie konta, Plac treningowy, szklarnie, strażnice lub ołtarz systemu”, „budynki które działają tylko pasywnie to na dole”. Autor: „Mądre - budynki w które trzeba klikać, poza zasobowymi - powinny byc na gorze planszy, by nie trzeba byly scrollować / pasywne mogłyby być niżej” i „Wtedy trzeba zmienić wszystkie rodzaje Obozów (5 ich chyba jest)”.
+
+- **Zasada, ta sama na każdej planszy.** Od góry: to, po co wchodzi się codziennie (Skrzynia Konta, Plac treningowy, Ołtarz Systemu, Szklarnia, Chata, Zbrojownia, Kwatery, Strażnica), dalej Stół rozbiórki, Kowadło i Skup złomu, a na dole budynki zasobowe i pasywne (Magazyn, Sala trofeów, Kapliczka). Ognisko zostaje pośrodku, bo na nim wiszą lampki i podłaźniczka, a Chata na nowej planszy na swoim dużym placu. Kamień węgielny stoi przy drodze niżej.
+- **Obóz i Warownia mają osobne układy.** W Obozie nie ma jeszcze budynków Warowni, więc na górze stoją Stół rozbiórki, Skrzynia Konta, Kowadło, Skup złomu, Chata i Kwatery. W Warowni najlepsze miejsca biorą jej budynki. Na nowej planszy miejsca Obozu są w `places`, a przesunięcia Warowni w `stronghold` (`art/references/camp5/board/board.json`, `tools/camp-board-art.py`, `placeOf` w `src/client/camp-board.js`). Na starych planszach miejsca są w `placesOf`, a to, co na nich stoi, w `STANDING` (`src/client/camp-art.js`), osobno dla każdego kształtu planszy; ścieżki idą do zajętych miejsc.
+- **Najniższa stara plansza** (bez Osady, do 20. poziomu postaci) mieści się na ekranie w całości, więc Skrzynia Konta zostaje na niej przy bramie.
+- **Chata** mieści się w Obozie każdego poziomu i na starych planszach ma większe miejsce niż inne budynki, teraz o jeden rząd wyżej. Studnia z ozdób przesunęła się o osiem pikseli w górę, żeby nie zasłaniał jej Kamień węgielny.
+- **Świecące ścieżki nowego Obozu przyszłości** kończą się przy budynkach (uwaga autora do 3817: „popraw w nowym obozie przyszłości ścieżki, bo za daleko wchodzą”). Boczne biegły pod budynkami aż na ich drugą stronę; teraz urywają się w kolumnach 138 i 414 na wszystkich czterech tłach (`art/references/camp5/board/future/ground-*.png`).

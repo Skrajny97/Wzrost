@@ -162,17 +162,27 @@ test('every building has its picture and a plot on the camp board, apart from th
         assert.ok(apart, `${a.id} overlaps ${b.id}${tall ? ` on the board ${tall === true ? 'with the Osada' : tall}` : ''}`);
       }
     }
+    // The Skrzynia Konta and the Kamień węgielny have places of their own there.
+    const free = [art.chestSpot(tall), tall && art.cornerstoneSpot(tall)].filter(Boolean);
+    for (const spot of free) assert.ok(boxes.every((box) => spot.x <= box.left || spot.x >= box.right || spot.y <= box.top || spot.y >= box.bottom), `${tall}: ${JSON.stringify(spot)}`);
+    assert.equal(new Set(free.map(({ x, y }) => `${x},${y}`)).size, free.length);
+    // What one comes to tap stands over what works by itself (the author, 29.12.2026),
+    // the campfire in the middle aside, but on the lowest board, all of it in sight.
+    if (!tall) continue;
+    const TAPPED = ['house', 'quarters', 'training-yard', 'system-altar', 'greenhouse', 'armory', 'watchtower', 'craft-table', 'anvil', 'scrap-bench'];
+    const rows = (ids) => ids.filter((id) => plots[id]).map((id) => plots[id].y);
+    const [tapped, alone] = [rows(TAPPED), rows(on.filter((id) => id !== 'campfire' && !TAPPED.includes(id)))];
+    // The Kowadło stands by the Chata's side, half a row over the next one.
+    assert.ok(art.chestSpot(tall).y < 160 && Math.max(...rows(TAPPED.slice(0, 7))) < Math.min(...alone.filter((y) => y > 440)), `${tall}`);
+    assert.ok(tapped.reduce((sum, y) => sum + y, 0) / tapped.length < alone.reduce((sum, y) => sum + y, 0) / alone.length, `${tall}`);
   }
-  // The Chata's band moves down what lies below it and nothing else, all of it as
-  // far as the board grows, and each ground is as much taller.
+  // The Chata's band makes room for it and for what stood in its place, and each
+  // ground is as much taller.
   const { SPRITES, boardGround } = await import('../src/client/art.js');
   for (const [tall, kind] of [[true, 'board-tall'], ['fortress', 'board-fortress']]) {
     const home = art.withHome(tall);
     const band = art.boardHeight(home) - art.boardHeight(tall);
-    const [before, after] = [art.campPlots(tall), art.campPlots(home)];
-    const moved = Object.keys(before).filter((id) => after[id].y !== before[id].y);
-    assert.deepEqual(moved, Object.keys(before).filter((id) => before[id].y > before.quarters.y));
-    assert.ok(moved.includes('craft-table') && moved.every((id) => after[id].y - before[id].y === band && after[id].x === before[id].x));
+    assert.ok(band > art.PLOT_HEIGHT);
     for (const winter of [false, true]) {
       const ground = boardGround(3, home, winter);
       assert.match(ground, winter ? /-home-winter\// : /-home\//);

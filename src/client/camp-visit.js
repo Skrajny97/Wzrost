@@ -7,7 +7,7 @@
 
 import { materialSprite } from './art.js';
 import { boardFireworks } from './board-fireworks.js';
-import { BOARD_WIDTH, CORNERSTONE_SPOT, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, campPlots, campTouchesArt, chestSpot, cornerstoneArt, plotArt, withHome } from './camp-art.js';
+import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, campPlots, campTouchesArt, chestSpot, cornerstoneArt, cornerstoneSpot, plotArt, withHome } from './camp-art.js';
 // [Nowy Obóz]
 import { boxOf, campScene } from './camp-board.js';
 // [/Nowy Obóz]
@@ -73,7 +73,7 @@ function oldBoard(camp) {
       .map((building) => placed(plots[building.id], plotArt(building.id, { level: building.level, building: building.id === camp.underway, tier: building.look, style, outside: building.outside }), named(building))),
     campTouchesArt(shape, camp.decorations, null, camp.winter, style),
     h('div', { class: 'camp-chest', 'aria-hidden': 'true', style: { left: across(chest.x), top: down(chest.y) } }, h('span', { class: 'camp-chest-art' }, materialSprite('chest'))),
-    tall && placed(CORNERSTONE_SPOT, cornerstoneArt(style)),
+    tall && placed(cornerstoneSpot(shape), cornerstoneArt(style)),
     boardFireworks(),
   );
   return { element, draw: () => fitOldBoard(element, tall) };
