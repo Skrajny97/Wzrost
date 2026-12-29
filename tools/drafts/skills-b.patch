@@ -1,0 +1,482 @@
+diff --git a/data/en/texts.json b/data/en/texts.json
+index afcd7f825..b8d02faf4 100644
+--- a/data/en/texts.json
++++ b/data/en/texts.json
+@@ -252,8 +252,8 @@
+   "skillCostStart": ["Cost: {mana} mana{extra}, at the start of the fight."],
+   "skillCostOnce": ["Cost: {mana} mana{extra}, once per fight."],
+   "skillCostFree": ["Costs no mana. Works once per fight."],
++  "skillCostFreeAgain": ["Costs no mana. Works at most once every {cooldown} turns."],
+   "skillCostExtra": [" ({base} + {share} of max mana)"],
+-  "skillCostPool": ["Cost: {pool} of max mana, once per fight."],
+   "skillCostShare": ["Cost: {share} of max mana, at most once every {cooldown} turns."],
+   "classWaitsPath": ["{className}: the class waits at level {level}, on the threshold of evolution. It will grow further once you choose a side path under Skills. The class XP gained is not lost."],
+   "classWaitsPoints": ["{className}: the class waits at level {level}, on the threshold of evolution. It will grow further once you spend your Skill Points under Skills. The class XP gained is not lost."],
+diff --git a/data/evolutions.json b/data/evolutions.json
+index 37b4bb751..4524782bc 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -1246,10 +1246,11 @@
+       "name": "Niezłomny",
+       "style": "obrona",
+       "description": "Strażnik nie cofa się ani o krok. Każdy cios, który przyjmie, wraca do tego, kto go zadał.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, leczy rany i mocno się broni.",
++      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
++      "brief": "Gdy robi się groźnie, leczy rany i mocno się broni.",
+       "kind": "guard",
+       "mana": 14,
++      "cooldown": 12,
+       "params": { "below": 0.5, "heal": [0.14, 0.17], "armor": [2.562, 3.05], "turns": [4, 5], "reflect": [0.125, 0.185] }
+     },
+     {
+@@ -1285,12 +1286,11 @@
+       "name": "Strzał z ukrycia",
+       "style": "atak",
+       "description": "Zanim wróg zorientuje się, skąd padł strzał, jest już po wszystkim.",
+-      "effect": "Raz na walkę, w pierwszym ruchu: strzał za {power%} obrażeń we wroga z największym HP.",
+-      "brief": "W pierwszym ruchu walki oddaje mocny strzał we wroga z największym HP.",
++      "effect": "Strzał za {power%} obrażeń we wroga z największym HP. Działa w pierwszym ruchu walki, potem najwyżej co {cooldown}. ruch.",
++      "brief": "Na początku walki, a potem co jakiś czas, oddaje mocny strzał we wroga z największym HP.",
+       "kind": "strike",
+-      "once": true,
+       "mana": 14,
+-      "cooldown": 1,
++      "cooldown": 8,
+       "params": { "power": [2.06, 3.6], "opener": true, "target": "strongest" }
+     },
+     {
+@@ -1408,10 +1408,11 @@
+       "name": "Lustro many",
+       "style": "obrona",
+       "description": "Osłona nie tylko zatrzymuje ciosy. Oddaje ich część temu, kto je zadał.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
++      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
++      "brief": "Gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
+       "kind": "shield",
+       "mana": 0,
++      "cooldown": 12,
+       "params": { "below": 0.5, "pool": 0.3, "ratio": [2.1, 2.7], "reflect": [0.14, 0.33], "most": [0.42, 0.5] }
+     },
+     {
+@@ -1452,6 +1453,7 @@
+       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
+       "kind": "miracle",
+       "mana": 0,
++      "once": true,
+       "params": { "hp": [0.28, 0.41] }
+     },
+     {
+@@ -1567,10 +1569,11 @@
+       "name": "Taniec ostrzy",
+       "style": "unik",
+       "description": "Nocny Tancerz wiruje między ostrzami wrogów, a każdy chybiony cios kończy się jego kontrą.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}, najwyżej do 95%. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga. Działa tylko na ciosy fizyczne.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, unika ciosów, kontruje i tnie losowych wrogów.",
++      "effect": "Gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}, najwyżej do 95%. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga. Działa tylko na ciosy fizyczne.",
++      "brief": "Gdy robi się groźnie, unika ciosów, kontruje i tnie losowych wrogów.",
+       "kind": "evade",
+       "mana": 14,
++      "cooldown": 12,
+       "params": { "below": 0.5, "dodge": [0.693, 0.825], "counter": [1.994, 2.417], "hits": [5, 6], "blades": [0.25, 0.6] }
+     },
+     {
+@@ -1647,10 +1650,11 @@
+       "name": "Niezachwiany",
+       "style": "obrona",
+       "description": "Bastion nie ugnie się pod żadnym ciosem. Rany się zasklepiają, a napastnik dostaje swoje z powrotem.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, leczy rany, mocniej się broni i odbija ciosy.",
++      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
++      "brief": "Gdy robi się groźnie, leczy rany, mocniej się broni i odbija ciosy.",
+       "kind": "guard",
+       "mana": 16,
++      "cooldown": 12,
+       "params": { "below": 0.5, "heal": [0.1814, 0.252], "armor": [2.972, 3.586], "turns": [5, 6], "reflect": [0.2016, 0.3528] }
+     },
+     {
+@@ -1793,10 +1797,11 @@
+       "name": "Lodowa zbroja",
+       "style": "obrona",
+       "description": "Pan Zimy okrywa się lodem. Kto w niego uderzy, czuje, jak drętwieją mu ręce.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
+-      "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
++      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
++      "brief": "Gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
+       "kind": "shield",
+       "mana": 0,
++      "cooldown": 12,
+       "params": { "below": 0.85, "pool": 0.3472, "ratio": [2.6, 3.3], "slow": [0.43, 0.6], "most": [0.24, 0.3] }
+     },
+     {
+@@ -1902,10 +1907,11 @@
+       "name": "Boska ochrona",
+       "style": "obrona",
+       "description": "Nad drużyną rozpościera się złota kopuła. Ciosy wrogów odbijają się od niej jak od skały.",
+-      "effect": "Raz na walkę, gdy HP samej postaci spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, okrywa całą drużynę tarczą.",
++      "effect": "Gdy HP samej postaci spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
++      "brief": "Gdy robi się groźnie, okrywa całą drużynę tarczą.",
+       "kind": "shield",
+       "mana": 20,
++      "cooldown": 12,
+       "params": { "below": 0.75, "party": true, "guard": [0.3, 0.42] }
+     },
+     {
+@@ -2050,10 +2056,11 @@
+       "name": "Nieprzełamany",
+       "style": "obrona",
+       "description": "Kolos przyjmuje ciosy, które powaliłyby mur. Rany się zamykają, a napastnik pada od własnej siły.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
++      "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej. W tym czasie odbija {reflect%} przyjętych obrażeń.",
++      "brief": "Gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
+       "kind": "guard",
+       "mana": 18,
++      "cooldown": 12,
+       "params": { "below": 0.7, "heal": [0.24, 0.31], "armor": [3.47, 3.66], "turns": [6, 7], "reflect": [0.36, 0.38] }
+     },
+     {
+@@ -2170,10 +2177,11 @@
+       "name": "Tarcza żywiołów",
+       "style": "obrona",
+       "description": "Wokół Awatara krążą ogień, lód i błyskawica. Kto po niego sięgnie, poczuje któryś z nich.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
+-      "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
++      "effect": "Gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
++      "brief": "Gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
+       "kind": "shield",
+       "mana": 0,
++      "cooldown": 12,
+       "params": { "below": 0.85, "pool": 0.3461, "ratio": [3.8, 5], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony", "most": [0.18, 0.22] }
+     },
+     {
+@@ -2605,11 +2613,12 @@
+       "name": "Lodowe serce",
+       "style": "obrona",
+       "description": "Gdy rana jest za głęboka, serce zamienia się w lód, a lód w pancerz.",
+-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, postać zamyka się w lodowym pancerzu: przez {turns|swój ruch|swoje ruchy|swoich ruchów} przyjmuje o {reduction%} mniej obrażeń, a kto ją uderzy, ten z szansą {freezeChance%} zamarza i traci najbliższy ruch.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, przyjmuje mniej obrażeń, a napastnicy mogą zamarznąć.",
++      "effect": "Gdy HP spadnie poniżej {below%}, postać zamyka się w lodowym pancerzu: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} przyjmuje o {reduction%} mniej obrażeń, a kto ją uderzy, ten z szansą {freezeChance%} zamarza i traci najbliższy ruch. Zamrożony wróg nie zużywa pancerza.",
++      "brief": "Gdy robi się groźnie, kilka następnych ciosów rani słabiej, a napastnicy mogą zamarznąć.",
+       "kind": "guard",
+       "mana": 18,
+-      "params": { "below": 0.6, "turns": 4, "reduction": [0.488, 0.7541], "freezeChance": [0.18, 0.34], "freezeLabel": "zamarznięty" }
++      "cooldown": 10,
++      "params": { "below": 0.6, "hits": 5, "reduction": [0.488, 0.7541], "freezeChance": [0.18, 0.34], "freezeLabel": "zamarznięty" }
+     },
+     {
+       "id": "oak-of-ages",
+@@ -2715,11 +2724,11 @@
+       "name": "Odwrócenie losu",
+       "style": "kontrola",
+       "description": "Gdy los drużyny wisi na włosku, wieszcz odwraca go jak klepsydrę.",
+-      "effect": "Raz na walkę, gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
+-      "brief": "Raz na walkę, gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i przez kilka ruchów mocniej uderza.",
++      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
++      "brief": "Gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i przez kilka ruchów mocniej uderza.",
+       "kind": "heal",
+-      "once": true,
+       "mana": 0,
++      "cooldown": 12,
+       "params": { "party": true, "heal": [0.18, 0.22], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.045, 0.055], "afterChorus": [0.22, 0.25] }
+     },
+     {
+@@ -3110,11 +3119,12 @@
+       "name": "Przeznaczenie",
+       "style": "kontrola",
+       "description": "Przeznaczenie miało inny koniec, ale Wszechwidzący przewraca kartę w księdze losu. Poległy wstaje, a wrogowie stają jak wryci.",
+-      "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
+-      "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
+-      "kind": "miracle",
++      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca przeznaczenie: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń. Raz na walkę, gdy ktoś z drużyny padnie, od razu wstaje z {miracle%} maks. HP.",
++      "brief": "Gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i mocniej uderza. Raz na walkę podnosi też poległego.",
++      "kind": "heal",
+       "mana": 0,
+-      "params": { "hp": [0.25, 0.45], "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28] }
++      "cooldown": 12,
++      "params": { "party": true, "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28], "miracle": [0.25, 0.45] }
+     },
+     {
+       "id": "book-of-fate",
+diff --git a/data/skills.json b/data/skills.json
+index d26808950..6d10381ae 100644
+--- a/data/skills.json
++++ b/data/skills.json
+@@ -44,12 +44,13 @@
+     "style": "obrona",
+     "rarity": "common",
+     "description": "Kiedy robi się groźnie, wojownik zapiera się tarczą i nie cofa się o krok.",
+-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej.",
+-    "brief": "Raz na walkę, gdy robi się groźnie, leczy rany i mocniej się broni.",
++    "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej.",
++    "brief": "Gdy robi się groźnie, leczy rany i mocniej się broni.",
+     "strong": "Pomaga przetrwać trudne walki.",
+     "weak": "Nie zadaje obrażeń.",
+     "kind": "guard",
+     "mana": 12,
++    "cooldown": 12,
+     "params": { "below": 0.5, "heal": [0.08, 0.12], "armor": [1.5, 2.5], "turns": [3, 4] }
+   },
+   {
+@@ -159,12 +160,13 @@
+     "style": "obrona",
+     "rarity": "common",
+     "description": "Mag otacza się magiczną osłoną, którą opiera o własną manę.",
+-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, wykorzystuje do {pool%} maks. many i zamienia ją w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona przyjmuje ciosy, aż się wyczerpie.",
+-    "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę.",
++    "effect": "Gdy HP spadnie poniżej {below%}, wykorzystuje do {pool%} maks. many i zamienia ją w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona przyjmuje ciosy, aż się wyczerpie.",
++    "brief": "Gdy robi się groźnie, zamienia manę w tarczę.",
+     "strong": "Pomaga przetrwać trudne walki.",
+     "weak": "Nie zadaje obrażeń.",
+     "kind": "shield",
+     "mana": 0,
++    "cooldown": 12,
+     "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": [0.3, 0.45] }
+   },
+   {
+@@ -264,12 +266,13 @@
+     "style": "unik",
+     "rarity": "common",
+     "description": "Cień rozmywa się w ruchu. Ciosy wrogów tną powietrze.",
+-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} unik rośnie o {dodge pp}. Każdy unik daje kontrę za {counter%} obrażeń. Działa tylko na ciosy fizyczne.",
+-    "brief": "Raz na walkę, gdy robi się groźnie, unika ciosów i kontruje.",
++    "effect": "Gdy HP spadnie poniżej {below%}: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} unik rośnie o {dodge pp}. Każdy unik daje kontrę za {counter%} obrażeń. Działa tylko na ciosy fizyczne.",
++    "brief": "Gdy robi się groźnie, unika ciosów i kontruje.",
+     "strong": "Pomaga przetrwać trudne walki.",
+     "weak": "Działa tylko przez kilka ciosów wroga.",
+     "kind": "evade",
+     "mana": 12,
++    "cooldown": 12,
+     "params": { "below": 0.5, "dodge": [0.4, 0.6], "counter": [0.88, 1.32], "hits": 3 }
+   }
+ ]
+diff --git a/data/texts.json b/data/texts.json
+index bde7b4ffc..d82d5c228 100644
+--- a/data/texts.json
++++ b/data/texts.json
+@@ -198,7 +198,7 @@
+   "foreseen": ["{actor} chybia: ten cios ktoś przewidział."],
+   "sundered": ["{target} ma rozbitą osłonę: do końca walki dostaje o {damage}% więcej obrażeń."],
+   "taunted": ["{target} przyjmuje wyzwanie: przez {turns|ruch|ruchy|ruchów} atakuje tylko wyzywającego i zadaje mu o {weaken}% mniej obrażeń."],
+-  "iceHeart": ["{actor}: {skill}! Przez {turns|ruch|ruchy|ruchów} lodowy pancerz zatrzymuje {reduction}% obrażeń, a kto w niego uderzy, może zamarznąć."],
++  "iceHeart": ["{actor}: {skill}! Przez {hits|cios|ciosy|ciosów} lodowy pancerz zatrzymuje {reduction}% obrażeń, a kto w niego uderzy, może zamarznąć."],
+   "undyingRise": ["{actor}: {trait}. Śmierć odchodzi z niczym, a {actor} wstaje z {amount} HP."],
+   "fateReversed": ["{actor}: {skill}! Los się odwraca: wszyscy wrogowie tracą najbliższy ruch."],
+   "fateHymn": ["Przez {turns|kolejny ruch|kolejne ruchy|kolejnych ruchów} cała drużyna odzyskuje co ruch po {heal}% maks. HP i zadaje o {chorus}% więcej obrażeń."],
+@@ -251,8 +251,8 @@
+   "skillCostStart": ["Koszt: {mana} many{extra}, na początku walki."],
+   "skillCostOnce": ["Koszt: {mana} many{extra}, raz na walkę."],
+   "skillCostFree": ["Nie kosztuje many. Działa raz na walkę."],
++  "skillCostFreeAgain": ["Nie kosztuje many. Działa najwyżej co {cooldown}. ruch."],
+   "skillCostExtra": [" ({base} + {share} maks. many)"],
+-  "skillCostPool": ["Koszt: {pool} maks. many, raz na walkę."],
+   "skillCostShare": ["Koszt: {share} maks. many, najwyżej co {cooldown}. ruch."],
+   "classWaitsPath": ["{className}: klasa czeka na {level}. poziomie, u progu ewolucji. Urośnie dalej, gdy w Umiejętnościach wybierzesz ścieżkę poboczną. Zdobyte XP klasy nie przepada."],
+   "classWaitsPoints": ["{className}: klasa czeka na {level}. poziomie, u progu ewolucji. Urośnie dalej, gdy w Umiejętnościach rozdasz Punkty Umiejętności. Zdobyte XP klasy nie przepada."],
+diff --git a/src/engine/combat.js b/src/engine/combat.js
+index e948ba82b..c8d4be589 100644
+--- a/src/engine/combat.js
++++ b/src/engine/combat.js
+@@ -335,8 +335,8 @@ function marksOf(/** @type {Move} */ move) {
+   return marks;
+ }
+ 
+-// A skill that works only on the first move (Strzał z ukrycia) goes before
+-// the others, so another ready skill does not take that move.
++// A skill that opens the fight (Strzał z ukrycia) goes before the others, so
++// another ready skill does not take the first move.
+ const openersFirst = (/** @type {Skill[]} */ skills) =>
+   skills.some((/** @type {Skill} */ skill) => skill.params.opener) ? [...skills.filter((/** @type {Skill} */ skill) => skill.params.opener), ...skills.filter((/** @type {Skill} */ skill) => !skill.params.opener)] : skills;
+ 
+@@ -733,10 +733,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   const miracle = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
+     for (const saint of units) {
+       if (saint.side !== unit.side || (saint.hp <= 0 && saint !== unit)) continue;
+-      const skill = saint.skills.find((/** @type {Skill} */ each) => (each.kind === 'miracle' ? !each.used : each.params?.miracle !== undefined && !each.raised));
++      const skill = saint.skills.find((/** @type {Skill} */ each) => (each.kind === 'miracle' ? !each.used && saint.moves >= each.ready : each.params?.miracle !== undefined && !each.raised));
+       if (!skill || !manaFor(saint, skill.mana, t)) continue;
+       const own = skill.kind === 'miracle';
+-      if (own) skill.used = true;
++      if (own) [skill.used, skill.ready] = [skill.once, saint.moves + skill.cooldown];
+       else skill.raised = true;
+       saint.mana -= skill.mana;
+       unit.hp = riseHp(unit, own ? skill.params.hp : skill.params.miracle);
+@@ -752,19 +752,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         hp: unit.hp,
+         text: say(texts, 'miracle', actions, { actor: saint.name, skill: skill.name, target: unit.name, amount }),
+       }));
+-      // Przeznaczenie: the rest of the party heals too, and every foe loses
+-      // its next move (not Aura życia: its `heal` is its every move's).
+-      const p = skill.params;
+-      if (own && p.heal) {
+-        for (const member of units) {
+-          if (member.side !== unit.side || member.hp <= 0 || member === unit) continue;
+-          const healed = mend(member, p.heal * member.maxHp);
+-          if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
+-        }
+-      }
+-      if (own && p.stunFoes) stopFoes(saint, skill, t);
+-      // It grows out of Odwrócenie losu, so what that does after it goes on.
+-      if (own && p.afterTurns) fateHymn(saint, skill, t);
+       return true;
+     }
+     return false;
+@@ -895,15 +882,38 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     (foe.summons ?? []).some((/** @type {Record<string, any>} */ summon) => summon.physical) ||
+     foe.skills.some((/** @type {{ params?: Record<string, any> }} */ { params }) => params?.category === 'physical' || params?.physical || (Array.isArray(params?.pack) && params.pack.some((/** @type {Record<string, any>} */ one) => one.physical)));
+ 
+-  // A wound skill wakes the moment HP falls below its mark, once a fight.
++  // A guard ends: its armour goes, and the log says so.
++  const guardOver = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
++    const { skill, factor } = unit.guard;
++    unit.armor = Math.round(unit.armor / factor);
++    unit.guard = null;
++    log(() => ({ t, kind: 'fade', actor: unit.id, target: unit.id, skill: skill.id, skillName: skill.name, text: say(texts, 'skillEnd', actions, { actor: unit.name, skill: skill.name }) }));
++  };
++
++  // Whether what a wound skill gave still holds: a guard's armour, a shield's
++  // points, a dance's dodges.
++  /** @type {Record<string, (unit: Unit) => boolean>} */
++  const holds = {
++    guard: (unit) => Boolean(unit.guard),
++    shield: (unit) => unit.shield?.points > 0,
++    evade: (unit) => unit.evade?.hits > 0,
++  };
++
++  // A wound skill wakes the moment HP falls below its mark, and again by a
++  // later wound below it: at most every `cooldown` of its user's moves, once
++  // the one before it is over. Once a fight until 29.12.2026 (a player: „nie
++  // jestem zwolennikiem jednorazowych umiejętności”, the author: „inne
++  // umiejętności jednorazowe też trzeba zaadresować”).
+   const wounded = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
+     if (unit.hp <= 0) return;
+     for (const skill of unit.skills) {
++      if (!WOUND_KINDS.has(skill.kind) || unit.hp >= skill.params.below * unit.maxHp || unit.moves < skill.ready || holds[skill.kind](unit)) continue;
+       // Taniec cieni and Taniec ostrzy do nothing against casters alone (the
+       // audit of 23.12.2026: they woke, took their mana and dodged nothing).
+       if (skill.kind === 'evade' && !units.some((foe) => foe.side !== unit.side && foe.hp > 0 && strikesPhysically(foe))) continue;
+-      if (!WOUND_KINDS.has(skill.kind) || skill.used || unit.hp >= skill.params.below * unit.maxHp || !manaFor(unit, skill.mana, t)) continue;
+-      skill.used = true;
++      const whole = skill.params.whole && skill.ready > 0 ? Math.min(Math.round((unit.maxMana ?? 0) * skill.params.pool), Math.ceil((skill.params.most * unit.maxHp) / skill.params.ratio)) : skill.mana;
++      if (!manaFor(unit, whole, t)) continue;
++      skill.ready = unit.moves + skill.cooldown;
+       unit.mana -= skill.mana;
+       const vars = { actor: unit.name, skill: skill.name };
+       const base = { t, actor: unit.id, target: unit.id, skill: skill.id, skillName: skill.name };
+@@ -911,11 +921,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       // A share of the damage thrown back (Niezłomny, Lustro many).
+       const reflect = p.reflect ? ` ${say(texts, skill.kind === 'shield' ? 'skillShieldReflect' : 'guardReflect', actions, { reflect: Math.round(p.reflect * 100) })}` : '';
+       if (skill.kind === 'guard' && p.reduction) {
+-        // Lodowe serce: ice armour that stops a share of every blow for a
+-        // few of the unit's moves and may freeze whoever strikes it.
+-        const turns = Math.round(p.turns);
+-        unit.guard = { factor: 1, until: unit.moves + turns, skill, reduction: p.reduction, freeze: p.freezeChance ?? 0, freezeLabel: p.freezeLabel };
+-        log(() => ({ ...base, kind: 'skill', turns, text: say(texts, 'iceHeart', actions, { ...vars, turns, reduction: Math.round(p.reduction * 100) }) }));
++        // Lodowe serce: ice armour that stops a share of the foes' next few
++        // blows and may freeze whoever strikes it. It holds for so many blows
++        // (`hits`, as Taniec ostrzy), not moves, so a frozen foe does not
++        // waste it (a player, 29.12.2026).
++        const hits = Math.round(p.hits);
++        unit.guard = { factor: 1, hits, skill, reduction: p.reduction, freeze: p.freezeChance ?? 0, freezeLabel: p.freezeLabel };
++        log(() => ({ ...base, kind: 'skill', text: say(texts, 'iceHeart', actions, { ...vars, hits, reduction: Math.round(p.reduction * 100) }) }));
+       } else if (skill.kind === 'guard') {
+         // A little HP back, and armour for the unit's next few moves.
+         const amount = mend(unit, p.heal * unit.maxHp);
+@@ -1477,7 +1489,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     if (sheltered) factor *= 1 - sheltered;
+     const aura = auraOf(target.side);
+     if (aura) factor *= 1 - aura;
+-    if (target.guard?.reduction && target.moves < target.guard.until) factor *= 1 - target.guard.reduction;
++    if (target.guard?.reduction) factor *= 1 - target.guard.reduction;
+     // Wyłom: the broken foe takes more from everyone; Wyzwanie czempiona:
+     // the challenged foe deals its challenger less.
+     if (target.sundered) factor *= 1 + target.sundered;
+@@ -2084,7 +2096,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       const next = behind(target, foesOf(actor));
+       if (next) strike(actor, next, t, { power: feat.pierce, undodgeable: true, pierced: true });
+     }
+-    if (evolving && target.guard?.freeze && target.moves < target.guard.until && !move.counter && actor.hp > 0 && stops(target, actor, target.guard.freeze)) {
++    if (evolving && target.guard?.freeze && !move.counter && actor.hp > 0 && stops(target, actor, target.guard.freeze)) {
+       actor.next += actor.interval;
+       log(() => ({ t, kind: 'stun', target: actor.id, label: target.guard.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
+     }
+@@ -2186,6 +2198,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         text: say(texts, 'marked', actions, { target: target.name, skill: move.skill.name, turns, percent: Math.round(move.mark * 100) }),
+       }));
+     }
++    // Lodowe serce: the blow was one of those its ice armour holds for; the
++    // last of them breaks it.
++    if (target.guard?.hits) {
++      target.guard.hits -= 1;
++      if (target.guard.hits === 0) guardOver(target, t);
++    }
+     if (target.skills.length > 0) wounded(target, t);
+     if (target.potions?.heal) healPotion(target, t);
+     if (target.rally) rally(target, t);
+@@ -2462,9 +2480,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         const more = Boolean(p.stunFoes);
+         if (p.below !== undefined ? !party.some((unit) => (more || !unit.sealed) && unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp, more))) continue;
+       }
+-      // Strzał z ukrycia works only on the first move; Wyrok waits for a foe
+-      // in sight below its mark (verdictOpen).
+-      if (p.opener && actor.moves > 0) continue;
++      // Wyrok waits for a foe in sight below its mark (verdictOpen).
+       if (p.below !== undefined && skill.kind === 'strike' && !verdictOpen(inSight(opponents), p)) continue;
+       // A character has one summon at a time (the Druid's line two, three
+       // and four): another summoning skill waits until there is room, a
+@@ -3177,12 +3193,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         log(() => ({ t, kind: 'skill', actor: actor.id, skillName: shape.name, ...(shape.weapon.fx && { fx: shape.weapon.fx }), text: say(texts, 'shapeshift', actions, { actor: actor.name, form: shape.name }) }));
+       }
+     }
+-    if (actor.guard && actor.moves >= actor.guard.until) {
+-      const { skill } = actor.guard;
+-      actor.armor = Math.round(actor.armor / actor.guard.factor);
+-      actor.guard = null;
+-      log(() => ({ t, kind: 'fade', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'skillEnd', actions, { actor: actor.name, skill: skill.name }) }));
+-    }
++    if (actor.guard && actor.moves >= actor.guard.until) guardOver(actor, t);
+     // Wieczny lód: a chilled unit facing a Lodowy Król may freeze and lose
+     // its move, less often by its Will (lands). Draws a number only for a
+     // chilled unit facing one.
+diff --git a/src/engine/skills.js b/src/engine/skills.js
+index 258eb38a4..8e0261bdd 100644
+--- a/src/engine/skills.js
++++ b/src/engine/skills.js
+@@ -455,7 +455,7 @@ export function skillMana(mana, maxMana, content, rule = manaCostRule(content))
+ 
+ // The line about the cost and how often the skill works; a mana shield
+ // costs its share of mana at the skill's level (`params`, skillParams), and
+-// a skill marked `once` works once a fight. `maxMana`: the character's,
++// a skill marked `once` (Cud) works once a fight. `maxMana`: the character's,
+ // for what the skill costs it (skillMana), with the parts of the cost when
+ // the share of the maximum mana counts; without it, the skill's own cost.
+ /**
+@@ -466,17 +466,15 @@ export function skillMana(mana, maxMana, content, rule = manaCostRule(content))
+  * @returns {string}
+  */
+ export function skillCost(skill, content, params = skill.params, maxMana = null) {
+-  if (typeof params.pool === 'number') return content.texts.skillCostPool[0].replace('{pool}', `${Math.round(params.pool * 100)}%`);
+-  // The Arkanista's line summons out of a share of its maximum mana (934 A,
+-  // 935 A), times the rule's manaShareFactor (combatant.js).
+-  if (typeof skill.manaShare === 'number') {
+-    const share = skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1);
+-    return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
+-  }
+-  // A rescue that must come whatever is left of the mana (Cud,
+-  // Przeznaczenie, Odwrócenie losu).
+-  if (skill.once && skill.mana === 0) return content.texts.skillCostFree[0];
+-  const key = skill.once ? 'skillCostOnce' : ACTIVE_KINDS.has(skill.kind) || STANCE_KINDS.has(skill.kind) ? 'skillCostActive' : START_KINDS.has(skill.kind) ? 'skillCostStart' : 'skillCostOnce';
++  // A share of the maximum mana: what a mana shield takes, or what the
++  // Arkanista's line summons out of (934 A, 935 A), times the rule's
++  // manaShareFactor (combatant.js).
++  const share = typeof params.pool === 'number' ? params.pool : typeof skill.manaShare === 'number' ? skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1) : null;
++  if (share !== null) return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
++  // A rescue that must come whatever is left of the mana (Cud, Odwrócenie
++  // losu, Przeznaczenie).
++  if (skill.mana === 0) return content.texts[skill.once ? 'skillCostFree' : 'skillCostFreeAgain'][0].replace('{cooldown}', String(skill.cooldown));
++  const key = skill.once ? 'skillCostOnce' : START_KINDS.has(skill.kind) ? 'skillCostStart' : 'skillCostActive';
+   // A skill with a cost pays a share of it and a share of the maximum mana
+   // (balance.skills.manaCost, 1045 B; skillMana), never less than its own.
+   const rule = manaCostRule(content);
