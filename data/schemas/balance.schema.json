@@ -1525,7 +1525,7 @@
       "type": "object",
       "description": "Kultywacja (1230 A, src/engine/cultivation.js): postać zamiast wyprawy medytuje od minutes.min do minutes.max minut co minutes.step, jak w pracy profesji, każdy od odblokowania (autor 24.11.2026: „I Kultywacja powinna mieć do 8h możliwość Kultywowania a nie jak wyprawa”, „Kultywacja ma działać jak Profesja czyli można ją robić nawet po 10 minut, a nie tylko 1 2 4 i 8 godzin”). Gdy poziom klasy jest wyższy niż poziom postaci, zdobywa XP postaci: xpFactor razy tyle, ile daje wyprawa tej samej długości w najnowszym miejscu otwartym przez klasę (xpPerHour na najwyższym poziomie tego miejsca), ale najwyżej tyle, ile brakuje do poziomu klasy. Bez XP klasy, łupów i złota. Każda medytacja rozwija też własny poziom Kultywacji (od 0 do maxLevel): punkt XP Kultywacji za minutę. Pierwszy poziom to firstLevelMinutes minut, każdy następny po równo dłużej, aż do lastLevelMinutes na ostatni (z poziomu maxLevel − 1), a czas każdego poziomu jest zaokrąglony do levelRoundMinutes minut (autor 24.11.2026, 1248 B: od 4 godzin na pierwszy poziom do 20 godzin na setny). Każdy poziom daje levelBonus więcej XP postaci z wypraw (samotnych i drużyny), bez XP klasy i bez samej medytacji. Każdy poziom daje też samej medytacji meditationBonus więcej XP postaci (#363, autor 15.12.2026: „Kultywacja potrzebuje boosta jak widać na wyższych jej poziomach powinna dawać o wiele więcej i szybciej XP postaci”): na poziomie N medytacja daje 1 + N × meditationBonus razy tyle XP postaci co na poziomie 0. Od #381 (autor 16.12.2026: „Musisz zrobić coś po środku - między tym co było, a tym co zrobiłeś”) meditationBonus to 0,5: w połowie między 0 sprzed #363 a 1 z #363. Gra nie pokazuje go jako osobnej premii, tylko liczy w XP medytacji. Od #411 (autor 16.12.2026: „Kultywacja wciąż daje za dużo XP postaci - musi dawać jeszcze z 6 razy mniej”) xpFactor to 0,667, szósta część dawnych 4, więc każdy poziom daje sześć razy mniej XP postaci z medytacji.",
       "additionalProperties": false,
-      "required": ["xpFactor", "minutes", "firstLevelMinutes", "lastLevelMinutes", "levelRoundMinutes", "maxLevel", "levelBonus", "meditationBonus"],
+      "required": ["xpFactor", "minutes", "firstLevelMinutes", "turn", "lastLevelMinutes", "levelRoundMinutes", "maxLevel", "levelBonus", "workBonus", "meditationBonus"],
       "properties": {
         "xpFactor": { "type": "number", "exclusiveMinimum": 0 },
         "minutes": {
@@ -1539,10 +1539,18 @@
           }
         },
         "firstLevelMinutes": { "type": "integer", "minimum": 1 },
-        "lastLevelMinutes": { "type": "integer", "minimum": 1 },
+        "turn": {
+          "type": "object",
+          "description": "Poziom, od którego kolejne idą coraz wolniej i dają premię do Profesji zamiast do wypraw (autor 29.12.2026: „Zwiększamy maksymalny poziom Kultywacji do 200, a kolejne jej poziomy od 100ego dają bonus do doświadczenia uzyskiwanego z Profesji (i postaci i samej Profesji)”, „Od 100ego poziomu Kultywacji wzrost jej poziomu spowalnia również”), i ile minut medytacji zajmuje.",
+          "additionalProperties": false,
+          "required": ["level", "minutes"],
+          "properties": { "level": { "type": "integer", "minimum": 2 }, "minutes": { "type": "integer", "minimum": 1 } }
+        },
+        "lastLevelMinutes": { "type": "integer", "minimum": 1, "description": "Ostatni poziom: tyle, co ostatni poziom Profesji (199 × professionMinutes z data/pace.json)." },
         "levelRoundMinutes": { "type": "integer", "minimum": 1 },
         "maxLevel": { "type": "integer", "minimum": 1 },
-        "levelBonus": { "type": "number", "minimum": 0 },
+        "levelBonus": { "type": "number", "minimum": 0, "description": "O tyle więcej XP postaci z wypraw za każdy poziom do turn.level." },
+        "workBonus": { "type": "number", "minimum": 0, "description": "O tyle więcej XP z pracy w Profesjach, postaci i Profesji, za każdy poziom po turn.level." },
         "meditationBonus": { "type": "number", "minimum": 0 }
       }
     },

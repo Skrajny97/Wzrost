@@ -20,7 +20,7 @@ const fresh = { level: 0, xp: 0 };
 const lengths = cultivationMinutes(content);
 const plan = cultivationPlan(levels, fresh, lengths, content);
 const avatarPlan = cultivationPlan(levels, fresh, lengths, content, SHARE);
-const base = { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 1200, avatarShare: SHARE };
+const base = { level: 0, xp: 0, xpToNext: 240, maxLevel: 200, bonus: 0, work: 0, turn: 100, perWork: 0.01, perLevel: 0.01, firstMinutes: 240, lastMinutes: 3980, avatarShare: SHARE };
 const HOUR = 3600000;
 
 describe("the Kultywacja's screen with Awatary", () => {

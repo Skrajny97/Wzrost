@@ -25298,3 +25298,27 @@ Gracz na starszym komputerze widział w Wieżach tylko przełącznik obu wież, 
 1. **Przyczyna.** W oknie węższym niż 1100 px gra ma układ z telefonu, a przy małym ekranie albo powiększonej stronie takie okno jest też niskie (na przykład 911 × 440). Górny pasek zabierał w nim 170 px, a dolny 68, więc „Wejdź” wypadało pod dolnym paskiem. Od 0.8.103, z kafelkami wież, stało jeszcze niżej.
 2. **Teraz** w oknie do 600 px wysokości i od 780 px szerokości paski HP, many i XP stoją obok poziomów i złota, a nie pod nimi. Każdy ekran ma o 52 px więcej miejsca, a „Wejdź” widać bez przewijania od 400 px wysokości. To samo działa na telefonie i tablecie trzymanym poziomo. Zwykły telefon i komputer wyglądają jak dotąd.
 3. **Sprawdzone.** Wieże w sześciu starych wersjach silnika Opery i Chrome (Chromium 99–120) rysują się dobrze (`tools/old-browser.cjs`, `mount-films.yml`, `what: old`, na gałęzi roboczej). Listy blokad reklam (EasyList, EasyPrivacy, polskie, AdGuard) nie ruszają niczego w Wieżach. EasyPrivacy blokowała za to obrazki statystyk, bo leżały w folderze `stats`, więc teraz leżą w `stat-icons`.
+
+## Klucze do Skraju Wszechświata (3818–3821, 29.12.2026, od 0.8.104)
+
+Autor: „Niektórzy mają już Poziom Profesji 160 prawie, więc trzeba zbudować ten moduł z kluczami do Skraju Wszechświata na 180 Poziomie Profesji. Na razie same klucze możemy zrobić w sumie.” Pomysł z 27.12.2026: „Strażnicy Bram przed potyczką będą wymagali danego klucza”, „Będzie trzeba stworzyć kategorię "klucze", które nie będą nigdzie pokazywane, tylko w plecaku, jak już ktoś pierwszy zdobędzie”.
+
+1. **Dziewięć kluczy** (`data/edge.json`, `keys`): po jednym z każdej Profesji od jej 180. poziomu i ostatni z Kultywacji od jej 180. poziomu.
+2. **Klucz to poziom.** Poziomy nigdy nie spadają, więc gra nie zapisuje kluczy osobno, tylko liczy je z poziomów (`keysOf` w `src/engine/edge-keys.js`). Kto wbił poziom wcześniej, ma swój klucz od razu, na obu serwerach tak samo. Klucza nie da się sprzedać, oddać ani zgubić.
+3. **Kto nie ma klucza, ten o nich nie słyszy.** Serwer nie wysyła mu ani nazw, ani kieszeni, a „Co nowego?”, FAQ, samouczki i Encyklopedia o kluczach milczą.
+4. **W plecaku** z pierwszym kluczem dochodzi ostatnia kieszeń, „Klucze”, ze zwykłym kluczem bez ozdób na obrazku (uwaga autora do 3819: „musi mieć osobną ikonkę bez jakichkolwiek ozdobników - zwykły klucz tego samego stylu”). Stuknięcie w klucz otwiera kartę: za co jest, zdanie o nim i „Gdzieś jest brama, do której pasuje.”
+5. **Chwila zdobycia.** System mówi o kluczu w raporcie z pracy albo z medytacji, a nad raportem otwiera się karta klucza. Gdy na ekranie jest inne okno, na przykład podsumowanie wielu prac naraz, karta czeka, aż je zamkniesz.
+6. **Rysunki** z PixelLab, 32 × 32. Pierwszy był Klucz Górnika, a pozostałe powstały na jego wzór (`art/references/keys/mining.png`), żeby wyglądały jak jeden zestaw.
+7. **Na później** zostają bramy, ich Strażnicy i Administrator (rozdział „Skraj Wszechświata: kafelek zawczasu”).
+8. **Kod:** `src/engine/edge-keys.js`, `keysView` w `src/server/characters.js`, `src/client/edge-keys.js`. **Testy:** `test/edge-keys.test.js`, `test/edge-keys-page.test.js`.
+
+## Kultywacja do 200. poziomu (3821, 29.12.2026, od 0.8.104)
+
+Autor w uwadze do 3821-B: „Zwiększamy maksymalny poziom Kultywacji do 200, a kolejne jej poziomy od 100ego dają bonus do doświadczenia uzyskiwanego z Profesji (i postaci i samej Profesji)”, „na 180 poziomie Kultywacji wpada klucz”, „w rankingu Profesji pojawia się też ranking Kultywacji”, „Od 100ego poziomu Kultywacji wzrost jej poziomu spowalnia również”, „Kultywacja powinna móc też być kolejkowana w zleceniach”.
+
+1. **Ile trwa poziom.** Do setnego nic się nie zmienia (od 4 do 20 godzin medytacji). Potem każdy poziom jest dłuższy od poprzedniego o około 28 minut zamiast 10, bez skoku na setnym, a dwusetny trwa 66 godzin i 20 minut, dokładnie tyle, co ostatni poziom Profesji. Do 100. poziomu jest 50 dni medytacji, do 180. 179 dni, a do 200. 231. Dla porównania 180. poziom Profesji to 224 dni pracy (`turn`, `lastLevelMinutes` w `data/balance.json`). Długość dobrałem sam, autorowi podałem ją w czacie.
+2. **Premia.** Do setnego poziomu każdy daje jak dotąd +1% XP postaci z wypraw, razem +100%, i na tym ta premia się kończy. Każdy następny daje +1% XP z pracy w Profesjach, dla postaci i dla Profesji, do +100% na dwusetnym (`workBonus`, liczbę też dobrałem sam). Liczy się także praca Awatarów. Medytacja daje więcej XP postaci z każdym poziomem, jak dotąd.
+3. **Gdzie gra o tym mówi.** Karta Kultywacji i Statystyki pokazują obie premie, raport z pracy mówi „Kultywacja (poziom 150): +50% XP postaci i Profesji z tej pracy.”, a zapowiedź zlecenia od razu liczy więcej.
+4. **Ranking.** Pod „Poziom Profesji” na liście Profesji jest na końcu Kultywacja: postacie z choć jednym jej poziomem, od najwyższego. „Najwyższa” liczy dalej same Profesje.
+5. **Kto stał na 100. poziomie,** idzie od niego dalej. Osiągnięcie „Pełnia” zostaje przy setnym.
+6. **Kod:** `cultivationXpToNext`, `cultivationWorkBonus` w `src/engine/cultivation.js`, `cultivationWork` w `src/server/cultivation.js`, `workGains` w `src/server/professions.js`, `CULTIVATION_ORDER` w `src/server/community.js`. **Testy:** `test/cultivation.test.js`, `test/cultivation-api.test.js`, `test/community.test.js`.

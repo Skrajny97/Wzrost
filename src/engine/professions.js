@@ -14,6 +14,7 @@
 import { levelUpMessages } from './hunt.js';
 import { gainXp, xpPerHour, xpToNext } from './progression.js';
 import { countEvents, createRng } from './rng.js';
+import { keyLines } from './edge-keys.js';
 import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -306,6 +307,7 @@ export function professionLevelLines(profession, before, after, content) {
   return [
     say(texts, 'levelUp', 0, { profession: profession.genitive, level: after.level }),
     ...profession.stats.map((/** @type {string} */ stat) => say(texts, 'statGained', 0, { stat: content.statsById[stat].accusative, bonus: gained })),
+    ...keyLines(profession.id, before.level, after.level, content),
   ];
 }
 

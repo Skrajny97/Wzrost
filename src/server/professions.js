@@ -30,6 +30,7 @@ import {
 import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, loadSettled, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { cultivationWork } from './cultivation.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { professionsOn } from './features.js';
@@ -91,12 +92,18 @@ export function workGains(player, profession, before, minutes, avatar, now) {
   const week = weekFactor(keptWeek(workOf(player, avatar).activity?.options), 'profession-xp');
   const spare = 1 + sideStats(character, computeStats(character, equipped, content()).totals, content()).professionXp;
   const worked = Math.round(minutes * professionShare);
-  const progress = workProfession(profession, before, worked, week * spare);
+  // The levels of the Kultywacja past the hundredth: a share more of the
+  // profession's XP and of the character's (cultivationWork).
+  const meditated = cultivationWork(row);
+  const more = 1 + (meditated?.share ?? 0);
+  const progress = workProfession(profession, before, worked, week * spare * more);
   // The report's XP of the profession (professionProgress) is what the work
   // gave: the Awatar's share too, not the minutes the report counts.
   const after = { ...progress, gained: progress.gained ?? worked };
-  const xp = Math.round(workXp(row.level, minutes, content()) * share);
-  const work = applyWork(character, xp, content());
+  const xp = Math.round(workXp(row.level, minutes, content()) * share * more);
+  const applied = applyWork(character, xp, content());
+  // Every report ends with the work's lines, so the share is told there.
+  const work = meditated ? { ...applied, messages: [say(content().texts, 'cultivationWork', 0, { level: meditated.level, share: Math.round(meditated.share * 1000) / 10 }), ...applied.messages] } : applied;
   // A new level heals fully; otherwise resting simply goes on.
   const levelled = { ...character, level: work.level, xp: work.xp };
   const hp = work.levelled ? playerCombatant({ character: levelled, equipped, name: row.name }, content()).maxHp : null;

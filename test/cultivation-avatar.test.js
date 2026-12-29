@@ -136,7 +136,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(report.minutes, 240);
     assert.deepEqual(report.summary, { xp, levelBefore: LEVEL, levelAfter: expected.level, timePoints: 2 * (expected.level - LEVEL) });
     // Four hours: the Kultywacja's first level, as the character's own.
-    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01 });
+    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01, work: 0 });
     assert.ok(report.system.includes('Kultywacja osiągnęła poziom 1: +1% XP postaci z wypraw i więcej XP postaci z medytacji.'));
     const saved = await row();
     assert.deepEqual([saved.level, saved.xp, saved.cultivation_level, saved.cultivation_xp], [expected.level, expected.xp, 1, 0]);
@@ -262,7 +262,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     const claimed = await as('POST', '/api/avatar/claim', { avatar: 2 });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     assert.deepEqual([claimed.data.report.kind, claimed.data.report.avatar, claimed.data.report.xp], ['cultivation', 2, avatarXp(60)]);
-    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0 });
+    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0, work: 0 });
     const stored = await (await sql("SELECT activity_key, summary FROM reports WHERE kind = 'cultivation'")).first();
     assert.match(stored.activity_key, /:avatar2:/);
     assert.equal(JSON.parse(stored.summary).avatar, 2);

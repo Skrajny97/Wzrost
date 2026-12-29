@@ -122,17 +122,22 @@ export const cultivationKept = (rate, minutes, share = 1) => Math.round(cultivat
 
 /**
  * The Kultywacja's own XP from a level to the next, a point a minute of
- * meditation (the author's 1248 B): `firstLevelMinutes` for the first level,
- * evenly more for each next one, up to `lastLevelMinutes` for the last (from
- * level maxLevel − 1), each rounded to `levelRoundMinutes`; 0 at the top.
+ * meditation: `firstLevelMinutes` for the first level, evenly more for each
+ * next one up to `turn.minutes` for the one that brings `turn.level`, the
+ * hundredth (the author's 1248 B), and from there on a longer step a level, up
+ * to `lastLevelMinutes` for the last, as long as the last of a Profesja (the
+ * author, 29.12.2026: „Zwiększamy maksymalny poziom Kultywacji do 200”, „Od
+ * 100ego poziomu Kultywacji wzrost jej poziomu spowalnia również”); each
+ * rounded to `levelRoundMinutes`, 0 at the top.
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
 export function cultivationXpToNext(level, content) {
-  const { firstLevelMinutes: first, lastLevelMinutes: last, levelRoundMinutes: step, maxLevel } = content.balance.cultivation;
+  const { firstLevelMinutes: first, turn, lastLevelMinutes: last, levelRoundMinutes: step, maxLevel } = content.balance.cultivation;
   if (level >= maxLevel) return 0;
-  const minutes = first + ((last - first) * Math.max(0, level)) / Math.max(1, maxLevel - 1);
+  const past = level - (turn.level - 1);
+  const minutes = past <= 0 ? first + ((turn.minutes - first) * Math.max(0, level)) / (turn.level - 1) : turn.minutes + ((last - turn.minutes) * past) / (maxLevel - turn.level);
   return step * Math.round(minutes / step);
 }
 
@@ -154,12 +159,24 @@ export function cultivationProgress(progress, minutes, content) {
 }
 
 /**
- * The share more character XP explorations give at a Kultywacja level.
+ * The share more character XP explorations give at a Kultywacja level: more
+ * with each up to `turn.level`.
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
-export const cultivationBonus = (level, content) => Math.max(0, level) * content.balance.cultivation.levelBonus;
+export const cultivationBonus = (level, content) => Math.min(content.balance.cultivation.turn.level, Math.max(0, level)) * content.balance.cultivation.levelBonus;
+
+/**
+ * The share more XP a profession's work gives at a Kultywacja level, the
+ * character's and the profession's own: more with each past `turn.level` (the
+ * author, 29.12.2026: „kolejne jej poziomy od 100ego dają bonus do
+ * doświadczenia uzyskiwanego z Profesji (i postaci i samej Profesji)”).
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const cultivationWorkBonus = (level, content) => Math.max(0, level - content.balance.cultivation.turn.level) * content.balance.cultivation.workBonus;
 
 /**
  * The hours of meditation from level 0 to a Kultywacja level.

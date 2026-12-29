@@ -54,7 +54,7 @@ describe('Kultywacja', () => {
   test("the card plans each length, 10 minutes to 8 hours as a profession's work, up to the class level, with the Kultywacja at level 0", async () => {
     const { data } = await as('mnich', 'GET', '/api/character');
     const { plan, ...own } = data.character.cultivation;
-    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 1200 });
+    assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 200, bonus: 0, work: 0, turn: 100, perWork: 0.01, perLevel: 0.01, firstMinutes: 240, lastMinutes: 3980 });
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
     assert.equal(plan.factor, content.balance.cultivation.xpFactor);
@@ -128,11 +128,11 @@ describe('Kultywacja', () => {
     const claimed = await as('rowny', 'POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     assert.equal(claimed.data.report.xp, 0);
-    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0 });
+    assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0, work: 0 });
     const after = await row('Rowny');
     assert.deepEqual([after.level, after.xp, after.cultivation_level, after.cultivation_xp], [before.level, before.xp, 0, 60]);
     // The Kultywacja at its top and the levels equal: nothing to gain.
-    await (await sql('UPDATE characters SET cultivation_level = 100, cultivation_xp = 0 WHERE name = ?', 'Rowny')).run();
+    await (await sql('UPDATE characters SET cultivation_level = 200, cultivation_xp = 0 WHERE name = ?', 'Rowny')).run();
     assert.equal((await as('rowny', 'GET', '/api/character')).data.character.cultivation.plan.possible, false);
     answer = await meditate('rowny', 60);
     assert.equal(answer.status, 409);
@@ -185,7 +185,7 @@ describe('Kultywacja', () => {
     assert.ok(report.system.length > 0);
     // 4 hours: the Kultywacja's first level, +1% XP from explorations and
     // more from meditation, with no percent of its own (#381).
-    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01 });
+    assert.deepEqual(report.cultivation, { xp: 240, levelBefore: 0, levelAfter: 1, bonus: 0.01, work: 0 });
     assert.ok(report.system.includes('Kultywacja osiągnęła poziom 1: +1% XP postaci z wypraw i więcej XP postaci z medytacji.'));
     assert.deepEqual([character.cultivation.level, character.cultivation.xp, character.cultivation.bonus], [1, 0, 0.01]);
     const after = await row('Mnich');
@@ -312,6 +312,35 @@ describe('Kultywacja', () => {
     assert.equal(went.status, 201, JSON.stringify(went.data).slice(0, 400));
     assert.deepEqual(went.data.went, ['Mnich']);
     assert.equal((await activity('Mnich')).kind, 'cultivation');
+  });
+
+  test("past the hundredth level a work gives the profession and the character more XP, and its report says so; the explorations' bonus stays at +100%", async () => {
+    const work = async (level) => {
+      await (await sql(`UPDATE characters SET cultivation_level = ?, cultivation_xp = 0, level = ${LEVEL}, xp = 0, professions = '{"herbalism":{"level":60,"xp":0}}' WHERE name = ?`, level, 'Mnich')).run();
+      const { data } = await as('mnich', 'GET', '/api/character');
+      const { bonus, work: share } = data.character.cultivation;
+      assert.equal((await as('mnich', 'POST', '/api/professions/gather', { herbs: ['nettle'], minutes: 60 })).status, 201);
+      await end('Mnich');
+      const claimed = await as('mnich', 'POST', '/api/hunts/claim');
+      assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
+      const { report } = claimed.data;
+      return { bonus, share, planned: data.character.professions.xpShare, xp: report.summary.xp, profession: report.profession.xp, said: report.system.filter((line) => line.startsWith('Kultywacja')) };
+    };
+    const [at100, at150] = [await work(100), await work(150)];
+    assert.deepEqual([at100.bonus, at100.share, at100.profession, at100.said], [1, 0, 60, []]);
+    assert.deepEqual([at150.bonus, at150.share, at150.profession, at150.said], [1, 0.5, 90, ['Kultywacja (poziom 150): +50% XP postaci i Profesji z tej pracy.']]);
+    assert.equal(at150.planned, at100.planned * 1.5);
+    assert.ok(Math.abs(at150.xp - at100.xp * 1.5) <= 1, `${at100.xp} ${at150.xp}`);
+  });
+
+  test('a level past the hundredth is told by what it adds to the works', async () => {
+    await (await sql('UPDATE characters SET cultivation_level = 100, cultivation_xp = ? WHERE name = ?', 1230 - 10, 'Mnich')).run();
+    await meditate('mnich', 60);
+    await end('Mnich');
+    const { report, character } = (await as('mnich', 'POST', '/api/hunts/claim')).data;
+    assert.deepEqual(report.cultivation, { xp: 60, levelBefore: 100, levelAfter: 101, bonus: 1, work: 0.01 });
+    assert.ok(report.system.includes('Kultywacja osiągnęła poziom 101: +1% XP z pracy w Profesjach i więcej XP postaci z medytacji.'), JSON.stringify(report.system));
+    assert.deepEqual([character.cultivation.level, character.cultivation.xp], [101, 50]);
   });
 
   test('its end is told on the phone, leading to its tab of the Walka', () => {
