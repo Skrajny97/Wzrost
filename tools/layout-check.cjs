@@ -730,10 +730,25 @@ const SHEETS = {
   // on a computer the side column's chat stands beside the Czat's screen.
   // Then, that sheet closed, the Ustawienia czatu from the gear by the
   // Czat's title, with every option of the chat, the hidden characters'
-  // list the last (#355, #356).
+  // list the last (#355, #356). Then "Do oferty" behind the pouch in the
+  // Wymiana (offer-window.js, 29.12.2026): the item of the longest name
+  // marked, on its plate in the bar, and its card from there; the pocket of
+  // the materials, a stack's card with how many pieces to show, and both
+  // marked, back in the window. In a sweep of a computer's sizes the window
+  // closes with the side column, and its later steps are left (`when`).
   '#/czat': [
     { name: 'przypięta wiadomość', tap: '.chat-pin-open', script: true, ready: '.chat-pin-by', words: true },
     { name: 'Ustawienia czatu', anew: true, tap: '.chat-settings-button', script: true, ready: '.chat-settings .chat-settings-list', words: true },
+    { name: said('Wymiana'), anew: true, within: '#screen', tap: '#screen .chat-tab[data-channel="trade"]', script: true, ready: '.chat-attach:not(.chat-link-add, [hidden])' },
+    { name: said('Do oferty'), tap: '#screen .chat-attach:not(.chat-link-add)', script: true, ready: '.chat-offer .bag-grid .slot', words: true },
+    ...[
+      { name: 'zaznaczony', tap: '#sheet .bag-grid .slot', script: true, ready: '.mark-name .name-button', words: true },
+      { name: 'karta przedmiotu', tap: '#sheet .mark-name .name-button', ready: '.item-properties', words: true },
+      { name: said('Wróć do listy'), tap: '#sheet .sheet-actions .button:last-child', ready: '.chat-offer' },
+      { name: said('Materiały'), tap: `#sheet ${pocket('Materiały').tap}`, script: true, ready: '.bag-pocket[aria-pressed="true"]:not(:first-child)', words: true },
+      { name: 'karta materiału', tap: '#sheet .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
+      { name: 'oba zaznaczone', tap: '#sheet .sheet-actions .button--system', ready: '.mark-name + .mark-name', words: true },
+    ].map((step) => ({ ...step, when: '#sheet[open]' })),
   ],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],

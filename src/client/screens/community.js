@@ -20,8 +20,10 @@
 // (profile.js), and its × closes it until a newer message comes. In the
 // Wymiana a message can show up to three items of the bag and up to five
 // kinds of materials, minerals, herbs, potions and camp resources, each with
-// its number of pieces (goods.js), picked under the line to write in, for
-// offers made in words; a tap on one shows its card.
+// its number of pieces (goods.js), for offers made in words: picked in a
+// window behind the pouch by the line to write in (../offer-window.js), they
+// wait over the line till the message goes; a tap on one in a message shows
+// its card.
 // The newest messages are at the bottom, over the line to
 // write in. While the chat
 // is open and the page is in front, it asks for new messages every few
@@ -94,10 +96,11 @@ import { recrest } from '../crest.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
-import { GOODS_KINDS, goodsArt, goodsHeading, goodsKindName, ownedCount, ownedGoods } from '../goods.js';
+import { goodsArt, goodsKindName, ownedCount } from '../goods.js';
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
 import { faqMarks, linkedText, namesFaq } from '../links.js';
 import { inIosApp } from '../native-app.js';
+import { openOfferWindow } from '../offer-window.js';
 import { askTranslation, translationWords } from '../translation.js';
 import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
@@ -109,7 +112,7 @@ import { OWN_SERVER, serverHere } from '../server.js';
 // [/Autorski Wgląd]
 import { call, isUnlocked, state } from '../state.js';
 import { chatRole, closeSheet, confirmAction, framedName, messageStamp, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
-import { bagSortRow, itemDetails, itemSummary, sortedTiles } from './character.js';
+import { itemDetails, itemSummary } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
 import { mountParty } from './party.js';
@@ -834,160 +837,20 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     attachedList.hidden = attached.length === 0 && goods.length === 0;
   }
 
-  // What the next message shows, in a sheet of two tabs: up to
-  // chat.itemsMax items of the bag, and up to chat.stacksMax kinds of goods,
-  // each with as many pieces as the player types, all it has to start with.
+  // What the next message shows, picked in a window of its own (offer-window.js).
   function pickOffer() {
-    const bag = state.character.bag ?? [];
-    const owned = ownedGoods(state.character);
-    const keyOf = (good) => `${good.kind} ${good.id}`;
-    const picked = new Set(attached.map((item) => item.id).filter((id) => bag.some((item) => item.id === id)));
-    // The goods chosen, by kind and id, with the pieces to show: those
-    // picked before, at most as many as the character has now.
-    const chosen = new Map(
-      goods.flatMap((good) => {
-        const have = owned.find((one) => keyOf(one) === keyOf(good));
-        return have ? [[keyOf(good), Math.min(good.count, have.count)]] : [];
-      }),
-    );
-    let tab = picked.size === 0 && chosen.size > 0 ? 'goods' : 'items';
-    const tabs = h('div', { class: 'segmented chat-offer-tabs', role: 'group', 'aria-label': t('Co pokaże wiadomość') });
-    const body = h('div', { class: 'chat-offer-body' });
-    const tabButton = (id, label) =>
-      h('button', {
-        type: 'button',
-        class: 'segmented-option',
-        'aria-pressed': String(tab === id),
-        text: label,
-        onClick: () => {
-          tab = id;
-          draw();
+    const { hash } = location;
+    openOfferWindow(
+      { items: attached, goods },
+      {
+        // The computer's side column outlives the screen beside it.
+        still: () => !gone && location.hash === hash,
+        onDone: (offer) => {
+          ({ items: attached, goods } = offer);
+          renderAttached();
+          text.focus();
         },
-      });
-    const itemRow = (item) => {
-      const row = h(
-        'button',
-        {
-          type: 'button',
-          class: 'item-row trade-pick',
-          'aria-pressed': String(picked.has(item.id)),
-          onClick: () => {
-            if (picked.has(item.id)) picked.delete(item.id);
-            else if (picked.size >= chat.itemsMax) {
-              toast(t('Jedna wiadomość pokaże najwyżej {count} przedmioty.', { count: chat.itemsMax }));
-              return;
-            } else picked.add(item.id);
-            draw();
-          },
-        },
-        itemSummary(item),
-        h('span', { class: 'trade-pick-mark', 'aria-hidden': 'true' }, icon('check', { size: 18 })),
-      );
-      return h('li', {}, row);
-    };
-    // A good: a tap picks it or leaves it out; picked, its number of pieces.
-    const goodRow = (good) => {
-      const key = keyOf(good);
-      const on = chosen.has(key);
-      const id = `chat-good-${good.kind}-${good.id.replace(/[^\w-]/g, '-')}`;
-      const input = h('input', {
-        type: 'number',
-        id,
-        class: 'trade-number',
-        min: '1',
-        max: String(good.count),
-        step: '1',
-        inputmode: 'numeric',
-        value: String(chosen.get(key) ?? good.count),
-        onInput: () => {
-          const value = Number(input.value);
-          if (Number.isInteger(value) && value >= 1) chosen.set(key, Math.min(value, good.count));
-        },
-      });
-      return h(
-        'li',
-        { class: 'chat-good-pick' },
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'item-row trade-pick chat-good-row',
-            'aria-pressed': String(on),
-            onClick: () => {
-              if (on) chosen.delete(key);
-              else if (chosen.size >= chat.stacksMax) {
-                toast(t('Jedna wiadomość pokaże najwyżej {count} rodzajów materiałów.', { count: chat.stacksMax }));
-                return;
-              } else chosen.set(key, good.count);
-              draw();
-            },
-          },
-          h('span', { class: 'potion-pick-art' }, goodsArt(good, 20)),
-          h('span', { class: 'trade-stack-name', vars: good.color ? { '--rarity': good.color } : {}, text: good.name }),
-          h('span', { class: 'muted trade-stack-count', text: `×${formatNumber(good.count)}` }),
-          h('span', { class: 'trade-pick-mark', 'aria-hidden': 'true' }, icon('check', { size: 18 })),
-        ),
-        on &&
-          h(
-            'div',
-            { class: 'trade-field chat-good-amount' },
-            h('label', { for: id, class: 'trade-field-label', text: t('Ile sztuk pokazać') }),
-            input,
-            h('span', { class: 'muted trade-field-most', text: t('z {max}', { max: formatNumber(good.count) }) }),
-          ),
-      );
-    };
-    function draw() {
-      fill(
-        tabs,
-        tabButton('items', picked.size > 0 ? t('Przedmioty ({count})', { count: picked.size }) : t('Przedmioty')),
-        tabButton('goods', chosen.size > 0 ? t('Materiały ({count})', { count: chosen.size }) : t('Materiały')),
-      );
-      if (tab === 'items') {
-        fill(
-          body,
-          bag.length === 0
-            ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie pokażesz.') })
-            : [h('p', { class: 'muted', text: t('Wybrane: {count} z {max}.', { count: picked.size, max: chat.itemsMax }) }), bag.length > 1 && bagSortRow('items', draw), h('ul', { class: 'item-list' }, sortedTiles('items', bag, itemRow))],
-        );
-        return;
-      }
-      fill(
-        body,
-        owned.length === 0
-          ? h('p', { class: 'muted', text: t('Nie masz materiałów, minerałów, ziół, mikstur ani zasobów obozu.') })
-          : [
-              h('p', { class: 'muted', text: t('Wybrane: {count} z {max}.', { count: chosen.size, max: chat.stacksMax }) }),
-              GOODS_KINDS.map((kind) => {
-                const ofKind = owned.filter((good) => good.kind === kind);
-                return ofKind.length > 0 && [h('h3', { class: 'profile-section', text: goodsHeading(kind) }), h('ul', { class: 'item-list chat-goods' }, ofKind.map(goodRow))];
-              }),
-            ],
-      );
-    }
-    draw();
-    openSheet(
-      h('h2', { class: 'sheet-title chat-sheet', text: t('Do oferty') }),
-      h('p', { class: 'sheet-text', text: t('Wiadomość pokaże je wszystkim w Wymianie, tak jak wyglądają teraz. Wszystko zostaje u Ciebie.') }),
-      tabs,
-      body,
-      h(
-        'div',
-        { class: 'sheet-actions' },
-        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: t('Gotowe'),
-          onClick: () => {
-            attached = bag.filter((item) => picked.has(item.id));
-            goods = owned.filter((good) => chosen.has(keyOf(good))).map((good) => ({ ...good, count: chosen.get(keyOf(good)) }));
-            closeSheet();
-            renderAttached();
-            text.focus();
-          },
-        }),
-      ),
+      },
     );
   }
 

@@ -8,7 +8,9 @@
 // - the Skrzynia Gildii (guild-chest.js): "Weź zaznaczone" and "Włóż zaznaczone";
 // - the Stół rozbiórki (craft-table.js): "Przerób zaznaczone" of the materials, and the
 //   bar's frame alone around "Rozbierz kilka" (salvagePicker, screens/character.js);
-// - the Plecak (screens/character.js): "Zaznacz do sprzedaży", with the gold on the button.
+// - the Plecak (screens/character.js): "Zaznacz do sprzedaży", with the gold on the button;
+// - the chat's "Do oferty" (offer-window.js), in a window: what a message in the Wymiana
+//   shows, items and goods together, so many of each at the most.
 //
 // The words of the bar stand in its middle and its two buttons in one row under them (the
 // author, 28.12.2026, on 3791: „Jakoś niewyśrodkowane wydaje się to zaznaczanie jeśli chodzi
@@ -39,23 +41,32 @@ export const markOf = (marked, key, onChange) => ({
 
 /**
  * The names of what is marked, in the bar: each whole on its line where the bar is wide
- * enough for it, with its comma.
+ * enough for it, with its comma, but for one on a plate of its own (a button, as in the
+ * chat's "Do oferty", offer-window.js).
  * @param {(string | HTMLElement)[]} names
  */
-export const nameList = (names) => names.map((name, at) => [h('span', { class: 'mark-name' }, name, at < names.length - 1 && ','), at < names.length - 1 && ' ']);
+export const nameList = (names) =>
+  names.map((name, at) => {
+    const more = at < names.length - 1;
+    const plate = typeof name !== 'string' && name.matches('button');
+    return [h('span', { class: 'mark-name' }, name, more && !plate && ','), more && ' '];
+  });
+
+const howMany = (/** @type {number} */ count) => (count > 0 ? t('Zaznaczone: {count}', { count: formatNumber(count) }) : t('Nic jeszcze nie zaznaczono.'));
 
 /**
  * The bar: `sum` and `names` it fills by update(), `more` under them as the screen gives
  * it, and `go`, the button that does it.
- * @param {{ names: () => string[], go: HTMLElement, goText: (count: number) => string, onCancel: () => void, more?: unknown }} options
- *   `names`: of the marked things, in their order; `goText`: the button's words for as many.
+ * @param {{ names: () => (string | HTMLElement)[], go: HTMLElement, goText: (count: number) => string, onCancel: () => void, more?: unknown, sumText?: (count: number) => string }} options
+ *   `names`: of the marked things, in their order; `goText`: the button's words for as many;
+ *   `sumText`: other words of how many are marked, as where only so many may be.
  */
-export function markBar({ names, go, goText, onCancel, more = null }) {
+export function markBar({ names, go, goText, onCancel, more = null, sumText = howMany }) {
   const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
   const line = h('p', { class: 'mark-names' });
   const update = () => {
     const marked = names();
-    sum.textContent = marked.length > 0 ? t('Zaznaczone: {count}', { count: formatNumber(marked.length) }) : t('Nic jeszcze nie zaznaczono.');
+    sum.textContent = sumText(marked.length);
     fill(line, nameList(marked));
     go.textContent = goText(marked.length);
     /** @type {HTMLButtonElement} */ (go).disabled = marked.length === 0;
