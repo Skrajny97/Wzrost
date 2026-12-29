@@ -46,7 +46,7 @@ import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.j
 import { classArt } from '../class-art.js';
 import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
-import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, jobOf, nextRow, queueFull, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, nextRow, queueFull, queueNote, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
 import { choiceList } from '../choice-list.js';
@@ -809,17 +809,6 @@ export function mountProfessions(container, { params, navigate }) {
     };
   }
 
-  // What becomes of a work given to a busy worker, for the note under the
-  // choice; nothing for a free one.
-  function queueNote(number) {
-    const worker = workerState(number);
-    if (!worker.queued) return '';
-    const last = worker.waiting.at(-1) ?? worker.running;
-    const busy = number === 0 ? t('Postać pracuje.') : t('Awatar pracuje.');
-    if (worker.endsAt === null) return t('Kolejka stoi. To zlecenie poczeka w niej, aż ją wznowisz.');
-    return `${busy} ${t('To zlecenie ruszy o {at}, {after}.', { at: timeFormat.format(new Date(worker.endsAt)), after: t(jobOf(last).after) })}`;
-  }
-
   // Test mode only: one button that ends the work of `kind` at once.
   function testTools(character, kind, text) {
     const going = [character.activity, character.professions.avatar.activity, character.professions.avatar.second?.activity].some((work) => work?.kind === kind && !activityFinished(work));
@@ -864,14 +853,14 @@ export function mountProfessions(container, { params, navigate }) {
       text: endedCount() > 1 ? t('Odbierz wszystko') : t('Odbierz raport'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          // With more to collect, all of it at once, with one mini-game
-          // (work-queue.js, 3141 A).
-          if (endedCount() > 1) {
+          const professions = state.character?.professions;
+          const work = avatar === 2 ? professions?.avatar?.second?.activity : avatar ? professions?.avatar?.activity : state.character?.activity;
+          // With more to collect, or one whose queue has gone on to the next,
+          // all of it at once, with one mini-game (work-queue.js, 3141 A).
+          if (endedCount() > 1 || !activityFinished(work)) {
             await collectAll(navigate);
             return;
           }
-          const professions = state.character?.professions;
-          const work = avatar === 2 ? professions?.avatar?.second?.activity : avatar ? professions?.avatar?.activity : state.character?.activity;
           const played = await playMinigame(work, avatar);
           const body = { ...(avatar === 2 && { avatar: 2 }), ...(played && { minigame: played }) };
           const { report } = await call('POST', avatar ? '/api/avatar/claim' : '/api/hunts/claim', Object.keys(body).length > 0 ? body : undefined);

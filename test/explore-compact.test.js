@@ -163,6 +163,33 @@ describe('a place on the condensed screens', () => {
     assert.deepEqual(await strips({}, null), [[], 0]);
   });
 
+  // The author, 29.12.2026, on the trip's own screen: „O co chodzi z tym paskiem z nazwą
+  // gracza”. The strip had the character's name in place of the target's.
+  test('on the exploration under way the strip tells the target, not the character', async () => {
+    state.content = { ...state.content, exploreCompact: true, unlocks: [] };
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const now = Date.now();
+    const activity = { kind: 'hunt', id: 7, areaId: area.id, areaName: area.name, minutes: 30, startedAt: now - 60000, endsAt: now + 29 * 60000 };
+    const poster = { monsterId: 'boar', areaId: area.id, label: 'List gończy', name: 'Stary Odyniec', note: 'Szukaj na Skraju.', beaten: false };
+    const strip = async (wanted) => {
+      state.character = { ...character(61), activity, wanted };
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params: {}, navigate() {} });
+      await settled();
+      const found = screen.find((node) => node.classList.contains('wanted-strip')).map((node) => [node.textContent, node.find((one) => one.tagName === 'IMG').length, node.getAttribute('href')]);
+      assert.equal(screen.find((node) => node.classList.contains('ex-time')).length, 1);
+      view.unmount?.();
+      screen.remove();
+      return found;
+    };
+    assert.deepEqual(await strip(poster), [['List gończyStary OdyniecSzukaj na Skraju.', 1, null]]);
+    assert.deepEqual(await strip({ ...poster, beaten: true }), [['List gończyStary OdyniecSzukaj na Skraju.', 1, '#/osada/board/wanted']]);
+    // Another place's poster, or none, has no strip here.
+    assert.deepEqual(await strip({ ...poster, areaId: 'elsewhere' }), []);
+    assert.deepEqual(await strip(null), []);
+  });
+
   // What the chance is of (the author, 22.12.2026: „Po prostu powinno liczyć
   // zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”), what
   // "Unikaj" brings it down to, and the poster in hand for the place.

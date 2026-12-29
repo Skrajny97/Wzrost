@@ -23,6 +23,12 @@
 // meditation gives (its share of the character XP); one meditates at a
 // time (meditationOf in state.js), and an Awatar's meditation shows here
 // under its name, with its claim, "Przewiń" and "Przerwij" as its work's.
+// Since 29.12.2026 a Kultywacja may be an order of a queue (work-queue.js;
+// DECISIONS.md, „Kultywacja w kolejce zleceń”): one at a work, or meditating
+// already, takes the next one behind it with „Dodaj do kolejki”, as on the
+// screens of the professions, so the choice stays under a Kultywacja under
+// way. The queue's window (screens/work-queue.js) asks for the time with the
+// same words of what it gives (cultivationGains).
 
 import { combatHeading } from './combat-modes.js';
 import { fill, growBar, h, setTimer } from './dom.js';
@@ -32,15 +38,18 @@ import { simpleMode } from './power.js';
 import { loopScene } from './scenes.js';
 import { DOING, activityFinished, call, isUnlocked, meditationOf, reportCache, serverNow, state, unlockInfo } from './state.js';
 import { skipControl } from './time.js';
-import { confirmAction, howItWorks, systemLink, systemPanel, withButton } from './ui.js';
+import { howItWorks, systemLink, systemPanel, toast, withButton } from './ui.js';
+import { JOBS, collectAll, endedCount, endedOf, meditatorOf, minutesLeftFor, nextRow, queueFull, queueHash, queueNote, sendWork, stopButton, workerAvatar, workerState, workersOf } from './work-queue.js';
 
 export const CULTIVATION_HASH = '#/kultywacja';
 const WALKA = '#/walka';
 // The length last chosen for a Kultywacja on this device.
 const CHOICE_KEY = 'wzrost.cultivation-choice';
 // Who meditated last on this device: character, avatar or avatar2, as the
-// Profesje keep who works (screens/professions.js).
+// Profesje keep who works (screens/professions.js), by their numbers in the
+// queues (work-queue.js).
 const WORKER_KEY = 'wzrost.cultivation-worker';
+const CULTIVATORS = ['character', 'avatar', 'avatar2'];
 
 function loadChoice() {
   try {
@@ -148,7 +157,7 @@ function levelsList(character, plan) {
   const rows = [
     [t('Poziom postaci'), formatNumber(character.level)],
     [t('Poziom klasy'), formatNumber(character.classLevel)],
-    plan?.open && [t('Do poziomu klasy'), t('{xp} XP', { xp: formatNumber(plan.cap) })],
+    plan?.open && !plan.from && [t('Do poziomu klasy'), t('{xp} XP', { xp: formatNumber(plan.cap) })],
   ].filter(Boolean);
   return h(
     'dl',
@@ -184,6 +193,7 @@ const about = (view, plan) => {
     }),
     view.avatarShare !== undefined && t('Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.'),
     view.avatarShare !== undefined && avatarGives(view.avatarShare),
+    state.character.professions?.queue && t('Kultywację możesz też dodać do kolejki zleceń, nawet kilka razy z rzędu. Ruszy sama, gdy skończy się poprzednia praca, i dopiero wtedy gra policzy, ile da.'),
     t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
   ].filter(Boolean);
   return simpleMode()
@@ -191,42 +201,119 @@ const about = (view, plan) => {
     : howItWorks(lead, rest);
 };
 
+// What one of them (its number in the queues) would get of each length, now or
+// after the Kultywacje it has already: the character's plan or an Awatar's.
+export const cultivationPlanOf = (number, character = state.character) => (number === 0 ? character.cultivation?.plan : character.cultivation?.avatarPlan) ?? null;
+
+// The lengths one of them has room for: every one now, and behind its work
+// those that the hours of its queue still hold.
+const lengthsFor = (number, character) => {
+  const left = minutesLeftFor(number, JOBS.find((job) => job.id === 'cultivation'), character);
+  return (cultivationPlanOf(number, character)?.lengths ?? []).map((length) => length.minutes).filter((minutes) => minutes <= left);
+};
+
+// Whether one of them may take a Kultywacja, now or behind its work into its
+// queue: nobody but the one that has one already; and whether there is room
+// for the shortest one.
+export const mayMeditate = (number, character = state.character) => Boolean(cultivationPlanOf(number, character)) && [null, number].includes(meditatorOf(character)) && workerState(number, character).takes;
+const takesCultivation = (number, character) => mayMeditate(number, character) && lengthsFor(number, character).length > 0;
+
+// Why the others cannot meditate while `number`, called `name`, has a Kultywacja.
+function othersWait(number, name, character) {
+  const { running, waiting } = workerState(number, character);
+  return [running, ...waiting].some((work) => work?.kind === 'cultivation')
+    ? t('{name} ma już Kultywację. Dopóki jej nie skończy, nikt inny nie może medytować.', { name })
+    : t('{name} czeka na odbiór raportu.', { name });
+}
+
+// The length to begin with, in minutes: the one chosen last on this device,
+// else the shortest that catches the class up, else the longest.
+export function startLength(plan) {
+  const allowed = plan.lengths.map((length) => length.minutes);
+  const chosen = loadChoice();
+  return allowed.includes(chosen) ? chosen : ((plan.open && allowed.find((minutes) => minutes >= plan.minutes)) || allowed.at(-1));
+}
+export const keepLength = (minutes) => saveChoice(minutes);
+
+// What a length of a plan gives, under its slider here and in the queue's
+// window: the character's XP up to the class's level, the Kultywacja's own XP,
+// and how long is enough to catch the class up. After other Kultywacje, not
+// claimed yet, it counts on from what they give (`from`).
+export function cultivationGains(plan, minutes, character = state.character) {
+  const length = plan.lengths.find((one) => one.minutes === minutes);
+  const from = plan.from ?? { level: character.level, cultivationLevel: character.cultivation.level };
+  const longest = plan.lengths.at(-1).minutes;
+  const caught = plan.open && length.xp >= plan.cap;
+  // Those before it bring the character to its class by themselves.
+  const sooner = !plan.open && character.level < character.classLevel;
+  const gain = plan.open
+    ? `${t('XP postaci: +{xp}', { xp: formatNumber(length.xp) })}${newLevels(from.level, length.level)}`
+    : sooner
+      ? t('XP postaci: +0, bo wcześniejsza Kultywacja wystarczy, żeby dogonić klasę')
+      : t('XP postaci: +0, bo postać dogoniła klasę');
+  const grow =
+    length.cultivationXp > 0 ? `${t('Kultywacja: +{xp} XP', { xp: formatNumber(length.cultivationXp) })}${newLevels(from.cultivationLevel, length.cultivationLevel)}` : t('Kultywacja: najwyższy poziom');
+  // How long is enough to catch the class up, and that a longer one gives no
+  // more character XP.
+  const note = sooner
+    ? t('Twoja postać dogoni klasę już po wcześniejszej Kultywacji. Ta rozwinie tylko poziom Kultywacji.')
+    : !plan.open
+      ? t('Twoja postać dogoniła klasę (poziom {level}): medytacja rozwija teraz tylko poziom Kultywacji.', { level: character.classLevel })
+      : caught
+        ? length.minutes > plan.minutes
+          ? t('Twoja postać dogoni klasę. Wystarczy {time}: dłuższa Kultywacja nie da więcej XP postaci.', { time: formatMinutes(plan.minutes) })
+          : t('Twoja postać dogoni klasę.')
+        : plan.minutes <= longest
+          ? t('Wystarczy {time}, żeby Twoja postać dogoniła klasę.', { time: formatMinutes(plan.minutes) })
+          : t('Twoja postać dogoni klasę po {time} Kultywacji.', { time: formatMinutes(plan.minutes) });
+  return [
+    h(
+      'div',
+      { class: 'cultivation-gains' },
+      h('p', { class: 'cultivation-gains-title', text: t('Zdobędziesz:') }),
+      h('p', { class: `cultivation-gain${caught ? ' cultivation-gain--caught' : ''}`, text: gain }),
+      h('p', { class: 'cultivation-gain cultivation-gain--level', text: grow }),
+    ),
+    h('p', { class: 'muted cultivation-note', text: note }),
+  ];
+}
+
+// Under the choice of the time in the queue's window: the Kultywacja's level
+// and how it works, as a profession's.
+export const cultivationFoot = (plan, view = state.character.cultivation) => h('section', { class: 'card cultivation-card' }, levelCard(view), about(view, plan));
+
 // The length with a slider over its lengths, 10 minutes to 8 hours as a
-// profession's work has (cultivationMinutes), what the one chosen gives (the
-// character's XP up to the class's level, and the Kultywacja's own XP), and
+// profession's work has (cultivationMinutes), what the one chosen gives, and
 // "Medytuj". With an Awatar Systemu bought, „Kto medytuje” over it, as the
 // Profesje's „Kto pracuje” (1070.4): the character or an Awatar, each while
-// free (the last choice remembered), with the notes on who is busy and on
-// an Awatar's share; the length then gives what the chosen one's plan says
-// (`avatarPlan` for an Awatar's, 26.11.2026).
-function picker(character, view) {
+// it takes one (the last choice remembered), first those free now, and with
+// none free the one whose queue gets to it the soonest, with „Dodaj do
+// kolejki”; under them why the others cannot and an Awatar's share. The
+// length then gives what the chosen one's plan says (`avatarPlan` for an
+// Awatar's, 26.11.2026).
+function picker(character) {
   const avatar = character.professions?.avatar?.owned ? character.professions.avatar : null;
   const second = avatar?.second?.owned ? avatar.second : null;
   // With two Awatary the options and the notes name them shortly, as on the
   // Profesje; with one, by its whole name.
   const names = second ? { avatar: t('Awatar'), avatar2: t('Drugi Awatar') } : { avatar: avatar?.name };
-  const free = {
-    character: Boolean(view.plan),
-    avatar: Boolean(view.avatarPlan && avatar && !avatar.activity),
-    avatar2: Boolean(view.avatarPlan && second && !second.activity),
-  };
   const options = [['character', t('Postać')], ...(avatar ? [['avatar', names.avatar]] : []), ...(second ? [['avatar2', names.avatar2]] : [])];
+  const numberOf = (id) => CULTIVATORS.indexOf(id);
+  const states = Object.fromEntries(options.map(([id]) => [id, workerState(numberOf(id), character)]));
+  const takes = Object.fromEntries(options.map(([id]) => [id, takesCultivation(numberOf(id), character)]));
+  const able = CULTIVATORS.filter((id) => takes[id]);
+  const free = able.filter((id) => !states[id].queued);
+  const from = free.length > 0 ? free : [...able].sort((a, b) => (states[a].endsAt ?? Infinity) - (states[b].endsAt ?? Infinity));
   const remembered = loadWorker();
-  let worker = options.some(([id]) => id === remembered) && free[remembered] ? remembered : (options.find(([id]) => free[id])?.[0] ?? 'character');
-  const planOf = () => (worker === 'character' ? view.plan : view.avatarPlan);
-  let plan = planOf();
-  const allowed = plan.lengths.map((length) => length.minutes);
-  const longest = allowed.at(-1);
-  // The length chosen last, else the shortest that catches the class up,
-  // else the longest.
-  const kept = allowed.indexOf(loadChoice());
-  const enough = plan.open ? allowed.findIndex((minutes) => minutes >= plan.minutes) : -1;
-  let index = kept >= 0 ? kept : enough >= 0 ? enough : allowed.length - 1;
+  let worker = from.includes(remembered) ? remembered : from[0];
+  let plan = cultivationPlanOf(numberOf(worker), character);
+  let allowed = lengthsFor(numberOf(worker), character);
+  // As long as chosen last, or as the queue still has room for.
+  const near = (minutes) => allowed.filter((one) => one <= minutes).length - 1;
+  let index = near(startLength(plan));
 
   const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
-  const gain = h('p', { class: 'cultivation-gain' });
-  const grow = h('p', { class: 'cultivation-gain cultivation-gain--level' });
-  const note = h('p', { class: 'muted cultivation-note' });
+  const gives = h('div', { class: 'stack' });
   const start = h('button', { type: 'button', class: 'button button--system', 'data-guide': 'cultivation-start' });
   const slider = h('input', {
     type: 'range',
@@ -252,81 +339,79 @@ function picker(character, view) {
     });
   const less = stepButton(-1, t('Krócej'));
   const more = stepButton(1, t('Dłużej'));
-  // „Kto medytuje”, its buttons and the notes under them.
-  const who = avatar && h('div', { class: 'stack worker-picker' });
+  // The end of the slider, and why it comes before the longest length.
+  const longest = h('span', {});
+  const short = h('p', { class: 'muted small', text: t('Cała kolejka może trwać najwyżej {hours} h.', { hours: character.professions?.queue?.hours }) });
+  // „Kto medytuje”, its buttons and the notes under them; without an Awatar
+  // only what becomes of one given to the character at a work.
+  const who = (avatar || states.character.queued) && h('div', { class: 'stack worker-picker' });
+  const has = meditatorOf(character);
+  const whyNot = ([id, name]) =>
+    id === 'character' && states.character.away
+      ? t('Postać {doing}, więc medytować będzie {name}.', { doing: t(DOING[character.activity.kind] ?? 'jest na wyprawie'), name: names[worker] ?? names.avatar })
+      : character.professions?.queue
+        ? queueFull(numberOf(id))
+        : busyNote(id === 'avatar' ? avatar : id === 'avatar2' ? second : character, name);
   function showWho() {
     if (!who) return;
     const notes = [
-      !free.character &&
-        character.activity &&
-        t('Postać {doing}, więc medytować będzie {name}.', { doing: t(DOING[character.activity.kind] ?? 'jest na wyprawie'), name: names[worker] ?? names.avatar }),
-      avatar.activity && busyNote(avatar, names.avatar),
-      second?.activity && busyNote(second, names.avatar2),
+      queueNote(numberOf(worker)),
+      ...(has === null ? options.filter(([id]) => !takes[id]).map(whyNot) : [avatar && othersWait(has, options[has][1], character)]),
       worker !== 'character' && avatarGives(plan.share),
     ].filter(Boolean);
     fill(
       who,
-      h('p', { class: 'duration-title', text: t('Kto medytuje') }),
-      h(
-        'div',
-        { class: `segmented${second ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto medytuje') },
-        options.map(([id, name]) =>
-          h('button', {
-            type: 'button',
-            class: 'segmented-option',
-            'aria-pressed': worker === id,
-            disabled: !free[id],
-            text: name,
-            onClick: () => {
-              worker = id;
-              saveWorker(id);
-              plan = planOf();
-              showWho();
-              set(index);
-            },
-          }),
+      avatar && [
+        h('p', { class: 'duration-title', text: t('Kto medytuje') }),
+        h(
+          'div',
+          { class: `segmented${second ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto medytuje') },
+          options.map(([id, name]) =>
+            h('button', {
+              type: 'button',
+              class: 'segmented-option',
+              'aria-pressed': worker === id,
+              disabled: !takes[id],
+              text: name,
+              onClick: () => {
+                worker = id;
+                saveWorker(id);
+                plan = cultivationPlanOf(numberOf(id), character);
+                allowed = lengthsFor(numberOf(id), character);
+                showWho();
+                set(near(startLength(plan)));
+              },
+            }),
+          ),
         ),
-      ),
+      ],
       notes.map((line) => h('p', { class: 'muted', text: line })),
     );
   }
   function set(next) {
     index = Math.min(allowed.length - 1, Math.max(0, next));
-    const length = plan.lengths[index];
+    const minutes = allowed[index];
+    slider.max = String(allowed.length - 1);
     slider.value = String(index);
-    slider.setAttribute('aria-valuetext', formatMinutes(length.minutes));
+    longest.textContent = formatMinutes(allowed.at(-1));
+    short.hidden = allowed.length === plan.lengths.length;
+    slider.setAttribute('aria-valuetext', formatMinutes(minutes));
     slider.style.setProperty('--fill', `${(index / Math.max(1, allowed.length - 1)) * 100}%`);
-    value.textContent = formatMinutes(length.minutes);
+    value.textContent = formatMinutes(minutes);
     less.disabled = index === 0;
     more.disabled = index === allowed.length - 1;
-    // The character's XP, up to the class's level.
-    const caught = plan.open && length.xp >= plan.cap;
-    gain.textContent = plan.open
-      ? `${t('XP postaci: +{xp}', { xp: formatNumber(length.xp) })}${newLevels(character.level, length.level)}`
-      : t('XP postaci: +0, bo postać dogoniła klasę');
-    gain.classList.toggle('cultivation-gain--caught', caught);
-    // The Kultywacja's own XP and level.
-    grow.textContent =
-      length.cultivationXp > 0 ? `${t('Kultywacja: +{xp} XP', { xp: formatNumber(length.cultivationXp) })}${newLevels(view.level, length.cultivationLevel)}` : t('Kultywacja: najwyższy poziom');
-    // How long is enough to catch the class up, and that a longer one
-    // gives no more character XP.
-    note.textContent = !plan.open
-      ? t('Twoja postać dogoniła klasę (poziom {level}): medytacja rozwija teraz tylko poziom Kultywacji.', { level: character.classLevel })
-      : caught
-        ? length.minutes > plan.minutes
-          ? t('Twoja postać dogoni klasę. Wystarczy {time}: dłuższa Kultywacja nie da więcej XP postaci.', { time: formatMinutes(plan.minutes) })
-          : t('Twoja postać dogoni klasę.')
-        : plan.minutes <= longest
-          ? t('Wystarczy {time}, żeby Twoja postać dogoniła klasę.', { time: formatMinutes(plan.minutes) })
-          : t('Twoja postać dogoni klasę po {time} Kultywacji.', { time: formatMinutes(plan.minutes) });
-    start.textContent = t('Medytuj · {time}', { time: formatMinutes(length.minutes) });
+    fill(gives, cultivationGains(plan, minutes, character));
+    start.textContent = states[worker].queued ? t('Dodaj do kolejki') : t('Medytuj · {time}', { time: formatMinutes(minutes) });
   }
   showWho();
   set(index);
   start.addEventListener('click', (event) =>
     withButton(event.currentTarget, async () => {
       saveChoice(allowed[index]);
-      await call('POST', '/api/cultivation', { minutes: allowed[index], ...(worker === 'avatar' ? { avatar: true } : worker === 'avatar2' ? { avatar: 2 } : {}) });
+      const added = await sendWork(numberOf(worker), '/api/cultivation', { minutes: allowed[index] });
+      // The meditation is at the top, above the choice of the next one.
+      window.scrollTo(0, 0);
+      if (added) toast(t('Zlecenie czeka w kolejce.'));
     }),
   );
   return h(
@@ -338,30 +423,40 @@ function picker(character, view) {
       { class: 'duration-picker' },
       h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Czas Kultywacji')), value),
       h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatMinutes(allowed[0]) }), h('span', { text: formatMinutes(longest) })),
+      h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatMinutes(allowed[0]) }), longest),
     ),
-    h('div', { class: 'cultivation-gains' }, h('p', { class: 'cultivation-gains-title', text: t('Zdobędziesz:') }), gain, grow),
-    note,
+    short,
+    gives,
     h('div', { class: 'start-bar' }, start),
   );
 }
 
 // The Kultywacja's screen, under its name with "Powrót" to the Walka's
-// squares (combat-modes.js) as the Portale and the Wieże: while someone may
-// meditate (the character at home, an Awatar free), what it is, its own
-// level, the character's and the class's levels, who meditates, the length
-// and "Medytuj" (or the word that a meditation would give nothing now);
-// while one runs, the character's or an Awatar's (under its name), the
-// timer with the bar, "Przewiń" and "Przerwij Kultywację"; once it has
-// ended, "Odbierz raport". The scene stands on top of each, and the music
-// of the place plays (app.js: the route's music).
+// squares (combat-modes.js) as the Portale and the Wieże: while one runs, the
+// character's or an Awatar's (under its name), the timer with the bar,
+// what comes after it in the queue, "Przewiń" and "Przerwij Kultywację"; once it
+// has ended, "Odbierz raport", also of one whose queue went on to something
+// else; and while someone takes one, now or into its queue, what it is, its
+// own level, the character's and the class's levels, who meditates, the length
+// and "Medytuj" (or the word that a meditation would give nothing now).
+// The scene stands on top of each, and the music of the place plays (app.js:
+// the route's music).
 export function mountCultivation(container, { navigate }) {
   let countdown = null;
   let progress = null;
   let skipper = null;
-  let shownFinished = null;
+  let shownWorks = null;
 
   const heading = () => combatHeading('cultivation');
+  // What the screen depends on besides the character: what each one's work is
+  // at, and whether it has ended.
+  const worksNow = (now = serverNow()) =>
+    workersOf()
+      .map((number) => {
+        const { running, ended, waiting } = workerState(number, state.character, now);
+        return [running?.startedAt, ended.length, waiting.length].join();
+      })
+      .join(' ');
 
   function render() {
     const character = state.character;
@@ -370,7 +465,7 @@ export function mountCultivation(container, { navigate }) {
     countdown = null;
     progress = null;
     skipper = null;
-    shownFinished = meditation ? activityFinished(meditation.activity) : null;
+    shownWorks = worksNow();
     if (!isUnlocked('cultivation') || !view) {
       const unlock = unlockInfo('cultivation');
       fill(
@@ -380,37 +475,47 @@ export function mountCultivation(container, { navigate }) {
       );
       return;
     }
-    if (meditation) {
-      fill(container, heading(), activityView(meditation, view));
-      tick(serverNow());
-      return;
+    const finished = Boolean(meditation) && activityFinished(meditation.activity);
+    // One that ended before its queue went on waits for its report here too,
+    // as the works do on the screens of their professions.
+    const waits = !finished && endedOf(character).some((work) => work.kind === 'cultivation');
+    const top = [heading(), waits && systemPanel(t('Gotowe zlecenia czekają na odbiór.'), claimButton()), meditation && activityView(meditation, view, finished)];
+    const taker = workersOf(character).find((number) => takesCultivation(number, character)) ?? null;
+    if (taker === null) {
+      // Nobody takes one: it waits for the end of something else.
+      fill(container, top, !meditation && [scene(), levelCard(view), !waits && busyPanel(character)]);
+    } else {
+      const plan = cultivationPlanOf(taker, character);
+      fill(
+        container,
+        top,
+        h(
+          'article',
+          { class: 'card cultivation-card', 'aria-label': t('Kultywacja') },
+          !meditation && scene(),
+          about(view, plan),
+          levelCard(view),
+          levelsList(character, plan),
+          plan.possible ? picker(character) : systemPanel(t('Twoja postać dogoniła klasę, a Kultywacja ma najwyższy poziom: medytacja nic teraz nie da.')),
+        ),
+      );
     }
-    // Nobody free: the Kultywacja waits for the end of another activity.
-    if (!view.plan && !view.avatarPlan) {
-      fill(container, heading(), scene(), levelCard(view), busyPanel(character));
-      return;
-    }
-    const plan = view.plan ?? view.avatarPlan;
-    fill(
-      container,
-      heading(),
-      h(
-        'article',
-        { class: 'card cultivation-card', 'aria-label': t('Kultywacja') },
-        scene(),
-        about(view, plan),
-        levelCard(view),
-        levelsList(character, plan),
-        plan.possible ? picker(character, view) : systemPanel(t('Twoja postać dogoniła klasę, a Kultywacja ma najwyższy poziom: medytacja nic teraz nie da.')),
-      ),
-    );
+    tick(serverNow());
   }
 
-  // Nobody free to meditate: the character busy, and each Awatar bought at
-  // its work, as the Profesje say it.
+  // Nobody takes one: somebody has it in its queue, or the character is busy,
+  // and each Awatar bought at its work, as the Profesje say it, with no place
+  // left in their queues.
   function busyPanel(character) {
     const avatar = character.professions?.avatar?.owned ? character.professions.avatar : null;
-    if (!avatar) return systemPanel(t('Twoja postać jest teraz zajęta. Kultywację zaczniesz, gdy skończy.'), systemLink(WALKA, t('Do Walki')));
+    const queue = character.professions?.queue;
+    const full = queue ? workersOf(character).filter((number) => workerState(number, character).taken >= queue.places) : [];
+    const has = meditatorOf(character);
+    if (has !== null) {
+      const name = has === 0 ? t('Postać') : avatarName(workerAvatar(has));
+      return systemPanel(othersWait(has, name, character), ...full.filter((number) => number === has).map(queueFull), systemLink(queueHash(has), t('Do kolejki')));
+    }
+    if (!avatar) return systemPanel(t('Twoja postać jest teraz zajęta. Kultywację zaczniesz, gdy skończy.'), ...full.map(queueFull), systemLink(WALKA, t('Do Walki')));
     const second = avatar.second?.owned ? avatar.second : null;
     const doing = t(DOING[character.activity?.kind] ?? 'jest na wyprawie');
     return systemPanel(
@@ -423,65 +528,62 @@ export function mountCultivation(container, { navigate }) {
       ]
         .filter(([one]) => one?.activity)
         .map(([one, name]) => busyNote(one, name)),
+      ...full.map(queueFull),
       systemLink(WALKA, t('Do Walki')),
     );
+  }
+
+  // "Odbierz raport" of a Kultywacja that ended: with all else that is ready,
+  // as on the screens of the professions (collectAll); where there are no
+  // queues, its own claim.
+  function claimButton(avatar = false, body = undefined) {
+    return h('button', {
+      type: 'button',
+      class: 'button button--system',
+      'data-guide': 'cultivation-claim',
+      text: endedCount() > 1 ? t('Odbierz wszystko') : t('Odbierz raport'),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          if (state.character.professions?.queue) {
+            await collectAll(navigate);
+            return;
+          }
+          const { report } = await call('POST', avatar ? '/api/avatar/claim' : '/api/hunts/claim', body);
+          if (!report) return;
+          reportCache.set(String(report.id), report);
+          state.freshReport = String(report.id);
+          navigate(`#/raport/${report.id}`);
+        }),
+    });
   }
 
   // A Kultywacja under way or ended, the character's, or an Awatar's under
   // its name, as its work on the Profesje; an Awatar's is claimed, rewound
   // and called back as its work (the server's avatar.js).
-  function activityView({ activity, avatar }, view) {
-    const body = avatar === 2 ? { avatar: 2 } : undefined;
-    const element = meditationView(activity, avatar, body, view);
+  function activityView({ activity, avatar }, view, finished) {
+    const element = meditationView(activity, avatar, view, finished);
     if (!avatar) return element;
     const name = avatarName(avatar);
     return h('section', { class: 'stack', 'aria-label': name }, h('h2', { class: 'section-title', text: name }), element);
   }
 
-  function meditationView(activity, avatar, body, view) {
+  function meditationView(activity, avatar, view, finished) {
     const running = view.running ?? null;
+    // Its levels go on from those that the Kultywacje ended before it leave.
+    const from = running?.from ?? { level: state.character.level, cultivationLevel: view.level };
     const gainLines = running
       ? [
-          (running.xp > 0 || running.level > state.character.level) &&
-            h('p', { class: 'system-hint', text: `${t('Twoja postać zdobędzie +{xp} XP postaci', { xp: formatNumber(running.xp) })}${newLevels(state.character.level, running.level)}.` }),
-          running.cultivationXp > 0 && h('p', { class: 'system-hint', text: `${t('Kultywacja: +{xp} XP', { xp: formatNumber(running.cultivationXp) })}${newLevels(view.level, running.cultivationLevel)}.` }),
+          (running.xp > 0 || running.level > from.level) &&
+            h('p', { class: 'system-hint', text: `${t('Twoja postać zdobędzie +{xp} XP postaci', { xp: formatNumber(running.xp) })}${newLevels(from.level, running.level)}.` }),
+          running.cultivationXp > 0 && h('p', { class: 'system-hint', text: `${t('Kultywacja: +{xp} XP', { xp: formatNumber(running.cultivationXp) })}${newLevels(from.cultivationLevel, running.cultivationLevel)}.` }),
         ].filter(Boolean)
       : [];
-    if (activityFinished(activity)) {
-      const claim = h('button', {
-        type: 'button',
-        class: 'button button--system',
-        'data-guide': 'cultivation-claim',
-        text: t('Odbierz raport'),
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            const { report } = await call('POST', avatar ? '/api/avatar/claim' : '/api/hunts/claim', body);
-            if (!report) return;
-            reportCache.set(String(report.id), report);
-            state.freshReport = String(report.id);
-            navigate(`#/raport/${report.id}`);
-          }),
-      });
-      return h('div', { class: 'stack' }, scene(avatar), systemPanel(t('Kultywacja zakończona: {time}.', { time: formatMinutes(activity.minutes) }), ...gainLines, t('Raport czeka na odbiór.'), claim));
+    if (finished) {
+      return h('div', { class: 'stack' }, scene(avatar), systemPanel(t('Kultywacja zakończona: {time}.', { time: formatMinutes(activity.minutes) }), ...gainLines, t('Raport czeka na odbiór.'), claimButton(avatar, avatar === 2 ? { avatar: 2 } : undefined)));
     }
     countdown = h('p', { class: 'countdown', 'aria-live': 'off' });
     progress = h('div', { class: 'bar-fill bar-fill--system' });
     skipper = skipControl(avatar === 2 ? 'avatar2' : avatar ? 'avatar' : 'activity', (now) => activity.endsAt - now, t('Kultywacja'));
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij Kultywację'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const sure = await confirmAction({
-          title: t('Przerwać Kultywację?'),
-          text: avatar ? t('Awatar przestanie medytować od razu, bez doświadczenia.') : t('Twoja postać przestanie medytować od razu, bez doświadczenia.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (sure) await withButton(button, () => call('POST', avatar ? '/api/avatar/cancel' : '/api/hunts/cancel', body));
-      },
-    });
     const time = timeFormat.format(new Date(activity.endsAt));
     return h(
       'div',
@@ -500,20 +602,20 @@ export function mountCultivation(container, { navigate }) {
             : t('Raport będzie gotowy o {time}. Do tego czasu postać odpoczywa, a wyprawy, także z przymierzem, i profesje poczekają.', { time }),
         }),
       ),
+      nextRow(avatar),
       skipper.element,
-      cancel,
+      stopButton(activity, avatar, navigate),
     );
   }
 
   function tick(now) {
-    const activity = meditationOf(state.character)?.activity;
-    skipper?.update(now);
-    if (!activity) return;
-    if (activityFinished(activity, now) !== shownFinished) {
+    if (shownWorks !== null && worksNow(now) !== shownWorks) {
       render();
       return;
     }
-    if (countdown) {
+    const activity = meditationOf(state.character)?.activity;
+    skipper?.update(now);
+    if (activity && countdown) {
       setTimer(countdown, formatCountdown(activity.endsAt - now));
       const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
       growBar(progress, done);

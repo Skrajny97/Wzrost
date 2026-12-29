@@ -1,6 +1,7 @@
 // The queue of orders in the Profesje as the database keeps it
 // (src/engine/work-orders.js has the rules, work-queue.js the player's
-// requests; DECISIONS.md, „Kolejka zleceń w Profesjach”). A worker's work
+// requests; DECISIONS.md, „Kolejka zleceń w Profesjach” and „Kultywacja w
+// kolejce zleceń”). A worker's work
 // under way sits where it always did (activities, avatar_activities,
 // avatar2_activities), so all that knows a work under way (Przewiń, the
 // guild's help, the Kulki Profesji, the top bar) needs to know nothing of
@@ -19,6 +20,7 @@ import { MINIGAME_KINDS, chainWorks, nextWorkPlaces, workOrderBlock, plannedTime
 import { assertion, raced, sameVersion } from './atomic.js';
 import { avatarWorkOf, loadCharacter, loadPlayer, workTable } from './characters.js';
 import { content } from './content.js';
+import { cultivationStart } from './cultivation.js';
 import { workHaste } from './guild-lab.js';
 import { ApiError } from './http.js';
 import { startLevels } from './professions.js';
@@ -30,9 +32,10 @@ import { weekFor } from './weeks.js';
 export const WORKERS = [false, true, 2];
 export const workerNumber = (avatar) => (avatar === 2 ? 2 : avatar ? 1 : 0);
 
-// Whether an activity is a profession's work, the only thing a queue holds
-// or goes on after: an exploration and a Kultywacja are none.
-export const isWork = (activity) => MINIGAME_KINDS.includes(activity?.kind);
+// Whether an activity is one a queue holds and goes on after: a profession's
+// work, or since 29.12.2026 a Kultywacja (the author: „Kultywacja powinna
+// móc też być kolejkowana w zleceniach”). An exploration is none.
+export const isWork = (activity) => activity?.kind === 'cultivation' || MINIGAME_KINDS.includes(activity?.kind);
 
 // The work of a worker, and its orders: those that ended (the oldest first)
 // and those waiting, in their order.
@@ -52,25 +55,35 @@ const waits = (order) => ({ span: order.span, addedAt: order.added_at });
 // set in, a pattern).
 export const allWorks = (player) => [player.activity, player.avatarActivity, player.avatar2Activity, ...(player.orders ?? [])].filter(Boolean);
 
-// The options of an order as it begins at `at`: with what a work keeps from
-// its start (insertWork in professions.js), the levels and the week it
-// begins in, and that it came from the queue (workOf: its report's key).
-function begun(row, order, at) {
+// An order as it begins at `at`: its place, and its options with what a work
+// keeps from its start (insertWork in professions.js), the levels and the
+// week it begins in, and that it came from the queue (workOf: its report's
+// key). What a Kultywacja gives is counted only now, as of one begun by hand
+// (cultivationStart).
+function begun(row, avatar, order, at) {
   const week = weekFor(row, at);
   const { week: _, ...options } = JSON.parse(order.options ?? '{}');
-  return JSON.stringify({ ...options, begun: at, queued: true, ...startLevels(row), ...(week && { week }) });
+  const own = order.kind === 'cultivation' ? cultivationStart(row, order.minutes, avatar) : null;
+  return { placeId: own?.placeId ?? order.region_id, options: JSON.stringify({ ...options, begun: at, queued: true, ...startLevels(row), ...(week && { week }), ...own?.options }) };
 }
+
+const outOfQueue = (db, order) => db.prepare('DELETE FROM work_orders WHERE id = ?').bind(order.id);
+
+// What goes on of the orders waiting after a work that ran as `from` says.
+// A Kultywacja that would give nothing at all as its turn comes is let out
+// of the queue, for the game would not begin it by hand either; it leaves no
+// report, as a work whose recipe is gone leaves none.
+const chainFrom = (row, avatar, from, waiting, now) =>
+  chainWorks({ ...from, order: null }, waiting.map((order) => ({ ...waits(order), order })), now, ({ order }) => order.kind !== 'cultivation' || cultivationStart(row, order.minutes, avatar) !== null);
 
 // The statements that put an order in its worker's place from `startedAt`
 // on. The HP an exploration takes along (hp_at_start) means nothing for a
 // work, in which the character rests as at home.
 function inPlace(db, row, avatar, order, { startedAt, endsAt }) {
+  const { placeId, options } = begun(row, avatar, order, startedAt);
   const columns = ['character_id', 'kind', 'region_id', 'minutes', 'started_at', 'ends_at', 'seed', 'options', ...(avatar ? [] : ['hp_at_start'])];
-  const values = [row.id, order.kind, order.region_id, order.minutes, startedAt, endsAt, order.seed, begun(row, order, startedAt), ...(avatar ? [] : [row.hp])];
-  return [
-    db.prepare(`INSERT INTO ${workTable(avatar)} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).bind(...values),
-    db.prepare('DELETE FROM work_orders WHERE id = ?').bind(order.id),
-  ];
+  const values = [row.id, order.kind, placeId, order.minutes, startedAt, endsAt, order.seed, options, ...(avatar ? [] : [row.hp])];
+  return [db.prepare(`INSERT INTO ${workTable(avatar)} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).bind(...values), outOfQueue(db, order)];
 }
 
 const moved = (db, row) => db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id);
@@ -83,7 +96,10 @@ function dueMoves(db, player, avatar, now) {
   if (!isWork(running) || running.ends_at > now || waiting.length === 0) return [];
   const { row } = player;
   const table = workTable(avatar);
-  const chain = chainWorks({ ...times(running), order: null }, waiting.map((order) => ({ ...waits(order), order })), now);
+  const chain = chainFrom(row, avatar, times(running), waiting, now);
+  const gone = chain.gone.map(({ order }) => outOfQueue(db, order));
+  // Nothing began after it: it waits for its report where it is.
+  if (chain.done.length === 0) return gone;
   const same = [row.id, running.started_at];
   return [
     assertion(db, `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ? AND ends_at = ?)`, [...same, running.ends_at]),
@@ -96,10 +112,12 @@ function dueMoves(db, player, avatar, now) {
     db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(...same),
     ...chain.done
       .filter(({ order }) => order)
-      .map(({ order, startedAt, endsAt }) =>
-        db.prepare('UPDATE work_orders SET options = ?, started_at = ?, ends_at = ? WHERE id = ?').bind(begun(row, order, startedAt), startedAt, endsAt, order.id),
-      ),
+      .map(({ order, startedAt, endsAt }) => {
+        const { placeId, options } = begun(row, avatar, order, startedAt);
+        return db.prepare('UPDATE work_orders SET region_id = ?, options = ?, started_at = ?, ends_at = ? WHERE id = ?').bind(placeId, options, startedAt, endsAt, order.id);
+      }),
     ...inPlace(db, row, avatar, chain.running.order, chain.running),
+    ...gone,
   ];
 }
 
@@ -122,20 +140,23 @@ export async function settleWorks(db, player, now, load = () => loadPlayer(db, p
 // Awatar's after its work was called back, the character's at „Wznów”. No
 // statements when there is none.
 export function resumeMoves(db, player, avatar, now) {
-  const [first] = ordersOf(player, avatar).waiting;
-  if (!first || workBy(player, avatar)) return [];
-  return [sameVersion(db, player.row), ...inPlace(db, player.row, avatar, first, { startedAt: now, endsAt: now + first.span }), moved(db, player.row)];
+  const { waiting } = ordersOf(player, avatar);
+  if (waiting.length === 0 || workBy(player, avatar)) return [];
+  const { row } = player;
+  const { running: first, gone } = chainFrom(row, avatar, { startedAt: now, endsAt: now }, waiting, now);
+  return [sameVersion(db, row), ...gone.map(({ order }) => outOfQueue(db, order)), ...(first.order ? inPlace(db, row, avatar, first.order, first) : []), moved(db, row)];
 }
 
 // The minute's round (index.js): the queues whose work ended with nobody in
 // the game move too, so the guild sees the next work and can help with it,
 // and the phone's notice comes as the last one ends (push.js). A few at a
-// time; the rest wait for the next minute, or for their player.
+// time; the rest wait for the next minute, or for their player. A queue
+// that stands behind an exploration waits for its player alone.
 export async function advanceWorks(db, now, most = 25) {
   const due = await db
     .prepare(
       `SELECT DISTINCT o.character_id AS id FROM work_orders o WHERE o.started_at IS NULL AND (
-         (o.worker = 0 AND EXISTS (SELECT 1 FROM activities a WHERE a.character_id = o.character_id AND a.ends_at <= ?))
+         (o.worker = 0 AND EXISTS (SELECT 1 FROM activities a WHERE a.character_id = o.character_id AND a.kind != 'hunt' AND a.ends_at <= ?))
          OR (o.worker = 1 AND EXISTS (SELECT 1 FROM avatar_activities a WHERE a.character_id = o.character_id AND a.ends_at <= ?))
          OR (o.worker = 2 AND EXISTS (SELECT 1 FROM avatar2_activities a WHERE a.character_id = o.character_id AND a.ends_at <= ?)))
        LIMIT ?`,
@@ -150,9 +171,10 @@ export async function advanceWorks(db, now, most = 25) {
 }
 
 // Whether the works of `table` have an order waiting behind them, in SQL
-// over the alias `a` of its row (push.js).
+// over the alias `a` of its row (push.js). Behind an exploration a queue only
+// stands, and its end is told all the same (29.12.2026).
 export const waitingBehind = (table) =>
-  `EXISTS (SELECT 1 FROM work_orders o WHERE o.character_id = a.character_id AND o.worker = ${WORKERS.findIndex((avatar) => workTable(avatar) === table)} AND o.started_at IS NULL)`;
+  `(a.kind != 'hunt' AND EXISTS (SELECT 1 FROM work_orders o WHERE o.character_id = a.character_id AND o.worker = ${WORKERS.findIndex((avatar) => workTable(avatar) === table)} AND o.started_at IS NULL))`;
 
 // The places of the character's queues, and how many a worker's works take:
 // the ended ones and the one under way too.
@@ -169,9 +191,9 @@ export const takenPlaces = (player, avatar) => {
 };
 
 // Refuses an order that finds no place in the queue or lasts too long for
-// it (`minutes`, at the Laboratorium's pace).
-export function requirePlace(player, avatar, minutes, now) {
-  const span = workSpan(minutes, workHaste(player));
+// it (`minutes`, at the Laboratorium's pace for its `kind`).
+export function requirePlace(player, avatar, minutes, now, kind = null) {
+  const span = workSpan(minutes, workHaste(player, kind));
   const { waiting } = ordersOf(player, avatar);
   const places = placesOf(player);
   const running = workBy(player, avatar);
@@ -179,7 +201,13 @@ export function requirePlace(player, avatar, minutes, now) {
   const atOnce = waiting.length === 0 && (!running || running.ends_at <= now);
   const block = workOrderBlock({ taken: takenPlaces(player, avatar), places, left: leftFor(player, avatar, now), span, atOnce });
   if (block === 'full') throw new ApiError(409, 'queue_full', `Kolejka jest pełna (${places} z ${places}).`);
-  if (block === 'long') throw new ApiError(409, 'queue_too_long', `Cała kolejka może trwać najwyżej ${hoursOf(player)} h. Wybierz krótszą pracę.`);
+  if (block === 'long') {
+    throw new ApiError(
+      409,
+      'queue_too_long',
+      kind === 'cultivation' ? `Cała kolejka może trwać najwyżej ${hoursOf(player)} h. Wybierz krótszą Kultywację.` : `Cała kolejka może trwać najwyżej ${hoursOf(player)} h. Wybierz krótszą pracę.`,
+    );
+  }
 }
 
 // The statement that puts an order of the queue in its row, once the

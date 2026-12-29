@@ -354,3 +354,57 @@ describe('notifications through the server', () => {
     assert.equal((await renewed.read(pushService.received[0].body)).title, 'Koniec budowy');
   });
 });
+
+// A Kultywacja among the orders of a queue (29.12.2026, work-orders.js):
+// one notice for the whole queue, as of the works alone (22.12.2026).
+describe('the notice of a queue with a Kultywacja in it', () => {
+  const { server: own, call: ask, db: base, signUp: join } = useServer({ PUSH_TEST_HOSTS: '127.0.0.1', PROFESSIONS: 'on', TEST_CLOCK: 'on' });
+
+  test('comes once, as its last order ends, in the words of that one, for the character and for its Awatar', async () => {
+    const t0 = Date.UTC(2026, 11, 29, 18);
+    const at = (minutes) => t0 + minutes * 60000;
+    const run = (minutes) => own.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at(minutes)) });
+    pushService.received.length = 0;
+    pushService.status = 201;
+    const { cookie } = await join('dzwonek');
+    await ask('POST', '/api/character', { cookie, body: { name: 'Dzwonka', classId: 'warrior', appearance: 'female' }, now: t0 });
+    await (await base()).prepare('UPDATE characters SET level = 104, xp = 0, class_level = 124, avatar_at = 1').run();
+    const phone = await fakePhone();
+    await ask('POST', '/api/push/subscribe', { cookie, body: phone.subscription, now: t0 });
+    let marks = 0;
+    const order = async (path, body, minutes) => {
+      const answer = await ask('POST', path, { cookie, body: { ...body, minutes: 60, queue: `notice-${(marks += 1).toString().padStart(6, '0')}` }, now: at(minutes) });
+      assert.equal(answer.status, 201, JSON.stringify(answer.data));
+    };
+    const heard = async () => {
+      const messages = await Promise.all(pushService.received.map((message) => phone.read(message.body)));
+      return messages.map(({ tag, title, url, at: when }) => [tag, title, url, when]);
+    };
+
+    await order('/api/professions/gather', { herbs: ['comfrey'] }, 0);
+    await order('/api/cultivation', {}, 0);
+    await run(61);
+    assert.deepEqual(await heard(), []);
+    await run(121);
+    assert.deepEqual(await heard(), [['cultivation', 'Koniec Kultywacji', '#/kultywacja', at(120)]]);
+
+    await ask('POST', '/api/professions/queue/collect', { cookie, body: {}, now: at(122) });
+    pushService.received.length = 0;
+    await order('/api/cultivation', { avatar: true }, 130);
+    await order('/api/professions/gather', { avatar: true, herbs: ['comfrey'] }, 130);
+    await run(191);
+    assert.deepEqual(await heard(), []);
+    await run(251);
+    assert.deepEqual((await heard()).map(([tag, , , when]) => [tag, when]), [['avatar-herbs', at(250)]]);
+
+    // An exploration while the character's own queue stands: its end is told (it was not).
+    await ask('POST', '/api/professions/queue/collect', { cookie, body: {}, now: at(252) });
+    pushService.received.length = 0;
+    await order('/api/professions/gather', { herbs: ['comfrey'] }, 260);
+    await order('/api/professions/gather', { herbs: ['comfrey'] }, 260);
+    assert.ok((await ask('POST', '/api/hunts/cancel', { cookie, body: {}, now: at(261) })).status < 300);
+    assert.equal((await ask('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 }, now: at(262) })).status, 201);
+    await run(268);
+    assert.deepEqual((await heard()).map(([tag]) => tag), ['hunt']);
+  });
+});

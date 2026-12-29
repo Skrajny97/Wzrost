@@ -27,6 +27,9 @@
       "cultivationTaken": [
         "The System Avatar is already meditating. Only one Cultivation can run at a time."
       ],
+      "cultivationQueued": [
+        "The System Avatar already has a Cultivation in its queue. Nobody else can meditate until it is done."
+      ],
       "pushCultivationTitle": [
         "System Avatar's Cultivation over"
       ]
@@ -56,6 +59,9 @@
         ],
         "cultivationTaken": [
           "The Second System Avatar is already meditating. Only one Cultivation can run at a time."
+        ],
+        "cultivationQueued": [
+          "The Second System Avatar already has a Cultivation in its queue. Nobody else can meditate until it is done."
         ],
         "pushCultivationTitle": [
           "Second System Avatar's Cultivation over"

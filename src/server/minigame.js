@@ -38,7 +38,8 @@ const moreTries = (activity) => JSON.parse(activity.options ?? '{}').minigame?.m
 // (minigameWork), begun now, or as it began if
 // it did already (one game for one work, its zones from the work's seed):
 // the zones, the marker's period, when it began on the server's clock, and
-// its words.
+// its words. `works`: how many it counts for, where there are several; a
+// Kultywacja, a scroll and a setting have no game, so none counts for them.
 export async function startMinigame(context) {
   const body = await readJson(context.request);
   const { player } = await requirePlayer(context);
@@ -66,12 +67,13 @@ export async function startMinigame(context) {
   }
   const own = rules.kinds[activity.kind];
   // One game for several works says so, and speaks of all they bring.
-  const words = all?.length > 1 ? { ...own, ...content().orders.game, text: content().orders.game.text.replace('{button}', own.button) } : own;
+  const works = all?.filter((ended) => hasMinigame(ended.activity)).length;
+  const words = works > 1 ? { ...own, ...content().orders.game, text: content().orders.game.text.replace('{button}', own.button) } : own;
   // With the oak's Czwarta próba they tell too what a hit more gives.
-  const most = more > 0 ? minigameResult(all?.length > 1 ? 'herbs' : activity.kind, rules.tries + more, content(), more) : null;
+  const most = more > 0 ? minigameResult(works > 1 ? 'herbs' : activity.kind, rules.tries + more, content(), more) : null;
   const value = most && Math.round((most.share || most.luck) * 100);
   const text = value ? `${words.text} ${rules.texts.more[0].replace('{bonus}', words.bonus.replace('{value}', String(value)))}` : words.text;
-  return json({ minigame: { kind: activity.kind, at, ...minigameChallenge(activity.seed, content(), more), pause: rules.pause, ...words, text, shares: rules.shares, rarity: rules.rarity, texts: rules.texts, ...(all?.length > 1 && { works: all.length }) } });
+  return json({ minigame: { kind: activity.kind, at, ...minigameChallenge(activity.seed, content(), more), pause: rules.pause, ...words, text, shares: rules.shares, rarity: rules.rarity, texts: rules.texts, ...(works > 1 && { works }) } });
 }
 
 // The hits of the claim's mini-game (`played`: { taps }, ms after the game

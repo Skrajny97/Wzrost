@@ -94,6 +94,10 @@ const sheetDrawer = (element, width) => (index) => {
   element.style.backgroundPosition = `${-index * width}px 0px`;
 };
 
+// A work's sheet, by its profession; a Kultywacja, which is none but stands
+// among the orders of a queue as they do (work-queue.js), has its own.
+const workSheet = (id) => (id === 'cultivation' ? config()?.cultivation : config()?.work[id]) ?? null;
+
 // The scene of a work under way: the figure at work (over the picture of
 // its place, when the place has one) and a shelf of the things done so far;
 // with `avatar`, the Awatar Systemu's, in the System's light. Null for a
@@ -101,7 +105,7 @@ const sheetDrawer = (element, width) => (index) => {
 export function workScene(professionId, activity, { avatar = false } = {}) {
   const stage = workFigure(professionId, { avatar });
   if (!stage) return null;
-  const sheet = config().work[professionId];
+  const sheet = workSheet(professionId);
   const shelf = workShelf(activity);
   if (sheet.moment) nowAndThen(stage, () => (sheet.moment.kind === 'bird' ? bird(stage) : burst(stage, sheet.moment)));
   return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage, shelf.element), update: shelf.update };
@@ -111,7 +115,7 @@ export function workScene(professionId, activity, { avatar = false } = {}) {
 // light of the hour; `small`, at half its size, for the workers on the
 // Profesje tab (work-queue.js). Null for a profession without a scene.
 export function workFigure(professionId, { avatar = false, small = false } = {}) {
-  const sheet = config()?.work[professionId];
+  const sheet = workSheet(professionId);
   if (!sheet) return null;
   const scale = (sheet.scale ?? SCALE) / (small ? 2 : 1);
   const stage = h('div', { class: `scene-stage${small ? ' scene-stage--small' : ''} scene--${dayPart()}${avatar ? ' scene--avatar' : ''}`, 'aria-hidden': 'true' }, frames({ ...sheet, scale }, `scene-figure${scale < 1 ? ' scene-figure--shrunk' : ''}`));
