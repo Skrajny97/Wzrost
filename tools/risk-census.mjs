@@ -40,7 +40,7 @@ function stop(error) {
 }
 readFeatures(varsOf());
 const plain = content();
-const { sets, smooth = null, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL('risk-census.json', import.meta.url), 'utf8'));
+const { sets, smooth = null, since, from = 0, curve = null, trips = 4, minutes: LENGTHS = [60, 240, 480] } = JSON.parse(readFileSync(new URL(process.env.RISK_PLAN || 'risk-census.json', import.meta.url), 'utf8'));
 const stronger = (k, blow = k) => (one) => ({ ...one, hpFactor: one.hpFactor * k, attack: { ...one.attack, damageFactor: one.attack.damageFactor * blow } });
 // The lowest level a creature is met at, by its lands.
 const metFrom = new Map();
@@ -279,7 +279,7 @@ async function main() {
     for (const [low, high] of [[30, 59], [60, 99], [100, 199], [200, 999], [30, 999]]) {
       const line = [false, true].map((party) => {
         const own = results.filter((one) => one.party === party && one.level >= low && one.level <= high && (party || one.with > 0));
-        const at = (cell, set) => { const list = own.filter((one) => one.cells[set][cell]); return list.length >= LEAST ? mean(list, (one) => one.cells[set][cell].xp / one.cells[set][cell].all / 4 / one.hour).toFixed(2) : '-'; };
+        const at = (cell, set) => { const list = own.filter((one) => one.cells[set]?.[cell]); return list.length >= LEAST ? mean(list, (one) => one.cells[set][cell].xp / one.cells[set][cell].all / 4 / one.hour).toFixed(2) : '-'; };
         const went = own.filter((one) => one.went);
         const share = (hard) => `${Math.round(100 * mean(went, (one) => (one.went.hard === hard ? 1 : 0)))}%`;
         return `${party ? 'w Przymierzu' : 'z towarzyszami'} (${own.length}): ta sama najwyższa kraina ${[0, 1, 3].map((cell) => at(cell, 0)).join(' / ')}, po zmianie ${[0, 1, 3].map((cell) => at(cell, 1)).join(' / ')}; naprawdę wybrane ${went.length >= LEAST ? `${mean(went, (one) => one.went.xp).toFixed(2)}, zwykła ${share(false)}, Trudna ${share(true)}, Piekielna ${share('hell')}` : '-'}`;

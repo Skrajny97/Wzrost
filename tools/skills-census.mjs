@@ -36,7 +36,11 @@ function contentOf(sets) {
   const key = JSON.stringify(sets);
   if (!made.has(key)) {
     const data = loadData();
-    for (const set of sets) for (const [path, value] of Object.entries(set ?? {})) put(data, path, value);
+    for (const set of sets) for (const [path, value] of Object.entries(set ?? {})) {
+      const cost = path.match(/^skill:([^.]+)\.mana$/);
+      if (cost) (data.evolutions.skills.find((skill) => skill.id === cost[1]) ?? data.skills.find((skill) => skill.id === cost[1])).mana = value;
+      else put(data, path, value);
+    }
     if (made.size > 2) made.clear();
     made.set(key, engine.buildContent(data));
   }
