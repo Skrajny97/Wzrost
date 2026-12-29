@@ -11979,6 +11979,30 @@ a.camp-level-button {
   box-shadow: 0 0 0 1px var(--system);
 }
 
+/* The forms that keep a line to write in: the comments under a bigger change
+   of „Co nowego?” and the names to invite (the friends, the Przymierze, the
+   guild). From 0.8.103, when the chat's line became a box that grows, to
+   0.8.106 they had no look of their own. */
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  /* 16 px keeps iOS from zooming in on focus. */
+  font-family: var(--font-system);
+  font-size: 16px;
+}
+
+.chat-form input:focus {
+  outline: none;
+  border-color: var(--system);
+  box-shadow: 0 0 0 1px var(--system);
+}
+
 /* The line to write in with the counter of its signs while something is
    typed (1.12.2026): "123/500" on the line's upper edge, on the footer's
    ground like a label over a frame, so it takes no room from the line or
@@ -16819,12 +16843,15 @@ button.farm-plot {
   }
 }
 
+.ranking-who--parts > .chat-role {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (max-width: 317px) {
   .ranking-who--parts > .chat-role {
-    max-width: 100%;
-    overflow: hidden;
     font-size: 10px;
-    text-overflow: ellipsis;
   }
 }
 
@@ -17624,6 +17651,7 @@ button.farm-plot {
 }
 
 :root:not([data-layout='desktop']) .friends-list--four .friend-actions > .button--world {
+  padding-inline: 0;
   font-size: clamp(13px, 3.7vw, 15px);
 }
 
@@ -25887,6 +25915,14 @@ button.tale-seal-face {
 
 :root[data-layout='desktop'] .stable-tiles {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* A phone whose view is made much larger: one horse in a row, as two are wider
+   than the page. */
+@media (max-width: 299px) {
+  .stable-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .stable-tile {

@@ -600,6 +600,14 @@ test('every sprite on the list has its file at its size, and every class has its
   }
 });
 
+// The chat's line to write in became a box that grows in 0.8.103, and its
+// look went with it from the forms that kept a line: the comments under a
+// bigger change and the names to invite (29.12.2026).
+test('a line and a box to write in both have a look in the chat\'s forms', () => {
+  const css = readFileSync(join(CLIENT, 'styles.css'), 'utf8');
+  for (const field of ['input', 'textarea']) assert.match(css, new RegExp(`\\n\\.chat-form ${field} \\{[^}]*background: var\\(--bg-deep\\);`), field);
+});
+
 // Every block of the stylesheet closed where it ends: a rule cut short (as
 // four of the Wieże's board were when the new Gildia's styles went in, in
 // 0.6.10) takes every rule after it inside itself, and none of them works.
