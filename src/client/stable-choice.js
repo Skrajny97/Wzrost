@@ -9,7 +9,8 @@
 //
 // The stable and the horses are drawn in whole pixels of the screen, as many
 // for each (pixel-scene.js): as many as let the three stand in the window. A
-// low window shows less of what is over them.
+// low window shows less of what is over them, down to a little over their heads
+// (`least` rows), so that „Wybieram tego konia” stays in sight.
 
 import { residentBust } from './art.js';
 import { screenPixels } from './crest.js';
@@ -25,7 +26,7 @@ import { closeSheet, openSheet, withButton } from './ui.js';
 // The stable, and where the horses stand in it: with so many of its columns in
 // sight, the first column of each, and the row of each one's hooves. The one
 // on the left is the nearest.
-const STABLE = { src: '/art/places/stable-choice.png', width: 400, height: 240, least: 180 };
+const STABLE = { src: '/art/places/stable-choice.png', width: 400, height: 240, least: 140 };
 const STANDS = [
   [320, [42, 135, 225]],
   [360, [24, 136, 243]],
@@ -217,6 +218,6 @@ export function openHorseChoice({ kinds, choice }, { groom, gold, trade, gives, 
   const ratio = screenPixels();
   const times = Math.max(1, Math.floor((Math.min(900, window.innerWidth - 64) * ratio) / STABLE.width));
   dialog.style.setProperty('--horse-window', `${(STABLE.width * times) / ratio}px`);
-  say([heading(t('Wybierz swojego konia')), said(choice.opening, true), line(t('Obejrzyj je spokojnie. To jeszcze nie jest wybór.'), 'muted')]);
+  say([heading(t('Wybierz swojego konia')), said(choice.opening, true)]);
   follow(scene.element, scene.draw);
 }

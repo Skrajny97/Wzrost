@@ -19,9 +19,9 @@
   },
   {
     "id": "community",
-    "name": "Społeczność",
+    "name": "Gracze",
     "level": 5,
-    "message": "Odblokowano Społeczność i czat. W zakładce Gracze znajdziesz znajomych, ranking i gildie, a na czacie porozmawiasz z innymi graczami."
+    "message": "Odblokowano zakładkę Gracze i czat. W zakładce znajdziesz znajomych, ranking i gildie, a na czacie porozmawiasz z innymi graczami."
   },
   {
     "id": "skills",

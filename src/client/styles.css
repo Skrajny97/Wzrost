@@ -25918,6 +25918,7 @@ button.stable-tile {
 }
 
 .stable-tile-art {
+  position: relative;
   align-self: end;
 }
 
@@ -25933,6 +25934,14 @@ button.stable-tile {
   margin-top: 4px;
   font-size: 17px;
   line-height: 1.2;
+}
+
+/* „wyspecjalizowany” whole on the narrowest phones; with larger letters it
+   breaks at its soft hyphen. */
+@media (max-width: 349px) {
+  .stable-tile-name {
+    font-size: 15.5px;
+  }
 }
 
 .stable-tile-gives {
@@ -25957,14 +25966,30 @@ button.stable-tile {
   font-size: 15px;
 }
 
-.stable-tile--past .mount-art,
-.stable-tile--locked .stable-heads {
+.stable-tile--past .mount-art {
   opacity: 0.5;
 }
 
-.stable-tile--past .stable-tile-foot,
-.stable-tile--locked .stable-tile-foot {
+.stable-tile--past .stable-tile-foot {
   color: var(--text-muted);
+}
+
+/* One still above the character's level: grey under a padlock, as the game's
+   other squares (.combat-door--locked). */
+.stable-tile--locked {
+  border-color: var(--bark-line);
+  color: var(--text-muted);
+}
+
+.stable-tile--locked .mount-art {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.stable-tile-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 /* The heads of the three horses to choose from, out of the dark. */

@@ -185,14 +185,13 @@ describe('the Obóz on the bar below', () => {
     assert.equal(camp().getAttribute('aria-label'), 'Obóz, trening do odebrania');
   });
 
-  test('the short name is only on this bar, and a closed Społeczność says when it opens', () => {
+  test('the tab of the players, closed, says when it opens', () => {
     menu('Alternatywny');
     state.character = character({ features: ['stats'] });
     draw();
     const people = nav.children.at(-1);
     assert.deepEqual([label(people), named(people, 'nav-hint')[0].textContent, people.getAttribute('href')], ['Gracze', 'poz. 5', '#/spolecznosc']);
     assert.equal(english.Gracze, 'Players');
-    assert.equal(english['Społeczność'], 'Community');
   });
 
   test('each shortcut is chosen, changed and emptied on its own, and no place stands in both', () => {

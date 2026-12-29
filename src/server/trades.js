@@ -259,7 +259,7 @@ export async function proposeTrade(context) {
   if (other.user_id === session.userId) throw new ApiError(403, 'own', 'Postacie jednego konta nie wymieniają się między sobą.');
   if (account.trade_off) throw new ApiError(403, 'trade_off', 'Wymiana jest u Ciebie wyłączona. Włączysz ją w Ustawieniach.');
   if (!isUnlocked('community', other.level, content())) {
-    throw new ApiError(409, 'locked', `${other.name} nie ma jeszcze Społeczności. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
+    throw new ApiError(409, 'locked', `${other.name} nie ma jeszcze zakładki Gracze. Otworzy się na ${content().unlocksById.community.level}. poziomie.`);
   }
   requireTradeLevel(character);
   const level = rules().minLevel;

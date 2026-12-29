@@ -123,7 +123,7 @@ describe('the shortcut in the top bar', () => {
   test('the window has only the places the character has unlocked, and no row without one', () => {
     play(young);
     button.click();
-    assert.deepEqual(named(sheet(), 'shortcut-group').map((title) => title.textContent), ['Twoje rzeczy', 'Społeczność']);
+    assert.deepEqual(named(sheet(), 'shortcut-group').map((title) => title.textContent), ['Twoje rzeczy', 'Gracze']);
     assert.deepEqual(ids(), ['bag', 'news']);
     // Outside a guild none of its places, before the Chata stands no Chata, and of the
     // Osada what is open by now.

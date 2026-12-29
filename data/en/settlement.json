@@ -703,23 +703,23 @@
       "war": {
         "name": "War Mount",
         "genitive": "the War Mount",
-        "line": "Neither the clash of weapons nor a monster's roar will scare him. And if it comes to it, he'll kick too."
+        "line": "Neither the clash of weapons nor a monster's roar will scare him. And if need be, he'll land a good kick himself."
       },
       "all": {
         "name": "All-round Mount",
         "genitive": "the All-round Mount",
-        "line": "He's my favourite, just don't tell the other two. He'll stand his ground in a fight and carry your packs, though he's a little behind them at both."
+        "line": "If you're the undecided kind, this handsome fellow is sure to keep pace with you. Whatever comes."
       },
       "pack": {
         "name": "Pack Mount",
         "genitive": "the Pack Mount",
-        "line": "Load half a forest onto him and he won't even puff. With a horse like that every job goes faster."
+        "line": "This brute, on the other hand, is a true powerhouse. Load half a forest onto him and he'll still go. If you work and craft a lot, you're sure to appreciate him."
       }
     },
     "choice": {
-      "name": "One of three",
+      "name": "Specialized Mount",
       "about": "For explorations, for a bit of everything, or for Professions. You choose once and for good.",
-      "opening": "I have only three horses like these, and I'll sell you one. Think it over well, because you choose once and for good. A horse isn't a pair of boots, you can't swap him later.",
+      "opening": "You won't find horses like these three anywhere else. I'm willing to give one of them into good hands. But don't count on swapping him later... they grow very attached to people, and I take nothing back.",
       "closing": "Look after him and he'll look after you. And don't come at him from behind, he'll kick."
     }
   },

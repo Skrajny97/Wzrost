@@ -312,7 +312,7 @@ for (const [label, hash] of [
   ['Profesje', '#/profesje'],
   ['Osada', '#/osada'],
   ['Obóz', '#/oboz'],
-  ['Społeczność', '#/spolecznosc'],
+  ['Gracze', '#/spolecznosc'],
   ['Czat', '#/czat'],
   ['Sklep Systemu', '#/sklep'],
   ['Encyklopedia', '#/encyklopedia'],

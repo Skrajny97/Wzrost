@@ -107,7 +107,7 @@ describe('the mounts as tiles', () => {
     assert.equal(plain(page.toastBox.textContent), 'Nowy wierzchowiec: Rumak. Wyprawy są krótsze o 16%.');
     for (const [character, last] of [
       [{ stage: 1, gold: 150000 }, 'Brakuje Ci 30 000 zł'],
-      [{ stage: 1, level: steed.level - 1 }, `Od ${steed.level}. poziomu postaci`],
+      [{ stage: 1, gold: 0 }, 'Brakuje Ci 180 000 zł'],
     ]) {
       open(character);
       tile('steed').click();
@@ -116,6 +116,20 @@ describe('the mounts as tiles', () => {
     open({ stage: 2 });
     tile('pony').click();
     assert.ok(plain(dialog.textContent).endsWith('Masz już lepszego.'));
+  });
+
+  test('a mount above the character’s level is grey under a padlock, says from which level it is sold, and takes no tap', () => {
+    // Every one of them (the author, 29.12.2026: „To samo cała reszta”), the last place too.
+    const stands = (level, stage) => {
+      open({ level, stage });
+      return tiles().map((one) => [one.tagName, one.classList.contains('stable-tile--locked'), under(one, 'stable-tile-lock').length, plain(under(one, 'stable-tile-foot')[0].textContent)]);
+    };
+    const [first, second] = stableView({ prefs: '{}', level: war.level, class_level: 60 }, { mount: 0, relations: {} }).mounts;
+    const locked = (level) => ['DIV', true, 1, `Od ${level}. poziomu postaci`];
+    assert.deepEqual(stands(first.level - 1, 0), [locked(first.level), locked(second.level), locked(steed.level), locked(war.level)]);
+    assert.deepEqual(stands(second.level, 1), [['BUTTON', false, 0, 'Twój'], ['BUTTON', false, 0, '30 000'], locked(steed.level), locked(war.level)]);
+    // One the character has already stays its own, whatever the level it is sold from now.
+    assert.deepEqual(stands(first.level - 1, 3).slice(0, 3), [['BUTTON', false, 0, 'Masz już lepszego'], ['BUTTON', false, 0, 'Masz już lepszego'], ['BUTTON', false, 0, 'Twój']]);
   });
 
   test('after the choice the last place shows the horse chosen, with all it gives, and offers no other', () => {
@@ -152,8 +166,8 @@ describe('the choice of the last horse', () => {
     tile('last').click();
     assert.ok(dialog.open);
     assert.deepEqual(horses().map((one) => [one.getAttribute('aria-label'), one.getAttribute('aria-pressed')]), [[war.name, 'false'], [all.name, 'false'], [pack.name, 'false']]);
-    assert.ok(words().includes(choice.opening) && words().includes('To jeszcze nie jest wybór.'), words());
-    assert.match(choice.opening, /raz na zawsze/);
+    assert.ok(words().includes(choice.opening.replace('[mogła|mógł]', 'mógł')), words());
+    assert.match(choice.opening, /nie przyjmuję zwrotów/);
     assert.deepEqual(posts(), []);
   });
 

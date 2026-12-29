@@ -64,7 +64,7 @@ describe('the kinds of the last mount in the engine', () => {
     const { mounts, kinds } = buildContent(withPace(loadData(), '0')).settlement.stable;
     for (const { level, before } of kinds) assert.deepEqual([level, before], [mounts.at(-1).level + 50, undefined]);
     // The koniuszy warns of it as he shows them.
-    assert.match(stable.choice.opening, /raz na zawsze/);
+    assert.match(stable.choice.opening, /nie przyjmuję zwrotów/);
     assert.match(stable.choice.about, /raz na zawsze/);
   });
 
@@ -278,7 +278,8 @@ describe('the last mount through the API', () => {
         [6, 'pack', 200, PRICE, PRICE - steed.gold, 0.16, 0, 0, pack.work],
       ],
     );
-    assert.deepEqual(view.choice, stable.choice);
+    // The koniuszy's words in the form for a woman, as she is; for a man in test/stable-page.test.js.
+    assert.deepEqual(view.choice, { ...stable.choice, opening: stable.choice.opening.replace('[mogła|mógł]', 'mogła') });
     const { status, data } = await choose(PACK);
     assert.equal(status, 200, JSON.stringify(data));
     assert.deepEqual(data.bought, { stage: PACK, name: pack.name, shorter: 0.16, gold: PRICE - steed.gold });

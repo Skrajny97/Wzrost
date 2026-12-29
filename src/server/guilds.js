@@ -546,7 +546,7 @@ export async function inviteToGuild(context) {
   const target = await db.prepare(`SELECT id, user_id, name, level FROM characters WHERE name_key = ? AND ${OWN_CHARACTERS}`).bind(name.toLowerCase()).first();
   if (!target) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
   if (target.user_id === session.userId) throw new ApiError(400, 'own', `${target.name} to Twoja postać. Swoich postaci nie zaprosisz.`);
-  if (!isUnlocked('community', target.level, content())) throw new ApiError(409, 'target_locked', `${target.name} nie ma jeszcze Społeczności.`);
+  if (!isUnlocked('community', target.level, content())) throw new ApiError(409, 'target_locked', `${target.name} nie ma jeszcze zakładki Gracze.`);
   const blocked = await db
     .prepare('SELECT 1 FROM chat_blocks WHERE (user_id = ? AND blocked_id = ?) OR (user_id = ? AND blocked_id = ?)')
     .bind(target.user_id, session.userId, session.userId, target.user_id)

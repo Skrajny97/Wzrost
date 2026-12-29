@@ -36,10 +36,10 @@
       "skippedText": "Objaśnienie pominięte. Profesje czekają w zakładce Profesje."
     },
     "community": {
-      "title": "Społeczność",
+      "title": "Gracze",
       "replay": true,
       "skipLabel": "Pomiń objaśnienie",
-      "skippedText": "Objaśnienie pominięte. Społeczność czeka w zakładce Gracze."
+      "skippedText": "Objaśnienie pominięte. Znajomi, Ranking i Gildia czekają w zakładce Gracze."
     },
     "crafting": {
       "title": "Rzemiosło",
