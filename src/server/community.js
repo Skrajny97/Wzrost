@@ -70,6 +70,12 @@ const ordersNow = () => (houseOn() ? { ...ORDERS, house: { ...HOUSE_RANKING, hou
 // the game's professions only, never as the player wrote it.
 const professionOrder = (id) => ({ order: `${professionLevel(id)} DESC, c.level DESC, c.xp DESC, c.id`, where: ` AND ${professionLevel(id)} > 0` });
 
+// The Kultywacja's, picked among the professions (the author, 29.12.2026: „w
+// rankingu Profesji pojawia się też ranking Kultywacji”): the characters that
+// have a level in it, by it. "Najwyższa" goes on without it.
+const CULTIVATION_ID = 'cultivation';
+const CULTIVATION_ORDER = { order: 'c.cultivation_level DESC, c.cultivation_xp DESC, c.level DESC, c.xp DESC, c.id', where: ' AND c.cultivation_level > 0' };
+
 // GET /api/ranking?by=level|class|profession|tower-solo|tower-party|house[&profession=<id>][&class=<id>]&offset=…&limit=…:
 // one page of the characters highest by the level of the character, of its
 // class, of its highest profession or of the one profession given, with the
@@ -92,17 +98,17 @@ export async function ranking(context) {
   const orders = ordersNow();
   const by = Object.hasOwn(orders, asked) ? asked : 'level';
   const wanted = by === 'profession' ? params.get('profession') : null;
-  const one = wanted && content().professionsById[wanted] ? wanted : null;
+  const one = wanted && (wanted === CULTIVATION_ID || content().professionsById[wanted]) ? wanted : null;
   const askedClass = params.get('class');
   const classId = askedClass && content().classesById[askedClass] ? askedClass : null;
-  const { order, where: orderWhere, join = '', tower, house } = one ? professionOrder(one) : orders[by];
+  const { order, where: orderWhere, join = '', tower, house } = one === CULTIVATION_ID ? CULTIVATION_ORDER : one ? professionOrder(one) : orders[by];
   const where = classId ? `${orderWhere} AND c.class_id = ?` : orderWhere;
   const ofClass = classId ? [classId] : [];
   const page = askedPage(context.request.url);
   const rowsFrom = (offset) =>
     db
       .prepare(
-        `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, u.login, u.google_sub, u.chat_moderator, u.chat_veteran,
+        `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, c.cultivation_level, u.login, u.google_sub, u.chat_moderator, u.chat_veteran,
                 c.cosmetics, c.title, c.achievements, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${worldBossTitleSql} AS boss_title${tower ? `, ${towerFloor(tower)} AS floor` : ''}${house ? ', h.decor' : ''}
          FROM characters c JOIN users u ON u.id = c.user_id${join}
          WHERE c.${OWN_CHARACTERS}${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
@@ -127,9 +133,9 @@ export async function ranking(context) {
     profession: one,
     // The class picked, or null for all of them.
     classId,
-    // The professions to pick from under "Poziom Profesji", in the language
-    // of the request.
-    ...(by === 'profession' && { professions: content().professions.map(({ id, name }) => ({ id, name })) }),
+    // The professions to pick from under "Poziom Profesji", and the
+    // Kultywacja after them, in the language of the request.
+    ...(by === 'profession' && { professions: [...content().professions.map(({ id, name }) => ({ id, name })), { id: CULTIVATION_ID, name: t('Kultywacja') }] }),
     offset,
     limit: page.limit,
     total,
@@ -147,7 +153,7 @@ export async function ranking(context) {
       className: content().classesById[row.class_id] ? classNameOf({ classId: row.class_id, evolution: row.evolution, appearance: row.appearance }, content()) : row.class_id,
       level: row.level,
       classLevel: row.class_level,
-      profession: one ? { id: one, level: JSON.parse(row.professions ?? '{}')[one]?.level ?? 0 } : highestProfession(JSON.parse(row.professions ?? '{}'), content()),
+      profession: one ? { id: one, level: one === CULTIVATION_ID ? row.cultivation_level : (JSON.parse(row.professions ?? '{}')[one]?.level ?? 0) } : highestProfession(JSON.parse(row.professions ?? '{}'), content()),
       ...(tower && { floor: Number(row.floor) }),
       ...(house && { decor: row.decor }),
       role: chatRole(context.env, row),

@@ -182,6 +182,7 @@ import {
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
+import { keyCard, keysOf } from '../engine/edge-keys.js';
 import { cardGameOf, cardRemoval, cardsHere } from './cards.js';
 import { cardArenaHere } from './card-arena.js';
 import { storedPlay } from './play-time.js';
@@ -223,7 +224,7 @@ import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
-import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
+import { cultivationBusy, cultivationPlace, cultivationView, cultivationWork } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { acornWaits, boardOak, leafOf, oakNotes, oakView, osadaLeaves, osadaOakOn } from './oak.js';
@@ -820,6 +821,14 @@ export const chestSlots = (player, now) =>
 // (camp.js): the data's, and the Dłuższa kolejka budowy's once it bought it
 // in the Sklep Systemu (cosmetics.js).
 export const queueSizeOf = (player) => content().camp.queue + spacePlaces('queue', Boolean(player.queueSpace), content());
+
+// The keys to the gates of the Skraj Wszechświata the character has (edge-keys.js), by the
+// levels of its Profesje and its Kultywacja; nothing while it has none.
+function keysView(row) {
+  const levels = Object.fromEntries(Object.entries(JSON.parse(row.professions ?? '{}')).map(([id, { level }]) => [id, level]));
+  const keys = keysOf({ ...levels, cultivation: row.cultivation_level ?? 0 }, content());
+  return keys.length > 0 ? { keys: keys.map((key) => keyCard(key, content())) } : {};
+}
 
 // The Skrzynia Konta's padlock (843, the author: „miec kłódkę i być
 // zablokowana do 20 poziomu postaci”): below the character level of
@@ -2812,13 +2821,17 @@ export function characterView(player, now) {
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
       haste: player.guildBonuses?.work ?? 0,
-      // The share of its minutes a work begun now gives its profession: the week's and a side
-      // Intelekt's (workGains in professions.js), for what the order says it brings.
-      xpShare: weekFactorFor(row, now, 'profession-xp') * (1 + sideStats(character, totals, content()).professionXp),
+      // The share of its minutes a work begun now gives its profession: the week's, a side
+      // Intelekt's and the Kultywacja's (workGains in professions.js), for what the order says
+      // it brings.
+      xpShare: weekFactorFor(row, now, 'profession-xp') * (1 + sideStats(character, totals, content()).professionXp) * (1 + (cultivationWork(row)?.share ?? 0)),
       ...((professions.workshop || professions.jewelcrafting) && {
         storage: { items: (player.stored ?? []).map(itemOf).reverse(), toBag: Boolean(row.made_to_bag) },
       }),
     },
+    // The keys to the gates of the Skraj Wszechświata (edge-keys.js), with their words; a
+    // character that has none is told nothing of them.
+    ...keysView(row),
     camp: campView(player, levels, now),
     // The winter camp of Szczodre Gody (1044.3) and the camp's looks
     // (winter.js, campLooksView): `winterCamp` in December, else null;

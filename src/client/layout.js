@@ -11,6 +11,7 @@ import { encyclopediaArt, goldArt, narratorFace, navArt, resourceArt, timePoints
 import { bestiaryReady } from './bestiary.js';
 import { activeBuffs, bonusList, fightsLeft } from './bonuses.js';
 import { communityNews, communityNewsText } from './chat-news.js';
+import { screenPixels } from './crest.js';
 import { $, fill, h, icon, say, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
@@ -31,7 +32,7 @@ import { houseWaits } from './state.js';
 // [/Chata]
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
-import { shortcutButton, updateShortcut } from './shortcut.js';
+import { campBelow, shortcutButton, updateShortcut } from './shortcut.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -64,6 +65,12 @@ const MAIN_TABS = [
 // intuicyjny"); on a phone it stays the tent in the top bar.
 const CAMP_TAB = { id: 'oboz', label: 'Obóz', icon: 'tent', href: '#/oboz' };
 const DESKTOP_TABS = [...MAIN_TABS.slice(0, 2), CAMP_TAB, ...MAIN_TABS.slice(2)];
+// Unless the player has it below („Układ menu” in the Ustawienia, campBelow in shortcut.js; the
+// author, 29.12.2026: „Obóz jest na dole na pasku obok Społeczności, której pewnie trzeba będzie
+// zmienić nazwę na krótszą”): six tabs, and „Społeczność” has no room in a sixth of a phone. Its
+// short name („Ja myślę, że Gracze będzie okey”) is only here; the screen keeps the whole one.
+const COMMUNITY_SHORT = 'Gracze';
+const SIX_TABS = [...MAIN_TABS.slice(0, -1), CAMP_TAB, { ...MAIN_TABS.at(-1), label: COMMUNITY_SHORT }];
 
 const CHARACTER_TABS = [
   { id: 'back', label: 'Powrót', icon: 'back' },
@@ -153,8 +160,11 @@ export function buildTopbar(onSettings) {
   // The Sklep Systemu beside him, the System's stall (the author: "jakąś
   // specjalną ikonę"), open since its cosmetics came (screens/shop.js).
   const shop = h('a', { class: 'system-shop', href: '#/sklep', 'aria-label': t('Sklep Systemu') }, icon('shop', { size: 24 }));
+  // The camp's golden tent of the tabs (the author, 29.12.2026: „I tę nową ikonkę Obozu daj
+  // tam na górę nawet w widoku podstawowym”), in the room its line icon had.
   const campLabel = h('span', { class: 'camp-label' });
-  const camp = h('a', { class: 'camp-button', href: '#/oboz', 'aria-label': t('Obóz') }, icon('tent'), campLabel);
+  const tent = navArt(CAMP_TAB.id);
+  const camp = h('a', { class: 'camp-button', href: '#/oboz', 'aria-label': t('Obóz') }, h('span', { class: 'camp-art' }, tent), campLabel);
   const hp = meter({ label: 'HP', value: 0, max: 0, kind: 'hp' });
   const mana = meter({ label: 'MANA', value: 0, max: 0, kind: 'mana' });
   const xp = meter({ label: t('XP POSTACI'), value: 0, max: 0, kind: 'xp' });
@@ -211,8 +221,10 @@ export function buildTopbar(onSettings) {
   // the bug reports waiting for the author (664).
   const settings = h('button', { type: 'button', class: 'icon-button settings-button', 'aria-label': t('Ustawienia'), onClick: onSettings }, icon('gear'));
   // Beside them the player's own shortcut, to a place of its choice (shortcut.js), where
-  // the scroll of "Co nowego?" stood until it had its place by the title of the Czat.
+  // the scroll of "Co nowego?" stood until it had its place by the title of the Czat. With
+  // the camp below a second one takes the tent's place.
   const shortcut = shortcutButton();
+  const secondShortcut = shortcutButton(1);
 
   markUiFx();
   const element = $('#topbar');
@@ -227,6 +239,7 @@ export function buildTopbar(onSettings) {
         { class: 'topbar-right' },
         goldButton,
         camp,
+        secondShortcut,
         shortcut,
         settings,
       ),
@@ -255,6 +268,7 @@ export function buildTopbar(onSettings) {
     playNote,
     encyclopedia,
     camp,
+    tent,
     campLabel,
     hp,
     mana,
@@ -293,6 +307,17 @@ function rowInSight(row) {
     row.classList.toggle('topbar-row--two', end > document.documentElement.clientWidth);
   });
   for (const part of [row, ...row.children]) rowWatch.observe(part);
+}
+
+// Each pixel of the golden tent takes as many whole pixels of the screen as are nearest to one
+// of the page's, as a crest's do (crest.js), but no more than keep the tent, 24 of the
+// picture's 32 pixels wide, off the word under it, and on the narrowest phones in its button.
+function sizeTent() {
+  const ratio = screenPixels();
+  const room = (window.innerWidth || 375) > 340 ? 30 : 26;
+  const whole = Math.max(1, Math.min(Math.round(ratio), Math.floor((ratio * room) / 24)));
+  const width = `${(((32 * whole) / ratio) * 1.00001).toFixed(4)}px`;
+  if (topbar.tent.style.width !== width) topbar.tent.style.width = width;
 }
 
 // Gold, Punkty Systemu and Punkty Czasu first, then the materials, all in
@@ -479,7 +504,7 @@ export function updateTopbar(now = serverNow()) {
   const reports = state.user?.bugReports ?? 0;
   topbar.settings.classList.toggle('settings-button--ready', reports > 0);
   topbar.settings.setAttribute('aria-label', reports > 0 ? t('Ustawienia, nowe zgłoszenia błędów: {count}', { count: reports }) : t('Ustawienia'));
-  // The player's shortcut: closed or open now, and with something waiting there.
+  // The player's shortcuts: closed or open now, and with something waiting there.
   updateShortcut();
   // A dot on the Sklep Systemu while something it sells only until some day
   // is new to the player, or a Friday's discount (limited-goods.js).
@@ -506,6 +531,8 @@ export function updateTopbar(now = serverNow()) {
   // when a production building's store is full or a training has ended, and
   // waits.
   const camp = campNow(now);
+  topbar.camp.hidden = campBelow();
+  sizeTent();
   topbar.camp.classList.toggle('camp-button--busy', camp.busy);
   topbar.camp.classList.toggle('camp-button--ready', camp.ready);
   if (camp.busy) setTimer(topbar.campLabel, formatCountdown(camp.building.endsAt - now));
@@ -834,7 +861,7 @@ function partsList(tab, current) {
 // shortcut lit under its tab on a computer.
 export function updateNav({ kind, active, part = null, onBack }) {
   // The camp's tab is the tent in the top bar, on a computer its tab in the
-  // menu.
+  // menu, as it is on a phone whose player has it below.
   const camp = $('.camp-button');
   if (active === 'oboz') camp?.setAttribute('aria-current', 'page');
   else camp?.removeAttribute('aria-current');
@@ -862,7 +889,8 @@ export function updateNav({ kind, active, part = null, onBack }) {
   if (desktop) {
     const lit = kind === 'main' ? active : 'postac';
     fill(main, ...DESKTOP_TABS.map((tab) => [navButton(tab, lit), tab.id === lit && partsList(tab, part)]));
-  } else if (kind === 'main') fill(main, ...MAIN_TABS.map((tab) => navButton(tab, active)));
+  } else if (kind === 'main') fill(main, ...(campBelow() ? SIX_TABS : MAIN_TABS).map((tab) => navButton(tab, active)));
+  main.classList.toggle('nav--six', campBelow());
   if (kind === 'character') fill(character, ...characterTabs.map((tab) => navButton(tab, active, onBack)));
   updateNavTimers();
   for (const bar of [main, character]) bar.classList.remove('nav--tight', 'nav--tighter');
@@ -879,13 +907,24 @@ function fitBars(bars) {
     for (const step of ['nav--tight', 'nav--tighter']) if (bar.scrollWidth > bar.clientWidth) bar.classList.add(step);
   }
 }
-// Measured anew for another width, as when a phone is turned on its side.
-globalThis.window?.addEventListener?.('resize', () => requestAnimationFrame(() => !desktopLayout() && fitBars([$('#nav-main'), $('#nav-character')])));
+// Measured anew for another width, as when a phone is turned on its side, with the
+// camp's tab as it is there.
+globalThis.window?.addEventListener?.('resize', () =>
+  requestAnimationFrame(() => {
+    if (desktopLayout()) return;
+    updateNavTimers();
+    fitBars([$('#nav-main'), $('#nav-character')]);
+  }),
+);
+
+// The narrowest phones have no room for a third time on their six tabs: there the
+// camp's one is only lit while it builds, as the tent in the top bar (styles.css).
+const campTimed = () => desktopLayout() || (window.innerWidth || 375) > 340;
 
 // The time left of the exploration on the Walka tab and of the work in a
 // profession on the Profesje tab, and their dots once a report waits. A tab
-// still locked keeps its level. On a computer the camp's tab counts a build
-// down too, and has its dot while a store is full.
+// still locked keeps its level. The camp's tab, on a computer or below on a phone,
+// counts a build down too, and has its dot while a store is full.
 export function updateNavTimers(now = serverNow()) {
   for (const [id, tab] of Object.entries(TIMED)) {
     const item = $(`#nav-main > .nav-item[data-tab="${id}"]`);
@@ -906,7 +945,7 @@ export function updateNavTimers(now = serverNow()) {
   const { building, busy, ready, said } = campNow(now);
   camp.classList.toggle('nav-item--busy', busy);
   camp.classList.toggle('nav-item--ready', ready);
-  if (busy) setTimer(label, formatCountdown(building.endsAt - now));
+  if (busy && campTimed()) setTimer(label, formatCountdown(building.endsAt - now));
   else say(label, t(CAMP_TAB.label));
   camp.setAttribute('aria-label', said);
 }
