@@ -18220,11 +18220,14 @@ button.farm-plot {
 
 .shortcut-name {
   width: max-content;
-  max-width: calc(100% + 16px);
+  max-width: calc(100% + 18px);
   font-size: 12px;
   line-height: 1.1;
   text-align: center;
   text-wrap: balance;
+  /* With only the letters enlarged, in another app's own browser, a long word breaks
+     rather than lie on the name beside it. */
+  overflow-wrap: anywhere;
 }
 
 .shortcut-tile[aria-pressed='true'] > .shortcut-frame {
