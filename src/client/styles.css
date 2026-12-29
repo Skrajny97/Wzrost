@@ -67459,11 +67459,10 @@ a.board-place:active > .board-place-name {
   position: relative;
   display: grid;
   justify-items: center;
-  align-content: start;
+  place-content: start center;
   gap: 2px;
   min-width: 0;
   padding: 8px 2px 10px;
-  overflow: hidden;
   border: 1px solid var(--bark-line);
   border-radius: 8px;
   background: #0b0f0a;
@@ -67511,8 +67510,9 @@ a.board-place:active > .board-place-name {
   font-size: 12px;
 }
 
+/* With larger letters a long name („Gospodarka”) goes a little over its square
+   rather than lose its ends. */
 .seat-pocket-name {
-  max-width: 100%;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
@@ -67523,13 +67523,16 @@ a.board-place:active > .board-place-name {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 4px;
-  background: var(--bg-deep);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(transparent 50%, var(--bg-deep) 50%);
 }
 
 .seat-pocket-bar > span {
   display: block;
-  height: 100%;
+  height: 4px;
+  margin-top: 4px;
   background: var(--gold);
 }
 
