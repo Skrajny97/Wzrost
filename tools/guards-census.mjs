@@ -73,9 +73,11 @@ const quantile = (values, part) => {
 };
 const spread = (values, digits = 0) => (values.length < BARS ? 'za mało' : [0.25, 0.5, 0.75].map((part) => quantile(values, part).toFixed(digits)).join(' / '));
 // 0.8.69 changed how hard everybody hits; 0.8.91 the balance of the forms, the HP and the blows.
+const HARDER = Date.parse('2026-12-27T13:00:00Z');
 const TIMES = [
   ['od 0.8.69 do 0.8.90', Date.parse('2026-12-24T12:32:00Z'), Date.parse('2026-12-27T09:10:00Z')],
-  ['od 0.8.91', Date.parse('2026-12-27T09:10:00Z'), now + 1],
+  ['od 0.8.91 do 0.8.94', Date.parse('2026-12-27T09:10:00Z'), HARDER],
+  ['od 0.8.95 (strażnicy mocniejsi)', HARDER, now + 1],
 ];
 // A bar goes with its tenure, but its attacks stay, and their damage sums up
 // to it. The guardian fell to the guild that held the territory from its last
@@ -131,4 +133,34 @@ for (const [name, from, to] of TIMES) {
     if (fallen.length < BARS) continue;
     console.log(`  średni poziom gildii ${low}–${high}: padło ${few(fallen.length)}, ataków ${spread(fallen.map((bar) => bar.attacks))}, osób ${spread(fallen.map((bar) => bar.people))}, aktywnych ${spread(fallen.map((bar) => bar.members))}`);
   }
+}
+
+// What one attack takes of the bars that stand now, so how many of them a whole bar is; and
+// the same for a territory another guild holds: the three bars of its defenders, players
+// (the author, 29.12.2026: „Strażnicy Podboju nie mogą być tak silni, skoro graczy tak
+// łatwo tłuc”).
+const standing = await select(
+  `SELECT b.max_hp AS full, b.hp, b.members, t.kind, COUNT(a.id) AS attacks, SUM(a.damage) AS damage, COUNT(DISTINCT a.character_id) AS people
+   FROM conquest_bars b JOIN conquest_territories t ON t.id = b.territory_id
+   JOIN conquest_attacks a ON a.territory_id = b.territory_id AND a.tenure = b.tenure AND a.guild_id = b.guild_id AND a.defender_id IS NULL AND a.kind IN ('strike', 'undercut')
+   WHERE b.created_at >= ? GROUP BY b.territory_id, b.tenure, b.guild_id`,
+  [HARDER],
+);
+console.log('\n== Paski strażników, które stoją (od 0.8.95)');
+for (const size of [0.7, 1, 1.3]) {
+  const of = standing.filter((bar) => kinds[bar.kind]?.attacks === size && bar.damage > 0);
+  console.log(`  ${size}: pasków ${few(of.length)}, cały pasek to ataków ${spread(of.map((bar) => (bar.full * bar.attacks) / bar.damage))}; przy członkach ${spread(of.map((bar) => bar.members))}; uderzyło osób ${spread(of.map((bar) => bar.people))}; zbite ${spread(of.map((bar) => (100 * (bar.full - bar.hp)) / bar.full))}%`);
+}
+const duels = await select(
+  `SELECT a.territory_id AS territory, a.tenure, a.guild_id AS guild, MIN(a.at) AS first, MAX(a.at) AS last, COUNT(*) AS attacks, COUNT(DISTINCT a.character_id) AS people,
+     (SELECT COUNT(*) FROM conquest_breaks b WHERE b.territory_id = a.territory_id AND b.tenure = a.tenure AND b.guild_id = a.guild_id) AS broken
+   FROM conquest_attacks a WHERE a.at >= ? AND a.defender_id IS NOT NULL AND a.kind IN ('strike', 'undercut') GROUP BY a.territory_id, a.tenure, a.guild_id`,
+  [TIMES[0][1]],
+);
+for (const [name, from, to] of TIMES) {
+  const mine = duels.filter((one) => one.first >= from && one.first < to);
+  const taken = mine.filter((one) => one.broken >= conquest.defenders);
+  console.log(`\n== Terytoria innych gildii, trzech obrońców-graczy, ${name}: zaczętych ${few(mine.length)}, zdobytych ${share(taken.length, mine.length)}`);
+  console.log(`  ile ataków na zdobyte: ${spread(taken.map((one) => one.attacks))}; osób ${spread(taken.map((one) => one.people))}; aktywnych ${spread(taken.map((one) => active[one.guild]?.members ?? 0))}; minut ${spread(taken.map((one) => (one.last - one.first) / 60000))}`);
+  console.log(`  ataków na jednego pokonanego obrońcę: ${spread(mine.filter((one) => one.broken > 0).map((one) => one.attacks / one.broken), 1)}`);
 }
