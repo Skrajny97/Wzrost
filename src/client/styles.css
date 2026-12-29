@@ -256,12 +256,19 @@ button {
   gap: 2px;
 }
 
-/* A report: the title on the left, a large "Powrót" on the right. */
+/* A report: the title on the left, a large "Powrót" on the right. With letters
+   so large that a word of the title has no room beside it („Rybołówstwo”),
+   "Powrót" goes under the title rather than break the word (29.12.2026). */
 .page-heading--back {
-  flex-direction: row;
+  flex-flow: row wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.page-heading--back > .page-heading-text {
+  flex: 1 1 min-content;
+  max-width: 100%;
 }
 
 .page-heading-text {
@@ -287,16 +294,17 @@ button {
   align-items: center;
   gap: 6px;
   width: auto;
+  margin-left: auto;
   min-height: 52px;
   padding: 0 18px 0 12px;
   font-size: 16px;
   text-decoration: none;
 }
 
-/* A word longer than its room, with letters larger than their size says, breaks
-   rather than runs under "Powrót". */
+/* A word longer than the page itself, with letters larger than their size says,
+   breaks rather than runs out of it. */
 .page-heading--back .page-title {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* On a page narrower still (a phone with larger letters) the title has the
@@ -764,8 +772,13 @@ a.combat-door:active .combat-door-scene {
 }
 
 /* Four of them have smaller names on a small phone, and on the narrowest ones
-   go two by two, each name beside its picture. */
+   go two by two, each name beside its picture. With larger letters the one of a
+   long name („Przechowalnia”) is wider than the others. */
 @media (max-width: 383px) {
+  .part-row[data-count='4'] {
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
+  }
+
   .part-row[data-count='4'] .part-row-name {
     font-size: 11.5px;
     letter-spacing: -0.03em;
@@ -55988,6 +56001,16 @@ button.siege-tag {
   width: 100%;
   max-width: calc(var(--cols) * 92px + (var(--cols) - 1) * 6px);
   margin-inline: auto;
+}
+
+/* The classes: with larger letters the one of a long name („Wojownik”) is wider
+   than the others. */
+.craft-step-tiles:has(.sprite--class, .sprite--bust) {
+  grid-template-columns: repeat(var(--cols), minmax(min-content, 1fr));
+}
+
+.craft-step-tiles:has(.sprite--class, .sprite--bust) .craft-step-name {
+  overflow-wrap: break-word;
 }
 
 .craft-step-tiles[data-count='6'] {
