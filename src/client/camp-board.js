@@ -37,8 +37,18 @@ const fileName = ({ id, outside }, look) => (look === 0 ? 'plot' : `${id}-${look
 
 // Whether the board has a place for a building.
 export const onBoard = (id) => Object.hasOwn(CAMP.skins.own.looks, id);
-// Where a building stands: its box [first column, first row, columns, rows].
-export const boxOf = (camp, building) => planOf(camp).looks[building.id][lookOf(camp, building)].slice(0, 4);
+// A building's drawing where it stands: [first column, first row, columns, rows, its
+// scaffold]. What one comes to the camp to tap stands at the top of the board, in reach
+// without scrolling, and lower what works by itself (a player and the author,
+// 29.12.2026; DECISIONS.md, „Obóz: na górze to, w co się klika”). In the Warownia its own
+// buildings take most of the places at the top, so many of the camp's stand elsewhere.
+function placeOf(camp, building) {
+  const [x, y, ...size] = planOf(camp).looks[building.id][lookOf(camp, building)];
+  const [across, down] = (camp.fortress && CAMP.stronghold[building.id]) || [0, 0];
+  return [x + across, y + down, ...size];
+}
+// Its box [first column, first row, columns, rows].
+export const boxOf = (camp, building) => placeOf(camp, building).slice(0, 4);
 const footOf = ([, y, , rows]) => y + rows;
 const middleOf = ([x, , columns]) => x + Math.floor(columns / 2);
 
@@ -59,7 +69,7 @@ export function raisedOver(camp, building) {
 // first column, first row, columns, rows].
 function piecesOf(camp, building) {
   const look = lookOf(camp, building);
-  const [x, y, columns, rows, before] = planOf(camp).looks[building.id][look];
+  const [x, y, columns, rows, before] = placeOf(camp, building);
   const own = [nameIn(camp, fileName(building, look)), x, y, columns, rows];
   if (!building.underway) return [own];
   const [wide, high] = planOf(camp).scaffolds[before - 1];

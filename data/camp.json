@@ -105,14 +105,14 @@
     "places": {
       "podlaznniczka": "Nad Ogniskiem",
       "snopek": "Przy Ognisku",
-      "sanie": "Przy drodze, obok Kwater",
+      "sanie": "Przy drodze za Ogniskiem, po lewej",
       "decor-lanterns": "Przy drodze od Ogniska",
-      "decor-well": "Przy drodze, obok Skupu złomu",
-      "decor-flowerbed": "Przy drodze, naprzeciw Skrzyni Konta",
+      "decor-well": "Przy drodze za Ogniskiem, po prawej",
+      "decor-flowerbed": "Przy drodze, naprzeciw Kamienia węgielnego",
       "decor-scarecrow": "Przy dolnej drodze, po prawej",
       "decor-beehive": "Przy dolnej drodze, po lewej",
-      "decor-crystal": "Przy drodze, obok Kamienia węgielnego",
-      "decor-idol": "Przy drodze, za Skrzynią Konta"
+      "decor-crystal": "Za Kamieniem węgielnym, po lewej",
+      "decor-idol": "Za Kamieniem węgielnym, po prawej"
     }
   },
   "queue": 3
