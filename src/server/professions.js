@@ -46,6 +46,7 @@ import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
 import { workHaste } from './guild-lab.js';
 import { mountFor } from './mounts.js';
+import { keepWork } from './last-work.js';
 import { insertOrder, requirePlace } from './work-orders.js';
 
 // A JSON path for an id with a hyphen.
@@ -170,17 +171,20 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // (requireWorker). It is kept among the work's options, so none of theirs may
 // go by that name: till 26.12.2026 a gem ordered for a companion's item knew
 // the item by a `mark`, lost it here, and came back. `alone`: nothing is
-// written with it, so nothing of the character is asked.
+// written with it, so nothing of the character is asked. The statements, for
+// the batch: the work's own, and the one that keeps it as its worker's last
+// (last-work.js), for „Powtórz ostatnie”.
 export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options: chosen, haste = 0, queued = false, mark = null, alone = false }) {
   const { id, work = 0 } = (haste > 0 && mountFor(row)) || {};
   const options = { ...chosen, ...(mark && { mark }), ...(work > 0 && { mount: { id, work } }) };
-  if (queued) return insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options });
+  const last = keepWork(db, avatar, row, { kind, minutes, options: chosen, alone });
+  if (queued) return [insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options }), ...last];
   const week = weekFor(row, now);
   const columns = ['character_id', 'kind', 'region_id', 'minutes', 'started_at', 'ends_at', 'seed', ...(avatar ? [] : ['hp_at_start']), 'options'];
   const values = [row.id, kind, placeId, minutes, now, now + workSpan(minutes, haste), seed, ...(avatar ? [] : [hp]), JSON.stringify({ ...options, ...startLevels(row), ...(week && { week }) })];
   const insert = `INSERT INTO ${workTable(avatar)} (${columns.join(', ')}) SELECT ${values.map(() => '?').join(', ')}`;
-  if (alone) return db.prepare(insert).bind(...values);
-  return db.prepare(`${insert} WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`).bind(...values, row.id, row.version + 1);
+  if (alone) return [db.prepare(insert).bind(...values), ...last];
+  return [db.prepare(`${insert} WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`).bind(...values, row.id, row.version + 1), ...last];
 }
 
 // The condition of such a start's first statement, over the character's id:
@@ -209,12 +213,12 @@ export async function beginWork(context, { session, player, avatar, queued, mark
   try {
     await db.batch(
       avatar && !queued
-        ? [...only, insertWork(db, avatar, row, { ...work, alone: true })]
+        ? [...only, ...insertWork(db, avatar, row, { ...work, alone: true })]
         : [
             ...only,
             sameVersion(db, row),
             db.prepare(`UPDATE characters SET version = version + 1${queued ? '' : ', hp = ?, hp_at = ?'} WHERE id = ?`).bind(...(queued ? [] : [hp, now]), row.id),
-            insertWork(db, avatar, row, work),
+            ...insertWork(db, avatar, row, work),
           ],
     );
   } catch (error) {

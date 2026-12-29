@@ -47,7 +47,7 @@ import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
-import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
+import { herbsOf, lackText, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
 import { perkOf, sellBonusAt } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
@@ -92,14 +92,15 @@ export async function startBrewing(context) {
   const table = settleCrafting(craftingState(player.row), now);
   const stock = { ...herbs, ...pantry, ...table.parts };
   const short = (needs) => Object.keys(needs ?? {}).find((id) => (stock[id] ?? 0) < needs[id]);
-  if (short(potion.herbs)) throw new ApiError(409, 'no_herbs', 'Brakuje ziół na tę miksturę.');
+  const lack = lackText({ ...potionHerbs(potion, body.count), ...ingredients }, stock);
+  if (short(potion.herbs)) throw new ApiError(409, 'no_herbs', lack ?? 'Brakuje ziół na tę miksturę.');
   const missing = short(potion.ingredients);
   if (missing) throw new ApiError(409, 'no_ingredient', `Brakuje składnika na tę miksturę: ${potionIngredient(missing)?.name ?? missing}.`);
   // The Bractwo Zielarzy brews faster (589 B), for the Awatar's work too.
   const faster = perkOf(player.row, 'brewFaster');
   const most = mostPotions(potion, level, stock, content(), faster);
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) {
-    throw new ApiError(400, 'invalid_count', `Wybierz liczbę mikstur od 1 do ${most}.`);
+    throw new ApiError(400, 'invalid_count', lack ?? `Wybierz liczbę mikstur od 1 do ${most}.`);
   }
 
   const minutes = brewMinutes(body.count, level, content(), faster);
@@ -125,7 +126,7 @@ export async function startBrewing(context) {
          WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
       .bind(...sets.map(([, value]) => value), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
-    insertWork(db, avatar, row, {
+    ...insertWork(db, avatar, row, {
       kind: 'potions',
       haste: workHaste(player),
       queued,

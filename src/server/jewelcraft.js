@@ -278,7 +278,7 @@ export async function startJewelcraft(context) {
          WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
       .bind(JSON.stringify(left), ...(avatar || queued ? [] : [hp, now]), ...(order.settlement ? [order.settlement] : []), row.id, row.version, row.id),
-    insertWork(db, avatar, row, {
+    ...insertWork(db, avatar, row, {
       kind: 'jewels',
       haste: workHaste(player),
       queued,

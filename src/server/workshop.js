@@ -108,7 +108,7 @@ export async function startCrafting(context) {
          WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
       .bind(JSON.stringify(partsLeft), JSON.stringify(table.queue), JSON.stringify(resources), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
-    insertWork(db, avatar, row, {
+    ...insertWork(db, avatar, row, {
       kind: 'items',
       haste: workHaste(player),
       queued,

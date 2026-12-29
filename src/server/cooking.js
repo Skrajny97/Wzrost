@@ -21,7 +21,7 @@ import { addTo, alreadyClaimed, insertWork, requireProfessions, workClaim, workC
 import { workHaste } from './guild-lab.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
-import { herbsOf, pantryOf } from './professions-view.js';
+import { herbsOf, lackText, pantryOf } from './professions-view.js';
 import { requireOpen } from './mining.js';
 import { trimReports } from './reports.js';
 import { withMinigame } from './minigame.js';
@@ -62,9 +62,10 @@ export async function startCooking(context) {
   // The Bractwo Łowców cooks sooner (3045 A).
   const faster = perkOf(player.row, 'cookFaster');
   const most = mostDishes(dish, level, { ...pantry, ...herbs }, content(), faster);
-  if (most === 0) throw new ApiError(409, 'no_ingredients', 'Brakuje składników na tę potrawę.');
+  const lack = lackText(used, { ...pantry, ...herbs });
+  if (most === 0) throw new ApiError(409, 'no_ingredients', lack ?? 'Brakuje składników na tę potrawę.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) {
-    throw new ApiError(400, 'invalid_count', `Wybierz liczbę potraw od 1 do ${most}.`);
+    throw new ApiError(400, 'invalid_count', lack ?? `Wybierz liczbę potraw od 1 do ${most}.`);
   }
 
   const minutes = cookMinutes(body.count, level, content(), faster);
@@ -86,7 +87,7 @@ export async function startCooking(context) {
          WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
       .bind(JSON.stringify(left(pantry, taken.pantry)), ...(herbsTaken ? [JSON.stringify(left(herbs, taken.herbs))] : []), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
-    insertWork(db, avatar, row, {
+    ...insertWork(db, avatar, row, {
       kind: 'dishes',
       haste: workHaste(player),
       queued,

@@ -23,6 +23,7 @@ import { content } from './content.js';
 import { cultivationStart } from './cultivation.js';
 import { workHaste } from './guild-lab.js';
 import { ApiError } from './http.js';
+import { lastWork } from './last-work.js';
 import { startLevels } from './professions.js';
 import { weekFor } from './weeks.js';
 
@@ -225,9 +226,10 @@ export const insertOrder = (db, avatar, row, { kind, placeId, minutes, span, now
 // and the next to buy, how many hours a queue may last from now on,
 // and for each worker the character has its ended works and its waiting
 // ones, each as a work under way shows (`view`), with when it begins and
-// ends (null while the queue stands) and its id, and how long the orders
-// added to it may still last (`left`, ms). The work under way itself is the
-// character's or the Awatar's own.
+// ends (null while the queue stands) and its id, how long the orders
+// added to it may still last (`left`, ms), and what it was last sent to do,
+// for „Powtórz ostatnie” (`last`, last-work.js). The work under way itself is
+// the character's or the Awatar's own.
 export function queueView(player, view, now) {
   const bought = player.workPlaces ?? [];
   const next = nextWorkPlaces(bought, content());
@@ -249,6 +251,7 @@ export function queueView(player, view, now) {
         done: done.map((order) => ({ id: order.id, ...view(order) })),
         waiting: waiting.map((order, index) => ({ id: order.id, span: order.span, ...view({ ...order, started_at: planned[index]?.startedAt ?? null, ends_at: planned[index]?.endsAt ?? null }) })),
         left: leftFor(player, avatar, now),
+        last: lastWork(player.row, workerNumber(avatar), view),
       };
     }),
   };

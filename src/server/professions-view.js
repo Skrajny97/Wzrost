@@ -107,6 +107,16 @@ export function potionIngredient(id) {
   return good && good.group !== 'dish' ? { column: 'pantry', name: good.name, group: good.group } : null;
 }
 
+// What a brewing or a cooking lacks first of all it `needs`, by id, by its
+// name; null when the `stock` has everything. „Powtórz ostatnie”
+// (last-work.js) asks for as many pieces as the last time, whatever is left.
+export function lackText(needs, stock) {
+  const id = Object.keys(needs).find((one) => (stock[one] ?? 0) < needs[one]);
+  if (id === undefined) return null;
+  const { name } = content().herbsById[id] ?? content().partsById[id] ?? content().pantryById[id] ?? { name: id };
+  return `Brakuje: ${name} (potrzeba ${needs[id]}).`;
+}
+
 // A mineral's colour: its own (Kamień Peruna and Kamień Wyraju, as rare in
 // name as the Diament), a gem's rarity's, an ore's that of the first rarity whose jewellery it sets.
 export const mineralColor = (mineral) => mineral.color ?? content().raritiesById[mineral.rarity ?? mineral.for[0]].color;

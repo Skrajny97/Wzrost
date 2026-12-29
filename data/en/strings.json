@@ -5064,6 +5064,8 @@
   "Wszystkie krainy": "All lands",
   "otwarte: {open} z {all}": "open: {open} of {all}",
   "Powtórz ostatnią": "Repeat last trip",
+  "Powtórz ostatnie": "Repeat last",
+  "Powtórz ostatnie: {work}": "Repeat last: {work}",
   "zagrożenie {level}": "threat: {level}",
   "Znak dnia": "Sign of the day",
   "Zagrożenie pod nazwą miejsca jest dla wyprawy na {time}.": "The threat under a place's name is for a {time} exploration.",

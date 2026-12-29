@@ -25444,3 +25444,14 @@ Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jak
 ## Czat: kanał „Handel” (29.12.2026, od 0.8.107)
 
 Autor: „zmień nazwę zakładki wymiana na czacie na handel”. Kanał `trade` nazywa się teraz „Handel” na zakładce, w komunikatach czatu i w polityce prywatności. Po angielsku zostaje „Trade”. Wymiana między graczami, wymiana zasobów w Gildii i wymiana części w Warsztacie nazywają się jak dotąd, bo to co innego niż kanał czatu.
+
+## Profesje: „Powtórz ostatnie” (29.12.2026, od 0.8.108)
+
+Autor, na prośbę gracza: „W profesjach można zrobić opcję "Powtórz ostatnie" i jeśli to możliwe to będzie wykonywało dokładnie te sama aktywność”.
+
+1. **Przycisk** stoi w zakładce Profesje pod każdym, kto nic nie robi (postać, Awatar, Drugi Awatar), z nazwą ostatniej pracy, oraz w kolejce każdego z nich, gdzie dokłada zlecenie za tymi, które czekają. Wygląda jak „Powtórz ostatnią” w Eksploracji.
+2. **To samo** znaczy: te same zioła, ryby, grządki, przepis, wzór, rzadkość, liczba sztuk i czas. Przedmioty robione na poziomie postaci idą na jej obecny poziom, a na poziomie wybranym ręcznie zostają na nim (brakujący szczegół). Kultywacja też się powtarza, bo stoi w tej samej kolejce.
+3. **Gdy się nie da,** gra mówi dlaczego i nic nie rusza. Przy miksturach i potrawach pisze teraz, czego brakuje i ile potrzeba, jak przy przedmiotach i biżuterii.
+4. **Oprawianie się nie powtarza,** bo kamień już tkwi w przedmiocie. Przycisk pamięta wtedy pracę sprzed oprawiania.
+5. **Zapis.** Ostatnia praca siedzi przy postaci na serwerze (`prefs.works`), więc telefon i komputer powtarzają to samo. Migracja 0364 wpisuje ją z prac, które trwają albo czekają w dniu wydania, żeby przycisk był od razu.
+6. **Kod:** `src/server/last-work.js`, `insertWork` w `src/server/professions.js`, `lackText` w `src/server/professions-view.js`, `repeatButton` w `src/client/work-queue.js`, `src/client/screens/work-queue.js`. **Testy:** `test/last-work.test.js`, `test/work-queue-page.test.js`.
