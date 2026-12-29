@@ -3,7 +3,7 @@
 // The item card also upgrades the item on the camp's Kowadło, takes a bag
 // item apart on the Stół rozbiórki and puts it up at the Targowisko.
 
-import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
+import { coreSlotArt, herbSprite, itemSprite, keySprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { bindingNote, sureToBind } from '../binding.js';
@@ -16,6 +16,7 @@ import { previewNodes } from '../companion-preview.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { MATERIALS_HINT, materialIcon, materialSheet, materialTitle, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
+import { keysGrid, keysHeld } from '../edge-keys.js';
 import { fxAnvil } from '../game-fx.js';
 import { anvilEffect } from '../game-fx-plan.js';
 import { askGuildButton } from '../guild-requests.js';
@@ -831,6 +832,8 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
     const pantry = state.character.pantry ?? [];
     const pantryCount = pantry.reduce((sum, good) => sum + good.count, 0);
     const showPantry = pantryCount > 0 || Boolean(state.character.professions?.fishing) || Boolean(state.character.professions?.farming) || Boolean(state.character.professions?.cooking);
+    // The keys to the gates of the Skraj Wszechświata, once the first one has come.
+    const keys = keysHeld();
     const grids = {
       items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(bag, herbs.length > 0 || potions.length > 0)],
       materials: () => [materials.length > 1 && sortRow('materials'), materialsGrid(sortBag('materials', materials))],
@@ -839,8 +842,9 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
       potions: () => potionsGrid(potions),
       minerals: () => mineralsGrid(minerals),
       pantry: () => pantryGrid(pantry),
+      keys: keysGrid,
     };
-    const hiddenTab = (bagTab === 'herbs' && !showHerbs) || (bagTab === 'potions' && !showPotions) || (bagTab === 'minerals' && !showMinerals) || (bagTab === 'pantry' && !showPantry);
+    const hiddenTab = (bagTab === 'herbs' && !showHerbs) || (bagTab === 'potions' && !showPotions) || (bagTab === 'minerals' && !showMinerals) || (bagTab === 'pantry' && !showPantry) || (bagTab === 'keys' && keys.length === 0);
     const shown = hiddenTab ? 'items' : bagTab;
     // The pockets (1878 A, 16.12.2026): what the bag holds in one row, each
     // with its picture and how many, the chosen one named under them.
@@ -852,6 +856,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
       showPotions && ['potions', t('Mikstury'), potionSprite(potions[0]?.id ?? 'healing'), potionCount],
       showMinerals && ['minerals', t('Minerały'), mineralSprite(minerals[0]?.id ?? 'quartz'), mineralCount],
       showPantry && ['pantry', t('Spiżarnia'), pantrySprite(pantry[0]?.id ?? 'roach'), pantryCount],
+      keys.length > 0 && ['keys', t('Klucze'), keySprite(keys[0].id), keys.length],
     ].filter(Boolean);
     const pocket = ([id, label, art, amount]) =>
       h(

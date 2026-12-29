@@ -45,6 +45,7 @@ import {
   newestArea,
   playerCombatant,
 } from '../engine/index.js';
+import { keyLines } from '../engine/edge-keys.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, avatarWorkOf, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, requireWorker, workOf, workTable } from './characters.js';
@@ -287,6 +288,7 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
     system: [
       ...after.messages,
       ...(grown.level > progress.level ? [say(content().texts, 'cultivationLevelUp', 0, { level: grown.level, share: percent(cultivationBonus(grown.level, content())) })] : []),
+      ...keyLines(CULTIVATION, progress.level, grown.level, content()),
     ],
   };
   const listed = {

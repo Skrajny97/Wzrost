@@ -347,6 +347,7 @@ test('every sprite on the list has its file at its size, and every class has its
     'core-sizes': ['all', 'large', 'medium', 'small'],
     // Górnictwo's gems and ores.
     minerals: data('professions').minerals.map((mineral) => mineral.id),
+    keys: data('edge').keys.list.map((key) => key.id),
     // Rybołówstwo's fish.
     fish: data('professions').fish.map((fish) => fish.id),
     // Rolnictwo's crops.

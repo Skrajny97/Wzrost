@@ -1,7 +1,25 @@
 {
-  "$comment": "Skraj Wszechświata (autor, 27.12.2026): przyszły wstępny koniec gry, z bramami i Strażnikami Profesji, a na końcu z Administratorem. Na razie jest tylko jego szeroki kafelek w Walce (src/client/combat-modes.js), widoczny od poziomu postaci `seenFrom` („dopiero dla osób od 100 poziomu postaci”) i zamknięty do poziomu postaci `level` i klasy `classLevel` („zablokowanego do 500 poziomu postaci i klasy”). Kto dojdzie tam przed budową modułu, przeczyta, że otworzy się wkrótce. DECISIONS.md, „Skraj Wszechświata: kafelek zawczasu”.",
+  "$comment": "Skraj Wszechświata (autor, 27.12.2026): przyszły wstępny koniec gry, z bramami i Strażnikami Profesji, a na końcu z Administratorem. Na razie jest tylko jego szeroki kafelek w Walce (src/client/combat-modes.js), widoczny od poziomu postaci `seenFrom` („dopiero dla osób od 100 poziomu postaci”) i zamknięty do poziomu postaci `level` i klasy `classLevel` („zablokowanego do 500 poziomu postaci i klasy”). Kto dojdzie tam przed budową modułu, przeczyta, że otworzy się wkrótce. DECISIONS.md, „Skraj Wszechświata: kafelek zawczasu”. keys: klucze do bram (src/engine/edge-keys.js), po jednym z każdej Profesji od poziomu professionLevel i ostatni z Kultywacji od poziomu cultivationLevel; autor 29.12.2026: „trzeba zbudować ten moduł z kluczami do Skraju Wszechświata na 180 Poziomie Profesji. Na razie same klucze możemy zrobić w sumie.” Gra nie mówi o nich nikomu, kto nie ma żadnego. found: słowa Systemu przy zdobyciu ({key}: nazwa); earned i fits: pod nazwą i na końcu karty każdego klucza ({of}: Profesja w dopełniaczu, przy Kultywacji jej własne of).",
   "name": "Skraj Wszechświata",
   "seenFrom": 100,
   "level": 500,
-  "classLevel": 500
+  "classLevel": 500,
+  "keys": {
+    "professionLevel": 180,
+    "cultivationLevel": 90,
+    "list": [
+      { "id": "herbalism", "name": "Klucz Zielarza", "description": "Jego listki nie więdną, choć nikt ich nie podlewa." },
+      { "id": "alchemy", "name": "Klucz Alchemika", "description": "Płyn w środku świeci, gdy patrzysz w gwiazdy." },
+      { "id": "crafting", "name": "Klucz Rzemieślnika", "description": "Wciąż jest gorący, jakby ktoś dopiero odłożył młot." },
+      { "id": "mining", "name": "Klucz Górnika", "description": "Kruszcu, z którego powstał, nie ma w żadnej kopalni." },
+      { "id": "jewelcrafting", "name": "Klucz Jubilera", "description": "W jego kamieniu odbija się niebo, którego nad Tobą nie ma." },
+      { "id": "fishing", "name": "Klucz Rybaka", "description": "Ryba na nim czasem rusza ogonem." },
+      { "id": "farming", "name": "Klucz Rolnika", "description": "Te kłosy dojrzały bez słońca." },
+      { "id": "cooking", "name": "Klucz Kucharza", "description": "Z kociołka wciąż unosi się para." },
+      { "id": "cultivation", "of": "Kultywacji", "name": "Klucz Kultywacji", "description": "Im spokojniej oddychasz, tym jaśniej świeci." }
+    ],
+    "found": ["Zdobywasz {key}. Znajdziesz go w plecaku, w kieszeni „Klucze”."],
+    "earned": ["Za {level}. poziom {of}"],
+    "fits": "Gdzieś jest brama, do której pasuje."
+  }
 }

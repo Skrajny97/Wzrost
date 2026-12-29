@@ -984,6 +984,12 @@ export const SPRITES = {
     size: 32,
     ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore', 'silver-ore', 'gold-ore', 'star-ore'],
   },
+  // The keys to the gates of the Skraj Wszechświata (data/edge.json, keys), 32×32, drawn
+  // in PixelLab.
+  keys: {
+    size: 32,
+    ids: ['herbalism', 'alchemy', 'crafting', 'mining', 'jewelcrafting', 'fishing', 'farming', 'cooking', 'cultivation'],
+  },
   // The fish of Rybołówstwo (data/professions.json, fish), 32×32, drawn in
   // PixelLab (1001, 1057).
   fish: {
@@ -1910,6 +1916,8 @@ export const herbSprite = (id) => sprite('herbs', id, 'sprite--item');
 export const potionSprite = (id) => sprite('potions', id, 'sprite--item');
 // A gem or an ore of Górnictwo.
 export const mineralSprite = (id) => sprite('minerals', id, 'sprite--item');
+// A key to a gate of the Skraj Wszechświata.
+export const keySprite = (id) => sprite('keys', id, 'sprite--item');
 // A fish of Rybołówstwo.
 export const fishSprite = (id) => sprite('fish', id, 'sprite--item');
 // A crop of Rolnictwo.
