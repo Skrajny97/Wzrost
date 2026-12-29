@@ -25214,7 +25214,7 @@ Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musi
 8. **Serwer bez zmian:** przy wysyłaniu dalej sprawdza, czy postać to wszystko ma.
 9. **Kod i testy:** `src/client/offer-window.js`; pole liczby to opcja `typed` w `amount-pick.js`. Test: `test/chat-offer-page.test.js`, a `tools/layout-check.cjs` otwiera to okno w kanale Wymiana.
 
-## Chata: furtka pasująca do płotu (3815, czeka na ocenę, 29.12.2026)
+## Chata: furtka pasująca do płotu (3815, przyjęte 29.12.2026, od 0.8.104)
 
 Gracz (zrzut autora, 29.12.2026): „W chacie mogli by dodać zmianę wyglądu uliczki. Niezależnie od kupionego płotu uliczka zostaje z desek.” Przy płocie plecionym, ze sztachet i przy kamiennym murku stała ta sama furtka z desek. Teraz każda jest taka jak jej płot: pleciona z tej samej wikliny, z trzech sztachet z przerwami i kuta z żelaznych prętów przy murku. Furtka przy żerdziach zostaje, bo już była z żerdzi. Furtka należy do płotu: kto ma płot, ma ją za darmo, bez osobnego miejsca i bez ceny. Samą ścieżkę zmienia się jak dotąd w miejscu „Ścieżka” (cztery wyglądy).
 
