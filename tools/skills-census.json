@@ -1,72 +1,8 @@
 {
  "base": {},
- "own": [
-  {
-   "name": "32",
-   "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 32
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 32
-    },
-    "frost-god": {
-     "skill:ice-heart.cooldown": 16,
-     "skill:ice-heart.hits": 4
-    }
-   }
-  },
-  {
-   "name": "28",
-   "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 28
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 28
-    },
-    "frost-god": {
-     "skill:ice-heart.cooldown": 20,
-     "skill:ice-heart.hits": 4
-    }
-   }
-  },
-  {
-   "name": "36",
-   "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 36
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 36
-    },
-    "frost-god": {
-     "skill:ice-heart.cooldown": 24,
-     "skill:ice-heart.hits": 4
-    }
-   }
-  },
-  {
-   "name": "40",
-   "forms": {
-    "seer": {
-     "skill:fate-reversal.cooldown": 40
-    },
-    "all-seeing": {
-     "skill:destiny.cooldown": 40
-    },
-    "frost-god": {
-     "skill:ice-heart.cooldown": 32,
-     "skill:ice-heart.hits": 4
-    }
-   }
-  }
- ],
- "all": [
-  {
-   "name": "po",
-   "set": {}
-  }
+ "grown": [
+  4,
+  5
  ],
  "watch": [
   "class:warrior",
@@ -150,8 +86,21 @@
   "navia-emperor",
   "dark-king"
  ],
- "grown": [
-  4,
-  5
+ "own": [
+  {
+   "name": "dzis",
+   "forms": {
+    "frost-god": {},
+    "seer": {},
+    "all-seeing": {},
+    "winter-incarnate": {}
+   }
+  }
+ ],
+ "all": [
+  {
+   "name": "dzis",
+   "set": {}
+  }
  ]
 }
