@@ -64326,6 +64326,11 @@ button.ranking-guild {
   transform: translateX(clamp(1px - var(--middle), -50% + var(--aside, 0px), var(--across) - 100% - 1px - var(--middle)));
 }
 
+/* The Skrzynia Konta has no level beside its name, so it stays in one line in English too. */
+.camp-scene:not(.camp-scene--tight) .camp-plot:not([data-guide]) > .camp-plot-label > span:first-child {
+  max-width: none;
+}
+
 /* Where two names of a row would run into each other, with a phone's own larger letters
    (partNames in camp-board.js), those of two words stand in two lines. */
 .camp-scene--tight .camp-plot-label > span:first-child {
@@ -64415,6 +64420,11 @@ button.ranking-guild {
   width: max-content;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+/* Where the name above has a second line (.camp-scene--tight), clear of it. */
+.camp-scene--tight .camp-signs {
+  top: calc(16px - var(--raised));
 }
 
 .camp-signs > .camp-plot-timer,
