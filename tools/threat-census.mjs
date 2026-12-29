@@ -107,6 +107,7 @@ function weigh({ row, items: worn, activity, self }) {
   let met = 0;
   let metLost = 0;
   let early = 0;
+  const target = { met: 0, lost: 0, first: 0, firstLost: 0, full: null, whole: null };
   for (let run = 0; run < runs; run++) {
     const hunt = engine.simulateHunt({ ...input, seed: `threat-census:${run}:${activity.seed}`, ...(trip && { lootSeed: `threat-census-loot:${run}` }) }, plain);
     const fell = hunt.result === 'fainted';
@@ -115,6 +116,20 @@ function weigh({ row, items: worn, activity, self }) {
     met += rare ? 1 : 0;
     metLost += rare && fell ? 1 : 0;
     early += fell && !rare ? 1 : 0;
+    const sighted = hunt.fights.findIndex((fight) => fight.wanted);
+    if (sighted >= 0) { target.met += 1; target.lost += fell ? 1 : 0; }
+    if (sighted === 0) { target.first += 1; target.firstLost += fell && hunt.fights.length === 1 ? 1 : 0; }
+  }
+  // With a wanted: the same chance from every sample exploration (`whole`),
+  // and its fight from full HP with the estimate's own fighters.
+  if (wanted && !area.safe) {
+    const party = engine.threatParty({ ...build, wanted, hpShare: 1 }, plain);
+    const foes = engine.encounterCombatants(engine.wantedEncounter(party.target, plain), plain, { strength: party.strength });
+    let fell = 0;
+    for (let turn = 0; turn < 200; turn++) fell += engine.simulateFight({ allies: [party.player, ...party.partners.map((one) => one.unit), ...party.mates].map((unit) => ({ ...unit })), enemies: foes, rng: engine.createRng(`threat-census-full:${turn}:${activity.seed}`), content: plain, trait: area.trait }).won === false ? 1 : 0;
+    target.full = fell / 200;
+    const samples = engine.threatSamples({ ...build, wanted, hpShare, longest, whole: true }, plain);
+    target.whole = engine.faintChances({ character, equipped: items, areaId: area.id, longest, ...(avoids && { avoidRare: true }) }, plain, samples)[activity.minutes];
   }
   let then = null;
   if (old && found.shown < 0.05) {
@@ -133,9 +148,10 @@ function weigh({ row, items: worn, activity, self }) {
   // elite or the champion, or of any.
   const sure = Boolean(found.foe) && !avoids;
   return {
-    then, form: character.evolution ?? character.classId, shown: found.shown, easy: found.easy && found.shown === 0, runs, lost, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), buffs: Object.keys(options.buffs ?? {}).length > 0,
+    then, form: character.evolution ?? character.classId, shown: found.shown, easy: found.easy && found.shown === 0, runs, lost, rested, hp: hpShare, sure, hard: Boolean(hard), minutes: activity.minutes, companions: companions.length, party: partners.length, wanted: Boolean(wanted), harshNow: Boolean(wanted?.harsh), buffs: Object.keys(options.buffs ?? {}).length > 0,
     any: lost / runs, true: sure ? (met >= 20 ? metLost / met : null) : lost / runs, early: early / runs, fell: activity.faint_at !== null && activity.faint_at !== undefined,
     metReal: activity.metReal, version: activity.after ? 'now' : 'before',
+    target,
     foe: activity.foe ?? null, first: activity.first ?? false, hell: activity.hell ?? false, poster: activity.poster ?? false, harsh: activity.harsh ?? false, grown: activity.maxThen ? full / activity.maxThen : null, went: activity.went ?? null, now: activity.now ?? null, hired: activity.hired ?? null, times: activity.times ?? null, level: character.level,
   };
 }
@@ -263,6 +279,22 @@ async function main() {
   table('Trudne i Piekielne', results.filter((one) => one.hard));
   table('z listem gończym', results.filter((one) => one.wanted));
   table('spotkany groźny poszukiwany', results.filter((one) => one.harsh));
+  {
+    const some = (n) => (n > 0 && n < 3 ? '<3' : n);
+    const share = (one) => (one.target.met >= 20 ? one.target.lost / one.target.met : null);
+    const buckets = [['0', 0, 0.0001], ['do 5%', 0.0001, 0.05], ['5–20%', 0.05, 0.2], ['20–50%', 0.2, 0.5], ['50% i więcej', 0.5, 1.01]];
+    for (const [name, list] of [['groźny', results.filter((one) => one.wanted && (one.harsh || one.harshNow))], ['zwykły', results.filter((one) => one.wanted && !one.harsh && !one.harshNow)]]) {
+      const low = list.filter((one) => one.shown < 0.01 && share(one) !== null);
+      if (low.length < 3) continue;
+      const spread = (of) => buckets.map(([bucket, from, to]) => `${bucket}: ${some(low.filter((one) => of(one) >= from && of(one) < to).length)}`).join(', ');
+      console.log(`  ${name} poszukiwany przy „poniżej 1%” (${low.length}): przegrana, gdy spotkany: ${spread(share)}`);
+      console.log(`    ta sama walka z pełnym HP z obliczeń: ${spread((one) => one.target.full)}`);
+      console.log(`    spotkany w pierwszej walce odtworzonej wyprawy: ${spread((one) => (one.target.first > 0 ? one.target.firstLost / one.target.first : 0))}`);
+      console.log(`    szansa ze wszystkich prób: ${spread((one) => one.target.whole)}`);
+      const wrong = low.filter((one) => share(one) >= 0.05);
+      console.log(`    z nich przegrywa co najmniej 5 na 100: ${some(wrong.length)}; z Przymierzem ${some(wrong.filter((one) => one.party > 0).length)}; po 40 próbach bez wątpliwości ${some(wrong.filter((one) => one.easy).length)}; unika elit ${some(wrong.filter((one) => !one.sure).length)}`);
+    }
+  }
   table('spotkany zwykły poszukiwany', results.filter((one) => one.poster && !one.harsh));
   table('z towarzyszami', results.filter((one) => one.companions > 0));
   table('samotnie', results.filter((one) => one.companions === 0 && one.party === 0));
@@ -345,7 +377,7 @@ async function fromReports(select, jobs, gone) {
   const plainOnes = found.filter((one) => !one.quarry && !one.quick);
   const others = plainOnes.filter((one) => one.result !== 'fainted');
   const step = Math.max(1, Math.ceil(others.length / Number(option('others', 250))));
-  const chosen = [...new Set([...plainOnes.filter((one) => one.result === 'fainted').slice(-Number(option('lost', 400))), ...others.filter((one, index) => index % step === 0), ...others.filter((one) => one.met_wanted).slice(-Number(option('met', 120)))])];
+  const chosen = [...new Set([...plainOnes.filter((one) => one.result === 'fainted').slice(-Number(option('lost', 400))), ...others.filter((one, index) => index % step === 0), ...targets.filter(({ harsh }) => harsh).map(({ one }) => one), ...others.filter((one) => one.met_wanted).slice(-Number(option('met', 120)))])].filter((one) => !one.quarry && !one.quick);
   const ids = [...new Set(chosen.map((one) => one.c))];
   const mates = new Map();
   const rows = new Map();
