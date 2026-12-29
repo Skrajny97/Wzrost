@@ -836,6 +836,8 @@ const SHEETS = {
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
+    // The places for the player's own shortcut in the top bar (29.12.2026).
+    { name: 'Skrót na górnym pasku', anew: true, tap: '.topbar .shortcut-button', ready: '.shortcut-places', words: true },
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
     // What of the Materiały lies elsewhere, over the pocket's own: on the
     // Stół rozbiórki and in the Skrzynia Konta, both in big numbers

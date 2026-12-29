@@ -18082,15 +18082,12 @@ button.farm-plot {
   box-shadow: 0 0 0 2px var(--bg-deep);
 }
 
-/* The settings' gear with a dot when bug reports wait for the author, and
-   the scroll of "Co nowego?" while a new entry waits. */
-.settings-button--ready,
-.news-button--ready {
+/* The settings' gear with a dot when bug reports wait for the author. */
+.settings-button--ready {
   position: relative;
 }
 
-.settings-button--ready::after,
-.news-button--ready::after {
+.settings-button--ready::after {
   content: '';
   position: absolute;
   top: 6px;
@@ -18100,6 +18097,200 @@ button.farm-plot {
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--bg-deep);
+}
+
+/* The player's own shortcut beside them (shortcut.js), as wide as they are: the picture of
+   its place in a small frame, or an empty slot with a plus. A finger that holds it opens the
+   window, and nothing of the phone's own. */
+.shortcut-button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.shortcut-button > * {
+  pointer-events: none;
+}
+
+.shortcut-slot {
+  position: relative;
+  width: min(30px, 100%);
+}
+
+.shortcut-frame {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 38%, #2b2a1c, #10120c 72%);
+  color: var(--gold);
+}
+
+.shortcut-frame > img {
+  position: absolute;
+}
+
+.shortcut-frame--empty {
+  border-style: dashed;
+  background: none;
+  color: var(--icon-muted);
+}
+
+.shortcut-button[aria-current='page'] .shortcut-frame {
+  border-color: var(--system);
+}
+
+/* Its place is closed to the character now. */
+.shortcut-button--closed .shortcut-frame {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+/* Something waits in its place. */
+.shortcut-button--ready .shortcut-slot::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--bg-deep);
+}
+
+@media (min-width: 481px) {
+  .shortcut-slot {
+    width: 34px;
+  }
+}
+
+/* The window with the places: five in a row, each its picture and its name, which may
+   reach into the gap beside it; all of them on one screen of a phone. */
+.shortcut-lead {
+  margin: -8px 0 0;
+  font-size: 15px;
+}
+
+.shortcut-groups {
+  --side: 48px;
+  display: grid;
+  gap: 8px;
+}
+
+.shortcut-group {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.shortcut-places {
+  display: grid;
+  grid-template-columns: repeat(5, var(--side));
+  justify-content: space-between;
+}
+
+.shortcut-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shortcut-tile > .shortcut-frame {
+  border-width: 2px;
+}
+
+.shortcut-tile > .shortcut-frame > svg {
+  width: 28px;
+  height: 28px;
+}
+
+.shortcut-name {
+  width: max-content;
+  max-width: calc(100% + 16px);
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.shortcut-tile[aria-pressed='true'] > .shortcut-frame {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.28);
+}
+
+.shortcut-tile[aria-pressed='true'],
+.shortcut-none[aria-pressed='true'] {
+  color: var(--gold);
+}
+
+.shortcut-none {
+  align-self: center;
+}
+
+@media (max-width: 359px) {
+  .shortcut-groups {
+    --side: 46px;
+  }
+
+  .shortcut-name {
+    max-width: calc(100% + 12px);
+    font-size: 11px;
+  }
+}
+
+/* A page narrower than a phone (larger letters). */
+@media (max-width: 309px) {
+  .shortcut-groups {
+    --side: 44px;
+  }
+
+  .shortcut-name {
+    max-width: calc(100% + 9px);
+    font-size: 10px;
+  }
+}
+
+:root[data-layout='desktop'] .sheet:has(.shortcut-groups) {
+  width: min(530px, calc(100vw - 64px));
+}
+
+:root[data-layout='desktop'] .sheet-body:has(> .shortcut-groups) {
+  padding-inline: 28px;
+}
+
+:root[data-layout='desktop'] .shortcut-groups {
+  --side: 54px;
+}
+
+:root[data-layout='desktop'] .shortcut-name {
+  max-width: calc(100% + 46px);
+  font-size: 13.5px;
+}
+
+/* In the Ustawienia, on the button with the place chosen. */
+.shortcut-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shortcut-set > .shortcut-frame {
+  width: 26px;
+  border-radius: 6px;
 }
 
 /* The bug reports in the author's panel. */

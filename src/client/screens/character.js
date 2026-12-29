@@ -22,6 +22,7 @@ import { askGuildButton } from '../guild-requests.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPocket, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
+import { desktopLayout } from '../layout-mode.js';
 import { detailsFold, powerCard, powerChange, powerLine, raisedPower, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpen, serverNow, state, unlockInfo, walletEntries } from '../state.js';
@@ -607,7 +608,7 @@ function characterSwitch(list, switchCharacter, redraw) {
   return row;
 }
 
-export function mountCharacter(container, { switchCharacter } = {}) {
+export function mountCharacter(container, { params = {}, switchCharacter } = {}) {
   // The account's characters for the busts at the top, asked once.
   let characters = null;
   // "Zaznacz do sprzedaży" (saleSection): the ids of the bag's items marked
@@ -616,9 +617,23 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   call('GET', '/api/characters')
     .then((list) => {
       characters = list;
-      if (list.characters.length > 1) render();
+      if (list.characters.length < 2) return;
+      render();
+      toBag();
     })
     .catch(() => {});
+
+  // The Plecak's own address (#/postac/plecak, the shortcut in the top bar): the page is the
+  // Postać all the same, with the bag in sight, which on a phone lies under the figure; once
+  // more when the busts come over it, unless the player has moved the page meanwhile.
+  let atBag = params.at && !desktopLayout() ? window.scrollY : null;
+  if (params.at) history.replaceState(history.state, '', '#/postac');
+  function toBag() {
+    if (atBag === null || Math.abs(window.scrollY - atBag) > 2) return;
+    const covered = Math.max(0, document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0);
+    window.scrollTo(0, window.scrollY + container.querySelector('.bag').getBoundingClientRect().top - covered - 8);
+    atBag = window.scrollY;
+  }
 
   function render() {
     // While a bust slides, the screen waits: drawn anew, it would take the
@@ -1553,6 +1568,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   }
 
   render();
+  toBag();
   // Whether achievements wait, asked anew as Postać opens unless an answer
   // told it within the last minute (achievements.js).
   checkAchievements(60000);

@@ -31,7 +31,7 @@ import { houseWaits } from './state.js';
 // [/Chata]
 import { meter, meterTooLong, toast } from './ui.js';
 import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
-import { NEWS_HASH, newsWaiting } from './news.js';
+import { shortcutButton, updateShortcut } from './shortcut.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -210,9 +210,9 @@ export function buildTopbar(onSettings) {
   // A class of its own, which the narrator points at: the label changes with
   // the bug reports waiting for the author (664).
   const settings = h('button', { type: 'button', class: 'icon-button settings-button', 'aria-label': t('Ustawienia'), onClick: onSettings }, icon('gear'));
-  // "Co nowego?" beside them (594 C): the latest entries, with a yellow dot
-  // while an entry the account has not seen waits (news.js).
-  const news = h('a', { class: 'icon-button news-button', href: NEWS_HASH, 'aria-label': t('Co nowego?') }, icon('scroll'));
+  // Beside them the player's own shortcut, to a place of its choice (shortcut.js), where
+  // the scroll of "Co nowego?" stood until it had its place by the title of the Czat.
+  const shortcut = shortcutButton();
 
   markUiFx();
   const element = $('#topbar');
@@ -227,7 +227,7 @@ export function buildTopbar(onSettings) {
         { class: 'topbar-right' },
         goldButton,
         camp,
-        news,
+        shortcut,
         settings,
       ),
     ),
@@ -238,7 +238,6 @@ export function buildTopbar(onSettings) {
   );
   topbar = {
     settings,
-    news,
     level,
     classLevel,
     className,
@@ -480,10 +479,8 @@ export function updateTopbar(now = serverNow()) {
   const reports = state.user?.bugReports ?? 0;
   topbar.settings.classList.toggle('settings-button--ready', reports > 0);
   topbar.settings.setAttribute('aria-label', reports > 0 ? t('Ustawienia, nowe zgłoszenia błędów: {count}', { count: reports }) : t('Ustawienia'));
-  // A dot on the scroll while a new entry of "Co nowego?" waits.
-  const unread = newsWaiting();
-  topbar.news.classList.toggle('news-button--ready', unread);
-  topbar.news.setAttribute('aria-label', unread ? t('Co nowego?, nowy wpis') : t('Co nowego?'));
+  // The player's shortcut: closed or open now, and with something waiting there.
+  updateShortcut();
   // A dot on the Sklep Systemu while something it sells only until some day
   // is new to the player, or a Friday's discount (limited-goods.js).
   const limited = limitedNews();
@@ -845,9 +842,7 @@ export function updateNav({ kind, active, part = null, onBack }) {
   const faq = topbar?.activityRow.querySelector('.faq-button');
   if (active === 'faq') faq?.setAttribute('aria-current', 'page');
   else faq?.removeAttribute('aria-current');
-  const news = $('.news-button');
-  if (active === 'news') news?.setAttribute('aria-current', 'page');
-  else news?.removeAttribute('aria-current');
+  updateShortcut();
   if (active === 'encyklopedia') encyclopedia?.setAttribute('aria-current', 'page');
   else encyclopedia?.removeAttribute('aria-current');
   const shop = $('.system-shop');

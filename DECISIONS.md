@@ -4197,7 +4197,7 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 5. **Usunięcie wpisu** zabiera jego głosy, komentarze i ich zgłoszenia. Wpis odznaczony jako większa zmiana zachowuje głosy i komentarze, ale nikt ich nie widzi, dopóki nie zostanie znów oznaczony (brakujący szczegół).
 6. **Pytanie w grze** (`src/client/news-ask.js`): jedna linijka, raz na zmianę i najwyżej jedna dziennie, od następnego dnia (czas polski) do 7 dni po zmianie, tylko dla kont starszych niż zmiana i bez głosu. Pojawia się wyłącznie razem z nowym ekranem (Postać, Walka, Profesje, Społeczność), więc nic nie ucieka spod palca, nigdy przy otwartym oknie, narratorze ani we wprowadzeniu. Zmiana bez pytania o nic nie pyta.
 7. **Panel Autora, „Oceny zmian”** (`src/client/screens/author-changes.js`): procent łapek w górę, osobno nowi (poz. 1–50), średni (51–200) i starzy (od 201), komentarze z głosem ich autora, „Usuń”, „Wycisz na dobę” i przypięta odpowiedź. Widzi to tylko konto autora.
-8. **Wejścia:** zwój w górnym pasku i „Nowości” przy tytule Czatu, z tą samą kropką. Na telefonach węższych niż 390 px i w kolumnie czatu na komputerze zostaje sama ikona. Strona pyta serwer co 10 minut o samo `/api/news/latest`, a nie o 30 wpisów.
+8. **Wejścia:** zwój w górnym pasku i „Nowości” przy tytule Czatu, z tą samą kropką. *Zwoju na pasku już nie ma: zob. „Skrót gracza na górnym pasku”.* Na telefonach węższych niż 390 px i w kolumnie czatu na komputerze zostaje sama ikona. Strona pyta serwer co 10 minut o samo `/api/news/latest`, a nie o 30 wpisów.
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
@@ -18680,7 +18680,7 @@ Autor: „niech u Zielarki będą ikony danych przedmiotów przy ich nazwach”.
 Gracz zaproponował na czacie zakładkę „co nowego” w grze, bo nie chce szukać nowości na Facebooku. Autor: „tylko to co tam wyląduje muszę zatwierdzać.. nie wiem gdzie to "Co nowego?" zmieścić w sumie”, a po makietach: „594 A + C bez kropki (zachowanie dostępu do changelogów)”.
 
 1. **Okienko (A).** Po wejściu do gry okienko „Co nowego?” pokazuje raz każdy nowy wpis, którego gracz jeszcze nie widział. Od 0.1.48 tego okienka nie ma (zob. „„Co nowego?” bez okienka, z kropką”).
-2. **Ikona (C).** Ikona zwoju w górnym pasku, obok Ustawień, otwiera listę wszystkich wpisów, także dawnych. Ikona nie ma kropki. Od 0.1.48 ma żółtą kropkę, gdy czeka nowy wpis.
+2. **Ikona (C).** Ikona zwoju w górnym pasku, obok Ustawień, otwiera listę wszystkich wpisów, także dawnych. Ikona nie ma kropki. Od 0.1.48 ma żółtą kropkę, gdy czeka nowy wpis. *Nieaktualne: zob. „Skrót gracza na górnym pasku”.*
 3. **Tylko wpisy zatwierdzone przez autora.** Sposób zatwierdzania czeka na odpowiedź 595.
 
 ## Osada na komputerze bez przewijania (4.11.2026, w grze od 0.1.40)
@@ -25190,3 +25190,26 @@ Autor: „I możesz włączyć Autorski Wgląd wraz ze skórką dedykowaną. Akt
 1. `INSIGHT_FOR` jest puste: stronę i zakup widzi każdy gracz, oprócz aplikacji na iPhone’a, w której nadal nie ma z tego nic.
 2. Przedmiot z `months` w `data/insight.json` jest teraz od swojego miesiąca aż do miesiąca następnego: Płaszcz Narratora od grudnia 2026 do końca stycznia 2027, Zbroja Systemu od 1 lutego 2027. Kto ma wtedy Autorski Wgląd choć przez chwilę, dostaje go na zawsze, raz. Gdy następnego nie ma jeszcze w danych, zostaje ostatni. Strona mówi, do kiedy jest obecny i od kiedy kolejny.
 3. Regulamin Autorskiego Wglądu nie chowa się już przed wyszukiwarkami. Stripe i Google Play sprawdzone jeszcze raz tego samego dnia (`stripe-check`, `play-check`).
+
+## Skrót gracza na górnym pasku (3814, czeka na ocenę, 29.12.2026)
+
+Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz i dać tam opcję personalizacji, wstawienia swojego najbardziej użytecznego miejsca w ten sposób łatwo dostępnego dla gracza”. Moderator: „czy na pasku gdzieś mógłby być skrót do skrzyni konta i do grodu gildii? często się tam zagląda było by po prostu trochę wygodniej”.
+
+1. **Zwój „Co nowego?” znika z górnego paska.** Na jego miejscu, w tym samym rozmiarze, stoi skrót gracza: mały obrazek wybranego miejsca w ramce. Stuknięcie prowadzi prosto tam, a na samym tym miejscu wraca na górę strony. Pasek jest tak samo wysoki i szeroki jak dotąd.
+2. **Dopóki nic nie wybrano,** jest tam puste miejsce z plusem, przygaszone. Stuknięcie otwiera okno wyboru.
+3. **Zmiana:** przytrzymanie ikony przez pół sekundy, na komputerze także prawy przycisk myszy, albo wiersz „Skrót na górnym pasku” w Ustawieniach. Po wyborze jest jeden komunikat: „Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.”
+4. **Okno:** 22 miejsca w pięciu rzędach obrazków, tylko te, które postać ma już otwarte. Wybrane ma złotą ramkę, a na dole jest „Bez skrótu”. Na telefonie 384 × 800 i na komputerze 1366 × 768 mieści się bez przewijania.
+   - Twoje rzeczy: Skrzynia Konta, Plecak, Chata, Kolejka zleceń.
+   - Walka: Portale, Wieże, Najazdy, Arena, Labirynt.
+   - Osada: Tablica zleceń, Dąb Bractw, Targowisko, Karczma, Karty.
+   - Gildia: Gród, Skrzynia Gildii, Brama Wypraw, Leże Bestii, Podbój.
+   - Społeczność: Ranking, Czat, „Co nowego?”.
+5. **Obrazki** to te, które gra już ma: kafelek miejsca (`art/squares`), jego budynek albo ikona. Z dużej sceny w ramce stoi jej najważniejszy kawałek. Gród ma herb Twojej gildii, a po zmianie herbu od razu nowy. Czat nie ma własnego obrazka, więc ma znak swojego okrągłego przycisku.
+6. **Czego nie ma w oknie.** Encyklopedia, Obóz i Sklep Systemu stoją na tym samym pasku, więc drugi raz nie są potrzebne. Obrazek Postrachu Krainy jest w tym rozmiarze za ciemny, żeby coś na nim zobaczyć.
+7. **Plecak** otwiera zakładkę Postać od razu na plecaku (`#/postac/plecak`), bo na telefonie leży on pod postacią.
+8. **Wybór** jest osobny dla każdej postaci i dla każdego urządzenia, jak inne wybory z `keptChoice` (`state.js`).
+9. **Miejsce, które się zamknęło,** na przykład po wyjściu z gildii, zostaje na pasku szare. Stuknięcie otwiera okno z powodem („Skrzynia Gildii: wejdziesz tam, gdy znów będziesz w gildii.”), a gdy miejsce znów się otworzy, skrót działa dalej sam.
+10. **Kropka na skrócie** świeci tylko wtedy, gdy gra i tak już wie, że coś czeka właśnie w tym miejscu: w „Co nowego?”, na Czacie, w grodzie i jego częściach, w Chacie, w Najazdach i w kolejce zleceń. Kropka całej Osady nie zapala żadnego z jej miejsc, bo nie wiadomo, którego dotyczy. Gra nie pyta przez to serwera o nic więcej.
+11. **Kropka nowego wpisu „Co nowego?”** nie ginie razem ze zwojem. Przy „Nowościach” obok tytułu Czatu jest jak dotąd, a na telefonie nowy wpis zapala teraz też okrągły przycisk czatu, albo jego zakładkę przy krawędzi ekranu, gdy przycisk jest schowany. Postać przed poziomem Społeczności nie ma jeszcze Czatu i wejdzie do „Co nowego?” skrótem.
+12. **FAQ:** odpowiedź o ocenianiu zmian prowadzi już tylko do ikony zwoju przy tytule Czatu, a nowe pytanie mówi, jak zmienić skrót.
+13. **Kod:** `src/client/shortcut.js`, `onNewsDot` w `src/client/news.js`, `light` w `src/client/chat-bubble.js`. **Test:** `test/top-shortcut-page.test.js`.
