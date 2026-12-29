@@ -264,7 +264,7 @@ export function mountInsightPass(container) {
       },
     ];
     return about(
-      h('p', { class: 'insight-lead', text: tied(t('Wspierasz Insight i masz wpływ na to, co w nim powstaje.')) }),
+      h('p', { class: 'insight-lead', text: tied(t('Wspierasz Insight i masz wpływ na to, co w nim powstaje. Działa na całym koncie, u każdej Twojej postaci.')) }),
       [...gains.filter(Boolean).map((gain) => h('li', { class: 'insight-row' }, mark(gain.icon), h('div', { class: 'insight-row-text' }, h('strong', { text: tied(gain.title) }), h('p', { class: 'muted', text: tied(gain.text) })))), thingShown(monthThing)].filter(Boolean),
     );
   }
