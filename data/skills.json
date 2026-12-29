@@ -44,12 +44,13 @@
     "style": "obrona",
     "rarity": "common",
     "description": "Kiedy robi się groźnie, wojownik zapiera się tarczą i nie cofa się o krok.",
-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej.",
-    "brief": "Raz na walkę, gdy robi się groźnie, leczy rany i mocniej się broni.",
+    "effect": "Gdy HP spadnie poniżej {below%}, odzyskuje {heal%} maks. HP i na {turns|swój ruch|swoje ruchy|swoich ruchów} zyskuje {armor%} pancerza więcej.",
+    "brief": "Gdy robi się groźnie, leczy rany i mocniej się broni.",
     "strong": "Pomaga przetrwać trudne walki.",
     "weak": "Nie zadaje obrażeń.",
     "kind": "guard",
     "mana": 12,
+    "cooldown": 24,
     "params": { "below": 0.5, "heal": [0.08, 0.12], "armor": [1.5, 2.5], "turns": [3, 4] }
   },
   {
@@ -159,12 +160,13 @@
     "style": "obrona",
     "rarity": "common",
     "description": "Mag otacza się magiczną osłoną, którą opiera o własną manę.",
-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, wykorzystuje do {pool%} maks. many i zamienia ją w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona przyjmuje ciosy, aż się wyczerpie.",
-    "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę.",
+    "effect": "Gdy HP spadnie poniżej {below%}, wykorzystuje do {pool%} maks. many i zamienia ją w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona przyjmuje ciosy, aż się wyczerpie.",
+    "brief": "Gdy robi się groźnie, zamienia manę w tarczę.",
     "strong": "Pomaga przetrwać trudne walki.",
     "weak": "Nie zadaje obrażeń.",
     "kind": "shield",
     "mana": 0,
+    "cooldown": 18,
     "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": [0.3, 0.45] }
   },
   {
@@ -264,12 +266,13 @@
     "style": "unik",
     "rarity": "common",
     "description": "Cień rozmywa się w ruchu. Ciosy wrogów tną powietrze.",
-    "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} unik rośnie o {dodge pp}. Każdy unik daje kontrę za {counter%} obrażeń. Działa tylko na ciosy fizyczne.",
-    "brief": "Raz na walkę, gdy robi się groźnie, unika ciosów i kontruje.",
+    "effect": "Gdy HP spadnie poniżej {below%}: przez {hits|następny cios wroga|następne ciosy wrogów|następnych ciosów wrogów} unik rośnie o {dodge pp}. Każdy unik daje kontrę za {counter%} obrażeń. Działa tylko na ciosy fizyczne.",
+    "brief": "Gdy robi się groźnie, unika ciosów i kontruje.",
     "strong": "Pomaga przetrwać trudne walki.",
     "weak": "Działa tylko przez kilka ciosów wroga.",
     "kind": "evade",
     "mana": 12,
+    "cooldown": 20,
     "params": { "below": 0.5, "dodge": [0.4, 0.6], "counter": [0.88, 1.32], "hits": 3 }
   }
 ]

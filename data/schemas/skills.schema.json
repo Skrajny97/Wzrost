@@ -26,11 +26,10 @@
       },
       "kind": {
         "enum": ["strike", "sweep", "heal", "guard", "buff", "coat", "shield", "evade"],
-        "description": "strike i sweep zastępują zwykły cios (jeden wróg albo wszyscy), heal leczy w ruchu postaci, guard, shield i evade włączają się raz na walkę, gdy HP spadnie poniżej progu, a buff i coat działają od początku walki."
+        "description": "strike i sweep zastępują zwykły cios (jeden wróg albo wszyscy), heal leczy w ruchu postaci, guard, shield i evade włączają się, gdy HP spadnie poniżej progu, i wracają po odnowieniu, a buff i coat działają od początku walki."
       },
       "mana": { "type": "integer", "minimum": 0 },
-      "cooldown": { "type": "integer", "minimum": 1, "description": "Najwyżej co który ruch postaci (dla strike, sweep i heal)." },
-      "once": { "const": true, "description": "Zamiast odnowienia: umiejętność działa raz na walkę (dla strike, sweep i heal)." },
+      "cooldown": { "type": "integer", "minimum": 1, "description": "Najwyżej co który ruch postaci (wszystkie poza buff i coat)." },
       "params": {
         "type": "object",
         "description": "Liczby umiejętności: stała wartość albo para [poziom 1, poziom maksymalny], między którymi wartość rośnie równo z poziomem.",

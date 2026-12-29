@@ -10,15 +10,16 @@
 // blow when it is ready (its cooldown has passed and there is mana for it),
 // a prayer heals on the unit's move when it is wounded, a blessing or a
 // coated blade works from the start of the fight, and a guard, a mana shield
-// or a dance of shadows wakes once a fight, the moment HP falls below its
-// mark. A guard's armour lasts a few of the unit's own moves, a mana shield
-// takes a share of mana at once and holds until its points are spent. A
-// fight starts with full mana, or with the mana a unit brings (`mana`: on an
-// exploration what the last fight left, hunt.js); the fight's end gives
-// each unit's mana back with its HP, and a recorded fight's events carry
-// each change of a unit's mana for the playback's mana bar (`mana`, by the
-// unit's id). A fight without skills draws the same random numbers as
-// before skills existed.
+// or a dance of shadows wakes the moment HP falls below its mark, and again
+// after its cooldown (wounded). A guard's armour lasts a few of the unit's
+// own moves (Lodowe serce's a few of the foes' blows), a mana shield takes a
+// share of mana at once and holds until its points are spent. A fight starts
+// with full mana, or with the mana a unit brings (`mana`: on an exploration
+// what the last fight left, hunt.js); the fight's end gives each unit's mana
+// back with its HP, and a recorded fight's events carry each change of a
+// unit's mana for the playback's mana bar (`mana`, by the unit's id). A
+// fight without skills draws the same random numbers as before skills
+// existed.
 //
 // A character may carry potions (potions.js): a healing one is drunk the
 // moment HP falls below the player's mark, a mana one when a skill lacks
@@ -185,7 +186,7 @@ import { say, word } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Unit A fighter in a fight: a character, a creature, a companion or a summon, with its state. */
-/** @typedef {Record<string, any>} Skill A unit's skill with its state in the fight (ready, used). */
+/** @typedef {Record<string, any>} Skill A unit's skill with its state in the fight (ready, raised). */
 /** @typedef {Record<string, any>} Params A skill's numbers (skill.params). */
 /** @typedef {Record<string, any>} Move A blow: plain, or shaped by a skill, a counter, a summon, an echo. */
 /** @typedef {Record<string, any>} Dot An effect over time on a unit. */
@@ -335,8 +336,8 @@ function marksOf(/** @type {Move} */ move) {
   return marks;
 }
 
-// A skill that works only on the first move (Strzał z ukrycia) goes before
-// the others, so another ready skill does not take that move.
+// A skill that opens the fight (Strzał z ukrycia) goes before the others, so
+// another ready skill does not take the first move.
 const openersFirst = (/** @type {Skill[]} */ skills) =>
   skills.some((/** @type {Skill} */ skill) => skill.params.opener) ? [...skills.filter((/** @type {Skill} */ skill) => skill.params.opener), ...skills.filter((/** @type {Skill} */ skill) => !skill.params.opener)] : skills;
 
@@ -471,7 +472,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     dots: [],
     interval: tuning.moveTime / unit.speed,
     next: 0,
-    skills: unit.skills?.length ? openersFirst(unit.skills.map((/** @type {Skill} */ skill) => ({ ...skill, ready: 0, used: false }))) : NO_SKILLS,
+    skills: unit.skills?.length ? openersFirst(unit.skills.map((/** @type {Skill} */ skill) => ({ ...skill, ready: 0 }))) : NO_SKILLS,
   }));
   // For skills: the fight's mana (full, or what the unit brings, never more
   // than its most), the unit's own moves so far and the effects of the
@@ -726,20 +727,29 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     log(() => ({ t, kind: 'skill', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'fateHymn', actions, { turns, heal: Math.round(p.afterHeal * 100), chorus: Math.round(p.afterChorus * 100) }) }));
   };
 
+  // What a use of a skill takes: its mana, but nothing the first time in the
+  // fight of one with `firstFree` (Odwrócenie losu, Przeznaczenie). They
+  // worked once and took none until 29.12.2026, as in a long fight with a
+  // boss there is none left (0.8.69); coming back they pay as every other
+  // skill, or two Wieszczs would never end a duel.
+  const costOf = (/** @type {Skill} */ skill) => (skill.params.firstFree && skill.ready === 0 ? 0 : skill.mana);
+
   // Cud: the moment a member of the party faints, a member with the miracle
   // and mana for it (the fainted one too) raises it, once a fight. Aura
-  // życia has a Cud of its own (`miracle`, 3006 A), with less HP than
-  // Uzdrowiciel's, once a fight as well.
+  // życia (3006 A) and Przeznaczenie have a Cud of their own (`miracle`)
+  // beside what they do, Przeznaczenie's without mana, as Cud itself. Raising
+  // the fallen does not come back as the other skills do (29.12.2026): it is
+  // never lost, as it waits for a fall, and the forms the Uzdrowiciel grows
+  // into raise by their traits, once as well.
   const miracle = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     for (const saint of units) {
       if (saint.side !== unit.side || (saint.hp <= 0 && saint !== unit)) continue;
-      const skill = saint.skills.find((/** @type {Skill} */ each) => (each.kind === 'miracle' ? !each.used : each.params?.miracle !== undefined && !each.raised));
-      if (!skill || !manaFor(saint, skill.mana, t)) continue;
-      const own = skill.kind === 'miracle';
-      if (own) skill.used = true;
-      else skill.raised = true;
-      saint.mana -= skill.mana;
-      unit.hp = riseHp(unit, own ? skill.params.hp : skill.params.miracle);
+      const skill = saint.skills.find((/** @type {Skill} */ each) => !each.raised && (each.kind === 'miracle' || each.params?.miracle !== undefined));
+      const cost = skill?.params.firstFree ? 0 : skill?.mana;
+      if (!skill || !manaFor(saint, cost, t)) continue;
+      skill.raised = true;
+      saint.mana -= cost;
+      unit.hp = riseHp(unit, skill.kind === 'miracle' ? skill.params.hp : skill.params.miracle);
       const amount = unit.hp;
       log(() => ({
         t,
@@ -752,19 +762,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         hp: unit.hp,
         text: say(texts, 'miracle', actions, { actor: saint.name, skill: skill.name, target: unit.name, amount }),
       }));
-      // Przeznaczenie: the rest of the party heals too, and every foe loses
-      // its next move (not Aura życia: its `heal` is its every move's).
-      const p = skill.params;
-      if (own && p.heal) {
-        for (const member of units) {
-          if (member.side !== unit.side || member.hp <= 0 || member === unit) continue;
-          const healed = mend(member, p.heal * member.maxHp);
-          if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
-        }
-      }
-      if (own && p.stunFoes) stopFoes(saint, skill, t);
-      // It grows out of Odwrócenie losu, so what that does after it goes on.
-      if (own && p.afterTurns) fateHymn(saint, skill, t);
       return true;
     }
     return false;
@@ -895,15 +892,45 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     (foe.summons ?? []).some((/** @type {Record<string, any>} */ summon) => summon.physical) ||
     foe.skills.some((/** @type {{ params?: Record<string, any> }} */ { params }) => params?.category === 'physical' || params?.physical || (Array.isArray(params?.pack) && params.pack.some((/** @type {Record<string, any>} */ one) => one.physical)));
 
-  // A wound skill wakes the moment HP falls below its mark, once a fight.
+  // A guard ends: its armour goes, and the log says so.
+  const guardOver = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
+    const { skill, factor } = unit.guard;
+    unit.armor = Math.round(unit.armor / factor);
+    unit.guard = null;
+    log(() => ({ t, kind: 'fade', actor: unit.id, target: unit.id, skill: skill.id, skillName: skill.name, text: say(texts, 'skillEnd', actions, { actor: unit.name, skill: skill.name }) }));
+  };
+
+  // Whether what a wound skill gave still holds: a guard's armour, a shield's
+  // points, a dance's dodges.
+  /** @type {Record<string, (unit: Unit) => boolean>} */
+  const holds = {
+    guard: (unit) => Boolean(unit.guard),
+    shield: (unit) => unit.shield?.points > 0,
+    evade: (unit) => unit.evade?.hits > 0,
+  };
+
+  // The mana a shield made of it takes when there is enough: its share of the
+  // maximum, but no more than what it may hold asks for.
+  const shieldMana = (/** @type {Unit} */ unit, /** @type {Params} */ p) => Math.min(Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil((p.most ? p.most * unit.maxHp : Infinity) / p.ratio));
+
+  // A wound skill wakes the moment HP falls below its mark, and again by a
+  // later wound below it: at most every `cooldown` of its user's moves, once
+  // the one before it is over. Once a fight until 29.12.2026 (a player: „nie
+  // jestem zwolennikiem jednorazowych umiejętności”, the author: „inne
+  // umiejętności jednorazowe też trzeba zaadresować”).
   const wounded = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     if (unit.hp <= 0) return;
     for (const skill of unit.skills) {
+      if (!WOUND_KINDS.has(skill.kind) || unit.hp >= skill.params.below * unit.maxHp || unit.moves < skill.ready || holds[skill.kind](unit)) continue;
       // Taniec cieni and Taniec ostrzy do nothing against casters alone (the
       // audit of 23.12.2026: they woke, took their mana and dodged nothing).
       if (skill.kind === 'evade' && !units.some((foe) => foe.side !== unit.side && foe.hp > 0 && strikesPhysically(foe))) continue;
-      if (!WOUND_KINDS.has(skill.kind) || skill.used || unit.hp >= skill.params.below * unit.maxHp || !manaFor(unit, skill.mana, t)) continue;
-      skill.used = true;
+      // A shield made of mana comes back only with mana for a good part of it
+      // (balance.combat.shieldAgain): the other skills leave next to none in
+      // a long fight, and a shield of a few points would but waste it.
+      if (skill.params.pool && skill.ready > 0 && unit.mana < (tuning.shieldAgain ?? 0) * shieldMana(unit, skill.params)) continue;
+      if (!manaFor(unit, skill.mana, t)) continue;
+      skill.ready = unit.moves + skill.cooldown;
       unit.mana -= skill.mana;
       const vars = { actor: unit.name, skill: skill.name };
       const base = { t, actor: unit.id, target: unit.id, skill: skill.id, skillName: skill.name };
@@ -911,11 +938,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // A share of the damage thrown back (Niezłomny, Lustro many).
       const reflect = p.reflect ? ` ${say(texts, skill.kind === 'shield' ? 'skillShieldReflect' : 'guardReflect', actions, { reflect: Math.round(p.reflect * 100) })}` : '';
       if (skill.kind === 'guard' && p.reduction) {
-        // Lodowe serce: ice armour that stops a share of every blow for a
-        // few of the unit's moves and may freeze whoever strikes it.
-        const turns = Math.round(p.turns);
-        unit.guard = { factor: 1, until: unit.moves + turns, skill, reduction: p.reduction, freeze: p.freezeChance ?? 0, freezeLabel: p.freezeLabel };
-        log(() => ({ ...base, kind: 'skill', turns, text: say(texts, 'iceHeart', actions, { ...vars, turns, reduction: Math.round(p.reduction * 100) }) }));
+        // Lodowe serce: ice armour that stops a share of the foes' next few
+        // blows and may freeze whoever strikes it. It holds for so many blows
+        // (`hits`, as Taniec ostrzy), not moves, so a frozen foe does not
+        // waste it (a player, 29.12.2026).
+        const hits = Math.round(p.hits);
+        unit.guard = { factor: 1, hits, skill, reduction: p.reduction, freeze: p.freezeChance ?? 0, freezeLabel: p.freezeLabel };
+        log(() => ({ ...base, kind: 'skill', text: say(texts, 'iceHeart', actions, { ...vars, hits, reduction: Math.round(p.reduction * 100) }) }));
       } else if (skill.kind === 'guard') {
         // A little HP back, and armour for the unit's next few moves.
         const amount = mend(unit, p.heal * unit.maxHp);
@@ -965,11 +994,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // The forms' shields hold up to a share of the maximum HP (`most`,
           // 23.12.2026: with every point in Mądrość one held 1.6 times the
           // HP) and take no more mana than that asks for.
-          const most = p.most ? p.most * unit.maxHp : Infinity;
-          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil(most / p.ratio));
+          const taken = Math.min(unit.mana, shieldMana(unit, p));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(Math.min(taken * p.ratio, most)),
+            points: Math.round(Math.min(taken * p.ratio, p.most ? p.most * unit.maxHp : Infinity)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
@@ -1477,7 +1505,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (sheltered) factor *= 1 - sheltered;
     const aura = auraOf(target.side);
     if (aura) factor *= 1 - aura;
-    if (target.guard?.reduction && target.moves < target.guard.until) factor *= 1 - target.guard.reduction;
+    if (target.guard?.reduction) factor *= 1 - target.guard.reduction;
     // Wyłom: the broken foe takes more from everyone; Wyzwanie czempiona:
     // the challenged foe deals its challenger less.
     if (target.sundered) factor *= 1 + target.sundered;
@@ -2084,7 +2112,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const next = behind(target, foesOf(actor));
       if (next) strike(actor, next, t, { power: feat.pierce, undodgeable: true, pierced: true });
     }
-    if (evolving && target.guard?.freeze && target.moves < target.guard.until && !move.counter && actor.hp > 0 && stops(target, actor, target.guard.freeze)) {
+    if (evolving && target.guard?.freeze && !move.counter && actor.hp > 0 && stops(target, actor, target.guard.freeze)) {
       actor.next += actor.interval;
       log(() => ({ t, kind: 'stun', target: actor.id, label: target.guard.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
     }
@@ -2185,6 +2213,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         hp: target.hp,
         text: say(texts, 'marked', actions, { target: target.name, skill: move.skill.name, turns, percent: Math.round(move.mark * 100) }),
       }));
+    }
+    // Lodowe serce: the blow was one of those its ice armour holds for; the
+    // last of them breaks it.
+    if (target.guard?.hits) {
+      target.guard.hits -= 1;
+      if (target.guard.hits === 0) guardOver(target, t);
     }
     if (target.skills.length > 0) wounded(target, t);
     if (target.potions?.heal) healPotion(target, t);
@@ -2443,12 +2477,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (p.vanish && actor.hp > 0) actor.stances.push({ skill, until: actor.moves + 1, vanish: true });
   };
 
-  // A ready skill used on the actor's move instead of a plain blow; one
-  // marked `once` (the prayer) works once a fight.
+  // A ready skill used on the actor's move instead of a plain blow.
   const useSkill = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents, /** @type {number} */ t) => {
     if (!skilled || actor.skills.length === 0) return false;
     for (const skill of actor.skills) {
-      if (!ACTIVE_KINDS.has(skill.kind) || skill.used || actor.moves < skill.ready) continue;
+      if (!ACTIVE_KINDS.has(skill.kind) || actor.moves < skill.ready) continue;
       const p = skill.params;
       if (skill.kind === 'heal') {
         // A heal waits until it is needed (#414, the author, 16.12.2026:
@@ -2462,9 +2495,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         const more = Boolean(p.stunFoes);
         if (p.below !== undefined ? !party.some((unit) => (more || !unit.sealed) && unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp, more))) continue;
       }
-      // Strzał z ukrycia works only on the first move; Wyrok waits for a foe
-      // in sight below its mark (verdictOpen).
-      if (p.opener && actor.moves > 0) continue;
+      // Wyrok waits for a foe in sight below its mark (verdictOpen).
       if (p.below !== undefined && skill.kind === 'strike' && !verdictOpen(inSight(opponents), p)) continue;
       // A character has one summon at a time (the Druid's line two, three
       // and four): another summoning skill waits until there is room, a
@@ -2478,10 +2509,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // audit, 16.12.2026: a Pojedynek, or a Druid's herd for half its mana,
       // at a lone wolf with a few HP left).
       if ((skill.kind === 'summon' || skill.kind === 'mark') && fellsLast(actor, opponents)) continue;
-      if (!manaFor(actor, skill.mana, t)) continue;
-      actor.mana -= skill.mana;
+      const cost = costOf(skill);
+      if (!manaFor(actor, cost, t)) continue;
+      actor.mana -= cost;
       skill.ready = actor.moves + skill.cooldown;
-      skill.used = skill.once === true;
       const vars = { actor: actor.name, skill: skill.name };
       const base = { t, actor: actor.id, skill: skill.id, skillName: skill.name };
       if (skill.kind === 'heal') {
@@ -3072,7 +3103,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const skill of unit.skills) {
       if (!START_KINDS.has(skill.kind) || unit.mana < skill.mana) continue;
       unit.mana -= skill.mana;
-      skill.used = true;
       const p = skill.params;
       const vars = { actor: unit.name, skill: skill.name };
       // The account says what the skill gives, with its numbers.
@@ -3177,12 +3207,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         log(() => ({ t, kind: 'skill', actor: actor.id, skillName: shape.name, ...(shape.weapon.fx && { fx: shape.weapon.fx }), text: say(texts, 'shapeshift', actions, { actor: actor.name, form: shape.name }) }));
       }
     }
-    if (actor.guard && actor.moves >= actor.guard.until) {
-      const { skill } = actor.guard;
-      actor.armor = Math.round(actor.armor / actor.guard.factor);
-      actor.guard = null;
-      log(() => ({ t, kind: 'fade', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'skillEnd', actions, { actor: actor.name, skill: skill.name }) }));
-    }
+    if (actor.guard && actor.moves >= actor.guard.until) guardOver(actor, t);
     // Wieczny lód: a chilled unit facing a Lodowy Król may freeze and lose
     // its move, less often by its Will (lands). Draws a number only for a
     // chilled unit facing one.

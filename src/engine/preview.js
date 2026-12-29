@@ -116,9 +116,10 @@ export const ownRecovery = (unit, level, content) =>
 /** @param {{ wisdomForce?: number, skills?: { params?: Record<string, any> }[] }} unit */
 export const healingForce = (unit) => ((unit.skills ?? []).some(({ params }) => isWise(params)) ? (unit.wisdomForce ?? 0) : 0);
 
-// The damage a unit's mana shields hold in a fight, each once a fight
+// The damage a unit's mana shields hold in a fight, the first of each
 // (Osłona many and those that grow out of it: the share of the maximum mana
-// it takes times what it makes of a point); 0 without one.
+// it takes times what it makes of a point; those that come back later in a
+// long fight are in the form's own number, form-power.json); 0 without one.
 /** @param {{ maxMana: number, maxHp: number, skills?: { params?: Record<string, any> }[] }} unit */
 export const manaShield = (unit) =>
   (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? Math.min(params.pool * params.ratio * unit.maxMana, params.most ? params.most * unit.maxHp : Infinity) : 0), 0);
