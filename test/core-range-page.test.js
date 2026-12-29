@@ -79,13 +79,14 @@ afterEach(() => holder?.remove());
 const stash = () => holder.find((node) => node.classList.contains('core-list--stash'))[0];
 const texts = (root, className) => root.find((node) => node.classList.contains(className)).map((node) => node.textContent);
 
-// The absorbed Artefakt's sheet, opened by a tap on its sockets.
-async function sheetOf(index) {
+// An Artefakt's sheet, opened by a tap on the sockets of an absorbed one or on the tile of one
+// in the Skrytka.
+async function sheetOf(index, className = 'core-socket--taken') {
   const dialog = document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
   globalThis.HTMLElement ??= globalThis.Node;
   try {
-    holder.find((node) => node.classList.contains('core-socket--taken'))[index].click();
+    holder.find((node) => node.classList.contains(className))[index].click();
     await settled();
   } finally {
     page.places.delete('#sheet');
@@ -96,10 +97,11 @@ async function sheetOf(index) {
 test('each number of an Artefakt has its rarity\'s range under it; a stored one says its numbers wait for the gem, an absorbed one that they have it', async () => {
   core = view([nature(1)], [poison(2)]);
   await open();
-  // The Skrytka's card: the range under the number, and no gem in it yet.
-  assert.deepEqual(texts(stash(), 'core-range'), ['Zakres rzadkości: 0,20–0,25%']);
-  assert.deepEqual(texts(stash(), 'core-gem-note'), ['Wartości bez klejnotu Rdzenia: po wchłonięciu wzrosną o 35%.']);
-  const trait = stash().find((node) => node.classList.contains('core-traits'))[0].find((node) => node.tagName === 'LI')[0];
+  // The card of one in the Skrytka: the range under the number, and no gem in it yet.
+  const stored = await sheetOf(0, 'core-tile');
+  assert.deepEqual(texts(stored, 'core-range'), ['Zakres rzadkości: 0,20–0,25%']);
+  assert.deepEqual(texts(stored, 'core-gem-note'), ['Wartości bez klejnotu Rdzenia: po wchłonięciu wzrosną o 35%.']);
+  const trait = stored.find((node) => node.classList.contains('core-traits'))[0].find((node) => node.tagName === 'LI')[0];
   assert.equal(trait.textContent, '0,23% zadanych obrażeń wraca jako HPZakres rzadkości: 0,20–0,25%');
   // The absorbed one's sheet: each trait's range and the ability's, with the gem.
   const sheet = await sheetOf(0);
@@ -110,14 +112,17 @@ test('each number of an Artefakt has its rarity\'s range under it; a stored one 
 test('without a gem in the Rdzeń no line of the gem; a number the server gives no range keeps its line alone', async () => {
   core = view([], [poison(2), poison(3, { traits: [{ id: 'lifesteal', name: 'Wysysanie', text: '0,15% zadanych obrażeń wraca jako HP' }] })], null);
   await open();
-  assert.deepEqual(texts(stash(), 'core-range'), ['Zakres rzadkości: 0,20–0,25%']);
-  assert.deepEqual(texts(stash(), 'core-gem-note'), []);
+  const [first, second] = [await sheetOf(0, 'core-tile'), await sheetOf(1, 'core-tile')];
+  assert.deepEqual([texts(first, 'core-range'), texts(second, 'core-range')], [['Zakres rzadkości: 0,20–0,25%'], []]);
+  assert.deepEqual([texts(first, 'core-gem-note'), texts(second, 'core-gem-note')], [[], []]);
 });
 
 test('the simplified mode has the same lines under „Cechy”', async () => {
   core = { ...view([{ ...nature(1), power: 1.5, upgradePower: 0.2 }], [{ ...poison(2), power: 0.4, fits: true }]), power: { now: 120, core: 1.5 } };
   await open();
-  const fold = stash().find((node) => node.tagName === 'DETAILS')[0];
+  // The Moc it would add stands under its tile.
+  assert.deepEqual(texts(stash(), 'core-tile-power'), ['+0,4']);
+  const fold = (await sheetOf(0, 'core-tile')).find((node) => node.tagName === 'DETAILS')[0];
   assert.ok(fold, 'the „Cechy” fold');
   assert.deepEqual(texts(fold, 'core-range'), ['Zakres rzadkości: 0,20–0,25%']);
   assert.deepEqual(texts(fold, 'core-gem-note'), ['Wartości bez klejnotu Rdzenia: po wchłonięciu wzrosną o 35%.']);
@@ -126,12 +131,12 @@ test('the simplified mode has the same lines under „Cechy”', async () => {
   assert.deepEqual(texts(sheet, 'core-gem-note'), ['Wartości z klejnotem Rdzenia: +35%.']);
 });
 
-test('how high in its range an Artefakt was drawn stands on its card, on the sheet of an absorbed one and on its socket', async () => {
+test('how high in its range an Artefakt was drawn stands under its tile, on its card and on the socket of an absorbed one', async () => {
   core = view([{ ...nature(1), roll: 0.34 }], [{ ...poison(2), roll: 0.72 }, { ...poison(3), roll: 0 }]);
   await open();
   const shares = (root, className) => root.find((node) => node.classList.contains(className)).map((node) => node.style.getPropertyValue('--roll'));
-  assert.deepEqual(texts(stash(), 'core-roll-note'), ['Wylosowane wartości: 72% zakresu', 'Wylosowane wartości: 0% zakresu']);
   assert.deepEqual(shares(stash(), 'core-roll'), ['72%', '0%']);
+  assert.deepEqual(texts(await sheetOf(0, 'core-tile'), 'core-roll-note'), ['Wylosowane wartości: 72% zakresu']);
   assert.deepEqual(shares(holder, 'core-socket-roll'), ['34%']);
   const sheet = await sheetOf(0);
   assert.deepEqual(texts(sheet, 'core-roll-note'), ['Wylosowane wartości: 34% zakresu']);

@@ -178,6 +178,7 @@ import {
   fightsLeft,
   drawRumor,
   rumorToday,
+  sideStats,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
@@ -2811,6 +2812,9 @@ export function characterView(player, now) {
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
       haste: player.guildBonuses?.work ?? 0,
+      // The share of its minutes a work begun now gives its profession: the week's and a side
+      // Intelekt's (workGains in professions.js), for what the order says it brings.
+      xpShare: weekFactorFor(row, now, 'profession-xp') * (1 + sideStats(character, totals, content()).professionXp),
       ...((professions.workshop || professions.jewelcrafting) && {
         storage: { items: (player.stored ?? []).map(itemOf).reverse(), toBag: Boolean(row.made_to_bag) },
       }),

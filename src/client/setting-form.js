@@ -18,7 +18,7 @@ import { itemSummary, itemTitle, sortedTiles, sortPlace } from './screens/charac
 import { DOING, buildLocked, call, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, withButton } from './ui.js';
 import { HASHES, SET_CHOICE, inLine, loadChoice, mineralIcon, percentText, saveChoice } from './work-parts.js';
-import { worksOf } from './work-queue.js';
+import { gainLine, worksOf } from './work-queue.js';
 
 // How many of the bag's items „Z plecaka” shows at first, and how many more
 // each „Pokaż kolejne” adds.
@@ -347,9 +347,9 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
           ? [
               h('p', { class: 'herb-estimate', text: t('Zużyjesz: 1 × {gem} (masz {have}).', { gem: gem.name, have: haveText(gem.have, gem.chest) }) }),
               chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }]) && h('p', { class: 'muted small', text: chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }]) }),
-              h('p', { class: 'herb-estimate', text: who.when(gem.minutes) }),
+              h('p', { class: 'herb-estimate', text: inLine(who.when(gem.minutes), gainLine('jewelcrafting', gem.minutes)) }),
             ]
-          : h('p', { class: 'herb-estimate', text: inLine(t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }), chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }])) }),
+          : h('p', { class: 'herb-estimate', text: inLine(t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }), chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }]), gainLine('jewelcrafting', gem.minutes)) }),
         taken && h('p', { class: 'herb-room', text: t('W tym przedmiocie trwa już oprawianie kamienia.') }),
         item.gem && !same && !weaker && h('p', { class: 'herb-room herb-room--full', text: t('Nowy kamień zniszczy obecny: {gem}.', { gem: gemNow(item) }) }),
         same && h('p', { class: 'herb-room', text: item.core ? t('{gem} już tkwi w Rdzeniu.', { gem: gem.name }) : t('{gem} już tkwi w tym przedmiocie.', { gem: gem.name }) }),

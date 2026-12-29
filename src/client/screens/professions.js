@@ -46,7 +46,7 @@ import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.j
 import { classArt } from '../class-art.js';
 import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
-import { anyoneTakes, collectAll, collectBox, doingText, endedCount, jobOf, nextRow, queueFull, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, jobOf, nextRow, queueFull, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
 import { choiceList } from '../choice-list.js';
@@ -707,6 +707,19 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
+  // Under what a work brings, takes and how long it is, a line of its own: what it brings its
+  // profession (a player, 28.12.2026).
+  function gainNote(id) {
+    const element = h('p', { class: 'herb-estimate' });
+    return {
+      element,
+      show(minutes) {
+        element.textContent = gainLine(id, minutes) ?? '';
+        element.hidden = !element.textContent;
+      },
+    };
+  }
+
   // Who takes a new work, over its start button: the character, the Awatar
   // and the second Awatar (1066, 1070.4), as many as there are. A free
   // Awatar first (firstWorker, #377), and Postać chosen while an Awatar is
@@ -971,6 +984,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (index === -1) index = Math.max(0, allowed.indexOf(60));
     let minutes = allowed[index];
 
+    const gain = gainNote('herbalism');
     const list = choiceList(t('Zioła'), { multi: slots > 1, unknown: (count) => countOf(count, 'nieznane zioło', 'nieznane zioła', 'nieznanych ziół') });
     const estimate = h('p', { class: 'herb-estimate' });
     // How many kinds of herbs at once, and the level of the profession that
@@ -1025,6 +1039,7 @@ export function mountProfessions(container, { params, navigate }) {
         const high = Math.ceil(middle * (1 + gathering.spread));
         return { herb, low, high };
       });
+      gain.show(minutes);
       estimate.textContent = t('Spodziewany zbiór: {herbs}.', { herbs: expected.map(({ herb, low, high }) => `${herb.name} ${low === high ? low : `${low}–${high}`}`).join(', ') });
     }
 
@@ -1094,6 +1109,7 @@ export function mountProfessions(container, { params, navigate }) {
         h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatMinutes(allowed[0]) }), h('span', { text: formatMinutes(allowed.at(-1)) })),
       ),
       estimate,
+      gain.element,
       // Past Zielarstwo's mastery, its chance of a herb twice (952.3 A).
       gathering.mastery && h('p', { class: 'muted', text: gathering.mastery }),
       start,
@@ -1208,6 +1224,7 @@ export function mountProfessions(container, { params, navigate }) {
       const most = recipe.most;
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
+      const gain = gainNote('alchemy');
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -1243,6 +1260,7 @@ export function mountProfessions(container, { params, navigate }) {
         more.disabled = count === most;
         const takes = [...recipe.herbs, ...ingredientsOf(recipe)];
         const used = takes.map((one) => `${one.need * count} × ${one.name}`).join(', ');
+        gain.show(workMinutes(count, brewing.potionMinutes));
         estimate.textContent = inLine(t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used }), chestOf(takes, count));
       }
       set(count);
@@ -1265,6 +1283,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
+        gain.element,
         start,
       ];
     }
@@ -1503,6 +1522,7 @@ export function mountProfessions(container, { params, navigate }) {
     function countPicker({ byParts, byResources, most }) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
+      const gain = gainNote('crafting');
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -1548,6 +1568,7 @@ export function mountProfessions(container, { params, navigate }) {
           { name: rarity.part.name, count: cost.parts * count, have: partCount(rarity.part.id), chest: ownPart(rarity.part.id)?.chest },
           ...cost.resources.map((resource) => ({ name: resource.name, count: need(resource) * count, have: character.resources[resource.id] ?? 0, chest: inChest('resource', resource.id) })),
         ]);
+        gain.show(workMinutes(count, rarity.itemMinutes));
         estimate.textContent = inLine(t('{time}. Zużyjesz: {used}.', { time, used: used.join(', ') }), fromChest);
       }
       set(count);
@@ -1571,6 +1592,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
+        gain.element,
         // Every item comes out since 0.5.98 (1401 A), and then the page says
         // nothing of it (the author, 2.12.2026: „trzeba w ogóle pominąć takie
         // wzmianki”); a rarity with a chance of failing would say so.
@@ -1980,6 +2002,7 @@ export function mountProfessions(container, { params, navigate }) {
     let count = 1;
     const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
     const estimate = h('p', { class: 'herb-estimate' });
+    const gain = gainNote('crafting');
     const slider = h('input', {
       type: 'range',
       class: 'duration-slider',
@@ -2005,6 +2028,7 @@ export function mountProfessions(container, { params, navigate }) {
       more.disabled = count === most;
       const each = formatMinutes(workMinutes(1, scroll.minutes));
       const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
+      gain.show(workMinutes(count, scroll.minutes));
       estimate.textContent = inLine(
         t('{time}. Zużyjesz: {used}.', { time, used: heldBoth({ need: formatNumber(scroll.parts * count), name: scroll.part.name, have, chest }) }),
         chestUse([{ name: scroll.part.name, count: scroll.parts * count, have, chest }]),
@@ -2030,6 +2054,7 @@ export function mountProfessions(container, { params, navigate }) {
         h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
       ),
       estimate,
+      gain.element,
       h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
       start,
     );
@@ -2062,6 +2087,7 @@ export function mountProfessions(container, { params, navigate }) {
     let minutes = allowed[start];
     const yields = h('ul', { class: 'herb-found mine-yield', 'aria-label': t('Spodziewany urobek') });
     const gold = h('p', { class: 'herb-estimate mine-gold' });
+    const gain = gainNote('mining');
     const remember = () => {
       mineChoice.minutes = minutes;
       saveChoice(MINE_CHOICE, mineChoice);
@@ -2080,6 +2106,7 @@ export function mountProfessions(container, { params, navigate }) {
       (chosen) => {
         minutes = chosen;
         const hours = minutes / 60;
+        gain.show(minutes);
         fill(
           yields,
           known.map((mineral) =>
@@ -2117,6 +2144,7 @@ export function mountProfessions(container, { params, navigate }) {
       h('p', { class: 'duration-title', text: t('Spodziewany urobek') }),
       yields,
       gold,
+      gain.element,
       // Past Górnictwo's mastery, its chance of a mineral twice (952.4 A).
       mining.mastery && h('p', { class: 'muted', text: mining.mastery }),
       // For one between a gem's old level and its new one (3053 A).
@@ -2221,12 +2249,14 @@ export function mountProfessions(container, { params, navigate }) {
       estimate.textContent = t('Spodziewany połów: {fish}.', { fish: expected.join(', ') });
     }
 
+    const gain = gainNote('fishing');
     const picker = minutesPicker(
       allowed,
       start,
       t('Czas połowu'),
       (chosenMinutes) => {
         minutes = chosenMinutes;
+        gain.show(minutes);
         show();
       },
       remember,
@@ -2252,6 +2282,7 @@ export function mountProfessions(container, { params, navigate }) {
       slotsHint,
       picker.element,
       estimate,
+      gain.element,
       fishing.mastery && h('p', { class: 'muted', text: fishing.mastery }),
       begin,
     );
@@ -2316,12 +2347,14 @@ export function mountProfessions(container, { params, navigate }) {
     };
     const field = farmField(farming, farmChoice, { onSow: show });
 
+    const gain = gainNote('farming');
     const picker = minutesPicker(
       allowed,
       start,
       t('Czas uprawy'),
       (chosenMinutes) => {
         minutes = chosenMinutes;
+        gain.show(minutes);
         show();
       },
       remember,
@@ -2336,6 +2369,7 @@ export function mountProfessions(container, { params, navigate }) {
       field.elements,
       picker.element,
       estimate,
+      gain.element,
       farming.mastery && h('p', { class: 'muted', text: farming.mastery }),
       begin,
     );
@@ -2488,6 +2522,7 @@ export function mountProfessions(container, { params, navigate }) {
       const most = recipe.most;
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
+      const gain = gainNote('cooking');
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -2522,6 +2557,7 @@ export function mountProfessions(container, { params, navigate }) {
         less.disabled = count === 1;
         more.disabled = count === most;
         const used = recipe.ingredients.map((ingredient) => `${ingredient.need * count} × ${ingredient.name}`).join(', ');
+        gain.show(workMinutes(count, cooking.dishMinutes));
         estimate.textContent = inLine(t('Czas gotowania: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, cooking.dishMinutes)), used }), chestOf(recipe.ingredients, count));
       }
       set(count);
@@ -2544,6 +2580,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
+        gain.element,
         h('p', { class: 'muted', text: t('Potrawy trafią do Spiżarni.') }),
         start,
       ];
@@ -2776,6 +2813,7 @@ export function mountProfessions(container, { params, navigate }) {
     function countPicker({ byGems, byOre, byTime, most }) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
+      const gain = gainNote('jewelcrafting');
       // When one order's time holds fewer than the gems and the ore allow.
       const timeCap =
         byTime < Math.min(byGems, byOre) && jewelcrafting.maxMinutes
@@ -2819,6 +2857,7 @@ export function mountProfessions(container, { params, navigate }) {
           count === 1
             ? t('Czas wyrobu jednej sztuki: {time}', { time: each })
             : t('Czas wyrobu: {time}, po {each} na sztukę', { time: formatMinutes(workMinutes(count, rarity.itemMinutes)), each });
+        gain.show(workMinutes(count, rarity.itemMinutes));
         estimate.textContent = inLine(
           t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * oresEach())} × ${rarity.ore.name}` }),
           chestUse([
@@ -2847,6 +2886,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
         estimate,
+        gain.element,
         timeCap,
         // Every piece comes out since 0.5.99 (1401 A); as at the Warsztat,
         // the page says so only of a rarity that can fail.

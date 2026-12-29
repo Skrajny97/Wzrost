@@ -41,6 +41,7 @@ import { countOf, dateFormat, formatDecimal, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { motionOn } from './motion.js';
+import { partRow } from './part-row.js';
 import { activityFinished, call, reportCache, state } from './state.js';
 import { TOWER_TILE as TILE } from './tower-board-art.js';
 import { howItWorks, openSheet, systemLink, systemPanel, withButton } from './ui.js';
@@ -180,7 +181,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
     h('span', { text: t('Twoje piętro') }),
   );
   const wrap = h('div', { class: 'tower-board-wrap' }, stage, hint, home);
-  const switcher = h('div', { class: 'segmented tower-board-switch', role: 'group', 'aria-label': t('Wieże') });
+  const switcher = h('div', { class: 'tower-board-switch' });
   // The way in on a phone, under the switch.
   const go = h('div', { class: 'tower-board-go' });
   const frame = h('section', { class: 'tower-board', 'aria-label': t('Plansza Wież') }, h('div', { class: 'tower-board-bar' }, switcher, go), wrap);
@@ -192,27 +193,26 @@ export function mountTowerBoard(container, { navigate, heading }) {
   const view_ = h('div', { class: 'tower-board-view' }, h('div', { class: 'tower-board-head' }, heading()), frame, side);
   frame.style.setProperty('--tower-sky', TILE.sky);
 
+  // Each tower in a tile with its picture (the author, 28.12.2026: „Wszędzie tam gdzie są
+  // takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki”): one sword
+  // at the gate of the Wieża Solo, the arms of a whole party at the Wieża Przymierzy's.
   function drawSwitch() {
     fill(
       switcher,
-      view.towers.map((one) =>
-        h('button', {
-          type: 'button',
-          class: 'segmented-option',
-          'aria-pressed': String(one.id === towerId),
-          'data-tower': one.id,
-          // The narrator's line on the Wieża Przymierzy points here.
-          'data-guide': `tower-${one.id}`,
-          text: one.name,
-          onClick: () => {
-            if (one.id === towerId) return;
-            towerId = one.id;
+      partRow(
+        // The narrator's line on the Wieża Przymierzy points at its tile.
+        view.towers.map((one) => ({ id: one.id, name: one.name, art: `towers-${one.id}`, guide: `tower-${one.id}` })),
+        {
+          open: towerId,
+          label: t('Wieże'),
+          onPick: (id) => {
+            towerId = id;
             selected = ownFloor();
             drawAll();
             refit();
             centre(ownFloor());
           },
-        }),
+        },
       ),
     );
   }

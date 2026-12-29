@@ -623,8 +623,8 @@ const TABS = {
   // back. On a computer the next floor's panel stands beside the board from
   // the start; a phone has it in a sheet, in SHEETS.
   '#/wieze': [
-    { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-tower="party"]' },
-    { name: 'Wieża Solo', tap: '.tower-board-switch [data-tower="solo"]' },
+    { name: 'Wieża Przymierzy', tap: '.tower-board-switch [data-part="party"]' },
+    { name: 'Wieża Solo', tap: '.tower-board-switch [data-part="solo"]' },
   ],
   // The Portale's map (portal-board.js): on a computer the panel of the
   // Portal Drewna beside the map, its next stage the 100th (a step's

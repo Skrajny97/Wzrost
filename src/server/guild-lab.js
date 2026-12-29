@@ -42,8 +42,10 @@ import {
   seatHuntBonus,
   seatLevels,
 } from '../engine/index.js';
-import { assertion, atomically } from './atomic.js';
+import { goodsAtHand } from './at-hand.js';
+import { assertion } from './atomic.js';
 import { characterView, loadPlayer, walletOf } from './characters.js';
+import { chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildBoardOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
@@ -151,12 +153,13 @@ async function rowsOf(db, guildId) {
 // `buildings`) with its icon (`art`), its level, what it gives every member
 // now and at its next level, that level's cost with what is collected for
 // it and the surplus beyond, the most that can still be donated, its mark
-// and what the character holds of its gold and resource; whether the
+// and what the character holds of its gold and resource, with what lies of the
+// resource in the Skrzynia Konta; whether the
 // character may mark (the leader and the deputies); the guild's bonuses, in
 // a line of words too; the quick amounts and the words.
 async function labView(db, player, guild) {
   const wallet = walletOf(player.row);
-  const { donated, preferred } = await rowsOf(db, guild.id);
+  const [{ donated, preferred }, chest] = await Promise.all([rowsOf(db, guild.id), chestStocks(db, player.row.user_id, player.row)]);
   const technologies = laboratoryTechnologies(content()).map((technology) => {
     const progress = laboratoryProgress(donated[technology.id], content(), technology);
     const resource = content().resourcesById[technology.resource];
@@ -173,7 +176,7 @@ async function labView(db, player, guild) {
       next: progress.next,
       room: progress.room,
       preferred: preferred.has(technology.id),
-      have: { gold: wallet.gold, resource: wallet[technology.resource] ?? 0 },
+      have: { gold: wallet.gold, resource: wallet[technology.resource] ?? 0, inChest: chest?.resource?.[technology.resource] ?? 0 },
     };
   });
   return {
@@ -219,7 +222,8 @@ function amountOf(value) {
 
 // POST /api/guild/laboratory/donate { buildingId, gold, resource }: a member
 // gives gold and pieces of the technology's resource to the technology it
-// picks, at least one of them, no more than it holds and than the
+// picks, at least one of them, no more than it holds (of the resource with
+// what lies in the Skrzynia Konta, at-hand.js; a player, 28.12.2026) and than the
 // technology can still take below its top level. The level follows from all
 // the donations to it, the surplus of a level carried over to the next; a
 // level reached is told in the answer's words, and by the guild's
@@ -233,7 +237,8 @@ export async function donateToLaboratory(context) {
   const gold = amountOf(body.gold);
   const resource = amountOf(body.resource);
   if (gold + resource === 0) throw new ApiError(400, 'nothing', errors().nothing);
-  const { row } = player;
+  const hand = await goodsAtHand(db, player, resource > 0 ? [{ kind: 'resource', ids: [technology.resource], count: resource }] : [], context.now);
+  const { row } = hand.player;
   const wallet = walletOf(row);
   const held = wallet[technology.resource] ?? 0;
   if (gold > wallet.gold) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: goldText(wallet.gold) }));
@@ -249,8 +254,7 @@ export async function donateToLaboratory(context) {
   const onRow = (column) => `COALESCE((SELECT ${column} FROM guild_seat WHERE guild_id = ? AND building_id = ?), 0)`;
   const taken = [gold > 0 && 'gold = gold - ?', resource > 0 && 'resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) - ?)'].filter(Boolean);
   const takenBinds = [...(gold > 0 ? [gold] : []), ...(resource > 0 ? [path(technology.resource), path(technology.resource), resource] : [])];
-  await atomically(
-    db,
+  await hand.run(
     [
       assertion(
         db,
@@ -289,7 +293,7 @@ export async function donateToLaboratory(context) {
   ]
     .filter(Boolean)
     .join(' ');
-  return json({ ...view, text, character: characterView(after, context.now) });
+  return json({ ...view, text, character: characterView(after, context.now), ...hand.told });
 }
 
 // POST /api/guild/laboratory/prefer { buildingId, preferred }: the leader or

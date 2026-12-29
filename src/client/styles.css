@@ -791,17 +791,6 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
-/* Tabs in the bag's style, three in a row: the Rdzeń's Artefakty (core.js,
-   with .core-tabs). The bag itself has pockets since 1878 A. */
-.bag-tabs {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.bag-tabs .segmented-option {
-  padding: 0 4px;
-  letter-spacing: 0.04em;
-}
-
 /* "Sortuj:" over the bag's items or materials, its options in one row. */
 /* The Kowadło's scrolls over the bag's items (632 A). */
 .bag-scrolls {
@@ -3135,11 +3124,6 @@ a.segmented-option {
 
 .salvage-pick[aria-pressed='true']::before {
   content: none;
-}
-
-/* Przedmioty and Materiały above the bag's slots. */
-.bag-tabs {
-  margin: 2px 0 4px;
 }
 
 .bag-note {
@@ -40220,6 +40204,10 @@ button.core-socket {
   display: grid;
   gap: 5px;
 }
+/* And under an item's main number. */
+.item-roll {
+  margin-bottom: 6px;
+}
 
 button.core-socket:focus-visible {
   outline: 2px solid var(--system);
@@ -40304,39 +40292,58 @@ button.core-socket:focus-visible {
   margin: 0;
 }
 
-/* The tabs of the Artefakty's sizes over each list of the Rdzeń (a player,
-   29.11.2026: „zakładki (takie jak w ekwipunku)”), in the look of the
-   bag's: two rows of two, and one row of four where the list itself is
-   480 px wide or more (a tablet, a computer). */
-.core-list {
-  container: core-list / inline-size;
+/* The Skrytka's Artefakty as tiles (screens/core.js): wider than the bag's, so that the
+   Moc each would add stands under it in the simplified mode. */
+.core-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 14px 6px;
+  justify-items: center;
 }
 
-.core-tabs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
+.core-tile-cell {
+  display: grid;
+  gap: 7px;
 }
 
-.core-tabs .segmented-option:nth-child(3) {
-  border-left: 0;
+.core-tiles .core-tile-cell {
+  justify-items: center;
 }
 
-.core-tabs .segmented-option:nth-child(n + 3) {
-  border-top: 1px solid var(--system-line);
+.core-tiles .core-roll {
+  width: 48px;
 }
 
-@container core-list (min-width: 480px) {
-  .core-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.core-tile .labyrinth-art {
+  margin-top: 4px;
+}
 
-  .core-tabs .segmented-option:nth-child(3) {
-    border-left: 1px solid var(--system-line);
-  }
+.core-tile-sockets {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  gap: 2px;
+}
 
-  .core-tabs .segmented-option:nth-child(n + 3) {
-    border-top: 0;
-  }
+.core-tile-socket {
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--bg-deep);
+  background: var(--system);
+  transform: rotate(45deg);
+}
+
+.core-tile-power {
+  margin-top: -3px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.core-tile-power .simple-change {
+  font-size: 14px;
 }
 
 /* The Synteza (#422, screens/core.js) over the Skrytka: "Synteza" under
@@ -40446,31 +40453,6 @@ button.core-socket:focus-visible {
 .core-synthesis-grid {
   row-gap: 14px;
   margin-bottom: 4px;
-}
-
-.core-synthesis-cell {
-  display: grid;
-  gap: 7px;
-}
-
-.core-synthesis-tile .labyrinth-art {
-  margin-top: 4px;
-}
-
-.core-synthesis-sockets {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  display: flex;
-  gap: 2px;
-}
-
-.core-synthesis-socket {
-  width: 5px;
-  height: 5px;
-  border: 1px solid var(--bg-deep);
-  background: var(--system);
-  transform: rotate(45deg);
 }
 
 .core-roll {
@@ -48978,9 +48960,38 @@ button.core-socket:focus-visible {
   background: rgba(13, 17, 11, 0.94);
 }
 
-.tower-board-switch .segmented-option {
-  min-height: 40px;
-  letter-spacing: 0.04em;
+/* The two towers' tiles, low, so that they take little from the board: each name beside its
+   picture (part-row.js). */
+.tower-board-switch .part-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tower-board-switch .part-row-tile {
+  flex-direction: row;
+  gap: 8px;
+  text-align: left;
+}
+
+.tower-board-switch .part-row-scene {
+  flex: none;
+  width: 72px;
+}
+
+.tower-board-switch .part-row-art {
+  object-position: 50% 82%;
+}
+
+/* Smaller than drawn on a screen of one pixel to the page's: whole pixels left out would
+   tear them. */
+@media (max-resolution: 1.5dppx) {
+  .tower-board-switch .part-row-art {
+    image-rendering: auto;
+  }
+}
+
+.tower-board-switch .part-row-name {
+  font-size: 15px;
+  text-align: left;
 }
 
 /* The way in on a phone, under the switch: "Wejdź" on the character's
@@ -59254,30 +59265,7 @@ button.rift-row:active {
   font-size: 17px;
 }
 
-/* Gościwit. */
-.mk-folk {
-  display: flex;
-  gap: 12px;
-}
-
-.mk-folk > div {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
-}
-
-.mk-folk-bust {
-  flex: none;
-  width: 96px;
-  height: 128px;
-  overflow: hidden;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-}
-
 @media (max-width: 309px) {
-  .mk-folk .ex-square-name,
   .ex-squares .ex-square-name {
     font-size: 11px;
   }
@@ -60277,6 +60265,10 @@ a.wq-job:active .wq-job-art {
 .wq-row span small {
   display: block;
   font-size: 13px;
+}
+/* What a work brings its profession: the gain in one line, how it stands now beside it. */
+.wq-row--gain b {
+  flex: none;
 }
 .wq-details {
   display: grid;

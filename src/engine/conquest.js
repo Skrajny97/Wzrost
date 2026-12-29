@@ -111,9 +111,12 @@ export function conquestEndsAt({ now, endsAt, surplus }, content) {
 // active member (`strengths`, how hard each hits against the usual of its
 // level, gateStrength; one usual member for none), in HP at the guild's
 // `level`, grown for the classes of the day and the podcięcia as the bars of
-// the Leże (crewHpGrowth). Until 27.12.2026 it came from the average level and
-// the damage of long ago, and one attack of the strongest member took all of
-// it (the author: „3733 i 3734 wzmacniaj”).
+// the Leże (crewHpGrowth); at least `leastAttacks` usual attacks, however small
+// the guild. Until 27.12.2026 it came from the average level and the damage of
+// long ago, and one attack of the strongest member took all of it (the author:
+// „3733 i 3734 wzmacniaj”); then until 0.8.103 it was some forty attacks, while
+// three took a territory from another guild (the author, 29.12.2026: „Strażnicy
+// Podboju nie mogą być tak silni, skoro graczy tak łatwo tłuc”).
 /**
  * @param {{ strengths: number[], level: number, kind: TerritoryKind }} guild
  * @param {Content} content
@@ -122,7 +125,8 @@ export function conquestEndsAt({ now, endsAt, surplus }, content) {
 export function conquestGuardianHp({ strengths, level, kind }, content) {
   const counted = strengths.length > 0 ? strengths : [1];
   const sum = counted.reduce((total, one) => total + one, 0);
-  return Math.max(1, Math.round(kind.attacks * sum * gateTypical(Math.max(1, level), content) * crewHpGrowth(counted.length, content)));
+  const attacks = Math.max(conquestRules(content).leastAttacks, kind.attacks * sum);
+  return Math.max(1, Math.round(attacks * gateTypical(Math.max(1, level), content) * crewHpGrowth(counted.length, content)));
 }
 
 // The place a guardian fights in (its region's trait counts, as the

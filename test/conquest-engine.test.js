@@ -82,19 +82,22 @@ describe('Podbój: the map, the guardians and the defenders', () => {
     assert.equal(conquestEndsAt({ now, endsAt: now + 90 * HOUR, surplus: true }, content), whole);
   });
 
-  test("a guardian's bar: kind.attacks real attacks of each active member by its strength, in HP at the guild's level, grown with the crew", () => {
-    assert.deepEqual([...new Set(rules.kinds.map((kind) => kind.attacks))].sort(), [0.7, 1, 1.3]);
+  test("a guardian's bar: kind.attacks real attacks of each active member by its strength, in HP at the guild's level, grown with the crew, and never less than leastAttacks", () => {
+    // The author, 29.12.2026: „Strażnicy Podboju nie mogą być tak silni, skoro graczy tak łatwo
+    // tłuc”: some 4, 6 and 8 attacks of a guild of 38, as three took a territory from players.
+    assert.deepEqual([...new Set(rules.kinds.map((kind) => kind.attacks))].sort(), [0.08, 0.12, 0.17]);
     for (const kind of rules.kinds) {
       assert.ok(content.monstersById[kind.monster], kind.monster);
       assert.ok(content.areasById[conquestGuardianArea(kind.monster, content)], kind.id);
       const bar = (strengths, level = 120) => conquestGuardianHp({ strengths, level, kind }, content);
       const one = bar([1]);
-      assert.equal(one, Math.round(kind.attacks * gateTypical(120, content)));
+      assert.equal(one, Math.round(rules.leastAttacks * gateTypical(120, content)));
       const crew = Array.from({ length: 37 }, () => 1);
       assert.equal(bar(crew), Math.round(37 * kind.attacks * gateTypical(120, content) * crewHpGrowth(37, content)));
       assert.equal(crewHpGrowth(37, content), strikeHpGrowth(content));
       // A member who hits half as hard asks for half as much; no active member counts as one usual.
-      assert.ok(Math.abs(bar([0.5]) - one / 2) <= 1);
+      const weak = Array.from({ length: 74 }, () => 0.5);
+      assert.ok(Math.abs(bar(weak) / bar(crew) - crewHpGrowth(74, content) / crewHpGrowth(37, content)) < 0.001);
       assert.equal(bar([]), one);
       assert.ok(bar([1], 200) > one);
     }
@@ -118,11 +121,11 @@ describe('Podbój: the map, the guardians and the defenders', () => {
   });
 
   // Until 27.12.2026 a guild of 37 felled the guardian of an ordinary
-  // territory with one attack of one member (3734).
-  test('a guild of every level fells an ordinary guardian with 0.7 of an attack each, a weak member as useful as a strong one', () => {
+  // territory with one attack of one member (3734), then until 0.8.103 with some forty.
+  test('a guild of every level fells an ordinary guardian with some four attacks, a weak member as useful as a strong one', () => {
     const kind = conquestKind('forest', content);
     const classes = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
-    const guild = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300].map((level, index) => playerOf('realistic', classes[index % classes.length], level, content, index));
+    const guild = Array.from({ length: 40 }, (_, index) => playerOf('realistic', classes[index % classes.length], 30 * (1 + (index % 10)), content, index % 8));
     const boss = { monsterId: kind.monster, areaId: conquestGuardianArea(kind.monster, content) };
     const strengths = guild.map(({ character, equipped }, index) => gateStrength(gateMeasure({ character, equipped, name: 'x', boss, seed: `m${index}` }, content), [], content));
     const level = 165;
@@ -131,9 +134,10 @@ describe('Podbój: the map, the guardians and the defenders', () => {
     const attacks = guild.length / parts.reduce((sum, one) => sum + one, 0);
     const asked = kind.attacks * guild.length * crewHpGrowth(guild.length, content);
     assert.ok(attacks > 0.8 * asked && attacks < 1.25 * asked, `${attacks} ${asked}`);
-    // Nobody fells it alone in a day, and the one of level 30 helps as the others do.
+    assert.ok(attacks > 3 && attacks < 6, `${attacks}`);
+    // Nobody fells it with one attack, and those of level 30 help as the others do.
     const told = parts.map((one) => one.toFixed(3)).join(' ');
-    assert.ok(Math.max(...parts) * rules.attacksPerDay < 1 && parts[0] > 0.3 / attacks, told);
+    assert.ok(Math.max(...parts) < 1 && parts[0] > 0.3 / attacks, told);
   });
 
   test("the defenders: who dealt the guardian the most, then the strongest active members, then the others, of the guild's members only", () => {

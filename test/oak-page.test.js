@@ -208,7 +208,7 @@ describe('the oak on the page', () => {
 
   test('a gift among them, by the face of whoever it is for, leads to their place', async () => {
     const gift = (resident, name) => ({ kind: 'gift', ready: true, name, resident, acorn: 1.5 });
-    for (const [resident, name, place] of [['smith', 'Żelisław', 'forge'], ['merchant', 'Gościwit', 'market/merchants'], ['headman', 'Bogumił', 'board']]) {
+    for (const [resident, name, place] of [['smith', 'Żelisław', 'forge'], ['merchant', 'Gościwit', 'market'], ['headman', 'Bogumił', 'board']]) {
       open(osada({ soon: [gift(resident, name)] }));
       const [tile] = all('.oak-soon-tile');
       assert.deepEqual([tile.textContent, tile.getAttribute('aria-label'), all('.resident-bust', tile).length], ['+1,5%', `Podarunek: ${name}. 1,5% żołędzia`, 1]);

@@ -1701,7 +1701,7 @@
       "title": "Guild Laboratory",
       "intro": "Technologies give bonuses to every guild member. You donate gold and resources to the technology you choose yourself.",
       "how": [
-        "The guild has no common purse. From character level {level}, each member donates their own gold and resources to the technology they choose. Donations are not returned, even after leaving the guild.",
+        "The guild has no common purse. From character level {level}, each member donates their own gold and resources to the technology they choose. Resources they run out of come from the Account Chest. Donations are not returned, even after leaving the guild.",
         "The technologies take over the levels of the old Guild Hall buildings: Tactics from the Banner, Commerce from the Treasury, Smithing from the Guild Forge and Tracking from the Scouts' Lodge.",
         "Each technology grows from zero to level {max}, and Recruitment to level {recruitMax}. A technology reaches the next level when the donations cover the whole cost of that level: the gold and the resource. Whatever you donate beyond the cost carries over to the next level.",
         "The first level costs {firstGold} gold and {firstResource} of the resource. From level {boost}, each level costs {growth}% more than the one before, up to {lastGold} gold and {lastResource} of the resource at level {max}.",

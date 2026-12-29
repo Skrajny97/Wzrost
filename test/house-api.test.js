@@ -417,10 +417,8 @@ describe('the Chata, where HOUSE is on', () => {
     assert.deepEqual(await code(answer('tak')), [400, 'invalid_answer']);
     // Of the day before, from a page left open.
     assert.deepEqual(await code(answer(true, `${dayOf(NOON - DAY)}/1`)), [409, 'no_guest']);
-    // More than it has: nothing goes, and the guest waits. What lies in the
-    // Skrzynia Konta is not given away.
+    // More than it has: nothing goes, and the guest waits.
     await give(ala, guest.asks, guest.asks.count - 1);
-    await run('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, 99999, 0)', ala.user, ala.id, guest.asks.kind, guest.asks.key);
     assert.deepEqual(await code(answer(true)), [409, 'not_enough_guest']);
     assert.equal((await look(ala)).guests[0].asks.have, guest.asks.count - 1);
     await give(ala, guest.asks, guest.asks.count + 7);
@@ -442,6 +440,36 @@ describe('the Chata, where HOUSE is on', () => {
     const refusal = await answer(false, next.key, midnight);
     assert.deepEqual([refusal.status, refusal.data.house.guests, refusal.data.left], [200, [], undefined]);
     assert.deepEqual(await stocksOf(ala), still);
+  });
+
+  // A player, 29.12.2026, through the author: „Czy podarunki dla gości w chacie mogłyby
+  // również czerpać ze skrzyni konta?”.
+  test('what the character lacks for the guest comes from the Skrzynia Konta', async () => {
+    await run('UPDATE characters SET discovered = ? WHERE id = ?', JSON.stringify(hadAll()), ala.id);
+    const inChest = async () => (await first('SELECT SUM(count) AS count FROM chest_goods WHERE user_id = ?', ala.user)).count ?? 0;
+    const seen = new Set();
+    for (let day = 0; day < 8; day += 1) {
+      const now = NOON + day * DAY;
+      await stand(ala, TOP, { main: 5 }, { decor: 1200 });
+      const [guest] = (await look(ala, now)).guests;
+      const kind = COLUMNS[guest.asks.kind] === 'pantry' ? 'pantry' : guest.asks.kind;
+      const own = Math.min(2, guest.asks.count - 1);
+      const lacking = guest.asks.count - own;
+      await give(ala, guest.asks, own);
+      await run('DELETE FROM chest_goods WHERE user_id = ?', ala.user);
+      await run('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, ?, 0)', ala.user, ala.id, kind, guest.asks.key, lacking - 1);
+      // One piece too few with both: nothing goes from either.
+      assert.deepEqual(await code(send(ala, 'guest', { key: guest.key, accept: true }, now)), [409, 'not_enough_guest']);
+      assert.equal(await inChest(), lacking - 1);
+      await run('DELETE FROM chest_goods WHERE user_id = ?', ala.user);
+      await run('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, ?, 0)', ala.user, ala.id, kind, guest.asks.key, lacking + 5);
+      const { status, data } = await send(ala, 'guest', { key: guest.key, accept: true }, now);
+      assert.equal(status, 200, JSON.stringify(data));
+      assert.deepEqual([data.fromChest, data.left], [{ [kind]: { [guest.asks.key]: lacking } }, guest.leaves]);
+      assert.deepEqual([goodStock(guest.asks, await stocksOf(ala), content), await inChest()], [0, 5]);
+      seen.add(kind);
+    }
+    assert.ok(seen.size > 1, [...seen].join(', '));
   });
 
   test('what an exchange moves: the good given, the last piece of it too, the one left, no find of the character’s own, and drops for the oak once it is awake', async () => {

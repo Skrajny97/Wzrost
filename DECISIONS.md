@@ -24745,7 +24745,7 @@ Autor: „Na starym wyglądzie i obozie przyszłości ogólnie te zewnętrzne zm
 3. **Gdzie to widać:** na planszy Obozu i Warowni, na ekranie samego budynku i w oknie wyboru, które przymierza wygląd na tej planszy, którą postać ma (`houseInCamp` w `src/client/camp-board.js`, `houseOnGlade` w `src/client/camp-art.js`). Gość ogląda Chatę w przekroju, a ten jest jeden dla wszystkich Obozów, z dachem i ścianami gospodarza.
 4. **Rysunki.** Rzeźbioną Chatę i strzechę na obu planszach oraz bielone ściany na starej narysował PixelLab (`house-carved-future`, `house-carved-old`, `house-thatch-future`, `house-thatch-old`, `house-white-old` w `art/prompts.json` na gałęzi roboczej), każdą na szkicu po domu z tej planszy, więc na każdym poziomie to nadal ten sam dom. Czerwone dachy oraz tynk w Obozie przyszłości to ten sam dom przemalowany. Źródła leżą w `art/references/camp5/board/future` i `art/references/fortress`, a każdy rysunek ma wymiary zwykłego domu z tego poziomu.
 
-## „Stary obóz przyszłości” (28.12.2026, czeka na ocenę 3810)
+## „Stary obóz przyszłości” (3810, przyjęte 28.12.2026, od 0.8.103)
 
 Autor: „Trzeba dać też opcję włączenia Obozu przyszlości w starym stylu tym co go kupili”, a potem: „To zrób w międzyczasie podkładkę pod możliwość włączenia starego stylu Obozu przyszłości - najlepiej niech wymaga to kupna "Starego Obozu" i w ten sposób mając te dwa style pojawiałby się w Sklepie ostatni styl - Stary obóz przyszłości”.
 
@@ -25070,9 +25070,9 @@ Trzeci punkt automatu z poprzedniego rozdziału. Zdania bez żadnego zakazanego 
 3. **Nikt na nią nie czeka.** Wiadomość najpierw się wysyła, a dopiero potem jest oceniana (`context.waitUntil`). Błąd albo brak odpowiedzi w 15 sekund znaczy tylko tyle, że wiadomość nie została oceniona.
 4. **Podejrzana wiadomość znika i czeka w „Zgłoszeniach”** z dopiskiem, co w niej jest („automat: groźby”). „Zostaw” ją przywraca, „Usuń” zostawia ukrytą. Decyduje człowiek, a sztuczna inteligencja nikogo nie wycisza. Wiadomości, o której moderacja już zdecydowała, nie ukryje drugi raz.
 5. **Model i polecenie stoją w jednym miejscu** (`src/server/chat-judge.js`). Odpowiedź to jedno słowo: ok, hate, sex albo threat. Każda inna znaczy „w porządku”.
-6. **Koszt.** Na kanałach dla wszystkich jest około 330 wiadomości dziennie. Model (gemma-4-26b) kosztuje 0,10 USD za milion żetonów pytania i 0,30 USD za milion odpowiedzi, a w próbie jedna wiadomość brała średnio 186 żetonów pytania i 234 odpowiedzi, czyli około 8 neuronów. Daje to około 2700 neuronów dziennie z 10 000 darmowych.
+6. **Koszt.** Na kanałach dla wszystkich jest około 330 wiadomości dziennie. Model (gemma-4-26b) kosztuje 0,10 USD za milion żetonów pytania i 0,30 USD za milion odpowiedzi, a w próbie jedna wiadomość brała średnio 186 żetonów pytania i 234 odpowiedzi, czyli około 8 neuronów. Bez myślenia (od 0.8.103) odpowiedź to 2 żetony, czyli około 2 neuronów na wiadomość i 600 dziennie z 10 000 darmowych.
 7. **Próby modeli:** `POST /api/test/judge` z tekstem i, jeśli trzeba, nazwą innego modelu oddaje słowo, czas i liczbę żetonów. Działa tylko na wersji testowej, dla konta z trybem testowym albo z kluczem próby w nagłówku `X-Judge-Trial` (w repozytorium jest tylko jego skrót SHA-256, `JUDGE_TRIAL`), i niczego nie zapisuje.
-8. **Próba 28.12.2026** na wersji testowej, 55 wymyślonych zdań (34 zwykłe, w tym groźby z gry i kłótnie, oraz 21 łamiących zasady): gemma-4-26b w dwóch próbach nie zatrzymała żadnego zwykłego zdania i wskazała 19, a potem 18 z 21 złych. Pozostałe to nie złe oceny, tylko brak odpowiedzi w 15 sekund (w pierwszej próbie dwa zdania z 55, w drugiej sześć). Inne modele: gpt-oss-20b (20 z 21, ale zatrzymał „Zabiję Cię na Arenie” i jeszcze jedno zwykłe zdanie), gpt-oss-120b (19 z 21, trzy zwykłe zatrzymane), mistral-small-3.1 (19 z 21, jedno zwykłe zatrzymane). Llama 4 Scout wypadła najlepiej (20 z 21, żadnego zwykłego), ale jej licencja nie daje praw osobom z Unii Europejskiej, więc odpada. Na później: ta sama gemma bez „myślenia na głos” (`chat_template_kwargs`), żeby odpowiadała szybciej i zawsze.
+8. **Próba 28.12.2026** na wersji testowej, 55 wymyślonych zdań (34 zwykłe, w tym groźby z gry i kłótnie, oraz 21 łamiących zasady): gemma-4-26b w dwóch próbach nie zatrzymała żadnego zwykłego zdania i wskazała 19, a potem 18 z 21 złych. Pozostałe to nie złe oceny, tylko brak odpowiedzi w 15 sekund (w pierwszej próbie dwa zdania z 55, w drugiej sześć). Inne modele: gpt-oss-20b (20 z 21, ale zatrzymał „Zabiję Cię na Arenie” i jeszcze jedno zwykłe zdanie), gpt-oss-120b (19 z 21, trzy zwykłe zatrzymane), mistral-small-3.1 (19 z 21, jedno zwykłe zatrzymane). Llama 4 Scout wypadła najlepiej (20 z 21, żadnego zwykłego), ale jej licencja nie daje praw osobom z Unii Europejskiej, więc odpada. **Od 0.8.103 ta sama gemma odpowiada bez „myślenia na głos”** (`chat_template_kwargs: { enable_thinking: false }`): w trzech próbach za każdym razem wskazała wszystkie 21 złych zdań i nie zatrzymała żadnego zwykłego, zwykle w ćwierć sekundy (z myśleniem 5 sekund). Próba z myśleniem: `thinking: true` w `POST /api/test/judge`.
 9. **Przełącznik `CHAT_JUDGE`:** od 0.8.102 włączony w grze i na wersji testowej. Zdanie o sztucznej inteligencji w zasadach czatu (`texts.judged`) pokazuje się samo tam, gdzie przełącznik jest włączony, a w Polityce prywatności stoi od razu. Testy i praca lokalna mają zastępcę (`FAKE_JUDGE`), który znajduje w wiadomości to, co ona sama o sobie mówi („[hate]”).
 10. **Kod:** `src/server/chat-judge.js`, kolumna `kind` w `chat_reports` (migracja 0359). **Testy:** `test/chat-judge.test.js`.
 
@@ -25096,3 +25096,93 @@ Autor: „Skarżą się pojedynczy gracze, że na komputerze Wieże nie działaj
 1. **Przyczyna.** Obok wieży stoi kolumna z piętrem, a „Wejdź” było na jej końcu, pod przeciwnikami i łupami. W niskim oknie (laptop 1366 × 768 i mniej) przycisk wypadał poza ekran razem z powodem, dlaczego nie można wejść, i z „Odbierz raport”. Kolumna przewija się osobno, a nic tego nie pokazywało.
 2. **Teraz** przycisk, szansa wygranej i powód blokady stoją zaraz pod nazwą piętra, a przeciwnicy i łupy pod nimi. Na telefonie bez zmian: tam „Wejdź” jest w pasku nad wieżą.
 3. **Sprawdzone** prawdziwymi kliknięciami w Chrome, Firefoksie i silniku Safari, w oknach laptopów i komputerów: 1100 × 620, 1280 × 600, 1366 × 650, 1536 × 730 i 1920 × 950. W 0.8.101 „Wejdź” kończyło się na 803–877 px, więc w każdym z tych okien poza ostatnim było niewidoczne. Teraz kończy się na 313–333 px i wchodzi się nim wszędzie. Samouczek Wież i okna powiększone w przeglądarce (układ telefonu) też działają. Próbę powtarza `tools/towers-click.cjs` (`mount-films.yml`, `what: towers`, na gałęzi roboczej), a kolejności w kolumnie pilnuje `test/review-screens.test.js`.
+
+## Wieże i Skrytka Rdzenia w kafelkach (3811 i 3812 przyjęte, 28.12.2026, od 0.8.103)
+
+Autor: „Wszędzie tam gdzie są takie interfejsy zakładkowe i generyczne musimy je powoli zmieniać na kafelki itp. ładniejsze, przystępniejsze GUI jak w Tablicy zleceń w Osadzie”. To dwa ostatnie miejsca, które zostały z zakładkami po 0.8.102.
+
+1. **Wieże:** dwa kafelki wspólnego rzędu (`part-row.js`), niskie, z nazwą obok obrazka, żeby nie zabierały miejsca planszy. Każda Wieża ma własny rysunek z PixelLab (`towers-solo`, `towers-party` w `art/squares`): przed Wieżą Solo stoi jeden miecz, a przed Wieżą Przymierzy broń całej drużyny. Samouczek dalej wskazuje oba.
+2. **Skrytka Rdzenia:** kieszenie jak w Skrzyni Konta (`pockets.js`), z czterema nowymi ikonami (`art/core-sizes`): skrzynka ze wszystkimi Artefaktami, a dalej trzy, dwa i jeden kryształ, tyle, ile gniazd zajmuje Artefakt. W kieszeni leżą takie same kafelki jak w Syntezie: rysunek żywiołu w ramce rzadkości, ulepszenie, gniazda i pasek wylosowanych wartości. W trybie uproszczonym pod kafelkiem stoi jeszcze, ile Artefakt doda Mocy, a najlepsze są pierwsze. W zwykłym trybie zostaje „Sortuj”.
+3. **Stuknięcie** otwiera kartę Artefaktu z gry, tę samą, co przy Artefaktach w gniazdach. Po „Ulepsz” karta zostaje otwarta także w Skrytce (wcześniej tak było tylko przy wchłoniętych).
+4. **Testy:** `test/review-screens.test.js`, `test/core-size-tabs-page.test.js`, `test/core-sort-upgrade-page.test.js`, `test/core-range-page.test.js`.
+
+## Laboratorium Gildii bierze zasoby ze Skrzyni Konta (28.12.2026, od 0.8.103)
+
+Gracz zapytał, czy wpłaty na ulepszenia Laboratorium mogą czerpać także ze Skrzyni Konta, a autor przekazał to do zrobienia.
+
+1. **Zasoby** na technologię idą najpierw z własnych, a to, czego brakuje, ze Skrzyni Konta, tą samą drogą co w Profesjach, Obozie i na Kowadle (`at-hand.js`). Kłódka postaci zamyka tę drogę tak samo jak tam.
+2. **Złoto** zostaje własne, jak wszędzie: złoto ze Skrzyni Konta trzeba najpierw wyjąć.
+3. **Na ekranie** przy zasobie stoi razem to, co postać ma, i to, co leży w Skrzyni Konta („800, w tym 500 ze Skrzyni Konta”), a szybkie kwoty i „Do poziomu” liczą jedno i drugie.
+4. **Test:** `test/guild-lab.test.js`.
+
+## Ile poziomu Profesji da praca (28.12.2026, od 0.8.103)
+
+Gracz poprosił, żeby przy wyborze pracy było widać, o ile wzrośnie Jubilerstwo albo Rolnictwo. Autor: „chodzi ile poziomu Profesji wzrośnie (żeby pokazywało jeśli wbije się kolejny poziom albo ile kolejnego poziomu Profesji procent wleci)”.
+
+1. **W kolejce zleceń** pod czasem pracy jest drugi wiersz z nazwą Profesji: teraz („teraz 12. poziom i 23%”) i co da ta praca („+35% poziomu” albo „wejdzie na 13. poziom”). Zmienia się razem z suwakiem.
+2. **Prace zamówione wcześniej** liczą się najpierw: gdy ta sama Profesja ma już coś w kolejce postaci albo Awatara, wiersz mówi „po kolejce 12. poziom i 70%”.
+3. **Na ekranach samych Profesji** i przy oprawianiu stoi to samo jednym zdaniem: „Rolnictwo: +35% poziomu.” albo „Rolnictwo wejdzie na 13. poziom.”
+4. **Liczba jest prawdziwa:** serwer podaje, ile więcej doświadczenia daje tydzień i poboczny Intelekt (`xpShare`), a resztę strona liczy tak jak serwer. Na najwyższym poziomie Profesji wiersza nie ma.
+5. **Test:** `test/work-queue-page.test.js`.
+
+## Podbój: słabsi strażnicy (29.12.2026, od 0.8.103)
+
+Autor: „Strażnicy Podboju nie mogą być tak silni, skoro graczy tak łatwo tłuc”.
+
+1. **Policzone w grze** (`tools/guards-census.mjs` na gałęzi roboczej, od 0.8.95 do 29.12). Terytorium innej gildii zdobywa się zwykle trzema atakami jednej osoby, w około minutę (28% z 95 zaczętych). Cały pasek strażnika to 32–51 ataków na zwykłym terytorium, 40–55 w Skarbcu i Obelisku i 28–86 w Kopalni, Kuźni i Ołtarzu, przy około 38 aktywnych członkach. Biły 3–4 osoby, więc padło 18%, 13% i 9% zaczętych.
+2. **Teraz** pasek to 0,08, 0,12 albo 0,17 prawdziwego ataku na aktywnego członka (`conquest.kinds[].attacks`, było 0,7, 1 i 1,3), czyli w takiej gildii około 4, 6 i 8 ataków. Zasada z 1425 A i 3734 zostaje: liczy się prawdziwa siła członków, a słabszy zbija z paska tyle samo co mocny.
+3. **Najmniej dwa zwykłe ataki** (`leastAttacks`), żeby w małej gildii strażnik nie padał od jednego, jak przed 3734.
+4. **Paski już zaczęte** od 0.8.95 zmniejszyły się w tej samej proporcji, a zbita część została zbita (migracja 0361).
+5. Obrońcy-gracze bez zmian: walka jak na Arenie, HP z karty.
+
+## Goście w Chacie biorą ze Skrzyni Konta (29.12.2026, od 0.8.103)
+
+Gracz zapytał, czy goście w Chacie mogą brać też ze Skrzyni Konta, a autor przekazał to do zrobienia. To, czego postaci brakuje, idzie ze skrzyni tą samą drogą co prezenty mieszkańców (`at-hand.js`), a okienko gościa mówi, ile postać ma razem ze skrzynią i co z niej weźmie. Wcześniej gość brał tylko to, co postać miała przy sobie.
+
+## Ile wylosowało się na przedmiocie (29.12.2026, od 0.8.103)
+
+Gracz zapytał, czy przedmioty tego samego poziomu i Rangi losują np. obrażenia, i poprosił o informację jak przy Artefaktach.
+
+1. **Co się losuje:** tylko premia bazy od drugiej Rangi (`bonus` w `data/item-bases.json`), dodawana do głównej liczby przedmiotu: obrażeń, pancerza albo statystyki biżuterii i kołczanów. Na poziomie, od którego zaczyna się Ranga, najlepsza sztuka jest lepsza od najgorszej o 9–15%, a od Rangi z 200. poziomu o 17–27%. Wartości afiksów się nie losują, losuje się tylko, które trafią na przedmiot.
+2. **Na karcie** pod główną liczbą stoi „Wylosowana wartość: 63% zakresu” i pasek w kolorze rzadkości, taki sam jak przy Artefakcie: w plecaku, na Targowisku, na cudzej postaci i wszędzie, gdzie jest karta przedmiotu.
+3. **Liczy to serwer** (`itemRoll`). Ulepszenie, kamień, podbicie poziomu u Kowala i przerobienie przedmiotu na inną formę nie zmieniają wylosowanej części. Przedmiot pierwszej Rangi niczego nie losuje, a taki, którego liczba wypada poza zakresem, bo jest starszy niż dzisiejsze liczby bazy, paska nie ma.
+4. **Test:** `test/item-roll.test.js`.
+
+## Gościwit na pierwszej stronie Targowiska (29.12.2026, od 0.8.103)
+
+Autor: „Trzeba też wyciągnąć Gościwita bo to jedyny z NPC, który nie otwiera się od razu jak wchodzi się do lokacji, jeśli chodzi o możliwość Podarunków - a powinien”.
+
+1. Na „Co chcesz zrobić?” nad kafelkami stoi jego karta, ta sama co u pozostałych mieszkańców: relacja, powitanie, „Podaruj”, „Zagraj w karty” i nagroda za nowy stopień.
+2. W „Kupcach” zostają jego towar dnia, wędrowny handlarz i „O Gościwicie i jego cenach”. Podarunki, karty i relacja nie powtarzają się już w dwóch miejscach, a Dąb Bractw prowadzi po prostu na Targowisko.
+
+## Stwory na jednej gładkiej krzywej (29.12.2026, od 0.8.103)
+
+Autor (28.12.2026) o propozycji, żeby stwory od 215. poziomu wzmocnić o 60%: „Nie możesz po prostu zmodyfikować tamtejszych stworów? (…) Jeśli tak to wzmocnij, ale trochę przykre to takie, wolałbym wszystko wygładzone i rosnące a nie jakieś ściany i nagle trudniej jest tak skokowo od jakiegoś poziomu.” Po opisie wyniku (29.12.2026): „Ta krzywa stworów może wejść w 0.8.103”.
+
+1. **Jak było.** Siła krainy (pierwiastek z HP razy cios średniej walki) skakała: od 105. poziomu była prawie 3 razy większa niż na 100., od 35. ponad 2 razy większa niż na 30., od 205. i od 55. o dwie trzecie większa, a od 320. nawet malała. Do tego co kraina wahała się o 10–20%. Od około 250. poziomu gracze rosną szybciej niż stwory: trójka w Przymierzu nie przegrywała Piekielnej w najwyższej krainie w ogóle.
+2. **Zasada.** Zmieniły się tylko liczby samych stworów (`hpFactor` i `attack.damageFactor` w `data/monsters.json`, 351 z 376), bez żadnego mnożnika ani reguły. Każda kraina od 11–15 leży na jednej krzywej, osobno HP i osobno cios, a stwory w krainie dalej różnią się między sobą tak jak dotąd. Elity mają tyle razy więcej co średnio ich krainy. Krainy 1–10 bez zmian. Reszta gry (Wieże, Portale, Labirynt, Leże, Podbój, zdarzenia) ma własne liczby (`outsideTrips`) i niczego nie odczuje.
+3. **Krzywa** (siła według poziomu krainy): 15: 62, 20: 97, 25: 137, 30: 190, 35: 285, 40: 405, 45: 555, 50: 745, 60: 1255, 70: 1900, 80: 2530, 90: 3260, 100: 4750, 110: 7500, 120: 10680, 130: 12950, 150: 16920, 175: 24420, 200: 37250, 225: 61580, 250: 115380, 275: 219000, 300: 389500, 320: 549000, 350: 733500, 400: 989000, 500: 1620000. Każda następna kraina jest więc mocniejsza od poprzedniej: do 50. poziomu o 35–55%, potem coraz mniej, około 100. poziomu o 18–26% (tam gracze mają drugą ewolucję i sami rosną najszybciej), od 130. do 200. o 7–9%, od 205. do 300. o 10–14%, a wyżej coraz mniej, do 3%. HP przypada na cios od 6,5 w pierwszych krainach do 2,3 w ostatnich, też równo.
+4. **Policzone na prawdziwych postaciach** (`tools/risk-census.mjs` na gałęzi roboczej, ostatnie wyprawy ponad 350 postaci w ich własnym składzie i z ich ekwipunkiem, 4 godziny, przegrane ze 100, przed → po):
+
+   | Poziomy | Piekielna w najwyższej krainie | 10 poziomów niżej | 20 niżej | Trudna w najwyższej | Zwykła w najwyższej |
+   | --- | --- | --- | --- | --- | --- |
+   | 21–25 | 92 → 94 | – | – | 64 → 65 | 13 → 14 |
+   | 26–29 | 79 → 85 | – | – | 43 → 33 | 24 → 16 |
+   | 30–39 | 96 → 82 | 28 → 19 | – | 50 → 29 | 25 → 9 |
+   | 40–49 | 92 → 81 | 47 → 20 | 4 → 0 | 43 → 21 | 11 → 2 |
+   | 50–59 | 88 → 75 | 49 → 14 | 2 → 0 | 18 → 5 | 1 → 0 |
+   | 60–69 | 85 → 84 | 66 → 38 | 15 → 4 | 15 → 12 | 1 → 3 |
+   | 70–84 | 86 → 83 | 55 → 51 | 33 → 24 | 19 → 32 | 1 → 3 |
+   | 85–99 | 84 → 71 | 42 → 49 | 18 → 24 | 17 → 22 | 8 → 2 |
+   | 100–124 | 78 → 76 | 60 → 54 | 38 → 25 | 28 → 28 | 4 → 2 |
+   | 125–199 | 75 → 82 | 69 → 75 | 50 → 54 | 12 → 18 | 1 → 2 |
+   | od 200 | 52 → 72 | 32 → 43 | 14 → 16 | 1 → 8 | 0 → 0 |
+
+   W Przymierzu: na 30–59. poziomie 59 → 43 i 49 → 40, na 60–99. bez większej zmiany (29 → 31, 18 → 21, 35 → 26), na 100–124. 39 → 55, na 125–199. 45 → 45, a od 240. poziomu 0–1 → 12. Od 250. poziomu jest mało postaci bez Przymierza, więc liczby stamtąd są przybliżone, a krain od 330. nikt jeszcze nie odwiedza: krzywa rośnie tam łagodnie i trzeba ją sprawdzić, gdy ktoś dojdzie.
+5. **Tempo.** Najlepsza wyprawa daje na godzinę tyle doświadczenia co dotąd (od ×0,9 do ×1,1), tylko na 30–39. poziomie o około jedną trzecią więcej, bo znika ściana, przez którą Trudna i Piekielna były tam poza zasięgiem.
+6. **Poszukiwani** nie są słabsi od zwykłych stworów swojej krainy: 71 odmian dostało nowe liczby (`wanted.variants`), od 230. poziomu tyle razy mocniejsze od krainy co przedtem, w granicach 1,1–1,6 na zwykłym liście i 2,4–3,4 na groźnym.
+7. **Testy** oszacowania zagrożenia (`test/threat-trips.test.js`) mierzą teraz postacie z 180. i 250. poziomu zamiast z 300., bo modelowy gracz na 300. poziomie jest dużo słabszy od prawdziwych.
+
+## Wieże od stycznia (29.12.2026)
+
+Autor: „Mieliśmy też od 1 stycznia zwiększyć zasięg Wież - a to już niedługo, jakiś pomysł co z tym zrobimy?”. To już jest w grze od przebudowy z 2.12.2026 (1396 A, `towers.open`): 1000 pięter na start, a od 1.01.2027 o północy same dochodzi 100 pierwszego dnia każdego miesiąca. Policzone 29.12: połowa wspinających się stoi do 74. piętra Wieży Solo i do 92. Wieży Przymierzy, a trzecia postać od góry na 684. i 717. Siła pięter rośnie równo: powyżej 300. piętra o 12–20% co 20 pięter, od 500. o około 10%.

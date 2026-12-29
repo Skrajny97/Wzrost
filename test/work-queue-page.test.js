@@ -359,6 +359,33 @@ describe('the queue of orders on the page', () => {
     assert.match(root.textContent, /Potrwa 35 minpo 5 min na sztukę/);
   });
 
+  // A player, and the author on 28.12.2026: „żeby pokazywało jeśli wbije się kolejny poziom
+  // albo ile kolejnego poziomu Profesji procent wleci”.
+  test('the form tells what the order brings its profession: how much of the next level, or the level it reaches', () => {
+    const rowOf = (root) => texts(root, 'wq-row').find((text) => /^Alchemia/.test(text));
+    const seven = (root) => {
+      byClass(root, 'duration-step')[1].click();
+      return rowOf(root);
+    };
+    alchemist();
+    assert.equal(seven(queueOf('postac', 'alchemia', 'healing').root), 'Alchemiateraz 6. poziom i 10%+35% poziomu');
+    // The week's share and a side Intelekt's, as the server gives them.
+    state.character.professions.xpShare = 1.2;
+    assert.equal(seven(queueOf('postac', 'alchemia', 'healing').root), 'Alchemiateraz 6. poziom i 10%+42% poziomu');
+    state.character.professions.xpShare = 1;
+    // What waits in the queue comes first.
+    const potions = (minutes) => ({ id: 9, kind: 'potions', profession: 'alchemy', minutes, span: minutes * 60000, startedAt: null, endsAt: null });
+    state.character.professions.queue.workers[0].waiting = [potions(60), setting(4)];
+    assert.equal(seven(queueOf('postac', 'alchemia', 'healing').root), 'Alchemiapo kolejce 6. poziom i 70%wejdzie na 7. poziom');
+    // More levels at once, and nothing of it at the top.
+    const top = state.character.professions.list.find((one) => one.id === 'alchemy');
+    top.xpToNext = 120;
+    state.character.professions.queue.workers[0].waiting = [potions(400)];
+    assert.deepEqual(queue.professionGain('alchemy', 480), { name: 'Alchemia', queued: true, before: { level: 8, part: 150 / 160 }, after: { level: 11, part: 90 / 220 }, part: 3 });
+    Object.assign(top, { level: 200, xp: 0, xpToNext: 0 });
+    assert.equal(rowOf(queueOf('postac', 'alchemia', 'healing').root), undefined);
+  });
+
   test('a scroll counts what the Skrzynia Konta holds too, as soon as it is told', async () => {
     character();
     const { professions } = state.character;
@@ -421,6 +448,8 @@ describe('the queue of orders on the page', () => {
     character({ own: { work }, avatar: { work: dig(0.2) } });
     const { root } = mount(tab.mountProfessions, { profession: 'gornictwo' });
     assert.match(texts(root, 'worker-picker')[0], /pracuje\. To zlecenie ruszy o \d+:\d\d, po Górnictwie\./);
+    // Two digs of 60 min under way: 10 of 100, then 21,7 of 108,3 at the 13th level.
+    assert.match(root.textContent, /Górnictwo: \+55% poziomu\./);
     await press(root, 'Dodaj do kolejki');
     assert.match(sent.find((one) => one.body).body.queue, /^[0-9a-f]{24}$/);
     const waiting = [setting(3, work.endsAt), setting(4, work.endsAt + HOUR)];

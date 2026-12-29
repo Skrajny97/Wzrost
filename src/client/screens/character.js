@@ -3130,11 +3130,25 @@ export const smithLines = (item) => [
 // one's name (countedNote; `propertiesAs`, one for one with the lines).
 export function propertyLines(item) {
   const as = item.propertiesAs ?? [];
-  if (!item.gem || !item.gemProperties) return item.properties.map((line, index) => h('li', {}, line, countedNote(as[index])));
+  const under = (index) => index === 0 && itemRollNote(item);
+  if (!item.gem || !item.gemProperties) return item.properties.map((line, index) => h('li', {}, line, countedNote(as[index]), under(index)));
   return item.gemProperties.map(({ text, gem, rest }, index) =>
-    h('li', {}, text, gem && [' ', h('span', { class: 'item-gem-value', vars: { '--rarity': item.gem.color }, text: `(${gem})` })], rest, countedNote(as[index])),
+    h('li', {}, text, gem && [' ', h('span', { class: 'item-gem-value', vars: { '--rarity': item.gem.color }, text: `(${gem})` })], rest, countedNote(as[index]), under(index)),
   );
 }
+
+// Under an item's main number, the first of its lines, how high in the range of its kind it
+// was drawn (itemRoll in items.js), with the bar an Artefakt has (screens/core.js).
+const itemRollNote = (item) => {
+  if (item.roll === undefined) return null;
+  const percent = Math.round(item.roll * 100);
+  return h(
+    'span',
+    { class: 'core-roll-note item-roll muted small' },
+    h('span', { text: t('Wylosowana wartość: {percent}% zakresu', { percent }) }),
+    h('span', { class: 'core-roll', vars: { '--rarity': item.color, '--roll': `${percent}%` }, 'aria-hidden': 'true' }),
+  );
+};
 
 // The gem set in an item in Jubilerstwo, under its numbers, which those in
 // its colour include; a tap on its line folds out what it means (gemView in
