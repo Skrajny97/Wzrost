@@ -4776,6 +4776,24 @@ Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że tera
    - Wodze Renifera i Jelenia leżą na tym samym arkuszu co wierzchowiec.
    - Światło aury ma płótno w połowie wielkości, bo i tak jest rozmyte. Różnicy nie widać.
 
+## Chody trzech nowych wierzchowców (29.12.2026)
+
+Autor wybrał rysunki trzech nowych koni do Stajni: bojowego w grawerowanej zbroi, jucznego z pakunkami i wszechstronnego. O jucznym dodał: „tylko trzeba wyżej jeźdźca osadzić”. Chód każdego powstaje tak jak u Konia, Kuca i Rumaka: z jego własnego rysunku, pociętego na części, które program porusza (`tools/gait-rig.py`, plany WAR, PACK i ALL). Krok ma 24 obrazki, 24 na sekundę. Kolory i wielkość są takie jak na wybranym rysunku.
+
+1. **Każdy idzie po swojemu.**
+   - **Bojowy** idzie dumnie: wysoko podnosi przednie nogi, a szyję niesie spokojnie. Blachy są sztywne i idą razem z ciałem, a pięć płytek na szyi rusza się jedna po drugiej. Nogi wychodzą spod szkarłatnego sukna, którego dolny brzeg ugina się najwyżej o piksel.
+   - **Juczny** stąpa nisko i ciężko, a głową kiwa najmocniej z całej trójki. Cały ładunek idzie z siodłem. Końce liny i ziół podążają za nim o piksel, a dzwonki na napierśniku kołyszą się o piksel, jeden po drugim.
+   - **Wszechstronny** idzie lekko i sięga przednimi nogami daleko do przodu. Srebrny napierśnik, miecz, kilof, koc i sakwy są sztywne. O piksel poruszają się tylko końce dwóch wiszących pasków.
+2. **Wspólne dla wszystkich trzech.**
+   - Są cztery takty chodu. Kopyto na ziemi cofa się równo z drogą, a uniesiona noga zgina się w kolanie i nad kopytem.
+   - Grzywa, ogon i strzemię ruszają się trochę później niż koń. Dalsze nogi są ciemniejsze od bliższych.
+   - Głowa w każdym obrazku jest taka jak na rysunku, piksel w piksel.
+   - Jeździec siedzi w siodle tak głęboko jak na Rumaku (5–6 pikseli pod najniższym punktem górnej krawędzi siodła), więc na jucznym nie zapada się między pakunki. Siedzi na środku siodła: stopa jest przy strzemieniu, a dłonie przy łęku, też jak na Rumaku.
+3. **Zbroja i pakunki idą całymi pikselami (brakujący szczegół).** Wygina się tylko sierść, grzywa i ogon. Gdyby wyginały się też grawerunek blach, krata na derce albo gałązki ziół, migałyby w każdym obrazku.
+4. **To, czego nie widać na rysunku (brakujący szczegół).** Góra nóg jest na rysunkach schowana pod suknem, blachami i pakunkami, a w ruchu trochę spod nich wychodzi. Została więc dorobiona w kolorach sierści, która jest obok.
+5. **Trzy drobiazgi z rysunków (brakujący szczegół).** W chodzie jucznego kosmyk na końcu ogona jest wypełniony włosiem: na rysunku to puste kółko z cienkiej kreski, która w ruchu za każdym razem wyglądałaby inaczej. W chodzie wszechstronnego nie ma jednego luźnego szarego piksela przy tylnym kopycie. W Stajni każdy z trzech stoi dokładnie taki jak na wybranym rysunku, a nie jak w jednym z obrazków chodu (`"picture": "start"` w `art/mounts.json`).
+6. **Test.** `test/flight.test.js` sprawdza w każdym obrazku, czy kopyta cofają się z drogą, czy głowa i pakunki są takie same, czy nic nie jest ucięte i czy nie ma luźnych ani półprzezroczystych pikseli. Pilnuje też, żeby gra miała dokładnie te obrazki, które są na filmach dla autora.
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.
@@ -25384,3 +25402,20 @@ Autor po wydaniu 0.8.104: „na widoku Podstawowym tez zmien nazwe zakladki Spol
 2. **Teksty, które prowadzą do zakładki,** mówią „w zakładce Gracze”: odblokowanie Społeczności, Przymierza i Gildii, FAQ, pominięte objaśnienia, wysłane zaproszenia, brak znajomych i Wieża Przymierzy.
 3. **Ekran, który się po niej otwiera, dalej ma tytuł „Społeczność”,** tak jak w układzie Alternatywnym od 0.8.104, i tak nazywa go narrator w nagraniu.
 4. **Kod i testy:** `MAIN_TABS` w `src/client/layout.js`, `test/camp-below-page.test.js`.
+
+## Ostatni koń w Stajni: jeden z trzech, raz na zawsze (3825–3827, 29.12.2026)
+
+Autor (29.12.2026): „zbudowanie dwóch wierzchowców: bojowego - nowego w Stajni, drogiego […] da jakiś bonus do obrażeń i ich redukcji (na stałe na eksplorację), a drugi wierzchowiec: juczny […] będzie przypieszał jeszcze dodatkowo działanie w Profesji”, „niech Wszechstronny daje obydwa bonusy, ale w mniejszym stopniu i będzie w podobnej/takiej samej cenie co reszta”, „Juczny ma byc ponad Rumakiem tak jak reszta czyli dawać to co on + Profesje”, „wybrać swój rodzaj konia można tylko raz, nie można nimi żonglować i używać każdego w odpowiednim czasie. Jeden wybór, można do tego zrobić jakąś scenkę ze Stajennym”, „jeszcze 50 lvli wiecej niz na Rumaka”, „Niech gra tez ostrzega przed wyborem, że to ostateczny wybór”, „Wszechstronny powinien być w środku jeśli chodzi o wnętrze stajni”. Na stronie ocen przyjął wielkość premii (3825-B), cenę (3826) i wnętrze stajni z końmi (3827).
+
+1. **Jeden wybór.** Po Rumaku jest w Stajni jeszcze jedno miejsce. Od 200. poziomu postaci (Rumak jest od 150.) wybierasz jednego z trzech koni, a pozostałych dwóch nigdy już nie kupisz. Serwer odmawia drugiego wyboru, także z dwóch kart naraz.
+2. **Co dają.** Każdy skraca wyprawy jak Rumak, razem z tym, co dodaje relacja z koniuszym. Do tego bojowy: +20% zadawanych i −20% otrzymywanych obrażeń, juczny: prace w Profesjach krótsze o 10%, wszechstronny: połowa jednego i drugiego (10%, 10% i 5%). Każdy kosztuje 10 000 000 zł, mniej o wierzchowca, którego koniuszy bierze w rozliczeniu. Słabszych nie trzeba mieć wcześniej.
+3. **Skąd ta wielkość.** Policzone na żywych postaciach od 200. poziomu (51 na eksploracji, z ich ekwipunkiem, towarzyszami i przymierzem, wyprawy po 4 godziny). Na takich wyprawach, jakie same wybierają, przegrywają 7–8 na sto, z premią 10% 6–7, z 20% 5, a z 30% 4. Na Piekielnej w najwyższej otwartej krainie 34, 31–32, 29 i 26. XP z prawdziwej godziny rośnie o około 3%, 8% i 13%. Premię więc czuć, a zagrożenie zostaje.
+4. **W walkach** koń pomaga tylko postaci, która wyrusza, i tylko na eksploracji: zwykłej, Trudnej, Piekielnej, na Szybkim i Błyskawicznym Polowaniu i w walkach zdarzeń. Nie pomaga towarzyszom ani echom sprzymierzeńców i nie działa nigdzie indziej, a Moc go nie liczy. Szansa porażki, „Co przyniesie wyprawa”, szczegóły wyprawy w drodze i raport o nim wiedzą.
+5. **W Profesjach** krótsza jest każda praca postaci i Awatarów, także z kolejki, ale nie Kultywacja. Premia dodaje się do Mechaniki z Laboratorium Gildii: 10% i 10% to 20% (brakujący szczegół). Czas ustala się na początku pracy albo przy dodaniu do kolejki, jak przy Mechanice.
+6. **Działa od następnej** eksploracji i od następnej pracy. Wyprawa, która już trwa, idzie po staremu.
+7. **Scena.** Stuknięcie w „Jeden z trzech” otwiera wnętrze stajni: bojowy z lewej, wszechstronny w środku, juczny z prawej. Stuknięty koń podchodzi bliżej, a koniuszy mówi o nim zdanie. O tym, że wybór jest ostateczny, gra mówi cztery razy: na kaflu, słowami koniuszego na wejściu, przy przycisku i w ostatnim pytaniu, które wymienia konie, z których rezygnujesz. Kto ma poziom, a nie ma złota, może konie obejrzeć. Scena działa z klawiatury, z czytnikiem ekranu i z wyłączonymi animacjami.
+8. **Kafle.** Wierzchowce w Stajni to teraz kafle: obrazek, nazwa, co daje i cena. Reszta i „Kup” są w oknie po stuknięciu.
+9. **Brakujące szczegóły** rozstrzygnięte najprościej. Premia działa tak samo na każdą klasę: ciosy, czary, trucizny i przywołańce biją mocniej o tyle samo, tak jak w uderzeniach gildii w Bestię, a tak samo uderzenia Kleryka z leczenia. Otrzymywane obrażenia maleją wszystkie, więc postać stoi tak długo, jakby stwory biły słabiej. Postawa z umiejętności by nie wystarczyła, bo pomija trucizny i przywołańce, więc Liczowi dałaby niewiele ponad połowę premii. Wybór podnosi relację z koniuszym jak każdy zakup wierzchowca. Rumak nie jest już „najlepszym koniem w stajni”, więc ma nowe pierwsze zdanie opisu.
+10. **Zapis.** Rodzaj konia to numer po ostatnim stopniu (4 bojowy, 5 wszechstronny, 6 juczny), więc kolejności w danych się nie zmienia. Poprzednia wersja czyta każdy z nich jako Rumaka, dlatego przy wdrożeniu nikt konia nie straci. Bez migracji.
+11. **Rysunki** z PixelLab: `src/client/art/mounts/war.png`, `all.png` i `pack.png`, wnętrze `src/client/art/places/stable-choice.png`. Chód każdego opisuje „Chody trzech nowych wierzchowców”.
+12. **Kod:** liczby i słowa w `data/settlement.json` (`stable.kinds`, `stable.choice`), poziom w `data/pace.json`, `src/engine/stable.js`, `takes` w `src/engine/combat.js`, `riding` w `src/engine/combatant.js`, `src/server/stable.js`, `src/server/mounts.js`, `src/client/stable.js`, `src/client/stable-choice.js`. **Testy:** `test/mounts.test.js`, `test/stable-page.test.js`. Obejrzane na 320, 384, 430, 1366 i 1920 px, po polsku i po angielsku.

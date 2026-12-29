@@ -121,7 +121,7 @@
   },
   "freeResetUntil": "hermitage",
   "harder": { "hard": 35, "hell": 65 },
-  "mounts": { "pony": 50, "horse": 100, "steed": 150 },
+  "mounts": { "pony": 50, "horse": 100, "steed": 150, "war": 200, "all": 200, "pack": 200 },
   "professionMinutes": 20,
   "youngChests": { "factor": 4, "fullTo": 7, "until": 12 },
   "rewardsOnlyOpen": true

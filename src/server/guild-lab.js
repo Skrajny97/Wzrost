@@ -52,6 +52,7 @@ import { chronicle } from './guild-chronicle.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
+import { mountFor } from './mounts.js';
 
 const lab = () => content().guilds.laboratory;
 const seat = () => content().guilds.seat;
@@ -89,10 +90,11 @@ export function guildPerks(donated) {
 // that leaves, never past the half (guildAnvilDiscount).
 export const anvilDiscountWith = (player, discount) => guildAnvilDiscount(discount, player.guildBonuses?.anvil ?? 0, content());
 
-// The Mechanika's share faster of a work in a profession the character (or
-// its Awatar) begins now; none of a Kultywacja's (`kind`), which is no
-// profession.
-export const workHaste = (player, kind = null) => (kind === 'cultivation' ? 0 : (player.guildBonuses?.work ?? 0));
+// How much sooner a work in a profession the character (or its Awatar) begins
+// now is done: the Mechanika's share and its mount's (`work`, stable.js in the
+// engine) added up, so that the two the screens tell make the one they count
+// with; none of a Kultywacja's (`kind`), which is no profession.
+export const workHaste = (player, kind = null) => (kind === 'cultivation' ? 0 : Math.round(((player.guildBonuses?.work ?? 0) + (mountFor(player.row)?.work ?? 0)) * 10000) / 10000);
 
 // The Gospodarka's share more of what a camp's production building gives
 // at its collection: of the resources' buildings, not the Staw Midasa's

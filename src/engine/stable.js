@@ -20,22 +20,48 @@
 // with Mirosław a Przyjaciel shortens by 9% (relationShare). Without a
 // mount it adds nothing.
 //
+// Above the last of them stands one more, of three kinds (`kinds`; the
+// author, 29.12.2026: „wybrać swój rodzaj konia można tylko raz, nie można
+// nimi żonglować i używać każdego w odpowiednim czasie. Jeden wybór”). The
+// character chooses one once and for good, for its price less that of the
+// mount it has, and the others are never for sale to it again (mountBlock).
+// Each shortens the wait as the best of those below it does, the relation's
+// share with it, and gives something of its own besides:
+//   - `damage` and `taken`: so much more damage from the character, and so
+//     much less taken by it, in every fight of the explorations it sets out
+//     on (mountRiding, playerCombatant and combat.js);
+//   - `work`: so much shorter is every work of its professions, its
+//     Awatary's too (workHaste in guild-lab.js on the server).
+//
 // Stored state: the stage of the mount in the character's Osada (`mount`:
 // 1 for the first, none before one is bought); the relation with the
-// koniuszy is kept with the others (`relations`, settlement.js).
+// koniuszy is kept with the others (`relations`, settlement.js). Each kind
+// has a number of its own after the last stage (4, 5 and 6), by its place in
+// the data, so that order never changes. The game of before knew three stages
+// and reads each of those as the third (mountStage), so nobody loses a mount
+// while two versions of the game answer side by side.
 
 import { standingOf } from './settlement.js';
 import { reached } from './unlocks.js';
 
-/** @typedef {{ id: string, name: string, level: number, before?: number, gold: number, shorter: number }} Mount */
-/** @typedef {{ settlement?: { stable?: { mounts?: readonly Mount[], resident?: string, relationShorter?: number }, standings?: readonly { points: number }[] } }} StableContent */
+/** @typedef {{ id: string, name: string, level: number, before?: number, gold: number, shorter: number, damage?: number, taken?: number, work?: number }} Mount */
+/** @typedef {{ settlement?: { stable?: { mounts?: readonly Mount[], kinds?: readonly Mount[], resident?: string, relationShorter?: number }, standings?: readonly { points: number }[] } }} StableContent */
 
-// The stages of the mounts in the data, the first at index 0.
+// The stages of the mounts in the data, the first at index 0, and after them
+// the kinds of the last one.
 /**
  * @param {StableContent} content
  * @returns {readonly Mount[]}
  */
-const mountsOf = (content) => content.settlement?.stable?.mounts ?? [];
+const mountsOf = (content) => [...(content.settlement?.stable?.mounts ?? []), ...(content.settlement?.stable?.kinds ?? [])];
+
+// Whether the mount of `stage` is one of the kinds to choose from but once.
+/**
+ * @param {number} stage
+ * @param {StableContent} content
+ * @returns {boolean}
+ */
+export const isKind = (stage, content) => stage > (content.settlement?.stable?.mounts ?? []).length;
 
 // The stage of the mount in the character's Osada as stored: 0 without
 // one, and never above the last stage the data has.
@@ -111,7 +137,8 @@ export function huntWait(minutes, stage, content, haste = 0, bonus = 0) {
 // The character's mount for the page: its stage, id (its pictures), name
 // and whole share (`shorter`: its own and the relation's, as huntWait
 // counts it), with the two parts apart when the relation adds any (`own`,
-// `relation`); or null.
+// `relation`), and what one of the kinds gives besides (`damage`, `taken`,
+// `work`); or null.
 /**
  * @param {{ mount?: unknown, relations?: Record<string, number> } | null | undefined} stored
  * @param {StableContent} content
@@ -121,7 +148,29 @@ export function mountView(stored, content) {
   const mount = mountOf(stage, content);
   if (!mount) return null;
   const relation = relationShorter(stored, content);
-  return { stage, id: mount.id, name: mount.name, shorter: rounded(mount.shorter + relation), ...(relation > 0 && { own: mount.shorter, relation }) };
+  const { damage = 0, taken = 0, work = 0 } = mount;
+  return {
+    stage,
+    id: mount.id,
+    name: mount.name,
+    shorter: rounded(mount.shorter + relation),
+    ...(relation > 0 && { own: mount.shorter, relation }),
+    ...(damage > 0 && { damage }),
+    ...(taken > 0 && { taken }),
+    ...(work > 0 && { work }),
+  };
+}
+
+// What the character's mount (mountView) gives in the fights of an
+// exploration, kept with it as it sets out and then on the character that
+// fights (`riding`, playerCombatant); null for one that gives nothing there.
+/**
+ * @param {{ id: string, damage?: number, taken?: number } | null} mount
+ * @returns {{ id: string, damage: number, taken: number } | null}
+ */
+export function mountRiding(mount) {
+  const { damage = 0, taken = 0 } = mount ?? {};
+  return mount && (damage > 0 || taken > 0) ? { id: mount.id, damage, taken } : null;
 }
 
 // The gold the mount of `stage` costs a character with the mount of
@@ -145,7 +194,7 @@ export function mountPrice(stage, owned, content) {
 // and `gold`, cannot buy the mount of `stage` now, as { code, message }, or
 // null when it can: any stage above the one it has, from its level or as long
 // as it has been open to the character (reached in unlocks.js), for its price
-// (mountPrice).
+// (mountPrice). Of the kinds of the last one only the first it ever takes.
 /**
  * @param {number} stage
  * @param {number} owned
@@ -157,6 +206,7 @@ export function mountBlock(stage, owned, { gold, ...who }, content) {
   const mount = mountOf(stage, content);
   if (!mount) return { code: 'invalid_mount', message: 'Nie ma takiego wierzchowca.' };
   if (stage === owned) return { code: 'owned', message: 'Masz już tego wierzchowca.' };
+  if (isKind(stage, content) && isKind(owned, content)) return { code: 'chosen', message: 'Swojego konia masz już na zawsze. Wybiera się go tylko raz.' };
   if (stage < owned) return { code: 'owned', message: 'Masz już lepszego wierzchowca.' };
   if (!reached(mount, who)) return { code: 'locked', message: `${mount.name}: od ${mount.level}. poziomu postaci.` };
   if (gold < (mountPrice(stage, owned, content) ?? Infinity)) return { code: 'not_enough_gold', message: 'Brakuje złota.' };

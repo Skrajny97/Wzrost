@@ -1527,12 +1527,13 @@ export function simulateHunt(
     ...(meal && { meal }),
     // And the other bonuses it set out with, for their lines: the Siedziba
     // Gildii's, the share of its guild's banner over the land, the kind of
-    // the Ołtarz's blessing (its fights in blessingFights) and the Bractwo
-    // Łowców's share more materials.
+    // the Ołtarz's blessing (its fights in blessingFights), the mount trained
+    // for a fight and the Bractwo Łowców's share more materials.
     ...(['xp', 'gold', 'rarity', 'materials', 'classXp'].some((kind) => seat?.[kind] > 0) && { seat }),
     ...(bannerShare > 1 && { banner }),
     ...(signShare > 1 && { sign }),
     ...(blessing && { blessingKind: blessing.kind }),
+    ...(character.riding && { riding: character.riding }),
     ...(materialsMore > 0 && { materialsMore }),
     ...(bags > 0 && { bags }),
     hpStart,
@@ -1829,6 +1830,22 @@ function blessingLine(hunt, content) {
   return blessings.length > 0 ? say(content.texts, 'blessingFights', 0, { blessing: blessings.map((one) => one.name).join(', '), fights: hunt.blessingFights, all: hunt.fights.length }) : null;
 }
 
+// The report's line of the mount that helped the character in the fights
+// (stable.js), and how much ("Wierzchowiec bojowy: +10% zadawanych i −10%
+// otrzymywanych obrażeń."); null without one.
+/**
+ * @param {Hunt} hunt
+ * @param {Content} content
+ * @returns {string | null}
+ */
+function mountLine(hunt, content) {
+  const { id, damage = 0, taken = 0 } = hunt.riding ?? {};
+  const mount = content.settlement?.stable?.kinds?.find((/** @type {{ id: string }} */ one) => one.id === id);
+  if (!mount) return null;
+  const percent = (/** @type {number} */ share) => decimalText(Math.round(share * 1000) / 10, content);
+  return say(content.texts, 'mountFights', 0, { mount: mount.name, damage: percent(damage), taken: percent(taken) });
+}
+
 // The report's line of the Bractwo Łowców's share more materials from the
 // creatures (591 B, materialDrops), where they left some ("Bractwo Łowców:
 // +10% materiałów ze stworów."); null otherwise.
@@ -1935,6 +1952,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         mealLine(hunt, content),
         // The second dish of the oak's privilege (3369).
         hunt.meal?.side ? mealLine({ meal: hunt.meal.side }, content) : null,
+        mountLine(hunt, content),
         blessingLine(hunt, content),
         huntersLine(hunt, content),
         // The oak's Pełne juki (3369).

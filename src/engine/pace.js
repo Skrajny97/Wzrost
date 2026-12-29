@@ -49,6 +49,7 @@ export function withPace(raw, name) {
   const opening = (/** @type {string} */ place) => /** @type {Entry} */ (unlocks.find((unlock) => unlock.id === opens[place]));
   const { balance, settlement, professions, quests, cards, guilds } = raw;
   const harder = (/** @type {'hard' | 'hell'} */ mode) => ({ ...balance.challenge[mode], fromLevel: pace.harder[mode], ...raised(pace.harder[mode], balance.challenge.fromLevel) });
+  const sold = (/** @type {Entry} */ mount) => ({ ...mount, level: pace.mounts[mount.id] });
   const stakesFrom = Math.max(cards.live.minLevel, opening('casino').level);
   return {
     ...raw,
@@ -62,7 +63,13 @@ export function withPace(raw, name) {
     settlement: {
       ...settlement,
       places: settlement.places.map((/** @type {Entry} */ place) => (opens[place.id] ? { ...place, opens: opens[place.id] } : place)),
-      stable: { ...settlement.stable, mounts: settlement.stable.mounts.map((/** @type {Entry} */ mount) => ({ ...mount, level: pace.mounts[mount.id], ...raised(pace.mounts[mount.id], mount.level) })) },
+      // The kinds of the last mount came after the pace, so they were open to
+      // nobody at the data's level.
+      stable: {
+        ...settlement.stable,
+        mounts: settlement.stable.mounts.map((/** @type {Entry} */ mount) => ({ ...sold(mount), ...raised(pace.mounts[mount.id], mount.level) })),
+        ...(settlement.stable.kinds && { kinds: settlement.stable.kinds.map(sold) }),
+      },
     },
     professions: {
       ...professions,
@@ -103,6 +110,8 @@ export function namedLevels(data) {
     labyrinthLevel: entry('labyrinth')?.level,
     oakLevel: entry('oak')?.level,
     houseLevel: entry('house')?.level,
+    // The last horse of the Stajnia, chosen but once (stable.js).
+    horseLevel: data.settlement?.stable?.kinds?.[0]?.level,
     chestLevel: data.balance?.account?.chestLevel,
     // Of the character's level, or of the class's (freeReset in progression.js).
     freeResetLevel: data.balance?.progression?.freeResetBelowClass ?? data.balance?.progression?.freeResetMaxLevel,

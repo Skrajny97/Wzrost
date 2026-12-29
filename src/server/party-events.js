@@ -79,6 +79,9 @@ export async function tripEvent(db, { row, activity, trip, hunt, area, now }) {
       ...(maxHp !== undefined && { maxHp }),
       ...(manaEnd !== undefined && { manaEnd }),
       ...(one.copy && { copy: true, character: one.character, equipped: one.equipped }),
+      // The mount the one who set out rides, trained for a fight, works in
+      // the event's fight as in the trip's (stable.js in the engine).
+      ...(one.character?.riding && { riding: one.character.riding }),
     };
   });
   await db
@@ -141,11 +144,11 @@ async function membersNow(db, eventRow) {
   const listed = JSON.parse(eventRow.members);
   const loaded = await Promise.all(listed.map((one) => (one.copy ? null : loadCharacter(db, one.id))));
   return listed.flatMap((one, index) => {
-    const { hpEnd, maxHp, manaEnd } = one;
+    const { hpEnd, maxHp, manaEnd, riding } = one;
     const left = { hpEnd, ...(maxHp !== undefined && { maxHp }), ...(manaEnd !== undefined && { manaEnd }) };
     if (one.copy) return [{ id: one.id, name: one.name, ...left, character: one.character, equipped: one.equipped }];
     const member = loaded[index];
-    return member ? [{ id: one.id, name: member.row.name, ...left, character: engineCharacter(member.row), equipped: equippedItems(member) }] : [];
+    return member ? [{ id: one.id, name: member.row.name, ...left, character: { ...engineCharacter(member.row), ...(riding && { riding }) }, equipped: equippedItems(member) }] : [];
   });
 }
 

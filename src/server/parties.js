@@ -674,6 +674,7 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
   // The start as a "Wyrusz" alone makes it, with its own mount, not
   // written yet: below, in one batch with the trip's crew.
   const setup = await beginHunt(db, player, body, now, { party: crewBase, mount: mountOfRow(player.row), haste: boon?.haste ?? 0, also: [...takeBoon, ...also], defer: true, quick, flash });
+  const own = snapshot(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // The wanted target the trip seeks (tripWanted): the poster in hand of
   // the one who set out, for this place.
@@ -685,9 +686,10 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
     looks: [player, ...copies].map((member) => ({ id: member.row.id, name: member.row.name, ...wayLook(member.row) })),
     seed,
     // The trip as it set out (trips.js): the one who set out first, with
-    // what it brought, then the copies.
+    // what it brought and what its mount gives in the fights, then the
+    // copies, who fight as they are: a mount helps its rider alone.
     roster: [
-      { ...snapshot(player, now), windows: setup.windows, trophies: setup.trophies, potions: setup.taken, healBelow: setup.healBelow },
+      { ...own, ...(setup.riding && { character: { ...own.character, riding: setup.riding } }), windows: setup.windows, trophies: setup.trophies, potions: setup.taken, healBelow: setup.healBelow },
       ...copies.map((member) => snapshot(member, now, { copy: true, ids })),
     ],
     encounter: {

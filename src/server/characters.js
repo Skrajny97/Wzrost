@@ -180,7 +180,6 @@ import {
   rumorToday,
   sideStats,
 } from '../engine/index.js';
-import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
 import { keyCard, keysOf } from '../engine/edge-keys.js';
 import { cardGameOf, cardRemoval, cardsHere } from './cards.js';
@@ -220,11 +219,12 @@ import { talksRemoval } from './insight-topics.js';
 import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { forumRemoval } from './guild-topics.js';
 import { guildOf, guildRemoval } from './guilds.js';
-import { campShare, guildPerks } from './guild-lab.js';
+import { campShare, guildPerks, workHaste } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView, cultivationWork } from './cultivation.js';
+import { mountFor, mountKept } from './mounts.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { acornWaits, boardOak, leafOf, oakNotes, oakView, osadaLeaves, osadaOakOn } from './oak.js';
@@ -2231,7 +2231,11 @@ function activityPlace(activity, level) {
 function activityView(activity, level, now, classLevel = null) {
   // A Drużyna's exploration (parties.js): who went (the copies of the
   // others, `copies`), said on the Walka screen.
-  const options = activity?.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : {};
+  const kept = JSON.parse(activity?.options ?? '{}');
+  const options = activity?.kind === 'hunt' ? kept : {};
+  // The mount that helps in its fights (hunts.js: beginHunt), or makes the
+  // work shorter (professions.js: insertWork).
+  const mount = mountKept(kept.mount);
   return (
     activity && {
       kind: activity.kind,
@@ -2269,6 +2273,7 @@ function activityView(activity, level, now, classLevel = null) {
       ...(options.hell && { hell: true }),
       // The oak's Krótsza droga, in minutes (oak.js).
       ...(options.shortcut && { shortcut: options.shortcut }),
+      ...(mount && { mount }),
       // The creatures the exploration tracks for the quests (hunts.js).
       tracksQuests: activity.tracked !== null && activity.tracked !== undefined,
       finished: activity.ends_at <= now,
@@ -2669,9 +2674,9 @@ export function characterView(player, now) {
     quickHunts: quickHuntsView(row, now),
     // The next longer exploration and its level, for the hint under the slider.
     huntNext: nextHuntUnlock(row.level, content()),
-    // The Stajnia's mount, which shortens the wait under the slider too
-    // (stable.js in the engine), or null.
-    mount: settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null,
+    // The Stajnia's mount, which shortens the wait under the slider too and
+    // may help in the fights or at work (stable.js in the engine), or null.
+    mount: mountFor(row),
     // What the brotherhoods' oak gives outside the glade (oak.js), or null.
     oak: withMark(oakView(row, now), row, now),
     // A short mark of the companions who would go along on an exploration
@@ -2817,10 +2822,11 @@ export function characterView(player, now) {
       // The queues of orders (work-orders.js): the character's and each
       // Awatar's.
       queue: queueView(player, (order) => activityView(order, row.level, now), now),
-      // The share sooner the Laboratorium Gildii's Mechanika ends every work
-      // of the professions (guild-lab.js, workHaste), said on their screens
-      // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
-      haste: player.guildBonuses?.work ?? 0,
+      // The share sooner every work of the professions ends (guild-lab.js,
+      // workHaste), said on their screens (gracz (poz. 135), 3.12.2026: 8 h
+      // of herbs ending in 7 h 12 min): the Laboratorium Gildii's Mechanika's
+      // and the mount's (`work` of `mount` above) together.
+      haste: workHaste(player),
       // The share of its minutes a work begun now gives its profession: the week's, a side
       // Intelekt's and the Kultywacja's (workGains in professions.js), for what the order says
       // it brings.

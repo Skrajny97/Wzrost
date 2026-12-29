@@ -31,6 +31,22 @@ Part, Limb, wave, turn, together = rig.Part, rig.Limb, rig.wave, rig.turn, rig.t
 PATH_SPEED = 94           # pixels of the scene the road goes back in a second (data/animations.json, pathSpeed)
 
 
+def region(shape, size):
+    """Where a part is cut out of the drawing: a polygon, a row and the columns
+    taken in it and in each row under it (`44-55`, two of them `41-44+48-55`,
+    none `.`), or a list of such shapes, all of them together."""
+    if isinstance(shape[0], int):
+        mask = np.zeros((size[1], size[0]), bool)
+        for y, row in enumerate(shape[1].split(), shape[0]):
+            for span in row.split('+') if row != '.' else ():
+                first, last = map(int, span.split('-'))
+                mask[y, first:last + 1] = True
+        return mask
+    if isinstance(shape[0], tuple) and not isinstance(shape[0][1], str):
+        return polygon(shape, size)
+    return np.any([region(one, size) for one in shape], axis=0)
+
+
 def length(v):
     return math.hypot(v[0], v[1])
 
@@ -109,13 +125,71 @@ class GaitLeg(Limb):
         whole = math.degrees(heading(way) - heading(reach(bend, give)))
         return [tidy(a + whole - r) for a, r in zip(shape(bend), rest)] + [foot], give
 
-    def stand(self, top, toe, foot, fold, lead=(0.0, 0.0)):
+    def stand(self, top, toe, foot, fold, lead=(0.0, 0.0), tries=8):
         goal, want = np.array(toe, float), np.array(toe, float)
-        for _ in range(8):
+        for _ in range(tries):
             turns, give = self.turns(top, want, foot, fold)
             angle, now = self.pose(turns, top, lead, give)
             want = want + (goal - now[-1]) * 0.8
         return angle, now
+
+
+def blurred(values, inside, wide):
+    """`values` smoothed over `wide` pixels, those `inside` alone."""
+    at = np.arange(-3 * wide, 3 * wide + 1)
+    bell = np.exp(-at ** 2 / (2 * wide ** 2))
+    along = lambda a: np.apply_along_axis(lambda line: np.convolve(np.pad(line, 3 * wide), bell, 'valid'), 0, a)
+    both = lambda a: along(along(a).T).T
+    return both(np.where(inside, values, 0.0)) / np.maximum(both(inside.astype(float)), 1e-9)
+
+
+class Coat:
+    """A leg of a drawing with its coat on: each place of it goes with one point
+    of the leg's bones. That is the nearest one, but smoothed over `wide`
+    pixels as far down as the hock or the knee, so a haunch stretches over the
+    joints under it and is never torn."""
+
+    def __init__(self, part, own, leg, wide=5):
+        inside = own != 0
+        gy, gx = np.mgrid[0:own.shape[0], 0:own.shape[1]] + 0.5
+        d = (gx[..., None] - leg.rest[:, 0]) ** 2 + (gy[..., None] - leg.rest[:, 1]) ** 2
+        near = d.argmin(-1).astype(float)
+        low = np.argmax(leg.bone == 2)
+        share = smooth(near, low - 4, low + 8)
+        point = blurred(near, inside, wide) * (1 - share) + blurred(near, inside, 1) * share
+        y, x = np.nonzero(part.big)
+        self.colour = part.big[y, x]
+        self.x, self.y = (x + 0.5) / rig.SCALE, (y + 0.5) / rig.SCALE
+        # Between the middles of the drawing's pixels.
+        u, v = np.clip(self.x - 0.5, 0, own.shape[1] - 1.001), np.clip(self.y - 0.5, 0, own.shape[0] - 1.001)
+        i, j = u.astype(int), v.astype(int)
+        u, v = u - i, v - j
+        self.point = (point[j, i] * (1 - u) + point[j, i + 1] * u) * (1 - v) + (point[j + 1, i] * (1 - u) + point[j + 1, i + 1] * u) * v
+        self.rest = [np.interp(self.point, np.arange(len(leg.rest)), leg.rest[:, k]) for k in (0, 1)]
+        self.far = np.hypot(self.x - self.rest[0], self.y - self.rest[1])
+
+    def worn(self, shape, left, angle, now):
+        """The picture of it on the bones as they are `now`: a pixel has the
+        colour that comes to its middle, of two the one closer to the bone."""
+        steps = np.arange(len(angle))
+        a = np.interp(self.point, steps, angle)
+        dx, dy = self.x - self.rest[0], self.y - self.rest[1]
+        x = np.interp(self.point, steps, now[:, 0]) + dx * np.cos(a) - dy * np.sin(a) + left
+        y = np.interp(self.point, steps, now[:, 1]) + dx * np.sin(a) + dy * np.cos(a)
+        at_x, at_y = np.floor(x).astype(int), np.floor(y).astype(int)
+        there = (np.hypot(x - at_x - 0.5, y - at_y - 0.5) < 0.19) & (at_x >= 0) & (at_y >= 0) & (at_x < shape[1]) & (at_y < shape[0])
+        place = at_y[there] * shape[1] + at_x[there]
+        order = np.lexsort((self.far[there], place))
+        first = np.unique(place[order], return_index=True)
+        out = np.zeros(shape[0] * shape[1], np.uint32)
+        out[first[0]] = self.colour[there][order][first[1]]
+        return out.reshape(shape)
+
+
+def outline(on):
+    """Where a picture ends: its pixels with a clear one beside them."""
+    full = np.pad(on, 1)
+    return on & ~(full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:])
 
 
 def firm(leg):
@@ -142,6 +216,37 @@ def lined(leg, trunk, line):
     edge = ~(full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:])
     light = sum((leg >> s & 255).astype(int) for s in (24, 16, 8))
     return np.where((leg != 0) & edge & (light > 150), np.uint32(line), leg).astype(np.uint32)
+
+
+def joined(layers):
+    """The named layers in one picture. As rig.together: nothing loose, and no
+    glint of the background between two parts, but where the drawing itself is
+    open, between the straps of the reins or the locks of the tail, it stays.
+    Of a far leg that stands behind something no crumb looks out beside it."""
+    def ring(piece):
+        wide = np.pad(piece, 1)
+        return (wide[:-2, 1:-1] | wide[2:, 1:-1] | wide[1:-1, :-2] | wide[1:-1, 2:]) & ~piece
+
+    out, of = np.zeros_like(layers[0][1]), np.full(layers[0][1].shape, -1)
+    for number, (_, layer) in enumerate(layers):
+        out, of = np.where(layer != 0, layer, out), np.where(layer != 0, number, of)
+    names = [name for name, _ in layers]
+    for number, name in enumerate(names):
+        for piece in pieces(of == number)[1:] if name.endswith('_far') else ():
+            if piece.sum() < 6 and np.any(out[ring(piece)] == 0):
+                out[piece], of[piece] = 0, -1
+    for piece in pieces(out != 0)[1:]:
+        if piece.sum() < 12:
+            out[piece] = 0
+    for piece in pieces(out == 0)[1:]:
+        if piece.sum() > 6:
+            continue
+        around = ring(piece)
+        beside = {names[number] for number in of[around] if number >= 0}
+        if 'reins' in beside or beside == {'tail'}:
+            continue
+        out[piece] = min(out[around & (out != 0)], key=lambda c: (int(c) >> 24) + (int(c) >> 16 & 255) + (int(c) >> 8 & 255))
+    return out
 
 
 def curve(keys):
@@ -284,7 +389,7 @@ def shaded(a, ramp, dim, hoof, dyed=False, bright=105, rim=0):
         wide = np.arange(a.shape[1])
         front = np.where(a != 0, wide, -99).max(1)[:, None] - wide
         coat = coat & ~((front > 0) & (front <= rim) & (light > 60))
-    out = np.where(coat[..., None], steps[pick], np.stack([r, g, b], -1) * dim).round().astype(np.uint32)
+    out = np.where(coat[..., None], steps[pick], np.stack([r, g, b], -1) * np.array(dim)).round().astype(np.uint32)
     return np.where(a != 0, (out[..., 0] << 24) | (out[..., 1] << 16) | (out[..., 2] << 8) | 255, 0).astype(np.uint32)
 
 
@@ -310,18 +415,19 @@ class Animal:
         whole = packed(image)
         for x, y in plan.get('drop', ()):
             whole[y, x] = 0
-        mask = {name: polygon(points, image.size) & (whole != 0) for name, points in plan['cut'].items()}
+        mask = {name: region(shape, image.size) & (whole != 0) for name, shape in plan['cut'].items()}
         for name, others in plan.get('without', {}).items():
             for other in others:
                 mask[name] &= ~mask[other]
-        self.shine = {}
+        self.shine, self.own, self.coats = {}, {}, {}
+        self.outline = outline(whole != 0)
         for x, y in plan.get('shine', ()):
             self.shine[x, y] = whole[y, x]
             whole[y, x] = min(whole[y - 1, x], whole[y + 1, x], whole[y, x - 1], whole[y, x + 1])
         body = (whole != 0) & ~np.any(list(mask.values()), axis=0)
         for piece in pieces(body)[1:]:
             # A great one is the trunk behind the saddle.
-            if piece.sum() > 60:
+            if piece.sum() > plan.get('loose', 60):
                 continue
             y, x = np.argwhere(piece)[0]
             near = min(mask, key=lambda name: np.min(np.hypot(*(np.argwhere(mask[name]) - [y, x]).T)) if mask[name].any() else 1e9)
@@ -337,6 +443,13 @@ class Animal:
         # Fur of another colour under a leg than beside it.
         for points, (red, green, blue) in plan.get('paint', ()):
             own = np.where((own == 0) & over & flesh & polygon(points, image.size), np.uint32(red << 24 | green << 16 | blue << 8 | 255), own).astype(np.uint32)
+        if 'backed' in plan:
+            # Between plates that lie on each other it is dark, a pixel inside
+            # their edge, so nothing shines through where they come apart.
+            names, (red, green, blue) = plan['backed']
+            plates = np.pad(np.any([mask[name] for name in names], axis=0), 1)
+            plates = plates[1:-1, 1:-1] & plates[:-2, 1:-1] & plates[2:, 1:-1] & plates[1:-1, :-2] & plates[1:-1, 2:]
+            own = np.where((own == 0) & plates, np.uint32(red << 24 | green << 16 | blue << 8 | 255), own).astype(np.uint32)
         own = grown(own, over & flesh, 30)
         # Where what was filled in is an edge of the body, it has its outline.
         full = np.pad(own != 0, 1)
@@ -344,19 +457,25 @@ class Animal:
         own = np.where((own != 0) & ~inside & ~body, np.uint32(plan['line']), own).astype(np.uint32)
         # What a leg uncovers, drawn by hand: from its first column and row on,
         # a letter of `ink` for each pixel, `.` as it is and `_` for none.
-        for x, y, *rows in plan.get('drawn', ()):
-            for down, row in enumerate(rows):
-                for right, letter in enumerate(row):
-                    if letter != '.':
-                        red, green, blue = plan['ink'].get(letter, (0, 0, 0))
-                        own[y + down, x + right] = 0 if letter == '_' else red << 24 | green << 16 | blue << 8 | 255
+        self.inked(own, plan.get('drawn', ()))
         self.parts = {'body': dotted(Part(own), own, plan['scale']) if plan.get('dots') else Part(own)}
+        self.own['body'] = own
+        if 'over' in plan:
+            # The head is never turned, so every pixel of it is as drawn.
+            whole_head = np.any([polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], image.size) for x0, y0, x1, y1 in plan['rigid']], axis=0)
+            squares = np.ones((rig.SCALE, rig.SCALE), np.uint32)
+            self.parts['body'].big = np.where(np.kron(whole_head, squares) != 0, np.kron(own, squares), self.parts['body'].big).astype(np.uint32)
         for name in mask:
             own = np.where(mask[name], whole, 0).astype(np.uint32)
             for into, points in plan.get('fill', {}).items():
                 if into == name:
-                    own = grown(own, polygon(points, image.size), 12)
+                    own = grown(own, region(points, image.size), plan.get('filled', 12))
+                    if name in plan.get('shade', {}):
+                        red, green, blue = plan['shade'][name]
+                        own = np.where((own != 0) & ~mask[name], np.uint32(red << 24 | green << 16 | blue << 8 | 255), own).astype(np.uint32)
+            self.inked(own, plan.get('under_it', {}).get(name, ()))
             self.parts[name] = dotted(Part(own), own, plan['scale']) if plan.get('dots') else Part(own)
+            self.own[name] = own
         # Where a leg was cut out of the body, it has an edge of its own once it
         # leaves it (from row `edges`); on the far side, a little higher.
         cut = {}
@@ -371,6 +490,9 @@ class Animal:
             # On the far side it may go up further, behind the body.
             taken = mask[source] | polygon(plan.get('taller', {}).get(name, [(-9, -9)] * 3), image.size) & (whole != 0)
             own = np.where(taken, whole, 0).astype(np.uint32)
+            if source in plan.get('fill', {}):
+                # With what was filled in above it.
+                own = np.where(own == 0, self.own[source], own).astype(np.uint32)
             if name in plan.get('shoulder', {}):
                 # With its upper arm, which stays behind the chest: an edge only
                 # where the whole of it ends.
@@ -381,17 +503,94 @@ class Animal:
                 own = np.where(rim & (np.arange(whole.shape[0])[:, None] >= 60), np.uint32(plan['line']), own).astype(np.uint32)
             elif source in cut:
                 own = np.where(cut[source], np.uint32(plan['line']), own).astype(np.uint32)
-            self.parts[name] = Part(shaded(own, plan['far'], plan['dim'], plan['hoof'][source], plan.get('dyed', False), plan.get('bright', 105), plan.get('rim', 0)))
+            self.own[name] = shaded(own, plan['far'], plan['dim'], plan['hoof'][source], plan.get('dyed', False), plan.get('bright', 105), plan.get('rim', 0))
+            self.parts[name] = Part(self.own[name])
         # The picture in the size it has in the game.
         width, height = round(image.width * plan['scale']), round(image.height * plan['scale'])
-        # With room for a hoof that reaches out of the drawing.
+        # With room for a hoof that reaches out of the drawing, and without the
+        # clear rows `under` its hooves that are too many.
         left, right = plan.get('room', (0, 0))
-        gy, gx = np.mgrid[0:height, -left:width + right].astype(float)
+        gy, gx = np.mgrid[0:height - plan.get('under', 0), -left:width + right].astype(float)
         self.x, self.y = (gx + 0.5) * image.width / width, (gy + 0.5) * image.height / height
+
+    def inked(self, own, pieces):
+        """Draws into a part by hand what `pieces` (a plan's `drawn`) say."""
+        for x, y, *rows in pieces:
+            for down, row in enumerate(rows):
+                for right, letter in enumerate(row):
+                    if letter != '.':
+                        red, green, blue = self.plan['ink'].get(letter, (0, 0, 0))
+                        own[y + down, x + right] = 0 if letter == '_' else red << 24 | green << 16 | blue << 8 | 255
 
     bent = rig.Beast.bent
     stiff = rig.Beast.stiff
     hung = rig.Beast.hung
+
+    def edged(self, name, field, layer, full):
+        """What `bent` drew of a part, its outline whole: a line one pixel wide
+        falls between two pixels here and there as it bends, so where the
+        picture (`full`) ends each takes the colour that the drawing's edge has
+        at the place it came from. An edge that a leg covered there and that it
+        leaves now has the line too."""
+        y, x = np.nonzero(outline(full) & (layer != 0))
+        sx, sy = self.x[y, x], self.y[y, x]
+        for _ in range(14):
+            dx, dy = field(sx, sy)
+            sx, sy = (sx + self.x[y, x] - dx) / 2, (sy + self.y[y, x] - dy) / 2
+        rows, columns = np.nonzero(self.outline & (self.own[name] != 0))
+        apart = np.hypot(columns + 0.5 - sx[:, None], rows + 0.5 - sy[:, None])
+        near = apart.argmin(1)
+        found = apart[np.arange(len(near)), near] < 1.5
+        layer = layer.copy()
+        layer[y[found], x[found]] = self.own[name][rows[near[found]], columns[near[found]]]
+        bare = np.zeros(layer.shape, bool)
+        bare[y[~found], x[~found]] = True
+        light = sum((layer >> s & 255).astype(int) for s in (24, 16, 8))
+        layer[bare & (light > 150)] = self.plan['line']
+        return layer
+
+    def whole(self, name, dx, dy, lean=lambda row: 0):
+        """A part moved by whole pixels, every one of them as it is drawn (in
+        the drawing's own size only); `lean`: how many more to the side each
+        row of it goes."""
+        own, out = self.own[name], np.zeros(self.x.shape, np.uint32)
+        left = self.plan.get('room', (0, 0))[0]
+        for y in np.nonzero(own.any(1))[0]:
+            x = np.nonzero(own[y])[0]
+            out[y + dy, x + left + dx + lean(y)] = own[y, x]
+        return out
+
+    def strung(self, name, field, until):
+        """A strap that rises to the right between two other parts, its columns
+        moved by the whole pixels nearest to what `field` says of them. Where
+        that changes, before the column `until`, it goes down at a step of the
+        strap and up between two of them, so the strap has no notches and no
+        gaps."""
+        own, out = self.own[name], np.zeros(self.x.shape, np.uint32)
+        left = self.plan.get('room', (0, 0))[0]
+        columns = np.nonzero(own.any(0))[0]
+        low = np.argmax(own[::-1, columns] != 0, axis=0)
+        level = np.nonzero((low[1:] == low[:-1]) & (columns[1:] < until))[0].tolist()
+        rising = np.nonzero((low[1:] != low[:-1]) & (columns[1:] < until))[0].tolist()
+
+        def changing(values, places):
+            now = np.full(len(values), values[0])
+            for k in np.nonzero(np.diff(values))[0]:
+                change = int(values[k + 1] - values[k])
+                free = places[change > 0]
+                at = min(free, key=lambda place: abs(place - k))
+                free.remove(at)
+                now[at + 1:] += change
+            return now
+
+        dx, dy = np.round([field(x + 0.5) for x in columns]).astype(int).T
+        dy = changing(dy, [level, rising])
+        dx = changing(dx, [level, level])
+        after = np.append((columns + dx)[1:], columns[-1] + dx[-1] + 1)
+        for x, at, until, down in zip(columns, columns + dx, after, dy):
+            y = np.nonzero(own[:, x])[0]
+            out[y[:, None] + down, np.arange(at, max(at + 1, until)) + left] = own[y, x][:, None]
+        return out
 
 
 # ---- The horse ----
@@ -456,15 +655,20 @@ def eased(leg, body, top, hock, line, high=13):
     return leg
 
 
-def gait(animal, frame, count):
-    plan, t = animal.plan, frame / count
-    # The withers and the croup rise over each leg that stands under them.
+def heaving(plan, t):
+    """How much lower the back is at this moment of the stride, along its
+    columns: the withers and the croup rise over each leg that stands under
+    them."""
     fore, croup, all_of_it = plan.get('heave', (1.0, 1.0, 0.7))
     front = -fore * math.cos(4 * math.pi * (t - 0.06)) - all_of_it * math.cos(4 * math.pi * (t - 0.18))
     rear = -croup * math.cos(4 * math.pi * (t - 0.31)) - all_of_it * math.cos(4 * math.pi * (t - 0.18))
-    height = lambda x: rear + (front - rear) * np.clip((np.asarray(x, float) - plan['back'][0]) / (plan['back'][1] - plan['back'][0]), -0.2, 1.3)
-    down = round(float(height(plan['seat'][0])) * plan['scale'])
-    out, arms = {}, {}
+    return lambda x: rear + (front - rear) * np.clip((np.asarray(x, float) - plan['back'][0]) / (plan['back'][1] - plan['back'][0]), -0.2, 1.3)
+
+
+def stepping(animal, t, height):
+    """The four legs at this moment under a back that is `height` lower, how
+    far a cat's elbows are, and the row of the near hock."""
+    plan, out, arms = animal.plan, {}, {}
     for name, (points, top, middle, moment) in plan['legs'].items():
         front_leg = name.startswith('fore')
         if front_leg and 'arm' in plan:
@@ -474,24 +678,39 @@ def gait(animal, frame, count):
             out[name] = firm(animal.hung(name, arm, turns, nodes + np.array(middle), middle))
             continue
         ahead, up, foot, fold, even = hoof(t - moment, plan, front_leg)
-        still, root = (0, 20) if front_leg else plan.get('root', (0, 24))
+        still, root = plan.get('upper', (0, 20)) if front_leg else plan.get('root', (0, 24))
         leg = GaitLeg(points, front_leg, soft=plan.get('supple', 4) if front_leg else plan.get('soft', 4), root=root, still=still)
         # The shoulder blade and the pelvis go a little way with the leg.
         slide = plan['slide'] * ahead
         top = (top[0] + slide, top[1] + float(height(top[0])))
         toe = np.array([middle[0] + ahead, middle[1] - up])
+        if plan.get('set') and not up:
+            # On the road the hoof stands on whole pixels, so it is as drawn.
+            toe[0] = points[-1][0] + round(toe[0] - points[-1][0])
         if foot != even:
             # The joint over a tucked foot keeps its way, the toe goes under it.
             last = np.subtract(points[-1], points[-2])
             toe += np.subtract(turn(last, (0, 0), foot), turn(last, (0, 0), even))
             toe[1] = min(toe[1], middle[1] - 3 * min(1, abs(foot - even) / 30))
-        turns, nodes = leg.stand(top, toe, foot, fold, (-slide, 0.0))
-        out[name] = animal.hung(name, leg, turns, nodes)
+        turns, nodes = leg.stand(top, toe, foot, fold, (-slide, 0.0), 60 if plan.get('set') else 8)
+        if 'over' in plan:
+            if name not in animal.coats:
+                animal.coats[name] = Coat(animal.parts[name], animal.own[name], leg)
+            out[name] = animal.coats[name].worn(animal.x.shape, plan.get('room', (0, 0))[0], turns, nodes)
+        else:
+            out[name] = animal.hung(name, leg, turns, nodes)
         if 'arm' in plan:
             out[name] = firm(out[name])
         if name == 'hind':
             hock = round(float(nodes[np.argmax(leg.bone == 2)][1]) * plan['scale'])
+    return out, arms, hock
 
+
+def gait(animal, frame, count):
+    plan, t = animal.plan, frame / count
+    height = heaving(plan, t)
+    down = round(float(height(plan['seat'][0])) * plan['scale'])
+    out, arms, hock = stepping(animal, t, height)
     base, poll = plan['neck']
     axis = np.subtract(poll, base)
     nod = plan['nod'] * math.cos(4 * math.pi * (t - 0.17))
@@ -584,6 +803,66 @@ def gait(animal, frame, count):
         bit = [round(float(value + moved[0, 0]) * plan['scale']) for value, moved in zip(plan['bit'], (dx, dy))]
     out = together(layers)
     return plugged(out) if arms else out, down, bit
+
+
+def harnessed(animal, frame, count):
+    """The picture of a horse in armour or under packs (WAR, PACK, ALL): what is
+    stiff goes by whole pixels, with the saddle or with the back under it, and
+    so does the head, so it is the same in every picture; only the coat bends."""
+    plan, t = animal.plan, frame / count
+    height = heaving(plan, t)
+    down = round(float(height(plan['seat'][0])))
+    out, _, hock = stepping(animal, t, height)
+    base, poll = plan['neck']
+    axis = np.subtract(poll, base)
+    nod = np.subtract(turn(plan['skull'], base, plan['nod'] * math.cos(4 * math.pi * (t - 0.17))), plan['skull'])
+    far, high = round(float(nod[0])), round(float(nod[1]) + float(height(plan['skull'][0])))
+
+    def body(x, y):
+        # The neck bends from its foot to the head.
+        w = smooth(((x - base[0]) * axis[0] + (y - base[1]) * axis[1]) / (axis @ axis), 0.0, 0.85)
+        for x0, y0, x1, y1 in plan['rigid']:
+            w = np.where((x >= x0) & (x <= x1) & (y >= y0) & (y <= y1), 1.0, w)
+        return far * w, height(x) * (1 - w) + high * w
+
+    def mane(x, y):
+        # Its locks swing by their ends, over the neck.
+        dx, dy = body(x, y)
+        (ax, ay), (bx, by), deep = plan['crest']
+        off = np.clip((y - np.interp(x, (ax, bx), (ay, by))) / deep, 0, 1) ** 1.3
+        return dx - off * 1.5 * np.sin(2 * np.pi * (2 * t - 0.36 - (x - ax) * 0.01)), dy
+
+    def reins(x):
+        # From the breast, where they go with a place of it (its plate's), to
+        # the bit.
+        first, last, at = plan['slack']
+        share = min(1.0, max(0.0, (x - first) / (last - first)))
+        dx, dy = body(*np.array(at, float))
+        return (1 - share) * dx + share * far, (1 - share) * dy + share * high
+
+    def stiff(name):
+        """Whole: as the body goes at a place of it (`at`), or with the saddle.
+        `lean`: its rows hang from the first of these to the second, and from
+        there on they swing by `much`, so many `times` in a stride, so much
+        later than its start."""
+        rule = plan['stiff'][name]
+        dx, dy = [round(float(value)) for value in body(*np.array(rule['at'], float))] if 'at' in rule else (0, down)
+        first, last, much, times, lag = rule.get('lean', (0, 1, 0, 1, 0))
+        beat = much * wave(times * t, lag)
+        return animal.whole(name, dx, dy, lambda row: round(beat * min(1, max(0, (row - first) / (last - first)))))
+
+    tail = Limb(plan['tail'], soft=6, root=5)
+    sway = [rest + once * wave(t, lag) + twice * wave(2 * t, late) for rest, once, lag, twice, late in plan['sway']]
+    at = (plan['tail'][0][0], plan['tail'][0][1] + float(height(plan['tail'][0][0])))
+    trunk = animal.bent('body', body)
+    # Down to the hock the haunch has its dark line, also where the tail leaves it.
+    out['hind'][:hock] = lined(out['hind'], trunk, plan['line'])[:hock]
+    layers = [('hind_far', out['hind_far']), ('fore_far', out['fore_far']), ('tail', animal.hung('tail', tail, *tail.pose(sway, at))), ('body', trunk), ('hind', out['hind']), ('fore', out['fore'])]
+    for name in plan['over']:
+        layers.append((name, animal.bent(name, mane) if name == 'mane' else animal.strung(name, reins, plan['slack'][1]) if name == 'reins' else stiff(name)))
+    full = np.any([layer != 0 for _, layer in layers], axis=0)
+    fields = {'body': body, 'mane': mane}
+    return joined([(name, animal.edged(name, fields[name], layer, full) if name in fields else layer) for name, layer in layers]), down, None
 
 
 # ---- The grey horse the companions ride ----
@@ -874,8 +1153,195 @@ STAG = {
 }
 
 
+# ---- The warhorse ----
+
+# In armour (29.12.2026): the plates are stiff and go by whole pixels, each lame
+# of the neck by itself, and the legs come out from under the cloth.
+WAR = {
+    'dots': True, 'scale': 1.0, 'under': 6, 'set': True, 'loose': 4,
+    'cut': {
+        'tail': (48, '31-31 30-31 29-30 27-30 26-30 26-29 25-29 24-28 24-28 24-28 23-27 23-27 23-27 23-27 23-27 23-26 22-26 22-26 22-26 21-26 21-26 21-26 21-26 20-26 20-25 20-24 20-24 20-26 '
+                     '20-31 20-31 21-31 21-31 21-31 21-31 20-31 20-30 20-30 19-30 19-30 19-19+21-28 19-19+21-28 18-19+21-27 21-26 21-25 18-25 18-25 18-25 18-25 18-25 18-25 18-24 18-24 17-24 18-24 18-24 18-24 18-23 18-23 18-22 19-22 19-19+21-22 21-21'),
+        'hind': (75, '34-49 32-48 32-47 32-46 32-46 32-45 32-44 32-43 31-42 31-41 31-40 31-40 29-39 29-39 28-38 27-37 26-36 26-35 26-35 26-34 26-34 26-33 26-33 25-33 25-32 25-32 25-32 25-32 26-32 25-32 25-32 24-32 24-32 23-32 22-32 '
+                     '23-33 22-33 22-33 22-34 22-34 22-35 22-36 23-36 23-36 24-36 27-37 27-37 28-37'),
+        'fore': (89, '90-99 90-98 90-98 90-97 90-97 90-97 90-97 90-97 90-97 90-97 90-97 90-97 90-97 90-96 90-96 90-95 89-95 88-95 88-95 88-95 87-95 87-95 86-95 86-95 85-96 86-96 86-96 85-97 85-98 85-99 85-99 86-100 87-100 87-101 90-101 91-101 92-101'),
+        'old_hind': [(48, 75), (55, 75), (56, 82), (52, 90), (48, 97), (48, 104), (50, 108), (55, 116), (56, 120), (45, 120), (38, 116), (38, 109), (39, 86), (43, 81)],
+        'old_fore': [(98, 90), (106, 90), (106, 105), (108, 111), (113, 119), (113, 122), (102, 122), (96, 119), (96, 104)],
+        'croup': (41, '44-55 41-57 39-57 37-57 35-56 34-56 33-55 32-55 32-55 31-55 31-55 31-54 30-54 30-54 29-54 29-54 29-54 28-54 28-54 28-54 28-54 28-55 27-55 27-55 27-55 27-55 27-54 27-52 27-51 27-50 27-48 26-45 25-42 25-39 27-33'),
+        'front': (39, '90-90 89-90 89-90 89-91 89-92 89-93 89-93 89-95 88-98 87-98 87-99 87-100 87-102 86-103 86-105 86-106 86-106 85-103 85-103 85-105 85-116 84-116 84-116 84-116 84-117 85-117 85-117 85-118 85-118 85-118 85-118 85-118 85-118 85-118 85-117 85-117 85-116 85-116 85-116 '
+                      '85-117 85-118 85-118 85-117 84-114 84-114 84-114 84-114 84-114 89-114 90-109+112-113 100-108'),
+        'lame_1': (31, '92-95 91-95 92-95 93-95 92-95 91-96 90-96 89-97 91-98 91-98 91-101 92-101 92-101 94-100 94-99 94-98'),
+        'lame_2': (26, '95-97 94-98 95-99 96-99 96-100 96-100 96-100 96-101 96-102 96-103 97-103 97-103 98-103 99-103 99-103'),
+        'lame_3': (22, '99-102 98-104 99-105 100-105 100-105 99-105 100-106 100-106 101-106 101-107 101-107 102-107 103-108 104-107 104-106'),
+        'lame_4': (18, '104-105 103-107 104-109 105-111 105-111 105-111 106-111 106-111 106-111 106-112 107-113 107-113 107-112 108-111 108-110'),
+        'lame_5': (13, '114-117 114-118 108-110+115-119 108-111+116-120 109-112+116-120 110-120 110-121 110-120 112-120 112-119 112-119 112-119 112-119 112-118 113-116 114-114'),
+        'reins': (46, '127-129 126-128 125-131 124-130 123-130 122-129 121-128 116-128 116-127 119-126 104-124 104-122 106-118'),
+        'stirrup': (52, '76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 75-79 74-75+79-80 74-75+79-80 73-75+79-81 73-75+79-81 73-75+79-81 73-75+79-80 73-80 73-80 74-79'),
+        'saddle': [(55, 48), (57, 45), (58, 43), (60, 42), (60, 37), (66, 37), (70, 42), (77, 42), (81, 39), (82, 35), (84, 33), (87, 33), (87, 38), (88, 39), (88, 46), (86, 48), (86, 51), (84, 57), (83, 62), (84, 64), (84, 81), (67, 81), (66, 80), (56, 80), (56, 63), (55, 60)],
+    },
+    'without': {'hind': ['tail'], 'old_hind': ['hind', 'saddle'], 'old_fore': ['fore'], 'front': ['lame_1'], 'saddle': ['stirrup', 'croup', 'front']},
+    'behind': ['old_hind', 'old_fore', 'tail'],
+    'over': ['croup', 'front', 'lame_1', 'lame_2', 'lame_3', 'lame_4', 'lame_5', 'reins', 'saddle', 'stirrup'],
+    'stiff': {
+        'croup': {'at': (40, 60)}, 'front': {'at': (100, 70), 'lean': (80, 86, 1.0, 1, 0.45)},
+        'lame_1': {'at': (96, 40)}, 'lame_2': {'at': (99, 34)}, 'lame_3': {'at': (103, 29)}, 'lame_4': {'at': (109, 25)}, 'lame_5': {'at': (116, 21)},
+        'saddle': {}, 'stirrup': {'lean': (52, 74, 2.0, 2, 0.4)},
+    },
+    'filled': 24,
+    'fill': {
+        'tail': [(27, 50), (33, 48), (38, 56), (34, 72), (28, 76), (24, 76), (24, 71), (26, 62)],
+        'hind': [[(29, 58), (54, 54), (54, 68), (50, 76), (29, 76)], [(28, 70), (33, 70), (33, 88), (30, 86), (28, 80)]], 'fore': [(88, 66), (101, 66), (99, 90), (90, 90)],
+        'saddle': [(72, 52), (82, 52), (82, 81), (72, 81)],
+    },
+    # The trim and the plate go on under the rein.
+    'under_it': {'front': [(104, 56, '...yw', 'pqdsmwrr', '..dpsYYWrook')]},
+    'ink': {'y': (217, 164, 80), 'w': (186, 134, 65), 'r': (157, 106, 55), 'o': (133, 89, 44), 'k': (105, 65, 38), 'p': (80, 87, 101), 'q': (92, 98, 115), 's': (100, 109, 123), 'm': (67, 74, 89), 'd': (42, 53, 69), 'Y': (33, 40, 57), 'W': (36, 37, 48)},
+    'skin': {},
+    'flesh': [(33, 54), (46, 46), (62, 48), (88, 46), (93, 40), (98, 32), (104, 26), (112, 22), (119, 21), (119, 50), (114, 56), (112, 60), (110, 76), (104, 84), (86, 84), (84, 78), (60, 78), (56, 78), (51, 77), (44, 75), (34, 72)],
+    'backed': (['lame_1', 'lame_2', 'lame_3', 'lame_4', 'lame_5'], (16, 17, 27)),
+    'paint': [([(103, 56), (114, 55), (114, 64), (103, 64)], (42, 14, 26))],
+    'copies': {'hind_far': 'hind', 'fore_far': 'fore'},
+    'far': [(1, 2, 9), (14, 6, 14), (28, 12, 20), (42, 17, 25), (62, 26, 28)], 'dim': 0.62, 'hoof': {'hind': 100, 'fore': 96}, 'line': 0x010209FF,
+    'legs': {
+        'hind': ([(38, 54), (45, 75), (30, 97), (28.5, 111), (36.5, 122.5)], (38, 54), (39.5, 122.5), 0.0),
+        'fore': ([(95, 50), (94, 78), (94, 99), (91.5, 112), (100.5, 125.5)], (95, 50), (100.5, 125.5), 0.25),
+        'hind_far': ([(38, 54), (45, 75), (30, 97), (28.5, 111), (36.5, 122.5)], (43, 53.4), (45.5, 119.5), 0.5),
+        'fore_far': ([(95, 50), (94, 78), (94, 99), (91.5, 112), (100.5, 125.5)], (101, 49.4), (107.5, 122.5), 0.75),
+    },
+    # It lifts its forelegs high and carries its neck calmly.
+    'root': (0, 28), 'soft': 6, 'slide': 0.09, 'carry': 0.6, 'sink': 0, 'roll': 34, 'curl': 62, 'reach': 9, 'lift': (11, 7.5), 'fold': 80,
+    'back': (38, 95), 'neck': ((97, 57), (119, 27)), 'nod': 2.6, 'skull': (130, 32), 'rigid': [(119, 0, 160, 58)], 'slack': (106, 129, (100, 70)),
+    'seat': (65, 49),
+    'tail': [(29, 50), (24.5, 60), (22.5, 72), (22.5, 88), (21, 107)],
+    'sway': [(8, 4, 0.10, 0, 0), (5, 7, 0.18, 2, 0.2), (2, 10, 0.27, 3, 0.3), (1, 13, 0.36, 4, 0.42)],
+}
+
+# ---- The packhorse ----
+
+PACK = {
+    'dots': True, 'scale': 1.0, 'under': 9, 'set': True, 'loose': 4,
+    'cut': {
+        'tail': (49, '30-33 29-32 28-32 26-31 25-31 25-30 25-30 25-30 24-29 24-28 24-28 23-28 23-27 23-27 22-27 22-28 22-28 22-28 21-28 21-28 21-28 21-28 21-28 21-28 21-29 21-30 21-31 22-31 22-31 22-32 22-32 22-32 22-32 22-32 22-33 22-32 22-32 21-32 21-32 '
+                     '21-32 20-32 20-32 20-32 20-32 21-31 21-30 21-29 21-29 21-29 21-29 21-29 20-29 20-29 20-30 20-30 21-30 22-29 22-29 22-28 22-27 21-27 20-27 20-27'),
+        'hind': [[(28, 62), (31, 54), (36, 50), (56, 50), (56, 66), (53, 76), (52, 79), (40, 82), (33, 78), (29, 76), (28, 70)],
+                 (74, '30-53 31-53 31-53 32-53 33-52 33-52 33-52 33-51 32-51 33-50 33-49 33-48 33-47 33-47 33-47 33-46 33-45 33-44 33-43 32-43 31-42 30-42 30-41 30-40 30-40 30-39 30-38 30-38 30-38 31-38 31-37 '
+                      '29-36 29-36 28-36 28-36 28-36 28-36 27-36 27-36 26-37 27-37 26-37 26-38 26-38 26-38 26-39 25-39 26-40 26-41 27-41 27-42 29-42 30-42 31-42 32-42')],
+        'fore': [[(95, 88), (95, 70), (99, 64), (104, 67), (110, 73), (112, 80), (109, 84), (108, 89)],
+                 (86, '95-108 95-109 95-109 95-108 95-107 95-107 95-107 95-107 95-107 95-107 95-106 96-106 96-105 96-105 96-105 96-105 96-105 96-105 96-105 97-105 97-104 96-104 96-104 95-104 95-104 95-104 94-104 93-104 93-104 93-104 93-104 93-104 93-105 '
+                      '92-105 92-105 92-107 92-107 93-108 93-107 93-107 93-109 94-94+97-109 97-110 98-110 99-110')],
+        'old_hind': [(52, 81), (62, 82), (63, 86), (58, 95), (54, 101), (54, 109), (57, 115), (61, 121), (63, 126), (50, 126), (42, 123), (42, 100), (44, 88)],
+        'old_fore': [(107, 88), (111, 85), (119, 84), (119, 92), (117, 100), (116, 111), (119, 118), (122, 124), (122, 128), (110, 128), (104, 120), (104, 104)],
+        'mane': (19, '124-128 121-128 118-128 116-128 114-128 112-127 110-126 109-126 108-126 107-125 106-125 105-125 103-125 102-125 101-124 101-123 100-123 99-123 98-122 98-122 98-119 98-116 98-116 98-116 98-116 98-116 98-113 98-113 100-113 100-113 106-107'),
+        'reins': (53, '137-139 136-139 135-138 125-138 132-137 131-137 129-134 118-132 118-129'),
+        'bell_1': (53, '97-100 97-100 97-100'),
+        'bell_2': (56, '101-104 101-104 101-104 101-104'),
+        'bell_3': (62, '107-110 107-110 107-110'),
+        'bell_4': (67, '113-116 113-117 113-116'),
+        'bell_5': (70, '120-123 120-123 120-123'),
+        'bell_6': (65, '125-125 125-125 125-126 125-126 125-126 125-125'),
+        'rope': (50, '40-45 39-45 38-46 38-47 37-47 37-47 36-47 36-47 36-47 35-48 35-48 35-48 35-48 35-48 35-48 35-48 35-48 35-48 36-48 36-48 37-48 37-48 37-48 38-47 38-47 39-46'),
+        'herbs': (58, '58-70 56-70 57-71 57-71 56-71 56-71 55-71 54-71 54-71 57-71 57-71 56-70 56-70 59-69 59-64 62-63'),
+        'stirrup': (52, '83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 83-85 82-86 82-87 81-87 82-87 81-82+86-88 80-81+86-88 80-81+86-88 80-81+86-88 80-88 80-88 81-87'),
+        'saddle': (26, '57-62 50-64 49-70 47-71 45-72 44-73 42-74 41-74+92-94 40-75+91-95 39-75+90-94 39-75+89-93 38-75+89-93 39-75+89-95 39-75+88-97 39-77+87-97 39-77+84-97 39-97 39-97 39-97 41-97 41-95 42-95 41-95 41-95 46-95 46-95 47-95 48-95 48-95 48-95 48-95 48-95 48-95 '
+                       '49-95 49-95 49-95 49-95 49-95 49-95 49-95 49-95 49-95 49-95 56-95 56-95 59-92 59-64+70-88'),
+    },
+    'without': {'hind': ['tail', 'saddle', 'rope'], 'old_hind': ['hind'], 'old_fore': ['fore'], 'saddle': ['stirrup', 'rope', 'herbs', 'mane'], 'fore': ['saddle', 'stirrup']},
+    'behind': ['old_hind', 'old_fore', 'tail'],
+    'over': ['bell_1', 'bell_2', 'bell_3', 'bell_4', 'bell_5', 'bell_6', 'mane', 'reins', 'saddle', 'rope', 'herbs', 'stirrup'],
+    'stiff': {
+        # Each bell swings by a pixel, one after another; the last is on the
+        # edge of the breast and stays by it.
+        'bell_1': {'at': (99, 53), 'lean': (52, 53, 1.0, 2, 0.42)}, 'bell_2': {'at': (102, 56), 'lean': (55, 56, 1.0, 2, 0.39)}, 'bell_3': {'at': (109, 62), 'lean': (61, 62, 1.0, 2, 0.36)},
+        'bell_4': {'at': (115, 67), 'lean': (66, 67, 1.0, 2, 0.33)}, 'bell_5': {'at': (121, 70), 'lean': (69, 70, 1.0, 2, 0.30)}, 'bell_6': {'at': (125, 66)},
+        'saddle': {}, 'rope': {'lean': (58, 66, 1.0, 2, 0.45)}, 'herbs': {'lean': (58, 66, 1.0, 2, 0.5)}, 'stirrup': {'lean': (52, 76, 2.0, 2, 0.4)},
+    },
+    'filled': 24, 'shade': {'tail': (66, 40, 38)},
+    # The lock at the tip of its tail is an open ring of single pixels in the
+    # drawing; full of hair it keeps its shape as the tail sways.
+    'ink': {'n': (161, 130, 104), 'o': (140, 110, 89)},
+    'under_it': {'tail': [(21, 100, 'n', 'n', 'oo', '.o', '.o')]},
+    'fill': {
+        'tail': [(29, 50), (36, 48), (37, 55), (33, 64), (29, 74), (28, 62)],
+        'hind': [(32, 54), (40, 46), (56, 46), (56, 78), (36, 78)], 'saddle': [[(80, 52), (89, 52), (89, 72), (80, 72)], [(54, 57), (74, 57), (74, 71), (54, 71)]],
+    },
+    'skin': {'hind': [(30, 57), (32, 52), (37, 48), (56, 46), (56, 78), (50, 80), (42, 76), (36, 68), (32, 61)], 'fore': [(94, 60), (112, 60), (114, 80), (94, 80)]},
+    'flesh': [(33, 58), (37, 50), (56, 46), (98, 44), (124, 22), (132, 24), (125, 56), (124, 74), (119, 83), (112, 86), (104, 88), (94, 88), (74, 87), (62, 82), (50, 80), (42, 76), (36, 68)],
+    'paint': [([(94, 81), (112, 81), (112, 82), (94, 82)], (136, 79, 45)), ([(94, 83), (112, 83), (112, 84), (94, 84)], (106, 60, 41)), ([(94, 85), (111, 85), (111, 86), (94, 86)], (84, 47, 36)), ([(94, 87), (110, 87), (110, 88), (94, 88)], (64, 35, 35))],
+    'copies': {'hind_far': 'hind', 'fore_far': 'fore'},
+    'far': [(7, 2, 2), (52, 28, 30), (68, 38, 36), (88, 50, 38), (112, 66, 44)], 'bright': 175, 'dim': (0.74, 0.67, 0.64), 'hoof': {'hind': 105, 'fore': 105}, 'line': 0x050404FF,
+    'legs': {
+        'hind': ([(44, 58), (50, 80), (35, 99), (31.5, 114), (41.5, 128.5)], (44, 58), (44.5, 128.5), 0.0),
+        'fore': ([(102, 50), (102, 82), (101, 102), (98.5, 116), (109.5, 130.5)], (102, 50), (108.5, 130.5), 0.25),
+        'hind_far': ([(44, 58), (50, 80), (35, 99), (31.5, 114), (41.5, 128.5)], (49, 57.4), (50.5, 125.5), 0.5),
+        'fore_far': ([(102, 50), (102, 82), (101, 102), (98.5, 116), (109.5, 130.5)], (108, 49.4), (115.5, 127.5), 0.75),
+    },
+    # It steps low and heavily, and nods the most of the three.
+    'root': (0, 28), 'upper': (12, 38), 'soft': 7, 'slide': 0.09, 'carry': 0.62, 'sink': 0, 'roll': 34, 'curl': 56, 'reach': 9, 'lift': (6, 5.5), 'fold': 56,
+    'heave': (1.4, 1.2, 1.0),
+    'back': (44, 102), 'neck': ((106, 60), (130, 26)), 'nod': 4.0, 'skull': (140, 38), 'rigid': [(129, 0, 168, 64)], 'slack': (124, 136, (124, 59)), 'crest': ((97, 38), (129, 18), 24),
+    'seat': (74, 48),
+    'tail': [(31, 51), (26, 60), (24.5, 74), (25.5, 90), (24.5, 109)],
+    'sway': [(8, 4, 0.10, 0, 0), (5, 7, 0.18, 2, 0.2), (2, 10, 0.27, 3, 0.3), (1, 13, 0.36, 4, 0.42)],
+}
+
+# ---- The horse for all ----
+
+ALL = {
+    'dots': True, 'scale': 1.0, 'under': 7, 'set': True, 'loose': 4, 'drop': [(24, 116)],
+    'cut': {
+        'tail': (49, '30-33 28-33 27-32 26-31 25-31 25-30 24-30 24-29 23-29 23-29 22-28 22-27 22-27 22-27 22-27 21-28 21-28 21-28 21-28 21-28 21-29 21-29 21-29 21-29 21-29 21-29 21-29 21-29 21-30 21-30 21-30 21-30 21-30 21-30 21-30 21-30 21-29 21-29 '
+                     '21-28 21-28 21-27 21-26 21-25 20-25 20-25 20-25 20-25 20-25 20-25 20-25 19-25 19-25 19-25 19-25 18-25 18-24 18-20+22-23 17-19+22-22 17-18'),
+        'hind': [[(28, 62), (30, 55), (35, 50), (54, 50), (54, 64), (50, 74), (40, 80), (31, 77), (29, 74), (28, 68)],
+                 (72, '30-50 30-50 30-50 30-49 30-49 31-48 31-47 31-47 31-46 31-45 31-44 31-43 31-42 30-41 30-40 29-39 29-38 28-38 27-37 26-36 26-35 26-35 26-34 26-34 26-34 26-33 26-33 26-32 26-32 26-32 26-32 26-32 26-32 26-32 26-32 25-32 25-32 25-32 24-32 '
+                      '24-32 24-32 24-33 24-33 24-34 28-35 27-36 27-36 27-36 27-37 28-37')],
+        'fore': [[(89, 86), (90, 66), (94, 60), (99, 66), (102, 73), (102, 77), (100, 82), (99, 87)],
+                 (83, '89-99 89-99 89-99 89-99 89-99 89-98 89-98 90-98 90-97 90-97 90-96 90-96 90-96 90-96 90-96 89-96 89-96 89-96 90-96 90-95 90-95 90-95 89-95 89-94 89-94 89-94 88-94 88-94 87-94 87-94 86-95 86-95 86-95 86-96 86-97 86-98 87-98 89-98 89-99 89-100 91-100 92-99')],
+        'old_hind': [(49, 75), (57, 75), (57, 79), (52, 88), (48, 95), (47, 104), (50, 110), (54, 115), (55, 120), (46, 120), (39, 116), (39, 88), (43, 82)],
+        'old_fore': [[(100, 81), (108, 80), (108, 86), (106, 92), (105, 106), (107, 113), (111, 118), (111, 121), (102, 121), (96, 115), (96, 98)], (80, '101-108')],
+        'mane': (17, '118-119 115-119 113-119 110-119 109-118 107-117 105-117 103-117 102-117 101-117 100-116 99-116 98-116 97-115 96-114 95-114 94-113 93-112 92-111 91-111 90-109 89-109 89-108 89-107 89-106 89-105 90-102 90-102 90-101 90-100 93-99 93-99'),
+        'plate': (55, '95-98 95-100 95-102 93-103 93-113 94-114 95-114 96-114 97-114 98-114 99-114 100-114 101-114 101-114 102-114 102-114 102-114 103-114 103-113 104-113 104-112 104-112 105-111 106-110 104-109'),
+        'reins': (47, '127-131 126-131 125-130 124-130 122-129 121-128 114-127 114-126 121-124 104-123 104-121 104-118'),
+        'strap': (63, '41-44 41-43 40-43 40-43 40-43 40-43 39-42 39-42 39-42 38-42 38-41 38-41 38-41 38-41 38-40 39-39'),
+        'girth_end': (73, '56-60 57-61 57-61 57-61 58-62 58-62 59-63 60-63 60-64 61-64 62-64 63-63'),
+        'stirrup': (52, '76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 76-78 75-79 74-80 74-80 73-75+79-81 73-75+79-81 73-75+79-81 73-75+79-81 73-81 73-81 74-79'),
+        'saddle': (32, '40-41 39-42 39-42+84-86 40-42+56-62+83-87 40-43+53-64+82-86 41-43+52-65+82-85 41-44+50-66+82-86 42-44+50-66+82-88 42-45+47-67+81-88 43-68+79-88 43-70+76-88 40-89 40-89 39-89 44-89 43-89 42-89 41-89 43-89 42-89 42-89 42-89 42-89 42-89 41-89 36-89 33-89 30-89 '
+                       '28-89 28-38+41-44+48-89 28-34+41-44+50-89 28-31+51-89 51-89 51-89 51-89 51-89 51-89 51-89 51-89 51-89 51-89 64-89'),
+    },
+    'without': {'hind': ['tail', 'saddle', 'strap'], 'old_hind': ['hind', 'girth_end'], 'old_fore': ['fore', 'plate'], 'saddle': ['stirrup', 'mane', 'strap', 'girth_end', 'tail'], 'fore': ['saddle', 'stirrup', 'plate']},
+    'behind': ['old_hind', 'old_fore', 'tail'],
+    'over': ['plate', 'mane', 'reins', 'girth_end', 'saddle', 'strap', 'stirrup'],
+    'stiff': {'plate': {'at': (102, 66)}, 'saddle': {}, 'strap': {'lean': (66, 74, 1.0, 2, 0.45)}, 'girth_end': {'lean': (74, 82, 1.0, 2, 0.5)}, 'stirrup': {'lean': (52, 74, 2.0, 2, 0.4)}},
+    'filled': 24, 'shade': {'tail': (48, 50, 60)},
+    # The haunch under the hanging strap: from the light on one muscle down to
+    # the furrow before the next.
+    'ink': {'d': (236, 214, 138), 'e': (230, 197, 125), 'f': (233, 192, 124), 'g': (214, 171, 111), 'h': (206, 161, 104), 'i': (197, 152, 98), 'j': (187, 141, 92), 'k': (169, 124, 81), 'l': (160, 117, 77), 'm': (140, 97, 64)},
+    'under_it': {'hind': [(38, 62, '...ikll', '...ikll', '...ikl', '..egil', '..egik', '..egik', '.degik', '.degi', '.egik', '.fgik', 'fgijh', 'ghikj', 'iijkj', 'hhjj', 'hijk', 'hjk', '.j')]},
+    'fill': {
+        'tail': [(29, 50), (36, 48), (36, 55), (32, 63), (28, 72), (27, 60)],
+        'hind': [(31, 54), (38, 48), (54, 48), (54, 74), (44, 80), (33, 80)], 'saddle': [(74, 52), (81, 52), (81, 73), (74, 73)]
+    },
+    'skin': {'hind': [(29, 57), (31, 52), (36, 48), (54, 46), (54, 72), (48, 76), (42, 74), (36, 66), (31, 60)], 'fore': [(89, 56), (104, 56), (106, 76), (89, 76)]},
+    'flesh': [(33, 56), (36, 48), (54, 46), (92, 44), (112, 24), (120, 26), (116, 54), (112, 60), (110, 74), (104, 80), (97, 82), (89, 82), (66, 80), (54, 76), (48, 76), (42, 74), (36, 66)],
+    'paint': [([(99, 53), (114, 52), (114, 62), (106, 62)], (140, 97, 64)), ([(89, 77), (106, 77), (106, 78), (89, 78)], (169, 124, 81)), ([(89, 79), (105, 79), (105, 80), (89, 80)], (124, 83, 56)), ([(89, 81), (104, 81), (104, 82), (89, 82)], (85, 54, 37))],
+    'copies': {'hind_far': 'hind', 'fore_far': 'fore'},
+    'far': [(26, 10, 6), (62, 36, 28), (80, 50, 36), (104, 70, 48), (136, 98, 66)], 'dyed': True, 'bright': 205, 'dim': (0.66, 0.69, 0.75), 'hoof': {'hind': 104, 'fore': 106}, 'line': 0x0D0A12FF,
+    'legs': {
+        'hind': ([(39, 55), (45, 75), (31, 95), (28.5, 110), (36.5, 121.5)], (39, 55), (40.5, 121.5), 0.0),
+        'fore': ([(95, 48), (94.5, 78), (93, 98), (91, 111), (99.5, 124.5)], (95, 48), (99.5, 124.5), 0.25),
+        'hind_far': ([(39, 55), (45, 75), (31, 95), (28.5, 110), (36.5, 121.5)], (44, 54.4), (46.5, 118.5), 0.5),
+        'fore_far': ([(95, 48), (94.5, 78), (93, 98), (91, 111), (99.5, 124.5)], (101, 47.4), (106.5, 121.5), 0.75),
+    },
+    # It steps lightly and reaches far ahead.
+    'root': (0, 28), 'upper': (12, 36), 'soft': 7, 'slide': 0.09, 'carry': 0.6, 'sink': 0, 'roll': 34, 'curl': 58, 'reach': 12, 'lift': (8, 7), 'fold': 68,
+    'back': (39, 95), 'neck': ((98, 58), (120, 24)), 'nod': 3.0, 'skull': (130, 32), 'rigid': [(119, 0, 160, 58)], 'slack': (113, 129, (102, 66)), 'crest': ((89, 37), (120, 17), 24),
+    'seat': (67, 49),
+    'tail': [(30, 51), (25.5, 61), (24, 74), (23.5, 90), (21, 105)],
+    'sway': [(8, 4, 0.10, 0, 0), (5, 7, 0.18, 2, 0.2), (2, 10, 0.27, 3, 0.3), (1, 13, 0.36, 4, 0.42)],
+}
+
+
 # How many pictures each has in a stride: a small one steps quicker.
-PLANS = {'sabertooth': (SABERTOOTH, 20), 'bison': (BISON, 24), 'reindeer': (REINDEER, 24), 'stag': (STAG, 24), 'horse': (HORSE, 24), 'companion-horse': (GREY, 24), 'steed': (STEED, 24), 'pony': (PONY, 20)}
+PLANS = {'sabertooth': (SABERTOOTH, 20), 'bison': (BISON, 24), 'reindeer': (REINDEER, 24), 'stag': (STAG, 24), 'horse': (HORSE, 24), 'companion-horse': (GREY, 24), 'steed': (STEED, 24), 'pony': (PONY, 20), 'war': (WAR, 24), 'pack': (PACK, 24), 'all': (ALL, 24)}
 
 
 def frames(name, image):
@@ -886,8 +1352,26 @@ def frames(name, image):
     animal = Animal(image, plan)
     # The road goes back at one speed in the scene; the hooves with it.
     plan['travel'] = PATH_SPEED / plan['scale'] * plan['carry'] * count / 24
-    drawn = [gait(animal, frame, count) for frame in range(count)]
+    drawn = [(harnessed if 'over' in plan else gait)(animal, frame, count) for frame in range(count)]
     x, y = (round(place * plan['scale']) for place in plan['seat'])
     room = plan.get('room', (0, 0))
     bits = [[bit[0] + room[0], bit[1]] for _, _, bit in drawn] if 'bit' in plan else None
     return [unpacked(picture.astype(np.uint32)) for picture, _, _ in drawn], [(x + room[0], y + down) for _, down, _ in drawn], room, bits
+
+
+def falls(name, pictures):
+    """Where each hoof of a horse in harness comes down on the road in the
+    pictures of its stride: which picture, the column of its middle and its
+    lowest row (data/animations.json, `hooves`; the older mounts have theirs
+    set by hand, so nothing is said of them)."""
+    plan, count = PLANS[name]
+    out = []
+    if 'over' not in plan:
+        return out
+    for points, _, middle, moment in plan['legs'].values():
+        toe = (middle[0] + plan['travel'] / 2) * plan['scale'] + plan.get('room', (0, 0))[0]
+        row = math.floor(middle[1] * plan['scale'])
+        picture = round(moment * count) % count
+        there = np.nonzero(np.array(pictures[picture])[row, max(0, math.floor(toe) - 14):math.floor(toe) + 3, 3])[0]
+        out.append([picture, round(max(0, math.floor(toe) - 14) + float(there.min() + there.max()) / 2), row])
+    return sorted(out)

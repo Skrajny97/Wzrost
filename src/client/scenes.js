@@ -921,11 +921,13 @@ function riderOf(walk, character) {
 }
 
 // The key of the trot the character rides in walk.mounts: its mount's look
-// worn, while that has a trot, else its Stajnia's mount; null without one.
+// worn, while that has a trot, else its Stajnia's mount, which rides as the
+// Rumak till a trot of its own is drawn; null without one.
 function mountLook(walk, character) {
   if (!character?.mount) return null;
   const look = cosmeticOf(character.cosmetics?.mountSkin);
-  return look && walk.mounts?.[look.art] ? look.art : character.mount.id;
+  if (look && walk.mounts?.[look.art]) return look.art;
+  return walk.mounts?.[character.mount.id] ? character.mount.id : 'steed';
 }
 
 // Herbs in the basket, potions on the shelf, items on the table: the things

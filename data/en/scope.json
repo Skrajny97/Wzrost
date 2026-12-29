@@ -895,6 +895,7 @@
     "src/client/board-fx.js",
     "src/client/resident-gifts.js",
     "src/client/stable.js",
+    "src/client/stable-choice.js",
     "src/client/companions.js", "src/client/companion-page.js",
     "src/client/casino.js",
     "src/client/wanted.js",
