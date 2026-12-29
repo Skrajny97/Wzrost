@@ -77,14 +77,21 @@ A "trot" in art/mounts.json:
   "flight": a flying mount put together from its body and its two wings
             (tools/flight-frames.py) instead of "draft" and "frames"; its
             saddles come with it;
+  "rig": the mount's own drawing (its start, or "from") cut into parts and
+         moved by the plan of that name in tools/gait-rig.py, instead of
+         "draft" and "frames": the horses of the Stajnia, the Tygrys, the
+         Żubr, the Renifer and the Jeleń;
   "picture": the frame of the loop (counted from 1) that is the mount's
              picture on its card in the Stajnia and the Sklep Systemu, cut
-             to the mount, so the card shows the mount as it walks.
+             to the mount, so the card shows the mount as it walks; "start":
+             its drawing instead, as it stands.
 
     python3 -I tools/mount-trots.py [DRAFTS_DIR] [--ids stag]
 
 With --ids only those mounts are made anew. A mount's entry keeps what is
-set by hand beside the sheet: its "scale", "afoot", "flies" and "reins".
+set by hand beside the sheet: its "scale", "afoot", "flies", "reins" and
+"hooves" (where they come down on the road; a horse in harness of
+tools/gait-rig.py says it itself).
 
 DRAFTS_DIR (art/drafts/mounts-pixellab by default) holds the drafts'
 frames, e.g. after `git fetch origin art-drafts` and
@@ -488,8 +495,9 @@ def main():
             # author: "zmienić wygląd w karcie na najnowszy, jeśli jest nowy").
             # One that flies is shown as its drawing, without the shadow
             # of its sheet.
-            shown = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA') if trot.get('flight') or trot.get('walk') else frames[trot['picture'] - 1]
-            shown.crop(shown.getbbox()).save(os.path.join(ROOT, 'src', 'client', 'art', 'mounts', f'{mount_id}.png'), optimize=True)
+            drawing = trot.get('flight') or trot.get('walk') or trot['picture'] == 'start'
+            shown = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA') if drawing else frames[trot['picture'] - 1]
+            walk.save_indexed(shown.crop(shown.getbbox()), os.path.join(ROOT, 'src', 'client', 'art', 'mounts', f'{mount_id}.png'))
         path = os.path.join(out_dir, f'{mount_id}.png')
         if not (trot.get('flight') or trot.get('walk')):
             sheet = Image.new('RGBA', (width * len(frames), height), (0, 0, 0, 0))
@@ -508,6 +516,8 @@ def main():
             reins[mount_id] = {'bits': bits, 'hands': trot['hands']}
         if trot.get('rig') and any(room):
             mounts[mount_id]['reach'] = list(room)
+        if trot.get('rig') and gait.falls(trot['rig'], frames):
+            mounts[mount_id]['hooves'] = {'stride': len(frames), 'falls': gait.falls(trot['rig'], frames)}
         if not trot.get('flight'):
             # Where the mount is drawn in any of its frames: those riding side
             # by side keep apart by it (src/client/walk-line.js).
@@ -524,9 +534,9 @@ def main():
     _, length = json.JSONDecoder().raw_decode(text[start:])
     before, _ = json.JSONDecoder().raw_decode(text[start:])
     for key, value in mounts.items():
-        for extra in ('scale', 'afoot', 'flies', 'reins'):
+        for extra in ('scale', 'afoot', 'flies', 'reins', 'hooves'):
             # A rig draws it in its size in the game.
-            if extra in before.get(key, {}) and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
+            if extra in before.get(key, {}) and extra not in value and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
                 value[extra] = before[key][extra]
         if key in reins:
             # The riders' own reins (tools/reindeer-reins.py --mount) meet these.
