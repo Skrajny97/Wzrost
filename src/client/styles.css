@@ -1426,6 +1426,31 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
+/* And where such a window is wide, the bars of HP, mana and XP stand beside the levels and the
+   gold, not under them: 60 px more for the screen (a player with an old computer, 29.12.2026,
+   saw of the Wieże only the switch of the two; „Wejdź” was under the edge). */
+@media (max-height: 600px) and (min-width: 780px) {
+  :root:not([data-layout='desktop']) .topbar {
+    display: grid;
+    grid-template-columns: minmax(404px, 1fr) minmax(0, 1fr);
+    gap: 8px 24px;
+    align-items: center;
+    padding-inline: max(16px, calc((100% - 840px) / 2));
+  }
+
+  :root:not([data-layout='desktop']) .topbar > * {
+    grid-column: 1 / -1;
+  }
+
+  :root:not([data-layout='desktop']) .topbar > .topbar-row {
+    grid-area: 1 / 1;
+  }
+
+  :root:not([data-layout='desktop']) .topbar > .meters {
+    grid-area: 1 / 2;
+  }
+}
+
 .topbar-row {
   display: flex;
   justify-content: space-between;

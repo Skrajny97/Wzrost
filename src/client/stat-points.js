@@ -21,10 +21,10 @@ import { mountFaq } from './screens/faq.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
 
-// Each stat's own picture (art/stats, 23.12.2026, the author: „Ikony
+// Each stat's own picture (art/stat-icons, 23.12.2026, the author: „Ikony
 // statystyk miałeś wygenerować ładne”), 32 × 32 and shown so, every pixel of
 // it as big as the others.
-export const statArt = (id) => h('img', { class: 'points-art', src: `/art/stats/${id}.png`, alt: '', width: 32, height: 32 });
+export const statArt = (id) => h('img', { class: 'points-art', src: `/art/stat-icons/${id}.png`, alt: '', width: 32, height: 32 });
 
 // The names under the sliders' foot of what the points give now.
 const VALUES = { maxHp: 'HP', damage: 'Obrażenia', armor: 'Pancerz', mana: 'Mana' };

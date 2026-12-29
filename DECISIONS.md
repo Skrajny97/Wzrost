@@ -25290,3 +25290,11 @@ Autor: „Trzeba też zrobić opcję menu alternatywnego, do wyboru dla graczy, 
 10. **Złoty namiot jest też na górnym pasku w podstawowym menu,** zamiast namiotu z samych linii. Napis „OBÓZ” albo czas budowy, kropka i podświetlenie w Obozie zostają. Namiot stoi w polu dawnej ikony, więc pasek jest tak samo wysoki i szeroki jak przedtem. Każdy jego piksel zajmuje tyle samo całych pikseli ekranu (`sizeTent`), a kropka wisi obok czubka, żeby go nie zasłaniać.
 11. **Do 340 px namiot nie ma napisu,** więc w czasie budowy ma wokół siebie niebieskie światło. Dawny namiot z linii robił się wtedy cały niebieski.
 12. **Kod:** `campBelow` i `shortcutRows` w `src/client/shortcut.js`, `SIX_TABS` i `sizeTent` w `src/client/layout.js`, `.nav--six` i `.camp-art` w `styles.css`. **Test:** `test/camp-below-page.test.js` i kroki przy `#/oboz` w `tools/layout-check.cjs`.
+
+## Niskie i szerokie okno: górny pasek w dwóch rzędach zamiast czterech (29.12.2026, od 0.8.104)
+
+Gracz na starszym komputerze widział w Wieżach tylko przełącznik obu wież, bez postaci i bez „Wejdź”. Autor: „Z tymi wieżami w przeglądarce na komputerze u gościa dalej jest problem. U mnie działa normalnie.”
+
+1. **Przyczyna.** W oknie węższym niż 1100 px gra ma układ z telefonu, a przy małym ekranie albo powiększonej stronie takie okno jest też niskie (na przykład 911 × 440). Górny pasek zabierał w nim 170 px, a dolny 68, więc „Wejdź” wypadało pod dolnym paskiem. Od 0.8.103, z kafelkami wież, stało jeszcze niżej.
+2. **Teraz** w oknie do 600 px wysokości i od 780 px szerokości paski HP, many i XP stoją obok poziomów i złota, a nie pod nimi. Każdy ekran ma o 52 px więcej miejsca, a „Wejdź” widać bez przewijania od 400 px wysokości. To samo działa na telefonie i tablecie trzymanym poziomo. Zwykły telefon i komputer wyglądają jak dotąd.
+3. **Sprawdzone.** Wieże w sześciu starych wersjach silnika Opery i Chrome (Chromium 99–120) rysują się dobrze (`tools/old-browser.cjs`, `mount-films.yml`, `what: old`, na gałęzi roboczej). Listy blokad reklam (EasyList, EasyPrivacy, polskie, AdGuard) nie ruszają niczego w Wieżach. EasyPrivacy blokowała za to obrazki statystyk, bo leżały w folderze `stats`, więc teraz leżą w `stat-icons`.
