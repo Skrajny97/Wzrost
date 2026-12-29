@@ -10,7 +10,7 @@ import { fireBuilding, fireTrade } from '../src/engine/fire.js';
 import { withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
-import { packValues, regenValues } from '../src/engine/skills.js';
+import { comesBack, packValues, regenValues } from '../src/engine/skills.js';
 import { varsOf } from './legal-pages.mjs';
 import { SERVER, SERVERS_WORDS } from './servers.mjs';
 
@@ -406,6 +406,7 @@ function checkEvolutions(data, { classIds, effectIds, elements, stats }) {
     const second = evolutionById.get(skill.evolution)?.from !== undefined;
     if (skill.from !== undefined && !(second ? evolutionSkillIds : baseById).has(skill.from)) errors.push(`${at} rozwija nieznaną umiejętność "${skill.from}"`);
     const params = skill.params;
+    if (comesBack(skill) && skill.cooldown === undefined) errors.push(`${at} nie ma odnowienia (cooldown)`);
     if (params.dotEffect !== undefined && !effectIds.has(params.dotEffect)) errors.push(`${at} ma nieznany efekt "${params.dotEffect}"`);
     for (const element of [params.element, ...String(params.elements ?? '').split(' ').filter(Boolean)]) {
       if (element !== undefined && !elements.has(element)) errors.push(`${at} ma nieznany żywioł "${element}"`);
@@ -701,9 +702,7 @@ function checkReferences(data) {
     for (const key of SKILL_NEEDS[skill.kind]) {
       if (params[key] === undefined) errors.push(`${where} nie ma liczby "${key}", której potrzebuje rodzaj ${skill.kind}`);
     }
-    if (['strike', 'sweep', 'heal'].includes(skill.kind) && skill.cooldown === undefined && !skill.once) errors.push(`${where} nie ma odnowienia (cooldown ani once)`);
-    if (skill.cooldown !== undefined && skill.once) errors.push(`${where} ma i odnowienie, i once: zostaw jedno`);
-    if (skill.once && !['strike', 'sweep', 'heal'].includes(skill.kind)) errors.push(`${where}: once jest tylko dla strike, sweep i heal, inne rodzaje mają swój rytm`);
+    if (comesBack(skill) && skill.cooldown === undefined) errors.push(`${where} nie ma odnowienia (cooldown)`);
     if (params.dotEffect !== undefined && !effectIds.has(params.dotEffect)) errors.push(`${where} ma nieznany efekt "${params.dotEffect}"`);
     if (params.element !== undefined && !elements.has(params.element)) errors.push(`${where} ma nieznany żywioł "${params.element}"`);
     if (params.category !== undefined && !['physical', 'magical'].includes(params.category)) errors.push(`${where} ma nieznany rodzaj obrażeń "${params.category}"`);

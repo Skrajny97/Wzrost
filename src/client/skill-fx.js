@@ -14828,11 +14828,12 @@ export function skillEffects(kit) {
     }
   }
 
-  // The Przeznaczenie's heal (the Odwrócenie losu's, grown): the card of
-  // the fallen one lies grey; the book of fate opens over the arena, its
-  // page turns, the hourglass under it turns over, and a column of golden
-  // light pours down on the fallen one, who rises out of it in its
-  // colours again; the rest of the party glows gold as its HP comes back.
+  // The Przeznaczenie's heal (the Odwrócenie losu's, grown): the book of
+  // fate opens over the arena, its page turns, the hourglass under it turns
+  // over, and the party glows gold as its HP comes back. When it raises a
+  // fallen one (once a fight, by itself), the card lies grey and a column of
+  // golden light pours down on it, out of which it rises in its colours
+  // again.
   async function destinyHeal(event, color) {
     const entry = cards.get(event.target);
     if (!entry || reduced() || !particles) {
@@ -14848,9 +14849,9 @@ export function skillEffects(kit) {
       fateBookUp();
       lead = 1060;
     }
-    // (The one the Przeznaczenie turns back from death: the party's heal
-    // comes to it first.)
-    const fallen = !event.place;
+    // (The one the Przeznaczenie turns back from death had no HP left: all
+    // it has now is what it was given.)
+    const fallen = event.amount >= event.hp;
     if (fallen) {
       const whole = lead + 1100;
       animate(
@@ -14878,6 +14879,8 @@ export function skillEffects(kit) {
       groundRing(entry.unit.id, color, { duration: 800, scale: 1.2 });
       twinkle(figurePoint(card, 0.3), '#ffffff', figure * 0.7);
     });
+    // (No foe loses its move with it, so the book has no more to do.)
+    if (fallen) after(lead + 1000, mark, () => fateBook && fateBookDown(fateBook));
     await wait(lead + (fallen ? 1000 : 700));
   }
 
@@ -15826,14 +15829,14 @@ export function skillEffects(kit) {
     // uzdrowienie and its light over the next moves.
     ancient: [null, oakTick],
     divine: [divineHeal, divineTick],
-    // The Odwrócenie losu's sand on the party.
-    fate: [fateHeal, fateHeal],
+    // The Odwrócenie losu's sand on the party, and the hymn after it.
+    fate: [fateHeal, hymnTick],
     // The fifth forms: the Odwieczny gaj's each move, the Tchnienie życia
     // and its warmth over the next moves.
     grove: [null, groveTick],
     breathoflife: [lifeBreathHeal, lifeBreathTick],
-    // The Przeznaczenie's: the fallen one first, then the rest of the party.
-    destiny: [destinyHeal, destinyHeal],
+    // The Przeznaczenie's: the party's, or the fallen one's.
+    destiny: [destinyHeal, hymnTick],
   };
 
   // A heal: green sparks and the HP that came back. A guard instead flashes

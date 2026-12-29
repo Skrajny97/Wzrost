@@ -64,11 +64,13 @@ describe('skills', () => {
     const mage = withSkill('mage', 'mana-shield');
     const { pool, ratio } = skillParams(content.skillsById['mana-shield'], 1, content);
     const points = Math.round(Math.round(mage.maxMana * pool) * ratio);
-    const on = result.events.find((event) => event.kind === 'skill' && event.skill === 'mana-shield');
-    assert.equal(on.shield, points);
-    const absorbed = result.events.filter((event) => event.target === 'a0' && event.absorbed > 0).reduce((sum, event) => sum + event.absorbed, 0);
+    // The first of them (it comes back in a long fight, test/returning-skills.test.js).
+    const [on, again = result.events.length] = result.events.flatMap((event, index) => (event.kind === 'skill' && event.skill === 'mana-shield' ? [index] : []));
+    assert.equal(result.events[on].shield, points);
+    const absorbed = result.events.slice(on, again).filter((event) => event.target === 'a0' && event.absorbed > 0).reduce((sum, event) => sum + event.absorbed, 0);
     assert.ok(absorbed > 0 && absorbed <= points);
-    assert.equal(skillView(content.skillsById['mana-shield'], 1, content).cost, `Koszt: ${Math.round(pool * 100)}% maks. many, raz na walkę.`);
+    const { cost } = skillView(content.skillsById['mana-shield'], 1, content);
+    assert.equal(cost, `Koszt: ${Math.round(pool * 100)}% maks. many, najwyżej co ${content.skillsById['mana-shield'].cooldown}. ruch.`);
   });
 
   test('a mana shield takes the same share of mana on every level and makes more of it with each', () => {
@@ -305,18 +307,16 @@ describe('skills', () => {
     assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 140 many, najwyżej co 6. ruch.');
   });
 
-  test('a guard wakes once below its mark: a little HP back and much more armour for a few of its moves', () => {
+  test('a guard wakes below its mark: a little HP back and much more armour for a few of its moves', () => {
     let woke = 0;
     let faded = 0;
     const { heal, armor, turns } = skillParams(content.skillsById.unyielding, 1, content);
     for (let i = 0; i < 6; i++) {
       const warrior = withSkill('warrior', 'unyielding', { hpShare: 0.45 });
       const result = fight(`tarcza:${i}`, [warrior], [sturdy('boar', 14, 'e0')]);
-      const guards = result.events.filter((event) => event.skill === 'unyielding' && event.kind === 'heal');
-      assert.ok(guards.length <= 1);
-      woke += guards.length;
-      if (guards.length === 0) continue;
-      const [guard] = guards;
+      const guard = result.events.find((event) => event.skill === 'unyielding' && event.kind === 'heal');
+      if (!guard) continue;
+      woke += 1;
       // A little more with its Mądrość (wiseParams).
       assert.ok(guard.amount <= Math.round(1.1 * heal * warrior.maxHp));
       assert.deepEqual([guard.armor, guard.turns], [Math.round(armor * 100), Math.round(turns)]);
@@ -348,7 +348,7 @@ describe('skills', () => {
 
   test('a mana shield takes blows for mana, and every blow tells what it can still take', () => {
     const result = fight('osłona', [withSkill('mage', 'mana-shield', { hpShare: 0.55 })], [sturdy('boar', 12, 'e0')]);
-    const on = result.events.findIndex((event) => event.kind === 'skill' && event.skill === 'mana-shield');
+    const [on = -1, again = result.events.length] = result.events.flatMap((event, index) => (event.kind === 'skill' && event.skill === 'mana-shield' ? [index] : []));
     assert.ok(on >= 0);
     assert.ok(result.events[on].shield > 0);
     assert.ok(result.events.slice(on).some((event) => event.target === 'a0' && event.absorbed > 0));
@@ -356,7 +356,7 @@ describe('skills', () => {
     // What is left falls by what a blow took, or a point more, as mana is
     // paid in whole points.
     let left = result.events[on].shield;
-    for (const event of result.events.slice(on + 1).filter((candidate) => candidate.target === 'a0' && candidate.shield !== undefined)) {
+    for (const event of result.events.slice(on + 1, again).filter((candidate) => candidate.target === 'a0' && candidate.shield !== undefined)) {
       const taken = event.absorbed ?? 0;
       assert.ok(event.shield <= left - taken && event.shield >= left - taken - 1, `${left} − ${taken} → ${event.shield}`);
       left = event.shield;

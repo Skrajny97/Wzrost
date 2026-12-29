@@ -512,13 +512,13 @@ describe('the fifth forms in fights', () => {
     assert.ok(blows.length >= 3 && new Set(blows.filter((event) => event.t === blows[0].t).map((event) => event.target)).size >= 3, JSON.stringify(blows.map((event) => [event.t, event.target])));
   });
 
-  test('Wszechwiedza: a foe that has struck at the party before may miss again; Przeznaczenie raises the fallen and stops every foe; Księga losu answers dodges', () => {
+  test('Wszechwiedza: a foe that has struck at the party before may miss again; Przeznaczenie turns fate as Odwrócenie losu does and raises the fallen; Księga losu answers dodges', () => {
     const seen = many(6, 'wszechwiedza', (seed) => fight(seed, [form('all-seeing', { only: [] })], [sturdy('wolf', 'e0')])).map((result) => result.events.filter((event) => event.actor === 'e0' && /przewidział/.test(event.text ?? '')).length);
     assert.ok(seen.some((count) => count > 1), seen.join());
-    const turned = fight('przeznaczenie', [form('all-seeing', { only: ['destiny'] }), form('ravager', { only: [], id: 'a1', hpShare: 0.01 })], [foe('wolf', 'e0', { hp: 900000, maxHp: 900000 }), foe('boar', 'e1', { hp: 900000, maxHp: 900000 })]);
-    const rise = turned.events.find((event) => event.skill === 'destiny' && event.kind === 'heal');
-    assert.ok(rise, texts(turned).join('\n'));
-    assert.match(turned.events.find((event) => event.skill === 'destiny' && event.kind === 'skill').text, /wszyscy wrogowie tracą najbliższy ruch/);
+    const strong = (monsterId, id) => foe(monsterId, id, { hp: 900000, maxHp: 900000, damageScale: 5 * foe(monsterId, id).damageScale });
+    const turned = fight('przeznaczenie', [form('all-seeing', { only: ['destiny'] }), form('ravager', { only: [], id: 'a1', hpShare: 0.01 })], [strong('wolf', 'e0'), strong('boar', 'e1')]);
+    assert.ok(turned.events.some((event) => event.skill === 'destiny' && event.kind === 'heal' && /wstaje z \d+ HP/.test(event.text)), texts(turned).join('\n'));
+    assert.match(turned.events.find((event) => event.skill === 'destiny' && event.kind === 'skill' && event.targets).text, /wszyscy wrogowie tracą najbliższy ruch/);
     const book = many(4, 'ksiega', (seed) => fight(seed, [form('all-seeing', { only: ['book-of-fate'] })], [sturdy('broom-witch', 'e0'), sturdy('wolf', 'e1')]));
     assert.ok(book.flatMap((result) => result.events).some((event) => event.skill === 'book-of-fate' && BLOWS.includes(event.kind)));
   });

@@ -152,12 +152,12 @@
           "kind": { "enum": ["strike", "sweep", "heal", "guard", "buff", "coat", "shield", "evade", "stance", "riposte", "summon", "miracle", "mark", "whirl", "harmony"] },
           "mana": { "type": "integer", "minimum": 0 },
           "manaShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Koszt jako część maks. many (przywołania Arkanisty, Druida i Arcydruida, 934 A, 935 A); mana zostaje na zapas. Na wyprawie razy balance.skills.manaCost.manaShareFactor, w pojedynku raz. Formy Druida płacą 0,125 za każdego przywołańca (pojedyncze przywołanie 0,125, paczka dwóch 0,25), czyli na wyprawie 25% maks. many za przywołańca (DECISIONS.md, „Druid: przywołańce na wyprawach i na Arenie”). Odwieczne stado Ojca Puszczy, paczka trzech, kosztuje jak Pradawne stado, z którego wyrasta, 0,25 (DECISIONS.md, „Piąta ewolucja klas”)." },
-          "cooldown": { "type": "integer", "minimum": 1 },
-          "once": { "const": true },
+          "cooldown": { "type": "integer", "minimum": 1, "description": "Najwyżej co który ruch postaci. Mają je wszystkie umiejętności poza tymi od początku walki (buff, coat, riposte, harmony) i Cudem (miracle), który podnosi poległego raz na walkę." },
           "params": {
             "type": "object",
             "properties": {
               "loneAny": { "const": true, "description": "1271 B: wyrok (cios z below) trafia jedynego wroga przy każdym jego HP, a nie dopiero poniżej below (wyroki Inkwizytorów): jeden na jednego nie czeka połowy walki." },
+              "firstFree": { "const": true, "description": "29.12.2026: pierwsze użycie w walce nie kosztuje many, a każde następne tyle co zwykle (Odwrócenie losu i Przeznaczenie, które do tej pory działały raz i za darmo). Podniesienie poległego (miracle) takiej umiejętności też jest za darmo." },
               "tank": { "const": true, "description": "#385 (16.12.2026): przywołaniec-tank (ent, dęby, niedźwiedź brunatny, tur) staje przed resztą przywołańców postaci i pierwszy przyjmuje ciosy wrogów, a na planszy walki stoi na przodzie." },
               "single": { "anyOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }], "description": "Siła ciosu w jedynego wroga: zamachu (sweep) i, od 1271 B, chmury (stance z cloud, Stos), zamiast power." },
               "pack": {

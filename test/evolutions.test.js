@@ -154,8 +154,7 @@ describe('class evolutions in fights', () => {
           assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);
         }
       }
-      // A miracle waits for a faint (its own test below; Przeznaczenie's in
-      // test/fifth-evolution.test.js).
+      // A miracle waits for a faint (its own test below).
       for (const id of evolution.skills.filter((skill) => content.skillsById[skill].kind !== 'miracle')) assert.ok(used.has(id), `${evolution.id}: ${id}`);
     }
   });

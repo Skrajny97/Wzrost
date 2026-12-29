@@ -683,7 +683,7 @@
       "nameFemale": "Seer",
       "description": "They see what is coming before it happens. The enemy strikes where the party no longer is.",
       "strong": "Protects the party: helps it dodge blows and strike back.",
-      "weak": "Heals the party only once a fight.",
+      "weak": "Rarely heals the party.",
       "trait": {
         "name": "Gift of Sight",
         "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses.",
@@ -865,7 +865,7 @@
       "nameFemale": "All-Seeing",
       "description": "They see all that was, is and will be. The enemies’ blows fall where the party left long ago.",
       "strong": "Makes the whole party hit harder and get hit less often.",
-      "weak": "Heals only once a fight, when someone in the party falls.",
+      "weak": "Rarely heals the party.",
       "trait": {
         "name": "Omniscience",
         "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance.",
@@ -948,8 +948,8 @@
       "name": "Indomitable",
       "style": "defence",
       "description": "The Guardian does not take a single step back. Every blow they take goes back to the one who dealt it.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
-      "brief": "Once a fight, when things get dangerous, it heals wounds and holds firm."
+      "effect": "When HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "When things get dangerous, it heals wounds and holds firm."
     },
     "challenge": {
       "name": "Challenge",
@@ -969,8 +969,8 @@
       "name": "Ambush Shot",
       "style": "attack",
       "description": "Before the enemy works out where the shot came from, it is all over.",
-      "effect": "Once per fight, on the first turn: a shot dealing {power%} damage at the enemy with the most HP.",
-      "brief": "On the first move of a fight, it fires a strong shot at the enemy with the most HP."
+      "effect": "A shot dealing {power%} damage at the enemy with the most HP. It works on the first turn of a fight, then at most once every {cooldown} turns.",
+      "brief": "At the start of a fight, and then every so often, it fires a strong shot at the enemy with the most HP."
     },
     "arrow-storm": {
       "name": "Arrow Storm",
@@ -1041,8 +1041,8 @@
       "name": "Mana Mirror",
       "style": "defence",
       "description": "The shield does more than stop blows. It sends part of them back to whoever dealt them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
-      "brief": "Once a fight, when things get dangerous, it turns mana into a shield that reflects some damage."
+      "effect": "When HP falls below {below%}, turns up to {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
+      "brief": "When things get dangerous, it turns mana into a shield that reflects some damage."
     },
     "elemental-summon": {
       "name": "Summon Elemental",
@@ -1134,8 +1134,8 @@
       "name": "Blade Dance",
       "style": "dodge",
       "description": "The Night Dancer whirls between the enemies' blades, and every blow that misses ends in a counter.",
-      "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}, to 95% at most. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy. It works on physical blows only.",
-      "brief": "Once a fight, when things get dangerous, it dodges, strikes back and slashes random enemies."
+      "effect": "When HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}, to 95% at most. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy. It works on physical blows only.",
+      "brief": "When things get dangerous, it dodges, strikes back and slashes random enemies."
     },
     "shadow-whirl": {
       "name": "Shadow Whirl",
@@ -1179,8 +1179,8 @@
       "name": "Unwavering",
       "style": "defence",
       "description": "The Bastion will not bend under any blow. Wounds close, and the attacker gets back what they dealt.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
-      "brief": "Once a fight, when things get dangerous, it heals wounds, braces itself and reflects blows."
+      "effect": "When HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "When things get dangerous, it heals wounds, braces itself and reflects blows."
     },
     "shield-wall": {
       "name": "Shield Wall",
@@ -1265,8 +1265,8 @@
       "name": "Ice Armour",
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
-      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
-      "brief": "Once a fight, when it starts taking hits, it puts on ice armour that slows attackers."
+      "effect": "When HP falls below {below%}, turns up to {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
+      "brief": "When it starts taking hits, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
       "name": "Summon Ent",
@@ -1327,8 +1327,8 @@
       "name": "Divine Protection",
       "style": "defence",
       "description": "A golden dome spreads over the party. The enemies' blows glance off it as off a rock.",
-      "effect": "Once per fight, when the character's own HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP.",
-      "brief": "Once a fight, when things get dangerous, it covers the whole party with a shield."
+      "effect": "When the character's own HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP.",
+      "brief": "When things get dangerous, it covers the whole party with a shield."
     },
     "beheading": {
       "name": "Beheading",
@@ -1410,8 +1410,8 @@
       "name": "Unbroken",
       "style": "defence",
       "description": "The Colossus takes blows that would bring down a wall. Wounds close, and the attacker falls by their own strength.",
-      "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
-      "brief": "Once a fight, when things get dangerous, it heals wounds strongly, holds firm and reflects blows."
+      "effect": "When HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
+      "brief": "When things get dangerous, it heals wounds strongly, holds firm and reflects blows."
     },
     "earthquake": {
       "name": "Earthquake",
@@ -1485,8 +1485,8 @@
       "name": "Elemental Shield",
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
-      "brief": "Once a fight, when it starts taking hits, it raises a shield that burns, slows or shocks.",
+      "effect": "When HP falls below {below%}, turns up to {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
+      "brief": "When it starts taking hits, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
       }
@@ -1760,8 +1760,8 @@
       "name": "Heart of Ice",
       "style": "defence",
       "description": "When the wound is too deep, the heart turns to ice, and the ice to armour.",
-      "effect": "Once a fight, when HP falls below {below%}, the character closes itself in ice armour: for {turns|turn|turns|turns} it takes {reduction%} less damage, and whoever strikes it freezes with a {freezeChance%} chance and loses its next turn.",
-      "brief": "Once a fight, when things get dangerous, it takes less damage, and attackers may freeze.",
+      "effect": "When HP falls below {below%}, the character closes itself in ice armour: for the next {hits|enemy blow|enemy blows|enemy blows} it takes {reduction%} less damage, and whoever strikes it freezes with a {freezeChance%} chance and loses its next turn. A frozen enemy does not use the armour up.",
+      "brief": "When things get dangerous, the next few blows hurt less, and attackers may freeze.",
       "params": {
         "freezeLabel": "frozen"
       }
@@ -1840,8 +1840,8 @@
       "name": "Reversal of Fate",
       "style": "control",
       "description": "When the party’s fate hangs by a thread, the seer turns it over like an hourglass.",
-      "effect": "Once a fight, when someone in the party is missing at least {heal%} HP, the character reverses fate: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage.",
-      "brief": "Once a fight, when things get dangerous, every enemy loses a move, and the party heals and strikes harder for a few moves.",
+      "effect": "When someone in the party is missing at least {heal%} HP, the character reverses fate: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage.",
+      "brief": "When things get dangerous, every enemy loses a move, and the party heals and strikes harder for a few moves.",
       "params": {
         "stunLabel": "dazed"
       }
@@ -2096,8 +2096,8 @@
       "name": "Destiny",
       "style": "control",
       "description": "Destiny had another ending, but the All-Seeing turns a page in the book of fate. The fallen rise, and the enemies stand rooted to the spot.",
-      "effect": "Once a fight, when someone in the party falls, the character turns destiny around: the fallen rises with {hp%} of max HP, the rest of the party recovers {heal%} of max HP, and every enemy loses its next turn. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage.",
-      "brief": "Once a fight, a fallen party member rises again, every enemy loses a move and the rest heal.",
+      "effect": "When someone in the party is missing at least {heal%} HP, the character turns destiny around: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage. Once a fight, when someone in the party falls, they rise again at once with {miracle%} of max HP.",
+      "brief": "When things get dangerous, every enemy loses a move, and the party heals and strikes harder. Once a fight, a fallen party member rises.",
       "params": {
         "stunLabel": "dazed"
       }

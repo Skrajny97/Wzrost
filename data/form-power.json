@@ -1,9 +1,9 @@
 {
   "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
-  "measured": "03d2789387d1d8ed",
+  "measured": "646b47bcba3ca4c6",
   "plain": 0.32,
   "calls": {
-    "arcanist": 0.53,
+    "arcanist": 0.41,
     "master-hunter": 0.35,
     "druid": 0.7,
     "necromancer": 0.26,
@@ -35,7 +35,7 @@
     "hunter": 1.54,
     "elementalist": 1.68,
     "ice-lord": 1.73,
-    "arcanist": 1.65,
+    "arcanist": 1.7,
     "healer": 1.47,
     "inquisitor": 1.56,
     "priest": 1.47,
@@ -44,7 +44,7 @@
     "night-dancer": 1.61,
     "berserker": 2.19,
     "arena-champion": 1.8,
-    "bastion": 1.94,
+    "bastion": 2.09,
     "marksman": 2.2,
     "thunder-lord": 2.08,
     "master-hunter": 2.75,
@@ -98,7 +98,7 @@
     "wilds-father": 4.78,
     "seraph": 4.07,
     "heaven-sword": 7.43,
-    "all-seeing": 5.75,
+    "all-seeing": 6.43,
     "soul-lord": 5.92,
     "navia-emperor": 7.1,
     "dark-king": 5.19
