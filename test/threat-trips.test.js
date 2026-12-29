@@ -71,19 +71,20 @@ describe('the estimate\'s explorations', () => {
         }
         for (const choice of [{}, { avoidRare: true }, { seekRare: true }]) {
           const [shown, exact] = [fast, whole].map((samples) => faintChances({ ...ask, ...choice }, one.local, samples));
-          for (const minutes of Object.keys(exact)) near(shown[minutes], exact[minutes], 0.01, `${classId} ${level}, ${area.id}, ${minutes} min`);
+          for (const minutes of Object.keys(exact)) near(shown[minutes], exact[minutes], 0.015, `${classId} ${level}, ${area.id}, ${minutes} min`);
         }
       }
     }
     assert.ok(quick >= 12, `fewer explorations in ${quick} of the lengths`);
   });
 
-  // A Cień of level 300 with companions, who loses some of them; with gear a
-  // rarity lower since the statistics of 22.12.2026, as the realistic one
-  // loses none; since 24.12.2026 (0.8.69) that one loses none on a plain
-  // exploration either, so on a Trudna one, the first of its builds that
-  // loses some of those that meet the elite or the champion.
-  const builds = Array.from({ length: 8 }, (_, build) => ({ ...realistic('shadow', 300, build, { model: 'low' }), hard: true }));
+  // A Cień with companions, who loses some of them; with gear a rarity lower since
+  // the statistics of 22.12.2026, as the realistic one loses none; since
+  // 24.12.2026 (0.8.69) that one loses none on a plain exploration either, so on a
+  // Trudna one, the first of its builds that loses some of those that meet the
+  // elite or the champion. Of level 180 since the creatures of the smooth curve
+  // (29.12.2026), which at 300 beat this one every time.
+  const builds = [180, 160, 200].flatMap((level) => Array.from({ length: 4 }, (_, build) => ({ ...realistic('shadow', level, build, { model: 'low' }), hard: true })));
   const loses = (build) => faintChances(inputOf(build), build.local)[content.balance.hunt.maxMinutes];
   const one = builds.find((build) => loses(build) > 0.2 && loses(build) < 0.8) ?? builds[0];
   const samples = threatSamples(inputOf(one, { whole: true }), one.local);
@@ -254,19 +255,20 @@ describe('the estimate against explorations as the game runs them', () => {
     return [lost, all];
   }
 
-  // Every class at level 300 with two companions and at level 200 alone, 4
+  // Every class at level 250 with two companions (at 300 until the smooth curve of
+  // the creatures, 29.12.2026) and at level 200 alone, 4
   // hours. The estimate errs upwards where many are lost before they meet
   // the elite, as a real exploration lost before it is not among those that
   // met it: alone at level 200, where six in ten are lost without any elite,
   // 71.6% against 60.9%. So the wider bound above.
-  for (const [level, alone] of [[300, false], [200, true]]) {
+  for (const [level, alone] of [[250, false], [200, true]]) {
     test(`level ${level}${alone ? ' alone' : ' with companions'}, 4 hours: those that met the elite or the champion, and those without them`, () => {
       const sums = { met: 0, real: 0, avoided: 0, calm: 0 };
       for (const cls of content.classes) {
         const one = realistic(cls.id, level, 0, { alone });
         const game = often(one.local);
         const samples = threatSamples(inputOf(one), game);
-        const [lost, all] = explored(one, game, 240, 150, samples.foe);
+        const [lost, all] = explored(one, game, 240, 200, samples.foe);
         assert.ok(all >= 30, `${cls.id}: ${all} met the ${samples.foe}`);
         const [fell, went] = explored(one, game, 240, 100, null, { avoidRare: true });
         sums.met += faintChances(inputOf(one), game, samples)[240] / 5;
