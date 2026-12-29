@@ -1,0 +1,19 @@
+{
+  "id": "mount-all",
+  "tool": "pixellab generate-image-v2",
+  "description": "a noble all-round horse used as a riding mount, for battle, work and long roads, the pride of an old Slavic stable: a tall athletic strong stallion between a warhorse and a courser, a shining golden palomino coat with a metallic glow, a silver white flowing mane and a long silver white tail, white lower legs and dark hooves, one bright intelligent blue eye; it is half armoured and half laden: a light polished steel face plate with a small golden crest, a light steel breast plate with a golden sun disc without any rays or symbols, and behind the saddle two neat dark leather saddlebags with golden buckles and a rolled deep blue cloak with a short pickaxe and a sheathed sword strapped beside it; a fine dark leather saddle with one golden stirrup in the middle of the back over a deep teal blue saddle cloth with a wide golden geometric Slavic embroidery border, dark leather reins from the bit to the saddle, proud, wise and ready for anything, standing still on all four legs, seen exactly from the side in profile facing right, the whole horse inside the image with empty space around it, all four legs visible from the elbow and the stifle down to the hooves, the empty saddle has no rider, the horse alone, nothing floating or flying around it, no rider, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/steed.png",
+      "usage": "only the layout and the manner of the pixels: seen exactly from the side, the pose, the size of the body, the place of the saddle and the stirrup, the height of the back and where each of the four legs stands; draw a golden palomino horse with light armour and saddlebags, not this black horse"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

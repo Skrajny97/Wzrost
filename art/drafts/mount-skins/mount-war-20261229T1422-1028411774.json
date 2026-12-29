@@ -1,0 +1,19 @@
+{
+  "id": "mount-war",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty warhorse used as a riding mount, the most expensive battle steed of an old Slavic voivode: a very tall heavy muscular destrier with a deep broad chest, a powerful arched neck and strong haunches, a glossy dark chestnut coat with red brown highlights, a black mane and a long black tail, black legs with long feathered fetlocks and heavy dark hooves; it wears real battle armour of polished steel plates with golden rims: a steel face plate with a short spike on the forehead and an opening for one fierce amber eye, overlapping steel plates along the crest of the neck, a steel plate over the breast with a round golden boss, a steel plate over the rump, and under the plates a short deep crimson war cloth with a wide golden border that ends above the elbows and the knees so that all four legs are free; a dark leather war saddle with a high pommel and one steel stirrup in the middle of the back, dark leather reins from the bit to the saddle, proud and dangerous, standing still on all four legs, seen exactly from the side in profile facing right, the whole horse inside the image with empty space around it, all four legs visible from the elbow and the stifle down to the hooves, the empty saddle has no rider, the horse alone, nothing floating or flying around it, no rider, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/steed.png",
+      "usage": "only the layout and the manner of the pixels: seen exactly from the side, the pose, the size of the body, the place of the saddle and the stirrup, the height of the back and where each of the four legs stands; draw a heavy warhorse in steel armour, not this black horse"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

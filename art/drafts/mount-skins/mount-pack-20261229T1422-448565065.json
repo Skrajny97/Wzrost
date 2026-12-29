@@ -1,0 +1,19 @@
+{
+  "id": "mount-pack",
+  "tool": "pixellab generate-image-v2",
+  "description": "a big packhorse used as a riding mount, the strongest and most expensive draught horse of an old Slavic stable: a very broad heavy powerful body with a thick short neck, a huge round rump and thick strong legs, a warm golden dun coat with a lighter belly, a cream white long mane and tail, long cream feathered fetlocks and broad hooves, a calm friendly dark eye, a white blaze on the face; it carries all that the crafts need, neatly tied: behind the saddle on the rump a big bulging brown leather pack with a rolled moss green blanket and a coil of rope on it, a miner's pickaxe and a sickle fastened to its side, a bundle of green herbs, a small copper pot and a linen sack hanging low on the flank behind the stirrup; a brown leather saddle with one stirrup in the middle of the back, free of any load, over a thick moss green woollen saddle cloth with a cream and red geometric Slavic embroidery border, a broad leather breast collar with small brass bells, a leather bridle with reins from the bit to the saddle, patient and strong, standing still on all four legs, seen exactly from the side in profile facing right, the whole horse inside the image with empty space around it, all four legs visible from the elbow and the stifle down to the hooves, the empty saddle has no rider, the horse alone, nothing floating or flying around it, no rider, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/steed.png",
+      "usage": "only the layout and the manner of the pixels: seen exactly from the side, the pose, the size of the body, the place of the saddle and the stirrup, the height of the back and where each of the four legs stands; draw a heavy golden dun packhorse with packs, not this black horse"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
