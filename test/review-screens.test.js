@@ -134,6 +134,48 @@ describe("the Sala prób's trial and the Wieże wait for an exploration, and say
       mounted.unmount();
     });
 
+    // 29.12.2026, a player with an old computer saw only the switch of the two towers: all the
+    // rest waited for the floors' lineups.
+    test('beside the board of a computer the way in stands before the lineups come, and when they never do', async () => {
+      const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+      const kept = new Map([['insight.layout', 'desktop']]);
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem() {}, removeItem() {} } });
+      let answer;
+      const asked = [];
+      globalThis.fetch = (address) => {
+        if (!String(address).includes('/floors')) return Promise.resolve(new Response(JSON.stringify({ towers }), { status: 200 }));
+        asked.push(address);
+        return new Promise((done) => {
+          answer = done;
+        });
+      };
+      try {
+        state.character = character(busyWith('none'));
+        const screen = globalThis.document.createElement('main');
+        const mounted = mountTowers(screen, { navigate() {} });
+        await settled();
+        const [panel] = screen.find((node) => node.classList.contains('tower-board-panel'));
+        const wayIn = () => panel.find((node) => node.classList.contains('button--system')).map((node) => [node.textContent, Boolean(node.disabled)]);
+        assert.deepEqual(wayIn(), [['Wejdź na piętro 1', false]]);
+        assert.match(panel.textContent, /Wczytywanie…/);
+        answer(new Response('', { status: 500 }));
+        await settled();
+        assert.deepEqual(wayIn(), [['Wejdź na piętro 1', false]]);
+        assert.match(panel.textContent, /Wystąpił nieoczekiwany błąd/);
+        // Asked again, they come.
+        panel.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Spróbuj ponownie')[0].click();
+        assert.equal(asked.length, 2);
+        answer(new Response(JSON.stringify({ floors: [next] }), { status: 200 }));
+        await settled();
+        assert.deepEqual(wayIn(), [['Wejdź na piętro 1', false]]);
+        assert.equal(panel.find((node) => node.classList.contains('tower-board-creatures')).length, 1);
+        mounted.unmount();
+      } finally {
+        if (storage) Object.defineProperty(globalThis, 'localStorage', storage);
+        else delete globalThis.localStorage;
+      }
+    });
+
     // The author, 28.12.2026: „na komputerze Wieże nie działają, że nic nie da się kliknąć”:
     // the way in ended the column beside the board, under the edge of a laptop's screen.
     test('beside the board of a computer the way in, and why it waits, stand over the creatures', async () => {

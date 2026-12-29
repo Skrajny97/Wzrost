@@ -50354,6 +50354,11 @@ button.core-socket:focus-visible {
   margin-top: 8px;
 }
 
+/* The panel beside the board before the floor's creatures come, or when they do not. */
+.tower-board-enter + .muted {
+  margin-top: 12px;
+}
+
 .tower-board-enter p {
   margin: 0;
 }
