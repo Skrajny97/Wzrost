@@ -79,7 +79,7 @@ describe('the queue of orders on the page', () => {
   // A character with the first Awatar, each with `work`, what ended (`done`)
   // and what waits.
   function character({ own = {}, avatar = {}, places = 3, next = { step: 1, places: 5, hours: 18, price: 500 }, later = { step: 2, places: 8, hours: 24, price: 500 }, points = 620 } = {}) {
-    const one = (worker, { done = [], waiting = [], left = 24 * HOUR }) => ({ worker, done, waiting, left });
+    const one = (worker, { done = [], waiting = [], left = 24 * HOUR, last = null }) => ({ worker, done, waiting, left, last });
     state.character = {
       id: 1,
       name: 'Druh',
@@ -200,6 +200,60 @@ describe('the queue of orders on the page', () => {
     const { path, body } = sent.find((one) => one.path === '/api/professions/mine');
     assert.equal(path, '/api/professions/mine');
     assert.deepEqual(Object.keys(body), ['minutes']);
+  });
+
+  // The author, 29.12.2026: „W profesjach można zrobić opcję "Powtórz
+  // ostatnie" i jeśli to możliwe to będzie wykonywało dokładnie te sama
+  // aktywność”.
+  const LAST_DIG = { kind: 'minerals', profession: 'mining', placeName: 'Kopalnia', minutes: 480, path: '/api/professions/mine', body: { minutes: 480 } };
+  const LAST_RINGS = { kind: 'jewels', profession: 'jewelcrafting', placeName: 'Szlifiernia', minutes: 0, base: { id: 'ring', name: 'Pierścień' }, rarityName: 'epicki', count: 5, path: '/api/professions/jewel', body: { baseId: 'ring', rarity: 'epic', count: 5 } };
+
+  test('„Powtórz ostatnie” stands under each one who does nothing, says what it was, and begins just that', async () => {
+    character({ own: { last: LAST_DIG }, avatar: { last: LAST_RINGS } });
+    const { root } = mount(tab.mountProfessions, {});
+    assert.deepEqual(texts(root, 'wq-again'), ['Powtórz ostatnieGórnictwo, 8 h'.replace('8 h', '8\u00a0h'), 'Powtórz ostatnie5 × Pierścień (epicki)']);
+    const [own, avatar] = byClass(root, 'wq-again');
+    assert.equal(avatar.getAttribute('aria-label'), 'Awatar. Powtórz ostatnie: Biżuteria, 5 × Pierścień (epicki)');
+    own.click();
+    await settled();
+    avatar.click();
+    await settled();
+    assert.deepEqual(sent.map((one) => [one.path, one.body]), [
+      ['/api/professions/mine', { minutes: 480 }],
+      ['/api/professions/jewel', { baseId: 'ring', rarity: 'epic', count: 5, avatar: true }],
+    ]);
+  });
+
+  test('„Powtórz ostatnie” is not under one at work, on an exploration or before its first work, but under one whose work ended', () => {
+    const under = (own, avatar) => {
+      character({ own, avatar });
+      return byClass(mount(tab.mountProfessions, {}).root, 'wq-again').map((one) => one.getAttribute('data-worker'));
+    };
+    assert.deepEqual(under({ work: dig(0.5), last: LAST_DIG }, {}), []);
+    assert.deepEqual(under({ work: { kind: 'hunt', areaName: 'Skraj', minutes: 60, startedAt: Date.now(), endsAt: Date.now() + HOUR }, last: LAST_DIG }, { work: dig(2), last: LAST_DIG }), ['1']);
+  });
+
+  test('in a queue „Powtórz ostatnie” goes behind what waits, and what is missing is said', async () => {
+    const work = dig(0.5);
+    character({ avatar: { work, last: LAST_RINGS } });
+    const { root } = queueOf('awatar');
+    const [row] = byClass(root, 'wq-more--again');
+    assert.equal(row.textContent, 'Powtórz ostatnieBiżuteria: 5 × Pierścień (epicki)');
+    row.click();
+    await settled();
+    const [order] = sent;
+    assert.equal(order.path, '/api/professions/jewel');
+    assert.match(order.body.queue, /^[0-9a-f]{24}$/);
+    assert.deepEqual({ ...order.body, queue: null }, { baseId: 'ring', rarity: 'epic', count: 5, avatar: true, queue: null });
+    // Refused, it stays to be tried again.
+    answer = () => ({ status: 409, data: { error: { code: 'no_minerals', message: 'Brakuje: Ametyst (potrzeba 5).' } } });
+    const again = byClass(queueOf('awatar').root, 'wq-more--again')[0];
+    again.click();
+    await settled();
+    assert.equal(again.disabled, false);
+    // A full queue takes nothing more.
+    character({ avatar: { work, waiting: [setting(3), setting(4)], last: LAST_RINGS } });
+    assert.equal(byClass(queueOf('awatar').root, 'wq-more--again').length, 0);
   });
 
   test('an order waiting opens with what it is, and leaves the queue; all of them only after a question', async () => {

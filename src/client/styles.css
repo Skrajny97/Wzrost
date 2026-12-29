@@ -60364,6 +60364,47 @@ button.rift-row:active {
 .wq-person--done .wq-now {
   color: var(--gold);
 }
+/* „Powtórz ostatnie” under the tile of a worker who does nothing, as wide as
+   it, with what its last work was under the words. */
+.wq-again {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px 7px;
+  line-height: 1.2;
+}
+.wq-again[data-worker='1'] {
+  grid-column: 2;
+}
+.wq-again[data-worker='2'] {
+  grid-column: 3;
+}
+.wq-again strong {
+  font-size: 14px;
+}
+.wq-again strong svg {
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+/* Three beside each other on a phone: the words alone, so that they stay in
+   one line. */
+:root:not([data-layout='desktop']) .wq-people[data-count='3'] > .wq-again svg {
+  display: none;
+}
+.wq-again span {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
 .wq-live {
   position: relative;
   display: block;

@@ -64,6 +64,11 @@ export function workerState(number, character = state.character, now = serverNow
   };
 }
 
+// What a worker was last sent to do, as a work under way shows, with the
+// request that begins it again (`path`, `body`), for „Powtórz ostatnie”
+// (src/server/last-work.js); null before its first.
+export const lastOf = (number, character = state.character) => queueOf(character).workers.find((one) => one.worker === number)?.last ?? null;
+
 // The works ready to collect, of everyone, and how many there are.
 export const endedOf = (character = state.character, now = serverNow()) => workersOf(character).flatMap((number) => workerState(number, character, now).ended);
 export const endedCount = (character = state.character, now = serverNow()) => endedOf(character, now).length;

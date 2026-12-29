@@ -76,6 +76,7 @@ import {
   professionOf,
   queueHash,
   queueTitle,
+  repeatButton,
   sendWork,
   spanMinutes,
   startText,
@@ -272,11 +273,28 @@ export function mountWorkQueue(container, { params, navigate }) {
       stands && !away && standsCard(),
       tiles.length > 0 && path(tiles, Boolean(running || first), !running && others.length > 0),
       running && ended.length > 0 && collectBox(navigate),
+      // „Powtórz ostatnie”: its last order once more, behind what waits, lit
+      // as any order just added.
+      againRow(),
       // The places to buy: five, then eight (3143 A), in the Sklep Systemu.
       spaceRow('places', 'queue-places'),
       givenPlaces(),
     );
     fresh = null;
+  }
+
+  function againRow() {
+    const before = new Set(workerState(number).waiting.map((order) => order.id));
+    return repeatButton(
+      number,
+      { class: 'wq-more wq-more--again' },
+      (last) => [icon('swap', { size: 22 }), h('span', {}, h('strong', { text: t('Powtórz ostatnie') }), h('small', { text: `${t(jobOf(last).name)}: ${workText(last)}` }))],
+      (queued) => {
+        playSound('collect');
+        fresh = queued ? (workerState(number).waiting.find((order) => !before.has(order.id))?.id ?? null) : null;
+        render();
+      },
+    );
   }
 
   // The work under way: its scene as its profession's screen has it, as

@@ -3733,6 +3733,11 @@
       "id": "0.8.107",
       "title": "Wersja 0.8.107",
       "body": "- Zakładka „Wymiana” na czacie nazywa się teraz „Handel”.\n- Pole komentarza pod „Co nowego?” i pola zaproszeń do znajomych, przymierza i gildii znowu wyglądają tak, jak powinny. Od wersji 0.8.103 były szare i nie pasowały do reszty gry.\n- Stajnia, lista znajomych i ranking mieszczą się teraz na ekranie także przy bardzo dużych literach w telefonie."
+    },
+    {
+      "id": "0.8.108",
+      "title": "Wersja 0.8.108",
+      "body": "- W Profesjach jest nowy przycisk „Powtórz ostatnie”. Jednym stuknięciem zlecisz postaci albo Awatarowi dokładnie tę samą pracę co ostatnio. Znajdziesz go też w kolejce zleceń.\n- Gdy zabraknie Ci czegoś na mikstury albo potrawy, gra napisze, czego i ile potrzeba."
     }
   ]
 }

@@ -19,7 +19,7 @@ import { hasMinigame, playMinigame } from './minigame.js';
 import { workFigure } from './scenes.js';
 import { DOING, activityFinished, call, reportCache, serverNow, state } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
-import { activityOf, endedOf, isWork, queueOf, workerState, workersOf } from './work-state.js';
+import { activityOf, endedOf, isWork, lastOf, queueOf, workerState, workersOf } from './work-state.js';
 import { PROFESSIONS_HOME, cropIcon, dishIcon, fishIcon, herbIcon, jewelIcon, mineralIcon, patternIcon, potionIcon } from './work-parts.js';
 
 export { activityOf, endedCount, endedOf, workerState, workersOf } from './work-state.js';
@@ -262,6 +262,30 @@ export async function sendWork(number, path, body) {
   return queued;
 }
 
+// „Powtórz ostatnie” (the author, 29.12.2026: „jeśli to możliwe to będzie
+// wykonywało dokładnie te sama aktywność”): the button that sends the worker
+// to its last work once more, the same in all, at once or behind what waits
+// in its queue. What is missing for it is said in the server's own words.
+// Null before the worker's first work and while it takes none. `more`: the
+// button's look; `sent`: what the page does once it is sent, told whether it
+// went into the queue.
+export function repeatButton(number, more, words, sent = (queued) => queued && toast(t('Zlecenie czeka w kolejce.'))) {
+  const last = lastOf(number);
+  if (!last || !workerState(number).takes) return null;
+  const all = t('Powtórz ostatnie: {work}', { work: `${t(jobOf(last).name)}, ${workText(last)}` });
+  return h(
+    'button',
+    {
+      type: 'button',
+      'data-worker': String(number),
+      'aria-label': `${workerName(number)}. ${all}`,
+      onClick: (event) => withButton(event.currentTarget, async () => sent(await sendWork(number, last.path, last.body))),
+      ...more,
+    },
+    words(last),
+  );
+}
+
 // Everything that ended, of everyone, collected at once, with one mini-game
 // first where any of the works has one (3141 A). One report opens as it
 // always did; of more, their sum (the queue's „Odebrane zlecenia”).
@@ -318,7 +342,9 @@ export function watchWorkQueues(now = serverNow()) {
 
 // „Kto pracuje” on the Profesje tab: each worker's little figure at its
 // work, what it does, how long yet and what comes next; a tap opens its
-// queue. { element, update(now) }: the times go on with the page's tick.
+// queue. Under one who does nothing, „Powtórz ostatnie” with what it was: a
+// work of many pieces by what it makes, one of hours by its name and length.
+// { element, update(now) }: the times go on with the page's tick.
 export function workersRow(character) {
   const parts = [];
   const tile = (number) => {
@@ -364,8 +390,13 @@ export function workersRow(character) {
       bar,
     );
   };
+  const again = (number) => {
+    if (workerState(number, character).running) return null;
+    const work = (last) => (last.count ? workText(last) : `${t(jobOf(last).name)}, ${formatMinutes(last.minutes).replaceAll(' ', '\u00a0')}`);
+    return repeatButton(number, { class: 'button button--world wq-again' }, (last) => [h('strong', {}, icon('swap', { size: 15 }), t('Powtórz ostatnie')), h('span', { text: work(last) })]);
+  };
   const workers = workersOf(character);
-  const element = h('div', { class: 'wq-people', 'data-count': String(workers.length) }, workers.map(tile));
+  const element = h('div', { class: 'wq-people', 'data-count': String(workers.length) }, workers.map(tile), workers.map(again));
   const update = (now = serverNow()) => {
     for (const part of parts) part(now);
   };
