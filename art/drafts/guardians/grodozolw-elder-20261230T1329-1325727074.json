@@ -1,0 +1,19 @@
+{
+  "id": "grodozolw-elder",
+  "tool": "pixellab generate-image-v2",
+  "description": "an immense primeval guardian tortoise as old as the world, its shell a whole mountain of dark stone with veins of glowing gold, on top a mighty white stone castle city with many tall towers with golden roofs, shining windows, waterfalls of light running down the edges of the shell, great red banners, old spruces and ruins between the walls, a horned ancient head with a long mossy beard and blazing golden eyes, legs like carved stone pillars with glowing golden runes, godlike and overwhelming, seen exactly from the side in profile facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/grodozolw.png",
+      "usage": "the same creature when it is grown up: keep its kind, its head, its colours and the wooden stronghold idea, but draw it at the age described"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

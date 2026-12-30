@@ -1,0 +1,14 @@
+{
+  "id": "grodozolw-egg",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single large mysterious egg standing upright, a thick grey-green stone-like shell made of overlapping tortoise shell plates, patches of soft green moss growing on it, a faint warm golden light glowing through one thin crack, tiny log palisade stakes sprouting like a small crown around its middle, the egg alone in the middle of the picture, no nest, no ground, no shadow, no background, no text, detailed pixel art with a crisp dark outline",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
