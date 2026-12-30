@@ -138,3 +138,13 @@ for (const add of [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]) {
     console.log(`+${Math.round(add * 100)}% za podcięcie, najwyżej +${most === 99 ? 'bez granicy' : `${most * 100}%`}: następny ${share(many, (one) => replay(one, add, most, false))}×, najsilniejsi ${share(many, (one) => replay(one, add, most, true))}×, zagrane najlepiej ${share(many, (one) => everyone(one, add, most))}×`);
   }
 }
+
+// Rozrzut: the same, guild by guild, played as well as it can be, beside today's rule.
+const spread = (of) => { const list = many.map((one) => of(one) / total(one.line, (hit) => hit.raw)).sort((a, b) => a - b); const at = (part) => list[Math.min(list.length - 1, Math.floor(part * list.length))].toFixed(2); return `połowa ${at(0.5)}, dziewięć na dziesięć do ${at(0.9)}, najwięcej ${list.at(-1).toFixed(2)}`; };
+console.log(`== Rozrzut między bossami, zagrane najlepiej; dziś: ${spread(now3)}`);
+for (const [add, most] of [[0.3, 99], [0.35, 99], [0.4, 99], [0.4, 2], [0.4, 3], [0.4, 4], [0.5, 2], [0.5, 3], [0.5, 4]]) console.log(`+${Math.round(add * 100)}%, najwyżej ${most === 99 ? 'bez granicy' : `+${most * 100}%`}: ${spread((one) => everyone(one, add, most))}; prawdziwe ataki, najsilniejsi: ${spread((one) => replay(one, add, most, true))}`);
+console.log(`dziś na prawdziwych atakach: ${spread((one) => total(one.line, (hit) => hit.done))}`);
+// The Podbój: how many of its attacks are undercuts, and how many bonuses are never used.
+const wars = await select("SELECT id, target, uses_left AS kept FROM guild_undercuts WHERE target LIKE 'conquest:%'");
+const fightsThere = await select('SELECT COUNT(*) AS n FROM conquest_attacks WHERE at >= ?', [now - 7 * 24 * HOUR]);
+console.log(`== Podbój: ataków w 7 dni ${fightsThere[0].n}, podcięć w bazie ${wars.length}, premii niewykorzystanych ${total(wars, (one) => one.kept)} z ${wars.length * undercut.uses}`);
