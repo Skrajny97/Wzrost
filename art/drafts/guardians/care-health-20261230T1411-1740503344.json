@@ -1,0 +1,14 @@
+{
+  "id": "care-health",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a bundle of green healing herbs tied with a white linen bandage and a small red potion bottle, single inventory item icon, bold readable shape, few big simple forms, a crisp dark outline, natural warm colours, readable at a tiny size, the item alone, no hands, no ground, no background, no letters, no text",
+  "style": "src/client/art/icons/rally-horn.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

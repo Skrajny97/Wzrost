@@ -1,0 +1,14 @@
+{
+  "id": "care-train",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a straw training dummy head on a wooden post with a red scarf and a wooden sword stuck in it, single inventory item icon, bold readable shape, few big simple forms, a crisp dark outline, natural warm colours, readable at a tiny size, the item alone, no hands, no ground, no background, no letters, no text",
+  "style": "src/client/art/icons/rally-horn.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
