@@ -211,7 +211,11 @@
     "jantar-elder": {
       "start": "art/references/guardians/motion/jantar-elder.png",
       "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, thick drops of amber dripping slowly from the jaw and the chest, the crystals on its back glimmering, the glowing drop at the end of the tail growing brighter and dimmer and swaying gently, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-1405403709"
+      "run": "20261230T1753-1405403709",
+      "mouth": [
+        154,
+        70
+      ]
     },
     "grodozolw-elder": {
       "start": "art/references/guardians/motion/grodozolw-elder.png",
@@ -221,7 +225,11 @@
     "gromorun-elder": {
       "start": "art/references/guardians/motion/gromorun-elder.png",
       "action": "standing still in place, seen from the side and facing right, breathing slowly, the dark storm cloud over its back rolling slowly, violet lightning flashing from the cloud down the body in changing places, the white scarf of wind around the neck whirling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-277286092"
+      "run": "20261230T1753-277286092",
+      "mouth": [
+        146,
+        92
+      ]
     },
     "szronostaj-elder": {
       "start": "art/references/guardians/motion/szronostaj-elder.png",
@@ -452,47 +460,130 @@
     },
     "gromorun-elder-attack": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "a fierce attack with its horns: it leans back on its hind legs and lowers its head, then lunges far forward to the right and rams with its big curled horns, then steps back and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "a fierce attack with its horns like a fighting ram: it steps back and lowers its head deep, then throws its whole body forward to the right with both front legs off the ground and rams with its horns, lands on its front legs, and steps back to stand exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background.",
+      "draft": "gromorun-elder-attack-2",
+      "fight": true,
+      "run": "20261230T1843-1861248336"
     },
     "gromorun-elder-special": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "it calls down a storm: it raises its head high and roars, the dark cloud above its back swells and darkens, thick bright violet lightning gathers between the horns and shoots out of them far forward to the right, then all calms down and it stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "it calls down a thunderbolt: it plants its legs wide, lowers its head, then throws its head up high and roars at the sky with its mouth wide open, bright violet lightning running along its horns and down its back brighter and brighter, then lowers its head again and stands exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background.",
+      "draft": "gromorun-elder-special-2",
+      "fight": true,
+      "run": "20261230T1843-187329671"
     },
     "gromorun-elder-hurt": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "it is struck hard from the right: its head and chest are thrown back to the left, its eyes shut in pain, its legs bend, it staggers half a step backwards, then it braces itself and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "it is struck hard in the head from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, its body leans back on its bent hind legs, then it drops back on its front legs, shakes its head and stands exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background.",
+      "draft": "gromorun-elder-hurt-2",
+      "fight": true,
+      "run": "20261230T1843-1997659172"
     },
     "gromorun-elder-fall": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the lightning goes out and the cloud above it melts away; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the lightning goes out and the cloud above it melts away; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-759166363",
+      "clear": [
+        [
+          1,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          2,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          3,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          4,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          5,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          6,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          7,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          8,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          9,
+          120,
+          0,
+          240,
+          36
+        ]
+      ]
     },
     "jantar-elder-attack": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
-      "action": "a fierce attack with its claws: it draws its head back and lifts one big front paw high, then lunges far forward to the right, slashes down with the claws and snaps with its jaws, then steps back and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "a fierce attack with its claws: it draws its head back and lifts one big front paw high, then lunges far forward to the right, slashes down with the claws and snaps with its jaws, then steps back and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-2100892339",
+      "order": [
+        1,
+        2,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
     },
     "jantar-elder-special": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
-      "action": "it breathes molten amber: it takes a deep breath, its throat and chest glow bright orange, then it stretches its neck forward, opens its jaws wide and breathes a thick stream of glowing liquid amber far forward to the right, then closes its jaws and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "it breathes molten amber: it takes a deep breath, its throat and chest glow bright orange, then it stretches its neck forward, opens its jaws wide and breathes a thick stream of glowing liquid amber far forward to the right, then closes its jaws and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-108331096"
     },
     "jantar-elder-hurt": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
-      "action": "it is struck hard from the right: its head and neck are thrown back to the left, its eyes shut in pain, its legs bend, it staggers half a step backwards, then it braces itself and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
+      "action": "it is struck hard from the right: its head and neck are thrown back to the left, its eyes shut in pain, its legs bend, it staggers half a step backwards, then it braces itself and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-991961050"
     },
     "jantar-elder-fall": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
-      "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the glow of its crystals dims; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background."
-    },
-    "gromorun-elder-attack-2": {
-      "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "a fierce attack with its horns like a fighting ram: it steps back and lowers its head deep, then throws its whole body forward to the right with both front legs off the ground and rams with its horns, lands on its front legs, and steps back to stand exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background."
-    },
-    "gromorun-elder-special-2": {
-      "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "it calls down a thunderbolt: it plants its legs wide, lowers its head, then throws its head up high and roars at the sky with its mouth wide open, bright violet lightning running along its horns and down its back brighter and brighter, then lowers its head again and stands exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background."
-    },
-    "gromorun-elder-hurt-2": {
-      "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "action": "it is struck hard in the head from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, its body leans back on its bent hind legs, then it drops back on its front legs, shakes its head and stands exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background."
+      "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the glow of its crystals dims; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-168837233"
     }
   }
 }

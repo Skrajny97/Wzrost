@@ -18,6 +18,12 @@ height]); `sink` cuts rows off the foot of a tall egg, which the nest hides anyw
 Prints the sizes for data/keeper.json.
 
   python3 tools/guardian-sheets.py --drafts <folder with the frames> --out <folder> [ids…]
+
+The entries with `fight` are the moves of the Sunday's fight (<form>-attack, -special,
+-hurt, -fall), cut as close as they are drawn. `--moves <file>` writes where each stands
+(src/client/keeper-moves.js): the ground of a form is the middle of its start drawing and
+the row under its feet, in every sheet of its own; `mouth` of a form is a point of its
+start drawing's canvas.
 """
 import argparse
 import json
@@ -28,6 +34,13 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 FRAMES = 9
+MOVES = ('attack', 'special', 'hurt', 'fall')
+HEAD = '''// Where the sheets of the Opiekunowie's fight stand (keeper-stage.js), written by
+// tools/guardian-sheets.py --moves. `idle`: the ground of the form in the sheet it stands
+// in at home, the middle of its body and the row under its feet; `mouth`: from there on
+// and up; a move: the width and the height of its frame and the same ground in it.
+export const KEEPER_MOVES = {
+'''
 # How far the top of an egg leans in each frame: it lies still, then rocks.
 ROCK = [0, 0, 0, 1, 3, 1, -1, -3, -1]
 
@@ -61,6 +74,13 @@ def biggest(solid):
         if seed.sum() > best.sum():
             best = seed
     return best
+
+
+def ground_of(path):
+    """The middle column and the row under the feet of a start drawing."""
+    solid = np.array(Image.open(os.path.join(ROOT, path)).convert('RGBA'))[..., 3] > 127
+    rows, columns = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
+    return int(columns[0] + columns[-1] + 1) // 2, int(rows[-1]) + 1
 
 
 def sheet_of(entry, name, drafts):
@@ -102,6 +122,10 @@ def sheet_of(entry, name, drafts):
                 frame[y] = np.roll(frame[y], round(ROCK[number - 1] * (rows[-1] - y) / (rows[-1] - rows[0])), 0)
     drawn = np.logical_or.reduce([f[..., 3] > 0 for f in frames])
     rows, columns = np.where(drawn.any(1))[0], np.where(drawn.any(0))[0]
+    across, foot = ground_of(entry['start'])
+    if entry.get('fight'):
+        top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1
+        return np.concatenate([f[top:bottom, left:right] for f in frames], 1), (across - int(left), foot - int(top))
     middle = drawn.shape[1] / 2
     half = int(max(middle - columns[0], columns[-1] + 1 - middle))
     top, bottom = rows[0], rows[-1] + 1 - entry.get('sink', 0)
@@ -109,21 +133,23 @@ def sheet_of(entry, name, drafts):
         assert 2 * half <= entry['box'][0] and bottom - top <= entry['box'][1], (name, 2 * half, bottom - top)
         half, top = entry['box'][0] // 2, bottom - entry['box'][1]
     left = int(middle) - half
-    return np.concatenate([f[top:bottom, left:left + 2 * half] for f in frames], 1)
+    return np.concatenate([f[top:bottom, left:left + 2 * half] for f in frames], 1), (across - left, foot - int(top))
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--drafts', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--moves')
     parser.add_argument('ids', nargs='*')
     args = parser.parse_args()
     entries = json.load(open(os.path.join(ROOT, 'art', 'guardians.json'), encoding='utf8'))['guardians']
-    sizes = {}
+    sizes, grounds = {}, {}
     for name, entry in entries.items():
         if 'run' not in entry or (args.ids and name not in args.ids):
             continue
-        sheet = Image.fromarray(sheet_of(entry, name, args.drafts))
+        drawn, grounds[name] = sheet_of(entry, name, args.drafts)
+        sheet = Image.fromarray(drawn)
         colours = sheet.getcolors(1 << 16)
         file = os.path.join(args.out, f'{name}.png')
         flat = sheet.convert('RGB').quantize(min(255, len(colours)), Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) if len(colours) > 255 else None
@@ -141,7 +167,25 @@ def main():
         else:
             sheet.save(file, optimize=True)
         sizes[name] = [sheet.width // FRAMES, sheet.height]
+    if args.moves:
+        write_moves(args.moves, entries, sizes, grounds)
     print(json.dumps(sizes))
+
+
+def write_moves(path, entries, sizes, grounds):
+    lines = []
+    for form, entry in entries.items():
+        moves = {move: f'{form}-{move}' for move in MOVES if f'{form}-{move}' in sizes}
+        if not moves or form not in grounds:
+            continue
+        across, foot = ground_of(entry['start'])
+        parts = [f'idle: [{grounds[form][0]}, {grounds[form][1]}]']
+        if 'mouth' in entry:
+            parts.append(f"mouth: [{entry['mouth'][0] - across}, {foot - entry['mouth'][1]}]")
+        parts += [f'{move}: [{", ".join(str(number) for number in (*sizes[name], *grounds[name]))}]' for move, name in moves.items()]
+        lines.append(f"  '{form}': {{ {', '.join(parts)} }},")
+    with open(path, 'w', encoding='utf8') as file:
+        file.write(HEAD + '\n'.join(lines) + '\n};\n')
 
 
 if __name__ == '__main__':
