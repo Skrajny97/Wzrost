@@ -1,0 +1,14 @@
+{
+  "id": "olm-egg",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, the egg is large, about 100 pixels tall and 80 pixels wide, with only a thin even empty margin around it, its rounded top and its rounded bottom fully visible and not cut off, soft and translucent pale pink like a pearl, small glowing blue dots on its skin, a small dark curled shape seen inside, thin feathery crimson threads around its top, the egg alone, no nest, no ground, no shadow, no background, no text, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
