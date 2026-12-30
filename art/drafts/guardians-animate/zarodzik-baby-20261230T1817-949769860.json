@@ -1,0 +1,15 @@
+{
+  "id": "zarodzik-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-baby.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing softly, the small flame on its head and the one at the end of its tail flickering, the glowing stripes growing a little brighter and dimmer, one ear twitching, the big eye blinking once, the pieces of eggshell on the ground not moving at all, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 949769860,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

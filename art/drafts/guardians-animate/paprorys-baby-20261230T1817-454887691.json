@@ -1,0 +1,15 @@
+{
+  "id": "paprorys-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-baby.png",
+    "action": "standing on the spot by its broken eggshell, seen from the side and facing right, breathing softly, the curled fern ears twitching, the small tail with the red flower bud waving gently, the big eyes blinking once, the eggshell and its pieces not moving at all, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 454887691,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

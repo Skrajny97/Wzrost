@@ -1,0 +1,15 @@
+{
+  "id": "zarodzik-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-young.png",
+    "action": "standing on the spot, seen from the side and facing right, breathing softly, the short mane of flames and the flame at the end of its tail flickering, the glowing lines on its sides growing a little brighter and dimmer, the lifted front hoof pawing softly, the other feet planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 413395600,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

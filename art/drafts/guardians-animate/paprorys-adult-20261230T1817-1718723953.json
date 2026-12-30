@@ -1,0 +1,15 @@
+{
+  "id": "paprorys-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-adult.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly, the great ruff of ferns around its face trembling, the tail with the red and gold fern flower swaying gently, the golden firefly lights on its sides glimmering one after another, the ear tufts twitching, the eye blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1718723953,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}

@@ -1,0 +1,15 @@
+{
+  "id": "paprorys-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-young.png",
+    "action": "standing on the spot, seen from the side and facing right, breathing softly, the tail with the half-open red flower swaying gently, the small curled ferns on its chest trembling, the golden spots on its back glimmering one after another, the lifted front paw moving softly, the eye blinking once, the other feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1822695319,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

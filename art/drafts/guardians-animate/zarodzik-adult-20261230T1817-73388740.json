@@ -1,0 +1,15 @@
+{
+  "id": "zarodzik-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-adult.png",
+    "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall mane of flames roaring and flickering, the glowing cracks in its body growing a little brighter and dimmer, small sparks rising and dying out, the tail of fire swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 73388740,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

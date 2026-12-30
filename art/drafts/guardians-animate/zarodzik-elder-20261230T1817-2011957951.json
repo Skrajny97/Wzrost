@@ -1,0 +1,15 @@
+{
+  "id": "zarodzik-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-elder.png",
+    "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall flames on its back roaring and flickering, rivers of lava glowing brighter and dimmer between the plates of rock, drops of lava falling slowly from its jaws, small sparks rising and dying out, the flame at the end of its tail swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 2011957951,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}
