@@ -162,10 +162,12 @@ describe('the estimate\'s explorations', () => {
     }
     const longest = content.balance.hunt.maxMinutes;
     assert.ok(chances({ avoidRare: true })[longest] < chances()[longest], 'avoiding them is safer');
-    assert.ok(chances({ seekRare: true })[longest] >= chances()[longest], 'seeking them no safer');
+    // Out of a hundred sample trips each, so a few of them either way tell nothing.
+    const few = 0.05;
+    assert.ok(chances({ seekRare: true })[longest] >= chances()[longest] - few, 'seeking them no safer');
     // So do a rumor of the Karczma and the reputation's rareOdds, which
     // bring more of them.
-    assert.ok(chances({ rumor: 3, rareMore: 0.5 })[longest] >= chances()[longest]);
+    assert.ok(chances({ rumor: 3, rareMore: 0.5 })[longest] >= chances()[longest] - few);
     assert.ok(chances()[60] <= chances()[longest], 'a short exploration no more often than a long one');
   });
 

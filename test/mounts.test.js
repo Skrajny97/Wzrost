@@ -242,7 +242,9 @@ describe('what the one for a fight gives there', () => {
     assert.equal(hunt.result, 'success');
     const met = (riding) => resolveEvent({ hunt, event: content.eventsById['wounded-woman'], optionId: 'help', caseId: 'ambush', character: { ...one.character, ...(riding && { riding }) }, equipped: one.equipped, name: 'Mira', seed: 'event' }, content).fights.at(-1).allies[0].damage;
     assert.notEqual(met(RIDING), met(null));
-    const chance = (riding) => faintChances({ character: { ...one.character, ...(riding && { riding }) }, equipped: one.equipped, areaId: area.id, hard: 'hell', longest: 60 }, content)[60];
+    // Of a Licz, who loses some of its Trudne alone and not all of them.
+    const lone = forms.find(({ character }) => character.evolution === 'lich');
+    const chance = (riding) => faintChances({ character: { ...lone.character, ...(riding && { riding }) }, equipped: lone.equipped, areaId: placeOf(lone.character).id, hard: true, longest: 60 }, content)[60];
     const [plain, riding] = [chance(null), chance({ ...RIDING, damage: 0.3, taken: 0.3 })];
     assert.ok(riding < plain, `${riding} < ${plain}`);
   });
