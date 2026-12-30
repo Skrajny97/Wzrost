@@ -1,0 +1,15 @@
+{
+  "id": "gromorun-elder-attack-2",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-elder-fight.png",
+    "action": "a fierce attack with its horns like a fighting ram: it steps back and lowers its head deep, then throws its whole body forward to the right with both front legs off the ground and rams with its horns, lands on its front legs, and steps back to stand exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line; the small dark storm cloud with its violet lightning floats close above its back in every frame and keeps its shape and its size, never flying away, never growing; its big curled horns, its head, its body and its white scarf of wind keep their shape and colours, the dark outline the same in every frame, no white cloud, no explosion, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 1498000465,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}
