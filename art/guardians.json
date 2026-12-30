@@ -97,18 +97,15 @@
     },
     "szronostaj-young": {
       "start": "art/references/guardians/motion/szronostaj-young.png",
-      "action": "standing upright on its hind legs on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, small snowflakes drifting in front of it, the tail swaying gently, the icy antlers glimmering, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-107085404"
+      "action": "standing on the spot, seen from the side and facing right, breathing softly, the lifted front paw treading the air, the long white tail with the black tip swaying gently, the head tilting a little, the eye blinking once, the three other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "kwarcojez-young": {
       "start": "art/references/guardians/motion/kwarcojez-young.png",
-      "action": "a young hedgehog beast with pink and orange crystal spines hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the crystal spines keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
-      "run": "20261230T1800-1561501364"
+      "action": "standing on the spot, seen from the side and facing right, sniffing the air with its long raised snout, the head moving up and down a little, the short violet crystals on its back bristling and settling in a slow wave, the lifted front paw moving softly, the other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "falofoka-young": {
       "start": "art/references/guardians/motion/falofoka-young.png",
-      "action": "floating in place as if swimming, seen from the side and facing right, bobbing gently up and down, the big fish-like tail waving slowly, the front flippers paddling softly, water drops flying off the tail, the necklace swinging a little, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-2076271776"
+      "action": "sitting on its front flippers in place, seen from the side and facing right, breathing softly, the small green wave of its tail curling and foaming slowly, a few foam drops flying off, the collar of sea foam bubbling a little, the whiskers twitching, the eye blinking once, the flippers planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "zelazny-wilk-young": {
       "start": "art/references/guardians/motion/zelazny-wilk-young.png",
@@ -127,13 +124,11 @@
     },
     "olm-young": {
       "start": "art/references/guardians/motion/olm-young.png",
-      "action": "swimming in place, seen from the side and facing right, the long body and the tail waving softly like a ribbon in water, the orange gills waving, the small legs paddling gently, the blue marks on its side glowing brighter and dimmer, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-1196033472"
+      "action": "standing on the spot, seen from the side and facing right, breathing softly, the short red feathery gills waving like in water, the long tail with its fin swaying slowly like a ribbon, the lifted front foot moving softly, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, the other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "glazolak-young": {
       "start": "art/references/guardians/motion/glazolak-young.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal light in its joints growing brighter and dimmer, the stone plates shifting by a pixel with the breath, the stone tail swaying slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-265302602"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the grey stones drifting apart and together by a pixel, the teal light between them growing a little brighter and dimmer, the leaves of the small tree on its back trembling, the round teal eyes blinking once, the feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "gwiazdozwierz-young": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young.png",
