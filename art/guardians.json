@@ -433,6 +433,11 @@
     "paprorys-elder": {
       "start": "art/references/guardians/motion/paprorys-elder.png",
       "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the long cloak of ferns waving softly behind it, the red and gold flowers on its antlers and its tail glowing a little brighter and dimmer, tiny round golden fireflies drifting slowly around it, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "egg-13": {
+      "start": "art/references/guardians/motion/egg-13.png",
+      "action": "a hard glass egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not tilting; only the small flames on its top flickering and the orange flame deep inside it dancing and swaying slowly as if seen through dark glass; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "rock": true
     }
   }
 }
