@@ -36,7 +36,7 @@ export const levelOf = (name, level) => t('{name}, poziom {level}', { name, leve
 const costBack = (cost) => (cost ? ` (${Object.entries(cost).map(([id, amount]) => `${resourceName(id).toLowerCase()} ${formatNumber(amount)}`).join(', ')})` : '');
 
 // The higher levels of the same building that leave the queue with a build.
-const laterOnes = (later) =>
+export const laterOnes = (later) =>
   later.length > 0 &&
   t('Z kolejki wypadnie też to, co wymaga tego poziomu, z pełnym zwrotem kosztu: {levels}.', {
     levels: later.map((other) => t('poziom {level}', { level: other.level })).join(t(' i ')),
@@ -150,6 +150,19 @@ export function waitingNote(id) {
   );
 }
 
+// What a full queue says, the camp's and the Chata's alike, with the Dłuższa kolejka
+// budowy of the Sklep Systemu while the character has not bought it (cosmetics.js,
+// buySpace).
+export const queueFull = () => [
+  h('p', {
+    class: 'system-hint',
+    text: t('Naraz można mieć {builds}: trwającą i czekające w kolejce. Kolejna zmieści się, gdy któraś się skończy.', {
+      builds: countOf(state.character.camp.queueSize, 'budowę', 'budowy', 'budów'),
+    }),
+  }),
+  spaceRow('queue'),
+];
+
 // The level after those under way and waiting. With a build under way it
 // joins the queue, as long as there is room in it.
 // `begin(level)`: the words of the button that begins it in place of the camp's
@@ -217,16 +230,7 @@ export function nextLevel(building, begin = null) {
           playSound('build');
         }),
     }),
-    full &&
-      h('p', {
-        class: 'system-hint',
-        text: t('Naraz można mieć {builds}: trwającą i czekające w kolejce. Kolejna zmieści się, gdy któraś się skończy.', {
-          builds: countOf(state.character.camp.queueSize, 'budowę', 'budowy', 'budów'),
-        }),
-      }),
-    // The Dłuższa kolejka budowy of the Sklep Systemu, while the character
-    // has not bought it (cosmetics.js, buySpace).
-    full && spaceRow('queue'),
+    full && queueFull(),
     !full &&
       missing &&
       h('p', {

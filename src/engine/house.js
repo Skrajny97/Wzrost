@@ -20,6 +20,7 @@
  *   level: number,
  *   rooms: Record<string, number>,
  *   build: Build | null,
+ *   queue: Build[],
  *   looks: Record<string, string>,
  *   owned: Record<string, string[]>,
  *   wall: (string | null)[],
@@ -37,8 +38,8 @@
 
 /**
  * A house at `now` from what it keeps (`state`, null before it kept anything)
- * and the level the camp has for the whole of it: with the build whose time
- * has passed counted in.
+ * and the level the camp has for the whole of it: with the builds whose time
+ * has passed counted in, and the next of the queue under way.
  * @param {Partial<House> | null} state
  * @param {number} level
  * @param {number} now
@@ -46,11 +47,28 @@
  */
 export function houseFrom(state, level, now) {
   /** @type {House} */
-  const house = { rooms: {}, build: null, looks: {}, owned: {}, wall: [], guests: [], points: null, attic: null, gifts: [], ...state, level };
-  const { build } = house;
-  if (!build || build.endsAt > now) return house;
-  return { ...house, rooms: { ...house.rooms, [build.room]: build.level }, build: null };
+  const house = { rooms: {}, build: null, queue: [], looks: {}, owned: {}, wall: [], guests: [], points: null, attic: null, gifts: [], ...state, level };
+  const builds = buildsOf(house);
+  const done = builds.filter((build) => build.endsAt <= now);
+  if (done.length === 0) return house;
+  const rooms = { ...house.rooms };
+  for (const { room, level: raised } of done) rooms[room] = raised;
+  return { ...house, rooms, ...planned(builds.slice(done.length)) };
 }
+
+/**
+ * The builds of a house in their order: the one under way, then those that wait for it.
+ * @param {House} house
+ * @returns {Build[]}
+ */
+export const buildsOf = (house) => (house.build ? [house.build, ...house.queue] : []);
+
+/**
+ * The same builds as a house keeps them.
+ * @param {Build[]} builds
+ * @returns {{ build: Build | null, queue: Build[] }}
+ */
+const planned = (builds) => ({ build: builds[0] ?? null, queue: builds.slice(1) });
 
 /**
  * What a house keeps of itself.
@@ -117,41 +135,85 @@ export function roomCost(roomId, level, content) {
 export const roomMinutes = (level, content) => content.house.minutes[level - 2];
 
 /**
- * Why the next level of a room cannot be begun, or null. One room is raised at
- * a time, and none above the level of the whole house.
+ * The level a room will have once all its builds are done, those that wait too.
+ * @param {House} house
+ * @param {string} roomId
+ * @param {Content} content
+ * @returns {number}
+ */
+export const plannedRoom = (house, roomId, content) => Math.max(levelOf(house, roomId, content), ...buildsOf(house).filter((build) => build.room === roomId).map((build) => build.level));
+
+/**
+ * Why the next level of a room cannot be begun or put into the queue, or null. The
+ * queue holds `places` builds, the one under way among them, as many as the camp's
+ * (the author, 30.12.2026: „Potrzebna kolejka równa dostępnej budowy”), and none
+ * goes above the level of the whole house.
  * @param {House} house
  * @param {unknown} roomId
+ * @param {number} places
  * @param {Content} content
  * @returns {Block | null}
  */
-export function buildBlock(house, roomId, content) {
+export function buildBlock(house, roomId, places, content) {
   const room = roomOf(roomId, content);
   if (!room?.cost) return { code: 'invalid_room' };
-  const level = levelOf(house, room.id, content);
-  if (level < 1) return { code: 'no_room', level: room.from };
-  if (house.build) return { code: 'building' };
-  if (level >= topLevel(content)) return { code: 'max_level' };
-  return level >= house.level ? { code: 'house_level', level: level + 1 } : null;
+  if (levelOf(house, room.id, content) < 1) return { code: 'no_room', level: room.from };
+  const level = plannedRoom(house, room.id, content);
+  if (level >= topLevel(content)) return { code: level > levelOf(house, room.id, content) ? 'max_queued' : 'max_level' };
+  if (level >= house.level) return { code: 'house_level', level: level + 1 };
+  return buildsOf(house).length >= places ? { code: 'queue_full' } : null;
 }
 
 /**
- * The house with the next level of a room begun. What it cost is kept with it,
- * so calling it off gives back exactly that.
+ * The house with the next level of a room begun, or put after the last build of the
+ * queue. What it cost is kept with it, so calling it off gives back exactly that.
  * @param {House} house
  * @param {string} roomId
  * @param {number} now
  * @param {Content} content
- * @returns {House & { build: Build }}
+ * @returns {{ house: House, build: Build }}
  */
 export function beginBuild(house, roomId, now, content) {
-  const level = levelOf(house, roomId, content) + 1;
-  return { ...house, build: { room: roomId, level, startedAt: now, endsAt: now + roomMinutes(level, content) * 60000, cost: roomCost(roomId, level, content) } };
+  const builds = buildsOf(house);
+  const level = plannedRoom(house, roomId, content) + 1;
+  const startedAt = builds.at(-1)?.endsAt ?? now;
+  const build = { room: roomId, level, startedAt, endsAt: startedAt + roomMinutes(level, content) * 60000, cost: roomCost(roomId, level, content) };
+  return { house: { ...house, ...planned([...builds, build]) }, build };
+}
+
+/**
+ * The house without one of its builds, and without the higher levels of the same
+ * room after it, as they would skip one; the builds after them come so much sooner.
+ * `refund`: all that those called off cost. Null where there is no such build.
+ * @param {House} house
+ * @param {unknown} roomId
+ * @param {unknown} level
+ * @param {number} now
+ * @returns {{ house: House, refund: Cost } | null}
+ */
+export function buildCancelled(house, roomId, level, now) {
+  const builds = buildsOf(house);
+  if (!builds.some((build) => build.room === roomId && build.level === level)) return null;
+  const gone = builds.filter((build) => build.room === roomId && build.level >= Number(level));
+  /** @type {Cost} */
+  const refund = {};
+  for (const { cost } of gone) for (const [id, amount] of Object.entries(cost)) refund[id] = (refund[id] ?? 0) + amount;
+  let from = now;
+  const kept = builds
+    .filter((build) => !gone.includes(build))
+    .map((build) => {
+      // The one under way goes on as it was.
+      const moved = build.startedAt <= now ? build : { ...build, startedAt: from, endsAt: from + build.endsAt - build.startedAt };
+      from = moved.endsAt;
+      return moved;
+    });
+  return { house: { ...house, ...planned(kept) }, refund };
 }
 
 /**
  * The house with Punkty Czasu spent on the build under way, one a minute of what it
- * has left, at most `available` of them: it ends so much sooner, and its room is
- * raised at once when they pay for all of it.
+ * has left, at most `available` of them: it ends so much sooner, those that wait
+ * with it, and its room is raised at once when they pay for all of it.
  * @param {House & { build: Build }} house
  * @param {number} now
  * @param {number} available
@@ -163,8 +225,8 @@ export function buildSkipped(house, now, available) {
   const minutes = Math.ceil(left / 60000);
   const spent = Math.min(minutes, available);
   const sooner = spent === minutes ? left : spent * 60000;
-  const moved = { ...house, build: { ...build, startedAt: build.startedAt - sooner, endsAt: build.endsAt - sooner } };
-  return { spent, house: houseFrom(moved, house.level, now) };
+  const moved = buildsOf(house).map((one) => ({ ...one, startedAt: one.startedAt - sooner, endsAt: one.endsAt - sooner }));
+  return { spent, house: houseFrom({ ...house, ...planned(moved) }, house.level, now) };
 }
 
 /**

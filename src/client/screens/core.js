@@ -124,7 +124,7 @@ function traitList(artifact) {
 // poziomu wartości, a chętnie bym powymieniała wszystkie słabsze”).
 const rollShare = (artifact) => Math.round((artifact.roll ?? 0) * 100);
 const rollBar = (artifact, className = '') => h('span', { class: ['core-roll', className].filter(Boolean).join(' '), vars: { '--rarity': artifact.rarityColor, '--roll': `${rollShare(artifact)}%` }, 'aria-hidden': 'true' });
-const rollNote = (artifact) => h('div', { class: 'core-roll-note muted small' }, h('span', { text: t('Wylosowane wartości: {percent}% zakresu', { percent: rollShare(artifact) }) }), rollBar(artifact));
+const rollNote = (artifact) => h('div', { class: 'core-roll-note muted small' }, h('span', { text: t('Jakość: {percent}%', { percent: rollShare(artifact) }) }), rollBar(artifact));
 
 // Whether an Artefakt's numbers have the gem of the Rdzeń in them, where the
 // Rdzeń has one: those absorbed have, those of the Skrytka not yet (a

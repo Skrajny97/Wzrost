@@ -141,21 +141,58 @@ describe('the Chata, where HOUSE is on', () => {
     ]);
   });
 
-  test('a room is paid for once however fast it is tapped, beside the camp’s own builds, and nothing else is built in the house meanwhile', async () => {
-    await stand(ala, 3);
+  test('a room is paid for once however fast it is tapped, beside the camp’s own builds', async () => {
+    await stand(ala, 2);
     const cost = roomCost('main', 2, content);
     const taps = await Promise.all([1, 2, 3].map(() => send(ala, 'build', { room: 'main' })));
     assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409, 409]);
     assert.deepEqual(await held(ala), less(RICH, cost));
     const { house } = taps.find((one) => one.status === 200).data;
     assert.deepEqual(house.build, { room: 'main', level: 2, startedAt: NOON, endsAt: NOON + rules.minutes[0] * 60_000, cost });
-    assert.deepEqual(await code(send(ala, 'build', { room: 'main' })), [409, 'building']);
-    assert.deepEqual(await code(send(ala, 'build', { room: 'cellar' })), [409, 'building']);
+    assert.deepEqual(house.queue, []);
+    // Its next level is above the house's own.
+    assert.deepEqual(await code(send(ala, 'build', { room: 'main' })), [409, 'house_level']);
     for (const wrong of ['kitchen', 'garden', 7, undefined]) assert.deepEqual(await code(send(ala, 'build', { room: wrong })), [400, 'invalid_room']);
     // The camp's queue is its own, the house itself in it too.
     const camp = await inCamp(ala, 'build', { buildingId: 'house' });
     assert.equal(camp.status, 201, JSON.stringify(camp.data));
     assert.equal((await look(ala)).build.room, 'main');
+  });
+
+  // A moderator through the author, 30.12.2026: the rooms wait in a queue; the author:
+  // „Potrzebna kolejka równa dostępnej budowy (czyli jak ktoś sobie zwiekszy za punkty
+  // systemu to w chacie tez sie zwieksza z 3 do 5)”.
+  test('rooms wait in a queue as long as the camp’s, paid at once: three, and five with the Dłuższa kolejka budowy', async () => {
+    await stand(ala, TOP);
+    const build = (room, now = NOON) => send(ala, 'build', { room }, now);
+    for (const id of ['main', 'main', 'cellar']) assert.equal((await build(id)).status, 200, id);
+    const full = await build('hunter');
+    assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'queue_full', rules.texts.errors.queue_full]);
+    const costs = [roomCost('main', 2, content), roomCost('main', 3, content), roomCost('cellar', 2, content)];
+    assert.deepEqual(await held(ala), costs.reduce(less, RICH));
+    const [first, second] = rules.minutes.map((minutes) => minutes * 60_000);
+    const house = await look(ala);
+    assert.deepEqual([house.build, ...house.queue].map((one) => [one.room, one.level, one.startedAt, one.endsAt]), [
+      ['main', 2, NOON, NOON + first],
+      ['main', 3, NOON + first, NOON + first + second],
+      ['cellar', 2, NOON + first + second, NOON + 2 * first + second],
+    ]);
+    // What a room says is next is the level after those that wait.
+    assert.deepEqual([room(house, 'main').level, room(house, 'main').next.level, room(house, 'cellar').next.level], [1, 4, 3]);
+    // One that waits is called off with its cost, and the rest come sooner.
+    const off = await send(ala, 'cancel', { room: 'main', level: 3 });
+    assert.deepEqual([off.status, off.data.refund, off.data.house.queue.map((one) => [one.room, one.startedAt])], [200, roomCost('main', 3, content), [['cellar', NOON + first]]]);
+    assert.deepEqual(await held(ala), [costs[0], costs[2]].reduce(less, RICH));
+    assert.deepEqual(await code(send(ala, 'cancel', { room: 'main', level: 3 })), [409, 'not_queued']);
+    // Both finished while nobody looked; the Wystrój counted for each.
+    const done = await look(ala, NOON + 2 * first);
+    assert.deepEqual([room(done, 'main').level, room(done, 'cellar').level, done.build, done.queue, done.decor - house.decor], [2, 2, null, [], 2 * rules.decor.level]);
+    // With the camp's longer queue the Chata's is longer too.
+    await run('INSERT INTO queue_space (character_id, bought_at) VALUES (?, ?)', ala.id, NOON);
+    const later = NOON + 2 * first;
+    for (const id of ['main', 'main', 'cellar', 'cellar', 'hunter']) assert.equal((await build(id, later)).status, 200, id);
+    assert.deepEqual(await code(build('guest', later)), [409, 'queue_full']);
+    assert.equal((await look(ala, later)).queue.length, 4);
   });
 
   test('two requests at the same moment: one that read the house before the other changed it pays nothing', async () => {

@@ -25458,3 +25458,24 @@ Autor: „Lodowy Bóg ma niby w słabych stronach walki przeciw pojedynczym boss
 7. **Skutek na eksploracjach.** Drużyny z towarzyszem-Magiem na poziomach 50–99 przegrywały 4 na 100 wypraw, a inne 10. Teraz przegrywają około 11, czyli tyle co inne (`tools/draft-effects.mjs` na gałęzi roboczej, żywe postacie). Autor o tym wie.
 8. **Moc** zmierzona na nowo (`data/form-power.json`), każda ewolucja nadal ją wyraźnie podnosi.
 9. **Testy.** Zasady zostają: żadna ewolucja nie osłabia liczby umiejętności ani cechy (`test/evolution-ladder.test.js`), a przy każdej rośnie HP i siła ciosów. Nowe liczby dostały testy form, a cztery granice modeli przesunęły się nieznacznie, z uzasadnieniem przy każdej.
+
+## Chata: kolejka izb (30.12.2026, od 0.8.109)
+
+Autor, na prośbę moderatora, który musiał zaglądać do Chaty co godzinę: „Potrzebna kolejka równa dostępnej budowy (czyli jak ktoś sobie zwiekszy za punkty systemu to w chacie tez sie zwieksza z 3 do 5)”.
+
+1. **Kolejka izb** działa jak kolejka budowy w Obozie i jest od niej niezależna: razem z trwającą budową mieści 3 izby, a z Dłuższą kolejką budowy ze Sklepu Systemu 5 (`queueSizeOf`). Każda następna rusza, gdy skończy się poprzednia, i płaci się za nią od razu.
+2. **Ta sama izba** może czekać na kilka poziomów z rzędu, ale nie wyżej, niż jest cała Chata.
+3. **„Anuluj”** oddaje cały koszt i zabiera z kolejki także wyższe poziomy tej samej izby, a reszta rusza wcześniej. Punkty Czasu skracają trwającą budowę, więc wszystkie następne kończą się o tyle szybciej.
+4. **Na ekranie** pod Chatą stoi lista „Kolejka izb”, a przy izbie, która czeka, napis „w kolejce”.
+5. **Kod:** `buildBlock`, `beginBuild`, `buildCancelled`, `buildSkipped` i `houseFrom` w `src/engine/house.js`, `buildRoom` i `cancelBuild` w `src/server/house.js`, `src/client/screens/house.js`. Kolejka siedzi w stanie Chaty (`houses.state`), więc nie ma migracji. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.
+
+## „Jakość” na kartach przedmiotów i artefaktów (30.12.2026, od 0.8.109)
+
+Autor: „zmień nazwę wylosowana wartość z przedmiotu na coś bardziej zrozumiałego (…) to samo jest na Rdzeniu w artefaktach to tez mozna tam te sama nazwe nadac”. Z czterech nazw na stronie ocen wybrał „Jakość” (3865-A), a odrzucił „Jakość wykonania”, „Doskonałość” i „Blisko ideału”.
+
+1. Na karcie przedmiotu i na karcie artefaktu w Rdzeniu stoi teraz „Jakość: 71%”, po angielsku „Quality: 71%”. Liczba i pasek zostają te same: 100% to najlepszy wynik, jaki mógł wypaść.
+2. Wpis „Co nowego?” 0.8.109 wychodzi razem z wersją (migracja 0366), jako zwykły, z opisami wszystkich linii. Autor: „te wszystkie ogólne opisy każdej linii co sie zmienilo wrzuć tak jak mi opisałeś do Co nowego? i wraz ze zmiana nazwy na Jakość puść jako kolejne wdrożenie”. Dlatego treść wpisu może mieć teraz 6000 znaków zamiast 3000 (`limits.body` w `data/news.json`).
+
+## Listy gończe: po prostu „na wyprawach” (30.12.2026, od 0.8.109)
+
+Autor, po pytaniu gracza na czacie: „Trzeba usunąć dopisek wszędzie że stwory z listu gończego znajdą się tylko na normalnych wyprawach bo to mylące określenie. Po prostu na wyprawach”. Poszukiwany trafia się tak samo na zwykłych, Trudnych i Piekielnych wyprawach (nie ma go tylko na Szybkim Polowaniu i na wyprawie za jednym stworem z Bestiariusza), więc „zwykłej wyprawie” i „zwykłych wyprawach” znikły z opisu Tablicy i z listu w ręku (`wanted.texts` w `data/settlement.json`), a po angielsku „regular”.

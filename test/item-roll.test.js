@@ -59,7 +59,7 @@ describe("an item's draw", () => {
     const notes = lines.map((line) => line.find((node) => node.classList.contains('core-roll-note')));
     assert.deepEqual(notes.map((found) => found.length), lines.map((_, index) => (index === 0 ? 1 : 0)));
     const percent = Math.round(card.roll * 100);
-    assert.equal(notes[0][0].textContent, `Wylosowana wartość: ${percent}% zakresu`);
+    assert.equal(notes[0][0].textContent, `Jakość: ${percent}%`);
     assert.ok(lines[0].textContent.startsWith('Obrażenia: '));
     assert.equal(propertyLines({ ...card, roll: undefined })[0].find((node) => node.classList.contains('core-roll-note')).length, 0);
   });

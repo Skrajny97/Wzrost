@@ -136,8 +136,8 @@ test('how high in its range an Artefakt was drawn stands under its tile, on its 
   await open();
   const shares = (root, className) => root.find((node) => node.classList.contains(className)).map((node) => node.style.getPropertyValue('--roll'));
   assert.deepEqual(shares(stash(), 'core-roll'), ['72%', '0%']);
-  assert.deepEqual(texts(await sheetOf(0, 'core-tile'), 'core-roll-note'), ['Wylosowane wartości: 72% zakresu']);
+  assert.deepEqual(texts(await sheetOf(0, 'core-tile'), 'core-roll-note'), ['Jakość: 72%']);
   assert.deepEqual(shares(holder, 'core-socket-roll'), ['34%']);
   const sheet = await sheetOf(0);
-  assert.deepEqual(texts(sheet, 'core-roll-note'), ['Wylosowane wartości: 34% zakresu']);
+  assert.deepEqual(texts(sheet, 'core-roll-note'), ['Jakość: 34%']);
 });
