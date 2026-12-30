@@ -67892,6 +67892,44 @@ a.board-place:active > .board-place-name {
   image-rendering: pixelated;
 }
 
+/* A drawing in motion: the nine frames of its sheet played there and back. */
+.keeper-moving {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * var(--z));
+  height: calc(var(--h) * var(--z));
+  margin-left: calc(var(--w) * var(--z) / -2);
+  background: var(--sheet) 0 0 / calc(var(--w) * var(--z) * 9) calc(var(--h) * var(--z)) no-repeat;
+  image-rendering: pixelated;
+  animation: keeper-moving 1.5s steps(9, jump-none) infinite alternate;
+}
+
+@keyframes keeper-moving {
+  to {
+    background-position: calc(var(--w) * var(--z) * -8) 0;
+  }
+}
+
+/* Eight of them round and round: the ninth is the first again. */
+.keeper-moving--round {
+  animation: keeper-moving-round 1.2s steps(8) infinite;
+}
+
+@keyframes keeper-moving-round {
+  to {
+    background-position: calc(var(--w) * var(--z) * -8) 0;
+  }
+}
+
+.keeper-home--rage .keeper-moving {
+  animation-duration: 0.8s;
+}
+
+.calm .keeper-moving {
+  animation: none;
+}
+
 .keeper-home .keeper-beast {
   bottom: calc(9 * var(--z));
 }
@@ -67936,6 +67974,15 @@ a.board-place:active > .board-place-name {
   z-index: 1;
 }
 
+/* The campfire in front of the nest, to its left. */
+.keeper-home .keeper-fire {
+  z-index: 1;
+  bottom: calc(6 * var(--z));
+  left: max(4px, calc(50% - 88 * var(--z)));
+  margin-left: 0;
+  animation-duration: 0.9s;
+}
+
 .keeper-home--nest::after {
   content: none;
 }
@@ -67944,14 +67991,25 @@ a.board-place:active > .board-place-name {
   height: calc(176 * var(--z));
 }
 
-.keeper-wish {
+/* Its name in the left corner of its home and its thought in the right one;
+   beside a long name the thought goes below. */
+.keeper-top {
   position: absolute;
   z-index: 2;
-  top: 10px;
-  right: 10px;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.keeper-wish {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
   padding: 4px 10px 4px 6px;
   border: 1px solid #7c6a48;
   border-radius: 14px 14px 4px 14px;
@@ -67969,12 +68027,18 @@ a.board-place:active > .board-place-name {
   margin: 0;
 }
 
-/* Its name and how it feels, in the corner of its home. */
+@media (max-width: 340px) {
+  .keeper-home .keeper-wish img {
+    display: none;
+  }
+
+  .keeper-wish {
+    padding-left: 10px;
+  }
+}
+
+/* Its name and how it feels. */
 .keeper-plate {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  left: 8px;
   padding: 4px 10px 5px;
   border-radius: 4px;
   background: rgba(13, 17, 12, 0.72);
@@ -68354,10 +68418,10 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-field .keeper-fighter-art {
+  --z: var(--fight);
+
   position: static;
   display: block;
-  width: calc(var(--w) * var(--fight));
-  height: calc(var(--h) * var(--fight));
   margin: 0;
 }
 

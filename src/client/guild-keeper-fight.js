@@ -5,7 +5,7 @@
 
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
-import { keeperMeter, keeperPicture, keeperPixels } from './guild-keeper.js';
+import { keeperMeter, keeperMoving, keeperPicture, keeperPixels } from './guild-keeper.js';
 import { t } from './i18n.js';
 import { afterSheet, openSheet } from './ui.js';
 
@@ -15,7 +15,7 @@ const SHOWN = 3;
 export function openKeeperFight(fight, texts) {
   const { sides, turns, won } = fight;
   const bars = sides.map((side) => keeperMeter(100, 'keeper-meter--hp', side.name));
-  const beasts = sides.map((side, index) => h('span', { class: `keeper-fighter${index ? ' keeper-fighter--other' : ''}` }, keeperPicture(side.art, 'keeper-fighter-art', side.size)));
+  const beasts = sides.map((side, index) => h('span', { class: `keeper-fighter${index ? ' keeper-fighter--other' : ''}` }, keeperMoving(side, 'keeper-fighter-art')));
   const lines = h('ol', { class: 'keeper-lines', 'aria-live': 'polite' });
   const end = h('p', { class: 'keeper-bonus', hidden: true, text: won ? texts.weekWon : texts.weekLost });
   const skip = h('button', { type: 'button', class: 'button button--world button--small', text: t('Pomiń'), onClick: () => finish() });

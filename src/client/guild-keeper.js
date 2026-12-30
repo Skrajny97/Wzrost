@@ -16,6 +16,7 @@ import { formatNumber } from './format.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { openKeeperFight } from './guild-keeper-fight.js';
 import { t } from './i18n.js';
+import { sheetUrl } from './scenes.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
 
@@ -33,12 +34,24 @@ const art = (name) => `/art/keeper/${name}.png`;
 export const keeperPicture = (name, className, size) =>
   h('img', { class: className, src: art(name), alt: '', width: size[0], height: size[1], draggable: 'false', vars: { '--w': String(size[0]), '--h': String(size[1]) } });
 
+// A drawing in motion ({ art, size, round }): nine frames of `size` side by side in one
+// file, played there and back, or round and round when the ninth is the first again
+// (styles.css, .keeper-moving).
+export function keeperMoving(drawing, className) {
+  const [width, height] = drawing.size;
+  const sheet = sheetUrl(`art/keeper/${drawing.art}.png`, { frames: 9, width, height });
+  return h('span', { class: `keeper-moving${drawing.round ? ' keeper-moving--round' : ''} ${className}`, vars: { '--sheet': `url("${sheet}")`, '--w': String(width), '--h': String(height) } });
+}
+
 export const keeperMeter = (value, className, name) =>
   h(
     'span',
     { class: `keeper-meter ${className}`, role: 'meter', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(value)) },
     h('span', { class: 'keeper-meter-fill', vars: { '--part': `${value}%` } }),
   );
+
+// A frame of the campfire by the nest.
+const FIRE = [50, 66];
 
 // The sizes of the drawings' pixels: each takes a whole number of the screen's.
 export function keeperPixels() {
@@ -96,6 +109,12 @@ export function mountGuildKeeper(container) {
 
   // --- The home -----------------------------------------------------------------
 
+  // The fire by the nest burns as warm as the egg is; once it grows cold only embers are left.
+  const fireOf = (needs) => {
+    const { value, low } = needs.find((need) => need.id === 'warm');
+    return low ? 'embers' : value < 60 ? 'low' : 'high';
+  };
+
   function homePart() {
     const { keeper, needs } = view;
     const egg = keeper.stage === 'egg';
@@ -105,10 +124,15 @@ export function mountGuildKeeper(container) {
       'div',
       { class: `keeper-home keeper-home--${keeper.mood.id}${egg ? ' keeper-home--nest' : ''}`, role: 'img', 'aria-label': [keeper.name, keeper.look, keeper.mood.text].join(', ') },
       keeperPicture(egg ? 'nest-yard' : 'lair', 'keeper-back', [320, 176]),
-      !away && keeperPicture(keeper.art, `keeper-beast${egg ? ' keeper-beast--nested' : ''}`, keeper.size),
+      !away && keeperMoving(keeper, `keeper-beast${egg ? ' keeper-beast--nested' : ''}`),
       egg && keeperPicture('nest', 'keeper-nest', [320, 176]),
-      wish && needs.some((need) => need.id === wish.need) && h('span', { class: 'keeper-wish' }, keeperPicture(`care-${wish.need === 'company' ? 'play' : wish.need}`, 'keeper-wish-art', [32, 32]), h('span', { class: 'keeper-wish-text', text: wish.text })),
-      h('div', { class: `keeper-plate keeper-plate--${keeper.mood.id}` }, h('h2', { class: 'keeper-name', text: keeper.name }), h('p', { class: 'keeper-mood', text: keeper.mood.text })),
+      egg && keeperMoving({ art: `fire-${fireOf(needs)}`, size: FIRE, round: true }, 'keeper-fire'),
+      h(
+        'div',
+        { class: 'keeper-top' },
+        h('div', { class: `keeper-plate keeper-plate--${keeper.mood.id}` }, h('h2', { class: 'keeper-name', text: keeper.name }), h('p', { class: 'keeper-mood', text: keeper.mood.text })),
+        wish && needs.some((need) => need.id === wish.need) && h('span', { class: 'keeper-wish' }, keeperPicture(`care-${wish.need === 'company' ? 'play' : wish.need}`, 'keeper-wish-art', [32, 32]), h('span', { class: 'keeper-wish-text', text: wish.text })),
+      ),
     );
   }
 

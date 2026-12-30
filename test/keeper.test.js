@@ -209,6 +209,19 @@ test('the pairs of a week: the nearest in strength, not the same as the week bef
   assert.deepEqual(plain(keeperPairs(guilds.slice(0, 2), first, 'c')), [[1, 2]], 'only two guilds meet every week');
 });
 
+test('every drawing of an Opiekun is a strip of nine frames, each as large as the data says', () => {
+  const drawn = (name) => {
+    const png = readFileSync(new URL(`../src/client/art/keeper/${name}.png`, import.meta.url));
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+  for (const { id, egg, sizes, round } of keeper.kinds) {
+    for (const [stage, [width, height]] of Object.entries(sizes)) assert.deepEqual(drawn(stage === 'egg' ? egg : `${id}-${stage}`), [width * 9, height], `${id}: ${stage}`);
+    assert.deepEqual(round.filter((stage) => !sizes[stage]), [], id);
+  }
+  // The campfire by the nest (src/client/guild-keeper.js, FIRE).
+  for (const fire of ['high', 'low', 'embers']) assert.deepEqual(drawn(`fire-${fire}`), [50 * 9, 66], fire);
+});
+
 test('an Opiekun lacking something or in a rage fights weaker', () => {
   const whole = { kind: 'olm', name: 'Olm', stage: 'adult', path: { strength: 1 }, needs: { food: 90, play: 90 }, rageAt: null };
   const power = (over) => {
