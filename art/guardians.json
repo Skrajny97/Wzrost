@@ -320,6 +320,14 @@
     "fire-down": {
       "start": "art/references/guardians/motion/campfire.png",
       "action": "a small campfire burning down step by step, the flames getting lower and lower in every frame until only tiny low flames are left, and in the last frames no flames at all, only red glowing embers on the blackened logs and a thin wisp of grey smoke, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame"
+    },
+    "fire-low": {
+      "start": "art/references/guardians/motion/fire-low.png",
+      "action": "a small campfire with low flames, the small orange and yellow flames flickering gently between the logs and staying low in every frame, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began"
+    },
+    "fire-embers": {
+      "start": "art/references/guardians/motion/fire-embers.png",
+      "action": "a campfire that has almost gone out, one tiny weak flame flickering between the logs and staying tiny in every frame, red embers glowing softly under the logs, a thin wisp of grey smoke rising slowly and winding, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began"
     }
   }
 }
