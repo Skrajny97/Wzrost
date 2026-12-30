@@ -1,0 +1,19 @@
+{
+  "id": "gwiazdozwierz-baby",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tiny newborn creature just out of its egg, very cute, a big head and a small body: a tiny star cub, a round fluffy dark-blue kitten-like body with a few white star freckles, huge shiny silver-white eyes, a tail ending with one small yellow star, a little crescent moon on its forehead, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/gwiazdozwierz.png",
+      "usage": "the same kind of creature when it is grown up: keep its kind, its material and its colours, but draw a tiny newborn with a big head and huge eyes"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "gwiazdozwierz-egg",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, the egg is large, about 100 pixels tall and 80 pixels wide, with only a thin even empty margin around it, its rounded top and its rounded bottom fully visible and not cut off, made of deep night-blue glass full of tiny stars, a small spiral galaxy turning inside, thin golden lines joining the stars on its surface, stardust around its bottom, the egg alone, no nest, no ground, no shadow, no background, no text, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
