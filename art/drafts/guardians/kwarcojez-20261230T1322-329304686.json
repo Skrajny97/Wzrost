@@ -1,0 +1,14 @@
+{
+  "id": "kwarcojez",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian hedgehog as big as a bear, dark slate-grey fur, its whole back bristling with long sharp glowing violet and rose quartz crystal spikes that shine from inside, a pointed snout, small bright violet eyes, strong front paws with crystal claws, smaller crystals growing on its forehead like a crown, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

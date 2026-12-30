@@ -1,0 +1,14 @@
+{
+  "id": "falofoka",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian seal of the Baltic sea, a giant grey spotted seal with a powerful chest raised high on its front flippers, a mane made of a crashing green-blue sea wave with white foam, a crown of red coral and drops of amber, its back and tail turn into one big curling wave, glowing sea-green eyes, long white whiskers, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

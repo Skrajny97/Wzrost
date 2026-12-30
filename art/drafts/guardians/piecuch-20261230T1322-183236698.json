@@ -1,0 +1,14 @@
+{
+  "id": "piecuch",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian beast, a huge shaggy dark brown animal like a bear crossed with a badger, with an old Slavic tiled stove grown into the side of its belly: white tiles painted with cobalt blue flowers around an arched iron stove door with a blazing fire behind it, two short copper chimneys rising from its shoulders with a little smoke, glowing ember streaks in its fur, small round ears, sleepy kind amber eyes, heavy paws, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
