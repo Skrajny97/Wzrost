@@ -1,0 +1,14 @@
+{
+  "id": "lair-yard",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, flat front view, the open yard of a guild's guardian beast inside an old slavic wooden stronghold in the evening: in the back a straight palisade of pointed logs with two small watchtowers with shingle roofs at the far left and the far right, above it a calm dark teal evening sky with the first few stars and dark spruce tops, in front of the palisade a very wide low round nest of branches and golden straw, along the whole bottom a wide strip of flat trodden earth with a little grass, on the far left a small camp fire in a ring of stones and a stone feeding trough, on the far right a big worn leather ball, a gnawed log and a wooden training post, two warm lanterns on poles near the sides, the whole middle of the picture empty and calm so that a big beast can stand there, no animals, no people, no figures, muted calm dark colours, soft warm light, fine crisp pixel art with small pixels, no text, no signs, no letters, no border, no frame",
+  "style": "src/client/art/den/scene.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lair-barn",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, flat front view, the home of a guild's guardian beast in an old slavic stronghold at dusk: one big open timber shelter like a giant stable fills the whole picture, heavy round log posts at both sides and a long beam with simple folk carving along the top, the edge of a thatched roof above it, a back wall of dark old planks, deep soft golden straw heaped low along the back wall like the bed of a giant, in front a wide strip of flat trodden brown earth along the whole bottom of the picture, on the far left a long low stone feeding trough and a wooden bucket, on the far right a big worn leather ball, a gnawed log and a wooden training post, two warm lanterns hanging from the beam near the sides, two small plain red banners, the whole middle of the picture empty and calm so that a big beast can stand there, no animals, no people, no figures, muted calm dark colours, soft warm light, fine crisp pixel art with small pixels, no text, no signs, no letters, no border, no frame",
+  "style": "src/client/art/den/scene.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "care-food",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round wooden bowl full of food: a whole roasted fish, a red apple and a piece of dark bread, single inventory item icon, bold readable shape, few big simple forms, a crisp dark outline, natural warm colours, readable at a tiny size, the item alone, no hands, no ground, no background, no letters, no text",
+  "style": "src/client/art/icons/rally-horn.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
