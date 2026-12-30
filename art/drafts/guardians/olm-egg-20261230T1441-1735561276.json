@@ -1,0 +1,14 @@
+{
+  "id": "olm-egg",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, about 95 pixels tall and 72 pixels wide, with an empty margin on every side, its rounded top, its rounded bottom and both sides fully visible and not cut off, like one giant cave pearl, a smooth opaque milky pink and white shell with a soft shine, two rows of small glowing blue dots running down it, a crown of soft feathery crimson gill fronds growing around its top, a few clear drops of cave water on it, the shell closed and nothing seen inside, the egg alone, no nest, no ground, no shadow, no background, no text, no signs, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
