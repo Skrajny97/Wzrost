@@ -272,8 +272,9 @@ export function keeperBonus(keeper, content) {
 
 // The adventure of the Opiekun's window of `slotHours` hours that `now` lies
 // in, drawn by its seed and the window: { id, startsAt, endsAt, slot }, or null
-// in a window with none and before its hour. `midnight`: the Polish midnight the
-// day's windows are counted from.
+// in a window with none and before its hour. None while it is hungry or rages: one
+// that ran off comes back by itself then, so it can always be fed. `midnight`: the
+// Polish midnight the day's windows are counted from.
 /**
  * @param {Keeper} keeper
  * @param {number} now
@@ -282,6 +283,7 @@ export function keeperBonus(keeper, content) {
  * @returns {{ id: string, slot: string, startsAt: number, endsAt: number } | null}
  */
 export function keeperEvent(keeper, now, midnight, content) {
+  if ((keeper.hungryAt ?? null) !== null || (keeper.rageAt ?? null) !== null) return null;
   const { slotHours, chance, list } = keeperRules(content).events;
   const length = slotHours * HOUR;
   const from = midnight + Math.floor((now - midnight) / length) * length;

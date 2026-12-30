@@ -67,13 +67,20 @@ describe('the Opiekun Grodu through the API', () => {
     const row = (await all('SELECT * FROM guild_keepers ORDER BY guild_id'))[0];
     return { ...row, state: JSON.parse(row.state) };
   };
+  // A seed whose Opiekun does not run off in the ten days after `clock`: one away can
+  // be neither fed nor tended, so nothing is left to chance.
+  const tame = () => {
+    const windows = Array.from({ length: 60 }, (_, turn) => clock + turn * 4 * HOUR).map((now) => [now, questPeriod('daily', now, content).startsAt]);
+    const runs = (seed) => ['young', 'adult', 'elder'].some((stage) => windows.some(([now, midnight]) => keeperEvent({ seed, stage }, now, midnight, content)?.id === 'runaway'));
+    for (let turn = 0; ; turn += 1) if (!runs(`tame${turn}`)) return `tame${turn}`;
+  };
   // The guild's Opiekun put in a form with all its needs at `value`, as if tended
   // at `clock`.
   async function beast(stage, value = 100, over = {}) {
     await view();
     const row = await rowOf();
     const needs = Object.fromEntries(keeperNeeds(stage, content).map((need) => [need.id, value]));
-    const state = { ...row.state, stage, at: clock, stageAt: clock, needs, growth: 0, hungryAt: null, rageAt: null, ...over };
+    const state = { ...row.state, seed: tame(), stage, at: clock, stageAt: clock, needs, growth: 0, hungryAt: null, rageAt: null, ...over };
     await run('UPDATE guild_keepers SET state = ?, kind = ?, due_at = NULL, event_done = NULL', JSON.stringify(state), state.kind);
     return state;
   }
@@ -191,6 +198,9 @@ describe('the Opiekun Grodu through the API', () => {
   test('left alone the egg hatches within a week, then hunger, a rage with its toll, and it leaves', async () => {
     await here();
     await view();
+    clock = monday + rules.stages[0].latest * HOUR;
+    await run("UPDATE guild_keepers SET state = json_set(state, '$.seed', ?)", tame());
+    clock = monday;
     const { kind } = await rowOf();
     await cron(monday + rules.stages[0].latest * HOUR + 30000);
     let row = await rowOf();

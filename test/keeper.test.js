@@ -177,6 +177,7 @@ test('its adventures fit its form, come once a window and not in all of them', (
   const [first] = events.filter(Boolean);
   assert.equal(keeperEvent(beast('baby'), first.startsAt - 1, midnight, content), null, 'not before its hour');
   assert.deepEqual(keeperEvent(beast('baby'), first.startsAt, midnight, content), first);
+  for (const state of [{ hungryAt: T0 }, { rageAt: T0 }]) assert.equal(keeperEvent({ ...beast('baby'), ...state }, first.startsAt, midnight, content), null, 'none while it is hungry or rages');
 });
 
 test("the Sunday's fight: equal kinds are equal, and the guild that fights more wins", () => {
