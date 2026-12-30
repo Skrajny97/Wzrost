@@ -441,6 +441,23 @@ function measured({ fighter, index, form, classLevel, variant }) {
     found.terrorLog = Math.log(Math.max(1, attack('terror', [])));
     found.crewLog = Math.log(Math.max(1, attack('crew', companions)));
   }
+  // The same character as the form before this one, in the same places (the
+  // author, 30.12.2026: „pamiętaj ze kazda kolejna forma musi być silniejsza
+  // też”): how many floors higher the new one climbs (`upSolo`, `upParty`),
+  // how many steps of a tenth stronger creatures it stands (`upTeam`,
+  // `upEcho`) and how much more it takes from the bosses and the Postrach
+  // (`upBoss`, `upCrew`, as logs); the duels won against it are `prev`.
+  if (places?.includes('steps') && past) {
+    const terror = terrorOf(one, classLevel);
+    const hits = (of, tag, with_) => Math.log(Math.max(1, again((time) => engine.worldBossFight({ character: of.character, equipped: of.equipped, name: 'x', companions: with_, boss: terror, seed: `${SALT}${tag}:${index}:${time}` }, content).damage)));
+    const beasts = (of) => Math.log(Math.max(1, bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: of.character, equipped: of.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: of.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0)));
+    found.upSolo = again((time) => climb(one, `${index}:${time}`, []) - climb(past, `${index}:${time}`, []));
+    found.upParty = again((time) => climb(one, `${index}:${time}`, mates) - climb(past, `${index}:${time}`, mates));
+    found.upTeam = again((time) => hardest(one, `team:${index}:${time}`, companions) - hardest(past, `team:${index}:${time}`, companions));
+    found.upEcho = again((time) => hardest(one, `echo:${index}:${time}`, [], mates) - hardest(past, `echo:${index}:${time}`, [], mates));
+    found.upBoss = beasts(one) - beasts(past);
+    found.upCrew = hits(one, 'crew', companions) - hits(past, 'crew', companions);
+  }
   const judge = judged / (rivals.length * seeds * 2);
   const moves = fights > 0 ? turns / fights : 0;
   // Its duels told move by move: against its copy, and against every rival once.
