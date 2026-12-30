@@ -79,7 +79,7 @@ if (!isMainThread) {
       return lost / times;
     };
     const area = game.areasById[job.area];
-    const found = { index, level: character.level, with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6, 'went') : null, hard: job.hard, top: {} };
+    const found = { index, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6, 'went') : null, hard: job.hard, top: {} };
     if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6, `top:${name}`);
     const band = engine.worldBossBand(character.level, character.classLevel, game);
     if (band && character.level >= 15) {
@@ -136,6 +136,20 @@ async function main() {
     const went = own.filter(([one]) => one.went !== null);
     const cells = DIFFS.map(([name]) => { const list = own.filter(([one]) => name in one.top); return `${name} ${pct(mean(list.map(([one]) => one.top[name])))} → ${pct(mean(list.map(([, two]) => two.top[name])))}`; });
     console.log(`${from}-${to}: n=${own.length}, z towarzyszami ${pct(mean(own.map(([one]) => (one.with > 0 ? 1 : 0))))}; ich własna ostatnia wyprawa ${pct(mean(went.map(([one]) => one.went)))} → ${pct(mean(went.map(([, two]) => two.went)))}; najwyższe miejsce, 4 godziny: ${cells.join(', ')}`);
+  }
+  // Whom it changes: by the class of the character, and by a class among
+  // its companions (groups of at least 8, a trip counted under each class it takes along).
+  for (const [from, to] of [[15, 49], [50, 99], [100, 249]]) {
+    const own = game.map((one, at) => [one, draft[at]]).filter(([one]) => one.level >= from && one.level <= to);
+    const line = (name, list) => {
+      if (list.length < 8) return;
+      const went = list.filter(([one]) => one.went !== null);
+      const cell = (kind) => { const has = list.filter(([one]) => kind in one.top); return `${kind} ${pct(mean(has.map(([one]) => one.top[kind])))} → ${pct(mean(has.map(([, two]) => two.top[kind])))}`; };
+      console.log(`${from}-${to}: ${name} n=${list.length}: własna ${pct(mean(went.map(([one]) => one.went)))} → ${pct(mean(went.map(([, two]) => two.went)))}, ${cell('Trudna')}, ${cell('Piekielna')}`);
+    };
+    for (const id of new Set(own.map(([one]) => one.classId))) line(`klasa ${id}`, own.filter(([one]) => one.classId === id));
+    for (const id of new Set(own.flatMap(([one]) => one.company))) line(`z towarzyszem ${id}`, own.filter(([one]) => one.company.includes(id)));
+    line('bez zmian w składzie', own.filter(([one]) => one.with === 0));
   }
   console.log('== atak na Postrach: średnio przy poziomie, gra → szkic, i ile liczy tabela');
   for (let from = 15; from <= 500; from += 25) {
