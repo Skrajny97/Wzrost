@@ -1,0 +1,15 @@
+{
+  "id": "krajkowaz-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-baby.png",
+    "action": "sitting in its broken eggshell, seen from the side and facing right, the head nodding very slightly, the small tongue flicking out once, the eye blinking once, the red ribbon on its neck trembling, the round piece of eggshell staying on the head like a cap and keeping exactly the same round shape in every frame, the big eggshell not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 760427793,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

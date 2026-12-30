@@ -1,0 +1,15 @@
+{
+  "id": "jantar-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-baby.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing softly, the round yellow belly swelling and sinking by a pixel, the tail with the amber bead wagging gently, the head tilting a tiny bit, the big eye blinking once, the small hands and the feet staying where they are, no flash and no change of light at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1896478389,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

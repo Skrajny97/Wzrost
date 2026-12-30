@@ -1,0 +1,15 @@
+{
+  "id": "egg-02",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/egg-02.png",
+    "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the red tassels of the sash swinging a little, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 404496467,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

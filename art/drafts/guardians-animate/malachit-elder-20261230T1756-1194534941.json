@@ -1,0 +1,15 @@
+{
+  "id": "malachit-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/malachit-elder.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the green crystals on its back glimmering one after another, the copper chains and pendants on the chest swinging gently, the golden veins in the skin glowing brighter and dimmer, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1194534941,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}

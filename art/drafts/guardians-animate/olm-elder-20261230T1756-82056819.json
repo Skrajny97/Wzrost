@@ -1,0 +1,15 @@
+{
+  "id": "olm-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-elder.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red wings spreading and folding a little, the feathery gills and the long whiskers waving softly like in water, the tail swaying, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 82056819,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}

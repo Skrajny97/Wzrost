@@ -1,0 +1,15 @@
+{
+  "id": "zelazny-wilk-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-elder.png",
+    "action": "standing still in place, seen from the side and facing right, breathing heavily, molten metal dripping slowly from the jaws and the chest, the fire in the chest growing brighter and dimmer like blown coals, the swords on its back rising and settling a little, the chains swinging, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1466530522,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}
