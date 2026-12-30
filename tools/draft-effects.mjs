@@ -121,41 +121,33 @@ async function main() {
     }
   }
   const plan = JSON.parse(readFileSync(new URL('form-fit-choice.json', import.meta.url), 'utf8'));
-  const sets = [['gra', null], ['szkic', plan.variants[0].set]];
-  const runs = await Promise.all(sets.map(async ([name, set]) => [name, (await Promise.all([0, 1].map((turn) => new Promise((done, failed) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { jobs, set, of: 2, turn } });
+  const sets = [['gra', null], ...plan.variants.filter((one) => one.set).map((one) => [one.name, one.set])];
+  const runs = await Promise.all(sets.map(async ([name, set]) => [name, (await Promise.all([0].map((turn) => new Promise((done, failed) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: { jobs, set, of: 1, turn } });
     worker.on('message', done); worker.on('error', failed);
   })))).flat().sort((a, b) => a.index - b.index)]));
-  const [[, game], [, draft]] = runs;
+  const game = runs[0][1];
+  // Every one's own answers under each set of numbers, in the plan's order.
+  const all = (list) => list.map((_, at) => at);
   const mean = (list) => list.reduce((sum, one) => sum + one, 0) / Math.max(1, list.length);
   const pct = (value) => `${(100 * value).toFixed(0)}%`;
-  console.log(`== eksploracje: ${jobs.length} postaci z towarzyszami albo samotnie, gra → szkic, przegrane`);
-  for (const [from, to] of [[15, 49], [50, 99], [100, 149], [150, 199], [200, 249], [250, 999]]) {
-    const own = game.map((one, at) => [one, draft[at]]).filter(([one]) => one.level >= from && one.level <= to);
-    if (own.length < (from >= 200 ? 5 : 8)) { console.log(`${from}-${to}: za mało postaci`); continue; }
-    const went = own.filter(([one]) => one.went !== null);
-    const cells = DIFFS.map(([name]) => { const list = own.filter(([one]) => name in one.top); return `${name} ${pct(mean(list.map(([one]) => one.top[name])))} → ${pct(mean(list.map(([, two]) => two.top[name])))}`; });
-    console.log(`${from}-${to}: n=${own.length}, z towarzyszami ${pct(mean(own.map(([one]) => (one.with > 0 ? 1 : 0))))}; ich własna ostatnia wyprawa ${pct(mean(went.map(([one]) => one.went)))} → ${pct(mean(went.map(([, two]) => two.went)))}; najwyższe miejsce, 4 godziny: ${cells.join(', ')}`);
-  }
-  // Whom it changes: by the class of the character, and by a class among
-  // its companions (groups of at least 8, a trip counted under each class it takes along).
+  console.log(`== eksploracje: ${jobs.length} postaci z towarzyszami albo samotnie, przegrane: ${runs.map(([name]) => name).join(' → ')}`);
+  const own = (from, to, keep = () => true) => game.map((one, at) => at).filter((at) => game[at].level >= from && game[at].level <= to && keep(game[at]));
+  const shares = (list, of) => runs.map(([, rows]) => { const has = list.map((at) => of(rows[at])).filter((value) => value !== null && value !== undefined); return pct(mean(has)); }).join(' → ');
+  const line = (name, list, least = 8) => {
+    if (list.length < least) return;
+    console.log(`${name} n=${list.length}: własna ostatnia ${shares(list, (one) => one.went)}; najwyższe miejsce, 4 godziny: ${DIFFS.map(([kind]) => `${kind} ${shares(list, (one) => one.top[kind])}`).join(', ')}`);
+  };
+  for (const [from, to] of [[15, 49], [50, 99], [100, 149], [150, 199], [200, 249], [250, 999]]) line(`${from}-${to}:`, own(from, to), from >= 200 ? 5 : 8);
+  // Whom it changes: by a class among its companions (a trip counted under each class it takes along).
   for (const [from, to] of [[15, 49], [50, 99], [100, 249]]) {
-    const own = game.map((one, at) => [one, draft[at]]).filter(([one]) => one.level >= from && one.level <= to);
-    const line = (name, list) => {
-      if (list.length < 8) return;
-      const went = list.filter(([one]) => one.went !== null);
-      const cell = (kind) => { const has = list.filter(([one]) => kind in one.top); return `${kind} ${pct(mean(has.map(([one]) => one.top[kind])))} → ${pct(mean(has.map(([, two]) => two.top[kind])))}`; };
-      console.log(`${from}-${to}: ${name} n=${list.length}: własna ${pct(mean(went.map(([one]) => one.went)))} → ${pct(mean(went.map(([, two]) => two.went)))}, ${cell('Trudna')}, ${cell('Piekielna')}`);
-    };
-    for (const id of new Set(own.map(([one]) => one.classId))) line(`klasa ${id}`, own.filter(([one]) => one.classId === id));
-    for (const id of new Set(own.flatMap(([one]) => one.company))) line(`z towarzyszem ${id}`, own.filter(([one]) => one.company.includes(id)));
-    line('bez zmian w składzie', own.filter(([one]) => one.with === 0));
+    for (const id of new Set(own(from, to).flatMap((at) => game[at].company))) line(`${from}-${to}: z towarzyszem ${id}`, own(from, to, (one) => one.company.includes(id)));
+    line(`${from}-${to}: z towarzyszami bez maga`, own(from, to, (one) => one.with > 0 && !one.company.includes('mage')));
   }
-  console.log('== atak na Postrach: średnio przy poziomie, gra → szkic, i ile liczy tabela');
+  console.log('== atak na Postrach: średnio przy poziomie, i ile razy więcej, niż liczy tabela');
   for (let from = 15; from <= 500; from += 25) {
-    const own = game.map((one, at) => [one.boss, draft[at].boss]).filter(([one]) => one && one.level >= from && one.level < from + 25);
-    if (own.length < 3) continue;
-    const at = mean(own.map(([one]) => one.level));
-    console.log(`${from}-${from + 24}: n=${own.length} poziom ${at.toFixed(0)}: ${Math.round(mean(own.map(([one]) => one.damage)))} → ${Math.round(mean(own.map(([, two]) => two.damage)))}, tabela ${Math.round(mean(own.map(([one]) => one.told)))}, razy ${(mean(own.map(([one]) => one.damage / one.told))).toFixed(2)} → ${(mean(own.map(([, two]) => two.damage / two.told))).toFixed(2)}`);
+    const list = all(game).filter((at) => game[at].boss && game[at].boss.level >= from && game[at].boss.level < from + 25);
+    if (list.length < 3) continue;
+    console.log(`${from}-${from + 24}: n=${list.length} poziom ${mean(list.map((at) => game[at].boss.level)).toFixed(0)}: ${runs.map(([, rows]) => `${Math.round(mean(list.map((at) => rows[at].boss.damage)))} (×${mean(list.map((at) => rows[at].boss.damage / rows[at].boss.told)).toFixed(2)})`).join(' → ')}`);
   }
 }
