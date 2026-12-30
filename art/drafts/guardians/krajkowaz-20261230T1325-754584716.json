@@ -1,0 +1,14 @@
+{
+  "id": "krajkowaz",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian house serpent of old Slavic lore, a giant thick snake rising from its great coils with its head held high, its scales form a woven folk sash pattern of red, white and black diamonds and zigzag bands, a golden crown on its head, a collar of red woollen tassels and small golden bells around its neck, kind wise golden eyes, a forked tongue, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

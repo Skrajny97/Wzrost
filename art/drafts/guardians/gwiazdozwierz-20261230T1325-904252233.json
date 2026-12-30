@@ -1,0 +1,14 @@
+{
+  "id": "gwiazdozwierz",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty abstract guardian beast made of the night sky, a great long-tailed panther-like shape whose whole body is deep indigo starry space with a violet and blue galaxy swirling inside, bright white-gold stars joined by thin golden lines like a constellation drawn over its body, the mane and the tail dissolving into glowing stardust, a thin silver crescent moon on its forehead, two star-bright eyes, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

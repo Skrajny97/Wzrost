@@ -1,0 +1,14 @@
+{
+  "id": "olm",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian cave dragon like a giant olm salamander, a long smooth pearl-white and pale pink body, great feathery glowing crimson gills spread like a mane around its head, smooth closed skin where the eyes would be, rows of small glowing blue spots along its sides, four slender strong legs with long toes, a tall translucent fin along its back and long tail, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

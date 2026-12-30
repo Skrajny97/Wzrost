@@ -1,0 +1,14 @@
+{
+  "id": "glazolak",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty abstract guardian beast assembled from floating grey standing stones, a hulking four-legged shape with a huge chest and long front limbs, every boulder separate and held in the air by glowing teal light instead of joints, simple carved glowing teal runes on the stones, patches of green moss, a head made of one great boulder with two glowing teal eyes, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
