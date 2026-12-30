@@ -1,0 +1,14 @@
+{
+  "id": "night-field",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background, a very wide distant view at night, seen from far away and slightly from above: the open field in front of the gate of an old slavic wooden stronghold. The whole lower half of the picture is one large empty open field of dark trodden earth and short dark grass, completely flat and empty, with room for a giant beast and a crowd of small enemies. On the far left stands the high palisade of pointed logs with a big closed wooden gate, two watchtowers with shingle roofs and warm lit windows, torches burning on the wall, and behind it the dark roofs of the gród with a few warm windows. On the far right a black old spruce forest comes close to the field, thick pale mist creeping out between its trunks, a few pairs of tiny glowing eyes between the trees. In the middle far away low dark hills and misty forests, above them a big clear night sky, deep blue, with a large pale full moon, a few thin clouds and stars, cold moonlight on the field. Calm deep night colours, blue moonlight against warm torchlight, a deep sense of distance and of danger, fine crisp pixel art with small pixels, no people, no animals, nobody on the field, no text, no signs, no letters, no symbols, no border, no frame",
+  "style": "art/references/guardians/ring.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
