@@ -10,7 +10,7 @@
 // drops that ripen the acorns there (`oak.drops`; relations.js adds them).
 // Without the privilege everything here is 0 or null.
 
-import { acornShare, bonusAcorns, isUnlocked, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, relationDrops, sideDish, sideMealOf, worthDrops } from '../engine/index.js';
+import { acornShare, bonusAcorns, isUnlocked, mealAtWork, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, relationDrops, sideDish, sideMealOf, worthDrops } from '../engine/index.js';
 import { decimalText, say } from '../engine/text.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
@@ -86,9 +86,8 @@ export const oakDay = (now) => questPeriod('daily', now, content()).key;
 function sideView(row) {
   const now = content().cooking ? sideMealOf(row.meal, content()) : null;
   if (!now && leafOf(row, 'two-meals') === 0) return null;
-  const dish = now && content().dishesById[now.dish];
   return {
-    current: now && { id: dish.id, name: dish.name, bonus: mealBonusText(dish, content()), left: now.left },
+    current: mealAtWork(now, content(), leafOf(row, 'hearty-meal') || 1),
     dishes: leafOf(row, 'two-meals') > 0 ? content().dishes.filter(sideDish).map((one) => one.id) : [],
   };
 }

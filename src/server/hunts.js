@@ -6,12 +6,13 @@ import {
   addQuestProgress,
   applyHunt,
   canonicalCounts,
-  freshMeal,
   mealName,
   mealOf,
+  mealRoom,
   mealStrength,
   mealTime,
   mealUse,
+  mealWith,
   mealWithSide,
   sideDish,
   sideMealOf,
@@ -546,17 +547,22 @@ const YIELD_MATERIALS = 8;
 // out, on top of the same dish at work, or else the meal at work, as
 // mealAtStart counts them but without its checks; null without either, or
 // where the game has no Gotowanie.
-function yieldMeal(player, dishId, portions, minutes, sideId = null) {
+function yieldMeal(player, dishId, portions, minutes, sideId = null, sidePortions = 1) {
   const cooking = content().cooking;
   if (!cooking) return null;
+  const longer = leafOf(player.row, 'hearty-meal') || 1;
+  // As many of `count` portions of `dish` as there is room for, on top of `before`.
+  const eaten = (dish, count, before) => {
+    const room = before?.dish === dish.id ? mealRoom(before, content(), longer) : cooking.meal.most;
+    const asked = Number.isInteger(count) ? Math.max(1, count) : 1;
+    return room > 0 ? mealWith(dish.id, Math.min(room, asked), before, content(), longer) : before;
+  };
   const before = mealOf(player.row.meal, content());
   const dish = dishId ? content().dishesById[dishId] : undefined;
-  const most = cooking.meal.most;
-  const count = Number.isInteger(portions) ? Math.min(most, Math.max(1, portions)) : 1;
-  const longer = leafOf(player.row, 'hearty-meal') || 1;
-  const meal = dish ? freshMeal(dish.id, content(), Math.min(most, (before?.dish === dish.id ? before.portions : 0) + count), longer) : before;
+  const meal = dish ? eaten(dish, portions, before) : before;
+  const sideBefore = sideMealOf(player.row.meal, content());
   const chosen = sideId && leafOf(player.row, 'two-meals') > 0 ? content().dishesById[sideId] : null;
-  const side = sideMealOf(player.row.meal, content()) ?? (chosen && sideDish(chosen) ? freshMeal(chosen.id, content(), 1, longer) : null);
+  const side = chosen && sideDish(chosen) ? eaten(chosen, sidePortions, sideBefore) : sideBefore;
   return bonusWithSide(meal && mealUse(meal, minutes, content()).bonus, side && mealUse(side, minutes, content()).bonus);
 }
 
@@ -643,7 +649,7 @@ export async function huntYieldView(context) {
       blessing: blessingOf(row),
       hard,
       week: weekFor(row, now),
-      meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes, params.get('side')),
+      meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes, params.get('side'), Number(params.get('sidePortions') ?? 1)),
       ...(healing && { potions: healing.potions, healBelow: healing.below }),
       cards: ownCards !== null && { maxed: [], owned: [], ...cardExplorationBonus(ownCards, content()) },
     },
@@ -768,7 +774,7 @@ export async function startHunt(context) {
 export async function beginHunt(
   db,
   player,
-  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, scoutAlso = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, mealSide = null, pact = null } = {},
+  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, scoutAlso = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, mealSide = null, mealSidePortions = 1, mealSideReplaces = null, pact = null } = {},
   now,
   { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false, quarry = null } = {},
 ) {
@@ -812,7 +818,7 @@ export async function beginHunt(
   // mealAtStart); the meal at work covers this exploration's time, as much
   // as it has left, and what is left waits for the next one. On a
   // Drużyna's trip the one's who set out (its copies eat nothing).
-  const fed = mealAtStart(player, meal, minutes, mealReplaces, mealPortions, mealSide);
+  const fed = mealAtStart(player, minutes, { id: meal, replaces: mealReplaces, count: mealPortions }, { id: mealSide, replaces: mealSideReplaces, count: mealSidePortions });
   // The strengthening potions drunk before cover the exploration's first
   // fights, as many as theirs; they are used up only when its report is
   // claimed (the author: "bonusy wszelkie za picie mikstur itp. nie zużywają
@@ -1087,25 +1093,25 @@ export async function beginHunt(
 // and what it had left lost. The same dish adds its portions, up to
 // meal.most together (the author, 20.11.2026: „maksymalnie do 3 potraw
 // jednego rodzaju na raz”; 6 since #335, those past meal.portions
-// lengthening the meal), and gives the meal its full time again. Only
+// lengthening the meal), and gives the meal its full time again; one with
+// all its portions takes as many as it has used up (mealRoom). Only
 // the meal the page showed (`replaces`: its dish's id, or { dish, portions
 // }) is replaced or added to: one eaten meanwhile elsewhere is the usual
 // "changed meanwhile".
-function mealEaten(player, dishId, replaces = null, count = 1) {
+function mealEaten(player, dishId, replaces = null, count = 1, before = mealOf(player.row.meal, content())) {
   const { cooking } = content();
-  const before = mealOf(player.row.meal, content());
   const dish = typeof dishId === 'string' ? content().dishesById[dishId] : undefined;
   if (!dish) throw new ApiError(400, 'unknown_dish', 'Nie ma takiej potrawy.');
   const most = cooking.meal.most;
   if (!Number.isInteger(count) || count < 1 || count > most) throw new ApiError(400, 'invalid_portions', `Wybierz od 1 do ${most} porcji.`);
   const seen = replaces !== null && typeof replaces === 'object' ? replaces : { dish: replaces };
   if (before && (seen.dish !== before.dish || (seen.portions !== undefined && seen.portions !== before.portions))) throw characterChanged();
-  const had = before?.dish === dish.id ? before.portions : 0;
-  if (had + count > most) {
-    throw new ApiError(409, 'meal_full', say(cooking.texts, 'mealFull', 0, { dish: mealName(dish, mealStrength(had, content()), content()), time: mealTime(before.left), most }));
+  const longer = leafOf(player.row, 'hearty-meal') || 1;
+  if (before?.dish === dish.id && count > mealRoom(before, content(), longer)) {
+    throw new ApiError(409, 'meal_full', say(cooking.texts, 'mealFull', 0, { dish: mealName(dish, mealStrength(before.portions, content()), content()), time: mealTime(before.left), most }));
   }
   if (!((pantryOf(player.row)[dish.id] ?? 0) >= count)) throw new ApiError(409, 'no_dish', say(cooking.texts, 'noDish', 0));
-  return { before, meal: freshMeal(dish.id, content(), had + count, leafOf(player.row, 'hearty-meal') || 1) };
+  return { before, meal: mealWith(dish.id, count, before, content(), longer) };
 }
 
 // The SQL taking `count` dishes out of the Spiżarnia, with its binds after
@@ -1113,42 +1119,44 @@ function mealEaten(player, dishId, replaces = null, count = 1) {
 const dishesTaken = (dishId, count) => ({ sql: ', pantry = json_set(pantry, ?, json_extract(pantry, ?) - ?)', binds: [`$."${dishId}"`, `$."${dishId}"`, count] });
 
 // The second dish of an exploration, with the oak's Druga potrawa (oak.js):
-// the one still at work, else the one chosen (`dishId`), one portion eaten
-// now. Never one with a bonus to gold or XP, nor the dish of the meal
-// (`main`). Null without either.
-function sideAtStart(player, dishId, main) {
+// the one still at work, or the one chosen (`id`) eaten now by the meal's
+// rules, its portions too (ticket #0013, 30.12.2026: „mogę użyć tylko
+// jednego posiłku a nie trzech jak w przypadku podstawowego”). Never one
+// with a bonus to gold or XP, nor the dish of the meal (`main`). Null
+// without either.
+function sideAtStart(player, { id, replaces = null, count = 1 }, main) {
   const before = sideMealOf(player.row.meal, content());
-  if (before || dishId === null || dishId === undefined) return { before, side: before };
+  if (id === null || id === undefined) return { before, side: before };
   if (leafOf(player.row, 'two-meals') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const dish = typeof dishId === 'string' ? content().dishesById[dishId] : undefined;
-  if (!dish) throw new ApiError(400, 'unknown_dish', 'Nie ma takiej potrawy.');
-  if (!sideDish(dish) || dish.id === main) throw new ApiError(409, 'wrong_side', 'Druga potrawa musi być inna niż pierwsza i nie może dawać złota ani XP.');
-  if (!((pantryOf(player.row)[dish.id] ?? 0) >= 1)) throw new ApiError(409, 'no_dish', say(content().cooking.texts, 'noDish', 0));
-  return { before, side: freshMeal(dish.id, content(), 1, leafOf(player.row, 'hearty-meal') || 1), eaten: dish.id };
+  const { meal } = mealEaten(player, id, replaces, count, before);
+  if (!sideDish(content().dishesById[id]) || id === main) throw new ApiError(409, 'wrong_side', 'Druga potrawa musi być inna niż pierwsza i nie może dawać złota ani XP.');
+  return { before, side: meal, eaten: id };
 }
 
 // The meal an exploration of `minutes` sets out with (cooking.js): `count`
-// portions of the dish chosen (`dishId`, or null) eaten now (mealEaten), or
-// the meal still at work; null without either, or where the game has no
+// portions of the dish chosen (`id`, or null) eaten now (mealEaten), or
+// the meal still at work, and the second dish as well (`second`, the same;
+// sideAtStart); null without either, or where the game has no
 // Gotowanie. `bonus`: what it does on this exploration (simulateHunt);
 // `back`: the meal before, and the dishes eaten, for a call back; `sets`:
 // the row's changes, the meal after and the dishes taken from the
 // Spiżarnia.
-function mealAtStart(player, dishId, minutes, replaces = null, count = 1, sideId = null) {
+function mealAtStart(player, minutes, { id, replaces = null, count = 1 }, second) {
   if (!content().cooking) return null;
-  const eating = dishId !== null && dishId !== undefined ? mealEaten(player, dishId, replaces, count) : null;
+  const eating = id !== null && id !== undefined ? mealEaten(player, id, replaces, count) : null;
   const before = eating ? eating.before : mealOf(player.row.meal, content());
   const { bonus, after } = mealUse(eating?.meal ?? before, minutes, content());
-  const second = sideAtStart(player, sideId, (eating?.meal ?? before)?.dish);
-  const sideUse = mealUse(second.side, minutes, content());
+  const beside = sideAtStart(player, second, (eating?.meal ?? before)?.dish);
+  const sideUse = mealUse(beside.side, minutes, content());
   if (!bonus && !sideUse.bonus) return null;
   const left = mealWithSide(after, sideUse.after);
   // The dishes eaten now, of each how many.
-  const eaten = { ...(eating && { [eating.meal.dish]: count }), ...(second.eaten && { [second.eaten]: 1 }) };
+  const sideCount = second.count ?? 1;
+  const eaten = { ...(eating && { [eating.meal.dish]: count }), ...(beside.eaten && { [beside.eaten]: sideCount }) };
   const taken = Object.entries(eaten).map(([dish, many]) => ({ path: `$."${dish}"`, many }));
   return {
     bonus: bonusWithSide(bonus, sideUse.bonus),
-    back: { before: mealWithSide(before, second.before), ...(eating && { eaten: eating.meal.dish, count }), ...(second.eaten && { side: second.eaten }) },
+    back: { before: mealWithSide(before, beside.before), ...(eating && { eaten: eating.meal.dish, count }), ...(beside.eaten && { side: beside.eaten, sideCount }) },
     sets: {
       sql: `, meal = ?${taken.length > 0 ? `, pantry = json_set(pantry${', ?, json_extract(pantry, ?) - ?'.repeat(taken.length)})` : ''}`,
       binds: [left ? JSON.stringify(left) : null, ...taken.flatMap(({ path, many }) => [path, path, many])],
@@ -1238,9 +1246,10 @@ export async function cancelHunt(context) {
   // The meal as it was before the start, and the dishes eaten back in the
   // Spiżarnia (mealAtStart), one where the start kept no count.
   const mealBack = options.mealBack ?? null;
+  const portionsBack = (count) => (Number.isInteger(count) && count > 0 ? count : 1);
   const dishesBack = [
-    [mealBack?.eaten, Number.isInteger(mealBack?.count) && mealBack.count > 0 ? mealBack.count : 1],
-    [mealBack?.side, 1],
+    [mealBack?.eaten, portionsBack(mealBack?.count)],
+    [mealBack?.side, portionsBack(mealBack?.sideCount)],
   ].filter(([dish]) => dish && content().dishesById[dish]);
   // The potions written back are computed from the row read: the call holds
   // only while the row is as read and the exploration still goes on, so a

@@ -602,6 +602,7 @@
       "pushBody": ["Potrawy gotowe: {place}. Raport czeka na odbiór."],
       "eaten": ["Postać zjada: {dish}. {bonus} przez 4 godziny wypraw."],
       "mealLine": ["Posiłek ({dish}) działał przez {time} tej wyprawy: {bonus}."],
+      "mealPart": ["Posiłek ({dish}) działał przez {time} z {whole} tej wyprawy: {bonus}."],
       "mealOver": ["Posiłek się skończył. Nową potrawę wybierzesz przy następnej wyprawie."],
       "eatAway": ["Zjesz po powrocie z wyprawy."],
       "mealFull": ["Posiłek: {dish}, jeszcze {time} wypraw. Jednej potrawy możesz mieć naraz najwyżej {most} porcji."],

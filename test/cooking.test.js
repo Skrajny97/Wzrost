@@ -9,21 +9,25 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   cookDishes,
-  cookMinutes,
   cookingReport,
+  cookMinutes,
   dishIngredients,
   dishMinutes,
   dishPrice,
   freshMeal,
+  huntDurations,
   knownDishes,
+  mealAtWork,
   mealBonusText,
   mealEffects,
   mealLine,
   mealMinutes,
   mealOf,
+  mealRoom,
   mealStacks,
   mealStrength,
   mealUse,
+  mealWith,
   mostDishes,
   notificationsDue,
   professionStats,
@@ -92,6 +96,29 @@ describe('Gotowanie in the engine', () => {
     assert.deepEqual(cookDishes({ count: 20, seed: 'x', level: 180 }, content), cookDishes({ count: 20, seed: 'x', level: 180 }, content));
   });
 
+  // Ticket #0013, 30.12.2026: a player's eight hours set out with a meal of six
+  // portions that had 6 h 30 min left, and with 138 of the dish in the bag.
+  test('a meal with all its portions takes as many more as it has used up, the one begun not counted, so it can last the longest road', () => {
+    const [longest] = huntDurations(300, content).slice(-1);
+    for (const longer of [1, 2]) {
+      const full = freshMeal('zurek', content, 6, longer);
+      for (let left = 1; left <= full.left; left += 1) {
+        const meal = { ...full, left };
+        const room = mealRoom(meal, content, longer);
+        const most = mealWith('zurek', room, meal, content, longer);
+        assert.ok(room >= 0 && room <= 6 && most.left >= longest * longer && most.left < full.left + full.left / 6, `${left}: ${room} ${most.left}`);
+        assert.equal(most.portions, 6);
+      }
+      assert.equal(mealRoom(full, content, longer), 0);
+    }
+    // Before that each portion gives it its full time again, as ever; another dish starts anew.
+    assert.deepEqual(mealWith('zurek', 2, { dish: 'zurek', left: 10, portions: 1 }, content), { dish: 'zurek', left: 240, portions: 3 });
+    assert.deepEqual(mealWith('pea-soup', 1, { dish: 'zurek', left: 390, portions: 6 }, content), { dish: 'pea-soup', left: 240, portions: 1 });
+    const { adds } = mealAtWork({ dish: 'zurek', left: 390, portions: 6 }, content);
+    assert.deepEqual(adds.map((one) => [one.name, one.minutes]), [['Żurek ×3', 470], ['Żurek ×3', 550]]);
+    assert.equal(mealAtWork(null, content), null);
+  });
+
   test('the meal works for 4 hours of explorations, each using up its own length; the last share of its time', () => {
     const meal = freshMeal('zurek', content);
     assert.deepEqual(meal, { dish: 'zurek', left: 240, portions: 1 });
@@ -108,7 +135,7 @@ describe('Gotowanie in the engine', () => {
     assert.equal(mealOf(null, content), null);
     assert.deepEqual(mealEffects(second.bonus), { xp: 0.03, gold: 0, materials: 0, rare: 0, cards: 0, resources: 0, chests: 0.025 });
     assert.equal(mealLine({ meal: first.bonus }, content), 'Posiłek (Żurek) działał przez 1 h tej wyprawy: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk.');
-    assert.equal(mealLine({ meal: second.bonus }, content), 'Posiłek (Żurek) działał przez 30 min tej wyprawy: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk. Posiłek się skończył. Nową potrawę wybierzesz przy następnej wyprawie.');
+    assert.equal(mealLine({ meal: second.bonus }, content), 'Posiłek (Żurek) działał przez 30 min z 2 h tej wyprawy: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk. Posiłek się skończył. Nową potrawę wybierzesz przy następnej wyprawie.');
     assert.equal(mealLine({}, content), null);
   });
 
@@ -344,7 +371,10 @@ describe('Gotowanie and the meal through the API', () => {
     assert.equal((await explore({ meal: 'baked-turnip' })).data.error.code, 'no_dish');
     const started = await explore({ meal: 'zurek' });
     assert.equal(started.status, 201, JSON.stringify(started.data));
-    const { swap, ...meal } = started.data.character.meal;
+    const { swap, adds, ...meal } = started.data.character.meal;
+    // One portion more would make it twice as strong, two three times, and
+    // those past them longer.
+    assert.deepEqual(adds.map((one) => [one.name, one.minutes]), [['Żurek ×2', 240], ['Żurek ×3', 240], ['Żurek ×3', 320], ['Żurek ×3', 400], ['Żurek ×3', 480]]);
     assert.deepEqual(meal, { id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk', portions: 1, left: 180, minutes: 240 });
     // The words asking before another dish takes its place, and the line
     // on another dish's card in the Spiżarnia that says so before "Zjedz"
@@ -439,7 +469,8 @@ describe('Gotowanie and the meal through the API', () => {
     // Two portions at once: twice the bonus, one timer.
     const two = await explore({ meal: 'zurek', mealPortions: 2 });
     assert.equal(two.status, 201, JSON.stringify(two.data));
-    const { swap, ...meal } = two.data.character.meal;
+    const { swap, adds, ...meal } = two.data.character.meal;
+    assert.deepEqual([swap.eat, adds.length], ['Zjedz', 4]);
     assert.deepEqual(meal, { id: 'zurek', name: 'Żurek ×2', bonus: '+24% XP z wyprawy, +20% szansy na skrzynię wśród znalezisk', portions: 2, left: 180, minutes: 240 });
     assert.deepEqual(pantry(two.data.character), { zurek: 3, 'pea-soup': 1 });
     // The Spiżarnia's dish shows the meals its portions make.
@@ -477,10 +508,22 @@ describe('Gotowanie and the meal through the API', () => {
     assert.deepEqual(pantry(four.data.character), { zurek: 1, 'pea-soup': 1 });
     await call('POST', '/api/hunts/cancel', { cookie });
     assert.deepEqual(JSON.parse((await row()).meal), { dish: 'zurek', left: 180, portions: 3 });
-    // At 6 portions no more of it, whatever the page asks.
-    await set(`meal = '{"dish":"zurek","left":300,"portions":6}'`);
+    // At 6 portions no more of it, whatever the page asks, until one is used up
+    // (80 minutes of the 480): then as many as that, each for its own time
+    // (ticket #0013, 30.12.2026).
+    await set(`meal = '{"dish":"zurek","left":480,"portions":6}'`);
     const full = await explore({ meal: 'zurek', mealReplaces: { dish: 'zurek', portions: 6 } });
-    assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'meal_full', 'Posiłek: Żurek ×3, jeszcze 5 h wypraw. Jednej potrawy możesz mieć naraz najwyżej 6 porcji.']);
+    assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'meal_full', 'Posiłek: Żurek ×3, jeszcze 8 h wypraw. Jednej potrawy możesz mieć naraz najwyżej 6 porcji.']);
+    await set(`meal = '{"dish":"zurek","left":390,"portions":6}'`);
+    assert.equal((await explore({ meal: 'zurek', mealPortions: 3, mealReplaces: { dish: 'zurek', portions: 6 } })).data.error.code, 'meal_full');
+    const added = await explore({ meal: 'zurek', mealPortions: 2, mealReplaces: { dish: 'zurek', portions: 6 } });
+    assert.equal(added.status, 201, JSON.stringify(added.data));
+    // 6 h 30 min and twice 1 h 20 min, less this exploration's hour.
+    assert.deepEqual([added.data.character.meal.name, added.data.character.meal.portions, added.data.character.meal.left], ['Żurek ×3', 6, 490]);
+    assert.deepEqual(pantry(added.data.character), { 'pea-soup': 1 });
+    await call('POST', '/api/hunts/cancel', { cookie });
+    assert.deepEqual([JSON.parse((await row()).meal), pantry((await call('GET', '/api/character', { cookie })).data.character)], [{ dish: 'zurek', left: 390, portions: 6 }, { zurek: 2, 'pea-soup': 1 }]);
+    await set(`meal = '{"dish":"zurek","left":300,"portions":6}'`);
     // Another dish replaces all six portions, after the question on the page.
     const swapped = await explore({ meal: 'pea-soup', mealReplaces: { dish: 'zurek', portions: 6 } });
     assert.equal(swapped.status, 201, JSON.stringify(swapped.data));

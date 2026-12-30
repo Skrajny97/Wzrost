@@ -262,7 +262,7 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
   });
 
   test('a meal at work goes on as it is, with the party and alone: no dish eaten in its place', async () => {
-    const meal = { id: 'pea-soup', name: 'Grochówka', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, swap: { title: '', text: '', eat: '', note: '' } };
+    const meal = { id: 'pea-soup', name: 'Grochówka', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, adds: [], swap: { title: '', text: '', eat: '', note: '' } };
     for (const [inParty, label] of [
       [true, 'Wyrusz ponownie z przymierzem'],
       [false, 'Wyrusz ponownie:'],

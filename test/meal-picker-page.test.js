@@ -30,6 +30,24 @@ const dish = (id, name, count) => ({
   stacks: [1, 2, 3].map((portions) => ({ name: portions > 1 ? `${name} ×${portions}` : name, bonus: `+${12 * portions}% XP z wyprawy`, strength: portions, minutes: 240 })),
 });
 
+// The same with six portions, as the game has them: those past 3 lengthen it.
+const sixOf = (id, name, count) => ({
+  ...dish(id, name, count),
+  stacks: [1, 2, 3, 4, 5, 6].map((portions) => ({ name: portions > 1 ? `${name} ×${Math.min(3, portions)}` : name, bonus: `+${12 * Math.min(3, portions)}% XP z wyprawy`, strength: Math.min(3, portions), minutes: 80 * Math.max(3, portions) })),
+});
+// A meal of `portions` portions of it at work, with the meals more of them would
+// make (`adds`), as the server shows it (mealAtWork).
+const atWork = (good, portions, left, adds) => ({
+  id: good.id,
+  name: portions > 1 ? `${good.name} ×${Math.min(3, portions)}` : good.name,
+  bonus: `+${12 * Math.min(3, portions)}% XP z wyprawy`,
+  portions,
+  left,
+  minutes: 240,
+  adds: adds.map(([strength, minutes]) => ({ name: strength > 1 ? `${good.name} ×${strength}` : good.name, bonus: `+${12 * strength}% XP z wyprawy`, strength, minutes })),
+  swap: { title: 'Zmienić posiłek?', text: 'Przepadnie.', eat: 'Zjedz', note: '' },
+});
+
 let state;
 // What this browser keeps, and what the page asked the server for.
 let stored;
@@ -75,7 +93,7 @@ beforeEach(() => {
 });
 
 // A character of level 30 at home, with these dishes and this meal at work.
-function character(pantry, meal = null) {
+function character(pantry, meal = null, more = {}) {
   return {
     id: ID,
     name: 'Próbna',
@@ -102,12 +120,14 @@ function character(pantry, meal = null) {
     wanted: null,
     pantry,
     meal,
+    ...more,
   };
 }
 
-// The place on the Walka screen, its meal picker drawn.
-async function place(pantry, meal) {
-  state.character = character(pantry, meal);
+// The place on the Walka screen, its meal picker drawn; with `second`, what is
+// read of the second dish's under it.
+async function place(pantry, meal, more = {}, second = false) {
+  state.character = character(pantry, meal, more);
   const { mountCombat } = await import('../src/client/screens/combat.js');
   const screen = globalThis.document.createElement('main');
   globalThis.document.body.append(screen);
@@ -116,7 +136,7 @@ async function place(pantry, meal) {
   let picker;
   let row;
   const drawn = () => {
-    [picker] = screen.find((node) => node.classList.contains('meal-picker'));
+    picker = screen.find((node) => node.classList.contains('meal-picker'))[second ? 1 : 0];
     assert.ok(picker, 'the meal picker');
     [row] = picker.find((node) => node.classList.contains('potion-pick'));
   };
@@ -132,6 +152,11 @@ async function place(pantry, meal) {
     // The list of the dishes, unfolded by its row.
     unfold: () => labelled('Posiłek').click(),
     unfolded: () => labelled('Posiłek').getAttribute('aria-expanded'),
+    // The exploration a step longer.
+    longer: async () => {
+      screen.find((node) => node.getAttribute('aria-label') === 'Dłużej')[0].click();
+      await settled();
+    },
     // What the picker shows: the meal picked, and its portions' row.
     meal: () => picker.find((node) => node.classList.contains('potion-kind-current'))[0].textContent,
     portions: () => (row.hidden ? null : row.find((node) => node.tagName === 'OUTPUT')[0].textContent),
@@ -214,7 +239,7 @@ describe('the meal in "Opcje wyprawy"', () => {
 
   test('a meal at work stays as it comes; its own dish picked fills what room it has, and that is not remembered', async () => {
     stored.set(MEAL_KEY, 'zurek');
-    const meal = { id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, swap: { title: '', text: '', eat: '', note: '' } };
+    const meal = atWork(dish('zurek', 'Żurek', 5), 1, 100, [[2, 240], [3, 240]]);
     const shown = await place([dish('zurek', 'Żurek', 5)], meal);
     assert.ok(shown.meal().startsWith('Posiłek: Żurek'), shown.meal());
     assert.equal(shown.portions(), null);
@@ -238,7 +263,7 @@ describe('the meal in "Opcje wyprawy"', () => {
     sheet.dataset = {};
     page.places.set('#sheet', [sheet]);
     globalThis.HTMLElement ??= globalThis.Node;
-    const meal = { id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy', portions: 1, left: 100, minutes: 240, swap: { title: 'Zmienić posiłek?', text: 'Przepadnie.', eat: 'Zjedz', note: '' } };
+    const meal = atWork(dish('zurek', 'Żurek', 5), 1, 100, [[2, 240], [3, 240]]);
     const pantry = [dish('zurek', 'Żurek', 5), dish('borscht', 'Barszcz', 9)];
     let shown = await place(pantry, meal);
     await shown.pick('Barszcz');
@@ -262,6 +287,74 @@ describe('the meal in "Opcje wyprawy"', () => {
     shown = await place(pantry, meal);
     assert.ok(shown.meal().startsWith('Posiłek: Żurek'), shown.meal());
     assert.equal(shown.unfolded(), 'false');
+    shown.unmount();
+  });
+
+  // Ticket #0013, 30.12.2026: „jeśli startuje wyprawę 8h (…) a aktualny posiłek
+  // jest na 2:30 to postać nie zje dodatkowego w czasie wyprawy pomimo że jest
+  // dostępny w plecaku”.
+  test('a meal at work that would end on the road: as many more portions as it lacks, for as long as the player leaves it so', async () => {
+    stored.set(MEAL_KEY, 'zurek');
+    const zurek = sixOf('zurek', 'Żurek', 9);
+    const meal = atWork(zurek, 6, 390, [[3, 470], [3, 550]]);
+    const lengths = { huntDurations: [15, 240, 480] };
+    const shown = await place([zurek, sixOf('borscht', 'Barszcz', 9)], meal, lengths);
+    // It lasts 15 minutes and 4 hours by itself.
+    await shown.longer();
+    assert.ok(shown.meal().startsWith('Posiłek: Żurek ×3 · jeszcze 6 h 30 min wypraw'), shown.meal());
+    await shown.longer();
+    assert.ok(shown.meal().startsWith('Żurek ×3 · na 9 h 10 min · masz 9'), shown.meal());
+    assert.equal(shown.portions(), '2 z 2');
+    // Kept as it is by the player's choice, also when the screen is drawn anew.
+    await shown.pick('Posiłek: Żurek');
+    await shown.again();
+    assert.ok(shown.meal().startsWith('Posiłek: Żurek ×3'), shown.meal());
+    shown.unmount();
+    const again = await place([zurek], meal, lengths);
+    await again.longer();
+    await again.longer();
+    const body = await again.setOut();
+    assert.deepEqual([body?.minutes, body?.meal, body?.mealPortions, body?.mealReplaces], [480, 'zurek', 2, { dish: 'zurek', portions: 6 }]);
+    again.unmount();
+    // Not another dish than the one remembered, nor more portions than the player eats at once.
+    stored.set(MEAL_KEY, 'borscht');
+    const other = await place([zurek, sixOf('borscht', 'Barszcz', 9)], meal, { huntDurations: [15, 480] });
+    await other.longer();
+    assert.ok(other.meal().startsWith('Posiłek: Żurek ×3'), other.meal());
+    other.unmount();
+    stored.set(MEAL_KEY, 'zurek');
+    stored.set(PORTIONS_KEY, '1');
+    const one = await place([zurek], atWork(zurek, 1, 100, [[2, 240], [3, 240]]), { huntDurations: [15, 480] });
+    await one.longer();
+    assert.ok(one.meal().startsWith('Posiłek: Żurek · jeszcze 1 h 40 min'), one.meal());
+    one.unmount();
+  });
+
+  test('the second dish by the same rules: its portions, more of them on the road and another in its place', async () => {
+    const [soup, trout] = [sixOf('switez-soup', 'Zupa', 20), sixOf('trout', 'Pstrąg', 4)];
+    const pantry = [sixOf('zurek', 'Żurek', 9), soup, trout];
+    const oak = (current) => ({ huntDurations: [15, 480], oak: { side: { current, dishes: ['switez-soup', 'trout'] } } });
+    stored.set(MEAL_KEY, 'zurek');
+    stored.set(`wzrost.side-meal-choice.${ID}`, 'switez-soup');
+    let shown = await place(pantry, null, oak(null), true);
+    assert.ok(shown.meal().startsWith('Zupa ×3 · na 8 h · masz 20'), shown.meal());
+    assert.equal(shown.portions(), '6 z 6');
+    // Never the first one's dish, nor one that may not be it.
+    assert.deepEqual(shown.choices().map((choice) => choice.split(' · ')[0].split(' ×')[0]).map((name) => name.replace('bez premii', '')), ['Bez drugiej potrawy', 'Zupa', 'Pstrąg']);
+    shown.less();
+    let body = await shown.setOut();
+    assert.deepEqual([body?.meal, body?.mealSide, body?.mealSidePortions, body?.mealSideReplaces], ['zurek', 'switez-soup', 5, null]);
+    assert.equal(stored.get(`wzrost.side-meal-portions.${ID}`), '5');
+    shown.unmount();
+    sent.length = 0;
+    // At work with 2 h 30 min left: the eight hours take five portions more.
+    stored.delete(`wzrost.side-meal-portions.${ID}`);
+    shown = await place(pantry, null, oak(atWork(soup, 6, 150, [[3, 230], [3, 310], [3, 390], [3, 470], [3, 550]])), true);
+    assert.ok(shown.meal().startsWith('Druga potrawa: Zupa ×3 · jeszcze 2 h 30 min wypraw'), shown.meal());
+    await shown.longer();
+    assert.ok(shown.meal().startsWith('Zupa ×3 · na 9 h 10 min'), shown.meal());
+    body = await shown.setOut();
+    assert.deepEqual([body?.mealSide, body?.mealSidePortions, body?.mealSideReplaces], ['switez-soup', 5, { dish: 'switez-soup', portions: 6 }]);
     shown.unmount();
   });
 });
