@@ -1,0 +1,15 @@
+{
+  "id": "krajkowaz-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-adult.png",
+    "action": "lying coiled in place, seen from the side and facing right, breathing slowly, the raised neck and the head swaying slowly, the forked tongue flicking in and out once, the red tassels at its neck swinging, the golden crown staying on the head, the coils not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 533103058,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

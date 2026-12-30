@@ -1,0 +1,15 @@
+{
+  "id": "falofoka-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-baby.png",
+    "action": "sitting in its broken eggshell, seen from the side and facing right, the white body breathing and rocking a little, the small green tail fin behind it waving gently, the whiskers twitching, the eye blinking once, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 2087393368,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}

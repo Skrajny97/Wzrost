@@ -1,0 +1,15 @@
+{
+  "id": "grodozolw-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/grodozolw-adult.png",
+    "action": "standing still in place on its four heavy legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the wooden stronghold on the shell moving together with it, the lit windows of the towers flickering, the head on its long neck moving forwards and backwards a little, the eye blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1497461355,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}

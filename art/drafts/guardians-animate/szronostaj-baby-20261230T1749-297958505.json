@@ -1,0 +1,15 @@
+{
+  "id": "szronostaj-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-baby.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing softly, the black tip of the tail curling gently, the head with the eggshell cap tilting a little, the eye blinking once, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 297958505,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

@@ -1,0 +1,15 @@
+{
+  "id": "malachit-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/malachit-baby.png",
+    "action": "standing still in place, seen from the side and facing right, breathing softly, the green throat swelling a little, the curled tail swaying gently, the eye blinking once, the small copper crown staying on the head, the feet planted, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1689124464,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

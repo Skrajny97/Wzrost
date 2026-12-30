@@ -1,0 +1,15 @@
+{
+  "id": "zelazny-wilk-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-adult.png",
+    "action": "standing still in place, seen from the side and facing right, breathing heavily, the orange forge light in the seams of the armour growing brighter and dimmer like blown coals, the iron spikes on the neck rising and settling a little, the broken chain on the chest swinging, the tail swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 567465165,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

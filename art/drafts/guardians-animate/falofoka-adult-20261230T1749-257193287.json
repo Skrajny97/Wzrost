@@ -1,0 +1,15 @@
+{
+  "id": "falofoka-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-adult.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the big curled wave of its tail turning and foaming slowly, foam drops flying off, the small golden ornaments on the coral antlers swinging gently, the whiskers twitching, the front flippers planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 257193287,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}

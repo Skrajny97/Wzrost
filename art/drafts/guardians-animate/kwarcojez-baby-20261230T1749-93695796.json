@@ -1,0 +1,15 @@
+{
+  "id": "kwarcojez-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-baby.png",
+    "action": "standing still in place, seen from the side and facing right, sniffing the air, the nose and the head moving up and down a little, the small pink crystals glimmering one after another, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 93695796,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}
