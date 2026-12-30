@@ -1,0 +1,15 @@
+{
+  "id": "egg-11",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/egg-11.png",
+    "action": "a hard smooth egg sitting perfectly still in a thick ring of dark curly storm cloud, the egg rigid like stone: its size, its shape and its outline exactly the same in every frame; only the curls of the cloud rolling and drifting slowly around its lower half, and the golden lightning bolts beside it flashing on and off; nothing ever drawn on the shell, no lightning on the shell, no crack, no line, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 29822353,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}
