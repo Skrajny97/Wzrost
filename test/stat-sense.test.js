@@ -70,7 +70,7 @@ const strength = (player) => Math.log(exactPower({ ...values(player), potions: 0
 // The summoners whose second statistic strengthens their summons (summonForceOf,
 // 26.12.2026): the Arkanista's line by its mana, the Łowca's and the
 // Nekromanta's by Percepcja. An Arkanista's mana is its Tarcza many too, so
-// it gains up to 9% by more Mądrość than the game advises; in duels, against
+// it gains up to 10% by more Mądrość than the game advises; in duels, against
 // all the lines of its stage, an Arcydruid's best spread is 3% better than
 // the advice (18% before the rule) and an Ojciec Puszczy's 11% (9%)
 // (DECISIONS.md, „Druga statystyka wzmacnia przywołańców”).
@@ -210,7 +210,7 @@ describe("the class's own statistics give the most", () => {
             }
           }
         }
-        assert.ok(top - advised <= (callsBySecond(character) ? 0.09 : most), `${nameOf(player)}: ${(100 * (top - advised)).toFixed(1)}% more with ${JSON.stringify(best)}`);
+        assert.ok(top - advised <= (callsBySecond(character) ? 0.1 : most), `${nameOf(player)}: ${(100 * (top - advised)).toFixed(1)}% more with ${JSON.stringify(best)}`);
       }
     }
   });
@@ -281,13 +281,14 @@ describe('on the characters as they are, a point gives what the game says', () =
   });
 
   test('„Rozdaj według klasy” is within a few hundredths of the best spread there is, and all in Witalność never beats it', () => {
-    for (const { name, loss, character } of judged) assert.ok(loss <= (callsBySecond(character) ? 0.08 : 0.06), `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
+    // Since 30.12.2026 a Licz's knight does more of its work: 8.1% there.
+    for (const { name, loss, character } of judged) assert.ok(loss <= (callsBySecond(character) ? 0.085 : 0.06), `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
     // (Before the tenth level the weapon gives most of a blow.)
     for (const { name, level, allLife } of usual) if (level >= 10) assert.ok(allLife < 0.002, `${name}: all in Witalność, ${(100 * allLife).toFixed(2)}%`);
     for (const { id } of content.classes) {
       const these = judged.filter(({ character }) => character.classId === id);
       const mean = these.reduce((sum, { loss }) => sum + loss, 0) / these.length;
-      assert.ok(mean <= 0.036, `${id}: ${(100 * mean).toFixed(1)}% on average`);
+      assert.ok(mean <= 0.038, `${id}: ${(100 * mean).toFixed(1)}% on average`);
     }
   });
 

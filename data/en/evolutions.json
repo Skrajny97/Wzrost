@@ -17,8 +17,8 @@
       "name": "Gladiator",
       "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against great bosses.",
-      "style": { "text": "You hit harder with every enemy you defeat, so the more enemies, the better for you. In the Beast's Lair you fight one boss at a time, so it does not help you there." },
+      "weak": "Neither heals nor shields allies.",
+      "style": { "text": "You hit harder with every enemy you defeat, so the more enemies, the better for you. You neither heal nor shield your allies, so in the Pact Tower you help them less than others do." },
       "trait": {
         "name": "Spectacle",
         "text": "Every enemy defeated gives +10% damage until the end of the fight, up to +40%.",
@@ -54,7 +54,7 @@
       "nameFemale": "Storm Archer",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against one strong enemy.",
-      "style": { "text": "Your lightning strikes all enemies at once, and several of them wait on every floor of a Tower. In a duel there is only one opponent, so that advantage is gone." },
+      "style": { "text": "Your lightning strikes all enemies at once, and several of them wait on every floor of the Solo Tower and in every Arena team. In a duel there is only one opponent, so that advantage is gone." },
       "trait": {
         "name": "Charged Arrowheads",
         "text": "Every arrow has a 15% chance to add 45% lightning damage.",
@@ -66,7 +66,7 @@
       "nameFemale": "Huntress",
       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
       "weak": "Deals less damage.",
-      "style": { "text": "You gather more materials from defeated creatures than anyone else, and you hurt beasts and birds far more than the rest. There are none of them in the Arena, and few among the bosses in the Beast's Lair." },
+      "style": { "text": "You gather more materials from defeated creatures than anyone else, and you hurt beasts and birds far more than the rest. In an Arena duel your rival fights you and your animal at once, but a whole team soon deals with it." },
       "trait": {
         "name": "Tracker",
         "text": "+35% damage against beasts and birds, and 10% more materials from creatures.",
@@ -78,7 +78,7 @@
       "nameFemale": "Elementalist",
       "strong": "Deals heavy damage, even to many enemies at once.",
       "weak": "Has weaker defences.",
-      "style": { "text": "You deal huge damage both to bosses and to whole enemy teams. But you have little HP, so in the Solo Tower, where no one shields you, you are easier to defeat." },
+      "style": { "text": "You deal huge damage to whole groups of enemies, and with every evolution you do better against bosses too. But you have little HP, so in an Arena duel, where no one shields you, you are easier to defeat." },
       "trait": {
         "name": "Conduit of the Elements",
         "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer.",
@@ -89,7 +89,7 @@
       "name": "Ice Lord",
       "strong": "Slows and weakens many enemies at once.",
       "weak": "Deals less damage.",
-      "style": { "text": "You slow enemies down and weaken their blows, and your whole party gains from it. In return you deal less damage than other Mages, so you take less HP off the bosses in the Beast's Lair." },
+      "style": { "text": "You slow and freeze enemies, and your whole party gains from it. In return you deal less damage than other Mages, so in an Arena duel it is harder for you to defeat your rival." },
       "trait": {
         "name": "Winter's Breath",
         "text": "Chilled enemies deal 10% less damage, and the character takes 15% less damage from frost.",
@@ -101,7 +101,7 @@
       "nameFemale": "Arcanist",
       "strong": "Can take a lot: a mana shield and an elemental catch the blows.",
       "weak": "Does worse against many enemies at once.",
-      "style": { "text": "Your summons fight for you and take the blows, but calling them takes a moment. That is why you do best in a long fight with a boss and when you have companions beside you." },
+      "style": { "text": "Your summons fight for you and take the blows, but calling them takes a moment. That is why you do best in a long fight with a boss, especially from the Druid on. In the Solo Tower, where new enemies wait floor after floor, it is harder for you." },
       "trait": {
         "name": "Arcana",
         "text": "Max mana +15%, and 1.8% of mana returns every turn. The more mana the character has, the harder its elemental strikes.",
@@ -113,7 +113,7 @@
       "nameFemale": "Healer",
       "strong": "Heals the whole party and once a fight raises a fallen ally.",
       "weak": "Deals little damage.",
-      "style": { "text": "You heal the whole party, so with companions you last through even the longest explorations. But you deal less damage than others to your Arena rivals and to the bosses in the Beast's Lair." },
+      "style": { "text": "You heal the whole party, so with companions and in the Pact Tower you all last longer than others do. In the Solo Tower you fight without a party and defeat enemies more slowly, so it is harder for you to climb high." },
       "trait": {
         "name": "Caretaker",
         "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
@@ -137,7 +137,7 @@
       "nameFemale": "Priestess",
       "strong": "Strengthens the party from the start and heals it with song.",
       "weak": "Deals less damage.",
-      "style": { "text": "You heal and strengthen everyone who fights beside you. Against the bosses in the Beast's Lair you stand without a party, so there is no one to help." },
+      "style": { "text": "You heal and strengthen everyone who fights beside you. In the Solo Tower you fight without a party, so there is no one to help." },
       "trait": {
         "name": "Anointing",
         "text": "Blessing's bonuses are 25% greater and are split less thinly in a party. The skill's card already counts it.",
@@ -149,7 +149,7 @@
       "nameFemale": "Assassin",
       "strong": "Quickly finishes off a single enemy, even one at the back.",
       "weak": "Does worse against many enemies at once.",
-      "style": { "text": "You quickly defeat enemies one after another and need no help with it, so the Solo Tower suits you well. You neither heal nor shield your allies, so in a party you help less than others do." },
+      "style": { "text": "You quickly defeat enemies one after another and need no help with it, so the Solo Tower suits you well. You neither heal nor shield your allies, so in an Arena team you help them less than others do." },
       "trait": {
         "name": "Deadly Precision",
         "text": "Critical hits deal 30% more, and a poisoned target takes 10% more.",
@@ -161,7 +161,7 @@
       "nameFemale": "Poisoner",
       "strong": "Slowly kills even strong enemies with poison.",
       "weak": "Does worse in short fights.",
-      "style": { "text": "Your poison takes HP from many enemies at once for several moves, and several of them wait on every floor of the Solo Tower. In a party enemies fall faster, so the poison has no time to do all its work." },
+      "style": { "text": "Poison and curses keep taking HP for several moves after your blow, so in an Arena duel your rival weakens with every moment. With allies the enemies fall before the poison has done its work, and in the Beast's Lair there is only one boss, so hurting many at once is of no use." },
       "trait": {
         "name": "Toxins",
         "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison.",
@@ -197,7 +197,7 @@
       "nameFemale": "Arena Champion",
       "description": "The terror of the arena, known to the crowd by name. Every enemy defeated adds to their strength.",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against great bosses.",
+      "weak": "Neither heals nor shields allies.",
       "trait": {
         "name": "Ovation",
         "text": "Every enemy defeated gives +13% damage until the end of the fight, up to +55%, and heals 8% of max HP.",
@@ -269,9 +269,10 @@
       "description": "Where they tread, the ground freezes. Enemies slow down before they can strike.",
       "strong": "Hits one enemy hard and weakens its blows.",
       "weak": "Does worse against many enemies at once.",
+      "style": { "text": "You put all your strength into a single enemy, and your ice armour stops part of its blows, so in an Arena duel you are hard to defeat. Against a whole enemy team you are slower than other Mages." },
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 50% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
+        "text": "Chilled enemies deal 35% less damage, the character takes 30% less damage from frost, and every frost spell chills those it hits until the end of the fight.",
         "brief": "Every frost spell chills, and chilled enemies deal less damage."
       }
     },
@@ -369,7 +370,7 @@
       "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Boundless Frenzy",
-        "text": "The less HP, the more damage, up to +70% at 50% HP; below 30% HP heals by 20% of the damage dealt.",
+        "text": "The less HP, the more damage, up to +60% at 50% HP; below 30% HP heals by 20% of the damage dealt.",
         "brief": "Hits even harder the less HP it has, and in danger heals from its blows."
       }
     },
@@ -450,7 +451,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Eternal Ice",
-        "text": "Chilled enemies deal 50% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+        "text": "Chilled enemies deal 35% less damage and may freeze for a turn: each of their turns is lost with a 13% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
         "brief": "Chilled enemies deal less damage and sometimes freeze, losing a move.",
         "params": {
           "freezeLabel": "frozen"
@@ -477,7 +478,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
         "brief": "Raises a fallen ally once a fight, and healing smites an enemy."
       }
     },
@@ -551,7 +552,7 @@
       "weak": "Hits hardest only when its HP is low.",
       "trait": {
         "name": "Bottomless Wrath",
-        "text": "The less HP, the more damage, up to +100% at 50% HP; below 40% HP heals by 20% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
+        "text": "The less HP, the more damage, up to +75% at 50% HP; below 40% HP heals by 20% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
         "brief": "The less HP it has, the harder it hits; plain blows also hit the enemy behind."
       }
     },
@@ -635,7 +636,7 @@
       "weak": "Deals less damage when there are many enemies.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 35% less damage, and each of their turns is lost with a 20% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start of a fight enemies hit less hard and may freeze.",
         "params": {
           "freezeLabel": "frozen"
@@ -662,7 +663,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to 60% of the HP restored.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -686,7 +687,7 @@
       "weak": "Rarely heals the party.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses.",
+        "text": "Blessings are 60% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +32%, damage +29%. The first enemy blow at each member of the party always misses.",
         "brief": "Blesses the party from the start, and the first blow at each member misses."
       }
     },
@@ -737,7 +738,7 @@
       "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Volcanic Wrath",
-        "text": "The less HP, the more damage, up to +130% at 50% HP, and the more healing from the damage dealt, up to 25% at 50% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
+        "text": "The less HP, the more damage, up to +90% at 50% HP, and the more healing from the damage dealt, up to 25% at 50% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
         "brief": "The less HP, the harder it hits and the more it heals; once a fight it escapes death."
       }
     },
@@ -784,7 +785,7 @@
       "weak": "Loses its leaping lightning against a lone enemy.",
       "trait": {
         "name": "Blood of Perun",
-        "text": "Every arrow has a 45% chance to add 113% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
+        "text": "Every arrow has a 35% chance to add 98% lightning damage, and the one struck then loses 20% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 20% of each one’s speed.",
         "brief": "Arrows often strike with lightning that slows every enemy it leaps to."
       }
     },
@@ -818,7 +819,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Everlasting Winter",
-        "text": "Chilled enemies deal 60% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 20% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start, enemies hit less hard, may freeze and lose HP every move.",
         "params": {
           "freezeLabel": "frozen"
@@ -845,7 +846,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 45% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to 75% of the HP restored.",
+        "text": "Once a fight raises every fallen member of the party: each rises with 35% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. Healing also strikes the enemy with the least HP for sacred damage equal to 75% of the HP restored.",
         "brief": "Raises every fallen ally once a fight, and healing smites an enemy."
       }
     },
@@ -868,7 +869,7 @@
       "weak": "Rarely heals the party.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance.",
+        "text": "Blessings are 65% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +33%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 12% chance.",
         "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },
@@ -1502,8 +1503,8 @@
       "name": "Ice Tomb",
       "style": "control",
       "description": "Ice locks the enemy in a clear coffin. All you can hear is the ice cracking under the blows.",
-      "effect": "Locks the enemy with the most HP in ice and deals it {power%} frost damage. For {stunMoves} turns, frozen, it does not strike and takes {bonus%} more damage.",
-      "brief": "Freezes the enemy with the most HP for two moves: it cannot strike and takes more damage.",
+      "effect": "Locks the enemy with the most HP in ice and deals it {power%} frost damage. For {stunMoves|turn|turns|turns}, frozen, it does not strike and takes {bonus%} more damage.",
+      "brief": "Freezes the enemy with the most HP for one move: it cannot strike and takes more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -1751,7 +1752,7 @@
       "style": "control",
       "description": "The ice locks in the two strongest enemies. Under the clear sheet not even an eyelid moves.",
       "effect": "Locks the two enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen ones do not strike and take {bonus%} more damage.",
-      "brief": "Freezes the two enemies with the most HP for two moves: they cannot strike and take more damage.",
+      "brief": "Freezes the two enemies with the most HP for one move: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -2010,7 +2011,7 @@
       "style": "control",
       "description": "The ice locks the three strongest enemies inside at once. Under its sheet not an eyelid moves, and every blow crushes them together with the ice.",
       "effect": "Locks the three enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen do not strike and take {bonus%} more damage.",
-      "brief": "Freezes the three enemies with the most HP for two moves: they cannot strike and take more damage.",
+      "brief": "Freezes the three enemies with the most HP for one move: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }

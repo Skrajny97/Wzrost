@@ -218,7 +218,7 @@
   "eclipseMiss": ["{actor} misses in the darkness."],
   "blindEffect": ["Blindness"],
   "blinded": ["{target}: Blindness. Misses {chance}% of blows for {turns} turns."],
-  "iceTomb": ["{actor}: {skill}. {target} freezes in ice for {moves} turns and takes {bonus}% more damage."],
+  "iceTomb": ["{actor}: {skill}. {target} freezes in ice for {moves|turn|turns|turns} and takes {bonus}% more damage."],
   "sealed": ["{actor}: {skill}. Until the end of the fight {target} takes {damage}% more damage and cannot heal."],
   "bloodMarked": ["{actor}: {skill}. {target} bleeds, and until the end of the fight critical hits land on it {crit} percentage points more often."],
   "rooted": ["{target} is caught in the roots and slows down."],

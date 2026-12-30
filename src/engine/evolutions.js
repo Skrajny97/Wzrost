@@ -243,12 +243,13 @@ export function evolutionPanel(character, content, equipped = null) {
   return { current: null, choices: ready ? evolutionChoices(character, content).map(card) : [] };
 }
 
-// How a line of evolution fights (`style` of its first form in
-// evolutions.json): the places of the game its forms shine in, those where
-// they have it harder, and a sentence of it, the same from the first form to
-// the last, so the choice at the first evolution holds (the author,
+// How a form fights (`style` in evolutions.json): the places of the game it
+// shines in, those where it has it harder, and a sentence of it (the author,
 // 23.12.2026: „jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w
-// czymś innym”).
+// czymś innym”). The first form of a line says it for the whole line, so the
+// choice at the first evolution holds; only a form that fights otherwise than
+// its line has its own (the author, 30.12.2026: „Lodowy Bóg ma niby w słabych
+// stronach walki przeciw pojedynczym bossom a zadaje im absurdalny damage”).
 /**
  * @param {Evolution} evolution
  * @param {Content} content
@@ -257,7 +258,7 @@ export function evolutionPanel(character, content, equipped = null) {
 export function styleOf(evolution, content) {
   let first = evolution;
   while (first.from) first = content.evolutionsById[first.from];
-  return first.style ?? null;
+  return evolution.style ?? first.style ?? null;
 }
 
 // What a form gives a character at once beside its trait and its skills, for

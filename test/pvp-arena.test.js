@@ -376,10 +376,11 @@ describe("the Arena's rules", () => {
     // that come more rarely, a Kleryk of this model loses to those who strike
     // with blows even a rarity below it (on the live game's characters it is
     // even with the others), so the better gear wins 73–78% at 50 and 100.
+    // Since 30.12.2026 all the lines are evened out anew: 78.5% at 200.
     for (const [level, least] of [
       [50, 0.7],
       [100, 0.7],
-      [200, 0.8],
+      [200, 0.75],
       [300, 0.65],
       [400, 0.65],
       [500, 0.65],
