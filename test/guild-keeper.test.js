@@ -9,9 +9,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { keeperNeeds, keeperTaste, questPeriod } from '../src/engine/index.js';
+import { keeperEvent, keeperNeeds, keeperTaste, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { keeperNotices } from '../src/server/guild-keeper.js';
+import { readFeatures } from '../src/server/features.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -130,25 +132,22 @@ describe('the Opiekun Grodu through the API', () => {
     await here();
     assert.equal(await lit(), true, 'the egg has not been looked at yet');
     await view();
-    assert.equal(await lit(), false, 'everything full');
-    // An hour with no adventure of its own, so nothing else decides.
-    await beast('adult');
-    const quiet = async (from) => {
-      for (let hour = 0; hour < 72; hour += 1) {
-        await at(from + hour * HOUR);
-        await beast('adult', 100);
-        if (!(await view()).event) return;
-      }
-      throw new Error('an adventure in every hour');
+    // A seed with no adventure at this hour, so nothing else decides.
+    const calm = (stage) => {
+      const { startsAt } = questPeriod('daily', clock, content);
+      for (let turn = 0; ; turn += 1) if (!keeperEvent({ seed: `s${turn}`, stage }, clock, startsAt, content)) return `s${turn}`;
     };
-    await quiet(monday);
+    await beast('egg', 100, { seed: calm('egg') });
+    assert.equal(await lit(), false, 'everything full');
+    const seed = calm('adult');
+    await beast('adult', 100, { seed });
     assert.equal(await lit(), false);
-    await beast('adult', rules.care.asks - 1);
+    await beast('adult', rules.care.asks - 1, { seed });
     assert.equal(await lit(), true, 'it lacks something and a help is left');
     await care('czlonek', 'play');
     await run('UPDATE guild_keeper_cares SET kept = 0, at = ?', clock);
     assert.deepEqual([await lit(), await lit('zastepca')], [false, true], 'no help left for one, one left for the other');
-    await beast('adult', 100);
+    await beast('adult', 100, { seed });
     await run("INSERT INTO guild_keeper_chests (character_id, week, guild_id, won, created_at) SELECT character_id, 'w', guild_id, 1, 0 FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = 'Członek')");
     assert.deepEqual([await lit(), await lit('zastepca')], [true, false], 'a chest for one alone');
   });
@@ -234,6 +233,38 @@ describe('the Opiekun Grodu through the API', () => {
     assert.notEqual(row.kind, kind);
     const lines = (await all("SELECT chronicle FROM chat_messages WHERE chronicle LIKE '%keeper%' ORDER BY id")).map((line) => JSON.parse(line.chronicle).key);
     assert.deepEqual(lines, ['keeperHatched', 'keeperRage', 'keeperLeft']);
+  });
+
+  test('the members’ phones hear of its hatching, of its hunger at most once a day, of its rage and of its leaving', async () => {
+    readFeatures({ GUILD_BOARD: 'on', GUILD_KEEPER: 'on' });
+    await here();
+    await view();
+    const { user_id: phone } = (await all("SELECT user_id FROM characters WHERE name = 'Członek'"))[0];
+    await run("INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES ('https://x/1', ?, 'p', 'a', 0)", phone);
+    // What the phones hear in the minutes after `ms`, each once.
+    const heard = async (ms) => {
+      await cron(ms);
+      const told = [];
+      for (let minute = 0; minute < 3; minute += 1) told.push(...[...(await keeperNotices(await db(), ms + (minute - 1) * 60000, ms + minute * 60000))].map(([id, notices]) => [id, ...notices.map((one) => one.title)]));
+      return told;
+    };
+    const { notices } = rules;
+    const hatched = monday + rules.stages[0].latest * HOUR;
+    assert.deepEqual(await heard(hatched + 30000), [[phone, notices.hatched.title]]);
+    const hungry = hatched + 24 * (1 - rules.good / 100) * HOUR;
+    assert.deepEqual(await heard(hungry - 60000), []);
+    assert.deepEqual(await heard(hungry + 30000), [[phone, notices.hungry.title]]);
+    const [[, [notice]]] = [...(await keeperNotices(await db(), hungry, hungry + 120000))];
+    assert.deepEqual([notice.url, /jutro o \d\d:\d\d wpadnie/.test(notice.body), /nawet 5%/.test(notice.body)], ['#/gildia/keeper', true, true]);
+    // Fed a little and hungry again the same day: nothing more is heard of it.
+    await beast('baby', rules.good + 1);
+    const again = hungry + 60000;
+    await run('UPDATE guild_keepers SET due_at = 0, state = json_set(state, ?, ?)', '$.at', again);
+    assert.deepEqual(await heard(again + HOUR), []);
+    assert.notEqual((await rowOf()).state.hungryAt, null);
+    assert.deepEqual(await heard(again + 26 * HOUR), [[phone, notices.rage.title]]);
+    assert.deepEqual(await heard(again + 8 * 24 * HOUR), [[phone, notices.left.title]]);
+    assert.equal((await rowOf()).state.stage, 'egg');
   });
 
   test('a full meal ends the rage, and within a week no other takes anything', async () => {

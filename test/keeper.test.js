@@ -98,7 +98,12 @@ test('well kept it reaches its last form in the sum of its stages, and no furthe
 test('hungry for a day it falls into a rage, which only a full meal ends, and after a week it leaves', () => {
   const start = beast('adult');
   const hungry = T0 + 24 * (1 - keeper.good / 100) * HOUR;
-  assert.equal(keeperDueAt(start, content), hungry + keeper.rage.hours * HOUR);
+  assert.equal(keeperDueAt(start, content), hungry, 'its members hear of its hunger first');
+  const lately = keeperAt(start, hungry, content);
+  assert.equal(lately.hungryAt, hungry);
+  assert.equal(keeperDueAt(lately, content), hungry + keeper.rage.hours * HOUR);
+  const low = keeperAt({ ...start, needs: { ...start.needs, food: 5 } }, T0, content);
+  assert.deepEqual([low.hungryAt, keeperDueAt(low, content)], [T0, T0 + keeper.rage.hours * HOUR], 'one written down hungry is hungry from then');
   const before = keeperAt(start, hungry + (keeper.rage.hours - 1) * HOUR, content);
   assert.equal(before.rageAt, null);
   let raging = keeperAt(start, hungry + keeper.rage.hours * HOUR, content);

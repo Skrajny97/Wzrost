@@ -30,6 +30,15 @@
   ],
   "tastes": { "loves": { "share": 0.06, "worth": 2 }, "hates": { "share": 0.2, "worth": 0.5 } },
   "rage": { "hours": 24, "calm": 50, "toll": 0.05, "helped": 0.5, "restDays": 7, "laboratory": 0.25 },
+  "notices": {
+    "$comment": "Co słyszą telefony członków (tytuł i treść powiadomienia): hungry, gdy jedzenie spadnie poniżej good, najwyżej raz na restHours godzin; rage, gdy wpada w szał; hatched i grown, gdy zmienia postać; left, gdy odchodzi. {name} to imię, {kind} rodzaj, {hour} godzina, o której wpadnie w szał, {toll} i {dearer} procenty z rage.",
+    "restHours": 20,
+    "hungry": { "title": "Opiekun Grodu jest głodny", "body": "Nakarmcie go. Inaczej jutro o {hour} wpadnie w szał i zabierze nawet {toll}% Waszego złota i zasobów." },
+    "rage": { "title": "Opiekun Grodu wpadł w szał", "body": "Nakarmcie go do syta, żeby się uspokoił. Do tego czasu Laboratorium jest o {dearer}% droższe." },
+    "hatched": { "title": "Jajko pękło!", "body": "W grodzie mieszka teraz {kind}. Zajrzyj i się przywitaj." },
+    "grown": { "title": "Opiekun Grodu dorasta", "body": "{name} ma nową postać i daje gildii większą premię." },
+    "left": { "title": "Opiekun Grodu odszedł", "body": "Za długo był głodny. Zostawił Wam nowe jajko." }
+  },
   "leaves": { "hours": 168 },
   "events": {
     "$comment": "Co się dzieje z Opiekunem między pomocami: w każdym oknie slotHours godzin (od północy czasu polskiego) z szansą chance jedno zdarzenie z tych, które pasują do jego postaci (at), o losowej porze okna i do jego końca. Kto odpowie pierwszy, dostaje nagrodę (rewards), a potrzeba need rośnie o gives. away: Opiekun ucieka i nikt nie może mu pomóc, dopóki ktoś z gildii nie wróci z eksploracji, a sam wraca dopiero z końcem okna.",

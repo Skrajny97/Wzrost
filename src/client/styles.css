@@ -68284,9 +68284,14 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-food-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  justify-content: center;
   margin-top: auto;
   font-family: var(--font-system);
   font-size: 12px;
+  white-space: nowrap;
 }
 
 /* The Sunday's fight. */

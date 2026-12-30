@@ -8,8 +8,9 @@
 -- guilds the same while there is a free one. `name` is the one the guild gave it.
 -- `due_at` is the next moment something comes to it by itself (a new form, a rage,
 -- its leaving). `event_done` is the window whose adventure was answered,
--- `tolled_at` when a rage last took the members' gold. `version` moves with every
--- write, so of two at one moment the second is counted again.
+-- `tolled_at` when a rage last took the members' gold. `told` is the last thing its
+-- members' phones heard of it ({ what, at, hungry }: of its hunger at most once a day).
+-- `version` moves with every write, so of two at one moment the second is counted again.
 CREATE TABLE guild_keepers (
   guild_id INTEGER PRIMARY KEY REFERENCES guilds (id) ON DELETE CASCADE,
   kind TEXT NOT NULL,
@@ -18,6 +19,7 @@ CREATE TABLE guild_keepers (
   due_at INTEGER,
   event_done TEXT,
   tolled_at INTEGER,
+  told TEXT CHECK (told IS NULL OR json_valid(told)),
   version INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX guild_keepers_by_due ON guild_keepers (due_at);

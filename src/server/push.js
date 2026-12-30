@@ -1,7 +1,8 @@
 // Phone notifications: the end of an exploration, of a build, and a full
 // store (src/engine/notifications.js says when and in what words), a tag in
-// a guild's chat and a private message (mentions.js), and the start of the
-// guild's rally (guild-rally.js, 1199 A). The
+// a guild's chat and a private message (mentions.js), the start of the
+// guild's rally (guild-rally.js, 1199 A) and what comes to its Opiekun
+// (guild-keeper.js). The
 // switch in the settings asks the phone for permission and hands the server
 // its push subscription; every minute the cron trigger (wrangler.jsonc)
 // takes the minute that passed and sends what came due in it to the phones
@@ -24,6 +25,7 @@ import { fromBase64Url } from './encoding.js';
 import { thisServer } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { applicationNotices } from './guild-applications.js';
+import { keeperNotices } from './guild-keeper.js';
 import { rallyNotices } from './guild-rally.js';
 import { invasionNotices } from './invasions.js';
 import { waitingBehind } from './work-orders.js';
@@ -207,9 +209,10 @@ export async function noticesThere({ DB: db }, { now, phones }) {
 async function noticesDue(db, from, now) {
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
-  // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js) and the
-  // applications to the guilds (guild-applications.js).
-  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
+  // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js), the
+  // applications to the guilds (guild-applications.js) and what came to the guilds'
+  // Opiekunowie (guild-keeper.js).
+  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await keeperNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
     due.set(userId, [...(due.get(userId) ?? []), ...notices]);
   }
   // The last fights of Najazdy (invasions.js); the explorer's takes the

@@ -1,5 +1,12 @@
 {
   "$comment": "English texts of data/keeper.json (src/engine/overlay.js): the needs, the forms, the adventures and the kinds by their ids. The Opiekun Grodu is the Guild Keeper, the Keeper for short; its rage is a rampage, a pomoc is a visit.",
+  "notices": {
+    "hungry": { "title": "The Guild Keeper is hungry", "body": "Feed it. Otherwise it goes on a rampage tomorrow at {hour} and takes up to {toll}% of your gold and resources." },
+    "rage": { "title": "The Guild Keeper is on a rampage", "body": "Feed it well to calm it down. Until then the Laboratory costs {dearer}% more." },
+    "hatched": { "title": "The egg has hatched!", "body": "{kind} lives in the stronghold now. Drop in and say hello." },
+    "grown": { "title": "The Guild Keeper is growing up", "body": "{name} has a new form and gives the guild a bigger bonus." },
+    "left": { "title": "The Guild Keeper has left", "body": "It went hungry for too long. It left you a new egg." }
+  },
   "needs": {
     "egg": {
       "warm": { "name": "Fire", "action": "Add wood", "wish": "I'm cold!", "low": "Freezing", "done": "The fire leaps higher, and the egg gives a little shiver." },

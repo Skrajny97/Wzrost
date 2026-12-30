@@ -294,7 +294,7 @@ export function mountGuildKeeper(container) {
           h('img', { class: 'keeper-food-art', src: `/art/${{ dish: 'dishes', fish: 'fish', crop: 'crops' }[one.group]}/${one.id}.png`, alt: '' }),
           h('span', { class: 'keeper-food-name', text: one.name }),
           h('span', { class: 'keeper-food-taste', text: one.taste ? `${tastes[one.taste]} · ${keeper.paths.find((path) => path.id === one.path).name}` : texts.unknown }),
-          h('span', { class: 'keeper-food-count', text: `${filled(texts.eats, { count: one.eats })} · ${filled(texts.have, { count: formatNumber(one.count) })}` }),
+          h('span', { class: 'keeper-food-count' }, h('span', { text: filled(texts.eats, { count: one.eats }) }), h('span', { text: filled(texts.have, { count: formatNumber(one.count) }) })),
         ),
       );
     openSheet(

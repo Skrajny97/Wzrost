@@ -132,12 +132,14 @@ export function keeperAt(keeper, now, content) {
     const eats = list.find((need) => need.id === 'food');
     if (eats && hungryAt === null) {
       const low = at + (Math.max(0, needs.food - rules.good) / FULL) * eats.hours * HOUR;
-      if (low < now) hungryAt = low;
+      if (low <= now) hungryAt = low;
     }
     needs = fallen(needs, list, now - at);
     growth += good;
     at = now;
   }
+  // One whose food stood that low already as it was written down.
+  if (hungryAt === null && needs.food <= rules.good) hungryAt = at;
   if (hungryAt !== null && rageAt === null && now >= hungryAt + rules.rage.hours * HOUR) rageAt = hungryAt + rules.rage.hours * HOUR;
   const next = { ...keeper, stage, at: Math.max(at, keeper.at), needs, growth, stageAt, hungryAt, rageAt };
   const leaves = hungryAt === null ? Infinity : hungryAt + rules.leaves.hours * HOUR;
@@ -145,8 +147,9 @@ export function keeperAt(keeper, now, content) {
 }
 
 // When the server has something to do though nobody has come: its next form,
-// if all its needs hold till then (or the egg's last day), the rage's toll, or the
-// Opiekun leaving. Null: nothing before it is touched again.
+// if all its needs hold till then (or the egg's last day), its growing hungry (its
+// members hear of it), the rage's toll, or the Opiekun leaving. Null: nothing before
+// it is touched again.
 /**
  * @param {Keeper} keeper
  * @param {Content} content
@@ -162,8 +165,9 @@ export function keeperDueAt(keeper, content) {
   if (latest) times.push(keeper.stageAt + latest * HOUR);
   const eats = list.find((need) => need.id === 'food');
   if (eats) {
-    const hungryAt = keeper.hungryAt ?? keeper.at + (Math.max(0, keeper.needs.food - rules.good) / FULL) * eats.hours * HOUR;
-    times.push(hungryAt + (keeper.rageAt === null ? rules.rage.hours : rules.leaves.hours) * HOUR);
+    const { hungryAt } = keeper;
+    if (hungryAt === null) times.push(keeper.at + (Math.max(0, keeper.needs.food - rules.good) / FULL) * eats.hours * HOUR);
+    else times.push(hungryAt + (keeper.rageAt === null ? rules.rage.hours : rules.leaves.hours) * HOUR);
   }
   return times.length ? Math.ceil(Math.min(...times)) : null;
 }

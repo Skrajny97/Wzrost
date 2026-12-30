@@ -34,17 +34,18 @@ import {
   questPeriod,
   tendKeeper,
 } from '../engine/index.js';
+import { PHONES } from './apns.js';
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer } from './characters.js';
 import { GOODS_COLUMNS, chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildKeeperOn } from './features.js';
-import { chronicle } from './guild-chronicle.js';
+import { chronicle, hourText } from './guild-chronicle.js';
 import { duelForKeeper, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
-import { numberText } from './i18n.js';
+import { accountLanguage, numberText, runInLanguage } from './i18n.js';
 import { takenOff } from './market.js';
 import { checkedName } from './names.js';
 
@@ -98,11 +99,11 @@ const layEgg = async (db, guildId, now) => {
 
 // The statements that write the Opiekun down as it stands now, only over the
 // row as it was read.
-const saved = (db, row, keeper, { name = row.name, eventDone = row.event_done, tolledAt = row.tolled_at } = {}) => [
+const saved = (db, row, keeper, { name = row.name, eventDone = row.event_done, tolledAt = row.tolled_at, told = row.told } = {}) => [
   assertion(db, '(SELECT version FROM guild_keepers WHERE guild_id = ?) = ?', [row.guild_id, row.version]),
   db
-    .prepare('UPDATE guild_keepers SET kind = ?, name = ?, state = ?, due_at = ?, event_done = ?, tolled_at = ?, version = version + 1 WHERE guild_id = ?')
-    .bind(keeper.kind, name, JSON.stringify(keeper), keeperDueAt(keeper, content()), eventDone, tolledAt, row.guild_id),
+    .prepare('UPDATE guild_keepers SET kind = ?, name = ?, state = ?, due_at = ?, event_done = ?, tolled_at = ?, told = ?, version = version + 1 WHERE guild_id = ?')
+    .bind(keeper.kind, name, JSON.stringify(keeper), keeperDueAt(keeper, content()), eventDone, tolledAt, told, row.guild_id),
 ];
 
 // What the rage takes: `toll` of the gold and of the camp's resources of every
@@ -143,7 +144,8 @@ async function tollOf(db, row, keeper, now) {
 
 // What came to the Opiekun by itself since its row was written: its new forms,
 // a rage with its toll (at most one in `restDays`), or its leaving, with a new
-// egg in its place, each told in the guild's Kronika. Its row after it.
+// egg in its place, each told in the guild's Kronika, and what the members' phones
+// hear of it (keeperNotices). Its row after it.
 async function settle(db, row, now) {
   const before = JSON.parse(row.state);
   let keeper = keeperAt(before, now, content());
@@ -153,9 +155,12 @@ async function settle(db, row, now) {
   const lines = stages.slice(from + 1, to + 1).map((stage) => [stage.id === 'baby' ? 'keeperHatched' : 'keeperGrew', { ...beast, form: stage.id }, `${keeper.seed}:${stage.id}`]);
   const statements = [];
   let { name: given, tolled_at: tolledAt, event_done: eventDone } = row;
+  let what = lines.length > 0 ? (keeper.stage === 'baby' ? 'hatched' : 'grown') : null;
+  if (what === null && before.hungryAt === null && keeper.hungryAt !== null) what = 'hungry';
   if (keeper.rageAt !== null && before.rageAt === null) {
     const tolled = tolledAt === null || now - tolledAt >= rage.restDays * DAY;
     lines.push([tolled ? 'keeperRage' : 'keeperRageAgain', { ...beast, form: keeper.stage }, `${keeper.seed}:${keeper.rageAt}`]);
+    what = 'rage';
     if (tolled) {
       statements.push(...(await tollOf(db, row, keeper, now)));
       tolledAt = now;
@@ -165,9 +170,14 @@ async function settle(db, row, now) {
     lines.push(['keeperLeft', { ...beast, form: keeper.stage }, `${keeper.seed}:gone`]);
     keeper = await eggFor(db, row.guild_id, now, row);
     [given, eventDone] = [null, null];
+    what = 'left';
   }
+  // Told a moment later than now: the notices of this very minute may have gone out.
+  const last = JSON.parse(row.told ?? '{}');
+  const quiet = what === null || (what === 'hungry' && now - (last.hungry ?? 0) < rules().notices.restHours * HOUR);
+  const told = quiet ? row.told : JSON.stringify({ what, at: now + 1, hungry: what === 'hungry' ? now : (last.hungry ?? 0) });
   await db.batch([
-    ...saved(db, row, keeper, { name: given, tolledAt, eventDone }),
+    ...saved(db, row, keeper, { name: given, tolledAt, eventDone, told }),
     ...statements,
     ...lines.map(([key, params, once]) => chronicle(db, row.guild_id, key, params, now, { once: `keeper:${once}` })),
   ]);
@@ -196,6 +206,38 @@ export async function settleKeepers(db, now) {
   const { results: due } = await db.prepare('SELECT * FROM guild_keepers WHERE due_at <= ? ORDER BY due_at LIMIT 20').bind(now).all();
   for (const row of due) await settle(db, row, now).catch((error) => console.error(error));
   await settleKeeperWeek(db, now);
+}
+
+// The notices of the guilds' Opiekunowie told after `from`, up to `to` (settle), for
+// the phones of their members (push.js): Map of user id → notices.
+export async function keeperNotices(db, from, to) {
+  const due = new Map();
+  if (!guildKeeperOn()) return due;
+  const { results } = await db
+    .prepare(
+      `SELECT k.guild_id, k.kind, k.name, k.state, k.told, c.user_id, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language
+       FROM guild_keepers k JOIN guild_members m ON m.guild_id = k.guild_id JOIN characters c ON c.id = m.character_id
+       WHERE json_extract(k.told, '$.at') > ? AND json_extract(k.told, '$.at') <= ? AND c.role = 'player' AND c.user_id IN (${PHONES})`,
+    )
+    .bind(from, to)
+    .all();
+  for (const row of results) {
+    const { what, at } = JSON.parse(row.told);
+    const { hungryAt } = JSON.parse(row.state);
+    const notice = runInLanguage(accountLanguage(row.language), () => {
+      const { title, body } = rules().notices[what];
+      const vars = {
+        name: row.name ?? kindOf(row.kind).name,
+        kind: kindOf(row.kind).name,
+        hour: hungryAt === null ? '' : hourText(hungryAt + rules().rage.hours * HOUR),
+        toll: Math.round(rules().rage.toll * 100),
+        dearer: Math.round(rules().rage.laboratory * 100),
+      };
+      return { tag: `keeper-${row.guild_id}`, url: '#/gildia/keeper', at, title: filled(title, vars), body: filled(body, vars) };
+    });
+    due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);
+  }
+  return due;
 }
 
 // --- What it gives ----------------------------------------------------------

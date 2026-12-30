@@ -25508,3 +25508,23 @@ Autor: „Trzeba też zmodyfikować mechanikę podcięcia bo widzę że nie raz 
 3. **Skąd liczby** (`tools/undercut-census.mjs` na gałęzi roboczej: 5311 prawdziwych ataków w Leżu z 12 dni, 411 podcięć). W Leżu przepadało 18% premii, w Podboju 62%. Gildie, które podcinały, zadawały dzięki temu przeciętnie 1,21 zwykłych obrażeń (dziewięć na dziesięć bossów do 1,35). Te same ataki z nową zasadą, gdy podcięcia biorą najsilniejsi, dają 1,19 (do 1,34), a zagrane najlepiej 1,53 wobec 1,47 dotąd. Bez granicy gildia z jednym bardzo silnym graczem miałaby ponad dwa razy więcej i jeden cios kładłby bossa. HP bossów i strażników zostaje.
 4. **Podcięcia z dnia wydania.** Każde czekające liczy się jako jedno nowe, bez względu na to, ile ciosów mu zostało (`uses_left` powyżej 0).
 5. **Wszędzie tak samo:** Leże Bestii, Podbój (strażnicy i obrońcy) i dawna Wyprawa Gildii.
+
+## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
+
+Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modułu za wiele benefitów, olewają często ten moduł, do tego jest on nieprzemyślany, nieangażujący” (o Oblężeniach), „Bardziej angazującym i karającym za brak uczestnictwa a jednocześnie wzmacniającym istotnie za uczestnictwo”, „powinna być kara na przykład nakładana na gildię że członkowie tracą jakiś procent swoich zasobów, złota, drożeje im rozwój Laboratorium” oraz „Opiekun Grodu to super pomysł, ale najlepiej by tych opiekunów było losowo kilkanaście i by każda gildia na początku modułu miała jajko. Można z tego zrobić takie zaawansowane Tamagotchi”.
+
+**Zasady 3900–3905 czekają na wybór autora.** Zbudowane są według moich propozycji, a zmiana wariantu to zmiana liczb w `data/keeper.json`.
+
+1. **Jajko.** Każda gildia losuje inne z dwunastu przyjętych Opiekunów. Nikt nie wie, kto w nim siedzi, także po nazwach plików. Pęka po trzech dniach dobrej opieki, a najpóźniej po tygodniu, żeby zimne jajko nie było sposobem na uniknięcie kary.
+2. **Opieka.** Jedzenie, zabawa i czystość spadają od pełna do zera w dobę, a zdrowie psuje się, gdy czegoś brakuje. Członek pomaga raz na cztery godziny, najwyżej pięć pomocy czeka. Jedna pomoc jest warta tyle, żeby gildii każdej wielkości wystarczyła ta sama część członków. Opiekun je dania, plony i ryby z plecaka albo ze Skrzyni Konta, a jego przysmak gildia odkrywa sama.
+3. **Dorastanie.** Jajko, młody, podrostek, dorosły i pradawny. Rośnie tylko, gdy niczego mu nie brakuje. Od karmienia zależy, czy będzie silny, wytrzymały, czy mądry.
+4. **Premia.** Złoto i XP z eksploracji 4, 8, 12 i 16%, Profesje szybsze o 3, 5, 8 i 10%. Połowa, gdy czegoś mu brakuje, i nic w szale. Kto pomógł w ciągu doby, ma całą, a pozostali połowę (3904).
+5. **Kara.** Po dobie głodu szał: 5% złota i zasobów czynnych członków, najwyżej raz w tygodniu, z połową dla tych, którzy pomagali (3901), i Laboratorium droższe o 25%. Uspokaja go pełna miska. Po tygodniu głodu odchodzi i zostawia nowe jajko (3902).
+6. **Przygody.** W każdym oknie ośmiu godzin może się coś zdarzyć, trzynaście różnych. Nagrodę dostaje, kto odpowie pierwszy. Uciekiniera znajduje ten, kto wróci z eksploracji.
+7. **Niedzielna walka.** Od czwartku gildia zna rywala. Jeden pojedynek dziennie z członkiem tamtej gildii wzmacnia Opiekuna, a w niedzielę o 20:00 Opiekunowie walczą sami. Za wygraną 100 Sławy, za przegraną 40, do tego skrzynie dla tych, którzy pomagali albo wygrywali pojedynki. Gildia bez pary spotyka dzikiego Opiekuna.
+8. **Dom na planszy grodu** (3907): ziemianka obok Sali Narad, a na planszy „Starego Obozu” na łące przed mostem. Złota kropka świeci, gdy jakaś potrzeba spadnie poniżej 60, a członek ma jeszcze pomoc, gdy czeka przygoda, pojedynek albo skrzynia (`keeperTodo`).
+9. **Powiadomienia na telefon** dla członków: głód (najwyżej raz na dobę, z godziną, o której wpadnie w szał), szał, pęknięcie jajka, nowa postać i odejście (`keeperNotices`).
+10. **Oblężenia** znikają tam, gdzie działa Opiekun: strona, trasy, cron i miejsce w Namiocie Wojennym (`siegesOn`). Ich kod i dane zostają do wydania modułu.
+11. **Policzone** (`tools/keeper-sim.mjs`, na prawdziwych porach wchodzenia graczy). Gdy pomaga połowa czynnych, w gildii od 12 osób Opiekunowi nic nie brakuje przez 89–100% czasu, a do ostatniej postaci dorasta w 53–56 dni. Gdy co trzeci, 51–73% czasu i mniej więcej jeden szał na miesiąc. Gdy kilku z dwudziestu, szał i odejście co trzy tygodnie. Walki Opiekunów: każdy rodzaj z każdym 41–59%.
+
+Kod: `src/engine/keeper.js`, `src/server/guild-keeper.js`, `src/server/guild-keeper-week.js`, `src/client/guild-keeper.js`, `src/client/guild-keeper-fight.js`, migracja 0367, dane `data/keeper.json`, testy `test/keeper.test.js` i `test/guild-keeper.test.js`.
