@@ -232,11 +232,9 @@ jobs:
       matrix:
         include:
           - rules: now
-            times: --reports 2026-12-28T19:54:00Z --others 40 --met 40
-          - rules: '0.8.103'
-            times: --reports 2026-12-29T11:57:00Z --to 2026-12-29T15:23:00Z --others 40 --met 40
-          - rules: '0.8.102'
-            times: --reports 2026-12-28T19:54:00Z --to 2026-12-29T11:57:00Z --others 40 --met 40
+            times: --reports 2026-12-30T11:23:00Z --others 40 --met 40
+          - rules: '0.8.108'
+            times: --reports 2026-12-29T17:59:00Z --to 2026-12-30T11:22:00Z --others 40 --met 40
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -250,7 +248,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ "${{ matrix.rules }}" != now ]; then
-            [ "${{ matrix.rules }}" = 0.8.103 ] && at=332f0c2ef969d9dbbf0b4b892435ed9ba908caef || at=54eae729c143d9cf0b5862c2876ff92b42ce5bc2
+            at=b780e2f72a482c40f46356120ab028433ab01682
             git fetch -q --depth=1 origin $at
             git worktree add -q old-game FETCH_HEAD
             ln -s ../node_modules old-game/node_modules

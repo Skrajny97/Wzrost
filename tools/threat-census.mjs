@@ -353,7 +353,7 @@ async function fromReports(select, jobs, gone) {
   console.log(`  w pierwszej walce ${some(lost.filter((one) => one.fights === 1).length)}, ruszyły poniżej 95% HP ${some(lost.filter((one) => one.hp / one.most < 0.95).length)}, samotnie mimo „towarzysze” nie do sprawdzenia`);
   const invaded = found.filter((one) => one.defended !== null && one.defended !== undefined);
   console.log(`  Najazd na końcu: ${some(invaded.length)}, przegrane z Najeźdźcą ${some(invaded.filter((one) => !one.defended).length)}; ze zdarzeniem ${some(found.filter((one) => one.event).length)}`);
-  const levels = [[1, 29], [30, 64], [65, 99], [100, 149], [150, 199], [200, 999]];
+  const levels = [[1, 49], [50, 99], [100, 149], [150, 199], [200, 999]];
   for (const [low, high] of levels) told(`poziom ${low}–${high}`, found.filter((one) => one.level >= low && one.level <= high));
 
   // The wanted a report met, as its poster had it: the harsh one (`harsh`) is
