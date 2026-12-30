@@ -1,0 +1,14 @@
+{
+  "id": "kwarcojez-egg-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, the egg is large, about 100 pixels tall and 80 pixels wide, with only a thin even empty margin around it, its rounded top and its rounded bottom fully visible and not cut off, a smooth dark grey stone shell with many short pointed violet amethyst crystals growing outwards all over it like the spines of a curled hedgehog, soft pink light glimmering in the crystals, the shell perfectly whole and tightly closed all the way round, not hatching, without a single crack, hole, gap or opening, the egg alone, no nest, no ground, no shadow, no background, no text, no signs, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

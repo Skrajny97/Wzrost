@@ -1,0 +1,14 @@
+{
+  "id": "campfire",
+  "tool": "pixellab generate-image-v2",
+  "description": "a small round campfire seen from the front and a little from above, a ring of rough grey stones with three thick crossed logs inside, tall lively orange and yellow flames burning high, a few sparks above them, about 60 pixels wide and 72 pixels tall in the middle of the picture, fully visible and not cut off, the campfire alone, no ground, no grass, no shadow, no smoke, no background, no text, detailed pixel art with a crisp dark outline, calm dark colours of the stones and the wood",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
