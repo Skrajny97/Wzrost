@@ -88,11 +88,11 @@ export async function strikePlan(db, { guild, row, target, kind, boosted = false
   const used = kind === 'strike' && boosted ? usableBy((await waitingOn(db, target).all()).results, row.user_id).map((cut) => cut.id) : [];
   const power = strikePower({ classDay, rally, kind, undercuts: used.length }, content());
   const week = questPeriod('weekly', now, content()).key;
-  const ids = used.map(() => '?').join(', ');
+  const ids = JSON.stringify(used);
   const statements = used.length > 0
     ? [
-        assertion(db, `(SELECT COUNT(*) FROM guild_undercuts WHERE id IN (${ids}) AND uses_left > 0) = ?`, [...used, used.length]),
-        db.prepare(`UPDATE guild_undercuts SET uses_left = 0 WHERE id IN (${ids})`).bind(...used),
+        assertion(db, '(SELECT COUNT(*) FROM guild_undercuts WHERE id IN (SELECT value FROM json_each(?)) AND uses_left > 0) = ?', [ids, used.length]),
+        db.prepare('UPDATE guild_undercuts SET uses_left = 0 WHERE id IN (SELECT value FROM json_each(?))').bind(ids),
       ]
     : kind === 'undercut'
       ? [
