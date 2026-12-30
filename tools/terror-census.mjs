@@ -106,3 +106,34 @@ const old = bosses.filter((one) => one.week === last);
 const all = old.reduce((sum, one) => sum + one.players, 0);
 const some = struck.filter((one) => old.some((boss) => boss.id === one.boss));
 console.log(`== poprzedni boss: graczy policzonych ${all}, biło ${some.length} (${Math.round((100 * some.length) / Math.max(1, all))}%), ataków na bijącego ${(some.reduce((sum, one) => sum + one.hits, 0) / Math.max(1, some.length)).toFixed(1)}`);
+
+// A proposed table (tools/terror-table.json) on those who are in the game now: how many times
+// more HP a band's boss gets, and how long it stands when everyone who struck one of the last
+// two bosses strikes three times a day as hard as then, or uses five of six of the attacks.
+const proposed = await import('node:fs').then(({ existsSync, readFileSync: read }) => {
+  const file = new URL('terror-table.json', import.meta.url);
+  return existsSync(file) ? JSON.parse(read(file, 'utf8')) : null;
+});
+if (proposed) {
+  const by = (points, level) => {
+    const next = points.findIndex(([one]) => one >= level);
+    if (next < 0) return (points.at(-1)[1] * level) / points.at(-1)[0];
+    if (next === 0 || points[next][0] === level) return points[next][1];
+    const [[low, from], [high, to]] = [points[next - 1], points[next]];
+    return from + ((to - from) * (level - low)) / (high - low);
+  };
+  const active = await select(`SELECT MAX(c.level, c.class_level) AS level FROM characters c JOIN users u ON u.id = c.user_id WHERE c.role = 'player' AND u.seen_at >= ? AND c.level >= 15`, [now - rules.activeDays * 24 * HOUR]);
+  const hit = await select(
+    `SELECT f.character_id AS id, SUM(f.damage) * 1.0 / SUM(f.hits) AS blow, MAX(MAX(c.level, c.class_level)) AS level FROM world_boss_fighters f JOIN characters c ON c.id = f.character_id WHERE f.hits > 0 GROUP BY f.character_id`,
+  );
+  console.log('== proponowana tabela na dzisiejszych graczach');
+  for (const { minLevel, maxLevel } of Object.values(land).sort((a, b) => a.minLevel - b.minLevel)) {
+    const inside = ({ level }) => level >= minLevel && level <= maxLevel;
+    const [here, strikers] = [active.filter(inside), hit.filter(inside)];
+    if (here.length < LEAST || strikers.length < LEAST) continue;
+    const hp = (points) => rules.hp.attacksPerPlayer * here.reduce((sum, { level }) => sum + by(points, level), 0);
+    const [was, will] = [hp(rules.damage), hp(proposed)];
+    const daily = 3 * strikers.reduce((sum, { blow }) => sum + blow, 0);
+    console.log(`${minLevel}-${maxLevel}: czynnych ${here.length}, bijących ${strikers.length}; HP ×${(will / was).toFixed(2)}; dni do upadku, gdy wszyscy biją zawsze: teraz ${(was / daily).toFixed(1)}, po zmianie ${(will / daily).toFixed(1)}; gdy przepada co szósty atak: ${((will / daily) * 1.2).toFixed(1)}`);
+  }
+}
