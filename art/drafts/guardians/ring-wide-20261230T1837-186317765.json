@@ -1,0 +1,14 @@
+{
+  "id": "ring-wide",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background, a very wide distant view in the evening, seen from far away and slightly from above: a huge fighting ground of old slavic lands in front of a wooden stronghold. The whole lower half of the picture is one large open ground of flat trodden brown earth with patches of short dark green grass, completely empty, with room for two giant beasts. Behind the ground runs a low fence of thin logs, and behind the fence stand long wooden stands with rows of many tiny spectators in simple folk clothes, very small and far away, a few of them holding small torches. On the left part of the stands hang long plain dark blue banners on tall poles, on the right part long plain dark red banners, every banner one plain colour without any sign on it. Behind the stands a palisade of pointed logs with two watchtowers with shingle roofs and warm lit windows, further away the roofs of a wooden gród on a low hill in the very middle, dark spruce forests and misty blue mountains on both sides, above them a big calm dark teal evening sky with the first few stars and long thin clouds, a last warm glow of the sunset low at the horizon. Muted calm dark colours, soft warm torchlight, a deep sense of distance and of great size, fine crisp pixel art with small pixels, no animals, nobody on the fighting ground, no text, no signs, no letters, no symbols, no border, no frame",
+  "style": "src/client/art/den/scene.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
