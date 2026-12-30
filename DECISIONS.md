@@ -25491,3 +25491,13 @@ Autor: „zmień nazwę wylosowana wartość z przedmiotu na coś bardziej zrozu
 ## Listy gończe: po prostu „na wyprawach” (30.12.2026, od 0.8.109)
 
 Autor, po pytaniu gracza na czacie: „Trzeba usunąć dopisek wszędzie że stwory z listu gończego znajdą się tylko na normalnych wyprawach bo to mylące określenie. Po prostu na wyprawach”. Poszukiwany trafia się tak samo na zwykłych, Trudnych i Piekielnych wyprawach (nie ma go tylko na Szybkim Polowaniu i na wyprawie za jednym stworem z Bestiariusza), więc „zwykłej wyprawie” i „zwykłych wyprawach” znikły z opisu Tablicy i z listu w ręku (`wanted.texts` w `data/settlement.json`), a po angielsku „regular”.
+
+## Postrach Krainy: HP z prawdziwych ataków od 201. poziomu (30.12.2026, od 0.8.110)
+
+Autor: „Na niektórych levelach Postrach Krainy niezbalansowany kompletnie” (gracz na czacie: boss padł ledwo po północy), a potem: „możesz wypuścić jeśli masz gotowy hotfix na te Postrachy Krainy, ale one są na 3 dni, to powinny niektóre nawet chyba więcej mieć niż 3,5 razy HP, jesli padały nie raz w pół godziny od respa”.
+
+1. **Przyczyna.** HP bossa liczy się ze średniego ataku na poziomie każdego czynnego gracza przedziału (tabela `damage` w `data/world-bosses.json`), a tabela od 201. poziomu pochodziła z początku grudnia. Gracze biją tam dziś od 1,5 do 3,8 raza mocniej. Boss z 30.12.2026 padł na poziomach 276–300 po 29 minutach, a na 301–325 po 14.
+2. **Nowa tabela od 201. poziomu** daje przeciętnie: 201–250 dwa razy więcej HP, 251–275 trzy razy, 276–300 cztery razy, 301–325 trzy i pół raza. Dobrana tak, żeby żaden boss nie mógł paść przed trzecią dobą, nawet gdy każdy, kto go bije, wykorzysta wszystkie ataki (wtedy starcza go na 2,3–2,7 dnia), i żeby padał w trzeciej dobie, gdy biją prawie wszyscy. Tak samo jest od dawna na niższych poziomach, więc poniżej 201. nic się nie zmienia.
+3. **Zostają:** zasada 7,5 ataku na gracza (`hp.attacksPerPlayer`), ciosy bossów i progi skrzyń. Skoro HP jest większe, do skrzyni potrzeba od 201. poziomu tylu ataków co na niższych.
+4. **Od kiedy.** HP powstaje, gdy boss się pojawia, więc nowe mają dopiero bossy od 2.01.2027.
+5. **Pomiar:** `tools/terror-census.mjs` na gałęzi roboczej (prawdziwe ataki, a na końcu dni do upadku z proponowaną tabelą).
