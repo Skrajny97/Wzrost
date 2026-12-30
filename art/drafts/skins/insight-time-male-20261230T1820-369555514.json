@@ -1,0 +1,14 @@
+{
+  "id": "insight-time-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the master of time who guards the great clock of an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a long high-collared coat of deep bottle-green velvet with bronze and gold clockwork ornaments, small turning gears on the shoulders and the forearms, a tall ring of polished gold with fine marks like the dial of a great clock floating upright behind his shoulders, thin streams of glowing golden sand flowing from his cuffs and running down the coat into its hem, short dark hair, his whole face bare and clearly seen, bright amber eyes, a big hourglass of gold and glass with glowing sand held in one hand, dark boots with bronze buckles, epic, wise and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

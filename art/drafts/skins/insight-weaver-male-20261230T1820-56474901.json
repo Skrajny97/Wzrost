@@ -1,0 +1,14 @@
+{
+  "id": "insight-weaver-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the weaver of fate who spins the threads of heroes' lives in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a long open white linen coat densely covered with rich crimson Slavic folk embroidery over dark crimson leather armour, a wide cloak woven of hundreds of glowing red and gold threads that come loose at its hem and float in the air like living light, a wide woven crimson sash with golden tassels, light brown hair tied back with a red cord, his whole face bare and clearly seen, warm brown eyes, glowing golden threads stretched between the fingers of both raised hands, a small golden spindle hanging from them, dark boots, epic, graceful and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

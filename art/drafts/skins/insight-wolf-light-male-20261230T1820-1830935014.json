@@ -1,0 +1,14 @@
+{
+  "id": "insight-wolf-light-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the guardian of the light that keeps the wolves away in the hardest frost of February in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, calm, proud and majestic, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything he holds and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a long heavy cloak of thick silver-grey wolf fur with the head of a white wolf as a hood raised over his hair, the wolf's eyes glowing warm gold, his whole face bare and clearly seen under it, a fitted midnight-blue leather armour with silver clasps and small icicles along its edges, a tall lantern of carved ice on a staff in one hand with one steady golden flame burning inside, its warm golden light falling on the fur and on his face, small sparks of gold and snowflakes around him, dark fur boots, epic, noble and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
