@@ -56,7 +56,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, loadPlayer, walletOf } from './characters.js';
 import { content, contentIn } from './content.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
-import { englishOn, guildBoardOn, siegeTutorialOn } from './features.js';
+import { englishOn, siegeTutorialOn, siegesOn } from './features.js';
 import { crestOf } from './tag-and-crest.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -81,9 +81,10 @@ const path = (id) => `$."${id}"`;
 // meanwhile (the week drawn); any other error is one.
 const lost = (error) => raced(error) || /UNIQUE constraint failed: guild_siege/i.test(String(error?.message ?? error));
 
-// The sieges are there where GUILD_BOARD is on.
+// The sieges are there where GUILD_BOARD is on, till the Opiekun Grodu takes
+// their place (siegesOn).
 function requireBoard() {
-  if (!guildBoardOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  if (!siegesOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
 }
 
 // A fight's playback as kept: its JSON, gzipped, in base64 (as the guild
@@ -432,7 +433,7 @@ async function endStatements(db, siege, taken, rows, results, now) {
 // the rest to the next minute. One siege's error leaves the others to be
 // resolved; it is thrown after them.
 export async function settleSieges(db, now, { guildId = null, until = Infinity } = {}) {
-  if (!guildBoardOn() || !rules()) return;
+  if (!siegesOn() || !rules()) return;
   await drawSieges(db, now);
   const only = guildId === null ? '' : ' AND (attacker_id = ? OR defender_id = ?)';
   const { results } = await db

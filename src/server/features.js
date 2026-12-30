@@ -77,6 +77,7 @@ let guildMap = false;
 let guildTeams = false;
 let guildForum = false;
 let noticeTiles = false;
+let guildKeeper = false;
 let exploreCompact = false;
 let newsComments = false;
 let chatJudge = false;
@@ -138,6 +139,7 @@ export function readFeatures(env) {
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
   guildTeams = env.GUILD_TEAMS === 'on';
+  guildKeeper = env.GUILD_KEEPER === 'on';
   guildForum = env.GUILD_FORUM === 'on';
   noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
@@ -378,6 +380,15 @@ export const guildDenOn = () => guildGate && guildDen;
 // Leże (guildDenOn): from the moment of the release that turns it on, on any
 // day of a week. The dev server takes it on with --var GUILD_MAP:on.
 export const guildMapOn = () => guildDenOn() && guildMap;
+// The Opiekun Grodu (guild-keeper.js; DECISIONS.md, „Opiekun Grodu”; the author,
+// 30.12.2026) on the Gildia's board, where GUILD_KEEPER is "on". It takes the
+// place of the Oblężenia Grodów (guild-siege.js), which are gone where it is on.
+// Off in the game until the author says so.
+export const guildKeeperOn = () => guildBoard && guildKeeper;
+// The Oblężenia Grodów (guild-siege.js) on the board, till the Opiekun takes their
+// place. Those of the week going on then end where they stand, with the Sława of the
+// rings taken by then.
+export const siegesOn = () => guildBoard && !guildKeeper;
 // The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
 // „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where
 // GUILD_TEAMS is "on" and the Mapa is there (guildMapOn): from the moment of
