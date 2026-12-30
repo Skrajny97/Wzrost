@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); acorns: tempo żołędzi (tools/acorn-census.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house'
+    if: inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -100,6 +100,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/forge-census.mjs
+
+  acorns:
+    if: inputs.what == 'acorns'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Poziomy założonych przedmiotów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/acorn-census.mjs
 
   undercuts:
     if: inputs.what == 'undercuts'
