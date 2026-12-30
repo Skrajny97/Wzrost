@@ -33,7 +33,7 @@ import { bossBlow } from './game-fx-plan.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { bar, lastDay } from './guild-loot.js';
-import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
+import { attackChoice, classDayPart, rallyCard, rallyTurn, strikeBody, undercutsPart } from './guild-strike.js';
 import { language, t } from './i18n.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
@@ -122,7 +122,7 @@ export function mountGuildGate(container, first) {
   }
 
   async function attack(stage, kind) {
-    const answer = await call('POST', '/api/guild/expedition/attack', { kind, stage });
+    const answer = await call('POST', '/api/guild/expedition/attack', { ...strikeBody(kind), stage });
     attacked(answer, stage);
     const { texts } = answer;
     const made = answer.attack;
@@ -149,7 +149,7 @@ export function mountGuildGate(container, first) {
     const { done, error } = await repeated(
       view.attacks.left,
       async () => {
-        answer = await call('POST', '/api/guild/expedition/attack', { kind, stage });
+        answer = await call('POST', '/api/guild/expedition/attack', { ...strikeBody(kind), stage });
         cards.push(...(answer.cards ?? []).map((one) => one.text));
         return answer.attack;
       },

@@ -31,7 +31,7 @@ import { preloadGateChest } from './gate-chest-fx.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
 import { duelEffect, strikeEffect } from './guild-fx-plan.js';
-import { attackChoice, classDayPart, undercutsPart } from './guild-strike.js';
+import { attackChoice, classDayPart, strikeBody, undercutsPart } from './guild-strike.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { dayPart } from './scenes.js';
@@ -219,7 +219,7 @@ export function mountConquest(container) {
   async function attack(territory, kind) {
     // The guardian's bar before the strike, for its effect (GUILD_FX).
     const before = guildFxOn() && territory.guardian ? { hp: territory.guardian.hp, maxHp: territory.guardian.maxHp } : null;
-    const answer = await act(() => call('POST', '/api/guild/conquest/attack', { territory: territory.id, kind }));
+    const answer = await act(() => call('POST', '/api/guild/conquest/attack', { territory: territory.id, ...strikeBody(kind) }));
     checkGuildTodo({ now: true });
     show(answer.conquest);
     const { attack: done } = answer;
@@ -238,7 +238,7 @@ export function mountConquest(container) {
   // territory (CONQUEST_BARS), or the territory taken once all three are
   // down (`foe` null).
   async function strikeFoe(territory, foe, kind) {
-    const answer = await act(() => call('POST', '/api/guild/conquest/challenge', { territory: territory.id, defender: foe?.id, kind }));
+    const answer = await act(() => call('POST', '/api/guild/conquest/challenge', { territory: territory.id, defender: foe?.id, ...strikeBody(kind) }));
     checkGuildTodo({ now: true });
     show(answer.conquest);
     const { attack: done } = answer;

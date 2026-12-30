@@ -2959,6 +2959,10 @@
     "0.8.110": {
       "title": "Version 0.8.110",
       "body": "- World Bosses from level 201 up have more HP: about twice as much up to level 250, three times up to 275 and about four times above that. They sometimes fell half an hour after midnight, while they should last three days. The change starts with the next World Boss, which comes on 2 January."
+    },
+    "0.8.111": {
+      "title": "Version 0.8.111",
+      "body": "- Potions of different strengths no longer mix. The stronger one works first and then the weaker one, each at its own strength and for as many fights as its description says.\n- Hamstrings in the Beast's Lair and in the Conquest now add up. Each adds 60% to one strike by another member of the guild, and one strike takes at most three at once, which is +180%.\n- When other members' hamstrings are waiting, you choose whether to use them. If you don't, they stay for others, such as the strongest in the guild."
     }
   }
 }

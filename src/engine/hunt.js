@@ -29,7 +29,7 @@ import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, cardsDrop, l
 import { mealEffects, mealLine } from './cooking.js';
 import { addCounts, materialDrops, materialPiece, materialView, materialsText, raisedOdds, rarerChances, rarityUpChances } from './crafting.js';
 import { canUse, itemName, itemRank, itemView, levelFits, randomItem, wearerLevel } from './items.js';
-import { TIMED_KINDS, bladeOil, fightPotions } from './potions.js';
+import { TIMED_KINDS, bladeOil, fightPotions, windowBonus } from './potions.js';
 import {
   classXpToNext,
   faintPenalty,
@@ -1294,7 +1294,8 @@ export function simulateHunt(
       /** @type {Record<string, number>} */
       const on = {};
       for (const [kind, window] of Object.entries(fighter.windows)) {
-        if (Number.isFinite(window.fights) ? fights.length < window.fights : event.t < window.ms) on[kind] = window.bonus;
+        const bonus = windowBonus(window, fights.length, event.t);
+        if (bonus > 0) on[kind] = bonus;
       }
       for (const kind of Object.keys(on)) fighter.buffFights[kind] = (fighter.buffFights[kind] ?? 0) + 1;
       return fightingPlayer({ unit: fighter.unit, character: fighter.character, equipped: fighter.worn, name: fighter.name, area, hp: fighter.hp, mana: fighter.mana, on, kit, trophies: fighter.trophies }, content);

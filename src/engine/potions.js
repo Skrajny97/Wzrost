@@ -21,7 +21,7 @@ import { countedForm } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, effect: Record<string, number>, counted: string[], cures?: string, fights?: number }} Potion A potion of data/professions.json. */
-/** @typedef {{ fights: number, bonus: number }} Buff */
+/** @typedef {{ fights: number, bonus: number, then?: { fights: number, bonus: number }[] }} Buff Its strongest potions, and in `then` the weaker ones that wait for them to end. */
 /** @typedef {Record<string, Buff>} Buffs The strengthening potions at work, by kind. */
 /** @typedef {{ id: string, accusative: string, amount: number, below?: number, cures?: string }} KitEntry */
 
@@ -162,21 +162,30 @@ export function bladeOil(bonus, content) {
  */
 export const fightsText = (count, content) => `${count} ${countedForm(count, content.potionUse.fightForms)}`;
 
-// The fights of explorations the potions of a kind drunk still have.
+// The strengths of one kind at work, the strongest first: the buff itself and
+// the weaker ones that wait for it to end (`then`).
 /**
- * @param {Record<string, any> | null | undefined} buffs
+ * @param {Buff | null | undefined} buff
+ * @returns {{ fights: number, bonus: number }[]}
+ */
+export const buffLayers = (buff) => (buff ? [buff, ...(buff.then ?? [])].map(({ fights, bonus }) => ({ fights, bonus })) : []);
+
+// The fights of explorations the potions of a kind drunk still have, all its
+// strengths together.
+/**
+ * @param {Buffs | null | undefined} buffs
  * @param {string} kind
  * @returns {number}
  */
-export const buffLeft = (buffs, kind) => (Number.isFinite(buffs?.[kind]?.fights) ? buffs?.[kind].fights : 0);
+export const buffLeft = (buffs, kind) => buffLayers(buffs?.[kind]).reduce((sum, { fights }) => sum + (Number.isFinite(fights) ? fights : 0), 0);
 
-// Buffs with `fights` more fights of a kind at `bonus` (the kind's own when
-// not given), or fewer when below 0: a potion drunk adds its fights to those
-// still left, a claimed report takes away those its potions worked in.
-// Potions of one kind but of two strengths keep the stronger bonus, and the
-// weaker one's fights shrink to what they are worth at it, to the nearest
-// whole fight: 2 fights at 35% and 2 at 15% make 3 at 35%. The fights at the
-// stronger bonus and those of the potion drunk stay whole.
+// Buffs with `fights` more fights of a kind at `bonus` (the kind's strongest
+// when not given), or fewer when below 0: a potion drunk adds its fights to
+// those still left at its strength, a claimed report takes away those its
+// potions worked in. Two strengths of one kind never mix (the author,
+// 30.12.2026, of a weaker potion that made the stronger one last longer:
+// „konflikt do rozwiązania i usunięcia”): the stronger one works first, and
+// the weaker waits in `then` with its own fights at its own strength.
 /**
  * @param {Buffs | null | undefined} buffs
  * @param {string} kind
@@ -186,11 +195,13 @@ export const buffLeft = (buffs, kind) => (Number.isFinite(buffs?.[kind]?.fights)
  */
 export function addBuff(buffs, kind, fights, bonus) {
   const { [kind]: before, ...rest } = buffs ?? {};
-  const had = before?.bonus ?? 0;
-  const strength = bonus ?? had;
-  const top = Math.max(had, strength);
-  const left = top > 0 ? Math.round((buffLeft(buffs, kind) * had + fights * strength) / top) : 0;
-  return left > 0 ? { ...rest, [kind]: { fights: left, bonus: top } } : rest;
+  const strength = bonus ?? before?.bonus ?? 0;
+  const layers = buffLayers(before);
+  const same = layers.find((layer) => layer.bonus === strength);
+  if (same) same.fights += fights;
+  else if (strength > 0) layers.push({ fights, bonus: strength });
+  const [first, ...then] = layers.filter((layer) => layer.fights > 0).sort((a, b) => b.bonus - a.bonus);
+  return first ? { ...rest, [kind]: { ...first, ...(then.length > 0 && { then }) } } : rest;
 }
 
 // Buffs after a strengthening potion drunk from the bag; `extra` fights more
@@ -222,13 +233,13 @@ export function storedBuffs(stored, now, content) {
   for (const [kind, buff] of Object.entries(stored ?? {})) {
     const ms = Number.isFinite(buff?.ms) ? buff.ms : Math.max(0, (buff?.until ?? now) - now);
     const fights = Number.isFinite(buff?.fights) ? buff.fights : Math.ceil(ms / perFight);
-    if (fights > 0 && buff?.bonus > 0) buffs[kind] = { fights, bonus: buff.bonus };
+    if (fights > 0 && buff?.bonus > 0) buffs[kind] = { fights, bonus: buff.bonus, ...(buff.then?.length > 0 && { then: buff.then }) };
   }
   return buffs;
 }
 
 // What the potions drunk cover of an exploration, from its first fight, by
-// kind: their bonus and fights.
+// kind: their bonus and fights, and the weaker ones after them (`then`).
 /**
  * @param {Buffs | null | undefined} buffs
  * @returns {Buffs}
@@ -236,11 +247,25 @@ export function storedBuffs(stored, now, content) {
 export function buffWindows(buffs) {
   /** @type {Buffs} */
   const windows = {};
-  for (const kind of TIMED_KINDS) {
-    const left = buffLeft(buffs, kind);
-    if (left > 0) windows[kind] = { bonus: /** @type {Buffs} */ (buffs)[kind].bonus, fights: left };
-  }
+  for (const kind of TIMED_KINDS) if (buffLeft(buffs, kind) > 0) windows[kind] = { .../** @type {Buffs} */ (buffs)[kind] };
   return windows;
+}
+
+// The bonus of a window in an exploration's fight number `fight` (from 0), 0
+// once its fights are over: the strongest first, then the weaker ones. One
+// kept in time, of an exploration started before 0.1.26, works while its time
+// lasts (`t`, the fight's).
+/**
+ * @param {Record<string, any>} window
+ * @param {number} fight
+ * @param {number} t
+ * @returns {number}
+ */
+export function windowBonus(window, fight, t) {
+  if (!Number.isFinite(window.fights)) return t < window.ms ? window.bonus : 0;
+  let until = 0;
+  for (const { fights, bonus } of buffLayers(/** @type {Buff} */ (window))) if (fight < (until += fights)) return bonus;
+  return 0;
 }
 
 // The windows an exploration keeps in its options: by kind, or a speed
@@ -274,8 +299,8 @@ export function claimWindows(options, buffs, fixed = false) {
 }
 
 // Buffs less the fights the strengthening potions worked in on an
-// exploration (`used` by kind: its report's buffFights), at the bonus of its
-// windows.
+// exploration (`used` by kind: its report's buffFights), each at the strength
+// it worked with in its windows: the strongest first, as in the fights.
 /**
  * @param {Buffs | null | undefined} buffs
  * @param {Buffs} windows
@@ -285,8 +310,12 @@ export function claimWindows(options, buffs, fixed = false) {
 export function spendFights(buffs, windows, used) {
   let after = buffs ?? {};
   for (const [kind, window] of Object.entries(windows)) {
-    const count = used?.[kind] ?? 0;
-    if (count > 0) after = addBuff(after, kind, -count, window.bonus);
+    let left = used?.[kind] ?? 0;
+    for (const { fights, bonus } of buffLayers(window)) {
+      const count = Math.min(left, fights);
+      if (count > 0 && buffLayers(after[kind]).some((layer) => layer.bonus === bonus)) after = addBuff(after, kind, -count, bonus);
+      left -= count;
+    }
   }
   return after;
 }

@@ -32,7 +32,7 @@ import { bar, chestLoot, lastDay } from './guild-loot.js';
 import { language, t } from './i18n.js';
 import { call, state } from './state.js';
 import { foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
+import { attackChoice, classDayPart, rallyCard, rallyTurn, strikeBody, undercutsPart } from './guild-strike.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -106,7 +106,7 @@ export function mountGuildExpedition(container) {
 
   // A Cios or a Podcięcie (`kind`, 1203).
   async function attack(kind = 'strike') {
-    const answer = await call('POST', '/api/guild/expedition/attack', { kind });
+    const answer = await call('POST', '/api/guild/expedition/attack', strikeBody(kind));
     checkGuildTodo({ now: true });
     last = answer.attack;
     opened = null;
@@ -135,7 +135,7 @@ export function mountGuildExpedition(container) {
     const { done, error } = await repeated(
       view.attacks.left,
       async () => {
-        answer = await call('POST', '/api/guild/expedition/attack', { kind });
+        answer = await call('POST', '/api/guild/expedition/attack', strikeBody(kind));
         cards.push(...(answer.cards ?? []).map((one) => one.text));
         return answer.attack;
       },

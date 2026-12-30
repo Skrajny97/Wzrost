@@ -143,7 +143,7 @@ import {
   campEffectText,
   campLevel,
   xpToNext,
-  buffLeft,
+  buffLayers,
   storedBuffs,
   TIMED_KINDS,
   timedKind,
@@ -706,11 +706,13 @@ function activeBuffs(player, now) {
   const buffs = buffsOf(player.row, now);
   const active = [];
   for (const kind of TIMED_KINDS) {
-    const fights = buffLeft(buffs, kind);
-    if (fights <= 0) continue;
-    const { bonus } = buffs[kind];
-    const potion = content().potions.find((one) => timedKind(one) === kind)?.id ?? null;
-    active.push({ kind, fights, bonus, label: content().potionUse.buffLabels[kind].replace('{bonus}', Math.round(bonus * 100)), potion });
+    // Two strengths of a kind are two lines, the stronger, which works
+    // first, above.
+    const potions = content().potions.filter((one) => timedKind(one) === kind);
+    for (const { fights, bonus } of buffLayers(buffs[kind])) {
+      const potion = (potions.find((one) => one.effect[kind] === bonus) ?? potions[0])?.id ?? null;
+      active.push({ kind, fights, bonus, label: content().potionUse.buffLabels[kind].replace('{bonus}', Math.round(bonus * 100)), potion });
+    }
   }
   const blessing = blessingOf(player.row);
   if (blessing) {

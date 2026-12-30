@@ -35,7 +35,7 @@ import { attacksAssertion, attacksToday, conquestView, fightersOf, filled, passO
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { crestOf } from './tag-and-crest.js';
-import { boostsText, strikePlan } from './guild-strike.js';
+import { boostsText, strikeChoice, strikePlan } from './guild-strike.js';
 import { ApiError, json } from './http.js';
 import { numberText } from './i18n.js';
 
@@ -140,7 +140,7 @@ const pick = (guild) => ({ name: guild.name, tag: guild.tag, ...crestOf(guild) }
 export async function strikeDefender({ db, player, guild, members, territory, body, now }) {
   const { row } = player;
   const game = content();
-  const kind = body.kind === 'undercut' ? 'undercut' : 'strike';
+  const { kind, boosted } = strikeChoice(body);
   const where = [territory.id, territory.tenure, guild.id];
   const name = conquestTerritoryName(territory.kind, territory.copy, game);
   const standing = await standingDefenders(db, territory);
@@ -169,7 +169,7 @@ export async function strikeDefender({ db, player, guild, members, territory, bo
     return { maxHp, hp: beaten(id) ? 0 : maxHp };
   };
   const bar = barOf(defender.id);
-  const plan = await strikePlan(db, { guild, row, target: targetOf(territory, guild.id), kind, now });
+  const plan = await strikePlan(db, { guild, row, target: targetOf(territory, guild.id), kind, boosted, now });
   const fighters = await fightersOf(db, [row, defender]);
   const fight = conquestDefenderFight(
     { attacker: fighters.get(row.id), defender: fighters.get(defender.id), bar, seed: toHex(crypto.getRandomValues(new Uint8Array(16))), power: plan.power },

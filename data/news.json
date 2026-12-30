@@ -3748,6 +3748,11 @@
       "id": "0.8.110",
       "title": "Wersja 0.8.110",
       "body": "- Postrachy Krainy od 201. poziomu mają więcej HP: do 250. poziomu około dwa razy, do 275. trzy razy, a wyżej około czterech razy. Padały nieraz pół godziny po północy, a powinny starczyć na trzy dni. Zmiana zadziała od następnego Postrachu, który pojawi się 2 stycznia."
+    },
+    {
+      "id": "0.8.111",
+      "title": "Wersja 0.8.111",
+      "body": "- Mikstury o różnej sile nie mieszają się już ze sobą. Najpierw działa mocniejsza, a potem słabsza, każda ze swoją siłą i przez tyle walk, ile ma w opisie.\n- Podcięcia w Leżu Bestii i w Podboju teraz się sumują. Każde dokłada 60% do jednego ciosu innego członka gildii, a jeden cios bierze najwyżej trzy naraz, czyli +180%.\n- Gdy czekają podcięcia innych, wybierasz, czy z nich skorzystać. Jeśli nie, zostaną dla następnych, na przykład dla najsilniejszych w gildii."
     }
   ]
 }

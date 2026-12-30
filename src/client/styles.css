@@ -30704,6 +30704,22 @@ button.tcard-slot {
   text-overflow: ellipsis;
 }
 
+/* "Cios z podcięciem" over the two, across the card. */
+.guild-strike-option--boosted,
+.guild-strike-bulk-buttons .guild-strike-button--boosted {
+  grid-column: 1 / -1;
+}
+
+.guild-strike-button--boosted {
+  border: 1px solid var(--gold);
+  background: rgba(217, 180, 90, 0.3);
+  color: var(--text);
+}
+
+.guild-strike-button--boosted:active:not(:disabled) {
+  background: rgba(217, 180, 90, 0.42);
+}
+
 .guild-strike-button--undercut {
   border: 1px solid var(--gold);
   background: rgba(217, 180, 90, 0.12);

@@ -10,8 +10,10 @@
 //   - the guild's rally (1199 A): for its hour, every member's attacks hit
 //     `power` times as hard;
 //   - "Cios" or "Podcięcie" (1203): a podcięcie hits `power` times as hard
-//     (half), and each of the next `uses` Cios of other players' members
-//     hits `bonus` times as hard.
+//     (half) and adds `add` to the power of one Cios of another player's
+//     member. Those waiting add up, at most `most` for one Cios, and the
+//     player that strikes decides whether to use them or to leave them (the
+//     author, 30.12.2026: „kolejne podcięcia kumulują obrażenia procentowe”).
 // The three multiply. The Bestia and the strażnicy have `hp` times the HP
 // for each of them that has it (strikeHpGrowth), so a guild attacking as
 // before ends in about the time it did. Pure: the time and the server's
@@ -27,7 +29,7 @@ const HOUR = 3600000;
 
 /**
  * @param {Content} content
- * @returns {{ classDay?: { power: number, hp?: number, schedule: string[][] }, rally?: { power: number, minutes: number, aheadHours: number }, undercut?: { power: number, bonus: number, uses: number, hp?: number } }}
+ * @returns {{ classDay?: { power: number, hp?: number, schedule: string[][] }, rally?: { power: number, minutes: number, aheadHours: number }, undercut?: { power: number, add: number, most: number, hp?: number } }}
  */
 const rules = (content) => ({ classDay: content.guilds.classDay, rally: content.guilds.rally, undercut: content.guilds.undercut });
 
@@ -83,22 +85,34 @@ export function strikeHpGrowth(content) {
   return (classDay?.hp ?? 1) * (undercut?.hp ?? 1);
 }
 
-// How hard one attack hits, as a multiple of a plain one: its class's day
-// (`classDay`), the guild's rally on (`rally`), a podcięcie (`kind`
-// "undercut") or a Cios strengthened by another member's podcięcie
-// (`bonus`); a podcięcie takes no bonus. Rounded to 4 places.
+// What `count` podcięcia waiting add to the power of one Cios: `add` each,
+// at most `most` of them.
 /**
- * @param {{ classDay?: boolean, rally?: boolean, kind?: StrikeKind, bonus?: boolean }} attack
+ * @param {number} count
  * @param {Content} content
  * @returns {number}
  */
-export function strikePower({ classDay = false, rally = false, kind = 'strike', bonus = false }, content) {
+export function undercutsPower(count, content) {
+  const { undercut } = rules(content);
+  return undercut ? undercut.add * Math.min(count, undercut.most) : 0;
+}
+
+// How hard one attack hits, as a multiple of a plain one: its class's day
+// (`classDay`), the guild's rally on (`rally`), a podcięcie (`kind`
+// "undercut") or a Cios strengthened by `undercuts` podcięcia of other
+// members; a podcięcie takes none. Rounded to 4 places.
+/**
+ * @param {{ classDay?: boolean, rally?: boolean, kind?: StrikeKind, undercuts?: number }} attack
+ * @param {Content} content
+ * @returns {number}
+ */
+export function strikePower({ classDay = false, rally = false, kind = 'strike', undercuts = 0 }, content) {
   const tuning = rules(content);
   let power = 1;
   if (classDay && tuning.classDay) power *= tuning.classDay.power;
   if (rally && tuning.rally) power *= tuning.rally.power;
   if (kind === 'undercut' && tuning.undercut) power *= tuning.undercut.power;
-  else if (bonus && tuning.undercut) power *= tuning.undercut.bonus;
+  else if (tuning.undercut) power *= 1 + undercutsPower(undercuts, content);
   return Math.round(power * 10000) / 10000;
 }
 

@@ -241,7 +241,7 @@
       "rally.texts.onBonus": "Attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
       "rally.texts.cameNone": "Nobody has come yet. Attack the Beast, a boss at the Gate or a guardian to get on the list.",
       "rally.texts.pushBody": "The rally is on until {hour}! Attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
-      "undercut.texts.how.2": "Waiting hamstrings queue up: each strike by another member uses up the oldest one. They are gone when the beast or the boss falls, and at the end of the week.",
+      "undercut.texts.how.3": "Waiting hamstrings are gone when the beast or the boss falls, and at the end of the week.",
       "fame.texts.how.1": "Expedition Gate: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis.",
       "members.parts.expedition": "Gate",
       "members.how.1": "Expedition Gate: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis. The points are shared by the damage dealt to the boss.",
@@ -726,7 +726,7 @@
       "rally.texts.onBonus": "Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
       "rally.texts.cameNone": "Nobody has come yet. Attack a boss in the Lair or a guardian in Conquest to get on the list.",
       "rally.texts.pushBody": "The rally is on until {hour}! Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
-      "undercut.texts.how.2": "Waiting hamstrings queue up: each strike by another member uses up the oldest one. They are gone when the boss falls, and at the end of the week.",
+      "undercut.texts.how.3": "Waiting hamstrings are gone when the boss falls, and at the end of the week.",
       "fame.texts.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis.",
       "members.parts.beast": "Lair",
       "members.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis. The points are shared by the damage dealt to the boss.",
@@ -903,26 +903,29 @@
   "undercut": {
     "texts": {
       "strike": "Strike",
+      "boosted": "Boosted strike",
       "undercut": "Hamstring",
       "strikeNote": "Full damage.",
-      "strikeBonus": "Full damage and +{percent}% from a hamstring: {name}.",
-      "undercutNote": "Half damage, but the next {uses} strikes by other members hit {percent}% harder.",
+      "strikeLeaves": "Full damage. The hamstrings stay for others.",
+      "boostedNote": "{percent}% more damage. Uses {count} {cuts}.",
+      "undercutNote": "Half damage, but adds +{percent}% to another member's strike.",
       "waiting": "Hamstrings waiting: {count}",
       "waitingNone": "No hamstring is waiting.",
-      "waitingRow": "{name}: {left} {strikes}",
-      "strikeForms": ["strike", "strikes", "strikes"],
-      "own": "Your hamstring is waiting for other members' strikes.",
+      "waitingRow": "{name}: {left}",
+      "cutForms": ["hamstring", "hamstrings", "hamstrings"],
+      "own": "Your hamstrings are waiting for another member's strike.",
       "how": [
         "Before each attack you choose “Strike” or “Hamstring”.",
-        "A hamstring deals half damage, but the next {uses} strikes by other members hit {percent}% harder. You do not benefit from your own hamstring.",
-        "Waiting hamstrings queue up: each strike by another member uses up the oldest one. They are gone when the beast or the guardian falls, and at the end of the week.",
-        "The bonuses multiply: the class of the day, the rally and the hamstring."
+        "A hamstring deals half damage, but adds +{percent}% to one strike by another member. Hamstrings add up: one strike takes at most {most}, which is +{full}%.",
+        "When hamstrings by others are waiting, you choose: a “Boosted strike” uses them up, and a plain “Strike” leaves them for others, perhaps stronger than you. You do not benefit from your own.",
+        "Waiting hamstrings are gone when the beast or the guardian falls, and at the end of the week.",
+        "The bonuses multiply: the class of the day, the rally and the hamstrings."
       ],
       "boosts": "Bonuses: {boosts}.",
       "boostClassDay": "class of the day +{percent}%",
       "boostRally": "rally +{percent}%",
-      "boostBonus": "hamstring ({name}) +{percent}%",
-      "undercutDone": "Hamstring! The next {uses} strikes by other members hit {percent}% harder."
+      "boostBonus": "hamstrings ({count}) +{percent}%",
+      "undercutDone": "Hamstring! Another member's strike will hit {percent}% harder."
     }
   },
   "trials": {

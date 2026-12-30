@@ -29,7 +29,7 @@ import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
 import { call, onCharacterChange, state } from './state.js';
 import { afterSheet, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
+import { attackChoice, classDayPart, rallyCard, rallyTurn, strikeBody, undercutsPart } from './guild-strike.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -76,7 +76,7 @@ export function mountGuildBeast(container) {
 
   // A Cios or a Podcięcie (`kind`, 1203).
   async function attack(kind = 'strike') {
-    const answer = await call('POST', '/api/guild/beast/attack', { kind });
+    const answer = await call('POST', '/api/guild/beast/attack', strikeBody(kind));
     checkGuildTodo({ now: true });
     last = answer.attack;
     opened = null;
@@ -112,7 +112,7 @@ export function mountGuildBeast(container) {
     const { done, error } = await repeated(
       view.attacks.left,
       async () => {
-        answer = await call('POST', '/api/guild/beast/attack', { kind });
+        answer = await call('POST', '/api/guild/beast/attack', strikeBody(kind));
         cards.push(...(answer.cards ?? []).map((one) => one.text));
         return answer.attack;
       },

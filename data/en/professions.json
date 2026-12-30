@@ -1085,6 +1085,12 @@
       "drunkWay": [
         "The character fights this exploration as it set out, so this bonus will work from the next exploration."
       ],
+      "drunkAfter": [
+        "It will start working in {fights}, after the stronger potion."
+      ],
+      "drunkBefore": [
+        "The weaker potion will wait and work after it."
+      ],
       "drunkHerbalists": [
         "Thanks to your relationship with Jagna, each such potion lasts {fights} longer."
       ],
