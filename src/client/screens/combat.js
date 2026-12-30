@@ -2155,7 +2155,7 @@ export function mountCombat(container, { params, navigate }) {
         });
     const yieldQuery = () => {
       const dish = meal?.chosen();
-      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}${meal?.side?.() ? `&side=${encodeURIComponent(meal.side())}` : ''}`;
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}${meal?.side?.chosen() ? `&side=${encodeURIComponent(meal.side.chosen())}&sidePortions=${meal.side.portions()}` : ''}`;
     };
     showThreat = () => {
       const known = options[area.id];
@@ -2309,6 +2309,7 @@ export function mountCombat(container, { params, navigate }) {
       less.disabled = index === 0;
       more.disabled = index === allowed.length - 1;
       potions?.update(minutes);
+      meal?.update(minutes);
       showThreat();
       startLabel();
     }

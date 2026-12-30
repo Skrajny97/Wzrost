@@ -1273,7 +1273,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
   // ułatwi sprawę”): how many portions with −/+, as many as the Spiżarnia
   // has and the meal has room for (up to 6 of one dish since #335, those
   // past 3 lengthening the meal, the meal at work's own on top of its
-  // portions), and the meal they make, for how long. Another dish than
+  // portions, `adds`), and the meal they make, for how long. Another dish than
   // the meal at work's says on its card that the meal at work will end
   // (the author, 24.11.2026, after a player lost a meal's bonus: „za każdym
   // razem powinno mówić że poprzedni idzie out”) and asks first, as on the
@@ -1281,8 +1281,10 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
   function mealPart(good) {
     const current = state.character.meal ?? null;
     const swapping = Boolean(current) && current.id !== good.id;
-    const had = current?.id === good.id ? current.portions : 0;
-    const room = Math.max(1, Math.min(good.count, good.stacks.length - had));
+    // A meal just eaten has room for no more: its card shows one more all the
+    // same, and the server says why not.
+    const makes = current?.id === good.id && current.adds.length > 0 ? current.adds : good.stacks;
+    const room = Math.max(1, Math.min(good.count, current?.id === good.id ? current.adds.length : makes.length));
     let portions = 1;
     const text = h('p', { class: 'sheet-text cook-bonus' });
     const value = h('output', { class: 'potion-pick-value' });
@@ -1290,7 +1292,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
     const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('{name}: więcej', { name: t('Porcje') }), text: '+', onClick: () => set(portions + 1) });
     function set(next) {
       portions = Math.max(1, Math.min(room, next));
-      const made = good.stacks[Math.min(good.stacks.length, had + portions) - 1];
+      const made = makes[Math.min(makes.length, portions) - 1];
       text.textContent = t('Posiłek: {dish}, {bonus}, przez {time} wypraw.', { dish: made.name, bonus: made.bonus, time: formatMinutes(made.minutes) });
       value.textContent = t('{count} z {all}', { count: portions, all: room });
       less.disabled = portions <= 1;

@@ -449,6 +449,9 @@
       "mealLine": [
         "The meal ({dish}) worked for {time} of this exploration: {bonus}."
       ],
+      "mealPart": [
+        "The meal ({dish}) worked for {time} of this exploration's {whole}: {bonus}."
+      ],
       "mealOver": [
         "The meal is over. You will choose a new dish on the next exploration."
       ],

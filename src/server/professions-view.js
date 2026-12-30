@@ -44,12 +44,10 @@ import {
   jewelOres,
   jewelPatternLevel,
   masteryChance,
+  mealAtWork,
   mealBonusText,
-  mealName,
   mealOf,
-  mealMinutes,
   mealStacks,
-  mealStrength,
   mineralsPerHour,
   movedGemLevels,
   miningMinutes,
@@ -162,31 +160,12 @@ export function bagPantry(row) {
     }));
 }
 
-// The meal at work (cooking.js; 999.5 v2): its dish, its name and bonus in
-// words with its portions ("Żurek ×2", the bonuses that many times), and
-// the minutes of explorations it still works for, of how many (#335: up
-// to 6 portions, those past 3 lengthening it, mealMinutes); null
-// without one, or where the game has no Gotowanie. `swap`: the words
-// asking before another dish takes its place (hunts.js, mealAtStart), and
-// `note`, the line on another dish's card in the Spiżarnia saying so
-// before "Zjedz" (24.11.2026), {dish}, {current} and {time} filled in by
-// the page.
+// The meal at work (cooking.js; 999.5 v2, mealAtWork), twice as long with
+// the oak's Syta potrawa (oak.js); null without one, or where the game has
+// no Gotowanie.
 export function mealView(row) {
   if (!content().cooking) return null;
-  const meal = mealOf(row.meal, content());
-  if (!meal) return null;
-  const dish = content().dishesById[meal.dish];
-  const { texts } = content().cooking;
-  return {
-    id: dish.id,
-    name: mealName(dish, mealStrength(meal.portions, content()), content()),
-    bonus: mealBonusText(dish, content(), mealStrength(meal.portions, content())),
-    portions: meal.portions,
-    left: meal.left,
-    // Twice as long with the oak's Syta potrawa (oak.js).
-    minutes: Math.max(meal.left, mealMinutes(meal.portions, content(), leafOf(row, 'hearty-meal') || 1)),
-    swap: { title: texts.swapTitle[0], text: texts.swapText[0], eat: texts.swapEat[0], note: texts.swapNote[0] },
-  };
+  return mealAtWork(mealOf(row.meal, content()), content(), leafOf(row, 'hearty-meal') || 1);
 }
 
 // What a work's form says of its mastery's chance (952.3 A, 952.4 A): a

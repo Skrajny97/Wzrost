@@ -423,6 +423,7 @@ const SHARED_KEYS = [
   'wzrost.meal-choice',
   'wzrost.meal-portions',
   'wzrost.side-meal-choice',
+  'wzrost.side-meal-portions',
 ];
 
 // The key of a choice of `character` on this device; null without one.

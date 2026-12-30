@@ -561,6 +561,47 @@ for (const on of [true, false]) {
       assert.equal(eaten.data.character.meal.id, 'zurek');
     });
 
+    // Ticket #0013, 30.12.2026: „mogę użyć tylko jednego posiłku a nie trzech jak w
+    // przypadku podstawowego” and none more while it still worked.
+    test('Druga potrawa: portions as of the first, more of them while it works, another in its place, all back when called back', async () => {
+      const [side, other] = content.dishes.filter(e.sideDish).map((dish) => dish.id);
+      const { name } = content.dishesById[side];
+      const full = { [side]: 9, [other]: 2 };
+      await set('pantry = ?', JSON.stringify(full));
+      await take('two-meals');
+      const setOut = (body) => call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60, ...body } });
+      const kept = async () => {
+        const { pantry, meal } = await row();
+        return [Object.fromEntries(Object.entries(JSON.parse(pantry)).filter(([, count]) => count > 0)), JSON.parse(meal)?.side ?? null];
+      };
+      if (!on) return;
+      assert.equal((await setOut({ mealSide: side, mealSidePortions: 7 })).data.error.code, 'invalid_portions');
+      const out = await setOut({ mealSide: side, mealSidePortions: 6 });
+      assert.equal(out.status, 201, JSON.stringify(out.data).slice(0, 200));
+      const { current } = out.data.character.oak.side;
+      assert.deepEqual([current.name, current.portions, current.left, current.adds.map((one) => one.minutes)], [`${name} ×3`, 6, 420, [500]]);
+      assert.deepEqual((await kept())[0], { [side]: 3, [other]: 2 });
+      await call('POST', '/api/hunts/cancel', { cookie });
+      assert.deepEqual(await kept(), [full, null]);
+      await setOut({ mealSide: side, mealSidePortions: 6 });
+      await skip();
+      const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+      assert.ok(report.system.some((line) => line.includes(`${name} ×3`) && line.includes('przez 1 h tej wyprawy')), JSON.stringify(report.system));
+      await set('hp = 99999, hp_at = 0');
+      // More of it: only what it has room for, and only of the dish the page showed.
+      const mealSideReplaces = { dish: side, portions: 6 };
+      assert.equal((await setOut({ mealSide: side })).data.error.code, 'character_changed');
+      assert.equal((await setOut({ mealSide: side, mealSidePortions: 2, mealSideReplaces })).data.error.code, 'meal_full');
+      const more = await setOut({ mealSide: side, mealSidePortions: 1, mealSideReplaces });
+      assert.equal(more.data.character.oak.side.current.left, 440, JSON.stringify(more.data).slice(0, 200));
+      await call('POST', '/api/hunts/cancel', { cookie });
+      // Another in its place.
+      const swapped = await setOut({ mealSide: other, mealSidePortions: 2, mealSideReplaces });
+      assert.deepEqual([swapped.data.character.oak.side.current.id, swapped.data.character.oak.side.current.portions, swapped.data.character.oak.side.current.left], [other, 2, 180]);
+      await call('POST', '/api/hunts/cancel', { cookie });
+      assert.deepEqual(await kept(), [{ [side]: 3, [other]: 2 }, { dish: side, left: 420, portions: 6 }]);
+    });
+
     test('Czwarta próba: the game a work began with keeps its tries', async () => {
       await learned(20);
       await take('fourth-try');

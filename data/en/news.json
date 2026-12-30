@@ -2963,6 +2963,10 @@
     "0.8.111": {
       "title": "Version 0.8.111",
       "body": "- Potions of different strengths no longer mix. The stronger one works first and then the weaker one, each at its own strength and for as many fights as its description says.\n- Hamstrings in the Beast's Lair and in the Conquest now add up. Each adds 60% to one strike by another member of the guild, and one strike takes at most three at once, which is +180%.\n- When other members' hamstrings are waiting, you choose whether to use them. If you don't, they stay for others, such as the strongest in the guild."
+    },
+    "0.8.112": {
+      "title": "Version 0.8.112",
+      "body": "- “Second dish”, the privilege of the Brotherhood Oak, now works just like the first one. You can eat up to six portions of it at once: the first three make the bonus stronger and the rest make it last longer.\n- You can add portions to a meal that is already working. If it won't last the whole exploration, the game suggests how many to add.\n- The report says how much of the exploration your meal covered, for example “6 h 30 min of 8 h”."
     }
   }
 }

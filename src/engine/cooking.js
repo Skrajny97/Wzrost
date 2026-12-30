@@ -193,20 +193,29 @@ export const mealStrength = (portions, content) => Math.min(portions, content.co
  */
 export const mealMinutes = (portions, content, longer = 1) => Math.round(((content.cooking.meal.minutes * portions) / mealStrength(portions, content)) * longer);
 
+// A meal of `portions` portions as the page shows it before it is eaten: its
+// name and bonus in words, how many times its bonuses work (`strength`) and
+// the minutes of explorations it works for.
+/**
+ * @param {Dish} dish
+ * @param {number} portions
+ * @param {number} minutes
+ * @param {Content} content
+ */
+function mealShown(dish, portions, minutes, content) {
+  const strength = mealStrength(portions, content);
+  return { name: mealName(dish, strength, content), bonus: mealBonusText(dish, content, strength), strength, minutes };
+}
+
 // The meals a dish makes, of one portion up to the most eaten at once
-// (meal.most): each one's name and bonus in words, how many times its
-// bonuses work (`strength`) and the minutes of explorations it works for,
-// for the page to show before it is eaten.
+// (meal.most), for the page to show before it is eaten.
 /**
  * @param {Dish} dish
  * @param {Content} content
  * @param {number} [longer]
  */
 export const mealStacks = (dish, content, longer = 1) =>
-  Array.from({ length: content.cooking.meal.most }, (_, index) => {
-    const strength = mealStrength(index + 1, content);
-    return { name: mealName(dish, strength, content), bonus: mealBonusText(dish, content, strength), strength, minutes: mealMinutes(index + 1, content, longer) };
-  });
+  Array.from({ length: content.cooking.meal.most }, (_, index) => mealShown(dish, index + 1, mealMinutes(index + 1, content, longer), content));
 
 // The meal a character has eaten, as the row keeps it, or null once it is
 // used up (or its dish is gone from the data); one portion where the row
@@ -233,6 +242,81 @@ export function mealOf(stored, content) {
  * @returns {Meal}
  */
 export const freshMeal = (dishId, content, portions = 1, longer = 1) => ({ dish: dishId, left: mealMinutes(portions, content, longer), portions });
+
+// The minutes one portion of a meal with all its portions works for (80 of
+// the 480 of six).
+/**
+ * @param {Content} content
+ * @param {number} longer
+ */
+const portionMinutes = (content, longer) => mealMinutes(content.cooking.meal.most, content, longer) / content.cooking.meal.most;
+
+// How many more portions of its own dish the meal at work has room for: as
+// many as it lacks to the most at once (meal.most), and once it has had them
+// all, as many as it has used up, the one begun not counted, so a meal can
+// always last the longest exploration (ticket #0013, 30.12.2026).
+/**
+ * @param {Meal} meal
+ * @param {Content} content
+ * @param {number} [longer]
+ * @returns {number}
+ */
+export function mealRoom(meal, content, longer = 1) {
+  const { most } = content.cooking.meal;
+  return most - (meal.portions < most ? meal.portions : Math.min(most, Math.floor(meal.left / portionMinutes(content, longer))));
+}
+
+// The meal `count` portions of a dish make, eaten now: on top of the meal at
+// work (`before`) when that is of the same dish, and else on their own. Up
+// to the most at once each portion gives the meal its full time again; one
+// that has had them all works on for the time of those added.
+/**
+ * @param {string} dishId
+ * @param {number} count
+ * @param {Meal | null} before
+ * @param {Content} content
+ * @param {number} [longer]
+ * @returns {Meal}
+ */
+export function mealWith(dishId, count, before, content, longer = 1) {
+  const had = before?.dish === dishId ? before : null;
+  if (had && had.portions >= content.cooking.meal.most) return { ...had, left: Math.round(had.left + count * portionMinutes(content, longer)) };
+  return freshMeal(dishId, content, (had?.portions ?? 0) + count, longer);
+}
+
+// A meal at work, the first or the second dish, as the page shows it: its
+// dish, its name and bonus in words with its portions ("Żurek ×2", the
+// bonuses that many times), the minutes of explorations it still works for,
+// of how many, the meals more portions of it would make (`adds`: one more,
+// two more, up to its room), and `swap`: the words asking before another
+// dish takes its place, with `note`, the line on another dish's card in the
+// Spiżarnia saying so before "Zjedz" (24.11.2026), {dish}, {current} and
+// {time} filled in by the page. Null without one.
+/**
+ * @param {Meal | null} meal
+ * @param {Content} content
+ * @param {number} [longer]
+ */
+export function mealAtWork(meal, content, longer = 1) {
+  if (!meal) return null;
+  const dish = content.dishesById[meal.dish];
+  const portions = meal.portions ?? 1;
+  const { texts } = content.cooking;
+  const { name, bonus } = mealShown(dish, portions, meal.left, content);
+  return {
+    id: dish.id,
+    name,
+    bonus,
+    portions,
+    left: meal.left,
+    minutes: Math.max(meal.left, mealMinutes(portions, content, longer)),
+    adds: Array.from({ length: mealRoom({ ...meal, portions }, content, longer) }, (_, index) => {
+      const made = mealWith(dish.id, index + 1, { ...meal, portions }, content, longer);
+      return mealShown(dish, made.portions ?? 1, made.left, content);
+    }),
+    swap: { title: texts.swapTitle[0], text: texts.swapText[0], eat: texts.swapEat[0], note: texts.swapNote[0] },
+  };
+}
 
 // The dishes that may go along as the second one (the oak's Druga potrawa,
 // 3369 C): those with no bonus to gold or XP.
@@ -287,8 +371,10 @@ export function mealTime(minutes) {
 }
 
 // An exploration report's line of its meal: the dish with its portions,
-// the time of this exploration it worked for and its bonus, and when it is
-// used up, that a new one waits for the next exploration; null without a
+// the time of this exploration it worked for, of how long when not for all
+// of it (a mount shortens the road, never the time counted: a player read
+// 6 h 30 min as his shorter road, ticket #0013), and its bonus, and when it
+// is used up, that a new one waits for the next exploration; null without a
 // meal.
 /**
  * @param {Record<string, any>} hunt
@@ -300,9 +386,10 @@ export function mealLine(hunt, content) {
   const dish = meal && content.cooking ? content.dishesById[meal.dish] : null;
   if (!dish) return null;
   const portions = meal.portions ?? 1;
-  const line = say(content.cooking.texts, 'mealLine', 0, {
+  const line = say(content.cooking.texts, meal.share < 1 ? 'mealPart' : 'mealLine', 0, {
     dish: mealName(dish, portions, content),
     time: mealTime(meal.minutes),
+    whole: mealTime(Math.round(meal.minutes / meal.share)),
     bonus: mealBonusText(dish, content, portions),
   });
   return meal.last ? `${line} ${say(content.cooking.texts, 'mealOver', 0)}` : line;

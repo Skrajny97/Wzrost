@@ -26,6 +26,9 @@ const MEAL_KEY = 'wzrost.meal-choice';
 // And how many portions of it at once, when fewer than the most were last
 // chosen (mealPicker, 24.11.2026); none for the most.
 const MEAL_PORTIONS_KEY = 'wzrost.meal-portions';
+// The same two of the second dish (sidePicker).
+const SIDE_KEY = 'wzrost.side-meal-choice';
+const SIDE_PORTIONS_KEY = 'wzrost.side-meal-portions';
 // The kinds of potions taken as one choice from a list (959 B), with the
 // name of the row.
 const POTION_GROUPS = { heal: 'Leczenie', mana: 'Mana' };
@@ -53,26 +56,28 @@ const fightsFor = (use, minutes) => use.fightsByMinutes.filter(([from]) => from 
 // screen keeps for the pickers of its next drawing (keptPicks), as the answers
 // of the server draw it anew: which lists are unfolded, and the dish picked in
 // place of the meal at work, which this browser does not remember (a player,
-// 27.12.2026: „po kilku sekundach system przywraca mi poprzednie danie”).
-export const keptPicks = () => ({ open: new Set(), swap: null });
+// 27.12.2026: „po kilku sekundach system przywraca mi poprzednie danie”), of
+// each of the two dishes its own.
+export const keptPicks = () => ({ open: new Set(), swap: { meal: null, side: null } });
+const NO_MEAL = { chosen: () => null, portions: () => 1, replaces: () => null };
 export function supplyPickers(character, onChange, kept = keptPicks()) {
   const use = character.professions?.potionUse;
   const carried = use ? (character.potions ?? []).filter((potion) => potion.fight && potion.usable) : [];
   const meal = mealPicker(character, kept);
   // The oak's Druga potrawa beside the meal (sidePicker).
-  const side = sidePicker(character, kept);
+  const side = sidePicker(character, kept, meal);
   const potions = carried.length > 0 ? potionPicker(character, carried, use, onChange, kept) : null;
-  return { potions, meal: side ? (meal ? withSide(meal, side) : side) : meal };
+  return { potions, meal: side ? (meal ? withSide(meal, side) : { ...NO_MEAL, element: side.element, side, update: side.update }) : meal };
 }
 
 // What "Wyrusz" sends of them: the potions taken along with the healing
 // mark, and the dish eaten with its portions and the meal at work it
-// replaces.
+// replaces, and the same of the second dish.
 export function suppliesSent({ potions, meal }) {
   return {
     ...(potions && { potions: potions.taken(), healBelow: potions.below() }),
     ...(meal?.chosen() && { meal: meal.chosen(), mealPortions: meal.portions(), mealReplaces: meal.replaces() }),
-    ...(meal?.side?.() && { mealSide: meal.side() }),
+    ...(meal?.side?.chosen() && { mealSide: meal.side.chosen(), mealSidePortions: meal.side.portions(), mealSideReplaces: meal.side.replaces() }),
   };
 }
 
@@ -83,6 +88,7 @@ export function suppliesSent({ potions, meal }) {
 export function keptSupplies(character, minutes) {
   const pickers = supplyPickers(character);
   pickers.potions?.update(minutes);
+  pickers.meal?.update(minutes);
   return suppliesSent(pickers);
 }
 
@@ -105,35 +111,47 @@ export function keptSupplies(character, minutes) {
 // chose, remembered beside the dish (the author, 24.11.2026:
 // „Automatyczne jedzenie w drużynie i w ogóle trzeba ustawić tak mogło
 // jeść 3 te same posiłki na raz nie tylko jeden”).
+// Where the meal at work is the dish remembered and would end before the
+// exploration does (`update(minutes)`, its length), the choice starts at as
+// many more portions of it as cover the whole road, up to those the player
+// eats at once (ticket #0013, 30.12.2026: „jeśli startuje wyprawę 8h (…) a
+// aktualny posiłek jest na 2:30 to postać nie zje dodatkowego”); the player
+// may still keep it as it is.
+// `slot`: which of the two dishes this one is (FIRST, SECOND), `current` the
+// one at work and `allowed` whether a dish may be it; `taken()` the dish the
+// other one is, left out of the list.
 // { element, chosen(): the dish's id or null, portions(): how many of it,
-// replaces(): the meal at work, { dish, portions }, or null }, or null.
-function mealPicker(character, kept) {
-  const current = character.meal ?? null;
-  // The portions of a dish the meal at work already has, and how many
-  // more of it can be eaten now (`stacks`: its meals, one to the most).
-  const had = (dish) => (dish && dish.id === current?.id ? current.portions : 0);
-  const room = (dish) => (dish ? Math.min(dish.count, dish.stacks.length - had(dish)) : 0);
-  const dishes = (character.pantry ?? []).filter((good) => good.group === 'dish' && room(good) > 0);
-  if (dishes.length === 0) return null;
-  // The most portions of one dish at once (cooking.meal.most), and the meal
-  // they make: how many times its bonuses work and for how long.
-  const atOnce = dishes[0].stacks.length;
-  const fullest = dishes[0].stacks[atOnce - 1];
-  // How long one portion works: 4 hours, 8 with the oak's Syta potrawa.
-  const lasts = countOf(dishes[0].stacks[0].minutes / 60, 'godzina', 'godziny', 'godzin');
-  const stored = keptChoice(MEAL_KEY, character);
-  const storedPortions = Number(keptChoice(MEAL_PORTIONS_KEY, character));
+// replaces(): the meal at work, { dish, portions }, or null, eats(): the dish
+// eaten or else the one at work, changed(call): what to call once another is
+// picked, update(minutes), draw() }, or null.
+const FIRST = { id: 'meal', title: 'Posiłek', none: 'Bez posiłku', atWork: 'Posiłek: {dish}', dish: MEAL_KEY, portions: MEAL_PORTIONS_KEY };
+const SECOND = { id: 'side', title: 'Druga potrawa', none: 'Bez drugiej potrawy', atWork: 'Druga potrawa: {dish}', dish: SIDE_KEY, portions: SIDE_PORTIONS_KEY };
+
+function dishPicker(character, kept, { slot, current, allowed, hint, taken = () => null }) {
+  // The meals `count` portions of a dish make, eaten now: on top of the meal
+  // at work when it is of the same dish (`adds`), else on their own.
+  const makes = (dish) => (dish.id === current?.id ? current.adds : dish.stacks);
+  const room = (dish) => (dish ? Math.min(dish.count, makes(dish).length) : 0);
+  const made = (dish, count) => makes(dish)[Math.min(makes(dish).length, count) - 1];
+  const all = (character.pantry ?? []).filter((good) => good.group === 'dish' && allowed(good));
+  const dishes = all.filter((good) => room(good) > 0);
+  if (dishes.length === 0 && (slot === FIRST || !current)) return null;
+  // The most portions of one dish at once (cooking.meal.most).
+  const atOnce = all[0]?.stacks.length ?? 0;
+  const stored = keptChoice(slot.dish, character);
+  const storedPortions = Number(keptChoice(slot.portions, character));
   // How many portions a dish picked starts at: as many as last chosen,
   // the most without a choice, then as many as there is room for (show).
   let wanted = Number.isInteger(storedPortions) && storedPortions >= 1 && storedPortions < atOnce ? storedPortions : atOnce;
-  const swap = current && kept.swap?.at === current.id ? (dishes.find((dish) => dish.id === kept.swap.dish) ?? null) : null;
-  let picked = current ? swap : (dishes.find((dish) => dish.id === stored) ?? null);
-  let portions = swap ? kept.swap.portions : wanted;
-  // Told once another dish is picked (the second dish's list, withSide).
+  // What was picked with this meal at work before the screen was drawn anew.
+  const before = current && kept.swap[slot.id]?.at === current.id ? kept.swap[slot.id] : null;
+  let own = Boolean(before);
+  let picked = dishes.find((dish) => dish.id === (current ? before?.dish : stored)) ?? null;
+  let portions = before?.portions ?? wanted;
+  // Told once another dish is picked (the other one's list).
   let onPick = null;
-  // The meal a dish makes with `count` portions eaten now: its name, bonus
-  // and minutes.
-  const made = (dish, count) => dish.stacks[Math.min(dish.stacks.length, had(dish) + count) - 1];
+  const open = (dish) => dish.id !== taken();
+  const now = () => (picked && open(picked) ? picked : null);
   const art = (dish) => ((dish ?? current) && dishSprite((dish ?? current).id)) ?? icon('pot', { size: 24 });
   // The meal's name over its bonuses and how many dishes there are, which
   // wrap; without one, the meal at work with its time left, or none.
@@ -141,8 +159,8 @@ function mealPicker(character, kept) {
     dish
       ? `${made(dish, count).name} · ${t('na {time}', { time: formatMinutes(made(dish, count).minutes) })} · ${t('masz {count}', { count: dish.count })}`
       : current
-        ? `${t('Posiłek: {dish}', { dish: current.name })} · ${t('jeszcze {time} wypraw', { time: formatMinutes(current.left) })}`
-        : t('Bez posiłku');
+        ? `${t(slot.atWork, { dish: current.name })} · ${t('jeszcze {time} wypraw', { time: formatMinutes(current.left) })}`
+        : t(slot.none);
   const line = (dish, count = 1) => [
     h('span', { class: 'potion-pick-art' }, art(dish)),
     h(
@@ -158,35 +176,41 @@ function mealPicker(character, kept) {
   // Spiżarnia has more again.
   const step = (sign) => {
     portions = Math.max(1, Math.min(room(picked), portions + sign));
+    own = true;
     if (!current) {
       wanted = portions >= room(picked) ? atOnce : portions;
-      keepChoice(MEAL_PORTIONS_KEY, wanted < atOnce ? String(wanted) : null, character);
+      keepChoice(slot.portions, wanted < atOnce ? String(wanted) : null, character);
     }
     show();
   };
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('{name}: mniej', { name: t('Porcje') }), text: '−', onClick: () => step(-1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('{name}: więcej', { name: t('Porcje') }), text: '+', onClick: () => step(1) });
   const value = h('output', { class: 'potion-pick-value' });
-  const portionsRow = h('div', { class: 'potion-pick', hidden: true }, h('span', { class: 'potion-pick-name', text: t('Porcje') }), less, value, more);
+  const called = h('span', { class: 'potion-pick-name' });
+  const portionsRow = h('div', { class: 'potion-pick', hidden: true }, called, less, value, more);
   const shown = h('span', { class: 'potion-kind-current' });
-  const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t('Posiłek') });
-  const setOpen = (open) => {
-    keepOpen(kept, 'meal', open);
-    options.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
+  const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t(slot.title) });
+  const setOpen = (unfolded) => {
+    keepOpen(kept, slot.id, unfolded);
+    options.hidden = !unfolded;
+    toggle.setAttribute('aria-expanded', String(unfolded));
   };
-  const toggle = h('button', { type: 'button', class: 'potion-kind', 'aria-expanded': 'false', 'aria-label': t('Posiłek'), onClick: () => setOpen(options.hidden) }, shown, h('span', { class: 'potion-kind-caret', 'aria-hidden': 'true', text: '▾' }));
+  const toggle = h('button', { type: 'button', class: 'potion-kind', 'aria-expanded': 'false', 'aria-label': t(slot.title), onClick: () => setOpen(options.hidden) }, shown, h('span', { class: 'potion-kind-caret', 'aria-hidden': 'true', text: '▾' }));
   const show = () => {
-    const most = room(picked);
-    portions = Math.max(1, Math.min(portions, most));
-    shown.replaceChildren(...line(picked, portions));
-    portionsRow.hidden = most < 2;
+    const dish = now();
+    const most = room(dish);
+    portions = Math.max(1, Math.min(portions, Math.max(1, most)));
+    shown.replaceChildren(...line(dish, portions));
+    // One portion more for the meal at work has its row too: it says they are added.
+    const adding = Boolean(dish) && dish.id === current?.id;
+    portionsRow.hidden = most < (adding ? 1 : 2);
+    called.textContent = adding ? t('Dołóż porcje') : t('Porcje');
     value.textContent = t('{count} z {all}', { count: portions, all: most });
-    if (current) kept.swap = picked && { at: current.id, dish: picked.id, portions };
+    if (current && own) kept.swap[slot.id] = { at: current.id, dish: picked?.id ?? null, portions };
     less.disabled = portions <= 1;
     more.disabled = portions >= most;
     options.replaceChildren(
-      ...[null, ...dishes].map((dish) =>
+      ...[null, ...dishes.filter(open)].map((one) =>
         h(
           'li',
           {},
@@ -196,143 +220,115 @@ function mealPicker(character, kept) {
               type: 'button',
               role: 'option',
               class: 'potion-kind-option',
-              'aria-selected': String((dish?.id ?? null) === (picked?.id ?? null)),
+              'aria-selected': String((one?.id ?? null) === (dish?.id ?? null)),
               onClick: async () => {
                 setOpen(false);
                 // Another dish in place of the meal at work, once the player agrees.
-                if (dish && current && dish.id !== current.id && dish.id !== picked?.id && !(await askMealSwap(current, dish))) return;
-                if (dish?.id !== picked?.id) portions = wanted;
-                picked = dish;
+                if (one && current && one.id !== current.id && one.id !== picked?.id && !(await askMealSwap(current, one))) return;
+                if (one?.id !== picked?.id) portions = wanted;
+                picked = one;
+                own = true;
                 onPick?.();
                 // The choice made with no meal at work is the one remembered.
-                if (!current) keepChoice(MEAL_KEY, dish ? dish.id : null, character);
+                if (!current) keepChoice(slot.dish, one ? one.id : null, character);
                 show();
               },
             },
             // Each with the meal it makes as picked now.
-            ...line(dish, dish?.id === picked?.id ? portions : Math.max(1, Math.min(wanted, room(dish)))),
+            ...line(one, one?.id === dish?.id ? portions : Math.max(1, Math.min(wanted, room(one)))),
           ),
         ),
       ),
     );
   };
+  // The portions a meal at work still lacks for an exploration of `minutes`,
+  // as many as the player eats at once at the most: none for one that lasts it,
+  // is not the dish remembered or has as many portions as the player wants.
+  const lacking = (minutes) => {
+    const same = current && current.id === stored && current.left < minutes ? dishes.find((dish) => dish.id === current.id) : null;
+    const most = same ? Math.min(room(same), current.portions < atOnce ? wanted - current.portions : atOnce) : 0;
+    if (most < 1) return null;
+    const enough = current.adds.findIndex((meal) => meal.minutes >= minutes) + 1;
+    return { dish: same, portions: enough > 0 ? Math.min(enough, most) : most };
+  };
   show();
-  if (kept.open.has('meal')) setOpen(true);
+  if (kept.open.has(slot.id)) setOpen(true);
   return {
     element: h(
       'div',
       { class: 'stack meal-picker' },
-      h('p', { class: 'duration-title', text: t('Posiłek') }),
-      h('div', { class: 'potion-kind-box' }, toggle, options),
+      h('p', { class: 'duration-title', text: t(slot.title) }),
+      // Nothing to choose: the one at work alone, with the time it has left.
+      dishes.length > 0 ? h('div', { class: 'potion-kind-box' }, toggle, options) : h('div', { class: 'potion-kind potion-kind--fixed' }, shown),
       portionsRow,
-      // The simplified mode's rule in one line (#299).
-      h('p', {
-        class: 'muted',
-        text: simpleMode() ? t('Potrawa działa przez {time} eksploracji. Inna potrawa zastępuje poprzednią.', { time: lasts }) : t('Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
-          lasts,
-          most: atOnce,
-          strong: fullest.strength,
-          time: formatMinutes(fullest.minutes),
-        }),
-      }),
+      hint && h('p', { class: 'muted', text: hint(all) }),
     ),
-    chosen: () => picked?.id ?? null,
-    // The dish eaten, or else the one at work, and what to call when another
-    // is picked.
-    eats: () => picked?.id ?? current?.id ?? null,
+    chosen: () => now()?.id ?? null,
+    eats: () => now()?.id ?? current?.id ?? null,
     changed: (call) => {
       onPick = call;
     },
-    portions: () => (picked ? portions : 1),
-    replaces: () => (picked && current ? { dish: current.id, portions: current.portions } : null),
+    portions: () => (now() ? portions : 1),
+    replaces: () => (now() && current ? { dish: current.id, portions: current.portions } : null),
+    update: (minutes) => {
+      if (!current || own) return;
+      const lacks = lacking(minutes);
+      picked = lacks?.dish ?? null;
+      portions = lacks?.portions ?? wanted;
+      show();
+    },
+    draw: show,
   };
 }
 
+// The first dish, any of the Spiżarnia, with how the meals work under it.
+const RULE =
+  'Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Gdy posiłku nie starcza na całą wyprawę, gra sama dokłada porcje. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.';
+function mealPicker(character, kept) {
+  const hint = (dishes) => {
+    const { stacks } = dishes[0];
+    const fullest = stacks.at(-1);
+    // How long one portion works: 4 hours, 8 with the oak's Syta potrawa.
+    const lasts = countOf(stacks[0].minutes / 60, 'godzina', 'godziny', 'godzin');
+    // The simplified mode's rule in one line (#299).
+    if (simpleMode()) return t('Potrawa działa przez {time} eksploracji. Inna potrawa zastępuje poprzednią.', { time: lasts });
+    return t(RULE, { lasts, most: stacks.length, strong: fullest.strength, time: formatMinutes(fullest.minutes) });
+  };
+  return dishPicker(character, kept, { slot: FIRST, current: character.meal ?? null, allowed: () => true, hint });
+}
+
 // The second dish of an exploration, with the privilege of the brotherhoods'
-// oak (`character.oak.side`, oak.js on the server): one portion of a dish
-// with no bonus to gold or XP, other than the first one, its choice
-// remembered as the meal's; or the one at work with its time left. The shape
-// of mealPicker's, with `side()`: the dish's id or null. Null without the
-// privilege.
-const SIDE_KEY = 'wzrost.side-meal-choice';
-function sidePicker(character, kept) {
+// oak (`character.oak.side`, oak.js on the server): a dish with no bonus to
+// gold or XP, other than the first one (`first`, its picker), by the same
+// rules and with the same portions. Null without the privilege.
+function sidePicker(character, kept, first) {
   const side = character.oak?.side;
   if (!side) return null;
-  const { current } = side;
-  const dishes = (character.pantry ?? []).filter((good) => side.dishes.includes(good.id) && good.count > 0);
-  if (!current && dishes.length === 0) return null;
-  let first = () => null;
-  let picked = current ? null : (dishes.find((dish) => dish.id === keptChoice(SIDE_KEY, character)) ?? null);
-  const chosen = () => (picked && picked.id !== first() ? picked.id : null);
-  const line = (dish) => [
-    h('span', { class: 'potion-pick-art' }, (dish && dishSprite(dish.id)) ?? icon('pot', { size: 24 })),
-    h(
-      'span',
-      { class: 'meal-kind-text' },
-      h('span', { class: 'potion-kind-name', text: !dish ? t('Bez drugiej potrawy') : current ? `${t('Druga potrawa: {dish}', { dish: dish.name })} · ${t('jeszcze {time} wypraw', { time: formatMinutes(dish.left) })}` : `${dish.stacks[0].name} · ${t('na {time}', { time: formatMinutes(dish.stacks[0].minutes) })} · ${t('masz {count}', { count: dish.count })}` }),
-      h('span', { class: 'potion-kind-meta cook-bonus', text: dish?.bonus ?? t('bez premii') }),
-    ),
-  ];
-  const title = h('p', { class: 'duration-title', text: t('Druga potrawa') });
-  const nothing = { chosen: () => null, portions: () => 1, replaces: () => null };
-  if (current) return { ...nothing, element: h('div', { class: 'stack meal-picker' }, title, h('div', { class: 'potion-kind potion-kind--fixed' }, h('span', { class: 'potion-kind-current' }, ...line(current)))), side: () => null, beside: () => {} };
-  const shown = h('span', { class: 'potion-kind-current' });
-  const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t('Druga potrawa') });
-  const setOpen = (open) => {
-    keepOpen(kept, 'side', open);
-    options.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-  };
-  const toggle = h('button', { type: 'button', class: 'potion-kind', 'aria-expanded': 'false', 'aria-label': t('Druga potrawa'), onClick: () => setOpen(options.hidden) }, shown, h('span', { class: 'potion-kind-caret', 'aria-hidden': 'true', text: '▾' }));
-  const show = () => {
-    const now = dishes.find((dish) => dish.id === chosen()) ?? null;
-    shown.replaceChildren(...line(now));
-    options.replaceChildren(
-      ...[null, ...dishes.filter((dish) => dish.id !== first())].map((dish) =>
-        h(
-          'li',
-          {},
-          h(
-            'button',
-            {
-              type: 'button',
-              role: 'option',
-              class: 'potion-kind-option',
-              'aria-selected': String((dish?.id ?? null) === (now?.id ?? null)),
-              onClick: () => {
-                setOpen(false);
-                picked = dish;
-                keepChoice(SIDE_KEY, dish?.id ?? null, character);
-                show();
-              },
-            },
-            ...line(dish),
-          ),
-        ),
-      ),
-    );
-  };
-  show();
-  if (kept.open.has('side')) setOpen(true);
-  return {
-    ...nothing,
-    element: h('div', { class: 'stack meal-picker' }, title, h('div', { class: 'potion-kind-box' }, toggle, options), h('p', { class: 'muted', text: t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.') })),
-    side: chosen,
-    // The first dish as picked (`read`), left out of the list here.
-    beside: (read) => {
-      first = read;
-      show();
-      return show;
-    },
-  };
+  const hint = () => t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.');
+  const picker = dishPicker(character, kept, {
+    slot: SECOND,
+    current: side.current,
+    allowed: (dish) => side.dishes.includes(dish.id),
+    hint: side.dishes.length > 0 && hint,
+    taken: () => (first ? first.eats() : (character.meal?.id ?? null)),
+  });
+  // Another first dish leaves the second one's list.
+  if (picker) first?.changed(picker.draw);
+  return picker;
 }
 
 // The meal's picker with the second dish's under it, as one.
 function withSide(meal, side) {
-  const again = side.beside(meal.eats);
-  if (again) meal.changed(again);
   meal.element.append(side.element);
-  return { ...meal, side: side.side };
+  return {
+    ...meal,
+    side,
+    update: (minutes) => {
+      meal.update(minutes);
+      side.update(minutes);
+      side.draw();
+    },
+  };
 }
 
 // The potions to take along, up to one for each fight of the length, and
