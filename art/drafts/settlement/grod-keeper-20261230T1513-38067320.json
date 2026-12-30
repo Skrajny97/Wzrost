@@ -1,0 +1,14 @@
+{
+  "id": "grod-keeper",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a village builder game on one plain flat olive green background, of exactly the same make as the wooden temple on the left, which stays: the same size of pixels, muted natural colours, logs, stones and grass drawn one by one, crisp dark closed outlines, soft light from the upper left; isometric, just where, as large and in the shape it is sketched. The home of a guild's great beast in the court of an old slavic guild: a wide low dugout lair half sunk in the ground, its rounded roof of green turf with tall grass and a few small white and yellow flowers, held by thick dark logs; in the middle a tall round open mouth framed with a heavy ring of carved logs, deep claw marks on the wood, warm darkness inside, thick golden straw spilling out over the threshold; on the left before it a huge wooden bowl with a fish and an apple, on the right a big ball of stitched leather; trodden light brown earth around. Empty, no animals, no eyes in the dark, no people, no signs, no text, nothing else on the green background",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/grod/keeper.png",
+  "mask": "art/inputs/grod/keeper-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
