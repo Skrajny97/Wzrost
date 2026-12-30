@@ -14,7 +14,8 @@ the height of the start, row by row, and `rock` tilts an egg from side to side, 
 rows moved by whole pixels and its foot staying.
 The frame's box holds all nine, the creature's middle in the middle of it and
 the lowest pixel of all at its foot, or is as large as `box` says ([width,
-height]). Prints the sizes for data/keeper.json.
+height]); `sink` cuts rows off the foot of a tall egg, which the nest hides anyway.
+Prints the sizes for data/keeper.json.
 
   python3 tools/guardian-sheets.py --drafts <folder with the frames> --out <folder> [ids…]
 """
@@ -103,7 +104,7 @@ def sheet_of(entry, name, drafts):
     rows, columns = np.where(drawn.any(1))[0], np.where(drawn.any(0))[0]
     middle = drawn.shape[1] / 2
     half = int(max(middle - columns[0], columns[-1] + 1 - middle))
-    top, bottom = rows[0], rows[-1] + 1
+    top, bottom = rows[0], rows[-1] + 1 - entry.get('sink', 0)
     if 'box' in entry:
         assert 2 * half <= entry['box'][0] and bottom - top <= entry['box'][1], (name, 2 * half, bottom - top)
         half, top = entry['box'][0] // 2, bottom - entry['box'][1]
