@@ -1,0 +1,15 @@
+{
+  "id": "kwarcojez-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young.png",
+    "action": "a young hedgehog beast with pink and orange crystal spines hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the crystal spines keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
+    "frame_count": 8,
+    "seed": 1074573426,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}
