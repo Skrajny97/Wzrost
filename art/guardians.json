@@ -12,7 +12,7 @@
     "jantar-baby": {
       "start": "art/references/guardians/motion/jantar-baby.png",
       "action": "sitting still in place, seen from the side and facing right, breathing softly, the round yellow belly swelling and sinking by a pixel, the tail with the amber bead wagging gently, the head tilting a tiny bit, the big eye blinking once, the small hands and the feet staying where they are, no flash and no change of light at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "frames": "20261230T1749-284197423"
+      "frames": "20261230T1756-1896478389"
     },
     "grodozolw-baby": {
       "start": "art/references/guardians/motion/grodozolw-baby.png",
@@ -52,11 +52,12 @@
     "krajkowaz-baby": {
       "start": "art/references/guardians/motion/krajkowaz-baby.png",
       "action": "sitting in its broken eggshell, seen from the side and facing right, the head nodding very slightly, the small tongue flicking out once, the eye blinking once, the red ribbon on its neck trembling, the round piece of eggshell staying on the head like a cap and keeping exactly the same round shape in every frame, the big eggshell not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "frames": "20261230T1749-1889253653"
+      "frames": "20261230T1756-760427793"
     },
     "olm-baby": {
       "start": "art/references/guardians/motion/olm-baby.png",
-      "action": "resting on the edge of its broken eggshell, seen from the side and facing right, the red feathery gills waving softly like in water, one little hand waving gently, the closed eyes and the smile the same in every frame, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "resting on the edge of its broken eggshell, seen from the side and facing right, the red feathery gills waving softly like in water, one little hand waving gently, the closed eyes and the smile the same in every frame, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-140728181"
     },
     "glazolak-baby": {
       "start": "art/references/guardians/motion/glazolak-baby.png",
@@ -70,59 +71,73 @@
           6,
           7
         ]
-      ]
+      ],
+      "frames": "20261230T1753-836399029"
     },
     "gwiazdozwierz-baby": {
       "start": "art/references/guardians/motion/gwiazdozwierz-baby.png",
-      "action": "sitting in its dark starry eggshell, seen from the side and facing right, breathing softly, the tail with the little yellow star waving gently, the tiny stars on the fur twinkling one after another, the ear twitching, the paws resting on the edge of the shell, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "sitting in its dark starry eggshell, seen from the side and facing right, breathing softly, the tail with the little yellow star waving gently, the tiny stars on the fur twinkling one after another, the ear twitching, the paws resting on the edge of the shell, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-862119949"
     },
     "jantar-young": {
       "start": "art/references/guardians/motion/jantar-young.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing softly, the one lifted front paw pawing the air softly, the long tail with the small amber flame at its tip waving slowly, the neck and the head nodding a little, the three other feet planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing on the spot, seen from the side and facing right, breathing softly, the one lifted front paw pawing the air softly, the long tail with the small amber flame at its tip waving slowly, the neck and the head nodding a little, the three other feet planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-33139266"
     },
     "grodozolw-young": {
       "start": "art/references/guardians/motion/grodozolw-young.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the blue flag on the scaffolding fluttering in the wind, the long neck rising and sinking a little, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the blue flag on the scaffolding fluttering in the wind, the long neck rising and sinking a little, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-1401153104"
     },
     "gromorun-young": {
       "start": "art/references/guardians/motion/gromorun-young.png",
-      "action": "a young ram with a wispy white fleece hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the two curled ram horns keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop"
+      "action": "a young ram with a wispy white fleece hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the two curled ram horns keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
+      "frames": "20261230T1753-513696433"
     },
     "szronostaj-young": {
       "start": "art/references/guardians/motion/szronostaj-young.png",
-      "action": "standing upright on its hind legs on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, small snowflakes drifting in front of it, the tail swaying gently, the icy antlers glimmering, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing upright on its hind legs on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, small snowflakes drifting in front of it, the tail swaying gently, the icy antlers glimmering, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-107085404"
     },
     "kwarcojez-young": {
       "start": "art/references/guardians/motion/kwarcojez-young.png",
-      "action": "a young hedgehog beast with pink and orange crystal spines hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the crystal spines keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop"
+      "action": "a young hedgehog beast with pink and orange crystal spines hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the crystal spines keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
+      "frames": "20261230T1753-1149876764"
     },
     "falofoka-young": {
       "start": "art/references/guardians/motion/falofoka-young.png",
-      "action": "floating in place as if swimming, seen from the side and facing right, bobbing gently up and down, the big fish-like tail waving slowly, the front flippers paddling softly, water drops flying off the tail, the necklace swinging a little, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "floating in place as if swimming, seen from the side and facing right, bobbing gently up and down, the big fish-like tail waving slowly, the front flippers paddling softly, water drops flying off the tail, the necklace swinging a little, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-2076271776"
     },
     "zelazny-wilk-young": {
       "start": "art/references/guardians/motion/zelazny-wilk-young.png",
-      "action": "a young wolf built of iron ribs and gears hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the gears, the ribs and the iron plate on the shoulder keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop"
+      "action": "a young wolf built of iron ribs and gears hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the gears, the ribs and the iron plate on the shoulder keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
+      "frames": "20261230T1753-1882765453"
     },
     "malachit-young": {
       "start": "art/references/guardians/motion/malachit-young.png",
-      "action": "standing on its hind legs on the spot, seen from the side and facing right, breathing softly, the orange frill around its head opening and closing a little, the long tail swaying slowly, the small hands twitching, the eye blinking once, the hind feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing on its hind legs on the spot, seen from the side and facing right, breathing softly, the orange frill around its head opening and closing a little, the long tail swaying slowly, the small hands twitching, the eye blinking once, the hind feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-438529702"
     },
     "krajkowaz-young": {
       "start": "art/references/guardians/motion/krajkowaz-young.png",
-      "action": "lying in waves in place, seen from the side and facing right, the body rippling slowly like a ribbon, the head swaying a little, the ribbons behind the head fluttering in the wind, the wreath of flowers and the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "lying in waves in place, seen from the side and facing right, the body rippling slowly like a ribbon, the head swaying a little, the ribbons behind the head fluttering in the wind, the wreath of flowers and the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-1404582571"
     },
     "olm-young": {
       "start": "art/references/guardians/motion/olm-young.png",
-      "action": "swimming in place, seen from the side and facing right, the long body and the tail waving softly like a ribbon in water, the orange gills waving, the small legs paddling gently, the blue marks on its side glowing brighter and dimmer, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "swimming in place, seen from the side and facing right, the long body and the tail waving softly like a ribbon in water, the orange gills waving, the small legs paddling gently, the blue marks on its side glowing brighter and dimmer, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-1196033472"
     },
     "glazolak-young": {
       "start": "art/references/guardians/motion/glazolak-young.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal light in its joints growing brighter and dimmer, the stone plates shifting by a pixel with the breath, the stone tail swaying slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal light in its joints growing brighter and dimmer, the stone plates shifting by a pixel with the breath, the stone tail swaying slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-265302602"
     },
     "gwiazdozwierz-young": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young.png",
-      "action": "a young violet lynx with a tail like a comet hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the tufted ears and the stars on its side keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop"
+      "action": "a young violet lynx with a tail like a comet hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the tufted ears and the stars on its side keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
+      "frames": "20261230T1753-2143846289"
     },
     "grodozolw-adult": {
       "start": "art/references/guardians/motion/grodozolw-adult.png",
@@ -168,7 +183,7 @@
     "olm-adult": {
       "start": "art/references/guardians/motion/olm-adult.png",
       "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red feathery gills waving softly like in water, the thin tail swaying slowly like a ribbon, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "frames": "20261230T1749-1284029165"
+      "frames": "20261230T1756-389109184"
     },
     "glazolak-adult": {
       "start": "art/references/guardians/motion/glazolak-adult.png",
@@ -182,99 +197,121 @@
     },
     "jantar-elder": {
       "start": "art/references/guardians/motion/jantar-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, thick drops of amber dripping slowly from the jaw and the chest, the crystals on its back glimmering, the glowing drop at the end of the tail growing brighter and dimmer and swaying gently, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, thick drops of amber dripping slowly from the jaw and the chest, the crystals on its back glimmering, the glowing drop at the end of the tail growing brighter and dimmer and swaying gently, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-1405403709"
     },
     "grodozolw-elder": {
       "start": "art/references/guardians/motion/grodozolw-elder.png",
-      "action": "standing still in place on its four heavy legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the stone castle on the shell moving together with it, the red flags fluttering, the small windows flickering, the green beard swaying, the horned head moving forwards and backwards a little, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place on its four heavy legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the stone castle on the shell moving together with it, the red flags fluttering, the small windows flickering, the green beard swaying, the horned head moving forwards and backwards a little, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-535799942"
     },
     "gromorun-elder": {
       "start": "art/references/guardians/motion/gromorun-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the dark storm cloud over its back rolling slowly, violet lightning flashing from the cloud down the body in changing places, the white scarf of wind around the neck whirling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the dark storm cloud over its back rolling slowly, violet lightning flashing from the cloud down the body in changing places, the white scarf of wind around the neck whirling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-277286092"
     },
     "szronostaj-elder": {
       "start": "art/references/guardians/motion/szronostaj-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the long white tail flowing slowly like a snowstorm, the mane with the green and pink northern lights waving, the icicles on the great antlers glimmering, a few snowflakes drifting, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the long white tail flowing slowly like a snowstorm, the mane with the green and pink northern lights waving, the icicles on the great antlers glimmering, a few snowflakes drifting, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-189920722"
     },
     "kwarcojez-elder": {
       "start": "art/references/guardians/motion/kwarcojez-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, a light gliding over the huge violet crystals, the small crystals floating above its neck bobbing up and down and turning slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, a light gliding over the huge violet crystals, the small crystals floating above its neck bobbing up and down and turning slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1753-547681629"
     },
     "falofoka-elder": {
       "start": "art/references/guardians/motion/falofoka-elder.png",
-      "action": "lying still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the huge wave of its tail curling and foaming slowly, the mast of the wreck and the anchor swaying a little, the golden ornaments on the coral antlers swinging, the whiskers twitching, the flippers planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "lying still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the huge wave of its tail curling and foaming slowly, the mast of the wreck and the anchor swaying a little, the golden ornaments on the coral antlers swinging, the whiskers twitching, the flippers planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-1785962098"
     },
     "zelazny-wilk-elder": {
       "start": "art/references/guardians/motion/zelazny-wilk-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing heavily, molten metal dripping slowly from the jaws and the chest, the fire in the chest growing brighter and dimmer like blown coals, the swords on its back rising and settling a little, the chains swinging, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing heavily, molten metal dripping slowly from the jaws and the chest, the fire in the chest growing brighter and dimmer like blown coals, the swords on its back rising and settling a little, the chains swinging, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-1466530522"
     },
     "malachit-elder": {
       "start": "art/references/guardians/motion/malachit-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the green crystals on its back glimmering one after another, the copper chains and pendants on the chest swinging gently, the golden veins in the skin glowing brighter and dimmer, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the green crystals on its back glimmering one after another, the copper chains and pendants on the chest swinging gently, the golden veins in the skin glowing brighter and dimmer, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-1194534941"
     },
     "krajkowaz-elder": {
       "start": "art/references/guardians/motion/krajkowaz-elder.png",
-      "action": "lying coiled in place, seen from the side and facing right, breathing slowly, the wide hood spreading and folding a little, the head swaying slowly, the red tassels of the hood swinging in a wave, the forked tongue flicking in and out once, the golden crown staying on the head, the coils not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "lying coiled in place, seen from the side and facing right, breathing slowly, the wide hood spreading and folding a little, the head swaying slowly, the red tassels of the hood swinging in a wave, the forked tongue flicking in and out once, the golden crown staying on the head, the coils not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-1014532966"
     },
     "olm-elder": {
       "start": "art/references/guardians/motion/olm-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red wings spreading and folding a little, the feathery gills and the long whiskers waving softly like in water, the tail swaying, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red wings spreading and folding a little, the feathery gills and the long whiskers waving softly like in water, the tail swaying, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-82056819"
     },
     "glazolak-elder": {
       "start": "art/references/guardians/motion/glazolak-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal waterfalls of light flowing down the stones, the ring of standing stones with its chain of light turning slowly above its back, the leaves of the tree trembling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal waterfalls of light flowing down the stones, the ring of standing stones with its chain of light turning slowly above its back, the leaves of the tree trembling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-115893133"
     },
     "gwiazdozwierz-elder": {
       "start": "art/references/guardians/motion/gwiazdozwierz-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the small planets circling slowly on their thin orbits around it, the galaxy in the mane turning slowly, the stars twinkling one after another, the tuft of the tail flowing, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the small planets circling slowly on their thin orbits around it, the galaxy in the mane turning slowly, the stars twinkling one after another, the tuft of the tail flowing, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "frames": "20261230T1756-911466097"
     },
     "egg-01": {
       "start": "art/references/guardians/motion/egg-01.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the white sea foam around its middle rolling slowly, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the painted sea wave rolling slowly and the white foam around its middle bubbling a little; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1459812900"
     },
     "egg-02": {
       "start": "art/references/guardians/motion/egg-02.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the red tassels of the sash swinging a little, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the red tassels of the sash swinging gently; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-404496467"
     },
     "egg-03": {
       "start": "art/references/guardians/motion/egg-03.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the moss on its top trembling, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the hanging strands of moss on its top trembling; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1917626535"
     },
     "egg-04": {
       "start": "art/references/guardians/motion/egg-04.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the little fern on its top swaying, the small teal gems glimmering, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the little fern on its top swaying, the small teal gems glimmering, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1586031588"
     },
     "egg-05": {
       "start": "art/references/guardians/motion/egg-05.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the teal light inside beating softly like a heart, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the soft teal light deep inside the ice growing a little brighter and dimmer like a slow heartbeat; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-880529411"
     },
     "egg-06": {
       "start": "art/references/guardians/motion/egg-06.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the small green crystals on its top glimmering, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only a soft light gliding over the green stone and the small crystals on its top glimmering; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1663400830"
     },
     "egg-07": {
       "start": "art/references/guardians/motion/egg-07.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the small dark dragon seen inside the amber stirring and curling its tail, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the small dark dragon asleep inside the amber stirring, breathing and curling its tail; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1691214516"
     },
     "egg-08": {
       "start": "art/references/guardians/motion/egg-08.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the galaxy inside it turning slowly and the stars twinkling, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the galaxy deep inside turning slowly around its bright middle and a few stars twinkling; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1266274191"
     },
     "egg-09": {
       "start": "art/references/guardians/motion/egg-09.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the violet crystals glimmering one after another, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the violet crystals glimmering one after another; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-1705572668"
     },
     "egg-10": {
       "start": "art/references/guardians/motion/egg-10.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the red feathers on its top waving softly, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the red feathers on its top waving softly; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "frames": "20261230T1756-2011394361"
     },
     "egg-11": {
       "start": "art/references/guardians/motion/egg-11.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the dark storm cloud drifting around it and small lightning flashing, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the dark storm cloud around it drifting slowly and small lightning flashing in it; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
     },
     "egg-12": {
       "start": "art/references/guardians/motion/egg-12.png",
-      "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the warm glow wandering over the edges of the iron scales, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only a warm glow of embers wandering slowly over the edges of the iron scales; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
     },
     "fire-high": {
       "start": "art/references/guardians/motion/campfire.png",
