@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { KEEPER_MOVES } from '../src/client/keeper-moves.js';
 import {
   careLeft,
   careWorth,
@@ -207,6 +208,28 @@ test('the pairs of a week: the nearest in strength, not the same as the week bef
   assert.deepEqual(keeperPairs([], first, 'b'), []);
   assert.deepEqual(keeperPairs([guilds[0]], [[1, null]], 'b'), [[1, null]], 'alone, a wild one again');
   assert.deepEqual(plain(keeperPairs(guilds.slice(0, 2), first, 'c')), [[1, 2]], 'only two guilds meet every week');
+});
+
+test('every drawing of an Opiekun is a strip of nine frames, each as large as the data says', () => {
+  const drawn = (name) => {
+    const png = readFileSync(new URL(`../src/client/art/keeper/${name}.png`, import.meta.url));
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+  for (const { id, egg, sizes, round } of keeper.kinds) {
+    for (const [stage, [width, height]] of Object.entries(sizes)) assert.deepEqual(drawn(stage === 'egg' ? egg : `${id}-${stage}`), [width * 9, height], `${id}: ${stage}`);
+    assert.deepEqual(round.filter((stage) => !sizes[stage]), [], id);
+  }
+  // The campfire by the nest (src/client/guild-keeper.js, FIRE).
+  for (const fire of ['high', 'low', 'embers']) assert.deepEqual(drawn(`fire-${fire}`), [50 * 9, 66], fire);
+  // The Sunday's fight (src/client/keeper-stage.js): its board and the moves of each form.
+  assert.deepEqual(drawn('ring'), [688, 384]);
+  for (const [form, places] of Object.entries(KEEPER_MOVES)) {
+    for (const [move, [width, height, across, foot]] of Object.entries(places)) {
+      if (move === 'idle' || move === 'mouth') continue;
+      assert.deepEqual(drawn(`${form}-${move}`), [width * 9, height], `${form}: ${move}`);
+      assert.ok(across > 0 && across < width && foot > 0 && foot <= height, `${form}: ${move}`);
+    }
+  }
 });
 
 test('an Opiekun lacking something or in a rage fights weaker', () => {

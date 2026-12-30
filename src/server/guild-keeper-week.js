@@ -195,7 +195,10 @@ function duelsLeft(fight, used, now) {
 
 const usedDuels = (db, week, characterId) => db.prepare('SELECT COUNT(*) AS count FROM guild_keeper_duels WHERE week = ? AND character_id = ?').bind(week, characterId).first();
 
-const artOf = (side) => ({ art: `${side.kind}-${side.stage}`, size: kindOf(side.kind).sizes[side.stage] });
+const artOf = (side) => {
+  const { sizes, round, move } = kindOf(side.kind);
+  return { art: `${side.kind}-${side.stage}`, size: sizes[side.stage], round: round.includes(side.stage), move: { fx: move.fx, tones: move.tones } };
+};
 const sideView = (side) => ({ name: side.name, guild: side.guild, tag: side.tag, wild: side.wild, won: side.won, ...artOf(side) });
 
 // The turns of a fight in words, each with both sides' HP after it.

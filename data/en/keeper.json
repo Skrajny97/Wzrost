@@ -61,7 +61,9 @@
     "krajkowaz": { "name": "Ribbon Serpent", "line": "A snake that guards the house and brings it luck. Its scales form a folk pattern, like a woven ribbon.", "move": { "line": "{name} coils around its rival and won't let go." } },
     "olm": { "name": "Olm", "line": "A blind dragon from the deepest caves. It feels every movement with its red gills, spread like a plume.", "move": { "line": "{name} curls up, and its wounds close by themselves." } },
     "glazolak": { "name": "Wereboulder", "line": "A beast of boulders that float in the air. Light alone holds them together.", "move": { "line": "{name} hurls boulders." } },
-    "gwiazdozwierz": { "name": "Starbeast", "line": "A beast made of a piece of the night sky. A galaxy turns in its side, and its stars join into constellations.", "move": { "line": "{name} brings down a rain of stars." } }
+    "gwiazdozwierz": { "name": "Starbeast", "line": "A beast made of a piece of the night sky. A galaxy turns in its side, and its stars join into constellations.", "move": { "line": "{name} brings down a rain of stars." } },
+    "zarodzik": { "name": "Emberboar", "line": "A boar of cooled lava. Fire glows in the cracks of its hide, and its mane blazes up whenever the stronghold is in danger.", "move": { "line": "{name} charges, and the ground bursts into flames." } },
+    "paprorys": { "name": "Fernlynx", "line": "A lynx of Kupala Night, overgrown with moss and ferns. It carries the fern flower at the tip of its tail.", "move": { "line": "{name} blooms, and its wounds close on their own." } }
   },
   "texts": {
     "title": "Guild Keeper",

@@ -373,6 +373,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
       line: egg ? null : kind.line,
       art: egg ? kind.egg : `${kind.id}-${keeper.stage}`,
       size: kind.sizes[keeper.stage],
+      round: kind.round.includes(keeper.stage),
       mood: moodOf(keeper, Boolean(event?.away)),
       growth: stage.hours ? { value: Math.min(100, Math.floor((keeper.growth / (stage.hours * HOUR)) * 100)) } : null,
       latest: stage.latest ? keeper.stageAt + stage.latest * HOUR : null,
