@@ -1,0 +1,14 @@
+{
+  "id": "zarodzik",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian boar of old Slavic lore that rises to warn of war, a massive charcoal-black body like cooled lava with glowing orange cracks, a tall mane of roaring flames from its forehead down to its tail, huge curved tusks of molten gold, burning yellow eyes, heavy hooves with embers, a tail of fire, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
