@@ -296,7 +296,19 @@ function toldOf(fight, id, maxHp) {
     }
   }
   const five = turns.map((_, at) => turns.slice(at, at + 5).reduce((sum, turn) => sum + turn.healed, 0));
-  return { moves: turns.length, dealt, peak, mends: turns.length > 0 ? (healed / maxHp / turns.length) * 5 : 0, climbs: Math.max(0, ...five) / maxHp, gulp: gulp / maxHp, risen };
+  // The bar of its HP: the highest it rises from a low within five of its
+  // own moves, a rise from the dead with it.
+  let swing = 0;
+  const bar = [];
+  let turn = 0;
+  for (const event of fight.events) {
+    if (event.t > 0 && event.actor === id && event.t !== bar.at(-1)?.t && ['hit', 'crit', 'miss', 'skill', 'heal', 'shield'].includes(event.kind)) turn += 1;
+    if (event.target !== id || !Number.isFinite(event.hp)) continue;
+    const now = event.hp / maxHp;
+    for (let at = bar.length - 1; at >= 0 && bar[at].turn >= turn - 5; at--) swing = Math.max(swing, now - bar[at].now);
+    bar.push({ t: event.t, turn, now });
+  }
+  return { moves: turns.length, dealt, peak, mends: turns.length > 0 ? (healed / maxHp / turns.length) * 5 : 0, climbs: Math.max(0, ...five) / maxHp, gulp: gulp / maxHp, risen, swing };
 }
 function sidesOf({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
@@ -356,6 +368,9 @@ function sidesOf({ fighter, index, form, classLevel, variant }) {
     duelMends: of(duels, 'mends'),
     duelClimbs: of(duels, 'climbs'),
     duelMoves: of(duels, 'moves'),
+    swing: of(alone, 'swing'),
+    duelSwing: of(duels, 'swing'),
+    swings: duels.map((each) => each.swing),
   };
 }
 
@@ -573,9 +588,15 @@ async function main() {
   const jobs = chosen.flatMap((variant) => forms.filter((form) => measuredIn(variant, form)).flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, variant }))));
   const out = await run(jobs);
   if (places?.includes('sides')) {
-    const OWN = ['mends', 'climbs', 'gulp', 'won', 'blow', 'duelMends', 'duelClimbs', 'crowd', 'lives', 'duelMoves'];
+    const OWN = ['mends', 'climbs', 'gulp', 'won', 'blow', 'duelMends', 'duelClimbs', 'crowd', 'lives', 'duelMoves', 'swing', 'duelSwing'];
     for (const variant of chosen) {
-      const rows = jobs.flatMap((job, place) => (job.variant === variant && out[place] ? [{ form: job.form, index: job.index, ...out[place] }] : []));
+      const swings = new Map();
+      const rows = jobs.flatMap((job, place) => {
+        if (job.variant !== variant || !out[place]) return [];
+        const { swings: own, ...rest } = out[place];
+        swings.set(job.form, [...(swings.get(job.form) ?? []), ...own]);
+        return [{ form: job.form, index: job.index, ...rest }];
+      });
       const usual = new Map();
       for (const row of rows) for (const key of Object.keys(row)) if (!['form', 'index', ...OWN].includes(key)) {
         const name = `${row.index}|${key}`;
@@ -585,7 +606,9 @@ async function main() {
         const own = rows.filter((row) => row.form === form);
         if (own.length < LEAST) continue;
         const told = Object.fromEntries(Object.keys(own[0]).filter((key) => !['form', 'index'].includes(key)).map((key) => [key, Number(mean(own.map((row) => (OWN.includes(key) ? row[key] : row[key] / Math.max(1e-9, usual.get(`${row.index}|${key}`))))).toFixed(3))]));
-        console.log(`FS ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...told })}`);
+        const long = swings.get(form).sort((a, b) => a - b);
+        const share = (part) => Number(long[Math.min(long.length - 1, Math.floor(part * long.length))].toFixed(3));
+        console.log(`FS ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...told, swing50: share(0.5), swing90: share(0.9), swing98: share(0.98) })}`);
       }
     }
     console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
