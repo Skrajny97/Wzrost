@@ -1,0 +1,14 @@
+{
+  "id": "grod-keeper-snow",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a village builder game on one plain flat olive green background, of exactly the same make as the wooden temple under the snow on the left, which stays: the same size of pixels, crisp dark closed outlines, soft light from the upper left. On the right the same beast's lair of dark logs with a round mouth full of straw in winter: thick soft white snow with pale blue shadows lies over its whole low rounded turf roof, with a crisp dark outline along its upper edge, small caps of snow on the ends of the logs, on the rim of the bowl and on the ball, trodden snow on the ground before it. The logs, the mouth, the straw stay exactly as they are. No green grass, no flowers, no animals, no people, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/grod/keeper-snow.png",
+  "mask": "art/inputs/grod/keeper-snow-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
