@@ -321,13 +321,14 @@ function tollText({ gold, resources }) {
 // dishes), its own and in the Skrzynia Konta, with how the Opiekun likes each as
 // far as the guild has found out. The dishes first, as they are had by the
 // character's own cooking.
-const PANTRY = GOODS_COLUMNS.pantry;
+// Asked when needed, never as the files load: they reach one another in a circle.
+const pantryColumn = () => GOODS_COLUMNS.pantry;
 const pathOf = (food) => rules().paths.find((path) => path.food === food.group).id;
 const portionOf = (food) => rules().portions[food.group];
 
 function foodsOf(row, chest, keeper) {
   const tasted = new Set(keeper.tasted ?? []);
-  const own = JSON.parse(row[PANTRY] ?? '{}');
+  const own = JSON.parse(row[pantryColumn()] ?? '{}');
   const order = rules().paths.map((path) => path.food);
   return content()
     .pantry.map((food) => ({ food, count: (own[food.id] ?? 0) + (chest?.pantry?.[food.id] ?? 0) }))
@@ -490,15 +491,15 @@ export async function feedGuildKeeper(context) {
     if (keeper.needs.food >= 99.5) throw new ApiError(409, 'full', errors().full);
     const count = portionOf(food);
     const hand = await goodsAtHand(context.env.DB, player, [{ kind: 'pantry', ids: [id], count }], context.now);
-    if ((JSON.parse(hand.player.row[PANTRY] ?? '{}')[id] ?? 0) < count) throw new ApiError(409, 'no_goods', filled(errors().noGoods, { count }));
-    const gone = takenOff(PANTRY, { [id]: count });
+    if ((JSON.parse(hand.player.row[pantryColumn()] ?? '{}')[id] ?? 0) < count) throw new ApiError(409, 'no_goods', filled(errors().noGoods, { count }));
+    const gone = takenOff(pantryColumn(), { [id]: count });
     const { taste, ...fed } = feedKeeper(keeper, { id, path: pathOf(food) }, worth, content());
     return {
       keeper: { ...fed, tasted: [...new Set([...(keeper.tasted ?? []), id])] },
       run: hand.run,
       statements: [
         assertion(context.env.DB, `(SELECT ${gone.enough} FROM characters WHERE id = ?)`, [...gone.enoughBinds, player.row.id]),
-        context.env.DB.prepare(`UPDATE characters SET ${PANTRY} = ${gone.sql}, version = version + 1 WHERE id = ?`).bind(...gone.binds, player.row.id),
+        context.env.DB.prepare(`UPDATE characters SET ${pantryColumn()} = ${gone.sql}, version = version + 1 WHERE id = ?`).bind(...gone.binds, player.row.id),
       ],
       text: words().fed[taste],
     };
