@@ -25518,3 +25518,7 @@ Zgłoszenie #0013 (gracz (poz. 277), zrzuty od autora): z przywilejem „Druga p
 3. **Gra sama podpowiada.** Gdy działa potrawa wybrana ostatnio, ale nie starczyłaby na wybraną długość, opcje wyprawy zaczynają od tylu porcji, ilu brakuje, najwyżej tylu, ile gracz jada naraz. Wiersz mówi wtedy „Dołóż porcje”. Można też zostawić posiłek, jaki jest. „Wyrusz ponownie” robi to samo.
 4. **Raport** mówi „działał przez 6 h 30 min z 8 h tej wyprawy”, gdy posiłek nie objął całej drogi. Premia zawsze liczyła się od pełnej długości wyprawy, bo wierzchowiec skraca tylko czekanie.
 5. **Policzone** na ośmiogodzinnych wyprawach postaci z 150. i 277. poziomu, obok pierogów ×3 (po 130–200 wypraw na potrawę), względem wyprawy bez drugiej potrawy. Jedna porcja, jak dotąd: materiały +13%, surowce +12–19%, karty +15%. Sześć porcji: materiały +89–92%, surowce +78–108%, karty +123%, wartość przedmiotów +34–82%. Łączna wartość wyprawy w złocie rośnie najwyżej o 3%, bo prawie całą daje złoto, którego druga potrawa nie rusza.
+
+## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
+
+Zgłoszenie gracza (zrzut od autora): na komputerze najechanie na przedmiot towarzysza pokazuje jego kartę, a na przedmiot głównej postaci nie. Kartę mają teraz także przedmioty na postaci i te z listy „Z plecaka” (`src/client/setting-form.js`), w Jubilerstwie i w kolejce zleceń. Slot Rdzenia karty nie ma, jak na zakładce Postać.

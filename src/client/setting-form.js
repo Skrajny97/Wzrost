@@ -131,7 +131,7 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
     }
     const item = character.equipment[slot.id];
     if (!item) return h('span', { class: 'slot slot--empty', 'aria-hidden': 'true' }, icon(SLOT_ICONS[slot.id], { size: 24 }));
-    return h(
+    const button = h(
       'button',
       {
         type: 'button',
@@ -145,6 +145,9 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
       itemSprite(item) ?? icon(SLOT_ICONS[slot.id], { size: 24 }),
       gemMark(item.gem),
     );
+    // Its card under the mouse on a computer, as a companion's item has (a
+    // player, 30.12.2026).
+    return itemTip(button, item);
   };
   const column = (side) => h('div', { class: `slots slots--${side}` }, state.content.slots.filter((slot) => slot.column === side).map(slotButton));
   const layers = portraitLayers(characterLook(character), character.cosmetics);
@@ -209,13 +212,10 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
   // its gem's mark or an empty socket as on the figure; a tap opens the
   // same sheet. A long bag shows SET_BAG_STEP of them, and as many more
   // with each „Pokaż kolejne”.
-  const bagRow = (item) =>
-    h(
-      'button',
-      { type: 'button', class: 'item-row set-bag-row', disabled: idle, onClick: () => openSetting(item) },
-      itemSummary(item),
-      h('span', { class: 'set-bag-gem' }, gemMark(item.gem), h('span', { class: 'visually-hidden', text: gemNow(item) })),
-    );
+  const bagRow = (item) => {
+    const mark = h('span', { class: 'set-bag-gem' }, gemMark(item.gem), h('span', { class: 'visually-hidden', text: gemNow(item) }));
+    return itemTip(h('button', { type: 'button', class: 'item-row set-bag-row', disabled: idle, onClick: () => openSetting(item) }, itemSummary(item), mark), item);
+  };
   const bagList = h('ul', { class: 'item-list' });
   const more = h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne'), onClick: () => showBag(shownOfBag + SET_BAG_STEP) });
   let shownOfBag = SET_BAG_STEP;
