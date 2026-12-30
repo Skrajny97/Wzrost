@@ -9,8 +9,9 @@ frame flashes in a colour of its own; `whole` keeps only the largest piece of a
 frame (no stray sparks), `clear` empties boxes [frame, left, top, right, bottom]
 of the canvas, `order` names the frames of the run to take, one after another,
 `gem` turns a sparkle of five pixels in a box [left, top, right, bottom] into a
-square stone, as it reads as a cross, and `rock` tilts an egg from side to side,
-its rows moved by whole pixels and its foot staying.
+square stone, as it reads as a cross, `level` brings a shell that swells back to
+the height of the start, row by row, and `rock` tilts an egg from side to side, its
+rows moved by whole pixels and its foot staying.
 The frame's box holds all nine, the creature's middle in the middle of it and
 the lowest pixel of all at its foot, or is as large as `box` says ([width,
 height]). Prints the sizes for data/keeper.json.
@@ -87,6 +88,13 @@ def sheet_of(entry, name, drafts):
                     if bright[y, x] and bright[y - 1, x] and bright[y + 1, x] and bright[y, x - 1] and bright[y, x + 1] and sum(bright[c] for c in corners) < 3:
                         for corner in corners:
                             frame[corner] = [*tone, 255]
+        if entry.get('level'):
+            rows, whole = np.where(solid.any(1))[0], np.where((start[..., 3] > 127).any(1))[0]
+            source = np.rint(np.linspace(rows[0], rows[-1], whole[-1] - whole[0] + 1)).astype(int)
+            level = np.zeros_like(frame)
+            level[whole[0]:whole[-1] + 1] = frame[source]
+            frame[:] = level
+            solid = frame[..., 3] > 0
         if entry.get('rock'):
             rows = np.where(solid.any(1))[0]
             for y in range(rows[0], rows[-1] + 1):

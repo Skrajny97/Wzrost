@@ -25531,6 +25531,23 @@ Zgłoszenie #0013 (gracz (poz. 277), zrzuty od autora): z przywilejem „Druga p
 4. **Raport** mówi „działał przez 6 h 30 min z 8 h tej wyprawy”, gdy posiłek nie objął całej drogi. Premia zawsze liczyła się od pełnej długości wyprawy, bo wierzchowiec skraca tylko czekanie.
 5. **Policzone** na ośmiogodzinnych wyprawach postaci z 150. i 277. poziomu, obok pierogów ×3 (po 130–200 wypraw na potrawę), względem wyprawy bez drugiej potrawy. Jedna porcja, jak dotąd: materiały +13%, surowce +12–19%, karty +15%. Sześć porcji: materiały +89–92%, surowce +78–108%, karty +123%, wartość przedmiotów +34–82%. Łączna wartość wyprawy w złocie rośnie najwyżej o 3%, bo prawie całą daje złoto, którego druga potrawa nie rusza.
 
+## Lista na później: co autor chce kiedyś zrobić (jedno miejsce, zebrane 30.12.2026)
+
+Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes gdzies to miec” (30.12.2026). Każdy nowy pomysł autora na przyszłość dopisuj tutaj, jego słowami i z datą. Rzecz zrobioną albo skreśloną usuń z listy.
+
+1. **Kampania.** „interesuje mnie tez zrobienie kampanii czyli czegos w rodzaju modułu fabularnego podzielonego na akty w zakładce walki, bardzo rozbudowanego” (30.12.2026).
+2. **Zakład z Czartem** w Kącinie, po Opiekunie Grodu: „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026).
+3. **Skraj Wszechświata**: bramy, Strażnicy Bram, klucze z Profesji i Administrator na końcu. Kafelek i klucze już są, reszta później. Słowa autora są w rozdziale „Skraj Wszechświata: kafelek zawczasu (27.12.2026)”.
+4. **Poziomy mistrzowskie i „new game +”** po Skraju Wszechświata: „po którym będą wchodziły poziomy mistrzowskie i jakby new game +, ale to w przyszłości” (27.12.2026).
+5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026).
+6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
+7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
+
+**Głosowania dla kupujących Autorski Wgląd** (autor, 30.12.2026):
+1. O przedmiot na luty: „do marca jeszcze daleko ja to bym raczej dał pod głosowanie czy w lutym wchodzi ta skórka którą mamy czy jedna z tych trzech co narysujesz”. Odpowiedzi są cztery: Zbroja Systemu i trzy nowe stroje.
+2. „drugie głosowanie to byłoby właśnie epicka skórka”: która linia dostanie ją pierwsza.
+3. „a trzecie losowanie mogłoby być właśnie nad jakimś nowym modułem bo po to to jest”. Moduły do wyboru wskaże autor z listy wyżej.
+
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
 Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modułu za wiele benefitów, olewają często ten moduł, do tego jest on nieprzemyślany, nieangażujący” (o Oblężeniach), „Bardziej angazującym i karającym za brak uczestnictwa a jednocześnie wzmacniającym istotnie za uczestnictwo”, „powinna być kara na przykład nakładana na gildię że członkowie tracą jakiś procent swoich zasobów, złota, drożeje im rozwój Laboratorium” oraz „Opiekun Grodu to super pomysł, ale najlepiej by tych opiekunów było losowo kilkanaście i by każda gildia na początku modułu miała jajko. Można z tego zrobić takie zaawansowane Tamagotchi”.
