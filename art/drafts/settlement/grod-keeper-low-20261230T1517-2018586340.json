@@ -1,0 +1,14 @@
+{
+  "id": "grod-keeper-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprites for a village builder game on one plain flat olive green background, of exactly the same make as the wooden temple on the left, which stays: the same size of pixels, crisp dark closed outlines, soft light from the upper left. On the right the front of a beast's lair of thick dark logs with a round mouth full of straw stays exactly as it is; above and beside it goes only its roof: one low, wide, gently rounded mound of dark green turf, clearly darker than the background, with a crisp dark outline along its whole upper edge, short thick grass, a few tiny white and yellow flowers, the ends of the logs under it cut round; it slopes down to the ground on both sides. Nothing above the mound, no new logs sticking up, no animals, no people, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/grod/keeper-low.png",
+  "mask": "art/inputs/grod/keeper-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
