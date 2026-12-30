@@ -7,12 +7,13 @@ Each entry of art/guardians.json with `run` (its time and its seed) is read
 from the drafts. Every pixel takes the nearest colour of the start frame, so no
 frame flashes in a colour of its own; `whole` keeps only the largest piece of a
 frame (no stray sparks), `clear` empties boxes [frame, left, top, right, bottom]
-of the canvas, `from` puts another frame of the same run in a frame's place,
+of the canvas, `order` names the frames of the run to take, one after another,
 `gem` turns a sparkle of five pixels in a box [left, top, right, bottom] into a
 square stone, as it reads as a cross, and `rock` tilts an egg from side to side,
 its rows moved by whole pixels and its foot staying.
 The frame's box holds all nine, the creature's middle in the middle of it and
-the lowest pixel of all at its foot. Prints the sizes for data/keeper.json.
+the lowest pixel of all at its foot, or is as large as `box` says ([width,
+height]). Prints the sizes for data/keeper.json.
 
   python3 tools/guardian-sheets.py --drafts <folder with the frames> --out <folder> [ids…]
 """
@@ -62,8 +63,7 @@ def biggest(solid):
 
 def sheet_of(entry, name, drafts):
     frames = [np.array(Image.open(os.path.join(drafts, f'{name if "draft" not in entry else entry["draft"]}-{entry["run"]}-{i + 1}.png')).convert('RGBA')) for i in range(FRAMES)]
-    for to, source in entry.get('from', []):
-        frames[to - 1] = frames[source - 1].copy()
+    frames = [frames[number - 1].copy() for number in entry.get('order', range(1, FRAMES + 1))]
     start = np.array(Image.open(os.path.join(ROOT, entry['start'])).convert('RGBA'))
     palette = np.unique(start[start[..., 3] > 127][:, :3], axis=0)
     known = lab(palette)
@@ -95,7 +95,11 @@ def sheet_of(entry, name, drafts):
     rows, columns = np.where(drawn.any(1))[0], np.where(drawn.any(0))[0]
     middle = drawn.shape[1] / 2
     half = int(max(middle - columns[0], columns[-1] + 1 - middle))
-    left, top, bottom = int(middle) - half, rows[0], rows[-1] + 1
+    top, bottom = rows[0], rows[-1] + 1
+    if 'box' in entry:
+        assert 2 * half <= entry['box'][0] and bottom - top <= entry['box'][1], (name, 2 * half, bottom - top)
+        half, top = entry['box'][0] // 2, bottom - entry['box'][1]
+    left = int(middle) - half
     return np.concatenate([f[top:bottom, left:left + 2 * half] for f in frames], 1)
 
 
