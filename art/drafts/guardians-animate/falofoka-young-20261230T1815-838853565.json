@@ -1,0 +1,15 @@
+{
+  "id": "falofoka-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-young.png",
+    "action": "sitting on its front flippers in place, seen from the side and facing right, breathing softly, the small green wave of its tail curling and foaming slowly, a few foam drops flying off, the collar of sea foam bubbling a little, the whiskers twitching, the eye blinking once, the flippers planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 838853565,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

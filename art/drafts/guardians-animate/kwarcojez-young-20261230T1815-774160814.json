@@ -1,0 +1,15 @@
+{
+  "id": "kwarcojez-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young.png",
+    "action": "standing on the spot, seen from the side and facing right, sniffing the air with its long raised snout, the head moving up and down a little, the short violet crystals on its back bristling and settling in a slow wave, the lifted front paw moving softly, the other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 774160814,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

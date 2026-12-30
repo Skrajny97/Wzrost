@@ -1,0 +1,15 @@
+{
+  "id": "glazolak-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-young.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly, the grey stones drifting apart and together by a pixel, the teal light between them growing a little brighter and dimmer, the leaves of the small tree on its back trembling, the round teal eyes blinking once, the feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 391266931,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}
