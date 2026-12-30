@@ -1,0 +1,19 @@
+{
+  "id": "jantar-young",
+  "tool": "pixellab generate-image-v2",
+  "description": "an adolescent creature, half grown, lanky, lively and curious, looking clearly different from the grown-up: a slim long-legged young amber dragon with a long thin neck, smooth pale lemon-yellow skin with light honey plates only on its shoulders, two short straight horns, a low comb of small new crystals along its spine, a thin whip-like tail with a small glowing drop, prancing with one front paw raised, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/jantar.png",
+      "usage": "only the kind of creature and its material: the young one must look clearly different, with other proportions, another pose and other lighter colours"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
