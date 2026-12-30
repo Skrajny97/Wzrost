@@ -1,0 +1,19 @@
+{
+  "id": "gwiazdozwierz-elder",
+  "tool": "pixellab generate-image-v2",
+  "description": "an immense primeval creature, godlike, overwhelming and far more epic than any other: a colossal beast of the whole night sky, a giant feline body of black space full of violet, blue and gold nebulae, a great spiral galaxy for a mane, small planets and thin rings of light circling around it, constellations shining as golden lines, a crown of a silver crescent moon and stars, blazing white eyes, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/gwiazdozwierz.png",
+      "usage": "the same kind of creature: the oldest one must look clearly different and far more epic, with a new bigger silhouette and new ornaments"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
