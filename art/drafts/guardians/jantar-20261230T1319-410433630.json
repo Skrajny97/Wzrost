@@ -1,0 +1,14 @@
+{
+  "id": "jantar",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian dragon made of living Baltic amber, wingless and heavily built like a great lizard with a lion's chest, its hide is translucent honey-gold and deep orange amber plates, a tall ridge of big glowing raw amber crystals along its back, tiny ancient insects and fern leaves frozen inside the amber, warm light shining through its chest and throat, a crown of short branching amber horns, a thick tail ending in one big glowing amber drop, wise golden eyes, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

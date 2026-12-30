@@ -1,0 +1,14 @@
+{
+  "id": "klosolew",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian lion of the harvest, a strong golden-tan body, an enormous mane made of ripe golden wheat ears with red poppies and blue cornflowers growing in it, the tail ends with a whole sheaf of wheat tied with a red ribbon, a delicate red folk embroidery pattern on its shoulder, warm amber eyes, large strong paws, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

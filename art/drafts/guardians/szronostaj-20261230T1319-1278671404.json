@@ -1,0 +1,14 @@
+{
+  "id": "szronostaj",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mighty guardian ermine of frost, a long sinuous powerful white body like a giant weasel, thick winter fur that turns into clear ice at the tips, a mane and a ridge of long sharp icicles from its head down its back, a crown of pale blue ice antlers, a long tail with a black tip and a trail of snow crystals, cold glowing turquoise eyes, strong paws with ice claws, standing proudly, seen exactly from the side in profile facing right, the full body from the tip of the head to the feet and the whole tail well inside the picture with a little empty space around, a wild free beast without any saddle, bridle, harness, blanket or rider, an epic legendary creature with a bold readable silhouette, rich light and dark contrast, detailed pixel art with a crisp dark outline, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
